@@ -71,7 +71,7 @@ namespace dc::game
         r[5].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[4].uw[0])));
         r[3].ud[0] = sx(r[3].uw[0] + ((r[5].uw[0] + (r[5].uw[0] << 2)) + r[4].uw[0]));
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x4210)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[3].uw[0] + 0x4210)));
         r[3].ud[0] = sx(0xffffffff);
         if (r[5].ud[0] != r[3].ud[0])
         {
@@ -90,9 +90,9 @@ namespace dc::game
         r[5].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 3) + r[4].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[4].uw[0])));
         r[4].ud[0] = sx((r[3].uw[0] << 1) + r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x3c98)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, floorKills, call.ram, r[4].uw[0] + 0x3c98)));
         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        half(call, r[4].uw[0] + 0x3c98) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_ELEMENT(CDngStatusData, floorKills, call.ram, r[4].uw[0] + 0x3c98) = static_cast<uint16_t>(r[3].uw[0]);
         return;
     }
 
@@ -726,7 +726,7 @@ namespace dc::game
                 r[5].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[5].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 3) + r[16].uw[0]);
                 r[2].ud[0] = sx((r[4].uw[0] << 1) + r[5].uw[0]);
-                half(call, r[2].uw[0] + 0x3c98) = static_cast<uint16_t>(0);
+                DC_ELEMENT(CDngStatusData, floorKills, call.ram, r[2].uw[0] + 0x3c98) = static_cast<uint16_t>(0);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L1bf500:
                 r[2].ud[0] = sd(r[4].ud[0]) < 100 ? 1 : 0;
@@ -756,7 +756,7 @@ namespace dc::game
                 r[6].ud[0] = sx(0xffffffff);
                 r[5].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[2].ud[0] = sx(r[4].uw[0] + ((r[5].uw[0] + (r[5].uw[0] << 2)) + r[16].uw[0]));
-                byte(call, r[2].uw[0] + 0x4210) = static_cast<uint8_t>(r[6].uw[0]);
+                DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[2].uw[0] + 0x4210) = static_cast<uint8_t>(r[6].uw[0]);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L1bf558:
                 r[2].ud[0] = sd(r[4].ud[0]) < 25 ? 1 : 0;
@@ -883,7 +883,7 @@ namespace dc::game
             r[4].ud[0] = sx(0xffffffff);
             r[3].ud[0] = sx((r[5].uw[0] << 5) + r[16].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            half(call, r[1].uw[0] - 0x7b04) = static_cast<uint16_t>(r[4].uw[0]);
+            DC_MEMBER(AttachList, itemId, call.ram, r[1].uw[0] - 0x7b04) = static_cast<uint16_t>(r[4].uw[0]);
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1bf6dc:
             r[3].ud[0] = sd(r[5].ud[0]) < 43 ? 1 : 0;
@@ -972,7 +972,7 @@ namespace dc::game
                 r[4].ud[0] = 0xb;
             }
             r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            byte(call, r[3].uw[0] + 0x4229) = static_cast<uint8_t>(r[4].uw[0]);
+            DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[3].uw[0] + 0x4229) = static_cast<uint8_t>(r[4].uw[0]);
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1bf028:
             r[3].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
@@ -1019,7 +1019,7 @@ namespace dc::game
                 r[4].ud[0] = 0xb;
             }
             r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            byte(call, r[3].uw[0] + 0x4242) = static_cast<uint8_t>(r[4].uw[0]);
+            DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[3].uw[0] + 0x4242) = static_cast<uint8_t>(r[4].uw[0]);
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1bf0e4:
             r[3].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
@@ -1066,7 +1066,7 @@ namespace dc::game
                 r[4].ud[0] = 0xb;
             }
             r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            byte(call, r[3].uw[0] + 0x425b) = static_cast<uint8_t>(r[4].uw[0]);
+            DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[3].uw[0] + 0x425b) = static_cast<uint8_t>(r[4].uw[0]);
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1bf1a0:
             r[3].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
@@ -1113,7 +1113,7 @@ namespace dc::game
                 r[4].ud[0] = 0xb;
             }
             r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            byte(call, r[3].uw[0] + 0x4274) = static_cast<uint8_t>(r[4].uw[0]);
+            DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[3].uw[0] + 0x4274) = static_cast<uint8_t>(r[4].uw[0]);
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1bf25c:
             r[3].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
@@ -1160,7 +1160,7 @@ namespace dc::game
                 r[4].ud[0] = 0xb;
             }
             r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            byte(call, r[3].uw[0] + 0x428d) = static_cast<uint8_t>(r[4].uw[0]);
+            DC_ELEMENT(CDngStatusData, limitZones, call.ram, r[3].uw[0] + 0x428d) = static_cast<uint8_t>(r[4].uw[0]);
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1bf318:
             r[3].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
@@ -1618,11 +1618,11 @@ namespace dc::game
                 {
                 L1be260:
                     r[3].ud[0] = sx((((r[18].uw[0] << 5) + r[17].uw[0]) + 0x504) + 0x7ff8);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[3].uw[0])));
                     r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
-                        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+                        DC_MEMBER(AttachList, itemId, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
                         r[6].ud[0] = static_cast<uint64_t>(sd(r[21].ud[0] << 48) >> 48);
                         r[4] = r[16];
                         r[5] = r[18];
@@ -1637,7 +1637,7 @@ namespace dc::game
                         {
                         L1be2b0:
                             r[1].ud[0] = sx(((r[5].uw[0] << 5) + r[17].uw[0]) + 0x10000u);
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x7b04)));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[1].uw[0] - 0x7b04)));
                             r[2].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
                             if (r[2].ud[0] == 0)
                             {
@@ -2550,7 +2550,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = sx(world().dunStatus + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+        r[3].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
         if (sd(r[3].ud[0]) >= 0)
         {
             r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
@@ -2563,7 +2563,7 @@ namespace dc::game
             }
         }
         r[1].ud[0] = sx(world().dunStatus + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+        r[5].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
         r[3].ud[0] = 0xa;
         if (r[5].ud[0] == r[3].ud[0])
         {
@@ -2571,7 +2571,7 @@ namespace dc::game
             DC_FIELD(CDngMessageMan, messageId, call.ram, r[4].uw[0]) = r[3].uw[0];
         }
         r[1].ud[0] = sx(world().dunStatus + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+        r[5].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
         r[3].ud[0] = 0xb;
         if (r[5].ud[0] == r[3].ud[0])
         {
@@ -3372,7 +3372,7 @@ namespace dc::game
                             {
                                 r[6].ud[0] = sx((r[17].uw[0] + (((r[18].uw[0] << 2) + r[18].uw[0]) << 2)) << 4);
                                 r[1].ud[0] = sx((r[6].uw[0] + r[21].uw[0]) + 0x10000u);
-                                r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                                r[2].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                                 r[3].ud[0] = sx(0xffffffff);
                                 if (r[2].ud[0] == r[3].ud[0])
                                 {
@@ -3386,7 +3386,7 @@ namespace dc::game
                                 if (r[19].ud[0] != 0)
                                 {
                                     r[1].ud[0] = sx((r[6].uw[0] + r[21].uw[0]) + 0x10000u);
-                                    f[0] = word(call, r[1].uw[0] - 0x63ac);
+                                    f[0] = DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac);
                                     f[13] = bozo::ps2f::fromInt(f[0]);
                                     r[3].ud[0] = sx(0xffffffff);
                                     if (r[2].ud[0] == r[3].ud[0])

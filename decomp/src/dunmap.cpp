@@ -1363,14 +1363,14 @@ namespace dc::game
                 r[17].ud[0] = sx((r[22].uw[0] + (((r[16].uw[0] << 2) + r[16].uw[0]) << 2)) << 4);
                 r[4].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x63a8) = f[0];
+                DC_MEMBER(DngCell, word08, call.ram, r[1].uw[0] - 0x63a8) = f[0];
                 r[19].ud[0] = sx((r[4].uw[0] + 0x1c58) + 0x7ff8);
-                r[5].ud[0] = sx(word(call, r[19].uw[0]));
+                r[5].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                 r[3].ud[0] = sx(0xffffffff);
                 if (r[5].ud[0] == r[3].ud[0])
                 {
                     r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x63a4) = 0;
+                    DC_MEMBER(DngCell, word0C, call.ram, r[1].uw[0] - 0x63a4) = 0;
                 }
                 else
                 {
@@ -1397,7 +1397,7 @@ namespace dc::game
                         }
                     }
                 L1c28ec:
-                    r[3].ud[0] = sx(word(call, r[19].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                     r[4].ud[0] = 0x4b;
                     if (r[3].ud[0] == r[4].ud[0])
                     {
@@ -1449,7 +1449,7 @@ namespace dc::game
                     r[3].ud[0] = 5;
                     if (r[6].ud[0] == r[3].ud[0])
                     {
-                        r[4].ud[0] = sx(word(call, r[19].uw[0]));
+                        r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                         r[3].ud[0] = 0x2c;
                         if (r[4].ud[0] == r[3].ud[0])
                         {
@@ -1474,7 +1474,7 @@ namespace dc::game
                     }
                     r[5] = {};
                 L1c2a0c:
-                    r[4].ud[0] = sx(word(call, r[19].uw[0]));
+                    r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                     r[3].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
                     if (r[3].ud[0] == 0)
                     {
@@ -1491,8 +1491,8 @@ namespace dc::game
                 L1c2a38:
                     r[4].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
                     r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x63a4) = r[5].uw[0];
-                    r[6].ud[0] = sx(word(call, r[19].uw[0]));
+                    DC_MEMBER(DngCell, word0C, call.ram, r[1].uw[0] - 0x63a4) = r[5].uw[0];
+                    r[6].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                     r[3].ud[0] = sx(0xffffffff);
                     if (r[6].ud[0] != r[3].ud[0])
                     {
@@ -1502,7 +1502,7 @@ namespace dc::game
                             word(call, call.sp() + 0x100) = (r[4].uw[0] + 0x1c5c) + 0x7ff8;
                             r[2].ud[0] = sx(r[21].uw[0] + (((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 4));
                             DC_MEMBER(CDungeonParts, turns, call.ram, r[2].uw[0] + 0x590) = static_cast<uint16_t>(word(call, word(call, call.sp() + 0x100)));
-                            r[3].ud[0] = sx(word(call, r[19].uw[0]));
+                            r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                             r[3].ud[0] = sx(r[21].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
                             DC_MEMBER(CDungeonParts, posX, call.ram, r[3].uw[0] + 0x580) = f[23];
                             DC_MEMBER(CDungeonParts, posY, call.ram, r[3].uw[0] + 0x584) = 0;
@@ -1518,7 +1518,7 @@ namespace dc::game
                                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
                                 r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x10000u);
                                 r[3].ud[0] = sx(DC_MEMBER(DngNpc, word11D0, call.ram, r[1].uw[0] - 0x3040));
-                                r[2].ud[0] = sx(word(call, r[19].uw[0]));
+                                r[2].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                                 if (r[3].ud[0] == r[2].ud[0])
                                 {
                                     f[13] = 0;
@@ -1581,7 +1581,7 @@ namespace dc::game
                                     return;
                             }
                         L1c2bc4:
-                            r[3].ud[0] = sx(word(call, r[19].uw[0]));
+                            r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                             r[2].ud[0] = sx(r[21].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
                             r[4].ud[0] = sx(r[2].uw[0] + 0x490);
                             if (call.callGuest(8, 0x1c16d0, 0x1c2bec)) // CDungeonParts::Draw
@@ -1605,7 +1605,7 @@ namespace dc::game
                                 for (;;)
                                 {
                                 L1c2c28:
-                                    r[3].ud[0] = sx(word(call, r[19].uw[0]));
+                                    r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[19].uw[0]));
                                     if (r[3].ud[0] == r[6].ud[0])
                                     {
                                         r[17] = {};
@@ -2404,7 +2404,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[5].uw[0] << 2);
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(0x1d569a0u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = r[4].uw[0];
+            DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[2].uw[0]) = r[4].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1c965c:
             r[2].ud[0] = sd(r[5].ud[0]) < 256 ? 1 : 0;
@@ -2423,7 +2423,7 @@ namespace dc::game
             goto L1c96c8;
         L1c9684:
             r[1].ud[0] = sx((((r[8].uw[0] + (((r[9].uw[0] << 2) + r[9].uw[0]) << 2)) << 4) + r[21].uw[0]) + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+            r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
             r[2].ud[0] = 0x1e;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -2511,7 +2511,7 @@ namespace dc::game
         r[5].ud[0] = sx((r[8].uw[0] + (r[9].uw[0] << 4)) << 2);
         r[3].ud[0] = 0x1d50000;
         r[3].ud[0] = sx(0x1d569a0u + r[5].uw[0]);
-        word(call, r[3].uw[0]) = 9;
+        DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[3].uw[0]) = 9;
         r[4].ud[0] = sx(r[8].uw[0] + (((r[9].uw[0] << 2) + r[9].uw[0]) << 2));
         r[3].ud[0] = sx(((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2);
         r[4].ud[0] = 0x1d50000;
@@ -2588,7 +2588,7 @@ namespace dc::game
                 r[17].ud[0] = 0x25;
                 r[3].ud[0] = 0x1d50000;
                 r[3].ud[0] = sx(0x1d569a4u + r[5].uw[0]);
-                word(call, r[3].uw[0]) = 0;
+                DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[3].uw[0]) = 0;
                 r[4].ud[0] = 1;
                 r[3].ud[0] = 0x1d50000;
                 r[3].ud[0] = sx(0x1d5699cu + r[5].uw[0]);
@@ -2644,7 +2644,7 @@ namespace dc::game
                     r[5].ud[0] = sx((r[8].uw[0] + (r[9].uw[0] << 4)) << 2);
                     r[3].ud[0] = 0x1d50000;
                     r[4].ud[0] = sx(0x1d569a0u + r[5].uw[0]);
-                    r[11].ud[0] = sx(word(call, r[4].uw[0]));
+                    r[11].ud[0] = sx(DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[4].uw[0]));
                     r[3].ud[0] = sx(0xffffffff);
                     if (r[11].ud[0] != r[3].ud[0])
                     {
@@ -2691,7 +2691,7 @@ namespace dc::game
                                 r[10].ud[0] = sx((r[8].uw[0] + (r[7].uw[0] << 4)) << 2);
                                 r[7].ud[0] = 0x1d50000;
                                 r[14].ud[0] = sx(0x1d569a0u + r[10].uw[0]);
-                                r[7].ud[0] = sx(word(call, r[14].uw[0]));
+                                r[7].ud[0] = sx(DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[14].uw[0]));
                                 if (r[7].ud[0] == r[6].ud[0])
                                 {
                                     r[6].ud[0] = 0x1d50000;
@@ -2748,7 +2748,7 @@ namespace dc::game
                                 r[7].ud[0] = sx((r[8].uw[0] + (r[6].uw[0] << 4)) << 2);
                                 r[6].ud[0] = 0x1d50000;
                                 r[13].ud[0] = sx(0x1d569a0u + r[7].uw[0]);
-                                r[6].ud[0] = sx(word(call, r[13].uw[0]));
+                                r[6].ud[0] = sx(DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[13].uw[0]));
                                 if (r[6].ud[0] == r[10].ud[0])
                                 {
                                     r[6].ud[0] = 0x1d50000;
@@ -4180,9 +4180,9 @@ namespace dc::game
         r[19].ud[0] = sx(r[5].uw[0] << 6);
         r[2].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
         r[22].ud[0] = sx(r[2].uw[0] + 0x1000);
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1000));
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x2c));
-        r[18].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
+        r[2].ud[0] = sx(DC_MEMBER(CDungeonEventData, event, call.ram, r[2].uw[0] + 0x1000));
+        r[17].ud[0] = sx(DC_FIELD(CDungeonEvent, hitKind, call.ram, r[2].uw[0]));
+        r[18].ud[0] = sx(DC_FIELD(CDungeonEvent, element, call.ram, r[2].uw[0]));
         r[2].ud[0] = sx(0xffffffff);
         if (r[17].ud[0] != r[2].ud[0])
         {
@@ -4213,8 +4213,8 @@ namespace dc::game
                         if (call.callGuest(8, 0x121830, 0x1ccc54)) // sceVu0CopyVector
                             return;
                     L1ccc54:
-                        r[2].ud[0] = sx(word(call, r[22].uw[0]));
-                        f[20] = word(call, r[2].uw[0] + 0x18);
+                        r[2].ud[0] = sx(DC_MEMBER(CDungeonEventData, event, call.ram, r[22].uw[0]));
+                        f[20] = DC_FIELD(CDungeonEvent, radius, call.ram, r[2].uw[0]);
                         r[20].ud[0] = sx(r[21].uw[0] + r[19].uw[0]);
                         r[4].ud[0] = sx(call.sp() + 0x90);
                         r[5].ud[0] = sx(r[20].uw[0] + 0x1010);
@@ -5419,14 +5419,14 @@ namespace dc::game
                 L1c2504:
                     r[5].ud[0] = sx(((r[17].uw[0] + (((r[16].uw[0] << 2) + r[16].uw[0]) << 2)) << 4) + r[19].uw[0]);
                     r[3].ud[0] = sx((r[5].uw[0] + 0x1c58) + 0x7ff8);
-                    r[6].ud[0] = sx(word(call, r[3].uw[0]));
+                    r[6].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[3].uw[0]));
                     r[4].ud[0] = sx(0xffffffff);
                     if (r[6].ud[0] != r[4].ud[0])
                     {
                         r[2].ud[0] = sx((r[5].uw[0] + 0x1c5c) + 0x7ff8);
                         r[4].ud[0] = sx(r[19].uw[0] + (((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 4));
-                        DC_MEMBER(CDungeonParts, turns, call.ram, r[4].uw[0] + 0x590) = static_cast<uint16_t>(word(call, r[2].uw[0]));
-                        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+                        DC_MEMBER(CDungeonParts, turns, call.ram, r[4].uw[0] + 0x590) = static_cast<uint16_t>(DC_MEMBER(DngCell, word04, call.ram, r[2].uw[0]));
+                        r[5].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[3].uw[0]));
                         r[5].ud[0] = sx(r[19].uw[0] + (((((r[5].uw[0] << 3) - r[5].uw[0]) << 2) + r[5].uw[0]) << 4));
                         f[1] = 0x43200000;
                         DC_MEMBER(CDungeonParts, posX, call.ram, r[5].uw[0] + 0x580) = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[17].uw[0]));
@@ -5434,12 +5434,12 @@ namespace dc::game
                         f[0] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[16].uw[0]));
                         DC_MEMBER(CDungeonParts, posZ, call.ram, r[5].uw[0] + 0x588) = f[0];
                         DC_MEMBER(CDungeonParts, posW, call.ram, r[5].uw[0] + 0x58c) = 0x3f800000;
-                        r[4].ud[0] = sx(word(call, r[3].uw[0]));
+                        r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[3].uw[0]));
                         r[3].ud[0] = sx(r[19].uw[0] + (((((r[4].uw[0] << 3) - r[4].uw[0]) << 2) + r[4].uw[0]) << 4));
                         r[4].ud[0] = sx(r[3].uw[0] + 0x490);
                         r[5] = r[17];
                         r[6] = r[16];
-                        r[7].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[7].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[2].uw[0]));
                         r[8] = r[18];
                         if (call.callGuest(8, 0x1c1850, 0x1c25ec)) // CDungeonParts::DrawCalc
                             return;
@@ -5727,7 +5727,7 @@ namespace dc::game
                             r[7].ud[0] = 1;
                             r[6].ud[0] = sx(((r[8].uw[0] + (((r[9].uw[0] << 2) + r[9].uw[0]) << 2)) << 2) + r[18].uw[0]);
                             r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                            word(call, r[1].uw[0] - 0x78f0) = r[7].uw[0];
+                            DC_ELEMENT(DngMap, cellMarks, call.ram, r[1].uw[0] - 0x78f0) = r[7].uw[0];
                             r[8].ud[0] = sx(r[8].uw[0] + 0x1);
                         L1c3b74:
                             r[7].ud[0] = sx(word(call, r[10].uw[0]));
@@ -5753,7 +5753,7 @@ namespace dc::game
         r[4].ud[0] = 1;
         r[3].ud[0] = sx(((r[16].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2)) << 2) + r[18].uw[0]);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] - 0x78f0) = r[4].uw[0];
+        DC_ELEMENT(DngMap, cellMarks, call.ram, r[1].uw[0] - 0x78f0) = r[4].uw[0];
         f[20] = word(call, call.sp());
         call.close(0x50, saves);
     }
@@ -8176,7 +8176,7 @@ namespace dc::game
                 L1c915c:
                     r[6].ud[0] = sx(r[4].uw[0] + r[20].uw[0]);
                     r[1].ud[0] = sx((((r[19].uw[0] + (r[3].uw[0] + (((r[6].uw[0] << 2) + r[6].uw[0]) << 2))) << 4) + r[21].uw[0]) + 0x10000u);
-                    r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                    r[6].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                     r[5].ud[0] = sx(0xffffffff);
                     if (r[6].ud[0] != r[5].ud[0])
                     {
@@ -8225,7 +8225,7 @@ namespace dc::game
                 L1c9238:
                     r[6].ud[0] = sx(r[4].uw[0] + r[20].uw[0]);
                     r[1].ud[0] = sx((((r[19].uw[0] + (r[3].uw[0] + (((r[6].uw[0] << 2) + r[6].uw[0]) << 2))) << 4) + r[21].uw[0]) + 0x10000u);
-                    r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                    r[6].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                     r[5].ud[0] = sx(0xffffffff);
                     if (r[6].ud[0] != r[5].ud[0])
                     {
@@ -8272,7 +8272,7 @@ namespace dc::game
                     L1c9308:
                         r[6].ud[0] = sx(r[4].uw[0] + r[20].uw[0]);
                         r[1].ud[0] = sx((((r[19].uw[0] + (r[3].uw[0] + (((r[6].uw[0] << 2) + r[6].uw[0]) << 2))) << 4) + r[21].uw[0]) + 0x10000u);
-                        r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                        r[6].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                         r[5].ud[0] = sx(0xffffffff);
                         if (r[6].ud[0] != r[5].ud[0])
                         {
@@ -8355,7 +8355,7 @@ namespace dc::game
                 {
                 L1c944c:
                     r[1].ud[0] = sx((((r[20].uw[0] + (((r[19].uw[0] << 2) + r[19].uw[0]) << 2)) << 4) + r[21].uw[0]) + 0x10000u);
-                    r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                    r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                     r[3].ud[0] = 0x28;
                     if (r[4].ud[0] == r[3].ud[0])
                     {
@@ -8764,8 +8764,8 @@ namespace dc::game
             {
                 r[2] = r[21];
                 r[20] = r[17];
-                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1000));
-                f[20] = word(call, r[2].uw[0] + 0x18);
+                r[2].ud[0] = sx(DC_MEMBER(CDungeonEventData, event, call.ram, r[2].uw[0] + 0x1000));
+                f[20] = DC_FIELD(CDungeonEvent, radius, call.ram, r[2].uw[0]);
                 r[4].ud[0] = sx(r[21].uw[0] + 0x1010);
                 r[5] = r[18];
                 if (call.callGuest(8, 0x123590, 0x1ccd48)) // DistVector
@@ -8875,7 +8875,7 @@ namespace dc::game
                     goto L1ccef4;
             }
             word(call, r[3].uw[0]) = 0;
-            r[2].ud[0] = sx(word(call, (r[20].uw[0] + r[18].uw[0]) + 0x1000));
+            r[2].ud[0] = sx(DC_MEMBER(CDungeonEventData, event, call.ram, (r[20].uw[0] + r[18].uw[0]) + 0x1000));
             f[21] = word(call, r[2].uw[0] + 0x18);
             r[4].ud[0] = sx(call.sp() + 0x70);
             r[5].ud[0] = sx(call.sp() + 0x80);
@@ -8970,7 +8970,7 @@ namespace dc::game
                 L1ccfac:
                     r[30].ud[0] = sx((r[18].uw[0] + (((r[19].uw[0] << 2) + r[19].uw[0]) << 2)) << 4);
                     r[23].ud[0] = sx(((r[30].uw[0] + r[20].uw[0]) + 0x1c58) + 0x7ff8);
-                    word(call, call.sp() + 0xa0) = word(call, r[23].uw[0]);
+                    word(call, call.sp() + 0xa0) = DC_MEMBER(DngCell, part, call.ram, r[23].uw[0]);
                     r[4].ud[0] = sx(0xffffffff);
                     r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
                     if (r[3].ud[0] != r[4].ud[0])
@@ -9011,9 +9011,9 @@ namespace dc::game
                                     return;
                             L1cd050:
                                 r[1].ud[0] = sx((r[30].uw[0] + r[20].uw[0]) + 0x10000u);
-                                f[0] = word(call, r[1].uw[0] - 0x63ac);
+                                f[0] = DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac);
                                 f[13] = bozo::ps2f::fromInt(f[0]);
-                                r[3].ud[0] = sx(word(call, r[23].uw[0]));
+                                r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[23].uw[0]));
                                 r[2].ud[0] = sx(0xffffffff);
                                 if (r[3].ud[0] == r[2].ud[0])
                                 {
@@ -9053,35 +9053,35 @@ namespace dc::game
                                 f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
                                 f[12] = 0;
                                 f[14] = f[12];
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+                                r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, frame, call.ram, r[16].uw[0]));
                                 if (call.callGuest(8, 0x128dc0, 0x1cd134)) // CFrame::SetRotation
                                     return;
                             L1cd134:
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+                                r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[16].uw[0]));
                                 r[5].ud[0] = sx(call.sp() + 0xc0);
                                 if (call.callGuest(8, 0x1281b0, 0x1cd144)) // C::GetLWMatrix
                                     return;
                             L1cd144:
-                                word(call, r[17].uw[0] + 0x20) = 0;
+                                DC_FIELD(CDungeonEventData, rot.x, call.ram, r[17].uw[0]) = 0;
                                 f[12] = word(call, call.sp() + 0xe0);
                                 f[13] = word(call, call.sp() + 0xe8);
                                 if (call.callGuest(8, 0x11dd40, 0x1cd158)) // atan2f
                                     return;
                             L1cd158:
-                                word(call, r[17].uw[0] + 0x24) = f[0];
-                                word(call, r[17].uw[0] + 0x28) = 0;
-                                word(call, r[17].uw[0] + 0x2c) = 0x3f800000;
+                                DC_FIELD(CDungeonEventData, rot.y, call.ram, r[17].uw[0]) = f[0];
+                                DC_FIELD(CDungeonEventData, rot.z, call.ram, r[17].uw[0]) = 0;
+                                DC_FIELD(CDungeonEventData, rot.w, call.ram, r[17].uw[0]) = 0x3f800000;
                                 r[2].ud[0] = 0x43200000;
                                 f[1] = r[2].uw[0];
                                 f[12] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[18].uw[0]));
                                 f[13] = 0;
                                 f[0] = bozo::ps2f::fromInt(r[19].uw[0]);
                                 f[14] = bozo::fmul(call.ctx, f[1], f[0]);
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+                                r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, frame, call.ram, r[16].uw[0]));
                                 if (call.callGuest(8, 0x127e80, 0x1cd1a0)) // CFrame::SetPosition
                                     return;
                             L1cd1a0:
-                                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+                                r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[16].uw[0]));
                                 r[5].ud[0] = sx(r[17].uw[0] + 0x10);
                                 r[6].ud[0] = sx(call.sp() + 0xb0);
                                 if (call.callGuest(8, 0x128d60, 0x1cd1b4)) // CFrame::GetWorldPosition
@@ -9185,26 +9185,26 @@ namespace dc::game
                         f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
                         f[12] = 0;
                         f[14] = f[12];
-                        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+                        r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, frame, call.ram, r[16].uw[0]));
                         if (call.callGuest(8, 0x128dc0, 0x1cd300)) // CFrame::SetRotation
                             return;
                     L1cd300:
-                        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+                        r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0x100);
                         if (call.callGuest(8, 0x1281b0, 0x1cd310)) // C::GetLWMatrix
                             return;
                     L1cd310:
-                        word(call, r[17].uw[0] + 0x20) = 0;
+                        DC_FIELD(CDungeonEventData, rot.x, call.ram, r[17].uw[0]) = 0;
                         f[12] = word(call, call.sp() + 0x120);
                         f[13] = word(call, call.sp() + 0x128);
                         if (call.callGuest(8, 0x11dd40, 0x1cd324)) // atan2f
                             return;
                     L1cd324:
-                        word(call, r[17].uw[0] + 0x24) = f[0];
-                        word(call, r[17].uw[0] + 0x28) = 0;
+                        DC_FIELD(CDungeonEventData, rot.y, call.ram, r[17].uw[0]) = f[0];
+                        DC_FIELD(CDungeonEventData, rot.z, call.ram, r[17].uw[0]) = 0;
                         r[2].ud[0] = 0x3f800000;
-                        word(call, r[17].uw[0] + 0x2c) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x14));
+                        DC_FIELD(CDungeonEventData, rot.w, call.ram, r[17].uw[0]) = r[2].uw[0];
+                        r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(r[17].uw[0] + 0x10);
                         r[6].ud[0] = sx(call.sp() + 0xb0);
                         if (call.callGuest(8, 0x128d60, 0x1cd348)) // CFrame::GetWorldPosition

@@ -340,7 +340,7 @@ namespace dc::game
                             if (call.callGuest(8, kMemcpy, 0x1ed344))
                                 return;
                         attachBacked:
-                            half(call, r[17].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
+                            DC_MEMBER(AttachList, itemId, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
                             r[23].ud[0] = sx(world().shopAttachFlags);
                         }
                     boughtClear:
@@ -1580,7 +1580,7 @@ namespace dc::game
                 L1e6cbc:
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
-                    half(call, r[16].uw[0] + (r[2].uw[0] << 5)) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_MEMBER(AttachList, itemId, call.ram, r[16].uw[0] + (r[2].uw[0] << 5)) = static_cast<uint16_t>(r[3].uw[0]);
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
                     r[3].ud[0] = sx(r[2].uw[0] << 2);
                     r[2].ud[0] = sx(w.shopAttachFlags);
@@ -2639,7 +2639,7 @@ namespace dc::game
                             r[2].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 48) >> 48);
                             r[2].ud[0] = sx(r[2].uw[0] << 5);
                             r[20].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                            r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
+                            r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[20].uw[0])));
                             r[4].ud[0] = sx(call.sp() + 0x90);
                             r[5] = r[20];
                             r[6].ud[0] = 0x20;
@@ -3283,7 +3283,7 @@ namespace dc::game
                                         r[18] = {};
                                     }
                                     r[2].ud[0] = sx(r[20].uw[0] + w.shopParty);
-                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+                                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340)));
                                     r[1].ud[0] = 0x1d90000;
                                     r[3].ud[0] = sx(shopMenu(call.ram).cursor);
                                     r[2].ud[0] = 0xa;
@@ -6764,7 +6764,7 @@ namespace dc::game
                                             r[2].ud[0] = static_cast<uint64_t>(sd(r[16].ud[0] << 48) >> 48);
                                             r[2].ud[0] = sx(r[2].uw[0] << 5);
                                             r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+                                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[4].uw[0])));
                                             r[5] = {};
                                             r[6].ud[0] = 0x20;
                                             if (call.callGuest(8, 0x103568, 0x1eefa4)) // memset
@@ -7214,7 +7214,7 @@ namespace dc::game
                                                         if (sd(r[2].ud[0]) >= 0)
                                                         {
                                                             r[2].ud[0] = sx(r[17].uw[0] + w.shopParty);
-                                                            byte(call, r[2].uw[0] + 0x4340) = static_cast<uint8_t>(r[18].uw[0]);
+                                                            DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340) = static_cast<uint8_t>(r[18].uw[0]);
                                                             r[2].ud[0] = sx(0xffffffff);
                                                             r[1].ud[0] = 0x1d90000;
                                                             shopMenu(call.ram).heldGoods = r[2].uw[0];
@@ -7228,7 +7228,7 @@ namespace dc::game
                                                             if (call.callGuest(8, 0x1033b0, 0x1ef6b8)) // memcpy
                                                                 return;
                                                         L1ef6b8:
-                                                            half(call, r[17].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+                                                            DC_MEMBER(AttachList, itemId, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
                                                         }
                                                     }
                                                 L1ef6bc:
@@ -7723,7 +7723,7 @@ namespace dc::game
                                                                                         }
                                                                                         r[2].ud[0] = call.ctx->lo;
                                                                                         r[2].ud[0] = sx(r[2].uw[0] + w.shopParty);
-                                                                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x4340)));
+                                                                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340)));
                                                                                         r[2].ud[0] = 0xa;
                                                                                         bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
                                                                                         r[2].ud[0] = call.ctx->hi;

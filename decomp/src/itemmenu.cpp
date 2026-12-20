@@ -401,7 +401,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[4].uw[0] << 2);
             word(call, 0x1da69b0 + r[3].uw[0]) = 0;
             r[2].ud[0] = sx(0x1da69d8 + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0;
             if (sd(r[4].ud[0]) >= 0)
             {
                 r[1].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
@@ -411,7 +411,7 @@ namespace dc::game
                     r[5].ud[0] = sx(r[4].uw[0] << 3);
                     word(call, 0x1da6a20 + r[5].uw[0]) = 0xffffffff;
                     r[2].ud[0] = sx(0x1da6a24 + r[5].uw[0]);
-                    word(call, r[2].uw[0]) = 0xffffffff;
+                    DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0]) = 0xffffffff;
                 }
             }
             r[4].ud[0] = sx(r[4].uw[0] + 1);
@@ -4329,7 +4329,7 @@ namespace dc::game
                 }
                 r[2].ud[0] = sx(((world().menuUserStatus + 0x504) + 0x7ff8) + (r[17].uw[0] << 5));
                 r[16].ud[0] = sx(r[2].uw[0] + 0x500);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x500)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[2].uw[0] + 0x500)));
                 r[2].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
@@ -4337,7 +4337,7 @@ namespace dc::game
                     r[2].ud[0] = 0x5a;
                     if (r[3].ud[0] == r[2].ud[0])
                     {
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x2)));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, weaponId, call.ram, r[16].uw[0] + 0x2)));
                         if (call.callGuest(8, 0x22a840, 0x205668)) // GetWeaponMsgNo2
                             return;
                     L205668:
@@ -5173,10 +5173,10 @@ namespace dc::game
                 r[5].ud[0] = sx(r[4].uw[0] << 2);
                 r[2].ud[0] = 0x1da0000;
                 r[2].ud[0] = sx(0x1da2270u + r[5].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]) = r[3].uw[0];
                 r[2].ud[0] = 0x1da0000;
                 r[2].ud[0] = sx(0x1da2298u + r[5].uw[0]);
-                word(call, r[2].uw[0]) = 0;
+                DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0;
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L206160:
                 r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
@@ -6855,7 +6855,7 @@ namespace dc::game
             r[3].ud[0] = sx((world().menuUserStatus + 0x504) + 0x7ff8);
             r[2].ud[0] = sx(r[3].uw[0] + (r[20].uw[0] << 5));
             r[17].ud[0] = sx(r[2].uw[0] + 0x500);
-            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x500)));
+            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[2].uw[0] + 0x500)));
             r[4] = r[17];
             r[2].ud[0] = 0x1da0000;
             r[5].ud[0] = 0x1d9ed4c;

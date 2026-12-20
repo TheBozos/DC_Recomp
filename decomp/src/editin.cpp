@@ -806,7 +806,7 @@ namespace dc::game
             r[3].ud[0] = sx((r[4].uw[0] << 5) + r[4].uw[0]);
             r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
             r[2].ud[0] = sx(0x1d27004 + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_MEMBER(CNPCharacter, shown, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         }
         w.interiorEvent = static_cast<int32_t>(r[17].uw[0]);
@@ -3143,14 +3143,14 @@ namespace dc::game
                             r[4].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
                             r[2].ud[0] = 0x1d20000;
                             r[3].ud[0] = sx(0x1d267f8u + r[4].uw[0]);
-                            word(call, r[3].uw[0]) = word(call, r[3].uw[0]);
+                            DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]) = DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]);
                             r[2].ud[0] = 0x1d20000;
                             r[2].ud[0] = sx(0x1d267f4u + r[4].uw[0]);
-                            word(call, r[2].uw[0]) = 1;
+                            DC_MEMBER(CNPCharacter, motionFlags, call.ram, r[2].uw[0]) = 1;
                             r[3].ud[0] = 0xffffffffbf800000ull;
                             r[2].ud[0] = 0x1d20000;
                             r[2].ud[0] = sx(0x1d267f0u + r[4].uw[0]);
-                            word(call, r[2].uw[0]) = r[3].uw[0];
+                            DC_MEMBER(CNPCharacter, motionOverride, call.ram, r[2].uw[0]) = r[3].uw[0];
                             r[2].ud[0] = 0x1d20000;
                             r[2].ud[0] = 0x1d25b90;
                             r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
@@ -3203,14 +3203,14 @@ namespace dc::game
                                 r[4].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
                                 r[2].ud[0] = 0x1d20000;
                                 r[3].ud[0] = sx(0x1d267f8u + r[4].uw[0]);
-                                word(call, r[3].uw[0]) = word(call, r[3].uw[0]);
+                                DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]) = DC_MEMBER(CNPCharacter, motionNo, call.ram, r[3].uw[0]);
                                 r[2].ud[0] = 0x1d20000;
                                 r[2].ud[0] = sx(0x1d267f4u + r[4].uw[0]);
-                                word(call, r[2].uw[0]) = 0;
+                                DC_MEMBER(CNPCharacter, motionFlags, call.ram, r[2].uw[0]) = 0;
                                 r[3].ud[0] = 0xffffffffbf800000ull;
                                 r[2].ud[0] = 0x1d20000;
                                 r[2].ud[0] = sx(0x1d267f0u + r[4].uw[0]);
-                                word(call, r[2].uw[0]) = r[3].uw[0];
+                                DC_MEMBER(CNPCharacter, motionOverride, call.ram, r[2].uw[0]) = r[3].uw[0];
                                 r[2].ud[0] = 0x1d20000;
                                 r[2].ud[0] = 0x1d25b90;
                                 r[17].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);

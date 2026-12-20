@@ -141,7 +141,7 @@ namespace dc::game
             word(call, 0x1da69b0 + r[5].uw[0]) = 0x3e7;
             r[3].ud[0] = sx(0xffffffffu);
             r[2].ud[0] = sx(0x1da69d8 + r[5].uw[0]);
-            word(call, r[2].uw[0]) = 0xffffffff;
+            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0xffffffff;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         slotTest:
             r[2].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 10 ? 1 : 0;
@@ -299,7 +299,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[18].uw[0] << 2);
             r[2].ud[0] = 0x1da0000;
             r[2].ud[0] = sx(0x1da69b0u + r[3].uw[0]);
-            return word(call, r[2].uw[0]);
+            return DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]);
         };
         switch (call.from)
         {

@@ -841,7 +841,10 @@ goto L;`) keeps what they and the path falling into it all agree on; one a jump 
 every type (a resume label, named only by the resume dispatch, `switch (call.from)`, follows its call and keeps the
 saved registers'), a call the registers it doesn't keep. A path ends at a `goto`, `return`, `break` or `continue`:
 after a block that ends so, the state from before it. A lambda's body (a hand-written routine's) is walked on its own,
-and a call to it writes what its body writes. An address an access forms itself (`half(call, ((DC_FIELD(ClsMes,
+and a call to it writes what its body writes. A routine memflow's RETURNS lists (CDungeonEventMan::SearchSlot: a
+free CDungeonEvent or 0) leaves its type in v0. A world pointer field ptrs.json types counts as a typed term in a
+sum (`(r[17].uw[0] << 2) + world().dunStatus`). An index of several values (a row and a column: dungeon x 25 + floor)
+reaches the array the access lands in whose element size divides every term. An address an access forms itself (`half(call, ((DC_FIELD(ClsMes,
 winTblCount, ...) << 3) + r[4].uw[0]) + 0xc4)`) is named like a register's, the expression kept as it is. A fixed
 array's element is reached by its address plus index terms adding up to a multiple of its element's size, any size
 (the random map's 0x4C-byte cells); in the overlays' shared range, only an object the routine's module already uses

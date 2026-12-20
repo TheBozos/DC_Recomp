@@ -13,6 +13,7 @@
   "CCloth.anchorFrame": "CFrame",
   "CCloth.bounds": "CBound",
   "CCloth.wind": "CWind",
+  "CDungeonEventData.event": "CDungeonEvent",
   "CDungeonParts.extraFrame": "CFrame",
   "CDungeonParts.mainFrame": "CFrame",
   "CEditArea.gridFrame": "CFrame",

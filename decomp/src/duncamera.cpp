@@ -256,7 +256,7 @@ namespace dc::game
         L1dbeb78:
             word(call, call.sp() + 0xf8) = f[5];
             r[1].ud[0] = sx(world().nowDngMap + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+            r[3].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
             r[2].ud[0] = 1;
             if (r[3].ud[0] != r[2].ud[0])
             {
@@ -360,7 +360,7 @@ namespace dc::game
                         r[2].ud[0] = sx(world().nowDngMap);
                         r[4].ud[0] = sx((r[17].uw[0] + (((r[20].uw[0] << 2) + r[20].uw[0]) << 2)) << 4);
                         r[1].ud[0] = sx((r[4].uw[0] + r[2].uw[0]) + 0x10000u);
-                        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                        r[5].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                         r[3].ud[0] = sx(0xffffffff);
                         if (r[5].ud[0] == r[3].ud[0])
                         {
@@ -375,7 +375,7 @@ namespace dc::game
                         r[3].ud[0] = sx((r[4].uw[0] + 0x1c58) + 0x7ff8);
                         if (r[16].ud[0] != 0)
                         {
-                            f[1] = word(call, r[3].uw[0] + 0x8);
+                            f[1] = DC_MEMBER(DngCell, word08, call.ram, r[3].uw[0] + 0x8);
                             r[3].ud[0] = 0x43700000;
                             f[0] = r[3].uw[0];
                             {
@@ -385,7 +385,7 @@ namespace dc::game
                                     goto L1dbeeac;
                             }
                             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x63ac));
+                            r[4].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac));
                             r[3].ud[0] = sx(0xffffffff);
                             if (r[5].ud[0] == r[3].ud[0])
                             {
@@ -1061,7 +1061,7 @@ namespace dc::game
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
                 r[5].ud[0] = sx(call.sp() + 0x430);
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
+                r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x1dbf7a4))
                     return;
             L1dbf7a4:

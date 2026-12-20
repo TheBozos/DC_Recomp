@@ -513,7 +513,7 @@ namespace dc::game
             L1af414:
                 r[4].ud[0] = sx(world().nowDngMap);
                 r[1].ud[0] = sx((((r[18].uw[0] + (((r[17].uw[0] << 2) + r[17].uw[0]) << 2)) << 4) + r[4].uw[0]) + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -917,8 +917,8 @@ namespace dc::game
                 r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) | r[4].ud[0];
                 DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8) = r[2].uw[0];
                 r[5].ud[0] = sx(r[7].uw[0] + world().dunStatus);
-                r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x42c8)) & sx(0xffffffa7);
-                word(call, r[5].uw[0] + 0x42c8) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) & sx(0xffffffa7);
+                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8) = r[2].uw[0];
                 r[2].ud[0] = sx((r[3].uw[0] << 1) + world().dunStatus);
                 half(call, r[2].uw[0] + 0x42e0) = static_cast<uint16_t>(0x12c);
                 r[4].ud[0] = 0x6b;
@@ -952,9 +952,9 @@ namespace dc::game
                 r[2].ud[0] = sx(word(call, r[5].uw[0])) | r[4].ud[0];
                 word(call, r[5].uw[0]) = r[2].uw[0];
                 r[4].ud[0] = sx(r[7].uw[0] + world().dunStatus);
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x42c8));
+                r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0] + 0x42c8));
                 r[2].ud[0] = r[3].ud[0] & sx(0xffffffbf);
-                word(call, r[4].uw[0] + 0x42c8) = r[2].uw[0];
+                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0] + 0x42c8) = r[2].uw[0];
                 r[4].ud[0] = 0x6b;
                 r[5].ud[0] = sx(0xffffffff);
                 r[6] = {};
@@ -2436,7 +2436,7 @@ namespace dc::game
         r[17] = r[2];
         r[4].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = sx((((r[16].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2)) << 4) + r[4].uw[0]) + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+        r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] == r[2].ud[0])
         {

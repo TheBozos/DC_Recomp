@@ -17,6 +17,9 @@ In each routine a register's type is what the text makes certain, read from the 
   to a multiple of any size: `sx(0x1d56de8u + r[16].uw[0])`, r16 = i x 0x4c): an element, at the same offset inside
   it. In the overlays' shared range only an object the routine's module uses, or whose constant says `in the title
   overlay` (`dun`, `title`).
+- a typed register (or a world pointer field ptrs types) plus index terms of several values (a row and a column): an
+  element of the array of its type the access lands in, whose element size divides every term.
+- what a routine RETURNS lists returns (CDungeonEventMan::SearchSlot: a CDungeonEvent or 0), in v0 after the call.
 Anything else written to a register forgets its type; so does a label a jump from below reaches (a loop's: another
 path joins there; a label only jumps from above reach keeps what they and the path falling in agree on) and,
 for a register calls don't keep (all but s0-s8), a call (a resume label, which only the resume dispatch names, follows
@@ -31,6 +34,7 @@ doesn't make certain stays as it was.
 """
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -616,6 +620,9 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             stride = {r: v for r, v in stride.items() if r in memview.CALLEE_SAVED}
             mults = {r: v for r, v in mults.items() if r in memview.CALLEE_SAVED}
             kvals = {r: v for r, v in kvals.items() if r in memview.CALLEE_SAVED}
+            g_ = re.search(r'callGuest\(\d+, (0x[0-9a-f]+),', code)
+            if g_ and int(g_.group(1), 16) in RETURNS_AT and RETURNS_AT[int(g_.group(1), 16)] in types:
+                typed[2] = (RETURNS_AT[int(g_.group(1), 16)], 0)
             if taken:
                 slots = {}
 
@@ -636,7 +643,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 levels = sorted(stride[r], reverse=True)
                 for i_, s_ in enumerate(levels):
                     el = [(st, es, n_, E, nm) for st, es, n_, E, nm in inner.get(T, ())
-                          if es == s_ and st <= at < st + es * n_]
+                          if (es == s_ or (s_ < 0 and -s_ % es == 0)) and st <= at < st + es * n_]
                     if len(el) != 1:
                         counts['raw'] += 1
                         return m.group(0)
@@ -797,13 +804,15 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     for x_ in [x_ for x_ in regs if x_ in kvals]:
                         x += regs.pop(x_) * kvals[x_]
                     parts = {x_: scaled(x_) for x_ in regs}
-                    if regs and not any(x_ in typed for x_ in regs) and len({o_ for _, o_ in parts.values()}) == 1:
-                        kk = sum(regs[x_] * parts[x_][0] for x_ in regs)
+                    if regs and not any(x_ in typed for x_ in regs):
+                        # (each index term a multiple of the size: element-aligned, one index or a row and a column)
+                        ms = [regs[x_] * parts[x_][0] for x_ in regs]
+                        kk = sum(ms) if len({o_ for _, o_ in parts.values()}) == 1 else min(abs(m_) for m_ in ms)
                         hits = [(base, cnt, size, T, a_) for base, cnt, size, T, a_ in objects
                                 if cnt > 1 and base <= x < base + size]
                         if OVERLAY[0] <= x < OVERLAY[1]:
                             hits = [h for h in hits if module in used.get(h[4], ())]
-                        if len(hits) == 1 and kk > 0 and kk % hits[0][2] == 0:
+                        if len(hits) == 1 and kk > 0 and all(m_ % hits[0][2] == 0 for m_ in ms + [kk]):
                             base, cnt, size, T, _ = hits[0]
                             new = (T, x - base)
                             if size & (size - 1) == 0:
@@ -863,20 +872,48 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         newmult = (kvals[p_] * scaled(q_)[0], scaled(q_)[1])
                         break
             elif new is None:
-                lin = linear(src)
+                # a world pointer field (ptrs) in the sum is a typed term, as a register would be
+                typed_, src_ = typed, src
+                for j_, fm in enumerate(re.finditer(r'\b(?:world\(\)|w)\.(\w+)\b', src)):
+                    if fm.group(1) in ptrs:
+                        typed_ = typed_ if typed_ is not typed else dict(typed)
+                        typed_[100 + j_] = (ptrs[fm.group(1)], 0)
+                        src_ = src_.replace(fm.group(0), f'r[{100 + j_}].uw[0]', 1)
+                lin = linear(src_)
                 if lin:
                     regs, c0 = lin
                     # a register holding a known constant (and no type) is that constant
-                    for x in [x for x in regs if x in kvals and x not in typed]:
+                    for x in [x for x in regs if x in kvals and x not in typed_]:
                         c0 += regs.pop(x) * kvals[x]
-                    t_ = [x for x in regs if x in typed]
-                    idx = [x for x in regs if x not in typed]
+                    t_ = [x for x in regs if x in typed_]
+                    idx = [x for x in regs if x not in typed_]
                     origins = {scaled(x)[1] for x in idx}
                     kk = sum(regs[x] * scaled(x)[0] for x in idx)
                     if not t_ and idx and len(origins) == 1 and c0 == 0 and kk > 1:
                         newmult = (kk, origins.pop())
+                    elif not t_ and len(idx) > 1 and c0 == 0 and math.gcd(*(regs[x] * scaled(x)[0] for x in idx)) > 1:
+                        # index terms of several values (a row and a column): a multiple of their multipliers' gcd, an
+                        # index of its own (its origin this line)
+                        newmult = (math.gcd(*(regs[x] * scaled(x)[0] for x in idx)), ('mix', k))
+                    elif not t_ and idx and c0 >= 0x100000 and kk > 1:
+                        # a fixed object's array member: its address plus an index times its elements' size (or index
+                        # terms each a multiple of it: a row and a column)
+                        hits = [(base, size, T, a_) for base, count, size, T, a_ in objects
+                                if base <= c0 < base + count * size]
+                        if OVERLAY[0] <= c0 < OVERLAY[1]:
+                            hits = [h for h in hits if module in used.get(h[3], ())]
+                        if len(hits) == 1:
+                            base, size, T, _ = hits[0]
+                            off = (c0 - base) % size
+                            ms = [regs[x] * scaled(x)[0] for x in idx]
+                            one = len(origins) == 1
+                            for st, es, n_, _, _ in inner.get(T, ()):
+                                if st <= off < st + es * n_ and ((one and es == kk) or
+                                                                 (not one and all(m_ % es == 0 for m_ in ms))):
+                                    new, newstride = (T, off), (es,)
+                                    break
                     elif len(t_) == 1 and regs[t_[0]] == 1 and idx and len(origins) == 1 and kk > 0:
-                        T, off = typed[t_[0]]
+                        T, off = typed_[t_[0]]
                         if t_[0] in stride:
                             if fits(T, stride[t_[0]] + (kk,)):
                                 new, newstride = (T, off + c0), stride[t_[0]] + (kk,)
@@ -886,13 +923,26 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                             # whole objects further on: an array of T, another of its elements
                             new = (T, off + c0)
                     elif len(t_) == 1 and regs[t_[0]] == 1 and not idx and t_[0] in stride:
-                        T, off = typed[t_[0]]
+                        T, off = typed_[t_[0]]
                         new, newstride = (T, off + c0), stride[t_[0]]
                     elif len(t_) == 1 and regs[t_[0]] == 1 and not idx:
-                        # a typed register plus a constant another register held: the same object further on
-                        T, off = typed[t_[0]]
-                        if types[T][0] and 0 <= off + c0 < types[T][0]:
+                        # a typed_ register plus a constant another register held: the same object further on
+                        T, off = typed_[t_[0]]
+                        if types[T][0] and (0 <= off + c0 < types[T][0] or
+                                            (src.endswith('u)') and 0 <= off + c0 - 0x8000 < types[T][0])):
                             new = (T, off + c0)
+                    if (new is None and len(t_) == 1 and regs[t_[0]] == 1 and idx
+                            and all(regs[x] * scaled(x)[0] > 0 for x in idx)):
+                        # a typed_ register plus index terms no one array takes whole (a row and a column: dungeon x
+                        # 25 + floor; a row of 200 bytes): an element of the array of its type the access lands in,
+                        # whose element size divides every term (their gcd g, kept as the stride -g); one indexed so
+                        # already takes the terms into g
+                        T, off = typed_[t_[0]]
+                        g = math.gcd(*[regs[x] * scaled(x)[0] for x in idx])
+                        if t_[0] in stride and len(stride[t_[0]]) == 1 and stride[t_[0]][0] < 0:
+                            new, newstride = (T, off + c0), (-math.gcd(g, -stride[t_[0]][0]),)
+                        elif t_[0] not in stride and any(g % es == 0 for _, es, _, _, _ in inner.get(T, ())):
+                            new, newstride = (T, off + c0), (-g,)
             if new is None and k in byuse:
                 new = (byuse[k], 0)
             if new is not None and braceless(body, k):
@@ -989,6 +1039,17 @@ def routine_names():
     return names
 
 
+# what a routine returns in v0 (r2), by its mangled name, when the text shows it (a pointer into its object, or 0)
+RETURNS = {
+    'SearchSlot__16CDungeonEventManFv': 'CDungeonEvent',  # a free event (this + i x 0x40), else 0
+    'SearchPartsID__16CDungeonEventManFii': 'CDungeonEvent',  # the event of that part, else 0
+    'SearchDataSlot__16CDungeonEventManFv': 'CDungeonEventData',  # a free slot (this + 0x1000 + i x 0x40), else 0
+    'SearchDataSlotPos__16CDungeonEventManFPf': 'CDungeonEventData',  # the slot within reach, else 0
+}
+# the same by address (main fills it from the routines' names)
+RETURNS_AT = {}
+
+
 def call_args(code, names, kconst):
     """The classes a call on this line takes in its registers ({4: 'CFrame', 5: 'CTexture'}), from its target's
     mangled name; None for no call, or one to an address the text doesn't give."""
@@ -1069,6 +1130,7 @@ def infer(out):
     text = open(memview.RECORDS, encoding='utf-8').read()
     acc = {a: t for t, a in re.findall(r'inline (\w+?)(?:Fields)? &?(\w+)\(uint8_t \*ram', text)}
     names = routine_names()
+    RETURNS_AT.update({a: RETURNS[n_] for a, n_ in names.items() if n_ in RETURNS})
     files = sorted(glob.glob(os.path.join(memview.SRC, '*.cpp')))
     evidence = {}
     for fn in files:
@@ -1149,6 +1211,7 @@ def main(args):
             used.setdefault(a_, set()).add(mod_)
     counts = {'field': 0, 'cast': 0, 'raw': 0}
     names = routine_names()
+    RETURNS_AT.update({a: RETURNS[n_] for a, n_ in names.items() if n_ in RETURNS})
     changed = {}
     for fn in sorted(glob.glob(os.path.join(memview.SRC, '*.cpp'))):
         src = open(fn, encoding='utf-8').read()

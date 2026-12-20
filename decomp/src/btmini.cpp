@@ -3733,10 +3733,10 @@ namespace dc::game
                 {
                     r[3].ud[0] = sx((r[17].uw[0] << 2) + world().dunStatus);
                     r[4].ud[0] = sx(r[3].uw[0] + 0x42c8);
-                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8)) & 0x40;
+                    r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) & 0x40;
                     if (r[3].ud[0] != 0)
                     {
-                        word(call, r[4].uw[0]) = 0;
+                        DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0]) = 0;
                     }
                 }
                 r[3].ud[0] = sx(word(call, r[16].uw[0])) & 0x8000;
@@ -3744,10 +3744,10 @@ namespace dc::game
                 {
                     r[3].ud[0] = sx((r[17].uw[0] << 2) + world().dunStatus);
                     r[4].ud[0] = sx(r[3].uw[0] + 0x42c8);
-                    r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8)) & 0x10;
+                    r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) & 0x10;
                     if (r[3].ud[0] != 0)
                     {
-                        word(call, r[4].uw[0]) = 0;
+                        DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0]) = 0;
                     }
                 }
                 r[4].ud[0] = sx(word(call, r[16].uw[0]));
@@ -3757,14 +3757,14 @@ namespace dc::game
                 {
                     r[3].ud[0] = sx((r[17].uw[0] << 2) + world().dunStatus);
                     r[5].ud[0] = sx(r[3].uw[0] + 0x42c8);
-                    r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8));
+                    r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
                     if (r[4].ud[0] != 0)
                         goto L1d590c;
                     r[3].ud[0] = 8;
                     if (r[4].ud[0] != r[3].ud[0])
                     {
                     L1d590c:
-                        word(call, r[5].uw[0]) = 0;
+                        DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0]) = 0;
                     }
                 }
             }

@@ -1165,15 +1165,15 @@ namespace dc::game
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0x82d0;
             r[3].ud[0] = sx((world().editMapList + r[6].uw[0]) + r[1].uw[0]);
-            f[1] = word(call, r[3].uw[0] + 0x10);
-            f[0] = word(call, r[3].uw[0]);
+            f[1] = DC_MEMBER(EditAreaRect, min.x, call.ram, r[3].uw[0] + 0x10);
+            f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[3].uw[0]);
             {
                 const bool c = bozo::ps2f::eq(f[0], f[1]);
                 call.leaveCondition(c);
                 if (c)
                     goto L189a8c;
             }
-            f[0] = word(call, r[3].uw[0] + 0x8);
+            f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[3].uw[0] + 0x8);
             {
                 const bool c = bozo::ps2f::eq(f[0], f[1]);
                 call.leaveCondition(c);
@@ -1205,7 +1205,7 @@ namespace dc::game
                 r[1].ud[0] = r[1].ud[0] | 0x82d0;
                 r[3].ud[0] = sx((world().editMapList + r[6].uw[0]) + r[1].uw[0]);
                 f[1] = word(call, r[17].uw[0]);
-                f[0] = word(call, r[3].uw[0]);
+                f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[3].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);
@@ -1213,28 +1213,28 @@ namespace dc::game
                         goto L189b44;
                 }
                 f[2] = word(call, r[17].uw[0] + 0x8);
-                f[0] = word(call, r[3].uw[0] + 0x8);
+                f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[3].uw[0] + 0x8);
                 {
                     const bool c = bozo::ps2f::le(f[2], f[0]);
                     call.leaveCondition(c);
                     if (!c)
                         goto L189b44;
                 }
-                f[0] = word(call, r[3].uw[0] + 0x10);
+                f[0] = DC_MEMBER(EditAreaRect, min.x, call.ram, r[3].uw[0] + 0x10);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L189b44;
                 }
-                f[0] = word(call, r[3].uw[0] + 0x18);
+                f[0] = DC_MEMBER(EditAreaRect, min.z, call.ram, r[3].uw[0] + 0x18);
                 {
                     const bool c = bozo::ps2f::lt(f[2], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L189b44;
                 }
-                f[12] = word(call, r[3].uw[0] + 0x14);
+                f[12] = DC_MEMBER(EditAreaRect, min.y, call.ram, r[3].uw[0] + 0x14);
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[12]);
@@ -1312,15 +1312,15 @@ namespace dc::game
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0x82d0;
             r[3].ud[0] = sx((world().editMapList + r[4].uw[0]) + r[1].uw[0]);
-            f[1] = word(call, r[3].uw[0] + 0x10);
-            f[0] = word(call, r[3].uw[0]);
+            f[1] = DC_MEMBER(EditAreaRect, min.x, call.ram, r[3].uw[0] + 0x10);
+            f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[3].uw[0]);
             {
                 const bool c = bozo::ps2f::eq(f[0], f[1]);
                 call.leaveCondition(c);
                 if (c)
                     goto L189c2c;
             }
-            f[0] = word(call, r[3].uw[0] + 0x8);
+            f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[3].uw[0] + 0x8);
             {
                 const bool c = bozo::ps2f::eq(f[0], f[1]);
                 call.leaveCondition(c);
@@ -1352,7 +1352,7 @@ namespace dc::game
                 r[1].ud[0] = r[1].ud[0] | 0x82d0;
                 r[2].ud[0] = sx((world().editMapList + r[3].uw[0]) + r[1].uw[0]);
                 f[1] = word(call, r[19].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[2].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);
@@ -1360,21 +1360,21 @@ namespace dc::game
                         goto L189cd4;
                 }
                 f[2] = word(call, r[19].uw[0] + 0x8);
-                f[0] = word(call, r[2].uw[0] + 0x8);
+                f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[2].uw[0] + 0x8);
                 {
                     const bool c = bozo::ps2f::le(f[2], f[0]);
                     call.leaveCondition(c);
                     if (!c)
                         goto L189cd4;
                 }
-                f[0] = word(call, r[2].uw[0] + 0x10);
+                f[0] = DC_MEMBER(EditAreaRect, min.x, call.ram, r[2].uw[0] + 0x10);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L189cd4;
                 }
-                f[0] = word(call, r[2].uw[0] + 0x18);
+                f[0] = DC_MEMBER(EditAreaRect, min.z, call.ram, r[2].uw[0] + 0x18);
                 {
                     const bool c = bozo::ps2f::lt(f[2], f[0]);
                     call.leaveCondition(c);
@@ -1410,7 +1410,7 @@ namespace dc::game
                 r[1].ud[0] = r[1].ud[0] | 0x82d0;
                 r[20].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
                 f[1] = word(call, call.sp() + 0x70);
-                f[0] = word(call, r[20].uw[0]);
+                f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[20].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);
@@ -1418,21 +1418,21 @@ namespace dc::game
                         goto L189de8;
                 }
                 f[2] = word(call, call.sp() + 0x78);
-                f[0] = word(call, r[20].uw[0] + 0x8);
+                f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[20].uw[0] + 0x8);
                 {
                     const bool c = bozo::ps2f::le(f[2], f[0]);
                     call.leaveCondition(c);
                     if (!c)
                         goto L189de8;
                 }
-                f[0] = word(call, r[20].uw[0] + 0x10);
+                f[0] = DC_MEMBER(EditAreaRect, min.x, call.ram, r[20].uw[0] + 0x10);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L189de8;
                 }
-                f[0] = word(call, r[20].uw[0] + 0x18);
+                f[0] = DC_MEMBER(EditAreaRect, min.z, call.ram, r[20].uw[0] + 0x18);
                 {
                     const bool c = bozo::ps2f::lt(f[2], f[0]);
                     call.leaveCondition(c);

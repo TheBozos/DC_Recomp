@@ -1029,7 +1029,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1bd0a4:
         r[1].ud[0] = sx(world().dunStatus + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+        r[3].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -1142,7 +1142,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;
         r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x1e6264))
             return;
     L1e6264:
@@ -1639,7 +1639,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = 0x1330;
         r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[3].uw[0]);
         r[4].ud[0] = sx(((w.nowDngMap + r[4].uw[0]) + 0x3df8) + 0x7ff8);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xbc));
+        r[3].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[4].uw[0] + 0xbc));
         if (r[3].ud[0] != 0)
         {
             word(call, r[2].uw[0] + 0x4) = r[4].uw[0];
@@ -2024,7 +2024,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
         call.open(0x10, saves);
         r[1].ud[0] = sx(w.nowDngMap + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4214));
+        r[3].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {

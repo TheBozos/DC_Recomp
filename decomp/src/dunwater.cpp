@@ -142,7 +142,7 @@ namespace dc::game
             {
             cell:
                 r[1].ud[0] = sx((((r[16].uw[0] + (((r[17].uw[0] << 2) + r[17].uw[0]) << 2)) << 4) + r[21].uw[0]) + 0x10000);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x63b0));
+                r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -478,12 +478,12 @@ namespace dc::game
                                 r[23].ud[0] = sx((r[17].uw[0] + (((r[18].uw[0] << 2) + r[18].uw[0]) << 2)) << 4);
                                 r[4].ud[0] = sx(r[23].uw[0] + r[21].uw[0]);
                                 r[22].ud[0] = sx((r[4].uw[0] + 0x1c58) + 0x7ff8);
-                                r[3].ud[0] = sx(word(call, r[22].uw[0]));
+                                r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
                                 r[2].ud[0] = sx(0xffffffff);
                                 if (r[3].ud[0] != r[2].ud[0])
                                 {
                                     r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                                    f[2] = word(call, r[1].uw[0] - 0x63a8);
+                                    f[2] = DC_MEMBER(DngCell, word08, call.ram, r[1].uw[0] - 0x63a8);
                                     f[1] = bozo::fadd(call.ctx, 0x40400000u, DC_FIELD(DngMap, viewLevel, call.ram, r[21].uw[0]));
                                     r[2].ud[0] = 0x43200000;
                                     f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
@@ -507,7 +507,7 @@ namespace dc::game
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[4].uw[0]) + 0x80)));
                                         word(call, call.sp() + 0xc0) = r[2].uw[0];
                                         r[1].ud[0] = sx((r[23].uw[0] + r[21].uw[0]) + 0x10000u);
-                                        r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x63ac));
+                                        r[4].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac));
                                         r[3].ud[0] = sx(4u - r[4].uw[0]);
                                         r[3].ud[0] = sx((r[3].uw[0] << 4) - r[3].uw[0]);
                                         f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), bozo::ps2f::fromInt(((r[3].uw[0] << 2) - r[3].uw[0]) << 1));
@@ -601,7 +601,7 @@ namespace dc::game
                                     L1c44e0:
                                         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                                     L1c44e4:
-                                        r[3].ud[0] = sx(word(call, r[22].uw[0]));
+                                        r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
                                         r[2].ud[0] = sx(r[21].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
                                         r[4].ud[0] = sx(r[2].uw[0] + 0x490);
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[2].uw[0] + 0x4a2)));
@@ -755,12 +755,12 @@ namespace dc::game
                                 r[21].ud[0] = sx((r[18].uw[0] + (((r[19].uw[0] << 2) + r[19].uw[0]) << 2)) << 4);
                                 r[5].ud[0] = sx(r[21].uw[0] + r[16].uw[0]);
                                 r[22].ud[0] = sx((r[5].uw[0] + 0x1c58) + 0x7ff8);
-                                r[4].ud[0] = sx(word(call, r[22].uw[0]));
+                                r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
                                 r[3].ud[0] = sx(0xffffffff);
                                 if (r[4].ud[0] != r[3].ud[0])
                                 {
                                     r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                                    f[1] = word(call, r[1].uw[0] - 0x63a8);
+                                    f[1] = DC_MEMBER(DngCell, word08, call.ram, r[1].uw[0] - 0x63a8);
                                     r[3].ud[0] = 0x43700000;
                                     f[0] = r[3].uw[0];
                                     {
@@ -770,7 +770,7 @@ namespace dc::game
                                             goto L1c48c8;
                                     }
                                     r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                                    r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x63a4));
+                                    r[4].ud[0] = sx(DC_MEMBER(DngCell, word0C, call.ram, r[1].uw[0] - 0x63a4));
                                     r[3].ud[0] = 1;
                                     if (r[4].ud[0] == r[3].ud[0])
                                     {
@@ -784,7 +784,7 @@ namespace dc::game
                                             f[21] = word(call, r[2].uw[0] + 0x24);
                                             f[22] = word(call, r[2].uw[0] + 0x28);
                                             r[1].ud[0] = sx((r[21].uw[0] + r[16].uw[0]) + 0x10000u);
-                                            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x63ac));
+                                            r[4].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac));
                                             r[3].ud[0] = sx(4u - r[4].uw[0]);
                                             r[3].ud[0] = sx((r[3].uw[0] << 4) - r[3].uw[0]);
                                             f[0] = gpWord(call, -0x7f50);
@@ -841,7 +841,7 @@ namespace dc::game
                                         L1c4894:
                                             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                                         L1c4898:
-                                            r[4].ud[0] = sx(word(call, r[22].uw[0]));
+                                            r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
                                             r[3].ud[0] = sx(r[16].uw[0] + (((((r[4].uw[0] << 3) - r[4].uw[0]) << 2) + r[4].uw[0]) << 4));
                                             r[4].ud[0] = sx(r[3].uw[0] + 0x490);
                                             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[3].uw[0] + 0x4a2)));

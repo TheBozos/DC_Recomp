@@ -2162,7 +2162,7 @@ namespace dc::decomp
         uint32_t stepMotion; // + 0x304: the motion number the motion block is stepping (0 at set-up; 1 on the opening's second model)
         uint32_t lastMotion; // + 0x308: the motion number last stepped (a change from stepMotion restarts the motion)
         uint32_t word30C; // + 0x30C: the motion block's word at +0x2C; used by no title routine (only a stack local of TitleInit has this offset)
-        uint8_t gap310[0x4];
+        uint32_t motionCamera; // + 0x310: the camera its motion moves (CCamera *; the motion state at + 0x2F0's camera, MotionState + 0x20: the opening's camera rigs point it at OP_MainCamera)
         uint32_t frameHeld; // + 0x314: 1 while motionDrive holds the main character's named frame (target set, no weapon flag), else 0
         uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
         uint8_t gap31C[0x14];
@@ -2219,6 +2219,7 @@ namespace dc::decomp
         uint8_t gap1068[0x148];
     };
     static_assert(sizeof(CCharacter) == 0x11B0);
+    static_assert(offsetof(CCharacter, motionCamera) == 0x310);
     static_assert(offsetof(CCharacter, posX) == 0x10);
     static_assert(offsetof(CCharacter, posY) == 0x14);
     static_assert(offsetof(CCharacter, posZ) == 0x18);
@@ -2302,6 +2303,12 @@ namespace dc::decomp
     // the title overlay's characters (Chara, 23 of them: the opening's cast)
     constexpr uint32_t kOpChara = 0x1DEFEE0; // 23 of them
     inline CCharacter &opChara(uint8_t *ram, uint32_t i) { return *Ptr<CCharacter>{ram, kOpChara + i * 0x11B0}; }
+    // the opening's camera rigs (opening.cpp's Cam: a model whose frames carry the camera, one per dancer scene)
+    constexpr uint32_t kOpCam = 0x1E098D0; // 3 of them, in the title overlay
+    inline CCharacter &opCam(uint8_t *ram, uint32_t i) { return *Ptr<CCharacter>{ram, kOpCam + i * 0x11B0}; }
+    // the title scenes' camera rigs (titlescenea.cpp's Cam: one per scene slot, world().titleSceneSlot)
+    constexpr uint32_t kTitleCam = 0x1E4C3F0; // 4 of them, in the title overlay
+    inline CCharacter &titleCam(uint8_t *ram, uint32_t i) { return *Ptr<CCharacter>{ram, kTitleCam + i * 0x11B0}; }
     // the title screen's logo
     constexpr uint32_t kTitleLogo = 0x1E52D90;
     inline CCharacter &titleLogo(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTitleLogo}; }
@@ -3014,6 +3021,39 @@ namespace dc::decomp
     constexpr uint32_t kOpArgValBuff = 0x1E12440; // 128 of them, in the title overlay
     inline OpDefEntry &opArgValBuff(uint8_t *ram, uint32_t i) { return *Ptr<OpDefEntry>{ram, kOpArgValBuff + i * 0x100}; }
     // </view OpDefEntry>
+
+    // <view ScanRoomInfoWork>
+    // CDungeonMap::GetRoomLinkInfo's scan grid (scanRoomInfoWork, 16 x 16 words, row-major; src/dunmap.cpp).
+    struct ScanRoomInfoWork
+    {
+        uint32_t cells[256]; // + 0x00: the cells' marks: -1 from the start of GetRoomLinkInfo; 9 at the cell it picks (whose build cell's flags get 0x400), 0 and 1 at the neighbours it pairs
+    };
+    static_assert(sizeof(ScanRoomInfoWork) == 0x400);
+    static_assert(offsetof(ScanRoomInfoWork, cells) == 0x0);
+    constexpr uint32_t kScanRoomInfoWork = 0x1D569A0;
+    inline ScanRoomInfoWork &scanRoomInfoWork(uint8_t *ram) { return *Ptr<ScanRoomInfoWork>{ram, kScanRoomInfoWork}; }
+    // </view ScanRoomInfoWork>
+
+    // <view SysCharaSlot>
+    // A place on the main menu's character ring (SysChara, 12 bytes each, .data; InitMenuChara sets them, DrawCharaSelect
+    // turns them; src/mainmenu.cpp).
+    struct SysCharaSlot
+    {
+        uint8_t chara; // + 0x00: the character at this place (its index)
+        uint8_t slot; // + 0x01: its place on the ring counted from the current character's (a signed byte, wrapped into 0..count-1)
+        uint8_t gap002[0x2];
+        uint32_t x; // + 0x04: its place's x (float bits; DrawCharaSelect: the ring's radius x cos of its angle)
+        uint32_t y; // + 0x08: its place's y (float bits; the radius x sin)
+    };
+    static_assert(sizeof(SysCharaSlot) == 0xC);
+    static_assert(offsetof(SysCharaSlot, chara) == 0x0);
+    static_assert(offsetof(SysCharaSlot, slot) == 0x1);
+    static_assert(offsetof(SysCharaSlot, x) == 0x4);
+    static_assert(offsetof(SysCharaSlot, y) == 0x8);
+    // SysChara: the ring's places, one per character
+    constexpr uint32_t kSysChara = 0x292B50; // 6 of them
+    inline SysCharaSlot &sysChara(uint8_t *ram, uint32_t i) { return *Ptr<SysCharaSlot>{ram, kSysChara + i * 0xC}; }
+    // </view SysCharaSlot>
 
     // <view CDungeonParts>
     // A dungeon map part (CDungeonParts: a room or corridor piece's frames, direction, sub-parts and heal zone; 0x1D0 bytes each in the dungeon map; src/mapobject.cpp): a typed view.
@@ -7500,7 +7540,9 @@ namespace dc::decomp
         uint8_t partySize; // + 0x05: 1 at set-up; read as changeMenu.charCount
         uint16_t hpMax[6]; // + 0x06: the characters' most HP (half; from CharaStatusInit6 at set-up; MoveChara copies it into hp; the status screens show hp / hpMax)
         uint16_t hp[6]; // + 0x12: the characters' HP now (half; hpMax at set-up)
-        uint8_t gap01E[0x42A1];
+        uint8_t gap01E[0x3C7A];
+        uint16_t floorKills[700]; // + 0x3C98: the monsters killed on each floor (int16; dungeon x 100 + floor: AddKills counts one on the floor now)
+        uint8_t limitZones[175]; // + 0x4210: each floor's restriction zone (dungeon x 25 + floor; -1 none; InitResLimmitZone puts 10 or 11, half and half, on three random floors of each dungeon; SetResLimmitZone copies the floor's into limitZone, which CDngMessageMan::LimmitZone announces)
         uint8_t deepestFloors[7]; // + 0x42BF: the deepest floor reached in each dungeon (byte; -1 at set-up; SetNowFloor raises it); entry 6, the Demon Shaft's, -1 after ClearDeamonShaft
         uint8_t gap42C6[0x2];
         uint32_t statusErrors[6]; // + 0x42C8: the characters' status ailments (bits, 0 at set-up; BtStatusErrDraw and CharaStatusMsgDraw draw them, checkItemUsed checks them)
@@ -7519,12 +7561,16 @@ namespace dc::decomp
         uint16_t slotItems[3]; // + 0x4362: the pack's slots 1 to 3's items (half; -1 empty; counts at +0x4368)
         uint8_t gap4368[0x1A4];
         CharaWeapons charaWeapons[6]; // + 0x450C: the characters' weapons (selectChrUnit, ItemMenuMainKey: the character's by its index, then its equipped slot's from weaponSlots)
-        uint8_t gap84FC[0x60C];
+        AttachList attachStock[43]; // + 0x84FC: the attachments carried, not fitted (GetItem puts one got in the first slot whose item is under 81, and gives it its values: SetAttachMentValue; the item menu lists them)
+        uint8_t gap8A5C[0xAC];
         uint32_t word8B08; // + 0x8B08: set to 1 or 0 by MoveChara
         uint32_t pickUpShown; // + 0x8B0C: 1 while a treasure box's or Atla's pick-up runs (BtGetTreasureboxSmall_Init, BtGetTreasureboxBig_Init, BtAtraGetShort_Init and BtSystemScriptInit set it; their loops clear it)
         uint32_t limitZone; // + 0x8B10: the limit zone (the script's _SET_LIMMIT_ZONE and SetResLimmitZone set it, _LOAD_DUNGEON_MAP2 clears it to -1): StartQuickChange and BuildCharaSpecialParts take it when it is 0..5
     };
     static_assert(sizeof(CDngStatusData) == 0x8B14);
+    static_assert(offsetof(CDngStatusData, limitZones) == 0x4210);
+    static_assert(offsetof(CDngStatusData, attachStock) == 0x84FC);
+    static_assert(offsetof(CDngStatusData, floorKills) == 0x3C98);
     static_assert(offsetof(CDngStatusData, dungeon) == 0x0);
     static_assert(offsetof(CDngStatusData, byte01) == 0x1);
     static_assert(offsetof(CDngStatusData, floor) == 0x2);
@@ -7557,7 +7603,9 @@ namespace dc::decomp
     struct CDungeonEventData
     {
         uint32_t event; // + 0x0: the event it holds (CDungeonEvent *; Set's argument; SearchDataSlotPos reads the event's + 0x2C)
-        uint8_t gap004[0x2C];
+        uint8_t gap004[0xC];
+        FVector pos; // + 0x10: the event's place (SetupEvent: its frame's world position; SearchDataSlotPos measures from it)
+        FVector rot; // + 0x20: its turn (SetupEvent: 0, the frame's heading by atan2f, 0, then 1.0 or the part's)
         uint32_t word30; // + 0x30: copied from the event's + 0x28 by Set
         uint32_t active; // + 0x34: flag: the event is on (Start sets 1, Stop 0; Set copies it from the event given; CheckSwitch needs it)
         uint32_t used; // + 0x38: flag: the slot holds an event (Set sets 1; CheckSwitch needs it; CDungeonEventMan::SearchDataSlot takes a slot whose event or this is 0)
@@ -7569,7 +7617,63 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonEventData, word30) == 0x30);
     static_assert(offsetof(CDungeonEventData, event) == 0x0);
     static_assert(offsetof(CDungeonEventData, active) == 0x34);
+    static_assert(offsetof(CDungeonEventData, pos) == 0x10);
+    static_assert(offsetof(CDungeonEventData, rot) == 0x20);
     // </view CDungeonEventData>
+
+    // <view CDungeonEvent>
+    // A dungeon event (CDungeonEvent, 0x40 bytes: CDungeonEventMan's 64 from + 0x0; a floor definition's marker or hit
+    // marker takes a free one (SearchSlot) and fills it; SetupEvent gives each a slot (CDungeonEventData::Set);
+    // src/teigi.cpp, src/events.cpp, src/dunmap.cpp).
+    struct CDungeonEvent
+    {
+        char name[0x10]; // + 0x00: the marker's frame name (strcpy from the definition)
+        uint32_t frame; // + 0x10: the part's CFrame * (the definition's)
+        uint32_t markerFrame; // + 0x14: the frame of that name in it (CFrame::SearchFrame; SetupEvent places the slot at it)
+        uint32_t radius; // + 0x18: the reach (float bits; SearchDataSlotPos takes a slot within it)
+        uint32_t partsId; // + 0x1C: the part's number (teigiPartsCount when defined; SearchPartsID looks events up by it)
+        uint32_t word20; // + 0x20: the marker's first number (a hit marker's: its values[3] as an int)
+        uint32_t word24; // + 0x24: the marker's third number (0 for a hit marker)
+        uint32_t word28; // + 0x28: the marker's second number (0 for a hit marker); Set copies it to the slot's + 0x30
+        uint32_t hitKind; // + 0x2C: -1 for a marker; a hit marker's values[4] as an int (SearchDataSlotPos: a slot whose event has -1 here is taken by distance alone, any other also needs CheckCollisionDataHit)
+        uint32_t element; // + 0x30: -1 for a marker; a hit marker's element (values[5]; -2 = the floor's ruby element)
+        uint32_t active; // + 0x34: whether it starts on (Set copies it to the slot's)
+        uint32_t word38; // + 0x38: the marker's values[7] as an int (a hit marker's)
+        uint32_t used; // + 0x3C: flag: the event is defined (1; SearchSlot takes one with 0, SearchPartsID needs it)
+    };
+    static_assert(sizeof(CDungeonEvent) == 0x40);
+    static_assert(offsetof(CDungeonEvent, name) == 0x0);
+    static_assert(offsetof(CDungeonEvent, frame) == 0x10);
+    static_assert(offsetof(CDungeonEvent, markerFrame) == 0x14);
+    static_assert(offsetof(CDungeonEvent, radius) == 0x18);
+    static_assert(offsetof(CDungeonEvent, partsId) == 0x1C);
+    static_assert(offsetof(CDungeonEvent, word20) == 0x20);
+    static_assert(offsetof(CDungeonEvent, word24) == 0x24);
+    static_assert(offsetof(CDungeonEvent, word28) == 0x28);
+    static_assert(offsetof(CDungeonEvent, hitKind) == 0x2C);
+    static_assert(offsetof(CDungeonEvent, element) == 0x30);
+    static_assert(offsetof(CDungeonEvent, active) == 0x34);
+    static_assert(offsetof(CDungeonEvent, word38) == 0x38);
+    static_assert(offsetof(CDungeonEvent, used) == 0x3C);
+    // </view CDungeonEvent>
+
+    // <view CDungeonEventMan>
+    // The dungeon's event manager (CDungeonEventMan, 0x2800 bytes: its events and their slots; world().dunEventMan
+    // points at one of the two, DngEventMan or UraEventMan; src/events.cpp, src/dunmap.cpp).
+    struct CDungeonEventMan
+    {
+        CDungeonEvent events[64]; // + 0x0000: the floor's events (SearchSlot, SearchPartsID)
+        CDungeonEventData slots[96]; // + 0x1000: their slots (SearchDataSlot, SearchDataSwitch, SearchDataSlotPos)
+    };
+    static_assert(sizeof(CDungeonEventMan) == 0x2800);
+    static_assert(offsetof(CDungeonEventMan, events) == 0x0);
+    static_assert(offsetof(CDungeonEventMan, slots) == 0x1000);
+    // DngEventMan, UraEventMan: the dungeon's two event managers (the floor's and the back floor's)
+    constexpr uint32_t kDngEventMan = 0x1DF36B0; // in the dun overlay
+    inline CDungeonEventMan &dngEventMan(uint8_t *ram) { return *Ptr<CDungeonEventMan>{ram, kDngEventMan}; }
+    constexpr uint32_t kUraEventMan = 0x1DF5EB0; // in the dun overlay
+    inline CDungeonEventMan &uraEventMan(uint8_t *ram) { return *Ptr<CDungeonEventMan>{ram, kUraEventMan}; }
+    // </view CDungeonEventMan>
 
     // <view CEditArea>
     // The town editor's area (CEditArea: a grid of cells, 0x1C bytes each in rows of 0x1C0 from + 0x28, holding each cell's parts number, ID, extra, code and altitudes, with the grid's size, offset, unit size and grid frame; src/eddebug.cpp, src/editparts.cpp, src/riverchain.cpp): a typed view.
@@ -8984,6 +9088,9 @@ namespace dc::decomp
     static_assert(offsetof(CNPCharacter, fadeStepOnce) == 0x1488);
     static_assert(offsetof(CNPCharacter, textureGroup) == 0x148C);
     static_assert(offsetof(CNPCharacter, word1490) == 0x1490);
+    // EdVillager: the town's villagers (their index a pointer's distance from here over 0x14A0: EdTalkEvent)
+    constexpr uint32_t kEdVillager = 0x1D25B90; // 10 of them
+    inline CNPCharacter &edVillager(uint8_t *ram, uint32_t i) { return *Ptr<CNPCharacter>{ram, kEdVillager + i * 0x14A0}; }
     // </view CNPCharacter>
 
     // <view CObject>

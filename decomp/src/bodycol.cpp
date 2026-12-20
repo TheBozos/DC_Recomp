@@ -125,7 +125,7 @@ namespace dc::game
                 r[2].ud[0] = 0x2a0000;
                 r[4].ud[0] = 0x29d090; // "[%d]body col -> %s\n"
                 r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x1c14));
+                r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, baseModel, call.ram, r[1].uw[0] - 0x1c14));
                 r[6] = r[16];
                 if (call.callGuest(8, kPrintf, 0x1e3c4c))
                     return;

@@ -522,7 +522,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[6].uw[0] << 2);
             r[3].ud[0] = 0x1da0000;
             r[3].ud[0] = sx(0x1da2270u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = r[5].uw[0];
+            DC_ELEMENT(ClsMes, textVars, call.ram, r[3].uw[0]) = r[5].uw[0];
             if (sd(r[6].ud[0]) >= 0)
             {
                 r[1].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
@@ -531,10 +531,10 @@ namespace dc::game
                     r[4].ud[0] = sx(r[6].uw[0] << 3);
                     r[3].ud[0] = 0x1da0000;
                     r[3].ud[0] = sx(0x1da22e0u + r[4].uw[0]);
-                    word(call, r[3].uw[0]) = r[5].uw[0];
+                    DC_MEMBER(MesLinePos, x, call.ram, r[3].uw[0]) = r[5].uw[0];
                     r[3].ud[0] = 0x1da0000;
                     r[3].ud[0] = sx(0x1da22e4u + r[4].uw[0]);
-                    word(call, r[3].uw[0]) = r[5].uw[0];
+                    DC_MEMBER(MesLinePos, y, call.ram, r[3].uw[0]) = r[5].uw[0];
                 }
             }
             r[6].ud[0] = sx(r[6].uw[0] + 1);

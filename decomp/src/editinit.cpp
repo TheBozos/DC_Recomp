@@ -4379,7 +4379,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[18].uw[0] + 0x36);
             r[2].ud[0] = 0x1d20000;
             r[2].ud[0] = sx(0x1d2701cu + r[20].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_MEMBER(CNPCharacter, textureGroup, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[20].ud[0] = sx(word(call, r[21].uw[0]));
             r[4].ud[0] = sx(r[22].uw[0] + 0x1448);
             r[5] = r[20];

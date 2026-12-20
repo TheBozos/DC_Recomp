@@ -3,6 +3,7 @@
  "ccStatus": "CDngStatusData",
  "dunCamera": "CCamera",
  "dunCollision": "CCollisionData",
+ "dunEventMan": "CDungeonEventMan",
  "dunPlayerChara": "CCharacter",
  "dunStatus": "CDngStatusData",
  "edChara": "CMainChara",

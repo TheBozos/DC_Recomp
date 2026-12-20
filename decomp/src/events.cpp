@@ -578,8 +578,8 @@ namespace dc::game
             goto L1cc840;
         }
         DC_FIELD(CDungeonEventData, event, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(CDungeonEventData, word30, call.ram, r[4].uw[0]) = word(call, r[5].uw[0] + 0x28);
-        DC_FIELD(CDungeonEventData, active, call.ram, r[4].uw[0]) = word(call, r[5].uw[0] + 0x34);
+        DC_FIELD(CDungeonEventData, word30, call.ram, r[4].uw[0]) = DC_FIELD(CDungeonEvent, word28, call.ram, r[5].uw[0]);
+        DC_FIELD(CDungeonEventData, active, call.ram, r[4].uw[0]) = DC_FIELD(CDungeonEvent, active, call.ram, r[5].uw[0]);
         DC_FIELD(CDungeonEventData, used, call.ram, r[4].uw[0]) = 1;
         r[3].ud[0] = sx(0xffffffff);
         DC_FIELD(CDungeonEventData, word3C, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -610,10 +610,10 @@ namespace dc::game
         auto &r = call.ctx->r;
         r[5].ud[0] = sx(r[5].uw[0] << 6);
         r[3].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3c));
+        r[2].ud[0] = sx(DC_MEMBER(CDungeonEvent, used, call.ram, r[3].uw[0] + 0x3c));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1c));
+            r[2].ud[0] = sx(DC_MEMBER(CDungeonEvent, partsId, call.ram, r[3].uw[0] + 0x1c));
         }
         else
         {
@@ -688,10 +688,10 @@ namespace dc::game
         L1cc9c4:
             r[20].ud[0] = sx(r[16].uw[0] << 6);
             r[3].ud[0] = sx(r[20].uw[0] + r[19].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x1000));
+            r[4].ud[0] = sx(DC_MEMBER(CDungeonEventData, event, call.ram, r[3].uw[0] + 0x1000));
             if (r[4].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x1038));
+                r[3].ud[0] = sx(DC_MEMBER(CDungeonEventData, used, call.ram, r[3].uw[0] + 0x1038));
             }
             else
             {
@@ -699,7 +699,7 @@ namespace dc::game
             }
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x20));
+                r[3].ud[0] = sx(DC_FIELD(CDungeonEvent, word20, call.ram, r[4].uw[0]));
                 if (r[18].ud[0] == r[3].ud[0])
                 {
                     if (r[17].ud[0] != 0)

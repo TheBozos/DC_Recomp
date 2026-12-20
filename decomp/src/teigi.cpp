@@ -2026,21 +2026,21 @@ namespace dc::game
                 r[2].ud[0] = sx(0x1d6b624u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[1], call.ram, r[2].uw[0]);
                 r[6].ud[0] = sx((((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + world().nowDngMap);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x4a2)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                 r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
                     word(call, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b0) = f[0];
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x4a2)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                     word(call, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b4) = f[1];
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x4a2)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                     word(call, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b8) = f[2];
                     r[3].ud[0] = 2;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x4a2)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                     byte(call, (r[2].uw[0] + r[6].uw[0]) + 0x510) = static_cast<uint8_t>(r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x4a2)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                    half(call, r[6].uw[0] + 0x4a2) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2) = static_cast<uint16_t>(r[2].uw[0]);
                 }
             }
             r[1].ud[0] = 0x280000;
@@ -2237,14 +2237,14 @@ namespace dc::game
                     r[23].ud[0] = sx(w.teigiPartsCount);
                     if (r[21].ud[0] != 0)
                     {
-                        word(call, r[20].uw[0] + 0x10) = r[21].uw[0];
-                        r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x10));
+                        DC_FIELD(CDungeonEvent, frame, call.ram, r[20].uw[0]) = r[21].uw[0];
+                        r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, frame, call.ram, r[20].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0x300);
                         if (call.callGuest(8, 0x128700, 0x1d04ac)) // CFrame::SearchFrame
                             return;
                     L1d04ac:
-                        word(call, r[20].uw[0] + 0x14) = r[2].uw[0];
-                        r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x14));
+                        DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[20].uw[0]) = r[2].uw[0];
+                        r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[20].uw[0]));
                         if (r[2].ud[0] == 0)
                         {
                             r[2].ud[0] = 0x2a0000;
@@ -2256,23 +2256,23 @@ namespace dc::game
                             goto L1d0528;
                         }
                     }
-                    word(call, r[20].uw[0] + 0x1c) = r[23].uw[0];
+                    DC_FIELD(CDungeonEvent, partsId, call.ram, r[20].uw[0]) = r[23].uw[0];
                     r[4] = r[20];
                     r[5].ud[0] = sx(call.sp() + 0x300);
                     if (call.callGuest(8, 0x105568, 0x1d04ec)) // strcpy
                         return;
                 L1d04ec:
-                    word(call, r[20].uw[0] + 0x18) = f[20];
-                    word(call, r[20].uw[0] + 0x20) = word(call, call.sp() + 0x10c);
-                    word(call, r[20].uw[0] + 0x28) = word(call, call.sp() + 0x110);
-                    word(call, r[20].uw[0] + 0x24) = word(call, call.sp() + 0x114);
+                    DC_FIELD(CDungeonEvent, radius, call.ram, r[20].uw[0]) = f[20];
+                    DC_FIELD(CDungeonEvent, word20, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x10c);
+                    DC_FIELD(CDungeonEvent, word28, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x110);
+                    DC_FIELD(CDungeonEvent, word24, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x114);
                     r[2].ud[0] = sx(0xffffffff);
-                    word(call, r[20].uw[0] + 0x2c) = r[2].uw[0];
-                    word(call, r[20].uw[0] + 0x30) = r[2].uw[0];
-                    word(call, r[20].uw[0] + 0x34) = word(call, call.sp() + 0x118);
-                    word(call, r[20].uw[0] + 0x38) = r[30].uw[0];
+                    DC_FIELD(CDungeonEvent, hitKind, call.ram, r[20].uw[0]) = r[2].uw[0];
+                    DC_FIELD(CDungeonEvent, element, call.ram, r[20].uw[0]) = r[2].uw[0];
+                    DC_FIELD(CDungeonEvent, active, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x118);
+                    DC_FIELD(CDungeonEvent, word38, call.ram, r[20].uw[0]) = r[30].uw[0];
                     r[2].ud[0] = 1;
-                    word(call, r[20].uw[0] + 0x3c) = r[2].uw[0];
+                    DC_FIELD(CDungeonEvent, used, call.ram, r[20].uw[0]) = r[2].uw[0];
                 }
             }
         L1d0528:
@@ -2345,14 +2345,14 @@ namespace dc::game
                     r[30].ud[0] = sx(w.teigiPartsCount);
                     if (r[21].ud[0] != 0)
                     {
-                        word(call, r[20].uw[0] + 0x10) = r[21].uw[0];
-                        r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x10));
+                        DC_FIELD(CDungeonEvent, frame, call.ram, r[20].uw[0]) = r[21].uw[0];
+                        r[4].ud[0] = sx(DC_FIELD(CDungeonEvent, frame, call.ram, r[20].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0x320);
                         if (call.callGuest(8, 0x128700, 0x1d0650)) // CFrame::SearchFrame
                             return;
                     L1d0650:
-                        word(call, r[20].uw[0] + 0x14) = r[2].uw[0];
-                        r[2].ud[0] = sx(word(call, r[20].uw[0] + 0x14));
+                        DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[20].uw[0]) = r[2].uw[0];
+                        r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, markerFrame, call.ram, r[20].uw[0]));
                         if (r[2].ud[0] == 0)
                         {
                             r[2].ud[0] = 0x2a0000;
@@ -2364,22 +2364,22 @@ namespace dc::game
                             goto L1d06c8;
                         }
                     }
-                    word(call, r[20].uw[0] + 0x1c) = r[30].uw[0];
+                    DC_FIELD(CDungeonEvent, partsId, call.ram, r[20].uw[0]) = r[30].uw[0];
                     r[4] = r[20];
                     r[5].ud[0] = sx(call.sp() + 0x320);
                     if (call.callGuest(8, 0x105568, 0x1d0690)) // strcpy
                         return;
                 L1d0690:
-                    word(call, r[20].uw[0] + 0x18) = f[20];
-                    word(call, r[20].uw[0] + 0x20) = word(call, call.sp() + 0x11c);
-                    word(call, r[20].uw[0] + 0x28) = 0;
-                    word(call, r[20].uw[0] + 0x24) = 0;
-                    word(call, r[20].uw[0] + 0x2c) = word(call, call.sp() + 0x120);
-                    word(call, r[20].uw[0] + 0x30) = r[23].uw[0];
-                    word(call, r[20].uw[0] + 0x34) = word(call, call.sp() + 0x124);
-                    word(call, r[20].uw[0] + 0x38) = word(call, call.sp() + 0x128);
+                    DC_FIELD(CDungeonEvent, radius, call.ram, r[20].uw[0]) = f[20];
+                    DC_FIELD(CDungeonEvent, word20, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x11c);
+                    DC_FIELD(CDungeonEvent, word28, call.ram, r[20].uw[0]) = 0;
+                    DC_FIELD(CDungeonEvent, word24, call.ram, r[20].uw[0]) = 0;
+                    DC_FIELD(CDungeonEvent, hitKind, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x120);
+                    DC_FIELD(CDungeonEvent, element, call.ram, r[20].uw[0]) = r[23].uw[0];
+                    DC_FIELD(CDungeonEvent, active, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x124);
+                    DC_FIELD(CDungeonEvent, word38, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x128);
                     r[2].ud[0] = 1;
-                    word(call, r[20].uw[0] + 0x3c) = r[2].uw[0];
+                    DC_FIELD(CDungeonEvent, used, call.ram, r[20].uw[0]) = r[2].uw[0];
                 }
             }
         L1d06c8:
@@ -2723,21 +2723,21 @@ namespace dc::game
                 r[3].ud[0] = sx(0x1d6b624u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[1], call.ram, r[3].uw[0]);
                 r[7].ud[0] = sx((((((r[6].uw[0] << 3) - r[6].uw[0]) << 2) + r[6].uw[0]) << 4) + world().nowDngMap);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x4a2)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                 r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
                     word(call, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b0) = f[0];
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x4a2)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                     word(call, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b4) = f[1];
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x4a2)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                     word(call, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b8) = f[2];
                     r[6].ud[0] = 3;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x4a2)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                     byte(call, (r[3].uw[0] + r[7].uw[0]) + 0x510) = static_cast<uint8_t>(r[6].uw[0]);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x4a2)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                     r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    half(call, r[7].uw[0] + 0x4a2) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2) = static_cast<uint16_t>(r[3].uw[0]);
                 }
             }
             r[19].ud[0] = sx(r[19].uw[0] + 0x1);

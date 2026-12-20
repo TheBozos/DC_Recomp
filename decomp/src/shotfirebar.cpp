@@ -1065,7 +1065,7 @@ namespace dc::game
                     r[3].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
                     r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + world().nowMonstorUnit);
                     r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                     r[2].ud[0] = sx(0xffffffff);
                     if (r[3].ud[0] != r[2].ud[0])
                     {
@@ -1075,7 +1075,7 @@ namespace dc::game
                             if (r[1].ud[0] != 0)
                             {
                                 r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x1b5c)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
                                 word(call, call.sp() + 0xb0) = r[2].uw[0];
                             }
                         }

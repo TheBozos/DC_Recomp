@@ -2139,7 +2139,7 @@ namespace dc::game
                                         r[7] = r[2];
                                     }
                                     r[1].ud[0] = sx(world().dunStatus + 0x10000u);
-                                    r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x74f0));
+                                    r[4].ud[0] = sx(DC_MEMBER(CDngStatusData, limitZone, call.ram, r[1].uw[0] - 0x74f0));
                                     r[3].ud[0] = 0xa;
                                     if (r[4].ud[0] == r[3].ud[0])
                                     {
@@ -3288,7 +3288,7 @@ namespace dc::game
                             }
                             r[17].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 5);
                             r[20].ud[0] = sx(world().dunCollision + r[17].uw[0]);
-                            r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x98));
+                            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, kickBackKind, call.ram, r[20].uw[0] + 0x98));
                             r[2].ud[0] = 2;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
@@ -3334,12 +3334,12 @@ namespace dc::game
                                 r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
                                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                                 f[0] = DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8);
-                                f[0] = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[20].uw[0] + 0x90)), f[0]);
+                                f[0] = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(CollisionEntry, word90, call.ram, r[20].uw[0] + 0x90)), f[0]);
                                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                                 DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = f[0];
                                 r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                                f[1] = bozo::fmul(call.ctx, f[2], word(call, r[20].uw[0] + 0x94));
+                                f[1] = bozo::fmul(call.ctx, f[2], DC_MEMBER(CollisionEntry, word94, call.ram, r[20].uw[0] + 0x94));
                                 r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
                                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                                 f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
@@ -3347,8 +3347,8 @@ namespace dc::game
                                 DC_MEMBER(MonsterSlot, pushDecel, call.ram, r[1].uw[0] - 0x1aac) = f[0];
                             }
                             r[2].ud[0] = sx(r[17].uw[0] + world().dunCollision);
-                            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x58));
-                            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+                            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, tagKind, call.ram, r[2].uw[0] + 0x58));
+                            r[2].ud[0] = sx(DC_MEMBER(CollisionEntry, tagId, call.ram, r[2].uw[0] + 0x60));
                             if (r[2].ud[0] == 0)
                             {
                                 if (r[3].ud[0] != 0)
@@ -3448,8 +3448,8 @@ namespace dc::game
             r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 3)) << 4) + r[21].uw[0]) + 0x50000u);
             DC_MEMBER(MonsterUnitWork, word500, call.ram, r[1].uw[0] + 0x5750) = word(call, call.sp() + 0xb0);
             r[3].ud[0] = sx(r[22].uw[0] + world().dunCollision);
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x60));
-            r[19].ud[0] = sx(word(call, r[3].uw[0] + 0x58));
+            r[4].ud[0] = sx(DC_MEMBER(CollisionEntry, tagId, call.ram, r[3].uw[0] + 0x60));
+            r[19].ud[0] = sx(DC_MEMBER(CollisionEntry, tagKind, call.ram, r[3].uw[0] + 0x58));
             if (r[19].ud[0] != r[2].ud[0])
             {
                 r[2].ud[0] = sx(((r[19].uw[0] << 2) + r[19].uw[0]) << 1);
@@ -3588,7 +3588,7 @@ namespace dc::game
                 }
             }
             r[2].ud[0] = sx(r[22].uw[0] + world().dunCollision);
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x58));
+            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, tagKind, call.ram, r[2].uw[0] + 0x58));
             if (r[3].ud[0] != 0)
             {
                 r[2].ud[0] = 2;
@@ -3649,7 +3649,7 @@ namespace dc::game
                 }
             }
             r[20].ud[0] = sx(world().dunCollision + r[22].uw[0]);
-            r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x98));
+            r[3].ud[0] = sx(DC_MEMBER(CollisionEntry, kickBackKind, call.ram, r[20].uw[0] + 0x98));
             r[2].ud[0] = 2;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -3697,13 +3697,13 @@ namespace dc::game
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                f[0] = bozo::fmul(call.ctx, word(call, r[20].uw[0] + 0x90), DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
+                f[0] = bozo::fmul(call.ctx, DC_MEMBER(CollisionEntry, word90, call.ram, r[20].uw[0] + 0x90), DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                 DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = f[0];
                 r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[21].uw[0]);
-                f[1] = word(call, r[20].uw[0] + 0x94);
+                f[1] = DC_MEMBER(CollisionEntry, word94, call.ram, r[20].uw[0] + 0x94);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                 f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8));
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
@@ -4081,7 +4081,7 @@ namespace dc::game
                 }
             }
         L1dbd8c:
-            f[0] = word(call, r[20].uw[0] + 0x34);
+            f[0] = DC_MEMBER(CollisionEntry, word34, call.ram, r[20].uw[0] + 0x34);
             f[20] = bozo::ps2f::fromInt(f[0]);
             r[2].ud[0] = 1;
             if (r[19].ud[0] != r[2].ud[0])
@@ -4227,7 +4227,7 @@ namespace dc::game
                 r[23].ud[0] = 1;
             }
         L1dbffc:
-            r[6].ud[0] = sx(word(call, r[20].uw[0] + 0x64));
+            r[6].ud[0] = sx(DC_MEMBER(CollisionEntry, word64, call.ram, r[20].uw[0] + 0x64));
             if (r[6].ud[0] != 0)
             {
                 r[1].ud[0] = sx((r[2].uw[0] + r[21].uw[0]) + 0x20000u);

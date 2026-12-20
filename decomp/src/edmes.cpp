@@ -74,10 +74,10 @@ namespace dc::game
                 r[4].ud[0] = sx(0xffffffffu);
                 r[2].ud[0] = 0x1d242f0;
                 r[3].ud[0] = sx(0x1d242f0 + (r[5].uw[0] << 2));
-                word(call, r[3].uw[0]) = 0xffffffffu;
+                DC_ELEMENT(ClsMes, textVars, call.ram, r[3].uw[0]) = 0xffffffffu;
                 r[2].ud[0] = sx(word(call, r[8].uw[0]));
                 if (sd(r[2].ud[0]) >= 0)
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(ClsMes, textVars, call.ram, r[3].uw[0]) = r[2].uw[0];
                 r[8].ud[0] = sx(r[8].uw[0] + 4);
                 r[5].ud[0] = sx(r[5].uw[0] + 1);
             }

@@ -677,7 +677,7 @@ namespace dc::game
         r[19].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
         r[2].ud[0] = sx((r[4].uw[0] + r[19].uw[0]) + r[3].uw[0]);
         r[18].ud[0] = sx(r[2].uw[0] + 0x450c);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
         r[2].ud[0] = 0x10c;
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -692,7 +692,7 @@ namespace dc::game
                 goto L1b62d4;
             }
         }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xee)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, statusFlags, call.ram, r[18].uw[0] + 0xee)));
         r[2].ud[0] = r[3].ud[0] & 0x200;
         if (r[2].ud[0] != 0)
         {
@@ -721,11 +721,11 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, endurance, call.ram, world().nowWeaponHave)));
             f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7bec), bozo::ps2f::fromInt(r[2].uw[0]));
             r[2].ud[0] = 0x3fc00000;
-            f[20] = word(call, r[18].uw[0] + 0x10);
+            f[20] = DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10);
             f[2] = bozo::fmul(call.ctx, bozo::fsub(call.ctx, r[2].uw[0], f[1]), f[21]);
             f[2] = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, gpWord(call, -0x7f80), bozo::ps2f::fromInt(r[20].uw[0])));
             f[1] = bozo::fsub(call.ctx, f[20], f[2]);
-            word(call, r[18].uw[0] + 0x10) = f[1];
+            DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10) = f[1];
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -745,9 +745,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x1dbf9d0, 0x1b5f50)) // DelActiveItem
                     return;
             L1b5f50:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[18].uw[0] + 0xc)));
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, r[18].uw[0] + 0x10) = f[0];
+                DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10) = f[0];
                 r[1].ud[0] = 0x1ea0000;
                 dngMessMan(call.ram).messageId = 0xbc;
                 r[2].ud[0] = 0xf0;
@@ -762,7 +762,7 @@ namespace dc::game
                     return;
             }
         L1b5f98:
-            f[1] = word(call, r[18].uw[0] + 0x10);
+            f[1] = DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -770,7 +770,7 @@ namespace dc::game
                 if (!c)
                     goto L1b61d8;
             }
-            word(call, r[18].uw[0] + 0x10) = 0;
+            DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10) = 0;
             r[4].ud[0] = 0xe0;
             r[5].ud[0] = sx(0xffffffff);
             r[6] = {};
@@ -787,13 +787,13 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] + 0x1);
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0])));
                 if (call.callGuest(8, 0x1d1000, 0x1b600c)) // GetCommonItemDataSystemMsg
                     return;
             L1b600c:
                 r[1].ud[0] = 0x1ea0000;
                 dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[18].uw[0] + 0x2)));
                 r[1].ud[0] = 0x1ea0000;
                 dngMessMan(call.ram).itemValue1 = r[2].uw[0];
                 r[1].ud[0] = 0x1ea0000;
@@ -813,7 +813,7 @@ namespace dc::game
                     return;
             L1b605c:
                 DC_FIELD(WeaponHave, whp, call.ram, world().nowWeaponHave) = 0;
-                word(call, r[18].uw[0] + 0x10) = 0;
+                DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10) = 0;
                 r[2].ud[0] = 1;
                 goto L1b62d4;
             }
@@ -834,13 +834,13 @@ namespace dc::game
                         if (call.callGuest(8, 0x225aa0, 0x1b60b0)) // SetWeaponAttachStatus
                             return;
                     L1b60b0:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0])));
                         if (call.callGuest(8, 0x1d1000, 0x1b60bc)) // GetCommonItemDataSystemMsg
                             return;
                     L1b60bc:
                         r[1].ud[0] = 0x1ea0000;
                         dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[18].uw[0] + 0x2)));
                         r[1].ud[0] = 0x1ea0000;
                         dngMessMan(call.ram).itemValue1 = r[2].uw[0];
                         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
@@ -858,7 +858,7 @@ namespace dc::game
                         dngMessMan(call.ram).framesLeft = 0x1e0;
                         r[1].ud[0] = 0x1ea0000;
                         dngMessMan(call.ram).altWindow = 0;
-                        half(call, r[18].uw[0]) = static_cast<uint16_t>(0xffffffff);
+                        DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0xffffffff);
                         r[2].ud[0] = 1;
                         goto L1b62d4;
                     }
@@ -870,13 +870,13 @@ namespace dc::game
                         if (call.callGuest(8, 0x225aa0, 0x1b6140)) // SetWeaponAttachStatus
                             return;
                     L1b6140:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0])));
                         if (call.callGuest(8, 0x1d1000, 0x1b614c)) // GetCommonItemDataSystemMsg
                             return;
                     L1b614c:
                         r[1].ud[0] = 0x1ea0000;
                         dngMessMan(call.ram).itemName1 = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[18].uw[0] + 0x2)));
                         r[1].ud[0] = 0x1ea0000;
                         dngMessMan(call.ram).itemValue1 = r[2].uw[0];
                         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
@@ -899,7 +899,7 @@ namespace dc::game
                         {
                             byte(call, r[19].uw[0] + 0x16) = static_cast<uint8_t>(0);
                         }
-                        half(call, r[18].uw[0]) = static_cast<uint16_t>(0xffffffff);
+                        DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0xffffffff);
                         r[2].ud[0] = 2;
                         goto L1b62d4;
                     }
@@ -914,7 +914,7 @@ namespace dc::game
                 }
             }
         L1b61d8:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[18].uw[0] + 0xc)));
             f[0] = gpWord(call, -0x7f80);
             f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[2].uw[0]));
             {
@@ -923,20 +923,20 @@ namespace dc::game
                 if (!c)
                     goto L1b6254;
             }
-            f[0] = word(call, r[18].uw[0] + 0x10);
+            f[0] = DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10);
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
                 call.leaveCondition(c);
                 if (c)
                     goto L1b6254;
             }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0])));
             if (call.callGuest(8, 0x1d1000, 0x1b6220)) // GetCommonItemDataSystemMsg
                 return;
         L1b6220:
             r[1].ud[0] = 0x1ea0000;
             dngMessMan(call.ram).itemName1 = r[2].uw[0];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[18].uw[0] + 0x2)));
             r[1].ud[0] = 0x1ea0000;
             dngMessMan(call.ram).itemValue1 = r[2].uw[0];
             r[1].ud[0] = 0x1ea0000;
@@ -947,7 +947,7 @@ namespace dc::game
             r[1].ud[0] = 0x1ea0000;
             dngMessMan(call.ram).altWindow = 0;
         L1b6254:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0xc)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, maxWhp, call.ram, r[18].uw[0] + 0xc)));
             f[0] = gpWord(call, -0x7b40);
             f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[2].uw[0]));
             {
@@ -956,20 +956,20 @@ namespace dc::game
                 if (!c)
                     goto L1b62d0;
             }
-            f[0] = word(call, r[18].uw[0] + 0x10);
+            f[0] = DC_MEMBER(WeaponHave, whp, call.ram, r[18].uw[0] + 0x10);
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
                 call.leaveCondition(c);
                 if (c)
                     goto L1b62d0;
             }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[18].uw[0])));
             if (call.callGuest(8, 0x1d1000, 0x1b629c)) // GetCommonItemDataSystemMsg
                 return;
         L1b629c:
             r[1].ud[0] = 0x1ea0000;
             dngMessMan(call.ram).itemName1 = r[2].uw[0];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[18].uw[0] + 0x2)));
             r[1].ud[0] = 0x1ea0000;
             dngMessMan(call.ram).itemValue1 = r[2].uw[0];
             r[1].ud[0] = 0x1ea0000;

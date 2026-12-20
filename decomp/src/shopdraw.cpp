@@ -1486,7 +1486,7 @@ namespace dc::game
                     r[3].ud[0] = 1;
                     if (r[4].ud[0] == r[3].ud[0])
                     {
-                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[20].uw[0] << 1) + r[21].uw[0]) + 0xe)));
+                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, ((r[20].uw[0] << 1) + r[21].uw[0]) + 0xe)));
                         r[3].ud[0] = sd(r[9].ud[0]) < 132 ? 1 : 0;
                         if (r[3].ud[0] == 0)
                         {

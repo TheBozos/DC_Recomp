@@ -507,10 +507,10 @@ namespace dc::game
         r[4] = {};
         r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
         r[17].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-        r[2].ud[0] = sx(word(call, 0x1d26ffc + r[17].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, on, call.ram, 0x1d26ffc + r[17].uw[0]));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, 0x1d27000 + r[17].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, homeReady, call.ram, 0x1d27000 + r[17].uw[0]));
             if (r[2].ud[0] != 0)
                 r[4].ud[0] = 1;
         }
@@ -538,14 +538,14 @@ namespace dc::game
         shownArrow:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(word(call, 0x1d26ff8 + r[17].uw[0]));
+                r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, word1468, call.ram, 0x1d26ff8 + r[17].uw[0]));
                 if (r[2].ud[0] == 0)
                 {
                     r[3].ud[0] = sx(world().mapNo);
                     r[2].ud[0] = 3;
                     if (r[3].ud[0] == 3)
                     {
-                        r[3].ud[0] = sx(word(call, 0x1d26fd4 + r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(CNPCharacter, talkInfo, call.ram, 0x1d26fd4 + r[17].uw[0]));
                         r[2].ud[0] = 8;
                         if (r[3].ud[0] == 8)
                             goto next;
@@ -578,7 +578,7 @@ namespace dc::game
     shownName:
         if (r[2].ud[0] == 0)
             goto next;
-        r[2].ud[0] = sx(word(call, 0x1d26ff8 + r[17].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, word1468, call.ram, 0x1d26ff8 + r[17].uw[0]));
         if (r[2].ud[0] == 0)
             goto next;
         if (call.callGuest(8, 0x16a120, 0x17ce14)) // EdCheckViewMode
@@ -608,7 +608,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().mapNo);
         r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
         r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 2) + 0xfffff830u);
-        r[2].ud[0] = sx(word(call, 0x1d26fd4 + r[17].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, talkInfo, call.ram, 0x1d26fd4 + r[17].uw[0]));
         r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         if (call.callGuest(8, 0x20ed90, 0x17ce94)) // MonsterNameMake
             return;

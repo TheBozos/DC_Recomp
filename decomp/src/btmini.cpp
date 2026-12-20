@@ -3646,7 +3646,7 @@ namespace dc::game
         }
         call.open(0x70, saves);
         r[21] = r[4];
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CUserStatus, nowChara, call.ram, r[4].uw[0])));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
         r[3].ud[0] = 0xaa;
         if (r[5].ud[0] == r[3].ud[0])
         {
@@ -3657,7 +3657,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1be710, 0x1d573c)) // CUserStatus::AddNowLife
                 return;
         L1d573c:
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CUserStatus, nowChara, call.ram, r[21].uw[0])));
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[21].uw[0])));
             r[2].ud[0] = 0x40a00000;
             f[12] = r[2].uw[0];
             r[4] = r[21];
@@ -3698,7 +3698,7 @@ namespace dc::game
                     r[2].ud[0] = 0x280000;
                     r[3].ud[0] = sx(0x27d0aau + r[18].uw[0]);
                     r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[16].uw[0] << 1) + r[3].uw[0])));
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CUserStatus, nowChara, call.ram, r[21].uw[0])));
+                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[21].uw[0])));
                     r[2].ud[0] = 0x40a00000;
                     f[12] = r[2].uw[0];
                     r[4] = r[21];

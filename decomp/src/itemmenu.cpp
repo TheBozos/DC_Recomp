@@ -399,7 +399,7 @@ namespace dc::game
         {
         line:
             r[3].ud[0] = sx(r[4].uw[0] << 2);
-            word(call, 0x1da69b0 + r[3].uw[0]) = 0;
+            DC_ELEMENT(ClsMes, textVars, call.ram, 0x1da69b0 + r[3].uw[0]) = 0;
             r[2].ud[0] = sx(0x1da69d8 + r[3].uw[0]);
             DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0;
             if (sd(r[4].ud[0]) >= 0)
@@ -409,7 +409,7 @@ namespace dc::game
                 {
                     r[3].ud[0] = sx(0xffffffff);
                     r[5].ud[0] = sx(r[4].uw[0] << 3);
-                    word(call, 0x1da6a20 + r[5].uw[0]) = 0xffffffff;
+                    DC_MEMBER(MesLinePos, x, call.ram, 0x1da6a20 + r[5].uw[0]) = 0xffffffff;
                     r[2].ud[0] = sx(0x1da6a24 + r[5].uw[0]);
                     DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0]) = 0xffffffff;
                 }
@@ -830,22 +830,22 @@ namespace dc::game
                             goto statusPrint;
                         // The fish count raised (up to 100), its new slots cleared (-1 below 132).
                         r[3].ud[0] = sx(r[21].uw[0] + 0x4360);
-                        r[2].ud[0] = sbyte(call, r[21].uw[0] + 0x4360);
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, packSize, call.ram, r[21].uw[0]))));
                         r[1].ud[0] = sd(r[2].ud[0]) < 96 ? 1 : 0;
                         if (r[1].ud[0] == 0)
                             goto statusPrint;
                         r[5].ud[0] = sbyte(call, ((r[22].uw[0] << 1) + r[17].uw[0]) + 0xa);
-                        r[4].ud[0] = sbyte(call, r[3].uw[0]);
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, packSize, call.ram, r[3].uw[0]))));
                         r[4].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
-                        *Ptr<uint8_t>{call.ram, r[3].uw[0]} = static_cast<uint8_t>(r[4].uw[0]);
-                        r[4].ud[0] = sbyte(call, r[3].uw[0]);
+                        DC_MEMBER(CDngStatusData, packSize, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, packSize, call.ram, r[3].uw[0]))));
                         w.menuItemUseVolume = r[4].uw[0];
-                        r[4].ud[0] = sbyte(call, r[3].uw[0]);
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, packSize, call.ram, r[3].uw[0]))));
                         r[1].ud[0] = sd(r[4].ud[0]) < 101 ? 1 : 0;
                         if (r[1].ud[0] == 0)
                         {
                             r[4].ud[0] = 100;
-                            *Ptr<uint8_t>{call.ram, r[3].uw[0]} = 100;
+                            DC_MEMBER(CDngStatusData, packSize, call.ram, r[3].uw[0]) = 100;
                         }
                         goto fishTest;
                         for (;;)
@@ -2385,10 +2385,10 @@ namespace dc::game
                                                                 L203a6c:
                                                                     r[4].ud[0] = sx(((r[16].uw[0] << 2) + world().menuUserStatus) + 0xb1c);
                                                                     r[4].ud[0] = sx(r[4].uw[0] + 0x7ff8);
-                                                                    r[3].ud[0] = sx(word(call, r[4].uw[0]));
+                                                                    r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]));
                                                                     r[2].ud[0] = sx(world().menuHaveData);
                                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, count, call.ram, r[2].uw[0])));
-                                                                    word(call, r[4].uw[0]) = r[2].uw[0];
+                                                                    DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[4].uw[0]) = r[2].uw[0];
                                                                     r[2].ud[0] = sx(world().menuHaveData);
                                                                     DC_FIELD(HaveItem, count, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
@@ -3398,7 +3398,7 @@ namespace dc::game
                                                             r[20].ud[0] = sx(r[4].uw[0] << 2);
                                                             r[2].ud[0] = sx(r[20].uw[0] + world().menuUserStatus);
                                                             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                                                            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x74ec)));
+                                                            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[1].uw[0] - 0x74ec))));
                                                             r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x8)));
                                                             r[1].ud[0] = sd(r[6].ud[0]) < 2 ? 1 : 0;
                                                             if (r[1].ud[0] != 0)
@@ -3422,7 +3422,7 @@ namespace dc::game
                                                                         }
                                                                         r[2].ud[0] = sx(r[20].uw[0] + world().menuUserStatus);
                                                                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                                                                        word(call, r[1].uw[0] - 0x74ec) = r[3].uw[0];
+                                                                        DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[1].uw[0] - 0x74ec) = r[3].uw[0];
                                                                         r[2].ud[0] = sx(world().menuHaveData);
                                                                         DC_FIELD(HaveItem, count, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
                                                                         r[2].ud[0] = 1;
@@ -3465,7 +3465,7 @@ namespace dc::game
                                                                     r[3] = {};
                                                                 }
                                                                 r[1].ud[0] = sx((r[20].uw[0] + world().menuUserStatus) + 0x10000u);
-                                                                word(call, r[1].uw[0] - 0x74ec) = r[3].uw[0];
+                                                                DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[1].uw[0] - 0x74ec) = r[3].uw[0];
                                                                 r[2].ud[0] = sx(world().menuHaveData);
                                                                 DC_FIELD(HaveItem, count, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
                                                                 r[2].ud[0] = 1;
@@ -3524,7 +3524,7 @@ namespace dc::game
                                                                         r[7].ud[0] = sx(r[8].uw[0] + 0x8);
                                                                         r[2].ud[0] = sx(r[3].uw[0] << 2);
                                                                         r[1].ud[0] = sx((r[2].uw[0] + world().menuUserStatus) + 0x10000u);
-                                                                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x74ec)));
+                                                                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_ELEMENT(CDngStatusData, activeItemUses, call.ram, r[1].uw[0] - 0x74ec))));
                                                                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0x2)));
                                                                         if (sd(r[3].ud[0]) > 0)
                                                                         {

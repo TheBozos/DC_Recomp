@@ -1915,7 +1915,7 @@ namespace dc::game
         r[16] = r[4];
         if (r[5].ud[0] == 0)
             goto L183034;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapPartsNames, names, call.ram, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapPartsInfo, names, call.ram, r[5].uw[0])));
         if (r[3].ud[0] == 0)
         {
         L183034:

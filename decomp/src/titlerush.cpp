@@ -1814,7 +1814,7 @@ namespace dc::game
                         }
                         r[5].ud[0] = 0x1e30000;
                         r[5].ud[0] = 0x1e2e9f4;
-                        r[6].ud[0] = sx(word(call, r[5].uw[0] + r[3].uw[0]));
+                        r[6].ud[0] = sx(DC_MEMBER(CScriptActor, motion, call.ram, r[5].uw[0] + r[3].uw[0]));
                         r[3].ud[0] = 0x1df0000;
                         r[7].ud[0] = sx(0x1df0b48u + r[4].uw[0]);
                         r[3].ud[0] = sx(DC_MEMBER(CCharacter, motionNo, call.ram, r[7].uw[0]));

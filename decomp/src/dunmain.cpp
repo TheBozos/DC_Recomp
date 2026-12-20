@@ -5341,7 +5341,7 @@ namespace dc::game
         r[4].ud[0] = sx(world().dunStatus);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, weaponSlots[0], call.ram, r[4].uw[0])));
         r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
         r[4].ud[0] = sx(call.sp() + 0xe0);
         r[5].ud[0] = sx(call.sp() + 0x120);
         if (call.callGuest(8, 0x1b73b0, 0x1dba99c))
@@ -5350,7 +5350,7 @@ namespace dc::game
         r[4].ud[0] = sx(world().dunStatus);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, weaponSlots[0], call.ram, r[4].uw[0])));
         r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = 0x1dc31b8;
         r[6].ud[0] = sx(call.sp() + 0xe0);
@@ -6493,10 +6493,10 @@ namespace dc::game
             DC_ELEMENT(CRandomItem, kinds, call.ram, r[3].uw[0]) = r[4].uw[0];
             r[3].ud[0] = 0x1ea0000;
             r[3].ud[0] = sx(0x1ea7b54u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
+            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[3].uw[0]) = r[4].uw[0];
             r[3].ud[0] = 0x1ea0000;
             r[3].ud[0] = sx(0x1ea7bd4u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[3].uw[0]) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1db895c:
             r[3].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
@@ -6519,10 +6519,10 @@ namespace dc::game
             DC_ELEMENT(CRandomItem, kinds, call.ram, r[3].uw[0]) = r[4].uw[0];
             r[3].ud[0] = 0x1eb0000;
             r[3].ud[0] = sx(0x1ea8174u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
+            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[3].uw[0]) = r[4].uw[0];
             r[3].ud[0] = 0x1eb0000;
             r[3].ud[0] = sx(0x1ea81f4u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[3].uw[0]) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1db89b8:
             r[3].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
@@ -6678,9 +6678,9 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).dummyDraw);
+        r[2].ud[0] = sx(mainDungeonMap(call.ram).dummyCount);
         r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).dummyDraw = r[2].uw[0];
+        uraDungeonMap(call.ram).dummyCount = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
         r[2].ud[0] = sx(mainDungeonMap(call.ram).gateKeyNo);
         r[1].ud[0] = 0x1dd0000;
@@ -6696,8 +6696,8 @@ namespace dc::game
         f[1] = mainDungeonMap(call.ram).dummyModel1;
         f[0] = mainDungeonMap(call.ram).dummyModel2;
         word(call, 0x1dd5b5cu) = f[2];
-        uraDungeonMap(call.ram).dummyModel1 = f[1];
-        uraDungeonMap(call.ram).dummyModel2 = f[0];
+        uraDungeonMap(call.ram).dummyModels[1] = f[1];
+        uraDungeonMap(call.ram).dummyModels[2] = f[0];
         r[2].ud[0] = 0x1dc0000;
         r[6].ud[0] = 0x1dc5058;
         r[2].ud[0] = 0x1dd0000;
@@ -7219,10 +7219,10 @@ namespace dc::game
             DC_ELEMENT(CRandomItem, kinds, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1ea0000;
             r[2].ud[0] = sx(0x1ea7b54u + r[6].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1ea0000;
             r[2].ud[0] = sx(0x1ea7bd4u + r[6].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1db9280:
             r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;

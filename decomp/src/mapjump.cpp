@@ -1066,7 +1066,7 @@ namespace dc::game
         L18537c:
             r[3].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x5e00));
+            r[4].ud[0] = sx(DC_ELEMENT(EditMapInfo, peopleList, call.ram, r[1].uw[0] - 0x5e00));
             if (sd(r[4].ud[0]) >= 0)
             {
                 r[3].ud[0] = sx((r[18].uw[0] << 2) + call.sp());
@@ -1134,7 +1134,7 @@ namespace dc::game
                     r[4].ud[0] = sx(word(call, (r[5].uw[0] + call.sp()) + 0x60));
                     r[3].ud[0] = sx(r[5].uw[0] + ((r[17].uw[0] << 6) + r[19].uw[0]));
                     r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    word(call, r[1].uw[0] - 0x7300) = r[4].uw[0];
+                    DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[1].uw[0] - 0x7300) = r[4].uw[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L18547c:
                     r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
@@ -1184,7 +1184,7 @@ namespace dc::game
                 return;
         L1854fc:
             r[1].ud[0] = sx((r[18].uw[0] + ((r[2].uw[0] << 6) + r[17].uw[0])) + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x7300));
+            r[4].ud[0] = sx(DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[1].uw[0] - 0x7300));
             r[3].ud[0] = 0x1d40000;
             r[3].ud[0] = sx(0x1d3cb00u + r[18].uw[0]);
             word(call, r[3].uw[0]) = r[4].uw[0];

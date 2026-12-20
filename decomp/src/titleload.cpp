@@ -124,10 +124,10 @@ namespace dc::game
                 return;
         dancerSet:
             r[3].ud[0] = 0x41200000;
-            word(call, 0x1df01d0 + r[17].uw[0]) = 0x41200000; // 10
+            DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1df01d0 + r[17].uw[0]) = 0x41200000; // 10
             f[0] = gpWord(call, -0x7f00);
-            word(call, 0x1df01d8 + r[17].uw[0]) = f[0];
-            word(call, 0x1df01e4 + r[17].uw[0]) = 0;
+            DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[17].uw[0]) = f[0];
+            DC_MEMBER(CCharacter, stepMotion, call.ram, 0x1df01e4 + r[17].uw[0]) = 0;
             r[2].ud[0] = sx(0x1df01e8 + r[17].uw[0]);
             DC_MEMBER(CCharacter, lastMotion, call.ram, r[2].uw[0]) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 1);

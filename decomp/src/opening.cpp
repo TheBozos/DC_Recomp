@@ -454,7 +454,7 @@ namespace dc::game
             word(call, r[5].uw[0]) = f[0];
         }
         r[3].ud[0] = sx(0x1e098d0u + r[6].uw[0]);
-        r[4].ud[0] = sx(word(call, 0x1e0998c + r[6].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, 0x1e0998c + r[6].uw[0]));
         r[5].ud[0] = sx(r[3].uw[0] + 0x2e0);
         r[2].ud[0] = 0x1e10000;
         r[6].ud[0] = sx(0x1e0cde0);
@@ -814,7 +814,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().opDancerScene);
         r[2].ud[0] = 0x11b0;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        f[20] = word(call, 0x1e09bc0 + r[3].uw[0]);
+        f[20] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[3].uw[0]);
         r[1].ud[0] = 0x1de0000;
         r[2].ud[0] = sx(opScript(call.ram).actors[9].motion);
         if (r[2].ud[0] != 0)
@@ -1450,7 +1450,7 @@ namespace dc::game
         goto motions;
     motion:
         r[3].ud[0] = sx(r[2].uw[0] * 0x34u);
-        r[4].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1b30 + r[3].uw[0]};
+        r[4].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1de1b30 + r[3].uw[0]);
         if (r[4].ud[0] == 0)
             goto nextMotion;
         r[4].ud[0] = sx(0x1de1b38 + r[3].uw[0]);
@@ -1478,11 +1478,11 @@ namespace dc::game
                 DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]) = 0xffffffff;
             }
         }
-        f[0] = word(call, 0x1de1b60 + r[3].uw[0]);
+        f[0] = DC_MEMBER(CScriptActor, motionSpeed, call.ram, 0x1de1b60 + r[3].uw[0]);
         r[4].ud[0] = 0x11b0;
         r[5].ud[0] = mult(r[2].uw[0], 0x11b0);
         word(call, 0x1df01d8 + r[5].uw[0]) = f[0];
-        word(call, 0x1df0b48 + r[5].uw[0]) = word(call, 0x1de1b34 + r[3].uw[0]);
+        word(call, 0x1df0b48 + r[5].uw[0]) = DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]);
         word(call, 0x1df0b44 + r[5].uw[0]) = 0;
         r[4].ud[0] = 0xffffffffbf800000ull;
         r[3].ud[0] = sx(0x1df0b40 + r[5].uw[0]);
@@ -2457,7 +2457,7 @@ namespace dc::game
         goto motions;
     motion:
         r[3].ud[0] = sx(r[2].uw[0] * 0x34u);
-        r[4].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1b30 + r[3].uw[0]};
+        r[4].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1de1b30 + r[3].uw[0]);
         if (r[4].ud[0] == 0)
             goto nextMotion;
         r[4].ud[0] = sx(0x1de1b38 + r[3].uw[0]);
@@ -2485,7 +2485,7 @@ namespace dc::game
                 DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]) = 0xffffffff;
             }
         }
-        f[1] = word(call, 0x1de1b60 + r[3].uw[0]);
+        f[1] = DC_MEMBER(CScriptActor, motionSpeed, call.ram, 0x1de1b60 + r[3].uw[0]);
         r[4].ud[0] = 0x11b0;
         r[4].ud[0] = mult(r[2].uw[0], 0x11b0);
         word(call, 0x1df01d8 + r[4].uw[0]) = f[1];
@@ -2496,7 +2496,7 @@ namespace dc::game
             call.leaveCondition(eq);
             if (eq)
             {
-                r[6].ud[0] = sx(word(call, 0x1de1b34 + r[3].uw[0]));
+                r[6].ud[0] = sx(DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]));
                 r[5].ud[0] = sx(word(call, 0x1df0b48 + r[4].uw[0]));
                 if (r[6].ud[0] != r[5].ud[0])
                 {
@@ -2508,7 +2508,7 @@ namespace dc::game
             }
         }
         r[5].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(word(call, 0x1de1b34 + r[3].uw[0]));
+        r[5].ud[0] = sx(DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]));
         word(call, 0x1df0b48 + r[4].uw[0]) = r[5].uw[0];
         word(call, 0x1df0b44 + r[4].uw[0]) = 0;
         r[5].ud[0] = 0xffffffffbf800000ull;
@@ -2548,7 +2548,7 @@ namespace dc::game
         goto bones;
     bone:
         r[3].ud[0] = sx(r[16].uw[0] * 0x34u);
-        r[2].ud[0] = *Ptr<uint8_t>{call.ram, 0x1de1b30 + r[3].uw[0]};
+        r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1de1b30 + r[3].uw[0]);
         if (r[2].ud[0] == 0)
             goto nextBone;
         r[3].ud[0] = sx(world().opDancerScene);
@@ -3162,7 +3162,6 @@ namespace dc::game
             {0x1dde948, 0xec, 0x1dba370}, {0x1dde958, 0xf8, 0x1dba38c}};
         uint32_t n = 0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // LoadFile(name, the load buffer, 0).
         const auto load = [&](uint32_t name, uint32_t ret) {
             r[5].ud[0] = sx(world().readBuffer);
@@ -3359,7 +3358,7 @@ namespace dc::game
         if (call.callGuest(8, kAttrCtor, 0x1dba4a0)) // CFrameAttr::CFrameAttr
             return;
     attr1:
-        byte(call.sp() + 0x118) = 0;
+        byte(call, call.sp() + 0x118) = 0;
         if (attr(0x1e2907c, 0x110, 0x1dba4c0))
             return;
     set1:
@@ -3374,7 +3373,7 @@ namespace dc::game
         if (call.callGuest(8, kAttrCtor, 0x1dba534))
             return;
     attr2:
-        byte(call.sp() + 0x178) = 0;
+        byte(call, call.sp() + 0x178) = 0;
         if (attr(0x1dfb07c, 0x170, 0x1dba554))
             return;
     set2:
@@ -3399,7 +3398,7 @@ namespace dc::game
             return;
     attr3:
         r[16].ud[0] = sx(call.sp() + 0x1d8);
-        byte(r[16].uw[0]) = 0;
+        byte(call, r[16].uw[0]) = 0;
         if (attr(0x1df8d1c, 0x1d0, 0x1dba610))
             return;
     set3:
@@ -3435,7 +3434,7 @@ namespace dc::game
         if (pack(0x1dfc170, 0x1ddeb18, 0x1defe60, 0x1dba6d4))
             return;
     pack4:
-        byte(r[16].uw[0]) = 0;
+        byte(call, r[16].uw[0]) = 0;
         if (attr(0x1dfc22c, 0x1d0, 0x1dba6f4))
             return;
     set4:
@@ -3572,7 +3571,6 @@ namespace dc::game
             {0xf, 0x1dc4ec8}, {0xe, 0x1dc4edc}, {0xd, 0x1dc4ef0}, {0xc, 0x1dc4f04}};
         uint32_t n = 0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         const auto copy32 = [&] {
             lq(call.ram, r[6].uw[0], &r[3]);
             lq(call.ram, r[6].uw[0] + 0x10, &r[2]);
@@ -3750,7 +3748,7 @@ namespace dc::game
             return;
     attrMade:
         r[17].ud[0] = 1;
-        byte(call.sp() + 0x21c) = 1;
+        byte(call, call.sp() + 0x21c) = 1;
         goto test;
         for (;;)
         {
@@ -3777,7 +3775,7 @@ namespace dc::game
             if (r[17].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = 1;
-                byte(call.sp() + 0x224) = 1;
+                byte(call, call.sp() + 0x224) = 1;
                 r[4] = r[16];
                 r[5].ud[0] = sx(call.sp() + 0x210);
                 r[6].ud[0] = 0x200;
@@ -3946,27 +3944,27 @@ namespace dc::game
             return;
     attr2Made:
         r[16].ud[0] = sx(call.sp() + 0x278);
-        byte(r[16].uw[0]) = 0;
+        byte(call, r[16].uw[0]) = 0;
         if (attr(0x1e084bc, 0x1dc4dbc))
             return;
     chara1Attr:
         motion(0x1e086f0, 0x1e10000);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e10000;
-        byte(0x1e095c6) = 3;
+        byte(call, 0x1e095c6) = 3;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(0x1df5750);
         if (pack(0x1dc4e18))
             return;
     chara2:
-        byte(r[16].uw[0]) = 0;
+        byte(call, r[16].uw[0]) = 0;
         if (attr(0x1df580c, 0x1dc4e38))
             return;
     chara2Attr:
         motion(0x1df5a40, 0x1df0000);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e10000;
-        byte(0x1e095b5) = 3;
+        byte(call, 0x1e095b5) = 3;
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[5] = {};
         r[6].ud[0] = 4;
@@ -4160,7 +4158,7 @@ namespace dc::game
             r[3].ud[0] = 0x11b0;
             r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
             r[3].ud[0] = 0x1e10000;
-            f[1] = word(call, 0x1e09bc0 + r[4].uw[0]);
+            f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[4].uw[0]);
             r[3].ud[0] = limit;
             f[0] = limit;
             const bool c = lt ? bozo::ps2f::lt(f[1], f[0]) : bozo::ps2f::le(f[1], f[0]);
@@ -4467,7 +4465,6 @@ namespace dc::game
                            kRotation = 0x139150, kCloth = 0x138e50, kObjAnime = 0x1661e0, kKind = 0x1de1b00,
                            kPart = 0x1de1b18, kWind = 0x1e2ac90, kWindSpeed = 0x1e2ac48;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // A static's first use (its word 0, or init; its guard 1) through r3.
         const auto guard = [&](int i, uint32_t init = 0) {
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opCMotionStarted[i])));
@@ -4557,7 +4554,7 @@ namespace dc::game
     motion:
         stride(3, 2, 3);
         r[4].ud[0] = 0x1de0000;
-        r[4].ud[0] = byte(0x1de1b30 + r[3].uw[0]);
+        r[4].ud[0] = byte(call, 0x1de1b30 + r[3].uw[0]);
         if (r[4].ud[0] != 0)
         {
             r[4].ud[0] = sx(0x1de1b38 + r[3].uw[0]);
@@ -4567,9 +4564,9 @@ namespace dc::game
             {
                 r[5].ud[0] = 0x11b0;
                 r[7].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[5].uw[0]);
-                r[6].ud[0] = sx(word(call, 0x1df0224 + r[7].uw[0]));
+                r[6].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[7].uw[0]));
                 r[9].ud[0] = sx(0x1de1b34 + r[3].uw[0]);
-                f[1] = bozo::ps2f::fromInt(word(call, ((word(call, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
+                f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, ((word(call, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
                 r[5].ud[0] = sx(0x1df01d0 + r[7].uw[0]);
                 f[0] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[5].uw[0]);
                 const bool le = bozo::ps2f::le(f[0], f[1]);
@@ -4587,10 +4584,10 @@ namespace dc::game
             f[0] = word(call, 0x1de1b60 + r[3].uw[0]);
             r[4].ud[0] = 0x11b0;
             r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);
-            word(call, 0x1df01d8 + r[5].uw[0]) = f[0];
+            DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[5].uw[0]) = f[0];
             r[4].ud[0] = sx(word(call, 0x1de1b34 + r[3].uw[0]));
-            word(call, 0x1df0b48 + r[5].uw[0]) = r[4].uw[0];
-            word(call, 0x1df0b44 + r[5].uw[0]) = 0;
+            DC_MEMBER(CCharacter, motionNo, call.ram, 0x1df0b48 + r[5].uw[0]) = r[4].uw[0];
+            DC_MEMBER(CCharacter, motionFlags, call.ram, 0x1df0b44 + r[5].uw[0]) = 0;
             r[4].ud[0] = sx(0xbf800000);
             r[3].ud[0] = sx(0x1df0b40 + r[5].uw[0]);
             DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0]) = 0xbf800000; // -1.0f
@@ -4629,7 +4626,7 @@ namespace dc::game
         chara:
             stride(2, 16, 3);
             r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = byte(0x1de1b30 + r[3].uw[0]);
+            r[2].ud[0] = byte(call, 0x1de1b30 + r[3].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[3].ud[0] = sx(world().opDancerScene);
@@ -4685,7 +4682,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = byte(0x1de1b64);
+        r[2].ud[0] = byte(call, 0x1de1b64);
         if (r[2].ud[0] == 0)
             goto wind;
         r[1].ud[0] = 0x1df0000;
@@ -4921,7 +4918,7 @@ namespace dc::game
             r[3].ud[0] = 0x11b0;
             r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
             r[3].ud[0] = 0x1e10000;
-            f[1] = word(call, 0x1e09bc0 + r[4].uw[0]);
+            f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[4].uw[0]);
             r[3].ud[0] = 0x43810000;
             f[0] = 0x43810000; // 258.0f
             {
@@ -5048,7 +5045,6 @@ namespace dc::game
                            kCopy = 0x121830, kSky = 0x1e1f6b0, kCharas = 0x1defee0, kReload = 0x133070,
                            kGetTexture = 0x1312d0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         const auto reload = [&](uint32_t n, uint32_t ret) {
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = sx(kTextures);
@@ -5080,7 +5076,7 @@ namespace dc::game
         const auto charaOn = [&] {
             r[4].ud[0] = sx(((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + r[16].uw[0]) << 2);
             r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = byte(0x1de1b30 + r[4].uw[0]);
+            r[3].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1de1b30 + r[4].uw[0]);
         };
         // r[to] = the character r[16] (0x1DEFEE0 + 0x11B0 each).
         const auto chara = [&](int to) {
@@ -5465,7 +5461,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e095b0u + r[16].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(byte(r[2].uw[0]))));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(byte(call, r[2].uw[0]))));
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = sx(kTextures);
                 r[5].ud[0] = 0;
@@ -6181,7 +6177,6 @@ namespace dc::game
         constexpr uint32_t kKind = 0x1de1b00, kCamera = 0x1e095e0, kRand = 0x1046f8, kAtan2 = 0x11dd40,
                            kRotation = 0x139150, kPosition = 0x138fb0, kCharas = 0x1defee0, kLoad = 0x1de1c68;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // MGSetRenderInfo(the far clip, depth, 65535): depthFirst as the original orders the loads.
         const auto renderInfo = [&](uint32_t depth, bool depthFirst, uint32_t ret) {
             if (depthFirst)
@@ -6349,7 +6344,7 @@ namespace dc::game
                 r[3].ud[0] = 0x11b0;
                 r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
                 r[3].ud[0] = 0x1e10000;
-                f[1] = word(call, 0x1e09bc0 + r[4].uw[0]);
+                f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[4].uw[0]);
                 r[3].ud[0] = 0x42600000;
                 f[0] = 0x42600000; // 56.0f
                 const bool lt = bozo::ps2f::lt(f[1], f[0]);
@@ -6436,7 +6431,7 @@ namespace dc::game
         fb0:
             times52(4, 3, 4);
             r[5].ud[0] = 0x1de0000;
-            r[5].ud[0] = byte(0x1de1b30 + r[4].uw[0]);
+            r[5].ud[0] = byte(call, 0x1de1b30 + r[4].uw[0]);
             if (r[5].ud[0] != 0)
             {
                 r[5].ud[0] = 0x1de0000;
@@ -6448,10 +6443,10 @@ namespace dc::game
                     r[6].ud[0] = 0x11b0;
                     r[8].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[6].uw[0]);
                     r[6].ud[0] = 0x1df0000;
-                    r[7].ud[0] = sx(word(call, 0x1df0224 + r[8].uw[0]));
+                    r[7].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[8].uw[0]));
                     r[6].ud[0] = 0x1de0000;
                     r[10].ud[0] = sx(0x1de1b34u + r[4].uw[0]);
-                    f[1] = bozo::ps2f::fromInt(word(call, ((word(call, r[10].uw[0]) << 4) + r[7].uw[0]) + 4) - 1);
+                    f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, ((word(call, r[10].uw[0]) << 4) + r[7].uw[0]) + 4) - 1);
                     r[6].ud[0] = 0x1df0000;
                     r[6].ud[0] = sx(0x1df01d0 + r[8].uw[0]);
                     f[0] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[6].uw[0]);
@@ -6472,7 +6467,7 @@ namespace dc::game
                 r[5].ud[0] = 0x11b0;
                 r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[5].uw[0]);
                 r[6].ud[0] = 0x1df0000;
-                word(call, 0x1df01d8 + r[5].uw[0]) = f[1];
+                DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[5].uw[0]) = f[1];
                 r[6].ud[0] = 0x3f800000;
                 f[0] = 0x3f800000; // 1.0f
                 {
@@ -6502,7 +6497,7 @@ namespace dc::game
                     goto e1b8;
                 }
                 r[4].ud[0] = 0x1df0000;
-                f[0] = bozo::ps2f::fromInt(word(call, word(call, 0x1df0224 + r[5].uw[0]) + (r[7].uw[0] << 4)));
+                f[0] = bozo::ps2f::fromInt(word(call, DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[5].uw[0]) + (r[7].uw[0] << 4)));
                 r[4].ud[0] = 0x1df0000;
                 r[4].ud[0] = sx(0x1df01d0 + r[5].uw[0]);
                 DC_MEMBER(CCharacter, motionFrame, call.ram, r[4].uw[0]) = f[0];
@@ -6520,7 +6515,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = byte(kLoad);
+        r[3].ud[0] = byte(call, kLoad);
         if (r[3].ud[0] != 0)
         {
             if (call.callGuest(8, 0x1db90e0, 0x1db71e0)) // LoadMotionData
@@ -6554,11 +6549,11 @@ namespace dc::game
         e228:
             times52(3, 16, 4);
             r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = byte(0x1de1b30 + r[4].uw[0]);
+            r[3].ud[0] = byte(call, 0x1de1b30 + r[4].uw[0]);
             if (r[3].ud[0] == 0)
                 goto e534;
             r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = byte(0x1de1b40 + r[4].uw[0]);
+            r[3].ud[0] = byte(call, 0x1de1b40 + r[4].uw[0]);
             if (r[3].ud[0] == 0)
                 goto e534;
             r[3].ud[0] = sx(world().opDancerScene);
@@ -6679,7 +6674,7 @@ namespace dc::game
                     r[2].ud[0] = 0x11b0;
                     r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
                     r[2].ud[0] = 0x1df0000;
-                    f[1] = word(call, 0x1df01d0 + r[3].uw[0]);
+                    f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1df01d0 + r[3].uw[0]);
                     r[2].ud[0] = 0x159;
                     f[0] = bozo::ps2f::fromInt(0x159u);
                     {
@@ -6751,7 +6746,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = byte(kLoad);
+        r[3].ud[0] = byte(call, kLoad);
         if (r[3].ud[0] != 0)
         {
             if (call.callGuest(8, 0x1db75d0, 0x1db755c)) // MoveDancers
@@ -7313,7 +7308,6 @@ namespace dc::game
         uint32_t n = 0;
         const auto hi = [](uint32_t a) -> uint32_t { return (a + 0x8000) & 0xffff0000u; };
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        const auto byte = [&](uint32_t a) -> uint8_t & { return *Ptr<uint8_t>{call.ram, a}; };
         // GetPackFile(the load buffer, name, 0).
         const auto packFile = [&](uint32_t name, uint32_t ret) {
             r[4].ud[0] = sx(world().readBuffer);
@@ -7608,7 +7602,7 @@ namespace dc::game
             return;
     attr1:
         r[16].ud[0] = sx(call.sp() + 0xc8);
-        byte(r[16].uw[0]) = 0;
+        byte(call, r[16].uw[0]) = 0;
         if (attr(0x1df8d1c, 0xc0, 0x1dc45a0))
             return;
     set1:
@@ -7620,11 +7614,11 @@ namespace dc::game
         at(0x1df8f68) = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = sx(hi(0x1e095b8));
-        byte(0x1e095b8) = 1;
+        byte(call, 0x1e095b8) = 1;
         if (pack(0x1dfc170, 0x1ddfc28, 0x1dc45fc))
             return;
     chara2:
-        byte(r[16].uw[0]) = 0;
+        byte(call, r[16].uw[0]) = 0;
         if (attr(0x1dfc22c, 0xc0, 0x1dc461c))
             return;
     set2:
@@ -7636,7 +7630,7 @@ namespace dc::game
         at(0x1dfc474) = 1;
         at(0x1dfc478) = 1;
         r[1].ud[0] = sx(hi(0x1e095bb));
-        byte(0x1e095bb) = 1;
+        byte(call, 0x1e095bb) = 1;
         if (pack(0x1e07250, 0x1ddfc38, 0x1dc4678))
             return;
     chara3:
@@ -7644,7 +7638,7 @@ namespace dc::game
         if (call.callGuest(8, kAttrCtor, 0x1dc4684))
             return;
     attr3:
-        byte(call.sp() + 0x128) = 0;
+        byte(call, call.sp() + 0x128) = 0;
         if (attr(0x1e0730c, 0x120, 0x1dc46a4))
             return;
     set3:
@@ -7656,7 +7650,7 @@ namespace dc::game
         at(0x1e07558) = 0;
         r[2].ud[0] = 2;
         r[1].ud[0] = sx(hi(0x1e095c5));
-        byte(0x1e095c5) = 2;
+        byte(call, 0x1e095c5) = 2;
         if (pack(0x1e2d2e0, 0x1ddfc48, 0x1dc4700))
             return;
     chara4:
@@ -7664,7 +7658,7 @@ namespace dc::game
         if (call.callGuest(8, kAttrCtor, 0x1dc470c))
             return;
     attr4:
-        byte(call.sp() + 0x188) = 0;
+        byte(call, call.sp() + 0x188) = 0;
         if (attr(0x1e2d39c, 0x180, 0x1dc472c))
             return;
     set4:

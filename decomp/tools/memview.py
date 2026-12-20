@@ -221,14 +221,14 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
 
 
 # The original's name (in the mangled names) for a type records.h names otherwise.
-ALIAS = {'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CDungeonMap': 'DngMap',
+ALIAS = {'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
          'CFrameAttr': 'FrameAttributes', 'CSCRIPT_COMMAND': 'ScriptCommand', 'CSHOT_EFFECT': 'CShotEffect',
          'DATA_HEADER': 'DataFileHeader', 'DATA_HEADER_READ': 'DataFileRecord', 'EDITPARTS_INFO': 'EditPartRecord',
          'EDIT_CHIP_ATTACH_DATA': 'EditChipAttachment', 'EDIT_EFFECT_INFO': 'EditEffectInfo',
          'EDIT_MAP_INFO': 'EditMapInfo', 'ED_EVENT_INFO': 'EdEventInfo', 'ED_EVENT_PARAM': 'EdEventParam',
          'ED_SPRITE': 'EdSprite', 'EPARTS_FUNC_DATA': 'EditPartFunction',
          'EPARTS_INFO_HEADER': 'EditPartsInfoHeader', 'IHAVEITEM': 'HaveItem', 'INIT_PARTSINFO': 'InitPartsInfo',
-         'ITEM_PACK': 'ItemPack', 'MAP_PARTS_INFO': 'MapPartsNames', 'MAP_TRAP_CIRCLE': 'TrapCircle',
+         'ITEM_PACK': 'ItemPack', 'MAP_PARTS_INFO': 'MapPartsInfo', 'MAP_TRAP_CIRCLE': 'TrapCircle',
          'MC_CARD_INFO': 'MemoryCardInfo', 'MDT_HEADER': 'MdtHeader', 'MOTION_FILE_INFO': 'MotionFileInfo',
          'MOTION_INFO': 'MotionInfo', 'MOTION_STATE': 'MotionState', 'Mot_List': 'MotionKeyList',
          'NAME_TREE': 'NameTree', 'OBJ_HANDLE': 'ObjectHandle', 'PAD_STATUS': 'PadStatus',

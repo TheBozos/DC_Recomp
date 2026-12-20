@@ -145,7 +145,7 @@
   "world.shopHaveAttach": "AttachList",
   "world.shopHaveItems": "HaveItem",
   "world.shopHaveWeapons": "WeaponHave",
-  "world.shopParty": "CUserStatus",
+  "world.shopParty": "CDngStatusData",
   "world.shopTexture": "CTexture",
   "world.statusTexture": "CTexture",
   "world.stayTexture": "CTexture",
@@ -160,18 +160,6 @@
   "world.worldMapFrame": "CFrame"
  },
  "disagree": {
-  "world.dunStatus": {
-   "CDngStatusData": [
-    "if (call.callGuest(8, 0x1bd900, 0x1bba50))",
-    "if (call.callGuest(8, 0x1bd900, 0x1dad88c))",
-    "if (call.callGuest(8, 0x1bd900, 0x1dada84))"
-   ],
-   "CUserStatus": [
-    "if (call.callGuest(8, 0x1bdac0, 0x1bbbe8))",
-    "if (call.callGuest(8, 0x1bdb20, 0x1db9198))",
-    "if (call.callGuest(8, 0x1bdb20, 0x1db92ac))"
-   ]
-  },
   "world.menuModelBuffer": {
    "R": [
     "if (call.callGuest(8, 0x2024b0, 0x202a20))"
@@ -179,18 +167,6 @@
    "i": [
     "if (call.callGuest(8, 0x20d1d0, 0x1fc804))",
     "if (call.callGuest(8, 0x20d1d0, 0x1ff4f4))"
-   ]
-  },
-  "world.menuUserStatus": {
-   "CUserStatus": [
-    "if (call.callGuest(8, 0x1bea50, 0x1f6744))",
-    "if (call.callGuest(8, 0x20c3e0, 0x1fe8d8))",
-    "if (call.callGuest(8, 0x20c3e0, 0x203444))"
-   ],
-   "CDngStatusData": [
-    "if (call.callGuest(8, 0x1bd940, 0x1f3f60))",
-    "if (call.callGuest(8, 0x1bdb60, 0x208b30))",
-    "if (call.callGuest(8, kGetItem, 0x22b4d8))"
    ]
   },
   "world.readBuffer": {

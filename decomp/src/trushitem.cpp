@@ -293,7 +293,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[20].uw[0] + r[4].uw[0]);
         r[21].ud[0] = sx(r[19].uw[0] << 2);
         r[1].ud[0] = sx((r[21].uw[0] + r[3].uw[0]) + 0x50000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x5450));
+        r[2].ud[0] = sx(DC_ELEMENT(MonsterUnitWork, used, call.ram, r[1].uw[0] + 0x5450));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx(r[3].uw[0] + (r[19].uw[0] << 4));
@@ -305,7 +305,7 @@ namespace dc::game
                 return;
         L1d434c:
             r[1].ud[0] = sx((r[21].uw[0] + (r[20].uw[0] + world().nowMonstorUnit)) + 0x50000u);
-            f[2] = word(call, r[1].uw[0] + 0x5390);
+            f[2] = DC_ELEMENT(MonsterUnitWork, radius, call.ram, r[1].uw[0] + 0x5390);
             r[2].ud[0] = 0x3fc00000;
             f[1] = bozo::fadd(call.ctx, r[2].uw[0], f[2]);
             {

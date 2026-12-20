@@ -138,7 +138,7 @@ namespace dc::game
         slot:
             r[3].ud[0] = 0x3e7;
             r[5].ud[0] = sx(r[4].uw[0] << 2);
-            word(call, 0x1da69b0 + r[5].uw[0]) = 0x3e7;
+            DC_ELEMENT(ClsMes, textVars, call.ram, 0x1da69b0 + r[5].uw[0]) = 0x3e7;
             r[3].ud[0] = sx(0xffffffffu);
             r[2].ud[0] = sx(0x1da69d8 + r[5].uw[0]);
             DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]) = 0xffffffff;

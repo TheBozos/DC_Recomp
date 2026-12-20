@@ -1290,7 +1290,7 @@ namespace dc::game
         line:
             r[4].ud[0] = sx(0xffffffff);
             r[6].ud[0] = sx(r[5].uw[0] << 2);
-            word(call, 0x1da2270 + r[6].uw[0]) = 0xffffffff;
+            DC_ELEMENT(ClsMes, textVars, call.ram, 0x1da2270 + r[6].uw[0]) = 0xffffffff;
             r[3].ud[0] = sx(0x1da2298 + r[6].uw[0]);
             DC_ELEMENT(ClsMes, numbers, call.ram, r[3].uw[0]) = 0xffffffff;
             r[5].ud[0] = sx(r[5].uw[0] + 1);
@@ -2926,7 +2926,7 @@ namespace dc::game
         sq(call.ram, r[8].uw[0], &r[2]);
         r[3].ud[0] = sx(world().menuUserStatus);
         r[2].ud[0] = sx((r[21].uw[0] << 2) + r[3].uw[0]);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4348));
+        r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, defense, call.ram, r[2].uw[0] + 0x4348));
         r[5].ud[0] = sx(r[16].uw[0] + 0x5e);
         r[6].ud[0] = sx(r[17].uw[0] + 0x72);
         r[7] = r[18];

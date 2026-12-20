@@ -564,7 +564,7 @@ namespace dc::game
         timed:
             r[4].ud[0] = sx(w.editModeTimed);
             r[1].ud[0] = sx(world().editMapList + 0x20000u);
-            r[3].ud[0] = sd(r[4].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x5db4))) ? 1 : 0;
+            r[3].ud[0] = sd(r[4].ud[0]) < sd(sx(DC_MEMBER(EditMapInfo, objTimerCount, call.ram, r[1].uw[0] - 0x5db4))) ? 1 : 0;
             if (r[3].ud[0] == 0)
                 w.editModeTimed = 0;
             r[3].ud[0] = sx(w.editModeTimed << 5);

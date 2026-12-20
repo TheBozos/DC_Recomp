@@ -198,7 +198,7 @@ namespace dc::game
             r[2].ud[0] = 0x11b0;
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[2].ud[0] = 0x1e50000;
-            f[1] = word(call, 0x1e4c6e0 + r[3].uw[0]);
+            f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e4c6e0 + r[3].uw[0]);
             r[2].ud[0] = 0x41a00000;
             f[0] = 0x41a00000; // 20.0f
             {
@@ -284,7 +284,7 @@ namespace dc::game
         character:
             r[3].ud[0] = sx(r[16].uw[0] * 52);
             r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = byte(call, 0x1e2e9f0 + r[3].uw[0]);
+            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1e2e9f0 + r[3].uw[0]);
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 0x1e40000;
@@ -456,7 +456,7 @@ namespace dc::game
         r[2].ud[0] = 0x11b0;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
         r[2].ud[0] = 0x1e50000;
-        world().titleCamera = word(call, 0x1e4c4ac + r[3].uw[0]);
+        world().titleCamera = DC_MEMBER(CCharacter, rootFrame, call.ram, 0x1e4c4ac + r[3].uw[0]);
         r[2].ud[0] = sx(world().titleCamera);
         r[4].ud[0] = sx(call.sp() + 0x110);
         r[5].ud[0] = sx(r[2].uw[0] + 0x220);

@@ -1548,10 +1548,10 @@ namespace dc::game
                         r[4].ud[0] = sx(w.shopParty + 0x4360);
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
-                        half(call, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
+                        DC_ELEMENT(CDngStatusData, items, call.ram, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x14)));
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
-                        half(call, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
+                        DC_ELEMENT(CDngStatusData, itemCounts, call.ram, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
                         r[3].ud[0] = sx(r[2].uw[0] << 2);
                         r[2].ud[0] = sx(w.shopItemFlags);
@@ -2620,9 +2620,9 @@ namespace dc::game
                                 r[2].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 48) >> 48);
                                 r[2].ud[0] = sx((r[2].uw[0] << 1) + r[3].uw[0]);
                                 r[20].ud[0] = sx(r[2].uw[0] + 0xe);
-                                r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xe)));
+                                r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, r[2].uw[0] + 0xe)));
                                 r[21].ud[0] = sx(r[2].uw[0] + 0xdc);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xdc)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, itemCounts, call.ram, r[2].uw[0] + 0xdc)));
                                 word(call, call.sp() + 0x90) = r[2].uw[0];
                                 r[2].ud[0] = 0x2a0000;
                                 r[4].ud[0] = 0x29d230;
@@ -2631,8 +2631,8 @@ namespace dc::game
                                     return;
                             L1e8d50:
                                 r[2].ud[0] = sx(0xffffffff);
-                                half(call, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                                half(call, r[21].uw[0]) = static_cast<uint16_t>(0);
+                                DC_ELEMENT(CDngStatusData, items, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                                DC_ELEMENT(CDngStatusData, itemCounts, call.ram, r[21].uw[0]) = static_cast<uint16_t>(0);
                                 goto L1e8e38;
                             }
                             r[3].ud[0] = sx((w.shopParty + 0x504) + 0x7ff8);
@@ -3688,7 +3688,7 @@ namespace dc::game
                         goto L1e9de4;
                     }
                     r[3].ud[0] = sx(w.shopParty + 0x4360);
-                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[21].uw[0] << 1) + r[3].uw[0]) + 0xe)));
+                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, ((r[21].uw[0] << 1) + r[3].uw[0]) + 0xe)));
                     r[2].ud[0] = sd(r[18].ud[0]) < 132 ? 1 : 0;
                     if (r[2].ud[0] != 0)
                         goto L1e9de4;
@@ -6753,10 +6753,10 @@ namespace dc::game
                                                 }
                                                 r[2].ud[0] = static_cast<uint64_t>(sd(r[16].ud[0] << 48) >> 48);
                                                 r[3].ud[0] = sx((r[2].uw[0] << 1) + (w.shopParty + 0x4360));
-                                                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xe)));
+                                                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, r[3].uw[0] + 0xe)));
                                                 r[2].ud[0] = sx(0xffffffff);
-                                                half(call, r[3].uw[0] + 0xe) = static_cast<uint16_t>(r[2].uw[0]);
-                                                half(call, r[3].uw[0] + 0xdc) = static_cast<uint16_t>(0);
+                                                DC_ELEMENT(CDngStatusData, items, call.ram, r[3].uw[0] + 0xe) = static_cast<uint16_t>(r[2].uw[0]);
+                                                DC_ELEMENT(CDngStatusData, itemCounts, call.ram, r[3].uw[0] + 0xdc) = static_cast<uint16_t>(0);
                                                 r[19].ud[0] = sx(w.shopItemFlags);
                                                 goto L1ef014;
                                             }
@@ -7180,10 +7180,10 @@ namespace dc::game
                                                             goto L1ef6bc;
                                                         }
                                                         r[3].ud[0] = sx((r[2].uw[0] << 1) + r[5].uw[0]);
-                                                        half(call, r[3].uw[0] + 0xe) = static_cast<uint16_t>(r[16].uw[0]);
+                                                        DC_ELEMENT(CDngStatusData, items, call.ram, r[3].uw[0] + 0xe) = static_cast<uint16_t>(r[16].uw[0]);
                                                         r[2].ud[0] = sx(w.shopHaveItems);
                                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, count, call.ram, r[2].uw[0])));
-                                                        half(call, r[3].uw[0] + 0xdc) = static_cast<uint16_t>(r[2].uw[0]);
+                                                        DC_ELEMENT(CDngStatusData, itemCounts, call.ram, r[3].uw[0] + 0xdc) = static_cast<uint16_t>(r[2].uw[0]);
                                                     }
                                                     else
                                                     {
@@ -8346,7 +8346,7 @@ namespace dc::game
                                                                                     }
                                                                                     r[3].ud[0] = sx(w.shopParty + 0x4360);
                                                                                     r[2].ud[0] = sx((r[5].uw[0] << 1) + r[3].uw[0]);
-                                                                                    r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xe)));
+                                                                                    r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, r[2].uw[0] + 0xe)));
                                                                                     goto L1f0704;
                                                                                 }
                                                                                 r[4].ud[0] = sx(w.shopParty);

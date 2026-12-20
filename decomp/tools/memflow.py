@@ -770,8 +770,24 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 for i_, s_ in enumerate(levels):
                     el = [(st, es, n_, E, nm) for st, es, n_, E, nm in inner.get(T, ())
                           if (es == s_ or (s_ < 0 and -s_ % es == 0)) and st <= at < st + es * n_]
+                    while not el and s_ < 0:
+                        # (index terms of several arrays, one inside another's elements: a character's weapon, g the
+                        # weapons' size; the outer array's elements a multiple of g: inside one of them, look again)
+                        out_ = [(st, es, E) for st, es, n_, E, _ in inner.get(T, ())
+                                if es % -s_ == 0 and not E.startswith('uint') and st <= at < st + es * n_]
+                        if len(out_) != 1:
+                            break
+                        st, es, T = out_[0]
+                        at = (at - st) % es
+                        el = [(st, es, n_, E, nm) for st, es, n_, E, nm in inner.get(T, ())
+                              if (es == s_ or -s_ % es == 0) and st <= at < st + es * n_]
                     if len(el) != 1:
                         counts['raw'] += 1
+                        if not el:
+                            # (indexed by s_ where no array of the type lies: a miss of its own kind)
+                            a_ = m.group('acc') or (f"{m.group('u') or ''}{m.group('bits')}" if m.group('bits')
+                                                    else m.group('sx'))
+                            MISSES.setdefault((f'{T}[x{s_:#x}]', at), {}).setdefault(a_, []).append(WHERE[0])
                         return m.group(0)
                     st, es, n_, E, nm = el[0]
                     if E.startswith('uint'):
@@ -845,22 +861,43 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     c0 += regs.pop(x) * kvals[x]
                 t_ = [x for x in regs if isinstance(x, int) and x in typed]
                 idx = [x for x in regs if x not in t_]
-                if len(t_) != 1 or regs[t_[0]] != 1 or not idx:
+                fixed = not t_ and idx and c0 >= 0x100000
+                if not fixed and (len(t_) != 1 or regs[t_[0]] != 1 or not idx):
                     continue
                 parts = [scaled(x) if isinstance(x, int) else (1, x) for x in idx]
                 kk = sum(regs[x] * pk for x, (pk, _) in zip(idx, parts))
                 if len({po for _, po in parts}) != 1 or kk <= 1:
                     continue
-                T, off = typed[t_[0]]
-                st = stride.get(t_[0], ())
-                if st:
-                    strides = st + (kk,) if fits(T, st + (kk,)) else None
-                elif any(es == kk for _, es, _, _, _ in inner.get(T, ())):
-                    strides = (kk,)
-                elif kk == types[T][0]:
-                    strides = ()
+                if fixed:
+                    # (a fixed object's address plus an index: `*Ptr<uint8_t>{call.ram, 0x1de1b30 + r[3].uw[0]}`, the
+                    # index a multiple of one of its arrays' element size, or of its own size in an array of them)
+                    hits = [(base, count, size, T, a_) for base, count, size, T, a_ in objects
+                            if base <= c0 < base + count * size]
+                    if OVERLAY[0] <= c0 < OVERLAY[1]:
+                        hits = [h for h in hits if module in used.get(h[4], ())]
+                    if len(hits) != 1:
+                        continue
+                    base, count, size, T, _ = hits[0]
+                    off = (c0 - base) % size
+                    ar = [es for st_, es, n_, _, _ in inner.get(T, ()) if st_ <= off < st_ + es * n_ and es == kk]
+                    if ar:
+                        strides = (kk,)
+                    elif kk == size and count > 1:
+                        strides = ()
+                    else:
+                        continue
+                    c0 = 0
                 else:
-                    strides = None
+                    T, off = typed[t_[0]]
+                    st = stride.get(t_[0], ())
+                    if st:
+                        strides = st + (kk,) if fits(T, st + (kk,)) else None
+                    elif any(es == kk for _, es, _, _, _ in inner.get(T, ())):
+                        strides = (kk,)
+                    elif kk == types[T][0]:
+                        strides = ()
+                    else:
+                        strides = None
                 if strides is None:
                     continue
                 ph = 'r[99].uw[0]' + ((' + 0x%x' % c0 if c0 > 0 else ' - 0x%x' % -c0) if c0 else '')

@@ -1522,7 +1522,7 @@ namespace dc::game
         r[3].ud[0] = sbyte(call, r[7].uw[0]);
         if (r[3].ud[0] == 0)
         {
-            DC_FIELD(MapPartsNames, names, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(MapPartsInfo, names, call.ram, r[17].uw[0]) = 0;
             goto props;
         }
         pathArgs(call, call.sp() + 0x40);
@@ -1535,22 +1535,22 @@ namespace dc::game
             return;
     props:
         r[3].ud[0] = sx(arg(call, r[18].uw[0], 2));
-        word(call, r[17].uw[0] + 0x240) = r[3].uw[0];
+        DC_FIELD(MapPartsInfo, arg240, call.ram, r[17].uw[0]) = r[3].uw[0];
         f[0] = word(call, word(call, r[18].uw[0] + 0xc));
-        word(call, r[17].uw[0] + 0x264) = f[0];
-        word(call, r[17].uw[0] + 0x248) = 1;
+        DC_FIELD(MapPartsInfo, float264, call.ram, r[17].uw[0]) = f[0];
+        DC_FIELD(MapPartsInfo, kind, call.ram, r[17].uw[0]) = 1;
         r[3].ud[0] = 7;
         if (r[16].ud[0] == 7)
         {
             r[3].ud[0] = 0x15;
-            word(call, r[17].uw[0] + 0x248) = 0x15;
+            DC_FIELD(MapPartsInfo, kind, call.ram, r[17].uw[0]) = 0x15;
         }
-        word(call, r[17].uw[0] + 0x244) = 2;
+        DC_FIELD(MapPartsInfo, subKind, call.ram, r[17].uw[0]) = 2;
         r[3].ud[0] = 6;
         if (r[16].ud[0] == 6)
         {
             r[3].ud[0] = 3;
-            word(call, r[17].uw[0] + 0x244) = 3;
+            DC_FIELD(MapPartsInfo, subKind, call.ram, r[17].uw[0]) = 3;
         }
         r[3].ud[0] = sx(r[16].uw[0] + 8);
         r[1].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;

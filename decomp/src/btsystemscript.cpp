@@ -858,7 +858,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             {
                 r[3].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                byte(call, r[1].uw[0] - 0x755c) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_ELEMENT(CDngStatusData, eventFlags, call.ram, r[1].uw[0] - 0x755c) = static_cast<uint8_t>(r[2].uw[0]);
             }
         }
         r[2].ud[0] = 1;
@@ -1142,7 +1142,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;
         r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
+        r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x1e6264))
             return;
     L1e6264:
@@ -1236,7 +1236,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx((r[4].uw[0] << 1) + r[6].uw[0]);
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x42e0)));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, statusTimers, call.ram, r[2].uw[0] + 0x42e0)));
             }
         }
         r[4] = r[16];

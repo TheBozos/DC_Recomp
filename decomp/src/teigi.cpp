@@ -1205,7 +1205,7 @@ namespace dc::game
                 r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    word(call, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x46c) = r[20].uw[0];
+                    DC_ELEMENT(DngMap, dummyModels, call.ram, ((r[2].uw[0] << 2) + r[3].uw[0]) + 0x46c) = r[20].uw[0];
                     r[2].ud[0] = sx(DC_FIELD(DngMap, dummyModelCount, call.ram, r[3].uw[0]) + 0x1);
                     DC_FIELD(DngMap, dummyModelCount, call.ram, r[3].uw[0]) = r[2].uw[0];
                 }

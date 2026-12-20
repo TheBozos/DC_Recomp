@@ -1817,7 +1817,7 @@ namespace dc::game
             byte(call, call.sp() + 0x174) = static_cast<uint8_t>(0);
             r[16].ud[0] = sx(((r[20].uw[0] << 5) - r[20].uw[0]) << 3);
             r[3].ud[0] = sx(r[16].uw[0] + world().editMapList);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x1bf0)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(EditSkyInfo, name, call.ram, r[3].uw[0] + 0x1bf0)));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(r[3].uw[0] + 0x1bf0);
@@ -1871,7 +1871,7 @@ namespace dc::game
             r[17].ud[0] = sx(0x1d35740u + r[18].uw[0]);
             word(call, r[17].uw[0]) = 0;
             r[3].ud[0] = sx(r[16].uw[0] + world().editMapList);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x20c8)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(EditSkyInfo, name, call.ram, r[3].uw[0] + 0x20c8)));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(r[3].uw[0] + 0x20c8);
@@ -1936,7 +1936,7 @@ namespace dc::game
         w.edSky5Frame = 0;
         r[2].ud[0] = sx(world().editMapList);
         r[4].ud[0] = sx(r[2].uw[0] + 0x1fd0);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(EditMapInfo, sky5Name, call.ram, r[2].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(EditMapInfo, skies[4].name, call.ram, r[2].uw[0])));
         if (r[2].ud[0] != 0)
         {
             if (call.callGuest(8, 0x177610, 0x1818ac)) // EdLoadFile
@@ -1976,7 +1976,7 @@ namespace dc::game
             r[17].ud[0] = sx(((world().editMapList + r[3].uw[0]) + 0x5ba8) + 0x7ff8);
             r[20].ud[0] = sx(r[16].uw[0] << 2);
             word(call, (r[20].uw[0] + world().editGround) + 0x4) = 0;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(EditAreaInfo, gridName, call.ram, r[17].uw[0])));
             if (r[2].ud[0] != 0)
             {
                 r[4] = r[17];
@@ -1994,22 +1994,22 @@ namespace dc::game
             L18198c:
                 r[2].ud[0] = sx(w.edAreas);
                 r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x40));
-                r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x44));
-                f[12] = word(call, r[17].uw[0] + 0x48);
-                f[13] = word(call, r[17].uw[0] + 0x4c);
+                r[5].ud[0] = sx(DC_MEMBER(EditAreaInfo, width, call.ram, r[17].uw[0] + 0x40));
+                r[6].ud[0] = sx(DC_MEMBER(EditAreaInfo, depth, call.ram, r[17].uw[0] + 0x44));
+                f[12] = DC_MEMBER(EditAreaInfo, cellW, call.ram, r[17].uw[0] + 0x48);
+                f[13] = DC_MEMBER(EditAreaInfo, cellD, call.ram, r[17].uw[0] + 0x4c);
                 if (call.callGuest(8, 0x16d860, 0x1819ac)) // CEditArea::SetSize
                     return;
             L1819ac:
                 f[2] = gpWord(call, -0x7f34);
-                f[0] = word(call, r[17].uw[0] + 0x50);
-                f[12] = bozo::fsub(call.ctx, f[0], bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(word(call, r[17].uw[0] + 0x40))));
-                f[1] = bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(word(call, r[17].uw[0] + 0x44)));
-                f[0] = word(call, r[17].uw[0] + 0x58);
+                f[0] = DC_MEMBER(EditAreaInfo, x, call.ram, r[17].uw[0] + 0x50);
+                f[12] = bozo::fsub(call.ctx, f[0], bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(DC_MEMBER(EditAreaInfo, width, call.ram, r[17].uw[0] + 0x40))));
+                f[1] = bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(DC_MEMBER(EditAreaInfo, depth, call.ram, r[17].uw[0] + 0x44)));
+                f[0] = DC_MEMBER(EditAreaInfo, z, call.ram, r[17].uw[0] + 0x58);
                 f[14] = bozo::fsub(call.ctx, f[0], f[1]);
                 r[2].ud[0] = sx(w.edAreas);
                 r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                f[13] = word(call, r[17].uw[0] + 0x54);
+                f[13] = DC_MEMBER(EditAreaInfo, y, call.ram, r[17].uw[0] + 0x54);
                 if (call.callGuest(8, 0x170130, 0x1819ec)) // CEditArea::SetOffset
                     return;
             L1819ec:
@@ -2150,7 +2150,7 @@ namespace dc::game
             if (call.callGuest(8, r[25].uw[0], 0x181c04))
                 return;
         L181c04:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(MotionPartInfo, name, call.ram, r[17].uw[0])));
             if (r[2].ud[0] != 0)
             {
                 r[4] = r[17];
@@ -2181,18 +2181,18 @@ namespace dc::game
             L181c78:
                 r[2].ud[0] = sx(w.edVillagers);
                 r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                f[12] = word(call, r[17].uw[0] + 0x40);
-                f[13] = word(call, r[17].uw[0] + 0x44);
-                f[14] = word(call, r[17].uw[0] + 0x48);
+                f[12] = DC_MEMBER(MotionPartInfo, pos[0], call.ram, r[17].uw[0] + 0x40);
+                f[13] = DC_MEMBER(MotionPartInfo, pos[1], call.ram, r[17].uw[0] + 0x44);
+                f[14] = DC_MEMBER(MotionPartInfo, pos[2], call.ram, r[17].uw[0] + 0x48);
                 r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x18));
                 if (call.callGuest(8, r[25].uw[0], 0x181c9c))
                     return;
             L181c9c:
                 r[2].ud[0] = sx(w.edVillagers);
                 r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                f[12] = word(call, r[17].uw[0] + 0x4c);
-                f[13] = word(call, r[17].uw[0] + 0x50);
-                f[14] = word(call, r[17].uw[0] + 0x54);
+                f[12] = DC_MEMBER(MotionPartInfo, rot[0], call.ram, r[17].uw[0] + 0x4c);
+                f[13] = DC_MEMBER(MotionPartInfo, rot[1], call.ram, r[17].uw[0] + 0x50);
+                f[14] = DC_MEMBER(MotionPartInfo, rot[2], call.ram, r[17].uw[0] + 0x54);
                 r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x30));
                 if (call.callGuest(8, r[25].uw[0], 0x181cc0))
                     return;
@@ -2297,7 +2297,7 @@ namespace dc::game
         r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
         r[3].ud[0] = sx(world().editMapList + r[4].uw[0]);
         r[18].ud[0] = sx(r[3].uw[0] + 0x25a0);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x25a0)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(MapPartsInfo, names, call.ram, r[3].uw[0] + 0x25a0)));
         if (r[3].ud[0] == 0)
         {
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + 0x40)));
@@ -2427,9 +2427,9 @@ namespace dc::game
         r[5].ud[0] = sx(call.sp() + 0xc20);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[5].uw[0], &r[2]);
-        word(call, call.sp() + 0xc20) = word(call, r[18].uw[0] + 0x24c);
-        word(call, call.sp() + 0xc24) = word(call, r[18].uw[0] + 0x250);
-        f[0] = word(call, r[18].uw[0] + 0x254);
+        word(call, call.sp() + 0xc20) = DC_MEMBER(MapPartsInfo, pos[0], call.ram, r[18].uw[0] + 0x24c);
+        word(call, call.sp() + 0xc24) = DC_MEMBER(MapPartsInfo, pos[1], call.ram, r[18].uw[0] + 0x250);
+        f[0] = DC_MEMBER(MapPartsInfo, pos[2], call.ram, r[18].uw[0] + 0x254);
         word(call, call.sp() + 0xc28) = f[0];
         r[4] = r[19];
         r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x14));
@@ -2437,9 +2437,9 @@ namespace dc::game
             return;
     L18201c:
         r[4] = r[19];
-        f[12] = word(call, r[18].uw[0] + 0x258);
-        f[13] = word(call, r[18].uw[0] + 0x25c);
-        f[14] = word(call, r[18].uw[0] + 0x260);
+        f[12] = DC_MEMBER(MapPartsInfo, rot[0], call.ram, r[18].uw[0] + 0x258);
+        f[13] = DC_MEMBER(MapPartsInfo, rot[1], call.ram, r[18].uw[0] + 0x25c);
+        f[14] = DC_MEMBER(MapPartsInfo, rot[2], call.ram, r[18].uw[0] + 0x260);
         r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x30));
         if (call.callGuest(8, r[25].uw[0], 0x18203c))
             return;
@@ -2472,9 +2472,9 @@ namespace dc::game
             r[5].ud[0] = sx(call.sp() + 0xc30);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[5].uw[0], &r[2]);
-            word(call, call.sp() + 0xc30) = word(call, r[18].uw[0] + 0x24c);
-            word(call, call.sp() + 0xc34) = word(call, r[18].uw[0] + 0x250);
-            f[0] = word(call, r[18].uw[0] + 0x254);
+            word(call, call.sp() + 0xc30) = DC_MEMBER(MapPartsInfo, pos[0], call.ram, r[18].uw[0] + 0x24c);
+            word(call, call.sp() + 0xc34) = DC_MEMBER(MapPartsInfo, pos[1], call.ram, r[18].uw[0] + 0x250);
+            f[0] = DC_MEMBER(MapPartsInfo, pos[2], call.ram, r[18].uw[0] + 0x254);
             word(call, call.sp() + 0xc38) = f[0];
             r[4] = r[19];
             r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x14));
@@ -2482,15 +2482,15 @@ namespace dc::game
                 return;
         L1820d8:
             r[4] = r[19];
-            f[12] = word(call, r[18].uw[0] + 0x258);
-            f[13] = word(call, r[18].uw[0] + 0x25c);
-            f[14] = word(call, r[18].uw[0] + 0x260);
+            f[12] = DC_MEMBER(MapPartsInfo, rot[0], call.ram, r[18].uw[0] + 0x258);
+            f[13] = DC_MEMBER(MapPartsInfo, rot[1], call.ram, r[18].uw[0] + 0x25c);
+            f[14] = DC_MEMBER(MapPartsInfo, rot[2], call.ram, r[18].uw[0] + 0x260);
             r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x30));
             if (call.callGuest(8, r[25].uw[0], 0x1820f8))
                 return;
         }
     L1820f8:
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x248));
+        r[3].ud[0] = sx(DC_MEMBER(MapPartsInfo, kind, call.ram, r[18].uw[0] + 0x248));
         DC_MEMBER(CMapParts, index, call.ram, r[19].uw[0] + 0xe8) = r[16].uw[0];
         DC_MEMBER(CMapParts, category, call.ram, r[19].uw[0] + 0xe4) = r[3].uw[0];
         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -2505,7 +2505,7 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x7cd0;
         r[17].ud[0] = sx((world().editMapList + r[4].uw[0]) + r[1].uw[0]);
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+        r[3].ud[0] = sx(DC_MEMBER(WaterSurfaceInfo, sizeX, call.ram, r[17].uw[0] + 0x10));
         if (sd(r[3].ud[0]) > 0)
         {
             r[2].ud[0] = sx(world().editGround + (((((r[16].uw[0] << 4) - r[16].uw[0]) << 2) - r[16].uw[0]) << 4));
@@ -2520,36 +2520,36 @@ namespace dc::game
             r[3].ud[0] = sx(call.sp() + 0xc40);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, call.sp() + 0xc40) = word(call, r[17].uw[0] + 0x20);
-            word(call, call.sp() + 0xc44) = word(call, r[17].uw[0] + 0x24);
-            f[0] = word(call, r[17].uw[0] + 0x28);
+            word(call, call.sp() + 0xc40) = DC_MEMBER(WaterSurfaceInfo, corner0.x, call.ram, r[17].uw[0] + 0x20);
+            word(call, call.sp() + 0xc44) = DC_MEMBER(WaterSurfaceInfo, corner0.y, call.ram, r[17].uw[0] + 0x24);
+            f[0] = DC_MEMBER(WaterSurfaceInfo, corner0.z, call.ram, r[17].uw[0] + 0x28);
             word(call, call.sp() + 0xc48) = f[0];
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x2698c0;
             r[3].ud[0] = sx(call.sp() + 0xc50);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, call.sp() + 0xc50) = word(call, r[17].uw[0] + 0x30);
-            word(call, call.sp() + 0xc54) = word(call, r[17].uw[0] + 0x24);
-            f[0] = word(call, r[17].uw[0] + 0x28);
+            word(call, call.sp() + 0xc50) = DC_MEMBER(WaterSurfaceInfo, corner1.x, call.ram, r[17].uw[0] + 0x30);
+            word(call, call.sp() + 0xc54) = DC_MEMBER(WaterSurfaceInfo, corner0.y, call.ram, r[17].uw[0] + 0x24);
+            f[0] = DC_MEMBER(WaterSurfaceInfo, corner0.z, call.ram, r[17].uw[0] + 0x28);
             word(call, call.sp() + 0xc58) = f[0];
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x2698d0;
             r[3].ud[0] = sx(call.sp() + 0xc60);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, call.sp() + 0xc60) = word(call, r[17].uw[0] + 0x20);
-            word(call, call.sp() + 0xc64) = word(call, r[17].uw[0] + 0x24);
-            f[0] = word(call, r[17].uw[0] + 0x38);
+            word(call, call.sp() + 0xc60) = DC_MEMBER(WaterSurfaceInfo, corner0.x, call.ram, r[17].uw[0] + 0x20);
+            word(call, call.sp() + 0xc64) = DC_MEMBER(WaterSurfaceInfo, corner0.y, call.ram, r[17].uw[0] + 0x24);
+            f[0] = DC_MEMBER(WaterSurfaceInfo, corner1.z, call.ram, r[17].uw[0] + 0x38);
             word(call, call.sp() + 0xc68) = f[0];
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = 0x2698e0;
             r[3].ud[0] = sx(call.sp() + 0xc70);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, call.sp() + 0xc70) = word(call, r[17].uw[0] + 0x30);
-            word(call, call.sp() + 0xc74) = word(call, r[17].uw[0] + 0x24);
-            f[0] = word(call, r[17].uw[0] + 0x38);
+            word(call, call.sp() + 0xc70) = DC_MEMBER(WaterSurfaceInfo, corner1.x, call.ram, r[17].uw[0] + 0x30);
+            word(call, call.sp() + 0xc74) = DC_MEMBER(WaterSurfaceInfo, corner0.y, call.ram, r[17].uw[0] + 0x24);
+            f[0] = DC_MEMBER(WaterSurfaceInfo, corner1.z, call.ram, r[17].uw[0] + 0x38);
             word(call, call.sp() + 0xc78) = f[0];
             r[2].ud[0] = 1;
             word(call, r[18].uw[0] + 0x20) = r[2].uw[0];
@@ -2558,7 +2558,7 @@ namespace dc::game
             if (call.callGuest(8, 0x105568, 0x182244)) // strcpy
                 return;
         L182244:
-            r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x18));
+            r[2].ud[0] = sx(DC_MEMBER(WaterSurfaceInfo, partsNo, call.ram, r[17].uw[0] + 0x18));
             word(call, r[18].uw[0] + 0x34) = r[2].uw[0];
             r[4].ud[0] = sx(r[18].uw[0] + 0x40);
             r[5].ud[0] = sx(r[17].uw[0] + 0x40);
@@ -2571,7 +2571,7 @@ namespace dc::game
             {
             L182268:
                 r[5].ud[0] = sx(r[4].uw[0] << 2);
-                r[3].ud[0] = sx(word(call, (r[5].uw[0] + r[17].uw[0]) + 0x70));
+                r[3].ud[0] = sx(DC_ELEMENT(WaterSurfaceInfo, groundWater, call.ram, (r[5].uw[0] + r[17].uw[0]) + 0x70));
                 r[2].ud[0] = sx(r[5].uw[0] + r[18].uw[0]);
                 word(call, r[2].uw[0] + 0x24) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -2617,24 +2617,24 @@ namespace dc::game
                 return;
         L1822f0:
             r[4] = r[19];
-            r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
-            r[6].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+            r[5].ud[0] = sx(DC_MEMBER(WaterSurfaceInfo, sizeX, call.ram, r[17].uw[0] + 0x10));
+            r[6].ud[0] = sx(DC_MEMBER(WaterSurfaceInfo, sizeZ, call.ram, r[17].uw[0] + 0x14));
             r[2].ud[0] = 0x1d40000;
             r[7].ud[0] = 0x1d3a050;
             if (call.callGuest(8, 0x161410, 0x18230c)) // CWater::SetSize
                 return;
         L18230c:
             r[4] = r[19];
-            f[12] = word(call, r[17].uw[0] + 0x60);
-            f[13] = word(call, r[17].uw[0] + 0x64);
-            f[14] = word(call, r[17].uw[0] + 0x68);
-            f[15] = word(call, r[17].uw[0] + 0x6c);
+            f[12] = DC_MEMBER(WaterSurfaceInfo, params[0], call.ram, r[17].uw[0] + 0x60);
+            f[13] = DC_MEMBER(WaterSurfaceInfo, params[1], call.ram, r[17].uw[0] + 0x64);
+            f[14] = DC_MEMBER(WaterSurfaceInfo, params[2], call.ram, r[17].uw[0] + 0x68);
+            f[15] = DC_MEMBER(WaterSurfaceInfo, params[3], call.ram, r[17].uw[0] + 0x6c);
             if (call.callGuest(8, 0x1607a0, 0x182328)) // CWater::SetParam
                 return;
         L182328:
-            r[5].ud[0] = byte(call, r[17].uw[0] + 0x50);
-            r[6].ud[0] = byte(call, r[17].uw[0] + 0x54);
-            r[7].ud[0] = byte(call, r[17].uw[0] + 0x58);
+            r[5].ud[0] = static_cast<uint8_t>(DC_MEMBER(WaterSurfaceInfo, color[0], call.ram, r[17].uw[0] + 0x50));
+            r[6].ud[0] = static_cast<uint8_t>(DC_MEMBER(WaterSurfaceInfo, color[1], call.ram, r[17].uw[0] + 0x54));
+            r[7].ud[0] = static_cast<uint8_t>(DC_MEMBER(WaterSurfaceInfo, color[2], call.ram, r[17].uw[0] + 0x58));
             r[4] = r[19];
             r[8].ud[0] = 0x80;
             if (call.callGuest(8, 0x1607c0, 0x182344)) // CWater::SetColor

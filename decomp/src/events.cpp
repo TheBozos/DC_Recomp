@@ -331,7 +331,7 @@ namespace dc::game
         {
         L1cc4dc:
             r[3].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-            word(call, r[3].uw[0] + 0x46c) = 0;
+            DC_ELEMENT(DngMap, dummyModels, call.ram, r[3].uw[0] + 0x46c) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1cc4ec:
             r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
@@ -389,7 +389,7 @@ namespace dc::game
         }
         DC_FIELD(DngMap, bgModelCount, call.ram, r[17].uw[0]) = 0;
         DC_FIELD(DngMap, dummyModelCount, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(DngMap, dummyDraw, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(DngMap, dummyCount, call.ram, r[17].uw[0]) = 0;
         r[16] = {};
         goto L1cc5f8;
         for (;;)
@@ -2074,7 +2074,7 @@ namespace dc::game
         {
         L1cc140:
             r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-            word(call, r[2].uw[0] + 0x46c) = 0;
+            DC_ELEMENT(DngMap, dummyModels, call.ram, r[2].uw[0] + 0x46c) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1cc150:
             r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
@@ -2132,7 +2132,7 @@ namespace dc::game
         }
         DC_FIELD(DngMap, bgModelCount, call.ram, r[17].uw[0]) = 0;
         DC_FIELD(DngMap, dummyModelCount, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(DngMap, dummyDraw, call.ram, r[17].uw[0]) = 0;
+        DC_FIELD(DngMap, dummyCount, call.ram, r[17].uw[0]) = 0;
         r[4].ud[0] = sx(r[17].uw[0] + 0x90);
         r[5].ud[0] = 0x20;
         r[6] = r[5];

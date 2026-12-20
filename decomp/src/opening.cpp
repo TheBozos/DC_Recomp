@@ -23698,7 +23698,7 @@ namespace dc::game
             DC_FIELD(CScript, message, call.ram, r[16].uw[0]) = 0;
             DC_FIELD(CScript, messageAutoFrames, call.ram, r[16].uw[0]) = 0x28;
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x1f3c) = 0;
+            DC_MEMBER(CScript, textPos, call.ram, r[1].uw[0] - 0x1f3c) = 0;
             r[3].ud[0] = sx(0xffffffff);
             DC_FIELD(CScript, step, call.ram, r[16].uw[0]) = r[3].uw[0];
             DC_FIELD(CScript, word04, call.ram, r[16].uw[0]) = r[3].uw[0];
@@ -23810,9 +23810,9 @@ namespace dc::game
             r[17] = {};
             r[4] = r[20];
             r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x1f40));
+            r[5].ud[0] = sx(DC_MEMBER(CScript, text, call.ram, r[1].uw[0] - 0x1f40));
             r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x1f3c));
+            r[6].ud[0] = sx(DC_MEMBER(CScript, textPos, call.ram, r[1].uw[0] - 0x1f3c));
             if (call.callGuest(8, 0x1dad090, 0x1dabf7c)) // CScript::SkipSpace
                 return;
         L1dabf7c:

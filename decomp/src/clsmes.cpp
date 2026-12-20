@@ -967,7 +967,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx((r[5].uw[0] << 2) + r[20].uw[0]);
-            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x1708));
+            r[6].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708));
             if (sd(r[6].ud[0]) > 0)
             {
                 r[4].ud[0] = sx(call.sp() + 0x60);
@@ -1620,7 +1620,7 @@ namespace dc::game
                         {
                             r[2].ud[0] = sx(0xfffffbfau - r[5].uw[0]);
                             r[2].ud[0] = sx((r[2].uw[0] << 2) + r[22].uw[0]);
-                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x1708));
+                            r[6].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708));
                             if (sd(r[6].ud[0]) > 0)
                             {
                                 r[4].ud[0] = sx(call.sp() + 0x120);
@@ -1637,7 +1637,7 @@ namespace dc::game
                         r[4].ud[0] = sx(call.sp() + 0x120);
                         r[2].ud[0] = 0x2a0000;
                         r[5].ud[0] = 0x299a70;
-                        r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x1708));
+                        r[6].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, r[3].uw[0] + 0x1708));
                         if (call.callGuest(8, 0x105058, 0x1501f8)) // sprintf
                             return;
                     L1501f8:
@@ -4138,7 +4138,7 @@ namespace dc::game
                         r[7].ud[0] = sx(r[19].uw[0] << 3);
                         r[2].ud[0] = sx(r[7].uw[0] + r[21].uw[0]);
                         r[12].ud[0] = sx(r[2].uw[0] + 0xc4);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc4)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MesWinEntry, code, call.ram, r[2].uw[0] + 0xc4)));
                         r[2].ud[0] = sd(r[3].ud[0]) < -768 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {

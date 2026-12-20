@@ -2790,7 +2790,7 @@ namespace dc::game
                                                                     L204024:
                                                                         goto L205384;
                                                                     }
-                                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x2)));
+                                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, level, call.ram, r[18].uw[0])));
                                                                     r[2].ud[0] = sd(r[2].ud[0]) < 99 ? 1 : 0;
                                                                     if (r[2].ud[0] == 0)
                                                                     {
@@ -2800,7 +2800,7 @@ namespace dc::game
                                                                     L204048:
                                                                         goto L205384;
                                                                     }
-                                                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+                                                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[18].uw[0])));
                                                                     r[2].ud[0] = 0x10c;
                                                                     if (r[3].ud[0] == r[2].ud[0])
                                                                     {

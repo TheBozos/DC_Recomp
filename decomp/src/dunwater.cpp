@@ -927,11 +927,11 @@ namespace dc::game
         else
         {
             r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x438c));
+            r[3].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c));
             if (r[3].ud[0] == 0)
                 goto L1c4e5c;
             r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4390));
+            r[3].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390));
             if (r[3].ud[0] == 0)
             {
             L1c4e5c:
@@ -973,7 +973,7 @@ namespace dc::game
                             goto L1c50c4;
                         }
                         r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x4398));
+                        r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398));
                         r[5] = r[18];
                         if (call.callGuest(8, 0x127ee0, 0x1c4f08)) // CFrame::SetPosition
                             return;

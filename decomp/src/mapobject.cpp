@@ -1172,20 +1172,20 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4154));
+                r[3].ud[0] = sx(DC_MEMBER(DngNpc, chara.rootFrame, call.ram, r[1].uw[0] - 0x4154));
                 if (r[3].ud[0] != 0)
                 {
                     r[5].ud[0] = sx((r[4].uw[0] + 0x5118) + 0x7ff8);
-                    r[1].ud[0] = sx(((word(call, r[5].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
+                    r[1].ud[0] = sx(((DC_MEMBER(DngNpc, drawCount, call.ram, r[5].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
                     word(call, r[1].uw[0] - 0x3030) = f[12];
-                    r[1].ud[0] = sx(((word(call, r[5].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
+                    r[1].ud[0] = sx(((DC_MEMBER(DngNpc, drawCount, call.ram, r[5].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
                     word(call, r[1].uw[0] - 0x302c) = f[13];
-                    r[1].ud[0] = sx(((word(call, r[5].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
+                    r[1].ud[0] = sx(((DC_MEMBER(DngNpc, drawCount, call.ram, r[5].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
                     word(call, r[1].uw[0] - 0x3028) = f[14];
-                    r[1].ud[0] = sx(((word(call, r[5].uw[0]) << 2) + r[4].uw[0]) + 0x10000u);
+                    r[1].ud[0] = sx(((DC_MEMBER(DngNpc, drawCount, call.ram, r[5].uw[0]) << 2) + r[4].uw[0]) + 0x10000u);
                     word(call, r[1].uw[0] - 0x2f30) = r[6].uw[0];
-                    r[3].ud[0] = sx(word(call, r[5].uw[0]) + 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
+                    r[3].ud[0] = sx(DC_MEMBER(DngNpc, drawCount, call.ram, r[5].uw[0]) + 0x1);
+                    DC_MEMBER(DngNpc, drawCount, call.ram, r[5].uw[0]) = r[3].uw[0];
                 }
             }
         }

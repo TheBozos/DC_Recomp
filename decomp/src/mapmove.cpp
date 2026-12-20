@@ -1053,7 +1053,7 @@ namespace dc::game
                                                                                 goto L208b70;
                                                                             }
                                                                             r[2].ud[0] = sx(r[4].uw[0] + (0 - r[5].uw[0]));
-                                                                            half(call, r[6].uw[0] + 0x4346) = static_cast<uint16_t>(r[2].uw[0]);
+                                                                            DC_FIELD(CDngStatusData, money, call.ram, r[6].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                                                                         }
                                                                     L208b70:
                                                                         r[2].ud[0] = 1;

@@ -79,6 +79,7 @@ def members(records_h):
                 out.setdefault(m.group(1), {})[f'{f.group(2)}[{k}]'] = int(f.group(4), 16) + k * int(f.group(1)) // 8
     # a member that is another view's object: that view's fields through it (`chara.vtable`, `charas[2].posX`)
     sizes = {t: int(s, 16) for t, s in re.findall(r'static_assert\(sizeof\((\w+)\) == 0x([0-9A-Fa-f]+)\)', text)}
+    # (in the order records.h defines them, so a view's nested views are flattened before it is)
     for m in re.finditer(r'\n    struct (\w+)\n    \{\n(.*?)\n    \};', text, re.S):
         for f in re.finditer(r'^\s+(\w+) (\w+)(?:\[(\d+)\])?; // \+ 0x([0-9A-Fa-f]+)', m.group(2), re.M):
             if f.group(1) not in out or f.group(1) not in sizes:
@@ -87,8 +88,7 @@ def members(records_h):
             for k in range(int(f.group(3) or 1)):
                 name = f'{f.group(2)}[{k}]' if f.group(3) else f.group(2)
                 for sf, so in list(out[f.group(1)].items()):
-                    if '.' not in sf:
-                        out.setdefault(m.group(1), {})[f'{name}.{sf}'] = at + k * sizes[f.group(1)] + so
+                    out.setdefault(m.group(1), {})[f'{name}.{sf}'] = at + k * sizes[f.group(1)] + so
     return out
 
 

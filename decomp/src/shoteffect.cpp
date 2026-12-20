@@ -69,7 +69,7 @@ namespace dc::game
                     r[2].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
                     r[17].ud[0] = sx(r[2].uw[0] + 0x11c0);
                     r[4] = r[17];
-                    r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0x1260) + 0x8));
+                    r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[2].uw[0] + 0x1260) + 0x8));
                     if (call.callGuest(8, r[25].uw[0], 0x1abfb8))
                         return;
                 L1abfb8:
@@ -85,7 +85,7 @@ namespace dc::game
                     }
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0xa0));
+                    r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0xa0));
                     if (call.callGuest(8, r[25].uw[0], 0x1abffc))
                         return;
                 L1abffc:
@@ -119,7 +119,7 @@ namespace dc::game
                     word(call, call.sp() + 0x7c) = r[2].uw[0];
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x70);
-                    r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x14));
+                    r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x1ac100))
                         return;
                 L1ac100:

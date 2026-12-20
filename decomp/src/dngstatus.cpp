@@ -3294,7 +3294,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-                    r[17].ud[0] = sx(word(call, r[1].uw[0] - 0x4394));
+                    r[17].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCollision, call.ram, r[1].uw[0] - 0x4394));
                     r[4] = r[17];
                     r[5].ud[0] = sx((r[3].uw[0] + 0x3678) + 0x7ff8);
                     if (call.callGuest(8, 0x127ee0, 0x1c1220)) // CFrame::SetPosition
@@ -3474,7 +3474,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(r[21].uw[0] + 0x10000u);
-                    r[19].ud[0] = sx(word(call, r[1].uw[0] - 0x4394));
+                    r[19].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCollision, call.ram, r[1].uw[0] - 0x4394));
                     r[4] = r[19];
                     r[5].ud[0] = sx((r[3].uw[0] + 0x3678) + 0x7ff8);
                     if (call.callGuest(8, 0x127ee0, 0x1c150c)) // CFrame::SetPosition

@@ -837,12 +837,25 @@ size), a pointer member's load, a stack word a typed register was stored to (whi
 a call only where the routine passes no stack address on), and, with `--uses`, a value a later call takes as a typed
 argument (followed from its assignment through copies to every call that takes it, all agreeing, with no label a jump
 reaches between). A label a jump reaches forgets every type (a resume label, named only by the
-resume dispatch, follows its call and keeps the saved registers'), a call the registers it doesn't keep, an
-assignment inside an `if` block its register's. `--infer tools/pointees.json` finds what a pointer member points to
+resume dispatch, follows its call and keeps the saved registers'), a call the registers it doesn't keep. A
+`for (;;)`'s head is reached from before the loop and from its body's end: a register the body writes (one calls
+don't keep, when the body calls out) has no type there, and the code after the loop, reached from its `break`s, has
+no more than the head's types. After an `if` / `else` block a register keeps a type only when the block's start and
+end agree on it (the paths through and around it); inside the block its assignments count; the one statement of an
+`if` without braces counts for nothing. `--infer tools/pointees.json` finds what a pointer member points to
 from the calls the code passes its value to (a routine's mangled name types its arguments): 156 members, the base
 class taken where the calls name a class and its base (`CCharacter.rootFrame`: `CFrame`, the object a `CFrameVu1`).
-What the text doesn't show stays an offset: the arrays inside records (an index the text doesn't show to step by an
-element), the bases loaded from untyped memory, the stack's locals.
+
+A view's member may be another view's object or an array of them (`CCharacter chara; // + 0x10`, `MonsterModel
+units[16]; // + 0x1FCD0`) or an array of words (`uint32_t counts[8]; // + 0x40`): the tools flatten them, so a fixed
+place is `DC_MEMBER(CMonstorUnit, units[1].chara.rootFrame, ...)`, a fixed word `counts[3]`. memflow also knows a
+value to be an index times k (shift-add chains, `bozo::mult` by a known constant) and an object's address plus such
+an index: where the object's type has an array member of k-byte elements there, an access names the element's
+member (`DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30)`) or, for an array of words, the element
+(`DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420)`: an element of `sizes` at an index the text
+doesn't show). `--misses <tsv>` lists the typed objects' offsets no member names yet, the most reached first.
+What the text doesn't show stays an offset: the bases loaded from untyped memory, the stack's locals, the objects no
+view describes yet.
 
 | View | Fields | Readers and writers |
 |---|---|---|

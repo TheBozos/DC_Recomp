@@ -79,6 +79,17 @@ def conditional(body, k):
     return False
 
 
+def braceless(body, k):
+    """Whether line k is the one statement of an `if` / `else` without braces (run on one path only)."""
+    if body[k].strip() == '{':
+        return False
+    for j in range(k - 1, -1, -1):
+        prev = body[j].split('//')[0].strip()
+        if prev:
+            return prev.startswith(('if ', 'if(', 'else', '} else'))
+    return False
+
+
 def linear(src):
     """An expression of registers, constants, +, - and << (`sx(((r[2].uw[0] << 2) + r[2].uw[0]) << 4) + r[17].uw[0])`)
     as ({register: coefficient}, constant), or None for anything else."""
@@ -183,6 +194,21 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             loops[k] = (e, {int(w.group(1)) for b in inside for w in memview.WRITE.finditer(b)},
                         any('callGuest' in b or 'checkpoint' in b or 'call.jump' in b for b in inside),
                         any(re.search(r'\(call, call\.sp\(\)', b) for b in inside))
+    # an `if` / `else` block: the code after it is reached through it and around it, so a register keeps a type there
+    # only when both paths give it the same one (the block's end and its start agree)
+    blocks = {}  # a block's opening line -> its closing line
+    for k, line in enumerate(body):
+        if line.strip() == '{' and k:
+            prev = next((b.split('//')[0].strip() for b in reversed(body[:k]) if b.split('//')[0].strip()), '')
+            if prev.startswith(('if ', 'if(', 'else', '} else')):
+                depth = 0
+                for j in range(k, len(body)):
+                    c = body[j].split('//')[0].strip()
+                    depth += c.count('{') - c.count('}')
+                    if depth == 0:
+                        blocks[k] = j
+                        break
+    before = {}  # a block's closing line -> the state at its start
     after = {}  # a loop's closing line -> the state at its head
     for k, line in enumerate(body):
         code, sep, comment = line.partition('//')
@@ -200,6 +226,14 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             if stores or (calls and taken):
                 slots = {}
             after[e] = (dict(typed), dict(shifted), dict(arrays), dict(stride), dict(mults), dict(kvals), dict(slots))
+        if k in blocks:
+            before[blocks[k]] = (dict(typed), dict(shifted), dict(arrays), dict(stride), dict(mults), dict(kvals),
+                                 dict(slots))
+        if k in before:
+            b = before.pop(k)
+            typed, shifted, arrays, stride, mults, kvals, slots = (
+                {r: v for r, v in d.items() if b[i].get(r) == v}
+                for i, d in enumerate((typed, shifted, arrays, stride, mults, kvals, slots)))
         if k in after:
             body[k] = line
             typed, shifted, arrays, stride, mults, kvals, slots = after.pop(k)
@@ -397,7 +431,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                         new, newstride = (T, off + c0), stride[t_[0]]
             if new is None and k in byuse:
                 new = (byuse[k], 0)
-            if new is not None and conditional(body, k):
+            if new is not None and braceless(body, k):
                 new = None
         # a store to the stack: a typed register's word keeps its type there; any other store forgets what it overwrites
         st = re.match(r'^\s*(byte|half|word|dword)\(call, call\.sp\(\)(?: \+ 0x([0-9a-f]+))?\) = (.*);\s*$', code)
@@ -407,7 +441,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             for x in [x for x in slots if x < o + w and o < x + 4]:
                 del slots[x]
             v = re.match(r'^r\[(\d+)\]\.uw\[0\]$', st.group(3))
-            if w == 4 and v and int(v.group(1)) in typed and not conditional(body, k):
+            if w == 4 and v and int(v.group(1)) in typed and not braceless(body, k):
                 slots[o] = typed[int(v.group(1))]
         for wr in memview.WRITE.finditer(code):
             r = int(wr.group(1))
@@ -423,16 +457,16 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             typed[int(a.group(1))] = new
             if newarray:
                 arrays[int(a.group(1))] = newarray
-            if (newstride or newstride_copy) and not conditional(body, k):
+            if (newstride or newstride_copy) and not braceless(body, k):
                 stride[int(a.group(1))] = newstride or newstride_copy
             elif newstride or newstride_copy:
                 del typed[int(a.group(1))]
-        if a and new is None and not conditional(body, k):
+        if a and new is None and not braceless(body, k):
             if newmult:
                 mults[int(a.group(1))] = newmult
             if newk is not None:
                 kvals[int(a.group(1))] = newk
-        if a and newshift is not None and not conditional(body, k):
+        if a and newshift is not None and not braceless(body, k):
             shifted[int(a.group(1))] = newshift
 
 

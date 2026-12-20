@@ -93,7 +93,7 @@ namespace dc::game
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara)));
                     r[5].ud[0] = sx(world().menuUserStatus);
                     r[3].ud[0] = sx((r[3].uw[0] << 1) + r[5].uw[0]);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x12}));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12))));
                     f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
                     f[0] = 0;
                     call.leaveCondition(bozo::ps2f::le(f[1], f[0]));

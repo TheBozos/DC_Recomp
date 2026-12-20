@@ -767,7 +767,7 @@ namespace dc::game
             {
                 r[5] = {};
             }
-            r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, word(call, r[6].uw[0] + 0x28) + 0x520)))) < 81 ? 1 : 0;
+            r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, DC_FIELD(PersonalBoard, entries, call.ram, r[6].uw[0]) + 0x520)))) < 81 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = 2;
@@ -948,7 +948,7 @@ namespace dc::game
                     {
                         goto L22ea34;
                     }
-                    word(call, r[5].uw[0] + 0x4) = word(call, r[5].uw[0] + 0x4) - 0x1;
+                    DC_FIELD(PersonalBoard, tab, call.ram, r[5].uw[0]) = DC_FIELD(PersonalBoard, tab, call.ram, r[5].uw[0]) - 0x1;
                     r[2].ud[0] = sx(w.pbBoard);
                     r[4].ud[0] = sx(r[2].uw[0] + 0x4);
                     r[2].ud[0] = sx(DC_FIELD(PersonalBoard, tab, call.ram, r[2].uw[0]));
@@ -980,7 +980,7 @@ namespace dc::game
                     {
                         goto L22eaa8;
                     }
-                    word(call, r[4].uw[0] + 0x4) = word(call, r[4].uw[0] + 0x4) + 0x1;
+                    DC_FIELD(PersonalBoard, tab, call.ram, r[4].uw[0]) = DC_FIELD(PersonalBoard, tab, call.ram, r[4].uw[0]) + 0x1;
                     r[2].ud[0] = sx(w.pbBoard);
                     r[3].ud[0] = sx(r[2].uw[0] + 0x4);
                     r[2].ud[0] = sx(DC_FIELD(PersonalBoard, tab, call.ram, r[2].uw[0]));
@@ -1271,11 +1271,11 @@ namespace dc::game
             r[2].ud[0] = 4;
             if (r[4].ud[0] == r[2].ud[0])
             {
-                r[3].ud[0] = sx(word(call, r[5].uw[0]));
+                r[3].ud[0] = sx(DC_FIELD(PersonalBoard, page, call.ram, r[5].uw[0]));
                 r[2].ud[0] = 2;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
-                    word(call, r[6].uw[0]) = r[2].uw[0];
+                    DC_MEMBER(PersonalBoard, keyMode, call.ram, r[6].uw[0]) = r[2].uw[0];
                 }
             }
         }
@@ -1299,7 +1299,7 @@ namespace dc::game
                 {
                     goto L22ef1c;
                 }
-                word(call, r[5].uw[0]) = r[4].uw[0];
+                DC_MEMBER(PersonalBoard, keyMode, call.ram, r[5].uw[0]) = r[4].uw[0];
                 goto L22ef1c;
             }
             r[3].ud[0] = sx(word(call, r[18].uw[0]));

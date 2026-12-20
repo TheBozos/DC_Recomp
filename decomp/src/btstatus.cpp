@@ -121,7 +121,7 @@ namespace dc::game
             r[3].ud[0] = sbyte(call, r[4].uw[0] + 4);
             r[3].ud[0] = sx((r[3].uw[0] << 1) + r[4].uw[0]);
             r[4].ud[0] = shalf(call, r[3].uw[0] + 6);
-            r[3].ud[0] = shalf(call, r[3].uw[0] + 0x12);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12))));
             if (r[3].ud[0] == r[4].ud[0])
                 goto out;
             r[4].ud[0] = sx(call.sp() + 0x20);
@@ -914,8 +914,8 @@ namespace dc::game
                 }
                 r[7].ud[0] = sx(r[3].uw[0] << 2);
                 r[5].ud[0] = sx(r[7].uw[0] + r[6].uw[0]);
-                r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x42c8)) | r[4].ud[0];
-                word(call, r[5].uw[0] + 0x42c8) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) | r[4].ud[0];
+                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8) = r[2].uw[0];
                 r[5].ud[0] = sx(r[7].uw[0] + world().dunStatus);
                 r[2].ud[0] = sx(word(call, r[5].uw[0] + 0x42c8)) & sx(0xffffffa7);
                 word(call, r[5].uw[0] + 0x42c8) = r[2].uw[0];

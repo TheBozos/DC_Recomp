@@ -6131,8 +6131,8 @@ namespace dc::game
                         {
                             r[4].ud[0] = sx(r[17].uw[0] << 3);
                             r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                            word(call, r[2].uw[0] + 0x1750) = r[3].uw[0];
-                            word(call, r[2].uw[0] + 0x1754) = r[16].uw[0];
+                            DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0] + 0x1750) = r[3].uw[0];
+                            DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0] + 0x1754) = r[16].uw[0];
                         }
                     }
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);

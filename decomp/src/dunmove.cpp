@@ -2714,7 +2714,7 @@ namespace dc::game
                                 r[4].ud[0] = sx(world().nowDngMap);
                                 r[3].ud[0] = sx(w.btBoxIndex);
                                 r[1].ud[0] = sx(((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[4].uw[0]) + 0x10000u);
-                                w.dunLockOn = word(call, r[1].uw[0] - 0x72a8);
+                                w.dunLockOn = DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8);
                                 r[2].ud[0] = 1;
                                 r[1].ud[0] = 0x1d50000;
                                 btEventInfo(call.ram).eventStarted = r[2].uw[0];
@@ -2756,7 +2756,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(world().nowDngMap);
                                         r[6].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[4].uw[0]);
                                         r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                                        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x72a8));
+                                        r[3].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
                                         r[2].ud[0] = 8;
                                         if (r[3].ud[0] == r[2].ud[0])
                                             goto L1db2834;
@@ -2771,14 +2771,14 @@ namespace dc::game
                                             r[1].ud[0] = 0x1dc0000;
                                             btActStatus(call.ram).motion = 0;
                                             r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-                                            r[18].ud[0] = sx(word(call, r[1].uw[0] - 0x7288));
+                                            r[18].ud[0] = sx(DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288));
                                             r[3].ud[0] = sx((r[18].uw[0] << 6) + r[4].uw[0]);
                                             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                                            r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x4978));
+                                            r[2].ud[0] = sx(DC_MEMBER(DngTreasureBox, type, call.ram, r[1].uw[0] - 0x4978));
                                             if (r[2].ud[0] == 0)
                                             {
                                                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                                                r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x4970));
+                                                r[3].ud[0] = sx(DC_MEMBER(DngTreasureBox, itemTrap, call.ram, r[1].uw[0] - 0x4970));
                                                 if (r[3].ud[0] == 0)
                                                 {
                                                     r[2].ud[0] = 0x78;
@@ -4032,7 +4032,7 @@ namespace dc::game
                             if (r[2].ud[0] != 0)
                             {
                                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                                r[19].ud[0] = sx(word(call, r[1].uw[0] - 0x4394));
+                                r[19].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCollision, call.ram, r[1].uw[0] - 0x4394));
                                 r[4] = r[19];
                                 r[5].ud[0] = sx((r[3].uw[0] + 0x3678) + 0x7ff8);
                                 if (call.callGuest(8, 0x127ee0, 0x1db3920)) // CFrame::SetPosition
@@ -4341,7 +4341,7 @@ namespace dc::game
                             if (r[2].ud[0] != 0)
                             {
                                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                                r[16].ud[0] = sx(word(call, r[1].uw[0] - 0x4394));
+                                r[16].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxCollision, call.ram, r[1].uw[0] - 0x4394));
                                 r[4] = r[16];
                                 r[5].ud[0] = sx((r[3].uw[0] + 0x3678) + 0x7ff8);
                                 if (call.callGuest(8, 0x127ee0, 0x1db3de8)) // CFrame::SetPosition
@@ -5490,7 +5490,7 @@ namespace dc::game
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
                         r[3].ud[0] = 1;
                         r[2].ud[0] = sx((r[2].uw[0] << 1) + r[4].uw[0]);
-                        half(call, r[2].uw[0] + 0x12) = static_cast<uint16_t>(r[3].uw[0]);
+                        DC_ELEMENT(CDngStatusData, hp, call.ram, r[2].uw[0] + 0x12) = static_cast<uint16_t>(r[3].uw[0]);
                     }
                     w.dunFloorTitle = 1;
                     w.dunMiniMapStatus = 0;
@@ -6879,7 +6879,7 @@ namespace dc::game
                                         r[4].ud[0] = sx(world().dunStatus);
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
                                         r[2].ud[0] = sx((r[2].uw[0] << 1) + r[4].uw[0]);
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x12)));
+                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[2].uw[0] + 0x12)));
                                         if (sd(r[2].ud[0]) <= 0)
                                         {
                                             r[3] = {};

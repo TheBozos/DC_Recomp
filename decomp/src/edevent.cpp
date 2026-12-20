@@ -3979,7 +3979,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(ObjectHandle, mapParts, call.ram, r[4].uw[0]));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[3].uw[0] + 0xc4) = r[5].uw[0];
+                DC_FIELD(CMapParts, shown, call.ram, r[3].uw[0]) = r[5].uw[0];
                 goto L18a868;
             }
             r[5] = {};

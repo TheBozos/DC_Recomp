@@ -337,8 +337,8 @@ namespace dc::game
                 if (r[1].ud[0] != 0)
                 {
                     r[3].ud[0] = sx((((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 2) + r[19].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4)) | 0x2000;
-                    word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_MEMBER(PadStatus, buttons, call.ram, r[3].uw[0] + 0x4)) | 0x2000;
+                    DC_MEMBER(PadStatus, buttons, call.ram, r[3].uw[0] + 0x4) = r[2].uw[0];
                 }
                 r[4] = r[19];
                 if (call.callGuest(8, 0x12b310, 0x12ae90)) // CGamePad::GetLX
@@ -349,8 +349,8 @@ namespace dc::game
                 if (r[1].ud[0] != 0)
                 {
                     r[3].ud[0] = sx((((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 2) + r[19].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4)) | 0x8000;
-                    word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_MEMBER(PadStatus, buttons, call.ram, r[3].uw[0] + 0x4)) | 0x8000;
+                    DC_MEMBER(PadStatus, buttons, call.ram, r[3].uw[0] + 0x4) = r[2].uw[0];
                 }
                 r[4] = r[19];
                 if (call.callGuest(8, 0x12b340, 0x12aed0)) // CGamePad::GetLY
@@ -360,8 +360,8 @@ namespace dc::game
                 if (r[1].ud[0] != 0)
                 {
                     r[3].ud[0] = sx((((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 2) + r[19].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4)) | 0x4000;
-                    word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_MEMBER(PadStatus, buttons, call.ram, r[3].uw[0] + 0x4)) | 0x4000;
+                    DC_MEMBER(PadStatus, buttons, call.ram, r[3].uw[0] + 0x4) = r[2].uw[0];
                 }
                 r[4] = r[19];
                 if (call.callGuest(8, 0x12b340, 0x12af0c)) // CGamePad::GetLY
@@ -371,8 +371,8 @@ namespace dc::game
                 if (r[1].ud[0] != 0)
                 {
                     r[4].ud[0] = sx((((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 2) + r[19].uw[0]);
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x4)) | 0x1000;
-                    word(call, r[4].uw[0] + 0x4) = r[3].uw[0];
+                    r[3].ud[0] = sx(DC_MEMBER(PadStatus, buttons, call.ram, r[4].uw[0] + 0x4)) | 0x1000;
+                    DC_MEMBER(PadStatus, buttons, call.ram, r[4].uw[0] + 0x4) = r[3].uw[0];
                 }
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);

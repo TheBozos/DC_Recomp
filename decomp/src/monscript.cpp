@@ -1043,7 +1043,7 @@ namespace dc::game
                 r[5].ud[0] = sx(w.nowMonstorUnit);
                 r[4].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
                 r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[5].uw[0]) + 0x20000u);
-                r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x1c30));
+                r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
                 r[3].ud[0] = 2;
                 if (r[4].ud[0] == r[3].ud[0])
                 {
@@ -2937,7 +2937,7 @@ namespace dc::game
             r[2].ud[0] = 0x3510;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[2].uw[0]);
             r[1].ud[0] = sx((r[2].uw[0] + r[6].uw[0]) + 0x20000u);
-            r[5].ud[0] = sx(word(call, r[1].uw[0] + 0x14));
+            r[5].ud[0] = sx(DC_MEMBER(MonsterModel, chara.keyData, call.ram, r[1].uw[0] + 0x14));
             r[4].ud[0] = sx((r[18].uw[0] << 4) + r[5].uw[0]);
             f[1] = word(call, r[4].uw[0] + 0x8);
             if (r[3].ud[0] != 0)
@@ -3359,7 +3359,7 @@ namespace dc::game
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x274));
+                r[4].ud[0] = sx(DC_MEMBER(MonsterModel, chara.rootFrame, call.ram, r[1].uw[0] - 0x274));
                 r[5] = r[16];
                 if (call.callGuest(8, 0x128700, 0x1e38f0)) // CFrame::SearchFrame
                     return;
@@ -3845,7 +3845,7 @@ namespace dc::game
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                 r[2].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x274));
+                r[4].ud[0] = sx(DC_MEMBER(MonsterModel, chara.rootFrame, call.ram, r[1].uw[0] - 0x274));
                 if (call.callGuest(8, 0x128700, 0x1e4258)) // CFrame::SearchFrame
                     return;
             L1e4258:
@@ -3969,7 +3969,7 @@ namespace dc::game
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x274));
+                r[4].ud[0] = sx(DC_MEMBER(MonsterModel, chara.rootFrame, call.ram, r[1].uw[0] - 0x274));
                 if (call.callGuest(8, 0x128700, 0x1e4464)) // CFrame::SearchFrame
                     return;
             L1e4464:

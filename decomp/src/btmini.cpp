@@ -3364,7 +3364,7 @@ namespace dc::game
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
             r[4].ud[0] = 1;
             r[3].ud[0] = sx((r[3].uw[0] << 1) + r[5].uw[0]);
-            half(call, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[4].uw[0]);
+            DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12) = static_cast<uint16_t>(r[4].uw[0]);
         }
     L1d1378:
         call.close(0x1a0, saves);

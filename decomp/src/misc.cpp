@@ -7467,8 +7467,8 @@ namespace dc::game
         {
             r[3].ud[0] = sx(r[18].uw[0] << 2);
             r[4].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
-            r[5].ud[0] = dword(call, r[2].uw[0] + 0x28);
-            r[6].ud[0] = dword(call, r[2].uw[0] + 0x30);
+            r[5].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
+            r[6].ud[0] = DC_FIELD(CTexture, tex1, call.ram, r[2].uw[0]);
             if (call.callGuest(8, 0x134dc0, 0x13c6f0)) // SetTEX0
                 return;
         L13c6f0:

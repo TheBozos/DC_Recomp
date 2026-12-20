@@ -61,7 +61,7 @@ namespace dc::game
     item:
         if (r[2].ud[0] != 0)
         {
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0]}));
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0]))));
             r[3].ud[0] = 2;
             if (r[5].ud[0] == r[3].ud[0])
             {
@@ -309,7 +309,7 @@ namespace dc::game
         if (r[17].ud[0] != 0)
         {
             r[3].ud[0] = sx(world().menuUserStatus);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[3].uw[0] + 5}));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[3].uw[0]))));
             f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
             r[3].ud[0] = 0x42480000;
             f[0] = 0x42480000; // 50

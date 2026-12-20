@@ -174,7 +174,7 @@ namespace dc::game
         r[19] = r[4];
         r[4].ud[0] = sx(world().dunStatus);
         r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0]))));
-        r[3].ud[0] = sbyte(call, r[4].uw[0] + 2);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[4].uw[0]))));
         r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
@@ -294,7 +294,7 @@ namespace dc::game
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1b2300)) // the character's reset
                 return;
         characterReset:

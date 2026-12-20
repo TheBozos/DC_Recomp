@@ -3514,7 +3514,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1581e0, 0x1f24e0)) // CSaveData::GetDngStatus
             return;
     L1f24e0:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
         if (sd(r[2].ud[0]) <= 0)
         {
             r[2].ud[0] = 1;
@@ -4030,7 +4030,7 @@ namespace dc::game
             r[2].ud[0] = sx(world().fishRecord.textureBlock);
             word(call, call.sp() + 0x24) = r[2].uw[0];
             word(call, call.sp() + 0x30) = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = 0x29d478;
             r[6] = {};
@@ -4066,7 +4066,7 @@ namespace dc::game
                 return;
         L1f30e8:
             w.fishRecordTexture = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = 0x29d440;
             r[6] = {};

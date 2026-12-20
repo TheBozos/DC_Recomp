@@ -2497,7 +2497,7 @@ namespace dc::game
                 L231310:
                     if (r[2].ud[0] != 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x8))) & 0x10;
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, kind, call.ram, r[2].uw[0]))) & 0x10;
                         r[16].ud[0] = 1;
                         if (r[2].ud[0] != 0) r[16].ud[0] = 0;
                         goto L231330;

@@ -745,7 +745,7 @@ namespace dc::game
             return;
     L1dc32fc:
         r[6].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
+        r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
         DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
         r[4].ud[0] = sx(call.sp() + 0x48);
         r[5].ud[0] = sx(call.sp() + 0x20);

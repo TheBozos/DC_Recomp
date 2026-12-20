@@ -1699,15 +1699,15 @@ namespace dc::game
             L1a071c:
                 if (r[2].ud[0] != 0)
                 {
-                    r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
-                    r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x18));
+                    r[4].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[2].uw[0]));
+                    r[3].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[2].uw[0]));
                     if (r[4].ud[0] == r[3].ud[0])
                     {
                         r[2].ud[0] = sx(0xffffffff);
                         goto L1a0bc4;
                     }
                     r[3].ud[0] = sx(r[4].uw[0] + 0x1);
-                    word(call, r[2].uw[0] + 0xc) = r[3].uw[0];
+                    DC_FIELD(EditPartRecord, placedCount, call.ram, r[2].uw[0]) = r[3].uw[0];
                 }
             }
             if (sd(r[17].ud[0]) < 0)

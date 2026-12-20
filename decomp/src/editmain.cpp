@@ -1977,7 +1977,7 @@ namespace dc::game
             {
                 r[3].ud[0] = sx(world().editGround);
                 r[2].ud[0] = sx((r[19].uw[0] << 2) + r[3].uw[0]);
-                r[16].ud[0] = sx(word(call, r[2].uw[0] + 4));
+                r[16].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[2].uw[0] + 0x4));
             }
             if (r[16].ud[0] != 0)
             {
@@ -2300,10 +2300,10 @@ namespace dc::game
                     {
                         if (r[2].ud[0] == 0)
                             goto moveMode;
-                        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x18));
+                        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[2].uw[0]));
                         if (sd(r[3].ud[0]) <= 0)
                             goto moveMode;
-                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[2].uw[0]));
                         if (r[2].ud[0] != r[3].ud[0])
                             goto moveMode;
                     }
@@ -2936,11 +2936,11 @@ namespace dc::game
                 L17f6c8:
                     if (r[2].ud[0] != 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x14));
+                        r[4].ud[0] = sx(DC_FIELD(EditPartRecord, atla14, call.ram, r[2].uw[0]));
                         r[3].ud[0] = 2;
                         if (r[4].ud[0] == r[3].ud[0])
                         {
-                            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4)) & 0x1;
+                            r[2].ud[0] = sx(DC_FIELD(EditPartRecord, flags, call.ram, r[2].uw[0])) & 0x1;
                             if (r[2].ud[0] == 0)
                             {
                                 r[2].ud[0] = 0x1d20000;
@@ -4815,7 +4815,7 @@ namespace dc::game
                                                     L17aa00:
                                                         if (r[2].ud[0] != 0)
                                                         {
-                                                            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                                                            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
                                                             r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
                                                             r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
                                                             r[2].ud[0] = 0x1d20000;

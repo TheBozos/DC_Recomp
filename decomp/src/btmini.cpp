@@ -131,7 +131,7 @@ namespace dc::game
         r[1].ud[0] = 0x1ea0000;
         word(call, kPaused) = 1;
         r[2].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 4}));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
         world().dunSelectChara = r[2].uw[0];
         if (call.callGuest(8, 0x1dc1300, 0x1d33d8))
             return;
@@ -2178,7 +2178,7 @@ namespace dc::game
         freePlace();
         world().btPickupPack = r[5].uw[0];
         r[2].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 4}));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
         if (load(word(call, r[2].uw[0] + 0x40), 0x1d237c)) // the box by the weapon kind
             return;
@@ -3074,7 +3074,7 @@ namespace dc::game
         freePlace();
         w.btPickupPack = r[5].uw[0];
         r[2].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 4}));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
         r[6].ud[0] = sx(call.sp() + 0xcc);
@@ -3899,9 +3899,9 @@ namespace dc::game
         {
         L1d5364:
             r[3].ud[0] = sx(r[17].uw[0] + (r[4].uw[0] << 2));
-            word(call, r[3].uw[0]) = 0;
-            word(call, r[3].uw[0] + 0x30) = 0;
-            word(call, r[3].uw[0] + 0x27d0) = 0;
+            DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[3].uw[0]) = 0;
+            DC_ELEMENT(CMainItemModel, cashRefs, call.ram, r[3].uw[0] + 0x30) = 0;
+            DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[3].uw[0] + 0x27d0) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1d537c:
             r[3].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
@@ -3916,7 +3916,7 @@ namespace dc::game
         {
         L1d5394:
             r[3].ud[0] = sx(0xffffffff);
-            word(call, ((r[16].uw[0] << 2) + r[17].uw[0]) + 0x48) = r[3].uw[0];
+            DC_ELEMENT(CMainItemModel, states, call.ram, ((r[16].uw[0] << 2) + r[17].uw[0]) + 0x48) = r[3].uw[0];
             f[12] = 0;
             f[14] = f[12];
             r[2].ud[0] = sx(r[17].uw[0] + (((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 5));

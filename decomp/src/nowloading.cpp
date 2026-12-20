@@ -328,10 +328,10 @@ namespace dc::game
         r[5] = {};
         goto L154c50;
     L154c30:
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ActSeq, kind, call.ram, r[2].uw[0]));
         if (r[3].ud[0] == 0)
         {
-            word(call, r[2].uw[0] + 0xc) = 0;
+            DC_FIELD(ActSeq, next, call.ram, r[2].uw[0]) = 0;
         }
         else
         {
@@ -422,7 +422,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(CActionSeq, moveTail, call.ram, r[16].uw[0]));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[3].uw[0] + 0xc) = r[2].uw[0];
+                DC_FIELD(ActSeq, next, call.ram, r[3].uw[0]) = r[2].uw[0];
             }
             DC_FIELD(CActionSeq, moveTail, call.ram, r[16].uw[0]) = r[2].uw[0];
             word(call, r[2].uw[0] + 0xc) = 0;
@@ -461,7 +461,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(CActionSeq, motionTail, call.ram, r[16].uw[0]));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[3].uw[0] + 0xc) = r[2].uw[0];
+                DC_FIELD(ActSeq, next, call.ram, r[3].uw[0]) = r[2].uw[0];
             }
             DC_FIELD(CActionSeq, motionTail, call.ram, r[16].uw[0]) = r[2].uw[0];
             word(call, r[2].uw[0] + 0xc) = 0;
@@ -500,7 +500,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(CActionSeq, animeTail, call.ram, r[16].uw[0]));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[3].uw[0] + 0xc) = r[2].uw[0];
+                DC_FIELD(ActSeq, next, call.ram, r[3].uw[0]) = r[2].uw[0];
             }
             DC_FIELD(CActionSeq, animeTail, call.ram, r[16].uw[0]) = r[2].uw[0];
             word(call, r[2].uw[0] + 0xc) = 0;
@@ -539,7 +539,7 @@ namespace dc::game
         if (r[16].ud[0] != 0)
         {
             r[2].ud[0] = 2;
-            word(call, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(ActSeq, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(r[16].uw[0] + 0x10);
             r[5] = r[18];
             if (call.callGuest(8, 0x121830, 0x154ea0)) // sceVu0CopyVector
@@ -550,7 +550,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121830, 0x154eb0)) // sceVu0CopyVector
                 return;
         L154eb0:
-            word(call, r[16].uw[0] + 0x4) = r[17].uw[0];
+            DC_FIELD(ActSeq, frames, call.ram, r[16].uw[0]) = r[17].uw[0];
         }
     out:
         call.close(0x50, saves);

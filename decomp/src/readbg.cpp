@@ -1,7 +1,9 @@
-// The background file reads: up to 32 requests (0x1CBB0C0, 0x9C bytes each: + 0x00 in use, + 0x04 the read under
-// way, + 0x08 done, + 0x0C the name, + 0x8C sectors, + 0x94 the first sector, + 0x98 the destination), served one at
-// a time, once a frame. The frame noted and a frame count left guest RAM for the native world (world.h: readBg...).
+// The background file reads: up to 32 requests (ReadBGRequest at 0x1CBB0C0, 0x9C bytes each: + 0x00 in use,
+// + 0x04 the read under way, + 0x08 done, + 0x0C the name, + 0x8C the destination, + 0x90 the size, + 0x94 the first
+// sector, + 0x98 the sector count), served one at a time, once a frame. The frame noted and a frame count left guest
+// RAM for the native world (world.h: readBg...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include <cstdint>
@@ -160,7 +162,7 @@ namespace dc::game
     L13ec80:
         r[2].ud[0] = 0x1cc0000;
         r[2].ud[0] = sx(0x1cbb0c0u + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 2));
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(ReadBGRequest, busy, call.ram, r[2].uw[0]));
         if (r[3].ud[0] == 0) r[2].ud[0] = 0;
     L13ecb0:
         return;

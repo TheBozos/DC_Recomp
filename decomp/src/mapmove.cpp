@@ -2393,7 +2393,7 @@ namespace dc::game
             word(call, call.sp() + 0xc0) = r[2].uw[0];
             word(call, call.sp() + 0xcc) = r[2].uw[0];
             word(call, call.sp() + 0xd8) = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = 0x29dd30;
             r[6] = {};
@@ -2401,14 +2401,14 @@ namespace dc::game
                 return;
         L20a148:
             word(call, call.sp() + 0xbc) = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x70);
             r[6] = {};
             if (call.callGuest(8, 0x13f720, 0x20a160)) // GetPackFile
                 return;
         L20a160:
             word(call, call.sp() + 0xc8) = r[2].uw[0];
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = 0x29dd40;
             r[6] = {};
@@ -2460,7 +2460,7 @@ namespace dc::game
             r[2].ud[0] = 5;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29d5b8;
                 r[6] = {};
@@ -2473,9 +2473,9 @@ namespace dc::game
                     return;
             }
         L20a244:
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, r[16].uw[0] + 0x90)) >> 6) + 0x1) << 6);
+            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 6) + 0x1) << 6);
             r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
-            r[17].ud[0] = sx(word(call, r[16].uw[0] + 0x8c) + r[3].uw[0]);
+            r[17].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]) + r[3].uw[0]);
             r[2].ud[0] = 0x1d90000;
             r[4].ud[0] = 0x1d90480;
             if (call.callGuest(8, 0x1399d0, 0x20a274)) // CCharacter::Initialize
@@ -2487,7 +2487,7 @@ namespace dc::game
             menuExCashBuffer(call.ram).size = 0xcf80;
             r[1].ud[0] = 0x1d90000;
             menuExCashBuffer(call.ram).used = 0;
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x1d90000;
             r[4].ud[0] = 0x1d90480;
             r[6].ud[0] = sx(call.sp() + 0x90);

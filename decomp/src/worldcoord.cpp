@@ -1695,7 +1695,7 @@ namespace dc::game
             r[17] = r[2];
             if (r[17].ud[0] != 0)
             {
-                r[5].ud[0] = sx(word(call, r[17].uw[0] + 0x148c));
+                r[5].ud[0] = sx(DC_FIELD(CNPCharacter, textureGroup, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sd(r[5].ud[0]) < 54 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {

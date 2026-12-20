@@ -217,7 +217,7 @@ namespace dc::game
         if (call.callGuest(8, 0x105058, 0x21bef8)) // sprintf, over its own format
             return;
     named:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x50);
         r[6] = {};
         if (call.callGuest(8, 0x13f720, 0x21bf0c)) // GetPackFile

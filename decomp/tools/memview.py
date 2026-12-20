@@ -101,7 +101,8 @@ def routines(lines):
     return out
 
 
-BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|call\.arg\((?P<a{0}>\d)\))(?: (?P<s{0}>[-+]) 0x(?P<o{0}>[0-9a-f]+))?'
+# (a hand-written routine's offset may be decimal: `+ 8`)
+BASE = r'(?:r\[(?P<r{0}>\d+)\]\.uw\[0\]|call\.arg\((?P<a{0}>\d)\))(?: (?P<s{0}>[-+]) (?:0x(?P<o{0}>[0-9a-f]+)|(?P<d{0}>\d+)))?'
 ACC = re.compile(r'\b(?P<acc>byte|half|word|dword)\(call, ' + BASE.format(1) + r'\)'
                  r'|\*Ptr<(?P<u>u?)int(?P<bits>8|16|32|64)_t>\{call\.ram, ' + BASE.format(2) + r'\}'
                  r'|\b(?P<sx>sbyte|shalf)\(call, ' + BASE.format(3) + r'\)')  # a file's sign-extending reads
@@ -160,7 +161,8 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
             r = 4 + int(m.group('a' + g)) if m.group('a' + g) else int(m.group('r' + g))
             if not ((r == entry and this4) or (r in saved and k > saved[r]) or (r in loaded and k > loaded[r])):
                 return m.group(0)
-            o = int(m.group('o' + g) or '0', 16) * (-1 if m.group('s' + g) == '-' else 1)
+            o = (int(m.group('o' + g), 16) if m.group('o' + g) else int(m.group('d' + g) or '0')) * \
+                (-1 if m.group('s' + g) == '-' else 1)
             hit = fields.get(o)
             if m.group('acc'):
                 w, signed = W[m.group('acc')], False
@@ -235,7 +237,7 @@ ALIAS = {'CRect<i>': 'IntRect', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_T
          'PERSONAL_BOARD': 'PersonalBoard', 'RECT': 'ScreenRect', 'RS_PROG_HEADER': 'ScriptProgramHeader',
          'RS_STACKDATA': 'ScriptStackData', 'RenderInfo': 'MgRenderInfo', 'SHOP_ITEMLIST': 'ShopListItem',
          'SND_SE_SEQ': 'SeSequence', 'TM2_head': 'Tim2Header', 'VILLAGER_INFO': 'VillagerInfo',
-         'WEAPON_HAVE': 'WeaponHave', 'WEP_BUILDUP_INFO': 'WeaponBuildUpList', 'funcdata': 'ScriptFunction',
+         'WEAPON_HAVE': 'WeaponHave', 'WEP_BUILDUP_INFO': 'WeaponBuildUpList', 'funcdata': 'ScriptFunction', 'ACT_SEQ': 'ActSeq', 'CDranMapField': 'DranMapField', 'vmcode_t': 'ScriptInstruction',
          'input_str': 'InputText', 'sceGsAlpha': 'GsAlphaReg', 'sceGsTest': 'GsTestReg', 'sceGsTex0': 'GsTex0Reg',
          'sceGsTexa': 'GsTexaReg', 'sceGsZbuf': 'GsZbufReg', 'sceVif1Packet': 'Vif1Packet', 'spRGBA': 'SpriteRgba',
          'tagMOTION_TYPE': 'MotionType'}

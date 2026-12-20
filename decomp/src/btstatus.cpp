@@ -94,7 +94,7 @@ namespace dc::game
         else
         {
             r[4].ud[0] = sx(world().dunStatus);
-            r[16].ud[0] = sbyte(call, r[4].uw[0] + 4);
+            r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0]))));
             r[2].ud[0] = 0x437f0000;
             f[12] = 0x437f0000; // 255.0f
             r[5] = r[16];
@@ -118,9 +118,9 @@ namespace dc::game
         if (r[3].ud[0] == 0)
         {
             r[4].ud[0] = sx(world().dunStatus);
-            r[3].ud[0] = sbyte(call, r[4].uw[0] + 4);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0]))));
             r[3].ud[0] = sx((r[3].uw[0] << 1) + r[4].uw[0]);
-            r[4].ud[0] = shalf(call, r[3].uw[0] + 6);
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6))));
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12))));
             if (r[3].ud[0] == r[4].ud[0])
                 goto out;
@@ -267,7 +267,7 @@ namespace dc::game
         call.open(0x70, saves);
         r[17].ud[0] = sx(world().dunStatus);
         r[4].ud[0] = sx(r[17].uw[0] + 4);
-        r[2].ud[0] = sbyte(call, r[17].uw[0] + 4);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[17].uw[0]))));
         r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[2].uw[0] << 2) + r[17].uw[0]) + 0x42c8));
         w.btErrFrames = w.btErrFrames + 1;
         r[2].ud[0] = r[3].ud[0] & 0x10;
@@ -278,7 +278,7 @@ namespace dc::game
             {
                 r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, chara, call.ram, r[4].uw[0]))));
                 r[2].ud[0] = sx((r[18].uw[0] << 1) + r[17].uw[0]);
-                r[4].ud[0] = shalf(call, r[2].uw[0] + 6);
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[2].uw[0] + 0x6))));
                 r[16].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7f90)};
                 if (call.callGuest(8, 0x1103f0, 0x1b1ac0)) // litodp
                     return;
@@ -314,7 +314,7 @@ namespace dc::game
                 r[2].ud[0] = *Ptr<uint64_t>{call.ram, r[2].uw[0] + 0x10};
                 store128(call, r[4].uw[0], 3);
                 *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
-                r[2].ud[0] = sbyte(call, r[6].uw[0] + 4);
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0]))));
                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                 f[0] = word(call, r[2].uw[0] + 0x50);
                 word(call, call.sp() + 0x44) = f[0];
@@ -3113,11 +3113,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1312d0, 0x1b1fc0)) // CTextureManager::GetTexture
             return;
     L1b1fc0:
-        r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x28)) & 0x3fff;
-        r[9].ud[0] = sx(word(call, r[2].uw[0] + 0x28)) & 0x3fff;
-        r[3].ud[0] = (dword(call, r[16].uw[0] + 0x28) >> 14) & 0x3f;
+        r[5].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]))) & 0x3fff;
+        r[9].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]))) & 0x3fff;
+        r[3].ud[0] = (DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) >> 14) & 0x3f;
         r[6].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32);
-        r[10].ud[0] = static_cast<uint64_t>(sd(((dword(call, r[2].uw[0] + 0x28) >> 14) & 0x3f) << 32) >> 32);
+        r[10].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]) >> 14) & 0x3f) << 32) >> 32);
         word(call, call.sp() + 0x90) = r[21].uw[0];
         word(call, call.sp() + 0x94) = r[20].uw[0];
         r[2].ud[0] = 0x20;

@@ -316,7 +316,7 @@ namespace dc::game
             return;
     readFile:
         r[18] = r[2];
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x100);
         r[6].ud[0] = sx(call.sp() + 0x14c);
         if (call.callGuest(8, 0x13f720, 0x23725c)) // GetPackFile
@@ -341,8 +341,8 @@ namespace dc::game
         if (call.callGuest(8, 0x1340c0, 0x23729c)) // CTextureManager::LoadTextureBlockEX
             return;
     loaded:
-        r[16].ud[0] = sx(word(call, r[18].uw[0] + 0x8c));
-        r[2].ud[0] = sx(r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(word(call, r[18].uw[0] + 0x90)) >> 4) << 4));
+        r[16].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[18].uw[0]));
+        r[2].ud[0] = sx(r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[18].uw[0])) >> 4) << 4));
         r[18].ud[0] = sx(r[2].uw[0] + 0x10);
         r[4] = r[18];
         if (call.callGuest(8, 0x22bc00, 0x2372c0)) // MenuCalcBufAlignment
@@ -1242,15 +1242,15 @@ namespace dc::game
             if (call.callGuest(8, 0x1033b0, 0x236bdc)) // memcpy
                 return;
         L236bdc:
-            half(call, r[18].uw[0]) = static_cast<uint16_t>(0x5a);
+            DC_MEMBER(AttachList, itemId, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0x5a);
             r[3].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(static_cast<uint8_t>(DC_FIELD(WeaponHave, level, call.ram, r[3].uw[0]))));
             r[4] = r[18];
-            byte(call, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(AttachList, weaponLevel, call.ram, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[3].uw[0]);
             r[3].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, r[3].uw[0])));
-            half(call, r[4].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
-            half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[17].uw[0]);
+            DC_MEMBER(AttachList, weaponId, call.ram, r[4].uw[0] + 0x2) = static_cast<uint16_t>(r[3].uw[0]);
+            DC_MEMBER(AttachList, statusFlags, call.ram, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[17].uw[0]);
         }
         call.close(0x90, saves);
     }

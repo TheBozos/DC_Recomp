@@ -292,7 +292,7 @@ namespace dc::game
         r[2].ud[0] = sx(local(0xbc));
         if (r[2].ud[0] == 0)
         {
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 8));
+            r[2].ud[0] = sx(DC_FIELD(EditPartRecord, inUse, call.ram, r[16].uw[0]));
             if (r[2].ud[0] == 0)
                 goto plate;
             r[2].ud[0] = sx(DC_FIELD(EditPartRecord, pieces[0].tipId, call.ram, r[16].uw[0]));

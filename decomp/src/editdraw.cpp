@@ -491,7 +491,7 @@ namespace dc::game
                     return;
             L17bc40:
                 r[6].ud[0] = sx(call.sp() + 0x418);
-                r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
+                r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
                 DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
                 r[4].ud[0] = sx(call.sp() + 0x410);
                 r[5].ud[0] = sx(call.sp() + 0x110);
@@ -950,7 +950,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x1312d0, 0x17c2b0))
                             return;
                     L17c2b0:
-                        r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+                        r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
                         if (call.callGuest(8, 0x1308a0, 0x17c2bc))
                             return;
                     L17c2bc:
@@ -983,7 +983,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x1312d0, 0x17c328))
                                 return;
                         L17c328:
-                            r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+                            r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
                             if (call.callGuest(8, 0x1308a0, 0x17c334))
                                 return;
                         L17c334:
@@ -1013,7 +1013,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x1312d0, 0x17c39c))
                                 return;
                         L17c39c:
-                            r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+                            r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
                             if (call.callGuest(8, 0x1308a0, 0x17c3a8))
                                 return;
                         L17c3a8:

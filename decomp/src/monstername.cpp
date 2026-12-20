@@ -255,7 +255,7 @@ namespace dc::game
         if (r[3].ud[0] != 0)
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         r[3].ud[0] = sx(world().monsterNameMes);
-        word(call, r[3].uw[0] + 4) = r[5].uw[0];
+        DC_FIELD(ClsMes, y, call.ram, r[3].uw[0]) = r[5].uw[0];
     }
 
     // void MonsterNameDraw(): with the window, drawn names and the config's (saveDataPtr's) + 0x20 clear, a name
@@ -299,7 +299,7 @@ namespace dc::game
         if (sd(r[3].ud[0]) < 0)
             goto out;
         r[3].ud[0] = sx(DC_FIELD(ClsMes, cols, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
+        r[2].ud[0] = sx(DC_FIELD(ClsMes, cellW, call.ram, r[4].uw[0]));
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] + 0x20);
         r[5].ud[0] = sx(DC_FIELD(ClsMes, x, call.ram, r[4].uw[0]));
@@ -311,7 +311,7 @@ namespace dc::game
         bool shown = false;
         if (!test(2, sd(r[5].ud[0]) < 34) && test(1, sd(r[5].ud[0]) < 621))
         {
-            r[5].ud[0] = sx(word(call, r[4].uw[0] + 4));
+            r[5].ud[0] = sx(DC_FIELD(ClsMes, y, call.ram, r[4].uw[0]));
             if (!test(2, sd(r[5].ud[0]) < 30) && test(1, sd(r[5].ud[0]) < 409) && test(1, sd(r[3].ud[0]) < 251) &&
                 !test(1, sd(r[3].ud[0]) < 10))
                 shown = true;

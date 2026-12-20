@@ -479,6 +479,23 @@ def chases(v, ks, types, pointees):
     return not v[1] and all(t_ == v[0] and n_ and pointees.get(f'{t_}.{n_}') == v[0] for t_, n_ in names)
 
 
+NESTED = re.compile(r'\b(byte|half|word|dword)\(call, (DC_FIELD\((\w+), (\w+), call\.ram, r\[\d+\]\.uw\[0\]'
+                    r'(?: [-+] 0x[0-9a-f]+)?\))(?: \+ (0x[0-9a-f]+))?\)')
+
+
+def nested(text, types, pointees, counts):
+    """An access whose address loads a pointer member itself (`word(call, DC_FIELD(CRunScript, pc, ...) + 0x4)`):
+    the member's pointee's member at that offset, of the access's width (`pc->operand`)."""
+    def sub(m):
+        t = pointees.get(f'{m.group(3)}.{m.group(4)}')
+        hit = t in types and types[t][1].get(int(m.group(5) or '0', 16))
+        if not hit or hit[1] != memview.W[m.group(1)]:
+            return m.group(0)
+        counts['field'] += 1
+        return f'DC_FIELD({t}, {hit[0]}, call.ram, {m.group(2)})'
+    return NESTED.sub(sub, text)
+
+
 def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None,
          byuse=None, inner=None):
     """Rewrite one routine's lines (body) in place."""
@@ -688,6 +705,17 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     g = math.gcd(*[int(m_.group(1), 0) for m_ in steps])
                     if g > 1 and ((x in kvals and kvals[x] % g == 0) or (x in mults and mults[x][0] % g == 0)):
                         ind[x] = (g, ('ind', k, x))
+            # a list walked by the body (`r[x] = next`, the member's pointee x's own type) keeps x's type at the head,
+            # when nothing jumps into the body from outside it
+            if pointees and all(k < src < e for src, l_, _ in jl if l_ in jat and k < jat[l_] < e):
+                region = [b.split('//')[0] for b in body[k + 1:e]]
+                wr = {}
+                for b in region:
+                    for w in any_write.finditer(b):
+                        wr.setdefault(int(w.group(1) or w.group(2)), []).append(b)
+                for x, ks in chased(region, wr).items():
+                    if x in typed and (not calls or x in memview.CALLEE_SAVED) and chases(typed[x], ks, types, pointees):
+                        gone.discard(x)
             typed = {r: v for r, v in typed.items() if r not in gone}
             shifted = {r: v for r, v in shifted.items() if r not in gone}
             arrays = {r: v for r, v in arrays.items() if r not in gone}
@@ -817,7 +845,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             T, off = typed[r]
             size, fields = types[T]
             element = None
-            o = int(m.group('o' + g) or '0', 16) * (-1 if m.group('s' + g) == '-' else 1)
+            o = (int(m.group('o' + g), 16) if m.group('o' + g) else int(m.group('d' + g) or '0')) * \
+                (-1 if m.group('s' + g) == '-' else 1)
             at = off + o
             if r in stride:
                 # an element of an array member with k-byte elements, at an index the text doesn't show: the member
@@ -1038,7 +1067,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                             if size & (size - 1) == 0:
                                 newarray = size
             c = re.match(r'^r\[(\d+)\]$', src)
-            p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ 0x([0-9a-f]+)u?\)$', src)
+            p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ (0x[0-9a-f]+|\d+)u?\)$', src)  # (decimal: hand-written)
             w = re.match(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$', src)
             k2 = CONST.match(src)
             if c and int(c.group(1)) in typed:
@@ -1046,10 +1075,10 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                 newstride_copy = stride.get(int(c.group(1)))
             elif p and int(p.group(1)) in stride:
                 T, off = typed[int(p.group(1))]
-                new, newstride_copy = (T, off + int(p.group(2), 16)), stride[int(p.group(1))]
+                new, newstride_copy = (T, off + int(p.group(2), 0)), stride[int(p.group(1))]
             elif p and int(p.group(1)) in typed:
                 T, off = typed[int(p.group(1))]
-                at = off + int(p.group(2), 16)
+                at = off + int(p.group(2), 0)
                 if types[T][0] and (at < types[T][0] or (p.group(0).endswith('u)') and at - 0x8000 < types[T][0])):
                     new = (T, at)
             elif w and w.group(1) in ptrs:
@@ -1272,6 +1301,22 @@ RETURNS = {
     'SearchPartsID__16CDungeonEventManFii': 'CDungeonEvent',  # the event of that part, else 0
     'SearchDataSlot__16CDungeonEventManFv': 'CDungeonEventData',  # a free slot (this + 0x1000 + i x 0x40), else 0
     'SearchDataSlotPos__16CDungeonEventManFPf': 'CDungeonEventData',  # the slot within reach, else 0
+    'GetReadBGFile__Fi': 'ReadBGRequest',  # the background read of that number
+    'GetChara__Fi': 'CCharacter',  # -1 the player, else a villager (a CNPCharacter starts with its CCharacter), or 0
+    'GetNPC__Fi': 'CNPCharacter',  # a villager, or 0
+    'GetTexture__15CTextureManagerFi': 'CTexture',  # this + 0x10F8 + i x 0x50 (the first out of range)
+    'GetTexture__15CTextureManagerFPci': 'CTexture',  # by name, or 0
+    'SearchTexture__15CTextureManagerFPc': 'CTexture',  # by name, or 0
+    'GetSprite__Fi': 'EdSprite',  # one of the town event script's 16 sprites, or 0
+    'SetObject__4CMapFiP9CFrameVu1ii': 'CObjectFrame',  # the object it set up (this + i x 0xF0 + 0x180), or 0
+    'GetItemData__Fi': 'UseItemData',  # a usable item's entry (0x27D0A0 + i x 0x14), or 0
+    'GetPartsInfo__14CEditPartsInfoFi': 'EditPartRecord',  # this + 0x64 + i x 0xE8, or 0
+    'GetNextSeq__10CActionSeqFv': 'ActSeq',  # a free entry of the pool, or 0
+    'NextMoveSeq__10CActionSeqFv': 'ActSeq',  # GetNextSeq's, put at the move list's end, or 0
+    'NextMotionSeq__10CActionSeqFv': 'ActSeq',  # the same for the motion list
+    'NextAnimeSeq__10CActionSeqFv': 'ActSeq',  # the same for the anime list
+    'GetDngStatus__9CSaveDataFv': 'CDngStatusData',  # this + 0x540C
+    'GetMidiState__6CSoundFv': 'MidiState',  # 0x1CE8240
 }
 # the same by address (main fills it from the routines' names)
 RETURNS_AT = {}
@@ -1474,9 +1519,20 @@ def main(args):
             module = 'main' if not mod.group(1) else mod.group(2)
             byuse = usetypes(body, names, kconst, types) if '--uses' in args else {}
             WHERE[0] = f'{os.path.basename(fn)}:{m.group(0)[:80]}'
+            # a hand-written routine's `local(0x..)` (its lambda over `word(call, call.sp() + off)`) is that stack slot:
+            # read as one, written back as it was (a line that also names a slot directly is left as it is)
+            locals_ = set()
+            if any(re.search(r'\blocal = \[&\]\(uint32_t off\) -> uint32_t & \{ return word\(call, call\.sp\(\) \+ off\); \}', b)
+                   for b in body):
+                for j, b in enumerate(body):
+                    if re.search(r'\blocal\(0x[0-9a-f]+\)', b) and 'call.sp()' not in b:
+                        body[j] = re.sub(r'\blocal\((0x[0-9a-f]+)\)', r'word(call, call.sp() + \1)', b)
+                        locals_.add(j)
             flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees, acc, module, used, byuse, inner)
+            for j in locals_:
+                body[j] = re.sub(r'\bword\(call, call\.sp\(\) \+ (0x[0-9a-f]+)\)', r'local(\1)', body[j])
             lines[k:end] = body
-        new = '\n'.join(lines)
+        new = nested('\n'.join(lines), types, pointees, counts)
         if new != src:
             if '"dc/decomp/records.h"' not in new:
                 new, n = re.subn(r'(#include "dc/decomp/routine\.h"\n)', r'\1#include "dc/decomp/records.h"\n', new, count=1)

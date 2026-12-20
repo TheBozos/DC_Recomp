@@ -1580,7 +1580,7 @@ namespace dc::game
                     return;
             bgFile:
                 r[16] = r[2];
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = sx(0x29e400); // "editmenu.img"
                 r[6] = {};
@@ -1626,7 +1626,7 @@ namespace dc::game
                     return;
             texture5:
                 world().atoraVilTag = r[2].uw[0];
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = sx(0x29e440); // "atrames.bin"
                 r[6] = {};
@@ -1634,7 +1634,7 @@ namespace dc::game
                     return;
             atlaMes:
                 world().atoraMesFile = r[2].uw[0];
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = sx(0x29e450); // "allmenu.mes"
                 r[6] = {};
@@ -2472,11 +2472,11 @@ namespace dc::game
             r[19] = r[2];
             if (r[19].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x18));
+                r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[19].uw[0]));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     one(f[20]);
-                    r[2].ud[0] = sx(word(call, r[19].uw[0] + 8));
+                    r[2].ud[0] = sx(DC_FIELD(EditPartRecord, inUse, call.ram, r[19].uw[0]));
                     if (r[2].ud[0] != 0)
                     {
                         r[18].ud[0] = sx(r[18].uw[0] + 1);

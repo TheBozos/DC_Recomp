@@ -5920,7 +5920,7 @@ namespace dc::game
                 L1ee608:
                     if (r[2].ud[0] != 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x8))) & 0x10;
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, kind, call.ram, r[2].uw[0]))) & 0x10;
                         if (r[2].ud[0] != 0)
                         {
                             r[17] = {};
@@ -7653,7 +7653,7 @@ namespace dc::game
                                                                                         L1efc94:
                                                                                             if (r[2].ud[0] != 0)
                                                                                             {
-                                                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x8)));
+                                                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, kind, call.ram, r[2].uw[0])));
                                                                                                 r[2].ud[0] = r[2].ud[0] & 0x10;
                                                                                                 if (r[2].ud[0] == 0)
                                                                                                 {
@@ -9225,8 +9225,8 @@ namespace dc::game
         if (call.callGuest(8, 0x13ec60, 0x1e80ac)) // GetReadBGFile
             return;
     L1e80ac:
-        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
-        r[17].ud[0] = sx(r[16].uw[0] + ((static_cast<uint32_t>(static_cast<int32_t>(word(call, r[2].uw[0] + 0x90)) >> 4) + 0x1) << 4));
+        r[16].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
+        r[17].ud[0] = sx(r[16].uw[0] + ((static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[2].uw[0])) >> 4) + 0x1) << 4));
         r[2].ud[0] = 0x290000;
         r[5].ud[0] = 0x292710;
         r[4].ud[0] = sx(call.sp() + 0x90);

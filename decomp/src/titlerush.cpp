@@ -2857,11 +2857,11 @@ namespace dc::game
             }
             goto L1dc8c28;
         L1dc8a10:
-            r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x28)) & 0x3fff;
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x28));
+            r[17].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]))) & 0x3fff;
+            r[3].ud[0] = sx(static_cast<uint32_t>(DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0])));
             r[18].ud[0] = r[3].ud[0] & 0x3fff;
-            r[19].ud[0] = static_cast<uint64_t>(sd(((dword(call, r[2].uw[0] + 0x28) >> 14) & 0x3f) << 32) >> 32);
-            r[16].ud[0] = static_cast<uint64_t>(sd(((dword(call, r[16].uw[0] + 0x28) >> 14) & 0x3f) << 32) >> 32);
+            r[19].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]) >> 14) & 0x3f) << 32) >> 32);
+            r[16].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) >> 14) & 0x3f) << 32) >> 32);
             r[20].ud[0] = sx(((((r[20].uw[0] << 1) + r[20].uw[0]) << 2) + r[20].uw[0]) << 2);
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1de1b44u + r[20].uw[0]);

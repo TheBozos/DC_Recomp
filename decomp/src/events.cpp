@@ -263,7 +263,7 @@ namespace dc::game
                     return;
             status:
                 r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[2].uw[0] + 0x42bf}));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, deepestFloors, call.ram, r[2].uw[0] + 0x42bf))));
                 r[2].ud[0] = sx(r[2].uw[0] + 1);
                 r[3].ud[0] = word(0x24);
                 if (sd(r[3].ud[0]) > 0)

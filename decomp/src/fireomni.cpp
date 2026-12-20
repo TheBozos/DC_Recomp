@@ -60,7 +60,7 @@ namespace dc::game
     L1617f4:
         if (r[2].ud[0] != 0)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[2].uw[0])));
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -86,7 +86,7 @@ namespace dc::game
                     return;
             L161850:
                 r[3].ud[0] = sx(call.sp() + 0xd0);
-                dword(call, r[3].uw[0]) = dword(call, r[2].uw[0] + 0x28);
+                dword(call, r[3].uw[0]) = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
                 word(call, call.sp() + 0x80) = r[16].uw[0] << 6;
                 word(call, call.sp() + 0x84) = r[17].uw[0] << 6;
                 r[2].ud[0] = 0x40;
@@ -154,7 +154,7 @@ namespace dc::game
                 return;
         L161974:
             r[3].ud[0] = sx(call.sp() + 0xd8);
-            r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
+            r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
             dword(call, r[3].uw[0]) = r[2].ud[0];
             f[12] = DC_FIELD(CFireOmni, flameFrame, call.ram, r[18].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x16198c)) // fptosi
@@ -302,7 +302,7 @@ namespace dc::game
                 return;
         L162438:
             r[3].ud[0] = sx(call.sp() + 0xe8);
-            dword(call, r[3].uw[0]) = dword(call, r[2].uw[0] + 0x28);
+            dword(call, r[3].uw[0]) = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
             word(call, call.sp() + 0xb0) = 0;
             word(call, call.sp() + 0xb4) = 0;
             r[2].ud[0] = 0x40;
@@ -1001,10 +1001,10 @@ namespace dc::game
         DC_FIELD(CWater, vuDataA, call.ram, r[16].uw[0]) = 0;
         DC_FIELD(CWater, word60, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x80;
-        byte(call, r[16].uw[0] + 0x90) = static_cast<uint8_t>(r[2].uw[0]);
-        byte(call, r[16].uw[0] + 0x91) = static_cast<uint8_t>(r[2].uw[0]);
-        byte(call, r[16].uw[0] + 0x92) = static_cast<uint8_t>(r[2].uw[0]);
-        byte(call, r[16].uw[0] + 0x93) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CWater, red, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CWater, green, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CWater, blue, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CWater, alpha, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         DC_FIELD(CWater, ripple, call.ram, r[16].uw[0]) = gpWord(call, -0x7f80);
         f[0] = gpWord(call, -0x7f08);
         DC_FIELD(CWater, damping, call.ram, r[16].uw[0]) = f[0];

@@ -394,7 +394,7 @@ namespace dc::game
         r[5] = {};
         if (r[18].ud[0] != 0)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x290000;
             r[3].ud[0] = sx(0x2927d0u + r[4].uw[0]);
@@ -402,7 +402,7 @@ namespace dc::game
         }
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
             r[3].ud[0] = sx(r[2].uw[0] << 2);
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x2927d0u + r[3].uw[0]);
@@ -662,7 +662,7 @@ namespace dc::game
         r[5] = {};
         if (r[18].ud[0] != 0)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x290000;
             r[3].ud[0] = sx(0x2955f0u + r[4].uw[0]);
@@ -670,7 +670,7 @@ namespace dc::game
         }
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
             r[3].ud[0] = sx(r[2].uw[0] << 2);
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x2955f0u + r[3].uw[0]);
@@ -944,7 +944,7 @@ namespace dc::game
         r[5] = {};
         if (r[18].ud[0] != 0)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
             r[4].ud[0] = sx(r[3].uw[0] << 2);
             r[3].ud[0] = 0x290000;
             r[3].ud[0] = sx(0x295ff0u + r[4].uw[0]);
@@ -952,7 +952,7 @@ namespace dc::game
         }
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
             r[3].ud[0] = sx(r[2].uw[0] << 2);
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x295ff0u + r[3].uw[0]);

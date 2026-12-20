@@ -1248,7 +1248,7 @@ namespace dc::game
                 r[5] = r[20];
                 r[2].ud[0] = 0x1f00000;
                 r[6].ud[0] = 0x1f06650;
-                if (call.callGuest(8, 0x1cd3c0, 0x1cf588)) // CDranMap::LoadModel
+                if (call.callGuest(8, 0x1cd3c0, 0x1cf588)) // CDranMapField::LoadModel
                     return;
             }
         L1cf588:
@@ -1283,7 +1283,7 @@ namespace dc::game
                 r[5] = r[20];
                 r[2].ud[0] = 0x1f00000;
                 r[6].ud[0] = 0x1f06650;
-                if (call.callGuest(8, 0x1cd610, 0x1cf604)) // CDranMap::LoadCollision
+                if (call.callGuest(8, 0x1cd610, 0x1cf604)) // CDranMapField::LoadCollision
                     return;
             }
         L1cf604:
@@ -3711,7 +3711,7 @@ namespace dc::game
         sq(call.ram, r[5].uw[0], &r[3]);
         sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x2b5c));
+        r[2].ud[0] = sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c));
         if (r[2].ud[0] == 0)
         {
             r[2] = r[17];
@@ -3725,11 +3725,11 @@ namespace dc::game
             L1cd574:
                 r[2].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x2bc0));
+                r[4].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0));
                 if (r[4].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x2b90));
+                    r[2].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b90));
                     r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
                     if (r[1].ud[0] == 0)
                     {
@@ -3745,7 +3745,7 @@ namespace dc::game
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L1cd5cc:
                 r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x2b5c))) ? 1 : 0;
+                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1cd574))
@@ -3772,7 +3772,7 @@ namespace dc::game
         call.open(0x30, saves);
         r[17] = r[4];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
         if (r[3].ud[0] != 0)
         {
             r[16] = {};
@@ -3783,14 +3783,14 @@ namespace dc::game
                 r[3].ud[0] = 0x11b0;
                 r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
                 r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xbc));
+                r[3].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[4].uw[0] + 0xbc));
                 if (r[3].ud[0] != 0)
                 {
                     r[1].ud[0] = sx(((r[16].uw[0] << 2) + r[17].uw[0]) + 0x10000u);
-                    r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b90));
+                    r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b90));
                     if (r[3].ud[0] != 0)
                     {
-                        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xac));
+                        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xac));
                         if (call.callGuest(8, r[25].uw[0], 0x1cd798))
                             return;
                     }
@@ -3799,7 +3799,7 @@ namespace dc::game
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L1cd79c:
                 r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x2b60))) ? 1 : 0;
+                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1cd754))
@@ -3829,7 +3829,7 @@ namespace dc::game
         call.open(0x50, saves);
         r[19] = r[4];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
         if (r[3].ud[0] != 0)
         {
             r[16] = {};
@@ -3839,12 +3839,12 @@ namespace dc::game
             L1cd80c:
                 r[3].ud[0] = 0x11b0;
                 r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                r[3].ud[0] = sx(word(call, (r[18].uw[0] + r[19].uw[0]) + 0xbc));
+                r[3].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, (r[18].uw[0] + r[19].uw[0]) + 0xbc));
                 if (r[3].ud[0] != 0)
                 {
                     r[3].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
                     r[17].ud[0] = sx((r[3].uw[0] + 0x5478) + 0x7ff8);
-                    r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]));
                     if (sd(r[4].ud[0]) > 0)
                     {
                         r[3].ud[0] = 2;
@@ -3856,10 +3856,10 @@ namespace dc::game
                             if (call.callGuest(8, 0x15a6b0, 0x1cd860)) // SndSePlay
                                 return;
                         L1cd860:
-                            r[3].ud[0] = sx(word(call, r[17].uw[0]) - 0x1);
-                            word(call, r[17].uw[0]) = r[3].uw[0];
+                            r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) - 0x1);
+                            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) = r[3].uw[0];
                         }
-                        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[4].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]));
                         r[3].ud[0] = 1;
                         if (r[4].ud[0] == r[3].ud[0])
                         {
@@ -3881,8 +3881,8 @@ namespace dc::game
                                 if (c)
                                     goto L1cd8c8;
                             }
-                            r[3].ud[0] = sx(word(call, r[17].uw[0]) - 0x1);
-                            word(call, r[17].uw[0]) = r[3].uw[0];
+                            r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) - 0x1);
+                            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) = r[3].uw[0];
                         }
                     }
                 }
@@ -3890,7 +3890,7 @@ namespace dc::game
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L1cd8cc:
                 r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, r[1].uw[0] - 0x2b60))) ? 1 : 0;
+                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1cd80c))
@@ -4015,19 +4015,19 @@ namespace dc::game
         r[17] = r[5];
         r[16] = r[6];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+        r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
         r[1].ud[0] = sd(r[3].ud[0]) < 12 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1cd414))
                 return;
         L1cd414:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
@@ -4036,38 +4036,38 @@ namespace dc::game
             r[6].ud[0] = 0x29bdf8;
             r[7] = r[16];
             r[8] = r[16];
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xb4));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xb4));
             if (call.callGuest(8, r[25].uw[0], 0x1cd450))
                 return;
         L1cd450:
             f[13] = 0;
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
             f[12] = f[13];
             f[14] = f[13];
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x18));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x18));
             if (call.callGuest(8, r[25].uw[0], 0x1cd484))
                 return;
         L1cd484:
             f[12] = 0;
             f[13] = f[12];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60));
+            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
             f[14] = f[12];
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x30));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x30));
             if (call.callGuest(8, r[25].uw[0], 0x1cd4bc))
                 return;
         L1cd4bc:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b60) + 0x1);
+            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60) + 0x1);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x2b60) = r[3].uw[0];
+            DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60) = r[3].uw[0];
         }
         else
         {
@@ -4100,7 +4100,7 @@ namespace dc::game
         call.open(0x20, saves);
         r[16] = r[4];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x2b5c));
+        r[2].ud[0] = sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c));
         r[1].ud[0] = sd(r[2].ud[0]) < 12 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -4110,21 +4110,21 @@ namespace dc::game
                 return;
         L1cd648:
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[3].ud[0] = sx((word(call, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
+            r[3].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
             word(call, r[1].uw[0] - 0x2bc0) = r[2].uw[0];
             f[12] = 0;
             f[13] = f[12];
             f[14] = f[12];
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
+            r[2].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
             r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x2bc0));
             if (call.callGuest(8, 0x127e80, 0x1cd6a0)) // CFrame::SetPosition
                 return;
         L1cd6a0:
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[2].ud[0] = sx((word(call, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
+            r[2].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
             f[12] = 0;
             f[13] = f[12];
             f[14] = f[12];
@@ -4134,9 +4134,9 @@ namespace dc::game
                 return;
         L1cd6d8:
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b5c) + 0x1);
+            r[3].ud[0] = sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) + 0x1);
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x2b5c) = r[3].uw[0];
+            DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) = r[3].uw[0];
         }
         else
         {

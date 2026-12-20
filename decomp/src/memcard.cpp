@@ -2163,7 +2163,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x1581e0, 0x215964)) // CSaveData::GetDngStatus
                             return;
                     L215964:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
                         byte(call, r[17].uw[0] + 0x2c) = static_cast<uint8_t>(r[2].uw[0]);
                         word(call, r[17].uw[0] + 0x34) = 0;
                         r[16] = {};

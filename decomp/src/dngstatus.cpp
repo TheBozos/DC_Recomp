@@ -3329,7 +3329,7 @@ namespace dc::game
             r[5] = r[20];
             r[6] = r[16];
             r[7].ud[0] = sx(call.sp() + 0x90);
-            if (call.callGuest(8, 0x1cd510, 0x1c1288)) // CDranMap::AddCollision
+            if (call.callGuest(8, 0x1cd510, 0x1c1288)) // CDranMapField::AddCollision
                 return;
         L1c1288:
             r[16] = r[2];

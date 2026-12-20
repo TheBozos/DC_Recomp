@@ -177,21 +177,21 @@ namespace dc::game
         r[16] = r[2];
         if (r[16].ud[0] != 0)
         {
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[16].uw[0] + 0x90)) >> 4) + 1);
+            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) + 1);
             r[2].ud[0] = 0x1d20000;
             r[4].ud[0] = sx(kAllocator);
             if (call.callGuest(8, 0x1278a0, 0x19bf90)) // CDataAlloc2<1>::Alloc
                 return;
         allocated:
             r[17] = r[2];
-            r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x90));
+            r[6].ud[0] = sx(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0]));
             r[4] = r[17];
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             if (call.callGuest(8, 0x1033b0, 0x19bfa8)) // memcpy
                 return;
         copied:
             r[4] = r[17];
-            r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x90));
+            r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0]));
             if (call.callGuest(8, 0x19fb70, 0x19bfb8)) // LoadInfo
                 return;
         }
@@ -1535,7 +1535,7 @@ namespace dc::game
     bgFile:
         r[16] = {};
         if (r[2].ud[0] != 0)
-            r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+            r[16].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
         r[17] = {};
     pts:
         r[4] = r[16];
@@ -4613,13 +4613,13 @@ namespace dc::game
         L19ed58:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[2].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[1].ud[0] = 0x270000;
                 editInTexData(call.ram).tex0 = r[2].uw[0];
             }
             else
             {
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29b348;
                 r[6].ud[0] = sx(call.sp() + 0x58);
@@ -4635,7 +4635,7 @@ namespace dc::game
                     r[1].ud[0] = 0x270000;
                     editInTexData(call.ram).tex0 = r[2].uw[0];
                 }
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29b350;
                 r[6].ud[0] = sx(call.sp() + 0x58);
@@ -4697,7 +4697,7 @@ namespace dc::game
                     return;
             }
         L19ee7c:
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[16].uw[0] + 0x90)) >> 4) + 0x1);
+            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) + 0x1);
             r[2].ud[0] = 0x1d20000;
             r[4].ud[0] = 0x1d1b350;
             if (call.callGuest(8, 0x1278a0, 0x19ee98)) // CDataAlloc2_1_::Alloc

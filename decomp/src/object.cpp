@@ -639,7 +639,7 @@ namespace dc::game
         if (call.callGuest(8, 0x143360, 0x1432f8)) // CVisualPolyVu1::__as
             return;
     L1432f8:
-        DC_FIELD(CWater, color, call.ram, r[17].uw[0]) = DC_FIELD(CWater, color, call.ram, r[16].uw[0]);
+        word(call, r[17].uw[0] + 0x90) = word(call, r[16].uw[0] + 0x90); // CWater's red, green, blue and alpha at once
         DC_FIELD(CWater, ripple, call.ram, r[17].uw[0]) = DC_FIELD(CWater, ripple, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, damping, call.ram, r[17].uw[0]) = DC_FIELD(CWater, damping, call.ram, r[16].uw[0]);
         DC_FIELD(CWater, heightScale, call.ram, r[17].uw[0]) = DC_FIELD(CWater, heightScale, call.ram, r[16].uw[0]);

@@ -470,7 +470,7 @@ namespace dc::game
                             return;
                     read:
                         r[17] = r[2];
-                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
                         r[2].ud[0] = 0x2a0000;
                         r[5].ud[0] = sx(0x29ef10); // "dunenter.img"
                         r[6] = {};
@@ -509,7 +509,7 @@ namespace dc::game
                             return;
                     names:
                         w.dunEnterFloorTexture = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
+                        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]));
                         r[2].ud[0] = 0x2a0000;
                         r[5].ud[0] = sx(0x29ef38); // "dunlog.bin"
                         r[6] = {};

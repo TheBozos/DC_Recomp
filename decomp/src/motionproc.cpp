@@ -122,7 +122,7 @@ namespace dc::game
         }
         call.open(0xa0, saves);
         r[16] = r[5], r[18] = r[6], r[17] = r[7];
-        r[3].ud[0] = sx(word(call, r[7].uw[0] + 8));
+        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, kind, call.ram, r[7].uw[0]));
         r[2].ud[0] = 0xc8;
         if (r[3].ud[0] == r[2].ud[0])
         {

@@ -824,10 +824,10 @@ namespace dc::game
     DC_ROUTINE(0x1607c0, "SetColor__6CWaterFUcUcUcUc", leaf, v0)
     {
         auto &r = call.ctx->r;
-        byte(call, r[4].uw[0] + 0x90) = static_cast<uint8_t>(r[5].uw[0]);
-        byte(call, r[4].uw[0] + 0x91) = static_cast<uint8_t>(r[6].uw[0]);
-        byte(call, r[4].uw[0] + 0x92) = static_cast<uint8_t>(r[7].uw[0]);
-        byte(call, r[4].uw[0] + 0x93) = static_cast<uint8_t>(r[8].uw[0]);
+        DC_FIELD(CWater, red, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
+        DC_FIELD(CWater, green, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_FIELD(CWater, blue, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[7].uw[0]);
+        DC_FIELD(CWater, alpha, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[8].uw[0]);
         return;
     }
 
@@ -867,7 +867,7 @@ namespace dc::game
         r[17] = r[5];
         r[16] = r[6];
         r[19] = {};
-        r[2].ud[0] = static_cast<uint8_t>(DC_FIELD(CWater, color, call.ram, r[4].uw[0]));
+        r[2].ud[0] = static_cast<uint8_t>(DC_FIELD(CWater, red, call.ram, r[4].uw[0]));
         if (sd(r[2].ud[0]) >= 0)
         {
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -881,7 +881,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, f[0], f[0]);
         }
         word(call, call.sp() + 0x70) = f[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x91);
+        r[2].ud[0] = DC_FIELD(CWater, green, call.ram, r[18].uw[0]);
         if (sd(r[2].ud[0]) >= 0)
         {
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -895,7 +895,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, f[0], f[0]);
         }
         word(call, call.sp() + 0x74) = f[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x92);
+        r[2].ud[0] = DC_FIELD(CWater, blue, call.ram, r[18].uw[0]);
         if (sd(r[2].ud[0]) >= 0)
         {
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -909,7 +909,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, f[0], f[0]);
         }
         word(call, call.sp() + 0x78) = f[0];
-        r[2].ud[0] = byte(call, r[18].uw[0] + 0x93);
+        r[2].ud[0] = DC_FIELD(CWater, alpha, call.ram, r[18].uw[0]);
         if (sd(r[2].ud[0]) >= 0)
         {
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -1088,7 +1088,7 @@ namespace dc::game
             return;
     L160be0:
         r[5].ud[0] = sx(call.sp() + 0x68);
-        dword(call, r[5].uw[0]) = dword(call, r[2].uw[0] + 0x28);
+        dword(call, r[5].uw[0]) = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
         r[4].ud[0] = byte(call, call.sp() + 0x6c);
         r[2].ud[0] = 0 & 0x1;
         r[3].ud[0] = sx(r[2].uw[0] << 2);

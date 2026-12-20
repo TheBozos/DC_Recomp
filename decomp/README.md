@@ -853,7 +853,11 @@ it only steps by its type's size (walking the map's records, 0xC0 apart) keeps i
 sets to a member loaded from itself whose pointee is its own type (a list's `next`: the texture animations' entries),
 at such a loop's label or at a label inside a `for` the jumps from below reach; `r[x] = {}` is 0, and a
 product with a constant (`r[2].uw[0] * 0x34u`, hand-written) an index like a shift. An address an access forms itself (`half(call, ((DC_FIELD(ClsMes,
-winTblCount, ...) << 3) + r[4].uw[0]) + 0xc4)`) is named like a register's, the expression kept as it is. A fixed
+winTblCount, ...) << 3) + r[4].uw[0]) + 0xc4)`) is named like a register's, the expression kept as it is. An access
+whose address loads a pointer member itself names the member's pointee's member (`pc->operand`:
+`DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, ...))`). In a hand-written routine an
+offset may be decimal (`+ 8`) and its `local(0xb4)` (a lambda over `word(call, call.sp() + off)`) is that stack
+slot. A fixed
 array's element is reached by its address plus index terms adding up to a multiple of its element's size, any size
 (the random map's 0x4C-byte cells); in the overlays' shared range, only an object the routine's module already uses
 or one whose constant says which overlay holds it (`// 128 of them, in the title overlay`). A

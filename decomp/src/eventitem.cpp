@@ -1163,7 +1163,7 @@ namespace dc::game
                 return;
         readFile:
             r[16] = r[2];
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = sx(0x29ed98); // "eventmnu.img"
             r[6] = {};

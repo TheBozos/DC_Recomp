@@ -1606,7 +1606,7 @@ namespace dc::game
                     return;
             L239c60:
                 r[16] = r[2];
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29f610;
                 r[6] = {};
@@ -1675,7 +1675,7 @@ namespace dc::game
                 w.nameEnterChara = r[2].uw[0];
                 r[1].ud[0] = 0x1db0000;
                 world().nameSelect.drawn = static_cast<uint16_t>(1);
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29f660;
                 r[6] = {};
@@ -1683,7 +1683,7 @@ namespace dc::game
                     return;
             L239d74:
                 r[17] = r[2];
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29f670;
                 r[6] = {};
@@ -4616,11 +4616,11 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[3].ud[0] = sx((r[5].uw[0] << 4) + r[4].uw[0]);
-        half(call, r[3].uw[0] + 0xa) = static_cast<uint16_t>(r[6].uw[0]);
-        half(call, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[7].uw[0]);
-        half(call, r[3].uw[0] + 0xc) = static_cast<uint16_t>(r[8].uw[0]);
-        word(call, r[3].uw[0]) = f[12];
-        word(call, r[3].uw[0] + 0x4) = f[13];
+        DC_MEMBER(MenuIconMove, target, call.ram, r[3].uw[0] + 0xa) = static_cast<uint16_t>(r[6].uw[0]);
+        DC_MEMBER(MenuIconMove, item, call.ram, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[7].uw[0]);
+        DC_MEMBER(MenuIconMove, uses, call.ram, r[3].uw[0] + 0xc) = static_cast<uint16_t>(r[8].uw[0]);
+        DC_MEMBER(MenuIconMove, x, call.ram, r[3].uw[0]) = f[12];
+        DC_MEMBER(MenuIconMove, y, call.ram, r[3].uw[0] + 0x4) = f[13];
         return;
     }
 
@@ -4648,17 +4648,17 @@ namespace dc::game
         L2383bc:
             r[19].ud[0] = sx(r[18].uw[0] << 4);
             r[6].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0] + 0x8)));
+            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MenuIconMove, item, call.ram, r[6].uw[0] + 0x8)));
             r[3].ud[0] = sd(r[20].ud[0]) < 132 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
-                f[12] = word(call, r[6].uw[0]);
+                f[12] = DC_MEMBER(MenuIconMove, x, call.ram, r[6].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x2383e0)) // fptosi
                     return;
             L2383e0:
                 r[17] = r[2];
                 r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                f[12] = word(call, r[2].uw[0] + 0x4);
+                f[12] = DC_MEMBER(MenuIconMove, y, call.ram, r[2].uw[0] + 0x4);
                 if (call.callGuest(8, 0x1110b0, 0x2383f4)) // fptosi
                     return;
             L2383f4:

@@ -2948,10 +2948,10 @@ namespace dc::game
             r[19] = r[2];
             if (r[19].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, textured, call.ram, r[19].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x2)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, shown, call.ram, r[19].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
                         r[21].ud[0] = sx(call.sp() + 0xbc);
@@ -2968,28 +2968,28 @@ namespace dc::game
                         r[30].ud[0] = sx(call.sp() + 0xc4);
                         word(call, r[30].uw[0]) = 0;
                         word(call, call.sp() + 0xc0) = 0;
-                        f[12] = word(call, r[19].uw[0] + 0x8);
+                        f[12] = DC_FIELD(EdSprite, x, call.ram, r[19].uw[0]);
                         if (call.callGuest(8, 0x1110b0, 0x198a8c)) // fptosi
                             return;
                     L198a8c:
                         word(call, call.sp() + 0xb0) = r[2].uw[0];
-                        f[12] = word(call, r[19].uw[0] + 0xc);
+                        f[12] = DC_FIELD(EdSprite, y, call.ram, r[19].uw[0]);
                         if (call.callGuest(8, 0x1110b0, 0x198a9c)) // fptosi
                             return;
                     L198a9c:
                         r[3].ud[0] = sx(call.sp() + 0xb4);
                         word(call, r[3].uw[0]) = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x10)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, width, call.ram, r[19].uw[0])));
                         word(call, r[20].uw[0]) = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x12)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, height, call.ram, r[19].uw[0])));
                         word(call, r[21].uw[0]) = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x14)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texU, call.ram, r[19].uw[0])));
                         word(call, call.sp() + 0xc0) = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x16)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texV, call.ram, r[19].uw[0])));
                         word(call, r[30].uw[0]) = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x18)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texWidth, call.ram, r[19].uw[0])));
                         word(call, r[23].uw[0]) = r[2].uw[0];
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x1a)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texHeight, call.ram, r[19].uw[0])));
                         word(call, r[22].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = sx(word(call, r[20].uw[0]));
                         if (sd(r[2].ud[0]) < 0)
@@ -3003,7 +3003,7 @@ namespace dc::game
                             r[2].ud[0] = sx(word(call, r[22].uw[0]));
                             word(call, r[21].uw[0]) = r[2].uw[0];
                         }
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texture.group, call.ram, r[19].uw[0])));
                         if (r[2].ud[0] == r[16].ud[0])
                         {
                             if (r[17].ud[0] == 0)
@@ -3020,24 +3020,24 @@ namespace dc::game
                             L198b30:
                                 r[17].ud[0] = 1;
                             }
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x6)));
+                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, bilinear, call.ram, r[19].uw[0])));
                             if (call.callGuest(8, 0x15bc10, 0x198b40)) // setbilinear
                                 return;
                         L198b40:
-                            word(call, r[19].uw[0] + 0x8) = bozo::fadd(call.ctx, word(call, r[19].uw[0] + 0x8), word(call, r[19].uw[0] + 0x2c));
-                            f[1] = word(call, r[19].uw[0] + 0x30);
-                            f[0] = bozo::fadd(call.ctx, word(call, r[19].uw[0] + 0xc), f[1]);
-                            word(call, r[19].uw[0] + 0xc) = f[0];
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+                            DC_FIELD(EdSprite, x, call.ram, r[19].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(EdSprite, x, call.ram, r[19].uw[0]), DC_FIELD(EdSprite, stepX, call.ram, r[19].uw[0]));
+                            f[1] = DC_FIELD(EdSprite, stepY, call.ram, r[19].uw[0]);
+                            f[0] = bozo::fadd(call.ctx, DC_FIELD(EdSprite, y, call.ram, r[19].uw[0]), f[1]);
+                            DC_FIELD(EdSprite, y, call.ram, r[19].uw[0]) = f[0];
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, rotated, call.ram, r[19].uw[0])));
                             if (r[2].ud[0] == 0)
                             {
                                 if (call.callGuest(8, 0x12e280, 0x198b74)) // GetVif1Packet
                                     return;
                             L198b74:
-                                r[8].ud[0] = byte(call, r[19].uw[0] + 0x1c);
-                                r[9].ud[0] = byte(call, r[19].uw[0] + 0x1e);
-                                r[10].ud[0] = byte(call, r[19].uw[0] + 0x20);
-                                r[11].ud[0] = byte(call, r[19].uw[0] + 0x22);
+                                r[8].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, red, call.ram, r[19].uw[0]));
+                                r[9].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, green, call.ram, r[19].uw[0]));
+                                r[10].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, blue, call.ram, r[19].uw[0]));
+                                r[11].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, alpha, call.ram, r[19].uw[0]));
                                 r[4] = r[2];
                                 r[5].ud[0] = sx(r[19].uw[0] + 0x38);
                                 r[6].ud[0] = sx(call.sp() + 0xb0);
@@ -3050,19 +3050,19 @@ namespace dc::game
                             if (call.callGuest(8, 0x12e280, 0x198bac)) // GetVif1Packet
                                 return;
                         L198bac:
-                            r[3].ud[0] = byte(call, r[19].uw[0] + 0x20);
+                            r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, blue, call.ram, r[19].uw[0]));
                             dword(call, call.sp()) = r[3].ud[0];
-                            r[3].ud[0] = byte(call, r[19].uw[0] + 0x22);
+                            r[3].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, alpha, call.ram, r[19].uw[0]));
                             dword(call, call.sp() + 0x8) = r[3].ud[0];
-                            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x24)));
-                            r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x26)));
-                            r[10].ud[0] = byte(call, r[19].uw[0] + 0x1c);
-                            r[11].ud[0] = byte(call, r[19].uw[0] + 0x1e);
+                            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, pivotX, call.ram, r[19].uw[0])));
+                            r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, pivotY, call.ram, r[19].uw[0])));
+                            r[10].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, red, call.ram, r[19].uw[0]));
+                            r[11].ud[0] = static_cast<uint8_t>(DC_FIELD(EdSprite, green, call.ram, r[19].uw[0]));
                             r[4] = r[2];
                             r[5].ud[0] = sx(r[19].uw[0] + 0x38);
                             r[6].ud[0] = sx(call.sp() + 0xb0);
                             r[7].ud[0] = sx(call.sp() + 0xc0);
-                            f[12] = word(call, r[19].uw[0] + 0x28);
+                            f[12] = DC_FIELD(EdSprite, angle, call.ram, r[19].uw[0]);
                             if (call.callGuest(8, 0x15ead0, 0x198be8)) // set2DSpriteRot
                                 return;
                         }

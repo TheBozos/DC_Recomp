@@ -3936,10 +3936,10 @@ namespace dc::decomp
     // TEIGI_BG_MODEL: the dungeon floor definitions' tag for the background model: loaded from the pack (GetPackFile, LoadMDSFile)
     constexpr uint32_t kDunTeigiBgModel = 0x27A370;
     inline TeigiTag &dunTeigiBgModel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgModel}; }
-    // TEIGI_DRANS_COLS: the dungeon floor definitions' tag for the dran map field's collision (CDranMap::LoadCollision)
+    // TEIGI_DRANS_COLS: the dungeon floor definitions' tag for the dran map field's collision (CDranMapField::LoadCollision)
     constexpr uint32_t kDunTeigiDranCols = 0x27A1E8;
     inline TeigiTag &dunTeigiDranCols(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranCols}; }
-    // TEIGI_DRANS_PARTS: the dungeon floor definitions' tag for the dran map field's model (CDranMap::LoadModel)
+    // TEIGI_DRANS_PARTS: the dungeon floor definitions' tag for the dran map field's model (CDranMapField::LoadModel)
     constexpr uint32_t kDunTeigiDranParts = 0x27A1D8;
     inline TeigiTag &dunTeigiDranParts(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranParts}; }
     // TEIGI_DRAW_FLAG: the dungeon floor definitions' tag for a draw flag: its frame found (CDungeonMap::GetFrameSearch)
@@ -4574,9 +4574,17 @@ namespace dc::decomp
         uint32_t word11D0; // + 0x11D0: used by EditLoop, EditInLoop: when nonzero the event at + 0x1220 is run (EditLoop) or taken as the start event (EditInLoop)
         uint8_t gap11D4[0x4C];
         uint16_t eventNo; // + 0x1220: an event number (int16): run by EditLoop (RunEvent) when + 0x11D0 is set and above 0, then cleared; EditInLoop's start event
-        uint8_t gap1222[0x7E];
+        uint16_t townFootSound; // + 0x1222: the foot sound's id (int16; EdMoveChara passes it to CCharacter::SetFootSoundID)
+        uint8_t gap1224[0xC];
+        uint32_t word1230; // + 0x1230: a flag: when set, EdMoveChara checks + 0x1284 for 0xA
+        uint8_t gap1234[0x50];
+        uint16_t half1284; // + 0x1284: an int16 EdMoveChara compares with 0xA while + 0x1230 is set
+        uint8_t gap1286[0x1A];
     };
     static_assert(sizeof(CMainChara) == 0x12A0);
+    static_assert(offsetof(CMainChara, half1284) == 0x1284);
+    static_assert(offsetof(CMainChara, word1230) == 0x1230);
+    static_assert(offsetof(CMainChara, townFootSound) == 0x1222);
     static_assert(offsetof(CMainChara, chara) == 0x0);
     static_assert(offsetof(CMainChara, word11B0) == 0x11B0);
     static_assert(offsetof(CMainChara, word11B4) == 0x11B4);
@@ -5048,14 +5056,19 @@ namespace dc::decomp
     // The dungeon's dran map field (DranMapField, a CDranMapField, 0x1DE6200 in the dungeon overlay's .bss: its first 0xD440 bytes twelve 0x11B0-byte models GameInit calls; nowDranMapField; src/dunmain.cpp): a typed view.
     struct DranMapField
     {
-        uint8_t gap000[0xD4A0];
-        uint32_t wordD4A0; // + 0xD4A0: used by GameInit (cleared at the floor's start)
-        uint32_t wordD4A4; // + 0xD4A4: used by GameInit (cleared at the floor's start)
+        CCharacter models[12]; // + 0x0000: the field's models (TEIGI_DRANS_PARTS; Draw and Step call them through their vtables; rootFrame set: loaded)
+        uint32_t colFrames[12]; // + 0xD440: the collisions' frames (CFrame *, from LoadCollisionFile; AddCollision picks their polygons)
+        uint32_t pieceStates[12]; // + 0xD470: the breakable pieces' states (3 at the floor's start; a shot on a polygon of attribute n takes piece n - 1 down while at least 2; at 2 Step plays SE 0x6C9 and makes it 1; at 1 Step runs its model until 59 frames, then 0; Draw needs it nonzero, AddCollision at least 2)
+        uint32_t modelCount; // + 0xD4A0: the models loaded (LoadModel, below 12; GameInit clears it)
+        uint32_t colCount; // + 0xD4A4: the collisions loaded (LoadCollision, below 12; GameInit clears it)
         uint8_t gapD4A8[0x8];
     };
     static_assert(sizeof(DranMapField) == 0xD4B0);
-    static_assert(offsetof(DranMapField, wordD4A0) == 0xD4A0);
-    static_assert(offsetof(DranMapField, wordD4A4) == 0xD4A4);
+    static_assert(offsetof(DranMapField, models) == 0x0);
+    static_assert(offsetof(DranMapField, colFrames) == 0xD440);
+    static_assert(offsetof(DranMapField, pieceStates) == 0xD470);
+    static_assert(offsetof(DranMapField, modelCount) == 0xD4A0);
+    static_assert(offsetof(DranMapField, colCount) == 0xD4A4);
     // the dungeon's dran map field (nowDranMapField)
     constexpr uint32_t kDranMapField = 0x1DE6200;
     inline DranMapField &dranMapField(uint8_t *ram) { return *Ptr<DranMapField>{ram, kDranMapField}; }
@@ -7201,7 +7214,7 @@ namespace dc::decomp
         uint32_t rotZ; // + 0x98: the rotation's z (float bits)
         uint8_t gap09C[0x14];
         uint32_t rotFrame; // + 0xB0: the frames the turn queue's command has run (Play)
-        uint32_t motionHead; // + 0xB4: the motion queue's first command (ACT_SEQ *, kind 0xC from MotionSeq; CheckEnd's end needs it empty or holding a motion of type 7)
+        uint32_t motionHead; // + 0xB4: the motion queue's first command (ACT_SEQ *, kind 0xC from MotionSeq; CheckEnd's end needs it empty or its first holding a motion not of type 7)
         uint32_t motionTail; // + 0xB8: the motion queue's last command
         uint32_t animeHead; // + 0xBC: the texture animation queue's first command (ACT_SEQ *, kind 0xF from AnimeSeq)
         uint32_t animeTail; // + 0xC0: the texture animation queue's last command
@@ -9629,12 +9642,14 @@ namespace dc::decomp
         uint32_t scaleY; // + 0x94: the scale's y (float bits; 1.0 from Initialize)
         uint32_t scaleZ; // + 0x98: the scale's z (float bits; 1.0 from Initialize)
         uint32_t scaleW; // + 0x9C: its scale's w (CObject's)
-        uint8_t gap0A0[0x10];
+        uint32_t vtable; // + 0xA0: the vtable pointer (CObject's slot; OPMdsLoad calls its + 0x10 with a vector)
+        uint8_t gap0A4[0xC];
         uint32_t frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; Initialize's argument): the first of four, one per level of detail (+ 0xB0 + 4 i, SetFrame, FrameObjectOnOff), DrawLOD picking among them; 0: nothing drawn
         uint32_t changed; // + 0xC0: set to 1 by SetRotation, SetMoment, SetRotVelocity and SetRotAcceleration (0 from Initialize)
         uint32_t visible; // + 0xC4: 1 from Initialize; 0: Draw and DrawLOD draw nothing
     };
     static_assert(sizeof(CObjectFrame) == 0xC8);
+    static_assert(offsetof(CObjectFrame, vtable) == 0xA0);
     static_assert(offsetof(CObjectFrame, scaleW) == 0x9C);
     static_assert(offsetof(CObjectFrame, rotAcceleration) == 0x80);
     static_assert(offsetof(CObjectFrame, rotVelocity) == 0x70);
@@ -10159,7 +10174,10 @@ namespace dc::decomp
         uint8_t gap07C[0xC];
         uint32_t visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
         uint32_t visualVuDataSize; // + 0x8C: the visual's VU data size in quadwords (its + 0x1C; CreateVUData sets it)
-        uint32_t color; // + 0x90: the water's color (4 bytes: r, g, b, a; 0x80 each from the constructor; SetColor)
+        uint8_t red; // + 0x90: the water's color's red (0x80 from the constructor; SetColor; CopyParam copies the four as a word)
+        uint8_t green; // + 0x91: its green
+        uint8_t blue; // + 0x92: its blue
+        uint8_t alpha; // + 0x93: its alpha
         uint32_t ripple; // + 0x94: the ripples' spread (float bits; SetParam's first; Hamon weights the four neighbours by its square)
         uint32_t damping; // + 0x98: the ripples' damping (float bits; SetParam's second; Hamon takes it x each point's change off)
         uint32_t heightScale; // + 0x9C: the heights' scale (float bits; SetParam's third; CreateVUData puts each vertex at the corner's y + height x it)
@@ -10181,7 +10199,10 @@ namespace dc::decomp
     static_assert(offsetof(CWater, visualVtable) == 0x78);
     static_assert(offsetof(CWater, visualVuData) == 0x88);
     static_assert(offsetof(CWater, visualVuDataSize) == 0x8C);
-    static_assert(offsetof(CWater, color) == 0x90);
+    static_assert(offsetof(CWater, red) == 0x90);
+    static_assert(offsetof(CWater, green) == 0x91);
+    static_assert(offsetof(CWater, blue) == 0x92);
+    static_assert(offsetof(CWater, alpha) == 0x93);
     static_assert(offsetof(CWater, ripple) == 0x94);
     static_assert(offsetof(CWater, damping) == 0x98);
     static_assert(offsetof(CWater, heightScale) == 0x9C);
@@ -10691,6 +10712,18 @@ namespace dc::decomp
     static_assert(offsetof(CollisionPoly, word4C) == 0x4C);
     // </view CollisionPoly>
 
+    // <view CollisionPolyBox>
+    // A polygon picked near a point (0x70 bytes: CCollisionMDT's polyList; PickUpNearPoly copies it with its box).
+    struct CollisionPolyBox
+    {
+        CollisionPoly poly; // + 0x00: the polygon
+        BoxCorners box; // + 0x50: its bounding box (tested against the query's)
+    };
+    static_assert(sizeof(CollisionPolyBox) == 0x70);
+    static_assert(offsetof(CollisionPolyBox, poly) == 0x0);
+    static_assert(offsetof(CollisionPolyBox, box) == 0x50);
+    // </view CollisionPolyBox>
+
     // <view DataFileHeader>
     // A DATA.DAT file's header in the file tree (20 bytes each after the nodes; copy_data_head fills it from the index record; SearchFile returns it).
     struct DataFileHeader
@@ -10744,26 +10777,57 @@ namespace dc::decomp
     // </view EdEventParam>
 
     // <view EdSprite>
-    // One of the town event script's 16 sprites (0x88 bytes each at 0x1D3DD20; GetSprite, the _SP_ commands).
+    // One of the town event script's 16 sprites (ED_SPRITE, 0x88 bytes each at 0x1D3DD20; GetSprite, InitSprite, the _SP_ commands;
+    // EdEventSpriteDraw draws those with a texture that are shown, moving each by its step a frame).
     struct EdSprite
     {
-        uint8_t gap000[0x10];
-        uint16_t half10; // + 0x10: _SP_SET_POS's optional fourth argument (-1 when absent; -1 from InitSprite)
-        uint16_t half12; // + 0x12: _SP_SET_POS's optional fifth argument (-1 when absent; -1 from InitSprite)
-        uint8_t gap014[0x8];
+        uint16_t textured; // + 0x00: 1 once _SP_SET_TEX gave it a texture (0 from InitSprite): drawn only then
+        uint16_t shown; // + 0x02: _SP_DRAW's flag: drawn only while set
+        uint16_t rotated; // + 0x04: _SP_SET_ROT's first argument: 0 a plain sprite (set2DSprite), else turned about (pivotX, pivotY)
+        uint16_t bilinear; // + 0x06: _SP_SET_TEX's optional last argument, handed to setbilinear before drawing
+        uint32_t x; // + 0x08: the screen x (float bits; _SP_SET_POS; EdEventSpriteDraw adds stepX each frame)
+        uint32_t y; // + 0x0C: the screen y (float bits; _SP_SET_POS; EdEventSpriteDraw adds stepY each frame)
+        uint16_t width; // + 0x10: the drawn width (_SP_SET_POS's optional fourth argument; -1, from InitSprite too: texWidth)
+        uint16_t height; // + 0x12: the drawn height (_SP_SET_POS's optional fifth argument; -1: texHeight)
+        uint16_t texU; // + 0x14: the texture rectangle's left (_SP_SET_TEX)
+        uint16_t texV; // + 0x16: its top (_SP_SET_TEX)
+        uint16_t texWidth; // + 0x18: its width (_SP_SET_TEX)
+        uint16_t texHeight; // + 0x1A: its height (_SP_SET_TEX)
         uint16_t red; // + 0x1C: the red (_SP_SET_RGBA; 0x80 from InitSprite)
         uint16_t green; // + 0x1E: the green (_SP_SET_RGBA; 0x80 from InitSprite)
         uint16_t blue; // + 0x20: the blue (_SP_SET_RGBA; 0x80 from InitSprite)
         uint16_t alpha; // + 0x22: the alpha (_SP_SET_RGBA's optional fourth, else 0x80; 0x80 from InitSprite)
-        uint8_t gap024[0x64];
+        uint16_t pivotX; // + 0x24: the turn's centre x (_SP_SET_ROT's second argument)
+        uint16_t pivotY; // + 0x26: the turn's centre y (_SP_SET_ROT's third argument)
+        uint32_t angle; // + 0x28: the turn's angle (float bits; _SP_SET_ROT's fourth argument)
+        uint32_t stepX; // + 0x2C: the x added each frame (float bits; _SP_SET_MOVE)
+        uint32_t stepY; // + 0x30: the y added each frame (float bits; _SP_SET_MOVE)
+        uint8_t gap034[0x4];
+        CTexture texture; // + 0x38: a copy of its CTexture record (_SP_SET_TEX copies GetTexture's 0x50 bytes; a group-0x2D one is reloaded first)
     };
     static_assert(sizeof(EdSprite) == 0x88);
-    static_assert(offsetof(EdSprite, half10) == 0x10);
-    static_assert(offsetof(EdSprite, half12) == 0x12);
+    static_assert(offsetof(EdSprite, textured) == 0x0);
+    static_assert(offsetof(EdSprite, shown) == 0x2);
+    static_assert(offsetof(EdSprite, rotated) == 0x4);
+    static_assert(offsetof(EdSprite, bilinear) == 0x6);
+    static_assert(offsetof(EdSprite, x) == 0x8);
+    static_assert(offsetof(EdSprite, y) == 0xC);
+    static_assert(offsetof(EdSprite, width) == 0x10);
+    static_assert(offsetof(EdSprite, height) == 0x12);
+    static_assert(offsetof(EdSprite, texU) == 0x14);
+    static_assert(offsetof(EdSprite, texV) == 0x16);
+    static_assert(offsetof(EdSprite, texWidth) == 0x18);
+    static_assert(offsetof(EdSprite, texHeight) == 0x1A);
     static_assert(offsetof(EdSprite, red) == 0x1C);
     static_assert(offsetof(EdSprite, green) == 0x1E);
     static_assert(offsetof(EdSprite, blue) == 0x20);
     static_assert(offsetof(EdSprite, alpha) == 0x22);
+    static_assert(offsetof(EdSprite, pivotX) == 0x24);
+    static_assert(offsetof(EdSprite, pivotY) == 0x26);
+    static_assert(offsetof(EdSprite, angle) == 0x28);
+    static_assert(offsetof(EdSprite, stepX) == 0x2C);
+    static_assert(offsetof(EdSprite, stepY) == 0x30);
+    static_assert(offsetof(EdSprite, texture) == 0x38);
     // </view EdSprite>
 
     // <view EditChipAttachment>
@@ -11036,12 +11100,18 @@ namespace dc::decomp
     // A motion's key list for one frame of the model (CreateAnimeDataEX builds them from the .mot/.wgt files, linked by + 0x14), searched by MotionProc.
     struct MotionKeyList
     {
-        uint8_t gap000[0xC];
+        uint32_t frame; // + 0x00: the frame it moves (its tagFRAME_INF, 0xD0 each)
+        uint32_t parentFrame; // + 0x04: the frame's parent (MotionProc2 finds the root by it)
+        uint32_t kind; // + 0x08: the keys' kind (200: skipped by MotionProc2 and AnimeDataInit)
         uint32_t keyCount; // + 0x0C: the keys' count (32 bytes each, from the list at + 0x10; MotionProc's binary search over their frames)
         uint32_t keys; // + 0x10: the keys (32 bytes each, keyCount of them, a frame number first): MotionProc's binary search reads their frames from it
-        uint8_t gap014[0x4];
+        uint32_t next; // + 0x14: the next list (Mot_List *; 0 the last)
     };
     static_assert(sizeof(MotionKeyList) == 0x18);
+    static_assert(offsetof(MotionKeyList, frame) == 0x0);
+    static_assert(offsetof(MotionKeyList, parentFrame) == 0x4);
+    static_assert(offsetof(MotionKeyList, kind) == 0x8);
+    static_assert(offsetof(MotionKeyList, next) == 0x14);
     static_assert(offsetof(MotionKeyList, keys) == 0x10);
     static_assert(offsetof(MotionKeyList, keyCount) == 0xC);
     // </view MotionKeyList>
@@ -11264,12 +11334,20 @@ namespace dc::decomp
     // A TIM2 texture file's start: its 16-byte file header, then the first picture header at + 0x10 (SetTextureInfo fills a CTexture from it).
     struct Tim2Header
     {
-        uint8_t gap000[0x23];
+        uint8_t gap000[0x18];
+        uint32_t imageSize; // + 0x18: the picture's pixel data size in bytes (TIM2 picture header + 0x8)
+        uint16_t headerSize; // + 0x1C: the picture header's size (the pixels follow it; TIM2 picture header + 0xC)
+        uint8_t gap01E[0x3];
+        uint8_t mipMapCount; // + 0x21: the picture's mipmap textures (TIM2 picture header + 0x11)
+        uint8_t gap022[0x1];
         uint8_t imageType; // + 0x23: the picture's pixel type: 1 16-bit, 2 24-bit, 3 32-bit, 4 4-bit, 5 8-bit indexed (SetTextureInfo picks the GS pixel format from it)
         uint16_t imageWidth; // + 0x24: the picture's width in pixels (copied to the CTexture's + 0x2)
         uint16_t imageHeight; // + 0x26: the picture's height in pixels
     };
     static_assert(sizeof(Tim2Header) == 0x28);
+    static_assert(offsetof(Tim2Header, mipMapCount) == 0x21);
+    static_assert(offsetof(Tim2Header, headerSize) == 0x1C);
+    static_assert(offsetof(Tim2Header, imageSize) == 0x18);
     static_assert(offsetof(Tim2Header, imageType) == 0x23);
     static_assert(offsetof(Tim2Header, imageWidth) == 0x24);
     static_assert(offsetof(Tim2Header, imageHeight) == 0x26);
@@ -11806,6 +11884,146 @@ namespace dc::decomp
     constexpr uint32_t kEdSePlay = 0x1D19940;
     inline EdSePlay &edSePlay(uint8_t *ram) { return *Ptr<EdSePlay>{ram, kEdSePlay}; }
     // </view EdSePlay>
+
+    // <view ActSeq>
+    // One of a character's action commands (ACT_SEQ, 0x20 bytes: CActionSeq's queues link them; GetNextSeq hands out a
+    // free one, the SetPos/MoveSeq/Rot*/MotionSeq/AnimeSeq builders fill it, Play runs it, DeleteSeq frees it).
+    struct ActSeq
+    {
+        uint32_t kind; // + 0x00: the command (0 free; 1 SetPos, 2 MoveSeq, 4 RotRef, 5 RotMove, 6 RotAngle, 7 ClearRot, 8 WaitRot, 0xA SetRot, 0xB SetDelayRot, 0xC MotionSeq, 0xE MotionTrg, 0xF AnimeSeq, 0x12 AnimeTrg)
+        uint32_t frames; // + 0x04: its frames (int: a move's, a delayed turn's delay, a trigger's wait, an animation's (0 at once), a rotation command's interpolation; 0 for the rest)
+        uint32_t word08; // + 0x08: never seen used
+        uint32_t next; // + 0x0C: the next command in its queue (ACT_SEQ *; 0 the last)
+        uint32_t params[4]; // + 0x10: the command's values: a position or rotation vector (1, 2, 0xA; RotRef's point with its speed in [3]; RotMove's speed in [3]; RotAngle's (0, angle, 0, speed)); MotionSeq's motion number, type (7: Play waits for its end), speed (float) and flags; AnimeSeq's animation number (-1 with [1] 0: ClearTexAnime), on / off and whether to turn it off at its end
+    };
+    static_assert(sizeof(ActSeq) == 0x20);
+    static_assert(offsetof(ActSeq, kind) == 0x0);
+    static_assert(offsetof(ActSeq, frames) == 0x4);
+    static_assert(offsetof(ActSeq, word08) == 0x8);
+    static_assert(offsetof(ActSeq, next) == 0xC);
+    static_assert(offsetof(ActSeq, params) == 0x10);
+    // </view ActSeq>
+
+    // <view MotionFileList>
+    // A key list's header in a .mot / .wgt file (0x20 bytes, its keyCount keys of 0x20 bytes after it, then the next
+    // header; CreateAnimeDataEX copies them into the MotionKeyLists).
+    struct MotionFileList
+    {
+        uint32_t frame; // + 0x00: the frame (MotionKeyList.frame)
+        uint32_t parentFrame; // + 0x04: its parent (MotionKeyList.parentFrame)
+        uint32_t kind; // + 0x08: the keys' kind (MotionKeyList.kind)
+        uint8_t gap00C[0x4];
+        uint32_t keyCount; // + 0x10: the keys after the header
+        uint32_t more; // + 0x14: another header follows (0: the last)
+        uint8_t gap018[0x8];
+    };
+    static_assert(sizeof(MotionFileList) == 0x20);
+    static_assert(offsetof(MotionFileList, frame) == 0x0);
+    static_assert(offsetof(MotionFileList, parentFrame) == 0x4);
+    static_assert(offsetof(MotionFileList, kind) == 0x8);
+    static_assert(offsetof(MotionFileList, keyCount) == 0x10);
+    static_assert(offsetof(MotionFileList, more) == 0x14);
+    // </view MotionFileList>
+
+    // <view ReadBGRequest>
+    // A background file read (0x9C bytes, 32 at 0x1CBB0C0 in .bss: LoadFileBG fills one, the frame's ReadBG serves them
+    // one at a time, GetReadBGFile returns one; src/readbg.cpp, src/files.cpp).
+    struct ReadBGRequest
+    {
+        uint32_t busy; // + 0x00: in use
+        uint32_t readId; // + 0x04: the CD read under way (0 not started)
+        uint32_t done; // + 0x08: the read is done
+        uint8_t path[0x80]; // + 0x0C: the file's name
+        uint32_t data; // + 0x8C: the destination (sceCdRead's buffer; the data once done)
+        uint32_t size; // + 0x90: the file's size in bytes
+        uint32_t firstSector; // + 0x94: its first sector
+        uint32_t sectorCount; // + 0x98: its sectors
+    };
+    static_assert(sizeof(ReadBGRequest) == 0x9C);
+    static_assert(offsetof(ReadBGRequest, busy) == 0x0);
+    static_assert(offsetof(ReadBGRequest, readId) == 0x4);
+    static_assert(offsetof(ReadBGRequest, done) == 0x8);
+    static_assert(offsetof(ReadBGRequest, path) == 0xC);
+    static_assert(offsetof(ReadBGRequest, data) == 0x8C);
+    static_assert(offsetof(ReadBGRequest, size) == 0x90);
+    static_assert(offsetof(ReadBGRequest, firstSector) == 0x94);
+    static_assert(offsetof(ReadBGRequest, sectorCount) == 0x98);
+    // the background reads
+    constexpr uint32_t kReadBGRequests = 0x1CBB0C0; // 32 of them
+    inline ReadBGRequest &readBGRequests(uint8_t *ram, uint32_t i) { return *Ptr<ReadBGRequest>{ram, kReadBGRequests + i * 0x9C}; }
+    // </view ReadBGRequest>
+
+    // <view ItemModelFrame>
+    // A CFrame padded to 16 bytes (0x260: CMainItemModel's sixteen).
+    struct ItemModelFrame
+    {
+        CFrame frame; // + 0x00: the frame
+        uint8_t gap254[0xC];
+    };
+    static_assert(sizeof(ItemModelFrame) == 0x260);
+    static_assert(offsetof(ItemModelFrame, frame) == 0x0);
+    // </view ItemModelFrame>
+
+    // <view CMainItemModel>
+    // The dungeon's item models (CMainItemModel, 0x2810 bytes at 0x1EC5060 in the dungeon overlay's .bss, ActiveItem right
+    // after it: six cached models, sixteen in use: held, thrown; src/trushitem.cpp, src/monstorunit.cpp, src/btmini.cpp).
+    struct CMainItemModel
+    {
+        uint32_t cashFrames[6]; // + 0x000: the cached models' root frames (CFrame *, from LoadMDSFile; 0 a free cache: GetFreeCashNo)
+        uint32_t cashItems[6]; // + 0x018: the cached models' items (Step picks the landing effect by it)
+        uint32_t cashRefs[6]; // + 0x030: the cached models' users (1 from SetCashModel, one more for each SetHandModel / SetThrowModel; DeleteModel frees the cache at 0)
+        uint32_t states[16]; // + 0x048: the models' states (-1 free; 0 a cached template; 1 in hand: Draw hangs it on a frame of the main character's; 2 thrown: Step runs ItemThrowStep; 3 a third Draw / Step case)
+        uint32_t cashes[16]; // + 0x088: the cache each model uses (its texture block is that + 0x38)
+        uint8_t gap0C8[0x8];
+        ItemModelFrame frames[16]; // + 0x0D0: the models' frames (their positions copied each Draw / Step)
+        FVector throwVecs[16]; // + 0x26D0: the thrown models' vectors (SetThrowModel's; ItemThrowStep's)
+        uint32_t throwTimers[16]; // + 0x27D0: frames since a thrown model landed (45 at the landing; at 45 more its effect plays and DeleteModel runs; Initialize clears only the first six)
+    };
+    static_assert(sizeof(CMainItemModel) == 0x2810);
+    static_assert(offsetof(CMainItemModel, cashFrames) == 0x0);
+    static_assert(offsetof(CMainItemModel, cashItems) == 0x18);
+    static_assert(offsetof(CMainItemModel, cashRefs) == 0x30);
+    static_assert(offsetof(CMainItemModel, states) == 0x48);
+    static_assert(offsetof(CMainItemModel, cashes) == 0x88);
+    static_assert(offsetof(CMainItemModel, frames) == 0xD0);
+    static_assert(offsetof(CMainItemModel, throwVecs) == 0x26D0);
+    static_assert(offsetof(CMainItemModel, throwTimers) == 0x27D0);
+    // the dungeon's item models
+    constexpr uint32_t kMainItemModel = 0x1EC5060; // 1 of them, in the dun overlay
+    inline CMainItemModel &mainItemModel(uint8_t *ram) { return *Ptr<CMainItemModel>{ram, kMainItemModel}; }
+    // </view CMainItemModel>
+
+    // <view MenuIconMove>
+    // An item icon flying to its slot (0x10 bytes: CMenuIconAutoGet's three; IconMoveTarSet sets one, IconAutoMove moves it).
+    struct MenuIconMove
+    {
+        uint32_t x; // + 0x00: its x (float bits; a quarter of the way to its slot's each frame; there within 4.0)
+        uint32_t y; // + 0x04: its y (float bits; a quarter of the way to 105.0)
+        uint16_t item; // + 0x08: the item (above 0: moving; below 81: a free entry for GetSpace)
+        uint16_t target; // + 0x0A: the slot it flies to (0..2)
+        uint16_t uses; // + 0x0C: the item's uses (stored to the dungeon status's slot on arrival)
+        uint8_t gap00E[0x2];
+    };
+    static_assert(sizeof(MenuIconMove) == 0x10);
+    static_assert(offsetof(MenuIconMove, x) == 0x0);
+    static_assert(offsetof(MenuIconMove, y) == 0x4);
+    static_assert(offsetof(MenuIconMove, item) == 0x8);
+    static_assert(offsetof(MenuIconMove, target) == 0xA);
+    static_assert(offsetof(MenuIconMove, uses) == 0xC);
+    // </view MenuIconMove>
+
+    // <view CMenuIconAutoGet>
+    // The item menu's icons flying to the active item slots (CMenuIconAutoGet, 0x30 bytes at 0x1D9ED80 in .bss; src/itemmenu.cpp
+    // calls it, src/saveusers.cpp and src/nameenter.cpp hold its methods).
+    struct CMenuIconAutoGet
+    {
+        MenuIconMove icons[3]; // + 0x00: the icons (on arrival memset to -1)
+    };
+    static_assert(sizeof(CMenuIconAutoGet) == 0x30);
+    static_assert(offsetof(CMenuIconAutoGet, icons) == 0x0);
+    constexpr uint32_t kMenuIconAutoGet = 0x1D9ED80;
+    inline CMenuIconAutoGet &menuIconAutoGet(uint8_t *ram) { return *Ptr<CMenuIconAutoGet>{ram, kMenuIconAutoGet}; }
+    // </view CMenuIconAutoGet>
 
     // </views>
 }

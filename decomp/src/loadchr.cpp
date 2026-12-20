@@ -289,11 +289,11 @@ namespace dc::game
                 return;
         L18c650:
             r[1].ud[0] = 0x1d40000;
-            word(call, r[17].uw[0] + 0x148c) = edEventInfo(call.ram).charaBlockBase + r[16].uw[0];
+            DC_FIELD(CNPCharacter, textureGroup, call.ram, r[17].uw[0]) = edEventInfo(call.ram).charaBlockBase + r[16].uw[0];
             r[2].ud[0] = 1;
-            word(call, r[17].uw[0] + 0x146c) = r[2].uw[0];
-            word(call, r[17].uw[0] + 0x1470) = r[2].uw[0];
-            word(call, r[17].uw[0] + 0x1474) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, on, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, homeReady, call.ram, r[17].uw[0]) = r[2].uw[0];
+            DC_FIELD(CNPCharacter, shown, call.ram, r[17].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 0x43000000;
             DC_FIELD(CCharacter, ambientAlpha, call.ram, r[17].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x40);
@@ -464,7 +464,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1340c0, 0x18c8a4)) // CTextureManager::LoadTextureBlockEX
                 return;
         L18c8a4:
-            word(call, r[16].uw[0] + 0x148c) = r[17].uw[0];
+            DC_FIELD(CNPCharacter, textureGroup, call.ram, r[16].uw[0]) = r[17].uw[0];
             r[2].ud[0] = 1;
         }
     L18c8ac:

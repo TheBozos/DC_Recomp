@@ -446,7 +446,7 @@ namespace dc::game
                     r[2].ud[0] = 1;
                     goto L228e78;
                 }
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29efc8;
                 r[6] = {};
@@ -481,8 +481,8 @@ namespace dc::game
                     return;
             L228cb0:
                 w.ccTexture = r[2].uw[0];
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[16].uw[0] + 0x90)) >> 4) << 4);
-                r[2].ud[0] = sx((word(call, r[16].uw[0] + 0x8c) + r[3].uw[0]) + 0x40);
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) << 4);
+                r[2].ud[0] = sx((DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]) + r[3].uw[0]) + 0x40);
                 w.ccBuffer = r[2].uw[0];
                 r[4].ud[0] = sx(w.ccBuffer);
                 if (call.callGuest(8, 0x22bc00, 0x228cdc)) // MenuCalcBufAlignment
@@ -490,7 +490,7 @@ namespace dc::game
             L228cdc:
                 w.ccBuffer = r[2].uw[0];
                 w.ccStep = static_cast<int16_t>(1);
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29efe8;
                 r[6] = {};

@@ -314,7 +314,7 @@ namespace dc::game
             return;
     L19544c:
         r[4] = r[16];
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x5)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x18a3e0, 0x19545c)) // SetStack
             return;
     L19545c:
@@ -345,7 +345,7 @@ namespace dc::game
         if (call.callGuest(8, 0x18a350, 0x1954b0)) // GetStackInt
             return;
     L1954b0:
-        byte(call, r[16].uw[0] + 0x5) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CDngStatusData, partySize, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 1;
         call.close(0x30, saves);
     }
@@ -500,7 +500,7 @@ namespace dc::game
             return;
     L1953f4:
         r[2].ud[0] = sx(r[17].uw[0] + r[16].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x42bf)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, deepestFloors, call.ram, r[2].uw[0] + 0x42bf)));
         r[4] = r[18];
         if (call.callGuest(8, 0x18a3e0, 0x195408)) // SetStack
             return;
@@ -674,7 +674,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[2].uw[0] + r[17].uw[0]) + 0x4340)));
         r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x450c)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
         if (call.callGuest(8, 0x2256e0, 0x195714)) // TransWepNoNewToOld
             return;
     L195714:
@@ -851,7 +851,7 @@ namespace dc::game
         goto L195674;
     L195660:
         r[3].ud[0] = 1;
-        word(call, ((r[2].uw[0] << 2) + r[16].uw[0]) + 0x4324) = r[3].uw[0];
+        DC_ELEMENT(CDngStatusData, specialSkills, call.ram, ((r[2].uw[0] << 2) + r[16].uw[0]) + 0x4324) = r[3].uw[0];
         r[2] = r[3];
     L195674:
         call.close(0x30, saves);
@@ -1809,7 +1809,7 @@ namespace dc::game
         L18f37c:
             r[4] = r[16];
             r[5] = r[2];
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x98));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x98));
             if (call.callGuest(8, r[25].uw[0], 0x18f394))
                 return;
         L18f394:
@@ -1868,7 +1868,7 @@ namespace dc::game
             L18f428:
                 r[4] = r[16];
                 r[5] = {};
-                r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x94));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x94));
                 if (call.callGuest(8, r[25].uw[0], 0x18f440))
                     return;
             L18f440:
@@ -1946,9 +1946,9 @@ namespace dc::game
                     return;
             L18f520:
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, r[16].uw[0] + 0xce0) = f[0];
-                word(call, r[16].uw[0] + 0xce4) = f[0];
-                word(call, r[16].uw[0] + 0xce8) = f[0];
+                DC_FIELD(CCharacter, ambientAddR, call.ram, r[16].uw[0]) = f[0];
+                DC_FIELD(CCharacter, ambientAddG, call.ram, r[16].uw[0]) = f[0];
+                DC_FIELD(CCharacter, ambientAddB, call.ram, r[16].uw[0]) = f[0];
             }
             r[2].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
             if (r[2].ud[0] == 0)
@@ -1959,21 +1959,21 @@ namespace dc::game
                     return;
             L18f554:
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, r[16].uw[0] + 0xce0) = f[0];
+                DC_FIELD(CCharacter, ambientAddR, call.ram, r[16].uw[0]) = f[0];
                 r[4] = r[18];
                 r[18].ud[0] = sx(r[4].uw[0] + 0x8);
                 if (call.callGuest(8, 0x18a350, 0x18f574)) // GetStackInt
                     return;
             L18f574:
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, r[16].uw[0] + 0xce4) = f[0];
+                DC_FIELD(CCharacter, ambientAddG, call.ram, r[16].uw[0]) = f[0];
                 r[4] = r[18];
                 r[18].ud[0] = sx(r[4].uw[0] + 0x8);
                 if (call.callGuest(8, 0x18a350, 0x18f594)) // GetStackInt
                     return;
             L18f594:
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, r[16].uw[0] + 0xce8) = f[0];
+                DC_FIELD(CCharacter, ambientAddB, call.ram, r[16].uw[0]) = f[0];
             }
             r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
             if (r[2].ud[0] == 0)
@@ -1983,7 +1983,7 @@ namespace dc::game
                     return;
             L18f5bc:
                 f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                word(call, r[16].uw[0] + 0xcec) = f[0];
+                DC_FIELD(CCharacter, ambientAlpha, call.ram, r[16].uw[0]) = f[0];
             }
             r[2].ud[0] = 1;
         }

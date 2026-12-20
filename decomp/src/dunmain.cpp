@@ -898,18 +898,18 @@ namespace dc::game
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = 0x1de6200;
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1dac690))
                 return;
         L1dac690:
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1df0000;
             r[2].ud[0] = sx(0x1df3640u + r[4].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(DranMapField, colFrames, call.ram, r[2].uw[0]) = 0;
             r[3].ud[0] = 3;
             r[2].ud[0] = 0x1df0000;
             r[2].ud[0] = sx(0x1df3670u + r[4].uw[0]);
-            word(call, r[2].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1dac6bc:
             r[2].ud[0] = sd(r[16].ud[0]) < 12 ? 1 : 0;
@@ -919,9 +919,9 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1df0000;
-        dranMapField(call.ram).wordD4A0 = 0;
+        dranMapField(call.ram).modelCount = 0;
         r[1].ud[0] = 0x1df0000;
-        dranMapField(call.ram).wordD4A4 = 0;
+        dranMapField(call.ram).colCount = 0;
         r[2].ud[0] = 0x1de0000;
         world().nowDranMapField = 0x1de6200;
         r[2].ud[0] = 0x1f00000;
@@ -3045,7 +3045,7 @@ namespace dc::game
                     return;
             L1daea50:
                 r[6].ud[0] = sx(call.sp() + 0x688);
-                r[2].ud[0] = dword(call, r[2].uw[0] + 0x28);
+                r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
                 DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
                 r[4].ud[0] = sx(call.sp() + 0x680);
                 r[5].ud[0] = sx(call.sp() + 0x150);
@@ -5866,7 +5866,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1312d0, 0x1dadccc)) // CTextureManager::GetTexture
             return;
     L1dadccc:
-        r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+        r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
         if (call.callGuest(8, 0x1308a0, 0x1dadcd8)) // MGBeginDrawShadow
             return;
     L1dadcd8:

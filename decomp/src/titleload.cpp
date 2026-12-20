@@ -949,7 +949,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1312d0, 0x1dd164c)) // CTextureManager::GetTexture
                 return;
         L1dd164c:
-            r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+            r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
             if (call.callGuest(8, 0x1308a0, 0x1dd1658)) // MGBeginDrawShadow
                 return;
         L1dd1658:

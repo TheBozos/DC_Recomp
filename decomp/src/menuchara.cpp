@@ -171,7 +171,7 @@ namespace dc::game
             return;
     file:
         r[18] = r[2];
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x40);
         r[6].ud[0] = sx(call.sp() + 0x19c);
         if (call.callGuest(8, 0x13f720, 0x20e314)) // GetPackFile(data, name, size)
@@ -197,8 +197,8 @@ namespace dc::game
             return;
     textures:
         // The character's data follows the pack's (its size rounded down to 16, then 16 more).
-        r[16].ud[0] = sx(word(call, r[18].uw[0] + 0x8c));
-        r[18].ud[0] = sx((r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(word(call, r[18].uw[0] + 0x90)) >> 4) << 4)) + 0x10);
+        r[16].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[18].uw[0]));
+        r[18].ud[0] = sx((r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[18].uw[0])) >> 4) << 4)) + 0x10);
         r[6].ud[0] = sx(r[17].uw[0] + 1);
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = 0x2a0000;
@@ -766,7 +766,7 @@ namespace dc::game
         call.open(0x10, saves);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.charaChangeChara)));
         r[3].ud[0] = sx(world().dunStatus);
-        *Ptr<uint8_t>{call.ram, r[3].uw[0] + 4} = static_cast<uint8_t>(r[2].uw[0]);
+        DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(w.charaChangeChara));
         r[6].ud[0] = sx(w.charaChangeFile);
         r[7].ud[0] = sx(w.charaChangeWeapon0);
@@ -828,7 +828,7 @@ namespace dc::game
         }
         call.open(0x60, saves);
         r[5].ud[0] = sx(world().menuUserStatus);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[5].uw[0] + 4}));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0]))));
         r[2].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, r[2].uw[0] + 0x4340))));
         r[2].ud[0] = 0xaa8;

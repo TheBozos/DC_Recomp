@@ -1155,7 +1155,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x105058, 0x232908)) // sprintf
                         return;
                 L232908:
-                    r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0x60);
                     r[6] = {};
                     if (call.callGuest(8, 0x13f720, 0x23291c)) // GetPackFile
@@ -1181,11 +1181,11 @@ namespace dc::game
                     if (call.callGuest(8, 0x1340c0, 0x232960)) // CTextureManager::LoadTextureBlockEX
                         return;
                 L232960:
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[16].uw[0] + 0x90)) >> 4) << 4);
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) << 4);
                     r[1].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(world().eastKing.buffer);
                     r[17].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x10);
-                    r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = 0x29f288;
                     r[6] = {};

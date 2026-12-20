@@ -557,7 +557,7 @@ namespace dc::game
         r[2] = {};
         goto L1d456c;
     L1d454c:
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + (r[2].uw[0] << 2)));
+        r[3].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[4].uw[0] + (r[2].uw[0] << 2)));
         if (r[3].ud[0] == 0)
         {
         }
@@ -590,7 +590,7 @@ namespace dc::game
         r[2] = {};
         goto L1d45c0;
     L1d459c:
-        r[5].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x48));
+        r[5].ud[0] = sx(DC_ELEMENT(CMainItemModel, states, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x48));
         r[3].ud[0] = sx(0xffffffff);
         if (r[5].ud[0] == r[3].ud[0])
         {
@@ -704,17 +704,17 @@ namespace dc::game
                 return;
         L1d470c:
             r[3].ud[0] = sx(r[22].uw[0] + (r[16].uw[0] << 2));
-            word(call, r[3].uw[0]) = r[2].uw[0];
+            DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[3].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
-            word(call, r[3].uw[0] + 0x30) = r[2].uw[0];
-            word(call, r[3].uw[0] + 0x18) = r[21].uw[0];
+            DC_ELEMENT(CMainItemModel, cashRefs, call.ram, r[3].uw[0] + 0x30) = r[2].uw[0];
+            DC_ELEMENT(CMainItemModel, cashItems, call.ram, r[3].uw[0] + 0x18) = r[21].uw[0];
             r[4] = r[22];
             if (call.callGuest(8, 0x1d4590, 0x1d4730)) // CMainItemModel::GetFreeModelNo
                 return;
         L1d4730:
             r[3].ud[0] = sx((r[2].uw[0] << 2) + r[22].uw[0]);
-            word(call, r[3].uw[0] + 0x48) = 0;
-            word(call, r[3].uw[0] + 0x88) = r[16].uw[0];
+            DC_ELEMENT(CMainItemModel, states, call.ram, r[3].uw[0] + 0x48) = 0;
+            DC_ELEMENT(CMainItemModel, cashes, call.ram, r[3].uw[0] + 0x88) = r[16].uw[0];
         }
     out:
         call.close(0xb0, saves);
@@ -736,14 +736,14 @@ namespace dc::game
         r[17].ud[0] = sx(r[5].uw[0] << 2);
         r[6].ud[0] = sx(r[17].uw[0] + r[4].uw[0]);
         r[16].ud[0] = sx(r[6].uw[0] + 0x88);
-        r[5].ud[0] = sx((word(call, r[6].uw[0] + 0x88) << 2) + r[4].uw[0]);
+        r[5].ud[0] = sx((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[6].uw[0] + 0x88) << 2) + r[4].uw[0]);
         word(call, r[5].uw[0] + 0x30) = word(call, r[5].uw[0] + 0x30) - 0x1;
-        r[4].ud[0] = sx((word(call, r[6].uw[0] + 0x88) << 2) + r[4].uw[0]);
+        r[4].ud[0] = sx((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[6].uw[0] + 0x88) << 2) + r[4].uw[0]);
         r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x30));
         if (sd(r[3].ud[0]) <= 0)
         {
             word(call, r[4].uw[0]) = 0;
-            word(call, ((word(call, r[16].uw[0]) << 2) + r[18].uw[0]) + 0x30) = 0;
+            DC_ELEMENT(CMainItemModel, cashRefs, call.ram, ((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[16].uw[0]) << 2) + r[18].uw[0]) + 0x30) = 0;
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29ce88;
             if (call.callGuest(8, 0x104698, 0x1d47e8)) // printf
@@ -752,8 +752,8 @@ namespace dc::game
     L1d47e8:
         r[4].ud[0] = sx(0xffffffff);
         r[3].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-        word(call, r[3].uw[0] + 0x48) = r[4].uw[0];
-        word(call, r[16].uw[0]) = r[4].uw[0];
+        DC_ELEMENT(CMainItemModel, states, call.ram, r[3].uw[0] + 0x48) = r[4].uw[0];
+        DC_ELEMENT(CMainItemModel, cashes, call.ram, r[16].uw[0]) = r[4].uw[0];
     out:
         call.close(0x40, saves);
     }
@@ -790,7 +790,7 @@ namespace dc::game
         {
             r[3].ud[0] = 1;
             r[17].ud[0] = sx(r[16].uw[0] << 2);
-            word(call, (r[17].uw[0] + r[19].uw[0]) + 0x48) = r[3].uw[0];
+            DC_ELEMENT(CMainItemModel, states, call.ram, (r[17].uw[0] + r[19].uw[0]) + 0x48) = r[3].uw[0];
             f[13] = 0;
             f[14] = f[13];
             r[2].ud[0] = sx(r[19].uw[0] + (((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 5));
@@ -808,10 +808,10 @@ namespace dc::game
                 return;
         L1d48c8:
             r[4].ud[0] = sx((r[18].uw[0] << 2) + r[19].uw[0]);
-            word(call, (r[17].uw[0] + r[19].uw[0]) + 0x88) = word(call, r[4].uw[0] + 0x88);
-            r[3].ud[0] = sx((word(call, r[4].uw[0] + 0x88) << 2) + r[19].uw[0]);
+            DC_ELEMENT(CMainItemModel, cashes, call.ram, (r[17].uw[0] + r[19].uw[0]) + 0x88) = DC_ELEMENT(CMainItemModel, cashes, call.ram, r[4].uw[0] + 0x88);
+            r[3].ud[0] = sx((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[4].uw[0] + 0x88) << 2) + r[19].uw[0]);
             word(call, r[3].uw[0] + 0x30) = word(call, r[3].uw[0] + 0x30) + 0x1;
-            r[3].ud[0] = sx((word(call, r[4].uw[0] + 0x88) << 2) + r[19].uw[0]);
+            r[3].ud[0] = sx((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[4].uw[0] + 0x88) << 2) + r[19].uw[0]);
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29cea0;
             r[5] = r[16];

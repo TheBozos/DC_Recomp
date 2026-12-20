@@ -65,7 +65,7 @@ namespace dc::game
         };
         const auto kind = [&] {
             r[3].ud[0] = sx(world().dunStatus);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 4))));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[3].uw[0]))));
         };
         switch (call.from)
         {

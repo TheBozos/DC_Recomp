@@ -222,7 +222,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.escapeMes);
         DC_FIELD(ClsMes, x, call.ram, r[3].uw[0]) = r[16].uw[0] - 0x26;
         r[4].ud[0] = 0x140;
-        word(call, r[3].uw[0] + 4) = 0x140;
+        DC_FIELD(ClsMes, y, call.ram, r[3].uw[0]) = 0x140;
         r[3].ud[0] = 1;
         w.escapeChoice = 1;
         w.escapeAnswered = 0;

@@ -1203,10 +1203,10 @@ namespace dc::game
         }
     L16ade8:
         word(call, call.sp() + 0xf0) = 0;
-        r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x1230));
+        r[2].ud[0] = sx(DC_FIELD(CMainChara, word1230, call.ram, r[18].uw[0]));
         if (r[2].ud[0] != 0)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x1284)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMainChara, half1284, call.ram, r[18].uw[0])));
             r[2].ud[0] = 0xa;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -3339,7 +3339,7 @@ namespace dc::game
                         L16cba8:
                             if (r[20].ud[0] != 0)
                             {
-                                r[16].ud[0] = sx(word(call, r[20].uw[0] + 0x8c));
+                                r[16].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[20].uw[0]));
                                 r[1].ud[0] = 0x1d20000;
                                 r[1].ud[0] = 0x1d20000;
                                 r[3].ud[0] = sx(edVillagerBuffer(call.ram).used);
@@ -4018,7 +4018,7 @@ namespace dc::game
         if (call.callGuest(8, 0x138220, 0x16d504))
             return;
     L16d504:
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x1222)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMainChara, townFootSound, call.ram, r[18].uw[0])));
         r[4] = r[18];
         if (call.callGuest(8, 0x138210, 0x16d514)) // CCharacter::SetFootSoundID
             return;
@@ -4061,7 +4061,7 @@ namespace dc::game
                         if (!c)
                             goto L16d5b0;
                     }
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x1222)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMainChara, townFootSound, call.ram, r[18].uw[0])));
                     r[5].ud[0] = 1;
                     r[6].ud[0] = sx(call.sp() + 0x140);
                     if (call.callGuest(8, 0x15ab90, 0x16d5b0)) // SndPlayFootSound
@@ -4082,7 +4082,7 @@ namespace dc::game
                         if (!c)
                             goto L16d5f4;
                     }
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x1222)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMainChara, townFootSound, call.ram, r[18].uw[0])));
                     r[5] = {};
                     r[6].ud[0] = sx(call.sp() + 0x140);
                     if (call.callGuest(8, 0x15ab90, 0x16d5f4)) // SndPlayFootSound
@@ -4121,10 +4121,10 @@ namespace dc::game
         r[4].ud[0] = sx(call.sp() + 0x7b0);
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, r[4].uw[0], &r[3]);
-        r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x1230));
+        r[3].ud[0] = sx(DC_FIELD(CMainChara, word1230, call.ram, r[18].uw[0]));
         if (r[3].ud[0] != 0)
         {
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x1284)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CMainChara, half1284, call.ram, r[18].uw[0])));
             r[3].ud[0] = 4;
             if (r[4].ud[0] != r[3].ud[0])
             {
@@ -4310,7 +4310,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x199fd0, 0x186fec)) // CEditPartsInfo::GetPartsInfo
                             return;
                     L186fec:
-                        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+                        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, inUse, call.ram, r[2].uw[0]));
                         if (r[3].ud[0] == 0)
                             goto L187170;
                         r[3].ud[0] = sx(DC_FIELD(VillagerInfo, partsEntry, call.ram, r[21].uw[0]) << 5);
@@ -4859,7 +4859,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1312d0, 0x17288c)) // CTextureManager::GetTexture
                 return;
         L17288c:
-            r[4].ud[0] = dword(call, r[2].uw[0] + 0x28);
+            r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
             if (call.callGuest(8, 0x1308a0, 0x172898)) // MGBeginDrawShadow
                 return;
         L172898:

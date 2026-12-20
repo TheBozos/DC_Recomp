@@ -493,7 +493,7 @@ namespace dc::game
         r[19].ud[0] = sx(((((r[20].uw[0] << 2) + r[20].uw[0]) << 1) + r[20].uw[0]) << 2);
         r[3].ud[0] = 0x1dd0000;
         r[3].ud[0] = sx(0x1dd77c0u + r[19].uw[0]);
-        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(Face, texIdA, call.ram, r[3].uw[0]));
         if (r[5].ud[0] != 0)
         {
             r[2].ud[0] = 0x1c70000;
@@ -507,7 +507,7 @@ namespace dc::game
             r[3].ud[0] = sx(0x1dd77c4u + r[19].uw[0]);
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = sx(word(call, r[3].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(Face, texIdB, call.ram, r[3].uw[0]));
             r[6].ud[0] = sx(0xffffffff);
             if (call.callGuest(8, 0x1312d0, 0x1dbbb84)) // CTextureManager::GetTexture
                 return;
@@ -529,14 +529,14 @@ namespace dc::game
             r[3].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1dd0000;
             r[4].ud[0] = sx(0x1dd77d8u + r[19].uw[0]);
-            word(call, r[4].uw[0]) = r[3].uw[0];
+            DC_MEMBER(Face, faceIndexA, call.ram, r[4].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1dd0000;
             r[2].ud[0] = sx(0x1dd77ccu + r[19].uw[0]);
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(Face, cellHeightA, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1dd0000;
             r[21].ud[0] = sx(0x1dd77e0u + r[19].uw[0]);
-            r[3].ud[0] = sx(word(call, r[21].uw[0]));
-            r[2].ud[0] = sx(word(call, r[4].uw[0]) + 0x1);
+            r[3].ud[0] = sx(DC_MEMBER(Face, baseY, call.ram, r[21].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(Face, faceIndexA, call.ram, r[4].uw[0]) + 0x1);
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
             word(call, call.sp() + 0xa0) = 0;
             word(call, call.sp() + 0xa4) = r[3].uw[0] - r[2].uw[0];
@@ -547,7 +547,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[2].ud[0] = 0x1dd0000;
             r[2].ud[0] = sx(0x1dd77c8u + r[19].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] - word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] - DC_MEMBER(Face, offsetA, call.ram, r[2].uw[0]));
             dword(call, call.sp() + 0x8) = r[2].ud[0];
             dword(call, call.sp() + 0x10) = 0;
             r[4].ud[0] = 0;
@@ -622,13 +622,13 @@ namespace dc::game
             r[3].ud[0] = sx(DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1dd0000;
             r[4].ud[0] = sx(0x1dd77dcu + r[19].uw[0]);
-            word(call, r[4].uw[0]) = r[3].uw[0];
+            DC_MEMBER(Face, faceIndexB, call.ram, r[4].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1dd0000;
             r[2].ud[0] = sx(0x1dd77d4u + r[19].uw[0]);
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
-            r[2].ud[0] = sx(word(call, r[4].uw[0]) + 0x1);
+            r[5].ud[0] = sx(DC_MEMBER(Face, cellHeightB, call.ram, r[2].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(Face, faceIndexB, call.ram, r[4].uw[0]) + 0x1);
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-            r[3].ud[0] = sx(word(call, r[21].uw[0]) - r[3].uw[0]);
+            r[3].ud[0] = sx(DC_MEMBER(Face, baseY, call.ram, r[21].uw[0]) - r[3].uw[0]);
             r[2].ud[0] = 0x80;
             word(call, call.sp() + 0xb0) = r[2].uw[0];
             word(call, call.sp() + 0xb4) = r[3].uw[0];
@@ -638,7 +638,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[2].ud[0] = 0x1dd0000;
             r[2].ud[0] = sx(0x1dd77d0u + r[19].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] - word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] - DC_MEMBER(Face, offsetB, call.ram, r[2].uw[0]));
             dword(call, call.sp() + 0x8) = r[2].ud[0];
             dword(call, call.sp() + 0x10) = 0;
             r[4].ud[0] = 0;

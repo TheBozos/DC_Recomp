@@ -2471,7 +2471,7 @@ namespace dc::game
                                 goto L16c080;
                         }
                         r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
-                        r[23].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
+                        r[23].ud[0] = sx(DC_FIELD(EdEventPoint, side, call.ram, r[2].uw[0]));
                         r[4] = r[23];
                         if (call.callGuest(8, 0x1732e0, 0x16bfa8)) // EdCheckGetItem
                             return;
@@ -2486,7 +2486,7 @@ namespace dc::game
                         L16bfc4:
                             r[20].ud[0] = sx(0xffffffff);
                             r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
+                            r[4].ud[0] = sx(DC_FIELD(EdEventPoint, side, call.ram, r[2].uw[0]));
                             if (call.callGuest(8, 0x2255d0, 0x16bfd8)) // GetAddAttachItem
                                 return;
                         L16bfd8:
@@ -2502,14 +2502,14 @@ namespace dc::game
                             }
                             r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                             r[4] = r[23];
-                            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
+                            r[5].ud[0] = sx(DC_FIELD(EdEventPoint, value20, call.ram, r[2].uw[0]));
                             r[6] = r[20];
                             if (call.callGuest(8, 0x1730a0, 0x16c018))
                                 return;
                         L16c018:
                             r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]));
                             r[4] = r[23];
-                            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
+                            r[5].ud[0] = sx(DC_FIELD(EdEventPoint, value20, call.ram, r[2].uw[0]));
                             r[6] = r[20];
                             r[7].ud[0] = 0x28;
                             if (call.callGuest(8, 0x173a70, 0x16c034)) // EdItemGetMes
@@ -2544,7 +2544,7 @@ namespace dc::game
                 r[2].ud[0] = 3;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    r[2].ud[0] = sx(word(call, DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0]) + 0x1c));
+                    r[2].ud[0] = sx(DC_FIELD(EdEventPoint, side, call.ram, DC_FIELD(EdEventParam, point, call.ram, r[21].uw[0])));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[22] = r[2];

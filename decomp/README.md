@@ -849,7 +849,9 @@ reaches the array the access lands in whose element size divides every term. Aft
 breaks agree on (a loop with none is left only by a jump); at a loop's head a register the body only steps by
 constants (`r[20] = r[20] + 0x190`) stays a multiple of their gcd when it came in as one; a loop of jumps (`record: ...
 if (...) goto record;`) keeps, at its label, what the ways in agree on for the registers it never writes, and a pointer
-it only steps by its type's size (walking the map's records, 0xC0 apart) keeps its type; `r[x] = {}` is 0, and a
+it only steps by its type's size (walking the map's records, 0xC0 apart) keeps its type, and so does one it only
+sets to a member loaded from itself whose pointee is its own type (a list's `next`: the texture animations' entries),
+at such a loop's label or at a label inside a `for` the jumps from below reach; `r[x] = {}` is 0, and a
 product with a constant (`r[2].uw[0] * 0x34u`, hand-written) an index like a shift. An address an access forms itself (`half(call, ((DC_FIELD(ClsMes,
 winTblCount, ...) << 3) + r[4].uw[0]) + 0xc4)`) is named like a register's, the expression kept as it is. A fixed
 array's element is reached by its address plus index terms adding up to a multiple of its element's size, any size
@@ -860,6 +862,7 @@ don't keep, when the body calls out) has no type there, and the code after the l
 no more than the head's types. After an `if` / `else` block a register keeps a type only when the block's start and
 end agree on it (the paths through and around it); inside the block its assignments count; the one statement of an
 `if` without braces counts for nothing. `--infer tools/pointees.json` finds what a pointer member points to
+(a pointer loaded from an array member takes its elements' pointee)
 from the calls the code passes its value to (a routine's mangled name types its arguments): 156 members, the base
 class taken where the calls name a class and its base (`CCharacter.rootFrame`: `CFrame`, the object a `CFrameVu1`).
 

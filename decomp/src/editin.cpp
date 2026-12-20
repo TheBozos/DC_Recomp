@@ -659,10 +659,10 @@ namespace dc::game
         {
             r[2].ud[0] = 1;
             w.interiorThroughDoor = 1;
-            gpWord(call, -0x6fc8) = word(call, DC_FIELD(EdEventParam, point, call.ram, r[18].uw[0]) + 0x20);
+            gpWord(call, -0x6fc8) = DC_FIELD(EdEventPoint, value20, call.ram, DC_FIELD(EdEventParam, point, call.ram, r[18].uw[0]));
             r[5].ud[0] = 0 < static_cast<int64_t>(r[19].ud[0]) ? 1 : 0;
             r[2].ud[0] = sx(DC_FIELD(EdEventParam, point, call.ram, r[18].uw[0]));
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
+            r[4].ud[0] = sx(DC_FIELD(EdEventPoint, value20, call.ram, r[2].uw[0]));
             if (call.callGuest(8, 0x1721c0, 0x17ef1c)) // EdGetDoorMotion
                 return;
         opened:

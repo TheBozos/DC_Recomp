@@ -1369,7 +1369,7 @@ namespace dc::game
                         {
                             goto L19ac18;
                         }
-                        r[3].ud[0] = sx(word(call, word(call, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0]) + 0xe4) + 0x3c));
+                        r[3].ud[0] = sx(word(call, DC_FIELD(EditPartRecord, header, call.ram, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0])) + 0x3c));
                         r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
                         r[3].ud[0] = sx((r[16].uw[0] - r[18].uw[0]) - 0x1);
                         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
@@ -1377,14 +1377,14 @@ namespace dc::game
                         r[20].ud[0] = byte(call, r[2].uw[0]);
                         goto L19ac18;
                     }
-                    r[2].ud[0] = sx(word(call, word(call, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0]) + 0xe4) + 0x3c));
+                    r[2].ud[0] = sx(word(call, DC_FIELD(EditPartRecord, header, call.ram, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0])) + 0x3c));
                     r[3].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
                     r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[16].uw[0]);
                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                     r[20].ud[0] = byte(call, r[2].uw[0]);
                     goto L19ac18;
                 }
-                r[4].ud[0] = sx(word(call, word(call, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0]) + 0xe4) + 0x3c));
+                r[4].ud[0] = sx(word(call, DC_FIELD(EditPartRecord, header, call.ram, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0])) + 0x3c));
                 r[3].ud[0] = sx((r[2].uw[0] - r[17].uw[0]) + r[4].uw[0]);
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -1392,7 +1392,7 @@ namespace dc::game
             }
             else
             {
-                r[4].ud[0] = sx(word(call, word(call, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0]) + 0xe4) + 0x3c));
+                r[4].ud[0] = sx(word(call, DC_FIELD(EditPartRecord, header, call.ram, DC_FIELD(CMapParts, partsInfo, call.ram, r[19].uw[0])) + 0x3c));
                 r[3].ud[0] = sx((r[16].uw[0] - r[18].uw[0]) + r[4].uw[0]);
                 r[2].ud[0] = sx((r[2].uw[0] - r[17].uw[0]) - 0x1);
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
@@ -1767,7 +1767,7 @@ namespace dc::game
                 L19b420:
                     r[16].ud[0] = 1;
                 }
-                r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x20));
+                r[4].ud[0] = sx(DC_FIELD(EditEffectInfo, frame, call.ram, r[19].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x1f0);
                 r[6].ud[0] = sx(r[19].uw[0] + 0x30);
                 if (call.callGuest(8, 0x128d60, 0x19b438)) // CFrame::GetWorldPosition
@@ -1789,8 +1789,8 @@ namespace dc::game
                 word(call, r[2].uw[0] + 0xd0) = word(call, call.sp() + 0x204);
                 word(call, r[2].uw[0] + 0xe0) = word(call, call.sp() + 0x208);
                 r[3].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
-                word(call, r[3].uw[0] + 0x100) = word(call, r[19].uw[0] + 0x50);
-                word(call, r[3].uw[0] + 0x104) = word(call, r[19].uw[0] + 0x54);
+                word(call, r[3].uw[0] + 0x100) = DC_FIELD(EditEffectInfo, scaleX, call.ram, r[19].uw[0]);
+                word(call, r[3].uw[0] + 0x104) = DC_FIELD(EditEffectInfo, scaleY, call.ram, r[19].uw[0]);
                 f[0] = word(call, r[19].uw[0] + 0x58);
                 word(call, r[3].uw[0] + 0x108) = f[0];
                 r[2].ud[0] = 0x43000000;

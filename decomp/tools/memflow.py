@@ -447,6 +447,38 @@ MISSES = {}  # (Type, offset) -> {access: [where]}: accesses through a typed reg
 WHERE = ['']
 
 
+def chased(region, wr):
+    """The registers a loop's region only sets to a word loaded from themselves (`r[19] = next`: a list's walk), directly
+    or through another register loaded from them after their last write: {register: the offsets (or (type, member))
+    they are loaded from}. wr: {register: the region's lines writing it}."""
+    chase, last = {}, {}
+    for n_, b in enumerate(region):
+        a_ = re.match(r'^\s*r\[(\d+)\](?:\.ud\[0\])? = (.*);\s*$', b)
+        if not a_:
+            continue
+        x, v_ = int(a_.group(1)), a_.group(2)
+        cp = re.fullmatch(r'r\[(\d+)\](?:\.ud\[0\])?', v_)
+        src_ = last.get(int(cp.group(1))) if cp else (n_, v_)
+        ld = src_ and re.fullmatch(r'sx\((?:word\(call, r\[(\d+)\]\.uw\[0\](?: \+ (0x[0-9a-f]+))?\)|'
+                                   r'DC_FIELD\((\w+), (\w+), call\.ram, r\[(\d+)\]\.uw\[0\]\))\)', src_[1])
+        if x in wr and chase.get(x, ()) is not None:
+            if ld and int(ld.group(1) or ld.group(5)) == x and (not cp or src_[0] > last.get(x, (-1,))[0]):
+                chase.setdefault(x, set()).add(int(ld.group(2), 16) if ld.group(2) else
+                                               ((ld.group(3), ld.group(4)) if ld.group(3) else 0))
+            else:
+                chase[x] = None
+        last[x] = (n_, v_)
+    return {x: ks for x, ks in chase.items() if ks and len(wr[x]) == sum(1 for b in region if re.match(
+        r'^\s*r\[%d\](?:\.ud\[0\])? = ' % x, b))}
+
+
+def chases(v, ks, types, pointees):
+    """Whether a register of type v (at its start) loaded from these offsets of itself stays one: each one's member's
+    pointee is v's type."""
+    names = [k_ if isinstance(k_, tuple) else (v[0], (types.get(v[0], (0, {}))[1].get(k_) or ('',))[0]) for k_ in ks]
+    return not v[1] and all(t_ == v[0] and n_ and pointees.get(f'{t_}.{n_}') == v[0] for t_, n_ in names)
+
+
 def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=None, acc=None, module=None, used=None,
          byuse=None, inner=None):
     """Rewrite one routine's lines (body) in place."""
@@ -537,6 +569,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
     heads = {}  # the for line -> its head's state
     # a label a jump from below reaches inside a loop (the loop's `continue`): every state inside the loop knows no
     # more than its head, so the head, the jumps from above and the path falling in agree there
+    any_write = re.compile(r'\br\[(\d+)\](?:\.\w+\[\d\])? *(?:[-+*/|&^]|<<|>>)?= (?!=)|&r\[(\d+)\]')
     back = {}  # a label -> the for line of the innermost loop holding it and every jump to it from below
     for lab, at_ in jat.items():
         if lab not in joins or lab in fwd:
@@ -550,13 +583,23 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             if k_ < at_ < e_ and all(k_ < src < e_ for src in below) and (best is None or k_ > best):
                 best = k_
         if best is not None:
-            back[lab] = (best, [src for src, _ in srcs if src < at_])
+            # (a list walked to the label from below: the region from it to its last jump from below, entered only by it)
+            e_ = max(below) if below else at_
+            region = [b.split('//')[0] for b in body[at_ + 1:e_ + 1]]
+            ch = {}
+            if below and all(at_ <= src <= e_ for src, l_, _ in jl if l_ in jat and at_ < jat[l_] <= e_):
+                wr = {}
+                for b in region:
+                    for w in any_write.finditer(b):
+                        wr.setdefault(int(w.group(1) or w.group(2)), []).append(b)
+                calls_ = any('callGuest' in b or 'call.jump' in b for b in region)
+                ch = {x: ks for x, ks in chased(region, wr).items() if not calls_ or x in memview.CALLEE_SAVED}
+            back[lab] = (best, [src for src, _ in srcs if src < at_], ch)
     # a loop of jumps (`record: ... if (...) goto record;` from below, in no `for` that takes it): its label is reached
     # from above (the path falling in, the plain jumps into the loop) and from the loop's own end. A register the loop
     # never writes keeps what the ways in agree on (one calls don't keep, only when it makes none); one it only steps
     # by constants (`r[17] = r[17] + 0xc0`) keeps a type whose size divides them (a pointer walking an array of it)
     gloops = {}  # a label -> (the jumps into the loop from above, the registers it writes, it calls, it stores, steps)
-    any_write = re.compile(r'\br\[(\d+)\](?:\.\w+\[\d\])? *(?:[-+*/|&^]|<<|>>)?= (?!=)|&r\[(\d+)\]')
     for lab, at_ in jat.items():
         if lab not in joins or lab in fwd or lab in back:
             continue
@@ -585,7 +628,8 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             ms = [re.match(r'^\s*r\[%d\]\.ud\[0\] = sx\(r\[%d\]\.uw\[0\] \+ (0x[0-9a-f]+|\d+)\);\s*$' % (x, x), b) for b in bs]
             if all(ms) and (x in memview.CALLEE_SAVED or not calls_):
                 steps[x] = math.gcd(*[int(m_.group(1), 0) for m_ in ms])
-        gloops[lab] = (ins, set(wr), calls_, any(re.search(r'\(call, call\.sp\(\)', b) for b in region), steps)
+        chase = chased(region, wr)
+        gloops[lab] = (ins, set(wr), calls_, any(re.search(r'\(call, call\.sp\(\)', b) for b in region), steps, chase)
     # an `if` / `else` block: the code after it is reached through it and around it, so a register keeps a type there
     # only when both paths give it the same one (the block's end and its start agree)
     blocks = {}  # a block's opening line -> its closing line
@@ -705,16 +749,23 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
             elif lab in back and back[lab][0] in heads and all(src in snap for src in back[lab][1]):
                 # inside a loop, reached from below only from inside it: its head, the jumps from above, the path in
                 got = heads[back[lab][0]]
+                ways = [snap[src] for src in back[lab][1]] + ([] if dead else [(typed,)])
                 for src in back[lab][1]:
                     got = meet(got, snap[src])
                 if not dead:
                     got = meet(got, (typed, shifted, arrays, stride, mults, kvals, slots))
                 keep = {r: v for r, v in typed.items() if r in pinned and k > pinned[r]}
+                # (a list walked from below keeps the type every way from above gives it)
+                for x, ks in back[lab][2].items():
+                    vs = {w_[0].get(x) for w_ in ways}
+                    v = vs.pop() if len(vs) == 1 else None
+                    if v and pointees and chases(v, ks, types, pointees):
+                        keep[x] = v
                 typed, shifted, arrays, stride, mults, kvals, slots = (dict(d) for d in got)
                 typed.update(keep)
                 dead = False
             elif lab in gloops and all(src in snap for src in gloops[lab][0]) and (gloops[lab][0] or not dead):
-                ins, wr, calls_, stores_, steps = gloops[lab]
+                ins, wr, calls_, stores_, steps, chase = gloops[lab]
                 now = (typed, shifted, arrays, stride, mults, kvals, slots)
                 got = None if dead else tuple(dict(d) for d in now)
                 for src in ins:
@@ -727,6 +778,11 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                     {r: v for r, v in d.items() if r not in lost} for d in got[:6])
                 slots = {} if stores_ or (calls_ and taken) else dict(got[6])
                 typed.update(walk)
+                # (a list walked through a member whose pointee is the list's own type: the register stays one)
+                for x, ks in chase.items():
+                    v = got[0].get(x)
+                    if v and pointees and (not calls_ or x in memview.CALLEE_SAVED) and chases(v, ks, types, pointees):
+                        typed[x] = v
                 typed.update(keep)
                 dead = False
             elif lab in joins or dead:
@@ -1172,7 +1228,8 @@ BASES = {'CFrameVu1': 'CFrame', 'CCamera': 'CFrame', 'CCameraFollow': 'CCamera',
          'CVisualMDTVu1': 'CVisualVu1', 'CVisualShadow': 'CVisualMDTVu1', 'CCollisionMDT': 'CCollision'}
 
 LOAD_KEY = [
-    (re.compile(r'^sx\(DC_(?:FIELD|MEMBER)\((\w+), (\w+), call\.ram, [^)]*\)\)$'), lambda m, acc: f'{m.group(1)}.{m.group(2)}'),
+    # a pointer loaded from a member (an array's element too: the array's pointee is its elements')
+    (re.compile(r'^sx\(DC_(?:FIELD|MEMBER|ELEMENT)\((\w+), (\w+), call\.ram, [^)]*\)\)$'), lambda m, acc: f'{m.group(1)}.{m.group(2)}'),
     (re.compile(r'^sx\((\w+)\(call\.ram(?:, \d+)?\)\.(\w+)\)$'),
      lambda m, acc: f'{acc[m.group(1)]}.{m.group(2)}' if m.group(1) in acc else None),
     (re.compile(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$'), lambda m, acc: f'world.{m.group(1)}'),

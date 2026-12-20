@@ -644,7 +644,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = r[5].ud[0] < sx(word(call, (r[3].uw[0] + word(call, r[3].uw[0] + 0x28)) + 0x14)) ? 1 : 0;
+            r[2].ud[0] = r[5].ud[0] < sx(word(call, (r[3].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[3].uw[0])) + 0x14)) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2] = {};
@@ -694,8 +694,8 @@ namespace dc::game
             word(call, call.sp() + 0xb4) = 0;
             word(call, call.sp() + 0xc4) = 0x3f800000;
             r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
-            r[18].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x10));
-            r[2].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x28));
+            r[18].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[3].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[3].uw[0]));
             r[19].ud[0] = sx(r[2].uw[0] + 0x10);
             r[20].ud[0] = sx(r[19].uw[0] + 0x8);
             r[16] = {};

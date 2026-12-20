@@ -11224,7 +11224,7 @@ namespace dc::game
             r[6].ud[0] = sx(DC_ELEMENT(CMonstorUnit, allocs, call.ram, r[6].uw[0]));
             if (r[6].ud[0] != 0)
             {
-                word(call, r[6].uw[0] + 0x8) = 0;
+                DC_FIELD(CDataAlloc2, used, call.ram, r[6].uw[0]) = 0;
             }
             r[8] = {};
             goto L1dfd18;

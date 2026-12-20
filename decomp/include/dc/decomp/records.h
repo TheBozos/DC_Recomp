@@ -444,6 +444,18 @@ namespace dc::decomp
     inline ShopMenu &shopMenu(uint8_t *ram) { return *Ptr<ShopMenu>{ram, kShopMenu}; }
     // </view ShopMenu>
 
+    // <view IconPlace>
+    // A menu icon's place (8 bytes: MenuIconPos's six, BtlMenuIconPos's eight).
+    struct IconPlace
+    {
+        uint32_t x; // + 0x00: its x (float bits)
+        uint32_t y; // + 0x04: its y (float bits)
+    };
+    static_assert(sizeof(IconPlace) == 0x8);
+    static_assert(offsetof(IconPlace, x) == 0x0);
+    static_assert(offsetof(IconPlace, y) == 0x4);
+    // </view IconPlace>
+
     // <view ChangeMenu>
     // The dungeon's quick character change menu (ChangeMenu, 0x1DA8D30..0x1DA8D90 in .bss; src/charachange.cpp): a typed view.
     struct ChangeMenu
@@ -453,7 +465,8 @@ namespace dc::decomp
         uint8_t charCount; // + 0x02: the number of characters to choose from (the ring's size)
         uint8_t step; // + 0x03: the menu's step (0..6): 1 after the cursor moved, 2 opening, 3 cancelled, 5 character chosen, 6 loading
         uint32_t stepTimer; // + 0x04: frames since the step began (float; the closing step ends at 21.0)
-        uint8_t gap008[0x3C];
+        IconPlace ringPos[6]; // + 0x08: the characters' places on the ring (cos and sin times the ring's radius; StartQuickChange, CharaChangeDraw)
+        uint16_t ringSlot[6]; // + 0x38: each character's place on the ring (i - cursor, wrapped by charCount; CharaChangeKey turns them by one)
         uint32_t turnDir; // + 0x44: the ring's turn direction (float: +1 or -1, 0 at rest)
         uint16_t half48; // + 0x48: used by StartQuickChange
         uint8_t gap04A[0x2];
@@ -471,6 +484,8 @@ namespace dc::decomp
     static_assert(offsetof(ChangeMenu, cursorRow) == 0x1);
     static_assert(offsetof(ChangeMenu, charCount) == 0x2);
     static_assert(offsetof(ChangeMenu, step) == 0x3);
+    static_assert(offsetof(ChangeMenu, ringPos) == 0x8);
+    static_assert(offsetof(ChangeMenu, ringSlot) == 0x38);
     static_assert(offsetof(ChangeMenu, stepTimer) == 0x4);
     static_assert(offsetof(ChangeMenu, turnDir) == 0x44);
     static_assert(offsetof(ChangeMenu, half48) == 0x48);
@@ -866,7 +881,8 @@ namespace dc::decomp
     {
         uint32_t bankAData; // + 0x00: IOP heap address of bank A's loaded data (freed when it is reloaded)
         uint32_t bankAOffset; // + 0x04: bank A's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap008[0x50];
+        uint32_t bankAIop[10]; // + 0x8: bank A's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankAEe[10]; // + 0x30: bank A's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankACount; // + 0x58: number of entries loaded in bank A (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint32_t fadeCh0On; // + 0x5C: channel 0x0's fade flag (set by Fade, cleared when the target is reached)
         uint32_t fadeCh0Target; // + 0x60: channel 0x0's fade target volume (int)
@@ -875,7 +891,8 @@ namespace dc::decomp
         uint8_t gap06C[0x14];
         uint32_t bankCData; // + 0x80: IOP heap address of bank C's loaded data (freed when it is reloaded)
         uint32_t bankCOffset; // + 0x84: bank C's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap088[0x50];
+        uint32_t bankCIop[10]; // + 0x88: bank C's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankCEe[10]; // + 0xB0: bank C's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankCCount; // + 0xD8: number of entries loaded in bank C (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint8_t gap0DC[0x10];
         uint32_t fadeChFOn; // + 0xEC: channel 0xF's fade flag (set by Fade, cleared when the target is reached)
@@ -885,7 +902,8 @@ namespace dc::decomp
         uint8_t gap0FC[0x4];
         uint32_t bankEData; // + 0x100: IOP heap address of bank E's loaded data (freed when it is reloaded)
         uint32_t bankEOffset; // + 0x104: bank E's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap108[0x50];
+        uint32_t bankEIop[10]; // + 0x108: bank E's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankEEe[10]; // + 0x130: bank E's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankECount; // + 0x158: number of entries loaded in bank E (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint32_t fadeCh1On; // + 0x15C: channel 0x1's fade flag (set by Fade, cleared when the target is reached)
         uint32_t fadeCh1Target; // + 0x160: channel 0x1's fade target volume (int)
@@ -894,7 +912,8 @@ namespace dc::decomp
         uint8_t gap16C[0x14];
         uint32_t bankGData; // + 0x180: IOP heap address of bank G's loaded data (freed when it is reloaded)
         uint32_t bankGOffset; // + 0x184: bank G's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap188[0x50];
+        uint32_t bankGIop[10]; // + 0x188: bank G's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankGEe[10]; // + 0x1B0: bank G's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankGCount; // + 0x1D8: number of entries loaded in bank G (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint8_t gap1DC[0x10];
         uint32_t fadeChAOn; // + 0x1EC: channel 0xA's fade flag (set by Fade, cleared when the target is reached)
@@ -904,7 +923,8 @@ namespace dc::decomp
         uint8_t gap1FC[0x4];
         uint32_t bankIData; // + 0x200: IOP heap address of bank I's loaded data (freed when it is reloaded)
         uint32_t bankIOffset; // + 0x204: bank I's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap208[0x50];
+        uint32_t bankIIop[10]; // + 0x208: bank I's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankIEe[10]; // + 0x230: bank I's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankICount; // + 0x258: number of entries loaded in bank I (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint32_t fadeCh2On; // + 0x25C: channel 0x2's fade flag (set by Fade, cleared when the target is reached)
         uint32_t fadeCh2Target; // + 0x260: channel 0x2's fade target volume (int)
@@ -917,7 +937,8 @@ namespace dc::decomp
         uint8_t gap27C[0x4];
         uint32_t bankMData; // + 0x280: IOP heap address of bank M's loaded data (freed when it is reloaded)
         uint32_t bankMOffset; // + 0x284: bank M's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap288[0x50];
+        uint32_t bankMIop[10]; // + 0x288: bank M's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankMEe[10]; // + 0x2B0: bank M's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankMCount; // + 0x2D8: number of entries loaded in bank M (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint8_t gap2DC[0x10];
         uint32_t fadeChDOn; // + 0x2EC: channel 0xD's fade flag (set by Fade, cleared when the target is reached)
@@ -927,7 +948,8 @@ namespace dc::decomp
         uint8_t gap2FC[0x4];
         uint32_t bankQData; // + 0x300: IOP heap address of bank Q's loaded data (freed when it is reloaded)
         uint32_t bankQOffset; // + 0x304: bank Q's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap308[0x50];
+        uint32_t bankQIop[10]; // + 0x308: bank Q's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankQEe[10]; // + 0x330: bank Q's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankQCount; // + 0x358: number of entries loaded in bank Q (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint8_t gap35C[0x10];
         uint32_t fadeChCOn; // + 0x36C: channel 0xC's fade flag (set by Fade, cleared when the target is reached)
@@ -937,7 +959,8 @@ namespace dc::decomp
         uint8_t gap37C[0x4];
         uint32_t bankSData; // + 0x380: IOP heap address of bank S's loaded data (freed when it is reloaded)
         uint32_t bankSOffset; // + 0x384: bank S's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
-        uint8_t gap388[0x50];
+        uint32_t bankSIop[10]; // + 0x388: bank S's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
+        uint32_t bankSEe[10]; // + 0x3B0: bank S's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         uint32_t bankSCount; // + 0x3D8: number of entries loaded in bank S (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint8_t gap3DC[0x10];
         uint32_t fadeChBOn; // + 0x3EC: channel 0xB's fade flag (set by Fade, cleared when the target is reached)
@@ -946,6 +969,14 @@ namespace dc::decomp
         uint32_t fadeChBStep; // + 0x3F8: channel 0xB's volume step per frame (float)
         uint8_t gap3FC[0x4];
     };
+    static_assert(offsetof(MidiState, bankAIop) == 0x8);
+    static_assert(offsetof(MidiState, bankCIop) == 0x88);
+    static_assert(offsetof(MidiState, bankEIop) == 0x108);
+    static_assert(offsetof(MidiState, bankGIop) == 0x188);
+    static_assert(offsetof(MidiState, bankIIop) == 0x208);
+    static_assert(offsetof(MidiState, bankMIop) == 0x288);
+    static_assert(offsetof(MidiState, bankQIop) == 0x308);
+    static_assert(offsetof(MidiState, bankSIop) == 0x388);
     static_assert(sizeof(MidiState) == 0x400);
     static_assert(offsetof(MidiState, bankAData) == 0x0);
     static_assert(offsetof(MidiState, bankAOffset) == 0x4);
@@ -3687,26 +3718,10 @@ namespace dc::decomp
     // The title scenes' table of texture slots, one byte per character (CharaTexLoad, 0x1E3D010..0x1E3D018 in .bss; src/titlescenea.cpp, src/titleload.cpp): a typed view.
     struct CharaTexLoad
     {
-        uint8_t texSlot0; // + 0x00: texture slot reloaded before drawing title-scene character 0 (set by the scenes' InitProc routines)
-        uint8_t texSlot1; // + 0x01: texture slot reloaded before drawing title-scene character 1 (set by the scenes' InitProc routines)
-        uint8_t texSlot2; // + 0x02: texture slot reloaded before drawing title-scene character 2 (set by the scenes' InitProc routines)
-        uint8_t texSlot3; // + 0x03: texture slot reloaded before drawing title-scene character 3 (set by the scenes' InitProc routines)
-        uint8_t texSlot4; // + 0x04: texture slot reloaded before drawing title-scene character 4 (set by the scenes' InitProc routines)
-        uint8_t texSlot5; // + 0x05: texture slot reloaded before drawing title-scene character 5 (set by the scenes' InitProc routines)
-        uint8_t texSlot6; // + 0x06: texture slot reloaded before drawing title-scene character 6 (set by the scenes' InitProc routines)
-        uint8_t texSlot7; // + 0x07: texture slot reloaded before drawing title-scene character 7 (set by the scenes' InitProc routines)
-        uint8_t texSlot8; // + 0x08: texture slot reloaded before drawing title-scene character 8 (set by the scenes' InitProc routines)
+        uint8_t texSlot[9]; // + 0x00: the texture slot reloaded before drawing each title-scene character (set by the scenes' InitProc routines; DrawProcA..H read them)
     };
     static_assert(sizeof(CharaTexLoad) == 0x9);
-    static_assert(offsetof(CharaTexLoad, texSlot0) == 0x0);
-    static_assert(offsetof(CharaTexLoad, texSlot1) == 0x1);
-    static_assert(offsetof(CharaTexLoad, texSlot2) == 0x2);
-    static_assert(offsetof(CharaTexLoad, texSlot3) == 0x3);
-    static_assert(offsetof(CharaTexLoad, texSlot4) == 0x4);
-    static_assert(offsetof(CharaTexLoad, texSlot5) == 0x5);
-    static_assert(offsetof(CharaTexLoad, texSlot6) == 0x6);
-    static_assert(offsetof(CharaTexLoad, texSlot7) == 0x7);
-    static_assert(offsetof(CharaTexLoad, texSlot8) == 0x8);
+    static_assert(offsetof(CharaTexLoad, texSlot) == 0x0);
     // the title scenes' per-character texture slots
     constexpr uint32_t kTitleCharaTex = 0x1E3D010;
     inline CharaTexLoad &titleCharaTex(uint8_t *ram) { return *Ptr<CharaTexLoad>{ram, kTitleCharaTex}; }
@@ -3763,6 +3778,12 @@ namespace dc::decomp
     // the opening's faces (FaceChange's argument picks one)
     constexpr uint32_t kOpFaces = 0x1DD67F0; // 8 of them, in the title overlay
     inline Face &opFaces(uint8_t *ram, uint32_t i) { return *Ptr<Face>{ram, kOpFaces + i * 0x2C}; }
+    // the opening's scene B's faces (titletex.cpp's FaceChange; room for 21 before the next table)
+    constexpr uint32_t kOpBFaces = 0x1DD77C0; // 21 of them, in the title overlay
+    inline Face &opBFaces(uint8_t *ram, uint32_t i) { return *Ptr<Face>{ram, kOpBFaces + i * 0x2C}; }
+    // the opening's scene C's faces (its FaceChange, for OpC_DrawProcess's actors; room for 21 before the next table)
+    constexpr uint32_t kOpCFaces = 0x1DDA9C0; // 21 of them, in the title overlay
+    inline Face &opCFaces(uint8_t *ram, uint32_t i) { return *Ptr<Face>{ram, kOpCFaces + i * 0x2C}; }
     // </view Face>
 
     // <view OpFogRate>
@@ -5902,18 +5923,6 @@ namespace dc::decomp
     constexpr uint32_t kMenuDispRc = 0x1DA6A90;
     inline MenuDispRc &menuDispRc(uint8_t *ram) { return *Ptr<MenuDispRc>{ram, kMenuDispRc}; }
     // </view MenuDispRc>
-
-    // <view IconPlace>
-    // A menu icon's place (8 bytes: MenuIconPos's six, BtlMenuIconPos's eight).
-    struct IconPlace
-    {
-        uint32_t x; // + 0x00: its x (float bits)
-        uint32_t y; // + 0x04: its y (float bits)
-    };
-    static_assert(sizeof(IconPlace) == 0x8);
-    static_assert(offsetof(IconPlace, x) == 0x0);
-    static_assert(offsetof(IconPlace, y) == 0x4);
-    // </view IconPlace>
 
     // <view BtlMenuIconPos>
     // The main (battle) menu's icon places (0x1D90420 in .bss: eight (x, y) float pairs; src/mainmenu.cpp): the town
@@ -8743,10 +8752,7 @@ namespace dc::decomp
     // The opening's demon beam (CMajinBeem, the title overlay: a trail of 59 points, 16 bytes each from + 0, their ages from + 0x3D4, sizes from + 0x4C4 and alphas from + 0x5B4, shot from a body point toward a target, and a glow drawn by Draw2; MajinBeemProcess; src/opening.cpp): a typed view.
     struct CMajinBeem
     {
-        uint32_t headX; // + 0x00: the beam's head (the trail's first point) position's x (float bits; Step moves it by sin of the second angle x the speed / 3, three times a frame)
-        uint32_t headY; // + 0x04: the head position's y (float bits; moved by cos of the first angle x the speed / 3)
-        uint32_t headZ; // + 0x08: the head position's z (float bits; moved by cos of the second angle x the speed / 3)
-        uint8_t gap00C[0x3A4];
+        FVector points[59]; // + 0x00: the trail's points (the first is the head: Step moves it by the angles' sines and cosines times the speed / 3; the rest follow)
         uint32_t glowX; // + 0x3B0: the glow's position's x (float bits; Draw2 copies its first point here)
         uint32_t glowY; // + 0x3B4: the glow's position's y (float bits)
         uint32_t glowZ; // + 0x3B8: the glow's position's z (float bits)
@@ -8756,11 +8762,11 @@ namespace dc::decomp
         uint32_t targetZ; // + 0x3C8: the target's position's z (float bits)
         uint8_t gap3CC[0x4];
         uint32_t phase; // + 0x3D0: the beam's phase (0: Step aims the angles at the target and moves to 1; 1: Step moves the head and the trail)
-        uint8_t gap3D4[0xE8];
-        uint32_t lastAge; // + 0x4BC: the trail's last point's age (the 59th of the ages from + 0x3D4; negative = not drawn): at 200 Step ends the beam (active cleared)
-        uint8_t gap4C0[0xF0];
+        uint32_t ages[59]; // + 0x3D4: the points' ages (negative: not drawn yet); at 200 for the last, Step ends the beam
+        uint8_t gap4C0[0x4];
+        uint32_t sizes[59]; // + 0x4C4: the points' sizes (float bits)
         uint32_t glowSize; // + 0x5B0: the glow's size (float bits; Draw2 shrinks it by 0.25 a frame while glowAlpha is above 0)
-        uint8_t gap5B4[0xEC];
+        uint32_t alphas[59]; // + 0x5B4: the points' alphas (float bits)
         uint32_t glowAlpha; // + 0x6A0: the glow's alpha (float bits; cleared by Initialize; Draw2 draws the glow while above 0, less 1.0 a frame)
         uint32_t active; // + 0x6A4: 1 while the beam is on: Draw draws the trail; cleared by Initialize and by Step at the trail's end
         uint32_t angleY; // + 0x6A8: the first angle (float bits: atan2 of the target's x and y offsets from the head, set in phase 0)
@@ -8768,9 +8774,6 @@ namespace dc::decomp
         uint32_t speed; // + 0x6B0: the head's speed per frame (float bits; set by MajinBeemProcess; Step moves a third of it three times)
     };
     static_assert(sizeof(CMajinBeem) == 0x6B4);
-    static_assert(offsetof(CMajinBeem, headX) == 0x0);
-    static_assert(offsetof(CMajinBeem, headY) == 0x4);
-    static_assert(offsetof(CMajinBeem, headZ) == 0x8);
     static_assert(offsetof(CMajinBeem, glowX) == 0x3B0);
     static_assert(offsetof(CMajinBeem, glowY) == 0x3B4);
     static_assert(offsetof(CMajinBeem, glowZ) == 0x3B8);
@@ -8778,13 +8781,19 @@ namespace dc::decomp
     static_assert(offsetof(CMajinBeem, targetY) == 0x3C4);
     static_assert(offsetof(CMajinBeem, targetZ) == 0x3C8);
     static_assert(offsetof(CMajinBeem, phase) == 0x3D0);
-    static_assert(offsetof(CMajinBeem, lastAge) == 0x4BC);
+    static_assert(offsetof(CMajinBeem, points) == 0x0);
+    static_assert(offsetof(CMajinBeem, ages) == 0x3D4);
+    static_assert(offsetof(CMajinBeem, sizes) == 0x4C4);
+    static_assert(offsetof(CMajinBeem, alphas) == 0x5B4);
     static_assert(offsetof(CMajinBeem, glowSize) == 0x5B0);
     static_assert(offsetof(CMajinBeem, glowAlpha) == 0x6A0);
     static_assert(offsetof(CMajinBeem, active) == 0x6A4);
     static_assert(offsetof(CMajinBeem, angleY) == 0x6A8);
     static_assert(offsetof(CMajinBeem, angleXZ) == 0x6AC);
     static_assert(offsetof(CMajinBeem, speed) == 0x6B0);
+    // the opening's three beams (OpC_InitProcess, MajinBeemProcess; 16-byte aligned)
+    constexpr uint32_t kOpBeams = 0x1E2BDF0; // 3 of them, in the title overlay
+    inline CMajinBeem &opBeams(uint8_t *ram, uint32_t i) { return *Ptr<CMajinBeem>{ram, kOpBeams + i * 0x6C0}; }
     // </view CMajinBeem>
 
     // <view CMap>
@@ -11182,6 +11191,20 @@ namespace dc::decomp
     static_assert(offsetof(ScriptProgramHeader, codeOffset) == 0x8);
     // </view ScriptProgramHeader>
 
+    // <view ScriptInstruction>
+    // One of the script VM's instructions (vmcode_t, 12 bytes; CRunScript's pc walks them, exe dispatches on the opcode).
+    struct ScriptInstruction
+    {
+        uint32_t opcode; // + 0x00: the instruction (0..0x1E: exe's jump table)
+        uint32_t operand; // + 0x04: its first operand (a stack slot, a value, a jump's target...)
+        uint32_t operand2; // + 0x08: its second operand
+    };
+    static_assert(sizeof(ScriptInstruction) == 0xC);
+    static_assert(offsetof(ScriptInstruction, opcode) == 0x0);
+    static_assert(offsetof(ScriptInstruction, operand) == 0x4);
+    static_assert(offsetof(ScriptInstruction, operand2) == 0x8);
+    // </view ScriptInstruction>
+
     // <view ScriptStackData>
     // A slot of the script VM's value stack (8 bytes; the script functions get their arguments as an array of them).
     struct ScriptStackData
@@ -11716,6 +11739,73 @@ namespace dc::decomp
     constexpr uint32_t kUkiPairs = 0x26AFA0; // 6 of them
     inline FishLinePair &ukiPairs(uint8_t *ram, uint32_t i) { return *Ptr<FishLinePair>{ram, kUkiPairs + i * 0x8}; }
     // </view FishLinePair>
+
+    // <view OpPLight>
+    // One of the opening's point lights (0x20 bytes, 96 at 0x1E0E810 in the title overlay's .bss: OPMdsLoad fills one per
+    // teigiPLight tag from its values, OPAnalyz clears them; src/opening.cpp).
+    struct OpPLight
+    {
+        uint32_t used; // + 0x00: set (1), cleared by OPAnalyz
+        uint32_t x; // + 0x04: its place (float bits, the tag's values 1..3 times 10)
+        uint32_t y; // + 0x08
+        uint32_t z; // + 0x0C
+        uint8_t red; // + 0x10: its colour (the tag's values 4..6)
+        uint8_t green; // + 0x11
+        uint8_t blue; // + 0x12
+        uint8_t pad13;
+        uint32_t value7; // + 0x14: the tag's value 7 (int)
+        uint32_t value8; // + 0x18: the tag's value 8 (int)
+        uint32_t value9; // + 0x1C: the tag's value 9 (float bits)
+    };
+    static_assert(sizeof(OpPLight) == 0x20);
+    static_assert(offsetof(OpPLight, used) == 0x0);
+    static_assert(offsetof(OpPLight, x) == 0x4);
+    static_assert(offsetof(OpPLight, red) == 0x10);
+    static_assert(offsetof(OpPLight, value7) == 0x14);
+    static_assert(offsetof(OpPLight, value9) == 0x1C);
+    // the opening's point lights
+    constexpr uint32_t kOpPLights = 0x1E0E810; // 96 of them, in the title overlay
+    inline OpPLight &opPLights(uint8_t *ram, uint32_t i) { return *Ptr<OpPLight>{ram, kOpPLights + i * 0x20}; }
+    // </view OpPLight>
+
+    // <view UseItemData>
+    // A usable item's data (0x14 bytes, in .data at 0x27D0A0, by item - 0x51: GetItemData returns it for item type 1;
+    // usedActiveItem, ItemUseFunc, the shop read it).
+    struct UseItemData
+    {
+        uint16_t type; // + 0x00: its type (2 checked by charastatus)
+        uint8_t gap002[0x2];
+        uint32_t effects; // + 0x04: its effects' flags (0x40 life, 0x80 drink, 0x100..0x800 ailments, 0x1000 status error)
+        uint16_t kind; // + 0x08: its kind (4 life and thirst, 1 status; 0x10 tested by the shop)
+        uint16_t amounts[2]; // + 0x0A: the life and drink amounts
+        uint8_t gap00E[0x2];
+        uint32_t word10; // + 0x10: read by the item menu (unknown)
+    };
+    static_assert(sizeof(UseItemData) == 0x14);
+    static_assert(offsetof(UseItemData, type) == 0x0);
+    static_assert(offsetof(UseItemData, effects) == 0x4);
+    static_assert(offsetof(UseItemData, kind) == 0x8);
+    static_assert(offsetof(UseItemData, amounts) == 0xA);
+    static_assert(offsetof(UseItemData, word10) == 0x10);
+    // the usable items' data (items 0x51 on; room for 175 before the next table)
+    constexpr uint32_t kUseItemData = 0x27D0A0; // 175 of them
+    inline UseItemData &useItemData(uint8_t *ram, uint32_t i) { return *Ptr<UseItemData>{ram, kUseItemData + i * 0x14}; }
+    // </view UseItemData>
+
+    // <view EdSePlay>
+    // The edit mode's sound sources' playing effects (0x20 bytes at 0x1D19940 in .bss; src/thunder.cpp: check_se_play marks
+    // the ones still wanted each frame, the rest are stopped).
+    struct EdSePlay
+    {
+        uint32_t seNo[4]; // + 0x00: the effects playing (-1 free)
+        uint32_t seen[4]; // + 0x10: set by check_se_play this frame, cleared at its start
+    };
+    static_assert(sizeof(EdSePlay) == 0x20);
+    static_assert(offsetof(EdSePlay, seNo) == 0x0);
+    static_assert(offsetof(EdSePlay, seen) == 0x10);
+    constexpr uint32_t kEdSePlay = 0x1D19940;
+    inline EdSePlay &edSePlay(uint8_t *ram) { return *Ptr<EdSePlay>{ram, kEdSePlay}; }
+    // </view EdSePlay>
 
     // </views>
 }

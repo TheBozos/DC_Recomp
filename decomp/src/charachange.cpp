@@ -271,16 +271,16 @@ namespace dc::game
                 r[2].ud[0] = 0x1db0000;
                 r[2].ud[0] = 0x1da8d68;
                 r[7].ud[0] = sx(r[2].uw[0] + (r[16].uw[0] << 1));
-                half(call, r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+                DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[7].uw[0])));
                 if (sd(r[3].ud[0]) < 0)
                 {
                     r[1].ud[0] = 0x1db0000;
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    half(call, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[7].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[7].uw[0])));
                 f[1] = bozo::fmul(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
                 f[0] = gpWord(call, -0x7f50);
                 f[21] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -309,7 +309,7 @@ namespace dc::game
                 r[17].ud[0] = sx(r[16].uw[0] << 3);
                 r[2].ud[0] = 0x1db0000;
                 r[2].ud[0] = sx(0x1da8d38u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(IconPlace, x, call.ram, r[2].uw[0]) = f[0];
                 f[12] = f[21];
                 if (call.callGuest(8, 0x111240, 0x228ae8)) // fptodp
                     return;
@@ -334,7 +334,7 @@ namespace dc::game
             L228b20:
                 r[2].ud[0] = 0x1db0000;
                 r[2].ud[0] = sx(0x1da8d3cu + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(IconPlace, y, call.ram, r[2].uw[0]) = f[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L228b34:
                 r[1].ud[0] = 0x1db0000;
@@ -857,14 +857,14 @@ namespace dc::game
                                 L2290d0:
                                     r[2].ud[0] = 0x1db0000;
                                     r[5].ud[0] = sx(0x1da8d68u + (r[4].uw[0] << 1));
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
-                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + 0x1);
-                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0])));
+                                    DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + 0x1);
+                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0])));
                                     r[1].ud[0] = 0x1db0000;
                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
                                     if (r[3].ud[0] == r[2].ud[0])
                                     {
-                                        half(call, r[5].uw[0]) = static_cast<uint16_t>(0);
+                                        DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0]) = static_cast<uint16_t>(0);
                                     }
                                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                                 L229108:
@@ -883,16 +883,16 @@ namespace dc::game
                                 L229128:
                                     r[2].ud[0] = 0x1db0000;
                                     r[5].ud[0] = sx(0x1da8d68u + (r[4].uw[0] << 1));
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
-                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] - 0x1);
-                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0])));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0])));
+                                    DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0] - 0x1);
+                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0])));
                                     r[2].ud[0] = sx(0xffffffff);
                                     if (r[3].ud[0] == r[2].ud[0])
                                     {
                                         r[1].ud[0] = 0x1db0000;
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(changeMenu(call.ram).charCount));
                                         r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                                        half(call, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                                        DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                                     }
                                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                                 L229168:
@@ -1483,7 +1483,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[17].uw[0] << 1);
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8d68u + r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[2].uw[0])));
                     f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
                     call.ctx->facc = bozo::fmul(call.ctx, f[20], f[0]);
                     r[1].ud[0] = 0x1db0000;
@@ -1516,7 +1516,7 @@ namespace dc::game
                     r[18].ud[0] = sx(r[17].uw[0] << 3);
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8d38u + r[18].uw[0]);
-                    word(call, r[2].uw[0]) = f[0];
+                    DC_MEMBER(IconPlace, x, call.ram, r[2].uw[0]) = f[0];
                     f[12] = f[22];
                     if (call.callGuest(8, 0x111240, 0x229984)) // fptodp
                         return;
@@ -1541,7 +1541,7 @@ namespace dc::game
                 L2299bc:
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8d3cu + r[18].uw[0]);
-                    word(call, r[2].uw[0]) = f[0];
+                    DC_MEMBER(IconPlace, y, call.ram, r[2].uw[0]) = f[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L2299d0:
                     r[1].ud[0] = 0x1db0000;
@@ -1575,7 +1575,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[17].uw[0] << 1);
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8d68u + r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ChangeMenu, ringSlot, call.ram, r[2].uw[0])));
                     f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
                     call.ctx->facc = bozo::fmul(call.ctx, f[20], f[0]);
                     r[1].ud[0] = 0x1db0000;
@@ -1608,7 +1608,7 @@ namespace dc::game
                     r[18].ud[0] = sx(r[17].uw[0] << 3);
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8d38u + r[18].uw[0]);
-                    word(call, r[2].uw[0]) = f[0];
+                    DC_MEMBER(IconPlace, x, call.ram, r[2].uw[0]) = f[0];
                     f[12] = f[22];
                     if (call.callGuest(8, 0x111240, 0x229ac8)) // fptodp
                         return;
@@ -1633,7 +1633,7 @@ namespace dc::game
                 L229b00:
                     r[2].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(0x1da8d3cu + r[18].uw[0]);
-                    word(call, r[2].uw[0]) = f[0];
+                    DC_MEMBER(IconPlace, y, call.ram, r[2].uw[0]) = f[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L229b14:
                     r[1].ud[0] = 0x1db0000;
@@ -1655,12 +1655,12 @@ namespace dc::game
                 r[2].ud[0] = 0x1db0000;
                 r[2].ud[0] = sx(0x1da8d38u + r[3].uw[0]);
                 f[0] = w.ccPlaceX;
-                f[12] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(f[0]), word(call, r[2].uw[0]));
+                f[12] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(f[0]), DC_MEMBER(IconPlace, x, call.ram, r[2].uw[0]));
                 f[0] = w.ccPlaceY;
                 f[1] = bozo::ps2f::fromInt(f[0]);
                 r[2].ud[0] = 0x1db0000;
                 r[2].ud[0] = sx(0x1da8d3cu + r[3].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(IconPlace, y, call.ram, r[2].uw[0]);
                 f[20] = bozo::fadd(call.ctx, f[1], f[0]);
                 r[19].ud[0] = 0x80;
                 r[2].ud[0] = sx((r[18].uw[0] << 1) + r[18].uw[0]);

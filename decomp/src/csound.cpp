@@ -419,10 +419,10 @@ namespace dc::game
                     r[3].ud[0] = sx(r[6].uw[0] << 2);
                     r[2].ud[0] = 0x1cf0000;
                     r[2].ud[0] = sx(0x1ce8248u + r[3].uw[0]);
-                    r[16].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[16].ud[0] = sx(DC_ELEMENT(MidiState, bankAIop, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x1cf0000;
                     r[2].ud[0] = sx(0x1ce8270u + r[3].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[2].ud[0] = sx(DC_ELEMENT(MidiState, bankAEe, call.ram, r[2].uw[0]));
                     r[18].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                     goto L145380;
                 }
@@ -442,10 +442,10 @@ namespace dc::game
                 r[3].ud[0] = sx(r[6].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[2].ud[0] = sx(0x1ce8348u + r[3].uw[0]);
-                r[16].ud[0] = sx(word(call, r[2].uw[0]));
+                r[16].ud[0] = sx(DC_ELEMENT(MidiState, bankEIop, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x1cf0000;
                 r[2].ud[0] = sx(0x1ce8370u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(MidiState, bankEEe, call.ram, r[2].uw[0]));
                 r[18].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
                 goto L145380;
             }
@@ -466,10 +466,10 @@ namespace dc::game
                 r[3].ud[0] = sx(r[6].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[2].ud[0] = sx(0x1ce8448u + r[3].uw[0]);
-                r[16].ud[0] = sx(word(call, r[2].uw[0]));
+                r[16].ud[0] = sx(DC_ELEMENT(MidiState, bankIIop, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x1cf0000;
                 r[2].ud[0] = sx(0x1ce8470u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(MidiState, bankIEe, call.ram, r[2].uw[0]));
                 r[18].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
             }
             else
@@ -721,7 +721,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[2].uw[0] << 2);
                         r[2].ud[0] = 0x1cf0000;
                         r[2].ud[0] = sx(0x1ce8270u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[4].uw[0];
+                        DC_ELEMENT(MidiState, bankAEe, call.ram, r[2].uw[0]) = r[4].uw[0];
                         r[1].ud[0] = 0x1cf0000;
                         r[2].ud[0] = sx(midiState(call.ram).bankACount);
                         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
@@ -797,7 +797,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[2].uw[0] << 2);
                         r[2].ud[0] = 0x1cf0000;
                         r[2].ud[0] = sx(0x1ce8370u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[4].uw[0];
+                        DC_ELEMENT(MidiState, bankEEe, call.ram, r[2].uw[0]) = r[4].uw[0];
                         r[1].ud[0] = 0x1cf0000;
                         r[2].ud[0] = sx(midiState(call.ram).bankECount);
                         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
@@ -873,7 +873,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[2].uw[0] << 2);
                         r[2].ud[0] = 0x1cf0000;
                         r[2].ud[0] = sx(0x1ce8470u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[4].uw[0];
+                        DC_ELEMENT(MidiState, bankIEe, call.ram, r[2].uw[0]) = r[4].uw[0];
                         r[1].ud[0] = 0x1cf0000;
                         r[2].ud[0] = sx(midiState(call.ram).bankICount);
                         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
@@ -2050,7 +2050,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[6].uw[0] << 2);
                     r[2].ud[0] = 0x1cf0000;
                     r[2].ud[0] = sx(0x1ce8248u + r[3].uw[0]);
-                    r[18].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[18].ud[0] = sx(DC_ELEMENT(MidiState, bankAIop, call.ram, r[2].uw[0]));
                     goto L145518;
                 }
                 r[2].ud[0] = 0x2a0000;
@@ -2069,7 +2069,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[6].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[2].ud[0] = sx(0x1ce8348u + r[3].uw[0]);
-                r[18].ud[0] = sx(word(call, r[2].uw[0]));
+                r[18].ud[0] = sx(DC_ELEMENT(MidiState, bankEIop, call.ram, r[2].uw[0]));
                 goto L145518;
             }
             r[2].ud[0] = 0x2a0000;
@@ -2089,7 +2089,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[6].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[2].ud[0] = sx(0x1ce8448u + r[3].uw[0]);
-                r[18].ud[0] = sx(word(call, r[2].uw[0]));
+                r[18].ud[0] = sx(DC_ELEMENT(MidiState, bankIIop, call.ram, r[2].uw[0]));
             }
             else
             {
@@ -2992,13 +2992,13 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[21].ud[0] = sx(0x1ce8248u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(MidiState, bankAIop, call.ram, r[21].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     if (call.callGuest(8, 0x118888, 0x146a78)) // sceSifInitIopHeap
                         return;
                 L146a78:
-                    r[4].ud[0] = sx(word(call, r[21].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(MidiState, bankAIop, call.ram, r[21].uw[0]));
                     if (call.callGuest(8, 0x118980, 0x146a84)) // sceSifFreeIopHeap
                         return;
                 }
@@ -3132,13 +3132,13 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[21].ud[0] = sx(0x1ce82c8u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(MidiState, bankCIop, call.ram, r[21].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     if (call.callGuest(8, 0x118888, 0x146c28)) // sceSifInitIopHeap
                         return;
                 L146c28:
-                    r[4].ud[0] = sx(word(call, r[21].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(MidiState, bankCIop, call.ram, r[21].uw[0]));
                     if (call.callGuest(8, 0x118980, 0x146c34)) // sceSifFreeIopHeap
                         return;
                 }
@@ -3162,13 +3162,13 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1cf0000;
                 r[21].ud[0] = sx(0x1ce8348u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(MidiState, bankEIop, call.ram, r[21].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     if (call.callGuest(8, 0x118888, 0x146c84)) // sceSifInitIopHeap
                         return;
                 L146c84:
-                    r[4].ud[0] = sx(word(call, r[21].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(MidiState, bankEIop, call.ram, r[21].uw[0]));
                     if (call.callGuest(8, 0x118980, 0x146c90)) // sceSifFreeIopHeap
                         return;
                 }

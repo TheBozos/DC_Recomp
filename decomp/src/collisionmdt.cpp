@@ -46,8 +46,8 @@ namespace dc::game
         f[5] = bozo::fsub(call.ctx, f[5], f[12]);
         f[6] = bozo::fsub(call.ctx, f[6], f[12]);
         r[4].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
-        r[9].ud[0] = sx(r[4].uw[0] + word(call, r[4].uw[0] + 0x10));
-        r[3].ud[0] = sx(r[4].uw[0] + word(call, r[4].uw[0] + 0x28));
+        r[9].ud[0] = sx(r[4].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[4].uw[0]));
+        r[3].ud[0] = sx(r[4].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[4].uw[0]));
         r[10].ud[0] = sx(r[3].uw[0] + 0x10);
         r[11].ud[0] = sx(r[10].uw[0] + 0x8);
         r[3] = {};
@@ -299,8 +299,8 @@ namespace dc::game
         call.open(0x10, saves);
         r[2] = {};
         r[4].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
-        r[9].ud[0] = sx(r[4].uw[0] + word(call, r[4].uw[0] + 0x10));
-        r[3].ud[0] = sx(r[4].uw[0] + word(call, r[4].uw[0] + 0x28));
+        r[9].ud[0] = sx(r[4].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[4].uw[0]));
+        r[3].ud[0] = sx(r[4].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[4].uw[0]));
         r[10].ud[0] = sx(r[3].uw[0] + 0x10);
         r[11].ud[0] = sx(r[10].uw[0] + 0x8);
         r[8] = {};
@@ -369,8 +369,8 @@ namespace dc::game
         r[20] = r[7];
         r[17] = {};
         r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
-        r[18].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x10));
-        r[2].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x28));
+        r[18].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[3].uw[0]));
+        r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[3].uw[0]));
         r[23].ud[0] = sx(r[2].uw[0] + 0x10);
         r[19].ud[0] = sx(r[23].uw[0] + 0x8);
         r[16] = {};
@@ -636,7 +636,7 @@ namespace dc::game
                 goto L125534;
             }
             r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
-            r[2].ud[0] = sx(r[3].uw[0] + word(call, r[3].uw[0] + 0x10));
+            r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[3].uw[0]));
         }
     L125534:
         return;

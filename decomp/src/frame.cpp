@@ -510,7 +510,7 @@ namespace dc::game
             }
             DC_FIELD(CFrame, child, call.ram, r[4].uw[0]) = r[5].uw[0];
             r[3].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[4].uw[0]));
-            word(call, r[3].uw[0] + 0x110) = r[4].uw[0];
+            DC_FIELD(CFrame, parent, call.ram, r[3].uw[0]) = r[4].uw[0];
         }
     L128168:
         call.close(0x10, saves);
@@ -1138,9 +1138,9 @@ namespace dc::game
         r[2].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[17].uw[0]));
         if (r[2].ud[0] != 0)
         {
-            word(call, r[2].uw[0] + 0x240) = 0;
+            DC_FIELD(CFrame, matrixValid, call.ram, r[2].uw[0]) = 0;
             r[3].ud[0] = sx(DC_FIELD(CFrame, child, call.ram, r[17].uw[0]));
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x13c));
+            r[2].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[3].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 goto L128280;

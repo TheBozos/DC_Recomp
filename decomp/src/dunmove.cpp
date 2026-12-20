@@ -1846,7 +1846,7 @@ namespace dc::game
                             f[0] = gpWord(call, -0x7ba0);
                             r[1].ud[0] = 0x1ea0000;
                             r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                            word(call, r[2].uw[0] + 0x128) = f[0];
+                            DC_MEMBER(MotionInfo, step, call.ram, r[2].uw[0] + 0x128) = f[0];
                             f[12] = f[21];
                             f[13] = f[20];
                             if (call.callGuest(8, 0x11dd40, 0x1db199c)) // atan2f
@@ -3495,18 +3495,18 @@ namespace dc::game
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(btActStatus(call.ram).padOn));
                         if (r[2].ud[0] != 0)
                         {
-                            r[2].ud[0] = sx(word(call, DC_FIELD(CDungeonEventData, event, call.ram, r[16].uw[0]) + 0x2c));
+                            r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, hitKind, call.ram, DC_FIELD(CDungeonEventData, event, call.ram, r[16].uw[0])));
                             r[3].ud[0] = sx(0xffffffff);
                             if (r[2].ud[0] != r[3].ud[0])
                             {
                                 r[1].ud[0] = 0x1d50000;
                                 btEventInfo(call.ram).nextEvent = r[3].uw[0];
-                                r[2].ud[0] = sx(word(call, DC_FIELD(CDungeonEventData, event, call.ram, r[16].uw[0]) + 0x20));
+                                r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, word20, call.ram, DC_FIELD(CDungeonEventData, event, call.ram, r[16].uw[0])));
                                 if (r[2].ud[0] != r[3].ud[0])
                                 {
                                     r[1].ud[0] = 0x1d50000;
                                     btEventInfo(call.ram).nextEvent = r[2].uw[0];
-                                    r[2].ud[0] = sx(word(call, DC_FIELD(CDungeonEventData, event, call.ram, r[16].uw[0]) + 0x38));
+                                    r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, word38, call.ram, DC_FIELD(CDungeonEventData, event, call.ram, r[16].uw[0])));
                                     r[1].ud[0] = 0x1d50000;
                                     btEventInfo(call.ram).scriptReload = r[2].uw[0];
                                     r[1].ud[0] = 0x1d50000;
@@ -3617,7 +3617,7 @@ namespace dc::game
                             f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[2], 0x40000000u));
                             r[1].ud[0] = 0x1ea0000;
                             r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                            word(call, r[2].uw[0] + 0x1e8) = f[0];
+                            DC_MEMBER(MotionInfo, step, call.ram, r[2].uw[0] + 0x1e8) = f[0];
                         L1db3278:
                             r[4].ud[0] = 1;
                             r[1].ud[0] = 0x1dc0000;
@@ -3650,7 +3650,7 @@ namespace dc::game
                         f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[2], 0x40000000u));
                         r[1].ud[0] = 0x1ea0000;
                         r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                        word(call, r[2].uw[0] + 0x218) = f[0];
+                        DC_MEMBER(MotionInfo, step, call.ram, r[2].uw[0] + 0x218) = f[0];
                     L1db330c:
                         r[4].ud[0] = 1;
                         r[1].ud[0] = 0x1dc0000;
@@ -6912,19 +6912,19 @@ namespace dc::game
                                     r[18] = r[2];
                                     if (r[18].ud[0] != 0)
                                     {
-                                        r[2].ud[0] = sx(word(call, DC_FIELD(CDungeonEventData, event, call.ram, r[18].uw[0]) + 0x2c));
+                                        r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, hitKind, call.ram, DC_FIELD(CDungeonEventData, event, call.ram, r[18].uw[0])));
                                         r[3].ud[0] = sx(0xffffffff);
                                         if (r[2].ud[0] != r[3].ud[0])
                                         {
                                             r[1].ud[0] = 0x1d50000;
                                             btEventInfo(call.ram).nextEvent = r[3].uw[0];
-                                            r[2].ud[0] = sx(word(call, DC_FIELD(CDungeonEventData, event, call.ram, r[18].uw[0]) + 0x20));
+                                            r[2].ud[0] = sx(DC_FIELD(CDungeonEvent, word20, call.ram, DC_FIELD(CDungeonEventData, event, call.ram, r[18].uw[0])));
                                             if (r[2].ud[0] != r[3].ud[0])
                                             {
                                                 r[1].ud[0] = 0x1d50000;
                                                 btEventInfo(call.ram).nextEvent = r[2].uw[0];
                                                 r[1].ud[0] = 0x1d50000;
-                                                btEventInfo(call.ram).scriptReload = word(call, DC_FIELD(CDungeonEventData, event, call.ram, r[18].uw[0]) + 0x38);
+                                                btEventInfo(call.ram).scriptReload = DC_FIELD(CDungeonEvent, word38, call.ram, DC_FIELD(CDungeonEventData, event, call.ram, r[18].uw[0]));
                                                 r[2].ud[0] = 1;
                                                 r[1].ud[0] = 0x1d50000;
                                                 btEventInfo(call.ram).eventStarted = r[2].uw[0];
@@ -7822,8 +7822,8 @@ namespace dc::game
                                                     btActStatus(call.ram).motion = 0x17u;
                                                     r[1].ud[0] = 0x1ea0000;
                                                     r[2].ud[0] = sx(charaMain(call.ram).keyData);
-                                                    f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x170));
-                                                    f[20] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x174));
+                                                    f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0] + 0x170));
+                                                    f[20] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, r[2].uw[0] + 0x174));
                                                     r[1].ud[0] = 0x1ea0000;
                                                     f[2] = charaMain(call.ram).motionFrame;
                                                     r[2].ud[0] = 0x40000000;

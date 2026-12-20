@@ -289,7 +289,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x1e40000;
                 r[2].ud[0] = sx(0x1e3d010 + r[16].uw[0]);
-                if (reload(static_cast<uint32_t>(sbyte(byte(call, r[2].uw[0]))), 0x1dcc118))
+                if (reload(static_cast<uint32_t>(sbyte(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[2].uw[0]))), 0x1dcc118))
                     return;
             reloaded:
                 r[2].ud[0] = 0x11b0;
@@ -713,24 +713,24 @@ namespace dc::game
             return;
     L1dcb6d8:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(2);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(2);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(3);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(3);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(4);
+        titleCharaTex(call.ram).texSlot[3] = static_cast<uint8_t>(4);
         r[2].ud[0] = 5;
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot4 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[4] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot5 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[5] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot6 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[6] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot7 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[7] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x153f70, 0x1dcb73c)) // wait_now_loading_vsync
             return;
     L1dcb73c:
@@ -1323,7 +1323,7 @@ namespace dc::game
             L1dcceb8:
                 r[2].ud[0] = 0x1e40000;
                 r[17].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[17].uw[0])));
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = 0x1c75870;
                 r[5].ud[0] = 0;
@@ -1677,7 +1677,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x1e40000;
                 r[2].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[2].uw[0])));
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = 0x1c75870;
                 r[5].ud[0] = 0;
@@ -1875,7 +1875,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e40000;
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot3));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot[3]));
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
             r[5].ud[0] = 0;
@@ -1971,7 +1971,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x1e40000;
                     r[2].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[2].uw[0])));
                     r[2].ud[0] = 0x1c70000;
                     r[4].ud[0] = 0x1c75870;
                     r[5].ud[0] = 0;
@@ -2354,17 +2354,17 @@ namespace dc::game
             return;
     L1dcc6e4:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(2);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(2);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(3);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(3);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(4);
+        titleCharaTex(call.ram).texSlot[3] = static_cast<uint8_t>(4);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot7 = static_cast<uint8_t>(8);
+        titleCharaTex(call.ram).texSlot[7] = static_cast<uint8_t>(8);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(9);
+        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(9);
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1ddb360;
         r[3].ud[0] = sx(call.sp() + 0xe0);
@@ -2929,9 +2929,9 @@ namespace dc::game
             return;
     L1dcd5bc:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(9);
+        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(9);
         r[1].ud[0] = 0x1e40000;
         charaDataBuffer(call.ram).used = 0;
         r[2].ud[0] = 0x1df0000;
@@ -3413,14 +3413,14 @@ namespace dc::game
             return;
     L1dcdf78:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(9);
+        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(9);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1ddb728;
         r[3].ud[0] = sx(call.sp() + 0x1b0);
@@ -3880,9 +3880,9 @@ namespace dc::game
             return;
     L1dce7b8:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(2);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(2);
         r[3].ud[0] = sx(call.sp() + 0x1a8);
         r[2].ud[0] = dword(call, call.gpRelative(-0x7550));
         dword(call, r[3].uw[0]) = r[2].ud[0];
@@ -4307,20 +4307,20 @@ namespace dc::game
             return;
     L1dcef4c:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[3] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot4 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[4] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot5 = static_cast<uint8_t>(3);
+        titleCharaTex(call.ram).texSlot[5] = static_cast<uint8_t>(3);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(9);
+        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(9);
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1ddb860;
         r[4].ud[0] = sx(call.sp() + 0xc0);
@@ -4813,12 +4813,12 @@ namespace dc::game
             return;
     L1dcf868:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[2].ud[0] = 2;
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(r[2].uw[0]);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(r[2].uw[0]);
         r[2].ud[0] = 0x1de0000;
         r[3].ud[0] = sx(call.sp() + 0x1c0);
         f[0] = sceneGPackNames(call.ram).name2;
@@ -5293,15 +5293,15 @@ namespace dc::game
             return;
     L1dd0038:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(2);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(2);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(3);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(3);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot3 = static_cast<uint8_t>(4);
+        titleCharaTex(call.ram).texSlot[3] = static_cast<uint8_t>(4);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot8 = static_cast<uint8_t>(9);
+        titleCharaTex(call.ram).texSlot[8] = static_cast<uint8_t>(9);
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = 0x1defee0;
         r[5].ud[0] = sx(world().readBuffer);
@@ -6037,11 +6037,11 @@ namespace dc::game
             return;
     L1dd0db8:
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot0 = static_cast<uint8_t>(1);
+        titleCharaTex(call.ram).texSlot[0] = static_cast<uint8_t>(1);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot1 = static_cast<uint8_t>(2);
+        titleCharaTex(call.ram).texSlot[1] = static_cast<uint8_t>(2);
         r[1].ud[0] = 0x1e40000;
-        titleCharaTex(call.ram).texSlot2 = static_cast<uint8_t>(3);
+        titleCharaTex(call.ram).texSlot[2] = static_cast<uint8_t>(3);
         r[2].ud[0] = 0x1de0000;
         r[3].ud[0] = sx(call.sp() + 0x220);
         f[0] = sceneIPackNames(call.ram).name2;
@@ -6646,7 +6646,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x1e40000;
                 r[17].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[17].uw[0])));
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = 0x1c75870;
                 r[5].ud[0] = 0;
@@ -7014,7 +7014,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x1e40000;
                 r[17].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[17].uw[0])));
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = 0x1c75870;
                 r[5].ud[0] = 0;
@@ -7130,7 +7130,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1e40000;
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot5));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(titleCharaTex(call.ram).texSlot[5]));
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
             r[5].ud[0] = 0;
@@ -7224,7 +7224,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x1e40000;
                     r[17].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[17].uw[0])));
                     r[2].ud[0] = 0x1c70000;
                     r[4].ud[0] = 0x1c75870;
                     r[5].ud[0] = 0;
@@ -7401,7 +7401,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x1e40000;
                 r[2].ud[0] = sx(0x1e3d010u + r[16].uw[0]);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CharaTexLoad, texSlot, call.ram, r[2].uw[0])));
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = 0x1c75870;
                 r[5].ud[0] = 0;

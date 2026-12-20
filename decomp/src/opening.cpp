@@ -14562,10 +14562,10 @@ namespace dc::game
             r[4].ud[0] = sx(((r[4].uw[0] << 2) - r[4].uw[0]) << 6);
             r[3].ud[0] = 0x1e30000;
             r[3].ud[0] = sx(0x1e2c494u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_MEMBER(CMajinBeem, active, call.ram, r[3].uw[0]) = 0;
             r[3].ud[0] = 0x1e30000;
             r[3].ud[0] = sx(0x1e2c490u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_MEMBER(CMajinBeem, glowAlpha, call.ram, r[3].uw[0]) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1dbcd88:
             r[3].ud[0] = sd(r[5].ud[0]) < 3 ? 1 : 0;
@@ -14749,7 +14749,7 @@ namespace dc::game
             L1dc2668:
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c4a0u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[20];
+                DC_MEMBER(CMajinBeem, speed, call.ram, r[2].uw[0]) = f[20];
                 r[16] = {};
                 goto L1dc277c;
                 for (;;)
@@ -14763,17 +14763,17 @@ namespace dc::game
                 L1dc269c:
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c1c0u + r[17].uw[0]);
-                    word(call, r[2].uw[0]) = 0;
+                    DC_MEMBER(CMajinBeem, phase, call.ram, r[2].uw[0]) = 0;
                     r[3].ud[0] = sx(0 - r[16].uw[0]);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c1c4u + r[17].uw[0]);
                     r[4].ud[0] = sx(r[16].uw[0] << 2);
-                    word(call, r[4].uw[0] + r[2].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(CMajinBeem, ages, call.ram, r[4].uw[0] + r[2].uw[0]) = r[3].uw[0];
                     f[1] = bozo::ps2f::fromInt(r[16].uw[0] << 1);
                     f[0] = bozo::fsub(call.ctx, 0x43000000u, f[1]);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c3a4u + r[17].uw[0]);
-                    word(call, r[4].uw[0] + r[2].uw[0]) = f[0];
+                    DC_ELEMENT(CMajinBeem, alphas, call.ram, r[4].uw[0] + r[2].uw[0]) = f[0];
                     r[2].ud[0] = 3;
                     bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
                     if (r[2].ud[0] == 0)
@@ -14786,7 +14786,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c2b4u + r[17].uw[0]);
                     r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                    word(call, r[3].uw[0]) = f[1];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0]) = f[1];
                     r[2].ud[0] = 0x41000000;
                     f[0] = r[2].uw[0];
                     {
@@ -14795,12 +14795,12 @@ namespace dc::game
                         if (!c)
                             goto L1dc2764;
                     }
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0]) = r[2].uw[0];
                 L1dc2764:
                     r[3].ud[0] = 1;
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c494u + r[17].uw[0]);
-                    word(call, r[2].uw[0]) = r[3].uw[0];
+                    DC_MEMBER(CMajinBeem, active, call.ram, r[2].uw[0]) = r[3].uw[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L1dc277c:
                     r[2].ud[0] = sd(r[16].ud[0]) < 60 ? 1 : 0;
@@ -14818,7 +14818,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2c2b4u + r[17].uw[0]);
                     r[2].ud[0] = sx((r[5].uw[0] << 2) + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[2].uw[0]) = r[4].uw[0];
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                 L1dc27b4:
                     r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
@@ -14829,11 +14829,11 @@ namespace dc::game
                 }
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c490u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = 0x43000000;
+                DC_MEMBER(CMajinBeem, glowAlpha, call.ram, r[2].uw[0]) = 0x43000000;
                 r[3].ud[0] = 0x42400000;
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c3a0u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CMajinBeem, glowSize, call.ram, r[2].uw[0]) = r[3].uw[0];
                 goto L1dc2b64;
             L1dc27f0:
                 r[3].ud[0] = sx((r[16].uw[0] << 3) + r[16].uw[0]);
@@ -14848,7 +14848,7 @@ namespace dc::game
             L1dc2824:
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c4a0u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[20];
+                DC_MEMBER(CMajinBeem, speed, call.ram, r[2].uw[0]) = f[20];
                 r[16] = {};
                 goto L1dc2938;
                 for (;;)
@@ -14862,17 +14862,17 @@ namespace dc::game
                 L1dc2858:
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c1c0u + r[17].uw[0]);
-                    word(call, r[2].uw[0]) = 0;
+                    DC_MEMBER(CMajinBeem, phase, call.ram, r[2].uw[0]) = 0;
                     r[3].ud[0] = sx(0 - r[16].uw[0]);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c1c4u + r[17].uw[0]);
                     r[4].ud[0] = sx(r[16].uw[0] << 2);
-                    word(call, r[4].uw[0] + r[2].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(CMajinBeem, ages, call.ram, r[4].uw[0] + r[2].uw[0]) = r[3].uw[0];
                     f[1] = bozo::ps2f::fromInt(r[16].uw[0] << 1);
                     f[0] = bozo::fsub(call.ctx, 0x43000000u, f[1]);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c3a4u + r[17].uw[0]);
-                    word(call, r[4].uw[0] + r[2].uw[0]) = f[0];
+                    DC_ELEMENT(CMajinBeem, alphas, call.ram, r[4].uw[0] + r[2].uw[0]) = f[0];
                     r[2].ud[0] = 3;
                     bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
                     if (r[2].ud[0] == 0)
@@ -14885,7 +14885,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c2b4u + r[17].uw[0]);
                     r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                    word(call, r[3].uw[0]) = f[1];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0]) = f[1];
                     r[2].ud[0] = 0x41000000;
                     f[0] = r[2].uw[0];
                     {
@@ -14894,12 +14894,12 @@ namespace dc::game
                         if (!c)
                             goto L1dc2920;
                     }
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0]) = r[2].uw[0];
                 L1dc2920:
                     r[3].ud[0] = 1;
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c494u + r[17].uw[0]);
-                    word(call, r[2].uw[0]) = r[3].uw[0];
+                    DC_MEMBER(CMajinBeem, active, call.ram, r[2].uw[0]) = r[3].uw[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L1dc2938:
                     r[2].ud[0] = sd(r[16].ud[0]) < 60 ? 1 : 0;
@@ -14917,7 +14917,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2c2b4u + r[17].uw[0]);
                     r[2].ud[0] = sx((r[5].uw[0] << 2) + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[2].uw[0]) = r[4].uw[0];
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                 L1dc2970:
                     r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
@@ -14928,11 +14928,11 @@ namespace dc::game
                 }
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c490u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = 0x43000000;
+                DC_MEMBER(CMajinBeem, glowAlpha, call.ram, r[2].uw[0]) = 0x43000000;
                 r[3].ud[0] = 0x42000000;
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c3a0u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CMajinBeem, glowSize, call.ram, r[2].uw[0]) = r[3].uw[0];
             }
             else
             {
@@ -14951,7 +14951,7 @@ namespace dc::game
             L1dc29ec:
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c4a0u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = f[20];
+                DC_MEMBER(CMajinBeem, speed, call.ram, r[2].uw[0]) = f[20];
                 r[16] = {};
                 goto L1dc2afc;
                 for (;;)
@@ -14965,17 +14965,17 @@ namespace dc::game
                 L1dc2a1c:
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c1c0u + r[17].uw[0]);
-                    word(call, r[2].uw[0]) = 0;
+                    DC_MEMBER(CMajinBeem, phase, call.ram, r[2].uw[0]) = 0;
                     r[3].ud[0] = sx(0 - r[16].uw[0]);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c1c4u + r[17].uw[0]);
                     r[4].ud[0] = sx(r[16].uw[0] << 2);
-                    word(call, r[4].uw[0] + r[2].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(CMajinBeem, ages, call.ram, r[4].uw[0] + r[2].uw[0]) = r[3].uw[0];
                     f[1] = bozo::ps2f::fromInt(r[16].uw[0] << 1);
                     f[0] = bozo::fsub(call.ctx, 0x43000000u, f[1]);
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c3a4u + r[17].uw[0]);
-                    word(call, r[4].uw[0] + r[2].uw[0]) = f[0];
+                    DC_ELEMENT(CMajinBeem, alphas, call.ram, r[4].uw[0] + r[2].uw[0]) = f[0];
                     r[2].ud[0] = 3;
                     bozo::div(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
                     if (r[2].ud[0] == 0)
@@ -14988,7 +14988,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c2b4u + r[17].uw[0]);
                     r[3].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                    word(call, r[3].uw[0]) = f[1];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0]) = f[1];
                     r[2].ud[0] = 0x41000000;
                     f[0] = r[2].uw[0];
                     {
@@ -14997,12 +14997,12 @@ namespace dc::game
                         if (!c)
                             goto L1dc2ae4;
                     }
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0]) = r[2].uw[0];
                 L1dc2ae4:
                     r[3].ud[0] = 1;
                     r[2].ud[0] = 0x1e30000;
                     r[2].ud[0] = sx(0x1e2c494u + r[17].uw[0]);
-                    word(call, r[2].uw[0]) = r[3].uw[0];
+                    DC_MEMBER(CMajinBeem, active, call.ram, r[2].uw[0]) = r[3].uw[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L1dc2afc:
                     r[2].ud[0] = sd(r[16].ud[0]) < 60 ? 1 : 0;
@@ -15020,7 +15020,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1e30000;
                     r[3].ud[0] = sx(0x1e2c2b4u + r[17].uw[0]);
                     r[2].ud[0] = sx((r[5].uw[0] << 2) + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(CMajinBeem, sizes, call.ram, r[2].uw[0]) = r[4].uw[0];
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                 L1dc2b34:
                     r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
@@ -15032,10 +15032,10 @@ namespace dc::game
                 r[3].ud[0] = 0x43000000;
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c490u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_MEMBER(CMajinBeem, glowAlpha, call.ram, r[2].uw[0]) = r[3].uw[0];
                 r[2].ud[0] = 0x1e30000;
                 r[2].ud[0] = sx(0x1e2c3a0u + r[17].uw[0]);
-                word(call, r[2].uw[0]) = 0;
+                DC_MEMBER(CMajinBeem, glowSize, call.ram, r[2].uw[0]) = 0;
             }
         L1dc2b64:
             r[1].ud[0] = 0x1de0000;
@@ -17875,7 +17875,7 @@ namespace dc::game
                 r[4].ud[0] = sx(r[5].uw[0] << 5);
                 r[3].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e0e810u + r[4].uw[0]);
-                word(call, r[3].uw[0]) = 0;
+                DC_FIELD(OpPLight, used, call.ram, r[3].uw[0]) = 0;
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L1db14b4:
                 r[3].ud[0] = sd(r[5].ud[0]) < 96 ? 1 : 0;
@@ -20342,7 +20342,7 @@ namespace dc::game
         r[19].ud[0] = sx(((((r[20].uw[0] << 2) + r[20].uw[0]) << 1) + r[20].uw[0]) << 2);
         r[3].ud[0] = 0x1de0000;
         r[3].ud[0] = sx(0x1dda9c0u + r[19].uw[0]);
-        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(Face, texIdA, call.ram, r[3].uw[0]));
         if (r[5].ud[0] != 0)
         {
             r[2].ud[0] = 0x1c70000;
@@ -20356,7 +20356,7 @@ namespace dc::game
             r[3].ud[0] = sx(0x1dda9c4u + r[19].uw[0]);
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = sx(word(call, r[3].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(Face, texIdB, call.ram, r[3].uw[0]));
             r[6].ud[0] = sx(0xffffffff);
             if (call.callGuest(8, 0x1312d0, 0x1dc3d84)) // CTextureManager::GetTexture
                 return;
@@ -20378,14 +20378,14 @@ namespace dc::game
             r[3].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1de0000;
             r[4].ud[0] = sx(0x1dda9d8u + r[19].uw[0]);
-            word(call, r[4].uw[0]) = r[3].uw[0];
+            DC_MEMBER(Face, faceIndexA, call.ram, r[4].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1dda9ccu + r[19].uw[0]);
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(Face, cellHeightA, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1de0000;
             r[21].ud[0] = sx(0x1dda9e0u + r[19].uw[0]);
-            r[3].ud[0] = sx(word(call, r[21].uw[0]));
-            r[2].ud[0] = sx(word(call, r[4].uw[0]) + 0x1);
+            r[3].ud[0] = sx(DC_MEMBER(Face, baseY, call.ram, r[21].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(Face, faceIndexA, call.ram, r[4].uw[0]) + 0x1);
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
             word(call, call.sp() + 0xa0) = 0;
             word(call, call.sp() + 0xa4) = r[3].uw[0] - r[2].uw[0];
@@ -20396,7 +20396,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1dda9c8u + r[19].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] - word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] - DC_MEMBER(Face, offsetA, call.ram, r[2].uw[0]));
             dword(call, call.sp() + 0x8) = r[2].ud[0];
             dword(call, call.sp() + 0x10) = 0;
             r[4].ud[0] = 0;
@@ -20475,13 +20475,13 @@ namespace dc::game
             r[3].ud[0] = sx(DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0]));
             r[2].ud[0] = 0x1de0000;
             r[4].ud[0] = sx(0x1dda9dcu + r[19].uw[0]);
-            word(call, r[4].uw[0]) = r[3].uw[0];
+            DC_MEMBER(Face, faceIndexB, call.ram, r[4].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1dda9d4u + r[19].uw[0]);
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
-            r[2].ud[0] = sx(word(call, r[4].uw[0]) + 0x1);
+            r[5].ud[0] = sx(DC_MEMBER(Face, cellHeightB, call.ram, r[2].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(Face, faceIndexB, call.ram, r[4].uw[0]) + 0x1);
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[2].uw[0]);
-            r[3].ud[0] = sx(word(call, r[21].uw[0]) - r[3].uw[0]);
+            r[3].ud[0] = sx(DC_MEMBER(Face, baseY, call.ram, r[21].uw[0]) - r[3].uw[0]);
             r[2].ud[0] = 0x80;
             word(call, call.sp() + 0xb0) = r[2].uw[0];
             word(call, call.sp() + 0xb4) = r[3].uw[0];
@@ -20491,7 +20491,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(0x1dda9d0u + r[19].uw[0]);
-            r[2].ud[0] = sx(r[3].uw[0] - word(call, r[2].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] - DC_MEMBER(Face, offsetB, call.ram, r[2].uw[0]));
             dword(call, call.sp() + 0x8) = r[2].ud[0];
             dword(call, call.sp() + 0x10) = 0;
             r[4].ud[0] = 0;
@@ -25719,15 +25719,15 @@ namespace dc::game
             {
                 r[17].ud[0] = sx(r[16].uw[0] << 2);
                 r[3].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3d4));
+                r[2].ud[0] = sx(DC_ELEMENT(CMajinBeem, ages, call.ram, r[3].uw[0] + 0x3d4));
                 if (sd(r[2].ud[0]) >= 0)
                 {
                     r[2].ud[0] = sx(r[18].uw[0] + (r[16].uw[0] << 4));
-                    word(call, call.sp() + 0x60) = word(call, r[2].uw[0]);
-                    word(call, call.sp() + 0x64) = word(call, r[2].uw[0] + 0x4);
-                    word(call, call.sp() + 0x68) = word(call, r[2].uw[0] + 0x8);
+                    word(call, call.sp() + 0x60) = DC_MEMBER(FVector, x, call.ram, r[2].uw[0]);
+                    word(call, call.sp() + 0x64) = DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x4);
+                    word(call, call.sp() + 0x68) = DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x8);
                     word(call, call.sp() + 0x6c) = 0x3f800000;
-                    f[12] = word(call, r[3].uw[0] + 0x4c4);
+                    f[12] = DC_ELEMENT(CMajinBeem, sizes, call.ram, r[3].uw[0] + 0x4c4);
                     r[2].ud[0] = 0x40000000;
                     f[0] = r[2].uw[0];
                     f[13] = bozo::fdiv(call.ctx, f[12], f[0]);
@@ -25764,7 +25764,7 @@ namespace dc::game
                     L1dadf1c:
                         r[19] = r[2];
                         r[2].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0x5b4);
+                        f[12] = DC_ELEMENT(CMajinBeem, alphas, call.ram, r[2].uw[0] + 0x5b4);
                         if (call.callGuest(8, 0x111140, 0x1dadf30)) // fptoui
                             return;
                     L1dadf30:
@@ -25844,19 +25844,19 @@ namespace dc::game
             {
                 goto L1dae570;
             }
-            f[0] = DC_FIELD(CMajinBeem, headX, call.ram, r[18].uw[0]);
+            f[0] = DC_FIELD(CMajinBeem, points[0].x, call.ram, r[18].uw[0]);
             f[12] = bozo::fsub(call.ctx, DC_FIELD(CMajinBeem, targetX, call.ram, r[18].uw[0]), f[0]);
             f[1] = DC_FIELD(CMajinBeem, targetY, call.ram, r[18].uw[0]);
-            f[0] = DC_FIELD(CMajinBeem, headY, call.ram, r[18].uw[0]);
+            f[0] = DC_FIELD(CMajinBeem, points[0].y, call.ram, r[18].uw[0]);
             f[13] = bozo::fsub(call.ctx, f[1], f[0]);
             if (call.callGuest(8, 0x11dd40, 0x1dae398)) // atan2f
                 return;
         L1dae398:
             DC_FIELD(CMajinBeem, angleY, call.ram, r[18].uw[0]) = f[0];
-            f[0] = DC_FIELD(CMajinBeem, headX, call.ram, r[18].uw[0]);
+            f[0] = DC_FIELD(CMajinBeem, points[0].x, call.ram, r[18].uw[0]);
             f[12] = bozo::fsub(call.ctx, DC_FIELD(CMajinBeem, targetX, call.ram, r[18].uw[0]), f[0]);
             f[1] = DC_FIELD(CMajinBeem, targetZ, call.ram, r[18].uw[0]);
-            f[0] = DC_FIELD(CMajinBeem, headZ, call.ram, r[18].uw[0]);
+            f[0] = DC_FIELD(CMajinBeem, points[0].z, call.ram, r[18].uw[0]);
             f[13] = bozo::fsub(call.ctx, f[1], f[0]);
             if (call.callGuest(8, 0x11dd40, 0x1dae3bc)) // atan2f
                 return;
@@ -25886,8 +25886,8 @@ namespace dc::game
                         return;
                 L1dae414:
                     r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x3d4) + 0x1);
-                    word(call, r[3].uw[0] + 0x3d4) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_ELEMENT(CMajinBeem, ages, call.ram, r[3].uw[0] + 0x3d4) + 0x1);
+                    DC_ELEMENT(CMajinBeem, ages, call.ram, r[3].uw[0] + 0x3d4) = r[2].uw[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L1dae42c:
                     r[2].ud[0] = sd(r[17].ud[0]) < 58 ? 1 : 0;
@@ -25921,9 +25921,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x110648, 0x1dae488)) // dptofp
                     return;
             L1dae488:
-                f[1] = DC_FIELD(CMajinBeem, headY, call.ram, r[18].uw[0]);
+                f[1] = DC_FIELD(CMajinBeem, points[0].y, call.ram, r[18].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                DC_FIELD(CMajinBeem, headY, call.ram, r[18].uw[0]) = f[0];
+                DC_FIELD(CMajinBeem, points[0].y, call.ram, r[18].uw[0]) = f[0];
                 f[12] = DC_FIELD(CMajinBeem, angleXZ, call.ram, r[18].uw[0]);
                 if (call.callGuest(8, 0x111240, 0x1dae4a0)) // fptodp
                     return;
@@ -25949,9 +25949,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x110648, 0x1dae4e4)) // dptofp
                     return;
             L1dae4e4:
-                f[1] = DC_FIELD(CMajinBeem, headX, call.ram, r[18].uw[0]);
+                f[1] = DC_FIELD(CMajinBeem, points[0].x, call.ram, r[18].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                DC_FIELD(CMajinBeem, headX, call.ram, r[18].uw[0]) = f[0];
+                DC_FIELD(CMajinBeem, points[0].x, call.ram, r[18].uw[0]) = f[0];
                 f[12] = DC_FIELD(CMajinBeem, angleXZ, call.ram, r[18].uw[0]);
                 if (call.callGuest(8, 0x111240, 0x1dae4fc)) // fptodp
                     return;
@@ -25977,9 +25977,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x110648, 0x1dae540)) // dptofp
                     return;
             L1dae540:
-                f[1] = DC_FIELD(CMajinBeem, headZ, call.ram, r[18].uw[0]);
+                f[1] = DC_FIELD(CMajinBeem, points[0].z, call.ram, r[18].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                DC_FIELD(CMajinBeem, headZ, call.ram, r[18].uw[0]) = f[0];
+                DC_FIELD(CMajinBeem, points[0].z, call.ram, r[18].uw[0]) = f[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L1dae550:
                 r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
@@ -25988,7 +25988,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x1dae3e0))
                     return;
             }
-            r[3].ud[0] = sd(sx(DC_FIELD(CMajinBeem, lastAge, call.ram, r[18].uw[0]))) < 200 ? 1 : 0;
+            r[3].ud[0] = sd(sx(DC_FIELD(CMajinBeem, ages[58], call.ram, r[18].uw[0]))) < 200 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 DC_FIELD(CMajinBeem, active, call.ram, r[18].uw[0]) = 0;

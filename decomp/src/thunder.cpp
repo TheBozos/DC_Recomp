@@ -356,13 +356,13 @@ namespace dc::game
                 r[5].ud[0] = sx(r[3].uw[0] << 2);
                 r[2].ud[0] = 0x1d20000;
                 r[2].ud[0] = sx(0x1d19940u + r[5].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(EdSePlay, seNo, call.ram, r[2].uw[0]));
                 if (r[4].ud[0] == r[2].ud[0])
                 {
                     r[2].ud[0] = 1;
                     r[3].ud[0] = 0x1d20000;
                     r[3].ud[0] = sx(0x1d19950u + r[5].uw[0]);
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(EdSePlay, seen, call.ram, r[3].uw[0]) = r[2].uw[0];
                     goto L1717f8;
                 }
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
@@ -381,14 +381,14 @@ namespace dc::game
                 r[6].ud[0] = sx(r[3].uw[0] << 2);
                 r[2].ud[0] = 0x1d20000;
                 r[5].ud[0] = sx(0x1d19940u + r[6].uw[0]);
-                r[2].ud[0] = sx(word(call, r[5].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(EdSePlay, seNo, call.ram, r[5].uw[0]));
                 if (sd(r[2].ud[0]) < 0)
                 {
-                    word(call, r[5].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(EdSePlay, seNo, call.ram, r[5].uw[0]) = r[4].uw[0];
                     r[3].ud[0] = 1;
                     r[2].ud[0] = 0x1d20000;
                     r[2].ud[0] = sx(0x1d19950u + r[6].uw[0]);
-                    word(call, r[2].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(EdSePlay, seen, call.ram, r[2].uw[0]) = r[3].uw[0];
                     r[2] = {};
                     goto L1717f8;
                 }
@@ -428,10 +428,10 @@ namespace dc::game
             r[6].ud[0] = sx(r[5].uw[0] << 2);
             r[3].ud[0] = 0x1d20000;
             r[3].ud[0] = sx(0x1d19940u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
+            DC_ELEMENT(EdSePlay, seNo, call.ram, r[3].uw[0]) = r[4].uw[0];
             r[3].ud[0] = 0x1d20000;
             r[3].ud[0] = sx(0x1d19950u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_ELEMENT(EdSePlay, seen, call.ram, r[3].uw[0]) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L171840:
             r[3].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
@@ -477,7 +477,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d20000;
             r[3].ud[0] = sx(0x1d19950u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_ELEMENT(EdSePlay, seen, call.ram, r[3].uw[0]) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1718ac:
             r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
@@ -616,13 +616,13 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d20000;
             r[3].ud[0] = sx(0x1d19950u + r[4].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            r[3].ud[0] = sx(DC_ELEMENT(EdSePlay, seen, call.ram, r[3].uw[0]));
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = 0x1d20000;
                 r[3].ud[0] = 0x1d19940;
                 r[17].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(EdSePlay, seNo, call.ram, r[17].uw[0]));
                 if (sd(r[4].ud[0]) >= 0)
                 {
                     r[5] = {};
@@ -630,7 +630,7 @@ namespace dc::game
                         return;
                 L171a98:
                     r[3].ud[0] = sx(0xffffffff);
-                    word(call, r[17].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(EdSePlay, seNo, call.ram, r[17].uw[0]) = r[3].uw[0];
                 }
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -670,7 +670,7 @@ namespace dc::game
             r[2].ud[0] = 0x1d20000;
             r[2].ud[0] = 0x1d19940;
             r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[17].uw[0]));
+            r[4].ud[0] = sx(DC_ELEMENT(EdSePlay, seNo, call.ram, r[17].uw[0]));
             if (sd(r[4].ud[0]) >= 0)
             {
                 r[5] = {};
@@ -678,7 +678,7 @@ namespace dc::game
                     return;
             L171b14:
                 r[2].ud[0] = sx(0xffffffff);
-                word(call, r[17].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(EdSePlay, seNo, call.ram, r[17].uw[0]) = r[2].uw[0];
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L171b20:

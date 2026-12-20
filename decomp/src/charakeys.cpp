@@ -2930,7 +2930,7 @@ namespace dc::game
         L242e18:
             r[1].ud[0] = 0x1ea0000;
             r[4].ud[0] = sx(charaMain(call.ram).keyData);
-            f[1] = bozo::ps2f::fromInt(word(call, r[4].uw[0] + 0xf4));
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, r[4].uw[0] + 0xf4));
             r[3].ud[0] = 0x3f800000;
             f[0] = bozo::fsub(call.ctx, f[1], r[3].uw[0]);
             {
@@ -2986,7 +2986,7 @@ namespace dc::game
         L242ef4:
             r[1].ud[0] = 0x1ea0000;
             r[2].ud[0] = sx(charaMain(call.ram).keyData);
-            f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x30));
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[2].uw[0] + 0x30));
             r[1].ud[0] = 0x1ea0000;
             charaMain(call.ram).motionFrame = f[0];
             r[4].ud[0] = 0x1a6;
@@ -3005,7 +3005,7 @@ namespace dc::game
             btActStatus(call.ram).motion = r[3].uw[0];
             r[1].ud[0] = 0x1ea0000;
             r[4].ud[0] = sx(charaMain(call.ram).keyData);
-            f[1] = bozo::ps2f::fromInt(word(call, r[4].uw[0] + 0x34));
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, r[4].uw[0] + 0x34));
             r[3].ud[0] = 0x3f800000;
             f[0] = bozo::fsub(call.ctx, f[1], r[3].uw[0]);
             {
@@ -3053,7 +3053,7 @@ namespace dc::game
             w.dunBattleTold = 1;
             r[1].ud[0] = 0x1ea0000;
             r[3].ud[0] = sx(charaMain(call.ram).keyData);
-            f[0] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x110));
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, startFrame, call.ram, r[3].uw[0] + 0x110));
             r[1].ud[0] = 0x1ea0000;
             charaMain(call.ram).motionFrame = f[0];
         }

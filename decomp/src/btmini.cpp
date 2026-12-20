@@ -3672,18 +3672,18 @@ namespace dc::game
             r[18].ud[0] = sx(((r[5].uw[0] << 2) + r[5].uw[0]) << 2);
             r[3].ud[0] = 0x280000;
             r[20].ud[0] = sx(0x27d0a8u + r[18].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0]))) & 0x4;
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(UseItemData, kind, call.ram, r[20].uw[0]))) & 0x4;
             if (r[3].ud[0] != 0)
             {
                 r[16] = {};
                 r[3].ud[0] = 0x280000;
                 r[19].ud[0] = sx(0x27d0a4u + r[18].uw[0]);
-                r[3].ud[0] = sx(word(call, r[19].uw[0])) & 0x40;
+                r[3].ud[0] = sx(DC_MEMBER(UseItemData, effects, call.ram, r[19].uw[0])) & 0x40;
                 if (r[3].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x280000;
                     r[2].ud[0] = sx(0x27d0aau + r[18].uw[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(UseItemData, amounts[0], call.ram, r[2].uw[0])));
                     r[2].ud[0] = 0x42c80000;
                     f[12] = r[2].uw[0];
                     r[5] = r[17];
@@ -3692,12 +3692,12 @@ namespace dc::game
                 L1d57d0:
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 }
-                r[3].ud[0] = sx(word(call, r[19].uw[0])) & 0x80;
+                r[3].ud[0] = sx(DC_MEMBER(UseItemData, effects, call.ram, r[19].uw[0])) & 0x80;
                 if (r[3].ud[0] != 0)
                 {
                     r[2].ud[0] = 0x280000;
                     r[3].ud[0] = sx(0x27d0aau + r[18].uw[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[16].uw[0] << 1) + r[3].uw[0])));
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(UseItemData, amounts, call.ram, (r[16].uw[0] << 1) + r[3].uw[0])));
                     r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[21].uw[0])));
                     r[2].ud[0] = 0x40a00000;
                     f[12] = r[2].uw[0];
@@ -3707,12 +3707,12 @@ namespace dc::game
                 }
             }
         L1d5814:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0]))) & 0x1;
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(UseItemData, kind, call.ram, r[20].uw[0]))) & 0x1;
             if (r[3].ud[0] != 0)
             {
                 r[3].ud[0] = 0x280000;
                 r[16].ud[0] = sx(0x27d0a4u + r[18].uw[0]);
-                r[3].ud[0] = sx(word(call, r[16].uw[0])) & 0x1000;
+                r[3].ud[0] = sx(DC_MEMBER(UseItemData, effects, call.ram, r[16].uw[0])) & 0x1000;
                 if (r[3].ud[0] != 0)
                 {
                     r[4].ud[0] = 8;
@@ -3726,7 +3726,7 @@ namespace dc::game
                         return;
                 }
             L1d5860:
-                r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(UseItemData, effects, call.ram, r[16].uw[0]));
                 r[3].ud[0] = 0x20000;
                 r[3].ud[0] = r[4].ud[0] & r[3].ud[0];
                 if (r[3].ud[0] != 0)
@@ -3739,7 +3739,7 @@ namespace dc::game
                         DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0]) = 0;
                     }
                 }
-                r[3].ud[0] = sx(word(call, r[16].uw[0])) & 0x8000;
+                r[3].ud[0] = sx(DC_MEMBER(UseItemData, effects, call.ram, r[16].uw[0])) & 0x8000;
                 if (r[3].ud[0] != 0)
                 {
                     r[3].ud[0] = sx((r[17].uw[0] << 2) + world().dunStatus);
@@ -3750,7 +3750,7 @@ namespace dc::game
                         DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0]) = 0;
                     }
                 }
-                r[4].ud[0] = sx(word(call, r[16].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(UseItemData, effects, call.ram, r[16].uw[0]));
                 r[3].ud[0] = 0x30000;
                 r[3].ud[0] = r[4].ud[0] & (r[3].ud[0] | 0xc000);
                 if (r[3].ud[0] != 0)

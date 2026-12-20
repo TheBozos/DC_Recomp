@@ -611,7 +611,7 @@ namespace dc::game
             r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, last, call.ram, r[2].uw[0] + 0xc0));
             if (r[2].ud[0] != 0)
             {
-                word(call, r[2].uw[0] + 0x54) = r[17].uw[0];
+                DC_FIELD(CTexAnimeData, next, call.ram, r[2].uw[0]) = r[17].uw[0];
             }
             DC_ELEMENT(CTextureAnime, last, call.ram, r[3].uw[0]) = r[17].uw[0];
             word(call, r[17].uw[0] + 0x54) = 0;
@@ -790,7 +790,7 @@ namespace dc::game
                 r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, current, call.ram, r[3].uw[0] + 0x120));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[2].uw[0])));
                     if (sd(r[2].ud[0]) >= 0)
                     {
                         r[4] = r[21];
@@ -823,48 +823,48 @@ namespace dc::game
                 r[19].ud[0] = sx(DC_ELEMENT(CTextureAnime, current, call.ram, r[3].uw[0] + 0x120));
                 if (r[19].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x8)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcGroup, call.ram, r[19].uw[0])));
                     if (r[2].ud[0] == r[23].ud[0])
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x20)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstGroup, call.ram, r[19].uw[0])));
                         if (r[2].ud[0] == r[23].ud[0])
                         {
                         L1672a4:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[19].uw[0])));
                             if (r[2].ud[0] == 0)
                             {
-                                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3a)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
+                                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
+                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
                                 word(call, call.sp() + 0x90) = r[2].uw[0];
                                 word(call, call.sp() + 0x94) = r[3].uw[0];
                                 word(call, call.sp() + 0x98) = r[4].uw[0];
                                 word(call, call.sp() + 0x9c) = r[5].uw[0];
                                 r[4].ud[0] = sx(r[19].uw[0] + 0x10);
                                 r[6].ud[0] = sx(r[19].uw[0] + 0x28);
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x40)));
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x42)));
+                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
+                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
                                 r[5].ud[0] = sx(call.sp() + 0x90);
                                 r[9] = {};
                                 if (call.callGuest(8, 0x12f210, 0x1672f0)) // MGMoveImage
                                     return;
                             L1672f0:
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xa)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcWidth, call.ram, r[19].uw[0])));
                                 if (r[3].ud[0] == r[2].ud[0])
                                 {
-                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xc)));
+                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcHeight, call.ram, r[19].uw[0])));
                                     if (r[3].ud[0] == r[2].ud[0])
                                     {
-                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0xe)));
+                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcKind, call.ram, r[19].uw[0])));
                                         r[2].ud[0] = 1;
                                         if (r[3].ud[0] == r[2].ud[0])
                                         {
                                             r[2].ud[0] = half(call, call.sp() + 0xf0);
                                             r[5].ud[0] = sx(0xffffc000);
-                                            r[2].ud[0] = (r[2].ud[0] & r[5].ud[0]) | (((dword(call, r[19].uw[0] + 0x10) << 13) >> 50) & 0x3fff);
+                                            r[2].ud[0] = (r[2].ud[0] & r[5].ud[0]) | (((DC_FIELD(CTexAnimeData, srcTex0, call.ram, r[19].uw[0]) << 13) >> 50) & 0x3fff);
                                             half(call, call.sp() + 0xf0) = static_cast<uint16_t>(r[2].uw[0]);
                                             r[2].ud[0] = 0 + 0x1;
                                             r[4].ud[0] = r[2].ud[0] << 14;
@@ -879,7 +879,7 @@ namespace dc::game
                                             r[6].ud[0] = (r[6].ud[0] & r[2].ud[0]) | r[7].ud[0];
                                             half(call, call.sp() + 0xf2) = static_cast<uint16_t>(r[6].uw[0]);
                                             r[7].ud[0] = half(call, call.sp() + 0xf8);
-                                            r[5].ud[0] = (r[7].ud[0] & r[5].ud[0]) | (((dword(call, r[19].uw[0] + 0x28) << 13) >> 50) & 0x3fff);
+                                            r[5].ud[0] = (r[7].ud[0] & r[5].ud[0]) | (((DC_FIELD(CTexAnimeData, dstTex0, call.ram, r[19].uw[0]) << 13) >> 50) & 0x3fff);
                                             half(call, call.sp() + 0xf8) = static_cast<uint16_t>(r[5].uw[0]);
                                             dword(call, call.sp() + 0xf8) = (dword(call, call.sp() + 0xf8) & r[3].ud[0]) | r[4].ud[0];
                                             r[3].ud[0] = byte(call, r[19].uw[0] + 0x2e);
@@ -906,30 +906,30 @@ namespace dc::game
                                 }
                             }
                         L167414:
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[19].uw[0])));
                             r[2].ud[0] = 1;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
-                                f[12] = word(call, r[19].uw[0] + 0x4c);
+                                f[12] = DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]);
                                 if (call.callGuest(8, 0x1110b0, 0x167430)) // fptosi
                                     return;
                             L167430:
                                 r[16] = r[2];
-                                f[12] = word(call, r[19].uw[0] + 0x50);
+                                f[12] = DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]);
                                 if (call.callGuest(8, 0x1110b0, 0x167440)) // fptosi
                                     return;
                             L167440:
                                 r[17] = r[2];
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
                                 r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3a)));
+                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
                                 r[11].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
                                 r[10].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
                                 r[9].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x40)));
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x42)));
+                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
+                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
                                 if (sd(r[10].ud[0]) > 0)
                                 {
                                     if (sd(r[9].ud[0]) > 0)
@@ -947,14 +947,14 @@ namespace dc::game
                                     }
                                 }
                             L1674a4:
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
                                 r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-                                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3a)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
+                                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
                                 r[10].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x40)));
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x42)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
+                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
+                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
                                 r[2].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
                                 r[8].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
                                 if (sd(r[10].ud[0]) > 0)
@@ -974,16 +974,16 @@ namespace dc::game
                                     }
                                 }
                             L167504:
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3a)));
+                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
                                 r[11].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
                                 r[9].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x40)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
                                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                                 r[7].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x42)));
+                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
                                 if (sd(r[16].ud[0]) > 0)
                                 {
                                     if (sd(r[9].ud[0]) > 0)
@@ -1001,12 +1001,12 @@ namespace dc::game
                                     }
                                 }
                             L167564:
-                                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x38)));
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3a)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
+                                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
+                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
                                 r[7].ud[0] = sx((r[9].uw[0] + r[2].uw[0]) - r[16].uw[0]);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x42)));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
                                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                                 r[8].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
                                 if (sd(r[16].ud[0]) > 0)
@@ -1027,14 +1027,14 @@ namespace dc::game
                                 }
                             }
                         L1675c0:
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[19].uw[0])));
                             r[2].ud[0] = 1;
                             if (r[3].ud[0] == r[2].ud[0])
                             {
                                 r[2].ud[0] = sx(world().texAnimeStopped);
                                 if (r[2].ud[0] == 0)
                                 {
-                                    f[1] = word(call, r[19].uw[0] + 0x44);
+                                    f[1] = DC_FIELD(CTexAnimeData, scrollU, call.ram, r[19].uw[0]);
                                     f[0] = 0;
                                     {
                                         const bool c = bozo::ps2f::eq(f[0], f[1]);
@@ -1042,9 +1042,9 @@ namespace dc::game
                                         if (c)
                                             goto L167660;
                                     }
-                                    f[1] = bozo::fadd(call.ctx, word(call, r[19].uw[0] + 0x4c), f[1]);
-                                    word(call, r[19].uw[0] + 0x4c) = f[1];
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
+                                    f[1] = bozo::fadd(call.ctx, DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]), f[1]);
+                                    DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]) = f[1];
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
                                     f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
                                     {
                                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1053,9 +1053,9 @@ namespace dc::game
                                             goto L16762c;
                                     }
                                     f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                                    word(call, r[19].uw[0] + 0x4c) = f[0];
+                                    DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]) = f[0];
                                 L16762c:
-                                    f[1] = word(call, r[19].uw[0] + 0x4c);
+                                    f[1] = DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]);
                                     f[0] = 0;
                                     {
                                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1063,11 +1063,11 @@ namespace dc::game
                                         if (!c)
                                             goto L167660;
                                     }
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3c)));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
                                     f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[1]);
-                                    word(call, r[19].uw[0] + 0x4c) = f[0];
+                                    DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]) = f[0];
                                 L167660:
-                                    f[1] = word(call, r[19].uw[0] + 0x48);
+                                    f[1] = DC_FIELD(CTexAnimeData, scrollV, call.ram, r[19].uw[0]);
                                     f[0] = 0;
                                     {
                                         const bool c = bozo::ps2f::eq(f[0], f[1]);
@@ -1075,9 +1075,9 @@ namespace dc::game
                                         if (c)
                                             goto L1676e4;
                                     }
-                                    f[1] = bozo::fadd(call.ctx, word(call, r[19].uw[0] + 0x50), f[1]);
-                                    word(call, r[19].uw[0] + 0x50) = f[1];
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
+                                    f[1] = bozo::fadd(call.ctx, DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]), f[1]);
+                                    DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]) = f[1];
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
                                     f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
                                     {
                                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1086,9 +1086,9 @@ namespace dc::game
                                             goto L1676b0;
                                     }
                                     f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                                    word(call, r[19].uw[0] + 0x50) = f[0];
+                                    DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]) = f[0];
                                 L1676b0:
-                                    f[1] = word(call, r[19].uw[0] + 0x50);
+                                    f[1] = DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]);
                                     f[0] = 0;
                                     {
                                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1096,16 +1096,16 @@ namespace dc::game
                                         if (!c)
                                             goto L1676e4;
                                     }
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x3e)));
+                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
                                     f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[1]);
-                                    word(call, r[19].uw[0] + 0x50) = f[0];
+                                    DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]) = f[0];
                                 }
                             }
                         L1676e4:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, duration, call.ram, r[19].uw[0])));
                             if (r[2].ud[0] == 0)
                             {
-                                r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x54));
+                                r[2].ud[0] = sx(DC_FIELD(CTexAnimeData, next, call.ram, r[19].uw[0]));
                                 if (r[2].ud[0] != 0)
                                 {
                                     r[19] = r[2];
@@ -1121,7 +1121,7 @@ namespace dc::game
                                 r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x180) + 0x1);
                                 word(call, r[3].uw[0] + 0x180) = r[2].uw[0];
                             }
-                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, duration, call.ram, r[19].uw[0])));
                             if (sd(r[6].ud[0]) < 0)
                             {
                                 r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);

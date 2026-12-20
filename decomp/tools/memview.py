@@ -244,11 +244,23 @@ ALIAS = {'CRect<i>': 'IntRect', 'CBox3<f>': 'Box3', 'MENU_ITEMDATA': 'WeaponHave
 BUILTIN = {'v': 0, 'i': 1, 's': 1, 'c': 1, 'l': 1, 'x': 1, 'b': 1, 'w': 1, 'f': 'fp', 'd': None, 'r': None, 'e': None}
 
 
+_SIZES = {}
+
+
+def _sizes():
+    """Each view's size (records.h's layouts, read once)."""
+    if not _SIZES:
+        _SIZES.update({t: v[0] for t, v in layouts().items()})
+    return _SIZES
+
+
 def params(mangled):
     """[(register, class)] of a routine's pointer and reference arguments to classes, from its mangled name (gcc 2's:
     `SetParent__6CFrameFP6CFrame`); a method's `this` is r4, the arguments follow in r5.. (a float goes to an FP
-    register and takes none). None when the name holds what this doesn't read (a qualified name, a repeat, a function
-    pointer, a double or a struct by value: the registers after it unknown)."""
+    register and takes none; a pointer to an array, `PA4_f`, one; a struct by value one, its address when over 8
+    bytes). At what this doesn't read (a repeat, a function pointer, a double) the registers
+    after it are unknown: the arguments before it are kept.
+    None when the name isn't a routine's with its arguments (no `F`)."""
     m = re.match(r'(\w+?)__(C?)(\d*)', mangled)
     if not m:
         return None
@@ -269,13 +281,34 @@ def params(mangled):
             while i < len(s) and s[i] in 'CUSV':
                 i += 1
         if i >= len(s):
-            return None
+            break
+        am = re.match(r'A\d+_', s[i:])
+        if am:
+            if not ptr:
+                break
+            i += am.end()  # a pointer to an array: one register, whatever the element
+            reg += 1
+            if i < len(s) and s[i].isdigit():
+                n = re.match(r'\d+', s[i:]).group(0)
+                i += len(n) + int(n)
+            elif i < len(s) and s[i] in BUILTIN:
+                i += 1
+            else:
+                break
+            continue
         if s[i].isdigit():
             n = re.match(r'\d+', s[i:]).group(0)
             name = s[i + len(n):i + len(n) + int(n)]
             i += len(n) + int(n)
             if not ptr:
-                return None  # a struct by value
+                # a struct by value: the EE passes one over 8 bytes by reference (its copy's address), one of 8 or
+                # less in the register itself (DrawMenuNumber's RECT through r8; MGBeginDrawShadow's sceGsTex0 in r4)
+                # (an enum, or a struct of no known size, is still one register: its address or its value)
+                size = _sizes().get(ALIAS.get(name, name))
+                if size is not None and size > 8:
+                    out.append((reg, name))
+                reg += 1
+                continue
             if (name.isidentifier() or name in ALIAS) and depth < 2:  # (a template's instance by its alias: `CRect<i>`)
                 out.append((reg, name))
             reg += 1
@@ -283,14 +316,14 @@ def params(mangled):
             kind = BUILTIN[s[i]]
             i += 1
             if kind is None and not ptr:
-                return None
+                break
             if ptr or kind == 1:
                 reg += 1
             elif kind == 0 and (out or reg > 5 or i < len(s)):
-                return None
+                break
         else:
-            return None
-    return out if reg <= 12 else [(r, c) for r, c in out if r < 12]
+            break
+    return [(r, c) for r, c in out if r < 12]
 
 
 def draft(out, ptrs=(), args=False):

@@ -4785,7 +4785,7 @@ namespace dc::game
         if (call.callGuest(8, 0x110648, 0x14c788)) // dptofp
             return;
     L14c788:
-        word(call, r[18].uw[0]) = f[0];
+        DC_FIELD(FVector, x, call.ram, r[18].uw[0]) = f[0];
         f[12] = f[25];
         if (call.callGuest(8, 0x111240, 0x14c798)) // fptodp
             return;
@@ -4842,7 +4842,7 @@ namespace dc::game
         if (call.callGuest(8, 0x110648, 0x14c83c)) // dptofp
             return;
     L14c83c:
-        word(call, r[18].uw[0] + 0x4) = f[0];
+        DC_FIELD(FVector, y, call.ram, r[18].uw[0]) = f[0];
         f[25] = word(call, call.sp() + 0x14);
         f[24] = word(call, call.sp() + 0x10);
         f[23] = word(call, call.sp() + 0xc);

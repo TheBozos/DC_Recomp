@@ -8410,10 +8410,10 @@ namespace dc::game
         r[22] = r[9];
         r[23] = r[10];
         r[2].ud[0] = sx(call.sp() + 0xa0);
-        f[3] = word(call, r[4].uw[0]);
-        f[2] = word(call, r[4].uw[0] + 0x4);
-        f[1] = word(call, r[4].uw[0] + 0x8);
-        f[0] = word(call, r[4].uw[0] + 0xc);
+        f[3] = DC_FIELD(ScreenRect, x, call.ram, r[4].uw[0]);
+        f[2] = DC_FIELD(ScreenRect, y, call.ram, r[4].uw[0]);
+        f[1] = DC_FIELD(ScreenRect, width, call.ram, r[4].uw[0]);
+        f[0] = DC_FIELD(ScreenRect, height, call.ram, r[4].uw[0]);
         word(call, r[2].uw[0]) = f[3];
         word(call, r[2].uw[0] + 0x4) = f[2];
         word(call, r[2].uw[0] + 0x8) = f[1];

@@ -411,9 +411,9 @@ namespace dc::game
         if (r[7].ud[0] != r[3].ud[0])
         {
             r[6].ud[0] = sx((r[7].uw[0] << 4) + r[4].uw[0]);
-            word(call, r[6].uw[0] + 0x10) = word(call, r[5].uw[0]);
-            word(call, r[6].uw[0] + 0x14) = word(call, r[5].uw[0] + 0x4);
-            word(call, r[6].uw[0] + 0x18) = word(call, r[5].uw[0] + 0x8);
+            word(call, r[6].uw[0] + 0x10) = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+            word(call, r[6].uw[0] + 0x14) = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+            word(call, r[6].uw[0] + 0x18) = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
             word(call, r[6].uw[0] + 0x1c) = 0x3f800000;
             f[0] = gpWord(call, -0x7f84);
             r[4].ud[0] = sx((r[7].uw[0] << 2) + r[4].uw[0]);

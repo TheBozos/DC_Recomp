@@ -2,6 +2,7 @@
 // cycle's frame and whether it has started left guest RAM for the native world (world.h: menuWaku...); this
 // routine is their only reader and writer.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -427,14 +428,14 @@ namespace dc::game
         call.open(0x30, saves);
         r[2] = r[7];
         r[7].ud[0] = sx(call.sp() + 0x20);
-        f[3] = word(call, r[8].uw[0]);
-        f[2] = word(call, r[8].uw[0] + 0x4);
-        f[1] = word(call, r[8].uw[0] + 0x8);
-        f[0] = word(call, r[8].uw[0] + 0xc);
-        word(call, r[7].uw[0]) = f[3];
-        word(call, r[7].uw[0] + 0x4) = f[2];
-        word(call, r[7].uw[0] + 0x8) = f[1];
-        word(call, r[7].uw[0] + 0xc) = f[0];
+        f[3] = DC_FIELD(ScreenRect, x, call.ram, r[8].uw[0]);
+        f[2] = DC_FIELD(ScreenRect, y, call.ram, r[8].uw[0]);
+        f[1] = DC_FIELD(ScreenRect, width, call.ram, r[8].uw[0]);
+        f[0] = DC_FIELD(ScreenRect, height, call.ram, r[8].uw[0]);
+        DC_FIELD(ScreenRect, x, call.ram, r[7].uw[0]) = f[3];
+        DC_FIELD(ScreenRect, y, call.ram, r[7].uw[0]) = f[2];
+        DC_FIELD(ScreenRect, width, call.ram, r[7].uw[0]) = f[1];
+        DC_FIELD(ScreenRect, height, call.ram, r[7].uw[0]) = f[0];
         dword(call, call.sp()) = r[10].ud[0];
         r[8] = r[2];
         r[10] = {};
@@ -472,10 +473,10 @@ namespace dc::game
         r[23] = r[10];
         r[30] = r[11];
         r[2].ud[0] = sx(call.sp() + 0xb0);
-        f[3] = word(call, r[7].uw[0]);
-        f[2] = word(call, r[7].uw[0] + 0x4);
-        f[1] = word(call, r[7].uw[0] + 0x8);
-        f[0] = word(call, r[7].uw[0] + 0xc);
+        f[3] = DC_FIELD(ScreenRect, x, call.ram, r[7].uw[0]);
+        f[2] = DC_FIELD(ScreenRect, y, call.ram, r[7].uw[0]);
+        f[1] = DC_FIELD(ScreenRect, width, call.ram, r[7].uw[0]);
+        f[0] = DC_FIELD(ScreenRect, height, call.ram, r[7].uw[0]);
         word(call, r[2].uw[0]) = f[3];
         word(call, r[2].uw[0] + 0x4) = f[2];
         word(call, r[2].uw[0] + 0x8) = f[1];

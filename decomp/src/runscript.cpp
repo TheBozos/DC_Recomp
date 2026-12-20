@@ -584,7 +584,7 @@ namespace dc::game
             r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = 0x29f7a0;
-            r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+            r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[6].uw[0]));
             if (call.callGuest(8, 0x101bb8, 0x23d788)) // fprintf
                 return;
         L23d788:

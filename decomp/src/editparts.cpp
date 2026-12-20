@@ -1058,7 +1058,7 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(CEditGround, areas[0], call.ram, r[4].uw[0]));
         if (r[3].ud[0] != 0)
         {
-            r[4].ud[0] = sx(word(call, r[16].uw[0]));
+            r[4].ud[0] = sx(DC_FIELD(MapPartsRow, parts[0], call.ram, r[16].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 if (call.callGuest(8, 0x19a8b0, 0x1a6a0c)) // CMapParts::GetRotY
@@ -1072,7 +1072,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[0], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x480) = 0xau;
@@ -1095,7 +1095,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[1], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x200));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x200));
             if (r[3].ud[0] != 0)
             {
                 r[5].ud[0] = 2;
@@ -1118,7 +1118,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[2], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x3c) = 0;
@@ -1127,7 +1127,7 @@ namespace dc::game
                 word(call, call.sp() + 0x30) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x30);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0xc00));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xc00));
                 r[7].ud[0] = 2;
                 if (call.callGuest(8, 0x1a62c0, 0x1a6b14)) // CEditGround::GetRectParts
                     return;
@@ -1147,7 +1147,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[3], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x400));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x400));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x4c) = 0;
@@ -1156,7 +1156,7 @@ namespace dc::game
                 word(call, call.sp() + 0x40) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x40);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x600));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x600));
                 r[7].ud[0] = 4;
                 if (call.callGuest(8, 0x1a62c0, 0x1a6b7c)) // CEditGround::GetRectParts
                     return;
@@ -1176,7 +1176,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[4], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x500));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x500));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x5c) = 0;
@@ -1185,7 +1185,7 @@ namespace dc::game
                 word(call, call.sp() + 0x50) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x50);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                 r[7].ud[0] = 2;
                 r[8].ud[0] = 4;
                 if (call.callGuest(8, 0x1a6750, 0x1a6be8)) // CEditGround::GetRectDirParts
@@ -1215,7 +1215,7 @@ namespace dc::game
                     }
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x600));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x600));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x6c) = 0;
@@ -1224,7 +1224,7 @@ namespace dc::game
                 word(call, call.sp() + 0x60) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x60);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
                 r[7].ud[0] = 4;
                 if (call.callGuest(8, 0x1a62c0, 0x1a6c6c)) // CEditGround::GetRectParts
                     return;
@@ -1244,7 +1244,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[6], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x700));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x700));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x47c) = 0;
@@ -1253,7 +1253,7 @@ namespace dc::game
                 word(call, call.sp() + 0x470) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x470);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x700));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x700));
                 r[7].ud[0] = 4;
                 if (call.callGuest(8, 0x1a62c0, 0x1a6cd4)) // CEditGround::GetRectParts
                     return;
@@ -1908,7 +1908,7 @@ namespace dc::game
         r[16] = r[4];
         if (r[5].ud[0] == 0)
             goto L183034;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapPartsInfo, names, call.ram, r[5].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapPartsInfo, names[0].first, call.ram, r[5].uw[0])));
         if (r[3].ud[0] == 0)
         {
         L183034:
@@ -7199,7 +7199,7 @@ namespace dc::game
                 r[3].ud[0] = sx(DC_MEMBER(CEditGround, partsInfo, call.ram, r[1].uw[0] + 0x5030));
                 DC_FIELD(EditPartsInfo, requests[16], call.ram, r[3].uw[0]) = r[4].uw[0];
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(MapPartsRow, parts[0], call.ram, r[16].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x8b0) = 0;
@@ -7241,7 +7241,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[0], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x44c) = 0;
@@ -7250,12 +7250,12 @@ namespace dc::game
                 word(call, call.sp() + 0x440) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x440);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
                 r[7].ud[0] = 1;
                 if (call.callGuest(8, 0x1a62c0, 0x1a6f5c)) // CEditGround::GetRectParts
                     return;
             L1a6f5c:
-                r[2].ud[0] = sx((word(call, word(call, r[16].uw[0] + 0x100) + 0xf4) << 2) + r[17].uw[0]);
+                r[2].ud[0] = sx((word(call, DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100) + 0xf4) << 2) + r[17].uw[0]);
                 r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
                 r[5].ud[0] = sx(call.sp() + 0x440);
                 r[6].ud[0] = sx(call.sp() + 0x40);
@@ -7296,7 +7296,7 @@ namespace dc::game
                 }
             }
         L1a7004:
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x200));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x200));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x45c) = 0;
@@ -7305,13 +7305,13 @@ namespace dc::game
                 word(call, call.sp() + 0x450) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x450);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x200));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x200));
                 r[7].ud[0] = 3;
                 if (call.callGuest(8, 0x1a62c0, 0x1a7038)) // CEditGround::GetRectParts
                     return;
             L1a7038:
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x200));
-                r[18].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x200));
+                r[18].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                 r[4] = r[17];
                 r[5].ud[0] = 0xb;
                 r[6] = r[18];
@@ -7355,7 +7355,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[2], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x46c) = 0;
@@ -7364,13 +7364,13 @@ namespace dc::game
                 word(call, call.sp() + 0x460) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x460);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
                 r[7].ud[0] = 4;
                 if (call.callGuest(8, 0x1a62c0, 0x1a7110)) // CEditGround::GetRectParts
                     return;
             L1a7110:
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
-                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
+                r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                 r[4] = r[17];
                 r[5].ud[0] = 0xe;
                 r[7].ud[0] = sx(call.sp() + 0x460);
@@ -7385,7 +7385,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[3], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x400));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x400));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x8d0) = 0;
@@ -7408,7 +7408,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[4], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x500));
+            r[4].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x500));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x470);
@@ -7430,10 +7430,10 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[5], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x600));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x600));
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
                 if (r[3].ud[0] != 0)
                 {
                     word(call, call.sp() + 0x48c) = 0;
@@ -7442,15 +7442,15 @@ namespace dc::game
                     word(call, call.sp() + 0x480) = 0;
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x480);
-                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+                    r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
                     r[7].ud[0] = 3;
                     if (call.callGuest(8, 0x1a62c0, 0x1a7230)) // CEditGround::GetRectParts
                         return;
                 L1a7230:
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+                    r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
                     r[4] = r[17];
                     r[5].ud[0] = 6;
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                    r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                     r[7].ud[0] = sx(call.sp() + 0x480);
                     if (call.callGuest(8, 0x1a61e0, 0x1a724c)) // CEditGround::CheckPartsRect
                         return;
@@ -7464,7 +7464,7 @@ namespace dc::game
                     }
                 }
             }
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x700));
+            r[4].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x700));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x490);
@@ -7486,7 +7486,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[7], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xe00));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xe00));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x8ac) = 0;
@@ -7495,12 +7495,12 @@ namespace dc::game
                 word(call, call.sp() + 0x8a0) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x8a0);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0xe00));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xe00));
                 r[7].ud[0] = 1;
                 if (call.callGuest(8, 0x1a62c0, 0x1a72e8)) // CEditGround::GetRectParts
                     return;
             L1a72e8:
-                r[2].ud[0] = sx((word(call, word(call, r[16].uw[0] + 0xe00) + 0xf4) << 2) + r[17].uw[0]);
+                r[2].ud[0] = sx((word(call, DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xe00) + 0xf4) << 2) + r[17].uw[0]);
                 r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
                 r[5].ud[0] = sx(call.sp() + 0x8a0);
                 r[6].ud[0] = sx(call.sp() + 0x4a0);
@@ -7614,7 +7614,7 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[16].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(MapPartsRow, parts[0], call.ram, r[16].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x90) = 0;
@@ -7655,10 +7655,10 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[0], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xa00));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xa00));
                 if (r[3].ud[0] != 0)
                 {
                     word(call, call.sp() + 0x3c) = 0;
@@ -7667,15 +7667,15 @@ namespace dc::game
                     word(call, call.sp() + 0x30) = 0;
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x30);
-                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0xa00));
+                    r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xa00));
                     r[7].ud[0] = 3;
                     if (call.callGuest(8, 0x1a62c0, 0x1a7524)) // CEditGround::GetRectParts
                         return;
                 L1a7524:
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xa00));
+                    r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xa00));
                     r[4] = r[17];
                     r[5].ud[0] = 1;
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                    r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                     r[7].ud[0] = sx(call.sp() + 0x30);
                     if (call.callGuest(8, 0x1a61e0, 0x1a7540)) // CEditGround::CheckPartsRect
                         return;
@@ -7689,10 +7689,10 @@ namespace dc::game
                     }
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x200));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x200));
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                 if (r[3].ud[0] != 0)
                 {
                     word(call, call.sp() + 0x4c) = 0;
@@ -7701,15 +7701,15 @@ namespace dc::game
                     word(call, call.sp() + 0x40) = 0;
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x40);
-                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                    r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                     r[7].ud[0] = 2;
                     if (call.callGuest(8, 0x1a62c0, 0x1a759c)) // CEditGround::GetRectParts
                         return;
                 L1a759c:
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                    r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                     r[4] = r[17];
                     r[5].ud[0] = 2;
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                    r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                     r[7].ud[0] = sx(call.sp() + 0x40);
                     if (call.callGuest(8, 0x1a61e0, 0x1a75b8)) // CEditGround::CheckPartsRect
                         return;
@@ -7723,10 +7723,10 @@ namespace dc::game
                     }
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x300));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x300));
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
                 if (r[3].ud[0] != 0)
                 {
                     word(call, call.sp() + 0x5c) = 0;
@@ -7735,15 +7735,15 @@ namespace dc::game
                     word(call, call.sp() + 0x50) = 0;
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x50);
-                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+                    r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
                     r[7].ud[0] = 2;
                     if (call.callGuest(8, 0x1a62c0, 0x1a7614)) // CEditGround::GetRectParts
                         return;
                 L1a7614:
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x100));
+                    r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x100));
                     r[4] = r[17];
                     r[5].ud[0] = 3;
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                    r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                     r[7].ud[0] = sx(call.sp() + 0x50);
                     if (call.callGuest(8, 0x1a61e0, 0x1a7630)) // CEditGround::CheckPartsRect
                         return;
@@ -7757,10 +7757,10 @@ namespace dc::game
                     }
                 }
             }
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x400));
+            r[4].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x400));
             if (r[4].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x900));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x900));
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
@@ -7780,7 +7780,7 @@ namespace dc::game
                 }
             }
         L1a76a4:
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x500));
+            r[4].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x500));
             if (r[4].ud[0] != 0)
             {
                 if (call.callGuest(8, 0x19a8b0, 0x1a76b8)) // CMapParts::GetRotY
@@ -7794,10 +7794,10 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[5], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x600));
+            r[4].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x600));
             if (r[4].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xb00));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xb00));
                 if (r[3].ud[0] != 0)
                 {
                     if (call.callGuest(8, 0x19a8b0, 0x1a76f4)) // CMapParts::GetRotY
@@ -7812,15 +7812,15 @@ namespace dc::game
                         word(call, call.sp() + 0x60) = 0;
                         r[4] = r[17];
                         r[5].ud[0] = sx(call.sp() + 0x60);
-                        r[6].ud[0] = sx(word(call, r[16].uw[0] + 0xb00));
+                        r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xb00));
                         r[7].ud[0] = 3;
                         if (call.callGuest(8, 0x1a62c0, 0x1a7728)) // CEditGround::GetRectParts
                             return;
                     L1a7728:
-                        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xb00));
+                        r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0xb00));
                         r[4] = r[17];
                         r[5].ud[0] = 6;
-                        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                        r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                         r[7].ud[0] = sx(call.sp() + 0x60);
                         if (call.callGuest(8, 0x1a61e0, 0x1a7744)) // CEditGround::CheckPartsRect
                             return;
@@ -7835,10 +7835,10 @@ namespace dc::game
                     }
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x700));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x700));
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0xf4));
+                r[3].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[3].uw[0]));
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = 1;
@@ -7847,7 +7847,7 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[7], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
             if (r[3].ud[0] != 0)
             {
                 word(call, call.sp() + 0x7c) = 0;
@@ -7856,16 +7856,16 @@ namespace dc::game
                 word(call, call.sp() + 0x70) = 0;
                 r[4] = r[17];
                 r[5].ud[0] = sx(call.sp() + 0x70);
-                r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                 r[7] = {};
                 r[8].ud[0] = 3;
                 if (call.callGuest(8, 0x1a6410, 0x1a77c4)) // CEditGround::GetRectParts
                     return;
             L1a77c4:
-                r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                 r[4] = r[17];
                 r[5].ud[0] = 0xd;
-                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                 r[7].ud[0] = sx(call.sp() + 0x70);
                 if (call.callGuest(8, 0x1a61e0, 0x1a77e0)) // CEditGround::CheckPartsRect
                     return;
@@ -7878,10 +7878,10 @@ namespace dc::game
                     DC_FIELD(EditPartsInfo, requests[8], call.ram, r[3].uw[0]) = r[4].uw[0];
                 }
             }
-            r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x900));
+            r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x900));
             if (r[3].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                r[3].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                 if (r[3].ud[0] != 0)
                 {
                     word(call, call.sp() + 0x8c) = 0;
@@ -7890,15 +7890,15 @@ namespace dc::game
                     word(call, call.sp() + 0x80) = 0;
                     r[4] = r[17];
                     r[5].ud[0] = sx(call.sp() + 0x80);
-                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                    r[6].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                     r[7].ud[0] = 1;
                     if (call.callGuest(8, 0x1a62c0, 0x1a783c)) // CEditGround::GetRectParts
                         return;
                 L1a783c:
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x800));
+                    r[2].ud[0] = sx(DC_MEMBER(MapPartsRow, parts[0], call.ram, r[16].uw[0] + 0x800));
                     r[4] = r[17];
                     r[5].ud[0] = 9;
-                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf4));
+                    r[6].ud[0] = sx(DC_FIELD(CMapParts, areaNo, call.ram, r[2].uw[0]));
                     r[7].ud[0] = sx(call.sp() + 0x80);
                     if (call.callGuest(8, 0x1a61e0, 0x1a7858)) // CEditGround::CheckPartsRect
                         return;

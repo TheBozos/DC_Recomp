@@ -2850,10 +2850,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        f[12] = word(call, r[4].uw[0]);
-        f[13] = word(call, r[4].uw[0] + 0x4);
-        f[14] = word(call, r[4].uw[0] + 0x8);
-        f[15] = word(call, r[4].uw[0] + 0xc);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[4].uw[0]);
+        f[13] = DC_FIELD(FVector, y, call.ram, r[4].uw[0]);
+        f[14] = DC_FIELD(FVector, z, call.ram, r[4].uw[0]);
+        f[15] = DC_FIELD(FVector, w, call.ram, r[4].uw[0]);
         if (call.callGuest(8, 0x12e090, 0x12e230)) // MGSetBGColor
             return;
     L12e230:

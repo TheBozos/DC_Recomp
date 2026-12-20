@@ -91,10 +91,10 @@ namespace dc::game
         r[21] = r[5];
         r[20] = r[6];
         r[2].ud[0] = sx(call.sp() + 0xb0);
-        f[3] = word(call, r[4].uw[0]);
-        f[2] = word(call, r[4].uw[0] + 4);
-        f[1] = word(call, r[4].uw[0] + 8);
-        f[0] = word(call, r[4].uw[0] + 0xc);
+        f[3] = DC_FIELD(ScreenRect, x, call.ram, r[4].uw[0]);
+        f[2] = DC_FIELD(ScreenRect, y, call.ram, r[4].uw[0]);
+        f[1] = DC_FIELD(ScreenRect, width, call.ram, r[4].uw[0]);
+        f[0] = DC_FIELD(ScreenRect, height, call.ram, r[4].uw[0]);
         word(call, r[2].uw[0]) = f[3];
         word(call, r[2].uw[0] + 4) = f[2];
         word(call, r[2].uw[0] + 8) = f[1];
@@ -102,8 +102,8 @@ namespace dc::game
         r[16].ud[0] = sx(local(0xb0));
         r[23].ud[0] = sx(call.sp() + 0xb4);
         r[19].ud[0] = sx(word(call, r[23].uw[0]));
-        r[22].ud[0] = shalf(call, r[5].uw[0] + 0xc);
-        f[12] = word(call, r[5].uw[0] + 0x10);
+        r[22].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[5].uw[0]))));
+        f[12] = DC_FIELD(WeaponHave, whp, call.ram, r[5].uw[0]);
         if (call.callGuest(8, 0x22abc0, 0x1f8da4)) // GetDispVolumeForFloat
             return;
     attack:

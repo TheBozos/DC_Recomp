@@ -1129,14 +1129,14 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[1].ud[0] = 0x1d40000;
-        word(call, r[4].uw[0]) = fadeColour(call.ram).red;
+        DC_FIELD(FVector, x, call.ram, r[4].uw[0]) = fadeColour(call.ram).red;
         r[1].ud[0] = 0x1d40000;
-        word(call, r[4].uw[0] + 0x4) = fadeColour(call.ram).green;
+        DC_FIELD(FVector, y, call.ram, r[4].uw[0]) = fadeColour(call.ram).green;
         r[1].ud[0] = 0x1d40000;
-        word(call, r[4].uw[0] + 0x8) = fadeColour(call.ram).blue;
+        DC_FIELD(FVector, z, call.ram, r[4].uw[0]) = fadeColour(call.ram).blue;
         r[1].ud[0] = 0x1d40000;
         f[0] = fadeColour(call.ram).alpha;
-        word(call, r[4].uw[0] + 0xc) = f[0];
+        DC_FIELD(FVector, w, call.ram, r[4].uw[0]) = f[0];
         return;
     }
 
@@ -1204,7 +1204,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0x82d0;
                 r[3].ud[0] = sx((world().editMapList + r[6].uw[0]) + r[1].uw[0]);
-                f[1] = word(call, r[17].uw[0]);
+                f[1] = DC_FIELD(FVector, x, call.ram, r[17].uw[0]);
                 f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[3].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1212,7 +1212,7 @@ namespace dc::game
                     if (!c)
                         goto L189b44;
                 }
-                f[2] = word(call, r[17].uw[0] + 0x8);
+                f[2] = DC_FIELD(FVector, z, call.ram, r[17].uw[0]);
                 f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[3].uw[0] + 0x8);
                 {
                     const bool c = bozo::ps2f::le(f[2], f[0]);

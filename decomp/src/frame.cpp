@@ -2933,14 +2933,14 @@ namespace dc::game
         auto &r = call.ctx->r;
         DC_FIELD(CDataAlloc2, size, call.ram, r[4].uw[0]) = r[5].uw[0];
         DC_FIELD(CDataAlloc2, used, call.ram, r[4].uw[0]) = 0;
-        word(call, r[4].uw[0] + 0x4) = 0;
+        DC_FIELD(CDataAlloc2, word04, call.ram, r[4].uw[0]) = 0;
         if (sd(r[5].ud[0]) < 0)
         {
             r[2] = r[4];
         }
         else
         {
-            DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]) = word(call, r[4].uw[0] + 0x4);
+            DC_FIELD(CDataAlloc2, base, call.ram, r[4].uw[0]) = DC_FIELD(CDataAlloc2, word04, call.ram, r[4].uw[0]);
             r[2] = r[4];
         }
         return;

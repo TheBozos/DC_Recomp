@@ -3748,10 +3748,10 @@ namespace dc::game
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
         r[7].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        DC_MEMBER(CollisionEntry, kickBackX, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x80) = word(call, r[5].uw[0]);
+        DC_MEMBER(CollisionEntry, kickBackX, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x80) = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
         r[7].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
-        DC_MEMBER(CollisionEntry, kickBackY, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x84) = word(call, r[5].uw[0] + 0x4);
-        f[0] = word(call, r[5].uw[0] + 0x8);
+        DC_MEMBER(CollisionEntry, kickBackY, call.ram, ((((r[7].uw[0] << 2) + r[7].uw[0]) << 5) + r[4].uw[0]) + 0x84) = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+        f[0] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
         r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));
         DC_MEMBER(CollisionEntry, kickBackZ, call.ram, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[4].uw[0]) + 0x88) = f[0];
         r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[4].uw[0]));

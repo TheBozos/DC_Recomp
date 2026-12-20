@@ -58,7 +58,6 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {
             {31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        const auto seq = [&](uint32_t off) -> uint32_t & { return word(call, r[17].uw[0] + off); };
         const auto cond = [&](bool c) { call.leaveCondition(c); return c; };
         // A random in 0..1 (rand() / 2^31) from v0, into f1.
         const auto unit = [&] {
@@ -116,7 +115,7 @@ namespace dc::game
         r[3].ud[0] = sx(static_cast<uint32_t>(w.objAnimeStopped));
         if (r[3].ud[0] != 0)
             goto out;
-        r[4].ud[0] = sx(seq(0x10));
+        r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[17].uw[0]));
         r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
         if (r[1].ud[0] != 0)
             goto out;
@@ -133,30 +132,30 @@ namespace dc::game
                 goto common;
 
             // Type 0: the rotation, degrees * pi / 180.
-            r[4].ud[0] = sx(seq(0x60));
+            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
             if (r[4].ud[0] == 0)
                 goto common;
             f[2] = word(call, call.gpRelative(kPi));
-            f[0] = seq(0x50);
+            f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
             r[2].ud[0] = k180;
             f[1] = k180;
             f[20] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[0]), f[1]);
-            f[0] = seq(0x54);
+            f[0] = DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]);
             f[21] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], f[0]), f[1]);
-            f[0] = seq(0x58);
+            f[0] = DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]);
             f[0] = bozo::fmul(call.ctx, f[2], f[0]);
             f[22] = bozo::fdiv(call.ctx, f[0], f[1]);
             if (call.callGuest(8, kSetRotation, 0x1662a0))
                 return;
         rotationSet:
-            r[4].ud[0] = sx(seq(0x60));
+            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
             f[12] = f[20], f[13] = f[21], f[14] = f[22];
             if (call.callGuest(8, kRotate, 0x1662b8))
                 return;
             goto common;
 
         }
-        r[4].ud[0] = sx(seq(0x60));
+        r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
         if (r[4].ud[0] != 0)
         {
             r[5].ud[0] = sx(r[17].uw[0] + 0x50);
@@ -165,7 +164,7 @@ namespace dc::game
             goto common;
 
         type2:
-            r[4].ud[0] = sx(seq(0x60));
+            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(r[17].uw[0] + 0x50);
@@ -174,7 +173,7 @@ namespace dc::game
                 goto common;
 
             type3:
-                r[3].ud[0] = sx(seq(0x60));
+                r[3].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
                 if (r[3].ud[0] != 0)
                 {
                     r[16].ud[0] = sx(r[3].uw[0] + 0xb0);
@@ -191,7 +190,7 @@ namespace dc::game
         }
     common:
         // The children: the frame's position (sp + 0x60), scale (sp + 0x70) and rotation (sp + 0x80).
-        r[3].ud[0] = sx(seq(0x60));
+        r[3].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
         if (r[3].ud[0] != 0)
         {
             r[4].ud[0] = sx(call.sp() + 0x60);
@@ -199,12 +198,12 @@ namespace dc::game
             if (call.callGuest(8, kCopyVector, 0x166344))
                 return;
         positionCopied:
-            r[2].ud[0] = sx(seq(0x60));
-            word(call, call.sp() + 0x70) = word(call, r[2].uw[0] + 0x210);
-            word(call, call.sp() + 0x74) = word(call, r[2].uw[0] + 0x214);
-            f[0] = word(call, r[2].uw[0] + 0x218);
+            r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
+            word(call, call.sp() + 0x70) = DC_FIELD(CFrame, scaleX, call.ram, r[2].uw[0]);
+            word(call, call.sp() + 0x74) = DC_FIELD(CFrame, scaleY, call.ram, r[2].uw[0]);
+            f[0] = DC_FIELD(CFrame, scaleZ, call.ram, r[2].uw[0]);
             word(call, call.sp() + 0x78) = f[0];
-            r[4].ud[0] = sx(seq(0x60));
+            r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x80);
             if (call.callGuest(8, kGetRotation, 0x166370))
                 return;
@@ -220,35 +219,35 @@ namespace dc::game
             child:
                 r[3].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
                 r[18].ud[0] = sx(r[3].uw[0] + 0x60);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x60));
+                r[4].ud[0] = sx(DC_MEMBER(ObjAnimeSeq, frames[0], call.ram, r[3].uw[0] + 0x60));
                 if (r[4].ud[0] != 0)
                 {
                     r[5].ud[0] = 2;
                     if (call.callGuest(8, kSetRotation, 0x1663a0))
                         return;
                 childRotationSet:
-                    r[4].ud[0] = sx(word(call, r[18].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
                     f[12] = word(call, call.sp() + 0x80);
                     f[13] = word(call, call.sp() + 0x84);
                     f[14] = word(call, call.sp() + 0x88);
                     if (call.callGuest(8, kRotate, 0x1663b8))
                         return;
                 childRotated:
-                    r[4].ud[0] = sx(word(call, r[18].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0x60);
                     if (call.callGuest(8, kSetPosition, 0x1663c8))
                         return;
                 childPlaced:
-                    r[4].ud[0] = sx(word(call, r[18].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0x70);
                     if (call.callGuest(8, kSetScale, 0x1663d8))
                         return;
                 childScaled:
-                    r[4].ud[0] = sx(seq(0x10));
+                    r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[17].uw[0]));
                     r[3].ud[0] = 3;
                     if (r[4].ud[0] == 3)
                     {
-                        r[2].ud[0] = sx(word(call, r[18].uw[0]));
+                        r[2].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
                         r[18].ud[0] = sx(r[2].uw[0] + 0xb0);
                         r[4].ud[0] = sx(r[18].uw[0] + 0x20);
                         r[5].ud[0] = sx(r[17].uw[0] + 0x50);
@@ -263,7 +262,7 @@ namespace dc::game
             }
 
         }
-        r[5].ud[0] = sx(seq(0x14));
+        r[5].ud[0] = sx(DC_FIELD(ObjAnimeSeq, mode, call.ram, r[17].uw[0]));
         r[1].ud[0] = r[5].ud[0] < 8 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -305,32 +304,32 @@ namespace dc::game
             if (call.callGuest(8, kAddVector, 0x166474))
                 return;
         mode1Added:
-            f[12] = seq(0x50), f[13] = seq(0x30), f[14] = seq(0x40);
+            f[12] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]), f[13] = DC_FIELD(ObjAnimeSeq, end[0], call.ram, r[17].uw[0]), f[14] = DC_FIELD(ObjAnimeSeq, speed[0], call.ram, r[17].uw[0]);
             if (call.callGuest(8, kEndCheck, 0x166488))
                 return;
         mode1X:
             if (r[2].ud[0] != 0)
             {
-                f[0] = seq(0x20);
-                seq(0x50) = f[0];
+                f[0] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
+                DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[0];
             }
-            f[12] = seq(0x54), f[13] = seq(0x34), f[14] = seq(0x44);
+            f[12] = DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]), f[13] = DC_FIELD(ObjAnimeSeq, end[1], call.ram, r[17].uw[0]), f[14] = DC_FIELD(ObjAnimeSeq, speed[1], call.ram, r[17].uw[0]);
             if (call.callGuest(8, kEndCheck, 0x1664ac))
                 return;
         mode1Y:
             if (r[2].ud[0] != 0)
             {
-                f[0] = seq(0x24);
-                seq(0x54) = f[0];
+                f[0] = DC_FIELD(ObjAnimeSeq, start[1], call.ram, r[17].uw[0]);
+                DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]) = f[0];
             }
-            f[12] = seq(0x58), f[13] = seq(0x38), f[14] = seq(0x48);
+            f[12] = DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]), f[13] = DC_FIELD(ObjAnimeSeq, end[2], call.ram, r[17].uw[0]), f[14] = DC_FIELD(ObjAnimeSeq, speed[2], call.ram, r[17].uw[0]);
             if (call.callGuest(8, kEndCheck, 0x1664d0))
                 return;
         mode1Z:
             if (r[2].ud[0] != 0)
             {
-                f[0] = seq(0x28);
-                seq(0x58) = f[0];
+                f[0] = DC_FIELD(ObjAnimeSeq, start[2], call.ram, r[17].uw[0]);
+                DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]) = f[0];
                 goto wrap;
 
             mode2:
@@ -355,9 +354,9 @@ namespace dc::game
                     r[8].ud[0] = sx(r[2].uw[0] + 0x50);
                     r[7].ud[0] = sx(r[2].uw[0] + 0x30);
                     r[6].ud[0] = sx(r[2].uw[0] + 0x40);
-                    f[12] = word(call, r[2].uw[0] + 0x50);
-                    f[13] = word(call, r[2].uw[0] + 0x30);
-                    f[14] = word(call, r[2].uw[0] + 0x40);
+                    f[12] = DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[2].uw[0] + 0x50);
+                    f[13] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0] + 0x30);
+                    f[14] = DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[2].uw[0] + 0x40);
                     if (call.callGuest(8, kEndCheck, 0x166530))
                         return;
                 mode2Checked:
@@ -365,13 +364,13 @@ namespace dc::game
                     {
                         r[3].ud[0] = sx(kMinusOne);
                         f[1] = kMinusOne;
-                        word(call, r[6].uw[0]) = bozo::fmul(call.ctx, word(call, r[6].uw[0]), f[1]);
-                        word(call, r[8].uw[0]) = word(call, r[7].uw[0]);
+                        DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[6].uw[0]) = bozo::fmul(call.ctx, DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[6].uw[0]), f[1]);
+                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[8].uw[0]) = DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[7].uw[0]);
                         r[3].ud[0] = sx(r[5].uw[0] + r[17].uw[0]);
-                        f[20] = word(call, r[3].uw[0] + 0x20);
-                        f[0] = word(call, r[7].uw[0]);
-                        word(call, r[3].uw[0] + 0x20) = f[0];
-                        word(call, r[7].uw[0]) = f[20];
+                        f[20] = DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[3].uw[0] + 0x20);
+                        f[0] = DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[7].uw[0]);
+                        DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[3].uw[0] + 0x20) = f[0];
+                        DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[7].uw[0]) = f[20];
                     }
                     r[4].ud[0] = sx(r[4].uw[0] + 1);
                 }
@@ -397,17 +396,17 @@ namespace dc::game
                     r[5].ud[0] = sx(r[2].uw[0] + 0x50);
                     r[3].ud[0] = sx(r[2].uw[0] + 0x30);
                     r[6].ud[0] = sx(r[2].uw[0] + 0x40);
-                    f[12] = word(call, r[2].uw[0] + 0x50);
-                    f[13] = word(call, r[2].uw[0] + 0x30);
-                    f[14] = word(call, r[2].uw[0] + 0x40);
+                    f[12] = DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[2].uw[0] + 0x50);
+                    f[13] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0] + 0x30);
+                    f[14] = DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[2].uw[0] + 0x40);
                     if (call.callGuest(8, kEndCheck, 0x1665c8))
                         return;
                 mode3Checked:
                     if (r[2].ud[0] != 0)
                     {
-                        f[0] = word(call, r[3].uw[0]);
-                        word(call, r[5].uw[0]) = f[0];
-                        word(call, r[6].uw[0]) = 0;
+                        f[0] = DC_ELEMENT(ObjAnimeSeq, end, call.ram, r[3].uw[0]);
+                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]) = f[0];
+                        DC_ELEMENT(ObjAnimeSeq, speed, call.ram, r[6].uw[0]) = 0;
                     }
                     r[4].ud[0] = sx(r[4].uw[0] + 1);
                 }
@@ -425,37 +424,37 @@ namespace dc::game
                 mode4Axis:
                     r[18].ud[0] = sx(r[16].uw[0] << 2);
                     r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                    f[1] = word(call, r[2].uw[0] + 0x30);
+                    f[1] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[2].uw[0] + 0x30);
                     r[19].ud[0] = sx(r[2].uw[0] + 0x20);
-                    f[0] = word(call, r[2].uw[0] + 0x20);
+                    f[0] = DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[2].uw[0] + 0x20);
                     f[20] = bozo::fsub(call.ctx, f[1], f[0]);
                     if (call.callGuest(8, kRand, 0x166620))
                         return;
                 mode4Random:
                     unit();
                     f[20] = bozo::fmul(call.ctx, f[20], bozo::fdiv(call.ctx, f[1], f[0]));
-                    f[0] = bozo::fadd(call.ctx, word(call, r[19].uw[0]), f[20]);
+                    f[0] = bozo::fadd(call.ctx, DC_ELEMENT(ObjAnimeSeq, start, call.ram, r[19].uw[0]), f[20]);
                     r[3].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                    word(call, r[3].uw[0] + 0x50) = f[0];
+                    DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50) = f[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 1);
                 }
                 goto wrap;
 
             mode6:
-                f[1] = seq(0x30);
-                f[0] = seq(0x20);
+                f[1] = DC_FIELD(ObjAnimeSeq, end[0], call.ram, r[17].uw[0]);
+                f[0] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
                 f[20] = bozo::fsub(call.ctx, f[1], f[0]);
                 if (call.callGuest(8, kRand, 0x16667c))
                     return;
             mode6Random:
                 unit();
                 f[20] = bozo::fmul(call.ctx, f[20], bozo::fdiv(call.ctx, f[1], f[0]));
-                f[0] = seq(0x20);
+                f[0] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[0], f[20]);
-                seq(0x50) = f[0];
-                seq(0x54) = f[0];
-                f[0] = seq(0x50);
-                seq(0x58) = f[0];
+                DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[0];
+                DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]) = f[0];
+                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
+                DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]) = f[0];
                 goto wrap;
 
             mode5:
@@ -478,18 +477,18 @@ namespace dc::game
                     f[1] = bozo::fsub(call.ctx, f[1], f[0]);
                     r[4].ud[0] = sx(r[16].uw[0] << 2);
                     r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                    f[20] = bozo::fmul(call.ctx, word(call, r[3].uw[0] + 0x40), f[1]);
+                    f[20] = bozo::fmul(call.ctx, DC_MEMBER(ObjAnimeSeq, speed[0], call.ram, r[3].uw[0] + 0x40), f[1]);
                     r[5].ud[0] = sx(r[3].uw[0] + 0x50);
-                    word(call, r[3].uw[0] + 0x50) = bozo::fadd(call.ctx, word(call, r[3].uw[0] + 0x50), f[20]);
-                    f[1] = word(call, r[3].uw[0] + 0x20);
-                    f[0] = word(call, r[3].uw[0] + 0x50);
+                    DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50) = bozo::fadd(call.ctx, DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50), f[20]);
+                    f[1] = DC_MEMBER(ObjAnimeSeq, start[0], call.ram, r[3].uw[0] + 0x20);
+                    f[0] = DC_MEMBER(ObjAnimeSeq, value[0], call.ram, r[3].uw[0] + 0x50);
                     if (cond(bozo::ps2f::lt(f[0], f[1])))
-                        word(call, r[5].uw[0]) = f[1];
+                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]) = f[1];
                     r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                    f[1] = word(call, r[3].uw[0] + 0x30);
-                    f[0] = word(call, r[5].uw[0]);
+                    f[1] = DC_MEMBER(ObjAnimeSeq, end[0], call.ram, r[3].uw[0] + 0x30);
+                    f[0] = DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]);
                     if (!cond(bozo::ps2f::le(f[0], f[1])))
-                        word(call, r[5].uw[0]) = f[1];
+                        DC_ELEMENT(ObjAnimeSeq, value, call.ram, r[5].uw[0]) = f[1];
                     r[16].ud[0] = sx(r[16].uw[0] + 1);
                 }
                 goto wrap;
@@ -503,33 +502,35 @@ namespace dc::game
                 r[3].ud[0] = kHalf;
                 f[0] = kHalf;
                 f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-                f[0] = seq(0x40);
+                f[0] = DC_FIELD(ObjAnimeSeq, speed[0], call.ram, r[17].uw[0]);
                 f[20] = bozo::fmul(call.ctx, f[0], f[1]);
-                f[0] = seq(0x50);
+                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[0], f[20]);
-                seq(0x50) = f[0];
-                f[1] = seq(0x20);
+                DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[0];
+                f[1] = DC_FIELD(ObjAnimeSeq, start[0], call.ram, r[17].uw[0]);
                 if (cond(bozo::ps2f::lt(f[0], f[1])))
-                    seq(0x50) = f[1];
-                f[0] = seq(0x50);
-                f[1] = seq(0x30);
+                    DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[1];
+                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
+                f[1] = DC_FIELD(ObjAnimeSeq, end[0], call.ram, r[17].uw[0]);
                 if (!cond(bozo::ps2f::le(f[0], f[1])))
-                    seq(0x50) = f[1];
-                f[0] = seq(0x50);
-                seq(0x54) = f[0];
-                f[0] = seq(0x50);
-                seq(0x58) = f[0];
+                    DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]) = f[1];
+                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
+                DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]) = f[0];
+                f[0] = DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]);
+                DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0]) = f[0];
 
             }
         }
     wrap:
         // A rotation (type 0) kept in -180..180.
-        r[3].ud[0] = sx(seq(0x10));
+        r[3].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[17].uw[0]));
         if (r[3].ud[0] != 0)
             goto out;
-        for (const uint32_t off : {0x50u, 0x54u, 0x58u})
+        for (uint32_t *value : {&DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]),
+                                &DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]),
+                                &DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0])})
         {
-            f[1] = seq(off);
+            f[1] = *value;
             r[3].ud[0] = k180;
             f[0] = k180;
             if (!cond(bozo::ps2f::le(f[1], f[0])))
@@ -537,12 +538,14 @@ namespace dc::game
                 r[3].ud[0] = k360;
                 f[0] = k360;
                 f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                seq(off) = f[0];
+                *value = f[0];
             }
         }
-        for (const uint32_t off : {0x50u, 0x54u, 0x58u})
+        for (uint32_t *value : {&DC_FIELD(ObjAnimeSeq, value[0], call.ram, r[17].uw[0]),
+                                &DC_FIELD(ObjAnimeSeq, value[1], call.ram, r[17].uw[0]),
+                                &DC_FIELD(ObjAnimeSeq, value[2], call.ram, r[17].uw[0])})
         {
-            f[1] = seq(off);
+            f[1] = *value;
             r[3].ud[0] = sx(kMinus180);
             f[0] = kMinus180;
             if (cond(bozo::ps2f::lt(f[1], f[0])))
@@ -550,7 +553,7 @@ namespace dc::game
                 r[3].ud[0] = k360;
                 f[0] = k360;
                 f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                seq(off) = f[0];
+                *value = f[0];
             }
         }
 

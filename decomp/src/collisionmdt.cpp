@@ -628,7 +628,7 @@ namespace dc::game
         }
         else
         {
-            word(call, r[5].uw[0]) = word(call, r[2].uw[0] + 0xc);
+            word(call, r[5].uw[0]) = DC_FIELD(MdtHeader, vertexCount, call.ram, r[2].uw[0]);
             r[2].ud[0] = sx(word(call, r[5].uw[0]));
             if (sd(r[2].ud[0]) <= 0)
             {

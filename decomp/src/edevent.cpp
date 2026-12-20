@@ -525,7 +525,7 @@ namespace dc::game
     copied:
         r[2].ud[0] = 0x40000000;
         f[0] = 0x40000000; // 2.0f
-        f[1] = bozo::fadd(call.ctx, f[0], word(call, 0x1d25c44 + r[17].uw[0]));
+        f[1] = bozo::fadd(call.ctx, f[0], DC_MEMBER(CNPCharacter, shopTalkScale, call.ram, 0x1d25c44 + r[17].uw[0]));
         r[19].ud[0] = sx(call.sp() + 0x74);
         f[0] = bozo::fadd(call.ctx, word(call, r[19].uw[0]), f[1]);
         word(call, r[19].uw[0]) = f[0];

@@ -1040,25 +1040,25 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[5];
         r[2].ud[0] = 0x3f800000;
-        word(call, r[5].uw[0] + 0xc) = r[2].uw[0];
+        DC_FIELD(FVector, w, call.ram, r[5].uw[0]) = r[2].uw[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x18b510, 0x18b67c)) // GetLocalPos
             return;
     L18b67c:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, r[16].uw[0]);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x18b690)) // SetStack
             return;
     L18b690:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, r[16].uw[0] + 0x4);
+        f[12] = DC_FIELD(FVector, y, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x18b6a4)) // SetStack
             return;
     L18b6a4:
         r[4] = r[17];
-        f[12] = word(call, r[16].uw[0] + 0x8);
+        f[12] = DC_FIELD(FVector, z, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x18b6b4)) // SetStack
             return;
     L18b6b4:
@@ -1123,25 +1123,25 @@ namespace dc::game
         call.open(0x30, saves);
         r[17] = r[4];
         r[16] = r[5];
-        word(call, r[5].uw[0] + 0xc) = 0;
+        DC_FIELD(FVector, w, call.ram, r[5].uw[0]) = 0;
         r[4] = r[16];
         if (call.callGuest(8, 0x18b5b0, 0x18b758)) // GetLocalRot
             return;
     L18b758:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, r[16].uw[0]);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x18b76c)) // SetStack
             return;
     L18b76c:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, r[16].uw[0] + 0x4);
+        f[12] = DC_FIELD(FVector, y, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x18b780)) // SetStack
             return;
     L18b780:
         r[4] = r[17];
-        f[12] = word(call, r[16].uw[0] + 0x8);
+        f[12] = DC_FIELD(FVector, z, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x18a400, 0x18b790)) // SetStack
             return;
     L18b790:

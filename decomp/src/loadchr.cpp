@@ -379,7 +379,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0xc4));
+            r[2].ud[0] = sx(DC_FIELD(CNPCharacter, texName0, call.ram, r[16].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = 1;

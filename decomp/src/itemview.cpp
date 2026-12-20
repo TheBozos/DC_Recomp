@@ -932,7 +932,7 @@ namespace dc::game
             r[18].ud[0] = 0x80;
         if (r[16].ud[0] != 0)
         {
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[16].uw[0]}));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[16].uw[0]))));
             if (call.callGuest(8, 0x22d0e0, 0x22b658)) // MenuTextureReload
                 return;
         }

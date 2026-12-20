@@ -2196,18 +2196,18 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        f[5] = word(call, r[4].uw[0]);
-        f[4] = bozo::fsub(call.ctx, word(call, r[5].uw[0]), f[5]);
-        f[3] = bozo::fsub(call.ctx, word(call, r[5].uw[0] + 0x4), word(call, r[4].uw[0] + 0x4));
-        f[1] = word(call, r[4].uw[0] + 0x8);
-        f[2] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[12], f[1]), bozo::fsub(call.ctx, word(call, r[5].uw[0] + 0x8), f[1]));
-        word(call, r[6].uw[0]) = bozo::fadd(call.ctx, f[5], bozo::fmul(call.ctx, f[2], f[4]));
-        f[1] = word(call, r[4].uw[0] + 0x4);
+        f[5] = DC_FIELD(FVector, x, call.ram, r[4].uw[0]);
+        f[4] = bozo::fsub(call.ctx, DC_FIELD(FVector, x, call.ram, r[5].uw[0]), f[5]);
+        f[3] = bozo::fsub(call.ctx, DC_FIELD(FVector, y, call.ram, r[5].uw[0]), DC_FIELD(FVector, y, call.ram, r[4].uw[0]));
+        f[1] = DC_FIELD(FVector, z, call.ram, r[4].uw[0]);
+        f[2] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[12], f[1]), bozo::fsub(call.ctx, DC_FIELD(FVector, z, call.ram, r[5].uw[0]), f[1]));
+        DC_FIELD(FVector, x, call.ram, r[6].uw[0]) = bozo::fadd(call.ctx, f[5], bozo::fmul(call.ctx, f[2], f[4]));
+        f[1] = DC_FIELD(FVector, y, call.ram, r[4].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], f[3]));
-        word(call, r[6].uw[0] + 0x4) = f[0];
-        word(call, r[6].uw[0] + 0x8) = f[12];
+        DC_FIELD(FVector, y, call.ram, r[6].uw[0]) = f[0];
+        DC_FIELD(FVector, z, call.ram, r[6].uw[0]) = f[12];
         r[3].ud[0] = 0x3f800000;
-        word(call, r[6].uw[0] + 0xc) = r[3].uw[0];
+        DC_FIELD(FVector, w, call.ram, r[6].uw[0]) = r[3].uw[0];
         return;
     }
 
@@ -3284,9 +3284,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        f[12] = word(call, r[5].uw[0]);
-        f[13] = word(call, r[5].uw[0] + 0x4);
-        f[14] = word(call, r[5].uw[0] + 0x8);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+        f[13] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+        f[14] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
         if (call.callGuest(8, 0x138fb0, 0x1390fc)) // CCharacter::SetPosition
             return;
     L1390fc:
@@ -3306,9 +3306,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        f[12] = word(call, r[5].uw[0]);
-        f[13] = word(call, r[5].uw[0] + 0x4);
-        f[14] = word(call, r[5].uw[0] + 0x8);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+        f[13] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+        f[14] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
         if (call.callGuest(8, 0x139150, 0x1391fc)) // CCharacter::SetRotation
             return;
     L1391fc:
@@ -3328,9 +3328,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        f[12] = word(call, r[5].uw[0]);
-        f[13] = word(call, r[5].uw[0] + 0x4);
-        f[14] = word(call, r[5].uw[0] + 0x8);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+        f[13] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+        f[14] = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
         if (call.callGuest(8, 0x139250, 0x1392fc)) // CCharacter::SetScale
             return;
     L1392fc:

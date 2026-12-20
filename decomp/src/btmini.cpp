@@ -3858,22 +3858,22 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[4].uw[0]) = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, word(call, r[6].uw[0]), word(call, r[5].uw[0])), f[13]);
-        f[1] = word(call, r[6].uw[0] + 0x4);
-        f[0] = bozo::fsub(call.ctx, f[1], word(call, r[5].uw[0] + 0x4));
+        DC_FIELD(FVector, x, call.ram, r[4].uw[0]) = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, DC_FIELD(FVector, x, call.ram, r[6].uw[0]), DC_FIELD(FVector, x, call.ram, r[5].uw[0])), f[13]);
+        f[1] = DC_FIELD(FVector, y, call.ram, r[6].uw[0]);
+        f[0] = bozo::fsub(call.ctx, f[1], DC_FIELD(FVector, y, call.ram, r[5].uw[0]));
         r[3].ud[0] = 0x40000000;
         f[2] = r[3].uw[0];
         call.ctx->facc = bozo::fmul(call.ctx, f[2], f[0]);
         f[0] = bozo::fmul(call.ctx, f[12], f[13]);
         f[1] = bozo::fmsub(call.ctx, call.ctx->facc, f[13], f[0]);
-        word(call, r[4].uw[0] + 0x4) = bozo::fdiv(call.ctx, f[1], bozo::fmul(call.ctx, f[2], f[13]));
-        f[0] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, word(call, r[6].uw[0] + 0x8), word(call, r[5].uw[0] + 0x8)), f[13]);
-        word(call, r[4].uw[0] + 0x8) = f[0];
-        word(call, r[4].uw[0] + 0xc) = 0x3f800000;
+        DC_FIELD(FVector, y, call.ram, r[4].uw[0]) = bozo::fdiv(call.ctx, f[1], bozo::fmul(call.ctx, f[2], f[13]));
+        f[0] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, DC_FIELD(FVector, z, call.ram, r[6].uw[0]), DC_FIELD(FVector, z, call.ram, r[5].uw[0])), f[13]);
+        DC_FIELD(FVector, z, call.ram, r[4].uw[0]) = f[0];
+        DC_FIELD(FVector, w, call.ram, r[4].uw[0]) = 0x3f800000;
         r[3].ud[0] = 0xffffffffbf800000ull;
         f[1] = r[3].uw[0];
-        f[0] = bozo::fmul(call.ctx, word(call, r[4].uw[0] + 0x4), f[1]);
-        word(call, r[4].uw[0] + 0x4) = f[0];
+        f[0] = bozo::fmul(call.ctx, DC_FIELD(FVector, y, call.ram, r[4].uw[0]), f[1]);
+        DC_FIELD(FVector, y, call.ram, r[4].uw[0]) = f[0];
         return;
     }
 

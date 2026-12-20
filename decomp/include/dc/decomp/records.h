@@ -1932,10 +1932,11 @@ namespace dc::decomp
     struct CDataAlloc2
     {
         uint32_t base; // + 0x00: the area's start (SetDataBuffer)
-        uint8_t gap004[0x4];
+        uint32_t word04; // + 0x04: 0 from the constructor, which also starts base from it (given a size 0 or more)
         uint32_t used; // + 0x08: the 16-byte blocks handed out so far (0 when emptied)
         uint32_t size; // + 0x0C: the area's size (SetDataBuffer)
     };
+    static_assert(offsetof(CDataAlloc2, word04) == 0x4);
     static_assert(sizeof(CDataAlloc2) == 0x10);
     static_assert(offsetof(CDataAlloc2, base) == 0x0);
     static_assert(offsetof(CDataAlloc2, used) == 0x8);
@@ -3655,31 +3656,21 @@ namespace dc::decomp
         uint32_t type; // + 0x10: the sequence's type: 0 a rotation, 1 the position, 2 the scale, 3 the matrix vector (< 0 off)
         uint32_t mode; // + 0x14: how the value moves (0 by speed, 1 wrapping, 2 bouncing, 3 to the end, 4..7 random)
         uint8_t gap018[0x8];
-        uint32_t startX; // + 0x20: the start, x (float bits)
-        uint32_t startY; // + 0x24: the start, y (float bits)
-        uint32_t startZ; // + 0x28: the start, z (float bits)
-        uint8_t gap02C[0x4];
-        uint32_t endX; // + 0x30: the end, x (float bits)
-        uint32_t endY; // + 0x34: the end, y (float bits)
-        uint32_t endZ; // + 0x38: the end, z (float bits)
-        uint8_t gap03C[0x4];
-        uint32_t speedX; // + 0x40: the speed per frame, x (float bits)
-        uint32_t speedY; // + 0x44: the speed per frame, y (float bits)
-        uint32_t speedZ; // + 0x48: the speed per frame, z (float bits)
-        uint8_t gap04C[0x44];
+        uint32_t start[4]; // + 0x20: the start (float bits): x, y, z (w unused; the axes indexed by 4 each)
+        uint32_t end[4]; // + 0x30: the end (float bits): x, y, z (w unused; the axes indexed by 4 each)
+        uint32_t speed[4]; // + 0x40: the speed per frame (float bits): x, y, z (w unused; the axes indexed by 4 each)
+        uint32_t value[4]; // + 0x50: the value now (float bits; moved from the start toward the end by the mode, applied to the frames): x, y, z (w unused; the axes indexed by 4 each)
+        uint32_t frames[10]; // + 0x60: the frames it moves (CFrame pointers; 0 none): the first's position, scale and rotation go to the others
+        uint8_t gap088[0x8];
     };
     static_assert(sizeof(ObjAnimeSeq) == 0x90);
     static_assert(offsetof(ObjAnimeSeq, type) == 0x10);
     static_assert(offsetof(ObjAnimeSeq, mode) == 0x14);
-    static_assert(offsetof(ObjAnimeSeq, startX) == 0x20);
-    static_assert(offsetof(ObjAnimeSeq, startY) == 0x24);
-    static_assert(offsetof(ObjAnimeSeq, startZ) == 0x28);
-    static_assert(offsetof(ObjAnimeSeq, endX) == 0x30);
-    static_assert(offsetof(ObjAnimeSeq, endY) == 0x34);
-    static_assert(offsetof(ObjAnimeSeq, endZ) == 0x38);
-    static_assert(offsetof(ObjAnimeSeq, speedX) == 0x40);
-    static_assert(offsetof(ObjAnimeSeq, speedY) == 0x44);
-    static_assert(offsetof(ObjAnimeSeq, speedZ) == 0x48);
+    static_assert(offsetof(ObjAnimeSeq, start) == 0x20);
+    static_assert(offsetof(ObjAnimeSeq, end) == 0x30);
+    static_assert(offsetof(ObjAnimeSeq, speed) == 0x40);
+    static_assert(offsetof(ObjAnimeSeq, value) == 0x50);
+    static_assert(offsetof(ObjAnimeSeq, frames) == 0x60);
     // the opening's windmill, its two sequences
     constexpr uint32_t kOpFuusya = 0x1E2A200; // 2 of them, in the title overlay
     inline ObjAnimeSeq &opFuusya(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpFuusya + i * 0x90}; }
@@ -4686,6 +4677,18 @@ namespace dc::decomp
     static_assert(offsetof(TownPartsRecord, z) == 0xC);
     // </view TownPartsRecord>
 
+    // <view MapPartsRow>
+    // A row of CEditGround::RequestCheck's parts table (0x100 bytes; 24 rows on its stack, one per part number, each
+    // the placed CMapParts of that number in the town's order, 0 after them): the Georama request checks
+    // (YellowRequest, MuskaRequest, QueensRequest, NornRequest, MatatagiRequest: CMapParts *(*)[64]) look at its cells.
+    struct MapPartsRow
+    {
+        uint32_t parts[64]; // + 0x00: the placed parts of the row's number (CMapParts pointers; 0 none)
+    };
+    static_assert(sizeof(MapPartsRow) == 0x100);
+    static_assert(offsetof(MapPartsRow, parts) == 0x0);
+    // </view MapPartsRow>
+
     // <view CMapParts>
     // A map part (CMapParts, 0x2A0 bytes: the interior's 10 (InteriorParts at 0x1D4D5F0 in .bss/.data; src/editin.cpp EditInLoop, LoadData), the town editor's in CEditGround): a typed view.
     struct CMapParts
@@ -5575,30 +5578,37 @@ namespace dc::decomp
     {
         uint32_t m00; // + 0x00: light 0's direction x (LightSet; float bits)
         uint32_t m01; // + 0x04: light 1's direction x (LightSet; float bits)
-        uint8_t gap008[0x4];
+        uint32_t m02; // + 0x08: row 0, column 2 (float bits)
         uint32_t m03; // + 0x0C: the point light's direction x (AtraLight; float bits)
         uint32_t m10; // + 0x10: light 0's direction y (LightSet; a constant from DrawProcI; float bits)
         uint32_t m11; // + 0x14: light 1's direction y (LightSet; float bits)
-        uint8_t gap018[0x4];
+        uint32_t m12; // + 0x18: row 1, column 2 (float bits)
         uint32_t m13; // + 0x1C: the point light's direction y (AtraLight; float bits)
         uint32_t m20; // + 0x20: light 0's direction z (LightSet; float bits)
         uint32_t m21; // + 0x24: light 1's direction z (LightSet; float bits)
         uint32_t m22; // + 0x28: row 2, column 2 (0: cleared)
         uint32_t m23; // + 0x2C: the point light's direction z (AtraLight; float bits)
-        uint8_t gap030[0xC];
+        uint32_t m30; // + 0x30: row 3, column 0 (float bits; a transform's x translation)
+        uint32_t m31; // + 0x34: row 3, column 1 (float bits; its y translation)
+        uint32_t m32; // + 0x38: row 3, column 2 (float bits; its z translation)
         uint32_t m33; // + 0x3C: row 3, column 3 (0 from AtraLight)
     };
     static_assert(sizeof(FMatrix) == 0x40);
     static_assert(offsetof(FMatrix, m00) == 0x0);
     static_assert(offsetof(FMatrix, m01) == 0x4);
+    static_assert(offsetof(FMatrix, m02) == 0x8);
     static_assert(offsetof(FMatrix, m03) == 0xC);
     static_assert(offsetof(FMatrix, m10) == 0x10);
     static_assert(offsetof(FMatrix, m11) == 0x14);
+    static_assert(offsetof(FMatrix, m12) == 0x18);
     static_assert(offsetof(FMatrix, m13) == 0x1C);
     static_assert(offsetof(FMatrix, m20) == 0x20);
     static_assert(offsetof(FMatrix, m21) == 0x24);
     static_assert(offsetof(FMatrix, m22) == 0x28);
     static_assert(offsetof(FMatrix, m23) == 0x2C);
+    static_assert(offsetof(FMatrix, m30) == 0x30);
+    static_assert(offsetof(FMatrix, m31) == 0x34);
+    static_assert(offsetof(FMatrix, m32) == 0x38);
     static_assert(offsetof(FMatrix, m33) == 0x3C);
     // the title's light direction matrix (light)
     constexpr uint32_t kTitleLightMatrix = 0x251B80;
@@ -9833,9 +9843,12 @@ namespace dc::decomp
         uint32_t vtable; // + 0xA0: the vtable pointer (CCharacter's 0x2A12B0, then CNPCharacter's 0x2A13C0, set by the constructor); PlaySeq calls its entries
         uint8_t gap0A4[0xC];
         uint32_t wordB0; // + 0xB0: used by Initialize (it sets 7.0, a float)
-        uint8_t gap0B4[0x8];
+        uint32_t shopTalkScale; // + 0xB4: the CCharacter's talk height scale (float bits; the event camera's raised targets scale it by 0x2A1B1C's float)
+        uint8_t gap0B8[0x4];
         uint32_t rootFrame; // + 0xBC: the CCharacter's root frame (its model; 0 = none: Step, Draw and DrawShadow skip the villager)
-        uint8_t gap0C0[0xBA0];
+        uint8_t gap0C0[0x4];
+        uint32_t texName0; // + 0xC4: the CCharacter's first texture name (a pointer; _LOAD_CHARA_TEXTURE loads the textures only when it is set)
+        uint8_t gap0C8[0xB98];
         uint32_t motionOverride; // + 0xC60: the CCharacter's motion override (float bits; PlaySeq sets -1.0)
         uint32_t motionFlags; // + 0xC64: the CCharacter's motion flags (PlaySeq clears them)
         uint32_t motionNo; // + 0xC68: the CCharacter's motion number (PlaySeq: 1 while walking, 0 when the walk or the wait ends)
@@ -9866,6 +9879,8 @@ namespace dc::decomp
         uint32_t word1490; // + 0x1490: used by Initialize (set to -1)
         uint8_t gap1494[0xC];
     };
+    static_assert(offsetof(CNPCharacter, shopTalkScale) == 0xB4);
+    static_assert(offsetof(CNPCharacter, texName0) == 0xC4);
     static_assert(sizeof(CNPCharacter) == 0x14A0);
     static_assert(offsetof(CNPCharacter, scale) == 0x90);
     static_assert(offsetof(CNPCharacter, rotAcceleration) == 0x80);
@@ -11538,7 +11553,8 @@ namespace dc::decomp
     // An MDT model file's header: offsets (from the header) of its tables (CCloth::Initialize builds the cloth's points from them).
     struct MdtHeader
     {
-        uint8_t gap000[0x10];
+        uint8_t gap000[0xC];
+        uint32_t vertexCount; // + 0x0C: the vertices (GetVertexAddress hands it out with their address)
         uint32_t vertexOffset; // + 0x10: the vertices' offset from the header (16-byte vectors; CCloth::Initialize copies one per grid point to + 0x1110)
         uint8_t gap014[0x14];
         uint32_t polygonOffset; // + 0x28: the polygon block's offset from the header (its + 0x8 the count, its entries from + 0x10)
@@ -11547,6 +11563,7 @@ namespace dc::decomp
         uint8_t gap034[0x4];
         uint32_t recordTableOffset; // + 0x38: the offset of a table of 0x60-byte records (CCloth::Initialize copies the one a polygon block entry's + 0x8 picks to the cloth's + 0x60)
     };
+    static_assert(offsetof(MdtHeader, vertexCount) == 0xC);
     static_assert(sizeof(MdtHeader) == 0x3C);
     static_assert(offsetof(MdtHeader, vertexOffset) == 0x10);
     static_assert(offsetof(MdtHeader, polygonOffset) == 0x28);
@@ -11562,11 +11579,14 @@ namespace dc::decomp
         uint32_t cardType; // + 0x04: the card's type (sceMcGetInfo's type out); McCheckMCPs2 answers 1 for 2, a PS2 card
         uint32_t formatted; // + 0x08: sceMcGetInfo's format out: 0 after sceMcSync's -2 (unformatted), 1 after -1 (SearchMcType)
         uint32_t formatChanged; // + 0x0C: SearchMcType: 1 when the card was unformatted when the search began and is now formatted, -1 the other way, else 0 (SaveMenuKeySaveCheck, SaveMenuKeyNewDir test it)
-        uint8_t gap010[0x8];
+        uint32_t gameDirFound; // + 0x10: 1 when GetDir finds the game's directory on the card (sceMcChdir's sync not an error; 0 before it looks): SaveMenuKeySaveCheck reads it
+        uint8_t gap014[0x4];
         uint32_t freeClusters; // + 0x18: sceMcGetInfo's free out: SaveMenuKeySave wants 80 or more
-        uint8_t gap01C[0x4];
+        uint32_t dirEntries; // + 0x1C: the entries sceMcGetDir found in the game's directory (its sceMcSync result; GetDir)
         uint32_t result; // + 0x20: sceMcSync's result for the info (SearchMcType); the save menus take a negative one as an error
     };
+    static_assert(offsetof(MemoryCardInfo, dirEntries) == 0x1C);
+    static_assert(offsetof(MemoryCardInfo, gameDirFound) == 0x10);
     static_assert(sizeof(MemoryCardInfo) == 0x24);
     static_assert(offsetof(MemoryCardInfo, present) == 0x0);
     static_assert(offsetof(MemoryCardInfo, cardType) == 0x4);
@@ -12123,13 +12143,23 @@ namespace dc::decomp
     static_assert(offsetof(WeaponBuildUpList, nextBuildable) == 0x6);
     // </view WeaponBuildUpList>
 
+    // <view MapPartName>
+    // One of a map part's object names (64 bytes, a C string; MapPartsInfo's nine; empty: nothing loaded).
+    struct MapPartName
+    {
+        uint8_t first; // + 0x00: the name's first character (0: empty)
+        uint8_t rest[0x3F]; // + 0x01: the rest of it
+    };
+    static_assert(sizeof(MapPartName) == 0x40);
+    static_assert(offsetof(MapPartName, first) == 0x0);
+    // </view MapPartName>
+
     // <view MapPartsInfo>
     // A map part's info (MAP_PARTS_INFO, 0x2D8 bytes: the edit map script's GROUND / BUILD / WATER, BLD / GRD / ROAD /
     // RIVER / BRIDGE / LAKE / ON_RIVER_PARTS commands fill them in EditMapInfo; LoadGroundData, LoadObjectParts and LoadPTS read them).
     struct MapPartsInfo
     {
-        uint8_t names; // + 0x00: its nine object names' first byte (C strings at + 0x40 i, i < 9; GenMdsName; LoadPTS passes them to LoadMapObject; empty: nothing loaded; + 0x1C0 a lake's or river's second file)
-        uint8_t gap001[0x23F];
+        MapPartName names[9]; // + 0x00: its nine object names (GenMdsName; LoadPTS passes them to LoadMapObject; empty: nothing loaded; names[7] a lake's or river's second file)
         uint32_t arg240; // + 0x240: the command's second int (copied to the CMapParts' + 0x114)
         uint32_t subKind; // + 0x244: its kind of part (0 a building, 1 road, 2 river, 3 bridge, 4 lake, 5 on a river; the CMapParts' partsKind)
         uint32_t kind; // + 0x248: its kind (1 ground, 2 building, 0x15 water; the CMapParts' category)

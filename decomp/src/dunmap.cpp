@@ -4138,17 +4138,17 @@ namespace dc::game
             return;
     L1c0884:
         f[1] = bozo::fmul(call.ctx, f[23], bozo::ps2f::fromInt(r[2].uw[0]));
-        word(call, r[21].uw[0]) = bozo::fadd(call.ctx, f[22], bozo::fdiv(call.ctx, f[1], 0x4f000000u));
+        DC_FIELD(FVector, x, call.ram, r[21].uw[0]) = bozo::fadd(call.ctx, f[22], bozo::fdiv(call.ctx, f[1], 0x4f000000u));
         r[2].ud[0] = sx(r[17].uw[0] + call.sp());
         f[0] = word(call, r[2].uw[0] + 0x134);
-        word(call, r[21].uw[0] + 0x4) = f[0];
+        DC_FIELD(FVector, y, call.ram, r[21].uw[0]) = f[0];
         if (call.callGuest(8, 0x1046f8, 0x1c08c0)) // rand
             return;
     L1c08c0:
         f[1] = bozo::fmul(call.ctx, f[21], bozo::ps2f::fromInt(r[2].uw[0]));
         f[0] = bozo::fadd(call.ctx, f[20], bozo::fdiv(call.ctx, f[1], 0x4f000000u));
-        word(call, r[21].uw[0] + 0x8) = f[0];
-        word(call, r[21].uw[0] + 0xc) = 0x3f800000;
+        DC_FIELD(FVector, z, call.ram, r[21].uw[0]) = f[0];
+        DC_FIELD(FVector, w, call.ram, r[21].uw[0]) = 0x3f800000;
         r[2] = r[16];
         f[23] = word(call, call.sp() + 0xc);
         f[22] = word(call, call.sp() + 0x8);

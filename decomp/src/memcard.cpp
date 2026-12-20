@@ -1077,7 +1077,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x2134c0, 0x214130)) // InitSaveFileInfoTbl
                     return;
             L214130:
-                word(call, r[16].uw[0] + 0x10) = 0;
+                DC_FIELD(MemoryCardInfo, gameDirFound, call.ram, r[16].uw[0]) = 0;
                 r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) + 0x1);
                 DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]) = r[2].uw[0];
                 goto L214308;
@@ -1146,7 +1146,7 @@ namespace dc::game
                     }
                 }
                 r[2].ud[0] = 1;
-                word(call, r[16].uw[0] + 0x10) = r[2].uw[0];
+                DC_FIELD(MemoryCardInfo, gameDirFound, call.ram, r[16].uw[0]) = r[2].uw[0];
                 word(call, call.sp() + 0x17c) = 0;
                 r[4].ud[0] = sx(call.sp() + 0x130);
                 r[5].ud[0] = sx(r[17].uw[0] + 0x5c);
@@ -1200,7 +1200,7 @@ namespace dc::game
                             goto L21430c;
                         }
                     }
-                    word(call, r[16].uw[0] + 0x1c) = word(call, call.sp() + 0x17c);
+                    DC_FIELD(MemoryCardInfo, dirEntries, call.ram, r[16].uw[0]) = word(call, call.sp() + 0x17c);
                     r[2].ud[0] = 1;
                     goto L21430c;
                 }
@@ -2673,10 +2673,10 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[2].ud[0] = sx(call.sp() + 0x10);
-        f[3] = word(call, r[7].uw[0]);
-        f[2] = word(call, r[7].uw[0] + 0x4);
-        f[1] = word(call, r[7].uw[0] + 0x8);
-        f[0] = word(call, r[7].uw[0] + 0xc);
+        f[3] = DC_FIELD(ScreenRect, x, call.ram, r[7].uw[0]);
+        f[2] = DC_FIELD(ScreenRect, y, call.ram, r[7].uw[0]);
+        f[1] = DC_FIELD(ScreenRect, width, call.ram, r[7].uw[0]);
+        f[0] = DC_FIELD(ScreenRect, height, call.ram, r[7].uw[0]);
         word(call, r[2].uw[0]) = f[3];
         word(call, r[2].uw[0] + 0x4) = f[2];
         word(call, r[2].uw[0] + 0x8) = f[1];

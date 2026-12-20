@@ -8202,7 +8202,7 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 goto L221884;
             }
-            r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x10));
+            r[2].ud[0] = sx(DC_FIELD(MemoryCardInfo, gameDirFound, call.ram, r[16].uw[0]));
             if (r[2].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1db0000;

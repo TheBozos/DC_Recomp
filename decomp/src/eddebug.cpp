@@ -894,10 +894,10 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         auto &f = call.ctx->fu;
-        word(call, r[5].uw[0]) = DC_FIELD(CEditArea, offsetX, call.ram, r[4].uw[0]);
-        word(call, r[5].uw[0] + 0x4) = DC_FIELD(CEditArea, offsetY, call.ram, r[4].uw[0]);
+        DC_FIELD(FVector, x, call.ram, r[5].uw[0]) = DC_FIELD(CEditArea, offsetX, call.ram, r[4].uw[0]);
+        DC_FIELD(FVector, y, call.ram, r[5].uw[0]) = DC_FIELD(CEditArea, offsetY, call.ram, r[4].uw[0]);
         f[0] = DC_FIELD(CEditArea, offsetZ, call.ram, r[4].uw[0]);
-        word(call, r[5].uw[0] + 0x8) = f[0];
+        DC_FIELD(FVector, z, call.ram, r[5].uw[0]) = f[0];
         return;
     }
 

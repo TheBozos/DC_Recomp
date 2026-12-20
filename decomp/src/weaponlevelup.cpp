@@ -1156,7 +1156,7 @@ namespace dc::game
                 return;
         L236ab8:
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponId, call.ram, r[20].uw[0])));
-            half(call, call.sp() + 0x62) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_MEMBER(AttachList, weaponId, call.ram, call.sp() + 0x62) = static_cast<uint16_t>(r[2].uw[0]);
             r[16] = {};
             goto L236b60;
             for (;;)

@@ -177,18 +177,18 @@ namespace dc::game
     L1bc198:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x40);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
         if (call.callGuest(8, 0x1bb9e0, 0x1bc1ac)) // SetStack
             return;
     L1bc1ac:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x44);
+        f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44);
         if (call.callGuest(8, 0x1bb9e0, 0x1bc1c0)) // SetStack
             return;
     L1bc1c0:
         r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x48);
+        f[12] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
         if (call.callGuest(8, 0x1bb9e0, 0x1bc1d0)) // SetStack
             return;
     L1bc1d0:
@@ -241,8 +241,8 @@ namespace dc::game
                     return;
             L1bc254:
                 word(call, call.sp() + 0x30) = 0;
-                f[12] = word(call, call.sp() + 0x60);
-                f[13] = word(call, call.sp() + 0x68);
+                f[12] = DC_MEMBER(FMatrix, m20, call.ram, call.sp() + 0x60);
+                f[13] = DC_MEMBER(FMatrix, m22, call.ram, call.sp() + 0x68);
                 if (call.callGuest(8, 0x11dd40, 0x1bc268)) // atan2f
                     return;
             L1bc268:

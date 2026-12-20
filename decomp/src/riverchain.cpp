@@ -198,11 +198,11 @@ namespace dc::game
     L16fae8:
         r[3].ud[0] = sx(word(call, call.sp() + 0x80));
         r[4].ud[0] = sx(word(call, r[20].uw[0]));
-        word(call, call.sp() + 0x90) = r[18].uw[0] - 0x1;
-        word(call, call.sp() + 0x94) = r[19].uw[0] - 0x1;
-        word(call, call.sp() + 0x98) = (r[3].uw[0] - r[18].uw[0]) + 0x2;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[18].uw[0] - 0x1;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[19].uw[0] - 0x1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = (r[3].uw[0] - r[18].uw[0]) + 0x2;
         r[2].ud[0] = sx((r[4].uw[0] - r[19].uw[0]) + 0x2);
-        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
         r[4] = r[17];
         r[5] = r[16];
         r[6].ud[0] = sx(call.sp() + 0x90);
@@ -307,10 +307,10 @@ namespace dc::game
         {
             DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]) = 0;
         }
-        word(call, call.sp() + 0x20) = DC_FIELD(CEditArea, offsetX, call.ram, r[16].uw[0]);
-        word(call, call.sp() + 0x24) = DC_FIELD(CEditArea, offsetY, call.ram, r[16].uw[0]);
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = DC_FIELD(CEditArea, offsetX, call.ram, r[16].uw[0]);
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = DC_FIELD(CEditArea, offsetY, call.ram, r[16].uw[0]);
         f[0] = DC_FIELD(CEditArea, offsetZ, call.ram, r[16].uw[0]);
-        word(call, call.sp() + 0x28) = f[0];
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28) = f[0];
         r[4].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x20);
         if (call.callGuest(8, 0x127ee0, 0x16ffa0)) // CFrame::SetPosition

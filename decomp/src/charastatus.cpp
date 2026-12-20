@@ -160,14 +160,14 @@ namespace dc::game
                         r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x90}));
                         r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0] + 0x92}));
                         r[3].ud[0] = 0xd8;
-                        word(call, call.sp() + 0x70) = 0xd8;
-                        word(call, call.sp() + 0x74) = 0;
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0xd8;
+                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0;
                         r[3].ud[0] = 0x28;
                         r[21].ud[0] = sx(call.sp() + 0x78);
-                        word(call, r[21].uw[0]) = 0x28;
+                        DC_MEMBER(IntRect, w, call.ram, r[21].uw[0]) = 0x28;
                         r[3].ud[0] = 0x14;
                         r[20].ud[0] = sx(call.sp() + 0x7c);
-                        word(call, r[20].uw[0]) = 0x14;
+                        DC_MEMBER(IntRect, h, call.ram, r[20].uw[0]) = 0x14;
                         r[19] = {};
                         goto arrowTest;
                         for (;;)
@@ -175,10 +175,10 @@ namespace dc::game
                         arrow:
                             r[3].ud[0] = sx(word(call, r[20].uw[0]));
                             r[2].ud[0] = sx(word(call, r[21].uw[0]));
-                            word(call, call.sp() + 0x80) = r[17].uw[0];
-                            word(call, call.sp() + 0x84) = r[18].uw[0];
-                            word(call, call.sp() + 0x88) = r[2].uw[0];
-                            word(call, call.sp() + 0x8c) = r[3].uw[0];
+                            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[17].uw[0];
+                            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[18].uw[0];
+                            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
+                            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[3].uw[0];
                             r[4].ud[0] = sx(world().btStatus2Texture);
                             r[5].ud[0] = sx(call.sp() + 0x80);
                             r[6].ud[0] = sx(call.sp() + 0x70);
@@ -188,8 +188,8 @@ namespace dc::game
                         drawn:
                             r[19].ud[0] = sx(r[19].uw[0] + 1);
                             r[18].ud[0] = sx(r[18].uw[0] - 20);
-                            r[3].ud[0] = sx(word(call, call.sp() + 0x70) - 40);
-                            word(call, call.sp() + 0x70) = r[3].uw[0];
+                            r[3].ud[0] = sx(DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) - 40);
+                            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[3].uw[0];
                         arrowTest:
                             r[3].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
                             if (r[3].ud[0] == 0)
@@ -288,17 +288,17 @@ namespace dc::game
         r[3].ud[0] = 3;
         bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
         r[4].ud[0] = call.ctx->hi;
-        word(call, call.sp() + 0x70) = r[6].uw[0];
-        word(call, call.sp() + 0x74) = (((r[4].uw[0] << 3) + r[4].uw[0]) << 2) + 0x14;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[6].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = (((r[4].uw[0] << 3) + r[4].uw[0]) << 2) + 0x14;
         r[4].ud[0] = 0x44;
-        word(call, call.sp() + 0x78) = 0x44;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = 0x44;
         r[3].ud[0] = 0x24;
-        word(call, call.sp() + 0x7c) = 0x24;
-        word(call, call.sp() + 0x60) = r[20].uw[0];
-        word(call, call.sp() + 0x64) = r[2].uw[0];
-        word(call, call.sp() + 0x68) = 0x44;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = 0x24;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[20].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[2].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = 0x44;
         r[2].ud[0] = 0x23;
-        word(call, call.sp() + 0x6c) = 0x23;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = 0x23;
         r[4].ud[0] = sx(world().btStatus2Texture);
         r[5].ud[0] = sx(call.sp() + 0x60);
         r[6].ud[0] = sx(call.sp() + 0x70);

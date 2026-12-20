@@ -159,12 +159,12 @@ namespace dc::game
             w.infoFileSize = as(r[3].ud[0]);
             // The input (input_str at sp + 0x1068): the file, its size, the position.
             r[4].ud[0] = sx(call.sp() + 0x106c);
-            word(call, r[4].uw[0]) = 0;
+            DC_MEMBER(InputText, size, call.ram, r[4].uw[0]) = 0;
             r[5].ud[0] = sx(call.sp() + 0x1070);
-            word(call, r[5].uw[0]) = 0;
-            word(call, call.sp() + 0x1068) = r[2].uw[0];
-            word(call, r[4].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0]) = 0;
+            DC_MEMBER(InputText, pos, call.ram, r[5].uw[0]) = 0;
+            DC_MEMBER(InputText, text, call.ram, call.sp() + 0x1068) = r[2].uw[0];
+            DC_MEMBER(InputText, size, call.ram, r[4].uw[0]) = r[3].uw[0];
+            DC_MEMBER(InputText, pos, call.ram, r[5].uw[0]) = 0;
             r[4].ud[0] = sx(call.sp() + 0x1068);
             if (call.callGuest(8, 0x13b270, 0x139e4c)) // PreProcess
                 return;
@@ -855,12 +855,12 @@ namespace dc::game
         if (r[2].ud[0] == 0)
             goto out;
         r[3].ud[0] = sx(call.sp() + 0x14);
-        word(call, r[3].uw[0]) = 0;
+        DC_MEMBER(InputText, size, call.ram, r[3].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x18);
-        word(call, r[4].uw[0]) = 0;
-        word(call, call.sp() + 0x10) = r[2].uw[0];
-        word(call, r[3].uw[0]) = word(call, call.sp() + 0x1c);
-        word(call, r[4].uw[0]) = 0;
+        DC_MEMBER(InputText, pos, call.ram, r[4].uw[0]) = 0;
+        DC_MEMBER(InputText, text, call.ram, call.sp() + 0x10) = r[2].uw[0];
+        DC_MEMBER(InputText, size, call.ram, r[3].uw[0]) = word(call, call.sp() + 0x1c);
+        DC_MEMBER(InputText, pos, call.ram, r[4].uw[0]) = 0;
         r[2].ud[0] = get(w.infoChara);
         r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x10);
@@ -979,9 +979,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp() + 0x14) = 0;
-        word(call, call.sp() + 0x18) = 0;
-        word(call, call.sp() + 0x10) = 0;
+        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x14) = 0;
+        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x18) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x10) = 0;
         r[6] = r[0];
         r[3].ud[0] = get(w.infoChara);
         r[4].ud[0] = sx(DC_FIELD(CCharacter, texName0, call.ram, r[3].uw[0]));

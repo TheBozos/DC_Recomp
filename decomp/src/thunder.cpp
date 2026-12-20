@@ -922,9 +922,9 @@ namespace dc::game
                         return;
                 L171de0:
                     r[4] = r[20];
-                    f[12] = word(call, call.sp() + 0xb0);
-                    f[13] = word(call, call.sp() + 0xb4);
-                    f[14] = word(call, call.sp() + 0xb8);
+                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
+                    f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4);
+                    f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
                     if (call.callGuest(8, 0x128dc0, 0x171df8)) // CFrame::SetRotation
                         return;
                 L171df8:

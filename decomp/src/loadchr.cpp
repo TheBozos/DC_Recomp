@@ -300,9 +300,9 @@ namespace dc::game
             if (call.callGuest(8, 0x127d40, 0x18c684)) // C::__ct
                 return;
         L18c684:
-            byte(call, call.sp() + 0x48) = static_cast<uint8_t>(0);
+            DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x48) = static_cast<uint8_t>(0);
             r[3].ud[0] = 1;
-            byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0x4c) = static_cast<uint8_t>(r[3].uw[0]);
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d284u + r[4].uw[0]);

@@ -983,9 +983,9 @@ namespace dc::game
             if (call.checkpoint(32, 0x1609ac))
                 return;
         }
-        word(call, call.sp() + 0xec) = 0;
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xec) = 0;
         word(call, call.sp() + 0xdc) = 0;
-        word(call, call.sp() + 0xe4) = 0;
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4) = 0;
         r[10].ud[0] = sx(call.sp() + 0xd4);
         word(call, r[10].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x130);

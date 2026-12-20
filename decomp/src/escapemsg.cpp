@@ -118,9 +118,9 @@ namespace dc::game
         call.ctx->fu[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = call.ctx->fu[2];
         r[5].ud[0] = 0x17;
-        word(call, call.sp() + 0xa4) = 0x17;
-        word(call, call.sp() + 0xac) = r[6].uw[0];
-        word(call, call.sp() + 0xb0) = 0x17;
+        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xa4) = 0x17;
+        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0xac) = r[6].uw[0];
+        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xb0) = 0x17;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         if (call.callGuest(8, 0x133700, 0x20f094)) // CTextureManager::DeleteTextureBlock

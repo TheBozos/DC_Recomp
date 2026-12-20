@@ -1454,7 +1454,7 @@ namespace dc::game
                 return;
         L23e530:
             r[3].ud[0] = sx(call.sp() + 0x50);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xac));
+            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0xac));
             f[1] = word(call, r[3].uw[0]);
             f[0] = word(call, r[3].uw[0] + 0x4);
             word(call, r[2].uw[0]) = f[1];
@@ -1583,14 +1583,14 @@ namespace dc::game
                                     if (call.callGuest(8, 0x23db80, 0x23e708)) // CRunScript::pop
                                         return;
                                 L23e708:
-                                    r[5].ud[0] = sx(word(call, call.sp() + 0x60));
+                                    r[5].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
                                     if (r[5].ud[0] == 0)
                                     {
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            r[16].ud[0] = sx(word(call, call.sp() + 0x5c));
-                                            r[6].ud[0] = sx(word(call, call.sp() + 0x64));
+                                            r[16].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
+                                            r[6].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
                                             r[3].ud[0] = sx(DC_FIELD(ScriptInstruction, operand, call.ram, DC_FIELD(CRunScript, pc, call.ram, r[17].uw[0])));
                                             r[5].ud[0] = sx(r[3].uw[0] - 0x28);
                                             r[1].ud[0] = r[5].ud[0] < 0x6 ? 1 : 0;
@@ -1667,22 +1667,22 @@ namespace dc::game
                                     r[4].ud[0] = 1;
                                     if (r[5].ud[0] == r[4].ud[0])
                                     {
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == r[4].ud[0])
                                         {
-                                            f[20] = word(call, call.sp() + 0x5c);
-                                            f[21] = word(call, call.sp() + 0x64);
+                                            f[20] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
+                                            f[21] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
                                             goto L23e8ac;
                                         }
                                     }
                                     if (r[5].ud[0] == 0)
                                     {
-                                        r[4].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         r[3].ud[0] = 1;
                                         if (r[4].ud[0] == r[3].ud[0])
                                         {
-                                            f[20] = word(call, call.sp() + 0x5c);
-                                            f[0] = word(call, call.sp() + 0x64);
+                                            f[20] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
+                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
                                             f[21] = bozo::ps2f::fromInt(f[0]);
                                             goto L23e8ac;
                                         }
@@ -1690,12 +1690,12 @@ namespace dc::game
                                     r[3].ud[0] = 1;
                                     if (r[5].ud[0] == r[3].ud[0])
                                     {
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             f[20] = bozo::ps2f::fromInt(f[0]);
-                                            f[21] = word(call, call.sp() + 0x64);
+                                            f[21] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
                                             goto L23e8ac;
                                         }
                                     }
@@ -1847,14 +1847,14 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23ea08)) // CRunScript::pop
                                             return;
                                     L23ea08:
-                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                                 r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23da10, 0x23ea38)) // CRunScript::push_int
@@ -1866,11 +1866,11 @@ namespace dc::game
                                         r[3].ud[0] = 1;
                                         if (r[4].ud[0] == r[3].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == r[3].ud[0])
                                             {
-                                                f[1] = word(call, call.sp() + 0x64);
-                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                                 f[12] = bozo::fadd(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ea70)) // CRunScript::push_float
@@ -1881,12 +1881,12 @@ namespace dc::game
                                         }
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             r[2].ud[0] = 1;
                                             if (r[3].ud[0] == r[2].ud[0])
                                             {
-                                                f[1] = bozo::ps2f::fromInt(word(call, call.sp() + 0x64));
-                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                                 f[12] = bozo::fadd(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23eaac)) // CRunScript::push_float
@@ -1898,11 +1898,11 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[4].ud[0] == r[2].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                f[1] = word(call, call.sp() + 0x64);
-                                                f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x5c));
+                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
+                                                f[0] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                                 f[12] = bozo::fadd(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23eae8)) // CRunScript::push_float
@@ -1937,14 +1937,14 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23eb48)) // CRunScript::pop
                                             return;
                                     L23eb48:
-                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                                 r[5].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23da10, 0x23eb78)) // CRunScript::push_int
@@ -1956,11 +1956,11 @@ namespace dc::game
                                         r[3].ud[0] = 1;
                                         if (r[4].ud[0] == r[3].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == r[3].ud[0])
                                             {
-                                                f[1] = word(call, call.sp() + 0x64);
-                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                                 f[12] = bozo::fsub(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ebb0)) // CRunScript::push_float
@@ -1971,12 +1971,12 @@ namespace dc::game
                                         }
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             r[2].ud[0] = 1;
                                             if (r[3].ud[0] == r[2].ud[0])
                                             {
-                                                f[1] = bozo::ps2f::fromInt(word(call, call.sp() + 0x64));
-                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                                 f[12] = bozo::fsub(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ebec)) // CRunScript::push_float
@@ -1988,11 +1988,11 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[4].ud[0] == r[2].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                f[1] = word(call, call.sp() + 0x64);
-                                                f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x5c));
+                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
+                                                f[0] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                                 f[12] = bozo::fsub(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ec28)) // CRunScript::push_float
@@ -2027,14 +2027,14 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23ec88)) // CRunScript::pop
                                             return;
                                     L23ec88:
-                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
-                                                r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
+                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                                 r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23da10, 0x23ecb8)) // CRunScript::push_int
@@ -2046,11 +2046,11 @@ namespace dc::game
                                         r[3].ud[0] = 1;
                                         if (r[4].ud[0] == r[3].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == r[3].ud[0])
                                             {
-                                                f[1] = word(call, call.sp() + 0x64);
-                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                                 f[12] = bozo::fmul(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ecf0)) // CRunScript::push_float
@@ -2061,12 +2061,12 @@ namespace dc::game
                                         }
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             r[2].ud[0] = 1;
                                             if (r[3].ud[0] == r[2].ud[0])
                                             {
-                                                f[1] = bozo::ps2f::fromInt(word(call, call.sp() + 0x64));
-                                                f[0] = word(call, call.sp() + 0x5c);
+                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                                 f[12] = bozo::fmul(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ed2c)) // CRunScript::push_float
@@ -2078,11 +2078,11 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[4].ud[0] == r[2].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                f[1] = bozo::ps2f::fromInt(word(call, call.sp() + 0x5c));
-                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
                                                 f[12] = bozo::fmul(call.ctx, f[0], f[1]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23ed68)) // CRunScript::push_float
@@ -2113,7 +2113,7 @@ namespace dc::game
                                             return;
                                     L23edb8:
                                         r[16].ud[0] = sx(call.sp() + 0x5c);
-                                        r[2].ud[0] = sx(word(call, r[16].uw[0]));
+                                        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, r[16].uw[0]));
                                         if (r[2].ud[0] == 0)
                                         {
                                             if (call.callGuest(8, 0x23d7f0, 0x23edd0)) // divby0error
@@ -2125,13 +2125,13 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23ede0)) // CRunScript::pop
                                             return;
                                     L23ede0:
-                                        r[4].ud[0] = sx(word(call, call.sp() + 0x60));
+                                        r[4].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x60));
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
-                                                r[3].ud[0] = sx(word(call, call.sp() + 0x64));
+                                                r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
                                                 r[2].ud[0] = sx(word(call, r[16].uw[0]));
                                                 bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                                                 if (r[2].ud[0] == 0)
@@ -2149,10 +2149,10 @@ namespace dc::game
                                         r[3].ud[0] = 1;
                                         if (r[4].ud[0] == r[3].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == r[3].ud[0])
                                             {
-                                                f[1] = word(call, call.sp() + 0x64);
+                                                f[1] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
                                                 f[0] = word(call, r[16].uw[0]);
                                                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
@@ -2164,11 +2164,11 @@ namespace dc::game
                                         }
                                         if (r[4].ud[0] == 0)
                                         {
-                                            r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             r[2].ud[0] = 1;
                                             if (r[3].ud[0] == r[2].ud[0])
                                             {
-                                                f[1] = bozo::ps2f::fromInt(word(call, call.sp() + 0x64));
+                                                f[1] = bozo::ps2f::fromInt(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64));
                                                 f[0] = word(call, r[16].uw[0]);
                                                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
                                                 r[4] = r[17];
@@ -2181,11 +2181,11 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[4].ud[0] == r[2].ud[0])
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                             if (r[2].ud[0] == 0)
                                             {
                                                 f[1] = bozo::ps2f::fromInt(word(call, r[16].uw[0]));
-                                                f[0] = word(call, call.sp() + 0x64);
+                                                f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x64);
                                                 f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
                                                 r[4] = r[17];
                                                 if (call.callGuest(8, 0x23db20, 0x23eed0)) // CRunScript::push_float
@@ -2310,10 +2310,10 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f054)) // CRunScript::pop
                                             return;
                                     L23f054:
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            r[2].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                            r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                             r[5].ud[0] = sx(0 - r[2].uw[0]);
                                             r[4] = r[17];
                                             if (call.callGuest(8, 0x23da10, 0x23f074)) // CRunScript::push_int
@@ -2324,7 +2324,7 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[3].ud[0] == r[2].ud[0])
                                         {
-                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             f[12] = f[0] ^ 0x80000000;
                                             r[4] = r[17];
                                             if (call.callGuest(8, 0x23db20, 0x23f09c)) // CRunScript::push_float
@@ -2353,10 +2353,10 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f0ec)) // CRunScript::pop
                                             return;
                                     L23f0ec:
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             f[12] = bozo::ps2f::fromInt(f[0]);
                                             if (call.callGuest(8, 0x11d8a0, 0x23f108)) // sinf
                                                 return;
@@ -2371,7 +2371,7 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[3].ud[0] == r[2].ud[0])
                                         {
-                                            f[12] = word(call, call.sp() + 0x5c);
+                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             if (call.callGuest(8, 0x11d8a0, 0x23f138)) // sinf
                                                 return;
                                         L23f138:
@@ -2403,10 +2403,10 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f198)) // CRunScript::pop
                                             return;
                                     L23f198:
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             f[12] = bozo::ps2f::fromInt(f[0]);
                                             if (call.callGuest(8, 0x11d6b0, 0x23f1b4)) // cosf
                                                 return;
@@ -2421,7 +2421,7 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[3].ud[0] == r[2].ud[0])
                                         {
-                                            f[12] = word(call, call.sp() + 0x5c);
+                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             if (call.callGuest(8, 0x11d6b0, 0x23f1e4)) // cosf
                                                 return;
                                         L23f1e4:
@@ -2453,10 +2453,10 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f244)) // CRunScript::pop
                                             return;
                                     L23f244:
-                                        r[2].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[2].ud[0] == 0)
                                         {
-                                            r[2].ud[0] = 0 < sx(word(call, call.sp() + 0x5c)) ? 1 : 0;
+                                            r[2].ud[0] = 0 < sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c)) ? 1 : 0;
                                             r[2].ud[0] = r[2].ud[0] ^ 0x1;
                                             r[5].ud[0] = r[2].ud[0] & 0xff;
                                             r[4] = r[17];
@@ -2486,10 +2486,10 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f2bc)) // CRunScript::pop
                                             return;
                                     L23f2bc:
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            f[0] = word(call, call.sp() + 0x5c);
+                                            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             f[12] = bozo::ps2f::fromInt(f[0]);
                                             r[4] = r[17];
                                             if (call.callGuest(8, 0x23db20, 0x23f2dc)) // CRunScript::push_float
@@ -2501,7 +2501,7 @@ namespace dc::game
                                         if (r[3].ud[0] == r[2].ud[0])
                                         {
                                             r[4] = r[17];
-                                            f[12] = word(call, call.sp() + 0x5c);
+                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             if (call.callGuest(8, 0x23db20, 0x23f300)) // CRunScript::push_float
                                                 return;
                                         L23f300:
@@ -2528,10 +2528,10 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f350)) // CRunScript::pop
                                             return;
                                     L23f350:
-                                        r[3].ud[0] = sx(word(call, call.sp() + 0x58));
+                                        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x58));
                                         if (r[3].ud[0] == 0)
                                         {
-                                            r[5].ud[0] = sx(word(call, call.sp() + 0x5c));
+                                            r[5].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c));
                                             r[4] = r[17];
                                             if (call.callGuest(8, 0x23da10, 0x23f36c)) // CRunScript::push_int
                                                 return;
@@ -2541,7 +2541,7 @@ namespace dc::game
                                         r[2].ud[0] = 1;
                                         if (r[3].ud[0] == r[2].ud[0])
                                         {
-                                            f[12] = word(call, call.sp() + 0x5c);
+                                            f[12] = DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x5c);
                                             if (call.callGuest(8, 0x1110b0, 0x23f38c)) // fptosi
                                                 return;
                                         L23f38c:

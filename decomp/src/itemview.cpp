@@ -171,8 +171,8 @@ namespace dc::game
                     f[2] = word(call, r[5].uw[0]);
                     word(call, r[4].uw[0]) = f[2];
                     r[2].ud[0] = sx(world().itemMenuTexBlock);
-                    word(call, call.sp() + 0x34) = r[2].uw[0];
-                    word(call, call.sp() + 0x40) = r[2].uw[0];
+                    DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x34) = r[2].uw[0];
+                    DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x40) = r[2].uw[0];
                     r[4] = {};
                     if (call.callGuest(8, kGetReadBGFile, 0x22ada4))
                         return;
@@ -183,7 +183,7 @@ namespace dc::game
                         return;
                 textures:
                     r[17] = r[2];
-                    word(call, call.sp() + 0x3c) = word(call, r[2].uw[0] + 0x8c);
+                    DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x3c) = word(call, r[2].uw[0] + 0x8c);
                     r[2].ud[0] = 0x1c70000;
                     r[4].ud[0] = sx(kTextures);
                     r[5].ud[0] = sx(world().itemMenuTexBlock);

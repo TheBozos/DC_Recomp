@@ -927,11 +927,11 @@ namespace dc::game
                 if (call.callGuest(8, 0x1d41a0, 0x243e80)) // getCharacterVector
                     return;
             L243e80:
-                word(call, call.sp() + 0xd0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd0), word(call, call.sp() + 0xc0));
-                word(call, call.sp() + 0xd4) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd4), word(call, call.sp() + 0xc4));
-                f[1] = word(call, call.sp() + 0xd8);
-                f[0] = bozo::fadd(call.ctx, f[1], word(call, call.sp() + 0xc8));
-                word(call, call.sp() + 0xd8) = f[0];
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0));
+                DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4), DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4));
+                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8);
+                f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8));
+                DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8) = f[0];
                 r[4].ud[0] = sx(world().dunShotEffect);
                 r[5].ud[0] = sx(call.sp() + 0xc0);
                 r[6].ud[0] = sx(call.sp() + 0xd0);
@@ -2907,11 +2907,11 @@ namespace dc::game
             if (call.callGuest(8, 0x122118, 0x242db0)) // sceVu0ScaleVectorXYZ
                 return;
         L242db0:
-            word(call, call.sp() + 0x100) = bozo::fadd(call.ctx, word(call, call.sp() + 0x100), word(call, call.sp() + 0xf0));
-            word(call, call.sp() + 0x104) = word(call, call.sp() + 0xf4);
-            f[1] = word(call, call.sp() + 0x108);
-            f[0] = bozo::fadd(call.ctx, f[1], word(call, call.sp() + 0xf8));
-            word(call, call.sp() + 0x108) = f[0];
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0));
+            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x104) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
+            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x108);
+            f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8));
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x108) = f[0];
             r[1].ud[0] = 0x1dc0000;
             btActStatus(call.ram).jumping = 1u;
             f[13] = 0x42200000;

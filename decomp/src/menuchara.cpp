@@ -164,8 +164,8 @@ namespace dc::game
         }
         fu[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = fu[2];
-        word(call, call.sp() + 0x64) = r[16].uw[0];
-        word(call, call.sp() + 0x70) = r[16].uw[0];
+        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x64) = r[16].uw[0];
+        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x70) = r[16].uw[0];
         r[4].ud[0] = sx(static_cast<uint32_t>(world().menuCharaSlot));
         if (call.callGuest(8, 0x13ec60, 0x20e2fc)) // GetReadBGFile
             return;
@@ -177,7 +177,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x20e314)) // GetPackFile(data, name, size)
             return;
     pack:
-        word(call, call.sp() + 0x6c) = r[2].uw[0];
+        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x6c) = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         r[5] = r[16];

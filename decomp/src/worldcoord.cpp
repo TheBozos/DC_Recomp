@@ -705,8 +705,8 @@ namespace dc::game
         if (call.callGuest(8, 0x1217b8, 0x18b140)) // sceVu0SubVector
             return;
     L18b140:
-        f[12] = word(call, call.sp() + 0x60);
-        f[13] = word(call, call.sp() + 0x68);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
+        f[13] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68);
         if (call.callGuest(8, 0x11dd40, 0x18b150)) // atan2f
             return;
     L18b150:

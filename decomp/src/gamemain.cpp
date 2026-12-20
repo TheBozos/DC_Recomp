@@ -1511,14 +1511,14 @@ namespace dc::game
         if (call.callGuest(8, 0x133070, 0x244ed8)) // CTextureManager::ReloadTexture
             return;
     L244ed8:
-        word(call, call.sp() + 0x60) = 0x9e;
+        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         r[17].ud[0] = sx(call.sp() + 0x64);
-        word(call, r[17].uw[0]) = 0;
+        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0;
         r[18].ud[0] = sx(call.sp() + 0x68);
-        word(call, r[18].uw[0]) = 0x144;
+        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x5a;
         r[19].ud[0] = sx(call.sp() + 0x6c);
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[5].ud[0] = 0x80;
         if (call.callGuest(8, 0x245270, 0x244f10)) // Fader::Get
@@ -1545,7 +1545,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15f090, 0x244f58)) // set2DSprite
             return;
     L244f58:
-        word(call, call.sp() + 0x60) = 0x9e;
+        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x5f;
         word(call, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
@@ -1577,7 +1577,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15f090, 0x244fd4)) // set2DSprite
             return;
     L244fd4:
-        word(call, call.sp() + 0x60) = 0x9e;
+        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x9c;
         word(call, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
@@ -1609,7 +1609,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15f090, 0x245050)) // set2DSprite
             return;
     L245050:
-        word(call, call.sp() + 0x60) = 0x9e;
+        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0xd9;
         word(call, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
@@ -1641,7 +1641,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15f090, 0x2450cc)) // set2DSprite
             return;
     L2450cc:
-        word(call, call.sp() + 0x60) = 0x9e;
+        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x116;
         word(call, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
@@ -1673,7 +1673,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15f090, 0x245148)) // set2DSprite
             return;
     L245148:
-        word(call, call.sp() + 0x60) = 0x9e;
+        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x153;
         word(call, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;

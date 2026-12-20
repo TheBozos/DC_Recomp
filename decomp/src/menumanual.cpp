@@ -1253,14 +1253,14 @@ namespace dc::game
         r[16] = r[2];
         if (r[16].ud[0] != 0)
         {
-            word(call, call.sp() + 0x70) = 0x40;
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0x40;
             r[21].ud[0] = sx(call.sp() + 0x74);
-            word(call, r[21].uw[0]) = 0;
+            DC_MEMBER(IntRect, y, call.ram, r[21].uw[0]) = 0;
             r[2].ud[0] = 0x20;
             r[20].ud[0] = sx(call.sp() + 0x78);
-            word(call, r[20].uw[0]) = r[2].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]) = r[2].uw[0];
             r[19].ud[0] = sx(call.sp() + 0x7c);
-            word(call, r[19].uw[0]) = r[2].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]) = r[2].uw[0];
             r[3].ud[0] = sx(call.sp() + 0x98);
             r[2].ud[0] = dword(call, call.gpRelative(-0x7630));
             dword(call, r[3].uw[0]) = r[2].ud[0];
@@ -1291,11 +1291,11 @@ namespace dc::game
                 }
                 r[4].ud[0] = sx(word(call, r[19].uw[0]));
                 r[3].ud[0] = sx(word(call, r[20].uw[0]));
-                word(call, call.sp() + 0x80) = word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
                 r[2].ud[0] = 0x106;
-                word(call, call.sp() + 0x84) = r[2].uw[0];
-                word(call, call.sp() + 0x88) = r[3].uw[0];
-                word(call, call.sp() + 0x8c) = r[4].uw[0];
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[2].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[4].uw[0];
                 r[4] = r[16];
                 r[5].ud[0] = sx(call.sp() + 0x80);
                 r[6].ud[0] = sx(call.sp() + 0x70);
@@ -1462,16 +1462,16 @@ namespace dc::game
                             word(call, call.sp() + 0x8c) = 0;
                         }
                         r[3].ud[0] = sx(word(call, call.sp() + 0x8c));
-                        word(call, call.sp() + 0x60) = word(call, call.sp() + 0x88);
-                        word(call, call.sp() + 0x64) = 0;
-                        word(call, call.sp() + 0x68) = r[3].uw[0];
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = word(call, call.sp() + 0x88);
+                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = 0;
+                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[3].uw[0];
                         r[2].ud[0] = 0x1c0;
-                        word(call, call.sp() + 0x6c) = r[2].uw[0];
+                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[2].uw[0];
                         r[4].ud[0] = sx(word(call, call.sp() + 0x84));
-                        word(call, call.sp() + 0x70) = r[4].uw[0];
-                        word(call, call.sp() + 0x74) = 0;
-                        word(call, call.sp() + 0x78) = r[3].uw[0];
-                        word(call, call.sp() + 0x7c) = r[2].uw[0];
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[4].uw[0];
+                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0;
+                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
+                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
                         r[3].ud[0] = sx(r[18].uw[0] << 2);
                         r[2].ud[0] = 0x1db0000;
                         r[2].ud[0] = sx(0x1daa8b0u + r[3].uw[0]);

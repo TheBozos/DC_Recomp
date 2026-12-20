@@ -6160,6 +6160,23 @@ namespace dc::decomp
     inline MenuIconPos &menuIconPos(uint8_t *ram) { return *Ptr<MenuIconPos>{ram, kMenuIconPos}; }
     // </view MenuIconPos>
 
+    // <view MgPickQuery>
+    // One of the z-buffer pick queries (16 bytes; mgPickZBuff's 16 from 0x1C751C0; MgPickZBuff below is the first;
+    // src/events.cpp reads them back after the frame, src/editdraw.cpp's lens flare asks).
+    struct MgPickQuery
+    {
+        uint32_t on; // + 0x00: 1 when the point is queried
+        uint32_t x; // + 0x04: the point's screen x (the read back skips it unless 4 <= x < 637)
+        uint32_t y; // + 0x08: the point's screen y (4 <= y < 445)
+        uint32_t depth; // + 0x0C: the depth read back (-1 off screen)
+    };
+    static_assert(sizeof(MgPickQuery) == 0x10);
+    static_assert(offsetof(MgPickQuery, on) == 0x0);
+    static_assert(offsetof(MgPickQuery, x) == 0x4);
+    static_assert(offsetof(MgPickQuery, y) == 0x8);
+    static_assert(offsetof(MgPickQuery, depth) == 0xC);
+    // </view MgPickQuery>
+
     // <view MgPickZBuff>
     // The z-buffer pick queries (mgPickZBuff, 16 entries of 16 bytes at 0x1C751C0 in .bss/.data; src/editdraw.cpp EdDrawLensFlare): a typed view.
     struct MgPickZBuff

@@ -224,7 +224,7 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x123728)) // sceVu0CopyVector
             return;
     L123728:
-        word(call, call.sp() + 0xd4) = 0;
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = 0;
         r[4].ud[0] = sx(call.sp() + 0xd0);
         if (call.callGuest(8, 0x123560, 0x123738)) // DistVector
             return;
@@ -245,20 +245,20 @@ namespace dc::game
         f[2] = r[2].uw[0];
         goto L123780;
     L123770:
-        f[1] = bozo::fdiv(call.ctx, word(call, call.sp() + 0xc0), f[20]);
-        f[0] = word(call, call.sp() + 0xc8);
+        f[1] = bozo::fdiv(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[20]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
         f[2] = bozo::fdiv(call.ctx, f[0], f[20]);
     L123780:
-        word(call, call.sp() + 0x54) = f[20];
-        f[3] = word(call, call.sp() + 0xc4);
-        word(call, call.sp() + 0x58) = f[3] ^ 0x80000000;
-        word(call, call.sp() + 0x64) = f[3];
-        word(call, call.sp() + 0x68) = f[20];
-        word(call, call.sp() + 0x80) = f[2];
+        DC_MEMBER(FMatrix, m11, call.ram, call.sp() + 0x54) = f[20];
+        f[3] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4);
+        DC_MEMBER(FMatrix, m12, call.ram, call.sp() + 0x58) = f[3] ^ 0x80000000;
+        DC_MEMBER(FMatrix, m21, call.ram, call.sp() + 0x64) = f[3];
+        DC_MEMBER(FMatrix, m22, call.ram, call.sp() + 0x68) = f[20];
+        DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x80) = f[2];
         f[0] = f[1] ^ 0x80000000;
-        word(call, call.sp() + 0x88) = f[0];
-        word(call, call.sp() + 0xa0) = f[1];
-        word(call, call.sp() + 0xa8) = f[2];
+        DC_MEMBER(FMatrix, m02, call.ram, call.sp() + 0x88) = f[0];
+        DC_MEMBER(FMatrix, m20, call.ram, call.sp() + 0xa0) = f[1];
+        DC_MEMBER(FMatrix, m22, call.ram, call.sp() + 0xa8) = f[2];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -690,33 +690,33 @@ namespace dc::game
             if (call.callGuest(8, 0x1243a0, 0x124170)) // CCamera::GetDir
                 return;
         L124170:
-            word(call, call.sp() + 0x50) = word(call, call.sp() + 0x40);
-            word(call, call.sp() + 0x54) = 0;
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
+            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54) = 0;
             r[18].ud[0] = sx(call.sp() + 0x48);
-            f[0] = word(call, r[18].uw[0]);
+            f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
             r[17].ud[0] = sx(call.sp() + 0x58);
-            word(call, r[17].uw[0]) = f[0];
-            word(call, call.sp() + 0x5c) = 0;
+            DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = 0;
             r[4].ud[0] = sx(call.sp() + 0x50);
             r[5] = r[4];
             if (call.callGuest(8, 0x121648, 0x1241a0)) // sceVu0Normalize
                 return;
         L1241a0:
-            f[12] = word(call, call.sp() + 0x50) ^ 0x80000000;
+            f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) ^ 0x80000000;
             f[0] = word(call, r[17].uw[0]);
             f[13] = f[0] ^ 0x80000000;
             if (call.callGuest(8, 0x11dd40, 0x1241b8)) // atan2f
                 return;
         L1241b8:
             DC_FIELD(CCamera, angleH, call.ram, r[16].uw[0]) = f[0];
-            f[0] = word(call, call.sp() + 0x40);
+            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
             call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
             f[0] = word(call, r[18].uw[0]);
             f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
             if (call.callGuest(8, 0x11de68, 0x1241d4)) // sqrtf
                 return;
         L1241d4:
-            f[12] = word(call, call.sp() + 0x44);
+            f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44);
             f[13] = f[0];
             if (call.callGuest(8, 0x11dd40, 0x1241e4)) // atan2f
                 return;

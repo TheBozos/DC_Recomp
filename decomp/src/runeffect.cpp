@@ -139,27 +139,27 @@ namespace dc::game
             if (call.callGuest(8, 0x1110b0, 0x1635f0)) // fptosi
                 return;
         L1635f0:
-            byte(call, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
             f[12] = word(call, r[19].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x163600)) // fptosi
                 return;
         L163600:
-            byte(call, call.sp() + 0xfd) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0xfd) = static_cast<uint8_t>(r[2].uw[0]);
             f[12] = word(call, r[20].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x163610)) // fptosi
                 return;
         L163610:
-            byte(call, call.sp() + 0xfe) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0xfe) = static_cast<uint8_t>(r[2].uw[0]);
             r[2].ud[0] = 0x80;
-            byte(call, call.sp() + 0xff) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xff) = static_cast<uint8_t>(r[2].uw[0]);
         }
         else
         {
             r[2].ud[0] = 0x80;
-            byte(call, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
-            byte(call, call.sp() + 0xfd) = static_cast<uint8_t>(r[2].uw[0]);
-            byte(call, call.sp() + 0xfe) = static_cast<uint8_t>(r[2].uw[0]);
-            byte(call, call.sp() + 0xff) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0xfd) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0xfe) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xff) = static_cast<uint8_t>(r[2].uw[0]);
         }
         r[2].ud[0] = sx(world().runDustSide) ^ 0x1;
         world().runDustSide = r[2].uw[0];
@@ -237,15 +237,15 @@ namespace dc::game
                     word(call, call.sp() + 0xa8) = word(call, call.sp() + 0x88);
                     word(call, call.sp() + 0xac) = word(call, call.sp() + 0x8c);
                     r[3].ud[0] = byte(call, r[21].uw[0]);
-                    byte(call, call.sp() + 0xff) = static_cast<uint8_t>(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
+                    DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xff) = static_cast<uint8_t>(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
                     r[2].ud[0] = sx(world().runDustSide);
                     if (r[2].ud[0] != 0)
                     {
-                        word(call, call.sp() + 0xd0) = 0;
-                        word(call, call.sp() + 0xd4) = 0;
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0;
+                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = 0;
                         r[2].ud[0] = 0x20;
-                        word(call, call.sp() + 0xd8) = r[2].uw[0];
-                        word(call, call.sp() + 0xdc) = r[2].uw[0];
+                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
+                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
                         r[4].ud[0] = 0;
                         r[5] = r[17];
                         r[6].ud[0] = sx(call.sp() + 0xd0);
@@ -259,11 +259,11 @@ namespace dc::game
                     L163808:
                         goto L16384c;
                     }
-                    word(call, call.sp() + 0xe0) = 0;
-                    word(call, call.sp() + 0xe4) = 0;
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0;
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = 0;
                     r[2].ud[0] = 0x20;
-                    word(call, call.sp() + 0xe8) = r[2].uw[0];
-                    word(call, call.sp() + 0xec) = r[2].uw[0];
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
                     r[4].ud[0] = 0;
                     r[5] = r[18];
                     r[6].ud[0] = sx(call.sp() + 0xe0);
@@ -819,12 +819,12 @@ namespace dc::game
         }
         else
         {
-            word(call, call.sp() + 0x40) = DC_FIELD(CCandleEffect, posX, call.ram, r[16].uw[0]);
-            word(call, call.sp() + 0x44) = DC_FIELD(CCandleEffect, posY, call.ram, r[16].uw[0]);
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40) = DC_FIELD(CCandleEffect, posX, call.ram, r[16].uw[0]);
+            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44) = DC_FIELD(CCandleEffect, posY, call.ram, r[16].uw[0]);
             f[0] = DC_FIELD(CCandleEffect, posZ, call.ram, r[16].uw[0]);
-            word(call, call.sp() + 0x48) = f[0];
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48) = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, call.sp() + 0x4c) = r[2].uw[0];
+            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x4c) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x50);
             r[5].ud[0] = sx(call.sp() + 0x60);
             r[6].ud[0] = sx(call.sp() + 0x40);
@@ -886,11 +886,11 @@ namespace dc::game
                 if (call.callGuest(8, 0x12ef90, 0x163ca4)) // MGSetGsALPHA
                     return;
             L163ca4:
-                word(call, call.sp() + 0x70) = r[17].uw[0];
-                word(call, call.sp() + 0x74) = r[18].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[17].uw[0];
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[18].uw[0];
                 r[2].ud[0] = 0x20;
-                word(call, call.sp() + 0x78) = r[2].uw[0];
-                word(call, call.sp() + 0x7c) = r[2].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[2].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
                 if (call.callGuest(8, 0x12e280, 0x163cc0)) // GetVif1Packet
                     return;
             L163cc0:

@@ -3092,16 +3092,16 @@ namespace dc::game
         }
         else
         {
-            word(call, call.sp() + 0x4c) = 0;
-            word(call, call.sp() + 0x48) = 0;
-            word(call, call.sp() + 0x40) = 0;
+            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x4c) = 0;
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48) = 0;
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40) = 0;
             r[4] = r[18];
             r[18].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x18a3a0, 0x1944b0)) // GetStackFloat
                 return;
         L1944b0:
             r[17].ud[0] = sx(call.sp() + 0x44);
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
             r[4].ud[0] = sx(call.sp() + 0x40);
             r[5] = r[4];
             if (call.callGuest(8, 0x18b4d0, 0x1944c8)) // GetWorldRot
@@ -3287,13 +3287,13 @@ namespace dc::game
             r[2].ud[0] = 2;
             if (r[17].ud[0] == r[2].ud[0])
             {
-                word(call, call.sp() + 0x48) = 0;
-                word(call, call.sp() + 0x40) = 0;
+                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48) = 0;
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40) = 0;
                 r[4] = r[18];
                 if (call.callGuest(8, 0x18a3a0, 0x1946a8)) // GetStackFloat
                     return;
             L1946a8:
-                word(call, call.sp() + 0x44) = f[0];
+                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44) = f[0];
                 r[4].ud[0] = sx(call.sp() + 0x40);
                 r[5] = r[4];
                 if (call.callGuest(8, 0x18b4d0, 0x1946bc)) // GetWorldRot
@@ -3852,30 +3852,30 @@ namespace dc::game
         if (call.callGuest(8, 0x18a3a0, 0x194d20)) // GetStackFloat
             return;
     L194d20:
-        word(call, call.sp() + 0x70) = f[0];
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = f[0];
         r[4] = r[21];
         r[21].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a3a0, 0x194d34)) // GetStackFloat
             return;
     L194d34:
         r[3].ud[0] = sx(call.sp() + 0x74);
-        word(call, r[3].uw[0]) = f[0];
+        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[0];
         r[4] = r[21];
         r[21].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a3a0, 0x194d4c)) // GetStackFloat
             return;
     L194d4c:
         r[4].ud[0] = sx(call.sp() + 0x78);
-        word(call, r[4].uw[0]) = f[0];
+        DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
         if (r[18].ud[0] == 0)
         {
             r[2].ud[0] = 0x43340000;
             f[2] = r[2].uw[0];
             f[1] = gpWord(call, -0x7ed8);
-            word(call, call.sp() + 0x70) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, call.sp() + 0x70)), f[1]);
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70)), f[1]);
             word(call, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[3].uw[0])), f[1]);
-            f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[4].uw[0])), f[1]);
-            word(call, r[4].uw[0]) = f[0];
+            f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, r[4].uw[0])), f[1]);
+            DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
         }
         r[2].ud[0] = sd(r[20].ud[0]) < 10 ? 1 : 0;
         if (r[2].ud[0] == 0)
@@ -3885,30 +3885,30 @@ namespace dc::game
             if (call.callGuest(8, 0x18a3a0, 0x194db4)) // GetStackFloat
                 return;
         L194db4:
-            word(call, call.sp() + 0x80) = f[0];
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80) = f[0];
             r[4] = r[21];
             r[21].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x18a3a0, 0x194dc8)) // GetStackFloat
                 return;
         L194dc8:
             r[3].ud[0] = sx(call.sp() + 0x84);
-            word(call, r[3].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[0];
             r[4] = r[21];
             r[21].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x18a3a0, 0x194de0)) // GetStackFloat
                 return;
         L194de0:
             r[4].ud[0] = sx(call.sp() + 0x88);
-            word(call, r[4].uw[0]) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
             if (r[18].ud[0] == 0)
             {
                 r[2].ud[0] = 0x43340000;
                 f[2] = r[2].uw[0];
                 f[1] = gpWord(call, -0x7ed8);
-                word(call, call.sp() + 0x80) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, call.sp() + 0x80)), f[1]);
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80)), f[1]);
                 word(call, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[3].uw[0])), f[1]);
-                f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[4].uw[0])), f[1]);
-                word(call, r[4].uw[0]) = f[0];
+                f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, r[4].uw[0])), f[1]);
+                DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
             }
         }
         r[2].ud[0] = sd(r[20].ud[0]) < 13 ? 1 : 0;
@@ -3919,29 +3919,29 @@ namespace dc::game
             if (call.callGuest(8, 0x18a3a0, 0x194e48)) // GetStackFloat
                 return;
         L194e48:
-            word(call, call.sp() + 0x90) = f[0];
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = f[0];
             r[4] = r[21];
             r[21].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x18a3a0, 0x194e5c)) // GetStackFloat
                 return;
         L194e5c:
             r[3].ud[0] = sx(call.sp() + 0x94);
-            word(call, r[3].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[0];
             r[4] = r[21];
             if (call.callGuest(8, 0x18a3a0, 0x194e70)) // GetStackFloat
                 return;
         L194e70:
             r[4].ud[0] = sx(call.sp() + 0x98);
-            word(call, r[4].uw[0]) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
             if (r[18].ud[0] == 0)
             {
                 r[2].ud[0] = 0x43340000;
                 f[2] = r[2].uw[0];
                 f[1] = gpWord(call, -0x7ed8);
-                word(call, call.sp() + 0x90) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, call.sp() + 0x90)), f[1]);
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90)), f[1]);
                 word(call, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[3].uw[0])), f[1]);
-                f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[4].uw[0])), f[1]);
-                word(call, r[4].uw[0]) = f[0];
+                f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, r[4].uw[0])), f[1]);
+                DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
             }
         }
         r[4] = r[16];

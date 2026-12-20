@@ -181,13 +181,13 @@ namespace dc::game
         call.open(0xf0, saves);
         r[16] = r[4];
         r[19] = r[5];
-        word(call, call.sp() + 0x60) = 0;
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = 0;
         r[17].ud[0] = sx(call.sp() + 0x64);
-        word(call, r[17].uw[0]) = 0;
+        DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = 0;
         r[2].ud[0] = 0x41200000;
         r[18].ud[0] = sx(call.sp() + 0x68);
-        word(call, r[18].uw[0]) = 0x41200000; // 10
-        word(call, call.sp() + 0x6c) = 0;
+        DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = 0x41200000; // 10
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = 0;
         r[4].ud[0] = sx(call.sp() + 0xb0);
         if (call.callGuest(8, 0x1218a8, 0x16a038)) // sceVu0UnitMatrix
             return;
@@ -219,11 +219,11 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x54);
         r[2].ud[0] = 0x41600000;
         f[0] = 0x41600000; // 14
-        word(call, r[3].uw[0]) = bozo::fadd(call.ctx, word(call, r[3].uw[0]), f[0]);
-        word(call, call.sp() + 0x60) = bozo::fadd(call.ctx, word(call, call.sp() + 0x60), word(call, call.sp() + 0x50));
-        word(call, r[17].uw[0]) = bozo::fadd(call.ctx, word(call, r[17].uw[0]), word(call, r[3].uw[0]));
+        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), f[0]);
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50));
+        word(call, r[17].uw[0]) = bozo::fadd(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, y, call.ram, r[3].uw[0]));
         f[1] = word(call, r[18].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], word(call, call.sp() + 0x58));
+        f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58));
         word(call, r[18].uw[0]) = f[0];
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x50);

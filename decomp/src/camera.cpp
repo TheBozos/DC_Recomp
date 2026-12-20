@@ -354,11 +354,11 @@ namespace dc::game
         if (call.callGuest(8, 0x11d6b0, 0x124600)) // cosf
             return;
     L124600:
-        word(call, call.sp() + 0x70) = f[0];
-        word(call, call.sp() + 0x80) = f[20];
+        DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x70) = f[0];
+        DC_MEMBER(FMatrix, m10, call.ram, call.sp() + 0x80) = f[20];
         f[1] = f[20] ^ 0x80000000;
-        word(call, call.sp() + 0x74) = f[1];
-        word(call, call.sp() + 0x84) = f[0];
+        DC_MEMBER(FMatrix, m01, call.ram, call.sp() + 0x74) = f[1];
+        DC_MEMBER(FMatrix, m11, call.ram, call.sp() + 0x84) = f[0];
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x70);
         r[6] = r[16];
@@ -687,13 +687,13 @@ namespace dc::game
             r[2].ud[0] = r[2].ud[0] | 0x1f00;
             f[20] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[0] = DC_FIELD(FVector, x, call.ram, r[21].uw[0]);
-            word(call, call.sp() + 0xc0) = f[0];
-            word(call, call.sp() + 0xb0) = f[0];
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) = f[0];
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = f[0];
             f[0] = DC_FIELD(FVector, z, call.ram, r[21].uw[0]);
-            word(call, call.sp() + 0xc8) = f[0];
-            word(call, call.sp() + 0xb8) = f[0];
-            word(call, call.sp() + 0xb4) = 0;
-            word(call, call.sp() + 0xc4) = 0x3f800000;
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8) = f[0];
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8) = f[0];
+            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4) = 0;
+            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4) = 0x3f800000;
             r[3].ud[0] = sx(DC_FIELD(CCollisionMDT, mdtData, call.ram, r[4].uw[0]));
             r[18].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[3].uw[0]));
             r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[3].uw[0]));
@@ -723,14 +723,14 @@ namespace dc::game
                     return;
             L125010:
                 f[1] = DC_FIELD(FVector, x, call.ram, r[21].uw[0]);
-                f[0] = word(call, call.sp() + 0x100);
+                f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L1250c4;
                 }
-                f[0] = word(call, call.sp() + 0xf0);
+                f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);
@@ -738,14 +738,14 @@ namespace dc::game
                         goto L1250c4;
                 }
                 f[1] = DC_FIELD(FVector, z, call.ram, r[21].uw[0]);
-                f[0] = word(call, call.sp() + 0x108);
+                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x108);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L1250c4;
                 }
-                f[0] = word(call, call.sp() + 0xf8);
+                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);

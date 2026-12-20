@@ -1704,15 +1704,15 @@ namespace dc::game
                                     if (call.callGuest(8, 0x15bc10, 0x159018)) // setbilinear
                                         return;
                                 L159018:
-                                    word(call, call.sp() + 0x120) = 0;
-                                    word(call, call.sp() + 0x124) = 0;
+                                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0;
+                                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = 0;
                                     r[2].ud[0] = 0x40;
-                                    word(call, call.sp() + 0x128) = r[2].uw[0];
-                                    word(call, call.sp() + 0x12c) = r[2].uw[0];
-                                    word(call, call.sp() + 0x110) = r[19].uw[0];
-                                    word(call, call.sp() + 0x114) = r[20].uw[0];
-                                    word(call, call.sp() + 0x118) = r[18].uw[0];
-                                    word(call, call.sp() + 0x11c) = r[18].uw[0];
+                                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[2].uw[0];
+                                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[2].uw[0];
+                                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = r[19].uw[0];
+                                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = r[20].uw[0];
+                                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = r[18].uw[0];
+                                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[18].uw[0];
                                     r[4].ud[0] = 0;
                                     r[5] = r[22];
                                     r[6].ud[0] = sx(call.sp() + 0x110);
@@ -1781,11 +1781,11 @@ namespace dc::game
                                 if (call.callGuest(8, 0x1110b0, 0x15911c)) // fptosi
                                     return;
                             L15911c:
-                                word(call, call.sp() + 0x130) = 0;
-                                word(call, call.sp() + 0x134) = 0;
-                                word(call, call.sp() + 0x138) = 0x2800;
+                                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = 0;
+                                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = 0;
+                                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = 0x2800;
                                 r[2].ud[0] = 0xe00;
-                                word(call, call.sp() + 0x13c) = r[2].uw[0];
+                                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
                                 f[12] = f[20];
                                 if (call.callGuest(8, 0x1110b0, 0x159140)) // fptosi
                                     return;

@@ -2321,7 +2321,7 @@ namespace dc::game
                                 L166efc:
                                     f[20] = bozo::fmul(call.ctx, f[20], gpWord(call, -0x7f80));
                                     r[3].ud[0] = 0x40800000;
-                                    word(call, call.sp() + 0x64) = bozo::fsub(call.ctx, word(call, call.sp() + 0x64), r[3].uw[0]);
+                                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64), r[3].uw[0]);
                                     f[1] = DC_FIELD(EditEffectInfo, word60, call.ram, r[19].uw[0]);
                                     f[0] = 0;
                                     {
@@ -2334,9 +2334,9 @@ namespace dc::game
                             }
                         }
                         f[1] = gpWord(call, -0x7f80);
-                        f[3] = bozo::fmul(call.ctx, f[1], word(call, call.sp() + 0x68));
-                        f[2] = bozo::fmul(call.ctx, f[1], word(call, call.sp() + 0x64));
-                        f[0] = bozo::fmul(call.ctx, f[1], word(call, call.sp() + 0x60));
+                        f[3] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68));
+                        f[2] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64));
+                        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60));
                         f[1] = 0x41200000;
                         r[1].ud[0] = 0x1d20000;
                         editFire(call.ram).posX = bozo::fmul(call.ctx, f[1], f[0]);
@@ -2348,7 +2348,7 @@ namespace dc::game
                         r[2].ud[0] = 0x3f800000;
                         r[1].ud[0] = 0x1d20000;
                         editFire(call.ram).posW = r[2].uw[0];
-                        word(call, call.sp() + 0x6c) = r[2].uw[0];
+                        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = r[2].uw[0];
                         r[3].ud[0] = sx(DC_FIELD(EditEffectInfo, kind, call.ram, r[19].uw[0]));
                         r[2].ud[0] = 1;
                         if (r[3].ud[0] == r[2].ud[0])
@@ -3081,10 +3081,10 @@ namespace dc::game
         for (;;)
         {
         L12f9ac:
-            word(call, call.sp() + 0x50) = 0;
-            word(call, call.sp() + 0x54) = r[16].uw[0];
-            word(call, call.sp() + 0x58) = 0x280;
-            word(call, call.sp() + 0x5c) = 1;
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = 0;
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[16].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = 0x280;
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x5c) = 1;
             r[2].ud[0] = 0 < sx(gpWord(call, -0x7428)) ? 1 : 0;
             r[2].ud[0] = (r[2].ud[0] ^ 0x1) & 0xff;
             r[2].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
@@ -3098,10 +3098,10 @@ namespace dc::game
             if (call.callGuest(8, 0x12f210, 0x12fa00)) // MGMoveImage
                 return;
         L12fa00:
-            word(call, call.sp() + 0x60) = 0;
-            word(call, call.sp() + 0x64) = r[16].uw[0];
-            word(call, call.sp() + 0x68) = 0x280;
-            word(call, call.sp() + 0x6c) = 1;
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = 0;
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[16].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = 0x280;
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = 1;
             r[2].ud[0] = sx((gpWord(call, -0x7428) << 3) + call.sp());
             r[8].ud[0] = sx(r[17].uw[0] + 0x1);
             r[4].ud[0] = sx(r[2].uw[0] + 0x40);

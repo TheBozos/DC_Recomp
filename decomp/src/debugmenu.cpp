@@ -1713,7 +1713,7 @@ namespace dc::game
                     return;
             L1b3888:
                 f[20] = f[0];
-                f[28] = word(call, call.sp() + 0xb0);
+                f[28] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
                 f[1] = bozo::fsub(call.ctx, f[28], 0x42a00000u);
                 r[2].ud[0] = 0x43200000;
                 f[0] = r[2].uw[0];
@@ -1725,8 +1725,8 @@ namespace dc::game
                 r[16].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) << 5);
                 f[1] = 0x43200000;
                 f[21] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, f[28], bozo::ps2f::fromInt(r[16].uw[0])), f[1]);
-                f[30] = word(call, call.sp() + 0xb4);
-                f[29] = word(call, call.sp() + 0xb8);
+                f[30] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4);
+                f[29] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
                 r[2].ud[0] = 0x42a00000;
                 f[0] = bozo::fsub(call.ctx, f[29], r[2].uw[0]);
                 f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
@@ -1813,17 +1813,17 @@ namespace dc::game
                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                 r[1].ud[0] = 0x1eb0000;
                 dbgMsg(call.ram).textLen = r[2].uw[0];
-                f[12] = word(call, call.sp() + 0xc0);
+                f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0);
                 if (call.callGuest(8, 0x111240, 0x1b3a7c)) // fptodp
                     return;
             L1b3a7c:
                 r[21] = r[2];
-                f[12] = word(call, call.sp() + 0xc4);
+                f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4);
                 if (call.callGuest(8, 0x111240, 0x1b3a8c)) // fptodp
                     return;
             L1b3a8c:
                 r[20] = r[2];
-                f[12] = word(call, call.sp() + 0xc8);
+                f[12] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
                 if (call.callGuest(8, 0x111240, 0x1b3a9c)) // fptodp
                     return;
             L1b3a9c:
@@ -2093,11 +2093,11 @@ namespace dc::game
                 r[3].ud[0] = sx(dbgMsg(call.ram).textLen);
                 r[1].ud[0] = 0x1eb0000;
                 dbgMsg(call.ram).textLen = r[3].uw[0] + r[2].uw[0];
-                word(call, call.sp() + 0x130) = 0x200;
-                word(call, call.sp() + 0x134) = 0x280;
-                word(call, call.sp() + 0x138) = 0x1000;
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = 0x200;
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = 0x280;
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = 0x1000;
                 r[2].ud[0] = 0x700;
-                word(call, call.sp() + 0x13c) = r[2].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
                 r[4].ud[0] = sx(call.sp() + 0x130);
                 r[5].ud[0] = 8;
                 r[6] = r[5];
@@ -2570,11 +2570,11 @@ namespace dc::game
                 if (call.checkpoint(32, 0x1b3f8c))
                     return;
             }
-            word(call, call.sp() + 0x140) = 0x200;
-            word(call, call.sp() + 0x144) = 0x280;
-            word(call, call.sp() + 0x148) = 0x1000;
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0x200;
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0x280;
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = 0x1000;
             r[2].ud[0] = 0x700;
-            word(call, call.sp() + 0x14c) = r[2].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x140);
             r[5].ud[0] = 8;
             r[6] = r[5];

@@ -102,20 +102,20 @@ namespace dc::game
         if (call.callGuest(8, 0x121830, 0x1dcd288)) // sceVu0CopyVector
             return;
     camera:
-        word(call, call.sp() + 0x60) = bozo::fsub(call.ctx, word(call, call.sp() + 0x70), word(call, call.sp() + 0x50));
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50));
         r[2].ud[0] = 0x41400000;
         f[0] = 0x41400000; // 12
-        f[0] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, word(call, call.sp() + 0x74), word(call, call.sp() + 0x54)), f[0]);
+        f[0] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54)), f[0]);
         r[16].ud[0] = sx(call.sp() + 0x64);
-        word(call, r[16].uw[0]) = f[0];
+        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
         r[17].ud[0] = sx(call.sp() + 0x68);
-        word(call, r[17].uw[0]) = bozo::fsub(call.ctx, word(call, call.sp() + 0x78), word(call, call.sp() + 0x58));
-        f[0] = word(call, call.sp() + 0x60);
+        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78), DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58));
+        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
         f[1] = bozo::fmul(call.ctx, f[0], f[0]);
-        f[0] = word(call, r[16].uw[0]);
+        f[0] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
         f[0] = bozo::fmul(call.ctx, f[0], f[0]);
         call.ctx->facc = bozo::fadd(call.ctx, f[1], f[0]);
-        f[0] = word(call, r[17].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
         f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
         if (call.callGuest(8, 0x111240, 0x1dcd2f4)) // fptodp
             return;
@@ -150,9 +150,9 @@ namespace dc::game
             f[0] = bozo::fmul(call.ctx, word(call, a), f[20]);
             word(call, a) = f[0];
         }
-        word(call, call.sp() + 0x6c) = 0;
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = 0;
         r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m03 = word(call, call.sp() + 0x60);
+        titleLightMatrix(call.ram).m03 = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
         titleLightMatrix(call.ram).m13 = word(call, r[16].uw[0]);
         f[0] = word(call, r[17].uw[0]);
         titleLightMatrix(call.ram).m23 = f[0];

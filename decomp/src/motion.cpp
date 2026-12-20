@@ -1369,8 +1369,8 @@ namespace dc::game
                             L1480c4:
                                 goto L14881c;
                             L1480cc:
-                                word(call, call.sp() + 0xa0) = word(call, call.sp() + 0xa0) ^ 0x80000000;
-                                word(call, call.sp() + 0xb0) = word(call, call.sp() + 0xb0) ^ 0x80000000;
+                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) ^ 0x80000000;
+                                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) ^ 0x80000000;
                                 f[0] = gpWord(call, -0x7f58);
                                 {
                                     const bool c = bozo::ps2f::le(f[20], f[0]);
@@ -1452,9 +1452,9 @@ namespace dc::game
                                 return;
                         L1481f0:
                             r[4] = r[21];
-                            f[12] = word(call, call.sp() + 0x80);
-                            f[13] = word(call, call.sp() + 0x84);
-                            f[14] = word(call, call.sp() + 0x88);
+                            f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
+                            f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
+                            f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
                             if (call.callGuest(8, 0x127f50, 0x148208)) // CFrame::SetScale
                                 return;
                         L148208:
@@ -1514,9 +1514,9 @@ namespace dc::game
                         if (call.callGuest(8, 0x1220c8, 0x1482cc)) // sceVu0CopyVectorXYZ
                             return;
                     L1482cc:
-                        DC_FIELD(CFrameVu1, frame.motionPosX, call.ram, r[21].uw[0]) = word(call, call.sp() + 0x80);
-                        DC_FIELD(CFrameVu1, frame.motionPosY, call.ram, r[21].uw[0]) = word(call, call.sp() + 0x84);
-                        f[0] = word(call, call.sp() + 0x88);
+                        DC_FIELD(CFrameVu1, frame.motionPosX, call.ram, r[21].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
+                        DC_FIELD(CFrameVu1, frame.motionPosY, call.ram, r[21].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
+                        f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
                         DC_FIELD(CFrameVu1, frame.motionPosZ, call.ram, r[21].uw[0]) = f[0];
                         DC_FIELD(CFrameVu1, frame.matrixValid, call.ram, r[21].uw[0]) = 0;
                         goto L14881c;
@@ -1684,9 +1684,9 @@ namespace dc::game
                 L148508:
                     r[4].ud[0] = sx(DC_FIELD(MotionState, camera, call.ram, r[19].uw[0]));
                     r[5] = {};
-                    f[12] = word(call, call.sp() + 0x80);
-                    f[13] = word(call, call.sp() + 0x84);
-                    f[14] = word(call, call.sp() + 0x88);
+                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
+                    f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
+                    f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
                     if (call.callGuest(8, 0x124260, 0x148524)) // CCamera::SetPos
                         return;
                 L148524:
@@ -1713,9 +1713,9 @@ namespace dc::game
                     L148578:
                         r[4].ud[0] = sx(DC_FIELD(MotionState, camera, call.ram, r[19].uw[0]));
                         r[5] = {};
-                        f[12] = word(call, call.sp() + 0x80);
-                        f[13] = word(call, call.sp() + 0x84);
-                        f[14] = word(call, call.sp() + 0x88);
+                        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
+                        f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
+                        f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
                         if (call.callGuest(8, 0x1242f0, 0x148594)) // CCamera::SetRef
                             return;
                     L148594:

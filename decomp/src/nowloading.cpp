@@ -695,17 +695,17 @@ namespace dc::game
                 r[2].ud[0] = sx(world().loadingLogoCount);
                 if (r[2].ud[0] == 0)
                 {
-                    word(call, call.sp() + 0x20) = 0;
-                    word(call, call.sp() + 0x24) = 0;
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x20) = 0;
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x24) = 0;
                     r[6].ud[0] = 0x1c0;
-                    word(call, call.sp() + 0x28) = r[6].uw[0];
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x28) = r[6].uw[0];
                     r[3].ud[0] = 0x40;
-                    word(call, call.sp() + 0x2c) = r[3].uw[0];
-                    word(call, call.sp() + 0x10) = 0x60;
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2c) = r[3].uw[0];
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x10) = 0x60;
                     r[2].ud[0] = 0xc0;
-                    word(call, call.sp() + 0x14) = r[2].uw[0];
-                    word(call, call.sp() + 0x18) = r[6].uw[0];
-                    word(call, call.sp() + 0x1c) = r[3].uw[0];
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x14) = r[2].uw[0];
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x18) = r[6].uw[0];
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1c) = r[3].uw[0];
                     f[12] = world().loadingColour;
                     if (call.callGuest(8, 0x1110b0, 0x1543f0)) // fptosi
                         return;
@@ -725,16 +725,16 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    word(call, call.sp() + 0x40) = 0;
-                    word(call, call.sp() + 0x44) = 0;
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x40) = 0;
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x44) = 0;
                     r[3].ud[0] = 0x80;
-                    word(call, call.sp() + 0x48) = r[3].uw[0];
-                    word(call, call.sp() + 0x4c) = r[3].uw[0];
-                    word(call, call.sp() + 0x30) = 0x100;
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x48) = r[3].uw[0];
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4c) = r[3].uw[0];
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = 0x100;
                     r[2].ud[0] = 0xa0;
-                    word(call, call.sp() + 0x34) = r[2].uw[0];
-                    word(call, call.sp() + 0x38) = r[3].uw[0];
-                    word(call, call.sp() + 0x3c) = r[3].uw[0];
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x34) = r[2].uw[0];
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x38) = r[3].uw[0];
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3c) = r[3].uw[0];
                     f[12] = world().loadingColour;
                     if (call.callGuest(8, 0x1110b0, 0x15445c)) // fptosi
                         return;
@@ -805,17 +805,17 @@ namespace dc::game
                     world().loadingCount = 0;
                     goto L154664;
                 L154568:
-                    word(call, call.sp() + 0x60) = 0;
-                    word(call, call.sp() + 0x64) = 0;
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = 0;
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = 0;
                     r[6].ud[0] = 0x180;
-                    word(call, call.sp() + 0x68) = r[6].uw[0];
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[6].uw[0];
                     r[3].ud[0] = 0x80;
-                    word(call, call.sp() + 0x6c) = r[3].uw[0];
-                    word(call, call.sp() + 0x50) = r[3].uw[0];
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[3].uw[0];
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = r[3].uw[0];
                     r[2].ud[0] = 0xa0;
-                    word(call, call.sp() + 0x54) = r[2].uw[0];
-                    word(call, call.sp() + 0x58) = r[6].uw[0];
-                    word(call, call.sp() + 0x5c) = r[3].uw[0];
+                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[2].uw[0];
+                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = r[6].uw[0];
+                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x5c) = r[3].uw[0];
                     f[12] = world().loadingColour;
                     if (call.callGuest(8, 0x1110b0, 0x1545a0)) // fptosi
                         return;

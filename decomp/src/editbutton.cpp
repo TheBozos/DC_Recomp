@@ -218,10 +218,10 @@ namespace dc::game
             r[5].ud[0] = sx(0xc8u - static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
             r[3].ud[0] = sx(word(call, r[16].uw[0] + 0xc));
             r[2].ud[0] = sx(0x13eu - r[3].uw[0]);
-            word(call, call.sp() + 0xd0) = r[5].uw[0];
-            word(call, call.sp() + 0xd4) = r[2].uw[0];
-            word(call, call.sp() + 0xd8) = r[4].uw[0];
-            word(call, call.sp() + 0xdc) = r[3].uw[0];
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[5].uw[0];
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[2].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[4].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[3].uw[0];
             if (call.callGuest(8, 0x12e280, 0x169594))
                 return;
         word1:
@@ -262,13 +262,13 @@ namespace dc::game
         scaled:
             r[21].ud[0] = sx(word(call, r[16].uw[0] + 8));
             r[18].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-            f[12] = word(call, call.sp() + 0xc0);
+            f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0);
             if (call.callGuest(8, 0x1110b0, 0x169630)) // fptosi
                 return;
         sparkX:
             r[2].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
             r[22].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
-            f[12] = word(call, call.sp() + 0xc4);
+            f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4);
             if (call.callGuest(8, 0x1110b0, 0x169644)) // fptosi
                 return;
         sparkY:
@@ -301,10 +301,10 @@ namespace dc::game
             r[19].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
             if (sd(r[19].ud[0]) > 0)
             {
-                word(call, call.sp() + 0xe0) = r[22].uw[0];
-                word(call, call.sp() + 0xe4) = r[18].uw[0];
-                word(call, call.sp() + 0xe8) = r[21].uw[0];
-                word(call, call.sp() + 0xec) = r[20].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[22].uw[0];
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[18].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[21].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[20].uw[0];
                 if (call.callGuest(8, 0x12e280, 0x1696d4))
                     return;
             sparkBase:
@@ -427,15 +427,15 @@ namespace dc::game
     height:
         r[20].ud[0] = sx(r[20].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0] - 32) >> 1));
         r[19].ud[0] = sx(r[19].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0] - 32) >> 1));
-        word(call, call.sp() + 0x80) = r[18].uw[0];
-        word(call, call.sp() + 0x84) = r[17].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[18].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[17].uw[0];
         r[3].ud[0] = 0x20;
-        word(call, call.sp() + 0x88) = 0x20;
-        word(call, call.sp() + 0x8c) = 0x20;
-        word(call, call.sp() + 0x70) = r[20].uw[0];
-        word(call, call.sp() + 0x74) = r[19].uw[0];
-        word(call, call.sp() + 0x78) = r[16].uw[0];
-        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = 0x20;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = 0x20;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[20].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[19].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[16].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
         if (call.callGuest(8, 0x12e280, 0x1693e0))
             return;
     base:

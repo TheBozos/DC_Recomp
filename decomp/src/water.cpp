@@ -465,21 +465,21 @@ namespace dc::game
                 return;
         }
         DC_FIELD(CWater, heights, call.ram, r[19].uw[0]) = DC_FIELD(CWater, heightsA, call.ram, r[19].uw[0]);
-        word(call, call.sp() + 0x374) = 0;
-        word(call, call.sp() + 0x370) = 0;
-        word(call, call.sp() + 0x378) = 0;
-        word(call, call.sp() + 0x37c) = 0;
-        word(call, call.sp() + 0x380) = 0;
-        word(call, call.sp() + 0x384) = 0;
-        word(call, call.sp() + 0x38c) = 0;
-        word(call, call.sp() + 0x388) = 0;
-        word(call, call.sp() + 0x390) = 0;
-        word(call, call.sp() + 0x394) = 0x437f0000;
+        DC_MEMBER(MgRenderInfo, scissor, call.ram, call.sp() + 0x374) = 0;
+        DC_MEMBER(MgRenderInfo, drawFlags, call.ram, call.sp() + 0x370) = 0;
+        DC_MEMBER(MgRenderInfo, scissorForce, call.ram, call.sp() + 0x378) = 0;
+        DC_MEMBER(MgRenderInfo, word31C, call.ram, call.sp() + 0x37c) = 0;
+        DC_MEMBER(MgRenderInfo, drawMode, call.ram, call.sp() + 0x380) = 0;
+        DC_MEMBER(MgRenderInfo, word324, call.ram, call.sp() + 0x384) = 0;
+        DC_MEMBER(MgRenderInfo, fogScale, call.ram, call.sp() + 0x38c) = 0;
+        DC_MEMBER(MgRenderInfo, fogOffset, call.ram, call.sp() + 0x388) = 0;
+        DC_MEMBER(MgRenderInfo, fogMin, call.ram, call.sp() + 0x390) = 0;
+        DC_MEMBER(MgRenderInfo, fogMax, call.ram, call.sp() + 0x394) = 0x437f0000;
         r[2].ud[0] = 0xff;
-        byte(call, call.sp() + 0x39a) = static_cast<uint8_t>(r[2].uw[0]);
-        byte(call, call.sp() + 0x399) = static_cast<uint8_t>(r[2].uw[0]);
-        byte(call, call.sp() + 0x398) = static_cast<uint8_t>(r[2].uw[0]);
-        word(call, call.sp() + 0x3a0) = 0;
+        DC_MEMBER(MgRenderInfo, fogB, call.ram, call.sp() + 0x39a) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(MgRenderInfo, fogG, call.ram, call.sp() + 0x399) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(MgRenderInfo, fogR, call.ram, call.sp() + 0x398) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(MgRenderInfo, skyFlag, call.ram, call.sp() + 0x3a0) = 0;
         DC_FIELD(CWater, vuDataBuilt, call.ram, r[19].uw[0]) = 0;
         r[4] = r[16];
         if (call.callGuest(8, 0x127980, 0x161524)) // CDataAlloc2_1_::Align64

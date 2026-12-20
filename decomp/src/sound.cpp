@@ -1790,16 +1790,16 @@ namespace dc::game
             return;
     L15acac:
         r[19].ud[0] = sx(call.sp() + 0x64);
-        word(call, r[19].uw[0]) = 0;
+        DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5] = r[4];
         if (call.callGuest(8, 0x121648, 0x15acc4)) // sceVu0Normalize
             return;
     L15acc4:
-        word(call, call.sp() + 0x70) = word(call, call.sp() + 0x68);
-        word(call, call.sp() + 0x74) = 0;
-        f[0] = word(call, call.sp() + 0x60) ^ 0x80000000;
-        word(call, call.sp() + 0x78) = f[0];
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68);
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74) = 0;
+        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) ^ 0x80000000;
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5] = r[16];
         r[2].ud[0] = 0x1d00000;

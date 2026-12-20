@@ -826,11 +826,11 @@ namespace dc::game
         r[16].ud[0] = sx(r[4].uw[0] + r[6].uw[0]);
         r[17].ud[0] = sx(r[5].uw[0] + r[7].uw[0]);
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(PersonalBoard, haveItemId, call.ram, w.pbBoard)));
-        word(call, call.sp() + 0x70) = 0x80;
-        word(call, call.sp() + 0x74) = 0x28;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0x80;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0x28;
         r[2].ud[0] = 0x20;
-        word(call, call.sp() + 0x78) = r[2].uw[0];
-        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x98);
         r[6].ud[0] = sx(call.sp() + 0x9c);
@@ -858,11 +858,11 @@ namespace dc::game
                 return;
         L22e230:
             r[3].ud[0] = sx(word(call, call.sp() + 0x9c));
-            word(call, call.sp() + 0x80) = word(call, call.sp() + 0x98);
-            word(call, call.sp() + 0x84) = r[3].uw[0];
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = word(call, call.sp() + 0x98);
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[3].uw[0];
             r[2].ud[0] = 0x20;
-            word(call, call.sp() + 0x88) = r[2].uw[0];
-            word(call, call.sp() + 0x8c) = r[2].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
             r[4].ud[0] = sx(r[16].uw[0] + 0x4);
             r[5].ud[0] = sx(r[17].uw[0] + 0x2);
             r[6] = r[19];
@@ -2140,16 +2140,16 @@ namespace dc::game
         r[22] = r[8];
         r[16].ud[0] = sx(r[20].uw[0] + 0xd2);
         r[17].ud[0] = sx(r[19].uw[0] - 0x28);
-        word(call, call.sp() + 0xa0) = 0x100;
-        word(call, call.sp() + 0xa4) = 0x90;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0x100;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = 0x90;
         r[3].ud[0] = 0x30;
-        word(call, call.sp() + 0xa8) = r[3].uw[0];
-        word(call, call.sp() + 0xac) = r[3].uw[0];
-        word(call, call.sp() + 0x90) = r[16].uw[0];
-        word(call, call.sp() + 0x94) = r[17].uw[0] + 0x1;
-        word(call, call.sp() + 0x98) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[3].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[16].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[17].uw[0] + 0x1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[3].uw[0];
         r[2].ud[0] = 0x2f;
-        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
         r[4] = r[18];
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[6].ud[0] = sx(call.sp() + 0xa0);
@@ -2264,9 +2264,9 @@ namespace dc::game
         r[2].ud[0] = sx(word(call, call.sp() + 0xbc));
         if (r[2].ud[0] != 0)
         {
-            r[3].ud[0] = sx(word(call, call.sp() + 0x84));
-            r[2].ud[0] = sx(r[3].uw[0] + word(call, call.sp() + 0x8c));
-            word(call, call.sp() + 0x84) = r[2].uw[0];
+            r[3].ud[0] = sx(DC_MEMBER(ScreenRect, y, call.ram, call.sp() + 0x84));
+            r[2].ud[0] = sx(r[3].uw[0] + DC_MEMBER(ScreenRect, height, call.ram, call.sp() + 0x8c));
+            DC_MEMBER(ScreenRect, y, call.ram, call.sp() + 0x84) = r[2].uw[0];
         }
         r[4] = r[19];
         r[5] = r[16];
@@ -2298,15 +2298,15 @@ namespace dc::game
         r[7] = r[6];
         r[6].ud[0] = sx(w.pbBoard);
         r[16].ud[0] = sx(r[6].uw[0] + 0x1c);
-        word(call, call.sp() + 0x30) = 0x190;
-        word(call, call.sp() + 0x34) = 0x90;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = 0x190;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x34) = 0x90;
         r[3].ud[0] = 0x30;
-        word(call, call.sp() + 0x38) = r[3].uw[0];
-        word(call, call.sp() + 0x3c) = r[3].uw[0];
-        word(call, call.sp() + 0x40) = r[4].uw[0];
-        word(call, call.sp() + 0x44) = r[5].uw[0] + 0x1;
-        word(call, call.sp() + 0x48) = r[3].uw[0];
-        word(call, call.sp() + 0x4c) = 0x2f;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x38) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3c) = r[3].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x40) = r[4].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x44) = r[5].uw[0] + 0x1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x48) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4c) = 0x2f;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(PersonalBoard, half1C, call.ram, r[6].uw[0])));
         r[2].ud[0] = 1;
         if (r[3].ud[0] != r[2].ud[0])
@@ -2321,8 +2321,8 @@ namespace dc::game
             if (r[1].ud[0] != 0)
                 goto L2310f8;
         }
-        r[2].ud[0] = sx(word(call, call.sp() + 0x30) - 0x30);
-        word(call, call.sp() + 0x30) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) - 0x30);
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = r[2].uw[0];
         goto L23111c;
     L2310f8:
         r[1].ud[0] = sd(r[17].ud[0]) < 7 ? 1 : 0;
@@ -2331,8 +2331,8 @@ namespace dc::game
             r[1].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, call.sp() + 0x30) + 0x30);
-                word(call, call.sp() + 0x30) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) + 0x30);
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = r[2].uw[0];
             }
         }
     L23111c:
@@ -2356,7 +2356,7 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = 0x130;
-                word(call, call.sp() + 0x30) = r[2].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = r[2].uw[0];
             }
             r[4].ud[0] = sx(world().perBrdTexture);
             r[5].ud[0] = sx(call.sp() + 0x40);
@@ -2736,31 +2736,31 @@ namespace dc::game
         r[18] = r[6];
         r[17] = r[7];
         r[16].ud[0] = sx(r[19].uw[0] + 0x2);
-        word(call, call.sp() + 0x80) = 0x160;
-        word(call, call.sp() + 0x84) = 0xc0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0x160;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = 0xc0;
         r[3].ud[0] = 0x1a;
-        word(call, call.sp() + 0x88) = r[3].uw[0];
-        word(call, call.sp() + 0x8c) = 0x1c;
-        word(call, call.sp() + 0x70) = r[20].uw[0];
-        word(call, call.sp() + 0x74) = r[16].uw[0];
-        word(call, call.sp() + 0x78) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = 0x1c;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[20].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[16].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
         r[2].ud[0] = 0x1b;
-        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
         r[4].ud[0] = sx(w.perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0x70);
         r[6].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x22cf20, 0x2313d8)) // DrawMenu2DSprite
             return;
     L2313d8:
-        word(call, call.sp() + 0xa0) = 0x17a;
-        word(call, call.sp() + 0xa4) = 0xc0;
-        word(call, call.sp() + 0xa8) = 0x20;
-        word(call, call.sp() + 0xac) = 0x1c;
-        word(call, call.sp() + 0x90) = r[20].uw[0] + 0x1a;
-        word(call, call.sp() + 0x94) = r[16].uw[0];
-        word(call, call.sp() + 0x98) = 0x2a;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0x17a;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = 0xc0;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = 0x20;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = 0x1c;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[20].uw[0] + 0x1a;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[16].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = 0x2a;
         r[2].ud[0] = 0x1b;
-        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
         r[4].ud[0] = sx(w.perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[6].ud[0] = sx(call.sp() + 0xa0);
@@ -2768,16 +2768,16 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x23142c)) // DrawMenu2DSprite
             return;
     L23142c:
-        word(call, call.sp() + 0xc0) = 0x19a;
-        word(call, call.sp() + 0xc4) = 0xc0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = 0x19a;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = 0xc0;
         r[3].ud[0] = 0x1a;
-        word(call, call.sp() + 0xc8) = r[3].uw[0];
-        word(call, call.sp() + 0xcc) = 0x1c;
-        word(call, call.sp() + 0xb0) = r[20].uw[0] + 0x44;
-        word(call, call.sp() + 0xb4) = r[16].uw[0];
-        word(call, call.sp() + 0xb8) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = 0x1c;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[20].uw[0] + 0x44;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[16].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
         r[2].ud[0] = 0x1b;
-        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
         r[4].ud[0] = sx(w.perBrdTexture);
         r[5].ud[0] = sx(call.sp() + 0xb0);
         r[6].ud[0] = sx(call.sp() + 0xc0);
@@ -3212,16 +3212,16 @@ namespace dc::game
         r[18] = r[5];
         r[17] = r[6];
         r[16] = r[7];
-        word(call, call.sp() + 0x60) = 0;
-        word(call, call.sp() + 0x64) = 0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = 0;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = 0;
         r[3].ud[0] = 0x14;
-        word(call, call.sp() + 0x68) = r[3].uw[0];
-        word(call, call.sp() + 0x6c) = 0xc0;
-        word(call, call.sp() + 0x50) = r[19].uw[0];
-        word(call, call.sp() + 0x54) = r[18].uw[0] + 0x1;
-        word(call, call.sp() + 0x58) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = 0xc0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = r[19].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[18].uw[0] + 0x1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = r[3].uw[0];
         r[2].ud[0] = 0xbf;
-        word(call, call.sp() + 0x5c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x5c) = r[2].uw[0];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x50);
         r[6].ud[0] = sx(call.sp() + 0x60);
@@ -3229,16 +3229,16 @@ namespace dc::game
             return;
     L23002c:
         r[2].ud[0] = 0x14;
-        word(call, call.sp() + 0x80) = r[2].uw[0];
-        word(call, call.sp() + 0x84) = 0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[2].uw[0];
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = 0;
         r[3].ud[0] = 0xc8;
-        word(call, call.sp() + 0x88) = r[3].uw[0];
-        word(call, call.sp() + 0x8c) = r[2].uw[0];
-        word(call, call.sp() + 0x70) = r[19].uw[0] + 0x14;
-        word(call, call.sp() + 0x74) = r[18].uw[0] + 0x1;
-        word(call, call.sp() + 0x78) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[19].uw[0] + 0x14;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[18].uw[0] + 0x1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
         r[2].ud[0] = 0x13;
-        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x70);
         r[6].ud[0] = sx(call.sp() + 0x80);
@@ -3246,16 +3246,16 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x230078)) // DrawMenu2DSprite
             return;
     L230078:
-        word(call, call.sp() + 0xa0) = 0xdc;
-        word(call, call.sp() + 0xa4) = 0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0xdc;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = 0;
         r[3].ud[0] = 0x24;
-        word(call, call.sp() + 0xa8) = r[3].uw[0];
-        word(call, call.sp() + 0xac) = 0xc0;
-        word(call, call.sp() + 0x90) = r[19].uw[0] + 0xdc;
-        word(call, call.sp() + 0x94) = r[18].uw[0] + 0x1;
-        word(call, call.sp() + 0x98) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = 0xc0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[19].uw[0] + 0xdc;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[18].uw[0] + 0x1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[3].uw[0];
         r[2].ud[0] = 0xbf;
-        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x90);
         r[6].ud[0] = sx(call.sp() + 0xa0);
@@ -3263,16 +3263,16 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x2300c8)) // DrawMenu2DSprite
             return;
     L2300c8:
-        word(call, call.sp() + 0xc0) = 0x14;
-        word(call, call.sp() + 0xc4) = 0xa0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = 0x14;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = 0xa0;
         r[3].ud[0] = 0xc8;
-        word(call, call.sp() + 0xc8) = r[3].uw[0];
-        word(call, call.sp() + 0xcc) = 0x20;
-        word(call, call.sp() + 0xb0) = r[19].uw[0] + 0x14;
-        word(call, call.sp() + 0xb4) = r[18].uw[0] + 0xa1;
-        word(call, call.sp() + 0xb8) = r[3].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[3].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = 0x20;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[19].uw[0] + 0x14;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[18].uw[0] + 0xa1;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
         r[2].ud[0] = 0x1f;
-        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0xb0);
         r[6].ud[0] = sx(call.sp() + 0xc0);
@@ -3343,11 +3343,11 @@ namespace dc::game
         }
         r[18].ud[0] = 0x69;
     L2307e8:
-        word(call, call.sp() + 0xb0) = 0xae;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = 0xae;
         r[19].ud[0] = sx(call.sp() + 0xb4);
-        word(call, r[19].uw[0]) = 0x14;
-        word(call, call.sp() + 0xb8) = 8;
-        word(call, call.sp() + 0xbc) = 4;
+        DC_MEMBER(IntRect, y, call.ram, r[19].uw[0]) = 0x14;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = 8;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = 4;
         r[2].ud[0] = 0x42e40000;
         f[1] = r[2].uw[0];
         if (sd(r[22].ud[0]) >= 0)
@@ -3369,15 +3369,15 @@ namespace dc::game
         f[0] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
         f[20] = bozo::fadd(call.ctx, f[2], f[0]);
         word(call, r[23].uw[0]) = f[20];
-        word(call, call.sp() + 0xc0) = r[16].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[16].uw[0];
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x2308a4)) // fptosi
             return;
     L2308a4:
-        word(call, call.sp() + 0xc4) = r[2].uw[0];
-        word(call, call.sp() + 0xc8) = 8;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[2].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = 8;
         r[2].ud[0] = 4;
-        word(call, call.sp() + 0xcc) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
         r[4] = r[21];
         r[5].ud[0] = sx(call.sp() + 0xc0);
         r[6].ud[0] = sx(call.sp() + 0xb0);
@@ -3386,7 +3386,7 @@ namespace dc::game
             return;
     L2308d0:
         word(call, r[19].uw[0]) = word(call, r[19].uw[0]) + 0x4;
-        word(call, call.sp() + 0xd0) = r[16].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[16].uw[0];
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
         f[20] = bozo::fadd(call.ctx, f[0], f[20]);
@@ -3394,10 +3394,10 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x2308fc)) // fptosi
             return;
     L2308fc:
-        word(call, call.sp() + 0xd4) = r[2].uw[0];
-        word(call, call.sp() + 0xd8) = 8;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[2].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = 8;
         r[2].ud[0] = sx(r[18].uw[0] + 0x1);
-        word(call, call.sp() + 0xdc) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
         r[4] = r[21];
         r[5].ud[0] = sx(call.sp() + 0xd0);
         r[6].ud[0] = sx(call.sp() + 0xb0);
@@ -3407,16 +3407,16 @@ namespace dc::game
     L230928:
         r[2].ud[0] = sx(word(call, r[19].uw[0]) + 0x4);
         word(call, r[19].uw[0]) = r[2].uw[0];
-        word(call, call.sp() + 0xe0) = r[16].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[20], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x230950)) // fptosi
             return;
     L230950:
-        word(call, call.sp() + 0xe4) = r[2].uw[0];
-        word(call, call.sp() + 0xe8) = 8;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[2].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = 8;
         r[2].ud[0] = 4;
-        word(call, call.sp() + 0xec) = r[2].uw[0];
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
         r[4] = r[21];
         r[5].ud[0] = sx(call.sp() + 0xe0);
         r[6].ud[0] = sx(call.sp() + 0xb0);
@@ -3480,18 +3480,18 @@ namespace dc::game
             r[19].ud[0] = 9;
             r[3].ud[0] = 0x80;
             r[30].ud[0] = sx(call.sp() + 0xea);
-            byte(call, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(SpriteRgba, blue, call.ram, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
             r[23].ud[0] = sx(call.sp() + 0xe9);
-            byte(call, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            byte(call, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(SpriteRgba, green, call.ram, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
             r[3].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
             r[21].ud[0] = sx(call.sp() + 0xee);
-            byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(SpriteRgba, blue, call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
             r[22].ud[0] = sx(call.sp() + 0xed);
-            byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            byte(call, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
-            byte(call, call.sp() + 0xef) = static_cast<uint8_t>(r[20].uw[0]);
-            byte(call, call.sp() + 0xeb) = static_cast<uint8_t>(r[20].uw[0]);
+            DC_MEMBER(SpriteRgba, green, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xef) = static_cast<uint8_t>(r[20].uw[0]);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xeb) = static_cast<uint8_t>(r[20].uw[0]);
             r[20] = {};
             goto L230d80;
             for (;;)
@@ -3499,16 +3499,16 @@ namespace dc::game
             L230ce8:
                 r[4].ud[0] = sx(word(call, call.sp() + 0xe4));
                 r[3].ud[0] = sx(word(call, call.sp() + 0xe0));
-                word(call, call.sp() + 0xd0) = 0x20;
-                word(call, call.sp() + 0xd4) = r[3].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0x20;
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[3].uw[0];
                 r[2].ud[0] = 0x28;
-                word(call, call.sp() + 0xd8) = r[2].uw[0];
-                word(call, call.sp() + 0xdc) = r[4].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[4].uw[0];
                 r[3].ud[0] = sx(word(call, call.sp() + 0xbc));
-                word(call, call.sp() + 0xc0) = r[18].uw[0];
-                word(call, call.sp() + 0xc4) = r[3].uw[0];
-                word(call, call.sp() + 0xc8) = r[2].uw[0];
-                word(call, call.sp() + 0xcc) = r[4].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[18].uw[0];
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[3].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[4].uw[0];
                 if (call.callGuest(8, 0x12e280, 0x230d24)) // GetVif1Packet
                     return;
             L230d24:
@@ -3525,14 +3525,14 @@ namespace dc::game
                 if (call.callGuest(8, 0x15c980, 0x230d54)) // set2DSprite
                     return;
             L230d54:
-                r[3].ud[0] = byte(call, call.sp() + 0xec);
+                r[3].ud[0] = DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec);
                 byte(call, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                 byte(call, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                byte(call, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
                 r[3].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
                 byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                 byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                byte(call, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
                 r[19].ud[0] = sx(r[19].uw[0] - 0x1);
                 r[18].ud[0] = sx(r[18].uw[0] + 0x28);
                 r[20].ud[0] = sx(r[20].uw[0] + 0x1);
@@ -3646,16 +3646,16 @@ namespace dc::game
                 L230f08:
                     r[18].ud[0] = 9;
                     r[4].ud[0] = 0x80;
-                    byte(call, call.sp() + 0x10a) = static_cast<uint8_t>(r[4].uw[0]);
-                    byte(call, call.sp() + 0x109) = static_cast<uint8_t>(r[4].uw[0]);
-                    byte(call, call.sp() + 0x108) = static_cast<uint8_t>(r[4].uw[0]);
+                    DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10a) = static_cast<uint8_t>(r[4].uw[0]);
+                    DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0x109) = static_cast<uint8_t>(r[4].uw[0]);
+                    DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x108) = static_cast<uint8_t>(r[4].uw[0]);
                     r[4].ud[0] = sx(r[4].uw[0] - r[18].uw[0]);
-                    byte(call, call.sp() + 0x10e) = static_cast<uint8_t>(r[4].uw[0]);
+                    DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10e) = static_cast<uint8_t>(r[4].uw[0]);
                     r[3].ud[0] = sx(call.sp() + 0x10d);
-                    byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-                    byte(call, call.sp() + 0x10c) = static_cast<uint8_t>(r[4].uw[0]);
-                    byte(call, call.sp() + 0x10f) = static_cast<uint8_t>(r[19].uw[0]);
-                    byte(call, call.sp() + 0x10b) = static_cast<uint8_t>(r[19].uw[0]);
+                    DC_MEMBER(SpriteRgba, green, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+                    DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x10c) = static_cast<uint8_t>(r[4].uw[0]);
+                    DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x10f) = static_cast<uint8_t>(r[19].uw[0]);
+                    DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x10b) = static_cast<uint8_t>(r[19].uw[0]);
                     r[23] = {};
                     goto L230ff8;
                     for (;;)
@@ -3663,16 +3663,16 @@ namespace dc::game
                     L230f50:
                         r[4].ud[0] = sx(word(call, call.sp() + 0x104));
                         r[3].ud[0] = sx(word(call, call.sp() + 0x100));
-                        word(call, call.sp() + 0xe0) = 0x20;
-                        word(call, call.sp() + 0xe4) = r[3].uw[0];
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0x20;
+                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[3].uw[0];
                         r[2].ud[0] = 0x28;
-                        word(call, call.sp() + 0xe8) = r[2].uw[0];
-                        word(call, call.sp() + 0xec) = r[4].uw[0];
+                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
+                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[4].uw[0];
                         r[3].ud[0] = sx(word(call, call.sp() + 0xfc));
-                        word(call, call.sp() + 0xd0) = r[30].uw[0];
-                        word(call, call.sp() + 0xd4) = r[3].uw[0];
-                        word(call, call.sp() + 0xd8) = r[2].uw[0];
-                        word(call, call.sp() + 0xdc) = r[4].uw[0];
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[30].uw[0];
+                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[3].uw[0];
+                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
+                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[4].uw[0];
                         if (call.callGuest(8, 0x12e280, 0x230f8c)) // GetVif1Packet
                             return;
                     L230f8c:
@@ -3689,15 +3689,15 @@ namespace dc::game
                         if (call.callGuest(8, 0x15c980, 0x230fbc)) // set2DSprite
                             return;
                     L230fbc:
-                        r[4].ud[0] = byte(call, call.sp() + 0x10c);
-                        byte(call, call.sp() + 0x10a) = static_cast<uint8_t>(r[4].uw[0]);
-                        byte(call, call.sp() + 0x109) = static_cast<uint8_t>(r[4].uw[0]);
-                        byte(call, call.sp() + 0x108) = static_cast<uint8_t>(r[4].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x10c);
+                        DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10a) = static_cast<uint8_t>(r[4].uw[0]);
+                        DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0x109) = static_cast<uint8_t>(r[4].uw[0]);
+                        DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x108) = static_cast<uint8_t>(r[4].uw[0]);
                         r[4].ud[0] = sx(r[4].uw[0] - r[18].uw[0]);
-                        byte(call, call.sp() + 0x10e) = static_cast<uint8_t>(r[4].uw[0]);
+                        DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10e) = static_cast<uint8_t>(r[4].uw[0]);
                         r[3].ud[0] = sx(call.sp() + 0x10d);
-                        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-                        byte(call, call.sp() + 0x10c) = static_cast<uint8_t>(r[4].uw[0]);
+                        DC_MEMBER(SpriteRgba, green, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+                        DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x10c) = static_cast<uint8_t>(r[4].uw[0]);
                         r[18].ud[0] = sx(r[18].uw[0] - 0x1);
                         r[30].ud[0] = sx(r[30].uw[0] + 0x28);
                         r[23].ud[0] = sx(r[23].uw[0] + 0x1);

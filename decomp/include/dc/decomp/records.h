@@ -47,10 +47,10 @@ namespace dc::decomp
     // The program's 16-byte float vectors (sceVu0FVECTOR: x, y, z, w) at fixed addresses: a typed view.
     struct FVector
     {
-        uint32_t x; // + 0x00: the ambient's first component (float bits; from the model table in OPMdsLoad)
-        uint32_t y; // + 0x04: the cursor's y (float bits; the picked height)
-        uint32_t z; // + 0x08: the ambient's third component (float bits)
-        uint32_t w; // + 0x0C: w (float bits; 1.0 from ParamDraw)
+        uint32_t x; // + 0x00: x (float bits)
+        uint32_t y; // + 0x04: y (float bits)
+        uint32_t z; // + 0x08: z (float bits)
+        uint32_t w; // + 0x0C: w (float bits)
     };
     static_assert(sizeof(FVector) == 0x10);
     static_assert(offsetof(FVector, x) == 0x0);
@@ -575,7 +575,12 @@ namespace dc::decomp
         uint32_t boardListY; // + 0x30: the personal board's list Y (a float: 127 - 40 x the scroll row)
         uint8_t gap034[0x4];
         uint32_t boardScroll; // + 0x38: the list's first visible row
-        uint8_t gap03C[0x28];
+        uint16_t half3C; // + 0x3C: int16 set to 1 by ItemMenuMainKey when IsEnableTrushThrow allows the throw (with + 0x40 cleared)
+        uint8_t gap03E[0x2];
+        uint32_t word40; // + 0x40: cleared with + 0x3C set
+        uint8_t gap044[0x1C];
+        uint16_t heldItem; // + 0x60: the item being moved (int16; MenuDataSwap trades it with an ItemPack entry; items 1..80 are the common ones)
+        uint8_t gap062[0x2];
         uint16_t haveWepNo; // + 0x64: the first half of the personal board's held-weapon record (board + 0x44, InitHaveWep): a weapon number
         uint8_t gap066[0xF8];
         uint16_t attachMsgItem; // + 0x15E: the attachment's item number for its message (GetWeaponMsgNo2's argument)
@@ -600,6 +605,9 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMode, boardCursor) == 0x2C);
     static_assert(offsetof(ItemMenuMode, boardListY) == 0x30);
     static_assert(offsetof(ItemMenuMode, boardScroll) == 0x38);
+    static_assert(offsetof(ItemMenuMode, half3C) == 0x3C);
+    static_assert(offsetof(ItemMenuMode, word40) == 0x40);
+    static_assert(offsetof(ItemMenuMode, heldItem) == 0x60);
     static_assert(offsetof(ItemMenuMode, haveWepNo) == 0x64);
     static_assert(offsetof(ItemMenuMode, attachMsgItem) == 0x15E);
     static_assert(offsetof(ItemMenuMode, word17C) == 0x17C);
@@ -7795,9 +7803,9 @@ namespace dc::decomp
         uint32_t tagKind; // + 0x58: -1 from Set: what made the entry (2 the player's swing, 5 / 1 the fire bar's, 0xC8 + 5 x the unit a monster's attack); CDungeonEventMan::CheckCollisionDataHit looks entries up by it
         uint32_t ownerUnit; // + 0x5C: -1 from Set: the monster unit whose attack it is; CMonstorUnit::CheckDmg takes no damage from its own
         uint32_t tagId; // + 0x60: -1 from Set: with + 0x58, what CDungeonEventMan::CheckCollisionDataHit matches (unless it asks for -1)
-        uint32_t word64; // + 0x64: 0 from Set; CSHOT::step writes it
+        uint32_t word64; // + 0x64: 0 from Set; CSHOT::step writes it; CSHOT_FIREBAR::Step puts the weapon's + 0x1C (its address) there
         uint32_t word68; // + 0x68: -1 from Set
-        uint32_t word6C; // + 0x6C: 1 from Set
+        uint32_t word6C; // + 0x6C: 1 from Set; CSHOT_FIREBAR::Step puts the weapon's status flags there
         uint32_t hitTimer; // + 0x70: 0 from Set: CCollisionData::Step counts it down and reloads it from + 0x74 at 0; CheckHitUser takes the entry only while the two are equal
         uint32_t hitInterval; // + 0x74: 0 from Set (SetBombEffect sets 10): the frames between hits (see + 0x70)
         uint8_t gap078[0x8];
@@ -9041,17 +9049,6 @@ namespace dc::decomp
     inline CMajinBeem &opBeams(uint8_t *ram, uint32_t i) { return *Ptr<CMajinBeem>{ram, kOpBeams + i * 0x6C0}; }
     // </view CMajinBeem>
 
-    // <view CMap>
-    // A map's draw list: 16 entries of 24 bytes and 10 CMapObjects (0xF0 bytes each, from +0x180).
-    struct CMap
-    {
-        uint8_t gap000[0xAE0];
-        uint32_t drawFlag; // + 0xAE0: 1 after Initialize; while non-zero, Draw uses an object's other draw (vtable +0x98, given the entry's +0x10/+0x14) when the entry's float is above 0, else vtable +0x94
-    };
-    static_assert(sizeof(CMap) == 0xAE4);
-    static_assert(offsetof(CMap, drawFlag) == 0xAE0);
-    // </view CMap>
-
     // <view CMapObject>
     // A map object (CMapObject: a CObjectFrame, CObject's members at +0x00..+0xAF and its frames at +0xB0, with collision, shadow and shade frames, a draw category and its number in its table; src/misc.cpp, src/mapobject.cpp): a typed view.
     struct CMapObject
@@ -9080,8 +9077,9 @@ namespace dc::decomp
         uint32_t shadowY; // + 0xE0: the shadow's y offset (float bits; -8.0 to start)
         uint32_t category; // + 0xE4: its draw category: an index into CMap's 16 CategoryAttr (-1 by Initialize: CMap::Draw skips it; 15 for interior parts, a town map record's +0x248)
         uint32_t index; // + 0xE8: the object's number in its table (-1 free: Draw and DrawLOD skip it)
+        uint8_t gap0EC[0x4];
     };
-    static_assert(sizeof(CMapObject) == 0xEC);
+    static_assert(sizeof(CMapObject) == 0xF0);
     static_assert(offsetof(CMapObject, changed) == 0xC0);
     static_assert(offsetof(CMapObject, frames) == 0xB0);
     static_assert(offsetof(CMapObject, scale) == 0x90);
@@ -9104,6 +9102,35 @@ namespace dc::decomp
     static_assert(offsetof(CMapObject, category) == 0xE4);
     static_assert(offsetof(CMapObject, index) == 0xE8);
     // </view CMapObject>
+
+    // <view CategoryAttr>
+    // A map category's draw settings (CategoryAttr: its LOD distances and level range; CMap holds 16, its objects pick one by number; src/character.cpp, CMap::Draw in src/misc.cpp): a typed view.
+    struct CategoryAttr
+    {
+        uint32_t lodDistance0; // + 0x00: the first LOD distance (float bits; the start of the distance list CMap::Draw hands DrawLOD; -1 by Initialize: 0 or less draws without LOD)
+        uint8_t gap004[0xC];
+        uint32_t lodFirst; // + 0x10: the first LOD level DrawLOD may use (0 by Initialize)
+        uint32_t lodLast; // + 0x14: the last LOD level DrawLOD may use (3 by Initialize)
+    };
+    static_assert(sizeof(CategoryAttr) == 0x18);
+    static_assert(offsetof(CategoryAttr, lodDistance0) == 0x0);
+    static_assert(offsetof(CategoryAttr, lodFirst) == 0x10);
+    static_assert(offsetof(CategoryAttr, lodLast) == 0x14);
+    // </view CategoryAttr>
+
+    // <view CMap>
+    // A map's draw list: 16 entries of 24 bytes and 10 CMapObjects (0xF0 bytes each, from +0x180).
+    struct CMap
+    {
+        CategoryAttr categories[16]; // + 0x000: the draw categories (Initialize: each one's; an object's category picks one)
+        CMapObject objects[10]; // + 0x180: its objects (SetObject puts one in the first slot whose index is -1)
+        uint32_t drawFlag; // + 0xAE0: 1 after Initialize; while non-zero, Draw uses an object's other draw (vtable +0x98, given the entry's +0x10/+0x14) when the entry's float is above 0, else vtable
+    };
+    static_assert(sizeof(CMap) == 0xAE4);
+    static_assert(offsetof(CMap, categories) == 0x0);
+    static_assert(offsetof(CMap, objects) == 0x180);
+    static_assert(offsetof(CMap, drawFlag) == 0xAE0);
+    // </view CMap>
 
     // <view CMemoryCardAccess>
     // The memory card access: a step machine (Step's jump table at 0x29E600) that saves, loads, lists and deletes the game's files.
@@ -9928,16 +9955,27 @@ namespace dc::decomp
     // The fire bar's shot (CSHOT_FIREBAR: 24 flames, each a position at + 16 i, a velocity at + 0x400 + 16 i, a turn at + 0x800 + 4 i, a size at + 0x900 + 4 i, a hit size at + 0xA00 + 4 i, a kind at + 0xB00 + 4 i and a state at + 0xC00 + 4 i; src/shotfirebar.cpp, src/btstatus.cpp): a typed view.
     struct CSHOT_FIREBAR
     {
-        uint8_t gap000[0x9FC];
-        uint32_t word9FC; // + 0x9FC: used by Init: its first int argument, stored once after its loop in the slot just before the flames' hit sizes (+ 0xA00 + 4 i, which Set fills per flame)
-        uint8_t gapA00[0xFC];
-        uint32_t wordAFC; // + 0xAFC: used by Init: its second int argument, stored once after its loop in the slot just before the flames' kinds (+ 0xB00 + 4 i, which Set fills per flame; Draw picks the look by 2, 3, 4)
-        uint8_t gapB00[0x200];
+        FVector pos[64]; // + 0x000: flame i's position (at firstFlame + i; Init lays them along its direction, Step moves them)
+        FVector vel[64]; // + 0x400: flame i's velocity (Init: its direction scaled; Set: the way to its target over 1 + i / 2 frames)
+        uint32_t turn[64]; // + 0x800: flame i's turn (float bits; 3 + a step per flame, plus a random part in Set; up by 0.06 a step; Draw's set3DCellModel angle)
+        uint32_t fade[63]; // + 0x900: flame i's fade (float bits; 180 - 8 i to start, lowered each step; Draw hands set3DCellModel its integer, a byte)
+        uint32_t word9FC; // + 0x9FC: used by Init: its first int argument, stored once after its loop in the slot just before the flames' hit sizes
+        uint32_t hitSize[63]; // + 0xA00: flame i's hit size (Set's first int argument; Step's CCollisionData::Set)
+        uint32_t wordAFC; // + 0xAFC: used by Init: its second int argument, stored once after its loop in the slot just before the flames' kinds
+        uint32_t kind[64]; // + 0xB00: flame i's kind (Set's second int argument; Draw picks the texture cell by it: 0..4)
+        uint32_t state[64]; // + 0xC00: flame i's state (0 alive, -1 dead: Rset kills them all)
         uint32_t firstFlame; // + 0xD00: the index Init and Set start at: flame i's position, velocity, turn and size are at this + i (only read here)
     };
     static_assert(sizeof(CSHOT_FIREBAR) == 0xD04);
+    static_assert(offsetof(CSHOT_FIREBAR, pos) == 0x0);
+    static_assert(offsetof(CSHOT_FIREBAR, vel) == 0x400);
+    static_assert(offsetof(CSHOT_FIREBAR, turn) == 0x800);
+    static_assert(offsetof(CSHOT_FIREBAR, fade) == 0x900);
     static_assert(offsetof(CSHOT_FIREBAR, word9FC) == 0x9FC);
+    static_assert(offsetof(CSHOT_FIREBAR, hitSize) == 0xA00);
     static_assert(offsetof(CSHOT_FIREBAR, wordAFC) == 0xAFC);
+    static_assert(offsetof(CSHOT_FIREBAR, kind) == 0xB00);
+    static_assert(offsetof(CSHOT_FIREBAR, state) == 0xC00);
     static_assert(offsetof(CSHOT_FIREBAR, firstFlame) == 0xD00);
     // </view CSHOT_FIREBAR>
 
@@ -10650,21 +10688,6 @@ namespace dc::decomp
     static_assert(offsetof(CWind, velocity) == 0x20);
     // </view CWind>
 
-    // <view CategoryAttr>
-    // A map category's draw settings (CategoryAttr: its LOD distances and level range; CMap holds 16, its objects pick one by number; src/character.cpp, CMap::Draw in src/misc.cpp): a typed view.
-    struct CategoryAttr
-    {
-        uint32_t lodDistance0; // + 0x00: the first LOD distance (float bits; the start of the distance list CMap::Draw hands DrawLOD; -1 by Initialize: 0 or less draws without LOD)
-        uint8_t gap004[0xC];
-        uint32_t lodFirst; // + 0x10: the first LOD level DrawLOD may use (0 by Initialize)
-        uint32_t lodLast; // + 0x14: the last LOD level DrawLOD may use (3 by Initialize)
-    };
-    static_assert(sizeof(CategoryAttr) == 0x18);
-    static_assert(offsetof(CategoryAttr, lodDistance0) == 0x0);
-    static_assert(offsetof(CategoryAttr, lodFirst) == 0x10);
-    static_assert(offsetof(CategoryAttr, lodLast) == 0x14);
-    // </view CategoryAttr>
-
     // <view Fader>
     // A fade level (Fader: In raises it by 4 to 128, Out lowers it by 4 to 0, Get scales a value by it / 128; the language select's fades; src/gamemain.cpp): a typed view.
     struct Fader
@@ -10880,6 +10903,20 @@ namespace dc::decomp
     static_assert(offsetof(IntRect, h) == 0xC);
     // </view IntRect>
 
+    // <view MenuWeaponModelRef>
+    // The weapon menu's model references (8 bytes, 12 at 0x1D9EE80 in .bss: GetMenuWeaponModelInfo's result):
+    // which loaded model a weapon kind shares (WeaponModelBuildFunc fills them; -1, -1 after InitMenuWeaponModelReference).
+    struct MenuWeaponModelRef
+    {
+        uint32_t model; // + 0x00: the loaded model's number (GetMenuWeaponModelFrameNo; -1 none)
+        uint32_t kind; // + 0x04: the weapon kind loaded there (-1 none; WeaponModelBuildFunc shares a model already loaded for the kind)
+    };
+    static_assert(sizeof(MenuWeaponModelRef) == 0x8);
+    static_assert(offsetof(MenuWeaponModelRef, model) == 0x0);
+    static_assert(offsetof(MenuWeaponModelRef, kind) == 0x4);
+    constexpr uint32_t kMenuWeaponModelRefs = 0x1D9EE80; // 12 of them
+    // </view MenuWeaponModelRef>
+
     // <view ItemInfo>
     // An item's common info (ITEM_INFO, 8 bytes; GetCommonItemInfo: the entry in the table at 0x27DE50 for an item,
     // or 0): its kind and its number among that kind's items, its icon and its message.
@@ -10966,6 +11003,29 @@ namespace dc::decomp
     static_assert(offsetof(PersonalBoard, haveAttachWeaponId) == 0x13E);
     static_assert(offsetof(PersonalBoard, heldEquipSlot) == 0x15C);
     // </view PersonalBoard>
+
+    // <view Box3>
+    // A bounding box (CBox3<float>, 0x20 bytes: its largest corner then its smallest; CreateBBox grows it over the
+    // points given, or zeroes it for none).
+    struct Box3
+    {
+        uint32_t maxX; // + 0x00: the largest x (float bits)
+        uint32_t maxY; // + 0x04: the largest y (float bits)
+        uint32_t maxZ; // + 0x08: the largest z (float bits)
+        uint8_t gap00C[0x4];
+        uint32_t minX; // + 0x10: the smallest x (float bits)
+        uint32_t minY; // + 0x14: the smallest y (float bits)
+        uint32_t minZ; // + 0x18: the smallest z (float bits)
+        uint8_t gap01C[0x4];
+    };
+    static_assert(sizeof(Box3) == 0x20);
+    static_assert(offsetof(Box3, maxX) == 0x0);
+    static_assert(offsetof(Box3, maxY) == 0x4);
+    static_assert(offsetof(Box3, maxZ) == 0x8);
+    static_assert(offsetof(Box3, minX) == 0x10);
+    static_assert(offsetof(Box3, minY) == 0x14);
+    static_assert(offsetof(Box3, minZ) == 0x18);
+    // </view Box3>
 
     // <view BoxCorners>
     // An axis-aligned box as two vu0 vectors, the maximum corner then the minimum corner (0x20 bytes, copied whole by CEditArea::GetPartsBox).

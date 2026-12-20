@@ -3865,7 +3865,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 f[12] = f[20];
                 f[13] = f[21];
                 f[14] = f[22];
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x18));
+                r[25].ud[0] = sx(word(call, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0x18));
                 if (call.callGuest(8, r[25].uw[0], 0x1bbe84))
                     return;
             }
@@ -3997,7 +3997,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 f[12] = f[21];
                 f[13] = f[20];
                 f[14] = f[0];
-                r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x30));
+                r[25].ud[0] = sx(word(call, DC_FIELD(DngNpc, chara.vtable, call.ram, r[16].uw[0]) + 0x30));
                 if (call.callGuest(8, r[25].uw[0], 0x1bc000))
                     return;
             }
@@ -4053,8 +4053,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 {
                     r[4].ud[0] = 1;
                 }
-                half(call, r[3].uw[0] + 0xb0) = static_cast<uint16_t>(r[4].uw[0]);
-                word(call, r[3].uw[0]) = r[4].uw[0];
+                DC_FIELD(CFrame, attr.drawFlags, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                DC_FIELD(CFrame, collisionFlags, call.ram, r[3].uw[0]) = r[4].uw[0];
             }
         }
         r[4].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[2].uw[0]));
@@ -4064,7 +4064,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[2].ud[0] = sx(DC_FIELD(BtObjHandle, npc, call.ram, r[2].uw[0]));
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+                r[2].ud[0] = sx(DC_FIELD(DngNpc, chara.rootFrame, call.ram, r[2].uw[0]));
                 if (r[2].ud[0] != 0)
                 {
                     r[4].ud[0] = 2;

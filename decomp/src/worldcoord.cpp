@@ -323,7 +323,7 @@ namespace dc::game
             r[4].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[18].uw[0]));
             if (r[4].ud[0] != 0)
             {
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x88));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x88));
                 if (call.callGuest(8, r[25].uw[0], 0x18acac))
                     return;
             L18acac:
@@ -386,7 +386,7 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
-                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0x8c));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[3].uw[0]) + 0x8c));
                 if (call.callGuest(8, r[25].uw[0], 0x18ad60))
                     return;
             L18ad60:
@@ -608,7 +608,7 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[4].uw[0]));
         if (r[3].ud[0] != 0)
         {
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xbc));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[3].uw[0]));
             if (r[4].ud[0] == 0)
                 goto L18b068;
             if (call.callGuest(8, 0x128b50, 0x18b01c)) // C::SetAttr

@@ -7646,7 +7646,7 @@ namespace dc::game
         r[3].ud[0] = sx((r[20].uw[0] << 2) + r[21].uw[0]);
         DC_ELEMENT(CMainItemModel, cashes, call.ram, r[4].uw[0] + 0x88) = DC_ELEMENT(CMainItemModel, cashes, call.ram, r[3].uw[0] + 0x88);
         r[3].ud[0] = sx((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[3].uw[0] + 0x88) << 2) + r[21].uw[0]);
-        word(call, r[3].uw[0] + 0x30) = word(call, r[3].uw[0] + 0x30) + 0x1;
+        DC_ELEMENT(CMainItemModel, cashRefs, call.ram, r[3].uw[0] + 0x30) = DC_ELEMENT(CMainItemModel, cashRefs, call.ram, r[3].uw[0] + 0x30) + 0x1;
         r[2] = r[16];
         call.close(0x70, saves);
     }

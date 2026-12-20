@@ -142,7 +142,7 @@ namespace dc::game
                 return;
         data:
             r[4] = r[2];
-            r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 8) + 0x10));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
             if (call.callGuest(8, r[25].uw[0], 0x148918)) // the motion data's virtual +0x10
                 return;
         based:
@@ -615,7 +615,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[4] = r[2];
-                        r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 0x8) + 0x10));
+                        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
                         if (call.callGuest(8, r[25].uw[0], 0x14956c))
                             return;
                     L14956c:

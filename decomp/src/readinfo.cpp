@@ -286,7 +286,7 @@ namespace dc::game
         call.open(0x90, saves);
         r[17] = r[4];
         r[4].ud[0] = get(w.infoChara);
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x139fd8))
             return;
     released:
@@ -373,7 +373,7 @@ namespace dc::game
             return;
     loaded:
         r[3].ud[0] = get(w.infoChara);
-        word(call, r[3].uw[0] + 0xbc) = r[2].uw[0];
+        DC_FIELD(CCharacter, rootFrame, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[2].ud[0] = get(w.infoFileSize);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
         r[5].ud[0] = sx(r[2].uw[0] + 1);
@@ -382,13 +382,13 @@ namespace dc::game
             return;
     allocated:
         r[3].ud[0] = get(w.infoChara);
-        word(call, r[3].uw[0] + 0xd4) = r[2].uw[0];
+        DC_FIELD(CCharacter, infoCopy, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[3].ud[0] = get(w.infoFileSize);
         r[2].ud[0] = get(w.infoChara);
-        word(call, r[2].uw[0] + 0xd8) = r[3].uw[0];
+        DC_FIELD(CCharacter, infoSize, call.ram, r[2].uw[0]) = r[3].uw[0];
         r[2].ud[0] = get(w.infoChara);
         r[6].ud[0] = get(w.infoFileSize);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xd4));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, infoCopy, call.ram, r[2].uw[0]));
         r[5].ud[0] = get(w.infoFile);
         if (call.callGuest(8, kMemcpy, 0x13a170))
             return;
@@ -441,7 +441,7 @@ namespace dc::game
             return;
     loaded:
         r[3].ud[0] = get(w.infoChara);
-        word(call, r[3].uw[0] + 0xc0) = r[2].uw[0];
+        DC_FIELD(CCharacter, partFrame, call.ram, r[3].uw[0]) = r[2].uw[0];
     out:
         call.close(0x30, saves);
     }
@@ -494,12 +494,12 @@ namespace dc::game
             r[5].ud[0] = get(w.infoChara);
             r[3].ud[0] = sx((r[5].uw[0] + (r[4].uw[0] << 7)) + 0x420);
             r[2].ud[0] = sx((r[4].uw[0] << 2) + r[5].uw[0]);
-            word(call, r[2].uw[0] + 0xc20) = r[3].uw[0];
+            DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0] + 0xc20) = r[3].uw[0];
         }
         r[3].ud[0] = get(w.infoChara);
         r[2].ud[0] = get(w.infoMotion);
         r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0xc20));
+        r[16].ud[0] = sx(DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0] + 0xc20));
         r[4] = r[16];
         r[5] = r[0];
         r[6].ud[0] = 0x80;
@@ -557,10 +557,10 @@ namespace dc::game
     created:
         r[4].ud[0] = get(w.infoChara);
         r[7].ud[0] = sx(r[4].uw[0] + 0x2cc);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x2cc));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, frameData, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
         {
-            r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xbc));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[4].uw[0]));
             r[5] = r[16];
             r[6].ud[0] = get(w.infoAlloc);
             if (call.callGuest(8, kAnimeDataInit, 0x13a3d8))
@@ -568,8 +568,8 @@ namespace dc::game
         }
     initialised:
         r[3].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x2cc));
-        word(call, r[16].uw[0] + 0x60) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, frameData, call.ram, r[3].uw[0]));
+        DC_FIELD(MotionSlot, frameInf, call.ram, r[16].uw[0]) = r[3].uw[0];
         w.infoKeyLast = 0;
         w.infoKeyCount = 0;
         w.infoKeys = 0;
@@ -602,7 +602,7 @@ namespace dc::game
         call.open(0xc0, saves);
         r[19] = r[4];
         r[5].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0xc0));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[5].uw[0]));
         if (r[3].ud[0] == 0)
             goto out;
         r[4].ud[0] = get(w.infoMotion);
@@ -615,12 +615,12 @@ namespace dc::game
         {
             r[3].ud[0] = sx((r[5].uw[0] + (r[4].uw[0] << 7)) + 0x820);
             r[2].ud[0] = sx((r[4].uw[0] << 2) + r[5].uw[0]);
-            word(call, r[2].uw[0] + 0xc40) = r[3].uw[0];
+            DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[2].uw[0] + 0xc40) = r[3].uw[0];
         }
         r[3].ud[0] = get(w.infoChara);
         r[2].ud[0] = get(w.infoMotion);
         r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0xc40));
+        r[16].ud[0] = sx(DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[2].uw[0] + 0xc40));
         r[4] = r[16];
         r[5] = r[0];
         r[6].ud[0] = 0x80;
@@ -690,10 +690,10 @@ namespace dc::game
     created:
         r[4].ud[0] = get(w.infoChara);
         r[7].ud[0] = sx(r[4].uw[0] + 0x2d0);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x2d0));
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, shadowFrameData, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
         {
-            r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xc0));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[4].uw[0]));
             r[5] = r[16];
             r[6].ud[0] = get(w.infoAlloc);
             if (call.callGuest(8, kAnimeDataInit, 0x13a5d0))
@@ -701,8 +701,8 @@ namespace dc::game
         }
     initialised:
         r[3].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x2d0));
-        word(call, r[16].uw[0] + 0x60) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_FIELD(CCharacter, shadowFrameData, call.ram, r[3].uw[0]));
+        DC_FIELD(MotionSlot, frameInf, call.ram, r[16].uw[0]) = r[3].uw[0];
     out:
         call.close(0xc0, saves);
     }
@@ -723,7 +723,7 @@ namespace dc::game
         r[5].ud[0] = get(w.infoKeyStart);
         r[4].ud[0] = get(w.infoChara);
         r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-        word(call, r[3].uw[0] + 0x3e0) = r[5].uw[0];
+        DC_ELEMENT(CCharacter, motionKeyStart, call.ram, r[3].uw[0] + 0x3e0) = r[5].uw[0];
     }
 
     // void CommandKEY(void **args): the motion's next key (two ints and a float, args[0..2]), in 16-byte slots from
@@ -736,8 +736,8 @@ namespace dc::game
         if (r[3].ud[0] == 0)
         {
             r[6].ud[0] = get(w.infoMotionAlloc);
-            r[5].ud[0] = sx(word(call, r[6].uw[0] + 8) << 4);
-            r[3].ud[0] = sx(word(call, r[6].uw[0]) + r[5].uw[0]);
+            r[5].ud[0] = sx(DC_FIELD(CDataAlloc2, used, call.ram, r[6].uw[0]) << 4);
+            r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[6].uw[0]) + r[5].uw[0]);
             w.infoKeys = as(r[3].ud[0]);
         }
         r[3].ud[0] = get(w.infoKeyCount);
@@ -794,7 +794,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
             goto out;
         r[3].ud[0] = get(w.infoChara);
-        r[16].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + r[3].uw[0]) + 0xc20));
+        r[16].ud[0] = sx(DC_ELEMENT(CCharacter, motionTypes, call.ram, ((r[4].uw[0] << 2) + r[3].uw[0]) + 0xc20));
         r[2].ud[0] = sx(((static_cast<uint32_t>(w.infoKeyLast) + 1) << 4) >> 4);
         r[5].ud[0] = sx(r[2].uw[0] + 1);
         r[4].ud[0] = get(w.infoMotionAlloc);
@@ -821,7 +821,7 @@ namespace dc::game
             r[4].ud[0] = get(w.infoChara);
             r[3].ud[0] = get(w.infoMotion);
             r[3].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xc40));
+            r[4].ud[0] = sx(DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[3].uw[0] + 0xc40));
             point(r[4].uw[0]);
         }
         r[4].ud[0] = get(w.infoKeyStart);
@@ -830,7 +830,7 @@ namespace dc::game
         r[4].ud[0] = get(w.infoChara);
         r[3].ud[0] = get(w.infoMotion);
         r[3].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-        word(call, r[3].uw[0] + 0x400) = r[5].uw[0];
+        DC_ELEMENT(CCharacter, motionKeyEnd, call.ram, r[3].uw[0] + 0x400) = r[5].uw[0];
     out:
         call.close(0x20, saves);
     }
@@ -866,7 +866,7 @@ namespace dc::game
         word(call, r[3].uw[0]) = word(call, call.sp() + 0x1c);
         word(call, r[4].uw[0]) = 0;
         r[2].ud[0] = get(w.infoChara);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xbc));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0x10);
         r[6].ud[0] = get(w.infoMotionAlloc);
         if (call.callGuest(8, 0x13f9c0, 0x13a89c)) // InitCloth
@@ -875,7 +875,7 @@ namespace dc::game
         r[5].ud[0] = get(w.infoChara);
         r[3].ud[0] = get(w.infoClothCount);
         r[4].ud[0] = sx(r[3].uw[0] << 2);
-        word(call, word(call, r[5].uw[0] + 0xc74) + r[4].uw[0]) = r[2].uw[0];
+        word(call, DC_FIELD(CCharacter, cloths, call.ram, r[5].uw[0]) + r[4].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(static_cast<uint32_t>(w.infoClothCount) + 1);
         w.infoClothCount = as(r[3].ud[0]);
     out:
@@ -988,7 +988,7 @@ namespace dc::game
         word(call, call.sp() + 0x10) = 0;
         r[6] = r[0];
         r[3].ud[0] = get(w.infoChara);
-        r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xc4));
+        r[4].ud[0] = sx(DC_FIELD(CCharacter, texName0, call.ram, r[3].uw[0]));
         if (r[4].ud[0] != 0)
         {
             r[1].ud[0] = 0x1c80000;

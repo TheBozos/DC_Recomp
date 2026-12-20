@@ -3600,7 +3600,7 @@ namespace dc::game
             r[4] = r[2];
             if (r[4].ud[0] != 0)
             {
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x8) + 0x10));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x10));
                 if (call.callGuest(8, r[25].uw[0], 0x16ed44))
                     return;
             L16ed44:

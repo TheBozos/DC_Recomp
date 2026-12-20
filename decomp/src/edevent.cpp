@@ -3992,9 +3992,9 @@ namespace dc::game
                 r[3].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[3].uw[0] + 0x8));
                 if (r[3].ud[0] != 0)
                 {
-                    half(call, r[3].uw[0] + 0xb0) = static_cast<uint16_t>(r[6].uw[0]);
+                    DC_FIELD(CFrame, attr.drawFlags, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
                     r[3].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[8].uw[0]));
-                    word(call, r[3].uw[0]) = r[7].uw[0];
+                    DC_FIELD(CFrame, collisionFlags, call.ram, r[3].uw[0]) = r[7].uw[0];
                 }
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L18a85c:
@@ -4039,7 +4039,7 @@ namespace dc::game
             r[4].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[18].uw[0]));
             if (r[4].ud[0] != 0)
             {
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x14));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x18a8cc))
                     return;
             L18a8cc:
@@ -4102,7 +4102,7 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
-                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0xa0));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[3].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x18a978))
                     return;
             L18a978:
@@ -4166,7 +4166,7 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
-                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0xa0));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[3].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x18aa28))
                     return;
             L18aa28:
@@ -4245,7 +4245,7 @@ namespace dc::game
                 f[12] = word(call, r[18].uw[0]);
                 f[13] = word(call, r[18].uw[0] + 0x4);
                 f[14] = word(call, r[18].uw[0] + 0x8);
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x30));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x30));
                 if (call.callGuest(8, r[25].uw[0], 0x18ab18))
                     return;
             L18ab18:
@@ -4317,7 +4317,7 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[3];
-                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0x58));
+                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[3].uw[0]) + 0x58));
                 if (call.callGuest(8, r[25].uw[0], 0x18abf0))
                     return;
             L18abf0:

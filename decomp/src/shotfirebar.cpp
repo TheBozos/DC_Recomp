@@ -43,7 +43,7 @@ namespace dc::game
                                                                     {17, 0x10}, {16, 0}};
         // The list's new entry (+ 0x3D80's index, 0xA0 bytes each) of r5's list, into r2.
         const auto entry = [&](int list) {
-            r[3].ud[0] = sx(word(call, r[list].uw[0] + 0x3d80));
+            r[3].ud[0] = sx(DC_MEMBER(CCollisionData, lastSet, call.ram, r[list].uw[0] + 0x3d80));
             r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[list].uw[0]);
         };
         switch (call.from)
@@ -73,17 +73,17 @@ namespace dc::game
         flame:
             r[6].ud[0] = sx((r[16].uw[0] << 2) + r[20].uw[0]);
             r[19].ud[0] = sx(r[6].uw[0] + 0xc00);
-            r[4].ud[0] = sx(word(call, r[6].uw[0] + 0xc00));
+            r[4].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[6].uw[0] + 0xc00));
             r[3].ud[0] = sx(0xffffffff);
             if (!(r[4].ud[0] == r[3].ud[0] || r[4].ud[0] != 0))
             {
                 r[18].ud[0] = sx(r[6].uw[0] + 0x900);
                 r[3].ud[0] = 0x40800000;
                 f[12] = 0x40800000; // 4
-                word(call, r[6].uw[0] + 0x900) = bozo::fsub(call.ctx, word(call, r[6].uw[0] + 0x900), f[12]);
-                f[1] = word(call, r[6].uw[0] + 0x800);
+                DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[6].uw[0] + 0x900) = bozo::fsub(call.ctx, DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[6].uw[0] + 0x900), f[12]);
+                f[1] = DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[6].uw[0] + 0x800);
                 f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7a3c));
-                word(call, r[6].uw[0] + 0x800) = f[0];
+                DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[6].uw[0] + 0x800) = f[0];
                 r[3].ud[0] = sx(w.fireBarFrame);
                 if (r[3].ud[0] == 0)
                 {
@@ -92,7 +92,7 @@ namespace dc::game
                     r[2].ud[0] = sx(r[16].uw[0] << 4);
                     r[5].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
                     r[4].ud[0] = sx(world().dunCollision);
-                    r[6].ud[0] = sx(word(call, r[6].uw[0] + 0xa00));
+                    r[6].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, hitSize, call.ram, r[6].uw[0] + 0xa00));
                     r[7].ud[0] = 2;
                     r[8] = r[7];
                     r[9] = r[7];
@@ -104,20 +104,20 @@ namespace dc::game
                     r[5].ud[0] = sx(world().dunCollision);
                     r[4].ud[0] = 5;
                     entry(5);
-                    word(call, r[2].uw[0] + 0x58) = 5;
+                    DC_MEMBER(CCollisionData, entries[0].tagKind, call.ram, r[2].uw[0] + 0x58) = 5;
                     r[4].ud[0] = 6;
                     entry(5);
-                    word(call, r[2].uw[0] + 0x60) = 6;
+                    DC_MEMBER(CCollisionData, entries[0].tagId, call.ram, r[2].uw[0] + 0x60) = 6;
                     r[2].ud[0] = sx(world().nowWeaponHave);
                     r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0]))));
                     r[5].ud[0] = sx(world().dunCollision);
                     entry(5);
-                    word(call, r[2].uw[0] + 0x6c) = r[4].uw[0];
+                    DC_MEMBER(CCollisionData, entries[0].word6C, call.ram, r[2].uw[0] + 0x6c) = r[4].uw[0];
                     r[2].ud[0] = sx(world().nowWeaponHave);
                     r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                     r[5].ud[0] = sx(world().dunCollision);
                     entry(5);
-                    word(call, r[2].uw[0] + 0x64) = r[4].uw[0];
+                    DC_MEMBER(CCollisionData, entries[0].word64, call.ram, r[2].uw[0] + 0x64) = r[4].uw[0];
                     r[2].ud[0] = sx(world().nowWeaponHave);
                     r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
                     r[17].ud[0] = sx(world().dunCollision);
@@ -135,14 +135,14 @@ namespace dc::game
                     f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0] + i), f[1]);
                     word(call, r[3].uw[0] + i) = f[0];
                 }
-                f[1] = word(call, r[18].uw[0]);
+                f[1] = DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[18].uw[0]);
                 r[3].ud[0] = 0x42000000;
                 f[0] = 0x42000000; // 32
                 call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
                 if (bozo::ps2f::le(f[1], f[0]))
                 {
                     r[3].ud[0] = sx(0xffffffff);
-                    word(call, r[19].uw[0]) = 0xffffffff;
+                    DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[19].uw[0]) = 0xffffffff;
                 }
             }
             r[16].ud[0] = sx(r[16].uw[0] + 1);
@@ -2332,8 +2332,8 @@ namespace dc::game
             f[0] = bozo::fsub(call.ctx, 0x43340000u, f[1]);
             word(call, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x900) = f[0];
             r[2].ud[0] = sx((r[16].uw[0] << 2) + r[20].uw[0]);
-            word(call, r[2].uw[0] + 0xa00) = r[18].uw[0];
-            word(call, r[2].uw[0] + 0xb00) = r[17].uw[0];
+            DC_ELEMENT(CSHOT_FIREBAR, hitSize, call.ram, r[2].uw[0] + 0xa00) = r[18].uw[0];
+            DC_ELEMENT(CSHOT_FIREBAR, kind, call.ram, r[2].uw[0] + 0xb00) = r[17].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1aef28:
             r[2].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
@@ -2363,7 +2363,7 @@ namespace dc::game
         L1aef6c:
             r[5].ud[0] = sx(0xffffffff);
             r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[3].uw[0] + 0xc00) = r[5].uw[0];
+            DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[3].uw[0] + 0xc00) = r[5].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L1aef80:
             r[3].ud[0] = sd(r[6].ud[0]) < 24 ? 1 : 0;

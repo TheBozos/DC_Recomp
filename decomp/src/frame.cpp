@@ -2595,7 +2595,7 @@ namespace dc::game
                     {
                         r[4].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
                         r[5] = {};
-                        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x8) + 0x14));
+                        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x14));
                         if (call.callGuest(8, r[25].uw[0], 0x129fcc))
                             return;
                     }
@@ -2609,7 +2609,7 @@ namespace dc::game
                     r[9] = {};
                     r[10] = {};
                     r[11] = {};
-                    r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x8) + 0x18));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x18));
                     if (call.callGuest(8, r[25].uw[0], 0x12a000))
                         return;
                 L12a000:

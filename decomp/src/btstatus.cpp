@@ -2684,7 +2684,7 @@ namespace dc::game
         {
         L1af214:
             r[20].ud[0] = sx(r[19].uw[0] << 2);
-            r[6].ud[0] = sx(word(call, (r[20].uw[0] + r[21].uw[0]) + 0xc00));
+            r[6].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0xc00));
             r[3].ud[0] = sx(0xffffffff);
             if (r[6].ud[0] != r[3].ud[0])
             {
@@ -2699,7 +2699,7 @@ namespace dc::game
                 L1af24c:
                     r[16].ud[0] = 1;
                 }
-                r[3].ud[0] = sx(word(call, (r[20].uw[0] + r[21].uw[0]) + 0xb00));
+                r[3].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, kind, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0xb00));
                 r[2].ud[0] = 4;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -2739,7 +2739,7 @@ namespace dc::game
                 }
             L1af2e4:
                 r[2].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                f[12] = word(call, r[2].uw[0] + 0x900);
+                f[12] = DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[2].uw[0] + 0x900);
                 if (call.callGuest(8, 0x1110b0, 0x1af2f4)) // fptosi
                     return;
             L1af2f4:
@@ -2750,7 +2750,7 @@ namespace dc::game
                 r[7].ud[0] = sx(r[18].uw[0] << 7);
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29b530;
-                f[12] = word(call, r[3].uw[0] + 0x800);
+                f[12] = DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[3].uw[0] + 0x800);
                 r[8].ud[0] = 0x80;
                 r[9] = r[8];
                 if (call.callGuest(8, 0x1abb00, 0x1af328)) // set3DCellModel

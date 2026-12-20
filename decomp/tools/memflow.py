@@ -1101,7 +1101,7 @@ def flow(body, typed0, pinned, types, ptrs, objects, consts, counts, pointees=No
                                 newarray = size
             c = re.match(r'^r\[(\d+)\]$', src)
             p = re.match(r'^sx\(r\[(\d+)\]\.uw\[0\] \+ (0x[0-9a-f]+|\d+)u?\)$', src)  # (decimal: hand-written)
-            w = re.match(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$', src)
+            w = re.match(r'^(?:sx\(|get\()?(?:world\(\)|w)\.(\w+)\)?$', src)
             k2 = CONST.match(src)
             if c and int(c.group(1)) in typed:
                 new = typed[int(c.group(1))]
@@ -1294,7 +1294,7 @@ LOAD_KEY = [
     (re.compile(r'^sx\(DC_(?:FIELD|MEMBER|ELEMENT)\((\w+), (\w+), call\.ram, [^)]*\)\)$'), lambda m, acc: f'{m.group(1)}.{m.group(2)}'),
     (re.compile(r'^sx\((\w+)\(call\.ram(?:, \d+)?\)\.(\w+)\)$'),
      lambda m, acc: f'{acc[m.group(1)]}.{m.group(2)}' if m.group(1) in acc else None),
-    (re.compile(r'^(?:sx\()?(?:world\(\)|w)\.(\w+)\)?$'), lambda m, acc: f'world.{m.group(1)}'),
+    (re.compile(r'^(?:sx\(|get\()?(?:world\(\)|w)\.(\w+)\)?$'), lambda m, acc: f'world.{m.group(1)}'),
 ]
 
 
@@ -1341,7 +1341,7 @@ RETURNS = {
     'GetTexture__15CTextureManagerFPci': 'CTexture',  # by name, or 0
     'SearchTexture__15CTextureManagerFPc': 'CTexture',  # by name, or 0
     'GetSprite__Fi': 'EdSprite',  # one of the town event script's 16 sprites, or 0
-    'SetObject__4CMapFiP9CFrameVu1ii': 'CObjectFrame',  # the object it set up (this + i x 0xF0 + 0x180), or 0
+    'SetObject__4CMapFiP9CFrameVu1ii': 'CMapObject',  # the object it set up (this + i x 0xF0 + 0x180), or 0
     'GetItemData__Fi': 'UseItemData',  # a usable item's entry (0x27D0A0 + i x 0x14), or 0
     'GetPartsInfo__14CEditPartsInfoFi': 'EditPartRecord',  # this + 0x64 + i x 0xE8, or 0
     'GetNextSeq__10CActionSeqFv': 'ActSeq',  # a free entry of the pool, or 0
@@ -1365,6 +1365,11 @@ RETURNS = {
     'GetObjHDL__Fi': 'BtObjHandle',  # the dungeon script's handle i (32 at 0x1D56800), or 0
     'SearchFrame__6CFrameFPc': 'CFrame',  # the frame of that name under this one, or 0
     'GetMenuCursor__9CSaveDataFv': 'CMenuCursor',  # the record's + 0x650
+    'SetObject__4CMapFP9CFrameVu1ii': 'CMapObject',  # the object it set up in the first free slot, or 0
+    'GetObject__4CMapFi': 'CMapObject',  # its object i (0..9), or 0
+    'GetVisual__9CFrameVu1Fv': 'CVisualVu1',  # its visual (+ 0x260)
+    'GetMenuWeaponModelInfo__Fi': 'MenuWeaponModelRef',  # the weapon menu's model reference i (12 at 0x1D9EE80)
+    'GetNowSelectWeapon__Fv': 'WeaponHave',  # the weapon selected now
     'GetEditPartsInfo__9CSaveDataFii': 'EditPartsInfo',  # a village's edit parts info (from + 0x6E4)
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }

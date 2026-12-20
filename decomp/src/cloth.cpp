@@ -192,9 +192,9 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             r[4].ud[0] = 0x10;
         r[3].ud[0] = get(world().clothCloth);
-        word(call, r[3].uw[0] + 0x2c) = r[5].uw[0];
+        DC_FIELD(CCloth, rows, call.ram, r[3].uw[0]) = r[5].uw[0];
         r[3].ud[0] = get(world().clothCloth);
-        word(call, r[3].uw[0] + 0x30) = r[4].uw[0];
+        DC_FIELD(CCloth, columns, call.ram, r[3].uw[0]) = r[4].uw[0];
     }
 
     // FRAME name: the frame the cloth follows (the hung-from frame's SearchFrame, at cloth + 0x3C); when found, its
@@ -220,7 +220,7 @@ namespace dc::game
     found:
         r[4] = r[2];
         r[3].ud[0] = get(world().clothCloth);
-        word(call, r[3].uw[0] + 0x3c) = r[4].uw[0];
+        DC_FIELD(CCloth, anchorFrame, call.ram, r[3].uw[0]) = r[4].uw[0];
         if (r[4].ud[0] == 0)
             goto done;
         r[2].ud[0] = 2;
@@ -229,14 +229,14 @@ namespace dc::game
             return;
     visual:
         r[4] = r[2];
-        r[25].ud[0] = sx(word(call, word(call, r[2].uw[0] + 8) + 0x10));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
         if (call.callGuest(8, r[25].uw[0], 0x13fc30))
             return;
     mesh:
         r[4].ud[0] = get(world().clothCloth);
         r[5] = r[2];
         r[6].ud[0] = get(world().clothAlloc);
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 8) + 0x24));
+        r[25].ud[0] = sx(word(call, DC_FIELD(CCloth, vtable, call.ram, r[4].uw[0]) + 0x24));
         if (call.callGuest(8, r[25].uw[0], 0x13fc4c))
             return;
     done:
@@ -410,7 +410,7 @@ namespace dc::game
         else
         {
             r[3].ud[0] = get(w.clothCloth);
-            word(call, r[3].uw[0] + 0x44) = r[17].uw[0];
+            DC_FIELD(CCloth, bounds, call.ram, r[3].uw[0]) = r[17].uw[0];
         }
         w.clothBoundTail = as(r[17].uw[0]);
     done:

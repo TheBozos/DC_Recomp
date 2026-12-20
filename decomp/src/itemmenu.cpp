@@ -2966,8 +2966,8 @@ namespace dc::game
                                                                 if (r[2].ud[0] != 0)
                                                                 {
                                                                     r[2].ud[0] = 1;
-                                                                    half(call, r[16].uw[0] + 0x1c) = static_cast<uint16_t>(r[2].uw[0]);
-                                                                    word(call, r[16].uw[0] + 0x20) = 0;
+                                                                    DC_MEMBER(ItemMenuMode, half3C, call.ram, r[16].uw[0] + 0x1c) = static_cast<uint16_t>(r[2].uw[0]);
+                                                                    DC_MEMBER(ItemMenuMode, word40, call.ram, r[16].uw[0] + 0x20) = 0;
                                                                     r[4].ud[0] = sx(world().menuHaveData);
                                                                     if (call.callGuest(8, 0x22e440, 0x2042b8)) // InitHaveData
                                                                         return;
@@ -4878,7 +4878,7 @@ namespace dc::game
         }
         else
         {
-            r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x8));
+            r[5].ud[0] = sx(DC_MEMBER(ItemMenuMode, boardPage, call.ram, r[18].uw[0] + 0x8));
             r[4].ud[0] = 2;
             if (r[5].ud[0] != r[4].ud[0])
             {
@@ -4887,12 +4887,12 @@ namespace dc::game
                 {
                     goto L205d64;
                 }
-                r[7].ud[0] = sx(word(call, r[18].uw[0] + 0xc));
+                r[7].ud[0] = sx(DC_MEMBER(ItemMenuMode, boardCursor, call.ram, r[18].uw[0] + 0xc));
                 r[6].ud[0] = 5;
                 bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[6].uw[0]);
                 r[5].ud[0] = call.ctx->hi;
                 r[16].ud[0] = sx((((r[5].uw[0] << 2) + r[5].uw[0]) << 3) + 0x148);
-                r[5].ud[0] = sx(word(call, r[18].uw[0] + 0x18));
+                r[5].ud[0] = sx(DC_MEMBER(ItemMenuMode, boardScroll, call.ram, r[18].uw[0] + 0x18));
                 r[4].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
                 r[7].ud[0] = sx(r[7].uw[0] - r[4].uw[0]);
                 bozo::div(call.ctx->hi, call.ctx->lo, r[7].uw[0], r[6].uw[0]);
@@ -4922,7 +4922,7 @@ namespace dc::game
             r[20].ud[0] = sx(r[17].uw[0] - 0x26);
         }
         r[21] = {};
-        r[4].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x40)))) < 81 ? 1 : 0;
+        r[4].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ItemMenuMode, heldItem, call.ram, r[18].uw[0] + 0x40)))) < 81 ? 1 : 0;
         if (r[4].ud[0] == 0)
         {
             r[21].ud[0] = 2;
@@ -4970,7 +4970,7 @@ namespace dc::game
             r[3].ud[0] = 2;
             if (r[4].ud[0] == r[3].ud[0])
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x40)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ItemMenuMode, heldItem, call.ram, r[18].uw[0] + 0x40)));
                 r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
@@ -5008,7 +5008,7 @@ namespace dc::game
         {
             r[16] = {};
         }
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x40)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ItemMenuMode, heldItem, call.ram, r[18].uw[0] + 0x40)));
         r[3].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
@@ -5020,7 +5020,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x2078e0, 0x205f40)) // ItemNaviCursor
                     return;
             L205f40:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x40)));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ItemMenuMode, heldItem, call.ram, r[18].uw[0] + 0x40)));
                 if (call.callGuest(8, 0x1d0dd0, 0x205f4c)) // GetCommonItemInfo
                     return;
             L205f4c:

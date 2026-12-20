@@ -1382,9 +1382,9 @@ namespace dc::game
         r[1].ud[0] = 0x12150;
         r[16].ud[0] = sx((world().editMapInfo + r[4].uw[0]) + 0x12150);
         r[3].ud[0] = sx(arg(call, r[19].uw[0], 0));
-        word(call, r[16].uw[0]) = r[3].uw[0];
+        DC_MEMBER(InitPartsInfo, width, call.ram, r[16].uw[0]) = r[3].uw[0];
         r[3].ud[0] = sx(arg(call, r[19].uw[0], 1));
-        word(call, r[16].uw[0] + 4) = r[3].uw[0];
+        DC_MEMBER(InitPartsInfo, depth, call.ram, r[16].uw[0] + 0x4) = r[3].uw[0];
         r[5] = {}, r[6] = {};
         r[7].ud[0] = sx(word(call, r[19].uw[0] + 8));
         r[4] = {};
@@ -1421,8 +1421,8 @@ namespace dc::game
             half(call, r[3].uw[0] + 8) = static_cast<uint16_t>(r[4].uw[0]);
             r[6].ud[0] = sx(r[6].uw[0] + 1);
         }
-        r[4].ud[0] = sx(word(call, r[16].uw[0]));
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 4));
+        r[4].ud[0] = sx(DC_MEMBER(InitPartsInfo, width, call.ram, r[16].uw[0]));
+        r[3].ud[0] = sx(DC_MEMBER(InitPartsInfo, depth, call.ram, r[16].uw[0] + 0x4));
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
         r[1].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
@@ -1439,7 +1439,7 @@ namespace dc::game
         }
     pairs:
         r[3].ud[0] = sx(arg(call, r[19].uw[0], 3));
-        word(call, r[16].uw[0] + 0x48) = r[3].uw[0];
+        DC_MEMBER(InitPartsInfo, word48, call.ram, r[16].uw[0] + 0x48) = r[3].uw[0];
         r[17].ud[0] = 4;
         r[18] = {};
         goto pairTest;
@@ -1627,14 +1627,14 @@ namespace dc::game
         r[1].ud[0] = 0x1a260;
         r[16].ud[0] = sx((w.editMapInfo + r[4].uw[0]) + 0x1a260);
         r[3].ud[0] = sx(arg(call, r[18].uw[0], 0));
-        word(call, r[16].uw[0] + 0x10) = r[3].uw[0];
+        DC_MEMBER(ObjAnimeSeq, type, call.ram, r[16].uw[0] + 0x10) = r[3].uw[0];
         if (sd(r[3].ud[0]) < 0)
             goto done;
         r[3].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
         if (r[3].ud[0] == 0)
             goto done;
         r[2].ud[0] = sx(arg(call, r[18].uw[0], 1));
-        word(call, r[16].uw[0] + 0x14) = r[2].uw[0];
+        DC_MEMBER(ObjAnimeSeq, mode, call.ram, r[16].uw[0] + 0x14) = r[2].uw[0];
         r[5].ud[0] = sx(word(call, r[18].uw[0] + 8));
         r[4] = r[16];
         if (call.callGuest(8, kStrcpy, 0x176868))
@@ -1971,7 +1971,7 @@ namespace dc::game
     clear:
         r[5].ud[0] = sx(0xffffffffu);
         r[3].ud[0] = sx(r[6].uw[0] + (r[7].uw[0] << 2));
-        word(call, r[3].uw[0]) = 0xffffffff;
+        DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[3].uw[0]) = 0xffffffff;
         r[7].ud[0] = sx(r[7].uw[0] + 1);
     clearTest:
         r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
@@ -1989,7 +1989,7 @@ namespace dc::game
             r[8].ud[0] = sx(r[7].uw[0] << 2);
             r[5].ud[0] = sx(word(call, word(call, r[8].uw[0] + r[4].uw[0] + 4)));
             r[3].ud[0] = sx(r[6].uw[0] + r[8].uw[0]);
-            word(call, r[3].uw[0]) = r[5].uw[0];
+            DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[3].uw[0]) = r[5].uw[0];
             r[7].ud[0] = sx(r[7].uw[0] + 1);
         copyTest:
             r[3].ud[0] = sd(r[7].ud[0]) < 6 ? 1 : 0;
@@ -2303,7 +2303,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[5].uw[0] + w.editMapInfo);
             word(call, r[3].uw[0] + 0x9a0 + 4 * k) = f[0];
         }
-        word(call, r[3].uw[0] + 0x9ac) = 0;
+        DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x9ac) = 0;
     }
 
     // void CommandTALK_ROT(void **args): the talker's turn (+0x68).
@@ -2332,7 +2332,7 @@ namespace dc::game
         r[5].ud[0] = sx(word(call, word(call, r[4].uw[0] + r[7].uw[0])));
         r[3].ud[0] = sx(r[7].uw[0] + w.editMapInfo);
         r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        word(call, r[3].uw[0] + 0x1a200) = r[5].uw[0];
+        DC_ELEMENT(EditMapInfo, peopleList, call.ram, r[3].uw[0] + 0x1a200) = r[5].uw[0];
         r[6].ud[0] = sx(r[6].uw[0] + 1);
     test:
         r[3].ud[0] = sd(r[6].ud[0]) < 15 ? 1 : 0;

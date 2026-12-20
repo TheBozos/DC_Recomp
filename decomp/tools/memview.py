@@ -223,7 +223,7 @@ def rewrite(lines, start, end, T, fields, size, counts, seen=None, method=None, 
 
 
 # The original's name (in the mangled names) for a type records.h names otherwise.
-ALIAS = {'CRect<i>': 'IntRect', 'CBox3<f>': 'Box3', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_TIMER': 'EditObjectTimer', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
+ALIAS = {'CRect<i>': 'IntRect', 'CBox3<f>': 'Box3', 'MENU_ITEMDATA': 'WeaponHave', 'ED_EVENT_POINT': 'EdEventPoint', 'EDIT_OBJECT_TIMER': 'EditObjectTimer', 'CDataAlloc2<1>': 'CDataAlloc2', 'CVector3<f>': 'FVector3', 'ATTACH_LIST': 'AttachList', 'BT_SHOT_EFFECT': 'BtShotEffect', 'CBoxVu0': 'BoxCorners', 'CCPoly': 'CollisionPoly', 'CEditPartsInfo': 'EditPartsInfo', 'EDITPARTS_INFO': 'EditPartRecord', 'CUserStatus': 'CDngStatusData', 'CDungeonMap': 'DngMap',
          'CFrameAttr': 'FrameAttributes', 'CSCRIPT_COMMAND': 'ScriptCommand', 'CSHOT_EFFECT': 'CShotEffect', 'CSHOT_MACHINGUN': 'CShotMachinegun', 'CSHOT': 'CShot', 'ITEM_INFO': 'ItemInfo',
          'DATA_HEADER': 'DataFileHeader', 'DATA_HEADER_READ': 'DataFileRecord', 'EDITPARTS_INFO': 'EditPartRecord',
          'EDIT_CHIP_ATTACH_DATA': 'EditChipAttachment', 'EDIT_EFFECT_INFO': 'EditEffectInfo',

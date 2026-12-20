@@ -236,7 +236,7 @@ namespace dc::game
                         r[2].ud[0] = sx(((r[16].uw[0] << 2) + r[16].uw[0]) << 4);
                         r[8].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
                     }
-                    r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
+                    r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
                 L12a5d4:
                     if (r[17].ud[0] == 0)
                         break;

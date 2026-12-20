@@ -1003,7 +1003,7 @@ namespace dc::game
                 return;
         L12804c:
             r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-            r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
+            r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
         L128058:
             if (r[17].ud[0] == 0)
                 break;
@@ -1651,7 +1651,7 @@ namespace dc::game
                 if (call.recursionReturned(0x128d30))
                     return;
             L128d30:
-                r[18].ud[0] = sx(word(call, r[18].uw[0] + 0x13c));
+                r[18].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[18].uw[0]));
             L128d38:
                 if (r[18].ud[0] == 0)
                     break;
@@ -3227,7 +3227,7 @@ namespace dc::game
         if (call.callGuest(8, 0x120c28, 0x134c14)) // sceVif1PkTerminate
             return;
     L134c14:
-        r[5].ud[0] = sx(word(call, r[22].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(Vif1Packet, current, call.ram, r[22].uw[0]));
         r[4] = r[23];
         r[6] = r[21];
         r[7] = r[20];

@@ -1534,7 +1534,7 @@ namespace dc::game
                         {
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
                             half(call, call.sp() + 0x7c) = static_cast<uint16_t>(r[2].uw[0]);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x14)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, data.weaponId, call.ram, r[21].uw[0])));
                             half(call, call.sp() + 0x7e) = static_cast<uint16_t>(r[2].uw[0]);
                             r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
                             r[4].ud[0] = sx(w.shopBag);
@@ -1549,7 +1549,7 @@ namespace dc::game
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[21].uw[0])));
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
                         DC_ELEMENT(CDngStatusData, items, call.ram, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0] + 0x14)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, data.weaponId, call.ram, r[21].uw[0])));
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
                         DC_ELEMENT(CDngStatusData, itemCounts, call.ram, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, slot, call.ram, r[21].uw[0])));
@@ -8594,7 +8594,7 @@ namespace dc::game
                 r[2].ud[0] = 0x5a;
                 if (r[19].ud[0] == r[2].ud[0])
                 {
-                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x16)));
+                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, data.level, call.ram, r[16].uw[0])));
                 }
                 r[2].ud[0] = sd(r[19].ud[0]) < 91 ? 1 : 0;
                 if (r[2].ud[0] == 0)

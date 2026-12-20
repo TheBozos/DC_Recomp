@@ -565,11 +565,11 @@ namespace dc::game
         for (;;)
         {
         L149474:
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x8));
+            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, kind, call.ram, r[17].uw[0]));
             r[2].ud[0] = 0xc8;
             if (r[3].ud[0] != r[2].ud[0])
             {
-                r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+                r[4].ud[0] = sx(DC_FIELD(MotionKeyList, parentFrame, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(word(call, (r[22].uw[0] + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 4)) + 0x110));
                 r[19] = {};
                 goto L1494d4;
@@ -587,7 +587,7 @@ namespace dc::game
                         goto L1494b0;
                     }
                 }
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                 if (r[18].ud[0] != r[4].ud[0])
                 {
                     r[16].ud[0] = sx(r[22].uw[0] + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 4));
@@ -628,16 +628,16 @@ namespace dc::game
                         if (call.callGuest(8, 0x1278a0, 0x149594)) // CDataAlloc2_1_::Alloc
                             return;
                     L149594:
-                        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                         word(call, ((((((r[4].uw[0] << 1) + r[4].uw[0]) << 2) + r[4].uw[0]) << 4) + r[21].uw[0]) + 0x8) = r[2].uw[0];
-                        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                         r[2].ud[0] = sx((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]);
                         word(call, r[2].uw[0] + 0x4) = word(call, r[18].uw[0] + 0xc);
                         r[4].ud[0] = sx(call.sp() + 0xa0);
                         if (call.callGuest(8, 0x1218a8, 0x1495e4)) // sceVu0UnitMatrix
                             return;
                     L1495e4:
-                        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                         r[2].ud[0] = sx(r[21].uw[0] + (((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
                         r[4].ud[0] = sx(call.sp() + 0xa0);
                         r[5].ud[0] = sx(r[2].uw[0] + 0x10);
@@ -650,7 +650,7 @@ namespace dc::game
                         {
                         L14961c:
                             r[5].ud[0] = sx(r[19].uw[0] << 4);
-                            r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                            r[3].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                             r[2].ud[0] = sx(word(call, ((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) + r[21].uw[0]) + 0x8));
                             r[4].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
                             r[6].ud[0] = sx(r[16].uw[0] + r[5].uw[0]);
@@ -667,10 +667,10 @@ namespace dc::game
                                 return;
                         }
                     }
-                    r[18].ud[0] = sx(word(call, r[17].uw[0]));
+                    r[18].ud[0] = sx(DC_FIELD(MotionKeyList, frame, call.ram, r[17].uw[0]));
                 }
             }
-            r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x14));
+            r[17].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, r[17].uw[0]));
         L149678:
             if (r[17].ud[0] == 0)
                 break;
@@ -1170,7 +1170,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1218a8, 0x149940)) // sceVu0UnitMatrix
             return;
     L149940:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x110));
+        r[4].ud[0] = sx(DC_FIELD(CFrameVu1, frame.parent, call.ram, r[16].uw[0]));
         r[5].ud[0] = sx(call.sp() + 0xd0);
         if (call.callGuest(8, 0x1281b0, 0x149950)) // C::GetLWMatrix
             return;

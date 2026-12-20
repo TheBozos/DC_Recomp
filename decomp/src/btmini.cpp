@@ -1195,7 +1195,7 @@ namespace dc::game
         r[5].ud[0] = sx(world().nowDngMap);
         r[2].ud[0] = sx(r[17].uw[0] + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xbc90));
+        r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBalls[0].atlaNo, call.ram, r[2].uw[0] + 0xbc90));
         r[4].ud[0] = sx(word(call, ((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[4].uw[0]) + 0x2078));
         w.btAtraShortMes = r[4].uw[0];
         r[3].ud[0] = sx(w.btAtraShortRow);
@@ -1203,13 +1203,13 @@ namespace dc::game
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         r[2].ud[0] = sx((DC_MEMBER(DngEvent, index, call.ram, r[2].uw[0] + 0x8d78) << 5) + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        word(call, r[2].uw[0] + 0xbc94) = 0;
+        DC_MEMBER(DngMap, atlaBalls[0].active, call.ram, r[2].uw[0] + 0xbc94) = 0;
         r[6].ud[0] = sx(0xffffffff);
         row();
-        word(call, r[2].uw[0] + 0x8d58) = r[6].uw[0];
+        DC_MEMBER(DngMap, events[0].kind, call.ram, r[2].uw[0] + 0x8d58) = r[6].uw[0];
         r[2].ud[0] = sx(r[17].uw[0] + world().nowDngMap);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xbc90));
+        r[5].ud[0] = sx(DC_MEMBER(DngMap, atlaBalls[0].atlaNo, call.ram, r[2].uw[0] + 0xbc90));
         r[6].ud[0] = sx(world().saveDataPtr);
         r[7] = r[19];
         r[8] = r[18];
@@ -1463,7 +1463,7 @@ namespace dc::game
             r[3].ud[0] = sx(world().btBoxIndex);
             r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 4) + r[reg].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
+            r[2].ud[0] = sx(DC_MEMBER(DngMap, events[0].index, call.ram, r[2].uw[0] + 0x8d78));
         };
         // r2 = s1 + the floor's base, r1 = it + 0x10000.
         const auto boxAt = [&] {
@@ -1627,9 +1627,9 @@ namespace dc::game
     copied:
         r[3].ud[0] = 0xffffffffc1f00000ull;
         boxAt();
-        word(call, r[2].uw[0] + 0xb68c) = 0xc1f00000; // -30.0f
+        DC_MEMBER(DngMap, treasureBoxes[0].angle, call.ram, r[2].uw[0] + 0xb68c) = 0xc1f00000; // -30.0f
         boxAt();
-        word(call, r[2].uw[0] + 0xb684) = 0;
+        DC_MEMBER(DngMap, treasureBoxes[0].closed, call.ram, r[2].uw[0] + 0xb684) = 0;
         r[1].ud[0] = 0x1eb0000;
         r[4].ud[0] = sx(word(call, kLid));
         r[5].ud[0] = sx(call.sp() + 0x30);
@@ -1888,7 +1888,7 @@ namespace dc::game
         boxRow(5);
         r[2].ud[0] = sx((r[2].uw[0] << 6) + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        word(call, r[2].uw[0] + 0xb68c) = 0;
+        DC_MEMBER(DngMap, treasureBoxes[0].angle, call.ram, r[2].uw[0] + 0xb68c) = 0;
         if (call.callGuest(8, kPause, 0x1d2ac0))
             return;
     mapOnEmpty:
@@ -1999,9 +1999,9 @@ namespace dc::game
         call.open(0xf0, saves);
         r[17] = r[4];
         row();
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
+        r[2].ud[0] = sx(DC_MEMBER(DngMap, events[0].index, call.ram, r[2].uw[0] + 0x8d78));
         box();
-        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0xb680));
+        r[16].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxes[0].unit, call.ram, r[2].uw[0] + 0xb680));
         if (call.callGuest(8, 0x1dc1400, 0x1d2018)) // ResetMovePower
             return;
     reset:
@@ -2046,10 +2046,10 @@ namespace dc::game
         }
     mes2:
         row();
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
+        r[2].ud[0] = sx(DC_MEMBER(DngMap, events[0].index, call.ram, r[2].uw[0] + 0x8d78));
         r[3].ud[0] = 0xffffffffc1a00000ull;
         box();
-        word(call, r[2].uw[0] + 0xb68c) = 0xc1a00000; // -20.0f
+        DC_MEMBER(DngMap, treasureBoxes[0].angle, call.ram, r[2].uw[0] + 0xb68c) = 0xc1a00000; // -20.0f
         r[4] = {};
         if (call.callGuest(8, kPause, 0x1d20e8)) // SetMIniMapStatus
             return;
@@ -2084,7 +2084,7 @@ namespace dc::game
         *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
         r[5].ud[0] = sx(0xffffffff);
         row();
-        word(call, r[2].uw[0] + 0x8d58) = 0xffffffff;
+        DC_MEMBER(DngMap, events[0].kind, call.ram, r[2].uw[0] + 0x8d58) = 0xffffffff;
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = sx(kNames + r[3].uw[0]);
@@ -2344,7 +2344,7 @@ namespace dc::game
             r[3].ud[0] = sx(world().btBoxIndex);
             r[2].ud[0] = sx(r[3].uw[0] * 80 + r[reg].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
+            r[2].ud[0] = sx(DC_MEMBER(DngMap, events[0].index, call.ram, r[2].uw[0] + 0x8d78));
         };
         const auto boxAt = [&] {
             r[2].ud[0] = sx(r[17].uw[0] + world().nowDngMap);
@@ -2526,9 +2526,9 @@ namespace dc::game
     copied:
         r[3].ud[0] = 0xffffffffc1f00000ull;
         boxAt();
-        word(call, r[2].uw[0] + 0xb68c) = 0xc1f00000; // -30.0f
+        DC_MEMBER(DngMap, treasureBoxes[0].angle, call.ram, r[2].uw[0] + 0xb68c) = 0xc1f00000; // -30.0f
         boxAt();
-        word(call, r[2].uw[0] + 0xb684) = 0;
+        DC_MEMBER(DngMap, treasureBoxes[0].closed, call.ram, r[2].uw[0] + 0xb684) = 0;
         r[1].ud[0] = 0x1eb0000;
         r[4].ud[0] = sx(word(call, kLid));
         r[5].ud[0] = sx(call.sp() + 0x30);
@@ -2838,7 +2838,7 @@ namespace dc::game
         boxRow(5);
         r[2].ud[0] = sx((r[2].uw[0] << 6) + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        word(call, r[2].uw[0] + 0xb68c) = 0;
+        DC_MEMBER(DngMap, treasureBoxes[0].angle, call.ram, r[2].uw[0] + 0xb68c) = 0;
         if (call.callGuest(8, kPause, 0x1d1f88))
             return;
     mapOnEmpty:
@@ -2949,9 +2949,9 @@ namespace dc::game
         }
         call.open(0xd0, saves);
         row();
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
+        r[2].ud[0] = sx(DC_MEMBER(DngMap, events[0].index, call.ram, r[2].uw[0] + 0x8d78));
         box();
-        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0xb680));
+        r[16].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxes[0].unit, call.ram, r[2].uw[0] + 0xb680));
         if (call.callGuest(8, 0x1dc1400, 0x1d143c)) // ResetMovePower
             return;
     reset:
@@ -2982,10 +2982,10 @@ namespace dc::game
             return;
     mes:
         row();
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8d78));
+        r[2].ud[0] = sx(DC_MEMBER(DngMap, events[0].index, call.ram, r[2].uw[0] + 0x8d78));
         r[3].ud[0] = 0xffffffffc1a00000ull;
         box();
-        word(call, r[2].uw[0] + 0xb68c) = 0xc1a00000; // -20.0f
+        DC_MEMBER(DngMap, treasureBoxes[0].angle, call.ram, r[2].uw[0] + 0xb68c) = 0xc1a00000; // -20.0f
         r[4] = {};
         if (call.callGuest(8, kPause, 0x1d14e4)) // SetMIniMapStatus
             return;
@@ -3044,7 +3044,7 @@ namespace dc::game
         w.btBigItem = r[16].uw[0];
         r[5].ud[0] = sx(0xffffffff);
         row();
-        word(call, r[2].uw[0] + 0x8d58) = 0xffffffff;
+        DC_MEMBER(DngMap, events[0].kind, call.ram, r[2].uw[0] + 0x8d58) = 0xffffffff;
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[6] = r[16];

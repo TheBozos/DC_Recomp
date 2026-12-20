@@ -2369,8 +2369,8 @@ namespace dc::game
                     L1997f4:
                         if (r[2].ud[0] != 0)
                         {
-                            r[3].ud[0] = sx(word(call, r[2].uw[0])) | 0x2;
-                            word(call, r[2].uw[0]) = r[3].uw[0];
+                            r[3].ud[0] = sx(DC_FIELD(SaveGrdNpc, flags, call.ram, r[2].uw[0])) | 0x2;
+                            DC_FIELD(SaveGrdNpc, flags, call.ram, r[2].uw[0]) = r[3].uw[0];
                         }
                     }
                 }

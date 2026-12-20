@@ -393,7 +393,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         goto L2185f0;
     L2185e8:
-        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_FIELD(SaveGrdNpc, talkMes, call.ram, r[2].uw[0]));
     L2185f0:
         call.close(0x20, saves);
     }
@@ -426,7 +426,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x1580d0, 0x218928)) // CSaveData::GetGrdNPCData
                         return;
                 L218928:
-                    r[2].ud[0] = sx(word(call, r[2].uw[0])) & 0x2;
+                    r[2].ud[0] = sx(DC_FIELD(SaveGrdNpc, flags, call.ram, r[2].uw[0])) & 0x2;
                     if (r[2].ud[0] == 0)
                     {
                         r[16] = {};
@@ -1089,9 +1089,9 @@ namespace dc::game
         L17ed1c:
             if (r[2].ud[0] != 0)
             {
-                half(call, r[2].uw[0] + 0x4) = static_cast<uint16_t>(0);
-                half(call, r[2].uw[0] + 0x6) = static_cast<uint16_t>(0);
-                half(call, r[2].uw[0] + 0x8) = static_cast<uint16_t>(0);
+                DC_FIELD(SavePartInfo, inUse, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
+                DC_FIELD(SavePartInfo, placedCount, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
+                DC_FIELD(SavePartInfo, totalCount, call.ram, r[2].uw[0]) = static_cast<uint16_t>(0);
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L17ed34:
@@ -2305,7 +2305,7 @@ namespace dc::game
         L22aa84:
             if (r[2].ud[0] == 0)
                 goto L22ab94;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[2].uw[0]))));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SavePartInfo, inUse, call.ram, r[2].uw[0])));
             if (r[2].ud[0] == 0)
                 goto L22ab94;
             r[16].ud[0] = 1;
@@ -2369,7 +2369,7 @@ namespace dc::game
                             r[3].ud[0] = sx(r[20].uw[0] - 0x28);
                             if (r[5].ud[0] == r[3].ud[0])
                             {
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[18].uw[0]) + 0xa)));
+                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SavePartInfo, piecesGot, call.ram, ((r[4].uw[0] << 1) + r[18].uw[0]) + 0xa)));
                                 if (r[3].ud[0] != 0)
                                 {
                                     r[16].ud[0] = 1;

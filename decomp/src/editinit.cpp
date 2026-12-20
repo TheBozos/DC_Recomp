@@ -5554,7 +5554,7 @@ namespace dc::game
                 if (call.recursionReturned(0x126284))
                     return;
             L126284:
-                r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
+                r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
             L12628c:
                 if (r[17].ud[0] == 0)
                     break;

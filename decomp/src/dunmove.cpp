@@ -3256,7 +3256,7 @@ namespace dc::game
                                                         r[2].ud[0] = sx(0x1ec7884u + r[3].uw[0]);
                                                         r[1].ud[0] = 0x1ec0000;
                                                         r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                                                        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                                                        r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[2].uw[0]));
                                                         if (call.callGuest(8, 0x1d4820, 0x1db2d0c)) // CMainItemModel::SetHandModel
                                                             return;
                                                     L1db2d0c:
@@ -3300,7 +3300,7 @@ namespace dc::game
                                                     r[3].ud[0] = sx(activeItem(call.ram).selectedSlot << 2);
                                                     r[2].ud[0] = 0x1ec0000;
                                                     r[2].ud[0] = sx(0x1ec7874u + r[3].uw[0]);
-                                                    r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                                                    r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, itemIds, call.ram, r[2].uw[0]));
                                                     r[4].ud[0] = sx(world().dunStatus);
                                                     if (call.callGuest(8, 0x1d56f0, 0x1db2db8)) // usedActiveItem
                                                         return;
@@ -3434,7 +3434,7 @@ namespace dc::game
                                                                 r[2].ud[0] = sx(0x1ec7884u + r[3].uw[0]);
                                                                 r[1].ud[0] = 0x1ec0000;
                                                                 r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                                                                r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                                                                r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[2].uw[0]));
                                                                 if (call.callGuest(8, 0x1d4820, 0x1db2fe4)) // CMainItemModel::SetHandModel
                                                                     return;
                                                             L1db2fe4:
@@ -3464,7 +3464,7 @@ namespace dc::game
                                                                     r[2].ud[0] = sx(0x1ec7884u + r[3].uw[0]);
                                                                     r[1].ud[0] = 0x1ec0000;
                                                                     r[4].ud[0] = sx(activeItem(call.ram).modelMan);
-                                                                    r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                                                                    r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[2].uw[0]));
                                                                     if (call.callGuest(8, 0x1d4820, 0x1db3068)) // CMainItemModel::SetHandModel
                                                                         return;
                                                                 L1db3068:

@@ -110,6 +110,7 @@
   "MenuWepLevelUp.weaponPtr": "WeaponHave",
   "MotionFileInfo.motData": "MotionFileList",
   "MotionFileInfo.wgtData": "MotionFileList",
+  "MotionKeyList.frame": "CFrameVu1",
   "MotionKeyList.next": "MotionKeyList",
   "MotionSlot.motionInfo": "MotionInfo",
   "MotionType.motKeys": "MotionKeyList",

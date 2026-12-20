@@ -1791,7 +1791,7 @@ namespace dc::game
                 r[3].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
                 word(call, r[3].uw[0] + 0x100) = DC_FIELD(EditEffectInfo, scaleX, call.ram, r[19].uw[0]);
                 word(call, r[3].uw[0] + 0x104) = DC_FIELD(EditEffectInfo, scaleY, call.ram, r[19].uw[0]);
-                f[0] = word(call, r[19].uw[0] + 0x58);
+                f[0] = DC_FIELD(EditEffectInfo, scaleZ, call.ram, r[19].uw[0]);
                 word(call, r[3].uw[0] + 0x108) = f[0];
                 r[2].ud[0] = 0x43000000;
                 word(call, r[3].uw[0] + 0x10c) = r[2].uw[0];

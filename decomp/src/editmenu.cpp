@@ -2530,7 +2530,7 @@ namespace dc::game
         {
         element:
             r[3].ud[0] = sx(r[2].uw[0] + (r[17].uw[0] << 1));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[3].uw[0]}));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(SaveElemData, chips, call.ram, r[3].uw[0]))));
             r[1].ud[0] = sd(r[3].ud[0]) < 0 ? 1 : 0;
             if (r[1].ud[0] == 0)
                 r[16].ud[0] = sx(r[16].uw[0] + 1);

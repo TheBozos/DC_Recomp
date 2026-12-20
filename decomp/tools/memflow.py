@@ -1370,7 +1370,11 @@ RETURNS = {
     'GetVisual__9CFrameVu1Fv': 'CVisualVu1',  # its visual (+ 0x260)
     'GetMenuWeaponModelInfo__Fi': 'MenuWeaponModelRef',  # the weapon menu's model reference i (12 at 0x1D9EE80)
     'GetNowSelectWeapon__Fv': 'WeaponHave',  # the weapon selected now
-    'GetEditPartsInfo__9CSaveDataFii': 'EditPartsInfo',  # a village's edit parts info (from + 0x6E4)
+    'GetEditPartsInfo__9CSaveDataFii': 'SavePartInfo',  # a town's part's saved info (grounds[town].parts[part])
+    'GetGrdData__9CSaveDataFi': 'SaveGround',  # grounds[town]
+    'GetGrdNPCData__9CSaveDataFii': 'SaveGrdNpc',  # a villager's saved data
+    'GetElemData__9CSaveDataFi': 'SaveElemData',  # elems[element]
+    'GetFishingRank__9CSaveDataFi': 'SaveFishRank',  # fishRanks[fish]
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
 }
 # the same by address (main fills it from the routines' names)

@@ -4691,7 +4691,7 @@ namespace dc::game
             goto L155828;
         goto L155f84;
     L1554e8:
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(ActSeq, kind, call.ram, r[17].uw[0]));
         r[4].ud[0] = 2;
         if (r[5].ud[0] == r[4].ud[0])
             goto L155778;
@@ -4745,7 +4745,7 @@ namespace dc::game
                                             if (r[2].ud[0] != 0)
                                             {
                                                 DC_FIELD(CActionSeq, motionTrigger, call.ram, r[18].uw[0]) = 1;
-                                                r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+                                                r[2].ud[0] = sx(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]));
                                                 DC_FIELD(CActionSeq, motionTriggerWait, call.ram, r[18].uw[0]) = r[2].uw[0];
                                             }
                                             r[4] = r[17];
@@ -4756,7 +4756,7 @@ namespace dc::game
                                             goto L155828;
                                         }
                                         DC_FIELD(CActionSeq, animeTrigger, call.ram, r[18].uw[0]) = r[4].uw[0];
-                                        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+                                        r[2].ud[0] = sx(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]));
                                         DC_FIELD(CActionSeq, animeTriggerWait, call.ram, r[18].uw[0]) = r[2].uw[0];
                                         r[4] = r[17];
                                         if (call.callGuest(8, 0x155470, 0x1555f0)) // DeleteSeq
@@ -4831,7 +4831,7 @@ namespace dc::game
                         DC_FIELD(CActionSeq, moveHead, call.ram, r[18].uw[0]) = r[2].uw[0];
                         goto L155828;
                     }
-                    r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x4));
+                    r[2].ud[0] = sx(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]));
                     DC_FIELD(CActionSeq, rotDelay, call.ram, r[18].uw[0]) = r[2].uw[0];
                     r[4] = r[17];
                     if (call.callGuest(8, 0x155470, 0x1556f0)) // DeleteSeq
@@ -4877,7 +4877,7 @@ namespace dc::game
         L155778:
             DC_FIELD(CActionSeq, moveFrame, call.ram, r[18].uw[0]) = DC_FIELD(CActionSeq, moveFrame, call.ram, r[18].uw[0]) + 0x1;
             r[3].ud[0] = sx(DC_FIELD(CActionSeq, moveFrame, call.ram, r[18].uw[0]));
-            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[17].uw[0] + 0x4))) ? 1 : 0;
+            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[4].ud[0] = sx(r[18].uw[0] + 0x10);
@@ -4905,7 +4905,7 @@ namespace dc::game
                 return;
         L1557e8:
             f[1] = bozo::ps2f::fromInt(DC_FIELD(CActionSeq, moveFrame, call.ram, r[18].uw[0]));
-            f[0] = bozo::ps2f::fromInt(word(call, r[17].uw[0] + 0x4));
+            f[0] = bozo::ps2f::fromInt(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]));
             f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
             r[4].ud[0] = sx(call.sp() + 0x50);
             r[5] = r[4];
@@ -4935,7 +4935,7 @@ namespace dc::game
             DC_FIELD(CActionSeq, moveTail, call.ram, r[18].uw[0]) = 0;
             goto L155948;
         L15584c:
-            r[3].ud[0] = sx(word(call, r[17].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(ActSeq, kind, call.ram, r[17].uw[0]));
             r[2].ud[0] = 0xa;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -4959,7 +4959,7 @@ namespace dc::game
             }
             DC_FIELD(CActionSeq, rotFrame, call.ram, r[18].uw[0]) = DC_FIELD(CActionSeq, rotFrame, call.ram, r[18].uw[0]) + 0x1;
             r[3].ud[0] = sx(DC_FIELD(CActionSeq, rotFrame, call.ram, r[18].uw[0]));
-            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[17].uw[0] + 0x4))) ? 1 : 0;
+            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[4].ud[0] = sx(r[18].uw[0] + 0x90);
@@ -4987,7 +4987,7 @@ namespace dc::game
                 return;
         L155908:
             f[1] = bozo::ps2f::fromInt(DC_FIELD(CActionSeq, rotFrame, call.ram, r[18].uw[0]));
-            f[0] = bozo::ps2f::fromInt(word(call, r[17].uw[0] + 0x4));
+            f[0] = bozo::ps2f::fromInt(DC_FIELD(ActSeq, frames, call.ram, r[17].uw[0]));
             f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
             r[4].ud[0] = sx(call.sp() + 0x60);
             r[5] = r[4];

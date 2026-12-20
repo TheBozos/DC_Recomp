@@ -1,10 +1,11 @@
 // CSaveData, the game's save data (save_data at 0x1CD4140, 0x131C0 bytes; reached through its pointer, world.h:
-// saveDataPtr): its accessors and small setters. Its layout as these read it: the menu cursor's state (+0x650 and on),
-// the game flags (bits from +0x268), the int flags (+0x668), the characters' names (64 bytes each from +0x48), the time
-// (+0x1D0 now, +0x1D4 the play time, +0x1D8 the day), the fishing points and ranks (+0x1DC, 16 bytes each from +0x1E0),
-// the ground data (+0x67C), the edit parts info (+0x6E4), the map flags (+0x6E8) and map-init flags (+0x1AE8), the
-// parts (16 bytes each from +0x924), the NPCs' data (+0x1144), the quest dungeons (+0x2F98), the element data (256
-// bytes each from +0x4CCC), the dungeon status (CDngStatusData, +0x540C), the stock (CStockItem, +0x7FF8).
+// saveDataPtr): its accessors and small setters. Its layout (records.h: CSaveData) as these read it: the config (18 ints
+// from +0x0), the characters' names (64 bytes each from +0x48), the time (+0x1D0 now, +0x1D4 the play time, +0x1D8 the
+// day), the fishing points and ranks (+0x1DC, 16 bytes each from +0x1E0), the menu cursor (+0x650), the towns' Georamas
+// (0xBB8 bytes each from +0x67C: their parts' infos at + 0x68, parts placed at + 0x2A8, villagers at + 0xAC8), the
+// element data (256 bytes each from +0x4CCC), more villagers (+0x52CC), the dungeon status (CDngStatusData, +0x540C),
+// the stock (CStockItem, +0xE0A8), the game flags (bits from +0x10268), the int flags (+0x10668), the map flags
+// (+0x106E8) and map-init flags (+0x11AE8), the map visits (+0x12EE8) and the dungeons' quest counts (+0x12F88).
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
@@ -43,7 +44,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        DC_FIELD(CSaveData, menuCursor, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
+        DC_FIELD(CSaveData, menuCursor.reset, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
         r[4].ud[0] = sx(r[16].uw[0] + 0x650);
         if (call.callGuest(8, 0x158ae0, 0x158d50)) // CMenuCursor::InitPos
             return;
@@ -79,10 +80,10 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[17] = r[5];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CSaveData, menuCursor, call.ram, r[4].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CSaveData, menuCursor.reset, call.ram, r[4].uw[0])));
         DC_FIELD(CSaveData, configCursorPos, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x68b8));
+        r[2].ud[0] = sx(DC_MEMBER(CSaveData, dngStatus.minimapMode, call.ram, r[1].uw[0] - 0x68b8));
         DC_FIELD(CSaveData, config15, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[16] = r[4];
         r[4] = r[17];
@@ -182,8 +183,8 @@ namespace dc::game
                     return;
             }
             r[2].ud[0] = sx(DC_FIELD(CSaveData, configCursorPos, call.ram, r[16].uw[0]));
-            DC_FIELD(CSaveData, menuCursor, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CSaveData, menuCursor, call.ram, r[16].uw[0])));
+            DC_FIELD(CSaveData, menuCursor.reset, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CSaveData, menuCursor.reset, call.ram, r[16].uw[0])));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(r[16].uw[0] + 0x650);
@@ -192,7 +193,7 @@ namespace dc::game
             }
         L158ab4:
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x68b8) = DC_FIELD(CSaveData, config15, call.ram, r[16].uw[0]);
+            DC_MEMBER(CSaveData, dngStatus.minimapMode, call.ram, r[1].uw[0] - 0x68b8) = DC_FIELD(CSaveData, config15, call.ram, r[16].uw[0]);
             r[2].ud[0] = 1;
         }
     L158ac8:
@@ -428,7 +429,7 @@ namespace dc::game
     L157f60:
         r[2].ud[0] = sx(r[5].uw[0] << 4);
         r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-        f[1] = word(call, r[3].uw[0] + 0x1e4);
+        f[1] = DC_MEMBER(SaveFishRank, size, call.ram, r[3].uw[0] + 0x1e4);
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -436,7 +437,7 @@ namespace dc::game
             if (c)
                 goto L157f90;
         }
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x1e0));
+        r[2].ud[0] = sx(DC_MEMBER(SaveFishRank, fish, call.ram, r[3].uw[0] + 0x1e0));
         if (sd(r[2].ud[0]) < 0)
         {
         L157f90:
@@ -450,7 +451,7 @@ namespace dc::game
         return;
     }
 
-    // int CSaveData::GetGameFlag(int): a game flag (a bit from +0x268).
+    // int CSaveData::GetGameFlag(int): a game flag (a bit from +0x10268).
     DC_ROUTINE(0x158200, "GetGameFlag__9CSaveDataFi", leaf, v0)
     {
         auto &r = call.ctx->r;
@@ -477,7 +478,7 @@ namespace dc::game
             }
             r[3].ud[0] = sx(1u << (r[3].uw[0] & 31));
             r[1].ud[0] = sx(((r[6].uw[0] << 2) + r[4].uw[0]) + 0x10000u);
-            r[2].ud[0] = 0 < (sx(word(call, r[1].uw[0] + 0x268)) & r[3].ud[0]) ? 1 : 0;
+            r[2].ud[0] = 0 < (sx(DC_ELEMENT(CSaveData, gameFlags, call.ram, r[1].uw[0] + 0x268)) & r[3].ud[0]) ? 1 : 0;
         }
     L15826c:
         return;
@@ -513,12 +514,12 @@ namespace dc::game
             r[1].ud[0] = r[1].ud[0] | 0x268;
             r[4].ud[0] = sx(((r[7].uw[0] << 2) + r[4].uw[0]) + r[1].uw[0]);
             r[3].ud[0] = ~(r[5].ud[0] | 0);
-            r[2].ud[0] = sx(word(call, r[4].uw[0])) & r[3].ud[0];
-            word(call, r[4].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_ELEMENT(CSaveData, gameFlags, call.ram, r[4].uw[0])) & r[3].ud[0];
+            DC_ELEMENT(CSaveData, gameFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
             if (r[6].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, r[4].uw[0])) | r[5].ud[0];
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_ELEMENT(CSaveData, gameFlags, call.ram, r[4].uw[0])) | r[5].ud[0];
+                DC_ELEMENT(CSaveData, gameFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
             r[2] = r[6];
         }
@@ -526,7 +527,7 @@ namespace dc::game
         return;
     }
 
-    // int CSaveData::GetGameIntFlag(int): an int flag (+0x668).
+    // int CSaveData::GetGameIntFlag(int): an int flag (+0x10668).
     DC_ROUTINE(0x158320, "GetGameIntFlag__9CSaveDataFi", leaf, v0)
     {
         auto &r = call.ctx->r;
@@ -538,7 +539,7 @@ namespace dc::game
         else
         {
             r[1].ud[0] = sx(((r[5].uw[0] << 2) + r[4].uw[0]) + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x668));
+            r[2].ud[0] = sx(DC_ELEMENT(CSaveData, gameIntFlags, call.ram, r[1].uw[0] + 0x668));
         }
         return;
     }
@@ -555,7 +556,7 @@ namespace dc::game
         else
         {
             r[1].ud[0] = sx(((r[5].uw[0] << 2) + r[4].uw[0]) + 0x10000u);
-            word(call, r[1].uw[0] + 0x668) = r[6].uw[0];
+            DC_ELEMENT(CSaveData, gameIntFlags, call.ram, r[1].uw[0] + 0x668) = r[6].uw[0];
             r[2] = r[6];
         }
         return;
@@ -611,7 +612,7 @@ namespace dc::game
         return;
     }
 
-    // int CSaveData::GetMapFlag(int, int): a map flag (bits from +0x6E8).
+    // int CSaveData::GetMapFlag(int, int): a map flag (bits from +0x106E8, 16 words a map).
     DC_ROUTINE(0x1583a0, "GetMapFlag__9CSaveDataFii", leaf, v0)
     {
         auto &r = call.ctx->r;
@@ -648,7 +649,7 @@ namespace dc::game
             r[6].ud[0] = sx(1u << (r[3].uw[0] & 31));
             r[3].ud[0] = sx((r[5].uw[0] << 6) + r[4].uw[0]);
             r[1].ud[0] = sx(((r[7].uw[0] << 2) + r[3].uw[0]) + 0x10000u);
-            r[2].ud[0] = 0 < (sx(word(call, r[1].uw[0] + 0x6e8)) & r[6].ud[0]) ? 1 : 0;
+            r[2].ud[0] = 0 < (sx(DC_ELEMENT(CSaveData, mapFlags, call.ram, r[1].uw[0] + 0x6e8)) & r[6].ud[0]) ? 1 : 0;
         }
     L158434:
         return;
@@ -693,12 +694,12 @@ namespace dc::game
             r[1].ud[0] = r[1].ud[0] | 0x6e8;
             r[4].ud[0] = sx(((r[8].uw[0] << 2) + ((r[5].uw[0] << 6) + r[4].uw[0])) + r[1].uw[0]);
             r[3].ud[0] = ~(r[6].ud[0] | 0);
-            r[2].ud[0] = sx(word(call, r[4].uw[0])) & r[3].ud[0];
-            word(call, r[4].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_ELEMENT(CSaveData, mapFlags, call.ram, r[4].uw[0])) & r[3].ud[0];
+            DC_ELEMENT(CSaveData, mapFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
             if (r[7].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, r[4].uw[0])) | r[6].ud[0];
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_ELEMENT(CSaveData, mapFlags, call.ram, r[4].uw[0])) | r[6].ud[0];
+                DC_ELEMENT(CSaveData, mapFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
             r[2] = r[7];
         }
@@ -706,7 +707,7 @@ namespace dc::game
         return;
     }
 
-    // int CSaveData::GetMapInitFlag(int, int): a map-init flag (bits from +0x1AE8).
+    // int CSaveData::GetMapInitFlag(int, int): a map-init flag (bits from +0x11AE8, 16 words a map).
     DC_ROUTINE(0x158500, "GetMapInitFlag__9CSaveDataFii", leaf, v0)
     {
         auto &r = call.ctx->r;
@@ -743,7 +744,7 @@ namespace dc::game
             r[6].ud[0] = sx(1u << (r[3].uw[0] & 31));
             r[3].ud[0] = sx((r[5].uw[0] << 6) + r[4].uw[0]);
             r[1].ud[0] = sx(((r[7].uw[0] << 2) + r[3].uw[0]) + 0x10000u);
-            r[2].ud[0] = 0 < (sx(word(call, r[1].uw[0] + 0x1ae8)) & r[6].ud[0]) ? 1 : 0;
+            r[2].ud[0] = 0 < (sx(DC_ELEMENT(CSaveData, mapInitFlags, call.ram, r[1].uw[0] + 0x1ae8)) & r[6].ud[0]) ? 1 : 0;
         }
     L158594:
         return;
@@ -788,12 +789,12 @@ namespace dc::game
             r[1].ud[0] = r[1].ud[0] | 0x1ae8;
             r[4].ud[0] = sx(((r[8].uw[0] << 2) + ((r[5].uw[0] << 6) + r[4].uw[0])) + r[1].uw[0]);
             r[3].ud[0] = ~(r[6].ud[0] | 0);
-            r[2].ud[0] = sx(word(call, r[4].uw[0])) & r[3].ud[0];
-            word(call, r[4].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_ELEMENT(CSaveData, mapInitFlags, call.ram, r[4].uw[0])) & r[3].ud[0];
+            DC_ELEMENT(CSaveData, mapInitFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
             if (r[7].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, r[4].uw[0])) | r[6].ud[0];
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_ELEMENT(CSaveData, mapInitFlags, call.ram, r[4].uw[0])) | r[6].ud[0];
+                DC_ELEMENT(CSaveData, mapInitFlags, call.ram, r[4].uw[0]) = r[2].uw[0];
             }
             r[2] = r[7];
         }
@@ -825,7 +826,7 @@ namespace dc::game
         r[4] = {};
         goto L1580b4;
     L15809c:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + (r[4].uw[0] << 4))));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(TownPartsRecord, partsNo, call.ram, r[2].uw[0] + (r[4].uw[0] << 4))));
         if (sd(r[3].ud[0]) >= 0)
         {
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -920,21 +921,21 @@ namespace dc::game
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0x2ee8;
         r[3].ud[0] = sx(((r[5].uw[0] << 1) + r[4].uw[0]) + r[1].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
-        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[6].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CSaveData, mapVisits, call.ram, r[3].uw[0])));
+        DC_ELEMENT(CSaveData, mapVisits, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[6].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CSaveData, mapVisits, call.ram, r[3].uw[0])));
         r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
             r[2].ud[0] = 0x270f;
-            half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_ELEMENT(CSaveData, mapVisits, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         }
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CSaveData, mapVisits, call.ram, r[3].uw[0])));
     L158860:
         return;
     }
 
-    // int CSaveData::QuestDungeon(int, int): a dungeon's quest state (+0x2F98), or sets it.
+    // int CSaveData::QuestDungeon(int, int): a dungeon's quest count (int16s from +0x12F88; the Demon Shaft's an int at +0x12F98), added to, capped at 9999.
     DC_ROUTINE(0x158870, "QuestDungeon__9CSaveDataFii", leaf, v0)
     {
         auto &r = call.ctx->r;
@@ -942,20 +943,20 @@ namespace dc::game
         if (r[5].ud[0] == r[2].ud[0])
         {
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f98) + r[6].uw[0]);
+            r[2].ud[0] = sx(DC_MEMBER(CSaveData, demonShaftQuest, call.ram, r[1].uw[0] + 0x2f98) + r[6].uw[0]);
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] + 0x2f98) = r[2].uw[0];
+            DC_MEMBER(CSaveData, demonShaftQuest, call.ram, r[1].uw[0] + 0x2f98) = r[2].uw[0];
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f98));
+            r[2].ud[0] = sx(DC_MEMBER(CSaveData, demonShaftQuest, call.ram, r[1].uw[0] + 0x2f98));
             r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[2].ud[0] = 0x270f;
                 r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] + 0x2f98) = r[2].uw[0];
+                DC_MEMBER(CSaveData, demonShaftQuest, call.ram, r[1].uw[0] + 0x2f98) = r[2].uw[0];
             }
             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[2].ud[0] = sx(word(call, r[1].uw[0] + 0x2f98));
+            r[2].ud[0] = sx(DC_MEMBER(CSaveData, demonShaftQuest, call.ram, r[1].uw[0] + 0x2f98));
         }
         else
         {
@@ -971,16 +972,16 @@ namespace dc::game
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0x2f88;
             r[3].ud[0] = sx(((r[5].uw[0] << 1) + r[4].uw[0]) + r[1].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
-            half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[6].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CSaveData, dungeonQuests, call.ram, r[3].uw[0])));
+            DC_ELEMENT(CSaveData, dungeonQuests, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + r[6].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CSaveData, dungeonQuests, call.ram, r[3].uw[0])));
             r[1].ud[0] = sd(r[2].ud[0]) < 10000 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
                 r[2].ud[0] = 0x270f;
-                half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_ELEMENT(CSaveData, dungeonQuests, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CSaveData, dungeonQuests, call.ram, r[3].uw[0])));
         }
     L158934:
         return;
@@ -1036,10 +1037,10 @@ namespace dc::game
             for (;;)
             {
             L1587ac:
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveElemData, chips, call.ram, r[2].uw[0])));
                 if (sd(r[3].ud[0]) < 0)
                 {
-                    half(call, r[2].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
+                    DC_ELEMENT(SaveElemData, chips, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
                     r[2].ud[0] = 1;
                     goto L1587e0;
                 }
@@ -1067,7 +1068,7 @@ namespace dc::game
         return;
     }
 
-    // CStockItem *CSaveData::GetStockItem(): the stock (+0x7FF8).
+    // CStockItem *CSaveData::GetStockItem(): the stock (+0xE0A8: + 0x60B0 + 0x7FF8).
     DC_ROUTINE(0x1581f0, "GetStockItem__9CSaveDataFv", leaf, v0)
     {
         auto &r = call.ctx->r;
@@ -1121,7 +1122,7 @@ namespace dc::game
                 r[4].ud[0] = sx(0xffffffff);
                 r[3].ud[0] = sx((r[5].uw[0] << 8) + r[18].uw[0]);
                 r[2].ud[0] = sx((r[6].uw[0] << 1) + r[3].uw[0]);
-                half(call, r[2].uw[0] + 0x4ccc) = static_cast<uint16_t>(r[4].uw[0]);
+                DC_ELEMENT(SaveElemData, chips, call.ram, r[2].uw[0] + 0x4ccc) = static_cast<uint16_t>(r[4].uw[0]);
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L158bcc:
                 r[2].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
@@ -1163,7 +1164,7 @@ namespace dc::game
                 {
                 L158c38:
                     r[2].ud[0] = sx((r[6].uw[0] << 1) + r[3].uw[0]);
-                    half(call, r[2].uw[0] + 0xa) = static_cast<uint16_t>(0);
+                    DC_MEMBER(SavePartInfo, piecesGot[0], call.ram, r[2].uw[0] + 0xa) = static_cast<uint16_t>(0);
                     r[6].ud[0] = sx(r[6].uw[0] + 0x1);
                 L158c48:
                     r[2].ud[0] = sd(r[6].ud[0]) < 6 ? 1 : 0;
@@ -1187,7 +1188,7 @@ namespace dc::game
             L158c70:
                 r[3].ud[0] = sx(0xffffffff);
                 r[2].ud[0] = sx((r[5].uw[0] << 4) + r[17].uw[0]);
-                half(call, r[2].uw[0] + 0x2a8) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_MEMBER(SaveGround, placed[0].partsNo, call.ram, r[2].uw[0] + 0x2a8) = static_cast<uint16_t>(r[3].uw[0]);
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L158c84:
                 r[2].ud[0] = sd(r[5].ud[0]) < 130 ? 1 : 0;
@@ -1264,7 +1265,7 @@ namespace dc::game
         L157ddc:
             r[3].ud[0] = sx((r[7].uw[0] << 4) + r[4].uw[0]);
             r[8].ud[0] = sx(r[3].uw[0] + 0x1e4);
-            f[2] = word(call, r[3].uw[0] + 0x1e4);
+            f[2] = DC_MEMBER(SaveFishRank, size, call.ram, r[3].uw[0] + 0x1e4);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::le(f[2], f[0]);
@@ -1272,8 +1273,8 @@ namespace dc::game
                 if (!c)
                     goto L157e14;
             }
-            word(call, r[8].uw[0]) = f[12];
-            word(call, r[3].uw[0] + 0x1e0) = r[5].uw[0];
+            DC_MEMBER(SaveFishRank, size, call.ram, r[8].uw[0]) = f[12];
+            DC_MEMBER(SaveFishRank, fish, call.ram, r[3].uw[0] + 0x1e0) = r[5].uw[0];
             goto L157e4c;
         L157e14:
             {
@@ -1307,8 +1308,8 @@ namespace dc::game
             if (sd(r[6].ud[0]) >= 0)
             {
                 r[3].ud[0] = sx((r[6].uw[0] << 4) + r[4].uw[0]);
-                word(call, r[3].uw[0] + 0x1e4) = f[12];
-                word(call, r[3].uw[0] + 0x1e0) = r[5].uw[0];
+                DC_MEMBER(SaveFishRank, size, call.ram, r[3].uw[0] + 0x1e4) = f[12];
+                DC_MEMBER(SaveFishRank, fish, call.ram, r[3].uw[0] + 0x1e0) = r[5].uw[0];
             }
         }
         r[7] = {};
@@ -1322,10 +1323,10 @@ namespace dc::game
             {
             L157e88:
                 r[6].ud[0] = sx((r[7].uw[0] << 4) + r[4].uw[0]);
-                f[1] = word(call, r[6].uw[0] + 0x1e4);
+                f[1] = DC_MEMBER(SaveFishRank, size, call.ram, r[6].uw[0] + 0x1e4);
                 r[3].ud[0] = sx(r[8].uw[0] << 4);
                 r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                f[0] = word(call, r[5].uw[0] + 0x1e4);
+                f[0] = DC_MEMBER(SaveFishRank, size, call.ram, r[5].uw[0] + 0x1e4);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
@@ -1333,28 +1334,28 @@ namespace dc::game
                         goto L157f14;
                 }
                 r[3].ud[0] = sx(call.sp() + 0x0);
-                f[2] = word(call, r[6].uw[0] + 0x1e4);
-                f[1] = word(call, r[6].uw[0] + 0x1e8);
-                f[0] = word(call, r[6].uw[0] + 0x1ec);
-                word(call, r[3].uw[0]) = word(call, r[6].uw[0] + 0x1e0);
+                f[2] = DC_MEMBER(SaveFishRank, size, call.ram, r[6].uw[0] + 0x1e4);
+                f[1] = DC_MEMBER(SaveFishRank, word08, call.ram, r[6].uw[0] + 0x1e8);
+                f[0] = DC_MEMBER(SaveFishRank, word0C, call.ram, r[6].uw[0] + 0x1ec);
+                word(call, r[3].uw[0]) = DC_MEMBER(SaveFishRank, fish, call.ram, r[6].uw[0] + 0x1e0);
                 word(call, r[3].uw[0] + 0x4) = f[2];
                 word(call, r[3].uw[0] + 0x8) = f[1];
                 word(call, r[3].uw[0] + 0xc) = f[0];
-                f[2] = word(call, r[5].uw[0] + 0x1e4);
-                f[1] = word(call, r[5].uw[0] + 0x1e8);
-                f[0] = word(call, r[5].uw[0] + 0x1ec);
-                word(call, r[6].uw[0] + 0x1e0) = word(call, r[5].uw[0] + 0x1e0);
-                word(call, r[6].uw[0] + 0x1e4) = f[2];
-                word(call, r[6].uw[0] + 0x1e8) = f[1];
-                word(call, r[6].uw[0] + 0x1ec) = f[0];
+                f[2] = DC_MEMBER(SaveFishRank, size, call.ram, r[5].uw[0] + 0x1e4);
+                f[1] = DC_MEMBER(SaveFishRank, word08, call.ram, r[5].uw[0] + 0x1e8);
+                f[0] = DC_MEMBER(SaveFishRank, word0C, call.ram, r[5].uw[0] + 0x1ec);
+                DC_MEMBER(SaveFishRank, fish, call.ram, r[6].uw[0] + 0x1e0) = DC_MEMBER(SaveFishRank, fish, call.ram, r[5].uw[0] + 0x1e0);
+                DC_MEMBER(SaveFishRank, size, call.ram, r[6].uw[0] + 0x1e4) = f[2];
+                DC_MEMBER(SaveFishRank, word08, call.ram, r[6].uw[0] + 0x1e8) = f[1];
+                DC_MEMBER(SaveFishRank, word0C, call.ram, r[6].uw[0] + 0x1ec) = f[0];
                 f[3] = word(call, r[3].uw[0]);
                 f[2] = word(call, r[3].uw[0] + 0x4);
                 f[1] = word(call, r[3].uw[0] + 0x8);
                 f[0] = word(call, r[3].uw[0] + 0xc);
-                word(call, r[5].uw[0] + 0x1e0) = f[3];
-                word(call, r[5].uw[0] + 0x1e4) = f[2];
-                word(call, r[5].uw[0] + 0x1e8) = f[1];
-                word(call, r[5].uw[0] + 0x1ec) = f[0];
+                DC_MEMBER(SaveFishRank, fish, call.ram, r[5].uw[0] + 0x1e0) = f[3];
+                DC_MEMBER(SaveFishRank, size, call.ram, r[5].uw[0] + 0x1e4) = f[2];
+                DC_MEMBER(SaveFishRank, word08, call.ram, r[5].uw[0] + 0x1e8) = f[1];
+                DC_MEMBER(SaveFishRank, word0C, call.ram, r[5].uw[0] + 0x1ec) = f[0];
             L157f14:
                 r[8].ud[0] = sx(r[8].uw[0] + 0x1);
             L157f18:
@@ -1413,38 +1414,38 @@ namespace dc::game
             r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
             if (sd(r[3].ud[0]) > 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[16].uw[0]))));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SavePartInfo, inUse, call.ram, r[16].uw[0])));
                 if (r[3].ud[0] == 0)
                 {
                     r[2].ud[0] = 5;
-                    half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(SavePartInfo, totalCount, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 else
                 {
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[1], call.ram, r[16].uw[0]))));
-                    half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[3].uw[0] + 0x5);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[1], call.ram, r[16].uw[0]))));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SavePartInfo, totalCount, call.ram, r[16].uw[0])));
+                    DC_FIELD(SavePartInfo, totalCount, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + 0x5);
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SavePartInfo, totalCount, call.ram, r[16].uw[0])));
                     r[3].ud[0] = sx(word(call, r[2].uw[0]));
                     r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-                        half(call, r[16].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_FIELD(SavePartInfo, totalCount, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     }
                 }
                 r[2].ud[0] = 1;
-                half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SavePartInfo, inUse, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             else
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[16].uw[0]))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SavePartInfo, inUse, call.ram, r[16].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
                     r[2] = {};
                     goto L158744;
                 }
                 r[2].ud[0] = 1;
-                half(call, r[16].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SavePartInfo, inUse, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[2].ud[0] = 1;
         }

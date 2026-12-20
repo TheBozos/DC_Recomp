@@ -5203,7 +5203,7 @@ namespace dc::game
                                 L17af00:
                                     if (r[2].ud[0] != 0)
                                     {
-                                        r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x64));
+                                        r[2].ud[0] = sx(DC_FIELD(SaveGround, requestEvent, call.ram, r[2].uw[0]));
                                         if (r[2].ud[0] == 0)
                                         {
                                             r[4] = {};

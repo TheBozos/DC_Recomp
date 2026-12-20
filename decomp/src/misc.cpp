@@ -6360,7 +6360,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x128080, 0x1277bc)) // CFrame::SetParent
                     return;
             L1277bc:
-                r[17].ud[0] = sx(word(call, r[17].uw[0] + 0x13c));
+                r[17].ud[0] = sx(DC_FIELD(CFrame, brother, call.ram, r[17].uw[0]));
             L1277c4:
                 if (r[17].ud[0] == 0)
                     break;

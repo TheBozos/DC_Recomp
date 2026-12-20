@@ -403,9 +403,9 @@ namespace dc::game
         }
         else
         {
-            word(call, call.sp() + 0x250) = word(call, r[16].uw[0] + 0x110);
-            word(call, call.sp() + 0x254) = word(call, r[16].uw[0] + 0x120);
-            f[0] = word(call, r[16].uw[0] + 0x130);
+            word(call, call.sp() + 0x250) = DC_FIELD(MgRenderInfo, lightDir00, call.ram, r[16].uw[0]);
+            word(call, call.sp() + 0x254) = DC_FIELD(MgRenderInfo, lightDir10, call.ram, r[16].uw[0]);
+            f[0] = DC_FIELD(MgRenderInfo, lightDir20, call.ram, r[16].uw[0]);
             word(call, call.sp() + 0x258) = f[0];
             word(call, call.sp() + 0x25c) = 0;
             r[4].ud[0] = sx(call.sp() + 0x2f0);
@@ -452,9 +452,9 @@ namespace dc::game
             if (call.callGuest(8, 0x121830, 0x13699c)) // sceVu0CopyVector
                 return;
         L13699c:
-            word(call, call.sp() + 0x3d0) = word(call, r[16].uw[0] + 0x110);
-            word(call, call.sp() + 0x3d4) = word(call, r[16].uw[0] + 0x120);
-            f[0] = word(call, r[16].uw[0] + 0x130);
+            word(call, call.sp() + 0x3d0) = DC_FIELD(MgRenderInfo, lightDir00, call.ram, r[16].uw[0]);
+            word(call, call.sp() + 0x3d4) = DC_FIELD(MgRenderInfo, lightDir10, call.ram, r[16].uw[0]);
+            f[0] = DC_FIELD(MgRenderInfo, lightDir20, call.ram, r[16].uw[0]);
             word(call, call.sp() + 0x3d8) = f[0];
             word(call, call.sp() + 0x3dc) = 0;
             r[4].ud[0] = sx(call.sp() + 0x3c0);
@@ -533,7 +533,7 @@ namespace dc::game
             r[5].ud[0] = sx(call.sp() + 0x400);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[5].uw[0], &r[2]);
-            f[0] = word(call, r[16].uw[0] + 0x1c8);
+            f[0] = DC_FIELD(MgRenderInfo, nearDist, call.ram, r[16].uw[0]);
             word(call, call.sp() + 0x408) = f[0];
             if (call.callGuest(8, 0x121620, 0x136b08)) // sceVu0InnerProduct
                 return;
@@ -787,7 +787,7 @@ namespace dc::game
                         r[2].ud[0] = sx(call.sp() + 0x520);
                         sq(call.ram, r[2].uw[0], &r[3]);
                         r[4].ud[0] = sx(call.sp() + 0x4a0);
-                        f[12] = word(call, r[16].uw[0] + 0x1c8);
+                        f[12] = DC_FIELD(MgRenderInfo, nearDist, call.ram, r[16].uw[0]);
                         if (call.callGuest(8, 0x137440, 0x137074)) // scissior
                             return;
                     L137074:

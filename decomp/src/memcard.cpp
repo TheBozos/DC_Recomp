@@ -39,7 +39,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
         auto info = [&](uint32_t off) -> uint32_t & { return word(call, r[16].uw[0] + off); };
-        auto step = [&]() -> uint32_t & { return word(call, r[17].uw[0] + 0xc4); };
+        auto step = [&]() -> uint32_t & { return DC_FIELD(CMemoryCardAccess, step, call.ram, r[17].uw[0]); };
         auto was = [&] { return sx(static_cast<uint32_t>(w.mcWasFormatted)); };
         switch (call.from)
         {

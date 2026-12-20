@@ -18926,7 +18926,7 @@ namespace dc::game
                     r[3].ud[0] = sx(w.opScriptArgs << 8);
                     r[2].ud[0] = 0x1e10000;
                     r[2].ud[0] = sx(0x1e12440u + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = f[0];
+                    DC_MEMBER(OpDefEntry, values[0], call.ram, r[2].uw[0]) = f[0];
                     r[18].ud[0] = 1;
                     r[2].ud[0] = sx(w.opScriptArgs + 0x1);
                     w.opScriptArgs = r[2].uw[0];
@@ -18950,7 +18950,7 @@ namespace dc::game
                     r[3].ud[0] = sx(w.opScriptArgs << 8);
                     r[2].ud[0] = 0x1e10000;
                     r[2].ud[0] = sx(0x1e12440u + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = f[0];
+                    DC_MEMBER(OpDefEntry, values[0], call.ram, r[2].uw[0]) = f[0];
                     r[18].ud[0] = 1;
                     r[2].ud[0] = sx(w.opScriptArgs + 0x1);
                     w.opScriptArgs = r[2].uw[0];

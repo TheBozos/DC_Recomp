@@ -657,7 +657,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
                                                                      {16, 0}};
         const auto vcall = [&](uint32_t slot, uint32_t ret) {
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + slot));
+            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + slot));
             return call.callGuest(8, r[25].uw[0], ret);
         };
         switch (call.from)

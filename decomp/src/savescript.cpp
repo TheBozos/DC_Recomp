@@ -610,7 +610,7 @@ namespace dc::game
         L1959dc:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(EditPartsInfo, requests[0], call.ram, r[2].uw[0]))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SavePartInfo, inUse, call.ram, r[2].uw[0])));
                 if (r[2].ud[0] != 0)
                 {
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -726,7 +726,7 @@ namespace dc::game
                 goto L18f8fc;
             }
             r[4] = r[16];
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+            r[5].ud[0] = sx(DC_FIELD(SaveGrdNpc, talkMes, call.ram, r[2].uw[0]));
             if (call.callGuest(8, 0x18a3e0, 0x18f8f8)) // SetStack
                 return;
         L18f8f8:
@@ -771,7 +771,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x18f964)) // GetStackInt
                 return;
         L18f964:
-            word(call, r[16].uw[0] + 0x8) = r[2].uw[0];
+            DC_FIELD(SaveGrdNpc, talkMes, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
         call.close(0x30, saves);
@@ -812,7 +812,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x195520)) // GetStackInt
                 return;
         L195520:
-            word(call, r[16].uw[0] + 0x64) = r[2].uw[0];
+            DC_FIELD(SaveGround, requestEvent, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
         call.close(0x30, saves);
@@ -956,7 +956,7 @@ namespace dc::game
             for (;;)
             {
             L1958ec:
-                r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + r[2].uw[0]) + 0x4));
+                r[3].ud[0] = sx(DC_ELEMENT(SaveGround, requests, call.ram, ((r[4].uw[0] << 2) + r[2].uw[0]) + 0x4));
                 if (r[3].ud[0] != 0)
                 {
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -969,7 +969,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x1958ec))
                     return;
             }
-            r[6].ud[0] = sx(word(call, r[2].uw[0]));
+            r[6].ud[0] = sx(DC_FIELD(SaveGround, goalCount, call.ram, r[2].uw[0]));
             if (r[5].ud[0] == r[6].ud[0])
             {
                 r[4] = r[16];

@@ -3157,7 +3157,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_ELEMENT(CCharacter, motionTypes, call.ram, ((r[6].uw[0] << 2) + r[4].uw[0]) + 0xc20));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[3].uw[0] + 0x30) = r[5].uw[0];
+                DC_FIELD(MotionSlot, state.camera, call.ram, r[3].uw[0]) = r[5].uw[0];
             }
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L138398:

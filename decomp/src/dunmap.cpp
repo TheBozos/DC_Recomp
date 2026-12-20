@@ -7723,14 +7723,14 @@ namespace dc::game
             DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = r[3].uw[0];
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
             DC_MEMBER(DngEvent, word0C, call.ram, r[1].uw[0] - 0x72a4) = 0;
-            f[12] = word(call, r[21].uw[0]);
+            f[12] = DC_FIELD(FVector, x, call.ram, r[21].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x1c83e4)) // fptosi
                 return;
         L1c83e4:
             r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
             DC_MEMBER(DngEvent, cellX, call.ram, r[1].uw[0] - 0x72b0) = r[2].uw[0];
-            f[12] = word(call, r[21].uw[0] + 0x8);
+            f[12] = DC_FIELD(FVector, z, call.ram, r[21].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x1c8400)) // fptosi
                 return;
         L1c8400:
@@ -7749,10 +7749,10 @@ namespace dc::game
                     goto L1c84e8;
                 }
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                DC_MEMBER(DngEvent, posX, call.ram, r[1].uw[0] - 0x72a0) = word(call, r[21].uw[0]);
+                DC_MEMBER(DngEvent, posX, call.ram, r[1].uw[0] - 0x72a0) = DC_FIELD(FVector, x, call.ram, r[21].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                DC_MEMBER(DngEvent, posY, call.ram, r[1].uw[0] - 0x729c) = word(call, r[21].uw[0] + 0x4);
-                f[1] = word(call, r[21].uw[0] + 0x8);
+                DC_MEMBER(DngEvent, posY, call.ram, r[1].uw[0] - 0x729c) = DC_FIELD(FVector, y, call.ram, r[21].uw[0]);
+                f[1] = DC_FIELD(FVector, z, call.ram, r[21].uw[0]);
                 f[0] = bozo::fadd(call.ctx, 0x41200000u, f[1]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                 DC_MEMBER(DngEvent, posZ, call.ram, r[1].uw[0] - 0x7298) = f[0];
@@ -7763,10 +7763,10 @@ namespace dc::game
             else
             {
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                DC_MEMBER(DngEvent, posX, call.ram, r[1].uw[0] - 0x72a0) = word(call, r[21].uw[0]);
+                DC_MEMBER(DngEvent, posX, call.ram, r[1].uw[0] - 0x72a0) = DC_FIELD(FVector, x, call.ram, r[21].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                DC_MEMBER(DngEvent, posY, call.ram, r[1].uw[0] - 0x729c) = word(call, r[21].uw[0] + 0x4);
-                f[1] = word(call, r[21].uw[0] + 0x8);
+                DC_MEMBER(DngEvent, posY, call.ram, r[1].uw[0] - 0x729c) = DC_FIELD(FVector, y, call.ram, r[21].uw[0]);
+                f[1] = DC_FIELD(FVector, z, call.ram, r[21].uw[0]);
                 r[2].ud[0] = 0x41000000;
                 f[0] = bozo::fadd(call.ctx, r[2].uw[0], f[1]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);

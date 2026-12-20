@@ -1289,9 +1289,20 @@ BASES = {'CFrameVu1': 'CFrame', 'CCamera': 'CFrame', 'CCameraFollow': 'CCamera',
          'CNPCharacter': 'CCharacter', 'CCharacter': 'CObject', 'CObjectFrame': 'CObject', 'CVisualVu1': 'CVisual',
          'CVisualMDTVu1': 'CVisualVu1', 'CVisualShadow': 'CVisualMDTVu1', 'CCollisionMDT': 'CCollision'}
 
+def balanced(text):
+    """Whether an address expression's parentheses pair up (it is the whole argument, not the start of a longer one)."""
+    depth = 0
+    for ch in text:
+        depth += {'(': 1, ')': -1}.get(ch, 0)
+        if depth < 0:
+            return False
+    return depth == 0
+
+
 LOAD_KEY = [
     # a pointer loaded from a member (an array's element too: the array's pointee is its elements')
-    (re.compile(r'^sx\(DC_(?:FIELD|MEMBER|ELEMENT)\((\w+), (\w+), call\.ram, [^)]*\)\)$'), lambda m, acc: f'{m.group(1)}.{m.group(2)}'),
+    (re.compile(r'^sx\(DC_(?:FIELD|MEMBER|ELEMENT)\((\w+), (\w+)(?:\[\d+\])?, call\.ram, (.*)\)\)$'),
+     lambda m, acc: f'{m.group(1)}.{m.group(2)}' if balanced(m.group(3)) else None),
     (re.compile(r'^sx\((\w+)\(call\.ram(?:, \d+)?\)\.(\w+)\)$'),
      lambda m, acc: f'{acc[m.group(1)]}.{m.group(2)}' if m.group(1) in acc else None),
     (re.compile(r'^(?:sx\(|get\()?(?:world\(\)|w)\.(\w+)\)?$'), lambda m, acc: f'world.{m.group(1)}'),
@@ -1376,6 +1387,8 @@ RETURNS = {
     'GetElemData__9CSaveDataFi': 'SaveElemData',  # elems[element]
     'GetFishingRank__9CSaveDataFi': 'SaveFishRank',  # fishRanks[fish]
     'GetStockItem__9CSaveDataFv': 'CStockItem',  # stock (+ 0xE0A8)
+    'GetParts__11CEditGroundFfff': 'CMapParts',  # parts[GetPartsID(x, y, z)] (0 none)
+    'GetPartsObject__11CEditGroundFi': 'CMapParts',  # the part in use whose partsNo is id (0 none)
     'GetCharaName__9CSaveDataFi': 'SaveCharaName',  # charaNames[chara] (0 out of range)
     'get_sound_src__Fi': 'SoundSrc',  # a sound's source, or a free one (4 at 0x1D19720), or 0
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0

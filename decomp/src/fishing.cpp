@@ -1202,7 +1202,8 @@ namespace dc::game
             return;
     mesSet:
         r[2].ud[0] = sx(0xffffffff);
-        at(0x1da3a0c) = 0xffffffff;
+        r[1].ud[0] = 0x1da0000;
+        commonMenuMes2(call.ram).mesId = 0xffffffff;
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(kWindow);
         r[5].ud[0] = 1;
@@ -1231,13 +1232,18 @@ namespace dc::game
                 return;
         }
         r[3].ud[0] = 1;
-        at(0x1da69ac) = 1;
+        r[1].ud[0] = 0x1da0000;
+        atoraNameMes(call.ram).shiftPunct = 1;
         r[2].ud[0] = 4;
-        at(0x1da6990) = 4;
-        at(0x1da69fc) = 0;
-        at(0x1da6a00) = 1;
+        r[1].ud[0] = 0x1da0000;
+        atoraNameMes(call.ram).frameStyle = 4;
+        r[1].ud[0] = 0x1da0000;
+        atoraNameMes(call.ram).numberSigned = 0;
+        r[1].ud[0] = 0x1da0000;
+        atoraNameMes(call.ram).numberZero = 1;
         r[2].ud[0] = sx(0xffffffff);
-        at(0x1da698c) = 0xffffffff;
+        r[1].ud[0] = 0x1da0000;
+        atoraNameMes(call.ram).mesId = 0xffffffff;
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(kWindow);
         r[5].ud[0] = 0xc8;
@@ -1252,16 +1258,21 @@ namespace dc::game
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1d90000;
         world().fishMenu.loaded = 1;
-        at(0x1da523c) = 0;
-        at(0x1da5240) = 1;
-        at(0x1da3ba8) = 1;
-        at(0x1da5238) = 0;
+        r[1].ud[0] = 0x1da0000;
+        commonMenuMes3(call.ram).numberSigned = 0;
+        r[1].ud[0] = 0x1da0000;
+        commonMenuMes3(call.ram).numberZero = 1;
+        r[1].ud[0] = 0x1da0000;
+        commonMenuMes3(call.ram).fitToText = 1;
+        r[1].ud[0] = 0x1da0000;
+        commonMenuMes3(call.ram).number = 0;
         r[4] = {};
         if (call.callGuest(8, 0x22df00, 0x1f1828)) // GetNumberKeta
             return;
     keta:
         r[3].ud[0] = sx(0xffffffff);
-        at(0x1da51cc) = 0xffffffff;
+        r[1].ud[0] = 0x1da0000;
+        commonMenuMes3(call.ram).mesId = 0xffffffff;
         r[5].ud[0] = sx(r[2].uw[0] + 0xcd);
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = sx(0x1da3b10);

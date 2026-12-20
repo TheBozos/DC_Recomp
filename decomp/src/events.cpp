@@ -792,10 +792,10 @@ namespace dc::game
             if (call.callGuest(8, 0x128e30, 0x183988)) // CFrame::GetRotation
                 return;
         L183988:
-            word(call, r[17].uw[0]) = 0;
-            word(call, r[17].uw[0] + 0x4) = bozo::fadd(call.ctx, word(call, call.sp() + 0x54), word(call, r[17].uw[0] + 0x4));
-            word(call, r[17].uw[0] + 0x8) = 0;
-            f[1] = word(call, r[17].uw[0] + 0x4);
+            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = 0;
+            DC_FIELD(FVector, y, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, word(call, call.sp() + 0x54), DC_FIELD(FVector, y, call.ram, r[17].uw[0]));
+            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = 0;
+            f[1] = DC_FIELD(FVector, y, call.ram, r[17].uw[0]);
             f[0] = gpWord(call, -0x7ed8);
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -804,9 +804,9 @@ namespace dc::game
                     goto L1839c4;
             }
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7e58));
-            word(call, r[17].uw[0] + 0x4) = f[0];
+            DC_FIELD(FVector, y, call.ram, r[17].uw[0]) = f[0];
         L1839c4:
-            f[1] = word(call, r[17].uw[0] + 0x4);
+            f[1] = DC_FIELD(FVector, y, call.ram, r[17].uw[0]);
             f[0] = gpWord(call, -0x7df0);
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -815,7 +815,7 @@ namespace dc::game
                     goto L1839e8;
             }
             f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7dec));
-            word(call, r[17].uw[0] + 0x4) = f[0];
+            DC_FIELD(FVector, y, call.ram, r[17].uw[0]) = f[0];
         L1839e8:
             r[2].ud[0] = 1;
         }
@@ -1800,7 +1800,7 @@ namespace dc::game
                     }
                     if (r[23].ud[0] != 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[23].uw[0] + 0x118));
+                        r[4].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[23].uw[0]));
                         r[2].ud[0] = 1;
                         if (r[4].ud[0] == r[2].ud[0])
                             goto L187bf4;
@@ -2675,10 +2675,10 @@ namespace dc::game
             return;
     L12dfcc:
         r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).eyeX = word(call, r[16].uw[0]);
+        mgRenderInfo(call.ram).eyeX = DC_FIELD(FVector, x, call.ram, r[16].uw[0]);
         r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).eyeY = word(call, r[16].uw[0] + 0x4);
-        f[0] = word(call, r[16].uw[0] + 0x8);
+        mgRenderInfo(call.ram).eyeY = DC_FIELD(FVector, y, call.ram, r[16].uw[0]);
+        f[0] = DC_FIELD(FVector, z, call.ram, r[16].uw[0]);
         r[1].ud[0] = 0x1c70000;
         mgRenderInfo(call.ram).eyeZ = f[0];
         r[1].ud[0] = 0x1c70000;

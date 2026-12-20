@@ -579,7 +579,7 @@ namespace dc::game
                 if (r[2].ud[0] == r[5].ud[0])
                 {
                     r[18].ud[0] = sx(DC_FIELD(EdEventPoint, object, call.ram, r[17].uw[0]));
-                    r[5].ud[0] = sx(word(call, r[18].uw[0] + 0xf0));
+                    r[5].ud[0] = sx(DC_FIELD(CMapParts, partsNo, call.ram, r[18].uw[0]));
                     if (sd(r[5].ud[0]) >= 0)
                     {
                         if (call.callGuest(8, 0x1a1880, 0x1a2d80)) // CEditGround::GetPartsObject

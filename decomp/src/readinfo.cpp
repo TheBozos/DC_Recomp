@@ -294,7 +294,7 @@ namespace dc::game
         r[2].ud[0] = r[3].ud[0] & 0x10;
         if (r[2].ud[0] != 0)
             r[16].ud[0] = 0x12;
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
         r[4].ud[0] = get(w.infoPack);
         r[6] = r[0];
         if (call.callGuest(8, kGetPackFile, 0x13a014))
@@ -302,7 +302,7 @@ namespace dc::game
     found:
         if (r[2].ud[0] == 0)
         {
-            r[5].ud[0] = sx(word(call, r[17].uw[0]));
+            r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = sx(kNoFile);
             if (call.callGuest(8, kPrintf, 0x13a030))
@@ -413,7 +413,7 @@ namespace dc::game
         r[2].ud[0] = get(w.infoShadowVertexAnime);
         if (r[2].ud[0] != 0)
             r[16].ud[0] = 0xe;
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
         r[4].ud[0] = get(w.infoPack);
         r[6] = r[0];
         if (call.callGuest(8, kGetPackFile, 0x13a1cc))
@@ -421,7 +421,7 @@ namespace dc::game
     found:
         if (r[2].ud[0] == 0)
         {
-            r[5].ud[0] = sx(word(call, r[17].uw[0]));
+            r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = sx(kNoFile);
             if (call.callGuest(8, kPrintf, 0x13a1e8))
@@ -473,7 +473,7 @@ namespace dc::game
         r[3].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
             goto out;
-        r[2].ud[0] = sx(word(call, word(call, r[18].uw[0])));
+        r[2].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[18].uw[0])));
         w.infoMotion = as(r[2].ud[0]);
         r[5].ud[0] = get(w.infoMotion);
         if (call.callGuest(8, 0x138300, 0x13a284)) // CCharacter::ClearEvent
@@ -846,7 +846,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = get(w.infoPack);
         r[6].ud[0] = sx(call.sp() + 0x1c);
         if (call.callGuest(8, kGetPackFile, 0x13a85c))
@@ -926,7 +926,7 @@ namespace dc::game
         r[3].ud[0] = get(w.infoAllocD);
         if (r[3].ud[0] == 0)
             goto out;
-        r[3].ud[0] = sx(word(call, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[17].ud[0] = sx(word(call, r[3].uw[0]));
         if (sd(r[17].ud[0]) < 0)
             goto out;

@@ -1004,9 +1004,9 @@ namespace dc::game
                 return;
         }
     L1ab7e8:
-        word(call, call.sp() + 0xc0) = bozo::fadd(call.ctx, word(call, r[20].uw[0]), word(call, r[19].uw[0]));
-        word(call, call.sp() + 0xc4) = bozo::fadd(call.ctx, word(call, r[20].uw[0] + 0x4), word(call, r[19].uw[0] + 0x4));
-        f[1] = word(call, r[20].uw[0] + 0x8);
+        word(call, call.sp() + 0xc0) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[20].uw[0]), word(call, r[19].uw[0]));
+        word(call, call.sp() + 0xc4) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[20].uw[0]), word(call, r[19].uw[0] + 0x4));
+        f[1] = DC_FIELD(FVector, z, call.ram, r[20].uw[0]);
         f[0] = bozo::fadd(call.ctx, f[1], word(call, r[19].uw[0] + 0x8));
         word(call, call.sp() + 0xc8) = f[0];
         r[2].ud[0] = 2;
@@ -2230,10 +2230,10 @@ namespace dc::game
         L1aebac:
             f[2] = bozo::ps2f::fromInt(r[16].uw[0]);
             r[2].ud[0] = sx(r[21].uw[0] + ((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4));
-            word(call, r[2].uw[0]) = bozo::fadd(call.ctx, word(call, r[20].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x70), f[2]));
-            f[0] = bozo::fadd(call.ctx, word(call, r[20].uw[0] + 0x4), bozo::fmul(call.ctx, word(call, call.sp() + 0x74), f[2]));
+            word(call, r[2].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x70), f[2]));
+            f[0] = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x74), f[2]));
             word(call, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]) + 0x4) = f[0];
-            f[0] = bozo::fadd(call.ctx, word(call, r[20].uw[0] + 0x8), bozo::fmul(call.ctx, word(call, call.sp() + 0x78), f[2]));
+            f[0] = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x78), f[2]));
             word(call, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]) + 0x8) = f[0];
             r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]);
             word(call, r[2].uw[0] + 0x400) = bozo::fmul(call.ctx, gpWord(call, -0x7bec), DC_FIELD(FVector, x, call.ram, r[19].uw[0]));
@@ -2304,15 +2304,15 @@ namespace dc::game
         {
         L1aedac:
             f[3] = bozo::ps2f::fromInt(r[16].uw[0]);
-            f[1] = bozo::fadd(call.ctx, word(call, r[19].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x60), f[3]));
+            f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x60), f[3]));
             r[3].ud[0] = sx(r[20].uw[0] + ((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4));
             f[2] = bozo::fsub(call.ctx, f[1], word(call, r[3].uw[0]));
             f[4] = bozo::fadd(call.ctx, 0x3f800000u, bozo::fmul(call.ctx, 0x3f000000u, f[3]));
             word(call, r[3].uw[0] + 0x400) = bozo::fdiv(call.ctx, f[2], f[4]);
-            f[1] = bozo::fadd(call.ctx, word(call, r[19].uw[0] + 0x4), bozo::fmul(call.ctx, word(call, call.sp() + 0x64), f[3]));
+            f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x64), f[3]));
             r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4) + r[20].uw[0]);
             word(call, r[2].uw[0] + 0x404) = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], word(call, r[2].uw[0] + 0x4)), f[4]);
-            f[1] = bozo::fadd(call.ctx, word(call, r[19].uw[0] + 0x8), bozo::fmul(call.ctx, word(call, call.sp() + 0x68), f[3]));
+            f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, word(call, call.sp() + 0x68), f[3]));
             r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4) + r[20].uw[0]);
             f[0] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], word(call, r[2].uw[0] + 0x8)), f[4]);
             word(call, r[2].uw[0] + 0x408) = f[0];

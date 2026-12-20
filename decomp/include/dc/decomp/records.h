@@ -1877,6 +1877,21 @@ namespace dc::decomp
     inline ShopDataMove &shopDataMove(uint8_t *ram) { return *Ptr<ShopDataMove>{ram, kShopDataMove}; }
     // </view ShopDataMove>
 
+    // <view EdEventParam>
+    // The town event an event point started: its kind, its map object, three vectors (+ 0x10, + 0x20, + 0x30) and the point (EdGetEvent, EdSearchEvent fill it).
+    struct EdEventParam
+    {
+        uint32_t kind; // + 0x00: the event's kind (the event point's + 0x10; EdInitHashigo swaps its two vectors for 4)
+        uint32_t partsObject; // + 0x04: the event point's map object (its + 0xC; CEditGround::GetPartsObject's index, negative none)
+        uint8_t gap008[0x48];
+        uint32_t point; // + 0x50: the ED_EVENT_POINT found (0x90 bytes each; EdInitHashigo reads its + 0x1C, + 0x20, + 0x6C, EdInitGotoInterior its + 0x24)
+    };
+    static_assert(sizeof(EdEventParam) == 0x54);
+    static_assert(offsetof(EdEventParam, kind) == 0x0);
+    static_assert(offsetof(EdEventParam, partsObject) == 0x4);
+    static_assert(offsetof(EdEventParam, point) == 0x50);
+    // </view EdEventParam>
+
     // <view EdMoveCharaInfo>
     // The town's player move info (EdMoveCharaInfo, 0x1D19670..0x1D19720 in .bss; src/editin.cpp, editmain.cpp, edmovechara.cpp), filled by MoveChara (the town) or MoveCharacter (an interior) for EdMoveChara, with the event's parameter block at + 0x30..0x84: a typed view.
     struct EdMoveCharaInfo
@@ -1892,8 +1907,8 @@ namespace dc::decomp
         uint32_t parts; // + 0x20: the interior's parts table (96 bytes a part; set by MoveCharacter only)
         uint32_t partsNum; // + 0x24: the number of parts in the table (interiorPartsNum; set by MoveCharacter only)
         uint32_t eventHit; // + 0x28: 1 when EdGetEvent found an event point this frame (cleared each frame by EdMoveChara)
-        uint8_t gap02C[0x54];
-        uint32_t eventPoint; // + 0x80: the found event's point (the parameter block's pointer; MoveChara compares its name)
+        uint8_t gap02C[0x4];
+        EdEventParam eventParam; // + 0x30: the event EdGetEvent found (MoveChara: its point's name compared, its kind 1 a door, its point's + 0x24 positive an interior through EdInitGotoInterior, else GotoInterior)
         uint8_t gap084[0xC];
         uint32_t eventPoints; // + 0x90: the event points' table (the town's map list + 0x23260, the interior's info + 0x2B30)
         uint32_t eventPointsNum; // + 0x94: the number of event points in the table (the interior's is 32)
@@ -1915,7 +1930,7 @@ namespace dc::decomp
     static_assert(offsetof(EdMoveCharaInfo, parts) == 0x20);
     static_assert(offsetof(EdMoveCharaInfo, partsNum) == 0x24);
     static_assert(offsetof(EdMoveCharaInfo, eventHit) == 0x28);
-    static_assert(offsetof(EdMoveCharaInfo, eventPoint) == 0x80);
+    static_assert(offsetof(EdMoveCharaInfo, eventParam) == 0x30);
     static_assert(offsetof(EdMoveCharaInfo, eventPoints) == 0x90);
     static_assert(offsetof(EdMoveCharaInfo, eventPointsNum) == 0x94);
     static_assert(offsetof(EdMoveCharaInfo, event) == 0x98);
@@ -4174,49 +4189,6 @@ namespace dc::decomp
     constexpr uint32_t kOpDancerMotion = 0x1DD61E0; // 10 of them, in the title overlay
     inline TitleMotionTable &opDancerMotion(uint8_t *ram, uint32_t i) { return *Ptr<TitleMotionTable>{ram, kOpDancerMotion + i * 0x10}; }
     // </view TitleMotionTable>
-
-    // <view TitleMapObj>
-    // The opening's map objects (240 bytes each, a CObject: its vtable at + 0xA0): a typed view.
-    struct TitleMapObj
-    {
-        uint32_t mass; // + 0x0: its mass (float bits; CObject's SetMass, Initialize's argument)
-        uint8_t gap004[0xC];
-        FVector position; // + 0x10: its position (CObject's: the setters write x, y, z)
-        FVector velocity; // + 0x20: its velocity (CObject's)
-        FVector acceleration; // + 0x30: its acceleration (CObject's)
-        FVector gravity; // + 0x40: its gravity (CObject's)
-        FVector moment; // + 0x50: its moment (CObject's; 1.0 each from Initialize)
-        FVector rotation; // + 0x60: its rotation (CObject's: Euler angles, radians)
-        FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
-        FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
-        FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
-        uint32_t vtable; // + 0xA0: the object's vtable pointer (its slot + 0x94 called by OpC_DrawProcess)
-        uint8_t gap0A4[0x40];
-        uint32_t wordE4; // + 0xE4: cleared by OpB_InitProcess2 after the object's SetFrame
-        uint32_t wordE8; // + 0xE8: cleared by OpB_InitProcess2 after the object's SetFrame
-        uint8_t gap0EC[0x4];
-    };
-    static_assert(sizeof(TitleMapObj) == 0xF0);
-    static_assert(offsetof(TitleMapObj, scale) == 0x90);
-    static_assert(offsetof(TitleMapObj, rotAcceleration) == 0x80);
-    static_assert(offsetof(TitleMapObj, rotVelocity) == 0x70);
-    static_assert(offsetof(TitleMapObj, rotation) == 0x60);
-    static_assert(offsetof(TitleMapObj, moment) == 0x50);
-    static_assert(offsetof(TitleMapObj, gravity) == 0x40);
-    static_assert(offsetof(TitleMapObj, acceleration) == 0x30);
-    static_assert(offsetof(TitleMapObj, velocity) == 0x20);
-    static_assert(offsetof(TitleMapObj, position) == 0x10);
-    static_assert(offsetof(TitleMapObj, mass) == 0x0);
-    static_assert(offsetof(TitleMapObj, vtable) == 0xA0);
-    static_assert(offsetof(TitleMapObj, wordE4) == 0xE4);
-    static_assert(offsetof(TitleMapObj, wordE8) == 0xE8);
-    // OP_NornMapObj3: four map objects
-    constexpr uint32_t kOpNornMapObj = 0x1E2B6D0; // 4 of them, in the title overlay
-    inline TitleMapObj &opNornMapObj(uint8_t *ram, uint32_t i) { return *Ptr<TitleMapObj>{ram, kOpNornMapObj + i * 0xF0}; }
-    // the opening's scene B map object (OP_ToanMapObj)
-    constexpr uint32_t kOpToanMapObj = 0x1E2AA40; // in the title overlay
-    inline TitleMapObj &opToanMapObj(uint8_t *ram) { return *Ptr<TitleMapObj>{ram, kOpToanMapObj}; }
-    // </view TitleMapObj>
 
     // <view TitleSprite>
     // The title's CSprite object (0x1E5DE70 in .bss; src/title.cpp TitleLoop, CSprite::Init, Draw): a typed view.
@@ -9177,6 +9149,17 @@ namespace dc::decomp
     static_assert(offsetof(CMapObject, shadowY) == 0xE0);
     static_assert(offsetof(CMapObject, category) == 0xE4);
     static_assert(offsetof(CMapObject, index) == 0xE8);
+    // objMapObjects (the title overlay's): the opening scene's map objects (MapLoad, MapLoad2, OpB_InitProcess and the
+    // other scenes' set-ups: Initialize, SetFrame, then category and index cleared; OpC_DrawProcess draws them through
+    // their vtable's + 0x94)
+    constexpr uint32_t kOpMapObjects = 0x1E1F6B0; // 76 of them, in the title overlay
+    inline CMapObject &opMapObjects(uint8_t *ram, uint32_t i) { return *Ptr<CMapObject>{ram, kOpMapObjects + i * 0xF0}; }
+    // OP_NornMapObj3: four map objects
+    constexpr uint32_t kOpNornMapObj = 0x1E2B6D0; // 4 of them, in the title overlay
+    inline CMapObject &opNornMapObj(uint8_t *ram, uint32_t i) { return *Ptr<CMapObject>{ram, kOpNornMapObj + i * 0xF0}; }
+    // the opening's scene B map object (OP_ToanMapObj)
+    constexpr uint32_t kOpToanMapObj = 0x1E2AA40; // in the title overlay
+    inline CMapObject &opToanMapObj(uint8_t *ram) { return *Ptr<CMapObject>{ram, kOpToanMapObj}; }
     // </view CMapObject>
 
     // <view CategoryAttr>
@@ -11109,6 +11092,22 @@ namespace dc::decomp
     static_assert(offsetof(IntRect, h) == 0xC);
     // </view IntRect>
 
+    // <view IntVector>
+    // A point given as int * (gcc 2's Pi): x and y on the screen, and z for the sprites' corners (set3DSprite,
+    // setColSprite, set3DColSprite: GS fixed point, packed into the XYZ register), DrawLine's ends, the menu icons' and
+    // Get3DPosTo2DPos's results.
+    struct IntVector
+    {
+        uint32_t x; // + 0x00: x (int)
+        uint32_t y; // + 0x04: y (int)
+        uint32_t z; // + 0x08: z (int; the sprite corners' depth)
+    };
+    static_assert(sizeof(IntVector) == 0xC);
+    static_assert(offsetof(IntVector, x) == 0x0);
+    static_assert(offsetof(IntVector, y) == 0x4);
+    static_assert(offsetof(IntVector, z) == 0x8);
+    // </view IntVector>
+
     // <view MenuWeaponModelRef>
     // The weapon menu's model references (8 bytes, 12 at 0x1D9EE80 in .bss: GetMenuWeaponModelInfo's result):
     // which loaded model a weapon kind shares (WeaponModelBuildFunc fills them; -1, -1 after InitMenuWeaponModelReference).
@@ -11300,21 +11299,6 @@ namespace dc::decomp
     static_assert(offsetof(DataFileRecord, sector) == 0x18);
     static_assert(offsetof(DataFileRecord, sectorCount) == 0x1C);
     // </view DataFileRecord>
-
-    // <view EdEventParam>
-    // The town event an event point started: its kind, its map object, three vectors (+ 0x10, + 0x20, + 0x30) and the point (EdGetEvent, EdSearchEvent fill it).
-    struct EdEventParam
-    {
-        uint32_t kind; // + 0x00: the event's kind (the event point's + 0x10; EdInitHashigo swaps its two vectors for 4)
-        uint32_t partsObject; // + 0x04: the event point's map object (its + 0xC; CEditGround::GetPartsObject's index, negative none)
-        uint8_t gap008[0x48];
-        uint32_t point; // + 0x50: the ED_EVENT_POINT found (0x90 bytes each; EdInitHashigo reads its + 0x1C, + 0x20, + 0x6C, EdInitGotoInterior its + 0x24)
-    };
-    static_assert(sizeof(EdEventParam) == 0x54);
-    static_assert(offsetof(EdEventParam, kind) == 0x0);
-    static_assert(offsetof(EdEventParam, partsObject) == 0x4);
-    static_assert(offsetof(EdEventParam, point) == 0x50);
-    // </view EdEventParam>
 
     // <view EdSprite>
     // One of the town event script's 16 sprites (ED_SPRITE, 0x88 bytes each at 0x1D3DD20; GetSprite, InitSprite, the _SP_ commands;
@@ -11647,6 +11631,27 @@ namespace dc::decomp
     static_assert(offsetof(MotionInfo, endFrame) == 0x4);
     static_assert(offsetof(MotionInfo, startFrame) == 0x0);
     // </view MotionInfo>
+
+    // <view MotFileList>
+    // A key list's record in a .mot or .wgt file (32 bytes, its keys right after it, 32 bytes each): CreateAnimeDataEX
+    // copies it into a MotionKeyList and the keys into a buffer of their own, then goes on while + 0x14 is set.
+    struct MotFileList
+    {
+        uint32_t frame; // + 0x00: the frame it moves (MotionKeyList.frame)
+        uint32_t parentFrame; // + 0x04: the frame's parent (MotionKeyList.parentFrame)
+        uint32_t kind; // + 0x08: the keys' kind (MotionKeyList.kind)
+        uint8_t gap00C[0x4];
+        uint32_t keyCount; // + 0x10: the keys' count (MotionKeyList.keyCount; the keys follow the record)
+        uint32_t more; // + 0x14: not 0 when another record follows the keys (0 the last)
+        uint8_t gap018[0x8];
+    };
+    static_assert(sizeof(MotFileList) == 0x20);
+    static_assert(offsetof(MotFileList, frame) == 0x0);
+    static_assert(offsetof(MotFileList, parentFrame) == 0x4);
+    static_assert(offsetof(MotFileList, kind) == 0x8);
+    static_assert(offsetof(MotFileList, keyCount) == 0x10);
+    static_assert(offsetof(MotFileList, more) == 0x14);
+    // </view MotFileList>
 
     // <view MotionKeyList>
     // A motion's key list for one frame of the model (CreateAnimeDataEX builds them from the .mot/.wgt files, linked by + 0x14), searched by MotionProc.

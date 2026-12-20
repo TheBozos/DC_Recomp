@@ -1231,8 +1231,8 @@ namespace dc::game
         if (call.callGuest(8, 0x128e30, 0x1dc0ea0)) // CFrame::GetRotation
             return;
     L1dc0ea0:
-        f[12] = word(call, r[16].uw[0]);
-        f[13] = word(call, r[16].uw[0] + 0x8);
+        f[12] = DC_FIELD(FVector, x, call.ram, r[16].uw[0]);
+        f[13] = DC_FIELD(FVector, z, call.ram, r[16].uw[0]);
         if (call.callGuest(8, 0x11dd40, 0x1dc0eb0)) // atan2f
             return;
     L1dc0eb0:

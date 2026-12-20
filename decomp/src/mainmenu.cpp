@@ -8437,8 +8437,8 @@ namespace dc::game
             r[3].ud[0] = sx(((r[4].uw[0] - 0x4) << 5) + 0x10);
             r[7].ud[0] = sx(r[7].uw[0] - r[3].uw[0]);
         }
-        word(call, r[5].uw[0]) = r[7].uw[0];
-        word(call, r[5].uw[0] + 0x4) = r[8].uw[0];
+        DC_FIELD(IntVector, x, call.ram, r[5].uw[0]) = r[7].uw[0];
+        DC_FIELD(IntVector, y, call.ram, r[5].uw[0]) = r[8].uw[0];
         return;
     }
 
@@ -9185,9 +9185,9 @@ namespace dc::game
         if (call.callGuest(8, 0x12e4e0, 0x22c064)) // MGRotTransPers2D
             return;
     L22c064:
-        word(call, r[16].uw[0]) = word(call, call.sp() + 0x40);
+        DC_FIELD(IntVector, x, call.ram, r[16].uw[0]) = word(call, call.sp() + 0x40);
         r[3].ud[0] = sx(word(call, call.sp() + 0x44));
-        word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(IntVector, y, call.ram, r[16].uw[0]) = r[3].uw[0];
     out:
         call.close(0x50, saves);
     }

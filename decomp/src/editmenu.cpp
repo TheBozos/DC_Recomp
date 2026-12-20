@@ -3215,9 +3215,9 @@ namespace dc::game
             }
         }
         r[3].ud[0] = byte(call, (r[17].uw[0] + call.sp()) + 0x48);
-        word(call, r[16].uw[0]) = r[3].uw[0];
+        DC_FIELD(IntVector, x, call.ram, r[16].uw[0]) = r[3].uw[0];
         r[3].ud[0] = sx((((r[17].uw[0] << 2) + r[17].uw[0]) << 3) + 0x4a);
-        word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(IntVector, y, call.ram, r[16].uw[0]) = r[3].uw[0];
     out:
         call.close(0x50, saves);
     }

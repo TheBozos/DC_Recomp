@@ -3170,13 +3170,13 @@ namespace dc::game
         r[20] = r[5];
         r[23] = r[6];
         r[16] = {};
-        word(call, call.sp() + 0x90) = bozo::fadd(call.ctx, word(call, r[6].uw[0]), f[12]);
+        word(call, call.sp() + 0x90) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[6].uw[0]), f[12]);
         f[1] = bozo::fmul(call.ctx, f[12], f[13]);
-        word(call, call.sp() + 0x94) = bozo::fadd(call.ctx, word(call, r[6].uw[0] + 0x4), f[1]);
-        word(call, call.sp() + 0x98) = bozo::fadd(call.ctx, word(call, r[6].uw[0] + 0x8), f[12]);
-        word(call, call.sp() + 0xa0) = bozo::fsub(call.ctx, word(call, r[6].uw[0]), f[12]);
-        word(call, call.sp() + 0xa4) = bozo::fsub(call.ctx, word(call, r[6].uw[0] + 0x4), f[1]);
-        f[0] = bozo::fsub(call.ctx, word(call, r[6].uw[0] + 0x8), f[12]);
+        word(call, call.sp() + 0x94) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[6].uw[0]), f[1]);
+        word(call, call.sp() + 0x98) = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[6].uw[0]), f[12]);
+        word(call, call.sp() + 0xa0) = bozo::fsub(call.ctx, DC_FIELD(FVector, x, call.ram, r[6].uw[0]), f[12]);
+        word(call, call.sp() + 0xa4) = bozo::fsub(call.ctx, DC_FIELD(FVector, y, call.ram, r[6].uw[0]), f[1]);
+        f[0] = bozo::fsub(call.ctx, DC_FIELD(FVector, z, call.ram, r[6].uw[0]), f[12]);
         word(call, call.sp() + 0xa8) = f[0];
         r[2].ud[0] = 0x280000;
         r[7].ud[0] = 0x279e60;
@@ -3343,7 +3343,7 @@ namespace dc::game
             L1c12a0:
                 r[2].ud[0] = 0x43200000;
                 f[1] = r[2].uw[0];
-                f[0] = word(call, r[23].uw[0]);
+                f[0] = DC_FIELD(FVector, x, call.ram, r[23].uw[0]);
                 f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
                 if (call.callGuest(8, 0x1110b0, 0x1c12b8)) // fptosi
                     return;
@@ -3351,7 +3351,7 @@ namespace dc::game
                 r[17] = r[2];
                 r[2].ud[0] = 0x43200000;
                 f[1] = r[2].uw[0];
-                f[0] = word(call, r[23].uw[0] + 0x8);
+                f[0] = DC_FIELD(FVector, z, call.ram, r[23].uw[0]);
                 f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
                 if (call.callGuest(8, 0x1110b0, 0x1c12d4)) // fptosi
                     return;

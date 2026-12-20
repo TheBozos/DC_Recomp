@@ -4724,10 +4724,10 @@ namespace dc::game
         word(call, call.sp()) = f[20];
         f[25] = f[12];
         r[18] = r[6];
-        f[20] = word(call, r[4].uw[0]);
-        f[21] = word(call, r[4].uw[0] + 0x4);
-        f[22] = word(call, r[5].uw[0]);
-        f[23] = word(call, r[5].uw[0] + 0x4);
+        f[20] = DC_FIELD(FVector, x, call.ram, r[4].uw[0]);
+        f[21] = DC_FIELD(FVector, y, call.ram, r[4].uw[0]);
+        f[22] = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+        f[23] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
         if (call.callGuest(8, 0x111240, 0x14c6dc)) // fptodp
             return;
     L14c6dc:
@@ -4958,9 +4958,9 @@ namespace dc::game
         if (call.callGuest(8, 0x12e4e0, 0x14c9e0)) // MGRotTransPers2D
             return;
     L14c9e0:
-        word(call, r[16].uw[0]) = word(call, call.sp() + 0x40);
+        DC_FIELD(IntVector, x, call.ram, r[16].uw[0]) = word(call, call.sp() + 0x40);
         r[3].ud[0] = sx(word(call, call.sp() + 0x44));
-        word(call, r[16].uw[0] + 0x4) = r[3].uw[0];
+        DC_FIELD(IntVector, y, call.ram, r[16].uw[0]) = r[3].uw[0];
         call.close(0x50, saves);
     }
     DC_RESUMES(0x14c980, 0x14c9ac, 0x14c9e0);

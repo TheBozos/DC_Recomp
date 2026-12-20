@@ -1338,7 +1338,7 @@ namespace dc::game
     L189c2c:
         if (r[16].ud[0] == 0)
         {
-            word(call, r[19].uw[0] + 0x4) = 0;
+            DC_FIELD(FVector, y, call.ram, r[19].uw[0]) = 0;
         }
         else
         {
@@ -1351,7 +1351,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0x82d0;
                 r[2].ud[0] = sx((world().editMapList + r[3].uw[0]) + r[1].uw[0]);
-                f[1] = word(call, r[19].uw[0]);
+                f[1] = DC_FIELD(FVector, x, call.ram, r[19].uw[0]);
                 f[0] = DC_MEMBER(EditAreaRect, max.x, call.ram, r[2].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -1359,7 +1359,7 @@ namespace dc::game
                     if (!c)
                         goto L189cd4;
                 }
-                f[2] = word(call, r[19].uw[0] + 0x8);
+                f[2] = DC_FIELD(FVector, z, call.ram, r[19].uw[0]);
                 f[0] = DC_MEMBER(EditAreaRect, max.z, call.ram, r[2].uw[0] + 0x8);
                 {
                     const bool c = bozo::ps2f::le(f[2], f[0]);
@@ -1385,7 +1385,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x189a10, 0x189cc8)) // GetMaxHeightCursor
                     return;
             L189cc8:
-                word(call, r[19].uw[0] + 0x4) = f[0];
+                DC_FIELD(FVector, y, call.ram, r[19].uw[0]) = f[0];
                 goto L18a0e0;
             L189cd4:
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -1510,7 +1510,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x189a10, 0x189e4c)) // GetMaxHeightCursor
                     return;
             L189e4c:
-                word(call, r[19].uw[0] + 0x4) = f[0];
+                DC_FIELD(FVector, y, call.ram, r[19].uw[0]) = f[0];
                 goto L18a0e0;
             }
             r[17] = {};
@@ -1518,7 +1518,7 @@ namespace dc::game
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0x82d0;
             r[18].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-            f[5] = word(call, r[19].uw[0]);
+            f[5] = DC_FIELD(FVector, x, call.ram, r[19].uw[0]);
             f[1] = bozo::fsub(call.ctx, f[5], DC_MEMBER(EditMapInfo, areaRects[0].max.x, call.ram, r[18].uw[0]));
             f[0] = 0;
             {
@@ -1539,7 +1539,7 @@ namespace dc::game
             }
             f[2] = f[2] ^ 0x80000000;
         L189ec8:
-            f[6] = word(call, r[19].uw[0] + 0x8);
+            f[6] = DC_FIELD(FVector, z, call.ram, r[19].uw[0]);
             f[4] = bozo::fsub(call.ctx, f[6], DC_MEMBER(EditMapInfo, areaRects[0].max.z, call.ram, r[18].uw[0] + 0x8));
             f[0] = 0;
             {
@@ -1688,7 +1688,7 @@ namespace dc::game
             if (call.callGuest(8, 0x189a10, 0x18a0dc)) // GetMaxHeightCursor
                 return;
         L18a0dc:
-            word(call, r[19].uw[0] + 0x4) = f[0];
+            DC_FIELD(FVector, y, call.ram, r[19].uw[0]) = f[0];
         }
     L18a0e0:
         f[20] = word(call, call.sp());

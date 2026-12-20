@@ -269,14 +269,14 @@ namespace dc::game
         call.open(0xb0, saves);
         r[17] = r[4];
         r[16] = r[5];
-        word(call, call.sp() + 0x70) = bozo::fadd(call.ctx, word(call, r[4].uw[0]), word(call, r[5].uw[0]));
-        word(call, call.sp() + 0x74) = bozo::fadd(call.ctx, word(call, r[4].uw[0] + 0x4), word(call, r[5].uw[0] + 0x4));
-        word(call, call.sp() + 0x78) = bozo::fadd(call.ctx, word(call, r[4].uw[0] + 0x8), word(call, r[5].uw[0] + 0x8));
+        word(call, call.sp() + 0x70) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[4].uw[0]), DC_FIELD(FVector, x, call.ram, r[5].uw[0]));
+        word(call, call.sp() + 0x74) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[4].uw[0]), DC_FIELD(FVector, y, call.ram, r[5].uw[0]));
+        word(call, call.sp() + 0x78) = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[4].uw[0]), DC_FIELD(FVector, z, call.ram, r[5].uw[0]));
         r[2].ud[0] = 0x3f800000;
         word(call, call.sp() + 0x7c) = r[2].uw[0];
-        f[1] = word(call, r[5].uw[0] + 0x4);
+        f[1] = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7ae0));
-        word(call, r[5].uw[0] + 0x4) = f[0];
+        DC_FIELD(FVector, y, call.ram, r[5].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x80);
         if (call.callGuest(8, 0x121648, 0x1d42dc)) // sceVu0Normalize
             return;
@@ -391,17 +391,17 @@ namespace dc::game
                     return;
             L1d4474:
                 f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7a48), word(call, call.sp() + 0xa0));
-                word(call, r[17].uw[0]) = bozo::fadd(call.ctx, word(call, r[17].uw[0]), f[0]);
+                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[17].uw[0]), f[0]);
                 f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7a48), word(call, call.sp() + 0xa4));
-                word(call, r[17].uw[0] + 0x4) = bozo::fadd(call.ctx, word(call, r[17].uw[0] + 0x4), f[0]);
-                f[2] = word(call, r[17].uw[0] + 0x8);
+                DC_FIELD(FVector, y, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[17].uw[0]), f[0]);
+                f[2] = DC_FIELD(FVector, z, call.ram, r[17].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, gpWord(call, -0x7a48), word(call, call.sp() + 0xa8)));
-                word(call, r[17].uw[0] + 0x8) = f[0];
-                word(call, r[16].uw[0]) = bozo::fmul(call.ctx, word(call, r[16].uw[0]), gpWord(call, -0x7c94));
-                word(call, r[16].uw[0] + 0x4) = bozo::fmul(call.ctx, word(call, r[16].uw[0] + 0x4), gpWord(call, -0x7c94));
-                f[1] = word(call, r[16].uw[0] + 0x8);
+                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+                DC_FIELD(FVector, x, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, DC_FIELD(FVector, x, call.ram, r[16].uw[0]), gpWord(call, -0x7c94));
+                DC_FIELD(FVector, y, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, DC_FIELD(FVector, y, call.ram, r[16].uw[0]), gpWord(call, -0x7c94));
+                f[1] = DC_FIELD(FVector, z, call.ram, r[16].uw[0]);
                 f[0] = bozo::fmul(call.ctx, f[1], gpWord(call, -0x7c94));
-                word(call, r[16].uw[0] + 0x8) = f[0];
+                DC_FIELD(FVector, z, call.ram, r[16].uw[0]) = f[0];
                 r[2].ud[0] = 1;
                 goto L1d450c;
             }
@@ -440,11 +440,11 @@ namespace dc::game
         r[16] = r[4];
         f[21] = f[13];
         f[20] = f[14];
-        word(call, r[4].uw[0]) = 0;
-        word(call, r[4].uw[0] + 0x4) = 0;
-        word(call, r[4].uw[0] + 0x8) = f[12];
+        DC_FIELD(FVector, x, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(FVector, y, call.ram, r[4].uw[0]) = 0;
+        DC_FIELD(FVector, z, call.ram, r[4].uw[0]) = f[12];
         r[2].ud[0] = 0x3f800000;
-        word(call, r[4].uw[0] + 0xc) = r[2].uw[0];
+        DC_FIELD(FVector, w, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0x70);
         if (call.callGuest(8, 0x1218a8, 0x1d4140)) // sceVu0UnitMatrix
             return;

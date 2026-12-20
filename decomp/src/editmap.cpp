@@ -1087,7 +1087,7 @@ namespace dc::game
         }
         call.open(0x20, saves);
         r[16] = r[4];
-        r[2].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         f[12] = word(call, r[2].uw[0]);
         if (call.callGuest(8, kConvertTime, 0x174fa0))
             return;
@@ -1534,7 +1534,7 @@ namespace dc::game
     props:
         r[3].ud[0] = sx(arg(call, r[18].uw[0], 2));
         DC_FIELD(MapPartsInfo, arg240, call.ram, r[17].uw[0]) = r[3].uw[0];
-        f[0] = word(call, word(call, r[18].uw[0] + 0xc));
+        f[0] = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[18].uw[0] + 0xc));
         DC_FIELD(MapPartsInfo, float264, call.ram, r[17].uw[0]) = f[0];
         DC_FIELD(MapPartsInfo, kind, call.ram, r[17].uw[0]) = 1;
         r[3].ud[0] = 7;
@@ -1554,7 +1554,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto done;
-        r[7].ud[0] = sx(word(call, r[18].uw[0] + 0x10));
+        r[7].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[18].uw[0] + 0x10));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
         if (r[3].ud[0] == 0)
         {
@@ -1722,7 +1722,7 @@ namespace dc::game
         r[16].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x23260);
         r[2].ud[0] = 1;
         DC_FIELD(EdEventPoint, kind, call.ram, r[16].uw[0]) = 1;
-        r[19].ud[0] = sx(word(call, r[18].uw[0]));
+        r[19].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[18].uw[0]));
         r[4].ud[0] = sx(r[16].uw[0] + 0x30);
         r[2].ud[0] = 0x1d20000;
         r[5].ud[0] = sx(kJumpName);
@@ -2114,7 +2114,7 @@ namespace dc::game
         call.open(0x40, saves);
         r[18] = r[4];
         r[16] = {};
-        r[17].ud[0] = sx(word(call, r[4].uw[0]));
+        r[17].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         goto test;
     compare:
         r[5] = r[17];
@@ -2354,7 +2354,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d19af0;
         if (call.callGuest(8, 0x105568, 0x1741bc)) // strcpy
@@ -2440,8 +2440,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = 1;
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x175060, 0x175120)) // CommandIMGSub
@@ -2462,8 +2462,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = 2;
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x175060, 0x175150)) // CommandIMGSub
@@ -2484,7 +2484,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[3].ud[0] = sx(word(call, word(call, r[4].uw[0])) - 0x1);
+        r[3].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])) - 0x1);
         if (sd(r[3].ud[0]) < 0)
             goto L175188;
         r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
@@ -2518,8 +2518,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = 7;
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x175060, 0x1751e0)) // CommandIMGSub
@@ -2540,8 +2540,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = 0x15;
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x175060, 0x175210)) // CommandIMGSub
@@ -2562,8 +2562,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = 0x18;
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x175060, 0x175240)) // CommandIMGSub
@@ -2584,8 +2584,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(word(call, r[4].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = 0x17;
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
         if (call.callGuest(8, 0x175060, 0x175270)) // CommandIMGSub
@@ -2606,9 +2606,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x8));
         r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+        r[6].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
         r[4] = r[5];
         if (call.callGuest(8, 0x175060, 0x1752a0)) // CommandIMGSub
             return;

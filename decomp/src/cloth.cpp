@@ -213,7 +213,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x10, saves);
-        r[5].ud[0] = sx(word(call, r[4].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
         r[4].ud[0] = get(world().clothFrame);
         if (call.callGuest(8, kSearchFrame, 0x13fbf8)) // CFrame::SearchFrame
             return;

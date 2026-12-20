@@ -4229,9 +4229,9 @@ namespace dc::game
         r[4].ud[0] = sx(DC_FIELD(ObjectHandle, mapParts, call.ram, r[4].uw[0]));
         if (r[4].ud[0] != 0)
         {
-            f[12] = word(call, r[18].uw[0]);
-            f[13] = word(call, r[18].uw[0] + 0x4);
-            f[14] = word(call, r[18].uw[0] + 0x8);
+            f[12] = DC_FIELD(FVector, x, call.ram, r[18].uw[0]);
+            f[13] = DC_FIELD(FVector, y, call.ram, r[18].uw[0]);
+            f[14] = DC_FIELD(FVector, z, call.ram, r[18].uw[0]);
             r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]) + 0x30));
             if (call.callGuest(8, r[25].uw[0], 0x18aae8))
                 return;
@@ -4242,9 +4242,9 @@ namespace dc::game
             r[4].ud[0] = sx(DC_FIELD(ObjectHandle, character, call.ram, r[19].uw[0]));
             if (r[4].ud[0] != 0)
             {
-                f[12] = word(call, r[18].uw[0]);
-                f[13] = word(call, r[18].uw[0] + 0x4);
-                f[14] = word(call, r[18].uw[0] + 0x8);
+                f[12] = DC_FIELD(FVector, x, call.ram, r[18].uw[0]);
+                f[13] = DC_FIELD(FVector, y, call.ram, r[18].uw[0]);
+                f[14] = DC_FIELD(FVector, z, call.ram, r[18].uw[0]);
                 r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x30));
                 if (call.callGuest(8, r[25].uw[0], 0x18ab18))
                     return;
@@ -4266,9 +4266,9 @@ namespace dc::game
                         return;
                 L18ab50:
                     r[4].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, r[17].uw[0]));
-                    f[12] = word(call, r[18].uw[0]);
-                    f[13] = word(call, r[18].uw[0] + 0x4);
-                    f[14] = word(call, r[18].uw[0] + 0x8);
+                    f[12] = DC_FIELD(FVector, x, call.ram, r[18].uw[0]);
+                    f[13] = DC_FIELD(FVector, y, call.ram, r[18].uw[0]);
+                    f[14] = DC_FIELD(FVector, z, call.ram, r[18].uw[0]);
                     if (call.callGuest(8, 0x128dc0, 0x18ab68)) // CFrame::SetRotation
                         return;
                 }

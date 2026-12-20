@@ -400,9 +400,9 @@ namespace dc::game
                 r[3].ud[0] = sx(DC_ELEMENT(ObjectHandle, frames, call.ram, ((r[6].uw[0] << 2) + r[4].uw[0]) + 0x8));
                 if (r[3].ud[0] != 0)
                 {
-                    word(call, r[5].uw[0]) = word(call, r[3].uw[0] + 0x210);
-                    word(call, r[5].uw[0] + 0x4) = word(call, r[3].uw[0] + 0x214);
-                    f[0] = word(call, r[3].uw[0] + 0x218);
+                    word(call, r[5].uw[0]) = DC_FIELD(CFrame, scaleX, call.ram, r[3].uw[0]);
+                    word(call, r[5].uw[0] + 0x4) = DC_FIELD(CFrame, scaleY, call.ram, r[3].uw[0]);
+                    f[0] = DC_FIELD(CFrame, scaleZ, call.ram, r[3].uw[0]);
                     word(call, r[5].uw[0] + 0x8) = f[0];
                     goto L18adb8;
                 }

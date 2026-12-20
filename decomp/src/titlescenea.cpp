@@ -1593,7 +1593,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e20000;
             r[2].ud[0] = 0x1e1f6b0;
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x94));
+            r[25].ud[0] = sx(word(call, DC_MEMBER(CMapObject, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x94));
             if (call.callGuest(8, r[25].uw[0], 0x1dcdb3c))
                 return;
         L1dcdb3c:
@@ -3087,10 +3087,10 @@ namespace dc::game
         L1dcd800:
             r[2].ud[0] = 0x1e20000;
             r[2].ud[0] = sx(0x1e1f798u + r[19].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_MEMBER(CMapObject, index, call.ram, r[2].uw[0]) = 0;
             r[2].ud[0] = 0x1e20000;
             r[2].ud[0] = sx(0x1e1f794u + r[19].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_MEMBER(CMapObject, category, call.ram, r[2].uw[0]) = 0;
             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
             f[2] = word(call, r[2].uw[0] + 0x15c);
             f[1] = word(call, r[2].uw[0] + 0x158);

@@ -8404,10 +8404,10 @@ namespace dc::game
         r[22] = r[6];
         r[21] = r[7];
         r[20] = r[8];
-        word(call, call.sp() + 0xe0) = 0;
-        word(call, call.sp() + 0xe4) = 0;
-        word(call, call.sp() + 0xe8) = 0;
-        word(call, call.sp() + 0xec) = 0;
+        DC_MEMBER(GetRectPartsFrame, empty.x, call.ram, call.sp() + 0xe0) = 0;
+        DC_MEMBER(GetRectPartsFrame, empty.y, call.ram, call.sp() + 0xe4) = 0;
+        DC_MEMBER(GetRectPartsFrame, empty.w, call.ram, call.sp() + 0xe8) = 0;
+        DC_MEMBER(GetRectPartsFrame, empty.h, call.ram, call.sp() + 0xec) = 0;
         r[3].ud[0] = sx(call.sp() + 0xe0);
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, r[5].uw[0], &r[3]);
@@ -8460,7 +8460,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x19aa20, 0x1a6518)) // CMapParts::GetWidth
                     return;
             L1a6518:
-                word(call, call.sp() + 0xac) = r[2].uw[0];
+                DC_MEMBER(GetRectPartsFrame, width, call.ram, call.sp() + 0xac) = r[2].uw[0];
                 r[4] = r[22];
                 if (call.callGuest(8, 0x19aa80, 0x1a6528)) // CMapParts::GetHeight
                     return;
@@ -8471,12 +8471,12 @@ namespace dc::game
                 if (call.callGuest(8, 0x19a850, 0x1a653c)) // CMapParts::SetRotY
                     return;
             L1a653c:
-                r[21].ud[0] = sx(r[21].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xac)) >> 1));
+                r[21].ud[0] = sx(r[21].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(GetRectPartsFrame, width, call.ram, call.sp() + 0xac)) >> 1));
                 r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
                 r[20].ud[0] = sx(r[20].uw[0] - r[2].uw[0]);
                 r[18] = {};
                 r[19] = {};
-                r[2].ud[0] = sx(word(call, call.sp() + 0xac));
+                r[2].ud[0] = sx(DC_MEMBER(GetRectPartsFrame, width, call.ram, call.sp() + 0xac));
                 r[4].ud[0] = r[2].ud[0] & 0x1;
                 if (sd(r[2].ud[0]) < 0)
                 {
@@ -8581,27 +8581,27 @@ namespace dc::game
                             {
                                 goto L1a66e4;
                             }
-                            word(call, call.sp() + 0xb0) = r[21].uw[0];
+                            DC_MEMBER(GetRectPartsFrame, offsetX, call.ram, call.sp() + 0xb0) = r[21].uw[0];
                             r[30] = r[20];
                             goto L1a66e4;
                         }
-                        word(call, call.sp() + 0xb0) = r[20].uw[0];
+                        DC_MEMBER(GetRectPartsFrame, offsetX, call.ram, call.sp() + 0xb0) = r[20].uw[0];
                         r[30].ud[0] = sx(0 - r[21].uw[0]);
                         goto L1a66e4;
                     }
                     r[3].ud[0] = sx(0 - r[21].uw[0]);
-                    word(call, call.sp() + 0xb0) = r[3].uw[0];
+                    DC_MEMBER(GetRectPartsFrame, offsetX, call.ram, call.sp() + 0xb0) = r[3].uw[0];
                     r[30].ud[0] = sx(0 - r[20].uw[0]);
                 }
                 else
                 {
                     r[3].ud[0] = sx(0 - r[20].uw[0]);
-                    word(call, call.sp() + 0xb0) = r[3].uw[0];
+                    DC_MEMBER(GetRectPartsFrame, offsetX, call.ram, call.sp() + 0xb0) = r[3].uw[0];
                     r[30] = r[21];
                 }
             L1a66e4:
                 r[4].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xd0));
-                DC_FIELD(IntRect, x, call.ram, r[23].uw[0]) = r[18].uw[0] + (r[4].uw[0] + word(call, call.sp() + 0xb0));
+                DC_FIELD(IntRect, x, call.ram, r[23].uw[0]) = r[18].uw[0] + (r[4].uw[0] + DC_MEMBER(GetRectPartsFrame, offsetX, call.ram, call.sp() + 0xb0));
                 DC_FIELD(IntRect, y, call.ram, r[23].uw[0]) = r[19].uw[0] + (DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xd8) + r[30].uw[0]);
                 r[3].ud[0] = 1;
                 DC_FIELD(IntRect, w, call.ram, r[23].uw[0]) = r[3].uw[0];

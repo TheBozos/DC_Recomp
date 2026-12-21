@@ -572,7 +572,7 @@ namespace dc::decomp
         uint16_t dialogChoice; // + 0x08: the yes/no dialog's choice (0 or 1)
         uint16_t categoryBits; // + 0x0A: the categories holding items (bit n + 1 set for category n)
         uint16_t weaponFlag; // + 0x0C: the weapon flag, mirrored in the status + 0x431C (set by InitItemMode, cleared by ItemMenuMainKey)
-        uint8_t gap00E[0x6];
+        uint16_t categoryCounts[3]; // + 0x0E: the items in each category (the board's cursor stays below its category's; TrushItem's loops run to it)
         uint32_t equipWeapon; // + 0x14: pointer to the character's equipped weapon's data (status + 0x450C + chara x 0xAA8 + slot x 248)
         uint16_t step; // + 0x18: the main key's step (0..6; ItemMenuMainKey switches on it)
         uint8_t gap01A[0x2];
@@ -606,6 +606,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMode, dialogChoice) == 0x8);
     static_assert(offsetof(ItemMenuMode, categoryBits) == 0xA);
     static_assert(offsetof(ItemMenuMode, weaponFlag) == 0xC);
+    static_assert(offsetof(ItemMenuMode, categoryCounts) == 0xE);
     static_assert(offsetof(ItemMenuMode, equipWeapon) == 0x14);
     static_assert(offsetof(ItemMenuMode, step) == 0x18);
     static_assert(offsetof(ItemMenuMode, stepFrames) == 0x1C);
@@ -14781,6 +14782,42 @@ namespace dc::decomp
     static_assert(offsetof(CheckHitsFrame, direction) == 0x110);
     static_assert(offsetof(CheckHitsFrame, swap) == 0x120);
     // </view CheckHitsFrame>
+
+    // <view WeaponMenuDrawFrame>
+    // WeaponMenuDraw()'s stack frame: the cursor's rectangle (picked from the table below by the screen, or set by the step), the screens' list positions (x, y pairs from the table at 0x293370, the rest by the board's cursor and choices), and the cursor's rectangles by screen (from the table at 0x2933A0, the rest by the list's place).
+    struct WeaponMenuDrawFrame
+    {
+        uint8_t gap000[0xB0];
+        IntRect cursor; // + 0xB0: the cursor's rectangle (x, y, w, h; drawn at the end)
+        uint16_t screenXY[24]; // + 0xC0: each screen's list position: x then y (int16), two a screen
+        IntRect cursorRects[12]; // + 0xF0: the cursor's rectangle for each screen (its x and y)
+    };
+    static_assert(sizeof(WeaponMenuDrawFrame) == 0x1B0);
+    static_assert(offsetof(WeaponMenuDrawFrame, cursor) == 0xB0);
+    static_assert(offsetof(WeaponMenuDrawFrame, screenXY) == 0xC0);
+    static_assert(offsetof(WeaponMenuDrawFrame, cursorRects) == 0xF0);
+    // </view WeaponMenuDrawFrame>
+
+    // <view GetRectPartsFrame>
+    // CEditGround::GetRectParts(CRect<i> *, CMapParts *, int, int)'s stack frame: the part's width in cells, the x offset turned by the part's rotation, the part's place (CMapParts::GetPosition), its grid cell (CEditArea::GetPos), and the empty rectangle the answer starts as.
+    struct GetRectPartsFrame
+    {
+        uint8_t gap000[0xAC];
+        uint32_t width; // + 0xAC: the part's width in cells (CMapParts::GetWidth)
+        uint32_t offsetX; // + 0xB0: the rectangle's x offset for the part's rotation (the given x or y, negated by the turn)
+        uint8_t gap0B4[0xC];
+        FVector position; // + 0xC0: the part's place (CMapParts::GetPosition's float *)
+        IntVector cell; // + 0xD0: the part's grid cell (CEditArea::GetPos's CVector3<i> *)
+        uint8_t gap0DC[0x4];
+        IntRect empty; // + 0xE0: an empty rectangle, copied to the answer first
+    };
+    static_assert(sizeof(GetRectPartsFrame) == 0xF0);
+    static_assert(offsetof(GetRectPartsFrame, width) == 0xAC);
+    static_assert(offsetof(GetRectPartsFrame, offsetX) == 0xB0);
+    static_assert(offsetof(GetRectPartsFrame, position) == 0xC0);
+    static_assert(offsetof(GetRectPartsFrame, cell) == 0xD0);
+    static_assert(offsetof(GetRectPartsFrame, empty) == 0xE0);
+    // </view GetRectPartsFrame>
 
     // </views>
 }

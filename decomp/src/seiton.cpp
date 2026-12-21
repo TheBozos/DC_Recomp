@@ -168,10 +168,10 @@ namespace dc::game
                     case Kind::item:
                         r[2].ud[0] = sx(r[s.outer].uw[0] << 1);
                         r[2].ud[0] = sx(r[2].uw[0] + r[s.base].uw[0]);
-                        r[4].ud[0] = sh(half(call, r[2].uw[0] + 0xe));
+                        r[4].ud[0] = sh(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe));
                         r[2].ud[0] = sx(r[s.inner].uw[0] << 1);
                         r[2].ud[0] = sx(r[2].uw[0] + r[s.base].uw[0]);
-                        r[5].ud[0] = sh(half(call, r[2].uw[0] + 0xe));
+                        r[5].ud[0] = sh(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe));
                         break;
                     case Kind::attach:
                         r[2].ud[0] = sx(r[s.outer].uw[0] << 5);

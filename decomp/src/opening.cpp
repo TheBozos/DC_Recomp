@@ -23595,17 +23595,17 @@ namespace dc::game
         r[3].ud[0] = 1;
         if (r[2].ud[0] == r[3].ud[0])
         {
-            word(call, call.sp() + 0x100) = word(call, call.sp() + 0xd0);
-            word(call, call.sp() + 0x104) = word(call, call.sp() + 0xc4);
+            DC_MEMBER(SeireiKingDraw2Frame, cornerB.x, call.ram, call.sp() + 0x100) = DC_MEMBER(SeireiKingDraw2Frame, spriteMax.x, call.ram, call.sp() + 0xd0);
+            DC_MEMBER(SeireiKingDraw2Frame, cornerB.y, call.ram, call.sp() + 0x104) = DC_MEMBER(SeireiKingDraw2Frame, spriteMin.y, call.ram, call.sp() + 0xc4);
             r[22].ud[0] = sx(call.sp() + 0xc8);
             r[20].ud[0] = sx(call.sp() + 0x108);
-            word(call, r[20].uw[0]) = word(call, r[22].uw[0]);
+            DC_MEMBER(SeireiKingDraw2Frame, cornerB.z, call.ram, r[20].uw[0]) = DC_MEMBER(SeireiKingDraw2Frame, spriteMin.z, call.ram, r[22].uw[0]);
             word(call, call.sp() + 0x10c) = word(call, call.sp() + 0xcc);
-            word(call, call.sp() + 0x110) = word(call, call.sp() + 0xc0);
-            word(call, call.sp() + 0x114) = word(call, call.sp() + 0xd4);
+            DC_MEMBER(SeireiKingDraw2Frame, cornerC.x, call.ram, call.sp() + 0x110) = DC_MEMBER(SeireiKingDraw2Frame, spriteMin.x, call.ram, call.sp() + 0xc0);
+            DC_MEMBER(SeireiKingDraw2Frame, cornerC.y, call.ram, call.sp() + 0x114) = DC_MEMBER(SeireiKingDraw2Frame, spriteMax.y, call.ram, call.sp() + 0xd4);
             r[30].ud[0] = sx(call.sp() + 0xd8);
             r[23].ud[0] = sx(call.sp() + 0x118);
-            word(call, r[23].uw[0]) = word(call, r[30].uw[0]);
+            DC_MEMBER(SeireiKingDraw2Frame, cornerC.z, call.ram, r[23].uw[0]) = DC_MEMBER(SeireiKingDraw2Frame, spriteMax.z, call.ram, r[30].uw[0]);
             word(call, call.sp() + 0x11c) = word(call, call.sp() + 0xdc);
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0));
             DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[18].uw[0]), DC_MEMBER(FVector, y, call.ram, r[16].uw[0]));
@@ -23625,11 +23625,11 @@ namespace dc::game
             r[3].ud[0] = 1;
             if (r[2].ud[0] == r[3].ud[0])
             {
-                r[2].ud[0] = sx(word(call, call.sp() + 0xe8));
-                word(call, r[30].uw[0]) = r[2].uw[0];
-                word(call, r[23].uw[0]) = r[2].uw[0];
-                word(call, r[22].uw[0]) = r[2].uw[0];
-                word(call, r[20].uw[0]) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_MEMBER(SeireiKingDraw2Frame, innerMin.z, call.ram, call.sp() + 0xe8));
+                DC_MEMBER(SeireiKingDraw2Frame, spriteMax.z, call.ram, r[30].uw[0]) = r[2].uw[0];
+                DC_MEMBER(SeireiKingDraw2Frame, cornerC.z, call.ram, r[23].uw[0]) = r[2].uw[0];
+                DC_MEMBER(SeireiKingDraw2Frame, spriteMin.z, call.ram, r[22].uw[0]) = r[2].uw[0];
+                DC_MEMBER(SeireiKingDraw2Frame, cornerB.z, call.ram, r[20].uw[0]) = r[2].uw[0];
             }
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0;
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = 0;

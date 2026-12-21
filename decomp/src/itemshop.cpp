@@ -1061,7 +1061,7 @@ namespace dc::game
                             r[3].ud[0] = sx(world().shopParty + 0x4360);
                             r[1].ud[0] = 0x1d90000;
                             r[2].ud[0] = sx((shopMenu(call.ram).cursor << 1) + r[3].uw[0]);
-                            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xe)));
+                            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe)));
                             goto L1f0e14;
                         }
                         r[3].ud[0] = sx((world().shopParty + 0x504) + 0x7ff8);
@@ -4548,7 +4548,7 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = sx((r[10].uw[0] << 1) + r[6].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xe)));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe)));
                 r[5] = {};
                 if (call.callGuest(8, 0x1eb2d0, 0x1eb410)) // CalItemMoney
                     return;

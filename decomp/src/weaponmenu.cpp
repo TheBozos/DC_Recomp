@@ -3315,23 +3315,23 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(wepMenu(call.ram).boardCursor)));
         r[6].ud[0] = static_cast<uint64_t>(sd(sx(((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 1) << 48) >> 48);
-        half(call, call.sp() + 0xc6) = static_cast<uint16_t>(r[17].uw[0] + r[6].uw[0]);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[3], call.ram, call.sp() + 0xc6) = static_cast<uint16_t>(r[17].uw[0] + r[6].uw[0]);
         r[1].ud[0] = 0x1da0000;
         r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).elemChoice));
-        half(call, call.sp() + 0xca) = static_cast<uint16_t>((((r[5].uw[0] << 1) + r[5].uw[0]) << 3) + 0x86);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[5], call.ram, call.sp() + 0xca) = static_cast<uint16_t>((((r[5].uw[0] << 1) + r[5].uw[0]) << 3) + 0x86);
         r[7].ud[0] = sx(r[6].uw[0] + 0xdc);
-        half(call, call.sp() + 0xce) = static_cast<uint16_t>(r[7].uw[0]);
-        half(call, call.sp() + 0xd2) = static_cast<uint16_t>(r[6].uw[0] + 0xf2);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[7], call.ram, call.sp() + 0xce) = static_cast<uint16_t>(r[7].uw[0]);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[9], call.ram, call.sp() + 0xd2) = static_cast<uint16_t>(r[6].uw[0] + 0xf2);
         r[6].ud[0] = sx(r[3].uw[0] << 3);
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(commonMenuMes1(call.ram).cellH)));
         r[4].ud[0] = sx(r[4].uw[0] + (((((r[6].uw[0] + r[3].uw[0]) << 1) + r[3].uw[0]) << 1) + 0xba));
-        half(call, call.sp() + 0xd6) = static_cast<uint16_t>(r[4].uw[0]);
-        half(call, call.sp() + 0xda) = static_cast<uint16_t>(r[7].uw[0]);
-        half(call, call.sp() + 0xde) = static_cast<uint16_t>(r[4].uw[0]);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[11], call.ram, call.sp() + 0xd6) = static_cast<uint16_t>(r[4].uw[0]);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[13], call.ram, call.sp() + 0xda) = static_cast<uint16_t>(r[7].uw[0]);
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[15], call.ram, call.sp() + 0xde) = static_cast<uint16_t>(r[4].uw[0]);
         r[4].ud[0] = sx(0x90u - (((r[2].uw[0] << 3) + r[2].uw[0]) << 1));
         r[3].ud[0] = sx(r[6].uw[0] - r[3].uw[0]);
-        half(call, call.sp() + 0xe4) = static_cast<uint16_t>(r[4].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 1));
+        DC_MEMBER(WeaponMenuDrawFrame, screenXY[18], call.ram, call.sp() + 0xe4) = static_cast<uint16_t>(r[4].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 1));
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
@@ -3373,40 +3373,40 @@ namespace dc::game
             if (call.checkpoint(32, 0x2016c4))
                 return;
         }
-        word(call, call.sp() + 0x100) = r[19].uw[0] + 0x19;
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[1].x, call.ram, call.sp() + 0x100) = r[19].uw[0] + 0x19;
         r[6].ud[0] = sx(r[5].uw[0] - 0x6);
-        word(call, call.sp() + 0x104) = r[6].uw[0];
-        word(call, call.sp() + 0x110) = r[19].uw[0] + 0x1a;
-        word(call, call.sp() + 0x114) = r[6].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[1].y, call.ram, call.sp() + 0x104) = r[6].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[2].x, call.ram, call.sp() + 0x110) = r[19].uw[0] + 0x1a;
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[2].y, call.ram, call.sp() + 0x114) = r[6].uw[0];
         r[3].ud[0] = sx(r[19].uw[0] + 0x18);
-        word(call, call.sp() + 0x120) = r[3].uw[0];
-        word(call, call.sp() + 0x124) = r[6].uw[0];
-        word(call, call.sp() + 0x130) = r[3].uw[0];
-        word(call, call.sp() + 0x134) = r[6].uw[0];
-        word(call, call.sp() + 0x140) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[3].x, call.ram, call.sp() + 0x120) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[3].y, call.ram, call.sp() + 0x124) = r[6].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[4].x, call.ram, call.sp() + 0x130) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[4].y, call.ram, call.sp() + 0x134) = r[6].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[5].x, call.ram, call.sp() + 0x140) = r[3].uw[0];
         r[4].ud[0] = sx(r[5].uw[0] - 0x8);
-        word(call, call.sp() + 0x144) = r[4].uw[0];
-        word(call, call.sp() + 0x150) = r[3].uw[0];
-        word(call, call.sp() + 0x154) = r[6].uw[0];
-        word(call, call.sp() + 0x160) = r[3].uw[0];
-        word(call, call.sp() + 0x164) = r[4].uw[0];
-        word(call, call.sp() + 0x170) = r[19].uw[0] + 0x12;
-        word(call, call.sp() + 0x174) = r[5].uw[0] - 0x18;
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[5].y, call.ram, call.sp() + 0x144) = r[4].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[6].x, call.ram, call.sp() + 0x150) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[6].y, call.ram, call.sp() + 0x154) = r[6].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[7].x, call.ram, call.sp() + 0x160) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[7].y, call.ram, call.sp() + 0x164) = r[4].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[8].x, call.ram, call.sp() + 0x170) = r[19].uw[0] + 0x12;
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[8].y, call.ram, call.sp() + 0x174) = r[5].uw[0] - 0x18;
         r[3].ud[0] = sx(r[19].uw[0] + 0xc);
-        word(call, call.sp() + 0x180) = r[3].uw[0];
-        word(call, call.sp() + 0x184) = r[4].uw[0];
-        word(call, call.sp() + 0x190) = r[3].uw[0];
-        word(call, call.sp() + 0x194) = r[4].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[9].x, call.ram, call.sp() + 0x180) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[9].y, call.ram, call.sp() + 0x184) = r[4].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[10].x, call.ram, call.sp() + 0x190) = r[3].uw[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursorRects[10].y, call.ram, call.sp() + 0x194) = r[4].uw[0];
         r[3].ud[0] = sx(((r[2].uw[0] << 4) + call.sp()) + 0xf0);
         r[2].ud[0] = sx(call.sp() + 0xb0);
         f[3] = word(call, r[3].uw[0]);
         f[2] = word(call, r[3].uw[0] + 0x4);
         f[1] = word(call, r[3].uw[0] + 0x8);
         f[0] = word(call, r[3].uw[0] + 0xc);
-        word(call, r[2].uw[0]) = f[3];
-        word(call, r[2].uw[0] + 0x4) = f[2];
-        word(call, r[2].uw[0] + 0x8) = f[1];
-        word(call, r[2].uw[0] + 0xc) = f[0];
+        DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, r[2].uw[0]) = f[3];
+        DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, r[2].uw[0] + 0x4) = f[2];
+        DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, r[2].uw[0] + 0x8) = f[1];
+        DC_MEMBER(WeaponMenuDrawFrame, cursor.h, call.ram, r[2].uw[0] + 0xc) = f[0];
         if (call.callGuest(8, 0x1f3f00, 0x201790)) // GetNowSelectWeapon
             return;
     L201790:
@@ -3418,14 +3418,14 @@ namespace dc::game
             {
                 r[4].ud[0] = sx(call.sp() + 0x1a0);
                 r[3].ud[0] = sx(call.sp() + 0xb0);
-                f[3] = word(call, r[4].uw[0]);
-                f[2] = word(call, r[4].uw[0] + 0x4);
-                f[1] = word(call, r[4].uw[0] + 0x8);
-                f[0] = word(call, r[4].uw[0] + 0xc);
-                word(call, r[3].uw[0]) = f[3];
-                word(call, r[3].uw[0] + 0x4) = f[2];
-                word(call, r[3].uw[0] + 0x8) = f[1];
-                word(call, r[3].uw[0] + 0xc) = f[0];
+                f[3] = DC_MEMBER(WeaponMenuDrawFrame, cursorRects[11].x, call.ram, r[4].uw[0]);
+                f[2] = DC_MEMBER(WeaponMenuDrawFrame, cursorRects[11].y, call.ram, r[4].uw[0] + 0x4);
+                f[1] = DC_MEMBER(WeaponMenuDrawFrame, cursorRects[11].w, call.ram, r[4].uw[0] + 0x8);
+                f[0] = DC_MEMBER(WeaponMenuDrawFrame, cursorRects[11].h, call.ram, r[4].uw[0] + 0xc);
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, r[3].uw[0]) = f[3];
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, r[3].uw[0] + 0x4) = f[2];
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, r[3].uw[0] + 0x8) = f[1];
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.h, call.ram, r[3].uw[0] + 0xc) = f[0];
             }
         }
         r[1].ud[0] = 0x1da0000;
@@ -3433,11 +3433,11 @@ namespace dc::game
         r[3].ud[0] = 0xc;
         if (r[4].ud[0] == r[3].ud[0])
         {
-            word(call, call.sp() + 0xb0) = r[19].uw[0] + 0x19;
-            word(call, call.sp() + 0xb4) = r[5].uw[0] - 0x4;
-            word(call, call.sp() + 0xb8) = 0x60;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, call.sp() + 0xb0) = r[19].uw[0] + 0x19;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, call.sp() + 0xb4) = r[5].uw[0] - 0x4;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8) = 0x60;
             r[3].ud[0] = 0x18;
-            word(call, call.sp() + 0xbc) = r[3].uw[0];
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.h, call.ram, call.sp() + 0xbc) = r[3].uw[0];
         }
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
@@ -3494,7 +3494,7 @@ namespace dc::game
                 }
                 r[5].ud[0] = sx((r[17].uw[0] + 0x4e) + r[18].uw[0]);
                 r[3].ud[0] = sx(r[5].uw[0] - 0x6);
-                word(call, call.sp() + 0xb4) = r[3].uw[0];
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, call.sp() + 0xb4) = r[3].uw[0];
                 goto L201ac4;
             }
             r[1].ud[0] = 0x1da0000;
@@ -3532,11 +3532,11 @@ namespace dc::game
                 r[5].ud[0] = 0x110;
             }
         L201980:
-            word(call, call.sp() + 0xb0) = r[19].uw[0] + 0xc;
-            word(call, call.sp() + 0xb4) = r[5].uw[0] - 0x8;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, call.sp() + 0xb0) = r[19].uw[0] + 0xc;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, call.sp() + 0xb4) = r[5].uw[0] - 0x8;
             r[3].ud[0] = 0x26;
-            word(call, call.sp() + 0xbc) = r[3].uw[0];
-            word(call, call.sp() + 0xb8) = r[3].uw[0];
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.h, call.ram, call.sp() + 0xbc) = r[3].uw[0];
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
         }
         else
         {
@@ -3560,19 +3560,19 @@ namespace dc::game
                         r[19].ud[0] = 0x24;
                         r[5].ud[0] = sx((((r[6].uw[0] << 2) + r[6].uw[0]) << 2) + 0x114);
                         r[3].ud[0] = 0xca;
-                        word(call, call.sp() + 0xb8) = r[3].uw[0];
+                        DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
                         goto L201aac;
                     }
                     r[19].ud[0] = 0x2a;
                     r[5].ud[0] = sx(((r[6].uw[0] - 0x2) << 4) + 0x148);
                     r[3].ud[0] = 0xc4;
-                    word(call, call.sp() + 0xb8) = r[3].uw[0];
+                    DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
                     goto L201aac;
                 }
                 r[19].ud[0] = 0x2a;
                 r[5].ud[0] = sx((((r[6].uw[0] << 1) + r[6].uw[0]) << 3) + 0x112);
                 r[3].ud[0] = 0xc4;
-                word(call, call.sp() + 0xb8) = r[3].uw[0];
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
             }
             else
             {
@@ -3589,13 +3589,13 @@ namespace dc::game
                 r[4].ud[0] = call.ctx->hi;
                 r[5].ud[0] = sx((((r[4].uw[0] << 1) + r[4].uw[0]) << 3) + 0x112);
                 r[3].ud[0] = 0x66;
-                word(call, call.sp() + 0xb8) = r[3].uw[0];
+                DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
             }
         L201aac:
-            word(call, call.sp() + 0xb0) = r[19].uw[0] + 0x1c;
-            word(call, call.sp() + 0xb4) = r[5].uw[0] - 0x6;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, call.sp() + 0xb0) = r[19].uw[0] + 0x1c;
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, call.sp() + 0xb4) = r[5].uw[0] - 0x6;
             r[3].ud[0] = 0x18;
-            word(call, call.sp() + 0xbc) = r[3].uw[0];
+            DC_MEMBER(WeaponMenuDrawFrame, cursor.h, call.ram, call.sp() + 0xbc) = r[3].uw[0];
         }
     L201ac4:
         r[7].ud[0] = sx((world().menuUserStatus + 0x504) + 0x7ff8);
@@ -3767,11 +3767,11 @@ namespace dc::game
                 return;
         }
     L201d78:
-        f[12] = bozo::ps2f::fromInt(word(call, call.sp() + 0xb0));
-        f[0] = word(call, call.sp() + 0xb4);
+        f[12] = bozo::ps2f::fromInt(DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, call.sp() + 0xb0));
+        f[0] = DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, call.sp() + 0xb4);
         f[13] = bozo::ps2f::fromInt(f[0]);
-        r[4].ud[0] = sx(word(call, call.sp() + 0xb8));
-        r[5].ud[0] = sx(word(call, call.sp() + 0xbc));
+        r[4].ud[0] = sx(DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, call.sp() + 0xb8));
+        r[5].ud[0] = sx(DC_MEMBER(WeaponMenuDrawFrame, cursor.h, call.ram, call.sp() + 0xbc));
         r[6] = r[16];
         r[7].ud[0] = sx(world().stayTexture);
         r[8].ud[0] = 0x80;

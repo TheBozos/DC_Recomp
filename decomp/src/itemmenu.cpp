@@ -2101,7 +2101,7 @@ namespace dc::game
                                                         r[6].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
                                                         r[2].ud[0] = 0x1da0000;
                                                         r[2].ud[0] = sx(0x1d9ebfeu + (r[6].uw[0] << 1));
-                                                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                                                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuMode, categoryCounts, call.ram, r[2].uw[0])));
                                                         r[3].ud[0] = sx(1u << ((r[6].uw[0] + 0x1) & 31));
                                                         r[1].ud[0] = 0x1da0000;
                                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).categoryBits));
@@ -3950,7 +3950,7 @@ namespace dc::game
                                                                 r[3].ud[0] = sx(world().menuItems);
                                                                 r[1].ud[0] = 0x1da0000;
                                                                 r[2].ud[0] = sx((itemMenuMode(call.ram).boardCursor << 1) + r[3].uw[0]);
-                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xdc)));
+                                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[2].uw[0] + 0xdc)));
                                                                 DC_MEMBER(ItemMenuMainKeyFrame, boardSlotValue, call.ram, call.sp() + 0x110) = r[2].uw[0];
                                                                 r[22] = {};
                                                                 r[20].ud[0] = sx(0xffffffff);
@@ -4280,7 +4280,7 @@ namespace dc::game
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[4].uw[0])));
                         r[1].ud[0] = 0x1da0000;
                         r[2].ud[0] = sx(((r[3].uw[0] + itemMenuMode(call.ram).boardCursor) << 1) + r[4].uw[0]);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xe)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe)));
                         r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
                         if (r[2].ud[0] != 0)
                             goto L2057ec;
@@ -7621,7 +7621,7 @@ namespace dc::game
             r[1].ud[0] = 0x1da0000;
             r[2].ud[0] = 0x1da0000;
             r[2].ud[0] = sx(0x1d9ebfeu + (itemMenuMode(call.ram).itemCategory << 1));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuMode, categoryCounts, call.ram, r[2].uw[0])));
             r[1].ud[0] = 0x1da0000;
             r[2].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
@@ -7815,7 +7815,7 @@ namespace dc::game
                             r[3].ud[0] = sx(itemMenuMode(call.ram).itemCategory << 1);
                             r[2].ud[0] = 0x1da0000;
                             r[2].ud[0] = sx(0x1d9ebfeu + r[3].uw[0]);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuMode, categoryCounts, call.ram, r[2].uw[0])));
                             r[2].ud[0] = sx(r[2].uw[0] - 0x1);
                             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                             if (r[1].ud[0] != 0)

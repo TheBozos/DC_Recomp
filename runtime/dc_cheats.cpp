@@ -396,7 +396,9 @@ namespace dc::cheats
             const uint32_t table=read<uint32_t>(r,(character+0xA0)&0x1FFFFFFu)&0x1FFFFFFu;
             const uint32_t getPosition=table?read<uint32_t>(r,(table+0xA0)&0x1FFFFFFu):0u;
             RecompiledFunction locate=rt->functions.override(getPosition);if(!locate)locate=rt->functions.generated(getPosition);
-            if(!locate || !callGameDone(locate,r,c,rt,{character,scratch}))return;
+            // Entered at its own address: the context copied here is at DrawMapSymbol's return, and a decompiled
+            // routine bound there would take that pc for a resume of its own (decomp/README.md).
+            if(!locate || !callGameDone(locate,r,c,rt,{character,scratch},nullptr,getPosition))return;
             const float scale=read<float>(r,(gp-0x7F80u)&0x1FFFFFFu),x=read<float>(r,scratch),z=read<float>(r,scratch+8);
             if(!std::isfinite(x) || !std::isfinite(z) || !std::isfinite(scale))return;
             // A solid gold square, 10 x 10 around the holder's 8 x 8 icon position, blinking: drawn by the port's native

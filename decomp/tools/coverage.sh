@@ -8,6 +8,7 @@
 # reference cards ("-": newgame.boot). One line a scenario: the masked RAM hashes side by side (same or DIFF), the frame
 # ends whose EE clock differs (their count, the first), and how each run ended.
 #   decomp/tools/coverage.sh <dc-headless.exe> <tag> [frames (58200)] [jobs (8)] [scenario...]
+# DC_COVERAGE_ARGS="--language fr" runs every scenario with those dc-headless arguments too.
 # DC_COVERAGE_NONE=<tag>: the none side taken from that earlier suite's runs (their lines and logs) instead of run again:
 # none mode runs none of decomp/src, so its runs only change with the engine or the generated code (run the whole suite
 # again after a bump). The runs start longest first (by that tag's logs) and a run starts as soon as one ends.
@@ -28,6 +29,8 @@ for s in "${names[@]}"; do
     DC_REF_KEEP_CARDS=1 DC_DECOMP=none DC_REF_PAD=$here/coverage/$src.pad bash "$here/ref.sh" "$exe" \
         "$tag-cards-$src" 56000 --cheat-script "$here/coverage/$src.cheat" > /dev/null
 done
+# DC_COVERAGE_ARGS: more dc-headless arguments for every scenario run ("--language fr": a boot scenario in French).
+extra=(${DC_COVERAGE_ARGS:-})
 base=${DC_COVERAGE_NONE:-}
 modes=(none on); [ -n "$base" ] && modes=(on)
 # Longest first: the earlier suite's run times (its log's last write less its creation), so the long runs don't end last.
@@ -44,7 +47,7 @@ for s in "${names[@]}"; do
             read -r src boot < "$here/coverage/$s.boot"
             cards=$O/$tag-cards-$src-cards; [ "$src" = - ] && cards=$R/re/map/cards
             (DC_DECOMP=$v DC_REF_BOOT=1 DC_REF_CARDS=$cards bash "$here/ref.sh" "$exe" \
-                "$tag-$v-$s" "$boot" --pad-script "$here/coverage/$s.pad" > "$O/$tag-$v-$s.line") &
+                "$tag-$v-$s" "$boot" --pad-script "$here/coverage/$s.pad" "${extra[@]}" > "$O/$tag-$v-$s.line") &
         else
             pad=$here/coverage/$s.pad; [ -f "$pad" ] || pad=$here/coverage/wander.pad
             n_frames=$frames; [ -f "$here/coverage/$s.frames" ] && read -r n_frames < "$here/coverage/$s.frames"
@@ -52,7 +55,7 @@ for s in "${names[@]}"; do
             # the game never calls (libkern: ExecPS2, Exit, the cache's diagnostics).
             (if [ -f "$here/coverage/$s.stub" ]; then export DC_DECOMP_STUB_SYSCALLS=1; fi
              DC_DECOMP=$v DC_REF_PAD=$pad bash "$here/ref.sh" "$exe" "$tag-$v-$s" "$n_frames" \
-                --cheat-script "$here/coverage/$s.cheat" > "$O/$tag-$v-$s.line") &
+                --cheat-script "$here/coverage/$s.cheat" "${extra[@]}" > "$O/$tag-$v-$s.line") &
         fi
     done
 done

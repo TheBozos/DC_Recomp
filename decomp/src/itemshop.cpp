@@ -6916,7 +6916,7 @@ namespace dc::game
                                             if (call.callGuest(8, 0x231e20, 0x1ef1dc)) // WhatIsKindofItem
                                                 return;
                                         L1ef1dc:
-                                            word(call, call.sp() + 0x394) = r[2].uw[0];
+                                            DC_MEMBER(ItemShopKey2Frame, buyKind, call.ram, call.sp() + 0x394) = r[2].uw[0];
                                             r[4] = r[16];
                                             r[5].ud[0] = sx(call.sp() + 0x394);
                                             if (call.callGuest(8, 0x2315c0, 0x1ef1f0)) // GetBoardSpace
@@ -6926,7 +6926,7 @@ namespace dc::game
                                             r[1].ud[0] = 0x1d90000;
                                             r[3].ud[0] = sx(shopMenu(call.ram).bagFirstRow);
                                             r[20].ud[0] = sx(r[18].uw[0] - ((r[3].uw[0] << 2) + r[3].uw[0]));
-                                            r[3].ud[0] = sx(word(call, call.sp() + 0x394));
+                                            r[3].ud[0] = sx(DC_MEMBER(ItemShopKey2Frame, buyKind, call.ram, call.sp() + 0x394));
                                             r[2].ud[0] = 2;
                                             if (r[3].ud[0] != r[2].ud[0])
                                             {
@@ -6942,7 +6942,7 @@ namespace dc::game
                                                     r[3].ud[0] = sx(shopMenu(call.ram).cursor);
                                                     r[2].ud[0] = sx((((r[3].uw[0] << 6) - r[3].uw[0]) << 2) + r[4].uw[0]);
                                                     r[2].ud[0] = sx(DC_FIELD(ShopGood, count, call.ram, r[2].uw[0]));
-                                                    word(call, call.sp() + 0xa0) = r[2].uw[0];
+                                                    DC_MEMBER(ItemShopKey2Frame, iconData[0], call.ram, call.sp() + 0xa0) = r[2].uw[0];
                                                     r[19].ud[0] = sx(w.shopItemFlags);
                                                     goto L1ef2d8;
                                                 }
@@ -6974,7 +6974,7 @@ namespace dc::game
                                             }
                                         L1ef2d8:
                                             r[1].ud[0] = 0x1d90000;
-                                            shopMenu(call.ram).bagTab = word(call, call.sp() + 0x394);
+                                            shopMenu(call.ram).bagTab = DC_MEMBER(ItemShopKey2Frame, buyKind, call.ram, call.sp() + 0x394);
                                             r[1].ud[0] = 0x1d90000;
                                             r[4].ud[0] = sx(shopMenu(call.ram).cursor);
                                             r[2].ud[0] = 5;
@@ -7164,7 +7164,7 @@ namespace dc::game
                                                     r[7].ud[0] = sx(w.shopParty);
                                                     r[5].ud[0] = sx(r[7].uw[0] + 0x4360);
                                                     r[6].ud[0] = sx((r[7].uw[0] + 0x504) + 0x7ff8);
-                                                    r[4].ud[0] = sx(word(call, call.sp() + 0x398));
+                                                    r[4].ud[0] = sx(DC_MEMBER(ItemShopKey2Frame, sellKind, call.ram, call.sp() + 0x398));
                                                     r[3].ud[0] = 2;
                                                     if (r[4].ud[0] == r[3].ud[0])
                                                         goto L1ef69c;
@@ -7971,7 +7971,7 @@ namespace dc::game
                                                                                                 goto L1f0150;
                                                                                             }
                                                                                             r[2].ud[0] = sx(DC_FIELD(ShopGood, count, call.ram, r[17].uw[0]));
-                                                                                            word(call, call.sp() + 0x1a0) = r[2].uw[0];
+                                                                                            DC_MEMBER(ItemShopKey2Frame, shopData[0], call.ram, call.sp() + 0x1a0) = r[2].uw[0];
                                                                                             goto L1f0150;
                                                                                         }
                                                                                         r[4].ud[0] = sx(call.sp() + 0x1a0);
@@ -8008,7 +8008,7 @@ namespace dc::game
                                                                                             }
                                                                                             r[2].ud[0] = sx(w.shopHaveItems);
                                                                                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, count, call.ram, r[2].uw[0])));
-                                                                                            word(call, call.sp() + 0x298) = r[2].uw[0];
+                                                                                            DC_MEMBER(ItemShopKey2Frame, bagData[0], call.ram, call.sp() + 0x298) = r[2].uw[0];
                                                                                             goto L1f01d0;
                                                                                         }
                                                                                         r[4].ud[0] = sx(call.sp() + 0x298);
@@ -8037,7 +8037,7 @@ namespace dc::game
                                                                                             {
                                                                                                 goto L1f023c;
                                                                                             }
-                                                                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x1a0)));
+                                                                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(ItemShopKey2Frame, shopData[0], call.ram, call.sp() + 0x1a0))));
                                                                                             r[2].ud[0] = sx(w.shopHaveItems);
                                                                                             DC_FIELD(HaveItem, count, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                                                                                             goto L1f023c;
@@ -8068,7 +8068,7 @@ namespace dc::game
                                                                                             {
                                                                                                 goto L1f02a4;
                                                                                             }
-                                                                                            r[2].ud[0] = sx(word(call, call.sp() + 0x298));
+                                                                                            r[2].ud[0] = sx(DC_MEMBER(ItemShopKey2Frame, bagData[0], call.ram, call.sp() + 0x298));
                                                                                             DC_FIELD(ShopGood, count, call.ram, r[17].uw[0]) = r[2].uw[0];
                                                                                             goto L1f02a4;
                                                                                         }
@@ -8107,8 +8107,8 @@ namespace dc::game
                                                                                 if (call.callGuest(8, 0x231e20, 0x1f02e4)) // WhatIsKindofItem
                                                                                     return;
                                                                             L1f02e4:
-                                                                                word(call, call.sp() + 0x39c) = r[2].uw[0];
-                                                                                r[3].ud[0] = sx(word(call, call.sp() + 0x39c));
+                                                                                DC_MEMBER(ItemShopKey2Frame, swapKind, call.ram, call.sp() + 0x39c) = r[2].uw[0];
+                                                                                r[3].ud[0] = sx(DC_MEMBER(ItemShopKey2Frame, swapKind, call.ram, call.sp() + 0x39c));
                                                                                 r[2].ud[0] = 2;
                                                                                 if (r[3].ud[0] != r[2].ud[0])
                                                                                 {
@@ -8135,7 +8135,7 @@ namespace dc::game
                                                                                     return;
                                                                             L1f0344:
                                                                                 r[18] = r[2];
-                                                                                r[4].ud[0] = sx(word(call, call.sp() + 0x39c));
+                                                                                r[4].ud[0] = sx(DC_MEMBER(ItemShopKey2Frame, swapKind, call.ram, call.sp() + 0x39c));
                                                                                 if (call.callGuest(8, 0x22f760, 0x1f0354)) // PersonalRetMax
                                                                                     return;
                                                                             L1f0354:
@@ -8153,7 +8153,7 @@ namespace dc::game
                                                                             L1f037c:
                                                                                 r[17].ud[0] = sx(r[19].uw[0] + (r[18].uw[0] << 2));
                                                                                 r[19].ud[0] = sx(word(call, r[17].uw[0]));
-                                                                                r[3].ud[0] = sx(word(call, call.sp() + 0x39c));
+                                                                                r[3].ud[0] = sx(DC_MEMBER(ItemShopKey2Frame, swapKind, call.ram, call.sp() + 0x39c));
                                                                                 r[2].ud[0] = sx(w.shopHaveItems);
                                                                                 DC_FIELD(HaveItem, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
                                                                                 r[2].ud[0] = sx(w.shopHaveItems);

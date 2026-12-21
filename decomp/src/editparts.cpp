@@ -2908,7 +2908,7 @@ namespace dc::game
                             word(call, call.sp() + 0xc4) = f[0];
                             r[4] = r[20];
                             r[5].ud[0] = sx(call.sp() + 0xc0);
-                            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]) + 0x14));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]) + 0x14));
                             if (call.callGuest(8, r[25].uw[0], 0x16e3a0))
                                 return;
                         L16e3a0:
@@ -3117,7 +3117,7 @@ namespace dc::game
             for (;;)
             {
             L16e6ac:
-                r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x70));
+                r[3].ud[0] = sx(DC_ELEMENT(SetRiverPartsFrame, linked, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0x70));
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L16e6c0:
@@ -3358,7 +3358,7 @@ namespace dc::game
             for (;;)
             {
             L16e9dc:
-                r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x60));
+                r[3].ud[0] = sx(DC_ELEMENT(SetRoadPartsFrame, linked, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0x60));
                 r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L16e9f0:
@@ -3593,7 +3593,7 @@ namespace dc::game
             r[4] = r[2];
             if (r[4].ud[0] != 0)
             {
-                r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x10));
+                r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x10));
                 if (call.callGuest(8, r[25].uw[0], 0x16ed44))
                     return;
             L16ed44:
@@ -4544,7 +4544,7 @@ namespace dc::game
         L1a13e8:
             r[4] = r[19];
             r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x1a1400))
                 return;
         L1a1400:
@@ -4952,7 +4952,7 @@ namespace dc::game
                 word(call, r[17].uw[0]) = f[0];
                 r[4] = r[18];
                 r[5].ud[0] = sx(call.sp() + 0x40);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x14));
+                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x1a1aac))
                     return;
             L1a1aac:
@@ -5047,7 +5047,7 @@ namespace dc::game
             r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
             r[4].ud[0] = sx(r[2].uw[0] + 0x30);
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[2].uw[0] + 0xd0) + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[2].uw[0] + 0xd0) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x1a1c88))
                 return;
         L1a1c88:
@@ -5064,7 +5064,7 @@ namespace dc::game
                 r[2].ud[0] = sx(r[17].uw[0] + (((r[3].uw[0] << 2) - r[3].uw[0]) << 5));
                 r[4].ud[0] = sx(r[2].uw[0] + 0x30);
                 r[5].ud[0] = sx(call.sp() + 0x30);
-                r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[2].uw[0] + 0xd0) + 0x14));
+                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[2].uw[0] + 0xd0) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x1a1ce8))
                     return;
             }

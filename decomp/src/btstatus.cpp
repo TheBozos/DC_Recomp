@@ -741,7 +741,7 @@ namespace dc::game
                     r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                     r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
                     r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
+                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
                     if (call.callGuest(8, r[25].uw[0], 0x1aff70))
                         return;
                 L1aff70:

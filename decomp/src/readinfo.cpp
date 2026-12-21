@@ -282,7 +282,7 @@ namespace dc::game
         call.open(0x90, saves);
         r[17] = r[4];
         r[4].ud[0] = get(w.infoChara);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xc4));
+        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xc4));
         if (call.callGuest(8, r[25].uw[0], 0x139fd8))
             return;
     released:

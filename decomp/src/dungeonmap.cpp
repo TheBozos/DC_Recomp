@@ -169,7 +169,7 @@ namespace dc::game
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x40);
-                r[25].ud[0] = sx(word(call, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0xa0));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x1bc198))
                     return;
             }
@@ -260,7 +260,7 @@ namespace dc::game
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x30);
-                r[25].ud[0] = sx(word(call, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0x58));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0x58));
                 if (call.callGuest(8, r[25].uw[0], 0x1bc2a8))
                     return;
             }

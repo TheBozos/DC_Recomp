@@ -1354,7 +1354,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L191b48:
             r[4] = r[16];
             r[5].ud[0] = sx(0xffffffff);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
+            r[25].ud[0] = sx(DC_MEMBER(CCameraVtbl, step, call.ram, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x191b60))
                 return;
         L191b60:
@@ -1527,7 +1527,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x60);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x191e9c))
                     return;
             L191e9c:
@@ -1616,7 +1616,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(0xffffffff);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
+            r[25].ud[0] = sx(DC_MEMBER(CCameraVtbl, step, call.ram, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x191fb8))
                 return;
         L191fb8:
@@ -1658,7 +1658,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x20);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x192188))
                     return;
             L192188:
@@ -2400,13 +2400,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18cef4:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x60);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18cf0c))
                 return;
         L18cf0c:
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x70);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x34));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18cf24))
                 return;
         L18cf24:
@@ -2539,13 +2539,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d0b8:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x60);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18d0d0))
                 return;
         L18d0d0:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x70);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x34));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18d0e8))
                 return;
         L18d0e8:
@@ -2819,7 +2819,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L18d3c4:
             r[4] = r[17];
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[17].uw[0]) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x18d3d8))
                 return;
         L18d3d8:
@@ -2870,7 +2870,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (r[2].ud[0] != 0)
             {
                 r[4] = r[2];
-                r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[2].uw[0]) + 0xc4));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[2].uw[0]) + 0xc4));
                 if (call.callGuest(8, r[25].uw[0], 0x18d480))
                     return;
             }
@@ -2994,12 +2994,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d634:
             r[4] = r[16];
             r[8] = r[2];
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0xb4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xb4));
             if (call.callGuest(8, r[25].uw[0], 0x18d64c))
                 return;
         L18d64c:
             r[2].ud[0] = 0x1d50000;
-            word(call, r[16].uw[0] + 0x310) = 0x1d4a170;
+            DC_FIELD(CCharacter, motionCamera, call.ram, r[16].uw[0]) = 0x1d4a170;
             r[2].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
@@ -3007,7 +3007,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x18a3a0, 0x18d670)) // GetStackFloat
                     return;
             L18d670:
-                word(call, r[16].uw[0] + 0xc60) = f[0];
+                DC_FIELD(CCharacter, motionOverride, call.ram, r[16].uw[0]) = f[0];
             }
             r[2].ud[0] = 1;
         }
@@ -3076,7 +3076,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 r[2] = {};
                 goto L18d7b4;
             }
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xbc));
+            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[16].uw[0]));
             if (r[4].ud[0] == 0)
             {
                 r[2] = {};
@@ -3154,7 +3154,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             L18d820:
                 r[1].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(edEventInfo(call.ram).camera);
-                word(call, r[16].uw[0] + 0x310) = r[2].uw[0];
+                DC_FIELD(CCharacter, motionCamera, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
             r[2].ud[0] = 1;
         }
@@ -3244,7 +3244,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = 0x1d4a170;
-            word(call, r[2].uw[0] + 0x310) = r[3].uw[0];
+            DC_FIELD(CCharacter, motionCamera, call.ram, r[2].uw[0]) = r[3].uw[0];
             r[2].ud[0] = 1;
         }
     out:
@@ -3288,7 +3288,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18d980:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18d998))
                 return;
         L18d998:
@@ -3335,7 +3335,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18da10:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, word(call, r[16].uw[0] + 0xa0) + 0x34));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18da28))
                 return;
         L18da28:
@@ -3778,7 +3778,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[1].ud[0] = 0x1d40000;
             r[4].ud[0] = sx(edEventInfo(call.ram).player);
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x18dff4))
                 return;
         L18dff4:
@@ -3858,7 +3858,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5].ud[0] = sx(call.sp() + 0x10);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x14));
+        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x18e0d0))
             return;
     L18e0d0:
@@ -3913,7 +3913,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5].ud[0] = sx(call.sp() + 0x30);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x34));
+        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x34));
         if (call.callGuest(8, r[25].uw[0], 0x18e174))
             return;
     L18e174:
@@ -3946,7 +3946,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[1].ud[0] = 0x1d40000;
             r[4].ud[0] = sx(edEventInfo(call.ram).player);
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x58));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x18e1d4))
                 return;
         L18e1d4:
@@ -4115,7 +4115,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x18e3c0))
                 return;
         L18e3c0:
@@ -4220,7 +4220,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                     DC_MEMBER(FVector, w, call.ram, call.sp() + 0x3c) = r[2].uw[0];
                     r[4] = r[16];
                     r[5].ud[0] = sx(call.sp() + 0x30);
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
+                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x18e500))
                         return;
                 L18e500:
@@ -4235,7 +4235,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e51c:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x18e534))
                 return;
         L18e534:
@@ -4344,7 +4344,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e65c:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x34));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x34));
             if (call.callGuest(8, r[25].uw[0], 0x18e674))
                 return;
         L18e674:
@@ -4396,7 +4396,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x58));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x18e710))
                 return;
         L18e710:
@@ -4550,7 +4550,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[4] = r[2];
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[2].uw[0]) + 0x8c));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getScale, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[2].uw[0]) + 0x8c));
             if (call.callGuest(8, r[25].uw[0], 0x18e8d0))
                 return;
         L18e8d0:
@@ -4620,13 +4620,13 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             {
                 r[4] = r[19];
                 r[5].ud[0] = sx(call.sp() + 0x50);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]) + 0x14));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x18e9a0))
                     return;
             L18e9a0:
                 r[4] = r[19];
                 r[5].ud[0] = sx(call.sp() + 0x50);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]) + 0x34));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[19].uw[0]) + 0x34));
                 if (call.callGuest(8, r[25].uw[0], 0x18e9b8))
                     return;
             }
@@ -5072,7 +5072,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L190538:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[16].uw[0]) + 0x58));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[16].uw[0]) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x190550))
                 return;
         L190550:
@@ -6474,7 +6474,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d40000;
         r[4].ud[0] = sx(edEventInfo(call.ram).player);
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
+        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x1915f0))
             return;
     L1915f0:
@@ -7161,7 +7161,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[17] = r[2];
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x40);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[2].uw[0]) + 0xa0));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[2].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x1922b4))
                 return;
         L1922b4:
@@ -7169,7 +7169,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             DC_MEMBER(FVector, w, call.ram, call.sp() + 0x4c) = r[2].uw[0];
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x50);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0x58));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x1922d4))
                 return;
         L1922d4:
@@ -11031,7 +11031,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         {
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x20);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x196b78))
                 return;
         L196b78:

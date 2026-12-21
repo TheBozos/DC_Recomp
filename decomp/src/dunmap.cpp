@@ -5207,7 +5207,7 @@ namespace dc::game
                         if (r[4].ud[0] != r[3].ud[0])
                         {
                             r[4].ud[0] = sx((r[5].uw[0] + 0x3df8) + 0x7ff8);
-                            r[25].ud[0] = sx(word(call, DC_MEMBER(DngNpc, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0x8));
+                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_MEMBER(DngNpc, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0x8));
                             if (call.callGuest(8, r[25].uw[0], 0x1c2288))
                                 return;
                         }

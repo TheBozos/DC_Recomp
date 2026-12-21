@@ -175,7 +175,7 @@ namespace dc::game
                 frames(call, 16);
                 r[19].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
                 r[4] = r[19];
-                r[25].ud[0] = sx(word(call, DC_FIELD(CFrame, vtable, call.ram, r[19].uw[0]) + 0x10));
+                r[25].ud[0] = sx(DC_MEMBER(CFrameVtbl, initialize, call.ram, DC_FIELD(CFrame, vtable, call.ram, r[19].uw[0]) + 0x10));
                 if (call.callGuest(8, r[25].uw[0], 0x12644c))
                     return;
             virtualDone:
@@ -589,7 +589,7 @@ namespace dc::game
             if (r[17].ud[0] != 0)
             {
                 r[4] = r[16], r[5] = r[23];
-                r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[16].uw[0]) + 0xc));
+                r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, setMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[16].uw[0]) + 0xc));
                 if (call.callGuest(8, r[25].uw[0], 0x126a18))
                     return;
             }

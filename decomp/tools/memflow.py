@@ -1345,7 +1345,9 @@ RETURNS = {
     'SearchPartsID__16CDungeonEventManFii': 'CDungeonEvent',  # the event of that part, else 0
     'SearchDataSlot__16CDungeonEventManFv': 'CDungeonEventData',  # a free slot (this + 0x1000 + i x 0x40), else 0
     'SearchDataSlotPos__16CDungeonEventManFPf': 'CDungeonEventData',  # the slot within reach, else 0
+    'SearchDataSlotPos2__16CDungeonEventManFPf': 'CDungeonEventData',  # the switched-on slot nearest, within reach, else 0
     'GetReadBGFile__Fi': 'ReadBGRequest',  # the background read of that number
+    'GetScene__Fi': 'CCharacter',  # the town's scene model (SceneData, 0x1D48FB0)
     'GetChara__Fi': 'CCharacter',  # -1 the player, else a villager (a CNPCharacter starts with its CCharacter), or 0
     'GetNPC__Fi': 'CNPCharacter',  # a villager, or 0
     'GetTexture__15CTextureManagerFi': 'CTexture',  # this + 0x10F8 + i x 0x50 (the first out of range)

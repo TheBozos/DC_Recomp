@@ -2591,7 +2591,7 @@ namespace dc::game
                     {
                         r[4].ud[0] = sx(DC_FIELD(CFrameVu1, visual, call.ram, r[18].uw[0]));
                         r[5] = {};
-                        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x14));
+                        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, remakeData, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x14));
                         if (call.callGuest(8, r[25].uw[0], 0x129fcc))
                             return;
                     }
@@ -2605,7 +2605,7 @@ namespace dc::game
                     r[9] = {};
                     r[10] = {};
                     r[11] = {};
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x18));
+                    r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, drawVu1, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[4].uw[0]) + 0x18));
                     if (call.callGuest(8, r[25].uw[0], 0x12a000))
                         return;
                 L12a000:
@@ -3056,7 +3056,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a0000;
         r[2].ud[0] = 0x2a1168;
         DC_FIELD(CVisual, vtable, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[25].ud[0] = sx(word(call, DC_FIELD(CVisual, vtable, call.ram, r[16].uw[0]) + 0x8));
+        r[25].ud[0] = sx(DC_MEMBER(CVisualVtbl, initialize, call.ram, DC_FIELD(CVisual, vtable, call.ram, r[16].uw[0]) + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x134b8c))
             return;
     L134b8c:
@@ -3085,7 +3085,7 @@ namespace dc::game
         r[2].ud[0] = 0x2a11c0;
         DC_FIELD(CVisualVu1, vtable, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[4] = r[16];
-        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[16].uw[0]) + 0x8));
+        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, initialize, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[16].uw[0]) + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x134f38))
             return;
     L134f38:
@@ -3179,7 +3179,7 @@ namespace dc::game
         r[4] = r[18];
         r[5].ud[0] = sx(DC_FIELD(Vif1Packet, current, call.ram, r[17].uw[0]));
         r[6] = r[16];
-        r[25].ud[0] = sx(word(call, DC_FIELD(CFrameVu1, frame.vtable, call.ram, r[18].uw[0]) + 0x8));
+        r[25].ud[0] = sx(DC_MEMBER(CFrameVtbl, drawVu1, call.ram, DC_FIELD(CFrameVu1, frame.vtable, call.ram, r[18].uw[0]) + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x12a158))
             return;
     L12a158:

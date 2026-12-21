@@ -1081,16 +1081,16 @@ namespace dc::game
                 r[2].ud[0] = 0x40000000;
                 f[1] = r[2].uw[0];
                 f[2] = bozo::fdiv(call.ctx, f[20], f[1]);
-                word(call, call.sp() + 0xa0) = bozo::fsub(call.ctx, word(call, call.sp() + 0xa0), f[2]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[0].x, call.ram, call.sp() + 0xa0) = bozo::fsub(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[0].x, call.ram, call.sp() + 0xa0), f[2]);
                 f[1] = bozo::fdiv(call.ctx, f[21], f[1]);
-                word(call, call.sp() + 0xa8) = bozo::fsub(call.ctx, word(call, call.sp() + 0xa8), f[1]);
-                word(call, call.sp() + 0xb0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xb0), f[2]);
-                word(call, call.sp() + 0xb8) = bozo::fsub(call.ctx, word(call, call.sp() + 0xb8), f[1]);
-                word(call, call.sp() + 0xc0) = bozo::fsub(call.ctx, word(call, call.sp() + 0xc0), f[2]);
-                word(call, call.sp() + 0xc8) = bozo::fadd(call.ctx, word(call, call.sp() + 0xc8), f[1]);
-                word(call, call.sp() + 0xd0) = bozo::fadd(call.ctx, word(call, call.sp() + 0xd0), f[2]);
-                f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0xd8), f[1]);
-                word(call, call.sp() + 0xd8) = f[0];
+                DC_MEMBER(EffectDrawFrame, worldCorners[0].z, call.ram, call.sp() + 0xa8) = bozo::fsub(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[0].z, call.ram, call.sp() + 0xa8), f[1]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[1].x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[1].x, call.ram, call.sp() + 0xb0), f[2]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[1].z, call.ram, call.sp() + 0xb8) = bozo::fsub(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[1].z, call.ram, call.sp() + 0xb8), f[1]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[2].x, call.ram, call.sp() + 0xc0) = bozo::fsub(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[2].x, call.ram, call.sp() + 0xc0), f[2]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[2].z, call.ram, call.sp() + 0xc8) = bozo::fadd(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[2].z, call.ram, call.sp() + 0xc8), f[1]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[3].x, call.ram, call.sp() + 0xd0) = bozo::fadd(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[3].x, call.ram, call.sp() + 0xd0), f[2]);
+                f[0] = bozo::fadd(call.ctx, DC_MEMBER(EffectDrawFrame, worldCorners[3].z, call.ram, call.sp() + 0xd8), f[1]);
+                DC_MEMBER(EffectDrawFrame, worldCorners[3].z, call.ram, call.sp() + 0xd8) = f[0];
                 r[16] = {};
                 goto L164484;
                 for (;;)
@@ -1235,7 +1235,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x1110b0, 0x1646b0)) // fptosi
                     return;
             L1646b0:
-                byte(call, call.sp() + 0x10f) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(EffectDrawFrame, color.alpha, call.ram, call.sp() + 0x10f) = static_cast<uint8_t>(r[2].uw[0]);
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CEffect, flat, call.ram, r[17].uw[0])));
                 if (r[2].ud[0] != 0)
                 {

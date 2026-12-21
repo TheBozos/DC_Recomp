@@ -1526,7 +1526,7 @@ namespace dc::game
                         return;
                 L1482fc:
                     r[4] = r[2];
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
+                    r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
                     if (call.callGuest(8, r[25].uw[0], 0x148310))
                         return;
                 L148310:
@@ -1727,7 +1727,7 @@ namespace dc::game
                             return;
                     L1485ac:
                         r[4] = r[2];
-                        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
+                        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
                         if (call.callGuest(8, r[25].uw[0], 0x1485c0))
                             return;
                     L1485c0:
@@ -1751,7 +1751,7 @@ namespace dc::game
                             return;
                     L148634:
                         r[4] = r[2];
-                        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
+                        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
                         if (call.callGuest(8, r[25].uw[0], 0x148648))
                             return;
                     L148648:

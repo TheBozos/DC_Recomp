@@ -917,7 +917,7 @@ namespace dc::game
                 L171dc8:
                     r[4].ud[0] = sx(word(call, r[16].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0xb0);
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]) + 0x58));
+                    r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[4].uw[0]) + 0x58));
                     if (call.callGuest(8, r[25].uw[0], 0x171de0))
                         return;
                 L171de0:

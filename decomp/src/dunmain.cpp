@@ -343,7 +343,7 @@ namespace dc::game
                         return;
                 companionReloaded:
                     r[4].ud[0] = sx(world().dunPlayerChara);
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xac));
+                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xac));
                     if (call.callGuest(8, r[25].uw[0], 0x1dae248)) // its draw (virtual)
                         return;
                 }
@@ -898,7 +898,7 @@ namespace dc::game
             r[2].ud[0] = 0x1de0000;
             r[2].ud[0] = 0x1de6200;
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1dac690))
                 return;
         L1dac690:
@@ -2919,7 +2919,7 @@ namespace dc::game
                                     return;
                             L1dae88c:
                                 r[4].ud[0] = sx(world().dunPlayerChara);
-                                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xac));
+                                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xac));
                                 if (call.callGuest(8, r[25].uw[0], 0x1dae8a0))
                                     return;
                             }

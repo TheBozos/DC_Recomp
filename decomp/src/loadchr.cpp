@@ -225,7 +225,7 @@ namespace dc::game
             r[8].ud[0] = sx(edEventInfo(call.ram).playerExtTex);
             r[9] = r[2];
             r[10] = {};
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xbc));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData2, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xbc));
             if (call.callGuest(8, r[25].uw[0], 0x18c584))
                 return;
         L18c584:
@@ -284,7 +284,7 @@ namespace dc::game
             r[4] = r[17];
             r[9] = r[2];
             r[10] = {};
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0xbc));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData2, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0xbc));
             if (call.callGuest(8, r[25].uw[0], 0x18c650))
                 return;
         L18c650:

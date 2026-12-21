@@ -8258,7 +8258,7 @@ namespace dc::decomp
         uint32_t word30; // + 0x30: copied from the event's + 0x28 by Set
         uint32_t active; // + 0x34: flag: the event is on (Start sets 1, Stop 0; Set copies it from the event given; CheckSwitch needs it)
         uint32_t used; // + 0x38: flag: the slot holds an event (Set sets 1; CheckSwitch needs it; CDungeonEventMan::SearchDataSlot takes a slot whose event or this is 0)
-        uint32_t word3C; // + 0x3C: -1 from Set
+        uint32_t word3C; // + 0x3C: -1 from Set; MoveChara puts the character there who set the slot's event off (the event's hitKind when it is that character), and skips the slot while the character now is the same
     };
     static_assert(sizeof(CDungeonEventData) == 0x40);
     static_assert(offsetof(CDungeonEventData, used) == 0x38);
@@ -8281,13 +8281,13 @@ namespace dc::decomp
         uint32_t markerFrame; // + 0x14: the frame of that name in it (CFrame::SearchFrame; SetupEvent places the slot at it)
         uint32_t radius; // + 0x18: the reach (float bits; SearchDataSlotPos takes a slot within it)
         uint32_t partsId; // + 0x1C: the part's number (teigiPartsCount when defined; SearchPartsID looks events up by it)
-        uint32_t word20; // + 0x20: the marker's first number (a hit marker's: its values[3] as an int)
-        uint32_t word24; // + 0x24: the marker's third number (0 for a hit marker)
+        uint32_t word20; // + 0x20: the marker's first number (a hit marker's: its values[3] as an int): the event MoveChara runs at the slot (btEventInfo.nextEvent; -1 none)
+        uint32_t word24; // + 0x24: the marker's third number (0 for a hit marker): set, MoveChara fades out (EdFadeOut 0x78) and leaves for dungeon mode 0x1F4
         uint32_t word28; // + 0x28: the marker's second number (0 for a hit marker); Set copies it to the slot's + 0x30
         uint32_t hitKind; // + 0x2C: -1 for a marker; a hit marker's values[4] as an int (SearchDataSlotPos: a slot whose event has -1 here is taken by distance alone, any other also needs CheckCollisionDataHit)
         uint32_t element; // + 0x30: -1 for a marker; a hit marker's element (values[5]; -2 = the floor's ruby element)
         uint32_t active; // + 0x34: whether it starts on (Set copies it to the slot's)
-        uint32_t word38; // + 0x38: the marker's values[7] as an int (a hit marker's)
+        uint32_t word38; // + 0x38: the marker's values[7] as an int (a hit marker's): MoveChara copies it to btEventInfo.scriptReload when it starts the event
         uint32_t used; // + 0x3C: flag: the event is defined (1; SearchSlot takes one with 0, SearchPartsID needs it)
     };
     static_assert(sizeof(CDungeonEvent) == 0x40);
@@ -9255,6 +9255,10 @@ namespace dc::decomp
     // their vtable's + 0x94)
     constexpr uint32_t kOpMapObjects = 0x1E1F6B0; // 76 of them, in the title overlay
     inline CMapObject &opMapObjects(uint8_t *ram, uint32_t i) { return *Ptr<CMapObject>{ram, kOpMapObjects + i * 0xF0}; }
+    // OP_NornMapObj2 (the title overlay's): the opening's second set of map objects (OpB_InitProcess and the other
+    // scenes' set-ups: Initialize, SetFrame, category and index cleared, placed through the vtable's setPositionVec)
+    constexpr uint32_t kOpMapObjects2 = 0x1E23DF0; // 87 of them, in the title overlay
+    inline CMapObject &opMapObjects2(uint8_t *ram, uint32_t i) { return *Ptr<CMapObject>{ram, kOpMapObjects2 + i * 0xF0}; }
     // OP_NornMapObj3: four map objects
     constexpr uint32_t kOpNornMapObj = 0x1E2B6D0; // 4 of them, in the title overlay
     inline CMapObject &opNornMapObj(uint8_t *ram, uint32_t i) { return *Ptr<CMapObject>{ram, kOpNornMapObj + i * 0xF0}; }
@@ -12515,6 +12519,295 @@ namespace dc::decomp
     static_assert(offsetof(ShopCancelGoodReturn2Frame, boardKind) == 0xBC);
     // </view ShopCancelGoodReturn2Frame>
 
+    // <view CObjectFrameVtbl>
+    // The virtual table of CObjectFrame, CMapObject, CMapParts (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a1530, 0x2a1490, 0x2a1680): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CObjectFrameVtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t step; // + 0x08: CObject::Step()
+        uint32_t setMass; // + 0x0C: CObject::SetMass(float)
+        uint32_t setPositionVec; // + 0x10: CObject::SetPosition(CVector3<f>)
+        uint32_t setPositionPtr; // + 0x14: CObject::SetPosition(float *) in CObjectFrame/CMapObject; CMapParts::SetPosition(float *) in CMapParts
+        uint32_t setPositionXyz; // + 0x18: CObject::SetPosition(float, float, float) in CObjectFrame/CMapObject; CMapParts::SetPosition(float, float, float) in CMapParts
+        uint32_t setVelocity; // + 0x1C: CObject::SetVelocity(CVector3<f>)
+        uint32_t setAcceleration; // + 0x20: CObject::SetAcceleration(CVector3<f>)
+        uint32_t setGravity; // + 0x24: CObject::SetGravity(CVector3<f>)
+        uint32_t setMoment; // + 0x28: CObjectFrame::SetMoment(CVector3<f>)
+        uint32_t setRotationVec; // + 0x2C: CObjectFrame::SetRotation(CVector3<f>)
+        uint32_t setRotationXyz; // + 0x30: CObjectFrame::SetRotation(float, float, float) in CObjectFrame/CMapObject; CMapParts::SetRotation(float, float, float) in CMapParts
+        uint32_t setRotationPtr; // + 0x34: CObject::SetRotation(float *)
+        uint32_t setRotVelocity; // + 0x38: CObjectFrame::SetRotVelocity(CVector3<f>)
+        uint32_t setRotAcceleration; // + 0x3C: CObjectFrame::SetRotAcceleration(CVector3<f>)
+        uint32_t getMass; // + 0x40: CObject::GetMass()
+        uint32_t getPosition; // + 0x44: CObject::GetPosition(CVector3<f> *)
+        uint32_t getVelocityVec; // + 0x48: CObject::GetVelocity(CVector3<f> *)
+        uint32_t getAccelerationVec; // + 0x4C: CObject::GetAcceleration(CVector3<f> *)
+        uint32_t getGravityVec; // + 0x50: CObject::GetGravity(CVector3<f> *)
+        uint32_t getMomentVec; // + 0x54: CObject::GetMoment(CVector3<f> *)
+        uint32_t getRotationPtr; // + 0x58: CObject::GetRotation(float *)
+        uint32_t getRotationVec; // + 0x5C: CObject::GetRotation(CVector3<f> *)
+        uint32_t getRotVelocityVec; // + 0x60: CObject::GetRotVelocity(CVector3<f> *)
+        uint32_t getRotAccelerationVec; // + 0x64: CObject::GetRotAcceleration(CVector3<f> *)
+        uint32_t getVelocity; // + 0x68: CObject::GetVelocity()
+        uint32_t getAcceleration; // + 0x6C: CObject::GetAcceleration()
+        uint32_t getGravity; // + 0x70: CObject::GetGravity()
+        uint32_t getMoment; // + 0x74: CObject::GetMoment()
+        uint32_t getRotation; // + 0x78: CObject::GetRotation()
+        uint32_t getRotVelocity; // + 0x7C: CObject::GetRotVelocity()
+        uint32_t getRotAcceleration; // + 0x80: CObject::GetRotAcceleration()
+        uint32_t setScaleXyz; // + 0x84: CObject::SetScale(float, float, float)
+        uint32_t setScalePtr; // + 0x88: CObject::SetScale(float *)
+        uint32_t getScale; // + 0x8C: CObject::GetScale(float *)
+        uint32_t frameObjectOnOff; // + 0x90: CObjectFrame::FrameObjectOnOff(char *, int) in CObjectFrame; CMapObject::FrameObjectOnOff(char *, int) in CMapObject; CMapParts::FrameObjectOnOff(char *, int) in CMapParts
+        uint32_t draw; // + 0x94: CObjectFrame::Draw() in CObjectFrame; CMapObject::Draw() in CMapObject/CMapParts
+        uint32_t drawLOD; // + 0x98: CObjectFrame::DrawLOD(float *, int, int, int *) in CObjectFrame; CMapObject::DrawLOD(float *, int, int, int *) in CMapObject; CMapParts::DrawLOD(float *, int, int, int *) in CMapParts
+    };
+    static_assert(sizeof(CObjectFrameVtbl) == 0x9C);
+    static_assert(offsetof(CObjectFrameVtbl, step) == 0x8);
+    static_assert(offsetof(CObjectFrameVtbl, setMass) == 0xC);
+    static_assert(offsetof(CObjectFrameVtbl, setPositionVec) == 0x10);
+    static_assert(offsetof(CObjectFrameVtbl, setPositionPtr) == 0x14);
+    static_assert(offsetof(CObjectFrameVtbl, setPositionXyz) == 0x18);
+    static_assert(offsetof(CObjectFrameVtbl, setVelocity) == 0x1C);
+    static_assert(offsetof(CObjectFrameVtbl, setAcceleration) == 0x20);
+    static_assert(offsetof(CObjectFrameVtbl, setGravity) == 0x24);
+    static_assert(offsetof(CObjectFrameVtbl, setMoment) == 0x28);
+    static_assert(offsetof(CObjectFrameVtbl, setRotationVec) == 0x2C);
+    static_assert(offsetof(CObjectFrameVtbl, setRotationXyz) == 0x30);
+    static_assert(offsetof(CObjectFrameVtbl, setRotationPtr) == 0x34);
+    static_assert(offsetof(CObjectFrameVtbl, setRotVelocity) == 0x38);
+    static_assert(offsetof(CObjectFrameVtbl, setRotAcceleration) == 0x3C);
+    static_assert(offsetof(CObjectFrameVtbl, getMass) == 0x40);
+    static_assert(offsetof(CObjectFrameVtbl, getPosition) == 0x44);
+    static_assert(offsetof(CObjectFrameVtbl, getVelocityVec) == 0x48);
+    static_assert(offsetof(CObjectFrameVtbl, getAccelerationVec) == 0x4C);
+    static_assert(offsetof(CObjectFrameVtbl, getGravityVec) == 0x50);
+    static_assert(offsetof(CObjectFrameVtbl, getMomentVec) == 0x54);
+    static_assert(offsetof(CObjectFrameVtbl, getRotationPtr) == 0x58);
+    static_assert(offsetof(CObjectFrameVtbl, getRotationVec) == 0x5C);
+    static_assert(offsetof(CObjectFrameVtbl, getRotVelocityVec) == 0x60);
+    static_assert(offsetof(CObjectFrameVtbl, getRotAccelerationVec) == 0x64);
+    static_assert(offsetof(CObjectFrameVtbl, getVelocity) == 0x68);
+    static_assert(offsetof(CObjectFrameVtbl, getAcceleration) == 0x6C);
+    static_assert(offsetof(CObjectFrameVtbl, getGravity) == 0x70);
+    static_assert(offsetof(CObjectFrameVtbl, getMoment) == 0x74);
+    static_assert(offsetof(CObjectFrameVtbl, getRotation) == 0x78);
+    static_assert(offsetof(CObjectFrameVtbl, getRotVelocity) == 0x7C);
+    static_assert(offsetof(CObjectFrameVtbl, getRotAcceleration) == 0x80);
+    static_assert(offsetof(CObjectFrameVtbl, setScaleXyz) == 0x84);
+    static_assert(offsetof(CObjectFrameVtbl, setScalePtr) == 0x88);
+    static_assert(offsetof(CObjectFrameVtbl, getScale) == 0x8C);
+    static_assert(offsetof(CObjectFrameVtbl, frameObjectOnOff) == 0x90);
+    static_assert(offsetof(CObjectFrameVtbl, draw) == 0x94);
+    static_assert(offsetof(CObjectFrameVtbl, drawLOD) == 0x98);
+    // </view CObjectFrameVtbl>
+
+    // <view CCharacterVtbl>
+    // The virtual table of CCharacter, CNPCharacter, CMainChara (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a12b0, 0x2a13c0, 0x2a11e0): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CCharacterVtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t step; // + 0x08: CCharacter::Step() in CCharacter/CMainChara; CNPCharacter::Step() in CNPCharacter
+        uint32_t setMass; // + 0x0C: CObject::SetMass(float)
+        uint32_t setPositionVec; // + 0x10: CCharacter::SetPosition(CVector3<f>)
+        uint32_t setPositionPtr; // + 0x14: CCharacter::SetPosition(float *)
+        uint32_t setPositionXyz; // + 0x18: CCharacter::SetPosition(float, float, float)
+        uint32_t setVelocity; // + 0x1C: CObject::SetVelocity(CVector3<f>)
+        uint32_t setAcceleration; // + 0x20: CObject::SetAcceleration(CVector3<f>)
+        uint32_t setGravity; // + 0x24: CObject::SetGravity(CVector3<f>)
+        uint32_t setMoment; // + 0x28: CObject::SetMoment(CVector3<f>)
+        uint32_t setRotationVec; // + 0x2C: CCharacter::SetRotation(CVector3<f>)
+        uint32_t setRotationXyz; // + 0x30: CCharacter::SetRotation(float, float, float)
+        uint32_t setRotationPtr; // + 0x34: CCharacter::SetRotation(float *)
+        uint32_t setRotVelocity; // + 0x38: CObject::SetRotVelocity(CVector3<f>)
+        uint32_t setRotAcceleration; // + 0x3C: CObject::SetRotAcceleration(CVector3<f>)
+        uint32_t getMass; // + 0x40: CObject::GetMass()
+        uint32_t getPositionVec; // + 0x44: CObject::GetPosition(CVector3<f> *)
+        uint32_t getVelocityVec; // + 0x48: CObject::GetVelocity(CVector3<f> *)
+        uint32_t getAccelerationVec; // + 0x4C: CObject::GetAcceleration(CVector3<f> *)
+        uint32_t getGravityVec; // + 0x50: CObject::GetGravity(CVector3<f> *)
+        uint32_t getMomentVec; // + 0x54: CObject::GetMoment(CVector3<f> *)
+        uint32_t getRotationPtr; // + 0x58: CObject::GetRotation(float *)
+        uint32_t getRotationVec; // + 0x5C: CObject::GetRotation(CVector3<f> *)
+        uint32_t getRotVelocityVec; // + 0x60: CObject::GetRotVelocity(CVector3<f> *)
+        uint32_t getRotAccelerationVec; // + 0x64: CObject::GetRotAcceleration(CVector3<f> *)
+        uint32_t getVelocity; // + 0x68: CObject::GetVelocity()
+        uint32_t getAcceleration; // + 0x6C: CObject::GetAcceleration()
+        uint32_t getGravity; // + 0x70: CObject::GetGravity()
+        uint32_t getMoment; // + 0x74: CObject::GetMoment()
+        uint32_t getRotation; // + 0x78: CObject::GetRotation()
+        uint32_t getRotVelocity; // + 0x7C: CObject::GetRotVelocity()
+        uint32_t getRotAcceleration; // + 0x80: CObject::GetRotAcceleration()
+        uint32_t setScaleXyz; // + 0x84: CCharacter::SetScale(float, float, float)
+        uint32_t setScalePtr; // + 0x88: CCharacter::SetScale(float *)
+        uint32_t getScale; // + 0x8C: CObject::GetScale(float *)
+        uint32_t shadowStep; // + 0x90: CCharacter::ShadowStep() in CCharacter/CMainChara; CNPCharacter::ShadowStep() in CNPCharacter
+        uint32_t clothStep; // + 0x94: CCharacter::ClothStep(int)
+        uint32_t clothFloor; // + 0x98: CCharacter::ClothFloor(int)
+        uint32_t stopCloth; // + 0x9C: CCharacter::StopCloth(int)
+        uint32_t getPositionPtr; // + 0xA0: CCharacter::GetPosition(float *)
+        uint32_t getWorldPosition; // + 0xA4: CCharacter::GetWorldPosition(float *)
+        uint32_t pickUpPoly; // + 0xA8: CCharacter::PickUpPoly(float *, CCPoly *) in CCharacter/CMainChara; CNPCharacter::PickUpPoly(float *, CCPoly *) in CNPCharacter
+        uint32_t draw; // + 0xAC: CCharacter::Draw() in CCharacter; CNPCharacter::Draw() in CNPCharacter; CMainChara::Draw() in CMainChara
+        uint32_t drawShadow; // + 0xB0: CCharacter::DrawShadow() in CCharacter/CMainChara; CNPCharacter::DrawShadow() in CNPCharacter
+        uint32_t loadPackData; // + 0xB4: CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *)
+        uint32_t loadPackDataAlloc3; // + 0xB8: CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, CDataAlloc2<1> *)
+        uint32_t loadPackData2; // + 0xBC: CCharacter::LoadPackData2(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int)
+        uint32_t loadPackData3; // + 0xC0: CCharacter::LoadPackData3(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int, int)
+        uint32_t initialize; // + 0xC4: CCharacter::Initialize() in CCharacter; CNPCharacter::Initialize() in CNPCharacter; CMainChara::Initialize() in CMainChara
+    };
+    static_assert(sizeof(CCharacterVtbl) == 0xC8);
+    static_assert(offsetof(CCharacterVtbl, step) == 0x8);
+    static_assert(offsetof(CCharacterVtbl, setMass) == 0xC);
+    static_assert(offsetof(CCharacterVtbl, setPositionVec) == 0x10);
+    static_assert(offsetof(CCharacterVtbl, setPositionPtr) == 0x14);
+    static_assert(offsetof(CCharacterVtbl, setPositionXyz) == 0x18);
+    static_assert(offsetof(CCharacterVtbl, setVelocity) == 0x1C);
+    static_assert(offsetof(CCharacterVtbl, setAcceleration) == 0x20);
+    static_assert(offsetof(CCharacterVtbl, setGravity) == 0x24);
+    static_assert(offsetof(CCharacterVtbl, setMoment) == 0x28);
+    static_assert(offsetof(CCharacterVtbl, setRotationVec) == 0x2C);
+    static_assert(offsetof(CCharacterVtbl, setRotationXyz) == 0x30);
+    static_assert(offsetof(CCharacterVtbl, setRotationPtr) == 0x34);
+    static_assert(offsetof(CCharacterVtbl, setRotVelocity) == 0x38);
+    static_assert(offsetof(CCharacterVtbl, setRotAcceleration) == 0x3C);
+    static_assert(offsetof(CCharacterVtbl, getMass) == 0x40);
+    static_assert(offsetof(CCharacterVtbl, getPositionVec) == 0x44);
+    static_assert(offsetof(CCharacterVtbl, getVelocityVec) == 0x48);
+    static_assert(offsetof(CCharacterVtbl, getAccelerationVec) == 0x4C);
+    static_assert(offsetof(CCharacterVtbl, getGravityVec) == 0x50);
+    static_assert(offsetof(CCharacterVtbl, getMomentVec) == 0x54);
+    static_assert(offsetof(CCharacterVtbl, getRotationPtr) == 0x58);
+    static_assert(offsetof(CCharacterVtbl, getRotationVec) == 0x5C);
+    static_assert(offsetof(CCharacterVtbl, getRotVelocityVec) == 0x60);
+    static_assert(offsetof(CCharacterVtbl, getRotAccelerationVec) == 0x64);
+    static_assert(offsetof(CCharacterVtbl, getVelocity) == 0x68);
+    static_assert(offsetof(CCharacterVtbl, getAcceleration) == 0x6C);
+    static_assert(offsetof(CCharacterVtbl, getGravity) == 0x70);
+    static_assert(offsetof(CCharacterVtbl, getMoment) == 0x74);
+    static_assert(offsetof(CCharacterVtbl, getRotation) == 0x78);
+    static_assert(offsetof(CCharacterVtbl, getRotVelocity) == 0x7C);
+    static_assert(offsetof(CCharacterVtbl, getRotAcceleration) == 0x80);
+    static_assert(offsetof(CCharacterVtbl, setScaleXyz) == 0x84);
+    static_assert(offsetof(CCharacterVtbl, setScalePtr) == 0x88);
+    static_assert(offsetof(CCharacterVtbl, getScale) == 0x8C);
+    static_assert(offsetof(CCharacterVtbl, shadowStep) == 0x90);
+    static_assert(offsetof(CCharacterVtbl, clothStep) == 0x94);
+    static_assert(offsetof(CCharacterVtbl, clothFloor) == 0x98);
+    static_assert(offsetof(CCharacterVtbl, stopCloth) == 0x9C);
+    static_assert(offsetof(CCharacterVtbl, getPositionPtr) == 0xA0);
+    static_assert(offsetof(CCharacterVtbl, getWorldPosition) == 0xA4);
+    static_assert(offsetof(CCharacterVtbl, pickUpPoly) == 0xA8);
+    static_assert(offsetof(CCharacterVtbl, draw) == 0xAC);
+    static_assert(offsetof(CCharacterVtbl, drawShadow) == 0xB0);
+    static_assert(offsetof(CCharacterVtbl, loadPackData) == 0xB4);
+    static_assert(offsetof(CCharacterVtbl, loadPackDataAlloc3) == 0xB8);
+    static_assert(offsetof(CCharacterVtbl, loadPackData2) == 0xBC);
+    static_assert(offsetof(CCharacterVtbl, loadPackData3) == 0xC0);
+    static_assert(offsetof(CCharacterVtbl, initialize) == 0xC4);
+    // </view CCharacterVtbl>
+
+    // <view CCameraVtbl>
+    // The virtual table of CCamera (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a10b0): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CCameraVtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t step; // + 0x08: CCamera::Step(int)
+        uint32_t stay; // + 0x0C: CCamera::Stay()
+        uint32_t destructor; // + 0x10: CCamera::~CCamera()
+    };
+    static_assert(sizeof(CCameraVtbl) == 0x14);
+    static_assert(offsetof(CCameraVtbl, step) == 0x8);
+    static_assert(offsetof(CCameraVtbl, stay) == 0xC);
+    static_assert(offsetof(CCameraVtbl, destructor) == 0x10);
+    // </view CCameraVtbl>
+
+    // <view CFrameVtbl>
+    // The virtual table of CFrame, CFrameVu1 (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a1130, 0x2a1150): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CFrameVtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t drawVu1; // + 0x08: CFrame::DrawVu1(unsigned int *, RenderInfo *) in CFrame; CFrameVu1::DrawVu1(unsigned int *, RenderInfo *) in CFrameVu1
+        uint32_t drawVu1Packet; // + 0x0C: CFrame::DrawVu1(sceVif1Packet *, RenderInfo *) in CFrame; CFrameVu1::DrawVu1(sceVif1Packet *, RenderInfo *) in CFrameVu1
+        uint32_t initialize; // + 0x10: CFrame::Initialize() in CFrame; CFrameVu1::Initialize() in CFrameVu1
+    };
+    static_assert(sizeof(CFrameVtbl) == 0x14);
+    static_assert(offsetof(CFrameVtbl, drawVu1) == 0x8);
+    static_assert(offsetof(CFrameVtbl, drawVu1Packet) == 0xC);
+    static_assert(offsetof(CFrameVtbl, initialize) == 0x10);
+    // </view CFrameVtbl>
+
+    // <view CVisualVtbl>
+    // The virtual table of CVisual (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a1168): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CVisualVtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t initialize; // + 0x08: CVisual::Initialize()
+    };
+    static_assert(sizeof(CVisualVtbl) == 0xC);
+    static_assert(offsetof(CVisualVtbl, initialize) == 0x8);
+    // </view CVisualVtbl>
+
+    // <view CVisualVu1Vtbl>
+    // The virtual table of CVisualVu1 (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a11c0): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CVisualVu1Vtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t initialize; // + 0x08: CVisualVu1::Initialize()
+        uint32_t setMDTDataAddress; // + 0x0C: CVisualVu1::SetMDTDataAddress(unsigned int *)
+        uint32_t getMDTDataAddress; // + 0x10: CVisualVu1::GetMDTDataAddress()
+        uint32_t remakeData; // + 0x14: CVisualVu1::RemakeData(unsigned int *)
+        uint32_t drawVu1; // + 0x18: CVisualVu1::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        uint32_t drawVu1Packet; // + 0x1C: CVisualVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+    };
+    static_assert(sizeof(CVisualVu1Vtbl) == 0x20);
+    static_assert(offsetof(CVisualVu1Vtbl, initialize) == 0x8);
+    static_assert(offsetof(CVisualVu1Vtbl, setMDTDataAddress) == 0xC);
+    static_assert(offsetof(CVisualVu1Vtbl, getMDTDataAddress) == 0x10);
+    static_assert(offsetof(CVisualVu1Vtbl, remakeData) == 0x14);
+    static_assert(offsetof(CVisualVu1Vtbl, drawVu1) == 0x18);
+    static_assert(offsetof(CVisualVu1Vtbl, drawVu1Packet) == 0x1C);
+    // </view CVisualVu1Vtbl>
+
+    // <view CClothVtbl>
+    // The virtual table of CCloth (gcc 2: two zero words, then the virtual routines' addresses;
+    // dc.elf at 0x2a1390): each slot named by the virtual routine it calls (the
+    // routine each class has there, where they differ).
+    struct CClothVtbl
+    {
+        uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
+        uint32_t initialize; // + 0x08: CVisualVu1::Initialize()
+        uint32_t setMDTDataAddress; // + 0x0C: CVisualVu1::SetMDTDataAddress(unsigned int *)
+        uint32_t getMDTDataAddress; // + 0x10: CVisualVu1::GetMDTDataAddress()
+        uint32_t remakeData; // + 0x14: CVisualVu1::RemakeData(unsigned int *)
+        uint32_t drawVu1; // + 0x18: CCloth::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        uint32_t drawVu1Packet; // + 0x1C: CCloth::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        uint32_t initializeAlloc; // + 0x20: CCloth::Initialize(CDataAlloc2<1> *)
+        uint32_t initializeMdt; // + 0x24: CCloth::Initialize(MDT_HEADER *, CDataAlloc2<1> *)
+    };
+    static_assert(sizeof(CClothVtbl) == 0x28);
+    static_assert(offsetof(CClothVtbl, initialize) == 0x8);
+    static_assert(offsetof(CClothVtbl, setMDTDataAddress) == 0xC);
+    static_assert(offsetof(CClothVtbl, getMDTDataAddress) == 0x10);
+    static_assert(offsetof(CClothVtbl, remakeData) == 0x14);
+    static_assert(offsetof(CClothVtbl, drawVu1) == 0x18);
+    static_assert(offsetof(CClothVtbl, drawVu1Packet) == 0x1C);
+    static_assert(offsetof(CClothVtbl, initializeAlloc) == 0x20);
+    static_assert(offsetof(CClothVtbl, initializeMdt) == 0x24);
+    // </view CClothVtbl>
+
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).
@@ -14000,6 +14293,224 @@ namespace dc::decomp
     static_assert(offsetof(EditAreaClipFrame, toCenter) == 0x110);
     static_assert(offsetof(EditAreaClipFrame, center) == 0x120);
     // </view EditAreaClipFrame>
+
+    // <view ItemShopKey2Frame>
+    // ItemShopKey2's stack frame (the item shop's buy and sell keys): three MENU_ITEMDATA records (0xF8 bytes: an item's count, or a weapon's or an attachment's record): the icon's to fly (ShopIconMove::IconMoveTarSet), the shop good's and the bag good's for a swap (both cleared together, 0x1F0 bytes); and the goods' kinds (WhatIsKindofItem) handed to GetBoardSpace.
+    struct ItemShopKey2Frame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t iconData[62]; // + 0xA0: the flying icon's MENU_ITEMDATA (IconMoveTarSet's MENU_ITEMDATA *): an item's count first
+        uint8_t gap198[0x8];
+        uint32_t shopData[62]; // + 0x1A0: the shop good's MENU_ITEMDATA (its count, or its weapon's or attachment's record copied)
+        uint32_t bagData[62]; // + 0x298: the bag good's MENU_ITEMDATA (its count, or its weapon's or attachment's record copied)
+        uint8_t gap390[0x4];
+        uint32_t buyKind; // + 0x394: the bought good's kind (WhatIsKindofItem; GetBoardSpace's int *)
+        uint32_t sellKind; // + 0x398: the sold good's board kind (GetBoardSpace's int *)
+        uint32_t swapKind; // + 0x39C: the swapped good's kind (WhatIsKindofItem; GetBoardSpace's int *, PersonalRetMax's argument)
+    };
+    static_assert(sizeof(ItemShopKey2Frame) == 0x3A0);
+    static_assert(offsetof(ItemShopKey2Frame, iconData) == 0xA0);
+    static_assert(offsetof(ItemShopKey2Frame, shopData) == 0x1A0);
+    static_assert(offsetof(ItemShopKey2Frame, bagData) == 0x298);
+    static_assert(offsetof(ItemShopKey2Frame, buyKind) == 0x394);
+    static_assert(offsetof(ItemShopKey2Frame, sellKind) == 0x398);
+    static_assert(offsetof(ItemShopKey2Frame, swapKind) == 0x39C);
+    // </view ItemShopKey2Frame>
+
+    // <view EffectDrawFrame>
+    // CEffect::Draw's stack frame: a flat effect's four world corners (its position, widened by half its width and height) put through MGRotTransPers to four screen corners, or a billboard's two screen corners (MGRotTransPers3DSprite); the GS ZBUF and ALPHA it sets; its texture rectangle and colour for set3DSprite.
+    struct EffectDrawFrame
+    {
+        uint8_t gap000[0x40];
+        IntVector spriteMin; // + 0x40: the billboard's first screen corner (MGRotTransPers3DSprite's int *)
+        uint8_t gap04C[0x4];
+        IntVector spriteMax; // + 0x50: the billboard's second screen corner (MGRotTransPers3DSprite's int *)
+        uint8_t gap05C[0x4];
+        IntVector corner0; // + 0x60: the flat effect's first screen corner (MGRotTransPers' int *; set3DSprite's)
+        uint8_t gap06C[0x4];
+        IntVector corner1; // + 0x70: the second screen corner
+        uint8_t gap07C[0x4];
+        IntVector corner2; // + 0x80: the third screen corner
+        uint8_t gap08C[0x4];
+        IntVector corner3; // + 0x90: the fourth screen corner
+        uint8_t gap09C[0x4];
+        FVector worldCorners[4]; // + 0xA0: the flat effect's corners in the world (its position less / plus half its width and height)
+        IntRect texRect; // + 0xE0: the texture's rectangle (set3DSprite's CRect<i> &)
+        uint8_t gap0F0[0x8];
+        GsZbufFields zbuf; // + 0xF8: the GS ZBUF (MGSetGsZBUF's)
+        GsAlphaFields alpha; // + 0x100: the GS ALPHA (MGSetGsALPHA's)
+        uint8_t gap108[0x4];
+        SpriteRgba color; // + 0x10C: the sprite's colour (the small data's default, alpha 128 x the effect's)
+    };
+    static_assert(sizeof(EffectDrawFrame) == 0x110);
+    static_assert(offsetof(EffectDrawFrame, spriteMin) == 0x40);
+    static_assert(offsetof(EffectDrawFrame, spriteMax) == 0x50);
+    static_assert(offsetof(EffectDrawFrame, corner0) == 0x60);
+    static_assert(offsetof(EffectDrawFrame, corner1) == 0x70);
+    static_assert(offsetof(EffectDrawFrame, corner2) == 0x80);
+    static_assert(offsetof(EffectDrawFrame, corner3) == 0x90);
+    static_assert(offsetof(EffectDrawFrame, worldCorners) == 0xA0);
+    static_assert(offsetof(EffectDrawFrame, texRect) == 0xE0);
+    static_assert(offsetof(EffectDrawFrame, zbuf) == 0xF8);
+    static_assert(offsetof(EffectDrawFrame, alpha) == 0x100);
+    static_assert(offsetof(EffectDrawFrame, color) == 0x10C);
+    // </view EffectDrawFrame>
+
+    // <view ShotEffectStepFrame>
+    // CSHOT_EFFECT::Step's stack frame (each live shot's step): the shot character's position twice (its virtual getPositionPtr): the segment checkCollision tests, the end moved by the shot's step; the player's place and the flattened direction to it, normalised into the collision entry; the addresses and the collision kept across the calls.
+    struct ShotEffectStepFrame
+    {
+        uint8_t gap000[0xBC];
+        uint32_t hit; // + 0xBC: checkCollision's result (0 before)
+        uint32_t collisionA; // + 0xC0: the dungeon collision (dunCollision), kept across sceVu0Normalize
+        uint8_t gap0C4[0xC];
+        uint32_t collisionB; // + 0xD0: the dungeon collision, kept across sceVu0Normalize (the other path)
+        uint8_t gap0D4[0xC];
+        uint32_t shotOffset; // + 0xE0: the shot's index x 2 (its offset in the int16 tables)
+        uint8_t gap0E4[0xC];
+        uint32_t keyDataAddr; // + 0xF0: the address of the shot character's keyData (+ 0x1504)
+        uint8_t gap0F4[0xC];
+        uint32_t hitFlagAddr; // + 0x100: the address of the shot's hit byte (its signed byte above 0: skipped)
+        uint8_t gap104[0xC];
+        FVector from; // + 0x110: the shot's position (getPositionPtr): checkCollision's segment start
+        FVector to; // + 0x120: the shot's position again, its step added: checkCollision's segment end
+        FVector playerPos; // + 0x130: the player's place (copied from 0x1EA1D30)
+        FVector toPlayer; // + 0x140: the player's place less the segment's end, y 0, w 1, normalised
+        FVector direction; // + 0x150: toPlayer normalised again, scaled into the collision entry's + 0x20
+        FVector shotDir; // + 0x160: the shot's own direction normalised (the other path)
+    };
+    static_assert(sizeof(ShotEffectStepFrame) == 0x170);
+    static_assert(offsetof(ShotEffectStepFrame, hit) == 0xBC);
+    static_assert(offsetof(ShotEffectStepFrame, collisionA) == 0xC0);
+    static_assert(offsetof(ShotEffectStepFrame, collisionB) == 0xD0);
+    static_assert(offsetof(ShotEffectStepFrame, shotOffset) == 0xE0);
+    static_assert(offsetof(ShotEffectStepFrame, keyDataAddr) == 0xF0);
+    static_assert(offsetof(ShotEffectStepFrame, hitFlagAddr) == 0x100);
+    static_assert(offsetof(ShotEffectStepFrame, from) == 0x110);
+    static_assert(offsetof(ShotEffectStepFrame, to) == 0x120);
+    static_assert(offsetof(ShotEffectStepFrame, playerPos) == 0x130);
+    static_assert(offsetof(ShotEffectStepFrame, toPlayer) == 0x140);
+    static_assert(offsetof(ShotEffectStepFrame, direction) == 0x150);
+    static_assert(offsetof(ShotEffectStepFrame, shotDir) == 0x160);
+    // </view ShotEffectStepFrame>
+
+    // <view ClothInitializeMdtFrame>
+    // CCloth::Initialize(MDT_HEADER *, CDataAlloc2<1> *)'s stack frame: the MDT's tables' addresses (vertices, normals, records; the polygon list after its 0x10-byte head and its count), and the cloth point being set (its vertex number) with the number of polygon references found for it.
+    struct ClothInitializeMdtFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t vertices; // + 0xA0: the MDT's vertex table (header + vertexOffset): 16 bytes a vertex
+        uint8_t gap0A4[0xC];
+        uint32_t vectors; // + 0xB0: the MDT's vector table (header + vectorTableOffset): 16 bytes a vector
+        uint8_t gap0B4[0xC];
+        uint32_t records; // + 0xC0: the MDT's record table (header + recordTableOffset): 0x60 bytes a record
+        uint8_t gap0C4[0x18];
+        uint32_t polygons; // + 0xDC: the MDT's polygon list (header + polygonOffset + 0x10)
+        uint32_t polygonCount; // + 0xE0: the polygon lists' count (the polygon head's + 8)
+        uint8_t gap0E4[0xC];
+        uint32_t refCount; // + 0xF0: the references found to the cloth point's vertex (counted up)
+        uint8_t gap0F4[0xC];
+        uint32_t vertexNo; // + 0x100: the cloth point's vertex number (row x the row's length + column)
+        uint8_t gap104[0xC];
+    };
+    static_assert(sizeof(ClothInitializeMdtFrame) == 0x110);
+    static_assert(offsetof(ClothInitializeMdtFrame, vertices) == 0xA0);
+    static_assert(offsetof(ClothInitializeMdtFrame, vectors) == 0xB0);
+    static_assert(offsetof(ClothInitializeMdtFrame, records) == 0xC0);
+    static_assert(offsetof(ClothInitializeMdtFrame, polygons) == 0xDC);
+    static_assert(offsetof(ClothInitializeMdtFrame, polygonCount) == 0xE0);
+    static_assert(offsetof(ClothInitializeMdtFrame, refCount) == 0xF0);
+    static_assert(offsetof(ClothInitializeMdtFrame, vertexNo) == 0x100);
+    // </view ClothInitializeMdtFrame>
+
+    // <view EdSetVillagerNextPosFrame>
+    // EdSetVillagerNextPos's stack frame (a walking villager's next step): its place and turn; the other shown villagers near it (their places, their offsets from it, their distances); the four step directions (from the table at 0x2699F0) with each one's weight for the random pick (40, 20, 5, 20, then 15); the part under it; the candidate place and its part's box; the place picked.
+    struct EdSetVillagerNextPosFrame
+    {
+        uint8_t gap000[0xAC];
+        uint32_t partsHere; // + 0xAC: the part under the villager (CEditGround::GetParts)
+        uint32_t facing; // + 0xB0: the candidate direction's dot with the turn, as an int (fptosi)
+        uint8_t gap0B4[0xC];
+        uint32_t dirAddr; // + 0xC0: the address of the candidate direction (one of dirs)
+        uint8_t gap0C4[0x1C];
+        FVector rotation; // + 0xE0: the villager's turn (its virtual getRotationPtr)
+        FVector position; // + 0xF0: the villager's place (its virtual getPositionPtr)
+        FVector others[10]; // + 0x100: the near villagers' places (getPositionPtr)
+        FVector offsets[10]; // + 0x1A0: each near villager's place less this one's (DistVector's)
+        uint32_t distances[12]; // + 0x240: each near villager's distance (float bits; kept while within 210)
+        FVector dirs[4]; // + 0x270: the four step directions (copied from the table at 0x2699F0)
+        uint32_t weights[4]; // + 0x2B0: each direction's weight for the random pick (40, 20, 5, 20; 0 for a blocked one)
+        uint32_t weightRest; // + 0x2C0: the last weight (15)
+        uint8_t gap2C4[0xC];
+        FVector candidate; // + 0x2D0: the candidate place (the place plus a direction)
+        BoxCorners partBox; // + 0x2E0: the candidate's part's box (CEditGround::GetPartsBox), widened
+        FVector nextPos; // + 0x300: the place picked (the place plus the chosen direction): CNPCharacter::SetSeq's
+    };
+    static_assert(sizeof(EdSetVillagerNextPosFrame) == 0x310);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, partsHere) == 0xAC);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, facing) == 0xB0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, dirAddr) == 0xC0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, rotation) == 0xE0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, position) == 0xF0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, others) == 0x100);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, offsets) == 0x1A0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, distances) == 0x240);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, dirs) == 0x270);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, weights) == 0x2B0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, weightRest) == 0x2C0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, candidate) == 0x2D0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, partBox) == 0x2E0);
+    static_assert(offsetof(EdSetVillagerNextPosFrame, nextPos) == 0x300);
+    // </view EdSetVillagerNextPosFrame>
+
+    // <view LoadPTSFrame>
+    // LoadPTS(CMapParts *, unsigned int *)'s stack frame: the PTS file's sections' addresses (cleared from the table at 0x26A7B0 first; each set where its size is above 0): the four LOD models, an extra, the collision, another extra, the sub model and the second collision; then the part's place for its virtual setPositionPtr.
+    struct LoadPTSFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t lods[4]; // + 0x30: the LOD models (the first given to LoadMDSFile; none: the load fails)
+        uint32_t extraA; // + 0x40: the first extra section
+        uint32_t collision; // + 0x44: the collision (LoadCollisionFile's)
+        uint32_t extraB; // + 0x48: the second extra section
+        uint32_t sub; // + 0x4C: the sub model section
+        uint32_t collision2; // + 0x50: the second collision (LoadCollisionFile's)
+        uint8_t gap054[0xC];
+        FVector position; // + 0x60: the part's place (the PTS info's position): setPositionPtr's float *
+    };
+    static_assert(sizeof(LoadPTSFrame) == 0x70);
+    static_assert(offsetof(LoadPTSFrame, lods) == 0x30);
+    static_assert(offsetof(LoadPTSFrame, extraA) == 0x40);
+    static_assert(offsetof(LoadPTSFrame, collision) == 0x44);
+    static_assert(offsetof(LoadPTSFrame, extraB) == 0x48);
+    static_assert(offsetof(LoadPTSFrame, sub) == 0x4C);
+    static_assert(offsetof(LoadPTSFrame, collision2) == 0x50);
+    static_assert(offsetof(LoadPTSFrame, position) == 0x60);
+    // </view LoadPTSFrame>
+
+    // <view SetMapPartsFrame>
+    // CEditGround::SetMapParts(int, float, float, float, int)'s stack frame: the edit area the place is in, the part's width and height in cells, DeleteMapParts' two answers, the grid point (CEditArea::GetGrid) moved to the part's middle and set on the ground (GetAlt), and the part's place for its virtual setPositionVec.
+    struct SetMapPartsFrame
+    {
+        uint8_t gap000[0xC4];
+        uint32_t areaCode; // + 0xC4: the edit area at the place (CEditGround::GetAreaCode)
+        uint32_t width; // + 0xC8: the part's width in cells (CMapParts::GetWidth)
+        uint32_t height; // + 0xCC: the part's height in cells (CMapParts::GetHeight)
+        FVector3 grid; // + 0xD0: the grid point (CEditArea::GetGrid's CVector3<f> *), moved by half the part
+        uint8_t gap0DC[0x4];
+        FVector3 position; // + 0xE0: the part's place (the grid point; y from GetAlt): setPositionVec's CVector3<f>
+        uint8_t gap0EC[0xC];
+        uint32_t deletedA; // + 0xF8: DeleteMapParts' first int *
+        uint32_t deletedB; // + 0xFC: DeleteMapParts' second int *
+    };
+    static_assert(sizeof(SetMapPartsFrame) == 0x100);
+    static_assert(offsetof(SetMapPartsFrame, areaCode) == 0xC4);
+    static_assert(offsetof(SetMapPartsFrame, width) == 0xC8);
+    static_assert(offsetof(SetMapPartsFrame, height) == 0xCC);
+    static_assert(offsetof(SetMapPartsFrame, grid) == 0xD0);
+    static_assert(offsetof(SetMapPartsFrame, position) == 0xE0);
+    static_assert(offsetof(SetMapPartsFrame, deletedA) == 0xF8);
+    static_assert(offsetof(SetMapPartsFrame, deletedB) == 0xFC);
+    // </view SetMapPartsFrame>
 
     // </views>
 }

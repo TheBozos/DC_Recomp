@@ -290,7 +290,7 @@ namespace dc::game
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1b2300)) // the character's reset
                 return;
         characterReset:
@@ -917,7 +917,7 @@ namespace dc::game
                                 r[4] = r[18];
                                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                                 r[6].ud[0] = sx(word(call, call.sp() + 0x504));
-                                r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
+                                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                                 if (call.callGuest(8, r[25].uw[0], 0x1851b8))
                                     return;
                             L1851b8:
@@ -926,7 +926,7 @@ namespace dc::game
                             r[4] = r[18];
                             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                             r[6] = {};
-                            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                             if (call.callGuest(8, r[25].uw[0], 0x1851dc))
                                 return;
                         }
@@ -942,7 +942,7 @@ namespace dc::game
                             r[4] = r[18];
                             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                             r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x500));
-                            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                             if (call.callGuest(8, r[25].uw[0], 0x185220))
                                 return;
                         L185220:
@@ -952,7 +952,7 @@ namespace dc::game
                             r[2].ud[0] = sx((r[20].uw[0] << 2) + call.sp());
                             r[4] = r[18];
                             r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x500));
-                            r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                             if (call.callGuest(8, r[25].uw[0], 0x185248))
                                 return;
                         }

@@ -456,7 +456,7 @@ namespace dc::game
             r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
             r[4].ud[0] = sx((r[2].uw[0] + 0x3df8) + 0x7ff8);
-            r[25].ud[0] = sx(word(call, DC_MEMBER(DngNpc, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(DngNpc, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1cc6c0))
                 return;
         L1cc6c0:
@@ -1494,13 +1494,13 @@ namespace dc::game
             }
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0xf0);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
             if (call.callGuest(8, r[25].uw[0], 0x18779c))
                 return;
         L18779c:
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0xe0);
-            r[25].ud[0] = sx(word(call, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x58));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[16].uw[0]) + 0x58));
             if (call.callGuest(8, r[25].uw[0], 0x1877b4))
                 return;
         L1877b4:
@@ -1532,7 +1532,7 @@ namespace dc::game
                             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
                             r[19].ud[0] = sx(r[2].uw[0] + 0x100);
                             r[5] = r[19];
-                            r[25].ud[0] = sx(word(call, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
+                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
                             if (call.callGuest(8, r[25].uw[0], 0x18783c))
                                 return;
                         L18783c:
@@ -1548,7 +1548,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x123560, 0x187864)) // DistVector
                                 return;
                         L187864:
-                            word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x240) = f[0];
+                            DC_ELEMENT(EdSetVillagerNextPosFrame, distances, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x240) = f[0];
                             r[2].ud[0] = 0x43520000;
                             f[1] = r[2].uw[0];
                             {
@@ -1571,7 +1571,7 @@ namespace dc::game
                     return;
             }
             r[19] = {};
-            f[1] = word(call, call.sp() + 0xe4);
+            f[1] = DC_MEMBER(EdSetVillagerNextPosFrame, rotation.y, call.ram, call.sp() + 0xe4);
             f[0] = gpWord(call, -0x7cc4);
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1636,15 +1636,15 @@ namespace dc::game
             }
             r[19].ud[0] = 3;
         L187958:
-            word(call, call.sp() + 0x2b0) = 0x28;
+            DC_MEMBER(EdSetVillagerNextPosFrame, weights[0], call.ram, call.sp() + 0x2b0) = 0x28;
             r[3].ud[0] = 0x14;
-            word(call, call.sp() + 0x2b4) = r[3].uw[0];
-            word(call, call.sp() + 0x2b8) = 5;
-            word(call, call.sp() + 0x2bc) = r[3].uw[0];
+            DC_MEMBER(EdSetVillagerNextPosFrame, weights[1], call.ram, call.sp() + 0x2b4) = r[3].uw[0];
+            DC_MEMBER(EdSetVillagerNextPosFrame, weights[2], call.ram, call.sp() + 0x2b8) = 5;
+            DC_MEMBER(EdSetVillagerNextPosFrame, weights[3], call.ram, call.sp() + 0x2bc) = r[3].uw[0];
             r[2].ud[0] = 0xf;
             r[3].ud[0] = sx(call.sp() + 0x2c0);
-            word(call, r[3].uw[0]) = r[2].uw[0];
-            r[20].ud[0] = sx(word(call, r[3].uw[0]));
+            DC_MEMBER(EdSetVillagerNextPosFrame, weightRest, call.ram, r[3].uw[0]) = r[2].uw[0];
+            r[20].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, weightRest, call.ram, r[3].uw[0]));
             r[4] = r[30];
             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
             f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
@@ -1652,7 +1652,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1a1960, 0x18799c)) // CEditGround::GetParts
                 return;
         L18799c:
-            word(call, call.sp() + 0xac) = r[2].uw[0];
+            DC_MEMBER(EdSetVillagerNextPosFrame, partsHere, call.ram, call.sp() + 0xac) = r[2].uw[0];
             r[17] = {};
             goto L187c00;
             for (;;)
@@ -1665,10 +1665,10 @@ namespace dc::game
                     r[2].ud[0] = sx(r[2].uw[0] - 0x4);
                 }
                 r[2].ud[0] = sx(((r[2].uw[0] << 4) + call.sp()) + 0x270);
-                word(call, call.sp() + 0xc0) = r[2].uw[0];
+                DC_MEMBER(EdSetVillagerNextPosFrame, dirAddr, call.ram, call.sp() + 0xc0) = r[2].uw[0];
                 r[4].ud[0] = sx(call.sp() + 0x2d0);
                 r[5].ud[0] = sx(call.sp() + 0xf0);
-                r[6].ud[0] = sx(word(call, call.sp() + 0xc0));
+                r[6].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, dirAddr, call.ram, call.sp() + 0xc0));
                 if (call.callGuest(8, 0x1217a0, 0x1879e4)) // sceVu0AddVector
                     return;
             L1879e4:
@@ -1676,7 +1676,7 @@ namespace dc::game
                 r[22].ud[0] = sx(r[2].uw[0] + 0x2b0);
                 r[21].ud[0] = sx(word(call, r[22].uw[0]));
                 word(call, r[22].uw[0]) = 0;
-                word(call, call.sp() + 0xb0) = 0;
+                DC_MEMBER(EdSetVillagerNextPosFrame, facing, call.ram, call.sp() + 0xb0) = 0;
                 r[23] = {};
                 goto L187a64;
                 for (;;)
@@ -1684,7 +1684,7 @@ namespace dc::game
                 L187a08:
                     r[2].ud[0] = sx((r[23].uw[0] << 4) + call.sp());
                     r[4].ud[0] = sx(r[2].uw[0] + 0x1a0);
-                    r[5].ud[0] = sx(word(call, call.sp() + 0xc0));
+                    r[5].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, dirAddr, call.ram, call.sp() + 0xc0));
                     if (call.callGuest(8, 0x121620, 0x187a20)) // sceVu0InnerProduct
                         return;
                 L187a20:
@@ -1701,7 +1701,7 @@ namespace dc::game
                             goto L187a60;
                     }
                     r[2].ud[0] = 1;
-                    word(call, call.sp() + 0xb0) = r[2].uw[0];
+                    DC_MEMBER(EdSetVillagerNextPosFrame, facing, call.ram, call.sp() + 0xb0) = r[2].uw[0];
                     goto L187a70;
                 L187a60:
                     r[23].ud[0] = sx(r[23].uw[0] + 0x1);
@@ -1713,7 +1713,7 @@ namespace dc::game
                         return;
                 }
             L187a70:
-                r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+                r[2].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, facing, call.ram, call.sp() + 0xb0));
                 if (r[2].ud[0] == 0)
                 {
                     r[4] = r[30];
@@ -1804,7 +1804,7 @@ namespace dc::game
                         r[2].ud[0] = 1;
                         if (r[4].ud[0] == r[2].ud[0])
                             goto L187bf4;
-                        r[2].ud[0] = sx(word(call, call.sp() + 0xac));
+                        r[2].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, partsHere, call.ram, call.sp() + 0xac));
                         if (r[2].ud[0] != 0)
                         {
                             r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x118));
@@ -1901,7 +1901,7 @@ namespace dc::game
             r[17] = {};
             goto L187d1c;
         L187d00:
-            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, ((r[17].uw[0] << 2) + call.sp()) + 0x2b0))) ? 1 : 0;
+            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, ((r[17].uw[0] << 2) + call.sp()) + 0x2b0))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
@@ -2205,7 +2205,7 @@ namespace dc::game
             r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
             r[4].ud[0] = sx((r[2].uw[0] + 0x3df8) + 0x7ff8);
-            r[25].ud[0] = sx(word(call, DC_MEMBER(DngNpc, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(DngNpc, chara.vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1cc338))
                 return;
         L1cc338:
@@ -4405,7 +4405,7 @@ namespace dc::game
             r[5].ud[0] = sx(word(call, gpWord(call, -0x742c)));
             r[2].ud[0] = 0x1c70000;
             r[6].ud[0] = 0x1c75520;
-            r[25].ud[0] = sx(word(call, DC_FIELD(CFrame, vtable, call.ram, r[16].uw[0]) + 0x8));
+            r[25].ud[0] = sx(DC_MEMBER(CFrameVtbl, drawVu1, call.ram, DC_FIELD(CFrame, vtable, call.ram, r[16].uw[0]) + 0x8));
             if (call.callGuest(8, r[25].uw[0], 0x12edc8))
                 return;
         L12edc8:

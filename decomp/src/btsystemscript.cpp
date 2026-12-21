@@ -1142,7 +1142,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = r[1].ud[0] | 0xfcd0;
         r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
         r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(word(call, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
+        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x1e6264))
             return;
     L1e6264:
@@ -3865,7 +3865,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 f[12] = f[20];
                 f[13] = f[21];
                 f[14] = f[22];
-                r[25].ud[0] = sx(word(call, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0x18));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionXyz, call.ram, DC_FIELD(DngNpc, chara.vtable, call.ram, r[4].uw[0]) + 0x18));
                 if (call.callGuest(8, r[25].uw[0], 0x1bbe84))
                     return;
             }
@@ -3997,7 +3997,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 f[12] = f[21];
                 f[13] = f[20];
                 f[14] = f[0];
-                r[25].ud[0] = sx(word(call, DC_FIELD(DngNpc, chara.vtable, call.ram, r[16].uw[0]) + 0x30));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_FIELD(DngNpc, chara.vtable, call.ram, r[16].uw[0]) + 0x30));
                 if (call.callGuest(8, r[25].uw[0], 0x1bc000))
                     return;
             }

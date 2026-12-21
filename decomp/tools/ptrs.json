@@ -9,6 +9,7 @@
  "dunShots": "CShot",
  "dunStatus": "CDngStatusData",
  "edBuildParts": "CMapParts",
+ "edCamRefChara": "CCharacter",
  "edChara": "CMainChara",
  "edDebugFont": "CDebugFont",
  "edEventStack": "CDataAlloc2",

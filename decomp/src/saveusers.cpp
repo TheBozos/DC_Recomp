@@ -9281,7 +9281,7 @@ namespace dc::game
     L22be20:
         r[4] = r[16];
         r[5].ud[0] = 1;
-        r[25].ud[0] = sx(word(call, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
+        r[25].ud[0] = sx(DC_MEMBER(CCameraVtbl, step, call.ram, DC_FIELD(CCamera, vtable, call.ram, r[16].uw[0]) + 0x8));
         if (call.callGuest(8, r[25].uw[0], 0x22be38))
             return;
     L22be38:

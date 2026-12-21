@@ -615,7 +615,7 @@ namespace dc::game
                 L1a2de0:
                     r[4] = r[18];
                     r[5].ud[0] = sx(call.sp() + 0x50);
-                    r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x58));
+                    r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x58));
                     if (call.callGuest(8, r[25].uw[0], 0x1a2df8))
                         return;
                 L1a2df8:
@@ -1169,7 +1169,7 @@ namespace dc::game
                     L1a34f4:
                         r[4] = r[19];
                         r[5].ud[0] = sx(call.sp() + 0x90);
-                        r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x58));
+                        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[19].uw[0]) + 0x58));
                         if (call.callGuest(8, r[25].uw[0], 0x1a350c))
                             return;
                     L1a350c:
@@ -1325,12 +1325,12 @@ namespace dc::game
                     }
                     r[4] = r[18];
                     r[5].ud[0] = sx(call.sp() + 0x80);
-                    r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                    r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x1a3710))
                         return;
                 L1a3710:
                     r[4] = r[18];
-                    r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x94));
+                    r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, draw, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x94));
                     if (call.callGuest(8, r[25].uw[0], 0x1a3724))
                         return;
                 L1a3724:
@@ -1368,12 +1368,12 @@ namespace dc::game
                             DC_MEMBER(FVector, z, call.ram, r[21].uw[0]) = f[0];
                             r[4] = r[18];
                             r[5].ud[0] = sx(call.sp() + 0x80);
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                             if (call.callGuest(8, r[25].uw[0], 0x1a37c8))
                                 return;
                         L1a37c8:
                             r[4] = r[18];
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x94));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, draw, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x94));
                             if (call.callGuest(8, r[25].uw[0], 0x1a37dc))
                                 return;
                         L1a37dc:
@@ -1386,12 +1386,12 @@ namespace dc::game
                             DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = f[0];
                             r[4] = r[18];
                             r[5].ud[0] = sx(call.sp() + 0x90);
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                             if (call.callGuest(8, r[25].uw[0], 0x1a3810))
                                 return;
                         L1a3810:
                             r[4] = r[18];
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x94));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, draw, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x94));
                             if (call.callGuest(8, r[25].uw[0], 0x1a3824))
                                 return;
                         L1a3824:
@@ -1399,12 +1399,12 @@ namespace dc::game
                             DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[0];
                             r[4] = r[18];
                             r[5].ud[0] = sx(call.sp() + 0x90);
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                             if (call.callGuest(8, r[25].uw[0], 0x1a3848))
                                 return;
                         L1a3848:
                             r[4] = r[18];
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x94));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, draw, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x94));
                             if (call.callGuest(8, r[25].uw[0], 0x1a385c))
                                 return;
                         L1a385c:
@@ -1412,12 +1412,12 @@ namespace dc::game
                             DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = f[0];
                             r[4] = r[18];
                             r[5].ud[0] = sx(call.sp() + 0x90);
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                             if (call.callGuest(8, r[25].uw[0], 0x1a387c))
                                 return;
                         L1a387c:
                             r[4] = r[18];
-                            r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x94));
+                            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, draw, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x94));
                             if (call.callGuest(8, r[25].uw[0], 0x1a3890))
                                 return;
                         }
@@ -1450,7 +1450,7 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0x5f40;
                 r[4].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x94));
+                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, draw, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x94));
                 if (call.callGuest(8, r[25].uw[0], 0x1a38f8))
                     return;
             }
@@ -1585,7 +1585,7 @@ namespace dc::game
                             L1a3a90:
                                 r[4] = r[16];
                                 r[5].ud[0] = sx(call.sp() + 0x60);
-                                r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[16].uw[0]) + 0x58));
+                                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[16].uw[0]) + 0x58));
                                 if (call.callGuest(8, r[25].uw[0], 0x1a3aa8))
                                     return;
                             L1a3aa8:
@@ -1652,7 +1652,7 @@ namespace dc::game
                     L1a3b70:
                         r[4] = r[20];
                         r[5].ud[0] = sx(call.sp() + 0x60);
-                        r[25].ud[0] = sx(word(call, DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]) + 0x58));
+                        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]) + 0x58));
                         if (call.callGuest(8, r[25].uw[0], 0x1a3b88))
                             return;
                     L1a3b88:

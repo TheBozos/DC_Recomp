@@ -6721,7 +6721,7 @@ namespace dc::game
                 DC_MEMBER(FVector, y, call.ram, call.sp() + 0xa4) = f[0];
                 r[4] = r[18];
                 r[5].ud[0] = sx(call.sp() + 0xa0);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x14));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x14));
                 if (call.callGuest(8, r[25].uw[0], 0x1fb34c))
                     return;
             L1fb34c:
@@ -6729,7 +6729,7 @@ namespace dc::game
                 r[4] = r[18];
                 f[13] = f[12];
                 f[14] = f[12];
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x84));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x84));
                 if (call.callGuest(8, r[25].uw[0], 0x1fb36c))
                     return;
             L1fb36c:
@@ -6827,12 +6827,12 @@ namespace dc::game
                 f[12] = f[21];
                 f[13] = f[20];
                 f[14] = f[22];
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x30));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x30));
                 if (call.callGuest(8, r[25].uw[0], 0x1fb4bc))
                     return;
             L1fb4bc:
                 r[4] = r[18];
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0xac));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0xac));
                 if (call.callGuest(8, r[25].uw[0], 0x1fb4d0))
                     return;
             }

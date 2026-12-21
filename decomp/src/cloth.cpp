@@ -229,14 +229,14 @@ namespace dc::game
             return;
     visual:
         r[4] = r[2];
-        r[25].ud[0] = sx(word(call, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
+        r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, getMDTDataAddress, call.ram, DC_FIELD(CVisualVu1, vtable, call.ram, r[2].uw[0]) + 0x10));
         if (call.callGuest(8, r[25].uw[0], 0x13fc30))
             return;
     mesh:
         r[4].ud[0] = get(world().clothCloth);
         r[5] = r[2];
         r[6].ud[0] = get(world().clothAlloc);
-        r[25].ud[0] = sx(word(call, DC_FIELD(CCloth, vtable, call.ram, r[4].uw[0]) + 0x24));
+        r[25].ud[0] = sx(DC_MEMBER(CClothVtbl, initializeMdt, call.ram, DC_FIELD(CCloth, vtable, call.ram, r[4].uw[0]) + 0x24));
         if (call.callGuest(8, r[25].uw[0], 0x13fc4c))
             return;
     done:

@@ -3786,7 +3786,7 @@ namespace dc::game
                     r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b90));
                     if (r[3].ud[0] != 0)
                     {
-                        r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xac));
+                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xac));
                         if (call.callGuest(8, r[25].uw[0], 0x1cd798))
                             return;
                     }
@@ -3861,7 +3861,7 @@ namespace dc::game
                         {
                             r[18].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
                             r[4] = r[18];
-                            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x8));
+                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x8));
                             if (call.callGuest(8, r[25].uw[0], 0x1cd894))
                                 return;
                         L1cd894:
@@ -4018,7 +4018,7 @@ namespace dc::game
             r[2].ud[0] = 0x11b0;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x1cd414))
                 return;
         L1cd414:
@@ -4032,7 +4032,7 @@ namespace dc::game
             r[6].ud[0] = 0x29bdf8;
             r[7] = r[16];
             r[8] = r[16];
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xb4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xb4));
             if (call.callGuest(8, r[25].uw[0], 0x1cd450))
                 return;
         L1cd450:
@@ -4044,7 +4044,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
             f[12] = f[13];
             f[14] = f[13];
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x18));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionXyz, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x18));
             if (call.callGuest(8, r[25].uw[0], 0x1cd484))
                 return;
         L1cd484:
@@ -4056,7 +4056,7 @@ namespace dc::game
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
             f[14] = f[12];
-            r[25].ud[0] = sx(word(call, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x30));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x30));
             if (call.callGuest(8, r[25].uw[0], 0x1cd4bc))
                 return;
         L1cd4bc:

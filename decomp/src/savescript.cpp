@@ -1809,7 +1809,7 @@ namespace dc::game
         L18f37c:
             r[4] = r[16];
             r[5] = r[2];
-            r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x98));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothFloor, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x98));
             if (call.callGuest(8, r[25].uw[0], 0x18f394))
                 return;
         L18f394:
@@ -1868,7 +1868,7 @@ namespace dc::game
             L18f428:
                 r[4] = r[16];
                 r[5] = {};
-                r[25].ud[0] = sx(word(call, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x94));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothStep, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x94));
                 if (call.callGuest(8, r[25].uw[0], 0x18f440))
                     return;
             L18f440:

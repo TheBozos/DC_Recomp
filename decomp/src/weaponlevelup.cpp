@@ -819,12 +819,12 @@ namespace dc::game
                     return;
             L237a18:
                 r[4].ud[0] = sx(r[19].uw[0] + 0x120);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CWeaponLevelUp, model.vtable, call.ram, r[19].uw[0]) + 0x8));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CWeaponLevelUp, model.vtable, call.ram, r[19].uw[0]) + 0x8));
                 if (call.callGuest(8, r[25].uw[0], 0x237a2c))
                     return;
             L237a2c:
                 r[4].ud[0] = sx(r[19].uw[0] + 0x120);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CWeaponLevelUp, model.vtable, call.ram, r[19].uw[0]) + 0xac));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CWeaponLevelUp, model.vtable, call.ram, r[19].uw[0]) + 0xac));
                 if (call.callGuest(8, r[25].uw[0], 0x237a40))
                     return;
             }

@@ -2156,7 +2156,7 @@ namespace dc::game
             r[5] = r[23];
             r[2].ud[0] = 0x2a0000;
             r[6].ud[0] = 0x29bdf8;
-            r[7].ud[0] = sx(word(call, call.sp() + 0x130));
+            r[7].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0x130));
             r[9] = r[7];
             r[10] = {};
             r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData2, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[17].uw[0]) + 0xbc));

@@ -1329,7 +1329,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121028, 0x15cb20)) // sceVif1PkAddGsAD
                 return;
         L15cb20:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+            r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xb0));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = byte(call, r[18].uw[0] + 0x1);
@@ -1665,7 +1665,7 @@ namespace dc::game
         r[18] = r[9];
         r[17] = r[10];
         r[16] = r[11];
-        r[30].ud[0] = sx(word(call, call.sp() + 0xb0));
+        r[30].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xb0));
         r[2].ud[0] = 0x3f800000;
         word(call, call.sp() + 0xac) = r[2].uw[0];
         r[5] = {};

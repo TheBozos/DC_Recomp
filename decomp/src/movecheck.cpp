@@ -755,7 +755,7 @@ namespace dc::game
         {
         L14a2b0:
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x46)));
-            r[2].ud[0] = r[3].ud[0] & sx(word(call, call.sp() + 0x130));
+            r[2].ud[0] = r[3].ud[0] & sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0x130));
             if (r[2].ud[0] == 0)
             {
                 r[4].ud[0] = sx(call.sp() + 0xe0);

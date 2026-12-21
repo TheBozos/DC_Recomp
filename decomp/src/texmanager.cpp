@@ -321,11 +321,11 @@ namespace dc::game
             r[16] = r[2];
             if (r[20].ud[0] == 0)
                 goto L131bdc;
-            r[3].ud[0] = sx(word(call, call.sp() + 0xc0));
+            r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg11, call.ram, call.sp() + 0xc0));
             if (r[3].ud[0] == 0)
             {
             L131bdc:
-                word(call, call.sp() + 0xb8) = 0;
+                DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xb8) = 0;
             }
             r[3].ud[0] = 4;
             if (r[17].ud[0] != r[3].ud[0])
@@ -466,12 +466,12 @@ namespace dc::game
             {
                 DC_FIELD(CTexture, pixels, call.ram, r[16].uw[0]) = r[20].uw[0];
                 r[10].ud[0] = sx(r[10].uw[0] + r[8].uw[0]);
-                r[12].ud[0] = sx(word(call, call.sp() + 0xb8));
+                r[12].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xb8));
                 if (r[12].ud[0] != 0)
                 {
-                    DC_FIELD(CTexture, pixels1, call.ram, r[16].uw[0]) = word(call, call.sp() + 0xc0);
+                    DC_FIELD(CTexture, pixels1, call.ram, r[16].uw[0]) = DC_MEMBER(StackArgWords, arg11, call.ram, call.sp() + 0xc0);
                     r[12].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[8].uw[0]) >> 2));
-                    DC_FIELD(CTexture, pixels2, call.ram, r[16].uw[0]) = word(call, call.sp() + 0xc8);
+                    DC_FIELD(CTexture, pixels2, call.ram, r[16].uw[0]) = DC_MEMBER(StackArgWords, arg12, call.ram, call.sp() + 0xc8);
                     r[8].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[12].uw[0]) >> 2));
                     r[10].ud[0] = sx((r[10].uw[0] + r[12].uw[0]) + r[8].uw[0]);
                 }
@@ -576,11 +576,11 @@ namespace dc::game
             DC_FIELD(CTexture, height, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
             DC_FIELD(CTexture, kind, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
             DC_FIELD(CTexture, group, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[21].uw[0]);
-            r[3].ud[0] = sx(word(call, call.sp() + 0xe0));
+            r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg15, call.ram, call.sp() + 0xe0));
             DC_FIELD(CTexture, preSwizzled, call.ram, r[16].uw[0]) = r[3].uw[0];
             if (sd(r[17].ud[0]) > 0)
             {
-                r[3].ud[0] = sx(word(call, call.sp() + 0xb8));
+                r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xb8));
                 if (r[3].ud[0] != 0)
                 {
                     r[4].ud[0] = sx(0xffffff88) << 32;
@@ -716,7 +716,7 @@ namespace dc::game
                     {
                     L132d10:
                         r[12].ud[0] = sx(r[6].uw[0] << 2);
-                        word(call, (r[12].uw[0] + call.sp()) + 0xd0) = r[5].uw[0];
+                        DC_ELEMENT(EnterIMGFileFrame, mipImages, call.ram, (r[12].uw[0] + call.sp()) + 0xd0) = r[5].uw[0];
                         r[4].ud[0] = sx(word(call, (r[12].uw[0] + r[3].uw[0]) + 0x40));
                         r[5].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
                         r[6].ud[0] = sx(r[6].uw[0] + 0x1);
@@ -735,9 +735,9 @@ namespace dc::game
                         r[2].ud[0] = DC_MEMBER(Tim2Header, clutColors, call.ram, r[3].uw[0] + 0xe);
                         DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
                         DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[19].ud[0];
-                        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = sx(word(call, call.sp() + 0xd4));
-                        DC_MEMBER(StackArgs, arg12, call.ram, call.sp() + 0x18) = sx(word(call, call.sp() + 0xd8));
-                        DC_MEMBER(StackArgs, arg13, call.ram, call.sp() + 0x20) = sx(word(call, call.sp() + 0xdc));
+                        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[1], call.ram, call.sp() + 0xd4));
+                        DC_MEMBER(StackArgs, arg12, call.ram, call.sp() + 0x18) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[2], call.ram, call.sp() + 0xd8));
+                        DC_MEMBER(StackArgs, arg13, call.ram, call.sp() + 0x20) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[3], call.ram, call.sp() + 0xdc));
                         r[2].ud[0] = dword(call, r[3].uw[0] + 0x20);
                         DC_MEMBER(StackArgs, arg14, call.ram, call.sp() + 0x28) = r[2].ud[0];
                         DC_MEMBER(StackArgs, arg15, call.ram, call.sp() + 0x30) = r[17].ud[0];
@@ -750,9 +750,9 @@ namespace dc::game
                         goto L132e3c;
                     }
                     DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[19].ud[0];
-                    DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = sx(word(call, call.sp() + 0xd4));
-                    DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = sx(word(call, call.sp() + 0xd8));
-                    DC_MEMBER(StackArgs, arg12, call.ram, call.sp() + 0x18) = sx(word(call, call.sp() + 0xdc));
+                    DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[1], call.ram, call.sp() + 0xd4));
+                    DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[2], call.ram, call.sp() + 0xd8));
+                    DC_MEMBER(StackArgs, arg12, call.ram, call.sp() + 0x18) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[3], call.ram, call.sp() + 0xdc));
                     DC_MEMBER(StackArgs, arg13, call.ram, call.sp() + 0x20) = dword(call, r[3].uw[0] + 0x20);
                     DC_MEMBER(StackArgs, arg14, call.ram, call.sp() + 0x28) = r[17].ud[0];
                     r[2].ud[0] = DC_MEMBER(Tim2Header, clutColors, call.ram, r[3].uw[0] + 0xe);
@@ -775,9 +775,9 @@ namespace dc::game
                         r[2].ud[0] = DC_MEMBER(Tim2Header, clutColors, call.ram, r[3].uw[0] + 0xe);
                         DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
                         DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[19].ud[0];
-                        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = sx(word(call, call.sp() + 0xd4));
-                        DC_MEMBER(StackArgs, arg12, call.ram, call.sp() + 0x18) = sx(word(call, call.sp() + 0xd8));
-                        DC_MEMBER(StackArgs, arg13, call.ram, call.sp() + 0x20) = sx(word(call, call.sp() + 0xdc));
+                        DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[1], call.ram, call.sp() + 0xd4));
+                        DC_MEMBER(StackArgs, arg12, call.ram, call.sp() + 0x18) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[2], call.ram, call.sp() + 0xd8));
+                        DC_MEMBER(StackArgs, arg13, call.ram, call.sp() + 0x20) = sx(DC_MEMBER(EnterIMGFileFrame, mipImages[3], call.ram, call.sp() + 0xdc));
                         r[2].ud[0] = dword(call, r[3].uw[0] + 0x20);
                         DC_MEMBER(StackArgs, arg14, call.ram, call.sp() + 0x28) = r[2].ud[0];
                         DC_MEMBER(StackArgs, arg15, call.ram, call.sp() + 0x30) = r[17].ud[0];

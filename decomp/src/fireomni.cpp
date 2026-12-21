@@ -1121,8 +1121,8 @@ namespace dc::game
         r[19] = r[9];
         r[18] = r[10];
         DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4) = r[11].uw[0];
-        r[17].ud[0] = sx(word(call, call.sp() + 0xd0));
-        r[16].ud[0] = sx(word(call, call.sp() + 0xd8));
+        r[17].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xd0));
+        r[16].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xd8));
         r[2].ud[0] = 0x3f800000;
         word(call, call.sp() + 0xcc) = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0xa8);

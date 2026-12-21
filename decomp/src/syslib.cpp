@@ -345,7 +345,7 @@ namespace dc::game
         r[5].ud[0] = 0 + 0;
         r[12].ud[0] = loadImageTags(call.ram).vifTagHi;
         DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = loadImageTags(call.ram).vifTagLo;
-        r[18].ud[0] = sx(word(call, call.sp() + 0xc0));
+        r[18].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xc0));
         r[4].ud[0] = r[23].ud[0] + 0;
         DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[12].ud[0];
         if (call.callGuest(8, 0x120c80, 0x1210cc)) // sceVif1PkCnt
@@ -380,7 +380,7 @@ namespace dc::game
     L12111c:
         r[18].ud[0] = (r[18].ud[0] << 32) >> 32;
         r[4].ud[0] = r[23].ud[0] + 0;
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc8)) << 32;
+        r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xc8)) << 32;
         r[5].ud[0] = 0x52;
         DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = r[2].ud[0];
         r[6].ud[0] = r[18].ud[0] | r[2].ud[0];
@@ -868,7 +868,7 @@ namespace dc::game
         r[12].ud[0] = loadImageTags(call.ram).gifTagHi;
         r[7].ud[0] = 0 + 0;
         DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = loadImageTags(call.ram).gifTagLo;
-        r[17].ud[0] = sx(word(call, call.sp() + 0xc0));
+        r[17].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xc0));
         r[4].ud[0] = r[30].ud[0] + 0;
         DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[12].ud[0];
         if (call.callGuest(8, 0x1207c8, 0x120ac4)) // sceGifPkCnt
@@ -898,7 +898,7 @@ namespace dc::game
     L120b08:
         r[17].ud[0] = (r[17].ud[0] << 32) >> 32;
         r[4].ud[0] = r[30].ud[0] + 0;
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc8)) << 32;
+        r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xc8)) << 32;
         r[5].ud[0] = 0x52;
         DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = r[2].ud[0];
         r[6].ud[0] = r[17].ud[0] | r[2].ud[0];

@@ -14045,6 +14045,23 @@ namespace dc::decomp
     static_assert(offsetof(McSyncResult, result) == 0x0);
     // </view McSyncResult>
 
+    // <view SndInfo>
+    // A sound set's info (SND_INFO, 0x10 bytes): LoadSoundInfo clears it, then its tags fill it (CommandREVERBE,
+    // CommandTABLE: each copies the two words its arguments point at). SetSoundFile's is on its stack.
+    struct SndInfo
+    {
+        uint32_t reverbMode; // + 0x00: the reverb's mode (REVERBE's first value; CSound::SetReverb's)
+        uint32_t reverbDepth; // + 0x04: the reverb's depth (REVERBE's second value)
+        uint32_t seBankTable; // + 0x08: the SE bank table (TABLE's first value; SetSoundFile's sndSeBankTable)
+        uint32_t seMapTable; // + 0x0C: the SE map table (TABLE's second value; SetSoundFile's sndSeMapTable)
+    };
+    static_assert(sizeof(SndInfo) == 0x10);
+    static_assert(offsetof(SndInfo, reverbMode) == 0x0);
+    static_assert(offsetof(SndInfo, reverbDepth) == 0x4);
+    static_assert(offsetof(SndInfo, seBankTable) == 0x8);
+    static_assert(offsetof(SndInfo, seMapTable) == 0xC);
+    // </view SndInfo>
+
     // <view StackArgs>
     // A call's arguments past the eight argument registers, at the bottom of the caller's stack frame (the gcc EE ABI:
     // the 9th on, a doubleword each, from sp; the callee finds them above its own frame).
@@ -14069,6 +14086,47 @@ namespace dc::decomp
     static_assert(offsetof(StackArgs, arg15) == 0x30);
     static_assert(offsetof(StackArgs, arg16) == 0x38);
     // </view StackArgs>
+
+    // <view StackArgWords>
+    // StackArgs as the callee reads them: each argument's low word (lw from above its own frame: its sp plus its frame
+    // size), then the high word the caller's sd also wrote.
+    struct StackArgWords
+    {
+        uint32_t arg9; // + 0x00: the call's 9th argument (its low word)
+        uint32_t arg9High; // + 0x04: the 9th argument's high word
+        uint32_t arg10; // + 0x08: the call's 10th argument (its low word)
+        uint32_t arg10High; // + 0x0C: the 10th argument's high word
+        uint32_t arg11; // + 0x10: the call's 11th argument (its low word)
+        uint32_t arg11High; // + 0x14: the 11th argument's high word
+        uint32_t arg12; // + 0x18: the call's 12th argument (its low word)
+        uint32_t arg12High; // + 0x1C: the 12th argument's high word
+        uint32_t arg13; // + 0x20: the call's 13th argument (its low word)
+        uint32_t arg13High; // + 0x24: the 13th argument's high word
+        uint32_t arg14; // + 0x28: the call's 14th argument (its low word)
+        uint32_t arg14High; // + 0x2C: the 14th argument's high word
+        uint32_t arg15; // + 0x30: the call's 15th argument (its low word)
+        uint32_t arg15High; // + 0x34: the 15th argument's high word
+        uint32_t arg16; // + 0x38: the call's 16th argument (its low word)
+        uint32_t arg16High; // + 0x3C: the 16th argument's high word
+    };
+    static_assert(sizeof(StackArgWords) == 0x40);
+    static_assert(offsetof(StackArgWords, arg9) == 0x0);
+    static_assert(offsetof(StackArgWords, arg9High) == 0x4);
+    static_assert(offsetof(StackArgWords, arg10) == 0x8);
+    static_assert(offsetof(StackArgWords, arg10High) == 0xC);
+    static_assert(offsetof(StackArgWords, arg11) == 0x10);
+    static_assert(offsetof(StackArgWords, arg11High) == 0x14);
+    static_assert(offsetof(StackArgWords, arg12) == 0x18);
+    static_assert(offsetof(StackArgWords, arg12High) == 0x1C);
+    static_assert(offsetof(StackArgWords, arg13) == 0x20);
+    static_assert(offsetof(StackArgWords, arg13High) == 0x24);
+    static_assert(offsetof(StackArgWords, arg14) == 0x28);
+    static_assert(offsetof(StackArgWords, arg14High) == 0x2C);
+    static_assert(offsetof(StackArgWords, arg15) == 0x30);
+    static_assert(offsetof(StackArgWords, arg15High) == 0x34);
+    static_assert(offsetof(StackArgWords, arg16) == 0x38);
+    static_assert(offsetof(StackArgWords, arg16High) == 0x3C);
+    // </view StackArgWords>
 
     // <view FloatSaves>
     // The callee-saved float registers in a routine's stack frame (the gcc EE ABI's f20..f31: a routine that uses them
@@ -18456,6 +18514,33 @@ namespace dc::decomp
     static_assert(offsetof(CameraAutoMoveFrame, ref) == 0x40);
     static_assert(offsetof(CameraAutoMoveFrame, toPoint) == 0x50);
     // </view CameraAutoMoveFrame>
+
+    // <view SetSoundFileFrame>
+    // SetSoundFile(int, unsigned int *, char *)'s stack frame (some of it): the info file's name, the sound set's info LoadSoundInfo fills, and the file's size.
+    struct SetSoundFileFrame
+    {
+        uint8_t gap000[0x40];
+        uint8_t infoName[0x40]; // + 0x40: the info file's name: the set's name up to its '.', then the extension at 0x299F80 (strcat)
+        SndInfo info; // + 0x80: the set's info (LoadSoundInfo's): the reverb, then the SE tables
+        uint8_t gap090[0xC];
+        uint32_t infoSize; // + 0x9C: the info file's size (GetPackFile's out)
+    };
+    static_assert(sizeof(SetSoundFileFrame) == 0xA0);
+    static_assert(offsetof(SetSoundFileFrame, infoName) == 0x40);
+    static_assert(offsetof(SetSoundFileFrame, info) == 0x80);
+    static_assert(offsetof(SetSoundFileFrame, infoSize) == 0x9C);
+    // </view SetSoundFileFrame>
+
+    // <view EnterIMGFileFrame>
+    // CTextureManager::EnterIMGFile(unsigned char *, int, int, int)'s stack frame (some of it): a picture's mipmap levels' pixels.
+    struct EnterIMGFileFrame
+    {
+        uint8_t gap000[0xD0];
+        uint32_t mipImages[4]; // + 0xD0: mipmap level i's pixels (level 0 the picture's; each next one after the one before, by the mipmap header's sizes at the picture header + 0x40; 0 from 0x250B70 past the picture's count); levels 1..3 handed to EnterTexture, EnterFixTexture, EnterTextureEX
+    };
+    static_assert(sizeof(EnterIMGFileFrame) == 0xE0);
+    static_assert(offsetof(EnterIMGFileFrame, mipImages) == 0xD0);
+    // </view EnterIMGFileFrame>
 
     // </views>
 }

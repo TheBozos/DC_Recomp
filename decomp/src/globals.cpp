@@ -871,9 +871,9 @@ namespace dc::game
         if (call.callGuest(8, 0x121028, 0x140744)) // sceVif1PkAddGsAD
             return;
     L140744:
-        r[3].ud[0] = (sx(word(call, call.sp() + 0x90)) << 32) | (sx(DC_FIELD(IntRect, x, call.ram, r[18].uw[0])) | (sx(DC_FIELD(IntRect, y, call.ram, r[18].uw[0])) << 16));
-        r[3].ud[0] = (sx(word(call, call.sp() + 0x98)) << 48) | r[3].ud[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xa0)) << 59;
+        r[3].ud[0] = (sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0x90)) << 32) | (sx(DC_FIELD(IntRect, x, call.ram, r[18].uw[0])) | (sx(DC_FIELD(IntRect, y, call.ram, r[18].uw[0])) << 16));
+        r[3].ud[0] = (sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0x98)) << 48) | r[3].ud[0];
+        r[2].ud[0] = sx(DC_MEMBER(StackArgWords, arg11, call.ram, call.sp() + 0xa0)) << 59;
         r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
         r[4] = r[22];
         r[5].ud[0] = 0x51;

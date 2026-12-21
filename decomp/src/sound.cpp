@@ -387,19 +387,19 @@ namespace dc::game
         if (r[5].ud[0] == 0)
             goto done;
         r[4].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(word(call, call.sp() + 0x9c));
+        r[6].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, infoSize, call.ram, call.sp() + 0x9c));
         if (call.callGuest(8, 0x15bab0, 0x15a3f0)) // LoadSoundInfo
             return;
     info:
         r[4].ud[0] = sound(call);
         r[5].ud[0] = 1;
-        r[6].ud[0] = sx(word(call, call.sp() + 0x80));
-        r[7].ud[0] = sx(word(call, call.sp() + 0x84));
+        r[6].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, info.reverbMode, call.ram, call.sp() + 0x80));
+        r[7].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, info.reverbDepth, call.ram, call.sp() + 0x84));
         if (call.callGuest(8, 0x143c50, 0x15a408)) // CSound::SetReverb
             return;
     reverb:
-        w.sndSeBankTable = as(word(call, call.sp() + 0x88));
-        r[3].ud[0] = sx(word(call, call.sp() + 0x8c));
+        w.sndSeBankTable = as(DC_MEMBER(SetSoundFileFrame, info.seBankTable, call.ram, call.sp() + 0x88));
+        r[3].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, info.seMapTable, call.ram, call.sp() + 0x8c));
         w.sndSeMapTable = as(r[3].uw[0]);
     done:
         call.close(0xa0, saves);
@@ -759,10 +759,10 @@ namespace dc::game
         auto &r = call.ctx->r;
         const uint32_t info = static_cast<uint32_t>(world().sndInfo);
         r[5].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
-        word(call, info) = r[5].uw[0];
+        DC_FIELD(SndInfo, reverbMode, call.ram, info) = r[5].uw[0];
         r[4].ud[0] = sx(word(call, word(call, r[4].uw[0] + 4)));
         r[3].ud[0] = sx(info);
-        word(call, info + 4) = r[4].uw[0];
+        DC_FIELD(SndInfo, reverbDepth, call.ram, info) = r[4].uw[0];
     }
 
     // void CommandTABLE(void **args): the SE tables (+ 0x08, + 0x0C).
@@ -771,10 +771,10 @@ namespace dc::game
         auto &r = call.ctx->r;
         const uint32_t info = static_cast<uint32_t>(world().sndInfo);
         r[5].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
-        word(call, info + 8) = r[5].uw[0];
+        DC_FIELD(SndInfo, seBankTable, call.ram, info) = r[5].uw[0];
         r[4].ud[0] = sx(word(call, word(call, r[4].uw[0] + 4)));
         r[3].ud[0] = sx(info);
-        word(call, info + 0xc) = r[4].uw[0];
+        DC_FIELD(SndInfo, seMapTable, call.ram, info) = r[4].uw[0];
     }
 
     // float SndGetVolf(int, float): a sound effect's volume, from its table.

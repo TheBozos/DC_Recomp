@@ -94,7 +94,7 @@ namespace dc::game
         }
         call.open(0x1080, saves);
         r[16] = r[6];
-        r[3].ud[0] = sx(word(call, call.sp() + 0x1080));
+        r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0x1080));
         w.infoFlags = as(r[3].ud[0]);
         w.infoAlloc = as(r[7].ud[0]);
         w.infoMotionAlloc = as(r[8].ud[0]);
@@ -120,7 +120,7 @@ namespace dc::game
         w.infoShadowMdtCount = 0;
         w.infoShadowDbuffCount = 0;
         w.infoUnusedA = 0;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x1088));
+        r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0x1088));
         w.infoKeepTextures = as(r[3].ud[0]);
         r[7] = r[0];
         for (;;)

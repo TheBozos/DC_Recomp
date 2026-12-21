@@ -334,7 +334,7 @@ namespace dc::game
                 r[4] = r[19];
                 r[5].ud[0] = sx(call.sp() + 0xc0);
                 r[6].ud[0] = sx(call.sp() + 0xd0);
-                r[7].ud[0] = sx(word(call, call.sp() + 0xf0));
+                r[7].ud[0] = sx(DC_MEMBER(StackArgWords, arg9, call.ram, call.sp() + 0xf0));
                 if (call.callGuest(8, 0x22cf20, 0x218110)) // DrawMenu2DSprite
                     return;
             L218110:

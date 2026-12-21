@@ -6475,12 +6475,12 @@ namespace dc::game
             return;
     L127a20:
         r[1].ud[0] = sx(r[17].uw[0] + 0x19d0000u);
-        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x6700));
+        r[3].ud[0] = sx(DC_MEMBER(CDataAlloc1690000, used, call.ram, r[1].uw[0] - 0x6700));
         r[2].ud[0] = sx(r[17].uw[0] + (r[3].uw[0] << 4));
         r[1].ud[0] = sx(r[17].uw[0] + 0x19d0000u);
-        word(call, r[1].uw[0] - 0x6700) = r[3].uw[0] + r[16].uw[0];
+        DC_MEMBER(CDataAlloc1690000, used, call.ram, r[1].uw[0] - 0x6700) = r[3].uw[0] + r[16].uw[0];
         r[1].ud[0] = sx(r[17].uw[0] + 0x19d0000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x6700));
+        r[5].ud[0] = sx(DC_MEMBER(CDataAlloc1690000, used, call.ram, r[1].uw[0] - 0x6700));
         r[3].ud[0] = 0x190000;
         r[6].ud[0] = r[3].ud[0] | 0xc990;
         r[3].ud[0] = sd(r[5].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;

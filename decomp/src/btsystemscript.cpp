@@ -1836,7 +1836,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx(w.nowDngMap);
         r[2].ud[0] = sx((btEventInfo(call.ram).itemTrapBox << 6) + r[3].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x4970));
+        r[5].ud[0] = sx(DC_MEMBER(DngTreasureBox, itemTrap, call.ram, r[1].uw[0] - 0x4970));
         if (call.callGuest(8, 0x1bb9c0, 0x1bd210)) // SetStack
             return;
     L1bd210:
@@ -1854,7 +1854,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = 0x1d50000;
         r[3].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = sx(((btEventInfo(call.ram).itemTrapBox << 6) + r[3].uw[0]) + 0x10000u);
-        word(call, r[1].uw[0] - 0x4970) = 0;
+        DC_MEMBER(DngTreasureBox, itemTrap, call.ram, r[1].uw[0] - 0x4970) = 0;
         r[1].ud[0] = 0x1d50000;
         btEventInfo(call.ram).itemTrapBox = 0;
         r[2].ud[0] = 1;
@@ -1986,7 +1986,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = 0x1d50000;
         r[1].ud[0] = sx(((btEventInfo(call.ram).itemTrapBox << 6) + r[3].uw[0]) + 0x10000u);
-        word(call, r[1].uw[0] - 0x4974) = f[0];
+        DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974) = f[0];
         r[2].ud[0] = 1;
     out:
         call.close(0x10, saves);
@@ -2001,11 +2001,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[4].ud[0] = 0xffffffffc1f00000ull;
         r[1].ud[0] = 0x1d50000;
         r[1].ud[0] = sx(((btEventInfo(call.ram).itemTrapBox << 6) + w.nowDngMap) + 0x10000u);
-        word(call, r[1].uw[0] - 0x4974) = r[4].uw[0];
+        DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974) = r[4].uw[0];
         r[3].ud[0] = sx(w.nowDngMap);
         r[1].ud[0] = 0x1d50000;
         r[1].ud[0] = sx(((btEventInfo(call.ram).itemTrapBox << 6) + r[3].uw[0]) + 0x10000u);
-        word(call, r[1].uw[0] - 0x497c) = 0;
+        DC_MEMBER(DngTreasureBox, closed, call.ram, r[1].uw[0] - 0x497c) = 0;
         r[2].ud[0] = 1;
         return;
     }

@@ -1981,6 +1981,19 @@ namespace dc::decomp
     static_assert(offsetof(CDataAlloc6000, used) == 0x17700);
     // </view CDataAlloc6000>
 
+    // <view CDataAlloc1690000>
+    // The big data allocator CDataAlloc<1,1690000> (1,690,000 blocks of 16 bytes, then the count handed out): Alloc64
+    // aligns the count to 64 bytes (Align64), hands out this + used * 16 and stops at printf once the count passes
+    // 1,690,000 (src/misc.cpp, src/frame.cpp).
+    struct CDataAlloc1690000
+    {
+        uint8_t blocks[0x19C9900]; // + 0x00: the blocks (16 bytes each)
+        uint32_t used; // + 0x19C9900: the blocks handed out so far
+    };
+    static_assert(sizeof(CDataAlloc1690000) == 0x19C9904);
+    static_assert(offsetof(CDataAlloc1690000, used) == 0x19C9900);
+    // </view CDataAlloc1690000>
+
     // <view CDataAlloc2>
     // The data allocators CDataAlloc2<1> (16 bytes each; 40 instances in .bss: the town's, the menus', the shops', the dungeon's and the battle's model, script, message and work buffers; SetDataBuffer gives each its area, CDataAlloc2<1>::Alloc hands out 16-byte blocks from it): a typed view.
     struct CDataAlloc2
@@ -3740,12 +3753,14 @@ namespace dc::decomp
     struct DngNpc
     {
         CCharacter chara; // + 0x00: the NPC's character (initalize calls its vtable's + 0xC4 entry; NPCSetMotion sets its motion; the script's SET_NPC_ON_OFF its root frame)
-        uint8_t gap11B0[0x20];
+        FVector place; // + 0x11B0: the NPC's place (SetNPC copies its first float * here): DrawNPCDraw adds it to each reserved draw's place
+        FVector turn; // + 0x11C0: the NPC's turn (SetNPC copies its second float * here): DrawNPCDraw adds its y to the angle the draw's direction gives
         uint32_t word11D0; // + 0x11D0: DrawMap and DrawMapFreeStyle compare it with a word they hold and go on with the NPC when the two agree
         uint32_t setUp; // + 0x11D4: set once SetNPC has set the NPC up (SetNPC does nothing while it is set; cleared by initalize): StepNPC and ReservNPC_Draw take the NPC while it is set
         uint32_t on; // + 0x11D8: the script's switch (SET_NPC_ON_OFF's second int, while the NPC has a root frame): StepNPC and ReservNPC_Draw take the NPC only while it is set
         uint32_t word11DC; // + 0x11DC: StepNPC steps the character (its vtable's + 8 entry) only while it is not -1
-        uint8_t gap11E0[0x140];
+        FVector drawPlaces[16]; // + 0x11E0: the reserved draws' places (ReservNPC_Draw's three floats, at drawCount)
+        uint32_t drawDirs[16]; // + 0x12E0: the reserved draws' directions (ReservNPC_Draw's last int): DrawNPCDraw turns the NPC by -90 degrees a step from it
         uint32_t drawCount; // + 0x1320: the draws reserved this frame (ReservNPC_Draw adds one, its place in the vectors from + 0x11E0; ClearNPC_Cash clears it; DrawNPCDraw draws them)
         uint8_t gap1324[0xC];
     };
@@ -3755,6 +3770,10 @@ namespace dc::decomp
     static_assert(offsetof(DngNpc, word11D0) == 0x11D0);
     static_assert(offsetof(DngNpc, chara) == 0x0);
     static_assert(offsetof(DngNpc, setUp) == 0x11D4);
+    static_assert(offsetof(DngNpc, place) == 0x11B0);
+    static_assert(offsetof(DngNpc, turn) == 0x11C0);
+    static_assert(offsetof(DngNpc, drawPlaces) == 0x11E0);
+    static_assert(offsetof(DngNpc, drawDirs) == 0x12E0);
     static_assert(offsetof(DngNpc, drawCount) == 0x1320);
     // A dungeon map's trap circle (MAP_TRAP_CIRCLE, 0x20 bytes; DngMap's 3 from + 0x10AB0): a typed view.
     struct DngTrapCircle
@@ -5116,7 +5135,7 @@ namespace dc::decomp
         uint32_t enemyAttrs[8]; // + 0xA110: the parts' enemy attribute (1 from Set; SetEnemyAttr; Step reads it)
         uint8_t noSound[8]; // + 0xA130: the parts' no-sound flags (0 from Set; SetNoSound; Step reads them)
         uint8_t waits[8]; // + 0xA138: the parts' wait (0 from Set; SetWait; Step reads it)
-        uint8_t gapA140[0x8];
+        uint8_t waitMarks[8]; // + 0xA140: per part, cleared with the wait (Set, SetWait); no reader found
         uint32_t wordA148; // + 0xA148: cleared by Set (no reader found)
         uint32_t partCount; // + 0xA14C: the parts (4 from Initialize; Entry and Entry2 store it; ReEntry goes up to it)
         uint32_t lastPart; // + 0xA150: the part Set filled last (-1 from Initialize): SetLoop, SetDmg, SetLifeTime and the other setters write that part's entry
@@ -5146,6 +5165,7 @@ namespace dc::decomp
     static_assert(offsetof(CShotEffect, enemyAttrs) == 0xA110);
     static_assert(offsetof(CShotEffect, noSound) == 0xA130);
     static_assert(offsetof(CShotEffect, waits) == 0xA138);
+    static_assert(offsetof(CShotEffect, waitMarks) == 0xA140);
     static_assert(offsetof(CShotEffect, partCount) == 0xA14C);
     static_assert(offsetof(CShotEffect, lastPart) == 0xA150);
     // the dungeon's main character's shot effect (CharaMainEffect)
@@ -5155,6 +5175,18 @@ namespace dc::decomp
     constexpr uint32_t kCharaMainEffectCrash = 0x1E97BC0; // in the dungeon overlay
     inline CShotEffect &charaMainEffectCrash(uint8_t *ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffectCrash}; }
     // </view CShotEffect>
+
+    // <view CShotEffectPack>
+    // CSHOT_EFFECT_PACK: five CShotEffects, then the one set last (world: dunMonsterData; CMonstorUnit::Step sets an
+    // effect for a unit's SET_SHOT and keeps its number here; SetUserID2 and SetDmg pass theirs to it, -1 none).
+    struct CShotEffectPack
+    {
+        CShotEffect effects[5]; // + 0x00: the effects
+        uint32_t lastEffect; // + 0x326E0: the effect set last (-1 none): SetUserID2 and SetDmg go to it
+    };
+    static_assert(sizeof(CShotEffectPack) == 0x326E4);
+    static_assert(offsetof(CShotEffectPack, lastEffect) == 0x326E0);
+    // </view CShotEffectPack>
 
     // <view CSpriteTable>
     // The town's sprite table (SpriteTable, 0x1D48E70 in .bss; a CSpriteTable, 148 bytes; zeroed by the static constructor, src/statics.cpp; set up in src/edrun.cpp): a typed view.
@@ -11776,6 +11808,23 @@ namespace dc::decomp
     static_assert(offsetof(IntVector, z) == 0x8);
     // </view IntVector>
 
+    // <view IntVector4>
+    // A projected point as the vu0 routines leave it (sceVu0RotTransPers, MGRotTransPers3DSprite: four ints): x, y, z
+    // as IntVector, and w, copied along with them when a sprite's corners are mixed from two points.
+    struct IntVector4
+    {
+        uint32_t x; // + 0x00: x (int)
+        uint32_t y; // + 0x04: y (int)
+        uint32_t z; // + 0x08: z (int)
+        uint32_t w; // + 0x0C: w (int; copied with the corner)
+    };
+    static_assert(sizeof(IntVector4) == 0x10);
+    static_assert(offsetof(IntVector4, x) == 0x0);
+    static_assert(offsetof(IntVector4, y) == 0x4);
+    static_assert(offsetof(IntVector4, z) == 0x8);
+    static_assert(offsetof(IntVector4, w) == 0xC);
+    // </view IntVector4>
+
     // <view MenuWeaponModelRef>
     // The weapon menu's model references (8 bytes, 12 at 0x1D9EE80 in .bss: GetMenuWeaponModelInfo's result):
     // which loaded model a weapon kind shares (WeaponModelBuildFunc fills them; -1, -1 after InitMenuWeaponModelReference).
@@ -14924,12 +14973,14 @@ namespace dc::decomp
         uint8_t gap104[0x12C];
         FVector animeStart; // + 0x230: an object animation's start (SetObjAnime's first float *)
         FVector animeSpeed; // + 0x240: its speed (SetObjAnime's second float *)
+        uint32_t packNames2[4]; // + 0x250: the scene's other characters' pack file names (char *; the characters at 0x1E4C3F0 + i x 0x11B0 load them, CCharacter::LoadPackData)
     };
-    static_assert(sizeof(TitleInitProcAFrame) == 0x250);
+    static_assert(sizeof(TitleInitProcAFrame) == 0x260);
     static_assert(offsetof(TitleInitProcAFrame, textures) == 0x60);
     static_assert(offsetof(TitleInitProcAFrame, packNames) == 0xF0);
     static_assert(offsetof(TitleInitProcAFrame, animeStart) == 0x230);
     static_assert(offsetof(TitleInitProcAFrame, animeSpeed) == 0x240);
+    static_assert(offsetof(TitleInitProcAFrame, packNames2) == 0x250);
     // </view TitleInitProcAFrame>
 
     // <view LoadSoundFileFromPackFrame>
@@ -15975,10 +16026,12 @@ namespace dc::decomp
     {
         uint8_t gap000[0x30];
         TextureFileEntry textures[11]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
-        uint8_t gap0B4[0xC];
+        uint8_t gap0B4[0x194];
+        uint32_t packNames2[2]; // + 0x248: the scene's other characters' pack file names (char *; the characters at 0x1E4C3F0 + i x 0x11B0 load them, CCharacter::LoadPackData)
     };
-    static_assert(sizeof(TitleInitProcHFrame) == 0xC0);
+    static_assert(sizeof(TitleInitProcHFrame) == 0x250);
     static_assert(offsetof(TitleInitProcHFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcHFrame, packNames2) == 0x248);
     // </view TitleInitProcHFrame>
 
     // <view SetNearLockOnTargetFrame>
@@ -16276,11 +16329,14 @@ namespace dc::decomp
     {
         uint8_t gap000[0x30];
         TextureFileEntry textures[10]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
-        uint8_t gap0A8[0x100];
+        uint8_t gap0A8[0xC8];
+        uint32_t packNames2[4]; // + 0x170: the scene's other characters' pack file names (char *; the characters at 0x1E4C3F0 + i x 0x11B0 load them, CCharacter::LoadPackData)
+        uint8_t gap180[0x28];
         uint32_t packNames[2]; // + 0x1A8: the characters' pack file names (char *, from gp - 0x7550)
     };
     static_assert(sizeof(TitleInitProcEFrame) == 0x1B0);
     static_assert(offsetof(TitleInitProcEFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcEFrame, packNames2) == 0x170);
     static_assert(offsetof(TitleInitProcEFrame, packNames) == 0x1A8);
     // </view TitleInitProcEFrame>
 
@@ -16290,12 +16346,15 @@ namespace dc::decomp
     {
         uint8_t gap000[0x30];
         TextureFileEntry textures[10]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
-        uint8_t gap0A8[0x178];
+        uint8_t gap0A8[0xC8];
+        uint32_t packNames2[4]; // + 0x170: the scene's other characters' pack file names (char *; the characters at 0x1E4C3F0 + i x 0x11B0 load them, CCharacter::LoadPackData)
+        uint8_t gap180[0xA0];
         uint32_t packNames[3]; // + 0x220: the characters' pack file names (char *, from 0x1DDBA48)
         uint8_t gap22C[0x4];
     };
     static_assert(sizeof(TitleInitProcIFrame) == 0x230);
     static_assert(offsetof(TitleInitProcIFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcIFrame, packNames2) == 0x170);
     static_assert(offsetof(TitleInitProcIFrame, packNames) == 0x220);
     // </view TitleInitProcIFrame>
 

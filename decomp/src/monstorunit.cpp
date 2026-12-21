@@ -1984,7 +1984,7 @@ namespace dc::game
                                 return;
                         L1def50:
                             r[1].ud[0] = sx(r[18].uw[0] + 0x30000u);
-                            word(call, r[1].uw[0] + 0x26e0) = r[17].uw[0];
+                            DC_MEMBER(CShotEffectPack, lastEffect, call.ram, r[1].uw[0] + 0x26e0) = r[17].uw[0];
                             r[4].ud[0] = sx(w.dunMonsterData);
                             r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                             if (call.callGuest(8, 0x1ae5c0, 0x1def6c)) // CSHOT_E::SetUserID2
@@ -2035,7 +2035,7 @@ namespace dc::game
                                 return;
                         L1df058:
                             r[1].ud[0] = sx(r[18].uw[0] + 0x30000u);
-                            word(call, r[1].uw[0] + 0x26e0) = r[17].uw[0];
+                            DC_MEMBER(CShotEffectPack, lastEffect, call.ram, r[1].uw[0] + 0x26e0) = r[17].uw[0];
                             r[4].ud[0] = sx(w.dunMonsterData);
                             r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[21].uw[0]));
                             if (call.callGuest(8, 0x1ae5c0, 0x1df074)) // CSHOT_E::SetUserID2
@@ -7372,7 +7372,7 @@ namespace dc::game
                     r[5].ud[0] = sx(r[4].uw[0] + r[18].uw[0]);
                     r[3].ud[0] = sx((r[16].uw[0] << 2) + r[5].uw[0]);
                     r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                    r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x26f0));
+                    r[4].ud[0] = sx(DC_ELEMENT(MoveCols, frame, call.ram, r[1].uw[0] - 0x26f0));
                     if (r[4].ud[0] != 0)
                     {
                         r[2].ud[0] = sx(r[5].uw[0] + (r[16].uw[0] << 4));

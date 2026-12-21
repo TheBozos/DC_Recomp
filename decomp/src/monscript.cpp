@@ -1946,14 +1946,14 @@ namespace dc::game
         r[20].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
         r[19].ud[0] = sx(r[17].uw[0] << 2);
         r[1].ud[0] = sx((r[19].uw[0] + (r[20].uw[0] + r[3].uw[0])) + 0x60000u);
-        r[2].ud[0] = sx(word(call, r[1].uw[0] - 0x59b0));
+        r[2].ud[0] = sx(DC_ELEMENT(DamageCols, used, call.ram, r[1].uw[0] - 0x59b0));
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x3510;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x274));
+            r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[1].uw[0] - 0x274));
             r[5] = r[16];
             if (call.callGuest(8, 0x128700, 0x1e3e80)) // CFrame::SearchFrame
                 return;
@@ -4842,7 +4842,7 @@ namespace dc::game
         L1e338c:
             r[2].ud[0] = sx(r[3].uw[0] + w.nowMonstorUnit);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1afc) = f[0];
+            DC_MEMBER(MonsterSlot, flashG, call.ram, r[1].uw[0] - 0x1afc) = f[0];
             r[4] = r[17];
             r[17].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x1e1690, 0x1e33b0)) // GetStackFloat
@@ -4850,7 +4850,7 @@ namespace dc::game
         L1e33b0:
             r[2].ud[0] = sx(r[3].uw[0] + w.nowMonstorUnit);
             r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            word(call, r[1].uw[0] - 0x1af8) = f[0];
+            DC_MEMBER(MonsterSlot, flashB, call.ram, r[1].uw[0] - 0x1af8) = f[0];
         }
         else
         {
@@ -4892,9 +4892,9 @@ namespace dc::game
             return;
     L1e34b0:
         r[1].ud[0] = sx((r[6].uw[0] + w.nowMonstorUnit) + 0x20000u);
-        word(call, r[1].uw[0] - 0x1ac8) = f[0];
+        DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8) = f[0];
         r[1].ud[0] = sx((r[6].uw[0] + w.nowMonstorUnit) + 0x20000u);
-        word(call, r[1].uw[0] - 0x1ac4) = 0;
+        DC_MEMBER(MonsterSlot, pulse, call.ram, r[1].uw[0] - 0x1ac4) = 0;
         r[2].ud[0] = 1;
         call.close(0x30, saves);
     }

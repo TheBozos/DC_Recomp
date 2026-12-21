@@ -1105,7 +1105,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e50000;
             r[4].ud[0] = sx(0x1e4c3f0u + r[17].uw[0]);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x250));
+            r[6].ud[0] = sx(DC_ELEMENT(TitleInitProcAFrame, packNames2, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x250));
             r[2].ud[0] = 0x1e50000;
             r[7].ud[0] = 0x1e50ac0;
             r[8] = {};
@@ -3701,7 +3701,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e50000;
             r[4].ud[0] = sx(0x1e4c3f0u + r[17].uw[0]);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x1bc));
+            r[6].ud[0] = sx(DC_MEMBER(TitleInitProcDFrame, packNames2, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x1bc));
             r[2].ud[0] = 0x1e50000;
             r[7].ud[0] = 0x1e50ac0;
             r[8] = {};
@@ -4109,7 +4109,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e50000;
             r[4].ud[0] = sx(0x1e4c3f0u + r[17].uw[0]);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x170));
+            r[6].ud[0] = sx(DC_ELEMENT(TitleInitProcEFrame, packNames2, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x170));
             r[2].ud[0] = 0x1e50000;
             r[7].ud[0] = 0x1e50ac0;
             r[8] = {};
@@ -5830,7 +5830,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e50000;
             r[4].ud[0] = sx(0x1e4c3f0u + r[17].uw[0]);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x248));
+            r[6].ud[0] = sx(DC_ELEMENT(TitleInitProcHFrame, packNames2, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x248));
             r[2].ud[0] = 0x1e50000;
             r[7].ud[0] = 0x1e50ac0;
             r[8] = {};
@@ -6457,7 +6457,7 @@ namespace dc::game
             r[2].ud[0] = 0x1e50000;
             r[4].ud[0] = sx(0x1e4c3f0u + r[17].uw[0]);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x170));
+            r[6].ud[0] = sx(DC_ELEMENT(TitleInitProcIFrame, packNames2, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x170));
             r[2].ud[0] = 0x1e50000;
             r[7].ud[0] = 0x1e50ac0;
             r[8] = {};

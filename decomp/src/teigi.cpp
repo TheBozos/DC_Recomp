@@ -4108,14 +4108,14 @@ namespace dc::game
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[3].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] - 0x2bc0) = r[2].uw[0];
+            DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0) = r[2].uw[0];
             f[12] = 0;
             f[13] = f[12];
             f[14] = f[12];
             r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x2bc0));
+            r[4].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0));
             if (call.callGuest(8, 0x127e80, 0x1cd6a0)) // CFrame::SetPosition
                 return;
         L1cd6a0:
@@ -4125,7 +4125,7 @@ namespace dc::game
             f[13] = f[12];
             f[14] = f[12];
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[4].ud[0] = sx(word(call, r[1].uw[0] - 0x2bc0));
+            r[4].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0));
             if (call.callGuest(8, 0x128dc0, 0x1cd6d8)) // CFrame::SetRotation
                 return;
         L1cd6d8:

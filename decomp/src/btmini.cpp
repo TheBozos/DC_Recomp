@@ -321,7 +321,7 @@ namespace dc::game
         r[3].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = 1;
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] + 0xffff8b0c) = 1;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] + 0xffff8b0c) = 1;
         world().dunHudFlag3 = 1;
         world().dunHudFlag4 = 1;
         world().dunHudFlag2 = 1;
@@ -840,7 +840,7 @@ namespace dc::game
         dngMessMan(call.ram).pending = 1;
         r[2].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000);
-        word(call, r[1].uw[0] - 0x74f4) = 0;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
         if (call.callGuest(8, kPause, 0x1d3a24))
             return;
     resumed:
@@ -975,7 +975,7 @@ namespace dc::game
         dngMessMan(call.ram).pending = 1;
         r[2].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000);
-        word(call, r[1].uw[0] - 0x74f4) = 0;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
         if (call.callGuest(8, kPause, 0x1d3bb8))
             return;
     resumed:

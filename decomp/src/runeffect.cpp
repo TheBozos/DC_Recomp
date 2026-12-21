@@ -231,11 +231,11 @@ namespace dc::game
                     DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80);
                     DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x94) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74);
                     DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78);
-                    word(call, call.sp() + 0x9c) = word(call, call.sp() + 0x7c);
+                    DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0x9c) = DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0x7c);
                     DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70);
                     DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x84);
                     DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x88);
-                    word(call, call.sp() + 0xac) = word(call, call.sp() + 0x8c);
+                    DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0xac) = DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0x8c);
                     r[3].ud[0] = static_cast<uint8_t>(DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[21].uw[0]));
                     DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xff) = static_cast<uint8_t>(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
                     r[2].ud[0] = sx(world().runDustSide);

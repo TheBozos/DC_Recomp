@@ -10,6 +10,7 @@
  "dunEnterTexture": "CTexture",
  "dunEventMan": "CDungeonEventMan",
  "dunFreeMapTexture": "CTexture",
+ "dunMonsterData": "CShotEffectPack",
  "dunPlayerChara": "CCharacter",
  "dunShadowBufTexture": "CTexture",
  "dunShots": "CShot",

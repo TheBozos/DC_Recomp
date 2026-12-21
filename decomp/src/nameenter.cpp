@@ -261,14 +261,14 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x238900)) // fptosi
             return;
     L238900:
-        word(call, call.sp() + 0x80) = r[2].uw[0];
+        DC_MEMBER(DrawNameRegiWakuFrame, box[0], call.ram, call.sp() + 0x80) = r[2].uw[0];
         f[0] = bozo::ps2f::fromInt(r[21].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[0], f[20]);
         if (call.callGuest(8, 0x1110b0, 0x23891c)) // fptosi
             return;
     L23891c:
         r[16].ud[0] = sx(call.sp() + 0x84);
-        word(call, r[16].uw[0]) = r[2].uw[0];
+        DC_MEMBER(DrawNameRegiWakuFrame, box[1], call.ram, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
         f[12] = bozo::fsub(call.ctx, f[0], f[20]);
@@ -276,7 +276,7 @@ namespace dc::game
             return;
     L238940:
         r[17].ud[0] = sx(call.sp() + 0x88);
-        word(call, r[17].uw[0]) = r[2].uw[0];
+        DC_MEMBER(DrawNameRegiWakuFrame, box[2], call.ram, r[17].uw[0]) = r[2].uw[0];
         r[2].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
         f[12] = bozo::fsub(call.ctx, f[0], f[20]);
@@ -284,24 +284,24 @@ namespace dc::game
             return;
     L238964:
         r[6].ud[0] = sx(call.sp() + 0x8c);
-        word(call, r[6].uw[0]) = r[2].uw[0];
+        DC_MEMBER(DrawNameRegiWakuFrame, box[3], call.ram, r[6].uw[0]) = r[2].uw[0];
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x2959d0;
         r[4].ud[0] = sx(call.sp() + 0x90);
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, r[4].uw[0], &r[3]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x80)));
-        half(call, call.sp() + 0x90) = static_cast<uint16_t>(r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0])));
-        half(call, call.sp() + 0x92) = static_cast<uint16_t>(r[3].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-        half(call, call.sp() + 0x94) = static_cast<uint16_t>(r[4].uw[0]);
-        half(call, call.sp() + 0x96) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, call.sp() + 0x98) = static_cast<uint16_t>(r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-        half(call, call.sp() + 0x9a) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, call.sp() + 0x9c) = static_cast<uint16_t>(r[4].uw[0]);
-        half(call, call.sp() + 0x9e) = static_cast<uint16_t>(r[3].uw[0]);
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[0], call.ram, call.sp() + 0x80))));
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[0], call.ram, call.sp() + 0x90) = static_cast<uint16_t>(r[5].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[1], call.ram, r[16].uw[0]))));
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[1], call.ram, call.sp() + 0x92) = static_cast<uint16_t>(r[3].uw[0]);
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[2], call.ram, r[17].uw[0]))));
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[2], call.ram, call.sp() + 0x94) = static_cast<uint16_t>(r[4].uw[0]);
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[3], call.ram, call.sp() + 0x96) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[4], call.ram, call.sp() + 0x98) = static_cast<uint16_t>(r[5].uw[0]);
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[3], call.ram, r[6].uw[0]))));
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[5], call.ram, call.sp() + 0x9a) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[6], call.ram, call.sp() + 0x9c) = static_cast<uint16_t>(r[4].uw[0]);
+        DC_MEMBER(DrawNameRegiWakuFrame, corners[7], call.ram, call.sp() + 0x9e) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x2959e0;
         r[4].ud[0] = sx(call.sp() + 0xa0);
@@ -313,15 +313,15 @@ namespace dc::game
         {
         L2389d0:
             r[4].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xa2)));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xa0)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, texCorners, call.ram, r[4].uw[0] + 0xa2)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, texCorners, call.ram, r[4].uw[0] + 0xa0)));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[2].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[3].uw[0];
             r[2].ud[0] = 0x10;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x92)));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x90)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, corners, call.ram, r[4].uw[0] + 0x92)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, corners, call.ram, r[4].uw[0] + 0x90)));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[3].uw[0];
             r[2].ud[0] = 0xc;

@@ -14379,11 +14379,15 @@ namespace dc::decomp
         uint8_t gap000[0x60];
         TextureFileEntry textures[12]; // + 0x60: the texture list (LOADTEXTURE_INFO2)
         uint32_t packNames[5]; // + 0xF0: the characters' pack file names (char *)
-        uint8_t gap104[0xC];
+        uint8_t gap104[0x12C];
+        FVector animeStart; // + 0x230: an object animation's start (SetObjAnime's first float *)
+        FVector animeSpeed; // + 0x240: its speed (SetObjAnime's second float *)
     };
-    static_assert(sizeof(TitleInitProcAFrame) == 0x110);
+    static_assert(sizeof(TitleInitProcAFrame) == 0x250);
     static_assert(offsetof(TitleInitProcAFrame, textures) == 0x60);
     static_assert(offsetof(TitleInitProcAFrame, packNames) == 0xF0);
+    static_assert(offsetof(TitleInitProcAFrame, animeStart) == 0x230);
+    static_assert(offsetof(TitleInitProcAFrame, animeSpeed) == 0x240);
     // </view TitleInitProcAFrame>
 
     // <view LoadSoundFileFromPackFrame>
@@ -15443,6 +15447,288 @@ namespace dc::decomp
     static_assert(offsetof(SetNearLockOnTargetFrame, screen) == 0x330);
     static_assert(offsetof(SetNearLockOnTargetFrame, reach) == 0x340);
     // </view SetNearLockOnTargetFrame>
+
+    // <view DrawSaveBoardCharaName2Frame>
+    // DrawSaveBoardCharaName2(int, int, short *, CTexture **, spRGBA, spRGBA)'s stack frame: the two colours given (spilled), the shadow's two colours (from gp - 0x75E8 and - 0x75E4, each with the given one's alpha), a letter's place in the name texture (GetNameTextureInfo's int &s) and the sprites' rectangles.
+    struct DrawSaveBoardCharaName2Frame
+    {
+        uint8_t gap000[0xA8];
+        SpriteRgba colour; // + 0xA8: the letters' colour (the fifth argument)
+        SpriteRgba colour2; // + 0xAC: the letters' second colour (the sixth argument)
+        IntRect texRect; // + 0xB0: the letter's rectangle in the texture
+        IntRect shadowRect; // + 0xC0: the shadow's screen rectangle (2 right and down)
+        IntRect screenRect; // + 0xD0: the letter's screen rectangle
+        SpriteRgba shadow; // + 0xE0: the shadow's colour (gp - 0x75E8, the colour's alpha)
+        SpriteRgba shadow2; // + 0xE4: the shadow's second colour (gp - 0x75E4, the second colour's alpha)
+        uint32_t texX; // + 0xE8: the letter's x in the texture (GetNameTextureInfo's first int &)
+        uint32_t texY; // + 0xEC: its y (GetNameTextureInfo's second int &)
+    };
+    static_assert(sizeof(DrawSaveBoardCharaName2Frame) == 0xF0);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, colour) == 0xA8);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, colour2) == 0xAC);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, texRect) == 0xB0);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, shadowRect) == 0xC0);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, screenRect) == 0xD0);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, shadow) == 0xE0);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, shadow2) == 0xE4);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, texX) == 0xE8);
+    static_assert(offsetof(DrawSaveBoardCharaName2Frame, texY) == 0xEC);
+    // </view DrawSaveBoardCharaName2Frame>
+
+    // <view DrawNameRegiWakuFrame>
+    // DrawNameRegiWaku(int, int, int, int, int)'s stack frame (the name entry's cursor frame): its box pulsing by the blink, its four corners' screen points and texture points (x, y halves; from 0x2959D0 and 0x2959E0), and each corner's rectangles for DrawMenu2DSprite.
+    struct DrawNameRegiWakuFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t box[4]; // + 0x80: the box: x0, y0, x1, y1 (grown and shrunk by the blink)
+        uint16_t corners[8]; // + 0x90: the corners' screen points: x, y each (top left, top right, bottom left, bottom right)
+        uint16_t texCorners[8]; // + 0xA0: the corners' points in nameTexture0: x, y each (from 0x2959E0)
+        IntRect screenRect; // + 0xB0: the corner's screen rectangle (12 x 12)
+        IntRect texRect; // + 0xC0: the corner's texture rectangle (16 x 16)
+    };
+    static_assert(sizeof(DrawNameRegiWakuFrame) == 0xD0);
+    static_assert(offsetof(DrawNameRegiWakuFrame, box) == 0x80);
+    static_assert(offsetof(DrawNameRegiWakuFrame, corners) == 0x90);
+    static_assert(offsetof(DrawNameRegiWakuFrame, texCorners) == 0xA0);
+    static_assert(offsetof(DrawNameRegiWakuFrame, screenRect) == 0xB0);
+    static_assert(offsetof(DrawNameRegiWakuFrame, texRect) == 0xC0);
+    // </view DrawNameRegiWakuFrame>
+
+    // <view TitleInitFrame>
+    // TitleInit(int)'s stack frame: the fixed textures' list (7 entries from 0x1DDBAC0) for CTextureManager::LoadTextureBlock, the title's texture list (14 entries from 0x1DDBB20, pointed at their files in the read buffer's pack), the model's place, and the title characters' pack names (from 0x1DDBBD0).
+    struct TitleInitFrame
+    {
+        uint8_t gap000[0x50];
+        TextureFileEntry fixedTextures[7]; // + 0x50: the fixed textures' list (LOADTEXTURE_INFO2, from 0x1DDBAC0)
+        uint8_t gap0A4[0xC];
+        TextureFileEntry textures[14]; // + 0xB0: the title's texture list (from 0x1DDBB20)
+        uint8_t gap158[0x8];
+        FVector modelPos; // + 0x160: the title model's place (0, 0, -28; CFrame::SetPosition)
+        uint32_t packNames[9]; // + 0x170: the title characters' pack file names (char *, from 0x1DDBBD0)
+        uint8_t gap194[0xC];
+    };
+    static_assert(sizeof(TitleInitFrame) == 0x1A0);
+    static_assert(offsetof(TitleInitFrame, fixedTextures) == 0x50);
+    static_assert(offsetof(TitleInitFrame, textures) == 0xB0);
+    static_assert(offsetof(TitleInitFrame, modelPos) == 0x160);
+    static_assert(offsetof(TitleInitFrame, packNames) == 0x170);
+    // </view TitleInitFrame>
+
+    // <view ClsMesAutoSetFrame>
+    // ClsMes::AutoSet(int *)'s stack frame (where the message window goes, away from the two points given): the second point, the nine places the window may take (a 3 x 3 grid of RECTs), whether each holds a point, and each one's distance to the points (GetDisPosToRect; -1 for one holding a point).
+    struct ClsMesAutoSetFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t point2X; // + 0xA0: the second point's x (the int *'s third int)
+        uint8_t gap0A4[0xC];
+        uint32_t point2Y; // + 0xB0: the second point's y (its fourth int)
+        uint8_t gap0B4[0xC];
+        uint32_t place; // + 0xC0: the place's RECT (its address; GetDisPosToRect's RECT *)
+        uint8_t gap0C4[0xC];
+        IntRect places[9]; // + 0xD0: the nine places: three rows of three RECTs
+        uint32_t holdsPoint[9]; // + 0x160: whether each place holds a point (CheckPosInOutForRect)
+        uint8_t gap184[0xC];
+        uint32_t distance[9]; // + 0x190: each place's distance to the points (float bits; -1 for one holding a point)
+        uint8_t gap1B4[0xC];
+    };
+    static_assert(sizeof(ClsMesAutoSetFrame) == 0x1C0);
+    static_assert(offsetof(ClsMesAutoSetFrame, point2X) == 0xA0);
+    static_assert(offsetof(ClsMesAutoSetFrame, point2Y) == 0xB0);
+    static_assert(offsetof(ClsMesAutoSetFrame, place) == 0xC0);
+    static_assert(offsetof(ClsMesAutoSetFrame, places) == 0xD0);
+    static_assert(offsetof(ClsMesAutoSetFrame, holdsPoint) == 0x160);
+    static_assert(offsetof(ClsMesAutoSetFrame, distance) == 0x190);
+    // </view ClsMesAutoSetFrame>
+
+    // <view ItemShopSelectKey2Frame>
+    // ItemShopSelectKey2()'s stack frame (the item shop's swap of a good with the held one): the good's record and the held one's (0xF8 bytes each, cleared first: a count for an item, a WEAPON_HAVE for a weapon, an ATTACH_LIST for an attachment), their item numbers, and the board kind (GetBoardSpace's int *).
+    struct ItemShopSelectKey2Frame
+    {
+        uint8_t gap000[0x90];
+        uint32_t goodCount; // + 0x90: the good's record: its count for an item (else the start of its WEAPON_HAVE or ATTACH_LIST copy, 0xF8 bytes)
+        uint8_t gap094[0xF4];
+        uint32_t heldCount; // + 0x188: the held one's record: its count for an item (else its WEAPON_HAVE or ATTACH_LIST copy)
+        uint8_t gap18C[0xF4];
+        uint32_t goodItem; // + 0x280: the good's item number
+        uint32_t heldItem; // + 0x284: the held one's item number
+        uint8_t gap288[0x4];
+        uint32_t boardKind; // + 0x28C: the item's kind, then its board kind (GetBoardSpace's int *)
+    };
+    static_assert(sizeof(ItemShopSelectKey2Frame) == 0x290);
+    static_assert(offsetof(ItemShopSelectKey2Frame, goodCount) == 0x90);
+    static_assert(offsetof(ItemShopSelectKey2Frame, heldCount) == 0x188);
+    static_assert(offsetof(ItemShopSelectKey2Frame, goodItem) == 0x280);
+    static_assert(offsetof(ItemShopSelectKey2Frame, heldItem) == 0x284);
+    static_assert(offsetof(ItemShopSelectKey2Frame, boardKind) == 0x28C);
+    // </view ItemShopSelectKey2Frame>
+
+    // <view DrawAtoraSelectFrame>
+    // DrawAtoraSelect(int)'s stack frame (the Atla menu's selection drawn): the menu's mode kept, whether the part's Atla is complete or tied to an event, the sprites' rectangles, the GS alpha setting (MGSetGsALPHA) and the chip's place in its texture (RetCTexAtora's int &u, int &v).
+    struct DrawAtoraSelectFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t mode; // + 0xB0: menuAtoraSel.mode on entry
+        uint8_t gap0B4[0x18];
+        uint32_t compOrEvent; // + 0xCC: AtoraCompOrEvent's answer for the part (0 without one)
+        uint8_t gap0D0[0xE8];
+        uint32_t chipU; // + 0x1B8: the chip's x in its texture (RetCTexAtora's int &u)
+        uint32_t chipV; // + 0x1BC: the chip's y (RetCTexAtora's int &v)
+    };
+    static_assert(sizeof(DrawAtoraSelectFrame) == 0x1C0);
+    static_assert(offsetof(DrawAtoraSelectFrame, mode) == 0xB0);
+    static_assert(offsetof(DrawAtoraSelectFrame, compOrEvent) == 0xCC);
+    static_assert(offsetof(DrawAtoraSelectFrame, chipU) == 0x1B8);
+    static_assert(offsetof(DrawAtoraSelectFrame, chipV) == 0x1BC);
+    // </view DrawAtoraSelectFrame>
+
+    // <view LoadGroundDataFrame>
+    // LoadGroundData()'s stack frame: the map list's tables handed to LoadPTS (the effects at + 0x1EA60, the object timers at + 0x22260, the event points at + 0x23260), and the pack file's path (GetEditDataDir, strcat).
+    struct LoadGroundDataFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t effects; // + 0xA0: editMapList + 0x1EA60: the EDIT_EFFECT_INFO list (LoadPTS's)
+        uint8_t gap0A4[0xC];
+        uint32_t timers; // + 0xB0: editMapList + 0x22260: the EDIT_OBJECT_TIMER list (LoadPTS's)
+        uint8_t gap0B4[0xC];
+        uint32_t eventPoints; // + 0xC0: editMapList + 0x23260: the ED_EVENT_POINT list (LoadPTS's)
+        uint8_t gap0C4[0xC];
+    };
+    static_assert(sizeof(LoadGroundDataFrame) == 0xD0);
+    static_assert(offsetof(LoadGroundDataFrame, effects) == 0xA0);
+    static_assert(offsetof(LoadGroundDataFrame, timers) == 0xB0);
+    static_assert(offsetof(LoadGroundDataFrame, eventPoints) == 0xC0);
+    // </view LoadGroundDataFrame>
+
+    // <view WepStatusVolumeDrawFrame>
+    // WepStatusVolumeDraw(RECT, int, int *, int, int, int, int)'s stack frame: the RECT given (copied), the bar's four colours (GetGradationColorInfo2's 16 bytes, their alpha the fade) and the bar's rectangle (DrawMenuColorGradation's).
+    struct WepStatusVolumeDrawFrame
+    {
+        uint8_t gap000[0xA0];
+        ScreenRect rect; // + 0xA0: the RECT given (its copy)
+        SpriteRgba colours[4]; // + 0xB0: the bar's four corner colours (GetGradationColorInfo2's, alpha set)
+        IntRect bar; // + 0xC0: the bar's rectangle (its width the value's share)
+    };
+    static_assert(sizeof(WepStatusVolumeDrawFrame) == 0xD0);
+    static_assert(offsetof(WepStatusVolumeDrawFrame, rect) == 0xA0);
+    static_assert(offsetof(WepStatusVolumeDrawFrame, colours) == 0xB0);
+    static_assert(offsetof(WepStatusVolumeDrawFrame, bar) == 0xC0);
+    // </view WepStatusVolumeDrawFrame>
+
+    // <view DrawWepVolumeDisplayFrame>
+    // DrawWepVolumeDisplay(int, int, WEAPON_HAVE *, int)'s stack frame: the weapon with its attachments summed (WeaponAllValueSet), the sprites' rectangles, the number's layout (from 0x293040), the four values and their maxima (scaled by the weapon's rate, capped).
+    struct DrawWepVolumeDisplayFrame
+    {
+        uint8_t gap000[0xB0];
+        WeaponHave weapon; // + 0xB0: the weapon with its attachments (WeaponAllValueSet's WEAPON_HAVE *)
+        uint8_t gap1A8[0x8];
+        IntRect texRect; // + 0x1B0: the value icons' texture rectangle
+        IntRect screenRect; // + 0x1C0: the value icon's screen rectangle
+        ScreenRect numberLayout; // + 0x1D0: the number's layout (from 0x293040; DrawMenuNumber's)
+        uint32_t values[4]; // + 0x1E0: the attack, endurance, speed and magic shown
+        uint32_t maxima[4]; // + 0x1F0: their maxima (the weapon data's attackMax first and magicMax last, times the rate)
+        IntRect elementScreen; // + 0x200: the element icon's screen rectangle
+        IntRect elementTex; // + 0x210: the element icon's texture rectangle (charaFaceTexture)
+    };
+    static_assert(sizeof(DrawWepVolumeDisplayFrame) == 0x220);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, weapon) == 0xB0);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, texRect) == 0x1B0);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, screenRect) == 0x1C0);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, numberLayout) == 0x1D0);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, values) == 0x1E0);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, maxima) == 0x1F0);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, elementScreen) == 0x200);
+    static_assert(offsetof(DrawWepVolumeDisplayFrame, elementTex) == 0x210);
+    // </view DrawWepVolumeDisplayFrame>
+
+    // <view DrawWeaponElemTagFrame>
+    // DrawWeaponElemTag(int, int, WEAPON_HAVE *, int, int, int)'s stack frame: the element's value's place in the weapon, the element's offset, the bar's RECT, the attachments' gains (GetWeaponAttachStatusUp, from 0x293110), the compared weapon's element values (from 0x293130), the tag's rectangles, and the bar's values (WepStatusVolumeDraw's int *: the maximum, 100, then the value).
+    struct DrawWeaponElemTagFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t elementValue; // + 0xB0: the element's value's address in the weapon (its WEAPON_HAVE's + 0x17 + n)
+        uint8_t gap0B4[0xC];
+        uint32_t elementOffset; // + 0xC0: the element's number times 4
+        uint8_t gap0C4[0xC];
+        ScreenRect rect; // + 0xD0: the bar's RECT (WepStatusVolumeDraw's, DrawWeaponStatusWaku's place)
+        uint32_t attachUps[5]; // + 0xE0: the attachments' gain to each element (GetWeaponAttachStatusUp; from 0x293110)
+        uint8_t gap0F4[0xC];
+        uint32_t compare[5]; // + 0x100: the compared weapon's element values (from 0x293130, or its + 0x12 halves)
+        uint8_t gap114[0xC];
+        IntRect screenRect; // + 0x120: the tag's screen rectangle
+        IntRect texRect; // + 0x130: the tag's texture rectangle
+        uint8_t gap140[0x20];
+        uint32_t barValues[3]; // + 0x160: the bar's values: the maximum (100), the value (capped at 99), and a third (from 0x293148)
+        uint8_t gap16C[0x4];
+    };
+    static_assert(sizeof(DrawWeaponElemTagFrame) == 0x170);
+    static_assert(offsetof(DrawWeaponElemTagFrame, elementValue) == 0xB0);
+    static_assert(offsetof(DrawWeaponElemTagFrame, elementOffset) == 0xC0);
+    static_assert(offsetof(DrawWeaponElemTagFrame, rect) == 0xD0);
+    static_assert(offsetof(DrawWeaponElemTagFrame, attachUps) == 0xE0);
+    static_assert(offsetof(DrawWeaponElemTagFrame, compare) == 0x100);
+    static_assert(offsetof(DrawWeaponElemTagFrame, screenRect) == 0x120);
+    static_assert(offsetof(DrawWeaponElemTagFrame, texRect) == 0x130);
+    static_assert(offsetof(DrawWeaponElemTagFrame, barValues) == 0x160);
+    // </view DrawWeaponElemTagFrame>
+
+    // <view TitleInitProcCFrame>
+    // The title's InitProcC stack frame: its texture list (12 entries copied from 0x1DDB3C0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB660) handed to CCharacter::LoadPackData.
+    struct TitleInitProcCFrame
+    {
+        uint8_t gap000[0x60];
+        TextureFileEntry textures[12]; // + 0x60: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0F0[0x2D0];
+        uint32_t packNames[4]; // + 0x3C0: the characters' pack file names (char *, from 0x1DDB660)
+    };
+    static_assert(sizeof(TitleInitProcCFrame) == 0x3D0);
+    static_assert(offsetof(TitleInitProcCFrame, textures) == 0x60);
+    static_assert(offsetof(TitleInitProcCFrame, packNames) == 0x3C0);
+    // </view TitleInitProcCFrame>
+
+    // <view TitleInitProcDFrame>
+    // The title's InitProcD stack frame: its texture list (10 entries copied from 0x1DDB6B0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB728, then one from gp - 0x7560) handed to CCharacter::LoadPackData.
+    struct TitleInitProcDFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[10]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0A8[0x108];
+        uint32_t packNames[3]; // + 0x1B0: the characters' pack file names (char *, from 0x1DDB728)
+        uint32_t packNames2; // + 0x1BC: the next character's pack file name (char *, from gp - 0x7560)
+    };
+    static_assert(sizeof(TitleInitProcDFrame) == 0x1C0);
+    static_assert(offsetof(TitleInitProcDFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcDFrame, packNames) == 0x1B0);
+    static_assert(offsetof(TitleInitProcDFrame, packNames2) == 0x1BC);
+    // </view TitleInitProcDFrame>
+
+    // <view TitleInitProcEFrame>
+    // The title's InitProcE stack frame: its texture list (10 entries copied from 0x1DDB740, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from gp - 0x7550) handed to CCharacter::LoadPackData.
+    struct TitleInitProcEFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[10]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0A8[0x100];
+        uint32_t packNames[2]; // + 0x1A8: the characters' pack file names (char *, from gp - 0x7550)
+    };
+    static_assert(sizeof(TitleInitProcEFrame) == 0x1B0);
+    static_assert(offsetof(TitleInitProcEFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcEFrame, packNames) == 0x1A8);
+    // </view TitleInitProcEFrame>
+
+    // <view TitleInitProcIFrame>
+    // The title's InitProcI stack frame: its texture list (10 entries copied from 0x1DDB9D0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDBA48) handed to CCharacter::LoadPackData.
+    struct TitleInitProcIFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[10]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0A8[0x178];
+        uint32_t packNames[3]; // + 0x220: the characters' pack file names (char *, from 0x1DDBA48)
+        uint8_t gap22C[0x4];
+    };
+    static_assert(sizeof(TitleInitProcIFrame) == 0x230);
+    static_assert(offsetof(TitleInitProcIFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcIFrame, packNames) == 0x220);
+    // </view TitleInitProcIFrame>
 
     // </views>
 }

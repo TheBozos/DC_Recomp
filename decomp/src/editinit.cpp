@@ -1782,14 +1782,14 @@ namespace dc::game
         r[22].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xea60;
-        word(call, call.sp() + 0xa0) = r[3].uw[0] + r[1].uw[0];
+        DC_MEMBER(LoadGroundDataFrame, effects, call.ram, call.sp() + 0xa0) = r[3].uw[0] + r[1].uw[0];
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x2260;
-        word(call, call.sp() + 0xb0) = r[3].uw[0] + r[1].uw[0];
+        DC_MEMBER(LoadGroundDataFrame, timers, call.ram, call.sp() + 0xb0) = r[3].uw[0] + r[1].uw[0];
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x3260;
         r[2].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-        word(call, call.sp() + 0xc0) = r[2].uw[0];
+        DC_MEMBER(LoadGroundDataFrame, eventPoints, call.ram, call.sp() + 0xc0) = r[2].uw[0];
         r[4].ud[0] = sx(world().editGround);
         if (call.callGuest(8, 0x1a5800, 0x18169c)) // CEditGround::Initialize
             return;
@@ -2362,9 +2362,9 @@ namespace dc::game
         r[5] = r[30];
         r[6] = r[18];
         r[7] = r[22];
-        r[8].ud[0] = sx(word(call, call.sp() + 0xa0));
-        r[9].ud[0] = sx(word(call, call.sp() + 0xb0));
-        r[10].ud[0] = sx(word(call, call.sp() + 0xc0));
+        r[8].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, effects, call.ram, call.sp() + 0xa0));
+        r[9].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, timers, call.ram, call.sp() + 0xb0));
+        r[10].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, eventPoints, call.ram, call.sp() + 0xc0));
         r[11] = r[20];
         if (call.callGuest(8, 0x1828b0, 0x181f3c)) // LoadPTS
             return;
@@ -2461,9 +2461,9 @@ namespace dc::game
             r[4] = r[19];
             r[5] = r[18];
             r[6] = r[22];
-            r[7].ud[0] = sx(word(call, call.sp() + 0xa0));
-            r[8].ud[0] = sx(word(call, call.sp() + 0xb0));
-            r[9].ud[0] = sx(word(call, call.sp() + 0xc0));
+            r[7].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, effects, call.ram, call.sp() + 0xa0));
+            r[8].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, timers, call.ram, call.sp() + 0xb0));
+            r[9].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, eventPoints, call.ram, call.sp() + 0xc0));
             if (call.callGuest(8, 0x183010, 0x182098)) // LoadPTS
                 return;
         L182098:

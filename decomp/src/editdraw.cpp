@@ -307,7 +307,7 @@ namespace dc::game
                         return;
                 L17b9d4:
                     f[0] = world().edAngleNow;
-                    word(call, call.sp() + 0xe4) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4) = f[0];
                     r[16].ud[0] = sx(call.sp() + 0xd4);
                     r[4].ud[0] = sx(world().editGround);
                     f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0);
@@ -376,7 +376,7 @@ namespace dc::game
                         return;
                 L17bac4:
                     f[0] = world().edAngleNow;
-                    word(call, call.sp() + 0x104) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x104) = f[0];
                     r[16].ud[0] = sx(call.sp() + 0xf4);
                     r[4].ud[0] = sx(world().editGround);
                     f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);

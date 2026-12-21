@@ -3904,13 +3904,13 @@ namespace dc::game
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, attack, call.ram, call.sp() + 0xb4)));
-            word(call, call.sp() + 0x1e0) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, values[0], call.ram, call.sp() + 0x1e0) = r[2].uw[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, endurance, call.ram, call.sp() + 0xb6)));
-            word(call, call.sp() + 0x1e4) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, values[1], call.ram, call.sp() + 0x1e4) = r[2].uw[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, speed, call.ram, call.sp() + 0xb8)));
-            word(call, call.sp() + 0x1e8) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, values[2], call.ram, call.sp() + 0x1e8) = r[2].uw[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, magic, call.ram, call.sp() + 0xba)));
-            word(call, call.sp() + 0x1ec) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, values[3], call.ram, call.sp() + 0x1ec) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0xb0);
             if (call.callGuest(8, 0x20cdd0, 0x1f942c)) // GetNowWeaponRate
                 return;
@@ -3922,34 +3922,34 @@ namespace dc::game
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, attackMax, call.ram, r[16].uw[0])));
-            word(call, call.sp() + 0x1f0) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, maxima[0], call.ram, call.sp() + 0x1f0) = r[2].uw[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, magicMax, call.ram, r[16].uw[0])));
-            word(call, call.sp() + 0x1fc) = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x1f0));
+            DC_MEMBER(DrawWepVolumeDisplayFrame, maxima[3], call.ram, call.sp() + 0x1fc) = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(DrawWepVolumeDisplayFrame, maxima[0], call.ram, call.sp() + 0x1f0));
             f[12] = bozo::fmul(call.ctx, f[0], f[20]);
             if (call.callGuest(8, 0x1110b0, 0x1f9468)) // fptosi
                 return;
         L1f9468:
-            word(call, call.sp() + 0x1f0) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, maxima[0], call.ram, call.sp() + 0x1f0) = r[2].uw[0];
             r[16].ud[0] = sx(call.sp() + 0x1fc);
-            f[0] = bozo::ps2f::fromInt(word(call, r[16].uw[0]));
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(DrawWepVolumeDisplayFrame, maxima[3], call.ram, r[16].uw[0]));
             f[12] = bozo::fmul(call.ctx, f[0], f[20]);
             if (call.callGuest(8, 0x1110b0, 0x1f9484)) // fptosi
                 return;
         L1f9484:
-            word(call, r[16].uw[0]) = r[2].uw[0];
+            DC_MEMBER(DrawWepVolumeDisplayFrame, maxima[3], call.ram, r[16].uw[0]) = r[2].uw[0];
             r[16] = {};
             goto L1f9534;
             for (;;)
             {
             L1f9494:
                 r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x1f0));
+                r[3].ud[0] = sx(DC_ELEMENT(DrawWepVolumeDisplayFrame, maxima, call.ram, r[2].uw[0] + 0x1f0));
                 r[19].ud[0] = sx(r[2].uw[0] + 0x1e0);
-                r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[19].uw[0]))) ? 1 : 0;
+                r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_ELEMENT(DrawWepVolumeDisplayFrame, values, call.ram, r[19].uw[0]))) ? 1 : 0;
                 if (r[2].ud[0] != 0)
                 {
-                    word(call, r[19].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(DrawWepVolumeDisplayFrame, values, call.ram, r[19].uw[0]) = r[3].uw[0];
                 }
                 r[4].ud[0] = sx(world().wepStatusTexture);
                 r[5].ud[0] = sx(call.sp() + 0x1c0);
@@ -3962,7 +3962,7 @@ namespace dc::game
                 r[5].ud[0] = sx(((DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1c0) + DC_MEMBER(IntRect, w, call.ram, r[23].uw[0])) + ((r[3].uw[0] << 1) + r[3].uw[0])) - 0x2);
                 r[2].ud[0] = sx(DC_MEMBER(IntRect, y, call.ram, r[17].uw[0]));
                 r[6].ud[0] = sx(r[2].uw[0] + 0x2);
-                r[4].ud[0] = sx(word(call, r[19].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(DrawWepVolumeDisplayFrame, values, call.ram, r[19].uw[0]));
                 r[7].ud[0] = sx(world().wepStatusTexture);
                 r[8].ud[0] = sx(call.sp() + 0x1d0);
                 r[9].ud[0] = 1;
@@ -8406,11 +8406,11 @@ namespace dc::game
         f[2] = DC_FIELD(ScreenRect, y, call.ram, r[4].uw[0]);
         f[1] = DC_FIELD(ScreenRect, width, call.ram, r[4].uw[0]);
         f[0] = DC_FIELD(ScreenRect, height, call.ram, r[4].uw[0]);
-        word(call, r[2].uw[0]) = f[3];
-        word(call, r[2].uw[0] + 0x4) = f[2];
-        word(call, r[2].uw[0] + 0x8) = f[1];
-        word(call, r[2].uw[0] + 0xc) = f[0];
-        r[16].ud[0] = sx(word(call, call.sp() + 0xa4));
+        DC_MEMBER(WepStatusVolumeDrawFrame, rect.x, call.ram, r[2].uw[0]) = f[3];
+        DC_MEMBER(WepStatusVolumeDrawFrame, rect.y, call.ram, r[2].uw[0] + 0x4) = f[2];
+        DC_MEMBER(WepStatusVolumeDrawFrame, rect.width, call.ram, r[2].uw[0] + 0x8) = f[1];
+        DC_MEMBER(WepStatusVolumeDrawFrame, rect.height, call.ram, r[2].uw[0] + 0xc) = f[0];
+        r[16].ud[0] = sx(DC_MEMBER(WepStatusVolumeDrawFrame, rect.y, call.ram, call.sp() + 0xa4));
         r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[21].uw[0]);
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -8439,7 +8439,7 @@ namespace dc::game
         DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xbb) = static_cast<uint8_t>(r[18].uw[0]);
         DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xb7) = static_cast<uint8_t>(r[18].uw[0]);
         DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xb3) = static_cast<uint8_t>(r[18].uw[0]);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = word(call, call.sp() + 0xa0);
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = DC_MEMBER(WepStatusVolumeDrawFrame, rect.x, call.ram, call.sp() + 0xa0);
         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[16].uw[0];
         DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[17].uw[0];
         r[2].ud[0] = 8;
@@ -8479,9 +8479,9 @@ namespace dc::game
             {
                 DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
                 DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[18].ud[0];
-                r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[5].ud[0] = sx(r[3].uw[0] + word(call, call.sp() + 0xa8));
-                r[6].ud[0] = sx(r[16].uw[0] + word(call, call.sp() + 0xac));
+                r[3].ud[0] = sx(DC_MEMBER(WepStatusVolumeDrawFrame, rect.x, call.ram, call.sp() + 0xa0));
+                r[5].ud[0] = sx(r[3].uw[0] + DC_MEMBER(WepStatusVolumeDrawFrame, rect.width, call.ram, call.sp() + 0xa8));
+                r[6].ud[0] = sx(r[16].uw[0] + DC_MEMBER(WepStatusVolumeDrawFrame, rect.height, call.ram, call.sp() + 0xac));
                 r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x4));
                 r[2].ud[0] = 0x290000;
                 r[7].ud[0] = 0x293070;
@@ -8495,9 +8495,9 @@ namespace dc::game
                 goto L1f9e10;
             }
         }
-        r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
-        r[5].ud[0] = sx(r[3].uw[0] + word(call, call.sp() + 0xa8));
-        r[6].ud[0] = sx(r[16].uw[0] + word(call, call.sp() + 0xac));
+        r[3].ud[0] = sx(DC_MEMBER(WepStatusVolumeDrawFrame, rect.x, call.ram, call.sp() + 0xa0));
+        r[5].ud[0] = sx(r[3].uw[0] + DC_MEMBER(WepStatusVolumeDrawFrame, rect.width, call.ram, call.sp() + 0xa8));
+        r[6].ud[0] = sx(r[16].uw[0] + DC_MEMBER(WepStatusVolumeDrawFrame, rect.height, call.ram, call.sp() + 0xac));
         r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x4));
         r[7].ud[0] = sx(w.wepStatusTexture);
         r[2].ud[0] = 0x290000;
@@ -9184,14 +9184,14 @@ namespace dc::game
         lq(call.ram, r[3].uw[0], &r[6]);
         f[3] = wepElemAttachUp(call.ram).elem4;
         sq(call.ram, r[7].uw[0], &r[6]);
-        word(call, r[7].uw[0] + 0x10) = f[3];
+        DC_MEMBER(DrawWeaponElemTagFrame, attachUps[4], call.ram, r[7].uw[0] + 0x10) = f[3];
         r[3].ud[0] = 0x290000;
         r[3].ud[0] = 0x293130;
         r[7].ud[0] = sx(call.sp() + 0x100);
         lq(call.ram, r[3].uw[0], &r[6]);
         f[3] = wepElemCompare(call.ram).elem4;
         sq(call.ram, r[7].uw[0], &r[6]);
-        word(call, r[7].uw[0] + 0x10) = f[3];
+        DC_MEMBER(DrawWeaponElemTagFrame, compare[4], call.ram, r[7].uw[0] + 0x10) = f[3];
         if (r[20].ud[0] == 0)
         {
             r[18] = {};
@@ -9205,7 +9205,7 @@ namespace dc::game
                     return;
             L1fa9e0:
                 r[3].ud[0] = sx((r[18].uw[0] << 2) + call.sp());
-                word(call, r[3].uw[0] + 0xe0) = r[2].uw[0];
+                DC_ELEMENT(DrawWeaponElemTagFrame, attachUps, call.ram, r[3].uw[0] + 0xe0) = r[2].uw[0];
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L1fa9f0:
                 r[3].ud[0] = sd(r[18].ud[0]) < 5 ? 1 : 0;
@@ -9227,7 +9227,7 @@ namespace dc::game
                 L1faa1c:
                     r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[7].uw[0] << 1) + r[17].uw[0]) + 0x12)));
                     r[3].ud[0] = sx((r[7].uw[0] << 2) + call.sp());
-                    word(call, r[3].uw[0] + 0x100) = r[6].uw[0];
+                    DC_ELEMENT(DrawWeaponElemTagFrame, compare, call.ram, r[3].uw[0] + 0x100) = r[6].uw[0];
                     r[7].ud[0] = sx(r[7].uw[0] + 0x1);
                 L1faa38:
                     r[3].ud[0] = sd(r[7].ud[0]) < 5 ? 1 : 0;
@@ -9243,9 +9243,9 @@ namespace dc::game
         r[6].ud[0] = sx(call.sp() + 0x160);
         f[0] = wepElemBarValues(call.ram).base;
         dword(call, r[6].uw[0]) = dword(call, r[7].uw[0]);
-        word(call, r[6].uw[0] + 0x8) = f[0];
+        DC_MEMBER(DrawWeaponElemTagFrame, barValues[2], call.ram, r[6].uw[0] + 0x8) = f[0];
         r[3].ud[0] = 0x64;
-        word(call, call.sp() + 0x160) = r[3].uw[0];
+        DC_MEMBER(DrawWeaponElemTagFrame, barValues[0], call.ram, call.sp() + 0x160) = r[3].uw[0];
         r[17] = {};
         goto L1fabd0;
         for (;;)
@@ -9253,37 +9253,37 @@ namespace dc::game
         L1faa74:
             r[22] = {};
             r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            word(call, call.sp() + 0xb0) = r[3].uw[0] + 0x17;
+            DC_MEMBER(DrawWeaponElemTagFrame, elementValue, call.ram, call.sp() + 0xb0) = r[3].uw[0] + 0x17;
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[3].uw[0] + 0x17)));
-            word(call, call.sp() + 0xc0) = r[17].uw[0] << 2;
-            r[2].ud[0] = sx(r[3].uw[0] + word(call, (word(call, call.sp() + 0xc0) + call.sp()) + 0xe0));
+            DC_MEMBER(DrawWeaponElemTagFrame, elementOffset, call.ram, call.sp() + 0xc0) = r[17].uw[0] << 2;
+            r[2].ud[0] = sx(r[3].uw[0] + DC_ELEMENT(DrawWeaponElemTagFrame, attachUps, call.ram, (DC_MEMBER(DrawWeaponElemTagFrame, elementOffset, call.ram, call.sp() + 0xc0) + call.sp()) + 0xe0));
             r[18].ud[0] = sx(call.sp() + 0x164);
-            word(call, r[18].uw[0]) = r[2].uw[0];
-            f[0] = bozo::ps2f::fromInt(word(call, r[18].uw[0]));
+            DC_MEMBER(DrawWeaponElemTagFrame, barValues[1], call.ram, r[18].uw[0]) = r[2].uw[0];
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(DrawWeaponElemTagFrame, barValues[1], call.ram, r[18].uw[0]));
             f[12] = bozo::fmul(call.ctx, f[0], f[20]);
             if (call.callGuest(8, 0x1110b0, 0x1faabc)) // fptosi
                 return;
         L1faabc:
-            word(call, r[18].uw[0]) = r[2].uw[0];
-            r[2].ud[0] = sd(sx(word(call, r[18].uw[0]))) < 99 ? 1 : 0;
+            DC_MEMBER(DrawWeaponElemTagFrame, barValues[1], call.ram, r[18].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sd(sx(DC_MEMBER(DrawWeaponElemTagFrame, barValues[1], call.ram, r[18].uw[0]))) < 99 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 0x63;
-                word(call, r[18].uw[0]) = r[2].uw[0];
+                DC_MEMBER(DrawWeaponElemTagFrame, barValues[1], call.ram, r[18].uw[0]) = r[2].uw[0];
                 r[22].ud[0] = 1;
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, word(call, call.sp() + 0xb0))));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, DC_MEMBER(DrawWeaponElemTagFrame, elementValue, call.ram, call.sp() + 0xb0))));
             r[3].ud[0] = sx(call.sp() + 0x168);
-            word(call, r[3].uw[0]) = r[2].uw[0];
-            r[2].ud[0] = sd(sx(word(call, r[3].uw[0]))) < 99 ? 1 : 0;
+            DC_MEMBER(DrawWeaponElemTagFrame, barValues[2], call.ram, r[3].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sd(sx(DC_MEMBER(DrawWeaponElemTagFrame, barValues[2], call.ram, r[3].uw[0]))) < 99 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 0x63;
-                word(call, r[3].uw[0]) = r[2].uw[0];
+                DC_MEMBER(DrawWeaponElemTagFrame, barValues[2], call.ram, r[3].uw[0]) = r[2].uw[0];
             }
-            r[2].ud[0] = sx(word(call, r[18].uw[0]) << 7);
+            r[2].ud[0] = sx(DC_MEMBER(DrawWeaponElemTagFrame, barValues[1], call.ram, r[18].uw[0]) << 7);
             f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x160));
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(DrawWeaponElemTagFrame, barValues[0], call.ram, call.sp() + 0x160));
             f[21] = bozo::fdiv(call.ctx, f[1], f[0]);
             f[12] = f[21];
             if (call.callGuest(8, 0x1110b0, 0x1fab30)) // fptosi
@@ -9301,8 +9301,8 @@ namespace dc::game
             if (call.callGuest(8, 0x1f9e40, 0x1fab58)) // DrawWeaponStatusWaku
                 return;
         L1fab58:
-            r[3].ud[0] = sx(word(call, (word(call, call.sp() + 0xc0) + call.sp()) + 0x100));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, word(call, call.sp() + 0xb0))));
+            r[3].ud[0] = sx(DC_ELEMENT(DrawWeaponElemTagFrame, compare, call.ram, (DC_MEMBER(DrawWeaponElemTagFrame, elementOffset, call.ram, call.sp() + 0xc0) + call.sp()) + 0x100));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, DC_MEMBER(DrawWeaponElemTagFrame, elementValue, call.ram, call.sp() + 0xb0))));
             r[10].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
             r[7].ud[0] = sx(r[17].uw[0] + 0x7);
             r[4].ud[0] = sx(call.sp() + 0xd0);

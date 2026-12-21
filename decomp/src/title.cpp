@@ -269,7 +269,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1d2c)) // GetPackFile
             return;
     L1dd1d2c:
-        word(call, call.sp() + 0xe0) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[4].name, call.ram, call.sp() + 0xe0) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0d90;
@@ -277,7 +277,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1d48)) // GetPackFile
             return;
     L1dd1d48:
-        word(call, call.sp() + 0xec) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[5].name, call.ram, call.sp() + 0xec) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0da0;
@@ -285,7 +285,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1d64)) // GetPackFile
             return;
     L1dd1d64:
-        word(call, call.sp() + 0xf8) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[6].name, call.ram, call.sp() + 0xf8) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0db0;
@@ -293,7 +293,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1d80)) // GetPackFile
             return;
     L1dd1d80:
-        word(call, call.sp() + 0x104) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[7].name, call.ram, call.sp() + 0x104) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0dc0;
@@ -301,7 +301,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1d9c)) // GetPackFile
             return;
     L1dd1d9c:
-        word(call, call.sp() + 0x110) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[8].name, call.ram, call.sp() + 0x110) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0dd0;
@@ -309,7 +309,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1db8)) // GetPackFile
             return;
     L1dd1db8:
-        word(call, call.sp() + 0x11c) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[9].name, call.ram, call.sp() + 0x11c) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0de0;
@@ -317,7 +317,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1dd4)) // GetPackFile
             return;
     L1dd1dd4:
-        word(call, call.sp() + 0x128) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[10].name, call.ram, call.sp() + 0x128) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0df0;
@@ -325,7 +325,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1df0)) // GetPackFile
             return;
     L1dd1df0:
-        word(call, call.sp() + 0x134) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[11].name, call.ram, call.sp() + 0x134) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0e00;
@@ -333,7 +333,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dd1e0c)) // GetPackFile
             return;
     L1dd1e0c:
-        word(call, call.sp() + 0x140) = r[2].uw[0];
+        DC_MEMBER(TitleInitFrame, textures[12].name, call.ram, call.sp() + 0x140) = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = sx(0xffffffff);
@@ -451,7 +451,7 @@ namespace dc::game
             r[18].ud[0] = sx(0x1e53f40u + r[17].uw[0]);
             r[4] = r[18];
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x170));
+            r[6].ud[0] = sx(DC_ELEMENT(TitleInitFrame, packNames, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x170));
             r[2].ud[0] = 0x2b0000;
             r[7].ud[0] = 0x2ab020;
             r[8] = {};

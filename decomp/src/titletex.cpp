@@ -405,20 +405,20 @@ namespace dc::game
         if (r[4].ud[0] == r[3].ud[0])
             goto moved;
         r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        word(call, call.sp() + 0x80) = 0;
-        word(call, call.sp() + 0x84) = r[4].uw[0];
-        word(call, call.sp() + 0x88) = 0x80;
-        word(call, call.sp() + 0x8c) = r[2].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[4].uw[0];
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = 0x80;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
         if (move(0x80, 0, 0x1db874c))
             return;
     moved:
         r[3].ud[0] = sx(w.cloudScrollLine);
         if (r[3].ud[0] == 0)
             goto out;
-        word(call, call.sp() + 0x90) = 0;
-        word(call, call.sp() + 0x94) = 0;
-        word(call, call.sp() + 0x98) = 0x80;
-        word(call, call.sp() + 0x9c) = r[3].uw[0];
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = 0;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = 0;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = 0x80;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[3].uw[0];
         r[2].ud[0] = sx(0x80u - r[3].uw[0]);
         if (move(0x90, r[2].ud[0], 0x1db87a4))
             return;

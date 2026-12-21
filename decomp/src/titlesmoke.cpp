@@ -999,15 +999,15 @@ namespace dc::game
         if (call.callGuest(8, 0x121840, 0x1dc36a8)) // sceVu0CopyMatrix
             return;
     L1dc36a8:
-        word(call, call.sp() + 0x90) = f[22];
-        word(call, call.sp() + 0x94) = f[21];
-        word(call, call.sp() + 0x98) = f[20];
-        word(call, call.sp() + 0x9c) = 0;
-        word(call, call.sp() + 0xa0) = 0;
-        word(call, call.sp() + 0xa4) = 0;
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = f[22];
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94) = f[21];
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[20];
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x9c) = 0;
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = 0;
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xa4) = 0;
         f[0] = gpWord(call, -0x7c08);
-        word(call, call.sp() + 0xa8) = f[0];
-        word(call, call.sp() + 0xac) = 0;
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0xa8) = f[0];
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xac) = 0;
         r[4].ud[0] = sx(call.sp() + 0x90);
         r[5].ud[0] = sx(call.sp() + 0xa0);
         if (call.callGuest(8, 0x123590, 0x1dc36dc)) // DistVector

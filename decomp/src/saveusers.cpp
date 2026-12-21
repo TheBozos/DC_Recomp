@@ -9502,8 +9502,8 @@ namespace dc::game
         r[16] = r[4];
         r[23].ud[0] = sx(word(call, r[5].uw[0]));
         r[17].ud[0] = sx(word(call, r[5].uw[0] + 0x4));
-        word(call, call.sp() + 0xa0) = word(call, r[5].uw[0] + 0x8);
-        word(call, call.sp() + 0xb0) = word(call, r[5].uw[0] + 0xc);
+        DC_MEMBER(ClsMesAutoSetFrame, point2X, call.ram, call.sp() + 0xa0) = word(call, r[5].uw[0] + 0x8);
+        DC_MEMBER(ClsMesAutoSetFrame, point2Y, call.ram, call.sp() + 0xb0) = word(call, r[5].uw[0] + 0xc);
         r[2].ud[0] = 0xca;
         r[3].ud[0] = 0x8a;
         r[6].ud[0] = sx(DC_FIELD(ClsMes, frameWidth, call.ram, r[4].uw[0]));
@@ -9632,17 +9632,17 @@ namespace dc::game
                     r[6].ud[0] = sx((((r[19].uw[0] << 1) + r[19].uw[0]) << 2) + call.sp());
                     r[3].ud[0] = sx((r[18].uw[0] << 2) + r[6].uw[0]);
                     r[22].ud[0] = sx(r[3].uw[0] + 0x160);
-                    word(call, r[22].uw[0]) = r[2].uw[0];
-                    r[2].ud[0] = sx(word(call, r[22].uw[0]));
+                    DC_ELEMENT(ClsMesAutoSetFrame, holdsPoint, call.ram, r[22].uw[0]) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_ELEMENT(ClsMesAutoSetFrame, holdsPoint, call.ram, r[22].uw[0]));
                     if (r[2].ud[0] == 0)
                     {
                         r[4] = r[30];
-                        r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
-                        r[6].ud[0] = sx(word(call, call.sp() + 0xb0));
+                        r[5].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, point2X, call.ram, call.sp() + 0xa0));
+                        r[6].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, point2Y, call.ram, call.sp() + 0xb0));
                         if (call.callGuest(8, 0x14c880, 0x14d27c)) // CheckPosInOutForRect
                             return;
                     L14d27c:
-                        word(call, r[22].uw[0]) = r[2].uw[0];
+                        DC_ELEMENT(ClsMesAutoSetFrame, holdsPoint, call.ram, r[22].uw[0]) = r[2].uw[0];
                     }
                     r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                 L14d284:
@@ -9673,16 +9673,16 @@ namespace dc::game
                     r[22].ud[0] = sx(((r[19].uw[0] << 1) + r[19].uw[0]) << 2);
                     r[30].ud[0] = sx(r[18].uw[0] << 2);
                     r[3].ud[0] = sx(r[30].uw[0] + (r[22].uw[0] + call.sp()));
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x160));
+                    r[2].ud[0] = sx(DC_ELEMENT(ClsMesAutoSetFrame, holdsPoint, call.ram, r[3].uw[0] + 0x160));
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = 0xffffffffbf800000ull;
-                        word(call, r[3].uw[0] + 0x190) = r[2].uw[0];
+                        DC_ELEMENT(ClsMesAutoSetFrame, distance, call.ram, r[3].uw[0] + 0x190) = r[2].uw[0];
                     }
                     r[3].ud[0] = sx((((r[19].uw[0] << 1) + r[19].uw[0]) << 4) + call.sp());
                     r[2].ud[0] = sx(((r[18].uw[0] << 4) + r[3].uw[0]) + 0xd0);
-                    word(call, call.sp() + 0xc0) = r[2].uw[0];
-                    r[4].ud[0] = sx(word(call, call.sp() + 0xc0));
+                    DC_MEMBER(ClsMesAutoSetFrame, place, call.ram, call.sp() + 0xc0) = r[2].uw[0];
+                    r[4].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, place, call.ram, call.sp() + 0xc0));
                     r[5] = r[23];
                     r[6] = r[17];
                     if (call.callGuest(8, 0x14c900, 0x14d318)) // GetDisPosToRect
@@ -9690,21 +9690,21 @@ namespace dc::game
                 L14d318:
                     r[2].ud[0] = sx(r[30].uw[0] + (r[22].uw[0] + call.sp()));
                     r[22].ud[0] = sx(r[2].uw[0] + 0x190);
-                    word(call, r[22].uw[0]) = f[0];
-                    r[4].ud[0] = sx(word(call, call.sp() + 0xc0));
-                    r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
-                    r[6].ud[0] = sx(word(call, call.sp() + 0xb0));
+                    DC_ELEMENT(ClsMesAutoSetFrame, distance, call.ram, r[22].uw[0]) = f[0];
+                    r[4].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, place, call.ram, call.sp() + 0xc0));
+                    r[5].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, point2X, call.ram, call.sp() + 0xa0));
+                    r[6].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, point2Y, call.ram, call.sp() + 0xb0));
                     if (call.callGuest(8, 0x14c900, 0x14d33c)) // GetDisPosToRect
                         return;
                 L14d33c:
-                    f[1] = word(call, r[22].uw[0]);
+                    f[1] = DC_ELEMENT(ClsMesAutoSetFrame, distance, call.ram, r[22].uw[0]);
                     {
                         const bool c = bozo::ps2f::lt(f[0], f[1]);
                         call.leaveCondition(c);
                         if (!c)
                             goto L14d354;
                     }
-                    word(call, r[22].uw[0]) = f[0];
+                    DC_ELEMENT(ClsMesAutoSetFrame, distance, call.ram, r[22].uw[0]) = f[0];
                 L14d354:
                     r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                 L14d358:
@@ -9735,7 +9735,7 @@ namespace dc::game
                 L14d390:
                     r[3].ud[0] = sx((((r[19].uw[0] << 1) + r[19].uw[0]) << 2) + call.sp());
                     r[2].ud[0] = sx((r[18].uw[0] << 2) + r[3].uw[0]);
-                    f[2] = word(call, r[2].uw[0] + 0x190);
+                    f[2] = DC_ELEMENT(ClsMesAutoSetFrame, distance, call.ram, r[2].uw[0] + 0x190);
                     f[0] = 0;
                     {
                         const bool c = bozo::ps2f::lt(f[2], f[0]);
@@ -9784,8 +9784,8 @@ namespace dc::game
             r[21].ud[0] = call.ctx->lo;
         }
         r[3].ud[0] = sx((r[20].uw[0] << 4) + ((((r[21].uw[0] << 1) + r[21].uw[0]) << 4) + call.sp()));
-        DC_FIELD(ClsMes, frameX, call.ram, r[16].uw[0]) = word(call, r[3].uw[0] + 0xd0);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0xd4));
+        DC_FIELD(ClsMes, frameX, call.ram, r[16].uw[0]) = DC_MEMBER(ClsMesAutoSetFrame, places[0].x, call.ram, r[3].uw[0] + 0xd0);
+        r[2].ud[0] = sx(DC_MEMBER(ClsMesAutoSetFrame, places[0].y, call.ram, r[3].uw[0] + 0xd4));
         DC_FIELD(ClsMes, frameY, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(DC_FIELD(ClsMes, frameWidth, call.ram, r[16].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 202 ? 1 : 0;
@@ -12140,12 +12140,12 @@ namespace dc::game
         word(call, call.sp() + 0xa8) = r[8].uw[0];
         word(call, call.sp() + 0xac) = r[9].uw[0];
         word(call, call.sp() + 0xe0) = gpWord(call, -0x75e8);
-        r[3].ud[0] = byte(call, call.sp() + 0xab);
-        byte(call, call.sp() + 0xe3) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = DC_MEMBER(DrawSaveBoardCharaName2Frame, colour.alpha, call.ram, call.sp() + 0xab);
+        DC_MEMBER(DrawSaveBoardCharaName2Frame, shadow.alpha, call.ram, call.sp() + 0xe3) = static_cast<uint8_t>(r[3].uw[0]);
         f[0] = gpWord(call, -0x75e4);
         word(call, call.sp() + 0xe4) = f[0];
-        r[3].ud[0] = byte(call, call.sp() + 0xaf);
-        byte(call, call.sp() + 0xe7) = static_cast<uint8_t>(r[3].uw[0]);
+        r[3].ud[0] = DC_MEMBER(DrawSaveBoardCharaName2Frame, colour2.alpha, call.ram, call.sp() + 0xaf);
+        DC_MEMBER(DrawSaveBoardCharaName2Frame, shadow2.alpha, call.ram, call.sp() + 0xe7) = static_cast<uint8_t>(r[3].uw[0]);
         r[20].ud[0] = 9;
         goto L23cbcc;
     L23cbc8:
@@ -12219,8 +12219,8 @@ namespace dc::game
                 return;
         L23ccb4:
             r[19] = r[2];
-            r[3].ud[0] = sx(word(call, call.sp() + 0xec));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = word(call, call.sp() + 0xe8);
+            r[3].ud[0] = sx(DC_MEMBER(DrawSaveBoardCharaName2Frame, texY, call.ram, call.sp() + 0xec));
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(DrawSaveBoardCharaName2Frame, texX, call.ram, call.sp() + 0xe8);
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[3].uw[0];
             r[3].ud[0] = 0x16;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];

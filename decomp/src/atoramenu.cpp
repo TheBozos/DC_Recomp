@@ -1223,7 +1223,7 @@ namespace dc::game
         }
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(menuAtoraSel(call.ram).mode);
-        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        DC_MEMBER(DrawAtoraSelectFrame, mode, call.ram, call.sp() + 0xb0) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
         menuAtoraSel(call.ram).plateAlpha = static_cast<uint16_t>(r[16].uw[0]);
         r[1].ud[0] = 0x1db0000;
@@ -1232,7 +1232,7 @@ namespace dc::game
             return;
     L21af50:
         r[17] = r[2];
-        word(call, call.sp() + 0xcc) = 0;
+        DC_MEMBER(DrawAtoraSelectFrame, compOrEvent, call.ram, call.sp() + 0xcc) = 0;
         r[22] = {};
         if (r[17].ud[0] != 0)
         {
@@ -1240,7 +1240,7 @@ namespace dc::game
             if (call.callGuest(8, 0x218610, 0x21af70)) // AtoraCompOrEvent__FP14EDITPARTS_INFO
                 return;
         L21af70:
-            word(call, call.sp() + 0xcc) = r[2].uw[0];
+            DC_MEMBER(DrawAtoraSelectFrame, compOrEvent, call.ram, call.sp() + 0xcc) = r[2].uw[0];
             r[4].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[17].uw[0]));
             if (call.callGuest(8, 0x218500, 0x21af80)) // AtoraAllTipGet__Fi
                 return;
@@ -1303,7 +1303,7 @@ namespace dc::game
                 goto L21b0a0;
         }
         r[18] = {};
-        word(call, call.sp() + 0xcc) = 0;
+        DC_MEMBER(DrawAtoraSelectFrame, compOrEvent, call.ram, call.sp() + 0xcc) = 0;
         r[22] = {};
     L21b0a0:
         r[1].ud[0] = 0x1db0000;
@@ -1311,7 +1311,7 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             goto L21b0c0;
         r[3].ud[0] = 2;
-        r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+        r[2].ud[0] = sx(DC_MEMBER(DrawAtoraSelectFrame, mode, call.ram, call.sp() + 0xb0));
         if (r[2].ud[0] != r[3].ud[0])
         {
         L21b0c0:
@@ -1998,8 +1998,8 @@ namespace dc::game
                         return;
                 L21bc18:
                     r[18] = r[2];
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x1bc));
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = word(call, call.sp() + 0x1b8);
+                    r[3].ud[0] = sx(DC_MEMBER(DrawAtoraSelectFrame, chipV, call.ram, call.sp() + 0x1bc));
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = DC_MEMBER(DrawAtoraSelectFrame, chipU, call.ram, call.sp() + 0x1b8);
                     DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[3].uw[0];
                     r[3].ud[0] = 0x24;
                     DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[3].uw[0];
@@ -2089,7 +2089,7 @@ namespace dc::game
                     r[5] = {};
                 }
                 r[4].ud[0] = 2;
-                r[3].ud[0] = sx(word(call, call.sp() + 0xb0));
+                r[3].ud[0] = sx(DC_MEMBER(DrawAtoraSelectFrame, mode, call.ram, call.sp() + 0xb0));
                 if (r[3].ud[0] == r[4].ud[0])
                 {
                     r[1].ud[0] = 0x1db0000;
@@ -2097,7 +2097,7 @@ namespace dc::game
                     r[1].ud[0] = sd(r[0].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
-                        r[3].ud[0] = sx(word(call, call.sp() + 0xcc));
+                        r[3].ud[0] = sx(DC_MEMBER(DrawAtoraSelectFrame, compOrEvent, call.ram, call.sp() + 0xcc));
                         if (r[3].ud[0] != 0)
                         {
                             r[5] = {};

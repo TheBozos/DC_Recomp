@@ -594,7 +594,7 @@ namespace dc::game
                                                 r[2].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[16].uw[0]);
                                                 r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[16].uw[0]));
                                                 r[5].ud[0] = 1;
-                                                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x4b0));
+                                                r[6].ud[0] = sx(DC_MEMBER(CMemoryCardAccess, files[0].name, call.ram, r[2].uw[0] + 0x4b0));
                                                 r[7].ud[0] = 0x203;
                                                 if (call.callGuest(8, kMcOpen, 0x215378))
                                                     return;
@@ -620,11 +620,11 @@ namespace dc::game
                                                     DC_FIELD(CMemoryCardAccess, fd, call.ram, r[16].uw[0]) = r[2].uw[0];
                                                     DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[16].uw[0]) = 0;
                                                     entry();
-                                                    r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x4b8));
+                                                    r[2].ud[0] = sx(DC_MEMBER(CMemoryCardAccess, files[0].size, call.ram, r[2].uw[0] + 0x4b8));
                                                     DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[16].uw[0]) = r[2].uw[0];
                                                     entry();
                                                     r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[16].uw[0]));
-                                                    r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x4b4));
+                                                    r[5].ud[0] = sx(DC_MEMBER(CMemoryCardAccess, files[0].data, call.ram, r[2].uw[0] + 0x4b4));
                                                     r[6].ud[0] = sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[16].uw[0]));
                                                     if (call.callGuest(8, kMcWrite, 0x215450))
                                                         return;
@@ -1360,17 +1360,17 @@ namespace dc::game
             return;
     L213b44:
         r[4].ud[0] = sx(r[16].uw[0] + 0x1f0);
-        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fileName0, call.ram, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, files[0].name, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x105568, 0x213b54)) // strcpy
             return;
     L213b54:
         r[4].ud[0] = sx(r[16].uw[0] + 0x230);
-        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fileName1, call.ram, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, files[1].name, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x105568, 0x213b64)) // strcpy
             return;
     L213b64:
         r[4].ud[0] = sx(r[16].uw[0] + 0x270);
-        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fileName2, call.ram, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, files[2].name, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x105568, 0x213b74)) // strcpy
             return;
     L213b74:

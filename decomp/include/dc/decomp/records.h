@@ -10297,6 +10297,20 @@ namespace dc::decomp
     static_assert(offsetof(CMap, drawFlag) == 0xAE0);
     // </view CMap>
 
+    // <view McListFile>
+    // One of the save's files (CMemoryCardAccess.files, 12 bytes: SetIconData sets them, MakeDir writes them).
+    struct McListFile
+    {
+        uint32_t name; // + 0x00: the file's name (char *: sceMcOpen's)
+        uint32_t data; // + 0x04: its data (sceMcWrite's buffer)
+        uint32_t size; // + 0x08: its size in bytes (sceMcWrite's)
+    };
+    static_assert(sizeof(McListFile) == 0xC);
+    static_assert(offsetof(McListFile, name) == 0x0);
+    static_assert(offsetof(McListFile, data) == 0x4);
+    static_assert(offsetof(McListFile, size) == 0x8);
+    // </view McListFile>
+
     // <view CMemoryCardAccess>
     // The memory card access: a step machine (Step's jump table at 0x29E600) that saves, loads, lists and deletes the game's files.
     struct CMemoryCardAccess
@@ -10326,12 +10340,7 @@ namespace dc::decomp
         uint8_t gap0F4[0x4];
         uint32_t iconTransRate; // + 0xF8: icon.sys's TransRate (0x60)
         uint8_t gap0FC[0x3B4];
-        uint32_t fileName0; // + 0x4B0: the 1st listed file's name pointer (12-byte entries: name, data, size; SetIconData)
-        uint8_t gap4B4[0x8];
-        uint32_t fileName1; // + 0x4BC: the 2nd listed file's name pointer
-        uint8_t gap4C0[0x8];
-        uint32_t fileName2; // + 0x4C8: the 3rd listed file's name pointer
-        uint8_t gap4CC[0x8];
+        McListFile files[3]; // + 0x4B0: the save's three files (SetIconData sets them; MakeDir opens, writes and closes each)
         uint32_t cardInfo0; // + 0x4D4: port 0's card info's first word (36-byte entries; 1 at set-up)
         uint8_t gap4D8[0x20];
         uint32_t cardInfo1; // + 0x4F8: port 1's card info's first word (1 at set-up)
@@ -10357,9 +10366,7 @@ namespace dc::decomp
     static_assert(offsetof(CMemoryCardAccess, totalBytes) == 0xE8);
     static_assert(offsetof(CMemoryCardAccess, iconOffsLF) == 0xF2);
     static_assert(offsetof(CMemoryCardAccess, iconTransRate) == 0xF8);
-    static_assert(offsetof(CMemoryCardAccess, fileName0) == 0x4B0);
-    static_assert(offsetof(CMemoryCardAccess, fileName1) == 0x4BC);
-    static_assert(offsetof(CMemoryCardAccess, fileName2) == 0x4C8);
+    static_assert(offsetof(CMemoryCardAccess, files) == 0x4B0);
     static_assert(offsetof(CMemoryCardAccess, cardInfo0) == 0x4D4);
     static_assert(offsetof(CMemoryCardAccess, cardInfo1) == 0x4F8);
     // </view CMemoryCardAccess>

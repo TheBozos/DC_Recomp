@@ -3214,7 +3214,7 @@ namespace dc::game
                 else
                 {
                     r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
-                    r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x49c));
+                    r[17].ud[0] = sx(DC_MEMBER(CDungeonParts, mainFrame, call.ram, r[2].uw[0] + 0x49c));
                 }
                 if (r[17].ud[0] != 0)
                 {
@@ -3225,7 +3225,7 @@ namespace dc::game
                         return;
                 L1c10dc:
                     r[2].ud[0] = sx(r[19].uw[0] + r[21].uw[0]);
-                    f[12] = word(call, r[2].uw[0] + 0x600);
+                    f[12] = DC_MEMBER(CDungeonParts, subTurns[0], call.ram, r[2].uw[0] + 0x600);
                     if (call.callGuest(8, 0x1110b0, 0x1c10ec)) // fptosi
                         return;
                 L1c10ec:
@@ -3236,7 +3236,7 @@ namespace dc::game
                     }
                     else
                     {
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[19].uw[0] + r[21].uw[0]) + 0x4a0)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, mainTurns, call.ram, (r[19].uw[0] + r[21].uw[0]) + 0x4a0)));
                     }
                     r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                     r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;

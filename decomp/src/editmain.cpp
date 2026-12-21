@@ -6965,8 +6965,8 @@ namespace dc::game
                     if (call.callGuest(8, 0x121830, 0x17fc28)) // sceVu0CopyVector
                         return;
                 L17fc28:
-                    word(call, r[17].uw[0] + 0xca0) = 0xffffffff;
-                    word(call, r[17].uw[0] + 0xc9c) = 0;
+                    DC_MEMBER(CCharacter, tintTarget, call.ram, r[17].uw[0] + 0xca0) = 0xffffffff;
+                    DC_MEMBER(CCharacter, lightDim, call.ram, r[17].uw[0] + 0xc9c) = 0;
                     r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x114)));
                     r[3].ud[0] = 4;
                     if (r[4].ud[0] != r[3].ud[0])
@@ -6980,12 +6980,12 @@ namespace dc::game
                                 goto L17fc94;
                             }
                             r[3].ud[0] = 1;
-                            word(call, r[17].uw[0] + 0xc9c) = r[3].uw[0];
+                            DC_MEMBER(CCharacter, lightDim, call.ram, r[17].uw[0] + 0xc9c) = r[3].uw[0];
                             goto L17fc94;
                         }
                     }
                     r[3].ud[0] = sx(r[4].uw[0] - 0x3);
-                    word(call, r[17].uw[0] + 0xca0) = r[3].uw[0];
+                    DC_MEMBER(CCharacter, tintTarget, call.ram, r[17].uw[0] + 0xca0) = r[3].uw[0];
                     goto L17fc94;
                 }
                 DC_MEMBER(FVector, y, call.ram, r[21].uw[0]) = 0;

@@ -273,7 +273,7 @@ namespace dc::game
                     else
                     {
                         r[2].ud[0] = sx(r[20].uw[0] + r[3].uw[0]);
-                        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x494));
+                        r[16].ud[0] = sx(DC_MEMBER(CDungeonParts, extraFrame, call.ram, r[2].uw[0] + 0x494));
                     }
                     if (r[16].ud[0] != 0)
                     {
@@ -285,7 +285,7 @@ namespace dc::game
                     L1dbebe8:
                         r[21].ud[0] = sx(world().nowDngMap);
                         r[2].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0x600);
+                        f[12] = DC_MEMBER(CDungeonParts, subTurns[0], call.ram, r[2].uw[0] + 0x600);
                         if (call.callGuest(8, 0x1110b0, 0x1dbebfc))
                             return;
                     L1dbebfc:
@@ -296,7 +296,7 @@ namespace dc::game
                         }
                         else
                         {
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[20].uw[0] + r[21].uw[0]) + 0x498)));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, half008, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0x498)));
                         }
                         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                         r[1].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;

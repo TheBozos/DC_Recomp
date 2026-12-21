@@ -1286,15 +1286,15 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[16] = r[7];
         r[3].ud[0] = 0x280000;
         r[3].ud[0] = sx(0x279cf0u + ((r[4].uw[0] + ((r[5].uw[0] << 3) - r[5].uw[0])) << 2));
-        r[18].ud[0] = sx(word(call, r[3].uw[0]));
+        r[18].ud[0] = sx(DC_ELEMENT(DunPrizeTables, prizes, call.ram, r[3].uw[0]));
         r[5].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = 0x280000;
         r[3].ud[0] = sx(0x279d30u + r[5].uw[0]);
-        r[19].ud[0] = sx(word(call, r[3].uw[0]));
+        r[19].ud[0] = sx(DC_ELEMENT(DunPrizeTables, chances, call.ram, r[3].uw[0]));
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, w.dunStatus)));
         r[3].ud[0] = 0x280000;
         r[3].ud[0] = sx(0x279d70u + r[5].uw[0]);
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        r[3].ud[0] = sx(DC_ELEMENT(DunPrizeTables, deepFloors, call.ram, r[3].uw[0]));
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -4735,7 +4735,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         {
             r[3].ud[0] = 0x280000;
             r[3].ud[0] = sx(0x279d70u + r[18].uw[0]);
-            r[3].ud[0] = sx(word(call, r[3].uw[0]));
+            r[3].ud[0] = sx(DC_ELEMENT(DunPrizeTables, deepFloors, call.ram, r[3].uw[0]));
             r[1].ud[0] = sd(r[20].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {

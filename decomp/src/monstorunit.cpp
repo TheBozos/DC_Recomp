@@ -10267,7 +10267,7 @@ namespace dc::game
             r[18].ud[0] = sx(r[17].uw[0] << 3);
             r[2].ud[0] = 0x1d80000;
             r[2].ud[0] = sx(0x1d87384u + r[18].uw[0]);
-            word(call, r[2].uw[0]) = f[0];
+            DC_MEMBER(BeeCell, frame, call.ram, r[2].uw[0]) = f[0];
             if (call.callGuest(8, 0x1046f8, 0x1d94c0)) // rand
                 return;
         L1d94c0:
@@ -10281,7 +10281,7 @@ namespace dc::game
         L1d94f4:
             r[3].ud[0] = 0x1d80000;
             r[3].ud[0] = sx(0x1d87380u + r[18].uw[0]);
-            word(call, r[3].uw[0]) = r[2].uw[0];
+            DC_MEMBER(BeeCell, row, call.ram, r[3].uw[0]) = r[2].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1d9508:
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[19].uw[0]);
@@ -10415,13 +10415,13 @@ namespace dc::game
                 r[2].ud[0] = 0x1d80000;
                 r[2].ud[0] = 0x1d87384;
                 r[20].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-                f[12] = word(call, r[20].uw[0]);
+                f[12] = DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1d9728)) // fptosi
                     return;
             L1d9728:
                 r[3].ud[0] = 0x1d80000;
                 r[3].ud[0] = sx(0x1d87380u + r[19].uw[0]);
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(BeeCell, row, call.ram, r[3].uw[0]));
                 r[7].ud[0] = sx(r[3].uw[0] << 6);
                 r[6].ud[0] = sx(r[2].uw[0] << 6);
                 f[12] = 0x40e00000;
@@ -10433,8 +10433,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x1d92f0, 0x1d9764)) // set3DCellModel
                     return;
             L1d9764:
-                f[1] = bozo::fadd(call.ctx, word(call, r[20].uw[0]), gpWord(call, -0x7ae4));
-                word(call, r[20].uw[0]) = f[1];
+                f[1] = bozo::fadd(call.ctx, DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]), gpWord(call, -0x7ae4));
+                DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]) = f[1];
                 r[2].ud[0] = 0x40a00000;
                 f[0] = r[2].uw[0];
                 {
@@ -10443,7 +10443,7 @@ namespace dc::game
                     if (c)
                         goto L1d9794;
                 }
-                word(call, r[20].uw[0]) = 0;
+                DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]) = 0;
             L1d9794:
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);

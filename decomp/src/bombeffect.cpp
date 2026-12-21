@@ -239,10 +239,10 @@ namespace dc::game
                     r[3].ud[0] = sx(r[3].uw[0] << 3);
                     r[2].ud[0] = 0x280000;
                     r[2].ud[0] = sx(0x27eb10u + r[3].uw[0]);
-                    r[30].ud[0] = sx(word(call, r[2].uw[0]) << 6);
+                    r[30].ud[0] = sx(DC_MEMBER(BombPuffCell, col, call.ram, r[2].uw[0]) << 6);
                     r[2].ud[0] = 0x280000;
                     r[2].ud[0] = sx(0x27eb14u + r[3].uw[0]);
-                    r[23].ud[0] = sx(word(call, r[2].uw[0]) << 6);
+                    r[23].ud[0] = sx(DC_MEMBER(BombPuffCell, row, call.ram, r[2].uw[0]) << 6);
                     r[18].ud[0] = sx(r[16].uw[0] << 4);
                     r[20].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                     DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0), DC_MEMBER(FVector, x, call.ram, r[20].uw[0]));

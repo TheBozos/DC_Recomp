@@ -3531,7 +3531,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[6].uw[0] << 2);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56600u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = r[5].uw[0];
+            DC_ELEMENT(GateKeyStack, keys, call.ram, r[3].uw[0]) = r[5].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L1b5668:
             r[3].ud[0] = sd(r[6].ud[0]) < 32 ? 1 : 0;
@@ -3569,7 +3569,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[5].uw[0] << 2);
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56600u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(GateKeyStack, keys, call.ram, r[2].uw[0]));
                 if (r[4].ud[0] == r[2].ud[0])
                 {
                     r[2] = {};
@@ -3590,11 +3590,11 @@ namespace dc::game
             L1b56e8:
                 r[2].ud[0] = 0x1d50000;
                 r[6].ud[0] = sx(0x1d56600u + (r[5].uw[0] << 2));
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(GateKeyStack, keys, call.ram, r[6].uw[0]));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[3].ud[0] == r[2].ud[0])
                 {
-                    word(call, r[6].uw[0]) = r[4].uw[0];
+                    DC_ELEMENT(GateKeyStack, keys, call.ram, r[6].uw[0]) = r[4].uw[0];
                     r[2].ud[0] = 1;
                     goto L1b572c;
                 }

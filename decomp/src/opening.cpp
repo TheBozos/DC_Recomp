@@ -10584,7 +10584,7 @@ namespace dc::game
                 r[4].ud[0] = sx(r[3].uw[0] << 2);
                 r[3].ud[0] = 0x1e10000;
                 r[4].ud[0] = sx(0x1e0e710u + r[4].uw[0]);
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(OpMdsFrames, frames2, call.ram, r[4].uw[0]) = r[2].uw[0];
                 r[2].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e12450u + r[20].uw[0]);
                 f[1] = 0x41200000;
@@ -10596,7 +10596,7 @@ namespace dc::game
                 r[2].ud[0] = sx(0x1e1244cu + r[20].uw[0]);
                 f[0] = DC_MEMBER(OpDefEntry, values[3], call.ram, r[2].uw[0]);
                 f[13] = bozo::fmul(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(word(call, r[4].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(OpMdsFrames, frames2, call.ram, r[4].uw[0]));
                 if (call.callGuest(8, 0x127e80, 0x1db4340))
                     return;
             L1db4340:
@@ -10617,7 +10617,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[2].uw[0] << 2);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e710u + r[3].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(OpMdsFrames, frames2, call.ram, r[2].uw[0]));
                 if (call.callGuest(8, 0x128dc0, 0x1db43b8))
                     return;
             L1db43b8:
@@ -10661,7 +10661,7 @@ namespace dc::game
                 r[4].ud[0] = sx(r[3].uw[0] << 2);
                 r[3].ud[0] = 0x1e10000;
                 r[4].ud[0] = sx(0x1e0e610u + r[4].uw[0]);
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(OpMdsFrames, frames, call.ram, r[4].uw[0]) = r[2].uw[0];
                 r[2].ud[0] = 0x1e10000;
                 r[3].ud[0] = sx(0x1e12448u + r[20].uw[0]);
                 f[1] = 0x41200000;
@@ -10673,7 +10673,7 @@ namespace dc::game
                 r[2].ud[0] = sx(0x1e12450u + r[20].uw[0]);
                 f[0] = DC_MEMBER(OpDefEntry, values[4], call.ram, r[2].uw[0]);
                 f[14] = bozo::fmul(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(word(call, r[4].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(OpMdsFrames, frames, call.ram, r[4].uw[0]));
                 if (call.callGuest(8, 0x127e80, 0x1db4498))
                     return;
             L1db4498:
@@ -10694,7 +10694,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[2].uw[0] << 2);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e0e610u + r[3].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(OpMdsFrames, frames, call.ram, r[2].uw[0]));
                 if (call.callGuest(8, 0x128dc0, 0x1db4510))
                     return;
             L1db4510:

@@ -7021,6 +7021,99 @@ namespace dc::decomp
     // the in-game manual's page part textures
     constexpr uint32_t kManualTextures = 0x1DAA8B0;
     // </view ManualTextures>
+    // <view BeeCell>
+    // A bee's animation cell (8 bytes a bee from 0x1D87380 in .bss; src/monstorunit.cpp InitBee seeds them at random,
+    // DrawBee hands set3DCellModel the 64-pixel cell and steps the frame).
+    struct BeeCell
+    {
+        uint32_t row; // + 0x0: the cell's row (an int, 0 or 1 at random): its y in 64-pixel steps
+        uint32_t frame; // + 0x4: the cell's column (float bits, 0..6 at random; stepped each draw, back to 0 past 5): its x in 64-pixel steps
+    };
+    static_assert(sizeof(BeeCell) == 0x8);
+    static_assert(offsetof(BeeCell, row) == 0x0);
+    static_assert(offsetof(BeeCell, frame) == 0x4);
+    // </view BeeCell>
+    // <view DunPrizeTables>
+    // The dungeons' prize tables (0x279CF0 in .data, ints and pointers by dungeon; src/btsystemscript.cpp
+    // GetPieroItem and PresetSmallItemNo_Get, src/dunmap.cpp CDungeonMap::DrawMap and SearchiDoPutArea): a typed view.
+    struct DunPrizeTables
+    {
+        uint32_t prizes[16]; // + 0x00: the clown's prizes for a dungeon and a kind (PieroPrizes *, [dungeon + 7 x kind])
+        uint32_t chances[8]; // + 0x40: the dungeon's chance for each item (an int16 * by item number: GetPieroItem keeps a pick when rand's percent is below it)
+        uint32_t putAreas[8]; // + 0x60: the dungeon's put-area table (PutAreaRecords *, ended by a part of -1: CDungeonMap::DrawMap's markers, SearchiDoPutArea)
+        uint32_t deepFloors[8]; // + 0x80: the floor the dungeon's deep half starts at (GetPieroItem's deep prizes, PresetSmallItemNo_Get's lists)
+    };
+    static_assert(sizeof(DunPrizeTables) == 0xA0);
+    static_assert(offsetof(DunPrizeTables, prizes) == 0x0);
+    static_assert(offsetof(DunPrizeTables, chances) == 0x40);
+    static_assert(offsetof(DunPrizeTables, putAreas) == 0x60);
+    static_assert(offsetof(DunPrizeTables, deepFloors) == 0x80);
+    // the dungeons' prize tables
+    constexpr uint32_t kDunPrizeTables = 0x279CF0;
+    // </view DunPrizeTables>
+    // <view WeaponElementAttrs>
+    // The weapon elements' attributes (six ints at 0x26B1B0 in .data; src/hitmark.cpp GetWeaponElementAttr returns
+    // element i's, an element out of 0..5 taken as 5): a typed view.
+    struct WeaponElementAttrs
+    {
+        uint32_t attrs[6]; // + 0x00: element i's attribute
+    };
+    static_assert(sizeof(WeaponElementAttrs) == 0x18);
+    static_assert(offsetof(WeaponElementAttrs, attrs) == 0x0);
+    // the weapon elements' attributes
+    constexpr uint32_t kWeaponElementAttrs = 0x26B1B0;
+    // </view WeaponElementAttrs>
+    // <view BombPuffCell>
+    // A bomb puff frame's texture cell (8 bytes a frame from 0x27EB10 in .data, frames 0..3; src/bombeffect.cpp
+    // CItemBombEffect::Draw picks the puff's by its frame, past 3 the last).
+    struct BombPuffCell
+    {
+        uint32_t col; // + 0x0: the cell's column (64-pixel steps)
+        uint32_t row; // + 0x4: the cell's row (64-pixel steps)
+    };
+    static_assert(sizeof(BombPuffCell) == 0x8);
+    static_assert(offsetof(BombPuffCell, col) == 0x0);
+    static_assert(offsetof(BombPuffCell, row) == 0x4);
+    // </view BombPuffCell>
+    // <view GateKeyStack>
+    // The gate keys already handed out (32 ints at 0x1D56600 in the dungeon overlay's .bss; src/dngstatus.cpp
+    // ClearGateKeyStack sets them all to -1, SetGateKeyStack adds a key in the first free slot unless it is there
+    // already): a typed view.
+    struct GateKeyStack
+    {
+        uint32_t keys[32]; // + 0x00: slot i's key (-1 free)
+    };
+    static_assert(sizeof(GateKeyStack) == 0x80);
+    static_assert(offsetof(GateKeyStack, keys) == 0x0);
+    // the gate keys already handed out
+    constexpr uint32_t kGateKeyStack = 0x1D56600;
+    // </view GateKeyStack>
+    // <view SortRank>
+    // A sort rank (an int a kind in the item sort tables of .data; src/seiton.cpp: CompItem1 by the item's type from
+    // 0x2927D0, CompAttach1 by GetAttachKind from 0x292800, CompTip by GetTipKind from 0x293EB0, CompItem from
+    // 0x2955F0, CompAttach from 0x295620): the lower first.
+    struct SortRank
+    {
+        uint32_t rank; // + 0x0: the kind's place in the sort
+    };
+    static_assert(sizeof(SortRank) == 0x4);
+    static_assert(offsetof(SortRank, rank) == 0x0);
+    // </view SortRank>
+    // <view OpMdsFrames>
+    // The opening's loaded model frames (0x1E0E610 in the title overlay's .bss; src/opening.cpp OPMdsLoad: each model
+    // read with LoadFile and made a frame with LoadMDSFile, put in a list, placed and turned by its definition entry):
+    // a typed view.
+    struct OpMdsFrames
+    {
+        uint32_t frames[64]; // + 0x000: a model's frame (CFrame *; world().opMdsCount610 of them)
+        uint32_t frames2[64]; // + 0x100: the second list's (CFrame *; world().opMdsCount710 of them)
+    };
+    static_assert(sizeof(OpMdsFrames) == 0x200);
+    static_assert(offsetof(OpMdsFrames, frames) == 0x0);
+    static_assert(offsetof(OpMdsFrames, frames2) == 0x100);
+    // the opening's loaded model frames
+    constexpr uint32_t kOpMdsFrames = 0x1E0E610;
+    // </view OpMdsFrames>
 
     // <view CShot>
     // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts

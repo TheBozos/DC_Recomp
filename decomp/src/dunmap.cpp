@@ -1325,7 +1325,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.dunNumber << 2);
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = sx(0x279d50u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_ELEMENT(DunPrizeTables, putAreas, call.ram, r[2].uw[0]));
         DC_MEMBER(DungeonDrawMapFrame, markers, call.ram, call.sp() + 0xd0) = r[2].uw[0];
         r[4] = r[21];
         if (call.callGuest(8, 0x1c1e70, 0x1c27c8)) // CDungeonMap::ClearNPC_Cash
@@ -3898,7 +3898,7 @@ namespace dc::game
         r[3].ud[0] = sx(w.dunNumber << 2);
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = sx(0x279d50u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
+        r[2].ud[0] = sx(DC_ELEMENT(DunPrizeTables, putAreas, call.ram, r[2].uw[0]));
         DC_MEMBER(SearchiDoPutAreaFrame, putTable, call.ram, call.sp() + 0xb0) = r[2].uw[0];
         r[17].ud[0] = sx(DC_MEMBER(SearchiDoPutAreaFrame, row, call.ram, call.sp() + 0x124));
         goto L1c0770;

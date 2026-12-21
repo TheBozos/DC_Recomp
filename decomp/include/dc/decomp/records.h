@@ -17941,5 +17941,31 @@ namespace dc::decomp
     static_assert(offsetof(LoadMapObjectFrame, lodFrames) == 0x70);
     // </view LoadMapObjectFrame>
 
+    // <view DngActiveWeaponTextureCopyFrame>
+    // DngActiveWeaponTextureCopy's stack frame (some of it): the three icon slots' x and y (copied from the weapon texture positions) and the three item numbers drawn there (the weapon, the default weapon + 1, the default weapon).
+    struct DngActiveWeaponTextureCopyFrame
+    {
+        uint8_t gap000[0x28];
+        uint16_t slotPos[6]; // + 0x28: a slot's x, then its y (2 per slot)
+        uint8_t gap034[0x4];
+        uint16_t items[3]; // + 0x38: the slot's item number (GetCommonItemInfo picks its icon)
+        uint8_t gap03E[0x2];
+    };
+    static_assert(sizeof(DngActiveWeaponTextureCopyFrame) == 0x40);
+    static_assert(offsetof(DngActiveWeaponTextureCopyFrame, slotPos) == 0x28);
+    static_assert(offsetof(DngActiveWeaponTextureCopyFrame, items) == 0x38);
+    // </view DngActiveWeaponTextureCopyFrame>
+
+    // <view MainMenuRightHelpWinLangFrame>
+    // GetMainMenuRightHelpWinLangOffset's stack frame (some of it): the right help window's four offsets for each of the seven languages (copied from 0x2954F0), the menu language's row handed back.
+    struct MainMenuRightHelpWinLangFrame
+    {
+        uint8_t gap000[0x50];
+        FVector langOffsets[7]; // + 0x50: a language's four offsets (x, y, z, w: the four float & arguments in turn)
+    };
+    static_assert(sizeof(MainMenuRightHelpWinLangFrame) == 0xC0);
+    static_assert(offsetof(MainMenuRightHelpWinLangFrame, langOffsets) == 0x50);
+    // </view MainMenuRightHelpWinLangFrame>
+
     // </views>
 }

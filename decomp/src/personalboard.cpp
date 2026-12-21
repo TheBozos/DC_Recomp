@@ -2842,10 +2842,10 @@ namespace dc::game
             return;
     L22e36c:
         r[2].ud[0] = sx((r[2].uw[0] << 4) + call.sp());
-        word(call, r[19].uw[0]) = word(call, r[2].uw[0] + 0x50);
-        word(call, r[18].uw[0]) = word(call, r[2].uw[0] + 0x54);
-        word(call, r[17].uw[0]) = word(call, r[2].uw[0] + 0x58);
-        f[0] = word(call, r[2].uw[0] + 0x5c);
+        word(call, r[19].uw[0]) = DC_MEMBER(MainMenuRightHelpWinLangFrame, langOffsets[0].x, call.ram, r[2].uw[0] + 0x50);
+        word(call, r[18].uw[0]) = DC_MEMBER(MainMenuRightHelpWinLangFrame, langOffsets[0].y, call.ram, r[2].uw[0] + 0x54);
+        word(call, r[17].uw[0]) = DC_MEMBER(MainMenuRightHelpWinLangFrame, langOffsets[0].z, call.ram, r[2].uw[0] + 0x58);
+        f[0] = DC_MEMBER(MainMenuRightHelpWinLangFrame, langOffsets[0].w, call.ram, r[2].uw[0] + 0x5c);
         word(call, r[16].uw[0]) = f[0];
         r[2] = {};
     out:

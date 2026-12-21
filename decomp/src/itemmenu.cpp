@@ -7461,19 +7461,19 @@ namespace dc::game
         f[0] = gpWord(call, -0x7658);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7654))));
         word(call, r[4].uw[0]) = f[0];
-        half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_MEMBER(DngActiveWeaponTextureCopyFrame, items[2], call.ram, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[16].uw[0])));
-        half(call, call.sp() + 0x38) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_MEMBER(DngActiveWeaponTextureCopyFrame, items[0], call.ram, call.sp() + 0x38) = static_cast<uint16_t>(r[3].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-        half(call, call.sp() + 0x3a) = static_cast<uint16_t>(r[3].uw[0]);
-        half(call, call.sp() + 0x3c) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_MEMBER(DngActiveWeaponTextureCopyFrame, items[1], call.ram, call.sp() + 0x3a) = static_cast<uint16_t>(r[3].uw[0]);
+        DC_MEMBER(DngActiveWeaponTextureCopyFrame, items[2], call.ram, call.sp() + 0x3c) = static_cast<uint16_t>(r[2].uw[0]);
         r[16] = {};
         goto L22a7bc;
         for (;;)
         {
         L22a750:
             r[2].ud[0] = sx((r[16].uw[0] << 1) + call.sp());
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x38)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DngActiveWeaponTextureCopyFrame, items, call.ram, r[2].uw[0] + 0x38)));
             if (call.callGuest(8, 0x1d0dd0, 0x22a764)) // GetCommonItemInfo
                 return;
         L22a764:
@@ -7491,8 +7491,8 @@ namespace dc::game
                 r[5].ud[0] = sx(r[2].uw[0] << 5);
                 r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 3) << 5);
                 r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x28)));
-                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x2a)));
+                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DngActiveWeaponTextureCopyFrame, slotPos, call.ram, r[2].uw[0] + 0x28)));
+                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DngActiveWeaponTextureCopyFrame, slotPos, call.ram, r[2].uw[0] + 0x2a)));
                 r[4].ud[0] = sx(call.sp() + 0x20);
                 r[2].ud[0] = 0x2a0000;
                 r[7].ud[0] = 0x29f040;

@@ -4800,7 +4800,7 @@ namespace dc::game
         L1d99e4:
             r[4].ud[0] = sx(0xffffffff);
             r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-            word(call, r[3].uw[0] + 0xc0) = r[4].uw[0];
+            DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[3].uw[0] + 0xc0) = r[4].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1d99f8:
             r[3].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
@@ -4816,7 +4816,7 @@ namespace dc::game
         L1d9a10:
             r[5].ud[0] = sx(0xffffffff);
             r[4].ud[0] = sx(r[17].uw[0] << 2);
-            word(call, (r[4].uw[0] + call.sp()) + 0x80) = r[5].uw[0];
+            DC_ELEMENT(CheckViewLevelFrame, levels, call.ram, (r[4].uw[0] + call.sp()) + 0x80) = r[5].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
             r[18].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
             r[4].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
@@ -4900,7 +4900,7 @@ namespace dc::game
                     if (r[4].ud[0] == r[3].ud[0])
                     {
                         r[3].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                        word(call, r[3].uw[0] + 0xc0) = r[17].uw[0];
+                        DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[3].uw[0] + 0xc0) = r[17].uw[0];
                         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                     }
                 }
@@ -4937,7 +4937,7 @@ namespace dc::game
                     for (;;)
                     {
                     L1d9bf0:
-                        r[5].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + call.sp()) + 0xc0));
+                        r[5].ud[0] = sx(DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, ((r[6].uw[0] << 2) + call.sp()) + 0xc0));
                         r[4].ud[0] = sx(0xffffffff);
                         if (r[5].ud[0] != r[4].ud[0])
                         {
@@ -4967,10 +4967,10 @@ namespace dc::game
                     if (r[8].ud[0] != r[6].ud[0])
                     {
                         r[8].ud[0] = sx(((r[8].uw[0] << 2) + call.sp()) + 0xc0);
-                        r[5].ud[0] = sx(word(call, r[8].uw[0]));
+                        r[5].ud[0] = sx(DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[8].uw[0]));
                         r[4].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                        word(call, r[4].uw[0] + 0x80) = r[5].uw[0];
-                        word(call, r[8].uw[0]) = r[6].uw[0];
+                        DC_ELEMENT(CheckViewLevelFrame, levels, call.ram, r[4].uw[0] + 0x80) = r[5].uw[0];
+                        DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[8].uw[0]) = r[6].uw[0];
                         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
                     }
                     r[7].ud[0] = sx(r[7].uw[0] + 0x1);
@@ -4986,7 +4986,7 @@ namespace dc::game
                 for (;;)
                 {
                 L1d9ca0:
-                    r[4].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + call.sp()) + 0x80));
+                    r[4].ud[0] = sx(DC_ELEMENT(CheckViewLevelFrame, levels, call.ram, ((r[6].uw[0] << 2) + call.sp()) + 0x80));
                     r[3].ud[0] = sx(0xffffffff);
                     if (r[4].ud[0] != r[3].ud[0])
                     {

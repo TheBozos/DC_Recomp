@@ -598,14 +598,14 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = sx(r[22].uw[0] + call.sp());
-                        byte(call, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
+                        DC_ELEMENT(ClothGetArgFrame, token, call.ram, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
                         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                         if (call.checkpoint(32, 0x14009c))
                             return;
                         goto L14009c;
                     }
                 }
-                byte(call, (r[22].uw[0] + call.sp()) + 0x80) = static_cast<uint8_t>(0);
+                DC_ELEMENT(ClothGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80) = static_cast<uint8_t>(0);
                 r[20].ud[0] = sx(r[21].uw[0] << 2);
                 r[3].ud[0] = sx(word(call, r[17].uw[0] + r[20].uw[0]));
                 r[2].ud[0] = 2;
@@ -618,7 +618,7 @@ namespace dc::game
                         {
                             goto L1402d0;
                         }
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x80)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(ClothGetArgFrame, token[0], call.ram, call.sp() + 0x80)));
                         r[2].ud[0] = 0x22;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
@@ -671,7 +671,7 @@ namespace dc::game
                     L14020c:
                         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                     L140210:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ClothGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80)));
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x1401e0))
@@ -712,7 +712,7 @@ namespace dc::game
                     L140290:
                         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                     L140294:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ClothGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80)));
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x14024c))

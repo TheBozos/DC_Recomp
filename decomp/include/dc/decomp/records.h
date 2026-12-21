@@ -17146,5 +17146,115 @@ namespace dc::decomp
     static_assert(offsetof(ClothDrawFrame, corners) == 0x2F8);
     // </view ClothDrawFrame>
 
+    // <view AtoraBoardKeyFrame>
+    // AtoraBoardKey's stack frame (some of it): which of the board's six places the cursor may move to.
+    struct AtoraBoardKeyFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t movable[6]; // + 0x80: per place, 1 if the cursor may go there (AtoraBoardEnableMovePos fills it; AtoraBoardGoToPos walks it)
+        uint8_t gap098[0x8];
+    };
+    static_assert(sizeof(AtoraBoardKeyFrame) == 0xA0);
+    static_assert(offsetof(AtoraBoardKeyFrame, movable) == 0x80);
+    // </view AtoraBoardKeyFrame>
+
+    // <view AtoraTipKeyFrame>
+    // AtoraTipKey's stack frame (some of it): which of the board's six places the cursor may move to.
+    struct AtoraTipKeyFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t movable[6]; // + 0x70: per place, 1 if the cursor may go there (AtoraBoardEnableMovePos fills it; AtoraBoardGoToPos walks it)
+        uint8_t gap088[0x8];
+    };
+    static_assert(sizeof(AtoraTipKeyFrame) == 0x90);
+    static_assert(offsetof(AtoraTipKeyFrame, movable) == 0x70);
+    // </view AtoraTipKeyFrame>
+
+    // <view ClothGetArgFrame>
+    // The cloth reader's GetArg stack frame (some of it): the argument's text as read.
+    struct ClothGetArgFrame
+    {
+        uint8_t gap000[0x80];
+        uint8_t token[0x100]; // + 0x80: the argument's characters as read, 0-ended (a string's from + 0x81, after its quote)
+    };
+    static_assert(sizeof(ClothGetArgFrame) == 0x180);
+    static_assert(offsetof(ClothGetArgFrame, token) == 0x80);
+    // </view ClothGetArgFrame>
+
+    // <view InfoGetArgFrame>
+    // The info reader's GetArg stack frame (some of it): the argument's text as read.
+    struct InfoGetArgFrame
+    {
+        uint8_t gap000[0x80];
+        uint8_t token[0x100]; // + 0x80: the argument's characters as read, 0-ended (a string's from + 0x81, after its quote)
+    };
+    static_assert(sizeof(InfoGetArgFrame) == 0x180);
+    static_assert(offsetof(InfoGetArgFrame, token) == 0x80);
+    // </view InfoGetArgFrame>
+
+    // <view DunMainDrawFrame>
+    // The dungeon's MainDraw stack frame (some of it): two copies of the characters' hit heights (dunCharaHitHeights), each indexed by the character in use.
+    struct DunMainDrawFrame
+    {
+        uint8_t gap000[0x640];
+        uint32_t heights[6]; // + 0x640: the characters' heights (floats; copied from dunCharaHitHeights), for the first height use
+        uint8_t gap658[0x8];
+        uint32_t heights2[6]; // + 0x660: the characters' heights again (floats; copied from dunCharaHitHeights), for the second
+        uint8_t gap678[0x8];
+    };
+    static_assert(sizeof(DunMainDrawFrame) == 0x680);
+    static_assert(offsetof(DunMainDrawFrame, heights) == 0x640);
+    static_assert(offsetof(DunMainDrawFrame, heights2) == 0x660);
+    // </view DunMainDrawFrame>
+
+    // <view CheckViewLevelFrame>
+    // CMonstorUnit::CheckViewLevel's stack frame (some of it): each monster slot's level and the slots in view.
+    struct CheckViewLevelFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t levels[16]; // + 0x80: each monster slot's view level (-1 to start; set by distance order among those in view)
+        uint32_t inView[16]; // + 0xC0: the slots in view (state 2), in slot order then sorted by distance (-1 past the last)
+    };
+    static_assert(sizeof(CheckViewLevelFrame) == 0x100);
+    static_assert(offsetof(CheckViewLevelFrame, levels) == 0x80);
+    static_assert(offsetof(CheckViewLevelFrame, inView) == 0xC0);
+    // </view CheckViewLevelFrame>
+
+    // <view WeaponStatusBuildUpFrame>
+    // WeaponStatusBuildUp's stack frame (some of it): the weapon's build-up list.
+    struct WeaponStatusBuildUpFrame
+    {
+        uint8_t gap000[0x20];
+        uint16_t buildUps[12]; // + 0x20: the build-up list (EnableBuildUpModel's WEP_BUILDUP_INFO): a weapon number and a buildable flag an entry, -1 ending it
+        uint8_t gap038[0x8];
+    };
+    static_assert(sizeof(WeaponStatusBuildUpFrame) == 0x40);
+    static_assert(offsetof(WeaponStatusBuildUpFrame, buildUps) == 0x20);
+    // </view WeaponStatusBuildUpFrame>
+
+    // <view WeaponMenuTagKeyFrame>
+    // WeaponMenuTagKey's stack frame (some of it): each column's row count.
+    struct WeaponMenuTagKeyFrame
+    {
+        uint8_t gap000[0x128];
+        uint16_t columnRows[3]; // + 0x128: each column's rows (int16; copied from gp - 0x7778): the cursor's row stays below its column's
+        uint8_t gap12E[0x2];
+    };
+    static_assert(sizeof(WeaponMenuTagKeyFrame) == 0x130);
+    static_assert(offsetof(WeaponMenuTagKeyFrame, columnRows) == 0x128);
+    // </view WeaponMenuTagKeyFrame>
+
+    // <view InitItemModeFrame>
+    // InitItemMode's stack frame (some of it): what the party could throw away.
+    struct InitItemModeFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t throwList[7]; // + 0x40: CheckItemThrow's list (cleared first): the three slot items, the weapon at [3], the attachments from [4]
+        uint8_t gap05C[0x4];
+    };
+    static_assert(sizeof(InitItemModeFrame) == 0x60);
+    static_assert(offsetof(InitItemModeFrame, throwList) == 0x40);
+    // </view InitItemModeFrame>
+
     // </views>
 }

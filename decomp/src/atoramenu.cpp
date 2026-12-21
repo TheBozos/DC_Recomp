@@ -2596,7 +2596,7 @@ namespace dc::game
                 return;
         L21cbdc:
             r[5] = r[2];
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
+            r[2].ud[0] = sx(DC_ELEMENT(AtoraBoardKeyFrame, movable, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -2615,7 +2615,7 @@ namespace dc::game
                 return;
         L21cc34:
             r[5] = r[2];
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
+            r[2].ud[0] = sx(DC_ELEMENT(AtoraBoardKeyFrame, movable, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -2685,7 +2685,7 @@ namespace dc::game
                             return;
                     L21cd4c:
                         r[5] = r[2];
-                        r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
+                        r[2].ud[0] = sx(DC_ELEMENT(AtoraBoardKeyFrame, movable, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
                         if (r[2].ud[0] != 0)
                         {
                             r[2].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -2716,7 +2716,7 @@ namespace dc::game
                     return;
             L21cdcc:
                 r[5] = r[2];
-                r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
+                r[2].ud[0] = sx(DC_ELEMENT(AtoraBoardKeyFrame, movable, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -2751,7 +2751,7 @@ namespace dc::game
                     return;
             L21ce60:
                 r[5] = r[2];
-                r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
+                r[2].ud[0] = sx(DC_ELEMENT(AtoraBoardKeyFrame, movable, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80));
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -2828,7 +2828,7 @@ namespace dc::game
             L21cf7c:
                 r[1].ud[0] = 0x1db0000;
                 r[3].ud[0] = sx(menuAtoraSel(call.ram).row);
-                r[2].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x80));
+                r[2].ud[0] = sx(DC_ELEMENT(AtoraBoardKeyFrame, movable, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0x80));
                 if (r[2].ud[0] != 0)
                 {
                     r[1].ud[0] = 0x1db0000;
@@ -3286,7 +3286,7 @@ namespace dc::game
             if (call.callGuest(8, 0x218c70, 0x21d5cc)) // AtoraBoardGoToPos
                 return;
         L21d5cc:
-            r[3].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x70));
+            r[3].ud[0] = sx(DC_ELEMENT(AtoraTipKeyFrame, movable, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x70));
             if (r[3].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] + 0x1);

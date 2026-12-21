@@ -1241,14 +1241,14 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = sx(r[22].uw[0] + call.sp());
-                        byte(call, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
+                        DC_ELEMENT(InfoGetArgFrame, token, call.ram, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
                         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                         if (call.checkpoint(32, 0x13ad94))
                             return;
                         goto L13ad94;
                     }
                 }
-                byte(call, (r[22].uw[0] + call.sp()) + 0x80) = static_cast<uint8_t>(0);
+                DC_ELEMENT(InfoGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80) = static_cast<uint8_t>(0);
                 r[20].ud[0] = sx(r[21].uw[0] << 2);
                 r[3].ud[0] = sx(word(call, r[17].uw[0] + r[20].uw[0]));
                 r[2].ud[0] = 2;
@@ -1261,7 +1261,7 @@ namespace dc::game
                         {
                             goto L13afc8;
                         }
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x80)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(InfoGetArgFrame, token[0], call.ram, call.sp() + 0x80)));
                         r[2].ud[0] = 0x22;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
@@ -1314,7 +1314,7 @@ namespace dc::game
                     L13af04:
                         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                     L13af08:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(InfoGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80)));
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x13aed8))
@@ -1355,7 +1355,7 @@ namespace dc::game
                     L13af88:
                         r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                     L13af8c:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[22].uw[0] + call.sp()) + 0x80)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(InfoGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80)));
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x13af44))

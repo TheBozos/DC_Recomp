@@ -202,7 +202,7 @@ namespace dc::game
             for (;;)
             {
             good:
-                r[2].ud[0] = sd(sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x40))) < 132 ? 1 : 0;
+                r[2].ud[0] = sd(sx(DC_ELEMENT(InitItemModeFrame, throwList, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0x40))) < 132 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     addHalf(kItem + 0xe);
                 r[3].ud[0] = sx(r[3].uw[0] + 1);
@@ -220,7 +220,7 @@ namespace dc::game
             r[3] = {};
             goto weaponsTest;
         weapon:
-            r[2].ud[0] = sd(sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x50))) < 81 ? 1 : 0;
+            r[2].ud[0] = sd(sx(DC_ELEMENT(InitItemModeFrame, throwList, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0x50))) < 81 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 addHalf(kItem + 0x12);

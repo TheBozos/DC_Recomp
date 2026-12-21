@@ -11753,7 +11753,7 @@ namespace dc::game
         f[0] = gpWord(call, -0x7778);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7774))));
         word(call, r[3].uw[0]) = f[0];
-        half(call, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_MEMBER(WeaponMenuTagKeyFrame, columnRows[2], call.ram, r[3].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
         if (sd(r[2].ud[0]) < 0)
@@ -11839,7 +11839,7 @@ namespace dc::game
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
                 r[1].ud[0] = 0x1da0000;
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[3].uw[0] << 1) + call.sp()) + 0x128)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponMenuTagKeyFrame, columnRows, call.ram, ((r[3].uw[0] << 1) + call.sp()) + 0x128)));
                 r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] == 0)
                     goto L1ffff0;
@@ -11910,7 +11910,7 @@ namespace dc::game
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).row));
                 r[1].ud[0] = 0x1da0000;
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(wepMenu(call.ram).column));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[3].uw[0] << 1) + call.sp()) + 0x128)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponMenuTagKeyFrame, columnRows, call.ram, ((r[3].uw[0] << 1) + call.sp()) + 0x128)));
                 r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] == 0)
                     goto L1ffff0;
@@ -12178,7 +12178,7 @@ namespace dc::game
         L20ceb4:
             r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         L20ceb8:
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[2].uw[0] << 2) + call.sp()) + 0x20)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponStatusBuildUpFrame, buildUps, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x20)));
             r[3].ud[0] = sx(0xffffffff);
             if (r[4].ud[0] != r[3].ud[0])
             {
@@ -12195,7 +12195,7 @@ namespace dc::game
             for (;;)
             {
             L20cee8:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 2) + call.sp()) + 0x22)));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponStatusBuildUpFrame, buildUps, call.ram, ((r[5].uw[0] << 2) + call.sp()) + 0x22)));
                 r[3].ud[0] = 1;
                 if (r[4].ud[0] == r[3].ud[0])
                 {

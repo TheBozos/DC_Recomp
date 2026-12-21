@@ -3357,8 +3357,8 @@ namespace dc::game
                     return;
             L1c12d4:
                 r[6].ud[0] = sx((r[22].uw[0] << 3) + call.sp());
-                r[17].ud[0] = sx(r[17].uw[0] + word(call, r[6].uw[0] + 0xb0));
-                r[3].ud[0] = sx(word(call, r[6].uw[0] + 0xb4));
+                r[17].ud[0] = sx(r[17].uw[0] + DC_MEMBER(SetCollisionDataFrame, steps[0].dx, call.ram, r[6].uw[0] + 0xb0));
+                r[3].ud[0] = sx(DC_MEMBER(SetCollisionDataFrame, steps[0].dz, call.ram, r[6].uw[0] + 0xb4));
                 r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 if (sd(r[17].ud[0]) >= 0)
                 {

@@ -1050,9 +1050,9 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[4].ud[0] = sx((r[18].uw[0] << 3) + call.sp());
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x74));
+                r[3].ud[0] = sx(DC_MEMBER(BtStatusErrDrawFrame, cells[0].y, call.ram, r[4].uw[0] + 0x74));
                 r[5].ud[0] = sx((((r[3].uw[0] << 3) + r[3].uw[0]) << 2) + 0x54);
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x70));
+                r[3].ud[0] = sx(DC_MEMBER(BtStatusErrDrawFrame, cells[0].x, call.ram, r[4].uw[0] + 0x70));
                 DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = (((r[3].uw[0] << 5) - r[3].uw[0]) << 1) + 0x84;
                 DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[5].uw[0];
                 r[3].ud[0] = 0x3e;

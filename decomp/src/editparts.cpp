@@ -1541,7 +1541,7 @@ namespace dc::game
         {
         L182b34:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0xe0) = 0;
+            DC_ELEMENT(LoadPTSPartsFrame, frames, call.ram, r[2].uw[0] + 0xe0) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         L182b44:
             r[2].ud[0] = sd(r[3].ud[0]) < 9 ? 1 : 0;
@@ -1558,7 +1558,7 @@ namespace dc::game
             r[5].ud[0] = sx(r[3].uw[0] << 2);
             r[4].ud[0] = sx(DC_ELEMENT(CMapParts, frames, call.ram, (r[5].uw[0] + r[21].uw[0]) + 0xb0));
             r[2].ud[0] = sx(r[5].uw[0] + call.sp());
-            word(call, r[2].uw[0] + 0xe0) = r[4].uw[0];
+            DC_ELEMENT(LoadPTSPartsFrame, frames, call.ram, r[2].uw[0] + 0xe0) = r[4].uw[0];
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         L182b74:
             r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
@@ -1922,7 +1922,7 @@ namespace dc::game
             L183048:
                 r[3].ud[0] = sx(r[5].uw[0] + (r[4].uw[0] << 6));
                 r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x20) = r[3].uw[0];
+                DC_ELEMENT(LoadPTSInfoFrame, names, call.ram, r[2].uw[0] + 0x20) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L183060:
                 r[2].ud[0] = sd(r[4].ud[0]) < 9 ? 1 : 0;
@@ -1944,7 +1944,7 @@ namespace dc::game
                 r[6].ud[0] = sx(r[4].uw[0] << 2);
                 r[5].ud[0] = sx(DC_ELEMENT(CMapParts, frames, call.ram, (r[6].uw[0] + r[16].uw[0]) + 0xb0));
                 r[3].ud[0] = sx(r[6].uw[0] + call.sp());
-                word(call, r[3].uw[0] + 0x50) = r[5].uw[0];
+                DC_ELEMENT(LoadPTSInfoFrame, frames, call.ram, r[3].uw[0] + 0x50) = r[5].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L1830a0:
                 r[3].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
@@ -1953,7 +1953,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x183088))
                     return;
             }
-            r[4].ud[0] = sx(word(call, call.sp() + 0x50));
+            r[4].ud[0] = sx(DC_MEMBER(LoadPTSInfoFrame, frames[0], call.ram, call.sp() + 0x50));
             if (r[4].ud[0] != 0)
             {
                 r[5].ud[0] = sx(call.sp() + 0x60);

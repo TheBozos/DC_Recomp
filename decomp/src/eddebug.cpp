@@ -1246,16 +1246,16 @@ namespace dc::game
             {
             L170ec8:
                 r[2].ud[0] = 0 < (r[4].ud[0] & 0x1) ? 1 : 0;
-                f[0] = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x320);
+                f[0] = DC_ELEMENT(EdDMoveCharaFrame, xzRange, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x320);
                 r[3].ud[0] = sx((r[4].uw[0] << 4) + call.sp());
-                word(call, r[3].uw[0] + 0xf0) = f[0];
+                DC_MEMBER(EdDMoveCharaFrame, corners[0].x, call.ram, r[3].uw[0] + 0xf0) = f[0];
                 r[2].ud[0] = 0 < (r[4].ud[0] & 0x2) ? 1 : 0;
-                word(call, r[3].uw[0] + 0xf4) = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x328);
+                DC_MEMBER(EdDMoveCharaFrame, corners[0].y, call.ram, r[3].uw[0] + 0xf4) = DC_ELEMENT(EdDMoveCharaFrame, yRange, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x328);
                 r[2].ud[0] = 0 < (r[4].ud[0] & 0x4) ? 1 : 0;
-                f[0] = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x320);
-                word(call, r[3].uw[0] + 0xf8) = f[0];
+                f[0] = DC_ELEMENT(EdDMoveCharaFrame, xzRange, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x320);
+                DC_MEMBER(EdDMoveCharaFrame, corners[0].z, call.ram, r[3].uw[0] + 0xf8) = f[0];
                 r[2].ud[0] = 0x3f800000;
-                word(call, r[3].uw[0] + 0xfc) = r[2].uw[0];
+                DC_MEMBER(EdDMoveCharaFrame, corners[0].w, call.ram, r[3].uw[0] + 0xfc) = r[2].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L170f24:
                 r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;

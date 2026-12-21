@@ -8958,6 +8958,19 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaWeapons) == 0xAA8);
     static_assert(offsetof(CharaWeapons, weapons) == 0x0);
+    // <view CellStep>
+    // A step to a neighbouring dungeon cell (8 bytes; setCollisionData's eight, copied from 0x279E60: the cell itself,
+    // then left, up, right, down and the four diagonals).
+    struct CellStep
+    {
+        uint32_t dx; // + 0x00: the column step (int: -1, 0 or 1)
+        uint32_t dz; // + 0x04: the row step (int: -1, 0 or 1)
+    };
+    static_assert(sizeof(CellStep) == 0x8);
+    static_assert(offsetof(CellStep, dx) == 0x0);
+    static_assert(offsetof(CellStep, dz) == 0x4);
+    // </view CellStep>
+
     // <view AtlaFloorRanges>
     // The dungeons' Atla floor ranges (0x279E20; BtAtraListMake, BtAtraFloorCyoice): a -1 Atla goes to a random floor
     // below splitFloors, a -2 one to splitFloors plus a random one below endFloors - splitFloors - 1.
@@ -15959,7 +15972,7 @@ namespace dc::decomp
         uint32_t sub; // + 0xCC: the sub model section
         uint32_t collision2; // + 0xD0: the second collision section
         uint8_t gap0D4[0xC];
-        uint32_t frames[4]; // + 0xE0: the part's LOD frames (CMapParts frames; InitObjAnime's CFrame **)
+        uint32_t frames[4]; // + 0xE0: the part's LOD frames (CMapParts frames; InitObjAnime's CFrame **; the loop that clears them runs on over the next five)
         uint32_t extraModelA; // + 0xF0: the part's extra model frame
         uint32_t collisionFrame; // + 0xF4: its collision frame (CMapObject::GetCollisionFrame)
         uint32_t extraModelB; // + 0xF8: the second extra model frame
@@ -18166,9 +18179,11 @@ namespace dc::decomp
         uint8_t gap000[0x50];
         uint32_t errBits[5]; // + 0x50: the ailment's bit (tested against the character's statusErrors, from the last down)
         uint8_t gap064[0xC];
+        IntPoint cells[5]; // + 0x70: each ailment icon's cell in the texture (x the column, y the row; from 0x26B090): its u 0x84 + 62 x, v 0x54 + 36 y
     };
-    static_assert(sizeof(BtStatusErrDrawFrame) == 0x70);
+    static_assert(sizeof(BtStatusErrDrawFrame) == 0x98);
     static_assert(offsetof(BtStatusErrDrawFrame, errBits) == 0x50);
+    static_assert(offsetof(BtStatusErrDrawFrame, cells) == 0x70);
     // </view BtStatusErrDrawFrame>
 
     // <view UngagaKeyPlayFrame>
@@ -19304,6 +19319,48 @@ namespace dc::decomp
     static_assert(offsetof(FishingPickUpPolyFrame, corners) == 0x50);
     static_assert(offsetof(FishingPickUpPolyFrame, box) == 0xD0);
     // </view FishingPickUpPolyFrame>
+
+    // <view SetCollisionDataFrame>
+    // setCollisionData(CDungeonMap *, CCPoly *, float *, float, float)'s stack frame (some of it): the neighbouring cells' steps.
+    struct SetCollisionDataFrame
+    {
+        uint8_t gap000[0xB0];
+        CellStep steps[8]; // + 0xB0: the cell and its eight neighbours' steps (copied from 0x279E60): the place's cell plus each, inside the 20 x 20 floor, has its part's collision added
+    };
+    static_assert(sizeof(SetCollisionDataFrame) == 0xF0);
+    static_assert(offsetof(SetCollisionDataFrame, steps) == 0xB0);
+    // </view SetCollisionDataFrame>
+
+    // <view LoadPTSInfoFrame>
+    // LoadPTS(CMapParts *, MAP_PARTS_INFO *, ...)'s stack frame (some of it): the part's model names and its frames.
+    struct LoadPTSInfoFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t names[9]; // + 0x20: the part's model names (char *: the info's 64-byte names) handed to LoadMapObject
+        uint8_t gap044[0xC];
+        uint32_t frames[9]; // + 0x50: the part's frames (CFrame *: its 4 frames, then its extra models, collision and sub frames)
+        uint8_t gap074[0xC];
+    };
+    static_assert(sizeof(LoadPTSInfoFrame) == 0x80);
+    static_assert(offsetof(LoadPTSInfoFrame, names) == 0x20);
+    static_assert(offsetof(LoadPTSInfoFrame, frames) == 0x50);
+    // </view LoadPTSInfoFrame>
+
+    // <view EdDMoveCharaFrame>
+    // EdDMoveChara(CCharacter *, CCamera *)'s stack frame (some of it): the debug box's eight corners and its extents.
+    struct EdDMoveCharaFrame
+    {
+        uint8_t gap000[0xF0];
+        FVector corners[8]; // + 0xF0: the box's eight corners (corner i: bit 0 picks xzRange's second for x, bit 1 yRange's second for y, bit 2 xzRange's second for z; w 1.0)
+        uint8_t gap170[0x1B0];
+        uint32_t xzRange[2]; // + 0x320: the box's x and z extent: its low and high (float bits, from gp - 0x78B8)
+        uint32_t yRange[2]; // + 0x328: the box's y extent: its low and high (float bits, from gp - 0x78B0)
+    };
+    static_assert(sizeof(EdDMoveCharaFrame) == 0x330);
+    static_assert(offsetof(EdDMoveCharaFrame, corners) == 0xF0);
+    static_assert(offsetof(EdDMoveCharaFrame, xzRange) == 0x320);
+    static_assert(offsetof(EdDMoveCharaFrame, yRange) == 0x328);
+    // </view EdDMoveCharaFrame>
 
     // </views>
 }

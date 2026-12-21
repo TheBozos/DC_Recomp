@@ -2,6 +2,7 @@
 #include "dc/decomp/routine.h"
 #include "dc/decomp/record.h"
 #include "dc/decomp/world.h"
+#include "pages.h"
 
 #include "bozo/decomp/shared.h"
 #include "bozo/ee/dispatcher.h"
@@ -20,6 +21,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -43,15 +45,21 @@ namespace dc
 {
     void audioState(bozo::state::Archive &);
     std::string audioUnsaveable();
+    void audioOnTouch(bozo::libs::Libraries &, std::function<void()>); // called before the EE side reaches the modules
     namespace cheats
     {
         struct IngameMenuCopy; // runtime/dc_ingame_cheats.h: the port's Options pages, which wrap the options' keys
         std::shared_ptr<IngameMenuCopy> copyIngameMenu();
         void restoreIngameMenu(const IngameMenuCopy &);
+        struct EditsCopy; // runtime/dc_cheats.cpp: the Cheats page's switches, and its one-shot edits
+        std::shared_ptr<EditsCopy> copyEdits();
+        void restoreEdits(const EditsCopy &);
     }
     namespace native
     {
-        uint64_t &hazeSeed(); // runtime/dc_native.cpp: the native depth of field's haze, a random walk of its own
+        struct FactsCopy; // runtime/dc_native.cpp: what its hooks keep between calls (the haze's random walk, ...)
+        std::shared_ptr<FactsCopy> copyFacts();
+        void restoreFacts(const FactsCopy &);
     }
 }
 
@@ -356,13 +364,46 @@ namespace dc::decomp
         // been seen, and the game clears VU0's sticky flags before it reads them.
         constexpr uint32_t kFlatSize = bozo::kScratchpadInFlat + bozo::kScratchpadSize;
         constexpr uint32_t kDeadStack = 0x10000u; // how far below the caller's sp a routine's frame may reach
-        // A check copies RAM once (g_before) and keeps of the decompiled side's RAM only the 4 KB pieces it changed
-        // (g_decompiled, g_dirty): one copy and two comparisons of the 32 MB a check, where three copies and one
-        // comparison were (a check run about 7% faster). Those passes are still half of a check run's time.
-        constexpr uint32_t kPiece = 0x1000u, kPieces = kFlatSize / kPiece;
-        static_assert(kFlatSize % kPiece == 0);
+        // A check keeps RAM as it was (g_before) and of the decompiled side's RAM only the 4 KB pieces it changed
+        // (g_decompiled, g_dirty). Only the pieces written since the last check are copied into g_before, and only
+        // those a side wrote are put back or compared (pages.h): copying and comparing the 32 MB were two thirds of a
+        // check run's time, the sound driver's state (below) most of the rest.
         std::unique_ptr<uint8_t[]> g_before, g_decompiled;
         std::unique_ptr<bool[]> g_dirty;
+        // DC_DECOMP_FULL=1: the short ways checked against the long ones, each check: every piece not seen written is
+        // as it was, and so is the sound driver when nothing called it. The run stops where one is not.
+        const bool g_full = std::getenv("DC_DECOMP_FULL") != nullptr;
+        void unseen(const uint8_t *ram, const Bound &b, const char *side)
+        {
+            const std::vector<uint32_t> &written = pages::written();
+            for (uint32_t i = 0; i < pages::count(); ++i)
+                if (!std::binary_search(written.begin(), written.end(), i) &&
+                    std::memcmp(ram + pages::begin(i), g_before.get() + pages::begin(i),
+                                pages::end(i) - pages::begin(i)) != 0)
+                {
+                    std::fprintf(stderr, "[dc:decomp] the check of %s: the %s side wrote 0x%08x.. unseen\n",
+                                 b.routine->symbol, side, pages::begin(i));
+                    std::abort();
+                }
+        }
+        // The compiled IOP modules' state (the sound driver's), kept when a check's decompiled side first reaches them
+        // (dc_audio.cpp's entry points: most routines never do) and put back after it.
+        struct SoundBefore
+        {
+            bool armed = false, saved = false;
+            std::vector<uint8_t> data;
+        } g_sound;
+        void keepSound()
+        {
+            if (!g_sound.armed)
+                return;
+            g_sound.armed = false;
+            if (!dc::audioUnsaveable().empty())
+                return;
+            bozo::state::Archive a;
+            dc::audioState(a);
+            g_sound.data = a.data(), g_sound.saved = true;
+        }
         uint64_t g_tempDiffs = 0;
         uint32_t g_reportsLeft = std::getenv("DC_DECOMP_REPORTS") ? std::atoi(std::getenv("DC_DECOMP_REPORTS")) : 40;
 
@@ -386,24 +427,23 @@ namespace dc::decomp
         // The decompiled side's RAM at a byte: its own piece where it changed one, else the RAM before.
         const uint8_t *decompiledAt(uint32_t at)
         {
-            return (g_dirty[at / kPiece] ? g_decompiled.get() : g_before.get()) + at;
+            return (g_dirty[pages::pieceAt(at)] ? g_decompiled.get() : g_before.get()) + at;
         }
 
         // The original's RAM (a) against the decompiled side's, but for the caller's dead stack frames.
         bool sameMemory(const uint8_t *a, uint32_t sp, uint32_t &where)
         {
+            const std::vector<uint32_t> &written = pages::written(); // by either side
             const uint32_t deadLow = sp > kDeadStack ? sp - kDeadStack : 0u;
             auto differ = [&](uint32_t from, uint32_t to) {
-                for (uint32_t at = from; at < to;)
+                for (const uint32_t piece : written)
                 {
-                    const uint32_t end = std::min(to, (at / kPiece + 1) * kPiece);
-                    const uint8_t *b = decompiledAt(at);
-                    if (std::memcmp(a + at, b, end - at) != 0)
+                    const uint32_t at = std::max(from, pages::begin(piece)), end = std::min(to, pages::end(piece));
+                    if (at < end && std::memcmp(a + at, decompiledAt(at), end - at) != 0)
                     {
                         for (where = at; a[where] == *decompiledAt(where); ++where) {}
                         return true;
                     }
-                    at = end;
                 }
                 return false;
             };
@@ -464,15 +504,24 @@ namespace dc::decomp
             {
                 g_before.reset(new uint8_t[kFlatSize]);
                 g_decompiled.reset(new uint8_t[kFlatSize]);
-                g_dirty.reset(new bool[kPieces]());
+                pages::start(ram, kFlatSize);
+                g_dirty.reset(new bool[pages::count()]());
             }
-            std::memcpy(g_before.get(), ram, kFlatSize);
+            else if (g_full)
+                unseen(ram, b, "game's");
+            for (const uint32_t i : pages::written())
+            {
+                std::memcpy(g_before.get() + pages::begin(i), ram + pages::begin(i), pages::end(i) - pages::begin(i));
+                g_dirty[i] = false;
+            }
+            pages::clear();
             R5900Context *before = new R5900Context(*ctx);
             const World worldBefore = world();
             // The native state the game's calls move outside RAM, rolled back with the rest: rand's sequence, the
             // game's heap, the disc library's, the memory card library's (the cards, the pending operation's result
             // sceMcSync hands over, open files), and the compiled IOP modules' (the sound driver's memory, heap,
-            // tasks and disc requests: dc_audio.cpp's save-state part), unless it cannot be saved now.
+            // tasks and disc requests: dc_audio.cpp's save-state part), unless it cannot be saved now, kept when the
+            // decompiled side first calls them (keepSound).
             bozo::libs::Libraries &libraries = bozo::port::libraries(rt);
             const bozo::libs::Rand randBefore = libraries.rand;
             const bozo::libs::Heap heapBefore = libraries.heap;
@@ -483,13 +532,23 @@ namespace dc::decomp
             // Circle goes back to the root page there, and from the root starts the screen's fade): the decompiled
             // side's call would leave the original's another page (BattleMenuCursor, EdMenuMode).
             const std::shared_ptr<dc::cheats::IngameMenuCopy> menuBefore = dc::cheats::copyIngameMenu();
+            // The Cheats page's switches and one-shot edits: the decompiled side's call would take an edit and the
+            // original's find none, or both toggle the same cheat.
+            const std::shared_ptr<dc::cheats::EditsCopy> editsBefore = dc::cheats::copyEdits();
             // The port's native depth of field (EdDrawDOF's DepthOfField, taken over) walks the haze (0x1D18A00) with
             // a seed of its own: each side draws the same numbers (MainDraw, EdDrawDOF in the fishing scenario).
-            const uint64_t hazeBefore = dc::native::hazeSeed();
-            bozo::state::Archive iop;
-            const bool iopSaved = dc::audioUnsaveable().empty();
-            if (iopSaved)
-                dc::audioState(iop);
+            // The fishing line's strip too: its points are counted, and the original's would follow the decompiled side's.
+            const std::shared_ptr<dc::native::FactsCopy> factsBefore = dc::native::copyFacts();
+            dc::audioOnTouch(libraries, keepSound);
+            g_sound.saved = false;
+            std::vector<uint8_t> soundBefore;
+            if (g_full && dc::audioUnsaveable().empty())
+            {
+                bozo::state::Archive a;
+                dc::audioState(a);
+                soundBefore = a.data();
+            }
+            g_sound.armed = true;
 
             // A game frame that ends on the decompiled side (a routine that waits for vblanks) cannot be taken back:
             // the host's frame count and its last frame's clock would run ahead of the state put back (the clock then
@@ -501,6 +560,8 @@ namespace dc::decomp
             g_noStops = true;
             invoke(*b.routine, Call{ram, ctx, rt, from});
             g_noStops = false;
+            const bool soundTouched = !g_sound.armed;
+            g_sound.armed = false;
             if (host && host->framesEnded() != framesBefore)
             {
                 std::fprintf(stderr,
@@ -518,24 +579,38 @@ namespace dc::decomp
             libraries.sif.heap = iopHeapBefore;
             cdBefore.restore(libraries.cd);
             dc::cheats::restoreIngameMenu(*menuBefore);
-            dc::native::hazeSeed() = hazeBefore;
-            if (iopSaved)
+            dc::cheats::restoreEdits(*editsBefore);
+            dc::native::restoreFacts(*factsBefore);
+            if (g_full && !soundTouched && !soundBefore.empty())
             {
-                bozo::state::Archive back(iop.data());
+                bozo::state::Archive a;
+                dc::audioState(a);
+                if (a.data() != soundBefore)
+                {
+                    std::fprintf(stderr, "[dc:decomp] the check of %s: the sound driver's state moved unseen\n",
+                                 b.routine->symbol);
+                    std::abort();
+                }
+            }
+            if (g_sound.saved)
+            {
+                bozo::state::Archive back(std::move(g_sound.data));
                 dc::audioState(back);
             }
             if (ctx->leaving)
                 fault("the check's decompiled side of", b.routine->address, ctx->pc);
             finish(Call{ram, ctx, rt});
             // The pieces the decompiled side changed kept, and put back as they were.
-            for (uint32_t i = 0; i < kPieces; ++i)
+            if (g_full)
+                unseen(ram, b, "decompiled");
+            for (const uint32_t i : pages::written())
             {
-                const uint32_t at = i * kPiece;
-                g_dirty[i] = std::memcmp(ram + at, g_before.get() + at, kPiece) != 0;
+                const uint32_t at = pages::begin(i), size = pages::end(i) - at;
+                g_dirty[i] = std::memcmp(ram + at, g_before.get() + at, size) != 0;
                 if (g_dirty[i])
                 {
-                    std::memcpy(g_decompiled.get() + at, ram + at, kPiece);
-                    std::memcpy(ram + at, g_before.get() + at, kPiece);
+                    std::memcpy(g_decompiled.get() + at, ram + at, size);
+                    std::memcpy(ram + at, g_before.get() + at, size);
                 }
             }
             R5900Context *decompiled = new R5900Context(*ctx);
@@ -565,6 +640,8 @@ namespace dc::decomp
             bool ok = true;
             const uint32_t sp = decompiled->r[29].uw[0]; // the caller's: a resumed routine's frame is dead too
             uint32_t where = 0;
+            if (g_full)
+                unseen(ram, b, "original's");
             if (!sameMemory(ram, sp, where))
             {
                 uint32_t o = 0, d = 0;

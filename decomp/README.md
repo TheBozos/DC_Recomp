@@ -211,8 +211,13 @@ Three checks, all needed before a routine counts as done:
    modules' (the sound driver: its save-state part, `dc_audio.cpp`) when they can be saved then; and the port's in-game
    Options pages (`dc_ingame_cheats.cpp`), which wrap the options screen's keys with a page of their own (a Circle there
    goes back to their root page, and from the root starts the screen's fade: without it the two sides differed in
-   `BattleMenuCursor` and `EdMenuMode`), and the seed of the port's native depth of field's haze (`dc_native.cpp`: a
-   random walk at 0x1D18A00, 2,050 failures of `MainDraw` and `EdDrawDOF` in the fishing scenario without it). The run
+   `BattleMenuCursor` and `EdMenuMode`), the Cheats page's switches and one-shot edits (`dc_cheats.cpp`: the
+   decompiled side took an edit and the original found none, and both toggled the same cheat: 15 failures of
+   `motionDrive` and `EdMenuMode` in `dedits` and `options`), and the
+   small facts the native renderer's hooks keep (`dc_native.cpp`: the depth of field's haze, a random walk at 0x1D18A00,
+   2,050 failures of `MainDraw` and `EdDrawDOF` in the fishing scenario without it; the fishing line's points, counted,
+   which ended `fishcatch` when `FishLineDraw` was checked from inside its loop). A state the port keeps outside RAM that
+   a routine's hook moves belongs there. The run
    goes on from the original's outcome. At exit it prints each routine's calls, checks and failures; mismatches are printed as they
    happen (40, or `DC_DECOMP_REPORTS=n`).
 3. **The whole run.** With the routines on (the default), the reference's RAM must be the baseline's with the game
@@ -417,9 +422,9 @@ registers, which the port retired (the engine refuses them: graphics hardware, n
 with no handler, where the original faults too (in `__sjthrow`).
 A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
 run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on
-the first frame that differs. The check runs long scenarios too: `dcheats` and `dunwalk1` to frame 58,200, `menus` to 58,800
-and `bigbox` to its 57,000, 159,498 checks, none failed (three runs at a time: each check copies and compares all of
-RAM, and six at once took three times as long each). Every dungeon's and some maps' entry scene
+the first frame that differs. The check runs the whole suite too: `DC_COVERAGE_SIDE=check`
+with `coverage.sh` (the 37 scenarios of the daily suite, 2,806,280 checks, only the boot's two known failures, 13 minutes with
+six jobs). Every dungeon's and some maps' entry scene
 used to hang it (`dunwalk1` at frame 54,050, `menus` at 58,150): the event script waits for a background load in a loop,
 and on the check's sides, where no event is taken, it never loads; its routines are marked now (`DC_WAITS_FOR`, above).
 The load and new-game scenarios check with only the boot's two known failures. A
@@ -457,6 +462,13 @@ of that way guest code can see: the out-call's end and the time limit as the eng
 An out-call of its own would change nothing the engine asks (the caller is already inside one), so none is made. The
 blocks native now are a mask, the world's homes are searched by address, and the main program's routines are found
 through a small table. None of it moves the references' hashes or the scenarios' clocks.
+
+A check copies and compares only the pages of RAM a side wrote (`core/pages.cpp`: they are write-protected, and freed at
+their first write), and keeps the sound driver's state only when a routine reaches the driver (`dc_audio.cpp`'s entry
+points). Before, each check copied and compared the 32 MB and saved the driver: 94% of a check run's time, more with
+several runs at once. The four references' checks take 42 s where they took 9 minutes 37, every count, mismatch and hash
+the same. `DC_DECOMP_FULL=1` looks at all of RAM and at the driver as well and stops the run at a change not seen (run
+it after a change to either; none in r2 and in `dunwalk1` to frame 54,200).
 
 `DC_PROFILE=<file>` (`core/profile.cpp`, Windows) samples the game's host thread every millisecond, its stack walked
 through the unwind tables; `decomp/tools/profile.py <exe> <file>` sums the samples by function, self and inclusive. The

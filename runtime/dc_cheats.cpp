@@ -12,6 +12,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <bit>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -639,6 +640,47 @@ namespace dc::cheats
         pendingSpawn = 0;
         haveHeldTime = false; // freeze time takes the loaded game's time again
         observedGeneration = ~0u;
+    }
+
+    // The decompilation's check runs a routine twice from the same state (decomp/core/install.cpp): what the hooks took
+    // or switched the first time is there again the second (a cheat toggled on its page, the multipliers, an edit asked
+    // for once, the held time, the marker's blink).
+    struct EditsCopy
+    {
+        int attack[2], gilda[2], size[2];
+        uint64_t items[2][3];
+        bool level;
+        uint32_t spawn, generation, blink;
+        float time;
+        bool haveTime;
+        std::array<bool, 11> on;
+        int damage, abs, move;
+        uint32_t timeGeneration;
+    };
+    std::shared_ptr<EditsCopy> copyEdits()
+    {
+        auto c = std::make_shared<EditsCopy>(EditsCopy{{currentAttack, pendingAttack}, {currentGilda, pendingGilda},
+            {currentSize, pendingSize}, {}, pendingLevel, pendingSpawn, observedGeneration, markerBlink, heldTime,
+            haveHeldTime, {}, damageRate, absRate, moveRate, timeGeneration});
+        for (size_t i = 0; i < options.size(); ++i)
+            c->on[i] = options[i];
+        for (int i = 0; i < 3; ++i)
+            c->items[0][i] = currentItems[i], c->items[1][i] = pendingItems[i];
+        return c;
+    }
+    void restoreEdits(const EditsCopy &c)
+    {
+        currentAttack = c.attack[0], pendingAttack = c.attack[1];
+        currentGilda = c.gilda[0], pendingGilda = c.gilda[1];
+        currentSize = c.size[0], pendingSize = c.size[1];
+        for (int i = 0; i < 3; ++i)
+            currentItems[i] = c.items[0][i], pendingItems[i] = c.items[1][i];
+        pendingLevel = c.level, pendingSpawn = c.spawn;
+        observedGeneration = c.generation, markerBlink = c.blink;
+        heldTime = c.time, haveHeldTime = c.haveTime;
+        for (size_t i = 0; i < options.size(); ++i)
+            options[i] = c.on[i];
+        damageRate = c.damage, absRate = c.abs, moveRate = c.move, timeGeneration = c.timeGeneration;
     }
 
     void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }

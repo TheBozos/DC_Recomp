@@ -9,6 +9,9 @@
 # ends whose EE clock differs (their count, the first), and how each run ended.
 #   decomp/tools/coverage.sh <dc-headless.exe> <tag> [frames (58200)] [jobs (8)] [scenario...]
 # DC_COVERAGE_ARGS="--language fr" runs every scenario with those dc-headless arguments too.
+# DC_COVERAGE_SIDE=check runs every scenario in check mode in place of on, its checks and failures, its first mismatches
+# and any fault under each line. The hashes and clocks then say nothing (a checked routine makes no stop, so events land
+# elsewhere: a run may part from none): what counts is no failure and the last frame reached.
 # DC_COVERAGE_NONE=<tag>: the none side taken from that earlier suite's runs (their lines and logs) instead of run again:
 # none mode runs none of decomp/src, so its runs only change with the engine or the generated code (run the whole suite
 # again after a bump). The runs start longest first (by that tag's logs) and a run starts as soon as one ends.
@@ -32,7 +35,8 @@ done
 # DC_COVERAGE_ARGS: more dc-headless arguments for every scenario run ("--language fr": a boot scenario in French).
 extra=(${DC_COVERAGE_ARGS:-})
 base=${DC_COVERAGE_NONE:-}
-modes=(none on); [ -n "$base" ] && modes=(on)
+side=${DC_COVERAGE_SIDE:-on}
+modes=(none $side); [ -n "$base" ] && modes=($side)
 # Longest first: the earlier suite's run times (its log's last write less its creation), so the long runs don't end last.
 if [ -n "$base" ]; then
     mapfile -t names < <(for s in "${names[@]}"; do
@@ -64,10 +68,14 @@ clocks() { grep -h "^\[dc\] frame=" "$1" | cut -d' ' -f2,4; }
 ended() { grep -h "end=" "$1" | sed 's/.*end=//' | cut -c1-40; }
 none=$tag; [ -n "$base" ] && none=$base
 for s in "${names[@]}"; do
-    a=$(cut -d' ' -f7 "$O/$none-none-$s.line") b=$(cut -d' ' -f7 "$O/$tag-on-$s.line")
+    a=$(cut -d' ' -f7 "$O/$none-none-$s.line") b=$(cut -d' ' -f7 "$O/$tag-$side-$s.line")
     [ "$a" = "$b" ] && m=same || m=DIFF
-    clk=$(paste -d' ' <(clocks "$O/$none-none-$s.log") <(clocks "$O/$tag-on-$s.log") |
+    clk=$(paste -d' ' <(clocks "$O/$none-none-$s.log") <(clocks "$O/$tag-$side-$s.log") |
           awk '$1 != $3 || $2 != $4 {n++; if (!f) f = $1} END {print n + 0, f}')
-    printf '%-12s %s  none %s  on %s  clock-diffs %s | %s | %s\n' "$s" "$m" "$a" "$b" "$clk" \
-        "$(ended "$O/$none-none-$s.log")" "$(ended "$O/$tag-on-$s.log")"
+    printf '%-12s %s  none %s  '$side' %s  clock-diffs %s | %s | %s\n' "$s" "$m" "$a" "$b" "$clk" \
+        "$(ended "$O/$none-none-$s.log")" "$(ended "$O/$tag-$side-$s.log")"
+    if [ "$side" = check ]; then
+        grep -h "\] check:" "$O/$tag-check-$s.log" | sed 's/.*called, /             /; s/, [0-9]* with VU0.*//'
+        grep -hE "MISMATCH|two minutes|\] a game frame ended|\[dc:crash\]|unseen" "$O/$tag-check-$s.log" | head -5 | cut -c1-200
+    fi
 done

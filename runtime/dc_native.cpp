@@ -5701,6 +5701,25 @@ namespace dc::native
         return {};
     }
 
-    // The haze's random walk (depthOfFieldHook's seed): the decomp's check puts it back with the rest of the state.
-    uint64_t &hazeSeed() { return g_hazeSeed; }
+    // The small facts a hook keeps between calls (as state() saves them), for the decomp's check, which runs a routine
+    // twice from the same state: the haze's random sequences, the frame identities asked for last, the fishing line's
+    // strip between two points (FishLineDraw run on from a label inside its loop).
+    struct FactsCopy
+    {
+        uint64_t hazeSeed;
+        uint32_t hazeRandom, frameBase, backBase;
+        bool backAsked;
+        FishStrip fishStrip;
+    };
+    std::shared_ptr<FactsCopy> copyFacts()
+    {
+        return std::make_shared<FactsCopy>(
+            FactsCopy{g_hazeSeed, g_hazeRandom, g_frameBase, g_backBase, g_backAsked, g_fishStrip});
+    }
+    void restoreFacts(const FactsCopy &c)
+    {
+        g_hazeSeed = c.hazeSeed, g_hazeRandom = c.hazeRandom;
+        g_frameBase = c.frameBase, g_backBase = c.backBase, g_backAsked = c.backAsked;
+        g_fishStrip = c.fishStrip;
+    }
 }

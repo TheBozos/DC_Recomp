@@ -4561,7 +4561,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[7].ud[0] = sx(r[16].uw[0] << 3);
         r[3].ud[0] = 0x270000;
         r[3].ud[0] = sx(0x26b310u + r[7].uw[0]);
-        r[8].ud[0] = sx(word(call, r[3].uw[0]));
+        r[8].ud[0] = sx(DC_MEMBER(BtExtendFunc, func, call.ram, r[3].uw[0]));
         if (r[8].ud[0] != 0)
         {
             r[6] = {};
@@ -4571,11 +4571,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             L1bd838:
                 r[3].ud[0] = 0x270000;
                 r[3].ud[0] = sx(0x26b314u + r[7].uw[0]);
-                r[5].ud[0] = sx(word(call, r[3].uw[0]));
+                r[5].ud[0] = sx(DC_MEMBER(BtExtendFunc, no, call.ram, r[3].uw[0]));
                 r[4].ud[0] = sx(r[6].uw[0] << 3);
                 r[3].ud[0] = 0x270000;
                 r[3].ud[0] = sx(0x26b314u + r[4].uw[0]);
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(BtExtendFunc, no, call.ram, r[3].uw[0]));
                 if (r[5].ud[0] == r[3].ud[0])
                 {
                     r[2].ud[0] = 0x2a0000;
@@ -4597,7 +4597,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             }
             r[3].ud[0] = 0x270000;
             r[3].ud[0] = sx(0x26b314u + r[7].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0]));
+            r[4].ud[0] = sx(DC_MEMBER(BtExtendFunc, no, call.ram, r[3].uw[0]));
             if (sd(r[4].ud[0]) >= 0)
             {
                 r[3].ud[0] = sd(r[4].ud[0]) < 1500 ? 1 : 0;

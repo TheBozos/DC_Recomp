@@ -5256,7 +5256,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[16].uw[0] << 2);
         r[3].ud[0] = 0x1d90000;
         r[3].ud[0] = sx(0x1d8fc80u + r[4].uw[0]);
-        word(call, r[3].uw[0]) = r[2].uw[0];
+        DC_ELEMENT(BtScriptGlobals, globals, call.ram, r[3].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 1;
         call.close(0x30, saves);
     }
@@ -5282,7 +5282,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x1d90000;
         r[2].ud[0] = sx(0x1d8fc80u + r[3].uw[0]);
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+        r[5].ud[0] = sx(DC_ELEMENT(BtScriptGlobals, globals, call.ram, r[2].uw[0]));
         if (call.callGuest(8, 0x1e16d0, 0x1e5228)) // SetStack
             return;
     L1e5228:
@@ -5410,7 +5410,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d90000;
             r[3].ud[0] = sx(0x1d8fcb0u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_ELEMENT(BtScriptGlobals, extFuncs, call.ram, r[3].uw[0]) = 0;
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1e67d0:
             r[3].ud[0] = sd(r[16].ud[0]) < 256 ? 1 : 0;
@@ -5477,7 +5477,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[4].uw[0] << 2);
             r[3].ud[0] = 0x1d90000;
             r[3].ud[0] = sx(0x1d8fcb0u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = r[8].uw[0];
+            DC_ELEMENT(BtScriptGlobals, extFuncs, call.ram, r[3].uw[0]) = r[8].uw[0];
         L1e68ac:
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             if (call.checkpoint(32, 0x1e67e0))

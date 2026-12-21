@@ -169,7 +169,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[1].ud[0] = 0x290000;
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNo13)));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNos[13])));
                 saveData();
                 r[6] = {};
                 if (call.callGuest(8, kVisitMap, 0x208074))
@@ -181,7 +181,7 @@ namespace dc::game
                         return;
                 clearPrinted:
                     r[1].ud[0] = 0x290000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).shaftMapNo)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNos[15])));
                     r[5].ud[0] = 0 < sd(r[2].ud[0]) ? 1 : 0;
                     r[5].ud[0] = r[5].ud[0] ^ 1;
                     saveData();
@@ -192,7 +192,7 @@ namespace dc::game
                     if (r[2].ud[0] == 0)
                         goto mapNo;
                     r[1].ud[0] = 0x290000;
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).shaftMapNo)));
+                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(menuGrobalMapNoTbl(call.ram).mapNos[15])));
                     saveData();
                     r[6].ud[0] = 1;
                     if (call.callGuest(8, kVisitMap, 0x2080cc))
@@ -351,7 +351,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[4].uw[0] << 1);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MenuGrobalMapNoTbl, mapNos, call.ram, r[2].uw[0])));
         r[2].ud[0] = sd(r[16].ud[0]) < 200 ? 1 : 0;
         if (r[2].ud[0] == 0)
             r[16].ud[0] = sx(r[16].uw[0] - 200);
@@ -889,7 +889,7 @@ namespace dc::game
                                                 r[3].ud[0] = sx(r[2].uw[0] << 1);
                                                 r[2].ud[0] = 0x290000;
                                                 r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MenuGrobalMapNoTbl, mapNos, call.ram, r[2].uw[0])));
                                                 world().mapEscape = r[2].uw[0];
                                                 r[4].ud[0] = sx(world().mapNo);
                                                 r[2].ud[0] = sx(world().mapEscape);
@@ -1141,7 +1141,7 @@ namespace dc::game
                                                     r[3].ud[0] = sx(r[2].uw[0] << 1);
                                                     r[2].ud[0] = 0x290000;
                                                     r[2].ud[0] = sx(0x2935a0u + r[3].uw[0]);
-                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MenuGrobalMapNoTbl, mapNos, call.ram, r[2].uw[0])));
                                                     world().mapEscape = r[2].uw[0];
                                                     r[1].ud[0] = 0x1da0000;
                                                     r[3].ud[0] = sx(world().menuMove.mode);

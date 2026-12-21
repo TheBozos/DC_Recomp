@@ -497,7 +497,7 @@ namespace dc::game
         itemDrawn:
             r[3].ud[0] = 0x1db0000;
             r[3].ud[0] = sx(0x1da9010u + r[18].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(MenuTrushMarks, marks, call.ram, r[3].uw[0])));
             if (r[3].ud[0] != 0)
             {
                 r[4] = r[16];
@@ -1353,7 +1353,7 @@ namespace dc::game
         r[18].ud[0] = sx(r[2].uw[0] + 0xdc);
         r[2].ud[0] = 0x1db0000;
         r[2].ud[0] = sx(0x1da9010u + r[19].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(MenuTrushMarks, marks, call.ram, r[2].uw[0])));
         r[2].ud[0] = 1;
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -2634,7 +2634,7 @@ namespace dc::game
                         {
                             r[3].ud[0] = 0x1db0000;
                             r[3].ud[0] = sx(0x1da9010u + r[5].uw[0]);
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0])));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(MenuTrushMarks, marks, call.ram, r[3].uw[0])));
                             if (r[3].ud[0] == 0)
                             {
                                 r[16] = r[5];
@@ -3124,14 +3124,14 @@ namespace dc::game
                     r[5].ud[0] = 1;
                     r[3].ud[0] = 0x1db0000;
                     r[3].ud[0] = sx(0x1da9010u + r[7].uw[0]);
-                    byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
+                    DC_ELEMENT(MenuTrushMarks, marks, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
                     r[6].ud[0] = sx(r[6].uw[0] - 0x1);
                     goto L22e6f0;
                 }
             }
             r[3].ud[0] = 0x1db0000;
             r[3].ud[0] = sx(0x1da9010u + r[7].uw[0]);
-            byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+            DC_ELEMENT(MenuTrushMarks, marks, call.ram, r[3].uw[0]) = static_cast<uint8_t>(0);
         L22e6f0:
             r[7].ud[0] = sx(r[7].uw[0] - 0x1);
         L22e6f4:

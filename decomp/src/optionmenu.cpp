@@ -1655,7 +1655,7 @@ namespace dc::game
             r[6].ud[0] = sx(r[5].uw[0] << 2);
             r[3].ud[0] = 0x1db0000;
             r[3].ud[0] = sx(0x1da8a94u + r[6].uw[0]);
-            r[4].ud[0] = sx(word(call, r[3].uw[0]));
+            r[4].ud[0] = sx(DC_ELEMENT(OptionMenu, backup, call.ram, r[3].uw[0]));
             r[3].ud[0] = 0x1db0000;
             r[3].ud[0] = sx(0x1da8a64u + r[6].uw[0]);
             word(call, r[3].uw[0]) = r[4].uw[0];

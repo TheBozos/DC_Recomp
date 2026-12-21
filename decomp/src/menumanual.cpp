@@ -1475,7 +1475,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[18].uw[0] << 2);
                         r[2].ud[0] = 0x1db0000;
                         r[2].ud[0] = sx(0x1daa8b0u + r[3].uw[0]);
-                        r[19].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[19].ud[0] = sx(DC_ELEMENT(ManualTextures, textures, call.ram, r[2].uw[0]));
                         if (r[19].ud[0] != 0)
                         {
                             if (call.callGuest(8, 0x12e280, 0x234ebc)) // GetVif1Packet
@@ -1505,7 +1505,7 @@ namespace dc::game
                                 r[3].ud[0] = sx(r[4].uw[0] << 2);
                                 r[2].ud[0] = 0x1db0000;
                                 r[2].ud[0] = sx(0x1daa8b0u + r[3].uw[0]);
-                                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                                r[2].ud[0] = sx(DC_ELEMENT(ManualTextures, textures, call.ram, r[2].uw[0]));
                                 if (r[2].ud[0] == 0)
                                 {
                                     if (call.checkpoint(32, 0x234ef8))

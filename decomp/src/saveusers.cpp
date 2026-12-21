@@ -3206,7 +3206,7 @@ namespace dc::game
                 r[3].ud[0] = sx(word(call, r[2].uw[0]));
                 r[2].ud[0] = 0x1db0000;
                 r[2].ud[0] = sx(0x1da8a94u + r[5].uw[0]);
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                DC_ELEMENT(OptionMenu, backup, call.ram, r[2].uw[0]) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L21e74c:
                 r[2].ud[0] = sd(r[4].ud[0]) < 12 ? 1 : 0;
@@ -10729,7 +10729,7 @@ namespace dc::game
                     r[4].ud[0] = sx(r[17].uw[0] << 2);
                     r[3].ud[0] = 0x1db0000;
                     r[3].ud[0] = sx(0x1daa8b0u + r[4].uw[0]);
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(ManualTextures, textures, call.ram, r[3].uw[0]) = r[2].uw[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L233a40:
                     r[2].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;

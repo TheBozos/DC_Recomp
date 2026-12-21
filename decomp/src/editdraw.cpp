@@ -2739,12 +2739,12 @@ namespace dc::game
                 r[19].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) << 2);
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x269a40u + r[19].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(LensFlareColor, red, call.ram, r[2].uw[0]);
                 call.ctx->facc = bozo::fmul(call.ctx, f[21], f[0]);
                 r[18].ud[0] = sx(((r[6].uw[0] << 1) + r[6].uw[0]) << 2);
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x269a40u + r[18].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(LensFlareColor, red, call.ram, r[2].uw[0]);
                 f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[20], f[0]);
                 if (call.callGuest(8, 0x111140, 0x188bf0)) // fptoui
                     return;
@@ -2752,11 +2752,11 @@ namespace dc::game
                 r[16].ud[0] = r[2].ud[0] & 0xff;
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x269a44u + r[19].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(LensFlareColor, green, call.ram, r[2].uw[0]);
                 call.ctx->facc = bozo::fmul(call.ctx, f[21], f[0]);
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x269a44u + r[18].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(LensFlareColor, green, call.ram, r[2].uw[0]);
                 f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[20], f[0]);
                 if (call.callGuest(8, 0x111140, 0x188c24)) // fptoui
                     return;
@@ -2764,11 +2764,11 @@ namespace dc::game
                 r[17].ud[0] = r[2].ud[0] & 0xff;
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x269a48u + r[19].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(LensFlareColor, blue, call.ram, r[2].uw[0]);
                 call.ctx->facc = bozo::fmul(call.ctx, f[21], f[0]);
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x269a48u + r[18].uw[0]);
-                f[0] = word(call, r[2].uw[0]);
+                f[0] = DC_MEMBER(LensFlareColor, blue, call.ram, r[2].uw[0]);
                 f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[20], f[0]);
                 if (call.callGuest(8, 0x111140, 0x188c58)) // fptoui
                     return;

@@ -1781,7 +1781,7 @@ namespace dc::decomp
     // </view DEnterMenu>
 
     // <view OptionMenu>
-    // The options screen's state (OptionMenu, 0x1DA8A40..0x1DA8AC8 in .bss; src/optionmenu.cpp, savemenu.cpp, saveusers.cpp), its twelve rows' values at + 0x24 (the backup copy at + 0x54 is reached by index only): a typed view.
+    // The options screen's state (OptionMenu, 0x1DA8A40..0x1DA8AC8 in .bss; src/optionmenu.cpp, savemenu.cpp, saveusers.cpp), its twelve rows' values at + 0x24 (the backup copy at + 0x54 is reached by index only: rows by index read and write them as the words from + 0x24): a typed view.
     struct OptionMenu
     {
         uint32_t helpOff; // + 0x00: the help window off (InitMenuOption's first argument; 0 also sets the pad's repeat and menu mode)
@@ -1804,7 +1804,7 @@ namespace dc::decomp
         uint32_t targetLife; // + 0x48: row 10's value: the config's + 0x2C (DrawTargetLife draws the life bar when it is 0)
         uint32_t monsterNames; // + 0x4C: row 11's value: the config's + 0x20 (MonsterNameDraw draws the names when it is 0)
         uint32_t depthOfField; // + 0x50: row 12's value: the config's + 0x18 (the town's EdDrawDOF gets 1 when it is not 0, else 2)
-        uint8_t gap054[0x30];
+        uint32_t backup[12]; // + 0x54: the twelve rows' values saved when the screen opens (InitMenuOption copies them in; PrevOptionSetFunc puts them back)
         uint16_t loaded; // + 0x84: 1 once the screen's textures are loaded (half)
         uint16_t textureBlock; // + 0x86: the screen's texture block number (InitMenuOption's second argument; half)
     };
@@ -1817,6 +1817,7 @@ namespace dc::decomp
     static_assert(offsetof(OptionMenu, cursorY) == 0x1C);
     static_assert(offsetof(OptionMenu, tableX) == 0x20);
     static_assert(offsetof(OptionMenu, menuCursorFlag) == 0x24);
+    static_assert(offsetof(OptionMenu, backup) == 0x54);
     static_assert(offsetof(OptionMenu, vibration) == 0x28);
     static_assert(offsetof(OptionMenu, messageSpeed) == 0x2C);
     static_assert(offsetof(OptionMenu, soundMode) == 0x30);
@@ -6916,7 +6917,8 @@ namespace dc::decomp
     // <view BtExtendFunc>
     // One of the battle script's extension functions (the extend table, 8 bytes an entry from 0x2918A0 in .data, ended
     // by a null function; src/monscript.cpp BtSetEventExtendTable copies each into the 256 slots at 0x1D8FCB0 by its
-    // number, printing a duplicate or an out-of-range number).
+    // number, printing a duplicate or an out-of-range number; btsystemscript.cpp AddSystemEventScript reads the system
+    // events' table at 0x26B310 the same way).
     struct BtExtendFunc
     {
         uint32_t func; // + 0x00: the function (0 ends the table)
@@ -6926,6 +6928,99 @@ namespace dc::decomp
     static_assert(offsetof(BtExtendFunc, func) == 0x0);
     static_assert(offsetof(BtExtendFunc, no) == 0x4);
     // </view BtExtendFunc>
+    // <view MenuTrushMarks>
+    // The item menu's trash marks (100 bytes at 0x1DA9010 in .bss; src/personalboard.cpp SetMenuTrushMark marks the
+    // pack's slots to throw away, DeleteMenuTrushMark clears them, CommonIconDraw, PersonalBoardItemPush and
+    // GetBoardSpace read them): a typed view.
+    struct MenuTrushMarks
+    {
+        uint8_t marks[100]; // + 0x00: slot i's mark (a signed byte; not 0: marked to throw away)
+    };
+    static_assert(sizeof(MenuTrushMarks) == 0x64);
+    static_assert(offsetof(MenuTrushMarks, marks) == 0x0);
+    // the item menu's trash marks
+    constexpr uint32_t kMenuTrushMarks = 0x1DA9010;
+    // </view MenuTrushMarks>
+    // <view LensFlareColor>
+    // A town lens flare colour (12 bytes a row, 12 rows from 0x269A40 in .data; src/editdraw.cpp EdDrawLensFlare
+    // blends the row for the time and the next one, and hands LensFlare the three as bytes).
+    struct LensFlareColor
+    {
+        uint32_t red; // + 0x00: the flare's red (float bits, 0..255)
+        uint32_t green; // + 0x04: green (float bits)
+        uint32_t blue; // + 0x08: blue (float bits)
+    };
+    static_assert(sizeof(LensFlareColor) == 0xC);
+    static_assert(offsetof(LensFlareColor, red) == 0x0);
+    static_assert(offsetof(LensFlareColor, green) == 0x4);
+    static_assert(offsetof(LensFlareColor, blue) == 0x8);
+    // </view LensFlareColor>
+    // <view BtScriptGlobals>
+    // The battle event script's globals and extension functions (0x1D8FC80 in .bss; src/monscript.cpp
+    // _SET_GLOBAL_INT and _GET_GLOBAL_INT, BtSetEventExtendTable fills the slots, BtSetEventScript hands them to
+    // CRunScript::ext_func): a typed view.
+    struct BtScriptGlobals
+    {
+        uint32_t globals[12]; // + 0x00: global int i (the script's _SET_GLOBAL_INT and _GET_GLOBAL_INT; unchecked index)
+        uint32_t extFuncs[256]; // + 0x30: extension function i (BtExtendFunc's function at its number; 0 none)
+    };
+    static_assert(sizeof(BtScriptGlobals) == 0x430);
+    static_assert(offsetof(BtScriptGlobals, globals) == 0x0);
+    static_assert(offsetof(BtScriptGlobals, extFuncs) == 0x30);
+    // the battle event script's globals and extension functions
+    constexpr uint32_t kBtScriptGlobals = 0x1D8FC80;
+    // </view BtScriptGlobals>
+    // <view OpMdsLodNames>
+    // The opening's model LOD file names (0x1E1A440 in the title overlay's .bss; src/opening.cpp OPMdsLoad fills them
+    // from the scene's argument texts and hands them to LoadLODData): a typed view.
+    struct OpMdsLodNames
+    {
+        uint32_t names[4]; // + 0x00: LOD i's file name (a char *, on OPMdsLoad's stack; 0 when the text is empty)
+    };
+    static_assert(sizeof(OpMdsLodNames) == 0x10);
+    static_assert(offsetof(OpMdsLodNames, names) == 0x0);
+    // the opening's model LOD file names
+    constexpr uint32_t kOpMdsLodNames = 0x1E1A440;
+    // </view OpMdsLodNames>
+    // <view ElementColor>
+    // A weapon element's colour (3 bytes an element, elements 0..5 from 0x1DC2810 in the dungeon overlay's .data;
+    // src/dunchara.cpp SetWeaponColor sets the weapon effect's colours to a quarter of them).
+    struct ElementColor
+    {
+        uint8_t red; // + 0x0: the element's red (a quarter goes to the weapon effect's colorR and colorR2)
+        uint8_t green; // + 0x1: green
+        uint8_t blue; // + 0x2: blue
+    };
+    static_assert(sizeof(ElementColor) == 0x3);
+    static_assert(offsetof(ElementColor, red) == 0x0);
+    static_assert(offsetof(ElementColor, green) == 0x1);
+    static_assert(offsetof(ElementColor, blue) == 0x2);
+    // </view ElementColor>
+    // <view DunFloorCounts>
+    // The dungeon entry menu's floor counts by dungeon (ints from 0x294150 in .data, up to the table at 0x294180;
+    // src/dunenter.cpp InitDunEnterMenu lists the floors up to it, DunEnterBoard marks the last one): a typed view.
+    struct DunFloorCounts
+    {
+        uint32_t counts[12]; // + 0x00: dungeon i's floor count (the menu's last floor is this - 1)
+    };
+    static_assert(sizeof(DunFloorCounts) == 0x30);
+    static_assert(offsetof(DunFloorCounts, counts) == 0x0);
+    // the dungeon entry menu's floor counts
+    constexpr uint32_t kDunFloorCounts = 0x294150;
+    // </view DunFloorCounts>
+    // <view ManualTextures>
+    // The in-game manual's page part textures (0x1DAA8B0 in .bss, up to the menu effect cache at 0x1DAA8D0;
+    // src/saveusers.cpp ManualImgEnter looks them up for the page's parts, src/menumanual.cpp MenuManualDraw draws
+    // them): a typed view.
+    struct ManualTextures
+    {
+        uint32_t textures[8]; // + 0x00: part i's texture (CTexture *; CTextureManager::GetTexture of its name; 0 none)
+    };
+    static_assert(sizeof(ManualTextures) == 0x20);
+    static_assert(offsetof(ManualTextures, textures) == 0x0);
+    // the in-game manual's page part textures
+    constexpr uint32_t kManualTextures = 0x1DAA8B0;
+    // </view ManualTextures>
 
     // <view CShot>
     // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts
@@ -7906,14 +8001,10 @@ namespace dc::decomp
     // The world map's places' map numbers (MenuGrobalMapNoTbl, 16 halves at 0x2935A0 in .data; src/mapmove.cpp InitMenuMove, which passes the table on too): a typed view.
     struct MenuGrobalMapNoTbl
     {
-        uint8_t gap000[0x1A];
-        uint16_t mapNo13; // + 0x1A: place 13's map number (InitMenuMove asks VisitMap whether it was visited once the game is cleared)
-        uint8_t gap01C[0x2];
-        uint16_t shaftMapNo; // + 0x1E: the demon shaft's map number (place 15: opened once the game is cleared and the place before it visited)
+        uint16_t mapNos[16]; // + 0x00: place i's map number (GetVisitInfo's and the world map's mapEscape; InitMenuMove asks VisitMap whether place 13 was visited once the game is cleared; place 15 is the demon shaft, opened once the game is cleared and the place before it visited)
     };
     static_assert(sizeof(MenuGrobalMapNoTbl) == 0x20);
-    static_assert(offsetof(MenuGrobalMapNoTbl, mapNo13) == 0x1A);
-    static_assert(offsetof(MenuGrobalMapNoTbl, shaftMapNo) == 0x1E);
+    static_assert(offsetof(MenuGrobalMapNoTbl, mapNos) == 0x0);
     // the world map's places' map numbers
     constexpr uint32_t kMenuGrobalMapNoTbl = 0x2935A0;
     inline MenuGrobalMapNoTbl &menuGrobalMapNoTbl(uint8_t *ram) { return *Ptr<MenuGrobalMapNoTbl>{ram, kMenuGrobalMapNoTbl}; }

@@ -1565,7 +1565,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[5].uw[0] << 2);
                 r[2].ud[0] = 0x290000;
                 r[2].ud[0] = sx(0x294150u + r[3].uw[0]);
-                r[2].ud[0] = sx(word(call, r[2].uw[0]) - 0x1);
+                r[2].ud[0] = sx(DC_ELEMENT(DunFloorCounts, counts, call.ram, r[2].uw[0]) - 0x1);
                 if (r[19].ud[0] == r[2].ud[0])
                 {
                     r[2].ud[0] = 0x290000;
@@ -1749,7 +1749,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(0x294150u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]) - 0x1);
+        r[2].ud[0] = sx(DC_ELEMENT(DunFloorCounts, counts, call.ram, r[2].uw[0]) - 0x1);
         if (r[18].ud[0] != r[2].ud[0])
         {
             r[1].ud[0] = 0x1db0000;
@@ -2284,7 +2284,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[20].uw[0] << 2);
                 r[2].ud[0] = 0x290000;
                 r[2].ud[0] = sx(0x294150u + r[3].uw[0]);
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, r[2].uw[0]))) ? 1 : 0;
+                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_ELEMENT(DunFloorCounts, counts, call.ram, r[2].uw[0]))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x2262a4))

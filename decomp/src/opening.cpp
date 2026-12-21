@@ -8094,7 +8094,7 @@ namespace dc::game
                     }
                     r[2].ud[0] = 0x1e20000;
                     r[2].ud[0] = sx(0x1e1f670u + r[4].uw[0]);
-                    word(call, r[2].uw[0]) = f[1];
+                    DC_MEMBER(FVector, x, call.ram, r[2].uw[0]) = f[1];
                 L1db5cfc:
                     r[2].ud[0] = 0x250000;
                     r[2].ud[0] = sx(0x251bc4u + r[4].uw[0]);
@@ -8107,7 +8107,7 @@ namespace dc::game
                     }
                     r[2].ud[0] = 0x1e20000;
                     r[2].ud[0] = sx(0x1e1f674u + r[4].uw[0]);
-                    word(call, r[2].uw[0]) = f[1];
+                    DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[1];
                 L1db5d2c:
                     r[2].ud[0] = 0x250000;
                     r[2].ud[0] = sx(0x251bc8u + r[4].uw[0]);
@@ -8120,7 +8120,7 @@ namespace dc::game
                     }
                     r[2].ud[0] = 0x1e20000;
                     r[2].ud[0] = sx(0x1e1f678u + r[4].uw[0]);
-                    word(call, r[2].uw[0]) = f[1];
+                    DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[1];
                 L1db5d5c:
                     r[3].ud[0] = sx(r[3].uw[0] + 0x1);
                 L1db5d60:
@@ -10028,14 +10028,14 @@ namespace dc::game
                         r[3].ud[0] = sx(r[17].uw[0] << 2);
                         r[2].ud[0] = 0x1e20000;
                         r[2].ud[0] = sx(0x1e1a440u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[19].uw[0];
+                        DC_ELEMENT(OpMdsLodNames, names, call.ram, r[2].uw[0]) = r[19].uw[0];
                     }
                     else
                     {
                         r[3].ud[0] = sx(r[17].uw[0] << 2);
                         r[2].ud[0] = 0x1e20000;
                         r[2].ud[0] = sx(0x1e1a440u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = 0;
+                        DC_ELEMENT(OpMdsLodNames, names, call.ram, r[2].uw[0]) = 0;
                     }
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L1db3ad0:
@@ -10367,14 +10367,14 @@ namespace dc::game
                         r[3].ud[0] = sx(r[17].uw[0] << 2);
                         r[2].ud[0] = 0x1e20000;
                         r[2].ud[0] = sx(0x1e1a440u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[19].uw[0];
+                        DC_ELEMENT(OpMdsLodNames, names, call.ram, r[2].uw[0]) = r[19].uw[0];
                     }
                     else
                     {
                         r[3].ud[0] = sx(r[17].uw[0] << 2);
                         r[2].ud[0] = 0x1e20000;
                         r[2].ud[0] = sx(0x1e1a440u + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = 0;
+                        DC_ELEMENT(OpMdsLodNames, names, call.ram, r[2].uw[0]) = 0;
                     }
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L1db3ff8:

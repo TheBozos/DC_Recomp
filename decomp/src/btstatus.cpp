@@ -1018,7 +1018,7 @@ namespace dc::game
         lq(call.ram, r[3].uw[0], &r[4]);
         f[3] = statusErrBits(call.ram).bit4;
         sq(call.ram, r[5].uw[0], &r[4]);
-        word(call, r[5].uw[0] + 0x10) = f[3];
+        DC_MEMBER(BtStatusErrDrawFrame, errBits[4], call.ram, r[5].uw[0] + 0x10) = f[3];
         r[3].ud[0] = 0x270000;
         r[6].ud[0] = 0x26b090;
         r[5].ud[0] = sx(call.sp() + 0x70);
@@ -1046,7 +1046,7 @@ namespace dc::game
         for (;;)
         {
         L1b1e2c:
-            r[3].ud[0] = r[17].ud[0] & sx(word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x50));
+            r[3].ud[0] = r[17].ud[0] & sx(DC_ELEMENT(BtStatusErrDrawFrame, errBits, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x50));
             if (r[3].ud[0] != 0)
             {
                 r[4].ud[0] = sx((r[18].uw[0] << 3) + call.sp());

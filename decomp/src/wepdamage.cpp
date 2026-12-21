@@ -703,7 +703,7 @@ namespace dc::game
             f[0] = r[2].uw[0];
             f[21] = bozo::fmul(call.ctx, f[21], f[0]);
         }
-        r[17].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x70));
+        r[17].ud[0] = sx(DC_ELEMENT(BattleSubWeaponDmgFrame, charaItems, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x70));
         r[4].ud[0] = sx(world().dunStatus);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[16].uw[0] + r[4].uw[0]) + 0x4340)));
         r[3].ud[0] = sx(((r[3].uw[0] << 5) - r[3].uw[0]) << 3);

@@ -348,7 +348,7 @@ namespace dc::game
         r[2].ud[0] = dword(call, r[4].uw[0]);
         f[0] = ungagaKeyTable(call.ram).key2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
-        word(call, r[3].uw[0] + 0x8) = f[0];
+        DC_MEMBER(UngagaKeyPlayFrame, keys[2], call.ram, r[3].uw[0] + 0x8) = f[0];
         r[3] = {};
         goto L24367c;
         for (;;)
@@ -356,7 +356,7 @@ namespace dc::game
         L243620:
             r[1].ud[0] = 0x1ea0000;
             r[4].ud[0] = sx(charaMain(call.ram).keyData);
-            r[2].ud[0] = sx(r[4].uw[0] + (word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xe0) << 4));
+            r[2].ud[0] = sx(r[4].uw[0] + (DC_ELEMENT(UngagaKeyPlayFrame, keys, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xe0) << 4));
             f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4));
             f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
             {
@@ -1706,7 +1706,7 @@ namespace dc::game
         L241c14:
             r[1].ud[0] = 0x1ea0000;
             r[4].ud[0] = sx(charaMain(call.ram).keyData);
-            r[2].ud[0] = sx(r[4].uw[0] + (word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x60) << 4));
+            r[2].ud[0] = sx(r[4].uw[0] + (DC_ELEMENT(ToanKeyPlayFrame, keys, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0x60) << 4));
             f[1] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4));
             f[0] = bozo::ps2f::fromInt(word(call, r[2].uw[0]));
             {

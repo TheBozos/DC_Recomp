@@ -1193,7 +1193,7 @@ namespace dc::game
             r[3].ud[0] = dword(call, r[5].uw[0]);
             f[0] = randomMapChoices(call.ram).choice2;
             dword(call, r[4].uw[0]) = r[3].ud[0];
-            word(call, r[4].uw[0] + 0x8) = f[0];
+            DC_MEMBER(BuildRandomMapFrame, choices[2], call.ram, r[4].uw[0] + 0x8) = f[0];
             if (sd(r[2].ud[0]) < 0)
                 goto L1cc08c;
             r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
@@ -1202,7 +1202,7 @@ namespace dc::game
             L1cc08c:
                 r[2] = {};
             }
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0xa0));
+            r[2].ud[0] = sx(DC_ELEMENT(BuildRandomMapFrame, choices, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xa0));
             DC_FIELD(DngMap, gateKeyNo, call.ram, r[21].uw[0]) = r[2].uw[0];
         }
         r[4] = r[21];

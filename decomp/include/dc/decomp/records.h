@@ -17446,5 +17446,195 @@ namespace dc::decomp
     static_assert(offsetof(IconAutoMoveFrame, slotXs) == 0x60);
     // </view IconAutoMoveFrame>
 
+    // <view BattleSubWeaponDmgFrame>
+    // BattleSubWeaponDmg's stack frame (some of it): each character's no-damage item, copied from SubWeaponCharaItems.
+    struct BattleSubWeaponDmgFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t charaItems[6]; // + 0x70: the character's item id (the dungeon's character picks one; a match with the active slot's item does nothing)
+        uint8_t gap088[0x8];
+    };
+    static_assert(sizeof(BattleSubWeaponDmgFrame) == 0x90);
+    static_assert(offsetof(BattleSubWeaponDmgFrame, charaItems) == 0x70);
+    // </view BattleSubWeaponDmgFrame>
+
+    // <view MapNoTransFuncFrame>
+    // MapNoTransFunc's stack frame (some of it): the numbers maps 0 to 4 are given, copied from MapNoTrans (0x2938F0).
+    struct MapNoTransFuncFrame
+    {
+        uint8_t gap000[0x48];
+        uint16_t mapNumbers[5]; // + 0x48: the map's number (int16; the argument picks one when below 10)
+        uint8_t gap052[0xE];
+    };
+    static_assert(sizeof(MapNoTransFuncFrame) == 0x60);
+    static_assert(offsetof(MapNoTransFuncFrame, mapNumbers) == 0x48);
+    // </view MapNoTransFuncFrame>
+
+    // <view OptionMenuDrawFrame>
+    // OptionMenuDraw's stack frame (some of it): the twelve rows' names and kinds, copied from 0x293EC0 and 0x293EF0.
+    struct OptionMenuDrawFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t rowNames[12]; // + 0xB0: the row's name (0x293EC0's table)
+        uint32_t rowKinds[12]; // + 0xE0: the row's kind (0x293EF0's table): how its value is drawn
+    };
+    static_assert(sizeof(OptionMenuDrawFrame) == 0x110);
+    static_assert(offsetof(OptionMenuDrawFrame, rowNames) == 0xB0);
+    static_assert(offsetof(OptionMenuDrawFrame, rowKinds) == 0xE0);
+    // </view OptionMenuDrawFrame>
+
+    // <view AtoraNameDrawFrame>
+    // AtoraNameDraw's stack frame (some of it): the message's first three text variables, saved to see which change.
+    struct AtoraNameDrawFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t savedTextVars[3]; // + 0x60: a saved text variable (ClsMes textVars at 0x1DA69B0)
+        uint8_t gap06C[0x4];
+    };
+    static_assert(sizeof(AtoraNameDrawFrame) == 0x70);
+    static_assert(offsetof(AtoraNameDrawFrame, savedTextVars) == 0x60);
+    // </view AtoraNameDrawFrame>
+
+    // <view GetRandomVillagerFrame>
+    // GetRandomVillager's stack frame (some of it): the villagers it can pick from (first copied from 0x269970).
+    struct GetRandomVillagerFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t candidates[10]; // + 0x20: a villager's index (one not placed, with a name): rand() picks one of those listed
+        uint8_t gap048[0x8];
+    };
+    static_assert(sizeof(GetRandomVillagerFrame) == 0x50);
+    static_assert(offsetof(GetRandomVillagerFrame, candidates) == 0x20);
+    // </view GetRandomVillagerFrame>
+
+    // <view GetRandomMoveVillagerFrame>
+    // GetRandomMoveVillager's stack frame (some of it): the villagers it can pick from (first copied from 0x2699A0).
+    struct GetRandomMoveVillagerFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t candidates[10]; // + 0x20: a villager's index (one not placed, with a name): rand() picks one of those listed
+        uint8_t gap048[0x8];
+    };
+    static_assert(sizeof(GetRandomMoveVillagerFrame) == 0x50);
+    static_assert(offsetof(GetRandomMoveVillagerFrame, candidates) == 0x20);
+    // </view GetRandomMoveVillagerFrame>
+
+    // <view DngActItemModelBuildFrame>
+    // DngActItemModelBuild's stack frame (some of it): the three active slots' items (first from ActItemNoInit, then the status's slot items).
+    struct DngActItemModelBuildFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t slotItems[3]; // + 0xA0: the slot's item (CDngStatusData slotItems, int16 widened); each gets its model built
+        uint8_t gap0AC[0x4];
+    };
+    static_assert(sizeof(DngActItemModelBuildFrame) == 0xB0);
+    static_assert(offsetof(DngActItemModelBuildFrame, slotItems) == 0xA0);
+    // </view DngActItemModelBuildFrame>
+
+    // <view UnitMoveCheckFrame>
+    // CMonstorUnit::MoveCheck's stack frame (some of it): each character's hit height, copied from CharaHitHeights (0x27EB70).
+    struct UnitMoveCheckFrame
+    {
+        uint8_t gap000[0x130];
+        uint32_t heights[6]; // + 0x130: the character's hit height (a float; the dungeon's character picks one)
+        uint8_t gap148[0x8];
+    };
+    static_assert(sizeof(UnitMoveCheckFrame) == 0x150);
+    static_assert(offsetof(UnitMoveCheckFrame, heights) == 0x130);
+    // </view UnitMoveCheckFrame>
+
+    // <view FishRecordViewBoardFrame>
+    // FishRecordViewBoard's stack frame (some of it): the x step after each piece, copied from FishRecordXSteps (0x292AE8).
+    struct FishRecordViewBoardFrame
+    {
+        uint8_t gap000[0x190];
+        uint32_t xSteps[3]; // + 0x190: the x step after the piece (int; added to the x)
+        uint8_t gap19C[0x4];
+    };
+    static_assert(sizeof(FishRecordViewBoardFrame) == 0x1A0);
+    static_assert(offsetof(FishRecordViewBoardFrame, xSteps) == 0x190);
+    // </view FishRecordViewBoardFrame>
+
+    // <view BtStatusErrDrawFrame>
+    // BtStatusErrDraw's stack frame (some of it): the ailment icons' bits, copied from StatusErrBits (0x26B070).
+    struct BtStatusErrDrawFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t errBits[5]; // + 0x50: the ailment's bit (tested against the character's statusErrors, from the last down)
+        uint8_t gap064[0xC];
+    };
+    static_assert(sizeof(BtStatusErrDrawFrame) == 0x70);
+    static_assert(offsetof(BtStatusErrDrawFrame, errBits) == 0x50);
+    // </view BtStatusErrDrawFrame>
+
+    // <view UngagaKeyPlayFrame>
+    // UngagaKey_Play's stack frame (some of it): Ungaga's key entries, copied from UngagaKeyTable (0x2965F0).
+    struct UngagaKeyPlayFrame
+    {
+        uint8_t gap000[0xE0];
+        uint32_t keys[3]; // + 0xE0: the entry's key data number (x 16 into 0x29FD78's table)
+        uint8_t gap0EC[0x4];
+    };
+    static_assert(sizeof(UngagaKeyPlayFrame) == 0xF0);
+    static_assert(offsetof(UngagaKeyPlayFrame, keys) == 0xE0);
+    // </view UngagaKeyPlayFrame>
+
+    // <view ToanKeyPlayFrame>
+    // ToanKey_Play's stack frame (some of it): Toan's key entries, copied from 0x2965C0.
+    struct ToanKeyPlayFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t keys[4]; // + 0x60: the entry's key data number (x 16 into 0x29FD78's table)
+    };
+    static_assert(sizeof(ToanKeyPlayFrame) == 0x70);
+    static_assert(offsetof(ToanKeyPlayFrame, keys) == 0x60);
+    // </view ToanKeyPlayFrame>
+
+    // <view BuildRandomMapFrame>
+    // CDungeonMap::buildRandomMap's stack frame (some of it): the three values one is picked from, copied from RandomMapChoices.
+    struct BuildRandomMapFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t choices[3]; // + 0xA0: a value the map's +0x464 can get (196, 198, 205)
+        uint8_t gap0AC[0x4];
+    };
+    static_assert(sizeof(BuildRandomMapFrame) == 0xB0);
+    static_assert(offsetof(BuildRandomMapFrame, choices) == 0xA0);
+    // </view BuildRandomMapFrame>
+
+    // <view TitleLoadDataFrame>
+    // The title's LoadData stack frame (some of it): the dancers' pack names, copied from 0x1DD63F0.
+    struct TitleLoadDataFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t packNames[4]; // + 0x30: the dancer's pack name (a char *; CCharacter::LoadPackData's name)
+    };
+    static_assert(sizeof(TitleLoadDataFrame) == 0x40);
+    static_assert(offsetof(TitleLoadDataFrame, packNames) == 0x30);
+    // </view TitleLoadDataFrame>
+
+    // <view GetMenuCommonFontWFrame>
+    // GetMenuCommonFontW's stack frame (some of it): the common font's seven widths, copied from gp - 0x7650.
+    struct GetMenuCommonFontWFrame
+    {
+        uint8_t gap000[0x8];
+        uint8_t widths[7]; // + 0x08: a character's width (int8; the first argument picks one)
+        uint8_t gap00F[0x1];
+    };
+    static_assert(sizeof(GetMenuCommonFontWFrame) == 0x10);
+    static_assert(offsetof(GetMenuCommonFontWFrame, widths) == 0x8);
+    // </view GetMenuCommonFontWFrame>
+
+    // <view DrawAallWeaponFrame>
+    // DrawAallWeapon's stack frame (some of it): the two hole-row scales, from gp - 0x7780.
+    struct DrawAallWeaponFrame
+    {
+        uint8_t gap000[0xD8];
+        uint32_t holeScales[2]; // + 0xD8: the scale of the hole row's width (a float)
+    };
+    static_assert(sizeof(DrawAallWeaponFrame) == 0xE0);
+    static_assert(offsetof(DrawAallWeaponFrame, holeScales) == 0xD8);
+    // </view DrawAallWeaponFrame>
+
     // </views>
 }

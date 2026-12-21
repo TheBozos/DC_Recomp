@@ -103,7 +103,7 @@ namespace dc::game
             r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(0x1defee0u + r[17].uw[0]);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, ((r[16].uw[0] << 2) + call.sp()) + 0x30));
+            r[6].ud[0] = sx(DC_ELEMENT(TitleLoadDataFrame, packNames, call.ram, ((r[16].uw[0] << 2) + call.sp()) + 0x30));
             r[2].ud[0] = 0x1df0000;
             r[7].ud[0] = sx(0x1defe00);
             r[8] = {};

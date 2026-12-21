@@ -4228,7 +4228,7 @@ namespace dc::game
         r[2].ud[0] = dword(call, r[6].uw[0]);
         f[0] = fishRecordXSteps(call.ram).xStep2;
         dword(call, r[3].uw[0]) = r[2].ud[0];
-        word(call, r[3].uw[0] + 0x8) = f[0];
+        DC_MEMBER(FishRecordViewBoardFrame, xSteps[2], call.ram, r[3].uw[0] + 0x8) = f[0];
         r[17] = {};
         goto L1f3740;
         for (;;)
@@ -4253,7 +4253,7 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x1f371c)) // DrawMenu2DSprite
                 return;
         L1f371c:
-            r[16].ud[0] = sx(r[16].uw[0] + word(call, ((r[17].uw[0] << 2) + call.sp()) + 0x190));
+            r[16].ud[0] = sx(r[16].uw[0] + DC_ELEMENT(FishRecordViewBoardFrame, xSteps, call.ram, ((r[17].uw[0] << 2) + call.sp()) + 0x190));
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             r[3].ud[0] = sx(DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]));
             r[2].ud[0] = sx(r[3].uw[0] + DC_MEMBER(IntRect, h, call.ram, r[22].uw[0]));

@@ -6713,7 +6713,7 @@ namespace dc::game
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
-        f[1] = word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x130);
+        f[1] = DC_ELEMENT(UnitMoveCheckFrame, heights, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0x130);
         r[4].ud[0] = sx(call.sp() + 0x114);
         f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[4].uw[0]), f[1]);
         DC_MEMBER(FVector, y, call.ram, r[4].uw[0]) = f[0];

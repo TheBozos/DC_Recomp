@@ -7177,13 +7177,13 @@ namespace dc::game
             r[3].ud[0] = sx(call.sp() + 0xa0);
             f[0] = actItemNoInit(call.ram).item2;
             dword(call, r[3].uw[0]) = dword(call, r[4].uw[0]);
-            word(call, r[3].uw[0] + 0x8) = f[0];
+            DC_MEMBER(DngActItemModelBuildFrame, slotItems[2], call.ram, r[3].uw[0] + 0x8) = f[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CDngStatusData, slotItems[0], call.ram, r[5].uw[0])));
-            word(call, call.sp() + 0xa0) = r[2].uw[0];
+            DC_MEMBER(DngActItemModelBuildFrame, slotItems[0], call.ram, call.sp() + 0xa0) = r[2].uw[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CDngStatusData, slotItems[1], call.ram, r[5].uw[0])));
-            word(call, call.sp() + 0xa4) = r[2].uw[0];
+            DC_MEMBER(DngActItemModelBuildFrame, slotItems[1], call.ram, call.sp() + 0xa4) = r[2].uw[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CDngStatusData, slotItems[2], call.ram, r[5].uw[0])));
-            word(call, call.sp() + 0xa8) = r[2].uw[0];
+            DC_MEMBER(DngActItemModelBuildFrame, slotItems[2], call.ram, call.sp() + 0xa8) = r[2].uw[0];
             r[18] = {};
             r[19] = {};
             goto L22a558;
@@ -7191,7 +7191,7 @@ namespace dc::game
             {
             L22a44c:
                 r[21].ud[0] = sx(r[19].uw[0] << 2);
-                r[22].ud[0] = sx(word(call, (r[21].uw[0] + call.sp()) + 0xa0));
+                r[22].ud[0] = sx(DC_ELEMENT(DngActItemModelBuildFrame, slotItems, call.ram, (r[21].uw[0] + call.sp()) + 0xa0));
                 r[2].ud[0] = sd(r[22].ud[0]) < 132 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {

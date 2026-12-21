@@ -8649,8 +8649,8 @@ namespace dc::game
             r[3].ud[0] = dword(call, 0x2938f0u);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(mapNoTrans(call.ram).map4));
             dword(call, r[5].uw[0]) = r[3].ud[0];
-            half(call, r[5].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + call.sp()) + 0x48)));
+            DC_MEMBER(MapNoTransFuncFrame, mapNumbers[4], call.ram, r[5].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MapNoTransFuncFrame, mapNumbers, call.ram, ((r[4].uw[0] << 1) + call.sp()) + 0x48)));
         }
         r[3].ud[0] = sd(r[4].ud[0]) < 11 ? 1 : 0;
         if (r[3].ud[0] == 0)
@@ -9206,8 +9206,8 @@ namespace dc::game
         r[2].ud[0] = byte(call, call.gpRelative(-0x764a));
         word(call, r[5].uw[0]) = f[0];
         half(call, r[5].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-        byte(call, r[5].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + call.sp()) + 0x8)));
+        DC_MEMBER(GetMenuCommonFontWFrame, widths[6], call.ram, r[5].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(GetMenuCommonFontWFrame, widths, call.ram, (r[4].uw[0] + call.sp()) + 0x8)));
     out:
         call.close(0x10, saves);
     }

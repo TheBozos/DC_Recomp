@@ -6966,7 +6966,7 @@ namespace dc::game
         L1fb67c:
             r[3].ud[0] = sx(r[2].uw[0] << 3);
             f[1] = bozo::ps2f::fromInt(((r[3].uw[0] + r[2].uw[0]) << 1) + 0xa);
-            f[1] = bozo::fmul(call.ctx, f[1], word(call, ((r[20].uw[0] << 2) + call.sp()) + 0xd8));
+            f[1] = bozo::fmul(call.ctx, f[1], DC_ELEMENT(DrawAallWeaponFrame, holeScales, call.ram, ((r[20].uw[0] << 2) + call.sp()) + 0xd8));
             r[2].ud[0] = sx(r[17].uw[0] + 0x52);
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[12] = bozo::fsub(call.ctx, f[0], f[1]);

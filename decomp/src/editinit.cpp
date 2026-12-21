@@ -4960,7 +4960,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                    word(call, r[2].uw[0] + 0x20) = r[5].uw[0];
+                    DC_ELEMENT(GetRandomVillagerFrame, candidates, call.ram, r[2].uw[0] + 0x20) = r[5].uw[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 }
             }
@@ -4987,7 +4987,7 @@ namespace dc::game
                 call.ctx->pc = 0x185e10; bozo_break(call.ram, call.ctx, call.rt, 0x7);
             }
             r[2].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x20));
+            r[2].ud[0] = sx(DC_ELEMENT(GetRandomVillagerFrame, candidates, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x20));
         }
         call.close(0x50, saves);
     }
@@ -5042,7 +5042,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                        word(call, r[2].uw[0] + 0x20) = r[5].uw[0];
+                        DC_ELEMENT(GetRandomMoveVillagerFrame, candidates, call.ram, r[2].uw[0] + 0x20) = r[5].uw[0];
                         r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                     }
                 }
@@ -5070,7 +5070,7 @@ namespace dc::game
                 call.ctx->pc = 0x185f0c; bozo_break(call.ram, call.ctx, call.rt, 0x7);
             }
             r[2].ud[0] = call.ctx->hi;
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x20));
+            r[2].ud[0] = sx(DC_ELEMENT(GetRandomMoveVillagerFrame, candidates, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x20));
         }
         call.close(0x50, saves);
     }

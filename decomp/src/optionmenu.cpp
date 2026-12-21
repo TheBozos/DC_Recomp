@@ -219,7 +219,7 @@ namespace dc::game
             if (call.callGuest(8, kSprite, 0x21e170))
                 return;
         named:
-            r[20].ud[0] = sx(word(call, (r[16].uw[0] + call.sp()) + 0xe0));
+            r[20].ud[0] = sx(DC_ELEMENT(OptionMenuDrawFrame, rowKinds, call.ram, (r[16].uw[0] + call.sp()) + 0xe0));
             r[2].ud[0] = 3;
             if (r[20].ud[0] != 3)
             {
@@ -1375,7 +1375,7 @@ namespace dc::game
             r[2].ud[0] = sx(0x1da69b0u + r[7].uw[0]);
             r[3].ud[0] = sx(DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]));
             r[2].ud[0] = sx(r[7].uw[0] + call.sp());
-            word(call, r[2].uw[0] + 0x60) = r[3].uw[0];
+            DC_ELEMENT(AtoraNameDrawFrame, savedTextVars, call.ram, r[2].uw[0] + 0x60) = r[3].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L21dcc4:
             r[2].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
@@ -1516,7 +1516,7 @@ namespace dc::game
         r[2].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(0x1da69b0u + r[5].uw[0]);
         r[3].ud[0] = sx(DC_ELEMENT(ClsMes, textVars, call.ram, r[3].uw[0]));
-        r[2].ud[0] = 0 < (r[3].ud[0] ^ sx(word(call, (r[5].uw[0] + call.sp()) + 0x60))) ? 1 : 0;
+        r[2].ud[0] = 0 < (r[3].ud[0] ^ sx(DC_ELEMENT(AtoraNameDrawFrame, savedTextVars, call.ram, (r[5].uw[0] + call.sp()) + 0x60))) ? 1 : 0;
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;

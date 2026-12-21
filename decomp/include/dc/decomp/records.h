@@ -12141,11 +12141,14 @@ namespace dc::decomp
         uint8_t gap57B[0x1];
         uint32_t fog5; // + 0x57C: the FOG tag's sixth value (float bits; as MGSetFogParm's sixth argument, 255.0 in EditInInit's default)
         uint32_t fog6; // + 0x580: the FOG tag's seventh value (float bits; as MGSetFogParm's seventh argument, 255.0 in EditInInit's default)
-        uint8_t gap584[0x393C];
+        uint8_t gap584[0x5AC];
+        ObjAnimeSeq objAnimes[32]; // + 0xB30: the interior's object animations (EditInInit's InitObjAnime fills them, interiorObjAnimes of them, 32 at most; EditInLoop steps them)
+        uint8_t gap1D30[0x2190];
         WaterSurfaceInfo waterSurface; // + 0x3EC0: the interior's water surface (editin's LoadData sets the water at 0x1D536F0 up from it while its sizeX is above 0)
         uint8_t gap3F80[0x540];
     };
     static_assert(sizeof(InteriorInfo) == 0x44C0);
+    static_assert(offsetof(InteriorInfo, objAnimes) == 0xB30);
     static_assert(offsetof(InteriorInfo, waterSurface) == 0x3EC0);
     static_assert(offsetof(InteriorInfo, projection) == 0x4C0);
     static_assert(offsetof(InteriorInfo, ambientR) == 0x4D0);

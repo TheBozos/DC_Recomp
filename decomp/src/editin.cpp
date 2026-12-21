@@ -2527,7 +2527,7 @@ namespace dc::game
                     for (;;)
                     {
                     L19c41c:
-                        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x88));
+                        r[4].ud[0] = sx(DC_MEMBER(ObjAnimeSeq, word88, call.ram, r[17].uw[0] + 0x88));
                         if (sd(r[4].ud[0]) <= 0)
                             goto L19c438;
                         if (call.callGuest(8, 0x178050, 0x19c430)) // EdGetMapFlag

@@ -2562,13 +2562,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x20a87c)) // fptosi
             return;
     L20a87c:
-        word(call, call.sp() + 0x28) = r[2].uw[0];
+        DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x28) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
         f[12] = world().sysCur.y;
         if (call.callGuest(8, 0x1110b0, 0x20a890)) // fptosi
             return;
     L20a890:
-        word(call, call.sp() + 0x2c) = r[2].uw[0];
+        DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x2c) = r[2].uw[0];
         r[16] = {};
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;

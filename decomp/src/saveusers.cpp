@@ -3610,7 +3610,7 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+            r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, cardType, call.ram, r[4].uw[0] + 0x4));
             r[3].ud[0] = 2;
             if (r[2].ud[0] != r[3].ud[0])
             {
@@ -3640,10 +3640,10 @@ namespace dc::game
                 if (r[2].ud[0] != r[3].ud[0])
                     goto L2213a8;
             }
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+            r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, gameDirFound, call.ram, r[4].uw[0] + 0x10));
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, formatted, call.ram, r[4].uw[0] + 0x8));
                 if (r[2].ud[0] != 0)
                     goto L2213a8;
             }
@@ -3657,14 +3657,14 @@ namespace dc::game
             r[2].ud[0] = 2;
             if (r[5].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+                r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, gameDirFound, call.ram, r[4].uw[0] + 0x10));
                 if (r[2].ud[0] == 0)
                 {
-                    r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x18));
+                    r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, freeClusters, call.ram, r[4].uw[0] + 0x18));
                     r[1].ud[0] = sd(r[2].ud[0]) < 400 ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
-                        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                        r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, formatted, call.ram, r[4].uw[0] + 0x8));
                         if (r[2].ud[0] != 0)
                         {
                             r[1].ud[0] = 0x1db0000;
@@ -5336,7 +5336,7 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[16].ud[0] = 1;
-                        r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x8));
+                        r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, formatted, call.ram, r[19].uw[0] + 0x8));
                         if (r[2].ud[0] == 0)
                         {
                             r[2] = r[16];
@@ -5362,13 +5362,13 @@ namespace dc::game
                         }
                         if (sd(r[2].ud[0]) >= 0)
                         {
-                            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x10));
+                            r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, gameDirFound, call.ram, r[19].uw[0] + 0x10));
                             if (r[2].ud[0] != 0)
                             {
                                 r[2].ud[0] = 1;
                                 goto L223c40;
                             }
-                            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x18));
+                            r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, freeClusters, call.ram, r[19].uw[0] + 0x18));
                             r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {
@@ -8830,7 +8830,7 @@ namespace dc::game
                 L2239fc:
                     if (r[2].ud[0] != 0)
                     {
-                        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x8));
+                        r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, formatted, call.ram, r[17].uw[0] + 0x8));
                         if (r[2].ud[0] != 0)
                         {
                             r[2].ud[0] = 0x1db0000;
@@ -8871,7 +8871,7 @@ namespace dc::game
                             }
                             if (sd(r[2].ud[0]) >= 0)
                             {
-                                r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x10));
+                                r[2].ud[0] = sx(DC_MEMBER(MemoryCardInfo, gameDirFound, call.ram, r[17].uw[0] + 0x10));
                                 if (r[2].ud[0] != 0)
                                 {
                                     r[2].ud[0] = 1;

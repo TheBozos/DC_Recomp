@@ -6457,7 +6457,7 @@ namespace dc::game
         L1aa2d4:
             r[2].ud[0] = 0x40a00000;
             f[1] = bozo::fadd(call.ctx, r[2].uw[0], f[0]);
-            f[0] = word(call, call.sp() + 0x24);
+            f[0] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24);
             {
                 const bool c = bozo::ps2f::le(f[0], f[1]);
                 call.leaveCondition(c);
@@ -6467,7 +6467,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             goto L1aa328;
         L1aa304:
-            f[0] = word(call, call.sp() + 0x14);
+            f[0] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x14);
             {
                 const bool c = bozo::ps2f::le(f[0], f[1]);
                 call.leaveCondition(c);

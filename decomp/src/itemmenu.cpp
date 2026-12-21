@@ -615,16 +615,16 @@ namespace dc::game
         r[2].ud[0] = sx(local(0xe0));
         r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         local(0x140) = r[3].uw[0] + 0x12;
-        r[30].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x12)));
+        r[30].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12)));
         local(0x130) = r[3].uw[0] + 6;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 6)));
         local(0xb0) = r[2].uw[0];
         local(0xf0) = r[6].uw[0] << 2;
         r[2].ud[0] = sx(local(0xf0));
         r[3].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
         r[2].ud[0] = sx(r[3].uw[0] + 0x4304);
         local(0x100) = r[2].uw[0];
-        f[12] = word(call, r[3].uw[0] + 0x4304);
+        f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[3].uw[0] + 0x4304);
         if (call.callGuest(8, 0x1110b0, 0x20c47c)) // fptosi
             return;
     thirst:
@@ -632,9 +632,9 @@ namespace dc::game
         r[2].ud[0] = sx(local(0xf0));
         r[3].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
         local(0x110) = r[3].uw[0] + 0x42ec;
-        f[20] = word(call, r[3].uw[0] + 0x42ec);
+        f[20] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[3].uw[0] + 0x42ec);
         r[18].ud[0] = sx(r[3].uw[0] + 0x42c8);
-        r[23].ud[0] = sx(word(call, r[3].uw[0] + 0x42c8));
+        r[23].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x29dd60); // "trueNo = %d\n"
         r[5] = r[20];
@@ -700,9 +700,9 @@ namespace dc::game
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(UseItemData, amounts, call.ram, ((r[22].uw[0] << 1) + r[17].uw[0]) + 0xa))));
                     r[22].ud[0] = sx(r[22].uw[0] + 1);
                     r[2].ud[0] = sx(local(0x100));
-                    f[2] = word(call, r[2].uw[0]);
+                    f[2] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0]);
                     r[2].ud[0] = sx(local(0x110));
-                    f[1] = word(call, r[2].uw[0]);
+                    f[1] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0]);
                     f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
                     f[2] = bozo::fadd(call.ctx, f[2], f[0]);
                     {
@@ -712,7 +712,7 @@ namespace dc::game
                             f[2] = f[1];
                     }
                     r[2].ud[0] = sx(local(0x100));
-                    word(call, r[2].uw[0]) = f[2];
+                    DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0]) = f[2];
                     r[16].ud[0] = 1;
                     goto stock;
                 }
@@ -765,7 +765,7 @@ namespace dc::game
                         r[2].ud[0] = sx(local(0xf0));
                         r[3].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
                         local(0x120) = r[3].uw[0] + 0x4348;
-                        r[16].ud[0] = sx(word(call, r[3].uw[0] + 0x4348));
+                        r[16].ud[0] = sx(DC_ELEMENT(CDngStatusData, defense, call.ram, r[3].uw[0] + 0x4348));
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, amounts[1], call.ram, r[17].uw[0]))));
                         local(0xd0) = r[2].uw[0];
                         r[2].ud[0] = sx(local(0xd0));
@@ -794,7 +794,7 @@ namespace dc::game
                         if (r[2].ud[0] == 0)
                             r[16].ud[0] = 99;
                         r[2].ud[0] = sx(local(0x120));
-                        word(call, r[2].uw[0]) = r[16].uw[0];
+                        DC_ELEMENT(CDngStatusData, defense, call.ram, r[2].uw[0]) = r[16].uw[0];
                         r[16].ud[0] = 1;
                     }
                 }
@@ -892,14 +892,14 @@ namespace dc::game
                     r[2].ud[0] = sx(local(0xb0));
                     r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                     r[2].ud[0] = sx(local(0x130));
-                    half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                    DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                    r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[2].uw[0])));
                     r[2].ud[0] = sd(r[6].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
                         r[6].ud[0] = sext16(r[4].ud[0]);
                         r[2].ud[0] = sx(local(0x130));
-                        half(call, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                        DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                     }
                     if (nextLife(0, 0x20c8d8))
                         return;
@@ -918,9 +918,9 @@ namespace dc::game
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(UseItemData, amounts, call.ram, ((r[22].uw[0] << 1) + r[17].uw[0]) + 0xa))));
                 f[0] = bozo::fadd(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
                 r[2].ud[0] = sx(local(0x110));
-                word(call, r[2].uw[0]) = f[0];
+                DC_ELEMENT(CDngStatusData, waterMax, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = sx(local(0x100));
-                word(call, r[2].uw[0]) = f[0];
+                DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0]) = f[0];
                 r[16] = r[3];
             }
         statusPrint:
@@ -942,7 +942,7 @@ namespace dc::game
                 r[2].ud[0] = sx(local(0xb0));
                 r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
                 r[2].ud[0] = sx(local(0x140));
-                half(call, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_ELEMENT(CDngStatusData, hp, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 r[16].ud[0] = 1;
                 goto weapon;
             }
@@ -1005,7 +1005,7 @@ namespace dc::game
             r[3].ud[0] = 0x708;
             r[2].ud[0] = sx(local(0xe0));
             r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-            half(call, r[2].uw[0] + 0x42e0) = 0x708;
+            DC_ELEMENT(CDngStatusData, statusTimers, call.ram, r[2].uw[0] + 0x42e0) = 0x708;
             r[16].ud[0] = 1;
         weapon:
             r[3].ud[0] = 4;
@@ -1155,7 +1155,7 @@ namespace dc::game
                                     r[3].ud[0] = 0x12c;
                                     r[2].ud[0] = sx(local(0xe0));
                                     r[2].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                                    half(call, r[2].uw[0] + 0x42e0) = 0x12c;
+                                    DC_ELEMENT(CDngStatusData, statusTimers, call.ram, r[2].uw[0] + 0x42e0) = 0x12c;
                                 }
                                 if (se(0x20ccd8))
                                     return;
@@ -5575,7 +5575,7 @@ namespace dc::game
         L206bf0:
             r[3].ud[0] = sx(world().menuUserStatus);
             DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) = r[19].uw[0] << 2;
-            r[4].ud[0] = sx(word(call, (DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) + r[3].uw[0]) + 0x4348));
+            r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, defense, call.ram, (DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) + r[3].uw[0]) + 0x4348));
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = 0x293580;
             r[8].ud[0] = sx(call.sp() + 0x120);
@@ -5812,7 +5812,7 @@ namespace dc::game
                 return;
         L206fbc:
             r[3].ud[0] = sx(world().menuUserStatus);
-            f[1] = word(call, (DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) + r[3].uw[0]) + 0x42ec);
+            f[1] = DC_ELEMENT(CDngStatusData, waterMax, call.ram, (DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) + r[3].uw[0]) + 0x42ec);
             r[2].ud[0] = 0x41200000;
             f[0] = r[2].uw[0];
             f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
@@ -6045,7 +6045,7 @@ namespace dc::game
             r[17].ud[0] = sx(r[20].uw[0] + 0x60);
             r[3].ud[0] = sx(world().menuUserStatus);
             r[2].ud[0] = sx(DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) + r[3].uw[0]);
-            f[12] = word(call, r[2].uw[0] + 0x4304);
+            f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
             if (call.callGuest(8, 0x1110b0, 0x20738c)) // fptosi
                 return;
         L20738c:
@@ -6089,7 +6089,7 @@ namespace dc::game
             }
             r[3].ud[0] = sx(world().menuUserStatus);
             r[2].ud[0] = sx(DC_MEMBER(ItemMenuCharaStatusFrame, charaOffset, call.ram, call.sp() + 0x110) + r[3].uw[0]);
-            f[12] = word(call, r[2].uw[0] + 0x4304);
+            f[12] = DC_ELEMENT(CDngStatusData, water, call.ram, r[2].uw[0] + 0x4304);
             if (call.callGuest(8, 0x1110b0, 0x207424)) // fptosi
                 return;
         L207424:
@@ -6344,21 +6344,21 @@ namespace dc::game
             r[3].ud[0] = byte(call, call.gpRelative(-0x774a));
             word(call, r[5].uw[0]) = gpWord(call, -0x7750);
             half(call, r[5].uw[0] + 0x4) = static_cast<uint16_t>(r[4].uw[0]);
-            byte(call, r[5].uw[0] + 0x6) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(ItemMenuCharaStatusFrame, nameShift[6], call.ram, r[5].uw[0] + 0x6) = static_cast<uint8_t>(r[3].uw[0]);
             r[5].ud[0] = sx(call.sp() + 0x458);
             f[0] = gpWord(call, -0x7748);
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7744))));
             r[3].ud[0] = byte(call, call.gpRelative(-0x7742));
             word(call, r[5].uw[0]) = f[0];
             half(call, r[5].uw[0] + 0x4) = static_cast<uint16_t>(r[4].uw[0]);
-            byte(call, r[5].uw[0] + 0x6) = static_cast<uint8_t>(r[3].uw[0]);
+            DC_MEMBER(ItemMenuCharaStatusFrame, nameOffset[6], call.ram, r[5].uw[0] + 0x6) = static_cast<uint8_t>(r[3].uw[0]);
             r[6].ud[0] = sx(world().menuLanguage);
             r[5].ud[0] = sx((r[21].uw[0] + 0x5a) + (((r[19].uw[0] << 1) + r[19].uw[0]) << 2));
             r[4].ud[0] = sx(r[6].uw[0] + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x450)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ItemMenuCharaStatusFrame, nameShift, call.ram, r[4].uw[0] + 0x450)));
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
             r[3].ud[0] = sx(r[5].uw[0] - r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x458)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ItemMenuCharaStatusFrame, nameOffset, call.ram, r[4].uw[0] + 0x458)));
             r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[6].ud[0] = sx(r[20].uw[0] - 0x12);
             r[2].ud[0] = 0x1da0000;

@@ -865,14 +865,14 @@ namespace dc::game
         L237a90:
             r[6].ud[0] = sx(r[16].uw[0] << 1);
             r[8].ud[0] = sx(r[6].uw[0] + r[19].uw[0]);
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0x12ec)));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponLevelUp, attachItems, call.ram, r[8].uw[0] + 0x12ec)));
             r[3].ud[0] = sd(r[7].ud[0]) < 81 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[6].ud[0] = sx(r[6].uw[0] + call.sp());
-                half(call, r[6].uw[0] + 0x90) = static_cast<uint16_t>(r[7].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + 0x12f6)));
-                half(call, r[6].uw[0] + 0xa0) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_ELEMENT(WeaponLevelUpDrawFrame, iconItems, call.ram, r[6].uw[0] + 0x90) = static_cast<uint16_t>(r[7].uw[0]);
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponLevelUp, attachValues, call.ram, r[8].uw[0] + 0x12f6)));
+                DC_ELEMENT(WeaponLevelUpDrawFrame, iconValues, call.ram, r[6].uw[0] + 0xa0) = static_cast<uint16_t>(r[3].uw[0]);
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L237ac0:
@@ -962,8 +962,8 @@ namespace dc::game
                         return;
                 L237c1c:
                     r[3].ud[0] = sx(r[21].uw[0] + call.sp());
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x90)));
-                    r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xa0)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponLevelUpDrawFrame, iconItems, call.ram, r[3].uw[0] + 0x90)));
+                    r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponLevelUpDrawFrame, iconValues, call.ram, r[3].uw[0] + 0xa0)));
                     r[5] = r[20];
                     r[6] = r[2];
                     r[7] = {};
@@ -1069,20 +1069,20 @@ namespace dc::game
             dword(call, call.sp() + 0x80) = dword(call, call.gpRelative(-0x7618));
             r[3].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, attack, call.ram, r[3].uw[0])));
-            half(call, call.sp() + 0x80) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_MEMBER(SetStatusBreakFrame, stats[0], call.ram, call.sp() + 0x80) = static_cast<uint16_t>(r[2].uw[0]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, endurance, call.ram, r[3].uw[0])));
-            half(call, call.sp() + 0x82) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_MEMBER(SetStatusBreakFrame, stats[1], call.ram, call.sp() + 0x82) = static_cast<uint16_t>(r[2].uw[0]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, speed, call.ram, r[3].uw[0])));
-            half(call, call.sp() + 0x84) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_MEMBER(SetStatusBreakFrame, stats[2], call.ram, call.sp() + 0x84) = static_cast<uint16_t>(r[2].uw[0]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, magic, call.ram, r[3].uw[0])));
-            half(call, call.sp() + 0x86) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_MEMBER(SetStatusBreakFrame, stats[3], call.ram, call.sp() + 0x86) = static_cast<uint16_t>(r[2].uw[0]);
             r[16] = {};
             goto L2369e8;
             for (;;)
             {
             L2369b4:
                 r[17].ud[0] = sx(r[16].uw[0] << 1);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[17].uw[0] + call.sp()) + 0x80)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SetStatusBreakFrame, stats, call.ram, (r[17].uw[0] + call.sp()) + 0x80)));
                 f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
                 f[0] = gpWord(call, -0x7f60);
                 f[12] = bozo::fmul(call.ctx, f[0], f[1]);
@@ -1090,7 +1090,7 @@ namespace dc::game
                     return;
             L2369dc:
                 r[3].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
-                half(call, r[3].uw[0] + 0x100) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_ELEMENT(AttachList, values, call.ram, r[3].uw[0] + 0x100) = static_cast<uint16_t>(r[2].uw[0]);
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L2369e8:
                 r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
@@ -1105,7 +1105,7 @@ namespace dc::game
             {
             L236a00:
                 r[2].ud[0] = sx(r[16].uw[0] + DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x17)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, elementValues, call.ram, r[2].uw[0] + 0x17)));
                 f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
                 f[0] = gpWord(call, -0x7f60);
                 f[12] = bozo::fmul(call.ctx, f[1], f[0]);
@@ -1113,7 +1113,7 @@ namespace dc::game
                     return;
             L236a28:
                 r[3].ud[0] = sx(r[16].uw[0] + r[20].uw[0]);
-                byte(call, r[3].uw[0] + 0x108) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_ELEMENT(AttachList, elements, call.ram, r[3].uw[0] + 0x108) = static_cast<uint8_t>(r[2].uw[0]);
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L236a34:
                 r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
@@ -1128,7 +1128,7 @@ namespace dc::game
             {
             L236a4c:
                 r[2].ud[0] = sx(r[16].uw[0] + DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1c)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, vsValues, call.ram, r[2].uw[0] + 0x1c)));
                 f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
                 f[0] = gpWord(call, -0x7f60);
                 f[12] = bozo::fmul(call.ctx, f[1], f[0]);
@@ -1136,7 +1136,7 @@ namespace dc::game
                     return;
             L236a74:
                 r[3].ud[0] = sx(r[16].uw[0] + r[20].uw[0]);
-                byte(call, r[3].uw[0] + 0x10d) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_ELEMENT(AttachList, vsValues, call.ram, r[3].uw[0] + 0x10d) = static_cast<uint8_t>(r[2].uw[0]);
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L236a80:
                 r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
@@ -1168,7 +1168,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     f[12] = 0x3f800000;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[3].uw[0]) + 0xe8)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, attachBytes, call.ram, (r[16].uw[0] + r[3].uw[0]) + 0xe8)));
                     r[2].ud[0] = 3;
                     if (r[3].ud[0] == r[2].ud[0])
                     {
@@ -1182,11 +1182,11 @@ namespace dc::game
                         return;
                 L236b20:
                     r[4].ud[0] = sx(r[18].uw[0] + DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[20].uw[0]));
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x28)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, attach[0].itemId, call.ram, r[4].uw[0] + 0x28)));
                     r[2].ud[0] = 0x5a;
                     if (r[3].ud[0] == r[2].ud[0])
                     {
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x2c)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, attach[0].statusFlags, call.ram, r[4].uw[0] + 0x2c)));
                         if (r[3].ud[0] != 0)
                         {
                             r[2].ud[0] = 1;
@@ -1523,7 +1523,7 @@ namespace dc::game
             for (;;)
             {
             L236340:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[17].uw[0]) + 0xb)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponData, slots, call.ram, (r[16].uw[0] + r[17].uw[0]) + 0xb)));
                 if (sd(r[2].ud[0]) > 0)
                 {
                     r[2].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 5));
@@ -1532,7 +1532,7 @@ namespace dc::game
                     if (r[2].ud[0] == 0)
                     {
                         f[12] = 0x3f800000;
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[20].uw[0]) + 0xe8)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, attachBytes, call.ram, (r[16].uw[0] + r[20].uw[0]) + 0xe8)));
                         r[2].ud[0] = 3;
                         if (r[3].ud[0] == r[2].ud[0])
                         {
@@ -1544,14 +1544,14 @@ namespace dc::game
                         if (call.callGuest(8, 0x235a10, 0x2363a0)) // AttachMentValuePlus
                             return;
                     L2363a0:
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0])));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[19].uw[0])));
                         r[2].ud[0] = 0x5a;
                         if (r[3].ud[0] == r[2].ud[0])
                         {
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, brokenAttachCount, call.ram, r[20].uw[0])));
                             r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                             DC_FIELD(CWeaponLevelUp, brokenAttachCount, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x4)));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, statusFlags, call.ram, r[19].uw[0])));
                             if (r[3].ud[0] != 0)
                             {
                                 r[2].ud[0] = 1;
@@ -1580,7 +1580,7 @@ namespace dc::game
             r[2].ud[0] = r[2].ud[0] | r[18].ud[0];
             DC_FIELD(CWeaponLevelUp, weapon.statusFlags, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0])));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x68)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SetLevelUpValueFrame, summed.values[0], call.ram, call.sp() + 0x68)));
             DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, attackMax, call.ram, r[17].uw[0])));
@@ -1590,7 +1590,7 @@ namespace dc::game
                 DC_FIELD(CWeaponLevelUp, weapon.attack, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0])));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6a)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SetLevelUpValueFrame, summed.values[1], call.ram, call.sp() + 0x6a)));
             DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0])));
             r[1].ud[0] = sd(r[2].ud[0]) < 100 ? 1 : 0;
@@ -1600,7 +1600,7 @@ namespace dc::game
                 DC_FIELD(CWeaponLevelUp, weapon.endurance, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0])));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6c)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SetLevelUpValueFrame, summed.values[2], call.ram, call.sp() + 0x6c)));
             DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0])));
             r[1].ud[0] = sd(r[2].ud[0]) < 100 ? 1 : 0;
@@ -1610,7 +1610,7 @@ namespace dc::game
                 DC_FIELD(CWeaponLevelUp, weapon.speed, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0])));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6e)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SetLevelUpValueFrame, summed.values[3], call.ram, call.sp() + 0x6e)));
             DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + r[2].uw[0]);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.magic, call.ram, r[20].uw[0])));
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponData, magicMax, call.ram, r[17].uw[0])));
@@ -1627,7 +1627,7 @@ namespace dc::game
                 r[2].ud[0] = sx(r[5].uw[0] + r[20].uw[0]);
                 r[4].ud[0] = sx(r[2].uw[0] + 0x17);
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CWeaponLevelUp, weapon.elementValues[0], call.ram, r[2].uw[0] + 0x17)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[5].uw[0] + call.sp()) + 0x70)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, elements, call.ram, (r[5].uw[0] + call.sp()) + 0x70)));
                 r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                 r[2].ud[0] = sd(r[3].ud[0]) < 99 ? 1 : 0;
                 if (r[2].ud[0] == 0)
@@ -1655,7 +1655,7 @@ namespace dc::game
                 r[2].ud[0] = sx(r[5].uw[0] + r[20].uw[0]);
                 r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CWeaponLevelUp, weapon.vsValues[0], call.ram, r[2].uw[0] + 0x1c)));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[5].uw[0] + call.sp()) + 0x75)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, vsValues, call.ram, (r[5].uw[0] + call.sp()) + 0x75)));
                 r[3].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                 r[2].ud[0] = sd(r[3].ud[0]) < 99 ? 1 : 0;
                 if (r[2].ud[0] == 0)
@@ -1709,10 +1709,10 @@ namespace dc::game
                 {
                     r[2].ud[0] = sx((r[5].uw[0] << 1) + r[20].uw[0]);
                     r[7].ud[0] = sx(r[2].uw[0] + 0x12ec);
-                    half(call, r[2].uw[0] + 0x12ec) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_ELEMENT(CWeaponLevelUp, attachItems, call.ram, r[2].uw[0] + 0x12ec) = static_cast<uint16_t>(r[3].uw[0]);
                     r[10].ud[0] = sx(r[2].uw[0] + 0x12f6);
-                    half(call, r[2].uw[0] + 0x12f6) = static_cast<uint16_t>(0);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x12ec)));
+                    DC_ELEMENT(CWeaponLevelUp, attachValues, call.ram, r[2].uw[0] + 0x12f6) = static_cast<uint16_t>(0);
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponLevelUp, attachItems, call.ram, r[2].uw[0] + 0x12ec)));
                     r[2].ud[0] = sd(r[3].ud[0]) < 91 ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
@@ -1721,15 +1721,15 @@ namespace dc::game
                         {
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CWeaponLevelUp, weapon.attach[0].itemId, call.ram, r[8].uw[0])));
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[2].uw[0] << 1) + r[4].uw[0]) - 0x86)));
-                            half(call, r[10].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                            DC_ELEMENT(CWeaponLevelUp, attachValues, call.ram, r[10].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                         }
                     }
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0])));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponLevelUp, attachItems, call.ram, r[7].uw[0])));
                     r[2].ud[0] = 0x5a;
                     if (r[3].ud[0] == r[2].ud[0])
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[9].uw[0] + r[20].uw[0]) + 0x2a)));
-                        half(call, r[10].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CWeaponLevelUp, weapon.attach[0].weaponId, call.ram, (r[9].uw[0] + r[20].uw[0]) + 0x2a)));
+                        DC_ELEMENT(CWeaponLevelUp, attachValues, call.ram, r[10].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     }
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                 }

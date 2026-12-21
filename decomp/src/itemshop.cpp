@@ -4932,17 +4932,17 @@ namespace dc::game
         r[6].ud[0] = sx(call.sp() + 0x0);
         f[0] = shopFlagCounts(call.ram).attachCount;
         dword(call, r[6].uw[0]) = dword(call, 0x2927b0u);
-        word(call, r[6].uw[0] + 0x8) = f[0];
+        DC_MEMBER(CheckBuyItemFunc2Frame, flagCounts[2], call.ram, r[6].uw[0] + 0x8) = f[0];
         r[5].ud[0] = 0x290000;
         r[7].ud[0] = 0x2927c0;
         r[6].ud[0] = sx(call.sp() + 0x10);
         f[0] = shopFlagLists(call.ram).attachFlags;
         dword(call, r[6].uw[0]) = dword(call, r[7].uw[0]);
-        word(call, r[6].uw[0] + 0x8) = f[0];
-        word(call, call.sp() + 0x10) = w.shopItemFlags;
-        word(call, call.sp() + 0x14) = w.shopWeaponFlags;
+        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[2], call.ram, r[6].uw[0] + 0x8) = f[0];
+        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[0], call.ram, call.sp() + 0x10) = w.shopItemFlags;
+        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[1], call.ram, call.sp() + 0x14) = w.shopWeaponFlags;
         r[5].ud[0] = sx(w.shopAttachFlags);
-        word(call, call.sp() + 0x18) = r[5].uw[0];
+        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[2], call.ram, call.sp() + 0x18) = r[5].uw[0];
         r[7] = {};
         goto L1eb940;
     L1eb8dc:
@@ -4950,7 +4950,7 @@ namespace dc::game
         goto L1eb918;
     L1eb8e8:
         r[5].ud[0] = sx(r[6].uw[0] + call.sp());
-        r[6].ud[0] = sx(word(call, word(call, r[5].uw[0] + 0x10) + (r[8].uw[0] << 2)));
+        r[6].ud[0] = sx(word(call, DC_ELEMENT(CheckBuyItemFunc2Frame, flagLists, call.ram, r[5].uw[0] + 0x10) + (r[8].uw[0] << 2)));
         r[5].ud[0] = 1;
         if (r[6].ud[0] == r[5].ud[0])
         {
@@ -4961,7 +4961,7 @@ namespace dc::game
             r[8].ud[0] = sx(r[8].uw[0] + 0x1);
         L1eb918:
             r[6].ud[0] = sx(r[7].uw[0] << 2);
-            r[5].ud[0] = sd(r[8].ud[0]) < sd(sx(word(call, r[6].uw[0] + call.sp()))) ? 1 : 0;
+            r[5].ud[0] = sd(r[8].ud[0]) < sd(sx(DC_ELEMENT(CheckBuyItemFunc2Frame, flagCounts, call.ram, r[6].uw[0] + call.sp()))) ? 1 : 0;
             if (r[5].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x1eb8e8))

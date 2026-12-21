@@ -9391,8 +9391,8 @@ namespace dc::game
         r[17] = {};
         r[30] = {};
         r[3].ud[0] = 1;
-        word(call, call.sp() + 0xa0) = r[3].uw[0];
-        word(call, call.sp() + 0xb0) = 0;
+        DC_MEMBER(DrawWeaponTagBoardFrame, step, call.ram, call.sp() + 0xa0) = r[3].uw[0];
+        DC_MEMBER(DrawWeaponTagBoardFrame, turned, call.ram, call.sp() + 0xb0) = 0;
         goto L1fb120;
         for (;;)
         {
@@ -9400,16 +9400,16 @@ namespace dc::game
             r[4].ud[0] = 0x80;
             if (r[16].ud[0] == r[17].ud[0])
             {
-                r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+                r[2].ud[0] = sx(DC_MEMBER(DrawWeaponTagBoardFrame, turned, call.ram, call.sp() + 0xb0));
                 if (r[2].ud[0] != 0)
                 {
                     r[17] = r[16];
                     goto L1fb090;
                 }
                 r[17].ud[0] = 2;
-                word(call, call.sp() + 0xa0) = 0xffffffff;
+                DC_MEMBER(DrawWeaponTagBoardFrame, step, call.ram, call.sp() + 0xa0) = 0xffffffff;
                 r[2].ud[0] = 1;
-                word(call, call.sp() + 0xb0) = r[2].uw[0];
+                DC_MEMBER(DrawWeaponTagBoardFrame, turned, call.ram, call.sp() + 0xb0) = r[2].uw[0];
             }
         L1fb090:
             r[1].ud[0] = 0x1da0000;
@@ -9444,7 +9444,7 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf90, 0x1fb114)) // DrawMenu2DSprite
                 return;
         L1fb114:
-            r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
+            r[3].ud[0] = sx(DC_MEMBER(DrawWeaponTagBoardFrame, step, call.ram, call.sp() + 0xa0));
             r[17].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
             r[30].ud[0] = sx(r[30].uw[0] + 0x1);
         L1fb120:

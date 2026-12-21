@@ -2468,8 +2468,8 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[2].ud[0] = sx((r[17].uw[0] << 3) + call.sp());
-                    word(call, r[2].uw[0] + 0x80) = r[8].uw[0];
-                    word(call, r[2].uw[0] + 0x84) = r[9].uw[0];
+                    DC_ELEMENT(GetRoomLinkInfoFrame, cells, call.ram, r[2].uw[0] + 0x80) = r[8].uw[0];
+                    DC_ELEMENT(GetRoomLinkInfoFrame, cells, call.ram, r[2].uw[0] + 0x84) = r[9].uw[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                     r[2].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
                     if (r[2].ud[0] == 0)
@@ -2506,8 +2506,8 @@ namespace dc::game
             return;
     L1c97c4:
         r[3].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-        r[8].ud[0] = sx(word(call, r[3].uw[0] + 0x80));
-        r[9].ud[0] = sx(word(call, r[3].uw[0] + 0x84));
+        r[8].ud[0] = sx(DC_ELEMENT(GetRoomLinkInfoFrame, cells, call.ram, r[3].uw[0] + 0x80));
+        r[9].ud[0] = sx(DC_ELEMENT(GetRoomLinkInfoFrame, cells, call.ram, r[3].uw[0] + 0x84));
         r[5].ud[0] = sx((r[8].uw[0] + (r[9].uw[0] << 4)) << 2);
         r[3].ud[0] = 0x1d50000;
         r[3].ud[0] = sx(0x1d569a0u + r[5].uw[0]);
@@ -2949,7 +2949,7 @@ namespace dc::game
             if (r[5].ud[0] == r[3].ud[0])
             {
                 r[3].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                word(call, r[3].uw[0] + 0x180) = r[7].uw[0];
+                DC_ELEMENT(GetRoomLinkInfoFrame, rooms, call.ram, r[3].uw[0] + 0x180) = r[7].uw[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             }
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
@@ -2989,16 +2989,16 @@ namespace dc::game
             L1ca030:
                 r[2] = {};
             }
-            r[2].ud[0] = sx((word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x180) << 4) + r[21].uw[0]);
+            r[2].ud[0] = sx((DC_ELEMENT(GetRoomLinkInfoFrame, rooms, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x180) << 4) + r[21].uw[0]);
             r[4].ud[0] = sx((r[21].uw[0] + 0x1c58) + 0x7ff8);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[5].ud[0] = sx(word(call, r[1].uw[0] - 0x4ab0));
+            r[5].ud[0] = sx(DC_MEMBER(DngRoom, x, call.ram, r[1].uw[0] - 0x4ab0));
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[6].ud[0] = sx(word(call, r[1].uw[0] - 0x4aac));
+            r[6].ud[0] = sx(DC_MEMBER(DngRoom, y, call.ram, r[1].uw[0] - 0x4aac));
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[7].ud[0] = sx(word(call, r[1].uw[0] - 0x4aa8));
+            r[7].ud[0] = sx(DC_MEMBER(DngRoom, width, call.ram, r[1].uw[0] - 0x4aa8));
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[8].ud[0] = sx(word(call, r[1].uw[0] - 0x4aa4));
+            r[8].ud[0] = sx(DC_MEMBER(DngRoom, height, call.ram, r[1].uw[0] - 0x4aa4));
             r[9].ud[0] = sx(call.sp() + 0x200);
             if (call.callGuest(8, 0x1c03c0, 0x1ca08c)) // SearchiDoPutArea
                 return;

@@ -850,7 +850,7 @@ namespace dc::game
                                         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
                                         f[0] = 0x42a00000;
                                         f[14] = bozo::fadd(call.ctx, f[0], f[1]);
-                                        word(call, call.sp() + 0x2ac) = f[20];
+                                        DC_MEMBER(EditMainDrawFrame, lightPos.w, call.ram, call.sp() + 0x2ac) = f[20];
                                         f[17] = 0x43000000;
                                         f[12] = 0x40a00000;
                                         r[2].ud[0] = 0x42200000;
@@ -935,10 +935,10 @@ namespace dc::game
                     sq(call.ram, r[3].uw[0], &r[2]);
                     r[3].ud[0] = sx(world().editMapList);
                     r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    word(call, call.sp() + 0x374) = DC_MEMBER(EditMapInfo, shadowNear, call.ram, r[1].uw[0] - 0x7c14);
+                    DC_MEMBER(EditMainDrawFrame, shadowDepths[1], call.ram, call.sp() + 0x374) = DC_MEMBER(EditMapInfo, shadowNear, call.ram, r[1].uw[0] - 0x7c14);
                     r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
                     f[0] = DC_MEMBER(EditMapInfo, shadowFar, call.ram, r[1].uw[0] - 0x7c10);
-                    word(call, call.sp() + 0x378) = f[0];
+                    DC_MEMBER(EditMainDrawFrame, shadowDepths[2], call.ram, call.sp() + 0x378) = f[0];
                     r[2].ud[0] = sx(world().edDrawSwitches[0]);
                     if (r[2].ud[0] != 0)
                     {
@@ -989,8 +989,8 @@ namespace dc::game
                         L17c334:
                             r[4].ud[0] = sx(world().editGround);
                             r[5] = {};
-                            f[12] = word(call, call.sp() + 0x370);
-                            f[13] = word(call, call.sp() + 0x374);
+                            f[12] = DC_MEMBER(EditMainDrawFrame, shadowDepths[0], call.ram, call.sp() + 0x370);
+                            f[13] = DC_MEMBER(EditMainDrawFrame, shadowDepths[1], call.ram, call.sp() + 0x374);
                             if (call.callGuest(8, 0x1a3be0, 0x17c34c)) // DrawShadow__11CEditGroundFiff
                                 return;
                         L17c34c:
@@ -1019,8 +1019,8 @@ namespace dc::game
                         L17c3a8:
                             r[4].ud[0] = sx(world().editGround);
                             r[5] = {};
-                            f[12] = word(call, call.sp() + 0x374);
-                            f[13] = word(call, call.sp() + 0x378);
+                            f[12] = DC_MEMBER(EditMainDrawFrame, shadowDepths[1], call.ram, call.sp() + 0x374);
+                            f[13] = DC_MEMBER(EditMainDrawFrame, shadowDepths[2], call.ram, call.sp() + 0x378);
                             if (call.callGuest(8, 0x1a3be0, 0x17c3c0)) // DrawShadow__11CEditGroundFiff
                                 return;
                         L17c3c0:
@@ -1171,10 +1171,10 @@ namespace dc::game
                                 if (call.callGuest(8, 0x164f20, 0x17c578))
                                     return;
                             L17c578:
-                                f[1] = word(call, call.sp() + 0x390);
+                                f[1] = DC_MEMBER(EditMainDrawFrame, sprayPos.x, call.ram, call.sp() + 0x390);
                                 r[2].ud[0] = 0x41a00000;
                                 f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
-                                word(call, call.sp() + 0x390) = f[0];
+                                DC_MEMBER(EditMainDrawFrame, sprayPos.x, call.ram, call.sp() + 0x390) = f[0];
                                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                             L17c594:
                                 r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;

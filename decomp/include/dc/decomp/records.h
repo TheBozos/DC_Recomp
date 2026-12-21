@@ -2318,6 +2318,21 @@ namespace dc::decomp
     static_assert(offsetof(PutAreaRecord, direction) == 0x2);
     static_assert(offsetof(PutAreaRecord, boxes) == 0x4);
     // </view PutAreaRecord>
+    // <view PartsFilterRule>
+    // A rule of mapPartsFilter's (the random dungeon's cells' parts swapped by their neighbours): the tables at
+    // 0x279EB0, 0x279EE0, 0x279FA0, 0x27A000 and 0x27A050 in .data, 12 bytes a rule; a cell whose kind is from
+    // becomes kind with its word04 set.
+    struct PartsFilterRule
+    {
+        uint32_t from; // + 0x0: the cell kind matched (BuildMapCell.kind)
+        uint32_t kind; // + 0x4: the kind put in its place
+        uint32_t word04; // + 0x8: the value put in the cell's word04 (its direction)
+    };
+    static_assert(sizeof(PartsFilterRule) == 0xC);
+    static_assert(offsetof(PartsFilterRule, from) == 0x0);
+    static_assert(offsetof(PartsFilterRule, kind) == 0x4);
+    static_assert(offsetof(PartsFilterRule, word04) == 0x8);
+    // </view PartsFilterRule>
     // <view WorldMapPlace>
     // A place on the world map (the table at 0x2935C0 in .data, 16 entries of 16 bytes: MenuMoveKey, DrawMenuMove,
     // GetNearWorldPos; worldMapEntry points at the one chosen).
@@ -11084,7 +11099,8 @@ namespace dc::decomp
         uint32_t word12E4; // + 0x12E4: used by DrawMes, Initialize (cleared; a number DrawMes shows in messages 0x194 and 0x197)
         uint16_t brokenAttachCount; // + 0x12E8: the copied weapon's attachments of item 0x5A (a broken weapon's record) counted by SetLevelUpValue
         uint16_t half12EA; // + 0x12EA: used by Initialize (cleared)
-        uint8_t gap12EC[0x14];
+        uint16_t attachItems[5]; // + 0x12EC: the copied weapon's attachments' items, in order (SetLevelUpValue: those of item 81 and up, for the level-up's messages)
+        uint16_t attachValues[5]; // + 0x12F6: a value shown with each (a stat attachment 91..94's value for its stat; a broken weapon's record, 0x5A, its kind; else 0)
         uint16_t busy; // + 0x1300: nonzero while the effect plays (half; cleared by Initialize and by Step at the motion's end): DrawMes waits for 0
         uint16_t kind; // + 0x1302: the effect's kind (half; -1 = none: 0 level-up, 1 status break, 2 build-up, 3 recover, 4..13 cures (CureEffect's last argument)); picks the effect files and sounds
         uint16_t textureGroup; // + 0x1304: the effect's texture group (half; the setters' last argument, -1 from Initialize): Draw reloads it before the model
@@ -11115,6 +11131,8 @@ namespace dc::decomp
     static_assert(offsetof(CWeaponLevelUp, word12E4) == 0x12E4);
     static_assert(offsetof(CWeaponLevelUp, brokenAttachCount) == 0x12E8);
     static_assert(offsetof(CWeaponLevelUp, half12EA) == 0x12EA);
+    static_assert(offsetof(CWeaponLevelUp, attachItems) == 0x12EC);
+    static_assert(offsetof(CWeaponLevelUp, attachValues) == 0x12F6);
     static_assert(offsetof(CWeaponLevelUp, busy) == 0x1300);
     static_assert(offsetof(CWeaponLevelUp, kind) == 0x1302);
     static_assert(offsetof(CWeaponLevelUp, textureGroup) == 0x1304);
@@ -15138,7 +15156,9 @@ namespace dc::decomp
         uint32_t charaOffset; // + 0x110: the character's offset into the user status's word arrays (index * 4)
         uint8_t gap114[0x334];
         uint32_t nowMax[2]; // + 0x448: the now and most values DrawStatusNumberNowAndMax draws (its int *)
-        uint8_t gap450[0x18];
+        uint8_t nameShift[8]; // + 0x450: the name's shift per letter by language (signed bytes, 7 from gp - 0x7750)
+        uint8_t nameOffset[8]; // + 0x458: the name's x offset by language (signed bytes, 7 from gp - 0x7748)
+        uint8_t gap460[0x8];
         uint32_t texU; // + 0x468: the texture's u (RetCTex's int *)
         uint32_t texV; // + 0x46C: the texture's v (RetCTex's second int *)
     };
@@ -15151,6 +15171,8 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuCharaStatusFrame, member) == 0x100);
     static_assert(offsetof(ItemMenuCharaStatusFrame, charaOffset) == 0x110);
     static_assert(offsetof(ItemMenuCharaStatusFrame, nowMax) == 0x448);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, nameShift) == 0x450);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, nameOffset) == 0x458);
     static_assert(offsetof(ItemMenuCharaStatusFrame, texU) == 0x468);
     static_assert(offsetof(ItemMenuCharaStatusFrame, texV) == 0x46C);
     // </view ItemMenuCharaStatusFrame>
@@ -16268,6 +16290,177 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponVsMonsterFrame, barValue) == 0x144);
     static_assert(offsetof(DrawWeaponVsMonsterFrame, barBase) == 0x148);
     // </view DrawWeaponVsMonsterFrame>
+
+    // <view CheckBuyItemFunc2Frame>
+    // CheckBuyItemFunc2()'s stack frame: the shop's three flag lists (items, weapons, attachments) and their lengths, copied from .data (ShopFlagCounts, ShopFlagLists) with the live lists put in.
+    struct CheckBuyItemFunc2Frame
+    {
+        uint32_t flagCounts[3]; // + 0x00: the three flag lists' lengths (ShopFlagCounts' copy)
+        uint8_t gap00C[0x4];
+        uint32_t flagLists[3]; // + 0x10: the three flag lists (shopItemFlags, shopWeaponFlags, shopAttachFlags)
+        uint8_t gap01C[0x4];
+    };
+    static_assert(sizeof(CheckBuyItemFunc2Frame) == 0x20);
+    static_assert(offsetof(CheckBuyItemFunc2Frame, flagCounts) == 0x0);
+    static_assert(offsetof(CheckBuyItemFunc2Frame, flagLists) == 0x10);
+    // </view CheckBuyItemFunc2Frame>
+
+    // <view EBDrawFrame>
+    // EBDraw()'s stack frame (the edit mode's OK / result button): the result's picture in the OK texture (copied from one of three built at 0x90, 0xA0 and 0xB0 by the result), the intro's three bands (in 1/16 pixels, moved by the draw rectangle's x) and the sprites' screen rectangles.
+    struct EBDrawFrame
+    {
+        uint8_t gap000[0x50];
+        IntRect picture; // + 0x50: the result's picture in the OK texture (u, v, w, h; its size centres the sprite)
+        IntRect bands[3]; // + 0x60: the intro's three bands (x, y, w, h in 1/16 pixels; DrawFillBox's)
+        IntRect failedPicture; // + 0x90: the picture for a result below 0 (v 0x50, 0x92 x 0x3C)
+        IntRect result2Picture; // + 0xA0: the picture for result 2 (v 0, 0x100 x 0x46)
+        IntRect result1Picture; // + 0xB0: the picture for result 1 (v 0x92, 0xB8 x 0x40)
+        IntRect screen; // + 0xC0: the result sprite's screen rectangle (centred at 320, 224)
+        IntRect screen2; // + 0xD0: the second sprite's screen rectangle
+    };
+    static_assert(sizeof(EBDrawFrame) == 0xE0);
+    static_assert(offsetof(EBDrawFrame, picture) == 0x50);
+    static_assert(offsetof(EBDrawFrame, bands) == 0x60);
+    static_assert(offsetof(EBDrawFrame, failedPicture) == 0x90);
+    static_assert(offsetof(EBDrawFrame, result2Picture) == 0xA0);
+    static_assert(offsetof(EBDrawFrame, result1Picture) == 0xB0);
+    static_assert(offsetof(EBDrawFrame, screen) == 0xC0);
+    static_assert(offsetof(EBDrawFrame, screen2) == 0xD0);
+    // </view EBDrawFrame>
+
+    // <view DrawMenuNumberFrame>
+    // DrawMenuNumber's stack frame: the digits' picture (the RECT given, copied: its width a digit's), the digit's u in it, MenuTextureClip's y, v and height, and the sprite's screen and texture rectangles.
+    struct DrawMenuNumberFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t digitU; // + 0xA0: the digit's u (the picture's x + the digit x its width)
+        uint8_t gap0A4[0xC];
+        ScreenRect picture; // + 0xB0: the digits' picture in the texture (the RECT given; width one digit's)
+        IntRect screen; // + 0xC0: the digit's screen rectangle
+        IntRect texture; // + 0xD0: the digit's texture rectangle
+        uint8_t gap0E0[0x4];
+        MenuClipY clipY; // + 0xE4: MenuTextureClip's y (in and out)
+        MenuClipV clipV; // + 0xE8: MenuTextureClip's v (in and out)
+        MenuClipHeight clipHeight; // + 0xEC: MenuTextureClip's height (in and out)
+    };
+    static_assert(sizeof(DrawMenuNumberFrame) == 0xF0);
+    static_assert(offsetof(DrawMenuNumberFrame, digitU) == 0xA0);
+    static_assert(offsetof(DrawMenuNumberFrame, picture) == 0xB0);
+    static_assert(offsetof(DrawMenuNumberFrame, screen) == 0xC0);
+    static_assert(offsetof(DrawMenuNumberFrame, texture) == 0xD0);
+    static_assert(offsetof(DrawMenuNumberFrame, clipY) == 0xE4);
+    static_assert(offsetof(DrawMenuNumberFrame, clipV) == 0xE8);
+    static_assert(offsetof(DrawMenuNumberFrame, clipHeight) == 0xEC);
+    // </view DrawMenuNumberFrame>
+
+    // <view DrawWeaponTagBoardFrame>
+    // DrawWeaponTagBoard's stack frame: the tags drawn in turn (0 up, then from 2 down once the selected column's is reached, so it is drawn last), and the tag sprite's screen and texture rectangles.
+    struct DrawWeaponTagBoardFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t step; // + 0xA0: the next tag's step (1, then -1 once the selected column is reached)
+        uint8_t gap0A4[0xC];
+        uint32_t turned; // + 0xB0: set once the selected column was reached and the order turned
+        uint8_t gap0B4[0xC];
+        IntRect screen; // + 0xC0: the tag's screen rectangle
+        IntRect texture; // + 0xD0: the tag's texture rectangle (v 170 x the tag)
+    };
+    static_assert(sizeof(DrawWeaponTagBoardFrame) == 0xE0);
+    static_assert(offsetof(DrawWeaponTagBoardFrame, step) == 0xA0);
+    static_assert(offsetof(DrawWeaponTagBoardFrame, turned) == 0xB0);
+    static_assert(offsetof(DrawWeaponTagBoardFrame, screen) == 0xC0);
+    static_assert(offsetof(DrawWeaponTagBoardFrame, texture) == 0xD0);
+    // </view DrawWeaponTagBoardFrame>
+
+    // <view EditMainDrawFrame>
+    // The town's MainDraw()'s stack frame (some of it): a lit part's light, the shadows' depth ranges and the water sprays drawn on map 1.
+    struct EditMainDrawFrame
+    {
+        uint8_t gap000[0x2A0];
+        FVector lightPos; // + 0x2A0: a light part's light: its + 0x30 through its matrix (w its distance from the camera, for SetPointLight)
+        uint8_t gap2B0[0xC0];
+        uint32_t shadowDepths[4]; // + 0x370: the shadows' depths (float bits): -100, then the map's shadowNear and shadowFar (DrawShadow takes two in a row)
+        uint8_t gap380[0x10];
+        FVector sprayPos; // + 0x390: the water spray's position (800, -20, 1300 from 0x269440; x 20 further for each of the five)
+        FVector sprayDir; // + 0x3A0: the water spray's direction (10, 7, 10 from 0x269450)
+    };
+    static_assert(sizeof(EditMainDrawFrame) == 0x3B0);
+    static_assert(offsetof(EditMainDrawFrame, lightPos) == 0x2A0);
+    static_assert(offsetof(EditMainDrawFrame, shadowDepths) == 0x370);
+    static_assert(offsetof(EditMainDrawFrame, sprayPos) == 0x390);
+    static_assert(offsetof(EditMainDrawFrame, sprayDir) == 0x3A0);
+    // </view EditMainDrawFrame>
+
+    // <view DungeonDrawFireFrame>
+    // CDungeonMap::DrawFire's stack frame (some of it): the camera's column (the fires within five of it drawn), the fire's kind byte, and the fire sound's volume and pan (SndGetVolPan's outputs).
+    struct DungeonDrawFireFrame
+    {
+        uint8_t gap000[0xBC];
+        uint32_t cameraColumn; // + 0xBC: the camera's column (its x / 160): the fires from 5 before to 5 after it
+        uint32_t fireKind; // + 0xC0: the fire's kind (a signed byte from the cell's + 0x80; CFireOmni::DrawFire's)
+        uint8_t gap0C4[0x74];
+        uint32_t soundVolume; // + 0x138: the fire sound's volume (float bits, SndGetVolPan's; SndSetSeVolf)
+        uint32_t soundPan; // + 0x13C: the fire sound's pan (float bits; SndSetSePanf)
+    };
+    static_assert(sizeof(DungeonDrawFireFrame) == 0x140);
+    static_assert(offsetof(DungeonDrawFireFrame, cameraColumn) == 0xBC);
+    static_assert(offsetof(DungeonDrawFireFrame, fireKind) == 0xC0);
+    static_assert(offsetof(DungeonDrawFireFrame, soundVolume) == 0x138);
+    static_assert(offsetof(DungeonDrawFireFrame, soundPan) == 0x13C);
+    // </view DungeonDrawFireFrame>
+
+    // <view SetLevelUpValueFrame>
+    // CWeaponLevelUp::SetLevelUpValue's stack frame: the weapon's fitted attachments summed (AttachMentValuePlus into a zeroed record; doubled where the weapon's attachment byte is 3).
+    struct SetLevelUpValueFrame
+    {
+        uint8_t gap000[0x60];
+        AttachList summed; // + 0x60: the attachments' values summed (an ATTACH_LIST, memset first)
+    };
+    static_assert(sizeof(SetLevelUpValueFrame) == 0x80);
+    static_assert(offsetof(SetLevelUpValueFrame, summed) == 0x60);
+    // </view SetLevelUpValueFrame>
+
+    // <view WeaponLevelUpDrawFrame>
+    // CWeaponLevelUp::Draw's stack frame: the attachments shown with the level-up (those of item 81 and up from attachItems, with their values), drawn as icons (DrawIconParts).
+    struct WeaponLevelUpDrawFrame
+    {
+        uint8_t gap000[0x90];
+        uint16_t iconItems[8]; // + 0x90: the attachments' items to draw (int16; from attachItems, 81 and up)
+        uint16_t iconValues[8]; // + 0xA0: their values (int16; attachValues', DrawIconParts' last argument)
+    };
+    static_assert(sizeof(WeaponLevelUpDrawFrame) == 0xB0);
+    static_assert(offsetof(WeaponLevelUpDrawFrame, iconItems) == 0x90);
+    static_assert(offsetof(WeaponLevelUpDrawFrame, iconValues) == 0xA0);
+    // </view WeaponLevelUpDrawFrame>
+
+    // <view SetStatusBreakFrame>
+    // CWeaponLevelUp::SetStatusBreak's stack frame: the weapon's attachments summed into a zeroed record (the broken weapon's kind put in), the weapon's four stats before they are scaled into the break record, and GetBoardSpace's answer.
+    struct SetStatusBreakFrame
+    {
+        uint8_t gap000[0x60];
+        AttachList summed; // + 0x60: the attachments summed (memset, then AttachMentValuePlus), the broken weapon's kind at its + 2
+        uint16_t stats[4]; // + 0x80: the weapon's attack, endurance, speed and magic (int16; scaled into the break record's values)
+        uint8_t gap088[0x4];
+        uint32_t boardSpace; // + 0x8C: GetBoardSpace's second argument (its answer)
+    };
+    static_assert(sizeof(SetStatusBreakFrame) == 0x90);
+    static_assert(offsetof(SetStatusBreakFrame, summed) == 0x60);
+    static_assert(offsetof(SetStatusBreakFrame, stats) == 0x80);
+    static_assert(offsetof(SetStatusBreakFrame, boardSpace) == 0x8C);
+    // </view SetStatusBreakFrame>
+
+    // <view GetRoomLinkInfoFrame>
+    // CDungeonMap::GetRoomLinkInfo's stack frame (some of it): a room's cells with the build flag 4 (column and row pairs, up to 32; one picked at random) and the rooms matching a cell (up to 32; one picked).
+    struct GetRoomLinkInfoFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t cells[64]; // + 0x80: the cells found: a column then a row each (up to 32)
+        uint32_t rooms[32]; // + 0x180: the rooms found (their numbers; one picked at random)
+    };
+    static_assert(sizeof(GetRoomLinkInfoFrame) == 0x200);
+    static_assert(offsetof(GetRoomLinkInfoFrame, cells) == 0x80);
+    static_assert(offsetof(GetRoomLinkInfoFrame, rooms) == 0x180);
+    // </view GetRoomLinkInfoFrame>
 
     // </views>
 }

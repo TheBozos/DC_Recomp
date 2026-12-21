@@ -1125,15 +1125,15 @@ namespace dc::game
             }
             return call.callGuest(8, kFillBox, ret);
         };
-        // The result word's rectangle (0, x, y, w) built at sp + at and copied to sp + 0x50.
-        auto rect = [&](uint32_t at, uint32_t x, uint32_t y, uint32_t wd) {
+        // The result's picture in the OK texture (u 0, v, w, h) built at sp + at and copied to sp + 0x50.
+        auto rect = [&](uint32_t at, uint32_t v, uint32_t wd, uint32_t ht) {
             word(call, call.sp() + at) = 0;
-            r[6].ud[0] = x;
-            word(call, call.sp() + at + 4) = x;
-            r[6].ud[0] = y;
-            word(call, call.sp() + at + 8) = y;
+            r[6].ud[0] = v;
+            word(call, call.sp() + at + 4) = v;
             r[6].ud[0] = wd;
-            word(call, call.sp() + at + 0xc) = wd;
+            word(call, call.sp() + at + 8) = wd;
+            r[6].ud[0] = ht;
+            word(call, call.sp() + at + 0xc) = ht;
             r[6].ud[0] = sx(call.sp() + at);
             r[7].ud[0] = sx(call.sp() + 0x50);
             lq(call.ram, r[6].uw[0], &r[6]);
@@ -1210,12 +1210,12 @@ namespace dc::game
                 return;
         endReloaded:
             r[5].ud[0] = sx(call.sp() + 0x5c);
-            word(call, r[5].uw[0]) = 0;
+            DC_MEMBER(EBDrawFrame, picture.h, call.ram, r[5].uw[0]) = 0;
             r[4].ud[0] = sx(call.sp() + 0x58);
-            word(call, r[4].uw[0]) = 0;
+            DC_MEMBER(EBDrawFrame, picture.w, call.ram, r[4].uw[0]) = 0;
             r[16].ud[0] = sx(call.sp() + 0x54);
-            word(call, r[16].uw[0]) = 0;
-            word(call, call.sp() + 0x50) = 0;
+            DC_MEMBER(EBDrawFrame, picture.y, call.ram, r[16].uw[0]) = 0;
+            DC_MEMBER(EBDrawFrame, picture.x, call.ram, call.sp() + 0x50) = 0;
             r[3].ud[0] = sx(static_cast<uint32_t>(w.ebResult));
             if (sd(r[3].ud[0]) < 0)
                 rect(0x90, 0x50, 0x92, 0x3c);
@@ -1225,9 +1225,9 @@ namespace dc::game
             r[6].ud[0] = 1;
             if (r[3].ud[0] == r[6].ud[0])
                 rect(0xb0, 0x92, 0xb8, 0x40);
-            r[8].ud[0] = sx(word(call, r[4].uw[0]));
+            r[8].ud[0] = sx(DC_MEMBER(EBDrawFrame, picture.w, call.ram, r[4].uw[0]));
             r[6].ud[0] = sx(0x140u - static_cast<uint32_t>(static_cast<int32_t>(r[8].uw[0]) >> 1));
-            r[7].ud[0] = sx(word(call, r[5].uw[0]));
+            r[7].ud[0] = sx(DC_MEMBER(EBDrawFrame, picture.h, call.ram, r[5].uw[0]));
             r[4].ud[0] = 0xe0;
             r[5].ud[0] = sx(r[4].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[7].uw[0]) >> 1));
             if (sd(r[3].ud[0]) <= 0)
@@ -1248,32 +1248,32 @@ namespace dc::game
             r[4] = r[2];
             r[5].ud[0] = sx(w.ebOkTexture);
             r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7].ud[0] = sx(word(call, call.sp() + 0x50));
-            r[8].ud[0] = sx(word(call, r[16].uw[0]));
+            r[7].ud[0] = sx(DC_MEMBER(EBDrawFrame, picture.x, call.ram, call.sp() + 0x50));
+            r[8].ud[0] = sx(DC_MEMBER(EBDrawFrame, picture.y, call.ram, r[16].uw[0]));
             if (call.callGuest(8, kSprite, 0x168d3c))
                 return;
             goto out;
 
         }
     // three bands: (0, 0xA00, 0x2800, 0x100), (0xA80, 0xA00, 0x400, 0x100), (0xC00, 0xA00, 0x100, 0x100)
-        word(call, call.sp() + 0x60) = 0;
+        DC_MEMBER(EBDrawFrame, bands[0].x, call.ram, call.sp() + 0x60) = 0;
         r[5].ud[0] = 0xa00;
-        word(call, call.sp() + 0x64) = 0xa00;
+        DC_MEMBER(EBDrawFrame, bands[0].y, call.ram, call.sp() + 0x64) = 0xa00;
         r[3].ud[0] = 0x2800;
-        word(call, call.sp() + 0x68) = 0x2800;
+        DC_MEMBER(EBDrawFrame, bands[0].w, call.ram, call.sp() + 0x68) = 0x2800;
         r[4].ud[0] = 0x100;
-        word(call, call.sp() + 0x6c) = 0x100;
+        DC_MEMBER(EBDrawFrame, bands[0].h, call.ram, call.sp() + 0x6c) = 0x100;
         r[3].ud[0] = 0xa80;
-        word(call, call.sp() + 0x70) = 0xa80;
-        word(call, call.sp() + 0x74) = 0xa00;
+        DC_MEMBER(EBDrawFrame, bands[1].x, call.ram, call.sp() + 0x70) = 0xa80;
+        DC_MEMBER(EBDrawFrame, bands[1].y, call.ram, call.sp() + 0x74) = 0xa00;
         r[3].ud[0] = 0x400;
-        word(call, call.sp() + 0x78) = 0x400;
-        word(call, call.sp() + 0x7c) = 0x100;
+        DC_MEMBER(EBDrawFrame, bands[1].w, call.ram, call.sp() + 0x78) = 0x400;
+        DC_MEMBER(EBDrawFrame, bands[1].h, call.ram, call.sp() + 0x7c) = 0x100;
         r[3].ud[0] = 0xc00;
-        word(call, call.sp() + 0x80) = 0xc00;
-        word(call, call.sp() + 0x84) = 0xa00;
-        word(call, call.sp() + 0x88) = 0x100;
-        word(call, call.sp() + 0x8c) = 0x100;
+        DC_MEMBER(EBDrawFrame, bands[2].x, call.ram, call.sp() + 0x80) = 0xc00;
+        DC_MEMBER(EBDrawFrame, bands[2].y, call.ram, call.sp() + 0x84) = 0xa00;
+        DC_MEMBER(EBDrawFrame, bands[2].w, call.ram, call.sp() + 0x88) = 0x100;
+        DC_MEMBER(EBDrawFrame, bands[2].h, call.ram, call.sp() + 0x8c) = 0x100;
         r[3].ud[0] = sx(w.ebIntro);
         if (r[3].ud[0] != 0)
         {
@@ -1288,8 +1288,8 @@ namespace dc::game
             r[3].ud[0] = sx(r[2].uw[0] << 4);
             for (const uint32_t at : {0x60u, 0x70u, 0x80u})
             {
-                r[2].ud[0] = sx(word(call, call.sp() + at) + r[3].uw[0]);
-                word(call, call.sp() + at) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, call.sp() + at) + r[3].uw[0]);
+                DC_FIELD(IntRect, x, call.ram, call.sp() + at) = r[2].uw[0];
             }
             if (box(0x60, true, 0x168e04))
                 return;

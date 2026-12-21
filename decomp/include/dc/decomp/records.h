@@ -12988,7 +12988,8 @@ namespace dc::decomp
         uint8_t gap000[0x18];
         uint32_t imageSize; // + 0x18: the picture's pixel data size in bytes (TIM2 picture header + 0x8)
         uint16_t headerSize; // + 0x1C: the picture header's size (the pixels follow it; TIM2 picture header + 0xC)
-        uint8_t gap01E[0x3];
+        uint16_t clutColors; // + 0x1E: the picture's CLUT colours (TIM2 picture header + 0xE; EnterIMGFile passes it on)
+        uint8_t gap020[0x1];
         uint8_t mipMapCount; // + 0x21: the picture's mipmap textures (TIM2 picture header + 0x11)
         uint8_t gap022[0x1];
         uint8_t imageType; // + 0x23: the picture's pixel type: 1 16-bit, 2 24-bit, 3 32-bit, 4 4-bit, 5 8-bit indexed (SetTextureInfo picks the GS pixel format from it)
@@ -12998,6 +12999,7 @@ namespace dc::decomp
     static_assert(sizeof(Tim2Header) == 0x28);
     static_assert(offsetof(Tim2Header, mipMapCount) == 0x21);
     static_assert(offsetof(Tim2Header, headerSize) == 0x1C);
+    static_assert(offsetof(Tim2Header, clutColors) == 0x1E);
     static_assert(offsetof(Tim2Header, imageSize) == 0x18);
     static_assert(offsetof(Tim2Header, imageType) == 0x23);
     static_assert(offsetof(Tim2Header, imageWidth) == 0x24);
@@ -17849,6 +17851,24 @@ namespace dc::decomp
     static_assert(sizeof(SetFishingRankFrame) == 0x10);
     static_assert(offsetof(SetFishingRankFrame, swap) == 0x0);
     // </view SetFishingRankFrame>
+
+    // <view GetEditMenuIconPosFrame>
+    // GetEditMenuIconPos's stack frame (some of it): the icons' x for a six-icon and a five-icon menu (from gp - 0x76F0 and - 0x76E8), and the one used (from gp - 0x76E0, overwritten by the layout for the menu's count).
+    struct GetEditMenuIconPosFrame
+    {
+        uint8_t gap000[0x38];
+        uint8_t sixXs[6]; // + 0x38: an icon's x when the menu has six (in 8-pixel steps)
+        uint8_t gap03E[0x2];
+        uint8_t fiveXs[5]; // + 0x40: an icon's x when the menu has five
+        uint8_t gap045[0x3];
+        uint8_t iconXs[6]; // + 0x48: the icon's x used (the argument picks one)
+        uint8_t gap04E[0x2];
+    };
+    static_assert(sizeof(GetEditMenuIconPosFrame) == 0x50);
+    static_assert(offsetof(GetEditMenuIconPosFrame, sixXs) == 0x38);
+    static_assert(offsetof(GetEditMenuIconPosFrame, fiveXs) == 0x40);
+    static_assert(offsetof(GetEditMenuIconPosFrame, iconXs) == 0x48);
+    // </view GetEditMenuIconPosFrame>
 
     // </views>
 }

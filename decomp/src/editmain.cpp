@@ -4732,7 +4732,7 @@ namespace dc::game
                                                 if (call.callGuest(8, r[25].uw[0], 0x17a908))
                                                     return;
                                             L17a908:
-                                                word(call, r[2].uw[0] + 0x4) = f[20];
+                                                DC_MEMBER(FVector3, y, call.ram, r[2].uw[0] + 0x4) = f[20];
                                                 r[3].ud[0] = sx(world().edChara);
                                                 DC_FIELD(CMainChara, chara.motionNo, call.ram, r[3].uw[0]) = 0;
                                                 DC_FIELD(CMainChara, chara.motionFlags, call.ram, r[3].uw[0]) = 0;

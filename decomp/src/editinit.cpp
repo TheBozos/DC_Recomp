@@ -2775,7 +2775,7 @@ namespace dc::game
                     r[1].ud[0] = r[1].ud[0] | 0x4dc0;
                     r[20].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
                 }
-                r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x244));
+                r[4].ud[0] = sx(DC_FIELD(MapPartsInfo, subKind, call.ram, r[20].uw[0]));
                 r[3].ud[0] = 1;
                 if (r[4].ud[0] != r[3].ud[0])
                 {
@@ -2867,7 +2867,7 @@ namespace dc::game
                 for (;;)
                 {
                 L182658:
-                    r[5].ud[0] = sx(word(call, r[20].uw[0] + 0x244));
+                    r[5].ud[0] = sx(DC_FIELD(MapPartsInfo, subKind, call.ram, r[20].uw[0]));
                     r[4].ud[0] = sx(w.edBuildParts);
                     r[3].ud[0] = sx((r[6].uw[0] << 3) - r[6].uw[0]);
                     r[2].ud[0] = sx(DC_MEMBER(CMapParts, partsKind, call.ram, ((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[4].uw[0]) + 0x118));
@@ -2886,14 +2886,14 @@ namespace dc::game
                 }
             }
         L1826a0:
-            r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x248));
+            r[3].ud[0] = sx(DC_FIELD(MapPartsInfo, kind, call.ram, r[20].uw[0]));
             DC_FIELD(CMapParts, index, call.ram, r[19].uw[0]) = DC_MEMBER(LoadObjectPartsFrame, index, call.ram, call.sp() + 0x10c);
             DC_FIELD(CMapParts, category, call.ram, r[19].uw[0]) = r[3].uw[0];
             DC_FIELD(CMapParts, partsNo, call.ram, r[19].uw[0]) = DC_MEMBER(LoadObjectPartsFrame, partsNo, call.ram, call.sp() + 0x108);
-            DC_FIELD(CMapParts, partsKind, call.ram, r[19].uw[0]) = word(call, r[20].uw[0] + 0x244);
-            f[0] = word(call, r[20].uw[0] + 0x264);
+            DC_FIELD(CMapParts, partsKind, call.ram, r[19].uw[0]) = DC_FIELD(MapPartsInfo, subKind, call.ram, r[20].uw[0]);
+            f[0] = DC_FIELD(MapPartsInfo, float264, call.ram, r[20].uw[0]);
             DC_FIELD(CMapParts, liftY, call.ram, r[19].uw[0]) = f[0];
-            DC_FIELD(CMapParts, word114, call.ram, r[19].uw[0]) = word(call, r[20].uw[0] + 0x240);
+            DC_FIELD(CMapParts, word114, call.ram, r[19].uw[0]) = DC_FIELD(MapPartsInfo, arg240, call.ram, r[20].uw[0]);
             r[2].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, hasPts, call.ram, call.sp() + 0xf0));
             if (r[2].ud[0] != 0)
             {

@@ -3165,7 +3165,7 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x40);
         r[2].ud[0] = byte(call, call.gpRelative(-0x76e4));
         word(call, r[3].uw[0]) = gpWord(call, -0x76e8);
-        byte(call, r[3].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GetEditMenuIconPosFrame, fiveXs[4], call.ram, r[3].uw[0] + 0x4) = static_cast<uint8_t>(r[2].uw[0]);
         r[3].ud[0] = sx(call.sp() + 0x48);
         f[0] = gpWord(call, -0x76e0);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x76dc))));
@@ -3183,8 +3183,8 @@ namespace dc::game
             {
             L210464:
                 r[4].ud[0] = sx(r[5].uw[0] + call.sp());
-                r[3].ud[0] = byte(call, r[4].uw[0] + 0x40);
-                byte(call, r[4].uw[0] + 0x48) = static_cast<uint8_t>(r[3].uw[0]);
+                r[3].ud[0] = DC_ELEMENT(GetEditMenuIconPosFrame, fiveXs, call.ram, r[4].uw[0] + 0x40);
+                DC_ELEMENT(GetEditMenuIconPosFrame, iconXs, call.ram, r[4].uw[0] + 0x48) = static_cast<uint8_t>(r[3].uw[0]);
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L210474:
                 r[3].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
@@ -3203,8 +3203,8 @@ namespace dc::game
             {
             L210498:
                 r[4].ud[0] = sx(r[5].uw[0] + call.sp());
-                r[3].ud[0] = byte(call, r[4].uw[0] + 0x38);
-                byte(call, r[4].uw[0] + 0x48) = static_cast<uint8_t>(r[3].uw[0]);
+                r[3].ud[0] = DC_ELEMENT(GetEditMenuIconPosFrame, sixXs, call.ram, r[4].uw[0] + 0x38);
+                DC_ELEMENT(GetEditMenuIconPosFrame, iconXs, call.ram, r[4].uw[0] + 0x48) = static_cast<uint8_t>(r[3].uw[0]);
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L2104a8:
                 r[3].ud[0] = sd(r[5].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
@@ -3214,7 +3214,7 @@ namespace dc::game
                     return;
             }
         }
-        r[3].ud[0] = byte(call, (r[17].uw[0] + call.sp()) + 0x48);
+        r[3].ud[0] = DC_ELEMENT(GetEditMenuIconPosFrame, iconXs, call.ram, (r[17].uw[0] + call.sp()) + 0x48);
         DC_FIELD(IntVector, x, call.ram, r[16].uw[0]) = r[3].uw[0];
         r[3].ud[0] = sx((((r[17].uw[0] << 2) + r[17].uw[0]) << 3) + 0x4a);
         DC_FIELD(IntVector, y, call.ram, r[16].uw[0]) = r[3].uw[0];

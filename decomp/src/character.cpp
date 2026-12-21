@@ -1388,7 +1388,7 @@ namespace dc::game
     L139410:
         r[19].ud[0] = sx(r[17].uw[0] << 2);
         r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-        f[0] = word(call, r[2].uw[0] + 0x170);
+        f[0] = DC_ELEMENT(TitleLightSet, dirX, call.ram, r[2].uw[0] + 0x170);
         f[1] = 0;
         {
             const bool c = bozo::ps2f::eq(f[1], f[0]);
@@ -1396,14 +1396,14 @@ namespace dc::game
             if (!c)
                 goto L13958c;
         }
-        f[0] = word(call, r[2].uw[0] + 0x180);
+        f[0] = DC_ELEMENT(TitleLightSet, dirY, call.ram, r[2].uw[0] + 0x180);
         {
             const bool c = bozo::ps2f::eq(f[1], f[0]);
             call.leaveCondition(c);
             if (!c)
                 goto L13958c;
         }
-        f[0] = word(call, r[2].uw[0] + 0x190);
+        f[0] = DC_ELEMENT(TitleLightSet, dirZ, call.ram, r[2].uw[0] + 0x190);
         {
             const bool c = bozo::ps2f::eq(f[1], f[0]);
             call.leaveCondition(c);
@@ -1447,10 +1447,10 @@ namespace dc::game
             return;
     L1394e4:
         r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-        word(call, r[2].uw[0] + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x1c0);
-        word(call, r[2].uw[0] + 0xc0) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1c4);
+        DC_ELEMENT(TitleLightSet, dirX, call.ram, r[2].uw[0] + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x1c0);
+        DC_ELEMENT(TitleLightSet, dirY, call.ram, r[2].uw[0] + 0xc0) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1c4);
         f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x1c8);
-        word(call, r[2].uw[0] + 0xd0) = f[0];
+        DC_ELEMENT(TitleLightSet, dirZ, call.ram, r[2].uw[0] + 0xd0) = f[0];
         f[2] = 0x3f800000;
         r[2].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
         f[3] = DC_MEMBER(CFakePointLight, nearDist, call.ram, r[2].uw[0] + 0xd20);
@@ -1466,11 +1466,11 @@ namespace dc::game
     L139534:
         r[3].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
         r[2].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
-        word(call, r[2].uw[0] + 0xf0) = bozo::fmul(call.ctx, DC_MEMBER(CFakePointLight, colorR, call.ram, r[3].uw[0] + 0xd10), f[2]);
-        word(call, r[2].uw[0] + 0xf4) = bozo::fmul(call.ctx, DC_MEMBER(CFakePointLight, colorG, call.ram, r[3].uw[0] + 0xd14), f[2]);
-        word(call, r[2].uw[0] + 0xf8) = bozo::fmul(call.ctx, DC_MEMBER(CFakePointLight, colorB, call.ram, r[3].uw[0] + 0xd18), f[2]);
+        DC_MEMBER(TitleLightSet, colours[0].x, call.ram, r[2].uw[0] + 0xf0) = bozo::fmul(call.ctx, DC_MEMBER(CFakePointLight, colorR, call.ram, r[3].uw[0] + 0xd10), f[2]);
+        DC_MEMBER(TitleLightSet, colours[0].y, call.ram, r[2].uw[0] + 0xf4) = bozo::fmul(call.ctx, DC_MEMBER(CFakePointLight, colorG, call.ram, r[3].uw[0] + 0xd14), f[2]);
+        DC_MEMBER(TitleLightSet, colours[0].z, call.ram, r[2].uw[0] + 0xf8) = bozo::fmul(call.ctx, DC_MEMBER(CFakePointLight, colorB, call.ram, r[3].uw[0] + 0xd18), f[2]);
         f[0] = DC_MEMBER(CFakePointLight, colorA, call.ram, r[3].uw[0] + 0xd1c);
-        word(call, r[2].uw[0] + 0xfc) = f[0];
+        DC_MEMBER(TitleLightSet, colours[0].w, call.ram, r[2].uw[0] + 0xfc) = f[0];
         r[17].ud[0] = sx(r[17].uw[0] - 0x1);
         r[1].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
         if (r[1].ud[0] == 0)

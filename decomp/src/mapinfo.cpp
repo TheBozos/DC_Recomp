@@ -874,18 +874,18 @@ namespace dc::game
     L19fd0c:
         r[4].ud[0] = sx(r[16].uw[0] - 0x1);
         r[5].ud[0] = sx(r[4].uw[0] << 2);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x4e0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x4f0) = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x500) = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x510) = DC_MEMBER(FVector, w, call.ram, r[19].uw[0]);
+        DC_MEMBER(InteriorInfo, lights.dirX[0], call.ram, (r[5].uw[0] + w.interiorInfo) + 0x4e0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
+        DC_MEMBER(InteriorInfo, lights.dirY[0], call.ram, (r[5].uw[0] + w.interiorInfo) + 0x4f0) = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
+        DC_MEMBER(InteriorInfo, lights.dirZ[0], call.ram, (r[5].uw[0] + w.interiorInfo) + 0x500) = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
+        DC_MEMBER(InteriorInfo, lights.dirW[0], call.ram, (r[5].uw[0] + w.interiorInfo) + 0x510) = DC_MEMBER(FVector, w, call.ram, r[19].uw[0]);
         r[5].ud[0] = sx(r[4].uw[0] << 4);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x520) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0xc));
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x524) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0x10));
+        DC_MEMBER(InteriorInfo, lights.colours[0].x, call.ram, (r[5].uw[0] + w.interiorInfo) + 0x520) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0xc));
+        DC_MEMBER(InteriorInfo, lights.colours[0].y, call.ram, (r[5].uw[0] + w.interiorInfo) + 0x524) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0x10));
         f[0] = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0x14));
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x528) = f[0];
+        DC_MEMBER(InteriorInfo, lights.colours[0].z, call.ram, (r[5].uw[0] + w.interiorInfo) + 0x528) = f[0];
         r[4].ud[0] = 0x43000000;
         r[3].ud[0] = sx(r[5].uw[0] + w.interiorInfo);
-        word(call, r[3].uw[0] + 0x52c) = r[4].uw[0];
+        DC_MEMBER(InteriorInfo, lights.colours[0].w, call.ram, r[3].uw[0] + 0x52c) = r[4].uw[0];
     out:
         call.close(0x70, saves);
     }

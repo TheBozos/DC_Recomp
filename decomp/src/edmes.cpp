@@ -21,7 +21,6 @@ namespace dc::game
         constexpr uint32_t kWindow = 0x1d22c10;     // ClsMes: x + 0x00, y + 0x04, width + 0x08 (0x1D22C18)...
         constexpr uint32_t kMakeMesWin = 0x150550, kMesStep = 0x14dd90;
         constexpr uint32_t kSetSystemMes = 0x1733e0, kSetHelpMes = 0x1734a0;
-        constexpr uint32_t kHelpPlaces = 0x1d24360; // the help's two button icons: x, y each
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
@@ -117,45 +116,47 @@ namespace dc::game
             {
                 r[1].ud[0] = 0x1d20000;
                 r[2].ud[0] = 0x10;
-                r[3].ud[0] = sx(0x10 - (word(call, kWindow + 0x18) - 30));
+                r[3].ud[0] = sx(0x10 - (editSystemMes(call.ram).cols - 30));
                 if (sd(r[3].ud[0]) < 0)
                     r[3] = {};
                 r[7].ud[0] = get(w.edHelpY);
-                r[2].ud[0] = sx(word(call, kWindow + 8));
+                r[2].ud[0] = sx(editSystemMes(call.ram).cellW);
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                 r[3].ud[0] = get(w.edHelpX);
-                word(call, kHelpPlaces) = r[3].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1);
-                word(call, kHelpPlaces + 4) = r[7].uw[0];
+                editHelpPlaces(call.ram).icon0X = r[3].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1);
+                editHelpPlaces(call.ram).icon0Y = r[7].uw[0];
                 r[2].ud[0] = sx(r[3].uw[0] + 0xb4);
-                word(call, kHelpPlaces + 8) = r[2].uw[0];
-                word(call, kHelpPlaces + 12) = r[7].uw[0];
+                editHelpPlaces(call.ram).icon1X = r[2].uw[0];
+                editHelpPlaces(call.ram).icon1Y = r[7].uw[0];
             }
             else
             {
                 r[2].ud[0] = sx(0xffffffffu);
                 r[1].ud[0] = 0x1d20000;
-                for (uint32_t i = 0; i < 4; ++i)
-                    word(call, kHelpPlaces + 4 * i) = 0xffffffffu;
+                editHelpPlaces(call.ram).icon0X = 0xffffffffu;
+                editHelpPlaces(call.ram).icon0Y = 0xffffffffu;
+                editHelpPlaces(call.ram).icon1X = 0xffffffffu;
+                editHelpPlaces(call.ram).icon1Y = 0xffffffffu;
             }
             r[1].ud[0] = 0x1d20000;
             r[3].ud[0] = get(w.edSystemMesPos);
-            word(call, kWindow + 0x54) = r[3].uw[0];
+            editSystemMes(call.ram).anchorMode = r[3].uw[0];
             r[2].ud[0] = get(w.edHelpX);
-            word(call, kWindow) = r[2].uw[0];
+            editSystemMes(call.ram).x = r[2].uw[0];
             r[2].ud[0] = get(w.edHelpY);
-            word(call, kWindow + 4) = r[2].uw[0];
+            editSystemMes(call.ram).y = r[2].uw[0];
             r[2].ud[0] = get(w.edHelpIconX);
-            word(call, kWindow + 0x9c) = r[2].uw[0];
+            editSystemMes(call.ram).minWidth = r[2].uw[0];
             r[2].ud[0] = get(w.edHelpIconY);
-            word(call, kWindow + 0xa0) = r[2].uw[0];
-            word(call, kWindow + 0x54) = r[3].uw[0];
+            editSystemMes(call.ram).minHeight = r[2].uw[0];
+            editSystemMes(call.ram).anchorMode = r[3].uw[0];
             r[7] = {}, r[8] = r[10];
             if (call.callGuest(8, kSetSystemMes, 0x17359c))
                 return;
         }
         r[1].ud[0] = 0x1d20000;
         r[3].ud[0] = get(w.edSystemMesPos);
-        word(call, kWindow + 0x54) = r[3].uw[0];
+        editSystemMes(call.ram).anchorMode = r[3].uw[0];
         w.edHelpMes = w.edSystemMes;
         w.edHelpMesLeft = w.edSystemMesLeft;
         r[3].ud[0] = sx(0xffffffffu);
@@ -333,7 +334,7 @@ namespace dc::game
         World &w = world();
         w.edHelpIconX = 0, w.edHelpIconY = 0;
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, kWindow + 8) * 40) >> 1));
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(editSystemMes(call.ram).cellW * 40) >> 1));
         w.edHelpX = static_cast<int32_t>(0x140 - r[3].uw[0]);
         r[2].ud[0] = 0x17c;
         w.edHelpY = 0x17c;

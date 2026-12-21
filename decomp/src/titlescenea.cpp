@@ -34,7 +34,7 @@ namespace dc::game
         uint64_t sbyte(uint8_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(v))); }
 
         constexpr uint32_t kTextures = 0x1c75870, kReloadTexture = 0x133070, kRand = 0x1046f8, kSePlay = 0x15a6b0,
-                           kMode = 0x1e2e9c0, kLight = 0x251bc0, kSetPLight = 0x12dc20, kSetAmbient = 0x12dd00,
+                           kLight = 0x251bc0, kSetPLight = 0x12dc20, kSetAmbient = 0x12dd00,
                            kSetAlpha = 0x15bc20, kFire = 0x1e2e980;
     }
 
@@ -191,7 +191,7 @@ namespace dc::game
         }
     storm:
         r[1].ud[0] = 0x1e30000;
-        r[2].ud[0] = sx(word(call, kMode));
+        r[2].ud[0] = sx(titleScript(call.ram).step);
         if (r[2].ud[0] == 0)
         {
             r[3].ud[0] = sx(world().titleSceneSlot);
@@ -254,7 +254,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, kMode));
+        r[3].ud[0] = sx(titleScript(call.ram).step);
         r[2].ud[0] = 2;
         if (r[3].ud[0] == r[2].ud[0])
         {
@@ -380,7 +380,7 @@ namespace dc::game
             f[0] = bozo::fdiv(call.ctx, f[1], f[0]);
             r[4].ud[0] = sx(world().opObjAnimeCount);
             r[2].ud[0] = 0x1e20000;
-            word(call, 0x1e1c4d0 + (r[4].uw[0] * 0x90)) = f[0];
+            opObjAnimes(call.ram, r[4].uw[0] - 1).speed[0] = f[0]; // the last one's x speed
             r[3].ud[0] = sx((r[4].uw[0] - 1) * 0x90);
             r[2].ud[0] = sx(0x1e1c520);
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -487,12 +487,12 @@ namespace dc::game
             r[2].ud[0] = 0x41200000;
             f[1] = 0x41200000; // 10.0f
             r[1].ud[0] = 0x1e30000;
-            word(call, kFire + 0x20) = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, 0x1e1d720 + r[3].uw[0]));
-            word(call, kFire + 0x24) = bozo::fmul(call.ctx, f[1], f[2]);
+            titleFire(call.ram).posX = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, 0x1e1d720 + r[3].uw[0]));
+            titleFire(call.ram).posY = bozo::fmul(call.ctx, f[1], f[2]);
             f[0] = bozo::fmul(call.ctx, f[1], f[3]);
-            word(call, kFire + 0x28) = f[0];
+            titleFire(call.ram).posZ = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, kFire + 0x2c) = 0x3f800000; // 1.0f
+            titleFire(call.ram).posW = 0x3f800000; // 1.0f
             r[2].ud[0] = 0x1e20000;
             r[3].ud[0] = sx(0x1e1dd20u + (r[16].uw[0] << 2));
             r[2].ud[0] = 0x41700000;

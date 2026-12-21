@@ -5606,6 +5606,25 @@ namespace dc::decomp
     inline EdMapJumpInit &edMapJumpInit(uint8_t *ram) { return *Ptr<EdMapJumpInit>{ram, kEdMapJumpInit}; }
     // </view EdMapJumpInit>
 
+    // <view EditHelpPlaces>
+    // The town editor's help's two button icons' places (0x1D24360 in .bss; src/edmes.cpp EdSetHelpMes): a typed view.
+    struct EditHelpPlaces
+    {
+        uint32_t icon0X; // + 0x00: the first icon's x (after the help text: the window's x plus half of its spare width; -1 hidden)
+        uint32_t icon0Y; // + 0x04: the first icon's y (-1 hidden)
+        uint32_t icon1X; // + 0x08: the second icon's x (-1 hidden)
+        uint32_t icon1Y; // + 0x0C: the second icon's y (-1 hidden)
+    };
+    static_assert(sizeof(EditHelpPlaces) == 0x10);
+    static_assert(offsetof(EditHelpPlaces, icon0X) == 0x0);
+    static_assert(offsetof(EditHelpPlaces, icon0Y) == 0x4);
+    static_assert(offsetof(EditHelpPlaces, icon1X) == 0x8);
+    static_assert(offsetof(EditHelpPlaces, icon1Y) == 0xC);
+    // the town editor's help's button icons
+    constexpr uint32_t kEditHelpPlaces = 0x1D24360;
+    inline EditHelpPlaces &editHelpPlaces(uint8_t *ram) { return *Ptr<EditHelpPlaces>{ram, kEditHelpPlaces}; }
+    // </view EditHelpPlaces>
+
     // <view EditInTexData>
     // The interior's texture list (texdata$1374, a function-static at 0x26A6B0 in .bss/.data; src/editin.cpp LoadTexture): a typed view.
     struct EditInTexData
@@ -5619,6 +5638,42 @@ namespace dc::decomp
     constexpr uint32_t kEditInTexData = 0x26A6B0;
     inline EditInTexData &editInTexData(uint8_t *ram) { return *Ptr<EditInTexData>{ram, kEditInTexData}; }
     // </view EditInTexData>
+
+    // <view AtlaPartsPiece>
+    // A piece of a Georama part in the Atla parts data (0x1C bytes; AtlaPartsData's 6 from + 0x14): a typed view.
+    struct AtlaPartsPiece
+    {
+        uint32_t tipId; // + 0x00: the Atla tip it needs (negative: none; CEditPartsInfo::Initialize copies it to the piece's tipId)
+        uint32_t word04; // + 0x04: -1 in the data (copied to the piece's word04)
+        uint32_t names[4]; // + 0x08: its names (char *: "taru", "entotu", ...; empty ones point at "")
+        uint32_t person; // + 0x18: the person it stands for (-1 none; copied to the piece's person)
+    };
+    static_assert(sizeof(AtlaPartsPiece) == 0x1C);
+    static_assert(offsetof(AtlaPartsPiece, tipId) == 0x0);
+    static_assert(offsetof(AtlaPartsPiece, word04) == 0x4);
+    static_assert(offsetof(AtlaPartsPiece, names) == 0x8);
+    static_assert(offsetof(AtlaPartsPiece, person) == 0x18);
+    // </view AtlaPartsPiece>
+
+    // <view AtlaPartsData>
+    // A Georama part's Atla data (0xBC bytes; 24 a town from 0x2540D0 in .data, 0x125C bytes a town: GetEditAtraPartsData; CEditPartsInfo::Initialize copies it into the part's EditPartRecord): a typed view.
+    struct AtlaPartsData
+    {
+        uint32_t count; // + 0x00: the pieces in all (the record's totalCount)
+        uint32_t word04; // + 0x04: 0
+        uint32_t icon; // + 0x08: the record's icon
+        uint32_t word0C; // + 0x0C: 0 or 1
+        uint32_t value10; // + 0x10: the record's atla14
+        AtlaPartsPiece pieces[6]; // + 0x14: its pieces
+    };
+    static_assert(sizeof(AtlaPartsData) == 0xBC);
+    static_assert(offsetof(AtlaPartsData, count) == 0x0);
+    static_assert(offsetof(AtlaPartsData, word04) == 0x4);
+    static_assert(offsetof(AtlaPartsData, icon) == 0x8);
+    static_assert(offsetof(AtlaPartsData, word0C) == 0xC);
+    static_assert(offsetof(AtlaPartsData, value10) == 0x10);
+    static_assert(offsetof(AtlaPartsData, pieces) == 0x14);
+    // </view AtlaPartsData>
 
     // <view EditPartPiece>
     // A piece of a Georama part (EditPartRecord's 6 from + 0x24, 0x20 bytes: CEditPartsInfo::Initialize copies them from the
@@ -11547,7 +11602,7 @@ namespace dc::decomp
         uint32_t ambientG; // + 0x4D4: the ambient light's g (float bits; the AMBIENT tag)
         uint32_t ambientB; // + 0x4D8: the ambient light's b (float bits; the AMBIENT tag)
         uint32_t ambientW; // + 0x4DC: the ambient vector's fourth word (128.0 from the AMBIENT tag)
-        uint8_t gap4E0[0x80];
+        TitleLightSet lights; // + 0x4E0: the lights (the LIGHT_C tag: a lamp's normalized direction into the direction rows, its colour into its row, 128.0 the alpha)
         uint32_t bgColorR; // + 0x560: the background colour's r (float bits; the BG_COL tag; the vector at + 0x560 goes to MGSetBGColor)
         uint32_t bgColorG; // + 0x564: the background colour's g (float bits; the BG_COL tag)
         uint32_t bgColorB; // + 0x568: the background colour's b (float bits; the BG_COL tag)
@@ -11571,6 +11626,7 @@ namespace dc::decomp
     static_assert(offsetof(InteriorInfo, ambientG) == 0x4D4);
     static_assert(offsetof(InteriorInfo, ambientB) == 0x4D8);
     static_assert(offsetof(InteriorInfo, ambientW) == 0x4DC);
+    static_assert(offsetof(InteriorInfo, lights) == 0x4E0);
     static_assert(offsetof(InteriorInfo, bgColorR) == 0x560);
     static_assert(offsetof(InteriorInfo, bgColorG) == 0x564);
     static_assert(offsetof(InteriorInfo, bgColorB) == 0x568);
@@ -13528,6 +13584,28 @@ namespace dc::decomp
     static_assert(sizeof(Vif1Packet) == 0x4);
     static_assert(offsetof(Vif1Packet, current) == 0x0);
     // </view Vif1Packet>
+
+    // <view VillagerDefault>
+    // A town's villager as the map starts (0x14 bytes; 20 a town for the towns 0..4 from 0x267070 in .data; LoadEditMapData copies each into the map info's VillagerInfo): a typed view.
+    struct VillagerDefault
+    {
+        uint32_t name; // + 0x00: the villager's name (char *: "p47a", ...; strcpy'd into the VillagerInfo)
+        uint16_t partsNo; // + 0x04: the edit part (building) the villager belongs to (int16; the VillagerInfo's partsNo)
+        uint16_t partsEntry; // + 0x06: the part's entrance (int16; the VillagerInfo's partsEntry)
+        uint32_t word08; // + 0x08: 0 or 1
+        uint32_t word0C; // + 0x0C: 0.3 (float bits) in the first entries
+        uint16_t waitCompEvent; // + 0x10: the event the villager waits for (int16; the VillagerInfo's waitCompEvent)
+        uint16_t half12; // + 0x12: 0
+    };
+    static_assert(sizeof(VillagerDefault) == 0x14);
+    static_assert(offsetof(VillagerDefault, name) == 0x0);
+    static_assert(offsetof(VillagerDefault, partsNo) == 0x4);
+    static_assert(offsetof(VillagerDefault, partsEntry) == 0x6);
+    static_assert(offsetof(VillagerDefault, word08) == 0x8);
+    static_assert(offsetof(VillagerDefault, word0C) == 0xC);
+    static_assert(offsetof(VillagerDefault, waitCompEvent) == 0x10);
+    static_assert(offsetof(VillagerDefault, half12) == 0x12);
+    // </view VillagerDefault>
 
     // <view VillagerInfo>
     // A town villager's entry (VILLAGER_INFO, 0x90 bytes: the 16 people of the map file at EditMapInfo + 0x18400, filled by CommandPEOPLE / CommandPEOPLE2 and LoadEditMapData; the town's 10 copied from them by EdSelectVillager; GetRandomVillager indexes them so); EdCheckVillager(In) check the building it belongs to.

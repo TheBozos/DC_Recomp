@@ -2736,7 +2736,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
         constexpr uint32_t kOpPlayVolPanSE = 0x1db0f40, kOpSetVolPanSE = 0x1db10a0, kOpBgmPlay = 0x1db0eb0,
-                           kFptosi = 0x1110b0, kStep = 0x1de1bd0, kKind = 0x1de1b00;
+                           kFptosi = 0x1110b0, kStep = 0x1de1bd0;
         constexpr int16_t kSound = -0x72c4;
         // A static's first use (its word 0, or init; its guard 1) through register reg.
         const auto guard = [&](int i, int reg, uint32_t init = 0) {
@@ -3012,7 +3012,7 @@ namespace dc::game
                 goto sePlayed;
             }
             r[1].ud[0] = 0x1de0000;
-            r[6].ud[0] = sx(word(call, kKind));
+            r[6].ud[0] = sx(opScript(call.ram).step);
             r[3].ud[0] = 0x2c;
             if (r[6].ud[0] != r[3].ud[0])
             {
@@ -3036,7 +3036,7 @@ namespace dc::game
     scene:
         guard(8, 3);
         r[1].ud[0] = 0x1de0000;
-        r[6].ud[0] = sx(word(call, kKind));
+        r[6].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0x2c;
         if (r[6].ud[0] == r[3].ud[0])
         {
@@ -3090,7 +3090,7 @@ namespace dc::game
     kind:
         guard(9, 3);
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0xe;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -4097,7 +4097,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
         constexpr uint32_t kOpPlayVolPanSE = 0x1db0f40, kOpSetVolPanSE = 0x1db10a0, kOpPlayVolSE = 0x1db1210,
-                           kFptosi = 0x1110b0, kCopy = 0x121830, kKind = 0x1de1b00;
+                           kFptosi = 0x1110b0, kCopy = 0x121830;
         // The step sounds: sp + at, the point, the frame, two windows (lo < frame < hi), f13, and the calls' returns.
         struct Steps
         {
@@ -4226,7 +4226,7 @@ namespace dc::game
         r[3].ud[0] = 0x42200000;
         w.opCSound[0] = 0x42200000; // 40.0f
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sd(sx(word(call, kKind))) < 58 ? 1 : 0;
+        r[3].ud[0] = sd(sx(opScript(call.ram).step)) < 58 ? 1 : 0;
         if (r[3].ud[0] == 0)
         {
             r[3].ud[0] = sx(w.opCMusicCount + 1);
@@ -4242,7 +4242,7 @@ namespace dc::game
     bgm:
         guard(2, 3);
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0x46;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -4264,7 +4264,7 @@ namespace dc::game
             }
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kKind));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         r[1].ud[0] = sd(r[3].ud[0]) < 69 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -4282,7 +4282,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
         {
             r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sd(sx(word(call, kKind))) < 70 ? 1 : 0;
+            r[3].ud[0] = sd(sx(opScript(call.ram).step)) < 70 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = sx(w.opCSoundFrame + 1);
@@ -4321,7 +4321,7 @@ namespace dc::game
         // The first step sound's kind (s0): 0x2C by the dancer's frame at kinds 58 and 67, else 0x28.
         r[16].ud[0] = 0x28;
         r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(word(call, kKind));
+        r[5].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0x3a;
         if (r[5].ud[0] == r[3].ud[0] && dancer(0x42a00000, true)) // below 80
             r[16].ud[0] = 0x2c;
@@ -4462,8 +4462,8 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
         constexpr uint32_t kSearch = 0x128700, kMatrix = 0x1281b0, kNormalize = 0x121648, kPosition = 0x138fb0,
-                           kRotation = 0x139150, kCloth = 0x138e50, kObjAnime = 0x1661e0, kKind = 0x1de1b00,
-                           kPart = 0x1de1b18, kWind = 0x1e2ac90, kWindSpeed = 0x1e2ac48;
+                           kRotation = 0x139150, kCloth = 0x138e50, kObjAnime = 0x1661e0,
+                           kWind = 0x1e2ac90, kWindSpeed = 0x1e2ac48;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // A static's first use (its word 0, or init; its guard 1) through r3.
         const auto guard = [&](int i, uint32_t init = 0) {
@@ -4759,7 +4759,7 @@ namespace dc::game
         guard(0);
         r[3].ud[0] = sx(w.opCMotion[0]);
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         if (r[3].ud[0] != r[4].ud[0])
         {
             w.opCMotion[0] = r[4].uw[0];
@@ -4825,7 +4825,7 @@ namespace dc::game
             return;
     anime1:
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kPart));
+        r[4].ud[0] = sx(opScript(call.ram).act);
         r[3].ud[0] = 7;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -4834,7 +4834,7 @@ namespace dc::game
             goto animes;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kKind));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         r[1].ud[0] = sd(r[3].ud[0]) < 35 ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
@@ -4846,7 +4846,7 @@ namespace dc::game
         if (r[3].ud[0] == 0)
         {
             r[1].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(word(call, kPart));
+            r[4].ud[0] = sx(opScript(call.ram).act);
             r[3].ud[0] = 7;
             if (r[4].ud[0] != r[3].ud[0])
             {
@@ -4891,7 +4891,7 @@ namespace dc::game
         guard(1, 0x3f000000);
         guard(2, 0x40000000);
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0x64;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -5041,7 +5041,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        constexpr uint32_t kKind = 0x1de1b00, kStep = 0x1de1b14, kTextures = 0x1c75870, kAmbient = 0x12dd00,
+        constexpr uint32_t kTextures = 0x1c75870, kAmbient = 0x12dd00,
                            kCopy = 0x121830, kSky = 0x1e1f6b0, kCharas = 0x1defee0, kReload = 0x133070,
                            kGetTexture = 0x1312d0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
@@ -5198,7 +5198,7 @@ namespace dc::game
         r[2].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[2].uw[0]));
         world().opBScene = r[2].uw[0];
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kKind));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         for (const uint32_t k : {0x7eu, 0x76u, 0x73u})
         {
             r[2].ud[0] = k;
@@ -5223,7 +5223,7 @@ namespace dc::game
             return;
     cac:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(word(call, kKind));
+        r[2].ud[0] = sx(opScript(call.ram).step);
         r[1].ud[0] = sd(r[2].ud[0]) < 115 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -5231,7 +5231,7 @@ namespace dc::game
                 return;
         fog:
             r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(word(call, kStep));
+            r[3].ud[0] = sx(opScript(call.ram).cue);
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -5313,7 +5313,7 @@ namespace dc::game
                     return;
             }
             r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(word(call, kKind));
+            r[2].ud[0] = sx(opScript(call.ram).step);
             r[1].ud[0] = sd(r[2].ud[0]) < 120 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
@@ -5365,7 +5365,7 @@ namespace dc::game
             }
         ee4:
             r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(word(call, kKind));
+            r[3].ud[0] = sx(opScript(call.ram).step);
             r[2].ud[0] = 0x7c;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -5375,7 +5375,7 @@ namespace dc::game
         }
     f00:
         r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(word(call, kKind));
+        r[2].ud[0] = sx(opScript(call.ram).step);
         r[1].ud[0] = sd(r[2].ud[0]) < 106 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -5494,7 +5494,7 @@ namespace dc::game
                     return;
             s6100:
                 r[1].ud[0] = 0x1de0000;
-                r[3].ud[0] = sx(word(call, kKind));
+                r[3].ud[0] = sx(opScript(call.ram).step);
                 r[2].ud[0] = sd(r[3].ud[0]) < 111 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
@@ -5538,7 +5538,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0x71;
         if (r[4].ud[0] == r[3].ud[0])
             goto prism;
@@ -5580,7 +5580,7 @@ namespace dc::game
         guard(1);
         guard(2);
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kStep));
+        r[4].ud[0] = sx(opScript(call.ram).cue);
         r[3].ud[0] = 2;
         if (r[4].ud[0] == r[3].ud[0])
         {
@@ -5668,7 +5668,7 @@ namespace dc::game
         }
     s64dc:
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kStep));
+        r[4].ud[0] = sx(opScript(call.ram).cue);
         r[3].ud[0] = 6;
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -6174,7 +6174,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        constexpr uint32_t kKind = 0x1de1b00, kCamera = 0x1e095e0, kRand = 0x1046f8, kAtan2 = 0x11dd40,
+        constexpr uint32_t kCamera = 0x1e095e0, kRand = 0x1046f8, kAtan2 = 0x11dd40,
                            kRotation = 0x139150, kPosition = 0x138fb0, kCharas = 0x1defee0, kLoad = 0x1de1c68;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // MGSetRenderInfo(the far clip, depth, 65535): depthFirst as the original orders the loads.
@@ -6280,7 +6280,7 @@ namespace dc::game
         call.open(0xf0, saves);
         local(0) = f[20];
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kKind));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         for (const uint32_t k : {0x30u, 0x2au, 0x29u, 0x28u})
         {
             r[2].ud[0] = k;
@@ -6322,7 +6322,7 @@ namespace dc::game
     d70:
         r[5] = {};
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kKind));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = 0x2c;
         if (r[4].ud[0] == r[3].ud[0])
         {
@@ -6667,7 +6667,7 @@ namespace dc::game
             if (r[16].ud[0] == r[2].ud[0])
             {
                 r[1].ud[0] = 0x1de0000;
-                r[3].ud[0] = sx(word(call, kKind));
+                r[3].ud[0] = sx(opScript(call.ram).step);
                 r[2].ud[0] = 0x24;
                 if (r[3].ud[0] == r[2].ud[0])
                 {

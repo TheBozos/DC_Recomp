@@ -44,7 +44,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
                                                                     {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
                                                                     {17, 0x20}, {16, 0x10}};
-        constexpr uint32_t kMode = 0x1da8d24, kFrame = 0x1da8d28, kShown = 0x1da8b8c, kBilinear = 0x15bc10,
+        constexpr uint32_t kBilinear = 0x15bc10,
                            kTextureReload = 0x22d0e0, kSprite = 0x22cf20, kVibe = 0x216d90, kFillBox = 0x12fa70,
                            kFptosi = 0x1110b0, kMes = 0x1da2350;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
@@ -106,14 +106,14 @@ namespace dc::game
         r[16].ud[0] = 0x80;
         r[3] = r[16];
         r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(dEnterMenu(call.ram).mode));
         r[2].ud[0] = 1;
         if (r[4].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kShown)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).loaded));
             if (r[2].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, kFrame));
+                r[3].ud[0] = sx(dEnterMenu(call.ram).frame);
                 r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
                 r[3].ud[0] = sx(r[2].uw[0] << 1);
                 r[16] = r[3];
@@ -126,7 +126,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kShown)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).loaded));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 3;
@@ -152,7 +152,7 @@ namespace dc::game
                 if (r[1].ud[0] == 0)
                     world().cursorVibeCnt = 0;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(dEnterMenu(call.ram).mode));
                 if (r[2].ud[0] == 0)
                 {
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(dEnterMenu(call.ram).cursor)));
@@ -273,8 +273,8 @@ namespace dc::game
                 commonMenuMes2(call.ram).fitToText = 1;
                 commonMenuMes2(call.ram).alpha = r[16].uw[0];
                 r[2].ud[0] = 0x158;
-                word(call, kMes + 4) = 0x158;
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, kMes + 8)) >> 1));
+                commonMenuMes2(call.ram).y = 0x158;
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(commonMenuMes2(call.ram).cellW) >> 1));
                 r[5].ud[0] = sx(0x148u - r[3].uw[0]);
                 r[2].ud[0] = 0x1da0000;
                 r[4].ud[0] = sx(kMes);
@@ -299,11 +299,11 @@ namespace dc::game
     black:
         r[4].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(dEnterMenu(call.ram).mode));
         r[2].ud[0] = 2;
         if (r[5].ud[0] == r[2].ud[0])
         {
-            r[3].ud[0] = sx(word(call, kFrame));
+            r[3].ud[0] = sx(dEnterMenu(call.ram).frame);
             r[2].ud[0] = sx(r[3].uw[0] << 3);
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         }
@@ -312,7 +312,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             if (r[5].ud[0] == r[2].ud[0])
             {
-                r[3].ud[0] = sx(word(call, kFrame));
+                r[3].ud[0] = sx(dEnterMenu(call.ram).frame);
                 r[2].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 1);
                 r[4].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
             }
@@ -361,17 +361,16 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kMode = 0x1da8d24, kWait = 0x1da8d28, kLoaded = 0x1da8b8c, kBlock = 0x1da8b8d,
-                           kShown = 0x1da8b8e, kTop = 0x1da8b81, kCursor = 0x1da8b82, kLast = 0x1da8b83,
-                           kFloors = 0x1da8b8f, kPicked = 0x1da8b90, kTextures = 0x1c75870, kSe = 0x22cef0;
+        constexpr uint32_t kTextures = 0x1c75870, kSe = 0x22cef0;
         // A menu byte (r1 its upper half, as the original reads them).
-        const auto get = [&](uint32_t a) {
+        DEnterMenu &menu = dEnterMenu(call.ram);
+        const auto get = [&](const uint8_t &v) {
             r[1].ud[0] = 0x1db0000;
-            return static_cast<uint64_t>(static_cast<int8_t>(byte(call, a)));
+            return static_cast<uint64_t>(static_cast<int8_t>(v));
         };
-        const auto put = [&](uint32_t a, uint64_t v) {
+        const auto put = [&](uint8_t &v, uint64_t x) {
             r[1].ud[0] = 0x1db0000;
-            *Ptr<uint8_t>{call.ram, a} = static_cast<uint8_t>(v);
+            v = static_cast<uint8_t>(x);
         };
         const auto down = [&](uint32_t bit, uint32_t ret) {
             r[2].ud[0] = 0x1cc0000;
@@ -413,7 +412,7 @@ namespace dc::game
         call.open(0x70, saves);
         r[16].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menu.mode));
         if (r[3].ud[0] != 0)
         {
             r[2].ud[0] = 2;
@@ -428,7 +427,7 @@ namespace dc::game
                         goto out;
                     }
                 }
-                r[2].ud[0] = get(kLoaded);
+                r[2].ud[0] = get(menu.loaded);
                 if (r[2].ud[0] == 0)
                 {
                     if (call.callGuest(8, 0x13ee30, 0x22668c)) // ReadBGSync
@@ -454,7 +453,7 @@ namespace dc::game
                         }
                         f[2] = word(call, r[5].uw[0]);
                         word(call, r[4].uw[0]) = f[2];
-                        r[2].ud[0] = get(kBlock);
+                        r[2].ud[0] = get(menu.textureBlock);
                         DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x44) = r[2].uw[0];
                         DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x50) = r[2].uw[0];
                         r[4] = {};
@@ -470,7 +469,7 @@ namespace dc::game
                             return;
                     packed:
                         DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x4c) = r[2].uw[0];
-                        r[5].ud[0] = get(kBlock);
+                        r[5].ud[0] = get(menu.textureBlock);
                         textures();
                         if (call.callGuest(8, 0x133700, 0x22671c)) // CTextureManager::DeleteTextureBlock
                             return;
@@ -485,7 +484,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x1340c0, 0x226744)) // CTextureManager::LoadTextureBlockEX
                             return;
                     loaded:
-                        r[6].ud[0] = get(kBlock);
+                        r[6].ud[0] = get(menu.textureBlock);
                         textures();
                         r[2].ud[0] = 0x2a0000;
                         r[5].ud[0] = sx(0x29ef20); // "dunenter"
@@ -493,7 +492,7 @@ namespace dc::game
                             return;
                     board:
                         world().dunEnterTexture = r[2].uw[0];
-                        r[6].ud[0] = get(kBlock);
+                        r[6].ud[0] = get(menu.textureBlock);
                         textures();
                         r[2].ud[0] = 0x2a0000;
                         r[5].ud[0] = sx(0x29ef30); // "kaisou"
@@ -522,8 +521,8 @@ namespace dc::game
                             return;
                     window:
                         r[2].ud[0] = 1;
-                        put(kLoaded, 1);
-                        put(kShown, 0);
+                        put(menu.loaded, 1);
+                        put(menu.shown, 0);
                         r[2].ud[0] = 0x2a0000;
                         r[4].ud[0] = sx(0x29ef50); // "tex enter end \n"
                         if (call.callGuest(8, 0x104698, 0x2267f8)) // printf
@@ -534,45 +533,45 @@ namespace dc::game
                 r[2].ud[0] = sx(world().dunEnterLoadFrame + 1);
                 world().dunEnterLoadFrame = r[2].uw[0];
             wait:
-                r[2].ud[0] = get(kLoaded);
+                r[2].ud[0] = get(menu.loaded);
                 if (r[2].ud[0] != 0)
                 {
                     r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(word(call, kWait) + 1);
-                    word(call, kWait) = r[2].uw[0];
+                    r[2].ud[0] = sx(menu.frame + 1);
+                    menu.frame = r[2].uw[0];
                 }
-                r[2].ud[0] = get(kLoaded);
+                r[2].ud[0] = get(menu.loaded);
                 if (r[2].ud[0] == 0)
                     goto out;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(word(call, kWait));
+                r[2].ud[0] = sx(menu.frame);
                 r[1].ud[0] = sd(r[2].ud[0]) < 31 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     goto out;
                 r[1].ud[0] = 0x1db0000;
-                *Ptr<uint16_t>{call.ram, kMode} = 0;
-                word(call, kWait) = 0;
-                r[2].ud[0] = get(kLast);
+                menu.mode = 0;
+                menu.frame = 0;
+                r[2].ud[0] = get(menu.lastFloor);
                 if (sd(r[2].ud[0]) < 0)
                     goto out;
                 r[2].ud[0] = 2;
-                *Ptr<uint16_t>{call.ram, kMode} = 2;
-                r[2].ud[0] = get(kLast);
-                put(kPicked, r[2].ud[0]);
+                menu.mode = 2;
+                r[2].ud[0] = get(menu.lastFloor);
+                put(menu.picked, r[2].ud[0]);
                 r[16].ud[0] = 1;
                 goto out;
             }
             r[1].ud[0] = 0x1db0000;
-            word(call, kWait) = word(call, kWait) + 1;
-            r[2].ud[0] = sx(word(call, kWait));
+            menu.frame = menu.frame + 1;
+            r[2].ud[0] = sx(menu.frame);
             r[1].ud[0] = sd(r[2].ud[0]) < 47 ? 1 : 0;
             if (r[1].ud[0] != 0)
                 goto out;
             r[16].ud[0] = 1;
             goto out;
         }
-        r[17].ud[0] = get(kCursor);
-        r[18].ud[0] = get(kTop);
+        r[17].ud[0] = get(menu.cursor);
+        r[18].ud[0] = get(menu.top);
         if (down(0x1000, 0x2268f4))
             return;
     up:
@@ -583,16 +582,16 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = get(kCursor);
+            r[2].ud[0] = get(menu.cursor);
             r[2].ud[0] = sx(r[2].uw[0] - 1);
-            put(kCursor, r[2].ud[0]);
-            r[3].ud[0] = get(kCursor);
-            r[2].ud[0] = get(kTop);
+            put(menu.cursor, r[2].ud[0]);
+            r[3].ud[0] = get(menu.cursor);
+            r[2].ud[0] = get(menu.top);
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[2].uw[0] - 1);
-                put(kTop, r[2].ud[0]);
+                put(menu.top, r[2].ud[0]);
             }
             goto clamp;
         }
@@ -604,17 +603,17 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = get(kCursor);
+            r[2].ud[0] = get(menu.cursor);
             r[2].ud[0] = sx(r[2].uw[0] + 1);
-            put(kCursor, r[2].ud[0]);
-            r[4].ud[0] = get(kTop);
+            put(menu.cursor, r[2].ud[0]);
+            r[4].ud[0] = get(menu.top);
             r[3].ud[0] = sx(r[4].uw[0] + 4);
-            r[2].ud[0] = get(kCursor);
+            r[2].ud[0] = get(menu.cursor);
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[4].uw[0] + 1);
-                put(kTop, r[2].ud[0]);
+                put(menu.top, r[2].ud[0]);
             }
             goto clamp;
         }
@@ -626,101 +625,101 @@ namespace dc::game
         }
         else
         {
-            r[2].ud[0] = get(kTop);
+            r[2].ud[0] = get(menu.top);
             r[2].ud[0] = sx(r[2].uw[0] + 5);
-            put(kTop, r[2].ud[0]);
-            r[2].ud[0] = get(kCursor);
+            put(menu.top, r[2].ud[0]);
+            r[2].ud[0] = get(menu.cursor);
             r[2].ud[0] = sx(r[2].uw[0] + 5);
-            put(kCursor, r[2].ud[0]);
+            put(menu.cursor, r[2].ud[0]);
             goto clamp;
         }
     pagedBack:
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = get(kTop);
+            r[2].ud[0] = get(menu.top);
             r[2].ud[0] = sx(r[2].uw[0] - 5);
-            put(kTop, r[2].ud[0]);
-            r[2].ud[0] = get(kCursor);
+            put(menu.top, r[2].ud[0]);
+            r[2].ud[0] = get(menu.cursor);
             r[2].ud[0] = sx(r[2].uw[0] - 5);
-            put(kCursor, r[2].ud[0]);
+            put(menu.cursor, r[2].ud[0]);
         }
     clamp:
-        r[2].ud[0] = get(kTop);
+        r[2].ud[0] = get(menu.top);
         if (sd(r[2].ud[0]) >= 0)
         {
-            r[2].ud[0] = get(kCursor);
+            r[2].ud[0] = get(menu.cursor);
             if (sd(r[2].ud[0]) >= 0)
                 goto clampEnd;
         }
-        put(kCursor, 0);
-        put(kTop, 0);
+        put(menu.cursor, 0);
+        put(menu.top, 0);
     clampEnd:
-        r[2].ud[0] = get(kFloors);
+        r[2].ud[0] = get(menu.floors);
         r[3].ud[0] = sx(r[2].uw[0] - 1);
-        r[2].ud[0] = get(kCursor);
+        r[2].ud[0] = get(menu.cursor);
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            put(kCursor, r[3].ud[0]);
-            r[2].ud[0] = get(kCursor);
+            put(menu.cursor, r[3].ud[0]);
+            r[2].ud[0] = get(menu.cursor);
             r[2].ud[0] = sx(r[2].uw[0] - 4);
-            put(kTop, r[2].ud[0]);
-            r[2].ud[0] = get(kTop);
+            put(menu.top, r[2].ud[0]);
+            r[2].ud[0] = get(menu.top);
             if (sd(r[2].ud[0]) < 0)
-                put(kTop, 0);
+                put(menu.top, 0);
         }
-        r[3].ud[0] = get(kCursor);
-        r[2].ud[0] = get(kFloors);
+        r[3].ud[0] = get(menu.cursor);
+        r[2].ud[0] = get(menu.floors);
         r[2].ud[0] = sx(r[2].uw[0] - 1);
         r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
-            put(kCursor, r[2].ud[0]);
-        r[4].ud[0] = get(kFloors);
+            put(menu.cursor, r[2].ud[0]);
+        r[4].ud[0] = get(menu.floors);
         r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            r[2].ud[0] = get(kCursor);
+            r[2].ud[0] = get(menu.cursor);
             r[3].ud[0] = sx(r[4].uw[0] - 1);
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
-                r[2].ud[0] = get(kTop);
+                r[2].ud[0] = get(menu.top);
                 r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] == 0)
                     goto kept;
             }
             r[2].ud[0] = sx(r[4].uw[0] - 1);
-            put(kCursor, r[2].ud[0]);
-            put(kTop, 0);
+            put(menu.cursor, r[2].ud[0]);
+            put(menu.top, 0);
         }
         else
         {
-            r[3].ud[0] = get(kTop);
+            r[3].ud[0] = get(menu.top);
             r[2].ud[0] = sx(r[4].uw[0] - 5);
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
-                put(kTop, r[2].ud[0]);
-                r[2].ud[0] = get(kTop);
+                put(menu.top, r[2].ud[0]);
+                r[2].ud[0] = get(menu.top);
                 if (sd(r[2].ud[0]) < 0)
                 {
-                    put(kTop, 0);
-                    put(kCursor, 0);
+                    put(menu.top, 0);
+                    put(menu.cursor, 0);
                 }
             }
         }
     kept:
-        r[2].ud[0] = get(kTop);
+        r[2].ud[0] = get(menu.top);
         if (sd(r[2].ud[0]) >= 0)
         {
-            r[2].ud[0] = get(kCursor);
+            r[2].ud[0] = get(menu.cursor);
             if (sd(r[2].ud[0]) >= 0)
                 goto placed;
         }
-        put(kTop, 0);
-        put(kCursor, 0);
+        put(menu.top, 0);
+        put(menu.cursor, 0);
     placed:
-        r[2].ud[0] = get(kTop);
+        r[2].ud[0] = get(menu.top);
         r[4].ud[0] = sx(r[2].uw[0] - r[18].uw[0]);
         if (call.callGuest(8, 0x1001c8, 0x226bc0)) // abs
             return;
@@ -730,26 +729,26 @@ namespace dc::game
         {
             r[2].ud[0] = 0x42200000; // 40.0
             f[1] = r[2].uw[0];
-            r[2].ud[0] = get(kTop);
+            r[2].ud[0] = get(menu.top);
             f[1] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0]));
             r[2].ud[0] = 0x42ec0000; // 118.0
             r[1].ud[0] = 0x1db0000;
             dEnterMenu(call.ram).listY = bozo::fsub(call.ctx, r[2].uw[0], f[1]);
             r[2].ud[0] = 0x42d80000; // 108.0
             f[1] = r[2].uw[0];
-            r[2].ud[0] = get(kTop);
+            r[2].ud[0] = get(menu.top);
             f[1] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0]));
-            r[2].ud[0] = get(kFloors);
+            r[2].ud[0] = get(menu.floors);
             f[1] = bozo::fdiv(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0]));
             r[2].ud[0] = 0x42f40000; // 122.0
             f[0] = bozo::fadd(call.ctx, r[2].uw[0], f[1]);
             r[1].ud[0] = 0x1db0000;
             dEnterMenu(call.ram).thumbY = f[0];
         }
-        r[2].ud[0] = get(kCursor);
+        r[2].ud[0] = get(menu.cursor);
         if (r[17].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = get(kTop);
+            r[2].ud[0] = get(menu.top);
             if (r[18].ud[0] == r[2].ud[0])
                 goto sounded;
         }
@@ -762,11 +761,11 @@ namespace dc::game
     pick:
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = get(kCursor);
-            put(kPicked, r[2].ud[0]);
+            r[2].ud[0] = get(menu.cursor);
+            put(menu.picked, r[2].ud[0]);
             r[2].ud[0] = 2;
             r[1].ud[0] = 0x1db0000;
-            *Ptr<uint16_t>{call.ram, kMode} = 2;
+            menu.mode = 2;
             r[4].ud[0] = 1;
             if (call.callGuest(8, kSe, 0x226cc4))
                 return;

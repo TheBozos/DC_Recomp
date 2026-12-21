@@ -2583,10 +2583,10 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx((r[5].uw[0] + r[3].uw[0]) + r[1].uw[0]);
-                word(call, r[4].uw[0] + 0xc68) = r[17].uw[0];
-                word(call, r[4].uw[0] + 0xc64) = 0;
+                DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[4].uw[0] + 0xc68) = r[17].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[4].uw[0] + 0xc64) = 0;
                 r[3].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[4].uw[0] + 0xc60) = r[3].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[4].uw[0] + 0xc60) = r[3].uw[0];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1e4ef8:
                 r[4].ud[0] = sx(w.nowMonstorUnit);
@@ -2617,7 +2617,7 @@ namespace dc::game
             DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[4].uw[0] + 0xc60) = r[3].uw[0];
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            word(call, ((w.nowMonstorUnit + r[2].uw[0]) + r[1].uw[0]) + 0xc60) = f[0];
+            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, ((w.nowMonstorUnit + r[2].uw[0]) + r[1].uw[0]) + 0xc60) = f[0];
             r[1].ud[0] = sx((r[18].uw[0] + w.nowMonstorUnit) + 0x20000u);
             DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44) = static_cast<uint16_t>(r[17].uw[0]);
             r[1].ud[0] = sx((r[18].uw[0] + w.nowMonstorUnit) + 0x20000u);
@@ -2636,10 +2636,10 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((r[6].uw[0] + r[2].uw[0]) + r[7].uw[0]) + r[1].uw[0]);
-                word(call, r[4].uw[0] + 0xc68) = r[17].uw[0];
-                word(call, r[4].uw[0] + 0xc64) = 0;
+                DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[4].uw[0] + 0xc68) = r[17].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[4].uw[0] + 0xc64) = 0;
                 r[3].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[4].uw[0] + 0xc60) = r[3].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[4].uw[0] + 0xc60) = r[3].uw[0];
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[3].ud[0] = sx(((w.nowMonstorUnit + r[2].uw[0]) + r[7].uw[0]) + r[1].uw[0]);
@@ -2679,7 +2679,7 @@ namespace dc::game
             DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            word(call, ((w.nowMonstorUnit + r[3].uw[0]) + r[1].uw[0]) + 0xc60) = f[20];
+            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, ((w.nowMonstorUnit + r[3].uw[0]) + r[1].uw[0]) + 0xc60) = f[20];
             r[1].ud[0] = sx((r[18].uw[0] + w.nowMonstorUnit) + 0x20000u);
             DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44) = static_cast<uint16_t>(r[17].uw[0]);
             r[1].ud[0] = sx((r[18].uw[0] + w.nowMonstorUnit) + 0x20000u);
@@ -2698,10 +2698,10 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[5].ud[0] = sx(((r[7].uw[0] + r[3].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[5].uw[0] + 0xc68) = r[17].uw[0];
-                word(call, r[5].uw[0] + 0xc64) = r[2].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[5].uw[0] + 0xc68) = r[17].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[5].uw[0] + 0xc64) = r[2].uw[0];
                 r[4].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[5].uw[0] + 0xc60) = r[4].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[3].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
@@ -2939,7 +2939,7 @@ namespace dc::game
             r[1].ud[0] = sx((r[2].uw[0] + r[6].uw[0]) + 0x20000u);
             r[5].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].keyData, call.ram, r[1].uw[0] + 0x14));
             r[4].ud[0] = sx((r[18].uw[0] << 4) + r[5].uw[0]);
-            f[1] = word(call, r[4].uw[0] + 0x8);
+            f[1] = DC_MEMBER(MotionInfo, step, call.ram, r[4].uw[0] + 0x8);
             if (r[3].ud[0] != 0)
             {
                 r[4].ud[0] = 0x3f000000;
@@ -2955,7 +2955,7 @@ namespace dc::game
             DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            word(call, ((w.nowMonstorUnit + r[2].uw[0]) + r[1].uw[0]) + 0xc60) = f[1];
+            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, ((w.nowMonstorUnit + r[2].uw[0]) + r[1].uw[0]) + 0xc60) = f[1];
             r[1].ud[0] = sx((r[20].uw[0] + w.nowMonstorUnit) + 0x20000u);
             DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44) = static_cast<uint16_t>(r[18].uw[0]);
             r[1].ud[0] = sx((r[20].uw[0] + w.nowMonstorUnit) + 0x20000u);
@@ -2974,10 +2974,10 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[5].ud[0] = sx(((r[7].uw[0] + r[2].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[5].uw[0] + 0xc68) = r[18].uw[0];
-                word(call, r[5].uw[0] + 0xc64) = 0;
+                DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[5].uw[0] + 0xc68) = r[18].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[5].uw[0] + 0xc64) = 0;
                 r[4].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[5].uw[0] + 0xc60) = r[4].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[2].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
@@ -3018,7 +3018,7 @@ namespace dc::game
             DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            word(call, ((w.nowMonstorUnit + r[2].uw[0]) + r[1].uw[0]) + 0xc60) = f[0];
+            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, ((w.nowMonstorUnit + r[2].uw[0]) + r[1].uw[0]) + 0xc60) = f[0];
             r[1].ud[0] = sx((r[20].uw[0] + w.nowMonstorUnit) + 0x20000u);
             DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44) = static_cast<uint16_t>(r[18].uw[0]);
             r[1].ud[0] = sx((r[20].uw[0] + w.nowMonstorUnit) + 0x20000u);
@@ -3037,10 +3037,10 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[5].ud[0] = sx(((r[7].uw[0] + r[2].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[5].uw[0] + 0xc68) = r[18].uw[0];
-                word(call, r[5].uw[0] + 0xc64) = 0;
+                DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[5].uw[0] + 0xc68) = r[18].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[5].uw[0] + 0xc64) = 0;
                 r[4].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[5].uw[0] + 0xc60) = r[4].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[2].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
@@ -3086,7 +3086,7 @@ namespace dc::game
             DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
             r[1].ud[0] = 0x10000;
             r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            word(call, ((w.nowMonstorUnit + r[3].uw[0]) + r[1].uw[0]) + 0xc60) = f[20];
+            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, ((w.nowMonstorUnit + r[3].uw[0]) + r[1].uw[0]) + 0xc60) = f[20];
             r[1].ud[0] = sx((r[20].uw[0] + w.nowMonstorUnit) + 0x20000u);
             DC_MEMBER(MonsterSlot, nextMotion, call.ram, r[1].uw[0] - 0x1b44) = static_cast<uint16_t>(r[18].uw[0]);
             r[1].ud[0] = sx((r[20].uw[0] + w.nowMonstorUnit) + 0x20000u);
@@ -3105,10 +3105,10 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[5].ud[0] = sx(((r[7].uw[0] + r[3].uw[0]) + r[8].uw[0]) + r[1].uw[0]);
-                word(call, r[5].uw[0] + 0xc68) = r[18].uw[0];
-                word(call, r[5].uw[0] + 0xc64) = r[2].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[5].uw[0] + 0xc68) = r[18].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[5].uw[0] + 0xc64) = r[2].uw[0];
                 r[4].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[5].uw[0] + 0xc60) = r[4].uw[0];
+                DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[5].uw[0] + 0xc60) = r[4].uw[0];
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xfcd0;
                 r[4].ud[0] = sx(((w.nowMonstorUnit + r[3].uw[0]) + r[8].uw[0]) + r[1].uw[0]);

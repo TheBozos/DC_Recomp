@@ -808,12 +808,12 @@ namespace dc::game
     {
         r[4].ud[0] = get(info());
         r[3].ud[0] = get(w.editMapImages);
-        byte(call, (r[3].uw[0] * 72 + r[4].uw[0]) + 0x9e0) = 0;
+        DC_MEMBER(EditMapInfo, images[0].name, call.ram, (r[3].uw[0] * 72 + r[4].uw[0]) + 0x9e0) = 0;
         r[5].ud[0] = sx(0xffffffffu);
         r[4].ud[0] = get(info());
         r[3].ud[0] = get(w.editMapImages);
         r[2].ud[0] = sx(r[3].uw[0] * 72 + r[4].uw[0]);
-        word(call, r[2].uw[0] + 0xa20) = 0xffffffff;
+        DC_MEMBER(EditMapInfo, images[0].value40, call.ram, r[2].uw[0] + 0xa20) = 0xffffffff;
         // The last model's four name bytes, its index x 0x2D8 (mult, mult1, mult, mult).
         static constexpr uint32_t kNames[4] = {0x25a0, 0x25e0, 0x2620, 0x2660};
         r[4].ud[0] = 0x2d8;
@@ -854,16 +854,16 @@ namespace dc::game
                 r[2].ud[0] = sx(r[16].uw[0] * 20);
                 r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                 r[4] = r[17];
-                r[5].ud[0] = sx(word(call, r[18].uw[0]));
+                r[5].ud[0] = sx(DC_FIELD(VillagerDefault, name, call.ram, r[18].uw[0]));
                 if (call.callGuest(8, kStrcpy, 0x1749d8))
                     return;
             entranceNamed:
                 DC_MEMBER(VillagerInfo, number, call.ram, r[17].uw[0] + 0x44) = r[16].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 4))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(VillagerDefault, partsNo, call.ram, r[18].uw[0] + 4))));
                 DC_MEMBER(VillagerInfo, partsNo, call.ram, r[17].uw[0] + 0x48) = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 6))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(VillagerDefault, partsEntry, call.ram, r[18].uw[0] + 6))));
                 DC_MEMBER(VillagerInfo, partsEntry, call.ram, r[17].uw[0] + 0x4c) = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x10))));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_MEMBER(VillagerDefault, waitCompEvent, call.ram, r[18].uw[0] + 0x10))));
                 DC_MEMBER(VillagerInfo, waitCompEvent, call.ram, r[17].uw[0] + 0x5c) = r[2].uw[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 1);
             entranceTest:
@@ -905,11 +905,11 @@ namespace dc::game
         }
     done:
         r[3].ud[0] = get(info());
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x4c));
+        r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, soundSet, call.ram, r[3].uw[0] + 0x4c));
         if (static_cast<int64_t>(r[2].ud[0]) < 0)
         {
             r[2].ud[0] = 1;
-            word(call, r[3].uw[0] + 0x44) = 1;
+            DC_MEMBER(EditMapInfo, ambientOff, call.ram, r[3].uw[0] + 0x44) = 1;
         }
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x103a0;
@@ -979,8 +979,8 @@ namespace dc::game
             r[16].ud[0] = sx(word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x18)));
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
             r[17].ud[0] = sx(call.sp() + 0x64);
-            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = word(call, word(call, r[4].uw[0] + 4));
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
+            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = word(call, DC_ELEMENT(InfoArgs, args, call.ram, r[4].uw[0] + 4));
+            r[2].ud[0] = sx(DC_ELEMENT(InfoArgs, args, call.ram, r[4].uw[0] + 8));
             f[0] = word(call, r[2].uw[0]);
             r[18].ud[0] = sx(call.sp() + 0x68);
             DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = f[0];
@@ -999,18 +999,18 @@ namespace dc::game
         r[3].ud[0] = sx(r[16].uw[0] - 1);
         r[6].ud[0] = sx(r[3].uw[0] << 2);
         r[4].ud[0] = sx(r[6].uw[0] + light);
-        word(call, r[4].uw[0] + 0x130) = f[0];
+        DC_ELEMENT(EditMapInfo, lampDirs, call.ram, r[4].uw[0] + 0x130) = f[0];
         for (uint32_t k = 0; k < 3; ++k)
         {
             f[0] = word(call, r[17 + k].uw[0]);
             r[5].ud[0] = get(w.editMapInfo);
             r[4].ud[0] = sx(r[6].uw[0] + light);
-            word(call, r[4].uw[0] + 0x140 + 0x10 * k) = f[0];
+            DC_ELEMENT(EditMapInfo, lampDirs, call.ram, r[4].uw[0] + 0x140 + 0x10 * k) = f[0];
         }
         r[6].ud[0] = sx(r[3].uw[0] << 4);
         for (uint32_t k = 0; k < 3; ++k)
         {
-            const uint32_t at = word(call, r[20].uw[0] + 0xc + 4 * k);
+            const uint32_t at = DC_ELEMENT(InfoArgs, args, call.ram, r[20].uw[0] + 0xc + 4 * k);
             f[0] = word(call, at);
             if (k == 0)
             {
@@ -1020,12 +1020,12 @@ namespace dc::game
             else
                 r[4].ud[0] = get(w.editMapInfo);
             r[3].ud[0] = sx(r[6].uw[0] + light);
-            word(call, r[3].uw[0] + 0x430 + 4 * k) = f[0];
+            DC_ELEMENT(EditMapInfo, lampColors, call.ram, r[3].uw[0] + 0x430 + 4 * k) = f[0];
         }
         r[5].ud[0] = 0x43000000;
         r[4].ud[0] = get(w.editMapInfo);
         r[3].ud[0] = sx(r[6].uw[0] + light);
-        word(call, r[3].uw[0] + 0x43c) = 0x43000000; // 128.0f
+        DC_ELEMENT(EditMapInfo, lampColors, call.ram, r[3].uw[0] + 0x43c) = 0x43000000; // 128.0f
     }
         call.close(0x70, saves);
     }

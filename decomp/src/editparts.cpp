@@ -750,12 +750,12 @@ namespace dc::game
             DC_MEMBER(EditPartRecord, partNo, call.ram, r[6].uw[0] + 0x64) = r[16].uw[0];
             DC_MEMBER(EditPartRecord, inUse, call.ram, r[6].uw[0] + 0x6c) = 0;
             DC_MEMBER(EditPartRecord, flags, call.ram, r[6].uw[0] + 0x68) = 0;
-            r[3].ud[0] = sx(word(call, r[4].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(AtlaPartsData, count, call.ram, r[4].uw[0]));
             DC_MEMBER(EditPartRecord, totalCount, call.ram, r[6].uw[0] + 0x7c) = r[3].uw[0];
             DC_MEMBER(EditPartRecord, placedCount, call.ram, r[6].uw[0] + 0x70) = 0;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+            r[3].ud[0] = sx(DC_MEMBER(AtlaPartsData, icon, call.ram, r[4].uw[0] + 0x8));
             DC_MEMBER(EditPartRecord, icon, call.ram, r[6].uw[0] + 0x74) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+            r[3].ud[0] = sx(DC_MEMBER(AtlaPartsData, value10, call.ram, r[4].uw[0] + 0x10));
             DC_MEMBER(EditPartRecord, atla14, call.ram, r[6].uw[0] + 0x78) = r[3].uw[0];
             r[3] = {};
             goto L19a700;
@@ -764,13 +764,13 @@ namespace dc::game
             L19a664:
                 r[10].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 2);
                 r[9].ud[0] = sx(r[10].uw[0] + r[4].uw[0]);
-                r[8].ud[0] = sx(word(call, r[9].uw[0] + 0x14));
+                r[8].ud[0] = sx(DC_MEMBER(AtlaPartsData, pieces[0].tipId, call.ram, r[9].uw[0] + 0x14));
                 r[11].ud[0] = sx(r[3].uw[0] << 5);
                 r[7].ud[0] = sx(r[11].uw[0] + (r[5].uw[0] + r[18].uw[0]));
-                word(call, r[7].uw[0] + 0x88) = r[8].uw[0];
-                r[6].ud[0] = sx(word(call, r[9].uw[0] + 0x18));
-                word(call, r[7].uw[0] + 0x8c) = r[6].uw[0];
-                word(call, r[7].uw[0] + 0x90) = 0;
+                DC_MEMBER(EditPartsInfo, records[0].pieces[0].tipId, call.ram, r[7].uw[0] + 0x88) = r[8].uw[0];
+                r[6].ud[0] = sx(DC_MEMBER(AtlaPartsData, pieces[0].word04, call.ram, r[9].uw[0] + 0x18));
+                DC_MEMBER(EditPartsInfo, records[0].pieces[0].word04, call.ram, r[7].uw[0] + 0x8c) = r[6].uw[0];
+                DC_MEMBER(EditPartsInfo, records[0].pieces[0].got, call.ram, r[7].uw[0] + 0x90) = 0;
                 r[8].ud[0] = sx(r[7].uw[0] + 0x94);
                 DC_ELEMENT(EditPartPiece, names, call.ram, r[7].uw[0] + 0x94) = 0;
                 r[7] = {};
@@ -782,7 +782,7 @@ namespace dc::game
                     r[12].ud[0] = sx(r[8].uw[0] + r[9].uw[0]);
                     DC_ELEMENT(EditPartPiece, names, call.ram, r[12].uw[0]) = 0;
                     r[6].ud[0] = sx(r[9].uw[0] + (r[10].uw[0] + r[4].uw[0]));
-                    r[9].ud[0] = sx(word(call, r[6].uw[0] + 0x1c));
+                    r[9].ud[0] = sx(DC_MEMBER(AtlaPartsData, pieces[0].names[0], call.ram, r[6].uw[0] + 0x1c));
                     if (r[9].ud[0] != 0)
                     {
                         r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[9].uw[0])));
@@ -799,9 +799,9 @@ namespace dc::game
                     if (call.checkpoint(32, 0x19a6a8))
                         return;
                 }
-                r[7].ud[0] = sx(word(call, (r[10].uw[0] + r[4].uw[0]) + 0x2c));
+                r[7].ud[0] = sx(DC_MEMBER(AtlaPartsData, pieces[0].person, call.ram, (r[10].uw[0] + r[4].uw[0]) + 0x2c));
                 r[6].ud[0] = sx(r[11].uw[0] + (r[5].uw[0] + r[18].uw[0]));
-                word(call, r[6].uw[0] + 0xa4) = r[7].uw[0];
+                DC_MEMBER(EditPartsInfo, records[0].pieces[0].person, call.ram, r[6].uw[0] + 0xa4) = r[7].uw[0];
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
             L19a700:
                 r[6].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;

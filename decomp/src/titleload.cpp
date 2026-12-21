@@ -290,7 +290,7 @@ namespace dc::game
         call.open(0x30, saves);
         word(call, call.sp() + 8) = f[22];
         word(call, call.sp() + 4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[22] = f[12];
         f[21] = f[14];
         r[3].ud[0] = 0x1dd0000;
@@ -346,7 +346,7 @@ namespace dc::game
     out:
         f[22] = word(call, call.sp() + 8);
         f[21] = word(call, call.sp() + 4);
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1db7a80, 0x1db7b0c, 0x1db7b1c, 0x1db7b38, 0x1db7b50, 0x1db7b5c, 0x1db7b6c);

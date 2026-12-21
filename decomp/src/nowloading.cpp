@@ -573,7 +573,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[4];
         r[17] = r[5];
         f[20] = f[12];
@@ -608,7 +608,7 @@ namespace dc::game
         if (call.callGuest(8, 0x154e50, 0x154f70)) // CActionSeq::MoveSeq
             return;
     L154f70:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x50, saves);
     }

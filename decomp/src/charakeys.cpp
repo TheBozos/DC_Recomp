@@ -90,7 +90,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xf0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
         f[20] = charaMain(call.ram).motionFrame;
         r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, world().dunPlayerChara));
@@ -1040,7 +1040,7 @@ namespace dc::game
                 return;
         }
     L24402c:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x243260, 0x243294, 0x2432b0, 0x2432c4, 0x2432e8, 0x243368, 0x243378, 0x243394, 0x2433c8, 0x2433d8,
@@ -1318,8 +1318,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x110, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
         f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().nowWeaponHave);
@@ -3103,8 +3103,8 @@ namespace dc::game
             btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
         }
     L2430bc:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x110, saves);
     }
     DC_RESUMES(0x241690, 0x2416c4, 0x241714, 0x241728, 0x241794, 0x2417a4, 0x2417c0, 0x241830, 0x241840, 0x24185c,
@@ -3343,7 +3343,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xe0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[1].ud[0] = 0x1ea0000;
         f[20] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = sx(world().nowWeaponHave);
@@ -4005,7 +4005,7 @@ namespace dc::game
             }
         }
     L244b08:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xe0, saves);
     }
     DC_RESUMES(0x244130, 0x244160, 0x2441c4, 0x2441d8, 0x244244, 0x244254, 0x244274, 0x2442b8, 0x2442cc, 0x2442d8,

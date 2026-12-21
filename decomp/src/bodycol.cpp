@@ -60,7 +60,7 @@ namespace dc::game
         call.open(0x70, saves);
         word(call, call.sp() + 8) = f[22];
         word(call, call.sp() + 4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[3].ud[0] = sx(r[4].uw[0] + 8);
         if (call.callGuest(8, kGetStackString, 0x1e3a24))
             return;
@@ -195,7 +195,7 @@ namespace dc::game
         r[2].ud[0] = 1;
         f[22] = word(call, call.sp() + 8);
         f[21] = word(call, call.sp() + 4);
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1e39f0, 0x1e3a24, 0x1e3a38, 0x1e3a64, 0x1e3a74, 0x1e3a8c, 0x1e3ae8, 0x1e3b78, 0x1e3bc4, 0x1e3c4c);

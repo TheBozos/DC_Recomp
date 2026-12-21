@@ -176,9 +176,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x430, saves);
-        word(call, call.sp() + 0x18) = f[22];
-        word(call, call.sp() + 0x14) = f[21];
-        word(call, call.sp() + 0x10) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x18) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10) = f[20];
         r[3].ud[0] = sx(w.edDrawOff);
         if (r[3].ud[0] == 0)
         {
@@ -1464,9 +1464,9 @@ namespace dc::game
         L17c964:
             w.edBlackFrame = 0;
         }
-        f[22] = word(call, call.sp() + 0x18);
-        f[21] = word(call, call.sp() + 0x14);
-        f[20] = word(call, call.sp() + 0x10);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x18);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10);
         call.close(0x430, saves);
     }
     DC_RESUMES(0x17b7d0, 0x17b864, 0x17b8c0, 0x17b8d8, 0x17b8ec, 0x17b8f8, 0x17b94c, 0x17b95c, 0x17b96c, 0x17b97c,
@@ -1778,10 +1778,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x160, saves);
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[23] = f[12];
         r[18] = r[4];
         r[20] = r[5];
@@ -2458,10 +2458,10 @@ namespace dc::game
         if (call.callGuest(8, 0x12dd00, 0x1889d4)) // MGSetAmbient
             return;
     L1889d4:
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x160, saves);
     }
     DC_RESUMES(0x187f90, 0x187ff0, 0x18801c, 0x1880b0, 0x1880f0, 0x18812c, 0x188154, 0x188160, 0x188178, 0x1881a4,
@@ -2489,7 +2489,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[16] = r[5];
         r[3].ud[0] = sx(world().drawClock);
@@ -2582,7 +2582,7 @@ namespace dc::game
             }
         }
     L17dcec:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x90, saves);
     }
     DC_RESUMES(0x17db60, 0x17dbb4, 0x17dbc0, 0x17dbf8, 0x17dc18, 0x17dc34, 0x17dca4, 0x17dcc4, 0x17dcec);
@@ -2636,9 +2636,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[22] = f[12];
         r[17] = r[4];
         r[2].ud[0] = 0x40400000;
@@ -2831,9 +2831,9 @@ namespace dc::game
             }
         }
     L188d20:
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x90, saves);
     }
     DC_RESUMES(0x188a20, 0x188a64, 0x188a84, 0x188ad4, 0x188af8, 0x188b1c, 0x188b3c, 0x188b68, 0x188b94, 0x188bf0,

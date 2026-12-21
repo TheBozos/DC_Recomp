@@ -3359,8 +3359,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         if (call.callGuest(8, 0x2104f0, 0x2117a0)) // DrawMoveMenuIcon
             return;
     L2117a0:
@@ -3464,8 +3464,8 @@ namespace dc::game
                 return;
         }
     L21198c:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x40, saves);
     }

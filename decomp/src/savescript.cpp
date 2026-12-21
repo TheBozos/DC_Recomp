@@ -1063,7 +1063,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[5];
         r[19].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a350, 0x18eaac)) // GetStackInt
@@ -1137,7 +1137,7 @@ namespace dc::game
         L18eb84:
             r[2].ud[0] = 1;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x60, saves);
     }
     DC_RESUMES(0x18ea80, 0x18eaac, 0x18ead4, 0x18eafc, 0x18eb24, 0x18eb40);
@@ -3425,7 +3425,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x70, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[20] = r[4];
         r[19] = r[5];
         r[18] = r[6];
@@ -3487,7 +3487,7 @@ namespace dc::game
         L1948f4:
             r[2].ud[0] = 1;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x70, saves);
     }
     DC_RESUMES(0x194810, 0x19484c, 0x194858, 0x194880, 0x1948a8, 0x1948c8, 0x1948d4, 0x1948f4);

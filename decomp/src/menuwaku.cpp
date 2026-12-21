@@ -185,7 +185,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x1e0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
         r[21] = r[5];
         f[20] = f[13];
@@ -362,7 +362,7 @@ namespace dc::game
                 return;
         }
     L217a24:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x1e0, saves);
     }
     DC_RESUMES(0x217710, 0x217764, 0x217774, 0x2177e0, 0x217828, 0x21786c, 0x2178b4, 0x217900, 0x217948, 0x217990,
@@ -381,8 +381,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[4];
         r[17] = r[5];
         f[21] = f[12];
@@ -408,8 +408,8 @@ namespace dc::game
         if (call.callGuest(8, 0x2173a0, 0x217ad8)) // MenuHelpWinDraw
             return;
     L217ad8:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x50, saves);
     }
     DC_RESUMES(0x217a60, 0x217aac, 0x217ad8);
@@ -436,7 +436,7 @@ namespace dc::game
         DC_FIELD(ScreenRect, y, call.ram, r[7].uw[0]) = f[2];
         DC_FIELD(ScreenRect, width, call.ram, r[7].uw[0]) = f[1];
         DC_FIELD(ScreenRect, height, call.ram, r[7].uw[0]) = f[0];
-        dword(call, call.sp()) = r[10].ud[0];
+        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[10].ud[0];
         r[8] = r[2];
         r[10] = {};
         r[11].ud[0] = 0x1c0;

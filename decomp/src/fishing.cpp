@@ -1530,9 +1530,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x110, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[2].ud[0] = sx(w.fishPolys);
         if (r[2].ud[0] != 0)
@@ -2430,9 +2430,9 @@ namespace dc::game
         world().fishUki = 0;
         world().fishHook = 0;
         world().fishPull = 0;
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x110, saves);
     }
     DC_RESUMES(0x1aa340, 0x1aa390, 0x1aa3a4, 0x1aa3ec, 0x1aa418, 0x1aa474, 0x1aa488, 0x1aa4d0, 0x1aa4fc, 0x1aa58c,
@@ -2753,11 +2753,11 @@ namespace dc::game
                 if (call.callGuest(8, 0x121600, 0x1ab44c)) // sceVu0OuterProduct
                     return;
             L1ab44c:
-                word(call, call.sp() + 0xac) = 0;
-                word(call, call.sp() + 0xd8) = 0;
-                word(call, call.sp() + 0xd4) = 0;
-                word(call, call.sp() + 0xd0) = 0;
-                word(call, call.sp() + 0xdc) = 0x3f800000;
+                DC_MEMBER(FMatrix, m03, call.ram, call.sp() + 0xac) = 0;
+                DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xd8) = 0;
+                DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xd4) = 0;
+                DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xd0) = 0;
+                DC_MEMBER(FMatrix, m33, call.ram, call.sp() + 0xdc) = 0x3f800000;
                 r[2].ud[0] = 0x1d50000;
                 r[4].ud[0] = 0x1d54a10;
                 if (call.callGuest(8, 0x12a230, 0x1ab474)) // CFrameVu1::Initialize
@@ -2898,12 +2898,12 @@ namespace dc::game
                 if (call.callGuest(8, 0x121600, 0x1ab62c)) // sceVu0OuterProduct
                     return;
             L1ab62c:
-                word(call, call.sp() + 0xac) = 0;
-                word(call, call.sp() + 0xd8) = 0;
-                word(call, call.sp() + 0xd4) = 0;
-                word(call, call.sp() + 0xd0) = 0;
+                DC_MEMBER(FMatrix, m03, call.ram, call.sp() + 0xac) = 0;
+                DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xd8) = 0;
+                DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xd4) = 0;
+                DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xd0) = 0;
                 r[2].ud[0] = 0x3f800000;
-                word(call, call.sp() + 0xdc) = r[2].uw[0];
+                DC_MEMBER(FMatrix, m33, call.ram, call.sp() + 0xdc) = r[2].uw[0];
                 r[4].ud[0] = sx(world().fishHookFrame);
                 r[5].ud[0] = sx(call.sp() + 0xa0);
                 if (call.callGuest(8, 0x128560, 0x1ab654)) // C::SetTransMatrix
@@ -3321,7 +3321,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[5] = r[4];
         f[20] = f[12];
         f[0] = 0;
@@ -3357,7 +3357,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         w.fishUki = r[3].uw[0];
     L1aa0b4:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1aa030, 0x1aa07c, 0x1aa090, 0x1aa0ac);
@@ -3377,7 +3377,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[5] = r[4];
         f[20] = f[12];
         f[0] = 0;
@@ -3413,7 +3413,7 @@ namespace dc::game
         r[3].ud[0] = 1;
         w.fishHook = r[3].uw[0];
     L1aa154:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1aa0d0, 0x1aa11c, 0x1aa130, 0x1aa14c);
@@ -3508,7 +3508,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x170, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[4];
         r[20] = r[5];
         r[19] = r[6];
@@ -3973,7 +3973,7 @@ namespace dc::game
                 return;
         }
     L1f2bd4:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x170, saves);
     }
     DC_RESUMES(0x1f2480, 0x1f24c8, 0x1f24d0, 0x1f24e0, 0x1f2544, 0x1f2598, 0x1f260c, 0x1f2638, 0x1f2654, 0x1f2680,
@@ -6533,7 +6533,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         f[20] = f[12];
         DC_FIELD(CFish, foodKind, call.ram, r[4].uw[0]) = r[5].uw[0];
@@ -6543,7 +6543,7 @@ namespace dc::game
             return;
     L240cfc:
         DC_FIELD(CFish, foodRange, call.ram, r[16].uw[0]) = f[20];
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x30, saves);
     }

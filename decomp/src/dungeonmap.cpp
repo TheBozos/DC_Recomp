@@ -240,16 +240,16 @@ namespace dc::game
                 if (call.callGuest(8, 0x1281b0, 0x1bc254)) // C::GetLWMatrix
                     return;
             L1bc254:
-                word(call, call.sp() + 0x30) = 0;
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x30) = 0;
                 f[12] = DC_MEMBER(FMatrix, m20, call.ram, call.sp() + 0x60);
                 f[13] = DC_MEMBER(FMatrix, m22, call.ram, call.sp() + 0x68);
                 if (call.callGuest(8, 0x11dd40, 0x1bc268)) // atan2f
                     return;
             L1bc268:
-                word(call, call.sp() + 0x34) = f[0];
-                word(call, call.sp() + 0x38) = 0;
+                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x34) = f[0];
+                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x38) = 0;
                 r[2].ud[0] = 0x3f800000;
-                word(call, call.sp() + 0x3c) = r[2].uw[0];
+                DC_MEMBER(FVector, w, call.ram, call.sp() + 0x3c) = r[2].uw[0];
             }
         }
         r[3].ud[0] = sx(DC_FIELD(BtObjHandle, kind, call.ram, r[16].uw[0]));
@@ -268,18 +268,18 @@ namespace dc::game
     L1bc2a8:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x30);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x30);
         if (call.callGuest(8, 0x1bb9e0, 0x1bc2bc)) // SetStack
             return;
     L1bc2bc:
         r[4] = r[17];
         r[17].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = word(call, call.sp() + 0x34);
+        f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x34);
         if (call.callGuest(8, 0x1bb9e0, 0x1bc2d0)) // SetStack
             return;
     L1bc2d0:
         r[4] = r[17];
-        f[12] = word(call, call.sp() + 0x38);
+        f[12] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x38);
         if (call.callGuest(8, 0x1bb9e0, 0x1bc2e0)) // SetStack
             return;
     L1bc2e0:

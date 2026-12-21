@@ -51,7 +51,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleCloudStarted)));
         if (r[3].ud[0] == 0)
         {
@@ -197,7 +197,7 @@ namespace dc::game
                 }
             }
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1db6710, 0x1db6778, 0x1db678c, 0x1db67a8, 0x1db67ec, 0x1db680c, 0x1db6838, 0x1db6858,

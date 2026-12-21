@@ -1732,7 +1732,11 @@ namespace dc::decomp
         uint8_t shown; // + 0x0E: set to 1 by InitDunEnterMenu (never read)
         uint8_t floors; // + 0x0F: the number of floors on the list (the last floor reached + 1, within the dungeon's floors; 1 when none)
         uint8_t picked; // + 0x10: the floor picked (the menu's result; DunEnterMenuLoop returns it)
-        uint8_t gap011[0x193];
+        uint8_t maxAtla[0x64]; // + 0x11: each floor's Atla (CDngStatusData::GetMaxAtraNum, by InitDunEnterMenu; the board draws the ones left to find)
+        uint8_t atla[0x64]; // + 0x75: each floor's Atla found (CDngStatusData::GetAtraNum)
+        uint8_t gap0D9[0x1];
+        uint16_t kills[0x64]; // + 0xDA: each floor's kills (CDngStatusData::ChkKills, at most 999)
+        uint8_t gap1A2[0x2];
         uint16_t mode; // + 0x1A4: the menu's mode (0 idle, 1 opening, 2 closing, 3 opening on the last floor; half)
         uint8_t gap1A6[0x2];
         uint32_t frame; // + 0x1A8: frames in the opening or closing mode
@@ -1749,6 +1753,9 @@ namespace dc::decomp
     static_assert(offsetof(DEnterMenu, shown) == 0xE);
     static_assert(offsetof(DEnterMenu, floors) == 0xF);
     static_assert(offsetof(DEnterMenu, picked) == 0x10);
+    static_assert(offsetof(DEnterMenu, maxAtla) == 0x11);
+    static_assert(offsetof(DEnterMenu, atla) == 0x75);
+    static_assert(offsetof(DEnterMenu, kills) == 0xDA);
     static_assert(offsetof(DEnterMenu, mode) == 0x1A4);
     static_assert(offsetof(DEnterMenu, frame) == 0x1A8);
     // the dungeon entry menu (the floor list shown on entering a dungeon)
@@ -12215,6 +12222,108 @@ namespace dc::decomp
     static_assert(offsetof(TrapCircle, effect) == 0x14);
     // </view TrapCircle>
 
+    // <view ArgSpills>
+    // A routine's argument registers kept in its stack frame (stored once in its prologue, only read after; where it
+    // keeps one is its own, so this names the slot by the register: the gcc EE ABI's r4..r11, its 1st to 8th argument,
+    // r4 a method's this).
+    struct ArgSpills
+    {
+        uint32_t r4; // + 0x00: the routine's r4 on entry (its 1st argument register)
+        uint32_t r5; // + 0x04: the routine's r5 on entry (its 2nd argument register)
+        uint32_t r6; // + 0x08: the routine's r6 on entry (its 3rd argument register)
+        uint32_t r7; // + 0x0C: the routine's r7 on entry (its 4th argument register)
+        uint32_t r8; // + 0x10: the routine's r8 on entry (its 5th argument register)
+        uint32_t r9; // + 0x14: the routine's r9 on entry (its 6th argument register)
+        uint32_t r10; // + 0x18: the routine's r10 on entry (its 7th argument register)
+        uint32_t r11; // + 0x1C: the routine's r11 on entry (its 8th argument register)
+    };
+    static_assert(sizeof(ArgSpills) == 0x20);
+    static_assert(offsetof(ArgSpills, r4) == 0x0);
+    static_assert(offsetof(ArgSpills, r5) == 0x4);
+    static_assert(offsetof(ArgSpills, r6) == 0x8);
+    static_assert(offsetof(ArgSpills, r7) == 0xC);
+    static_assert(offsetof(ArgSpills, r8) == 0x10);
+    static_assert(offsetof(ArgSpills, r9) == 0x14);
+    static_assert(offsetof(ArgSpills, r10) == 0x18);
+    static_assert(offsetof(ArgSpills, r11) == 0x1C);
+    // </view ArgSpills>
+
+    // <view StackArgs>
+    // A call's arguments past the eight argument registers, at the bottom of the caller's stack frame (the gcc EE ABI:
+    // the 9th on, a doubleword each, from sp; the callee finds them above its own frame).
+    struct StackArgs
+    {
+        uint64_t arg9; // + 0x00: the call's 9th argument
+        uint64_t arg10; // + 0x08: the call's 10th argument
+        uint64_t arg11; // + 0x10: the call's 11th argument
+        uint64_t arg12; // + 0x18: the call's 12th argument
+        uint64_t arg13; // + 0x20: the call's 13th argument
+        uint64_t arg14; // + 0x28: the call's 14th argument
+        uint64_t arg15; // + 0x30: the call's 15th argument
+        uint64_t arg16; // + 0x38: the call's 16th argument
+    };
+    static_assert(sizeof(StackArgs) == 0x40);
+    static_assert(offsetof(StackArgs, arg9) == 0x0);
+    static_assert(offsetof(StackArgs, arg10) == 0x8);
+    static_assert(offsetof(StackArgs, arg11) == 0x10);
+    static_assert(offsetof(StackArgs, arg12) == 0x18);
+    static_assert(offsetof(StackArgs, arg13) == 0x20);
+    static_assert(offsetof(StackArgs, arg14) == 0x28);
+    static_assert(offsetof(StackArgs, arg15) == 0x30);
+    static_assert(offsetof(StackArgs, arg16) == 0x38);
+    // </view StackArgs>
+
+    // <view FloatSaves>
+    // The callee-saved float registers in a routine's stack frame (the gcc EE ABI's f20..f31: a routine that uses them
+    // stores them in its prologue, f20 lowest, and loads them back before each return; the integer ones are Call::Save's).
+    struct FloatSaves
+    {
+        uint32_t f20; // + 0x00: the caller's f20 (float bits)
+        uint32_t f21; // + 0x04: the caller's f21 (float bits)
+        uint32_t f22; // + 0x08: the caller's f22 (float bits)
+        uint32_t f23; // + 0x0C: the caller's f23 (float bits)
+        uint32_t f24; // + 0x10: the caller's f24 (float bits)
+        uint32_t f25; // + 0x14: the caller's f25 (float bits)
+        uint32_t f26; // + 0x18: the caller's f26 (float bits)
+        uint32_t f27; // + 0x1C: the caller's f27 (float bits)
+        uint32_t f28; // + 0x20: the caller's f28 (float bits)
+        uint32_t f29; // + 0x24: the caller's f29 (float bits)
+        uint32_t f30; // + 0x28: the caller's f30 (float bits)
+        uint32_t f31; // + 0x2C: the caller's f31 (float bits)
+    };
+    static_assert(sizeof(FloatSaves) == 0x30);
+    static_assert(offsetof(FloatSaves, f20) == 0x0);
+    static_assert(offsetof(FloatSaves, f21) == 0x4);
+    static_assert(offsetof(FloatSaves, f22) == 0x8);
+    static_assert(offsetof(FloatSaves, f23) == 0xC);
+    static_assert(offsetof(FloatSaves, f24) == 0x10);
+    static_assert(offsetof(FloatSaves, f25) == 0x14);
+    static_assert(offsetof(FloatSaves, f26) == 0x18);
+    static_assert(offsetof(FloatSaves, f27) == 0x1C);
+    static_assert(offsetof(FloatSaves, f28) == 0x20);
+    static_assert(offsetof(FloatSaves, f29) == 0x24);
+    static_assert(offsetof(FloatSaves, f30) == 0x28);
+    static_assert(offsetof(FloatSaves, f31) == 0x2C);
+    // </view FloatSaves>
+
+    // <view GifPacket>
+    // A GIF packet being built (the sce libpkt sceGifPacket, 0x10 bytes: sceGifPkInit sets its current and base,
+    // sceGifPkOpenGifTag / sceGifPkCloseGifTag its open GIF tag; sceGifPkTerminate ends it, sceDmaSend sends it from
+    // its base).
+    struct GifPacket
+    {
+        uint32_t current; // + 0x00: the next word to write
+        uint32_t base; // + 0x04: the packet's first quadword (what sceDmaSend is given)
+        uint32_t dmaTag; // + 0x08: the open DMA tag (cleared by sceGifPkInit and sceGifPkReset)
+        uint32_t gifTag; // + 0x0C: the open GIF tag (sceGifPkOpenGifTag; sceGifPkCloseGifTag writes its NLOOP and clears it)
+    };
+    static_assert(sizeof(GifPacket) == 0x10);
+    static_assert(offsetof(GifPacket, current) == 0x0);
+    static_assert(offsetof(GifPacket, base) == 0x4);
+    static_assert(offsetof(GifPacket, dmaTag) == 0x8);
+    static_assert(offsetof(GifPacket, gifTag) == 0xC);
+    // </view GifPacket>
+
     // <view Vif1Packet>
     // A VIF1 DMA packet being built (the sce libvif packet: sceVif1PkTerminate, sceVif1PkReserve and the drawing routines append to it).
     struct Vif1Packet
@@ -12932,6 +13041,165 @@ namespace dc::decomp
     constexpr uint32_t kMenuIconAutoGet = 0x1D9ED80;
     inline CMenuIconAutoGet &menuIconAutoGet(uint8_t *ram) { return *Ptr<CMenuIconAutoGet>{ram, kMenuIconAutoGet}; }
     // </view CMenuIconAutoGet>
+
+    // <view EnterFixTextureFrame>
+    // CTextureManager::EnterFixTexture's stack frame (0x190 bytes, then its stack arguments: the gcc EE ABI's 9th on, a doubleword each): a resident texture loaded to VRAM, its mip levels' sizes and buffer widths, the GIF packet that loads it (sceGifPkRefLoadImage for the image, each mip level and the CLUT), sent on DMA channel 2.
+    struct EnterFixTextureFrame
+    {
+        uint64_t loadWidth; // + 0x00: the image's width: sceGifPkRefLoadImage's 9th argument (w)
+        uint64_t loadHeight; // + 0x08: the image's height: sceGifPkRefLoadImage's 10th argument (h)
+        uint8_t gap010[0xA0];
+        uint32_t mip2Width; // + 0xB0: the second mip level's width (width >> 2)
+        uint8_t gap0B4[0xC];
+        uint32_t mip2Height; // + 0xC0: the second mip level's height (height >> 2)
+        uint8_t gap0C4[0xC];
+        uint32_t mip1BufferWidth; // + 0xD0: the first mip level's buffer width (halfBufferWidth, at least 1)
+        uint8_t gap0D4[0xC];
+        uint32_t mip2BufferWidth; // + 0xE0: the second mip level's buffer width (mip1BufferWidth >> 1, at least 1)
+        uint8_t gap0E4[0x18];
+        uint32_t vramAddress; // + 0xFC: the texture's VRAM block (the manager's fixVramTop once its size is taken off; the CTexture's tex0 is built from it)
+        uint32_t clutAddress; // + 0x100: the CLUT's VRAM block (0x20 more taken off fixVramTop; 0: no CLUT)
+        uint8_t gap104[0x18];
+        uint32_t dmaChannel; // + 0x11C: the GIF DMA channel (sceDmaGetChan(2)): the packet is sent on it
+        uint32_t mip1Height; // + 0x120: the first mip level's height (height >> 1)
+        uint8_t gap124[0xC];
+        uint32_t mip1Width; // + 0x130: the first mip level's width (width >> 1)
+        uint8_t gap134[0xC];
+        uint32_t imageBytes; // + 0x140: the image's size (width * height * the format's bytes per texel; its VRAM blocks are that >> 8, plus a quarter and a sixteenth with mipmaps)
+        uint8_t gap144[0xC];
+        uint32_t halfBufferWidth; // + 0x150: the buffer width (width >> 6, at least 1) >> 1
+        uint8_t gap154[0x18];
+        uint32_t clut; // + 0x16C: the CLUT's data (the 6th argument)
+        uint32_t height; // + 0x170: the image's height (the 4th argument)
+        uint32_t width; // + 0x174: the image's width (the 3rd argument)
+        uint32_t image; // + 0x178: the image's data (the 2nd argument; 0: VRAM space only, nothing loaded)
+        uint32_t name; // + 0x17C: the texture's name (the 1st argument: strcpy'd into the CTexture)
+        GifPacket packet; // + 0x180: the GIF packet the loads are built in (sceGifPkInit on 0x1C7A830)
+        uint32_t mipmaps; // + 0x190: 1: the image has two mip levels (the 8th argument; cleared without an image or a first mip level)
+        uint8_t gap194[0x4];
+        uint32_t mip1Image; // + 0x198: the first mip level's data (the 9th argument)
+        uint8_t gap19C[0x4];
+        uint32_t mip2Image; // + 0x1A0: the second mip level's data (the 10th argument)
+        uint8_t gap1A4[0x4];
+        uint32_t arg11; // + 0x1A8: the 11th argument (a u_char *, not read)
+        uint8_t gap1AC[0x4];
+        uint64_t tex1; // + 0x1B0: the TEX1 register's value (the 12th argument, an unsigned long: the CTexture's tex1 when the texture has mipmaps)
+        uint32_t upload32; // + 0x1B8: the 13th argument: non-zero, a format 0x13 (8-bit) image is uploaded as 32-bit texels, at half its width and height (mip1Width x mip1Height, halfBufferWidth)
+        uint8_t gap1BC[0x4];
+    };
+    static_assert(sizeof(EnterFixTextureFrame) == 0x1C0);
+    static_assert(offsetof(EnterFixTextureFrame, loadWidth) == 0x0);
+    static_assert(offsetof(EnterFixTextureFrame, loadHeight) == 0x8);
+    static_assert(offsetof(EnterFixTextureFrame, mip2Width) == 0xB0);
+    static_assert(offsetof(EnterFixTextureFrame, mip2Height) == 0xC0);
+    static_assert(offsetof(EnterFixTextureFrame, mip1BufferWidth) == 0xD0);
+    static_assert(offsetof(EnterFixTextureFrame, mip2BufferWidth) == 0xE0);
+    static_assert(offsetof(EnterFixTextureFrame, vramAddress) == 0xFC);
+    static_assert(offsetof(EnterFixTextureFrame, clutAddress) == 0x100);
+    static_assert(offsetof(EnterFixTextureFrame, dmaChannel) == 0x11C);
+    static_assert(offsetof(EnterFixTextureFrame, mip1Height) == 0x120);
+    static_assert(offsetof(EnterFixTextureFrame, mip1Width) == 0x130);
+    static_assert(offsetof(EnterFixTextureFrame, imageBytes) == 0x140);
+    static_assert(offsetof(EnterFixTextureFrame, halfBufferWidth) == 0x150);
+    static_assert(offsetof(EnterFixTextureFrame, clut) == 0x16C);
+    static_assert(offsetof(EnterFixTextureFrame, height) == 0x170);
+    static_assert(offsetof(EnterFixTextureFrame, width) == 0x174);
+    static_assert(offsetof(EnterFixTextureFrame, image) == 0x178);
+    static_assert(offsetof(EnterFixTextureFrame, name) == 0x17C);
+    static_assert(offsetof(EnterFixTextureFrame, packet) == 0x180);
+    static_assert(offsetof(EnterFixTextureFrame, mipmaps) == 0x190);
+    static_assert(offsetof(EnterFixTextureFrame, mip1Image) == 0x198);
+    static_assert(offsetof(EnterFixTextureFrame, mip2Image) == 0x1A0);
+    static_assert(offsetof(EnterFixTextureFrame, arg11) == 0x1A8);
+    static_assert(offsetof(EnterFixTextureFrame, tex1) == 0x1B0);
+    static_assert(offsetof(EnterFixTextureFrame, upload32) == 0x1B8);
+    // </view EnterFixTextureFrame>
+
+    // <view DunEnterBoardFrame>
+    // DunEnterBoard's stack frame (0x260 bytes): the dungeon entry menu's floor list, each row clipped to the board (MenuTextureClip's y, texture v and height, in and out), the Atla icons' counts and loops; the sprites' screen and texture rectangles are IntRects.
+    struct DunEnterBoardFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t atlaLeft; // + 0xB0: the row's floor's Atla left to find (maxAtla - atla): its first icons
+        uint8_t gap0B4[0xC];
+        uint32_t atlaIcon; // + 0xC0: the first icon loop's counter (up to atlaLeft)
+        uint8_t gap0C4[0xC];
+        uint32_t foundIcon; // + 0xD0: the second icon loop's counter (up to the floor's atla)
+        uint8_t gap0D4[0xC];
+        uint32_t firstClipY; // + 0xE0: the row's first sprite's clipped y (clipY, kept across fptosi)
+        uint8_t gap0E4[0xC];
+        uint32_t secondClipHeight; // + 0xF0: the row's second sprite's clipped height (clipHeight, kept across fptosi)
+        uint8_t gap0F4[0xC];
+        uint32_t secondClipY; // + 0x100: the row's second sprite's clipped y (clipY, kept across fptosi)
+        uint8_t gap104[0xC];
+        uint32_t thirdClipY; // + 0x110: the row's third sprite's clipped y (clipY, kept across fptosi)
+        uint8_t gap114[0xC];
+        uint32_t atlaFound; // + 0x120: the address of the row's floor's DEnterMenu.atla entry
+        uint8_t gap124[0x18];
+        uint32_t x; // + 0x13C: the board's x (the first argument: the floor numbers, the Atla board and the frame are placed from it)
+        uint8_t gap140[0x114];
+        uint32_t clipV; // + 0x254: the row's texture v (MenuTextureClip's second argument, moved down as the row's top is clipped)
+        uint32_t clipHeight; // + 0x258: the row's height (MenuTextureClip's third argument, cut to the board)
+        uint32_t clipY; // + 0x25C: the row's screen y (MenuTextureClip's first argument, moved down to the board's top)
+    };
+    static_assert(sizeof(DunEnterBoardFrame) == 0x260);
+    static_assert(offsetof(DunEnterBoardFrame, atlaLeft) == 0xB0);
+    static_assert(offsetof(DunEnterBoardFrame, atlaIcon) == 0xC0);
+    static_assert(offsetof(DunEnterBoardFrame, foundIcon) == 0xD0);
+    static_assert(offsetof(DunEnterBoardFrame, firstClipY) == 0xE0);
+    static_assert(offsetof(DunEnterBoardFrame, secondClipHeight) == 0xF0);
+    static_assert(offsetof(DunEnterBoardFrame, secondClipY) == 0x100);
+    static_assert(offsetof(DunEnterBoardFrame, thirdClipY) == 0x110);
+    static_assert(offsetof(DunEnterBoardFrame, atlaFound) == 0x120);
+    static_assert(offsetof(DunEnterBoardFrame, x) == 0x13C);
+    static_assert(offsetof(DunEnterBoardFrame, clipV) == 0x254);
+    static_assert(offsetof(DunEnterBoardFrame, clipHeight) == 0x258);
+    static_assert(offsetof(DunEnterBoardFrame, clipY) == 0x25C);
+    // </view DunEnterBoardFrame>
+
+    // <view SearchiDoPutAreaFrame>
+    // SearchiDoPutArea's stack frame (0x2620 bytes): the points a dungeon area's parts offer (the dungeon's put-area table, its records' boxes turned to each cell's direction), 0x30 bytes each from sp (at most 196), one picked at random; then the box's corners and the arguments.
+    struct SearchiDoPutAreaFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t putTable; // + 0xB0: the dungeon's put-area table (the word at 0x279D50 + dunNumber * 4): 0x18-byte records, a part's number then its box (two corners, x10)
+        uint8_t gap0B4[0xC];
+        uint32_t cellPart; // + 0xC0: the cell's part (DngCell.part)
+        uint8_t gap0C4[0xC];
+        uint32_t cellDirection; // + 0xD0: the cell's direction (DngCell.word04: the box turns by 90 degrees x (4 - record's direction - this))
+        uint8_t gap0D4[0xC];
+        uint32_t cornerOffset; // + 0xE0: the corner's offset in the corner arrays (corner * 4)
+        uint8_t gap0E4[0xC];
+        uint32_t pointCorner; // + 0xF0: the corner's offset in a point (corner * 12)
+        uint8_t gap0F4[0xC];
+        uint32_t pointOffset; // + 0x100: the point's offset from sp (point * 0x30)
+        uint8_t gap104[0x18];
+        uint32_t rows; // + 0x11C: the area's height in cells (the 5th argument)
+        uint32_t columns; // + 0x120: the area's width in cells (the 4th argument)
+        uint32_t row; // + 0x124: the area's first row (the 3rd argument)
+        uint32_t column; // + 0x128: the area's first column (the 2nd argument)
+        uint32_t cells; // + 0x12C: the map's cells (the 1st argument: MAPPARTS, 20 to a row of 0x140 bytes)
+        uint8_t gap130[0x24C0];
+        uint32_t cornerX[4]; // + 0x25F0: the box's four corners' x (float bits: the record's two x's, x10)
+        uint32_t cornerY[4]; // + 0x2600: the four corners' y (float bits)
+        uint32_t cornerZ[4]; // + 0x2610: the four corners' z (float bits: the record's two z's, x10)
+    };
+    static_assert(sizeof(SearchiDoPutAreaFrame) == 0x2620);
+    static_assert(offsetof(SearchiDoPutAreaFrame, putTable) == 0xB0);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cellPart) == 0xC0);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cellDirection) == 0xD0);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cornerOffset) == 0xE0);
+    static_assert(offsetof(SearchiDoPutAreaFrame, pointCorner) == 0xF0);
+    static_assert(offsetof(SearchiDoPutAreaFrame, pointOffset) == 0x100);
+    static_assert(offsetof(SearchiDoPutAreaFrame, rows) == 0x11C);
+    static_assert(offsetof(SearchiDoPutAreaFrame, columns) == 0x120);
+    static_assert(offsetof(SearchiDoPutAreaFrame, row) == 0x124);
+    static_assert(offsetof(SearchiDoPutAreaFrame, column) == 0x128);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cells) == 0x12C);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cornerX) == 0x25F0);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cornerY) == 0x2600);
+    static_assert(offsetof(SearchiDoPutAreaFrame, cornerZ) == 0x2610);
+    // </view SearchiDoPutAreaFrame>
 
     // </views>
 }

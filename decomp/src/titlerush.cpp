@@ -2192,9 +2192,9 @@ namespace dc::game
                             if (call.callGuest(8, 0x139150, 0x1dc9998))
                                 return;
                         L1dc9998:
-                            f[12] = word(call, call.sp() + 0xf0);
-                            f[13] = word(call, call.sp() + 0xf4);
-                            f[14] = word(call, call.sp() + 0xf8);
+                            f[12] = DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xf0);
+                            f[13] = DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xf4);
+                            f[14] = DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xf8);
                             r[4] = r[16];
                             if (call.callGuest(8, 0x138fb0, 0x1dc99b0))
                                 return;
@@ -2898,12 +2898,12 @@ namespace dc::game
             r[2].ud[0] = 0x80;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[5].uw[0];
-            dword(call, call.sp()) = 0;
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
             r[3].ud[0] = sx(r[2].uw[0] - r[5].uw[0]);
             r[1].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(r[3].uw[0] - titleFace(call.ram).offsetA);
-            dword(call, call.sp() + 0x8) = r[2].ud[0];
-            dword(call, call.sp() + 0x10) = 0;
+            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
             r[4].ud[0] = 0;
             r[5] = r[17];
             r[6] = r[19];
@@ -2931,12 +2931,12 @@ namespace dc::game
             r[2].ud[0] = 0x80;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[2].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[4].uw[0];
-            dword(call, call.sp()) = 0;
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
             r[3].ud[0] = sx(r[2].uw[0] - r[4].uw[0]);
             r[1].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(r[3].uw[0] - titleFace(call.ram).offsetB);
-            dword(call, call.sp() + 0x8) = r[2].ud[0];
-            dword(call, call.sp() + 0x10) = 0;
+            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg11, call.ram, call.sp() + 0x10) = 0;
             r[4].ud[0] = 0;
             r[5] = r[17];
             r[6] = r[19];

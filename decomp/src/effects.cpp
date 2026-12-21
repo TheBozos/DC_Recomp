@@ -521,7 +521,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CEffect, active, call.ram, r[4].uw[0])));
         if (r[3].ud[0] != 0)
@@ -675,7 +675,7 @@ namespace dc::game
             DC_FIELD(CEffect, alpha, call.ram, r[16].uw[0]) = r[3].uw[0];
         }
     L164320:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1640c0, 0x16411c, 0x164130, 0x16417c, 0x1641bc, 0x1641fc, 0x16427c, 0x1642bc);
@@ -1038,8 +1038,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x110, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CEffect, active, call.ram, r[4].uw[0])));
         if (r[3].ud[0] == 0)
@@ -1283,8 +1283,8 @@ namespace dc::game
             }
         }
     L164744:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x110, saves);
     }
     DC_RESUMES(0x164340, 0x1643cc, 0x1643b4, 0x164478, 0x16445c, 0x1644b8, 0x164504, 0x1645f4, 0x164650, 0x1646b0,
@@ -1363,7 +1363,7 @@ namespace dc::game
         }
         call.open(0x1c0, saves);
         r[16] = r[4];
-        word(call, call.sp() + 0xdc) = r[5].uw[0];
+        DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xdc) = r[5].uw[0];
         word(call, call.sp() + 0xc0) = r[6].uw[0];
         r[21] = r[7];
         r[4].ud[0] = sx(call.sp() + 0x1a0);
@@ -1712,7 +1712,7 @@ namespace dc::game
         if (call.callGuest(8, 0x120ec0, 0x16581c)) // sceVif1PkOpenGifTag
             return;
     L16581c:
-        r[2].ud[0] = sd(sx(word(call, call.sp() + 0xdc))) < 2 ? 1 : 0;
+        r[2].ud[0] = sd(sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xdc))) < 2 ? 1 : 0;
         if (r[2].ud[0] == 0)
         {
             if (sd(r[21].ud[0]) > 0)

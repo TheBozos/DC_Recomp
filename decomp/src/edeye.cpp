@@ -64,7 +64,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[16] = r[5];
         if (r[6].ud[0] == 0)
@@ -152,7 +152,7 @@ namespace dc::game
         if (call.callGuest(8, 0x169ff0, 0x169f64)) // EdEyeCamera
             return;
     out:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x40, saves);
     }
     DC_RESUMES(0x169dd0, 0x169e00, 0x169e14, 0x169e20, 0x169f64);

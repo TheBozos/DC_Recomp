@@ -99,7 +99,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[20] = f[12];
         r[16] = r[4];
         f[12] = bozo::ps2f::fromInt(0x2710u); // fog 10000 .. 50000, colour (0, 0, 0), 255, 255
@@ -371,7 +371,7 @@ namespace dc::game
             return;
     out:
         r[2] = {};
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x60, saves);
     }
     DC_RESUMES(0x19be30, 0x19be90, 0x19bea4, 0x19bec0, 0x19becc, 0x19bed8, 0x19bef4, 0x19bf08, 0x19bf30, 0x19bf5c,
@@ -407,7 +407,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = kPad;
@@ -495,7 +495,7 @@ namespace dc::game
         r[3].ud[0] = sd(sx(static_cast<uint32_t>(w.interiorCameraDistance))) < 3 ? 1 : 0;
         if (r[3].ud[0] == 0)
             w.interiorCameraDistance = 0;
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x19e080, 0x19e0a4, 0x19e0b8, 0x19e0c8, 0x19e0d4, 0x19e0fc, 0x19e114, 0x19e128, 0x19e140, 0x19e154,
@@ -2434,10 +2434,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x230, saves);
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         if (call.callGuest(8, 0x173640, 0x19c2d8)) // EdSystemMesCheck
             return;
     L19c2d8:
@@ -3628,10 +3628,10 @@ namespace dc::game
             r[2] = {};
         }
     L19d29c:
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x230, saves);
     }

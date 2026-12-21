@@ -1126,7 +1126,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x70, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[17].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, world().nowMonstorUnit));
         r[4].ud[0] = sx(call.sp() + 0x40);
@@ -1152,9 +1152,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1e6274:
         f[20] = f[0];
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = bozo::fsub(call.ctx, word(call, call.sp() + 0x50), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
         DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = 0;
-        f[1] = word(call, call.sp() + 0x58);
+        f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58);
         f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
         DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
         r[2].ud[0] = 0x3f800000;
@@ -1205,7 +1205,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             return;
     L1e6338:
         r[2].ud[0] = 1;
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x70, saves);
     }
     DC_RESUMES(0x1e6200, 0x1e6234, 0x1e6264, 0x1e6274, 0x1e62b4, 0x1e62c8, 0x1e62d4, 0x1e62e4, 0x1e6310, 0x1e6324,
@@ -2177,7 +2177,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x190, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[4];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
@@ -2289,7 +2289,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.checkpoint(32, 0x1b98f4))
                 return;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x190, saves);
     }
@@ -2323,7 +2323,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[19] = r[4];
         r[16] = r[5];
         r[2].ud[0] = 0x41400000;
@@ -2475,7 +2475,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.checkpoint(32, 0x1b9bf8))
                 return;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x60, saves);
     }
@@ -2508,7 +2508,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x70, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[17] = {};
         r[18] = {};
@@ -2740,7 +2740,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         {
             DC_FIELD(CWeaponElement, active, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x70, saves);
     }
@@ -3811,9 +3811,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x1bb930, 0x1bbdd4)) // GetStackInt
             return;
@@ -3872,9 +3872,9 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
     L1bbe84:
         r[2].ud[0] = 1;
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x30, saves);
     }
@@ -3906,11 +3906,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp() + 0x10) = f[24];
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10) = f[24];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x1bb930, 0x1bbee0)) // GetStackInt
             return;
@@ -4004,11 +4004,11 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         }
     L1bc000:
         r[2].ud[0] = 1;
-        f[24] = word(call, call.sp() + 0x10);
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[24] = DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10);
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x50, saves);
     }
@@ -4656,7 +4656,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         default: break;
         }
         call.open(0x5d0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[20] = r[5];
         r[19] = r[7];
         r[3].ud[0] = sx((r[4].uw[0] + ((r[6].uw[0] << 3) - r[6].uw[0])) << 2);
@@ -4952,7 +4952,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             }
         }
     L1c0394:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x5d0, saves);
     }

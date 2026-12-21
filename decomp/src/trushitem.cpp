@@ -435,8 +435,8 @@ namespace dc::game
         default: break;
         }
         call.open(0xb0, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         f[21] = f[13];
         f[20] = f[14];
@@ -467,8 +467,8 @@ namespace dc::game
         if (call.callGuest(8, 0x121588, 0x1d417c)) // sceVu0ApplyMatrix
             return;
     L1d417c:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0xb0, saves);
     }
@@ -493,7 +493,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x110, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         f[20] = f[12];
         r[2].ud[0] = 0x280000;
@@ -539,7 +539,7 @@ namespace dc::game
         if (call.callGuest(8, 0x121588, 0x1d4248)) // sceVu0ApplyMatrix
             return;
     L1d4248:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x110, saves);
     }

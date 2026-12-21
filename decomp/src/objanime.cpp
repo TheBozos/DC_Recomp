@@ -110,7 +110,7 @@ namespace dc::game
         call.open(0x90, saves);
         word(call, call.sp() + 8) = f[22];
         word(call, call.sp() + 4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[3].ud[0] = sx(static_cast<uint32_t>(w.objAnimeStopped));
         if (r[3].ud[0] != 0)
@@ -560,7 +560,7 @@ namespace dc::game
     out:
         f[22] = word(call, call.sp() + 8);
         f[21] = word(call, call.sp() + 4);
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x90, saves);
     }
     DC_RESUMES(0x1661e0, 0x1662a0, 0x1662b8, 0x1662d8, 0x1662f8, 0x166320, 0x166344, 0x166370, 0x16637c, 0x1663a0,

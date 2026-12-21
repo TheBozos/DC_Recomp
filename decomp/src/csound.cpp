@@ -1749,10 +1749,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp() + 0x50) = r[4].uw[0];
-        word(call, call.sp() + 0x54) = r[5].uw[0];
-        word(call, call.sp() + 0x58) = r[6].uw[0];
-        word(call, call.sp() + 0x5c) = r[7].uw[0];
+        DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0x50) = r[4].uw[0];
+        DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0x54) = r[5].uw[0];
+        DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0x58) = r[6].uw[0];
+        DC_MEMBER(ArgSpills, r7, call.ram, call.sp() + 0x5c) = r[7].uw[0];
         if (call.callGuest(8, 0x121240, 0x143d98)) // sceSdRemoteInit
             return;
     L143d98:

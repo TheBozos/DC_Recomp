@@ -5,6 +5,7 @@
 // counters, the pause's state and the first-call bytes (function statics) left guest RAM for the native world
 // (world.h: titleWait..., seireiKing..., titlePause...).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -164,7 +165,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x70, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[20] = f[12];
         r[3].ud[0] = sx(world().opDancerScene);
         r[2].ud[0] = 0x11b0;
@@ -229,7 +230,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1dae590, 0x1dc6d70)) // CSeireiKing::Draw
             return;
     out:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x70, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dc6c70, 0x1dc6cac, 0x1dc6cc4, 0x1dc6cdc, 0x1dc6d54, 0x1dc6d70);

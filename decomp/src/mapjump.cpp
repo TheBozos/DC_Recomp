@@ -695,7 +695,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xc0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[4];
         r[20] = r[5];
         r[19] = r[6];
@@ -831,7 +831,7 @@ namespace dc::game
         }
         r[2] = {};
     L184e84:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0xc0, saves);
     }
@@ -1166,7 +1166,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[20] = f[12];
         r[17] = r[4];
         r[16] = {};
@@ -1192,7 +1192,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1854ec))
                 return;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x50, saves);
     }

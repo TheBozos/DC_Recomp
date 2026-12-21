@@ -48,7 +48,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x80, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[4];
         r[20] = r[5];
         r[19] = r[6];
@@ -151,7 +151,7 @@ namespace dc::game
         }
     L1d5b00:
         r[2] = r[16];
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x80, saves);
     }
     DC_RESUMES(0x1d5940, 0x1d59a0, 0x1d59c0, 0x1d59d4, 0x1d59ec, 0x1d5a28, 0x1d5aa0, 0x1d5984);
@@ -470,7 +470,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[4];
         r[17] = r[5];
         f[20] = f[12];
@@ -504,7 +504,7 @@ namespace dc::game
         DC_FIELD(CItemBombEffect, puffPhase[0], call.ram, r[18].uw[0]) = 2;
         r[3].ud[0] = 1;
         DC_FIELD(CItemBombEffect, puffPhase[1], call.ram, r[18].uw[0]) = r[3].uw[0];
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1d60a0, 0x1d60e4, 0x1d60d0);

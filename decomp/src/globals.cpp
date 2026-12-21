@@ -393,9 +393,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[21] = f[12];
         r[5].ud[0] = sx(call.sp() + 0x40);
         if (call.callGuest(8, 0x128e30, 0x14083c)) // CFrame::GetRotation
@@ -571,9 +571,9 @@ namespace dc::game
             word(call, r[17].uw[0]) = f[0];
         }
         f[0] = word(call, r[17].uw[0]);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x50, saves);
     }

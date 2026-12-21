@@ -3321,7 +3321,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[20] = f[12];
         r[2].ud[0] = 0x1de0000;
         r[2].ud[0] = 0x1ddbd10;
@@ -3520,7 +3520,7 @@ namespace dc::game
         if (call.callGuest(8, 0x139310, 0x1dd4274)) // CCharacter::Draw
             return;
     L1dd4274:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dd3fc0, 0x1dd3fec, 0x1dd4034, 0x1dd407c, 0x1dd40c4, 0x1dd410c, 0x1dd4154, 0x1dd419c,
@@ -3704,7 +3704,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[3].ud[0] = sx(DC_FIELD(CSprite, started, call.ram, r[4].uw[0]));
         if (r[3].ud[0] == 0)
@@ -3893,7 +3893,7 @@ namespace dc::game
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
         DC_FIELD(CSprite, trailY0, call.ram, r[16].uw[0]) = f[0];
     L1dd4744:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x40, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dd44c0, 0x1dd44f8, 0x1dd464c, 0x1dd4660, 0x1dd4670, 0x1dd467c, 0x1dd46c8, 0x1dd46d4,
@@ -3947,7 +3947,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x100, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[19] = r[4];
         f[1] = DC_FIELD(CSprite, trailX0, call.ram, r[4].uw[0]);
         r[3].ud[0] = 0x442f0000;
@@ -4297,7 +4297,7 @@ namespace dc::game
                 return;
         }
     L1dd4c80:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x100, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dd4760, 0x1dd47f8, 0x1dd4810, 0x1dd481c, 0x1dd4838, 0x1dd4858, 0x1dd4864, 0x1dd488c,
@@ -4762,7 +4762,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[19] = r[4];
         r[18] = r[5];
         r[17] = r[6];
@@ -4803,7 +4803,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1455f0, 0x1dd52f0)) // CSound::SE_Play
             return;
     L1dd52f0:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x60, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dd5240, 0x1dd5278, 0x1dd5288, 0x1dd52ac, 0x1dd52f0);

@@ -243,7 +243,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xd0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[21] = r[5];
         r[20] = r[6];
@@ -345,7 +345,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x2389d0))
                 return;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xd0, saves);
     }
     DC_RESUMES(0x238880, 0x238900, 0x23891c, 0x238940, 0x238964, 0x238a34, 0x2389d0);
@@ -1551,8 +1551,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x190, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[4] = {};
         if (call.callGuest(8, 0x15bc10, 0x239bcc)) // setbilinear
             return;
@@ -2368,8 +2368,8 @@ namespace dc::game
                 return;
         }
     L23a814:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x190, saves);
     }
     DC_RESUMES(0x239ba0, 0x239bcc, 0x239be8, 0x239c00, 0x239c08, 0x239c20, 0x239c60, 0x239c7c, 0x239c98, 0x239cb0,

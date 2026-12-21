@@ -2783,8 +2783,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x1b0, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
         r[21] = r[6];
         r[20] = r[7];
@@ -2997,8 +2997,8 @@ namespace dc::game
                 return;
         }
     L217364:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x1b0, saves);
     }
@@ -3029,7 +3029,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x1e0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
         r[21] = r[5];
         f[20] = f[13];
@@ -3211,7 +3211,7 @@ namespace dc::game
                 return;
         }
     L2176d0:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x1e0, saves);
     }
@@ -3236,8 +3236,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[20] = r[4];
         r[19] = r[5];
         r[18] = r[6];
@@ -3289,8 +3289,8 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf90, 0x216e98)) // DrawMenu2DSprite
             return;
     L216e98:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x90, saves);
     }

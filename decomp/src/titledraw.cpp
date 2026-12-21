@@ -60,7 +60,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xc0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[1].ud[0] = 0x1df0000;
         f[1] = opChara(call.ram, 2).motionFrame;
         r[3].ud[0] = 0x42200000;
@@ -176,7 +176,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12dc20, 0x1dcd440)) // MGSetPLight
             return;
     out:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xc0, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dcd1d0, 0x1dcd220, 0x1dcd23c, 0x1dcd268, 0x1dcd288, 0x1dcd2f4, 0x1dcd300, 0x1dcd30c,

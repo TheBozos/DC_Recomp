@@ -207,8 +207,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x2a0, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[2].ud[0] = sx(0xffffffff);
         world().oldGameMode = r[2].uw[0];
         world().editNowTime = 0;
@@ -1629,8 +1629,8 @@ namespace dc::game
             return;
     L17978c:
         r[2] = {};
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x2a0, saves);
     }
     DC_RESUMES(0x178380, 0x1783b8, 0x1783c4, 0x1783d0, 0x1783dc, 0x1783ec, 0x1783fc, 0x178430, 0x178468, 0x178488,
@@ -2427,10 +2427,10 @@ namespace dc::game
         r[5].ud[0] = sx(call.sp() + 0xc20);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[5].uw[0], &r[2]);
-        word(call, call.sp() + 0xc20) = DC_MEMBER(MapPartsInfo, pos[0], call.ram, r[18].uw[0] + 0x24c);
-        word(call, call.sp() + 0xc24) = DC_MEMBER(MapPartsInfo, pos[1], call.ram, r[18].uw[0] + 0x250);
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc20) = DC_MEMBER(MapPartsInfo, pos[0], call.ram, r[18].uw[0] + 0x24c);
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc24) = DC_MEMBER(MapPartsInfo, pos[1], call.ram, r[18].uw[0] + 0x250);
         f[0] = DC_MEMBER(MapPartsInfo, pos[2], call.ram, r[18].uw[0] + 0x254);
-        word(call, call.sp() + 0xc28) = f[0];
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc28) = f[0];
         r[4] = r[19];
         r[25].ud[0] = sx(word(call, DC_MEMBER(CMapParts, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x14));
         if (call.callGuest(8, r[25].uw[0], 0x18201c))
@@ -4526,7 +4526,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         f[20] = f[12];
         r[16] = r[5];
@@ -4737,7 +4737,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[17].uw[0] + (((r[2].uw[0] << 3) + r[2].uw[0]) << 4));
             DC_ELEMENT(VillagerInfo, name, call.ram, r[3].uw[0]) = static_cast<uint8_t>(0); // villager i's name cleared when chosen[i] is empty (-1)
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1857e0, 0x18580c, 0x185818, 0x185824, 0x18585c, 0x185930, 0x1858d0, 0x185a1c, 0x185a84, 0x1859b0);

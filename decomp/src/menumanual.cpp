@@ -1360,7 +1360,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[1].ud[0] = 0x1db0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
         r[3].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
@@ -1567,7 +1567,7 @@ namespace dc::game
             }
         }
     L234fb0:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x90, saves);
     }

@@ -634,13 +634,13 @@ namespace dc::game
         default: break;
         }
         call.open(0x710, saves);
-        word(call, call.sp() + 0x18) = f[26];
-        word(call, call.sp() + 0x14) = f[25];
-        word(call, call.sp() + 0x10) = f[24];
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f26, call.ram, call.sp() + 0x18) = f[26];
+        DC_MEMBER(FloatSaves, f25, call.ram, call.sp() + 0x14) = f[25];
+        DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10) = f[24];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[2].ud[0] = sx(world().dunEventMode);
         if (r[2].ud[0] != 0)
         {
@@ -5057,10 +5057,10 @@ namespace dc::game
                             return;
                     L1db47c0:
                         f[20] = f[0];
-                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x530) = bozo::fsub(call.ctx, word(call, call.sp() + 0x540), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
+                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x530) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x540), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
                         r[18].ud[0] = sx(call.sp() + 0x534);
-                        DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fsub(call.ctx, word(call, call.sp() + 0x544), word(call, r[17].uw[0]));
-                        f[1] = word(call, call.sp() + 0x548);
+                        DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x544), word(call, r[17].uw[0]));
+                        f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x548);
                         r[19].ud[0] = sx(call.sp() + 0x538);
                         DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = bozo::fsub(call.ctx, f[1], word(call, r[16].uw[0]));
                         DC_MEMBER(FVector, w, call.ram, call.sp() + 0x53c) = 0x3f800000;
@@ -8206,13 +8206,13 @@ namespace dc::game
         if (call.callGuest(8, 0x1db7450, 0x1db73fc)) // motionDrive
             return;
     L1db73fc:
-        f[26] = word(call, call.sp() + 0x18);
-        f[25] = word(call, call.sp() + 0x14);
-        f[24] = word(call, call.sp() + 0x10);
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[26] = DC_MEMBER(FloatSaves, f26, call.ram, call.sp() + 0x18);
+        f[25] = DC_MEMBER(FloatSaves, f25, call.ram, call.sp() + 0x14);
+        f[24] = DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10);
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x710, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1db08a0, 0x1db0930, 0x1db0960, 0x1db0974, 0x1db0980, 0x1db09a4, 0x1db09bc, 0x1db09d0,

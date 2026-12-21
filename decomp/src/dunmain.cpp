@@ -2488,7 +2488,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x6a0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[1].ud[0] = 0x1d40000;
         edEventInfo(call.ram).playerTexAnime = 0;
         r[4].ud[0] = sx(world().dunCamera);
@@ -5139,7 +5139,7 @@ namespace dc::game
             }
         }
     L1db0878:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x6a0, saves);
     }
     DC_OVERLAY_RESUMES(dun, 0x1dae2a0, 0x1dae2d0, 0x1dae2e0, 0x1dae2ec, 0x1dae300, 0x1dae310, 0x1dae31c, 0x1dae334,

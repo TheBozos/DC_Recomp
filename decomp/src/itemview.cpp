@@ -304,7 +304,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[3].ud[0] = sx(world().itemViewLoaded);
         if (r[3].ud[0] == 0)
             goto out;
@@ -453,7 +453,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12ed80, 0x22b198)) // MGDraw
             return;
     out:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x20, saves);
     }
     DC_RESUMES(0x22af40, 0x22af80, 0x22af94, 0x22afdc, 0x22b058, 0x22b078, 0x22b08c, 0x22b0ec, 0x22b100, 0x22b164,
@@ -1030,7 +1030,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[20] = f[12];
         if (call.callGuest(8, 0x1110b0, 0x22abdc)) // fptosi
             return;
@@ -1051,7 +1051,7 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         }
         r[2] = r[16];
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x30, saves);
     }

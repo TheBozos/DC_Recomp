@@ -1182,9 +1182,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x121830, 0x1282f8)) // sceVu0CopyVector
                     return;
             L1282f8:
-                word(call, call.sp() + 0xa8) = 0;
-                word(call, call.sp() + 0xa4) = 0;
-                word(call, call.sp() + 0xa0) = 0;
+                DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xa8) = 0;
+                DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xa4) = 0;
+                DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xa0) = 0;
             }
             r[2].ud[0] = sx(DC_FIELD(CFrame, rotType, call.ram, r[17].uw[0])) & 0x1;
             if (r[2].ud[0] != 0)
@@ -1820,10 +1820,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x2f0, saves);
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[4];
         r[17] = r[5];
         r[16] = r[6];
@@ -1893,9 +1893,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x121648, 0x129538)) // sceVu0Normalize
                         return;
                 L129538:
-                    word(call, call.sp() + 0xa0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
+                    DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0xa0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
                     f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) ^ 0x80000000;
-                    word(call, call.sp() + 0xa8) = f[0];
+                    DC_MEMBER(FMatrix, m02, call.ram, call.sp() + 0xa8) = f[0];
                 }
             }
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFrameVu1, frame.attr.billboard, call.ram, r[18].uw[0])));
@@ -1951,9 +1951,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x121648, 0x129604)) // sceVu0Normalize
                         return;
                 L129604:
-                    word(call, call.sp() + 0xa0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
+                    DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0xa0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
                     f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) ^ 0x80000000;
-                    word(call, call.sp() + 0xa8) = f[0];
+                    DC_MEMBER(FMatrix, m02, call.ram, call.sp() + 0xa8) = f[0];
                     r[3].ud[0] = sx(call.sp() + 0xa0);
                     r[2].ud[0] = sx(call.sp() + 0x120);
                     lq(call.ram, r[2].uw[0], &vf[5]);
@@ -2004,10 +2004,10 @@ namespace dc::game
             if (call.callGuest(8, 0x1217e8, 0x1296cc)) // sceVu0ScaleVector
                 return;
         L1296cc:
-            word(call, call.sp() + 0xd0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x1c0);
-            word(call, call.sp() + 0xd4) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1c4);
+            DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0xd0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x1c0);
+            DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0xd4) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x1c4);
             f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x1c8);
-            word(call, call.sp() + 0xd8) = f[0];
+            DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0xd8) = f[0];
             r[2].ud[0] = sx(call.sp() + 0xa0);
             lq(call.ram, r[2].uw[0], &r[6]);
             lq(call.ram, (r[2].uw[0] + 0x10), &r[7]);
@@ -2673,10 +2673,10 @@ namespace dc::game
         }
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0] - r[23].uw[0]) >> 2));
     L12a0d0:
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x2f0, saves);
     }
     DC_RESUMES(0x129400, 0x12949c, 0x1294ac, 0x1294b8, 0x1294c8, 0x1294d8, 0x12950c, 0x129520, 0x129538, 0x129574,
@@ -2702,9 +2702,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[19] = r[4];
         r[18] = r[7];
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = DC_FIELD(FMatrix, m00, call.ram, r[5].uw[0]);
@@ -2787,9 +2787,9 @@ namespace dc::game
         DC_FIELD(FMatrix, m23, call.ram, r[19].uw[0]) = 0;
         f[0] = bozo::fmul(call.ctx, f[4], f[3] ^ 0x80000000);
         DC_FIELD(FMatrix, m33, call.ram, r[19].uw[0]) = f[0];
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x90, saves);
     }
     DC_RESUMES(0x128f00, 0x128f60, 0x128f70, 0x128f80, 0x128fe8, 0x129020);
@@ -3281,8 +3281,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x230, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
         r[21] = r[5];
         r[20] = r[6];
@@ -3848,8 +3848,8 @@ namespace dc::game
         r[21].ud[0] = sx(r[21].uw[0] + 0x4);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0] - word(call, call.sp() + 0xb8)) >> 2));
     L135928:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x230, saves);
     }
     DC_RESUMES(0x135000, 0x135080, 0x135090, 0x1350c4, 0x1350e0, 0x135444, 0x135458, 0x13546c, 0x135484, 0x135498,

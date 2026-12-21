@@ -2644,7 +2644,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbc540;
@@ -2724,7 +2724,7 @@ namespace dc::game
                 return;
         }
     L17f3d0:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x17f2c0, 0x17f2e4, 0x17f2f8, 0x17f308, 0x17f320, 0x17f348, 0x17f360, 0x17f38c, 0x17f3a4, 0x17f3b8,
@@ -3015,7 +3015,7 @@ namespace dc::game
                         return;
                 L17f7d4:
                     r[2].ud[0] = 0x3f800000;
-                    word(call, call.sp() + 0x9c) = r[2].uw[0];
+                    DC_MEMBER(FMatrix, m33, call.ram, call.sp() + 0x9c) = r[2].uw[0];
                     r[4].ud[0] = sx(call.sp() + 0xa0);
                     r[5].ud[0] = sx(call.sp() + 0x60);
                     if (call.callGuest(8, 0x1216c8, 0x17f7ec)) // sceVu0InversMatrix
@@ -3434,7 +3434,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x3f0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         world().gotoReturnMenu = 0;
         r[4].ud[0] = 0x800;
         r[5].ud[0] = 4;
@@ -5867,7 +5867,7 @@ namespace dc::game
             r[2] = {};
         }
     L17b7a8:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x3f0, saves);
     }
@@ -7053,7 +7053,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x110, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[4];
         r[2].ud[0] = sx(gpWord(call, -0x7890));
         r[4].ud[0] = sx(call.sp() + 0xb0);
@@ -7262,7 +7262,7 @@ namespace dc::game
             return;
     L180084:
         r[2] = r[18];
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x110, saves);
     }

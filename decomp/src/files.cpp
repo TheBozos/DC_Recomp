@@ -250,7 +250,7 @@ namespace dc::game
         call.open(0x1b0, saves);
         {
             r[23] = r[4];
-            word(call, call.sp() + 0xac) = r[5].uw[0];
+            DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xac) = r[5].uw[0];
             r[21] = r[6];
             r[16] = r[21];
             r[17].ud[0] = sx((r[6].uw[0] + r[5].uw[0]) - 1);
@@ -371,7 +371,7 @@ namespace dc::game
             r[18].ud[0] = sx(r[18].uw[0] + 1);
         }
         r[3].ud[0] = sx(r[17].uw[0] - r[16].uw[0]);
-        r[5].ud[0] = sx(word(call, call.sp() + 0xac) - r[3].uw[0]);
+        r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xac) - r[3].uw[0]);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x2990d0); // the bytes used
         if (call.callGuest(8, kPrintf, 0x13f1d0))

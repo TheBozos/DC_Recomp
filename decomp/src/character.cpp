@@ -287,9 +287,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         DC_FIELD(CCharacter, motionState, call.ram, r[4].uw[0]) = 0;
         r[3].ud[0] = sx(DC_FIELD(CCharacter, motionNo, call.ram, r[4].uw[0]));
@@ -764,9 +764,9 @@ namespace dc::game
                 }
             }
         }
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x60, saves);
     }
     DC_RESUMES(0x138530, 0x138584, 0x138664, 0x1387e4, 0x138894, 0x1389a4, 0x138a10, 0x138ae0, 0x138a64, 0x138c14,
@@ -786,7 +786,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[9].ud[0] = sx(DC_FIELD(CCharacter, motionNo, call.ram, r[4].uw[0]));
         if (sd(r[9].ud[0]) >= 0)
         {
@@ -893,7 +893,7 @@ namespace dc::game
             }
         }
     L138e2c:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x40, saves);
     }
     DC_RESUMES(0x138c90, 0x138cc4, 0x138e20);
@@ -1320,7 +1320,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x1d0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
         r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[4].uw[0]));
         if (r[4].ud[0] != 0)
@@ -1579,7 +1579,7 @@ namespace dc::game
         if (call.callGuest(8, 0x12dc20, 0x1396c8)) // MGSetPLight
             return;
     L1396c8:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x1d0, saves);
     }
     DC_RESUMES(0x139310, 0x13935c, 0x139374, 0x13938c, 0x1393c0, 0x1393d0, 0x1393e0, 0x1393f0, 0x139400, 0x139490,
@@ -1601,7 +1601,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         f[20] = f[13];
         r[16] = r[5];
@@ -1672,7 +1672,7 @@ namespace dc::game
         }
     L1381e4:
         r[2].ud[0] = 1;
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x50, saves);
     }
     DC_RESUMES(0x1380e0, 0x13814c, 0x138110, 0x1381bc, 0x13817c);
@@ -1691,9 +1691,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         f[22] = f[12];
         f[21] = f[13];
@@ -1721,9 +1721,9 @@ namespace dc::game
                 return;
         }
     L1391c0:
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x139150, 0x139180, 0x1391a0, 0x1391c0);
@@ -1742,9 +1742,9 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         f[22] = f[12];
         f[21] = f[13];
@@ -1772,9 +1772,9 @@ namespace dc::game
                 return;
         }
     L1392c0:
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }
     DC_RESUMES(0x139250, 0x139280, 0x1392a0, 0x1392c0);
@@ -2252,17 +2252,17 @@ namespace dc::game
         default: break;
         }
         call.open(0x110, saves);
-        word(call, call.sp() + 0x28) = f[30];
-        word(call, call.sp() + 0x24) = f[29];
-        word(call, call.sp() + 0x20) = f[28];
-        word(call, call.sp() + 0x1c) = f[27];
-        word(call, call.sp() + 0x18) = f[26];
-        word(call, call.sp() + 0x14) = f[25];
-        word(call, call.sp() + 0x10) = f[24];
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f30, call.ram, call.sp() + 0x28) = f[30];
+        DC_MEMBER(FloatSaves, f29, call.ram, call.sp() + 0x24) = f[29];
+        DC_MEMBER(FloatSaves, f28, call.ram, call.sp() + 0x20) = f[28];
+        DC_MEMBER(FloatSaves, f27, call.ram, call.sp() + 0x1c) = f[27];
+        DC_MEMBER(FloatSaves, f26, call.ram, call.sp() + 0x18) = f[26];
+        DC_MEMBER(FloatSaves, f25, call.ram, call.sp() + 0x14) = f[25];
+        DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10) = f[24];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
         r[21] = r[5];
         r[20] = r[6];
@@ -2943,17 +2943,17 @@ namespace dc::game
             }
             r[2] = r[16];
         }
-        f[30] = word(call, call.sp() + 0x28);
-        f[29] = word(call, call.sp() + 0x24);
-        f[28] = word(call, call.sp() + 0x20);
-        f[27] = word(call, call.sp() + 0x1c);
-        f[26] = word(call, call.sp() + 0x18);
-        f[25] = word(call, call.sp() + 0x14);
-        f[24] = word(call, call.sp() + 0x10);
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[30] = DC_MEMBER(FloatSaves, f30, call.ram, call.sp() + 0x28);
+        f[29] = DC_MEMBER(FloatSaves, f29, call.ram, call.sp() + 0x24);
+        f[28] = DC_MEMBER(FloatSaves, f28, call.ram, call.sp() + 0x20);
+        f[27] = DC_MEMBER(FloatSaves, f27, call.ram, call.sp() + 0x1c);
+        f[26] = DC_MEMBER(FloatSaves, f26, call.ram, call.sp() + 0x18);
+        f[25] = DC_MEMBER(FloatSaves, f25, call.ram, call.sp() + 0x14);
+        f[24] = DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10);
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x110, saves);
     }
     DC_RESUMES(0x137440, 0x1374d4, 0x1376d4, 0x137750, 0x13778c, 0x1377c8, 0x13780c, 0x13784c, 0x137890, 0x1378e4,
@@ -2987,12 +2987,12 @@ namespace dc::game
         default: break;
         }
         call.open(0x60, saves);
-        word(call, call.sp() + 0x14) = f[25];
-        word(call, call.sp() + 0x10) = f[24];
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f25, call.ram, call.sp() + 0x14) = f[25];
+        DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10) = f[24];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[16] = r[5];
         f[25] = f[12];
@@ -3041,12 +3041,12 @@ namespace dc::game
             }
             r[2] = {};
         }
-        f[25] = word(call, call.sp() + 0x14);
-        f[24] = word(call, call.sp() + 0x10);
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[25] = DC_MEMBER(FloatSaves, f25, call.ram, call.sp() + 0x14);
+        f[24] = DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10);
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x60, saves);
     }
     DC_RESUMES(0x137ee0, 0x137f70, 0x137f38);
@@ -3602,7 +3602,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[5];
         f[20] = f[12];
         if (call.callGuest(8, 0x154d00, 0x155064)) // CActionSeq::NextMoveSeq
@@ -3621,7 +3621,7 @@ namespace dc::game
             DC_FIELD(ActSeq, params[3], call.ram, r[16].uw[0]) = f[20];
             DC_FIELD(ActSeq, frames, call.ram, r[16].uw[0]) = 0;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x40, saves);
     }
     DC_RESUMES(0x155040, 0x155064, 0x155088);
@@ -3638,8 +3638,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[21] = f[12];
         f[20] = f[13];
         if (call.callGuest(8, 0x154d00, 0x1550d0)) // CActionSeq::NextMoveSeq
@@ -3655,8 +3655,8 @@ namespace dc::game
             DC_FIELD(ActSeq, params[3], call.ram, r[2].uw[0]) = f[20];
             DC_FIELD(ActSeq, frames, call.ram, r[2].uw[0]) = 0;
         }
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1550b0, 0x1550d0);
@@ -3673,7 +3673,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[20] = f[12];
         if (call.callGuest(8, 0x154d00, 0x155128)) // CActionSeq::NextMoveSeq
             return;
@@ -3685,7 +3685,7 @@ namespace dc::game
             DC_FIELD(ActSeq, params[3], call.ram, r[2].uw[0]) = f[20];
             DC_FIELD(ActSeq, frames, call.ram, r[2].uw[0]) = 0;
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x20, saves);
     }
     DC_RESUMES(0x155110, 0x155128);
@@ -3857,7 +3857,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x50, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[5];
         r[17] = r[6];
         f[20] = f[12];
@@ -3875,7 +3875,7 @@ namespace dc::game
             r[3].ud[0] = r[16].ud[0] & 0x4;
             DC_FIELD(ActSeq, params[3], call.ram, r[2].uw[0]) = r[3].uw[0];
         }
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x50, saves);
     }
     DC_RESUMES(0x155300, 0x155330);
@@ -4148,7 +4148,7 @@ namespace dc::game
         default: break;
         }
         call.open(0x40, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[5];
         f[20] = f[12];
         if (call.callGuest(8, 0x156470, 0x1563c4)) // CNPCharacter::GetNextSeq
@@ -4166,7 +4166,7 @@ namespace dc::game
         DC_FIELD(NpcSeq, speed2, call.ram, r[16].uw[0]) = f[20];
         DC_FIELD(NpcSeq, speed3, call.ram, r[16].uw[0]) = f[20];
         r[2].ud[0] = 1;
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x40, saves);
     }
     DC_RESUMES(0x1563a0, 0x1563c4, 0x1563e0);
@@ -4263,7 +4263,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xc0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[4];
         r[17] = r[5];
         r[16] = r[6];
@@ -4448,7 +4448,7 @@ namespace dc::game
     L1569b0:
         r[2].ud[0] = 2;
     L1569b4:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x156710, 0x156748, 0x156780, 0x156790, 0x156828, 0x156870, 0x156898, 0x1568b0, 0x1568cc, 0x1568e0,
@@ -4539,8 +4539,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        dword(call, call.sp()) = 0;
-        dword(call, call.sp() + 0x8) = 0;
+        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = 0;
+        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = 0;
         r[10] = {};
         r[11] = {};
         if (call.callGuest(8, 0x139d10, 0x139840)) // ReadInfo
@@ -4564,8 +4564,8 @@ namespace dc::game
         call.open(0x20, saves);
         r[2] = r[8];
         r[11] = r[9];
-        dword(call, call.sp()) = r[10].ud[0];
-        dword(call, call.sp() + 0x8) = 0;
+        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[10].ud[0];
+        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = 0;
         r[8] = r[7];
         r[9] = r[7];
         r[10] = r[2];
@@ -4590,8 +4590,8 @@ namespace dc::game
         call.open(0x20, saves);
         r[3] = r[8];
         r[2] = r[9];
-        dword(call, call.sp()) = r[11].ud[0];
-        dword(call, call.sp() + 0x8) = r[10].ud[0];
+        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[11].ud[0];
+        DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = r[10].ud[0];
         r[8] = r[7];
         r[9] = r[7];
         r[10] = r[3];
@@ -4678,7 +4678,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xa0, saves);
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[18] = r[4];
         r[3].ud[0] = sx(DC_FIELD(CActionSeq, moveHead, call.ram, r[4].uw[0]));
         if (r[3].ud[0] != 0)
@@ -5471,7 +5471,7 @@ namespace dc::game
                 return;
         }
     L155f84:
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xa0, saves);
     }
     DC_RESUMES(0x1554a0, 0x155590, 0x1555cc, 0x1555f0, 0x15560c, 0x15561c, 0x155628, 0x155648, 0x155658, 0x155664,

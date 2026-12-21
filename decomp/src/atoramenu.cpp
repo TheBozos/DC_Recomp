@@ -1183,10 +1183,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x1c0, saves);
-        word(call, call.sp() + 0xc) = f[23];
-        word(call, call.sp() + 0x8) = f[22];
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         if (call.callGuest(8, 0x21a960, 0x21aec8))
             return;
@@ -2142,10 +2142,10 @@ namespace dc::game
             }
         }
     L21be28:
-        f[23] = word(call, call.sp() + 0xc);
-        f[22] = word(call, call.sp() + 0x8);
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x1c0, saves);
     }
     DC_RESUMES(0x21ae80, 0x21aec8, 0x21af50, 0x21af70, 0x21af80, 0x21af90, 0x21afec, 0x21b03c, 0x21b060, 0x21b06c,
@@ -3657,7 +3657,7 @@ namespace dc::game
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = 0;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[3].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-            dword(call, call.sp()) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
             r[4].ud[0] = 0;
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = sx(call.sp() + 0x90);
@@ -3680,7 +3680,7 @@ namespace dc::game
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[4].uw[0];
             r[2].ud[0] = 0x3c;
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-            dword(call, call.sp()) = r[3].ud[0];
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
             r[4].ud[0] = 0;
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = sx(call.sp() + 0xb0);
@@ -3705,7 +3705,7 @@ namespace dc::game
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[3].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = 0x3b;
             r[2].ud[0] = 1;
-            dword(call, call.sp()) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
             r[4].ud[0] = 0;
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = sx(call.sp() + 0xd0);
@@ -3729,7 +3729,7 @@ namespace dc::game
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[3].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = 0x59;
             r[2].ud[0] = 1;
-            dword(call, call.sp()) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
             r[4].ud[0] = 0;
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = sx(call.sp() + 0xf0);
@@ -3755,7 +3755,7 @@ namespace dc::game
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = r[4].uw[0];
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = r[3].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[2].uw[0];
-            dword(call, call.sp()) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
             r[4].ud[0] = 0;
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = sx(call.sp() + 0x110);
@@ -3777,7 +3777,7 @@ namespace dc::game
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[3].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = 0x51;
             r[2].ud[0] = 1;
-            dword(call, call.sp()) = r[2].ud[0];
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[2].ud[0];
             r[4].ud[0] = 0;
             r[5].ud[0] = sx(call.sp() + 0x40);
             r[6].ud[0] = sx(call.sp() + 0x130);

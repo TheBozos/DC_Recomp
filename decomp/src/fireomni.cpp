@@ -127,8 +127,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x1312d0, 0x1618fc)) // CTextureManager::GetTexture
                     return;
             L1618fc:
-                dword(call, call.sp()) = sx(call.sp() + 0x70);
-                dword(call, call.sp() + 0x8) = sx(call.sp() + 0x80);
+                DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = sx(call.sp() + 0x70);
+                DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = sx(call.sp() + 0x80);
                 r[3].ud[0] = half(call, call.sp() + 0xd0);
                 r[5].ud[0] = r[3].ud[0] & 0x3fff;
                 r[6].ud[0] = static_cast<uint64_t>(sd(((dword(call, call.sp() + 0xd0) << 44) >> 58) << 32) >> 32);
@@ -200,8 +200,8 @@ namespace dc::game
             if (call.callGuest(8, 0x1312d0, 0x161a28)) // CTextureManager::GetTexture
                 return;
         L161a28:
-            dword(call, call.sp()) = sx(call.sp() + 0xb0);
-            dword(call, call.sp() + 0x8) = sx(call.sp() + 0xc0);
+            DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = sx(call.sp() + 0xb0);
+            DC_MEMBER(StackArgs, arg10, call.ram, call.sp() + 0x8) = sx(call.sp() + 0xc0);
             r[3].ud[0] = half(call, call.sp() + 0xd8);
             r[5].ud[0] = r[3].ud[0] & 0x3fff;
             r[6].ud[0] = static_cast<uint64_t>(sd(((dword(call, call.sp() + 0xd8) << 44) >> 58) << 32) >> 32);
@@ -425,8 +425,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x170, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[4];
         r[17] = r[7];
         f[20] = f[12];
@@ -862,8 +862,8 @@ namespace dc::game
         if (call.callGuest(8, 0x120e90, 0x16224c)) // sceVif1PkCloseDirectCode
             return;
     L16224c:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x170, saves);
     }
     DC_RESUMES(0x161ac0, 0x161b34, 0x161b60, 0x161b74, 0x161b84, 0x161b98, 0x161ba8, 0x161bbc, 0x161be4, 0x161bf4,
@@ -1120,7 +1120,7 @@ namespace dc::game
         r[20] = r[8];
         r[19] = r[9];
         r[18] = r[10];
-        word(call, call.sp() + 0xa4) = r[11].uw[0];
+        DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4) = r[11].uw[0];
         r[17].ud[0] = sx(word(call, call.sp() + 0xd0));
         r[16].ud[0] = sx(word(call, call.sp() + 0xd8));
         r[2].ud[0] = 0x3f800000;
@@ -1381,7 +1381,7 @@ namespace dc::game
     L162ad4:
         r[4] = r[21];
         r[5].ud[0] = 6;
-        r[2].ud[0] = sx(word(call, call.sp() + 0xa4));
+        r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4));
         r[6].ud[0] = dword(call, r[2].uw[0] + 0x28);
         if (call.callGuest(8, 0x121028, 0x162aec)) // sceVif1PkAddGsAD
             return;

@@ -654,8 +654,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[21] = f[12];
         r[20] = r[4];
         r[2].ud[0] = 0x270000;
@@ -979,8 +979,8 @@ namespace dc::game
             r[2] = {};
         }
     L1b62d4:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x90, saves);
     }
     DC_RESUMES(0x1b5d90, 0x1b5e28, 0x1b5f38, 0x1b5f50, 0x1b5f98, 0x1b5fcc, 0x1b600c, 0x1b6050, 0x1b605c, 0x1b60b0,

@@ -1141,8 +1141,8 @@ namespace dc::game
         default: break;
         }
         call.open(0xf0, saves);
-        word(call, call.sp() + 0x14) = f[21];
-        word(call, call.sp() + 0x10) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10) = f[20];
         r[17] = r[4];
         DC_FIELD(CRunScript, pc, call.ram, r[4].uw[0]) = r[5].uw[0];
     L23e0a0:
@@ -2681,8 +2681,8 @@ namespace dc::game
             return;
         goto L23e0a0;
     L23f568:
-        f[21] = word(call, call.sp() + 0x14);
-        f[20] = word(call, call.sp() + 0x10);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x14);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp() + 0x10);
         call.close(0xf0, saves);
     }
     DC_RESUMES(0x23e080, 0x23f554, 0x23e0d0, 0x23e32c, 0x23e560, 0x23e5d8, 0x23e510, 0x23e9e8, 0x23eb28, 0x23ec68,

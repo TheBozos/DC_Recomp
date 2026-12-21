@@ -8533,8 +8533,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[16] = r[4];
         f[21] = f[12];
         f[20] = f[13];
@@ -8550,8 +8550,8 @@ namespace dc::game
     L1e6974:
         DC_FIELD(ShopIconMove, x, call.ram, r[16].uw[0]) = f[21];
         DC_FIELD(ShopIconMove, y, call.ram, r[16].uw[0]) = f[20];
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x30, saves);
     }
@@ -8804,7 +8804,7 @@ namespace dc::game
         r[19] = r[7];
         r[23] = r[9];
         r[30] = r[10];
-        word(call, call.sp() + 0xac) = r[11].uw[0];
+        DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xac) = r[11].uw[0];
         r[16] = r[19];
         r[17] = r[8];
         r[18] = {};
@@ -8819,7 +8819,7 @@ namespace dc::game
             r[6] = r[17];
             r[7] = r[23];
             r[8] = r[30];
-            r[9].ud[0] = sx(word(call, call.sp() + 0xac));
+            r[9].ud[0] = sx(DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xac));
             if (call.callGuest(8, 0x22d5a0, 0x1e72ac)) // DrawIconParts
                 return;
         L1e72ac:
@@ -8870,8 +8870,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x80, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[21] = r[9];
         r[20] = r[10];
         r[17].ud[0] = sx((r[9].uw[0] << 5) + 0x40);
@@ -9025,8 +9025,8 @@ namespace dc::game
         {
             world().cursorVibeCnt = 0;
         }
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
     out:
         call.close(0x80, saves);
     }

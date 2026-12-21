@@ -1140,8 +1140,8 @@ namespace dc::game
         default: break;
         }
         call.open(0xc0, saves);
-        word(call, call.sp() + 0x4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[20] = r[4];
         r[19] = r[5];
         r[18] = r[6];
@@ -1859,8 +1859,8 @@ namespace dc::game
     L14881c:
         r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, r[18].uw[0]));
     L148824:
-        f[21] = word(call, call.sp() + 0x4);
-        f[20] = word(call, call.sp());
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xc0, saves);
     }
     DC_RESUMES(0x147d20, 0x147d6c, 0x147ef0, 0x148058, 0x148074, 0x1480b4, 0x1480c4, 0x148108, 0x14812c, 0x148188,

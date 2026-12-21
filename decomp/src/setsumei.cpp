@@ -5,6 +5,7 @@
 // page 6 adds one sprite. Its 22 statics and their first-call bytes left guest RAM for the native world (world.h:
 // setsumei...); this is their only reader and writer.
 #include "dc/decomp/routine.h"
+#include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
 
 #include "bozo/recomp.h"
@@ -258,7 +259,7 @@ namespace dc::game
 
         call.open(0x320, saves);
         word(call, call.sp() + 4) = f[21];
-        word(call, call.sp()) = f[20];
+        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         first(call, w.setsumeiBlinkAStarted, w.setsumeiBlinkA, 0);
         first(call, w.setsumeiBlinkAStepStarted, w.setsumeiBlinkAStep, 0);
         blink(call, w.setsumeiBlinkA, w.setsumeiBlinkAStep, 2);
@@ -709,7 +710,7 @@ namespace dc::game
         }
     out:
         f[21] = word(call, call.sp() + 4);
-        f[20] = word(call, call.sp());
+        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x320, saves);
     }
     DC_OVERLAY_RESUMES(title, 0x1dc6e70, 0x1dc7130, 0x1dc7150, 0x1dc716c, 0x1dc71ac, 0x1dc71cc, 0x1dc71e8, 0x1dc7224,

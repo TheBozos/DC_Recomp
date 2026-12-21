@@ -1388,6 +1388,14 @@ RETURNS = {
     'GetGrdNPCData__9CSaveDataFii': 'SaveGrdNpc',  # a villager's saved data
     'GetElemData__9CSaveDataFi': 'SaveElemData',  # elems[element]
     'GetFishingRank__9CSaveDataFi': 'SaveFishRank',  # fishRanks[fish]
+    'GetFishingRankData__Fi': 'SaveFishRank',  # GetFishingRank's, through the save data
+    'GetVelocity__7CObjectFv': 'FVector',  # the object's velocity
+    'GetAcceleration__7CObjectFv': 'FVector',  # the object's acceleration
+    'GetGravity__7CObjectFv': 'FVector',  # the object's gravity
+    'GetMoment__7CObjectFv': 'FVector',  # the object's moment
+    'GetRotation__7CObjectFv': 'FVector',  # the object's rotation
+    'GetRotVelocity__7CObjectFv': 'FVector',  # the object's rotation velocity
+    'GetRotAcceleration__7CObjectFv': 'FVector',  # the object's rotation acceleration
     'GetStockItem__9CSaveDataFv': 'CStockItem',  # stock (+ 0xE0A8)
     'GetNowSeq__12CNPCharacterFv': 'NpcSeq',  # seqs[seqNow]
     'GetNextSeq__12CNPCharacterFv': 'NpcSeq',  # seqs[seqNext]

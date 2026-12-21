@@ -1237,7 +1237,7 @@ namespace dc::game
         if (call.callGuest(8, 0x156f80, 0x1dc17a8)) // CObject::GetRotation
             return;
     L1dc17a8:
-        f[0] = word(call, r[2].uw[0] + 0x4);
+        f[0] = DC_FIELD(FVector, y, call.ram, r[2].uw[0]);
         w.dunEyeYaw = f[0];
         w.dunEyePitch = 0;
         r[4].ud[0] = sx(call.sp() + 0x10);

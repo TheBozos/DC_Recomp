@@ -2665,7 +2665,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x156f80, 0x1dbcb1c)) // CObject::GetRotation
                             return;
                     L1dbcb1c:
-                        f[13] = word(call, r[2].uw[0] + 0x4);
+                        f[13] = DC_FIELD(FVector, y, call.ram, r[2].uw[0]);
                         f[14] = 0;
                         r[2].ud[0] = 0x40a00000;
                         f[12] = r[2].uw[0];

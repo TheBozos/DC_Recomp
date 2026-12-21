@@ -4107,7 +4107,7 @@ namespace dc::game
             L1f3148:
                 if (r[2].ud[0] != 0)
                 {
-                    r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[4].ud[0] = sx(DC_FIELD(SaveFishRank, fish, call.ram, r[2].uw[0]));
                     if (call.callGuest(8, 0x1f2e10, 0x1f315c)) // GetFishMsgNo
                         return;
                 L1f315c:
@@ -4416,7 +4416,7 @@ namespace dc::game
             r[2] = {};
             if (r[30].ud[0] != 0)
             {
-                f[12] = word(call, r[30].uw[0] + 0x4);
+                f[12] = DC_FIELD(SaveFishRank, size, call.ram, r[30].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1f39d0)) // fptosi
                     return;
             }
@@ -4948,7 +4948,7 @@ namespace dc::game
                 L1f3560:
                     if (r[2].ud[0] != 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[4].ud[0] = sx(DC_FIELD(SaveFishRank, fish, call.ram, r[2].uw[0]));
                         if (call.callGuest(8, 0x1f2e10, 0x1f3574)) // GetFishMsgNo
                             return;
                     L1f3574:

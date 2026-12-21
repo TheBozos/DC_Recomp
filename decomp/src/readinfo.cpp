@@ -329,11 +329,11 @@ namespace dc::game
             r[3].ud[0] = sx(kMdtNames);
             r[4].ud[0] = sx(r[3].uw[0] + (r[5].uw[0] << 4));
             r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-            word(call, r[3].uw[0] + 0x30) = r[4].uw[0];
+            DC_ELEMENT(CommandModelFrame, mdtNames, call.ram, r[3].uw[0] + 0x30) = r[4].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         }
         r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-        word(call, r[3].uw[0] + 0x30) = 0;
+        DC_ELEMENT(CommandModelFrame, mdtNames, call.ram, r[3].uw[0] + 0x30) = 0;
         r[5] = r[0];
         for (;;)
         {
@@ -346,11 +346,11 @@ namespace dc::game
             r[3].ud[0] = sx(kDbuffNames);
             r[4].ud[0] = sx(r[3].uw[0] + (r[5].uw[0] << 4));
             r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-            word(call, r[3].uw[0] + 0x60) = r[4].uw[0];
+            DC_ELEMENT(CommandModelFrame, dbuffNames, call.ram, r[3].uw[0] + 0x60) = r[4].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         }
         r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-        word(call, r[3].uw[0] + 0x60) = 0;
+        DC_ELEMENT(CommandModelFrame, dbuffNames, call.ram, r[3].uw[0] + 0x60) = 0;
         r[4] = r[2];
         r[5].ud[0] = get(w.infoAlloc);
         r[6] = r[0];
@@ -1007,23 +1007,23 @@ namespace dc::game
             r[4].ud[0] = sx(word(call, r[8].uw[0]));
             r[3].ud[0] = get(w.infoChara);
             r[3].ud[0] = sx(r[7].uw[0] + r[3].uw[0]);
-            word(call, r[3].uw[0] + 0xc4) = r[4].uw[0];
+            DC_MEMBER(CCharacter, texName0, call.ram, r[3].uw[0] + 0xc4) = r[4].uw[0];
             r[7].ud[0] = sx(word(call, r[8].uw[0]));
             if (r[7].ud[0] != 0)
             {
                 r[4].ud[0] = get(w.infoTextureBlock);
                 r[3].ud[0] = sx((((r[6].uw[0] << 1) + r[6].uw[0]) << 2) + call.sp());
-                word(call, r[3].uw[0] + 0x14) = r[4].uw[0];
-                word(call, r[3].uw[0] + 0x18) = 0;
-                word(call, r[3].uw[0] + 0x10) = r[7].uw[0];
+                DC_MEMBER(CommandIMGEndFrame, textures[0].slot, call.ram, r[3].uw[0] + 0x14) = r[4].uw[0];
+                DC_MEMBER(CommandIMGEndFrame, textures[0].value, call.ram, r[3].uw[0] + 0x18) = 0;
+                DC_MEMBER(CommandIMGEndFrame, textures[0].name, call.ram, r[3].uw[0] + 0x10) = r[7].uw[0];
                 r[6].ud[0] = sx(r[6].uw[0] + 1);
             }
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         }
         r[3].ud[0] = sx((((r[6].uw[0] << 1) + r[6].uw[0]) << 2) + call.sp());
-        word(call, r[3].uw[0] + 0x14) = 0;
-        word(call, r[3].uw[0] + 0x18) = 0;
-        word(call, r[3].uw[0] + 0x10) = 0;
+        DC_MEMBER(CommandIMGEndFrame, textures[0].slot, call.ram, r[3].uw[0] + 0x14) = 0;
+        DC_MEMBER(CommandIMGEndFrame, textures[0].value, call.ram, r[3].uw[0] + 0x18) = 0;
+        DC_MEMBER(CommandIMGEndFrame, textures[0].name, call.ram, r[3].uw[0] + 0x10) = 0;
         if (sd(r[6].ud[0]) <= 0)
             goto loaded;
         r[2].ud[0] = get(w.infoKeepTextures);

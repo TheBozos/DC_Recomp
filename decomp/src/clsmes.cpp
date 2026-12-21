@@ -2164,9 +2164,9 @@ namespace dc::game
                         return;
                 L14f274:
                     r[4].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
+                    r[3].ud[0] = sx(DC_ELEMENT(GetMesLenSystemFrame, lineLens, call.ram, r[4].uw[0] + 0x48));
                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    word(call, r[4].uw[0] + 0x48) = r[2].uw[0];
+                    DC_ELEMENT(GetMesLenSystemFrame, lineLens, call.ram, r[4].uw[0] + 0x48) = r[2].uw[0];
                     if (call.checkpoint(32, 0x14f244))
                         return;
                     goto L14f244;
@@ -2185,8 +2185,8 @@ namespace dc::game
                     return;
                 goto L14f244;
             }
-            r[3].ud[0] = sx(word(call, call.sp() + 0x48));
-            r[2].ud[0] = sx(word(call, call.sp() + 0x4c));
+            r[3].ud[0] = sx(DC_MEMBER(GetMesLenSystemFrame, lineLens[0], call.ram, call.sp() + 0x48));
+            r[2].ud[0] = sx(DC_MEMBER(GetMesLenSystemFrame, lineLens[1], call.ram, call.sp() + 0x4c));
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
@@ -2197,8 +2197,8 @@ namespace dc::game
             goto L14f300;
         L14f2e4:
             r[3].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x48) + 0x1);
-            word(call, r[3].uw[0] + 0x48) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_ELEMENT(GetMesLenSystemFrame, lineLens, call.ram, r[3].uw[0] + 0x48) + 0x1);
+            DC_ELEMENT(GetMesLenSystemFrame, lineLens, call.ram, r[3].uw[0] + 0x48) = r[2].uw[0];
             if (call.checkpoint(32, 0x14f244))
                 return;
             goto L14f244;
@@ -2258,9 +2258,9 @@ namespace dc::game
                         return;
                 L14f3b0:
                     r[4].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
+                    r[3].ud[0] = sx(DC_ELEMENT(GetMesWidthSystemFrame, lineWidths, call.ram, r[4].uw[0] + 0x48));
                     r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    word(call, r[4].uw[0] + 0x48) = r[2].uw[0];
+                    DC_ELEMENT(GetMesWidthSystemFrame, lineWidths, call.ram, r[4].uw[0] + 0x48) = r[2].uw[0];
                     if (call.checkpoint(32, 0x14f380))
                         return;
                     goto L14f380;
@@ -2279,8 +2279,8 @@ namespace dc::game
                     return;
                 goto L14f380;
             }
-            r[3].ud[0] = sx(word(call, call.sp() + 0x48));
-            r[2].ud[0] = sx(word(call, call.sp() + 0x4c));
+            r[3].ud[0] = sx(DC_MEMBER(GetMesWidthSystemFrame, lineWidths[0], call.ram, call.sp() + 0x48));
+            r[2].ud[0] = sx(DC_MEMBER(GetMesWidthSystemFrame, lineWidths[1], call.ram, call.sp() + 0x4c));
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
@@ -2302,17 +2302,17 @@ namespace dc::game
                 L14f444:
                     r[4].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
                     r[3].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x48) + r[4].uw[0]);
-                    word(call, r[3].uw[0] + 0x48) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_ELEMENT(GetMesWidthSystemFrame, lineWidths, call.ram, r[3].uw[0] + 0x48) + r[4].uw[0]);
+                    DC_ELEMENT(GetMesWidthSystemFrame, lineWidths, call.ram, r[3].uw[0] + 0x48) = r[2].uw[0];
                     if (call.checkpoint(32, 0x14f380))
                         return;
                     goto L14f380;
                 }
             }
             r[4].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x48));
+            r[3].ud[0] = sx(DC_ELEMENT(GetMesWidthSystemFrame, lineWidths, call.ram, r[4].uw[0] + 0x48));
             r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, cellW, call.ram, r[18].uw[0]));
-            word(call, r[4].uw[0] + 0x48) = r[2].uw[0];
+            DC_ELEMENT(GetMesWidthSystemFrame, lineWidths, call.ram, r[4].uw[0] + 0x48) = r[2].uw[0];
             if (call.checkpoint(32, 0x14f380))
                 return;
             goto L14f380;

@@ -18945,10 +18945,12 @@ namespace dc::decomp
     // _LOAD_CHARA_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadCharaTextureScriptFrame
     {
-        uint8_t gap000[0x15C];
+        uint8_t gap000[0x90];
+        TextureFileEntry textures[17]; // + 0x90: the texture list handed to CTextureManager::LoadTextureBlockEX (the files read, each at the slot its argument gives; 0 after the last)
         uint32_t fileSize; // + 0x15C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units
     };
     static_assert(sizeof(LoadCharaTextureScriptFrame) == 0x160);
+    static_assert(offsetof(LoadCharaTextureScriptFrame, textures) == 0x90);
     static_assert(offsetof(LoadCharaTextureScriptFrame, fileSize) == 0x15C);
     // </view LoadCharaTextureScriptFrame>
 
@@ -18956,10 +18958,12 @@ namespace dc::decomp
     // _LOAD_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadTextureScriptFrame
     {
-        uint8_t gap000[0x14C];
+        uint8_t gap000[0x80];
+        TextureFileEntry textures[17]; // + 0x80: the texture list handed to CTextureManager::LoadTextureBlockEX (the files read, each at the slot its argument gives; 0 after the last)
         uint32_t fileSize; // + 0x14C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units, and the copy's length
     };
     static_assert(sizeof(LoadTextureScriptFrame) == 0x150);
+    static_assert(offsetof(LoadTextureScriptFrame, textures) == 0x80);
     static_assert(offsetof(LoadTextureScriptFrame, fileSize) == 0x14C);
     // </view LoadTextureScriptFrame>
 
@@ -18967,10 +18971,12 @@ namespace dc::decomp
     // _LOAD_SPRITE_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadSpriteTextureScriptFrame
     {
-        uint8_t gap000[0x13C];
+        uint8_t gap000[0x70];
+        TextureFileEntry textures[17]; // + 0x70: the texture list handed to CTextureManager::LoadTextureBlockEX (the files read, each at the slot its argument gives; 0 after the last)
         uint32_t fileSize; // + 0x13C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units, and the copy's length
     };
     static_assert(sizeof(LoadSpriteTextureScriptFrame) == 0x140);
+    static_assert(offsetof(LoadSpriteTextureScriptFrame, textures) == 0x70);
     static_assert(offsetof(LoadSpriteTextureScriptFrame, fileSize) == 0x13C);
     // </view LoadSpriteTextureScriptFrame>
 
@@ -18978,10 +18984,12 @@ namespace dc::decomp
     // _LOAD_BG_SPRITE_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
     struct LoadBgSpriteTextureScriptFrame
     {
-        uint8_t gap000[0x13C];
+        uint8_t gap000[0x70];
+        TextureFileEntry textures[17]; // + 0x70: the texture list handed to CTextureManager::LoadTextureBlockEX (the files read, each at the slot its argument gives; 0 after the last)
         uint32_t fileSize; // + 0x13C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units, and the copy's length
     };
     static_assert(sizeof(LoadBgSpriteTextureScriptFrame) == 0x140);
+    static_assert(offsetof(LoadBgSpriteTextureScriptFrame, textures) == 0x70);
     static_assert(offsetof(LoadBgSpriteTextureScriptFrame, fileSize) == 0x13C);
     // </view LoadBgSpriteTextureScriptFrame>
 
@@ -19117,6 +19125,30 @@ namespace dc::decomp
     static_assert(offsetof(NowWeaponStatusValueFrame, buildUpCount) == 0x4C);
     // </view NowWeaponStatusValueFrame>
 
+    // <view CommandModelFrame>
+    // CommandMODEL(void **)'s stack frame (some of it): the MDT and double-buffer name lists LoadMDSFile gets.
+    struct CommandModelFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t mdtNames[12]; // + 0x30: the MDT names (char *, 16 bytes apart from 0x1C7AE70: infoMdtCount of them, up to 9), 0 after the last
+        uint32_t dbuffNames[12]; // + 0x60: the double-buffer names (char *, from 0x1C7AF00), 0 after the last
+    };
+    static_assert(sizeof(CommandModelFrame) == 0x90);
+    static_assert(offsetof(CommandModelFrame, mdtNames) == 0x30);
+    static_assert(offsetof(CommandModelFrame, dbuffNames) == 0x60);
+    // </view CommandModelFrame>
+
+    // <view CommandIMGEndFrame>
+    // CommandIMG_END(void **)'s stack frame (some of it): the texture list for CTextureManager::LoadTextureBlockEX.
+    struct CommandIMGEndFrame
+    {
+        uint8_t gap000[0x10];
+        TextureFileEntry textures[5]; // + 0x10: the names given (up to four), each with the texture block; zeros after the last
+    };
+    static_assert(sizeof(CommandIMGEndFrame) == 0x4C);
+    static_assert(offsetof(CommandIMGEndFrame, textures) == 0x10);
+    // </view CommandIMGEndFrame>
+
     // <view CommandIMGFrame>
     // CommandIMG(void **)'s stack frame (some of it): the picture file's size.
     struct CommandIMGFrame
@@ -19199,6 +19231,28 @@ namespace dc::decomp
     static_assert(offsetof(AnalyzeBarDrawFrame, percents) == 0x140);
     static_assert(offsetof(AnalyzeBarDrawFrame, lengths) == 0x150);
     // </view AnalyzeBarDrawFrame>
+
+    // <view GetMesLenSystemFrame>
+    // ClsMes::GetMesLen_system(int)'s stack frame (some of it): the text's two lines' lengths (the longer is returned).
+    struct GetMesLenSystemFrame
+    {
+        uint8_t gap000[0x48];
+        uint32_t lineLens[2]; // + 0x48: the two lines' lengths in characters (a name's, GetNameLen's, added whole; the line breaks 0xFF00 and 0xFF01 move to the next; cleared from gp - 0x7930)
+    };
+    static_assert(sizeof(GetMesLenSystemFrame) == 0x50);
+    static_assert(offsetof(GetMesLenSystemFrame, lineLens) == 0x48);
+    // </view GetMesLenSystemFrame>
+
+    // <view GetMesWidthSystemFrame>
+    // ClsMes::GetMesWidth_system(int)'s stack frame (some of it): the text's two lines' widths (the wider is returned).
+    struct GetMesWidthSystemFrame
+    {
+        uint8_t gap000[0x48];
+        uint32_t lineWidths[2]; // + 0x48: the two lines' widths (a name's, GetNameWidth's, added whole; the line breaks move to the next)
+    };
+    static_assert(sizeof(GetMesWidthSystemFrame) == 0x50);
+    static_assert(offsetof(GetMesWidthSystemFrame, lineWidths) == 0x48);
+    // </view GetMesWidthSystemFrame>
 
     // </views>
 }

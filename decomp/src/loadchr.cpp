@@ -433,9 +433,9 @@ namespace dc::game
                         return;
                 L18c824:
                     r[2].ud[0] = sx((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + call.sp());
-                    word(call, r[2].uw[0] + 0x94) = r[17].uw[0];
-                    word(call, r[2].uw[0] + 0x98) = 0;
-                    word(call, r[2].uw[0] + 0x90) = r[21].uw[0];
+                    DC_MEMBER(LoadCharaTextureScriptFrame, textures[0].slot, call.ram, r[2].uw[0] + 0x94) = r[17].uw[0];
+                    DC_MEMBER(LoadCharaTextureScriptFrame, textures[0].value, call.ram, r[2].uw[0] + 0x98) = 0;
+                    DC_MEMBER(LoadCharaTextureScriptFrame, textures[0].name, call.ram, r[2].uw[0] + 0x90) = r[21].uw[0];
                 }
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L18c844:
@@ -445,7 +445,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x18c7bc))
                     return;
             }
-            word(call, ((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + call.sp()) + 0x90) = 0;
+            DC_MEMBER(LoadCharaTextureScriptFrame, textures[0].name, call.ram, ((((r[18].uw[0] << 1) + r[18].uw[0]) << 2) + call.sp()) + 0x90) = 0;
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
             r[5] = r[17];
@@ -545,9 +545,9 @@ namespace dc::game
                 L18c99c:
                     r[3].ud[0] = 0x2d;
                     r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-                    word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
-                    word(call, r[2].uw[0] + 0x78) = 0;
-                    word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
+                    DC_MEMBER(LoadSpriteTextureScriptFrame, textures[0].slot, call.ram, r[2].uw[0] + 0x74) = r[3].uw[0];
+                    DC_MEMBER(LoadSpriteTextureScriptFrame, textures[0].value, call.ram, r[2].uw[0] + 0x78) = 0;
+                    DC_MEMBER(LoadSpriteTextureScriptFrame, textures[0].name, call.ram, r[2].uw[0] + 0x70) = r[19].uw[0];
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L18c9c0:
@@ -557,7 +557,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x18c934))
                     return;
             }
-            word(call, ((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp()) + 0x70) = 0;
+            DC_MEMBER(LoadSpriteTextureScriptFrame, textures[0].name, call.ram, ((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp()) + 0x70) = 0;
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
             r[5].ud[0] = 0x2d;
@@ -655,9 +655,9 @@ namespace dc::game
                 L18cb0c:
                     r[3].ud[0] = 0x2e;
                     r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-                    word(call, r[2].uw[0] + 0x74) = r[3].uw[0];
-                    word(call, r[2].uw[0] + 0x78) = 0;
-                    word(call, r[2].uw[0] + 0x70) = r[19].uw[0];
+                    DC_MEMBER(LoadBgSpriteTextureScriptFrame, textures[0].slot, call.ram, r[2].uw[0] + 0x74) = r[3].uw[0];
+                    DC_MEMBER(LoadBgSpriteTextureScriptFrame, textures[0].value, call.ram, r[2].uw[0] + 0x78) = 0;
+                    DC_MEMBER(LoadBgSpriteTextureScriptFrame, textures[0].name, call.ram, r[2].uw[0] + 0x70) = r[19].uw[0];
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L18cb30:
@@ -667,7 +667,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x18caa4))
                     return;
             }
-            word(call, ((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp()) + 0x70) = 0;
+            DC_MEMBER(LoadBgSpriteTextureScriptFrame, textures[0].name, call.ram, ((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp()) + 0x70) = 0;
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
             r[5].ud[0] = 0x2e;
@@ -779,9 +779,9 @@ namespace dc::game
                         return;
                 L18ccb0:
                     r[2].ud[0] = sx((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp());
-                    word(call, r[2].uw[0] + 0x84) = r[16].uw[0];
-                    word(call, r[2].uw[0] + 0x88) = 0;
-                    word(call, r[2].uw[0] + 0x80) = r[20].uw[0];
+                    DC_MEMBER(LoadTextureScriptFrame, textures[0].slot, call.ram, r[2].uw[0] + 0x84) = r[16].uw[0];
+                    DC_MEMBER(LoadTextureScriptFrame, textures[0].value, call.ram, r[2].uw[0] + 0x88) = 0;
+                    DC_MEMBER(LoadTextureScriptFrame, textures[0].name, call.ram, r[2].uw[0] + 0x80) = r[20].uw[0];
                 }
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L18ccd0:
@@ -791,7 +791,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x18cc48))
                     return;
             }
-            word(call, ((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp()) + 0x80) = 0;
+            DC_MEMBER(LoadTextureScriptFrame, textures[0].name, call.ram, ((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp()) + 0x80) = 0;
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = 0x1c75870;
             r[5] = r[16];

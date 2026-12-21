@@ -2118,7 +2118,7 @@ namespace dc::game
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = 0x1d55e34;
             r[3].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            f[0] = word(call, r[3].uw[0]);
+            f[0] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
             f[1] = w.fishLineHit;
             {
                 const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -2126,7 +2126,7 @@ namespace dc::game
                 if (!c)
                     goto L1aac60;
             }
-            word(call, r[3].uw[0]) = f[1];
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[1];
             f[2] = gpWord(call, -0x7e2c);
             DC_FIELD(FVector, x, call.ram, r[18].uw[0]) = bozo::fmul(call.ctx, DC_FIELD(FVector, x, call.ram, r[18].uw[0]), f[2]);
             r[2].ud[0] = 0x1d50000;
@@ -2138,7 +2138,7 @@ namespace dc::game
             f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[2].uw[0]), f[2]);
             DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
         L1aac60:
-            f[0] = word(call, r[3].uw[0]);
+            f[0] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
             {
                 const bool c = bozo::ps2f::lt(f[0], f[20]);
                 call.leaveCondition(c);
@@ -2195,7 +2195,7 @@ namespace dc::game
         L1aad18:
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(0x1d562b4u + r[17].uw[0]);
-            f[0] = word(call, r[2].uw[0]);
+            f[0] = DC_MEMBER(FVector, y, call.ram, r[2].uw[0]);
             f[1] = w.fishGroundLevel2;
             {
                 const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -2203,7 +2203,7 @@ namespace dc::game
                 if (!c)
                     goto L1aad88;
             }
-            word(call, r[2].uw[0]) = f[1];
+            DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[1];
             DC_FIELD(FVector, x, call.ram, r[18].uw[0]) = bozo::fmul(call.ctx, DC_FIELD(FVector, x, call.ram, r[18].uw[0]), gpWord(call, -0x7e00));
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(0x1d56314u + r[17].uw[0]);
@@ -2255,7 +2255,7 @@ namespace dc::game
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = 0x1d56354;
             r[18].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            f[0] = word(call, r[18].uw[0]);
+            f[0] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             f[1] = w.fishGroundLevel;
             {
                 const bool c = bozo::ps2f::lt(f[0], f[1]);
@@ -2263,7 +2263,7 @@ namespace dc::game
                 if (!c)
                     goto L1aae70;
             }
-            word(call, r[18].uw[0]) = f[1];
+            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[1];
             f[2] = gpWord(call, -0x7f60);
             DC_FIELD(FVector, x, call.ram, r[19].uw[0]) = bozo::fmul(call.ctx, DC_FIELD(FVector, x, call.ram, r[19].uw[0]), f[2]);
             r[2].ud[0] = 0x1d50000;
@@ -2277,7 +2277,7 @@ namespace dc::game
         L1aae70:
             if (r[16].ud[0] != 0)
             {
-                f[0] = word(call, r[18].uw[0]);
+                f[0] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[20]);
                     call.leaveCondition(c);
@@ -2313,7 +2313,7 @@ namespace dc::game
                 if (!c)
                     goto L1aafb4;
             }
-            f[0] = word(call, r[18].uw[0]);
+            f[0] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             {
                 const bool c = bozo::ps2f::lt(f[0], f[20]);
                 call.leaveCondition(c);
@@ -2358,7 +2358,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[2].uw[0]), f[1]);
             DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[0];
         L1aafb4:
-            f[4] = word(call, r[18].uw[0]);
+            f[4] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             {
                 const bool c = bozo::ps2f::lt(f[4], f[20]);
                 call.leaveCondition(c);

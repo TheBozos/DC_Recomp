@@ -17870,5 +17870,29 @@ namespace dc::decomp
     static_assert(offsetof(GetEditMenuIconPosFrame, iconXs) == 0x48);
     // </view GetEditMenuIconPosFrame>
 
+    // <view CheckPartsFrame>
+    // CEditArea::CheckParts's stack frame (some of it): the four neighbouring cells' part extras (GetPartsExtra: x + 1, x - 1, z - 1, z + 1), checked in turn.
+    struct CheckPartsFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t neighbourExtras[4]; // + 0xB0: a neighbouring cell's part extra (x + 1, x - 1, z - 1, z + 1)
+    };
+    static_assert(sizeof(CheckPartsFrame) == 0xC0);
+    static_assert(offsetof(CheckPartsFrame, neighbourExtras) == 0xB0);
+    // </view CheckPartsFrame>
+
+    // <view RequestCheckFrame>
+    // CEditGround::RequestCheck's stack frame (some of it): the placed parts listed by part number (24 lists of 64, cleared first) and each list's count.
+    struct RequestCheckFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t partsByNo[1536]; // + 0x30: a placed part (CMapParts *): 64 a part number, part number x 64 + its count
+        uint32_t counts[24]; // + 0x1830: the part number's list count
+    };
+    static_assert(sizeof(RequestCheckFrame) == 0x1890);
+    static_assert(offsetof(RequestCheckFrame, partsByNo) == 0x30);
+    static_assert(offsetof(RequestCheckFrame, counts) == 0x1830);
+    // </view RequestCheckFrame>
+
     // </views>
 }

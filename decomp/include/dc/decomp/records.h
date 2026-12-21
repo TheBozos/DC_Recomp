@@ -19112,5 +19112,16 @@ namespace dc::decomp
     static_assert(offsetof(ShotCheckCollisionFrame, mimicState) == 0xB0);
     // </view ShotCheckCollisionFrame>
 
+    // <view GotoUseItemScriptFrame>
+    // _GOTO_USE_ITEM(RS_STACKDATA *, int)'s stack frame (some of it): the items to choose from.
+    struct GotoUseItemScriptFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t items[0x20]; // + 0x40: the items to choose from (the arguments after the first, GetStackInt's; -1 ended: EdSetUseItem's list)
+    };
+    static_assert(sizeof(GotoUseItemScriptFrame) == 0xC0);
+    static_assert(offsetof(GotoUseItemScriptFrame, items) == 0x40);
+    // </view GotoUseItemScriptFrame>
+
     // </views>
 }

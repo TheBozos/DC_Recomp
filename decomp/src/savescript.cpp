@@ -1114,17 +1114,17 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a350, 0x18eb40)) // GetStackInt
                     return;
             L18eb40:
-                word(call, r[16].uw[0] + 0xc68) = r[17].uw[0];
-                word(call, r[16].uw[0] + 0xc64) = r[2].uw[0];
+                DC_MEMBER(CCharacter, motionNo, call.ram, r[16].uw[0] + 0xc68) = r[17].uw[0];
+                DC_MEMBER(CCharacter, motionFlags, call.ram, r[16].uw[0] + 0xc64) = r[2].uw[0];
                 r[2].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[16].uw[0] + 0xc60) = r[2].uw[0];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[16].uw[0] + 0xc60) = r[2].uw[0];
             }
             else
             {
-                word(call, r[16].uw[0] + 0xc68) = r[17].uw[0];
-                word(call, r[16].uw[0] + 0xc64) = 0;
+                DC_MEMBER(CCharacter, motionNo, call.ram, r[16].uw[0] + 0xc68) = r[17].uw[0];
+                DC_MEMBER(CCharacter, motionFlags, call.ram, r[16].uw[0] + 0xc64) = 0;
                 r[2].ud[0] = 0xffffffffbf800000ull;
-                word(call, r[16].uw[0] + 0xc60) = r[2].uw[0];
+                DC_MEMBER(CCharacter, motionOverride, call.ram, r[16].uw[0] + 0xc60) = r[2].uw[0];
             }
             f[0] = 0;
             {
@@ -1133,7 +1133,7 @@ namespace dc::game
                 if (c)
                     goto L18eb84;
             }
-            word(call, r[16].uw[0] + 0xc60) = f[20];
+            DC_MEMBER(CCharacter, motionOverride, call.ram, r[16].uw[0] + 0xc60) = f[20];
         L18eb84:
             r[2].ud[0] = 1;
         }
@@ -2032,7 +2032,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a3a0, 0x18f650)) // GetStackFloat
                     return;
             L18f650:
-                word(call, r[3].uw[0] + 0xb0) = f[0];
+                DC_MEMBER(CCharacter, bodyRadius, call.ram, r[3].uw[0] + 0xb0) = f[0];
             }
             r[1].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -2042,7 +2042,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a3a0, 0x18f670)) // GetStackFloat
                     return;
             L18f670:
-                word(call, r[3].uw[0] + 0xb4) = f[0];
+                DC_MEMBER(CCharacter, shopTalkScale, call.ram, r[3].uw[0] + 0xb4) = f[0];
             }
             r[1].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -2051,7 +2051,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a3a0, 0x18f68c)) // GetStackFloat
                     return;
             L18f68c:
-                word(call, r[3].uw[0] + 0xb8) = f[0];
+                DC_MEMBER(CCharacter, bodySizeC, call.ram, r[3].uw[0] + 0xb8) = f[0];
             }
             r[2].ud[0] = 1;
         }

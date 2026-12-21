@@ -1137,7 +1137,7 @@ namespace dc::game
                     return;
             L18be50:
                 r[3].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                word(call, r[3].uw[0] + 0x40) = r[2].uw[0];
+                DC_ELEMENT(GotoUseItemScriptFrame, items, call.ram, r[3].uw[0] + 0x40) = r[2].uw[0];
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L18be60:
                 r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[17].uw[0] - 0x1)) ? 1 : 0;
@@ -1148,7 +1148,7 @@ namespace dc::game
             }
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0x40) = r[3].uw[0];
+            DC_ELEMENT(GotoUseItemScriptFrame, items, call.ram, r[2].uw[0] + 0x40) = r[3].uw[0];
             if (call.callGuest(8, 0x172bd0, 0x18be88)) // EdUseItemInit
                 return;
         L18be88:
@@ -3649,7 +3649,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
             if (r[3].ud[0] != 0)
             {
-                r[4].ud[0] = sx(word(call, r[5].uw[0] + 0xbc));
+                r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[5].uw[0] + 0xbc));
                 r[5] = r[2];
                 if (call.callGuest(8, 0x128700, 0x18de80)) // CFrame::SearchFrame
                     return;
@@ -3657,7 +3657,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             else
             {
-                r[2].ud[0] = sx(word(call, r[5].uw[0] + 0xbc));
+                r[2].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[5].uw[0] + 0xbc));
             }
             r[16] = r[2];
             if (r[16].ud[0] == 0)

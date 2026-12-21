@@ -296,10 +296,10 @@ namespace dc::game
         characterReset:
             r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] + 0xffffd440u) = 0;
+            DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] + 0xffffd440u) = 0;
             r[2].ud[0] = 3;
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            word(call, r[1].uw[0] + 0xffffd470u) = r[2].uw[0];
+            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] + 0xffffd470u) = r[2].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 1);
         charactersTest:
             r[2].ud[0] = sd(r[17].ud[0]) < 12 ? 1 : 0;
@@ -309,9 +309,9 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] + 0xffffd4a0u) = 0;
+        DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] + 0xffffd4a0u) = 0;
         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-        word(call, r[1].uw[0] + 0xffffd4a4u) = 0;
+        DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] + 0xffffd4a4u) = 0;
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(0x1dc4be0);
         r[2].ud[0] = 0x1f00000;
@@ -329,10 +329,10 @@ namespace dc::game
             r[3].ud[0] = sx(r[2].uw[0] + (r[4].uw[0] << 6));
             *Ptr<uint8_t>{call.ram, r[3].uw[0]} = 0;
             r[2].ud[0] = sx(0xffffffff);
-            word(call, r[3].uw[0] + 0x20) = r[2].uw[0];
-            word(call, r[3].uw[0] + 0x1c) = r[2].uw[0];
-            word(call, r[3].uw[0] + 0x34) = 0;
-            word(call, r[3].uw[0] + 0x3c) = 0;
+            DC_MEMBER(CDungeonEvent, word20, call.ram, r[3].uw[0] + 0x20) = r[2].uw[0];
+            DC_MEMBER(CDungeonEvent, partsId, call.ram, r[3].uw[0] + 0x1c) = r[2].uw[0];
+            DC_MEMBER(CDungeonEvent, active, call.ram, r[3].uw[0] + 0x34) = 0;
+            DC_MEMBER(CDungeonEvent, used, call.ram, r[3].uw[0] + 0x3c) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         partsTest:
             r[2].ud[0] = sd(r[4].ud[0]) < 64 ? 1 : 0;

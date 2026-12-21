@@ -1630,18 +1630,18 @@ namespace dc::game
         for (;;)
         {
         L13b6b8:
-            word(call, call.sp() + 0x2f8) = r[5].uw[0];
-            word(call, call.sp() + 0x2fc) = r[6].uw[0];
+            DC_MEMBER(ClothDrawFrame, corners[0], call.ram, call.sp() + 0x2f8) = r[5].uw[0];
+            DC_MEMBER(ClothDrawFrame, corners[1], call.ram, call.sp() + 0x2fc) = r[6].uw[0];
             r[3].ud[0] = sx((r[4].uw[0] << 4) + call.sp());
-            word(call, r[3].uw[0] + 0x5c) = 0x3f800000;
+            DC_MEMBER(CFrame, boxCorners[0].w, call.ram, r[3].uw[0] + 0x5c) = 0x3f800000;
             r[2].ud[0] = 0 < (r[4].ud[0] & 0x1) ? 1 : 0;
-            word(call, r[3].uw[0] + 0x50) = word(call, word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x2f8));
+            DC_MEMBER(CFrame, boxCorners[0].x, call.ram, r[3].uw[0] + 0x50) = DC_FIELD(FVector, x, call.ram, DC_ELEMENT(ClothDrawFrame, corners, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x2f8));
             r[2].ud[0] = 0 < (r[4].ud[0] & 0x2) ? 1 : 0;
-            word(call, r[3].uw[0] + 0x54) = word(call, word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x2f8) + 0x4);
+            DC_MEMBER(CFrame, boxCorners[0].y, call.ram, r[3].uw[0] + 0x54) = DC_MEMBER(FVector, y, call.ram, DC_ELEMENT(ClothDrawFrame, corners, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x2f8) + 0x4);
             r[2].ud[0] = 0 < (r[4].ud[0] & 0x4) ? 1 : 0;
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x2f8));
-            f[0] = word(call, r[2].uw[0] + 0x8);
-            word(call, r[3].uw[0] + 0x58) = f[0];
+            r[2].ud[0] = sx(DC_ELEMENT(ClothDrawFrame, corners, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x2f8));
+            f[0] = DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x8);
+            DC_MEMBER(CFrame, boxCorners[0].z, call.ram, r[3].uw[0] + 0x58) = f[0];
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L13b728:
             r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
@@ -4561,7 +4561,7 @@ namespace dc::game
                         goto L15f544;
                 }
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                byte(call, r[2].uw[0] + 0x80) = static_cast<uint8_t>(0);
+                DC_ELEMENT(ScriptCallFunctionFrame, name, call.ram, r[2].uw[0] + 0x80) = static_cast<uint8_t>(0);
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                 r[19].ud[0] = sx(r[19].uw[0] + 0x1);
                 if (call.checkpoint(32, 0x15f4c0))
@@ -4579,15 +4579,15 @@ namespace dc::game
                     goto L15f4c0;
                 }
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                byte(call, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
+                DC_ELEMENT(ScriptCallFunctionFrame, name, call.ram, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                 if (call.checkpoint(32, 0x15f4c0))
                     return;
                 goto L15f4c0;
             }
             r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-            byte(call, r[2].uw[0] + 0x80) = static_cast<uint8_t>(0);
-            byte(call, r[2].uw[0] + 0x81) = static_cast<uint8_t>(0);
+            DC_ELEMENT(ScriptCallFunctionFrame, name, call.ram, r[2].uw[0] + 0x80) = static_cast<uint8_t>(0);
+            DC_ELEMENT(ScriptCallFunctionFrame, name, call.ram, r[2].uw[0] + 0x81) = static_cast<uint8_t>(0);
             r[2].ud[0] = sx(DC_FIELD(CScriptInterpreter, functions, call.ram, r[17].uw[0]));
             if (r[2].ud[0] == 0)
             {
@@ -4671,7 +4671,7 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(r[18].uw[0] << 2);
-                word(call, (r[4].uw[0] + call.sp()) + 0x280) = r[17].uw[0];
+                DC_ELEMENT(ScriptCallFunctionFrame, argPlaces, call.ram, (r[4].uw[0] + call.sp()) + 0x280) = r[17].uw[0];
                 r[4].ud[0] = sx(word(call, (r[4].uw[0] + r[20].uw[0]) + 0x4));
                 r[3].ud[0] = 2;
                 if (r[4].ud[0] != r[3].ud[0])
@@ -4829,7 +4829,7 @@ namespace dc::game
                 r[2].ud[0] = 0x2c;
                 if (r[17].ud[0] != r[2].ud[0])
                 {
-                    byte(call, call.sp() + 0xa0) = static_cast<uint8_t>(r[17].uw[0]);
+                    DC_MEMBER(ScriptGetArgFrame, token[0], call.ram, call.sp() + 0xa0) = static_cast<uint8_t>(r[17].uw[0]);
                     r[20].ud[0] = sx(r[20].uw[0] + 0x1);
                 }
                 else
@@ -4867,14 +4867,14 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-                        byte(call, r[2].uw[0] + 0xa0) = static_cast<uint8_t>(r[17].uw[0]);
+                        DC_ELEMENT(ScriptGetArgFrame, token, call.ram, r[2].uw[0] + 0xa0) = static_cast<uint8_t>(r[17].uw[0]);
                         r[20].ud[0] = sx(r[20].uw[0] + 0x1);
                         if (call.checkpoint(32, 0x15f8d4))
                             return;
                         goto L15f8d4;
                     }
                 }
-                byte(call, (r[20].uw[0] + call.sp()) + 0xa0) = static_cast<uint8_t>(0);
+                DC_ELEMENT(ScriptGetArgFrame, token, call.ram, (r[20].uw[0] + call.sp()) + 0xa0) = static_cast<uint8_t>(0);
                 r[3].ud[0] = sx(word(call, r[23].uw[0] + r[30].uw[0]));
                 r[2].ud[0] = 2;
                 if (r[3].ud[0] != r[2].ud[0])
@@ -4886,7 +4886,7 @@ namespace dc::game
                         {
                             goto L15fb2c;
                         }
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0xa0)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(ScriptGetArgFrame, token[0], call.ram, call.sp() + 0xa0)));
                         r[2].ud[0] = 0x22;
                         if (r[3].ud[0] != r[2].ud[0])
                         {
@@ -4948,7 +4948,7 @@ namespace dc::game
                     L15fa68:
                         r[20].ud[0] = sx(r[20].uw[0] + 0x1);
                     L15fa6c:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[20].uw[0] + call.sp()) + 0xa0)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ScriptGetArgFrame, token, call.ram, (r[20].uw[0] + call.sp()) + 0xa0)));
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x15fa30))
@@ -4990,7 +4990,7 @@ namespace dc::game
                     L15faec:
                         r[20].ud[0] = sx(r[20].uw[0] + 0x1);
                     L15faf0:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[20].uw[0] + call.sp()) + 0xa0)));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ScriptGetArgFrame, token, call.ram, (r[20].uw[0] + call.sp()) + 0xa0)));
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x15faa8))

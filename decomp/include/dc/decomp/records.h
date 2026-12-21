@@ -10681,8 +10681,15 @@ namespace dc::decomp
     struct CRunEffect
     {
         uint32_t lit; // + 0x00: nonzero: Draw colours the dust by MGCalcColor's light (+ 80, 60, 40, clamped to 255) instead of grey 128 (Lighting's argument; 0 from the constructor)
+        uint8_t gap004[0xC];
+        FVector places[8]; // + 0x10: the eight dust puffs' places (Set's point, w 1.0; Step raises y by the puff's rise)
+        uint32_t rises[8]; // + 0x90: each puff's rise a frame (float bits; gp - 0x7F84 from Set, less gp - 0x7E10 each Step)
+        uint32_t framesLeft[8]; // + 0xB0: each puff's frames left (16 from Set into the first free one; 0: free, not drawn)
     };
-    static_assert(sizeof(CRunEffect) == 0x4);
+    static_assert(sizeof(CRunEffect) == 0xD0);
+    static_assert(offsetof(CRunEffect, places) == 0x10);
+    static_assert(offsetof(CRunEffect, rises) == 0x90);
+    static_assert(offsetof(CRunEffect, framesLeft) == 0xB0);
     static_assert(offsetof(CRunEffect, lit) == 0x0);
     // </view CRunEffect>
 
@@ -11311,13 +11318,25 @@ namespace dc::decomp
     static_assert(offsetof(CVisualVu1, vuDataSize) == 0x1C);
     // </view CVisualVu1>
 
+    // a weapon trail's point pair (CWeaponEffect's ring): its two frames' world positions
+    struct TrailPair
+    {
+        FVector a; // + 0x00: frameA's point (w 1.0)
+        FVector b; // + 0x10: frameB's point (w 1.0)
+    };
+    static_assert(sizeof(TrailPair) == 0x20);
+    static_assert(offsetof(TrailPair, b) == 0x10);
     // <view CWeaponEffect>
     // A weapon's trail (CWeaponEffect: a ring of 32 point pairs taken from two frames of the weapon's model, the pair i at + 0x10 + 32 i, its fade at + 0x410 + 4 i and its flag at + 0x490 + 4 i, drawn as fading quads; src/monstorunit.cpp): a typed view.
     struct CWeaponEffect
     {
         uint32_t frameA; // + 0x00: the first frame the trail's points come from (CFrame *, found by name in InitSet's model; 0: nothing is set, stepped or drawn)
         uint32_t frameB; // + 0x04: the second frame (CFrame *, InitSet's second name); its point is the pair's second (+ 0x20 + 32 i)
-        uint8_t gap008[0x50B];
+        uint8_t gap008[0x8];
+        TrailPair pairs[32]; // + 0x10: the trail's point pairs (a ring of 32; head is the newest): frameA's and frameB's world positions (CFrame::GetWorldPosition), w 1.0
+        uint32_t pairFades[32]; // + 0x410: each pair's fade (float bits; 128.0 from Set, the new pairs' fade from Step, then less pairFade a frame)
+        uint32_t pairLive[32]; // + 0x490: 1 while the pair is drawn (Set and Step set the head's; Step clears it once its fade reaches 0)
+        uint8_t gap510[0x3];
         uint8_t color0Alpha; // + 0x513: the quad's first vertex colour's alpha (the previous pair's fade; four colours of 4 bytes from + 0x510, set3DColSprite's)
         uint8_t gap514[0x3];
         uint8_t color1Alpha; // + 0x517: the second vertex colour's alpha (the previous pair's fade)
@@ -11335,6 +11354,9 @@ namespace dc::decomp
     static_assert(sizeof(CWeaponEffect) == 0x538);
     static_assert(offsetof(CWeaponEffect, frameA) == 0x0);
     static_assert(offsetof(CWeaponEffect, frameB) == 0x4);
+    static_assert(offsetof(CWeaponEffect, pairs) == 0x10);
+    static_assert(offsetof(CWeaponEffect, pairFades) == 0x410);
+    static_assert(offsetof(CWeaponEffect, pairLive) == 0x490);
     static_assert(offsetof(CWeaponEffect, color0Alpha) == 0x513);
     static_assert(offsetof(CWeaponEffect, color1Alpha) == 0x517);
     static_assert(offsetof(CWeaponEffect, color2Alpha) == 0x51B);
@@ -17066,6 +17088,63 @@ namespace dc::decomp
     static_assert(sizeof(OpCInitProcess3Frame) == 0x70);
     static_assert(offsetof(OpCInitProcess3Frame, textures) == 0x40);
     // </view OpCInitProcess3Frame>
+
+    // <view ScriptCallFunctionFrame>
+    // CScriptInterpreter::CallFunction's stack frame (some of it): the function's name as read and its arguments' places.
+    struct ScriptCallFunctionFrame
+    {
+        uint8_t gap000[0x80];
+        uint8_t name[0x200]; // + 0x80: the function's name, read up to '(' (strcmp'd against the function table's names)
+        uint32_t argPlaces[24]; // + 0x280: where each argument went (GetArg's results, by the function's argument kinds)
+    };
+    static_assert(sizeof(ScriptCallFunctionFrame) == 0x2E0);
+    static_assert(offsetof(ScriptCallFunctionFrame, name) == 0x80);
+    static_assert(offsetof(ScriptCallFunctionFrame, argPlaces) == 0x280);
+    // </view ScriptCallFunctionFrame>
+
+    // <view ScriptGetArgFrame>
+    // CScriptInterpreter::GetArg's stack frame (some of it): the argument's text as read.
+    struct ScriptGetArgFrame
+    {
+        uint8_t gap000[0xA0];
+        uint8_t token[0x100]; // + 0xA0: the argument's characters (CheckChar's), 0-ended; a string's from + 0xA1, after its quote
+    };
+    static_assert(sizeof(ScriptGetArgFrame) == 0x1A0);
+    static_assert(offsetof(ScriptGetArgFrame, token) == 0xA0);
+    // </view ScriptGetArgFrame>
+
+    // <view ScaleBoundBoxFrame>
+    // CFrame::ScaleBoundBox's stack frame (some of it): the two corners its eight box corners are built from.
+    struct ScaleBoundBoxFrame
+    {
+        uint8_t gap000[0xC8];
+        uint32_t corners[2]; // + 0xC8: the box's two corners (the other corner's place first, the first corner's second; a corner number's bit picks one per axis)
+    };
+    static_assert(sizeof(ScaleBoundBoxFrame) == 0xD0);
+    static_assert(offsetof(ScaleBoundBoxFrame, corners) == 0xC8);
+    // </view ScaleBoundBoxFrame>
+
+    // <view LoadCollisionFileFrame>
+    // LoadCollisionFile's stack frame (some of it): the two corners each frame's eight box corners are built from.
+    struct LoadCollisionFileFrame
+    {
+        uint8_t gap000[0xC8];
+        uint32_t corners[2]; // + 0xC8: the box's two corners (the other corner's place first, the first corner's second; a corner number's bit picks one per axis)
+    };
+    static_assert(sizeof(LoadCollisionFileFrame) == 0xD0);
+    static_assert(offsetof(LoadCollisionFileFrame, corners) == 0xC8);
+    // </view LoadCollisionFileFrame>
+
+    // <view ClothDrawFrame>
+    // CCloth::Draw's stack frame (some of it): the two corners the bounding frame's eight box corners are built from.
+    struct ClothDrawFrame
+    {
+        uint8_t gap000[0x2F8];
+        uint32_t corners[2]; // + 0x2F8: the box's two corners (the other corner's place first, the first corner's second; a corner number's bit picks one per axis)
+    };
+    static_assert(sizeof(ClothDrawFrame) == 0x300);
+    static_assert(offsetof(ClothDrawFrame, corners) == 0x2F8);
+    // </view ClothDrawFrame>
 
     // </views>
 }

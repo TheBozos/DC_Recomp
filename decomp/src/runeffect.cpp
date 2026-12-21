@@ -209,7 +209,7 @@ namespace dc::game
         L1636e0:
             r[2].ud[0] = sx((r[20].uw[0] << 2) + r[16].uw[0]);
             r[21].ud[0] = sx(r[2].uw[0] + 0xb0);
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xb0));
+            r[3].ud[0] = sx(DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[2].uw[0] + 0xb0));
             if (r[3].ud[0] != 0)
             {
                 f[2] = bozo::ps2f::fromInt(r[3].uw[0]);
@@ -236,7 +236,7 @@ namespace dc::game
                     DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x84);
                     DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x88);
                     word(call, call.sp() + 0xac) = word(call, call.sp() + 0x8c);
-                    r[3].ud[0] = byte(call, r[21].uw[0]);
+                    r[3].ud[0] = static_cast<uint8_t>(DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[21].uw[0]));
                     DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xff) = static_cast<uint8_t>(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);
                     r[2].ud[0] = sx(world().runDustSide);
                     if (r[2].ud[0] != 0)
@@ -394,7 +394,7 @@ namespace dc::game
         for (;;)
         {
         L163900:
-            r[3].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + r[4].uw[0]) + 0xb0));
+            r[3].ud[0] = sx(DC_ELEMENT(CRunEffect, framesLeft, call.ram, ((r[6].uw[0] << 2) + r[4].uw[0]) + 0xb0));
             if (r[3].ud[0] == 0)
             {
                 r[7] = r[6];
@@ -411,15 +411,15 @@ namespace dc::game
         if (r[7].ud[0] != r[3].ud[0])
         {
             r[6].ud[0] = sx((r[7].uw[0] << 4) + r[4].uw[0]);
-            word(call, r[6].uw[0] + 0x10) = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
-            word(call, r[6].uw[0] + 0x14) = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
-            word(call, r[6].uw[0] + 0x18) = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
-            word(call, r[6].uw[0] + 0x1c) = 0x3f800000;
+            DC_MEMBER(CRunEffect, places[0].x, call.ram, r[6].uw[0] + 0x10) = DC_FIELD(FVector, x, call.ram, r[5].uw[0]);
+            DC_MEMBER(CRunEffect, places[0].y, call.ram, r[6].uw[0] + 0x14) = DC_FIELD(FVector, y, call.ram, r[5].uw[0]);
+            DC_MEMBER(CRunEffect, places[0].z, call.ram, r[6].uw[0] + 0x18) = DC_FIELD(FVector, z, call.ram, r[5].uw[0]);
+            DC_MEMBER(CRunEffect, places[0].w, call.ram, r[6].uw[0] + 0x1c) = 0x3f800000;
             f[0] = gpWord(call, -0x7f84);
             r[4].ud[0] = sx((r[7].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[4].uw[0] + 0x90) = f[0];
+            DC_ELEMENT(CRunEffect, rises, call.ram, r[4].uw[0] + 0x90) = f[0];
             r[3].ud[0] = 0x10;
-            word(call, r[4].uw[0] + 0xb0) = r[3].uw[0];
+            DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[4].uw[0] + 0xb0) = r[3].uw[0];
         }
         return;
     }
@@ -442,15 +442,15 @@ namespace dc::game
         L16398c:
             r[5].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
             r[7].ud[0] = sx(r[5].uw[0] + 0xb0);
-            r[3].ud[0] = sx(word(call, r[5].uw[0] + 0xb0));
+            r[3].ud[0] = sx(DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[5].uw[0] + 0xb0));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[7].uw[0]) = word(call, r[7].uw[0]) - 0x1;
-                word(call, r[5].uw[0] + 0x90) = bozo::fsub(call.ctx, word(call, r[5].uw[0] + 0x90), gpWord(call, -0x7e10));
+                DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[7].uw[0]) = DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[7].uw[0]) - 0x1;
+                DC_ELEMENT(CRunEffect, rises, call.ram, r[5].uw[0] + 0x90) = bozo::fsub(call.ctx, DC_ELEMENT(CRunEffect, rises, call.ram, r[5].uw[0] + 0x90), gpWord(call, -0x7e10));
                 r[3].ud[0] = sx((r[6].uw[0] << 4) + r[4].uw[0]);
-                f[1] = word(call, r[3].uw[0] + 0x14);
-                f[0] = bozo::fadd(call.ctx, f[1], word(call, r[5].uw[0] + 0x90));
-                word(call, r[3].uw[0] + 0x14) = f[0];
+                f[1] = DC_MEMBER(CRunEffect, places[0].y, call.ram, r[3].uw[0] + 0x14);
+                f[0] = bozo::fadd(call.ctx, f[1], DC_ELEMENT(CRunEffect, rises, call.ram, r[5].uw[0] + 0x90));
+                DC_MEMBER(CRunEffect, places[0].y, call.ram, r[3].uw[0] + 0x14) = f[0];
             }
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L1639dc:
@@ -932,8 +932,8 @@ namespace dc::game
         {
         L1639fc:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[2].uw[0] + 0x90) = 0;
-            word(call, r[2].uw[0] + 0xb0) = 0;
+            DC_ELEMENT(CRunEffect, rises, call.ram, r[2].uw[0] + 0x90) = 0;
+            DC_ELEMENT(CRunEffect, framesLeft, call.ram, r[2].uw[0] + 0xb0) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 0x1);
         L163a10:
             r[2].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;

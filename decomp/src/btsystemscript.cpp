@@ -202,7 +202,7 @@ namespace dc::game
         if (call.callGuest(8, 0x197810, 0x1bb67c)) // EdEventAllClear
             return;
     cleared:
-        word(call, (world().dunStatus + 0x10000) + 0xffff8b0cu) = 0;
+        DC_MEMBER(CDngStatusData, pickUpShown, call.ram, (world().dunStatus + 0x10000) + 0xffff8b0cu) = 0;
         r[3].ud[0] = ~0ull;
         world().dungeonFloor = -1;
         r[1].ud[0] = 0x1d40000;

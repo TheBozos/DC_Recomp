@@ -1992,7 +1992,7 @@ namespace dc::game
         w.dunPaused = 0;
         world().dunBattleTold = 0;
         r[4].ud[0] = sx(world().dunNumber);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + world().dunStatus) + 0x42bf)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, deepestFloors, call.ram, (r[4].uw[0] + world().dunStatus) + 0x42bf)));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] == r[2].ud[0])
         {

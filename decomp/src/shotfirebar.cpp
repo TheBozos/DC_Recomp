@@ -1168,13 +1168,13 @@ namespace dc::game
                     {
                         r[4].ud[0] = sx((r[2].uw[0] << 2) + world().nowDranMapField);
                         r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                        r[3].ud[0] = sx(word(call, r[1].uw[0] - 0x2b94));
+                        r[3].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2b94));
                         r[2].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
                             r[2].ud[0] = sx(r[3].uw[0] - 0x1);
                             r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                            word(call, r[1].uw[0] - 0x2b94) = r[2].uw[0];
+                            DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2b94) = r[2].uw[0];
                         }
                     }
                 }

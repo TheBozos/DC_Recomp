@@ -3627,7 +3627,7 @@ namespace dc::game
                         }
                         r[3].ud[0] = sx(r[21].uw[0] << 1);
                         r[2].ud[0] = sx(w.shopBag + r[3].uw[0]);
-                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, r[2].uw[0])));
                         goto L1e9dfc;
                     }
                     r[3].ud[0] = sx(w.shopBag);
@@ -3649,12 +3649,12 @@ namespace dc::game
                     if (r[2].ud[0] != 0)
                         goto L1e9dfc;
                     r[2].ud[0] = sx(r[21].uw[0] + w.shopBag);
-                    r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xf2)));
+                    r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[2].uw[0] + 0xf2)));
                     goto L1e9dfc;
                 }
                 r[21].ud[0] = sx(r[21].uw[0] << 5);
                 r[3].ud[0] = sx(r[21].uw[0] + w.shopBag);
-                r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x1e00)));
+                r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[3].uw[0] + 0x1e00)));
                 r[2].ud[0] = sd(r[18].ud[0]) < 81 ? 1 : 0;
                 if (r[2].ud[0] != 0)
                     goto L1e9dfc;

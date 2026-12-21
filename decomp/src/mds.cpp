@@ -1091,9 +1091,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x1274e0, 0x12717c)) // CreateBBox
                         return;
                 L12717c:
-                    word(call, call.sp() + 0xc8) = r[22].uw[0] + 0x20;
+                    DC_MEMBER(LoadCollisionFileFrame, corners[0], call.ram, call.sp() + 0xc8) = r[22].uw[0] + 0x20;
                     r[2].ud[0] = sx(r[22].uw[0] + 0x10);
-                    word(call, call.sp() + 0xcc) = r[2].uw[0];
+                    DC_MEMBER(LoadCollisionFileFrame, corners[1], call.ram, call.sp() + 0xcc) = r[2].uw[0];
                     r[2] = {};
                     goto L127200;
                     for (;;)
@@ -1102,12 +1102,12 @@ namespace dc::game
                         r[4].ud[0] = sx((r[2].uw[0] << 4) + r[22].uw[0]);
                         DC_MEMBER(CFrame, boxCorners[0].w, call.ram, r[4].uw[0] + 0x3c) = 0x3f800000;
                         r[3].ud[0] = 0 < (r[2].ud[0] & 0x1) ? 1 : 0;
-                        DC_MEMBER(CFrame, boxCorners[0].x, call.ram, r[4].uw[0] + 0x30) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
+                        DC_MEMBER(CFrame, boxCorners[0].x, call.ram, r[4].uw[0] + 0x30) = DC_FIELD(FVector, x, call.ram, DC_ELEMENT(LoadCollisionFileFrame, corners, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
                         r[3].ud[0] = 0 < (r[2].ud[0] & 0x2) ? 1 : 0;
-                        DC_MEMBER(CFrame, boxCorners[0].y, call.ram, r[4].uw[0] + 0x34) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8) + 0x4);
+                        DC_MEMBER(CFrame, boxCorners[0].y, call.ram, r[4].uw[0] + 0x34) = DC_MEMBER(FVector, y, call.ram, DC_ELEMENT(LoadCollisionFileFrame, corners, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xc8) + 0x4);
                         r[3].ud[0] = 0 < (r[2].ud[0] & 0x4) ? 1 : 0;
-                        r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
-                        f[0] = word(call, r[3].uw[0] + 0x8);
+                        r[3].ud[0] = sx(DC_ELEMENT(LoadCollisionFileFrame, corners, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
+                        f[0] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x8);
                         DC_MEMBER(CFrame, boxCorners[0].z, call.ram, r[4].uw[0] + 0x38) = f[0];
                         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                     L127200:

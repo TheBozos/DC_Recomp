@@ -2582,7 +2582,7 @@ namespace dc::game
             r[2].ud[0] = sx(kRing);
             r[3].ud[0] = sb(byte(call, r[2].uw[0] + r[3].uw[0]));
             r[5].ud[0] = sx(r[3].uw[0] + 0x1e);
-            r[2].ud[0] = sb(byte(call, world().menuUserStatus + 5));
+            r[2].ud[0] = sb(DC_MEMBER(CDngStatusData, partySize, call.ram, world().menuUserStatus + 5));
             r[2].ud[0] = sx(r[2].uw[0] - 1);
             r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
@@ -2794,7 +2794,7 @@ namespace dc::game
         r[3].ud[0] = shw(mv(w.menuCharaRing.chara));
         if (r[16].ud[0] == r[3].ud[0])
             goto done;
-        r[2].ud[0] = sb(byte(call, world().menuUserStatus + 5));
+        r[2].ud[0] = sb(DC_MEMBER(CDngStatusData, partySize, call.ram, world().menuUserStatus + 5));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto done;

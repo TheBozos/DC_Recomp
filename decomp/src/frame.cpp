@@ -657,9 +657,9 @@ namespace dc::game
         DC_FIELD(CFrame, boxBY, call.ram, r[16].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
         f[0] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
         DC_FIELD(CFrame, boxBZ, call.ram, r[16].uw[0]) = f[0];
-        word(call, call.sp() + 0xc8) = r[16].uw[0] + 0x20;
+        DC_MEMBER(ScaleBoundBoxFrame, corners[0], call.ram, call.sp() + 0xc8) = r[16].uw[0] + 0x20;
         r[3].ud[0] = sx(r[16].uw[0] + 0x10);
-        word(call, call.sp() + 0xcc) = r[3].uw[0];
+        DC_MEMBER(ScaleBoundBoxFrame, corners[1], call.ram, call.sp() + 0xcc) = r[3].uw[0];
         r[5] = {};
         goto L128b18;
         for (;;)
@@ -668,12 +668,12 @@ namespace dc::game
             r[4].ud[0] = sx((r[5].uw[0] << 4) + r[16].uw[0]);
             DC_MEMBER(FVector, w, call.ram, r[4].uw[0] + 0x3c) = 0x3f800000;
             r[3].ud[0] = 0 < (r[5].ud[0] & 0x1) ? 1 : 0;
-            DC_MEMBER(FVector, x, call.ram, r[4].uw[0] + 0x30) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
+            DC_MEMBER(FVector, x, call.ram, r[4].uw[0] + 0x30) = DC_FIELD(FVector, x, call.ram, DC_ELEMENT(ScaleBoundBoxFrame, corners, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
             r[3].ud[0] = 0 < (r[5].ud[0] & 0x2) ? 1 : 0;
-            DC_MEMBER(FVector, y, call.ram, r[4].uw[0] + 0x34) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8) + 0x4);
+            DC_MEMBER(FVector, y, call.ram, r[4].uw[0] + 0x34) = DC_MEMBER(FVector, y, call.ram, DC_ELEMENT(ScaleBoundBoxFrame, corners, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xc8) + 0x4);
             r[3].ud[0] = 0 < (r[5].ud[0] & 0x4) ? 1 : 0;
-            r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
-            f[0] = word(call, r[3].uw[0] + 0x8);
+            r[3].ud[0] = sx(DC_ELEMENT(ScaleBoundBoxFrame, corners, call.ram, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
+            f[0] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x8);
             DC_MEMBER(FVector, z, call.ram, r[4].uw[0] + 0x38) = f[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L128b18:

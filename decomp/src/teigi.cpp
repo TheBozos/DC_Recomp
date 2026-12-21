@@ -100,7 +100,7 @@ namespace dc::game
         r[2].ud[0] = 2;
         if (r[3].ud[0] == 2)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, world().dunStatus + 2)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, floor, call.ram, world().dunStatus + 2)));
             r[2].ud[0] = 8;
             if (r[3].ud[0] == 8)
                 w.dunRubyElement = 0;

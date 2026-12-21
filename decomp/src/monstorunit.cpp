@@ -8027,11 +8027,11 @@ namespace dc::game
                 return;
         L1d66e0:
             r[4].ud[0] = 0x3f800000;
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x2c) = r[4].uw[0];
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x1c) = r[4].uw[0];
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x410) = 0x43000000;
+            DC_MEMBER(CWeaponEffect, pairs[0].b.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x2c) = r[4].uw[0];
+            DC_MEMBER(CWeaponEffect, pairs[0].a.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x1c) = r[4].uw[0];
+            DC_ELEMENT(CWeaponEffect, pairFades, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x410) = 0x43000000;
             r[4].ud[0] = 1;
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x490) = r[4].uw[0];
+            DC_ELEMENT(CWeaponEffect, pairLive, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x490) = r[4].uw[0];
             DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) = DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) + 0x1;
             r[3].ud[0] = sd(sx(DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]))) < 32 ? 1 : 0;
             if (r[3].ud[0] == 0)
@@ -8125,13 +8125,13 @@ namespace dc::game
                 return;
         L1d6878:
             r[4].ud[0] = 0x3f800000;
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x2c) = r[4].uw[0];
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x1c) = r[4].uw[0];
+            DC_MEMBER(CWeaponEffect, pairs[0].b.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x2c) = r[4].uw[0];
+            DC_MEMBER(CWeaponEffect, pairs[0].a.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x1c) = r[4].uw[0];
             f[0] = DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]);
-            word(call, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x410) = f[0];
+            DC_ELEMENT(CWeaponEffect, pairFades, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x410) = f[0];
             r[4].ud[0] = 1;
             r[3].ud[0] = sx((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]);
-            word(call, r[3].uw[0] + 0x490) = r[4].uw[0];
+            DC_ELEMENT(CWeaponEffect, pairLive, call.ram, r[3].uw[0] + 0x490) = r[4].uw[0];
         L1d68c4:
             r[5] = {};
             goto L1d6918;
@@ -8140,11 +8140,11 @@ namespace dc::game
             L1d68d0:
                 r[4].ud[0] = sx((r[5].uw[0] << 2) + r[16].uw[0]);
                 r[6].ud[0] = sx(r[4].uw[0] + 0x490);
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x490));
+                r[3].ud[0] = sx(DC_ELEMENT(CWeaponEffect, pairLive, call.ram, r[4].uw[0] + 0x490));
                 if (r[3].ud[0] != 0)
                 {
-                    f[1] = bozo::fsub(call.ctx, word(call, r[4].uw[0] + 0x410), DC_FIELD(CWeaponEffect, pairFade, call.ram, r[16].uw[0]));
-                    word(call, r[4].uw[0] + 0x410) = f[1];
+                    f[1] = bozo::fsub(call.ctx, DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[4].uw[0] + 0x410), DC_FIELD(CWeaponEffect, pairFade, call.ram, r[16].uw[0]));
+                    DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[4].uw[0] + 0x410) = f[1];
                     f[0] = 0;
                     {
                         const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -8152,7 +8152,7 @@ namespace dc::game
                         if (!c)
                             goto L1d6914;
                     }
-                    word(call, r[6].uw[0]) = 0;
+                    DC_ELEMENT(CWeaponEffect, pairLive, call.ram, r[6].uw[0]) = 0;
                 }
             L1d6914:
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -8248,11 +8248,11 @@ namespace dc::game
                     r[16].ud[0] = sx(r[17].uw[0] - 0x1);
                 }
                 r[19].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(word(call, (r[19].uw[0] + r[20].uw[0]) + 0x490));
+                r[2].ud[0] = sx(DC_ELEMENT(CWeaponEffect, pairLive, call.ram, (r[19].uw[0] + r[20].uw[0]) + 0x490));
                 if (r[2].ud[0] != 0)
                 {
                     r[18].ud[0] = sx(r[16].uw[0] << 2);
-                    r[2].ud[0] = sx(word(call, (r[18].uw[0] + r[20].uw[0]) + 0x490));
+                    r[2].ud[0] = sx(DC_ELEMENT(CWeaponEffect, pairLive, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0x490));
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 5));
@@ -8293,24 +8293,24 @@ namespace dc::game
                                     {
                                         r[2].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
                                         r[16].ud[0] = sx(r[2].uw[0] + 0x410);
-                                        f[12] = word(call, r[2].uw[0] + 0x410);
+                                        f[12] = DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[2].uw[0] + 0x410);
                                         if (call.callGuest(8, 0x111140, 0x1d6b20)) // fptoui
                                             return;
                                     L1d6b20:
                                         DC_FIELD(CWeaponEffect, color0Alpha, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-                                        f[12] = word(call, r[16].uw[0]);
+                                        f[12] = DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[16].uw[0]);
                                         if (call.callGuest(8, 0x111140, 0x1d6b30)) // fptoui
                                             return;
                                     L1d6b30:
                                         DC_FIELD(CWeaponEffect, color1Alpha, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                                         r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
                                         r[16].ud[0] = sx(r[2].uw[0] + 0x410);
-                                        f[12] = word(call, r[2].uw[0] + 0x410);
+                                        f[12] = DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[2].uw[0] + 0x410);
                                         if (call.callGuest(8, 0x111140, 0x1d6b48)) // fptoui
                                             return;
                                     L1d6b48:
                                         DC_FIELD(CWeaponEffect, color2Alpha, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-                                        f[12] = word(call, r[16].uw[0]);
+                                        f[12] = DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[16].uw[0]);
                                         if (call.callGuest(8, 0x111140, 0x1d6b58)) // fptoui
                                             return;
                                     L1d6b58:

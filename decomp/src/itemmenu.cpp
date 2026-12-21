@@ -503,7 +503,7 @@ namespace dc::game
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
         if (r[16].ud[0] == r[4].ud[0])
             goto out;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, world().menuUserStatus + 5)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, partySize, call.ram, world().menuUserStatus + 5)));
         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
@@ -6616,7 +6616,7 @@ namespace dc::game
         for (;;)
         {
         L202cf4:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + world().menuUserStatus) + 0x4340)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[16].uw[0] + world().menuUserStatus) + 0x4340)));
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
             if (r[1].ud[0] == 0)
             {

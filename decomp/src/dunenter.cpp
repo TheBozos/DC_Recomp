@@ -1730,7 +1730,7 @@ namespace dc::game
             }
         }
         r[2].ud[0] = sx(w.dunEnterTexture);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, group, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x22d0e0, 0x227dcc)) // MenuTextureReload
             return;
     L227dcc:

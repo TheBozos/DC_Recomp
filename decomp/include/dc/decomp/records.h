@@ -15145,7 +15145,8 @@ namespace dc::decomp
         FVector cameraRef; // + 0xC0: the camera's reference point (CCamera::GetRef), moved
         FVector viewDir; // + 0xD0: the reference less the position
         FVector flatDir; // + 0xE0: the view direction with y cleared, normalised and scaled
-        uint8_t gap0F0[0x20];
+        uint32_t areaDepths[4]; // + 0xF0: each area's clip value (a float; -1 to start, then set by the clip checks; at or below 0 the area is hidden)
+        uint32_t areaDots[4]; // + 0x100: each area's centre direction dotted with the view direction (a float; -1 to start)
         FVector toCenter; // + 0x110: the box's centre less the camera's position (dotted with the view direction)
         FVector center; // + 0x120: the box's centre (its corners' sum halved)
     };
@@ -15154,6 +15155,8 @@ namespace dc::decomp
     static_assert(offsetof(EditAreaClipFrame, cameraPos) == 0xB0);
     static_assert(offsetof(EditAreaClipFrame, cameraRef) == 0xC0);
     static_assert(offsetof(EditAreaClipFrame, viewDir) == 0xD0);
+    static_assert(offsetof(EditAreaClipFrame, areaDepths) == 0xF0);
+    static_assert(offsetof(EditAreaClipFrame, areaDots) == 0x100);
     static_assert(offsetof(EditAreaClipFrame, flatDir) == 0xE0);
     static_assert(offsetof(EditAreaClipFrame, toCenter) == 0x110);
     static_assert(offsetof(EditAreaClipFrame, center) == 0x120);
@@ -17803,6 +17806,35 @@ namespace dc::decomp
     static_assert(sizeof(EastKingTextureEnterFrame) == 0xB0);
     static_assert(offsetof(EastKingTextureEnterFrame, langCellWs) == 0xA8);
     // </view EastKingTextureEnterFrame>
+
+    // <view CleanUpBufferFrame>
+    // CTextureManager::CleanUpBuffer's stack frame: the 72 blocks' pixel starts and numbers, sorted by start so the blocks can be packed down the buffer in order.
+    struct CleanUpBufferFrame
+    {
+        uint32_t starts[72]; // + 0x00: a block's pixel start (CTextureBlock pixelStart; 0 for an empty block)
+        uint32_t blocks[72]; // + 0x120: that block's number
+    };
+    static_assert(sizeof(CleanUpBufferFrame) == 0x240);
+    static_assert(offsetof(CleanUpBufferFrame, starts) == 0x0);
+    static_assert(offsetof(CleanUpBufferFrame, blocks) == 0x120);
+    // </view CleanUpBufferFrame>
+
+    // <view TEIGIImgLoadFrame>
+    // TEIGIImgLoad's stack frame (some of it): the floor images' texture list (copied from 0x27A610, filled from the pack), the second list (copied from 0x27A650; its second name the pack's file) and GetPackFile's size.
+    struct TEIGIImgLoadFrame
+    {
+        uint8_t gap000[0x190];
+        TextureFileEntry textures[5]; // + 0x190: the floor images' texture list (LoadTextureBlockEX's)
+        uint8_t gap1CC[0x4];
+        TextureFileEntry textures2[3]; // + 0x1D0: the second texture list (LoadTextureBlock's)
+        uint8_t gap1F4[0x28];
+        uint32_t packSize; // + 0x21C: the pack file's size (GetPackFile's int *)
+    };
+    static_assert(sizeof(TEIGIImgLoadFrame) == 0x220);
+    static_assert(offsetof(TEIGIImgLoadFrame, textures) == 0x190);
+    static_assert(offsetof(TEIGIImgLoadFrame, textures2) == 0x1D0);
+    static_assert(offsetof(TEIGIImgLoadFrame, packSize) == 0x21C);
+    // </view TEIGIImgLoadFrame>
 
     // </views>
 }

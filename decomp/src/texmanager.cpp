@@ -1003,8 +1003,8 @@ namespace dc::game
         L133800:
             r[5].ud[0] = sx(DC_MEMBER(CTextureBlock, pixelStart, call.ram, ((((r[2].uw[0] << 4) - r[2].uw[0]) << 2) + r[4].uw[0]) + 0x4c));
             r[3].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-            word(call, r[3].uw[0]) = r[5].uw[0];
-            word(call, r[3].uw[0] + 0x120) = r[2].uw[0];
+            DC_ELEMENT(CleanUpBufferFrame, starts, call.ram, r[3].uw[0]) = r[5].uw[0];
+            DC_ELEMENT(CleanUpBufferFrame, blocks, call.ram, r[3].uw[0] + 0x120) = r[2].uw[0];
             r[2].ud[0] = sx(r[2].uw[0] + 0x1);
         L133828:
             r[3].ud[0] = sd(r[2].ud[0]) < 72 ? 1 : 0;
@@ -1029,17 +1029,17 @@ namespace dc::game
                 r[7].ud[0] = sx(r[3].uw[0] + 0x0);
                 r[5].ud[0] = sx(r[5].uw[0] + 0x120);
                 r[9].ud[0] = sx(r[3].uw[0] + 0x120);
-                r[11].ud[0] = sx(word(call, r[6].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0]));
+                r[11].ud[0] = sx(DC_ELEMENT(CleanUpBufferFrame, starts, call.ram, r[6].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(CleanUpBufferFrame, starts, call.ram, r[7].uw[0]));
                 r[1].ud[0] = r[3].ud[0] < r[11].ud[0] ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[10].ud[0] = sx(word(call, r[5].uw[0]));
-                    word(call, r[6].uw[0]) = r[3].uw[0];
-                    r[3].ud[0] = sx(word(call, r[9].uw[0]));
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[7].uw[0]) = r[11].uw[0];
-                    word(call, r[9].uw[0]) = r[10].uw[0];
+                    r[10].ud[0] = sx(DC_ELEMENT(CleanUpBufferFrame, blocks, call.ram, r[5].uw[0]));
+                    DC_ELEMENT(CleanUpBufferFrame, starts, call.ram, r[6].uw[0]) = r[3].uw[0];
+                    r[3].ud[0] = sx(DC_ELEMENT(CleanUpBufferFrame, blocks, call.ram, r[9].uw[0]));
+                    DC_ELEMENT(CleanUpBufferFrame, blocks, call.ram, r[5].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(CleanUpBufferFrame, starts, call.ram, r[7].uw[0]) = r[11].uw[0];
+                    DC_ELEMENT(CleanUpBufferFrame, blocks, call.ram, r[9].uw[0]) = r[10].uw[0];
                 }
                 r[8].ud[0] = sx(r[8].uw[0] + 0x1);
             L13389c:
@@ -1064,10 +1064,10 @@ namespace dc::game
         {
         L1338c8:
             r[5].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-            r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x120));
+            r[3].ud[0] = sx(DC_ELEMENT(CleanUpBufferFrame, blocks, call.ram, r[5].uw[0] + 0x120));
             if (sd(r[3].ud[0]) > 0)
             {
-                r[10].ud[0] = sx(word(call, r[5].uw[0]));
+                r[10].ud[0] = sx(DC_ELEMENT(CleanUpBufferFrame, starts, call.ram, r[5].uw[0]));
                 if (r[10].ud[0] != 0)
                 {
                     r[8].ud[0] = sx((((r[3].uw[0] << 4) - r[3].uw[0]) << 2) + r[4].uw[0]);

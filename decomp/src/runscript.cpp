@@ -1457,8 +1457,8 @@ namespace dc::game
             r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0xac));
             f[1] = DC_MEMBER(ScriptStackData, type, call.ram, r[3].uw[0]);
             f[0] = DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4);
-            word(call, r[2].uw[0]) = f[1];
-            word(call, r[2].uw[0] + 0x4) = f[0];
+            DC_MEMBER(ScriptStackData, type, call.ram, r[2].uw[0]) = f[1];
+            DC_MEMBER(ScriptStackData, value, call.ram, r[2].uw[0] + 0x4) = f[0];
             r[4] = r[17];
             r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
             if (call.callGuest(8, 0x23d9c0, 0x23e558)) // CRunScript::push

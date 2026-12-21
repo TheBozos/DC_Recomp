@@ -5347,9 +5347,9 @@ namespace dc::game
             r[3].ud[0] = 0xffffffffbf800000ull;
             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
             r[22].ud[0] = sx(r[2].uw[0] + 0xf0);
-            word(call, r[22].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = r[3].uw[0];
             r[18].ud[0] = sx(r[2].uw[0] + 0x100);
-            word(call, r[18].uw[0]) = r[3].uw[0];
+            DC_ELEMENT(EditAreaClipFrame, areaDots, call.ram, r[18].uw[0]) = r[3].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x90);
             if (call.callGuest(8, 0x12ec80, 0x1a208c)) // MGClipBox
                 return;
@@ -5389,7 +5389,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x121620, 0x1a2104)) // sceVu0InnerProduct
                     return;
             L1a2104:
-                word(call, r[18].uw[0]) = f[0];
+                DC_ELEMENT(EditAreaClipFrame, areaDots, call.ram, r[18].uw[0]) = f[0];
                 f[1] = 0;
                 {
                     const bool c = bozo::ps2f::le(f[0], f[1]);
@@ -5468,7 +5468,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x123590, 0x1a2200)) // DistVector
                             return;
                     L1a2200:
-                        word(call, r[22].uw[0]) = f[0];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
                         goto L1a23c4;
                     }
                 }
@@ -5486,7 +5486,7 @@ namespace dc::game
                         }
                         f[1] = f[1] ^ 0x80000000;
                     L1a2248:
-                        word(call, r[22].uw[0]) = f[1];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
                         goto L1a23c4;
                     }
                 }
@@ -5499,7 +5499,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x123590, 0x1a2274)) // DistVector
                             return;
                     L1a2274:
-                        word(call, r[22].uw[0]) = f[0];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
                         goto L1a23c4;
                     }
                 }
@@ -5517,7 +5517,7 @@ namespace dc::game
                         }
                         f[1] = f[1] ^ 0x80000000;
                     L1a22bc:
-                        word(call, r[22].uw[0]) = f[1];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
                         goto L1a23c4;
                     }
                 }
@@ -5525,7 +5525,7 @@ namespace dc::game
                 {
                     if (r[6].ud[0] == 0)
                     {
-                        word(call, r[22].uw[0]) = 0;
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = 0;
                         goto L1a23c4;
                     }
                 }
@@ -5543,7 +5543,7 @@ namespace dc::game
                         }
                         f[1] = f[1] ^ 0x80000000;
                     L1a2320:
-                        word(call, r[22].uw[0]) = f[1];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
                         goto L1a23c4;
                     }
                 }
@@ -5556,7 +5556,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x123590, 0x1a234c)) // DistVector
                             return;
                     L1a234c:
-                        word(call, r[22].uw[0]) = f[0];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
                         goto L1a23c4;
                     }
                 }
@@ -5574,7 +5574,7 @@ namespace dc::game
                         }
                         f[1] = f[1] ^ 0x80000000;
                     L1a2394:
-                        word(call, r[22].uw[0]) = f[1];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[1];
                         goto L1a23c4;
                     }
                 }
@@ -5587,7 +5587,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x123590, 0x1a23c0)) // DistVector
                             return;
                     L1a23c0:
-                        word(call, r[22].uw[0]) = f[0];
+                        DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]) = f[0];
                     }
                 }
             L1a23c4:
@@ -5598,7 +5598,7 @@ namespace dc::game
                     if (c)
                         goto L1a23f4;
                 }
-                f[0] = word(call, r[22].uw[0]);
+                f[0] = DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[22].uw[0]);
                 {
                     const bool c = bozo::ps2f::le(f[0], f[21]);
                     call.leaveCondition(c);
@@ -5644,7 +5644,7 @@ namespace dc::game
             if (r[3].ud[0] != 0)
             {
                 r[3].ud[0] = sx(r[8].uw[0] + call.sp());
-                f[12] = word(call, r[3].uw[0] + 0xf0);
+                f[12] = DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[3].uw[0] + 0xf0);
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[12], f[0]);
@@ -5694,7 +5694,7 @@ namespace dc::game
             {
                 goto L1a2694;
             }
-            f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
+            f[1] = DC_MEMBER(EditAreaClipFrame, areaDepths[0], call.ram, call.sp() + 0xf0);
             f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -5777,7 +5777,7 @@ namespace dc::game
                     DC_ELEMENT(CEditGround, areaShown, call.ram, r[4].uw[0] + 0x14) = 0;
                 }
                 r[3].ud[0] = sx(r[6].uw[0] + call.sp());
-                f[1] = word(call, r[3].uw[0] + 0xf0);
+                f[1] = DC_ELEMENT(EditAreaClipFrame, areaDepths, call.ram, r[3].uw[0] + 0xf0);
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);

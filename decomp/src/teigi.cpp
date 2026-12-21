@@ -3442,13 +3442,13 @@ namespace dc::game
                     return;
             L1ce66c:
                 r[18] = r[2];
-                r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x21c)) >> 6) + 0x1) << 6);
+                r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(TEIGIImgLoadFrame, packSize, call.ram, call.sp() + 0x21c)) >> 6) + 0x1) << 6);
                 r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
                 r[4] = r[20];
                 if (call.callGuest(8, 0x1278a0, 0x1ce690)) // CDataAlloc2_1_::Alloc
                     return;
             L1ce690:
-                r[6].ud[0] = sx(word(call, call.sp() + 0x21c));
+                r[6].ud[0] = sx(DC_MEMBER(TEIGIImgLoadFrame, packSize, call.ram, call.sp() + 0x21c));
                 r[4] = r[23];
                 r[5] = r[18];
                 if (call.callGuest(8, 0x1033b0, 0x1ce6a4)) // memcpy
@@ -3456,8 +3456,8 @@ namespace dc::game
             L1ce6a4:
                 r[18].ud[0] = sx(((r[17].uw[0] << 1) + r[17].uw[0]) << 2);
                 r[3].ud[0] = sx(r[18].uw[0] + call.sp());
-                word(call, r[3].uw[0] + 0x190) = r[23].uw[0];
-                word(call, r[3].uw[0] + 0x194) = 3;
+                DC_MEMBER(TEIGIImgLoadFrame, textures[0].name, call.ram, r[3].uw[0] + 0x190) = r[23].uw[0];
+                DC_MEMBER(TEIGIImgLoadFrame, textures[0].slot, call.ram, r[3].uw[0] + 0x194) = 3;
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b628u + r[22].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[2], call.ram, r[2].uw[0]);
@@ -3465,9 +3465,9 @@ namespace dc::game
                     return;
             L1ce6d8:
                 r[3].ud[0] = sx(r[18].uw[0] + call.sp());
-                word(call, r[3].uw[0] + 0x198) = r[2].uw[0];
+                DC_MEMBER(TEIGIImgLoadFrame, textures[0].value, call.ram, r[3].uw[0] + 0x198) = r[2].uw[0];
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                word(call, ((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp()) + 0x190) = 0;
+                DC_MEMBER(TEIGIImgLoadFrame, textures[0].name, call.ram, ((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp()) + 0x190) = 0;
                 r[2].ud[0] = 0x1c70000;
                 r[4].ud[0] = 0x1c75870;
                 r[5].ud[0] = 3;
@@ -3532,7 +3532,7 @@ namespace dc::game
                     r[2].ud[0] = 0x1f00000;
                     r[4].ud[0] = 0x1f00150;
                     r[5] = r[22];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x21c));
+                    r[6].ud[0] = sx(DC_MEMBER(TEIGIImgLoadFrame, packSize, call.ram, call.sp() + 0x21c));
                     if (call.callGuest(8, 0x167bc0, 0x1ce7e0)) // CTextureAnime::LoadCFGFile
                         return;
                 }
@@ -3575,8 +3575,8 @@ namespace dc::game
                     return;
             L1ce864:
                 r[3].ud[0] = sx(call.sp() + 0x1dc);
-                word(call, r[3].uw[0]) = r[2].uw[0];
-                r[2].ud[0] = sx(word(call, r[3].uw[0]));
+                DC_MEMBER(TEIGIImgLoadFrame, textures2[1].name, call.ram, r[3].uw[0]) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_MEMBER(TEIGIImgLoadFrame, textures2[1].name, call.ram, r[3].uw[0]));
                 if (r[2].ud[0] == 0)
                 {
                     r[4].ud[0] = sx(0xffffffff);

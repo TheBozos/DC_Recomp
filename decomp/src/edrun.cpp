@@ -1551,7 +1551,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                     return;
             L191ed4:
                 r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x40) = f[0];
+                DC_ELEMENT(SetFollowCameraFrame, args, call.ram, r[2].uw[0] + 0x40) = f[0];
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
             L191ee4:
                 r[2].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
@@ -1560,9 +1560,9 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 if (call.checkpoint(32, 0x191ec4))
                     return;
             }
-            f[0] = word(call, call.sp() + 0x48);
+            f[0] = DC_MEMBER(SetFollowCameraFrame, args[2], call.ram, call.sp() + 0x48);
             r[17].ud[0] = sx(call.sp() + 0x74);
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(SetFollowCameraFrame, rot.y, call.ram, r[17].uw[0]) = f[0];
             r[4].ud[0] = sx(call.sp() + 0x70);
             r[5] = r[4];
             if (call.callGuest(8, 0x18b4d0, 0x191f0c)) // GetWorldRot
@@ -1580,12 +1580,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L191f30:
             r[4] = r[16];
-            f[12] = word(call, call.sp() + 0x40);
+            f[12] = DC_MEMBER(SetFollowCameraFrame, args[0], call.ram, call.sp() + 0x40);
             if (call.callGuest(8, 0x124bb0, 0x191f40)) // CCamera::SetHeight
                 return;
         L191f40:
             r[4] = r[16];
-            f[12] = word(call, call.sp() + 0x44);
+            f[12] = DC_MEMBER(SetFollowCameraFrame, args[1], call.ram, call.sp() + 0x44);
             if (call.callGuest(8, 0x124b70, 0x191f50)) // CCamera::SetDistance
                 return;
         L191f50:
@@ -1599,7 +1599,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x124b30, 0x191f70)) // CCamera::SetAngleSoon
                 return;
         L191f70:
-            f[20] = word(call, call.sp() + 0x4c);
+            f[20] = DC_MEMBER(SetFollowCameraFrame, args[3], call.ram, call.sp() + 0x4c);
             r[4] = r[16];
             f[12] = f[20];
             if (call.callGuest(8, 0x124650, 0x191f84)) // CCamera::SetSpeed

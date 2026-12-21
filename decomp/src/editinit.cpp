@@ -5409,13 +5409,13 @@ namespace dc::game
                                                                                 }
                                                                             }
                                                                             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0] + 0x1)));
-                                                                            byte(call, call.sp() + 0x3c) = static_cast<uint8_t>(r[3].uw[0]);
+                                                                            DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c) = static_cast<uint8_t>(r[3].uw[0]);
                                                                             r[11].ud[0] = sx(r[11].uw[0] + 0x2);
                                                                             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[11].uw[0])));
                                                                             r[5].ud[0] = sx(call.sp() + 0x3d);
-                                                                            byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                                                                            byte(call, call.sp() + 0x3e) = static_cast<uint8_t>(0);
-                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x3c)));
+                                                                            DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                                                                            DC_MEMBER(SetFrameAttrFrame, code[2], call.ram, call.sp() + 0x3e) = static_cast<uint8_t>(0);
+                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c)));
                                                                             r[3].ud[0] = sd(r[4].ud[0]) < 97 ? 1 : 0;
                                                                             if (r[3].ud[0] == 0)
                                                                             {
@@ -5423,10 +5423,10 @@ namespace dc::game
                                                                                 if (r[1].ud[0] != 0)
                                                                                 {
                                                                                     r[3].ud[0] = sx(r[4].uw[0] - 0x20);
-                                                                                    byte(call, call.sp() + 0x3c) = static_cast<uint8_t>(r[3].uw[0]);
+                                                                                    DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c) = static_cast<uint8_t>(r[3].uw[0]);
                                                                                 }
                                                                             }
-                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
+                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0])));
                                                                             r[3].ud[0] = sd(r[4].ud[0]) < 97 ? 1 : 0;
                                                                             if (r[3].ud[0] == 0)
                                                                             {
@@ -5434,14 +5434,14 @@ namespace dc::game
                                                                                 if (r[1].ud[0] != 0)
                                                                                 {
                                                                                     r[3].ud[0] = sx(r[4].uw[0] - 0x20);
-                                                                                    byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                                                                                    DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                                                                                 }
                                                                             }
-                                                                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x3c)));
+                                                                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[0], call.ram, call.sp() + 0x3c)));
                                                                             r[4].ud[0] = 0x50;
                                                                             if (r[6].ud[0] == r[4].ud[0])
                                                                             {
-                                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
+                                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0])));
                                                                                 if (r[3].ud[0] == r[4].ud[0])
                                                                                 {
                                                                                     r[3].ud[0] = 1;
@@ -5452,7 +5452,7 @@ namespace dc::game
                                                                             r[4].ud[0] = 0x4e;
                                                                             if (r[6].ud[0] == r[4].ud[0])
                                                                             {
-                                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
+                                                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SetFrameAttrFrame, code[1], call.ram, r[5].uw[0])));
                                                                                 if (r[3].ud[0] == r[4].ud[0])
                                                                                 {
                                                                                     r[3].ud[0] = sx(0xffffffff);

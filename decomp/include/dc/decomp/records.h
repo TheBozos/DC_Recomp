@@ -18377,5 +18377,85 @@ namespace dc::decomp
     static_assert(offsetof(MGClipBoxFrame, ends) == 0xB0);
     // </view MGClipBoxFrame>
 
+    // <view OpSetVolPanSEFrame>
+    // OpSetVolPanSE(float *, float, float, int, int, int)'s stack frame (some of it): the effect's volume and pan from its position (SndGetVolPan's outputs).
+    struct OpSetVolPanSEFrame
+    {
+        uint8_t gap000[0x58];
+        uint32_t volume; // + 0x58: the volume (float bits, SndGetVolPan's first output; scaled by the effect's own volume)
+        uint32_t pan; // + 0x5C: the pan (float bits, SndGetVolPan's second output; held to -1..1, then 63 x it + 64 for SE_SetPan)
+    };
+    static_assert(sizeof(OpSetVolPanSEFrame) == 0x60);
+    static_assert(offsetof(OpSetVolPanSEFrame, volume) == 0x58);
+    static_assert(offsetof(OpSetVolPanSEFrame, pan) == 0x5C);
+    // </view OpSetVolPanSEFrame>
+
+    // <view OpPlayVolPanSEFrame>
+    // OpPlayVolPanSE(float *, float, float, int, int, int)'s stack frame (some of it): the effect's volume and pan from its position (SndGetVolPan's outputs).
+    struct OpPlayVolPanSEFrame
+    {
+        uint8_t gap000[0x68];
+        uint32_t volume; // + 0x68: the volume (float bits, SndGetVolPan's first output; scaled by the effect's own volume)
+        uint32_t pan; // + 0x6C: the pan (float bits, SndGetVolPan's second output; held to -1..1, then 63 x it + 64 for SE_Play)
+    };
+    static_assert(sizeof(OpPlayVolPanSEFrame) == 0x70);
+    static_assert(offsetof(OpPlayVolPanSEFrame, volume) == 0x68);
+    static_assert(offsetof(OpPlayVolPanSEFrame, pan) == 0x6C);
+    // </view OpPlayVolPanSEFrame>
+
+    // <view SetNpcPlightFrame>
+    // _SET_NPC_PLIGHT(RS_STACKDATA *, int)'s stack frame: the villager's position (GetPosition) and the script's five floats, handed to CCharacter::SetPointLight.
+    struct SetNpcPlightFrame
+    {
+        uint8_t gap000[0x30];
+        FVector pos; // + 0x30: the villager's position (GetPosition's)
+        uint32_t args[5]; // + 0x40: the script's five floats (GetStackFloat's), SetPointLight's f12..f16
+        uint8_t gap054[0xC];
+    };
+    static_assert(sizeof(SetNpcPlightFrame) == 0x60);
+    static_assert(offsetof(SetNpcPlightFrame, pos) == 0x30);
+    static_assert(offsetof(SetNpcPlightFrame, args) == 0x40);
+    // </view SetNpcPlightFrame>
+
+    // <view SetFollowCameraFrame>
+    // _SET_FOLLOW_CAMERA(RS_STACKDATA *, int)'s stack frame: the script's four floats, the followed character's position and the rotation made the world's.
+    struct SetFollowCameraFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t args[4]; // + 0x40: the script's four floats (GetStackFloat's); the third is the rotation's y
+        uint8_t gap050[0x10];
+        FVector pos; // + 0x60: the followed character's position (GetPosition's), CCameraFollow::SetFollow's
+        FVector rot; // + 0x70: the rotation (y the third float), made the world's in place by GetWorldRot
+    };
+    static_assert(sizeof(SetFollowCameraFrame) == 0x80);
+    static_assert(offsetof(SetFollowCameraFrame, args) == 0x40);
+    static_assert(offsetof(SetFollowCameraFrame, pos) == 0x60);
+    static_assert(offsetof(SetFollowCameraFrame, rot) == 0x70);
+    // </view SetFollowCameraFrame>
+
+    // <view SetFrameAttrFrame>
+    // SetFrameAttr(CFrame *, int)'s stack frame (some of it): the two letters read from the frame's name, made upper case, that pick the attributes.
+    struct SetFrameAttrFrame
+    {
+        uint8_t gap000[0x3C];
+        uint8_t code[4]; // + 0x3C: the two letters (upper case), then 0
+    };
+    static_assert(sizeof(SetFrameAttrFrame) == 0x40);
+    static_assert(offsetof(SetFrameAttrFrame, code) == 0x3C);
+    // </view SetFrameAttrFrame>
+
+    // <view CameraAutoMoveFrame>
+    // CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float)'s stack frame (some of it): the camera's reference and the way from it to the point.
+    struct CameraAutoMoveFrame
+    {
+        uint8_t gap000[0x40];
+        FVector ref; // + 0x40: the camera's reference (CCamera::GetRef's)
+        FVector toPoint; // + 0x50: the point less the reference, y 0 (DistVector's; atan2f of x and z the angle set)
+    };
+    static_assert(sizeof(CameraAutoMoveFrame) == 0x60);
+    static_assert(offsetof(CameraAutoMoveFrame, ref) == 0x40);
+    static_assert(offsetof(CameraAutoMoveFrame, toPoint) == 0x50);
+    // </view CameraAutoMoveFrame>
+
     // </views>
 }

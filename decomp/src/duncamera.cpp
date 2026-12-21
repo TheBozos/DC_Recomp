@@ -1466,12 +1466,12 @@ namespace dc::game
         if (call.callGuest(8, 0x1246a0, 0x1dbe798)) // CCamera::GetRef
             return;
     L1dbe798:
-        word(call, call.sp() + 0x50) = bozo::fsub(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
+        DC_MEMBER(CameraAutoMoveFrame, toPoint.x, call.ram, call.sp() + 0x50) = bozo::fsub(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
         f[1] = word(call, r[17].uw[0] + 0x8);
         f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
         r[17].ud[0] = sx(call.sp() + 0x58);
-        word(call, r[17].uw[0]) = f[0];
-        word(call, call.sp() + 0x54) = 0;
+        DC_MEMBER(CameraAutoMoveFrame, toPoint.z, call.ram, r[17].uw[0]) = f[0];
+        DC_MEMBER(CameraAutoMoveFrame, toPoint.y, call.ram, call.sp() + 0x54) = 0;
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, 0x123560, 0x1dbe7cc)) // DistVector
             return;
@@ -1542,7 +1542,7 @@ namespace dc::game
         f[0] = r[2].uw[0];
         f[22] = bozo::fmul(call.ctx, f[22], f[0]);
     L1dbe8a8:
-        f[12] = word(call, call.sp() + 0x50);
+        f[12] = DC_MEMBER(CameraAutoMoveFrame, toPoint.x, call.ram, call.sp() + 0x50);
         f[13] = word(call, r[17].uw[0]);
         if (call.callGuest(8, 0x11dd40, 0x1dbe8b8)) // atan2f
             return;

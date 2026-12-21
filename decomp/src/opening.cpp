@@ -20775,7 +20775,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15ac00, 0x1db10dc)) // SndGetVolPan
             return;
     L1db10dc:
-        f[1] = word(call, call.sp() + 0x5c);
+        f[1] = DC_MEMBER(OpSetVolPanSEFrame, pan, call.ram, call.sp() + 0x5c);
         r[2].ud[0] = 0xffffffffbf800000ull;
         f[0] = r[2].uw[0];
         {
@@ -20784,9 +20784,9 @@ namespace dc::game
             if (!c)
                 goto L1db1100;
         }
-        word(call, call.sp() + 0x5c) = r[2].uw[0];
+        DC_MEMBER(OpSetVolPanSEFrame, pan, call.ram, call.sp() + 0x5c) = r[2].uw[0];
     L1db1100:
-        f[1] = word(call, call.sp() + 0x5c);
+        f[1] = DC_MEMBER(OpSetVolPanSEFrame, pan, call.ram, call.sp() + 0x5c);
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         {
@@ -20795,11 +20795,11 @@ namespace dc::game
             if (c)
                 goto L1db1124;
         }
-        word(call, call.sp() + 0x5c) = r[2].uw[0];
+        DC_MEMBER(OpSetVolPanSEFrame, pan, call.ram, call.sp() + 0x5c) = r[2].uw[0];
     L1db1124:
         r[2].ud[0] = 0x427c0000;
         f[1] = r[2].uw[0];
-        f[0] = word(call, call.sp() + 0x5c);
+        f[0] = DC_MEMBER(OpSetVolPanSEFrame, pan, call.ram, call.sp() + 0x5c);
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1db113c)) // fptosi
             return;
@@ -20827,7 +20827,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[19].uw[0] << 2);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[3].uw[0] + r[2].uw[0]) + 0x2)));
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[0] = word(call, call.sp() + 0x58);
+        f[0] = DC_MEMBER(OpSetVolPanSEFrame, volume, call.ram, call.sp() + 0x58);
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1db11a8)) // fptosi
             return;
@@ -26615,7 +26615,7 @@ namespace dc::game
         if (call.callGuest(8, 0x15ac00, 0x1db0f80)) // SndGetVolPan
             return;
     L1db0f80:
-        f[1] = word(call, call.sp() + 0x6c);
+        f[1] = DC_MEMBER(OpPlayVolPanSEFrame, pan, call.ram, call.sp() + 0x6c);
         r[2].ud[0] = 0xffffffffbf800000ull;
         f[0] = r[2].uw[0];
         {
@@ -26624,9 +26624,9 @@ namespace dc::game
             if (!c)
                 goto L1db0fa4;
         }
-        word(call, call.sp() + 0x6c) = r[2].uw[0];
+        DC_MEMBER(OpPlayVolPanSEFrame, pan, call.ram, call.sp() + 0x6c) = r[2].uw[0];
     L1db0fa4:
-        f[1] = word(call, call.sp() + 0x6c);
+        f[1] = DC_MEMBER(OpPlayVolPanSEFrame, pan, call.ram, call.sp() + 0x6c);
         r[2].ud[0] = 0x3f800000;
         f[0] = r[2].uw[0];
         {
@@ -26635,11 +26635,11 @@ namespace dc::game
             if (c)
                 goto L1db0fc8;
         }
-        word(call, call.sp() + 0x6c) = r[2].uw[0];
+        DC_MEMBER(OpPlayVolPanSEFrame, pan, call.ram, call.sp() + 0x6c) = r[2].uw[0];
     L1db0fc8:
         r[2].ud[0] = 0x427c0000;
         f[1] = r[2].uw[0];
-        f[0] = word(call, call.sp() + 0x6c);
+        f[0] = DC_MEMBER(OpPlayVolPanSEFrame, pan, call.ram, call.sp() + 0x6c);
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1db0fe0)) // fptosi
             return;
@@ -26659,7 +26659,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[20].uw[0] << 2);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[3].uw[0] + r[2].uw[0]) + 0x2)));
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[0] = word(call, call.sp() + 0x68);
+        f[0] = DC_MEMBER(OpPlayVolPanSEFrame, volume, call.ram, call.sp() + 0x68);
         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1db1030)) // fptosi
             return;

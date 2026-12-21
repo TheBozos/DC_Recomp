@@ -2211,7 +2211,7 @@ namespace dc::game
                     return;
             L18f830:
                 r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x40) = f[0];
+                DC_ELEMENT(SetNpcPlightFrame, args, call.ram, r[2].uw[0] + 0x40) = f[0];
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
             L18f840:
                 r[2].ud[0] = sd(r[3].ud[0]) < 5 ? 1 : 0;
@@ -2224,11 +2224,11 @@ namespace dc::game
             f[17] = r[2].uw[0];
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x30);
-            f[12] = word(call, call.sp() + 0x40);
-            f[13] = word(call, call.sp() + 0x44);
-            f[14] = word(call, call.sp() + 0x48);
-            f[15] = word(call, call.sp() + 0x4c);
-            f[16] = word(call, call.sp() + 0x50);
+            f[12] = DC_MEMBER(SetNpcPlightFrame, args[0], call.ram, call.sp() + 0x40);
+            f[13] = DC_MEMBER(SetNpcPlightFrame, args[1], call.ram, call.sp() + 0x44);
+            f[14] = DC_MEMBER(SetNpcPlightFrame, args[2], call.ram, call.sp() + 0x48);
+            f[15] = DC_MEMBER(SetNpcPlightFrame, args[3], call.ram, call.sp() + 0x4c);
+            f[16] = DC_MEMBER(SetNpcPlightFrame, args[4], call.ram, call.sp() + 0x50);
             if (call.callGuest(8, 0x137ee0, 0x18f878)) // CCharacter::SetPointLight
                 return;
         }

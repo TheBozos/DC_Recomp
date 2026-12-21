@@ -3258,7 +3258,7 @@ namespace dc::game
             r[3].ud[0] = sx(DC_ELEMENT(CCharacter, clothSlots, call.ram, DC_FIELD(CCharacter, cloths, call.ram, r[4].uw[0]) + r[6].uw[0]));
             if (r[3].ud[0] != 0)
             {
-                word(call, r[3].uw[0] + 0x48) = r[5].uw[0];
+                DC_FIELD(CCloth, floorOn, call.ram, r[3].uw[0]) = r[5].uw[0];
             }
             r[7].ud[0] = sx(r[7].uw[0] + 0x1);
         L138f9c:

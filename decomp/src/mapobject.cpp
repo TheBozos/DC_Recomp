@@ -1433,7 +1433,7 @@ namespace dc::game
             for (;;)
             {
             L19ac7c:
-                r[2].ud[0] = byte(call, word(call, r[6].uw[0] + 0x3c) + r[4].uw[0]);
+                r[2].ud[0] = byte(call, DC_FIELD(EditPartsInfoHeader, cellMap, call.ram, r[6].uw[0]) + r[4].uw[0]);
                 r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
                 if (r[2].ud[0] != 0)
                 {
@@ -1489,7 +1489,7 @@ namespace dc::game
             for (;;)
             {
             L19ad1c:
-                r[2].ud[0] = byte(call, word(call, r[6].uw[0] + 0x3c) + r[4].uw[0]);
+                r[2].ud[0] = byte(call, DC_FIELD(EditPartsInfoHeader, cellMap, call.ram, r[6].uw[0]) + r[4].uw[0]);
                 r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
                 if (r[3].ud[0] != 0)
                 {

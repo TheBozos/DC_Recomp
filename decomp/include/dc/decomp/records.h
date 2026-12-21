@@ -13053,11 +13053,12 @@ namespace dc::decomp
     struct NameTree
     {
         uint8_t gap000[0x8];
-        uint32_t firstChild; // + 0x08: the first child node (0 none; the children linked through their + 0xC; add_tree appends there)
-        uint8_t gap00C[0x4];
+        uint32_t firstChild; // + 0x08: the first child node (0 none; the children linked through their next; add_tree appends there)
+        uint32_t next; // + 0x0C: the next sibling (0 none)
     };
     static_assert(sizeof(NameTree) == 0x10);
     static_assert(offsetof(NameTree, firstChild) == 0x8);
+    static_assert(offsetof(NameTree, next) == 0xC);
     // </view NameTree>
 
     // <view ObjectHandle>

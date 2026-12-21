@@ -6584,7 +6584,7 @@ namespace dc::game
             if (r[6].ud[0] != 0)
             {
                 r[3].ud[0] = 1;
-                word(call, r[6].uw[0] + 0x2050) = r[3].uw[0];
+                DC_FIELD(CEditArea, gridChanged, call.ram, r[6].uw[0]) = r[3].uw[0];
             }
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
         L1a59dc:

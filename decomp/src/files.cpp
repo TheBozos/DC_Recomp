@@ -753,10 +753,10 @@ namespace dc::game
         else
         {
         L13ef98:
-            r[4].ud[0] = sx(word(call, r[3].uw[0] + 0xc));
+            r[4].ud[0] = sx(DC_FIELD(NameTree, next, call.ram, r[3].uw[0]));
             if (r[4].ud[0] == 0)
             {
-                word(call, r[3].uw[0] + 0xc) = r[5].uw[0];
+                DC_FIELD(NameTree, next, call.ram, r[3].uw[0]) = r[5].uw[0];
                 goto L13efbc;
             }
             r[3] = r[4];

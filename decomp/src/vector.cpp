@@ -179,7 +179,7 @@ namespace dc::game
                     r[4].ud[0] = sx(DC_FIELD(CFrame, collision, call.ram, r[20].uw[0]));
                     r[5] = r[19];
                     r[6].ud[0] = sx(call.sp() + 0x200);
-                    r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0x20) + 0x1c));
+                    r[25].ud[0] = sx(word(call, DC_FIELD(CCollision, vtable, call.ram, r[4].uw[0]) + 0x1c));
                     if (call.callGuest(8, r[25].uw[0], 0x12a52c))
                         return;
                 L12a52c:

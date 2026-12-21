@@ -15351,6 +15351,19 @@ namespace dc::decomp
     static_assert(offsetof(CheckDmgFrame, dunStatus) == 0x100);
     // </view CheckDmgFrame>
 
+    // <view MapPartsByName>
+    // A town part loaded, by its name (0x24 bytes; LoadGroundData's and LoadObjectParts's 64 on the stack): a part
+    // whose name is already here is not loaded again.
+    struct MapPartsByName
+    {
+        uint8_t name[0x20]; // + 0x00: the part's name (strcpy'd from its MapPartsInfo; strcmp'd)
+        uint32_t parts; // + 0x20: the part (CMapParts *): LoadObjectParts takes it as a later part's parent
+    };
+    static_assert(sizeof(MapPartsByName) == 0x24);
+    static_assert(offsetof(MapPartsByName, name) == 0x0);
+    static_assert(offsetof(MapPartsByName, parts) == 0x20);
+    // </view MapPartsByName>
+
     // <view LoadObjectPartsFrame>
     // LoadObjectParts's stack frame (0xC00 bytes): the town's object parts set up and their PTS files loaded (LoadPTS gets the edit map info's tables), from a table of 0x24-byte entries on the stack.
     struct LoadObjectPartsFrame
@@ -15372,8 +15385,15 @@ namespace dc::decomp
         uint32_t index; // + 0x10C: the part's index (CMapParts.index)
         uint32_t entryOffset; // + 0x110: the entry's offset in the table (entry * 0x24)
         uint8_t gap114[0xC];
+        uint8_t pathNames[0x1C0]; // + 0x120: seven 64-byte name buffers (their first bytes cleared at the start)
+        uint32_t pathPtrs[7]; // + 0x2E0: the seven buffers' addresses (char *)
+        uint8_t gap2FC[0x4];
+        MapPartsByName loaded[64]; // + 0x300: the parts loaded so far by name (the first bytes cleared; a part's parent found here by strcmp)
     };
-    static_assert(sizeof(LoadObjectPartsFrame) == 0x120);
+    static_assert(sizeof(LoadObjectPartsFrame) == 0xC00);
+    static_assert(offsetof(LoadObjectPartsFrame, pathNames) == 0x120);
+    static_assert(offsetof(LoadObjectPartsFrame, pathPtrs) == 0x2E0);
+    static_assert(offsetof(LoadObjectPartsFrame, loaded) == 0x300);
     static_assert(offsetof(LoadObjectPartsFrame, objAnimes) == 0xA0);
     static_assert(offsetof(LoadObjectPartsFrame, partsEffects) == 0xB0);
     static_assert(offsetof(LoadObjectPartsFrame, objTimers) == 0xC0);
@@ -16802,12 +16822,14 @@ namespace dc::decomp
         uint32_t timers; // + 0xB0: editMapList + 0x22260: the EDIT_OBJECT_TIMER list (LoadPTS's)
         uint8_t gap0B4[0xC];
         uint32_t eventPoints; // + 0xC0: editMapList + 0x23260: the ED_EVENT_POINT list (LoadPTS's)
-        uint8_t gap0C4[0xC];
+        uint8_t gap0C4[0x1FC];
+        MapPartsByName loaded[64]; // + 0x2C0: the parts loaded so far by name (the first bytes cleared; a part of a name already here is not loaded again)
     };
-    static_assert(sizeof(LoadGroundDataFrame) == 0xD0);
+    static_assert(sizeof(LoadGroundDataFrame) == 0xBC0);
     static_assert(offsetof(LoadGroundDataFrame, effects) == 0xA0);
     static_assert(offsetof(LoadGroundDataFrame, timers) == 0xB0);
     static_assert(offsetof(LoadGroundDataFrame, eventPoints) == 0xC0);
+    static_assert(offsetof(LoadGroundDataFrame, loaded) == 0x2C0);
     // </view LoadGroundDataFrame>
 
     // <view WepStatusVolumeDrawFrame>
@@ -16882,17 +16904,38 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponElemTagFrame, barValues) == 0x160);
     // </view DrawWeaponElemTagFrame>
 
+    // <view TitleObjPlace>
+    // One of the title's scene C objects (20 bytes; InitProcC's 26, copied from 0x1DDB450): its model and its place.
+    struct TitleObjPlace
+    {
+        uint32_t name; // + 0x00: the model's file in the read buffer's pack (char *: GetPackFile's, then LoadMDSFile)
+        uint32_t x; // + 0x04: its place's x (float bits; the CMapObject's position)
+        uint32_t y; // + 0x08: its y
+        uint32_t z; // + 0x0C: its z
+        uint32_t rotY; // + 0x10: its turn in degrees (float bits; made radians: x pi / 180)
+    };
+    static_assert(sizeof(TitleObjPlace) == 0x14);
+    static_assert(offsetof(TitleObjPlace, name) == 0x0);
+    static_assert(offsetof(TitleObjPlace, x) == 0x4);
+    static_assert(offsetof(TitleObjPlace, y) == 0x8);
+    static_assert(offsetof(TitleObjPlace, z) == 0xC);
+    static_assert(offsetof(TitleObjPlace, rotY) == 0x10);
+    // </view TitleObjPlace>
+
     // <view TitleInitProcCFrame>
-    // The title's InitProcC stack frame: its texture list (12 entries copied from 0x1DDB3C0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB660) handed to CCharacter::LoadPackData.
+    // The title's InitProcC stack frame: its texture list (12 entries copied from 0x1DDB3C0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, the scene's 26 objects (copied from 0x1DDB450) and the characters' pack names (from 0x1DDB660) handed to CCharacter::LoadPackData.
     struct TitleInitProcCFrame
     {
         uint8_t gap000[0x60];
         TextureFileEntry textures[12]; // + 0x60: the texture list (LOADTEXTURE_INFO2)
-        uint8_t gap0F0[0x2D0];
+        uint8_t gap0F0[0x60];
+        TitleObjPlace objects[26]; // + 0x150: the scene's objects (each loaded from the pack and placed)
+        uint8_t gap358[0x68];
         uint32_t packNames[4]; // + 0x3C0: the characters' pack file names (char *, from 0x1DDB660)
     };
     static_assert(sizeof(TitleInitProcCFrame) == 0x3D0);
     static_assert(offsetof(TitleInitProcCFrame, textures) == 0x60);
+    static_assert(offsetof(TitleInitProcCFrame, objects) == 0x150);
     static_assert(offsetof(TitleInitProcCFrame, packNames) == 0x3C0);
     // </view TitleInitProcCFrame>
 
@@ -19129,6 +19172,18 @@ namespace dc::decomp
     static_assert(sizeof(GotoUseItemScriptFrame) == 0xC0);
     static_assert(offsetof(GotoUseItemScriptFrame, items) == 0x40);
     // </view GotoUseItemScriptFrame>
+
+    // <view EditInLoadDataFrame>
+    // The interior's LoadData stack frame (some of it): a part's frames gathered for its effects.
+    struct EditInLoadDataFrame
+    {
+        uint8_t gap000[0x150];
+        uint32_t frames[9]; // + 0x150: the part's frames (CFrame *: its 4 frames, then extra model A, its collision frame, extra model B, its sub-frame and second collision frame; cleared first)
+        uint8_t gap174[0xC];
+    };
+    static_assert(sizeof(EditInLoadDataFrame) == 0x180);
+    static_assert(offsetof(EditInLoadDataFrame, frames) == 0x150);
+    // </view EditInLoadDataFrame>
 
     // </views>
 }

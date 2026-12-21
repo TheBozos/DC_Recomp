@@ -3043,7 +3043,7 @@ namespace dc::game
             r[20].ud[0] = sx(((r[17].uw[0] << 2) + r[17].uw[0]) << 2);
             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
             r[4].ud[0] = sx(world().readBuffer);
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+            r[5].ud[0] = sx(DC_MEMBER(TitleInitProcCFrame, objects[0].name, call.ram, r[2].uw[0] + 0x150));
             r[6] = {};
             if (call.callGuest(8, 0x13f720, 0x1dcd778)) // GetPackFile
                 return;
@@ -3092,9 +3092,9 @@ namespace dc::game
             r[2].ud[0] = sx(0x1e1f794u + r[19].uw[0]);
             DC_MEMBER(CMapObject, category, call.ram, r[2].uw[0]) = 0;
             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[2] = word(call, r[2].uw[0] + 0x15c);
-            f[1] = word(call, r[2].uw[0] + 0x158);
-            f[0] = word(call, r[2].uw[0] + 0x154);
+            f[2] = DC_MEMBER(TitleInitProcCFrame, objects[0].z, call.ram, r[2].uw[0] + 0x15c);
+            f[1] = DC_MEMBER(TitleInitProcCFrame, objects[0].y, call.ram, r[2].uw[0] + 0x158);
+            f[0] = DC_MEMBER(TitleInitProcCFrame, objects[0].x, call.ram, r[2].uw[0] + 0x154);
             DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x410) = f[0];
             DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x414) = f[1];
             DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x418) = f[2];
@@ -3105,7 +3105,7 @@ namespace dc::game
                 return;
         L1dcd854:
             r[2].ud[0] = sx(r[20].uw[0] + call.sp());
-            f[12] = word(call, r[2].uw[0] + 0x160);
+            f[12] = DC_MEMBER(TitleInitProcCFrame, objects[0].rotY, call.ram, r[2].uw[0] + 0x160);
             if (call.callGuest(8, 0x111240, 0x1dcd864)) // fptodp
                 return;
         L1dcd864:

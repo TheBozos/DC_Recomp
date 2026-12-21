@@ -2281,7 +2281,7 @@ namespace dc::game
         {
         L181dfc:
             r[3].ud[0] = sx((((r[16].uw[0] << 3) + r[16].uw[0]) << 2) + call.sp());
-            byte(call, r[3].uw[0] + 0x2c0) = static_cast<uint8_t>(0);
+            DC_MEMBER(LoadGroundDataFrame, loaded[0].name[0], call.ram, r[3].uw[0] + 0x2c0) = static_cast<uint8_t>(0);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L181e14:
             r[3].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
@@ -2344,7 +2344,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = sx(r[23].uw[0] + call.sp());
-            r[20].ud[0] = sx(word(call, r[2].uw[0] + 0x2e0));
+            r[20].ud[0] = sx(DC_MEMBER(LoadGroundDataFrame, loaded[0].parts, call.ram, r[2].uw[0] + 0x2e0));
         }
         else
         {
@@ -2454,7 +2454,7 @@ namespace dc::game
                 return;
         L182064:
             r[3].ud[0] = sx(r[20].uw[0] + call.sp());
-            word(call, r[3].uw[0] + 0x2e0) = r[19].uw[0];
+            DC_MEMBER(LoadGroundDataFrame, loaded[0].parts, call.ram, r[3].uw[0] + 0x2e0) = r[19].uw[0];
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             goto L1820f8;
         L182078:
@@ -2735,7 +2735,7 @@ namespace dc::game
         {
         L182454:
             r[3].ud[0] = sx((((r[16].uw[0] << 3) + r[16].uw[0]) << 2) + call.sp());
-            byte(call, r[3].uw[0] + 0x300) = static_cast<uint8_t>(0);
+            DC_MEMBER(LoadObjectPartsFrame, loaded[0].name[0], call.ram, r[3].uw[0] + 0x300) = static_cast<uint8_t>(0);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L18246c:
             r[3].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
@@ -2830,7 +2830,7 @@ namespace dc::game
         L1825e4:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(word(call, (DC_MEMBER(LoadObjectPartsFrame, entryOffset, call.ram, call.sp() + 0x110) + call.sp()) + 0x320));
+                r[2].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, loaded[0].parts, call.ram, (DC_MEMBER(LoadObjectPartsFrame, entryOffset, call.ram, call.sp() + 0x110) + call.sp()) + 0x320));
                 DC_MEMBER(LoadObjectPartsFrame, parentParts, call.ram, call.sp() + 0xe0) = r[2].uw[0];
             }
             else
@@ -2997,7 +2997,7 @@ namespace dc::game
                     return;
             L182858:
                 r[3].ud[0] = sx(r[21].uw[0] + call.sp());
-                word(call, r[3].uw[0] + 0x320) = r[19].uw[0];
+                DC_MEMBER(LoadObjectPartsFrame, loaded[0].parts, call.ram, r[3].uw[0] + 0x320) = r[19].uw[0];
                 r[22].ud[0] = sx(r[22].uw[0] + 0x1);
             }
         L182864:

@@ -322,7 +322,7 @@ namespace dc::game
         {
         L12ae28:
             r[3].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
-            r[17].ud[0] = sx(word(call, r[3].uw[0] + 0x454));
+            r[17].ud[0] = sx(DC_MEMBER(CGamePad, menuMode, call.ram, r[3].uw[0] + 0x454));
             if (sd(r[17].ud[0]) < 0)
             {
                 r[17] = {};
@@ -580,7 +580,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x12a6a8))
                     return;
             }
-            word(call, ((r[4].uw[0] << 2) + r[16].uw[0]) + 0x454) = 0;
+            DC_MEMBER(CGamePad, menuMode, call.ram, ((r[4].uw[0] << 2) + r[16].uw[0]) + 0x454) = 0;
             r[3].ud[0] = sx((r[4].uw[0] << 3) - r[4].uw[0]);
             r[5].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 3);
             r[2].ud[0] = sx(r[5].uw[0] + r[16].uw[0]);
@@ -593,9 +593,9 @@ namespace dc::game
             L12a708:
                 r[6].ud[0] = sx(r[3].uw[0] << 2);
                 r[2].ud[0] = sx(r[6].uw[0] + (r[5].uw[0] + r[16].uw[0]));
-                word(call, r[2].uw[0] + 0x14c) = 0;
-                word(call, r[2].uw[0] + 0x24c) = 0;
-                word(call, r[2].uw[0] + 0x1cc) = 0;
+                DC_MEMBER(AutoRepeat, counts[0], call.ram, r[2].uw[0] + 0x14c) = 0;
+                DC_MEMBER(AutoRepeat, intervals[0], call.ram, r[2].uw[0] + 0x24c) = 0;
+                DC_MEMBER(AutoRepeat, delays[0], call.ram, r[2].uw[0] + 0x1cc) = 0;
                 r[3].ud[0] = sx(r[3].uw[0] + 0x1);
             L12a724:
                 r[2].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;

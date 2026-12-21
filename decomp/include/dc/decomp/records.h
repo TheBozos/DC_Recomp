@@ -18248,10 +18248,13 @@ namespace dc::decomp
         uint8_t gap04C[0x4];
         uint32_t textures[7]; // + 0x50: the logo's texture
         uint8_t gap06C[0x4];
+        uint32_t loadList[2]; // + 0x70: the list LoadTempTexture loads: the picked logo's file name (NameExchg's), then 0 (its end)
+        uint8_t gap078[0x8];
     };
-    static_assert(sizeof(LoadStartLogoFrame) == 0x70);
+    static_assert(sizeof(LoadStartLogoFrame) == 0x80);
     static_assert(offsetof(LoadStartLogoFrame, files) == 0x30);
     static_assert(offsetof(LoadStartLogoFrame, textures) == 0x50);
+    static_assert(offsetof(LoadStartLogoFrame, loadList) == 0x70);
     // </view LoadStartLogoFrame>
 
     // <view OpLoadSceneFrame>
@@ -18792,6 +18795,44 @@ namespace dc::decomp
     static_assert(offsetof(RandomItemCheckPositionFrame, kindSlot) == 0xB0);
     static_assert(offsetof(RandomItemCheckPositionFrame, playerPos) == 0xC0);
     // </view RandomItemCheckPositionFrame>
+
+    // <view EditAreaSetMapPartsFrame>
+    // CEditArea::SetMapParts(int, CMapParts *, float, float, float, int)'s stack frame (some of it): the part's width and its place's cell.
+    struct EditAreaSetMapPartsFrame
+    {
+        uint8_t gap000[0xBC];
+        uint32_t width; // + 0xBC: the part's width in cells (CMapParts::GetWidth): the cells from x - width / 2 on
+        IntVector pos; // + 0xC0: the place's cell (CEditArea::GetPos's): x and z the centre
+        uint8_t gap0CC[0x4];
+    };
+    static_assert(sizeof(EditAreaSetMapPartsFrame) == 0xD0);
+    static_assert(offsetof(EditAreaSetMapPartsFrame, width) == 0xBC);
+    static_assert(offsetof(EditAreaSetMapPartsFrame, pos) == 0xC0);
+    // </view EditAreaSetMapPartsFrame>
+
+    // <view WeaponLevelUpEffectLoadFrame>
+    // CWeaponLevelUp::CMenuEffectDataLoad(...)'s stack frame (some of it): the loaded file's size.
+    struct WeaponLevelUpEffectLoadFrame
+    {
+        uint8_t gap000[0xEC];
+        uint32_t fileSize; // + 0xEC: the file's size (LoadFileBG's out): the buffer moves on by it, rounded up to 16 plus 16
+    };
+    static_assert(sizeof(WeaponLevelUpEffectLoadFrame) == 0xF0);
+    static_assert(offsetof(WeaponLevelUpEffectLoadFrame, fileSize) == 0xEC);
+    // </view WeaponLevelUpEffectLoadFrame>
+
+    // <view GetPieroItemScriptFrame>
+    // _GET_PIERO_ITEM(RS_STACKDATA *, int)'s stack frame (some of it): the clown's two picks (GetPieroItem's outputs), each set to a script variable.
+    struct GetPieroItemScriptFrame
+    {
+        uint8_t gap000[0x28];
+        uint32_t item0; // + 0x28: the first pick's item (from the prize set's items0)
+        uint32_t item1; // + 0x2C: the second pick's item (from items1)
+    };
+    static_assert(sizeof(GetPieroItemScriptFrame) == 0x30);
+    static_assert(offsetof(GetPieroItemScriptFrame, item0) == 0x28);
+    static_assert(offsetof(GetPieroItemScriptFrame, item1) == 0x2C);
+    // </view GetPieroItemScriptFrame>
 
     // </views>
 }

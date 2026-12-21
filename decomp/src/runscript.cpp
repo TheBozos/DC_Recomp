@@ -570,10 +570,10 @@ namespace dc::game
         default: break;
         }
         call.open(0x20, saves);
-        dword(call, call.sp() + 0x18) = r[4].ud[0];
+        DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x18) = r[4].ud[0];
         r[6] = r[5];
-        r[2].ud[0] = sx(word(call, call.sp() + 0x1c));
-        r[3].ud[0] = sx(word(call, call.sp() + 0x18));
+        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x1c));
+        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x18));
         if (r[3].ud[0] == 0)
         {
         }

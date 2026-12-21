@@ -15129,10 +15129,10 @@ namespace dc::game
                     if (call.callGuest(8, 0x1281b0, 0x1dc2c80)) // CFrame::GetLWMatrix
                         return;
                 L1dc2c80:
-                    word(call, call.sp() + 0xd0) = DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0x110);
-                    word(call, call.sp() + 0xd4) = DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0x114);
+                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = DC_MEMBER(FMatrix, m30, call.ram, call.sp() + 0x110);
+                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0x114);
                     f[0] = DC_MEMBER(FMatrix, m32, call.ram, call.sp() + 0x118);
-                    word(call, call.sp() + 0xd8) = f[0];
+                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8) = f[0];
                     r[3].ud[0] = sx(world().opDancerScene);
                     r[2].ud[0] = 0x11b0;
                     r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);

@@ -301,10 +301,10 @@ namespace dc::game
             if (virtualCall(call, 0xa0, 0x19c180))
                 return;
         position:
-            f[1] = word(call, call.sp() + 0x48);
+            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
             r[2].ud[0] = 0x41200000;
             f[0] = bozo::fsub(call.ctx, f[1], 0x41200000u);
-            word(call, call.sp() + 0x48) = f[0];
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48) = f[0];
             r[4].ud[0] = sx(call.sp() + 0x40);
             r[5].ud[0] = sx(call.sp() + 0x50);
             if (call.callGuest(8, 0x159740, 0x19c1a8)) // SndSetCamera

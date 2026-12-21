@@ -1361,7 +1361,7 @@ namespace dc::game
         r[1].ud[0] = sd(r[17].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
-            r[3].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xec)) >> 4) + 0x1) << 4);
+            r[3].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(WeaponLevelUpEffectLoadFrame, fileSize, call.ram, call.sp() + 0xec)) >> 4) + 0x1) << 4);
             r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, loadBuffer, call.ram, r[19].uw[0]) + r[3].uw[0]);
             DC_FIELD(CWeaponLevelUp, loadBuffer, call.ram, r[19].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(DC_FIELD(CWeaponLevelUp, loadBuffer, call.ram, r[19].uw[0]));
@@ -1377,11 +1377,11 @@ namespace dc::game
         L23618c:
             r[2].ud[0] = 0x2a0000;
             r[4].ud[0] = 0x29f3e0;
-            r[5].ud[0] = sx(word(call, call.sp() + 0xec));
+            r[5].ud[0] = sx(DC_MEMBER(WeaponLevelUpEffectLoadFrame, fileSize, call.ram, call.sp() + 0xec));
             if (call.callGuest(8, 0x104698, 0x2361a0)) // printf
                 return;
         L2361a0:
-            r[3].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xec)) >> 4) + 0x1) << 4);
+            r[3].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(WeaponLevelUpEffectLoadFrame, fileSize, call.ram, call.sp() + 0xec)) >> 4) + 0x1) << 4);
             r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, loadBuffer, call.ram, r[19].uw[0]) + r[3].uw[0]);
             DC_FIELD(CWeaponLevelUp, loadBuffer, call.ram, r[19].uw[0]) = r[2].uw[0];
         }

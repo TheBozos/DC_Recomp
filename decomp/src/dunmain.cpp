@@ -5219,8 +5219,8 @@ namespace dc::game
         if (call.callGuest(8, 0x1b5740, 0x1dc11f0)) // NameExchg
             return;
     L1dc11f0:
-        word(call, call.sp() + 0x70) = r[2].uw[0];
-        word(call, call.sp() + 0x74) = 0;
+        DC_MEMBER(LoadStartLogoFrame, loadList[0], call.ram, call.sp() + 0x70) = r[2].uw[0];
+        DC_MEMBER(LoadStartLogoFrame, loadList[1], call.ram, call.sp() + 0x74) = 0;
         r[1].ud[0] = 0x1f00000;
         btStartLogoBuffer(call.ram).used = 0;
         r[1].ud[0] = 0x1f00000;

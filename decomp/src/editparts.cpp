@@ -2686,7 +2686,7 @@ namespace dc::game
         if (call.callGuest(8, 0x19aa20, 0x16e088)) // CMapParts::GetWidth
             return;
     L16e088:
-        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        DC_MEMBER(EditAreaSetMapPartsFrame, width, call.ram, call.sp() + 0xbc) = r[2].uw[0];
         r[4] = r[18];
         if (call.callGuest(8, 0x19aa80, 0x16e098)) // CMapParts::GetHeight
             return;
@@ -2710,7 +2710,7 @@ namespace dc::game
             for (;;)
             {
             L16e0d0:
-                r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xc0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xbc)) >> 1));
+                r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xc0) - static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EditAreaSetMapPartsFrame, width, call.ram, call.sp() + 0xbc)) >> 1));
                 r[19].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                 r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[30].uw[0]) >> 1));
                 r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xc8) - r[3].uw[0]);
@@ -2775,7 +2775,7 @@ namespace dc::game
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L16e1b4:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0xbc))) ? 1 : 0;
+            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(EditAreaSetMapPartsFrame, width, call.ram, call.sp() + 0xbc))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x16e0c4))

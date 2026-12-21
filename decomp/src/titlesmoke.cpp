@@ -233,10 +233,10 @@ namespace dc::game
             return;
     textured:
         word(call, p + 0xbc) = r[2].uw[0];
-        word(call, call.sp() + 0x130) = 0;
-        word(call, call.sp() + 0x134) = 0;
-        word(call, call.sp() + 0x138) = 0x80;
-        word(call, call.sp() + 0x13c) = 0x80;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = 0;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = 0;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = 0x80;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = 0x80;
         r[2].ud[0] = sx(call.sp() + 0x130);
         copy128(call, 2, call.sp() + 0x130, r[16].uw[0]);
         r[2].ud[0] = 0x41f00000;

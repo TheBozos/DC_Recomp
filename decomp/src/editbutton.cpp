@@ -373,11 +373,11 @@ namespace dc::game
         r[3].ud[0] = 1;
         w.ebIntro = 1;
         r[3].ud[0] = 0x280;
-        word(call, call.sp() + 0x10) = 0x280;
-        word(call, call.sp() + 0x14) = 0;
-        word(call, call.sp() + 0x18) = 0;
+        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x10) = 0x280;
+        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x14) = 0;
+        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x18) = 0;
         r[3].ud[0] = 0x1c0;
-        word(call, call.sp() + 0x1c) = 0x1c0;
+        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1c) = 0x1c0;
         r[5].ud[0] = sx(call.sp() + 0x10);
         r[3].ud[0] = 0x1d20000;
         r[4].ud[0] = sx(0x1d18f60);

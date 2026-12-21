@@ -10285,8 +10285,8 @@ namespace dc::game
         if (call.callGuest(8, 0x12e4e0, 0x1eda40)) // MGRotTransPers2D
             return;
     L1eda40:
-        word(call, call.sp() + 0x38) = word(call, call.sp() + 0x20);
-        word(call, call.sp() + 0x3c) = word(call, call.sp() + 0x24);
+        DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x38) = DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x20);
+        DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x3c) = DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x24);
         r[2].ud[0] = 0x1da0000;
         r[4].ud[0] = 0x1da3b10;
         r[5].ud[0] = sx(call.sp() + 0x38);

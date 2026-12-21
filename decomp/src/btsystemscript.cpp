@@ -715,12 +715,12 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
     L1bd7b8:
         r[4] = r[16];
         r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-        r[5].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[5].ud[0] = sx(DC_MEMBER(GetPieroItemScriptFrame, item0, call.ram, call.sp() + 0x28));
         if (call.callGuest(8, 0x1bb9c0, 0x1bd7cc)) // SetStack
             return;
     L1bd7cc:
         r[4] = r[16];
-        r[5].ud[0] = sx(word(call, call.sp() + 0x2c));
+        r[5].ud[0] = sx(DC_MEMBER(GetPieroItemScriptFrame, item1, call.ram, call.sp() + 0x2c));
         if (call.callGuest(8, 0x1bb9c0, 0x1bd7dc)) // SetStack
             return;
     L1bd7dc:

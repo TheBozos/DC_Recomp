@@ -6417,11 +6417,11 @@ namespace dc::game
         f[2] = escapeHelpWinArgs(call.ram).lang6Arg;
         sq(call.ram, r[8].uw[0], &r[7]);
         dword(call, r[8].uw[0] + 0x10) = r[3].ud[0];
-        word(call, r[8].uw[0] + 0x18) = f[2];
+        DC_MEMBER(DrawEscapeItemFrame, helpScales[6], call.ram, r[8].uw[0] + 0x18) = f[2];
         f[13] = 0x3f800000;
         r[2].ud[0] = sx(world().menuLanguage);
         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-        f[12] = word(call, r[2].uw[0] + 0x60);
+        f[12] = DC_ELEMENT(DrawEscapeItemFrame, helpScales, call.ram, r[2].uw[0] + 0x60);
         if (call.callGuest(8, 0x217a60, 0x209d2c)) // MenuHelpWinDraw
             return;
     L209d2c:

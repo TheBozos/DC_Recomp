@@ -2103,7 +2103,7 @@ namespace dc::game
                             r[3].ud[0] = sx(0x1e4c4acu + r[3].uw[0]);
                             r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
                             r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0]));
-                            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+                            r[5].ud[0] = sx(DC_ELEMENT(RushMotionProcessFrame, frameNames, call.ram, r[2].uw[0] + 0x60));
                             if (call.callGuest(8, 0x128700, 0x1dc9858))
                                 return;
                         L1dc9858:
@@ -2118,7 +2118,7 @@ namespace dc::game
                             r[3].ud[0] = sx(0x1e4c4acu + r[3].uw[0]);
                             r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
                             r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0]));
-                            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x90));
+                            r[5].ud[0] = sx(DC_ELEMENT(RushMotionProcessFrame, frameNamesActing, call.ram, r[2].uw[0] + 0x90));
                             if (call.callGuest(8, 0x128700, 0x1dc9894))
                                 return;
                         L1dc9894:

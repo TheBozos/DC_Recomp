@@ -6042,7 +6042,7 @@ namespace dc::game
                 }
                 if (r[2].ud[0] != 0)
                 {
-                    f[1] = word(call, ((r[19].uw[0] << 3) + call.sp()) + 0xe0);
+                    f[1] = DC_MEMBER(MakeFukidashiSubFrame, points[0].x, call.ram, ((r[19].uw[0] << 3) + call.sp()) + 0xe0);
                     r[2].ud[0] = 0x3f800000;
                     f[0] = bozo::fsub(call.ctx, r[2].uw[0], f[1]);
                     f[12] = bozo::fmul(call.ctx, f[20], f[0]);
@@ -6054,7 +6054,7 @@ namespace dc::game
                 else
                 {
                     r[2].ud[0] = sx((r[19].uw[0] << 3) + call.sp());
-                    f[0] = word(call, r[2].uw[0] + 0xe0);
+                    f[0] = DC_MEMBER(MakeFukidashiSubFrame, points[0].x, call.ram, r[2].uw[0] + 0xe0);
                     f[12] = bozo::fmul(call.ctx, f[20], f[0]);
                     if (call.callGuest(8, 0x1110b0, 0x15119c)) // fptosi
                         return;
@@ -6064,7 +6064,7 @@ namespace dc::game
                 r[1].ud[0] = sd(r[23].ud[0]) < 2 ? 1 : 0;
                 if (r[1].ud[0] == 0)
                 {
-                    f[1] = word(call, ((r[19].uw[0] << 3) + call.sp()) + 0xe4);
+                    f[1] = DC_MEMBER(MakeFukidashiSubFrame, points[0].y, call.ram, ((r[19].uw[0] << 3) + call.sp()) + 0xe4);
                     r[2].ud[0] = 0x3f800000;
                     f[0] = bozo::fsub(call.ctx, r[2].uw[0], f[1]);
                     f[12] = bozo::fmul(call.ctx, f[21], f[0]);
@@ -6076,7 +6076,7 @@ namespace dc::game
                 else
                 {
                     r[2].ud[0] = sx((r[19].uw[0] << 3) + call.sp());
-                    f[0] = word(call, r[2].uw[0] + 0xe4);
+                    f[0] = DC_MEMBER(MakeFukidashiSubFrame, points[0].y, call.ram, r[2].uw[0] + 0xe4);
                     f[12] = bozo::fmul(call.ctx, f[21], f[0]);
                     if (call.callGuest(8, 0x1110b0, 0x1511f8)) // fptosi
                         return;

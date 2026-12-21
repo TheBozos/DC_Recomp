@@ -1712,10 +1712,10 @@ namespace dc::game
                 r[1].ud[0] = 0x1db0000;
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
                 r[3].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x180)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(NameEnterDrawFrame, cellSizes[0].x, call.ram, r[3].uw[0] + 0x180)));
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes2(call.ram).cellW = r[2].uw[0];
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x181)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(NameEnterDrawFrame, cellSizes[0].y, call.ram, r[3].uw[0] + 0x181)));
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes2(call.ram).cellH = r[2].uw[0];
                 r[1].ud[0] = 0x1da0000;

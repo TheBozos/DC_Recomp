@@ -7680,8 +7680,8 @@ namespace dc::game
             r[5].ud[0] = sx(DC_FIELD(MenuIconInfo, frameV, call.ram, r[16].uw[0]));
             dword(call, call.sp() + 0xc8) = dword(call, call.gpRelative(-0x7648));
             r[2].ud[0] = sx((r[18].uw[0] << 2) + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc8)));
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xca)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawMainMenuIconFrame, iconSizes[0].w, call.ram, r[2].uw[0] + 0xc8)));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawMainMenuIconFrame, iconSizes[0].h, call.ram, r[2].uw[0] + 0xca)));
             if (r[18].ud[0] != 0)
             {
                 r[4].ud[0] = sx(DC_FIELD(MenuIconInfo, frameSelU, call.ram, r[16].uw[0]));

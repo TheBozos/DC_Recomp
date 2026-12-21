@@ -2879,9 +2879,9 @@ namespace dc::game
             return;
     L22e404:
         r[3].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x30)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(HelpMsgLangOffsetFrame, offsets[0].x, call.ram, r[3].uw[0] + 0x30)));
         word(call, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x31)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(HelpMsgLangOffsetFrame, offsets[0].y, call.ram, r[3].uw[0] + 0x31)));
         word(call, r[16].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 1;
     out:

@@ -468,7 +468,7 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(r[16].uw[0] + call.sp());
         r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+        r[5].ud[0] = sx(DC_ELEMENT(StartReadWepMdsFrame, modelNames, call.ram, r[2].uw[0] + 0x70));
         if (call.callGuest(8, kStrcat, 0x20d264))
             return;
     named:
@@ -510,7 +510,7 @@ namespace dc::game
         names(0x2939f0, 0xd0);
         r[2].ud[0] = sx(r[16].uw[0] + call.sp());
         r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xd0));
+        r[5].ud[0] = sx(DC_ELEMENT(StartReadWepMdsFrame, textureNames, call.ram, r[2].uw[0] + 0xd0));
         if (call.callGuest(8, kStrcat, 0x20d318))
             return;
     named2:

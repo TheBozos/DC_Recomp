@@ -8960,6 +8960,56 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaWeapons) == 0xAA8);
     static_assert(offsetof(CharaWeapons, weapons) == 0x0);
+    // <view HalfXY>
+    // An x and y pair of signed halves (4 bytes; DrawMapCheck's mark offsets, copied onto the stack from 0x293860).
+    struct HalfXY
+    {
+        uint16_t x; // + 0x00: x (int16)
+        uint16_t y; // + 0x02: y (int16)
+    };
+    static_assert(sizeof(HalfXY) == 0x4);
+    static_assert(offsetof(HalfXY, x) == 0x0);
+    static_assert(offsetof(HalfXY, y) == 0x2);
+    // </view HalfXY>
+
+    // <view HalfSize>
+    // A width and height pair of signed halves (4 bytes; DrawMainMenuIcon's two icon sizes, from gp - 0x7648).
+    struct HalfSize
+    {
+        uint16_t w; // + 0x00: the width (int16)
+        uint16_t h; // + 0x02: the height (int16)
+    };
+    static_assert(sizeof(HalfSize) == 0x4);
+    static_assert(offsetof(HalfSize, w) == 0x0);
+    static_assert(offsetof(HalfSize, h) == 0x2);
+    // </view HalfSize>
+
+    // <view ByteXY>
+    // An x and y pair of signed bytes (2 bytes; the menus' per-language offsets and cell sizes copied onto the stack:
+    // NameEnterDraw's, GetMainMenuRightHelpMsgLangOffset's).
+    struct ByteXY
+    {
+        uint8_t x; // + 0x00: x (int8)
+        uint8_t y; // + 0x01: y (int8)
+    };
+    static_assert(sizeof(ByteXY) == 0x2);
+    static_assert(offsetof(ByteXY, x) == 0x0);
+    static_assert(offsetof(ByteXY, y) == 0x1);
+    // </view ByteXY>
+
+    // <view BalloonPoint>
+    // A point of the speech balloon's outline (8 bytes; MakeFukidashi_sub's 14, from 0x253FA0: fractions of the
+    // window's width and height, the second point repeated last to close it).
+    struct BalloonPoint
+    {
+        uint32_t x; // + 0x00: the x fraction (float bits; mirrored, 1 - x, for a balloon whose tail is on the other side)
+        uint32_t y; // + 0x04: the y fraction (float bits)
+    };
+    static_assert(sizeof(BalloonPoint) == 0x8);
+    static_assert(offsetof(BalloonPoint, x) == 0x0);
+    static_assert(offsetof(BalloonPoint, y) == 0x4);
+    // </view BalloonPoint>
+
     // <view MesScale>
     // A message's x and y scale (8 bytes; DrawBuildUpWeaponSelect's per language, from 0x293320: 14.2 x 13.4 for the first, 13.4 x 1.0 after).
     struct MesScale
@@ -18270,18 +18320,21 @@ namespace dc::decomp
     // </view DrawAallWeaponFrame>
 
     // <view NameEnterDrawFrame>
-    // NameEnterDraw's stack frame (some of it): the key table and the cursor x's, copied from 0x295AE0 and NameCursorXs (0x295B00).
+    // NameEnterDraw's stack frame (some of it): the key table and the cursor x's, copied from 0x295AE0 and NameCursorXs (0x295B00); the message cell size per language.
     struct NameEnterDrawFrame
     {
         uint8_t gap000[0x90];
         uint16_t keyTable[11]; // + 0x90: the key table entry for the cursor (int16; nameSelect.cursor picks one)
         uint8_t gap0A6[0xA];
         uint16_t cursorXs[11]; // + 0xB0: the cursor's x (int16; nameSelect.cursor picks one)
-        uint8_t gap0C6[0xA];
+        uint8_t gap0C6[0xBA];
+        ByteXY cellSizes[7]; // + 0x180: each language's message cell width and height (from 0x295AC8 and NameEnterDrawInit: 18 x 22 for the first, 11 x 20 after): CommonMenuMes2's cellW, cellH
+        uint8_t gap18E[0x2];
     };
-    static_assert(sizeof(NameEnterDrawFrame) == 0xD0);
+    static_assert(sizeof(NameEnterDrawFrame) == 0x190);
     static_assert(offsetof(NameEnterDrawFrame, keyTable) == 0x90);
     static_assert(offsetof(NameEnterDrawFrame, cursorXs) == 0xB0);
+    static_assert(offsetof(NameEnterDrawFrame, cellSizes) == 0x180);
     // </view NameEnterDrawFrame>
 
     // <view EyeCameraFrame>
@@ -19424,6 +19477,118 @@ namespace dc::decomp
     static_assert(offsetof(WeaponNameDrawFrame, textVars) == 0xA0);
     static_assert(offsetof(WeaponNameDrawFrame, numbers) == 0xB0);
     // </view WeaponNameDrawFrame>
+
+    // <view MakeFukidashiSubFrame>
+    // ClsMes::MakeFukidashi_sub(sceVif1Packet *, int)'s stack frame (some of it): the speech balloon's outline points.
+    struct MakeFukidashiSubFrame
+    {
+        uint8_t gap000[0xE0];
+        BalloonPoint points[14]; // + 0xE0: the outline's points (copied from 0x253FA0), scaled by the window's faded width and height
+    };
+    static_assert(sizeof(MakeFukidashiSubFrame) == 0x150);
+    static_assert(offsetof(MakeFukidashiSubFrame, points) == 0xE0);
+    // </view MakeFukidashiSubFrame>
+
+    // <view DngStatusInitFrame>
+    // CDngStatusData::Initialize()'s stack frame (some of it): the six characters' starting weapons, HP and defense, copied from their tables.
+    struct DngStatusInitFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t firstWeapons[6]; // + 0x20: each character's first weapon (from 0x26B550: 0x101, 0x12B, 0x13A, 0x14B, 0x15B, 0x16B)
+        uint8_t gap038[0x8];
+        uint32_t startHp[6]; // + 0x40: each character's starting HP (from 0x26B570: 70, 60, 100, 90, 110, 100): its hpMax and hp
+        uint8_t gap058[0x8];
+        uint32_t startDefense[6]; // + 0x60: each character's starting defense (from 0x26B590: 3, 1, 12, 23, 38, 46)
+        uint8_t gap078[0x8];
+    };
+    static_assert(sizeof(DngStatusInitFrame) == 0x80);
+    static_assert(offsetof(DngStatusInitFrame, firstWeapons) == 0x20);
+    static_assert(offsetof(DngStatusInitFrame, startHp) == 0x40);
+    static_assert(offsetof(DngStatusInitFrame, startDefense) == 0x60);
+    // </view DngStatusInitFrame>
+
+    // <view DrawEscapeItemFrame>
+    // DrawEscapeItem(int, int, int)'s stack frame (some of it): the help window's text scale per menu language.
+    struct DrawEscapeItemFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t helpScales[7]; // + 0x60: each language's help text x scale (float bits, from 0x293790 and EscapeHelpWinArgs: 9.1, then 9.0): MenuHelpWinDraw's
+        uint8_t gap07C[0x4];
+    };
+    static_assert(sizeof(DrawEscapeItemFrame) == 0x80);
+    static_assert(offsetof(DrawEscapeItemFrame, helpScales) == 0x60);
+    // </view DrawEscapeItemFrame>
+
+    // <view HelpMsgLangOffsetFrame>
+    // GetMainMenuRightHelpMsgLangOffset(int &, int &)'s stack frame (some of it): the main menu's right help message offset per language.
+    struct HelpMsgLangOffsetFrame
+    {
+        uint8_t gap000[0x30];
+        ByteXY offsets[7]; // + 0x30: each language's x and y offsets (from 0x295560 and HelpMsgLangOffsets): handed back through the two int &
+        uint8_t gap03E[0x2];
+    };
+    static_assert(sizeof(HelpMsgLangOffsetFrame) == 0x40);
+    static_assert(offsetof(HelpMsgLangOffsetFrame, offsets) == 0x30);
+    // </view HelpMsgLangOffsetFrame>
+
+    // <view DrawMainMenuIconFrame>
+    // DrawMainMenuIcon(int, int, int, int, int, int)'s stack frame (some of it): the icon's size, plain and selected.
+    struct DrawMainMenuIconFrame
+    {
+        uint8_t gap000[0xC8];
+        HalfSize iconSizes[2]; // + 0xC8: the icon's width and height (from gp - 0x7648): the first unselected, the second selected (its width 0x38 for the current icon)
+    };
+    static_assert(sizeof(DrawMainMenuIconFrame) == 0xD0);
+    static_assert(offsetof(DrawMainMenuIconFrame, iconSizes) == 0xC8);
+    // </view DrawMainMenuIconFrame>
+
+    // <view StartReadWepMdsFrame>
+    // StartReadWepMDS's stack frame (some of it): the weapon model's and its texture's paths, and the six characters' name lists.
+    struct StartReadWepMdsFrame
+    {
+        uint8_t gap000[0x30];
+        uint8_t modelPath[0x40]; // + 0x30: the model's path (copied from 0x293990, then the character's name and the extension strcat'd)
+        uint32_t modelNames[6]; // + 0x70: each character's model name (char *, from 0x2939D0): the int picks one
+        uint8_t gap088[0x8];
+        uint8_t texturePath[0x40]; // + 0x90: the texture's path (GetPathReadDifferntLang's, then the character's name and the extension strcat'd)
+        uint32_t textureNames[6]; // + 0xD0: each character's texture name (char *, from 0x2939F0)
+        uint8_t gap0E8[0x8];
+    };
+    static_assert(sizeof(StartReadWepMdsFrame) == 0xF0);
+    static_assert(offsetof(StartReadWepMdsFrame, modelPath) == 0x30);
+    static_assert(offsetof(StartReadWepMdsFrame, modelNames) == 0x70);
+    static_assert(offsetof(StartReadWepMdsFrame, texturePath) == 0x90);
+    static_assert(offsetof(StartReadWepMdsFrame, textureNames) == 0xD0);
+    // </view StartReadWepMdsFrame>
+
+    // <view RushMotionProcessFrame>
+    // The title rush's MotionProcess()'s stack frame (some of it): the frame each of the nine actors is placed by, by name.
+    struct RushMotionProcessFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t frameNames[9]; // + 0x60: each actor's frame name (char *, from 0x1DDB120) searched in the scene character's model (CFrame::SearchFrame) while the script's act is 0
+        uint8_t gap084[0xC];
+        uint32_t frameNamesActing[9]; // + 0x90: the same once the script acts (char *, from 0x1DDB150)
+        uint8_t gap0B4[0xC];
+    };
+    static_assert(sizeof(RushMotionProcessFrame) == 0xC0);
+    static_assert(offsetof(RushMotionProcessFrame, frameNames) == 0x60);
+    static_assert(offsetof(RushMotionProcessFrame, frameNamesActing) == 0x90);
+    // </view RushMotionProcessFrame>
+
+    // <view DrawMapCheckFrame>
+    // DrawMapCheck(int)'s stack frame (some of it): each world map place's check mark offset and the place's screen position.
+    struct DrawMapCheckFrame
+    {
+        uint8_t gap000[0x30];
+        HalfXY markOffsets[16]; // + 0x30: each place's mark offset from its frame's screen position (copied from 0x293860)
+        uint8_t gap070[0x28];
+        IntPoint screenPos; // + 0x98: the place's frame on the screen (Get3DPosTo2DPos's)
+    };
+    static_assert(sizeof(DrawMapCheckFrame) == 0xA0);
+    static_assert(offsetof(DrawMapCheckFrame, markOffsets) == 0x30);
+    static_assert(offsetof(DrawMapCheckFrame, screenPos) == 0x98);
+    // </view DrawMapCheckFrame>
 
     // </views>
 }

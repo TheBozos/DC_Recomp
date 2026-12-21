@@ -2718,10 +2718,10 @@ namespace dc::game
                             return;
                     L20aa78:
                         r[4].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x30)));
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = word(call, call.sp() + 0x98) + r[3].uw[0];
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x32)));
-                        DC_MEMBER(IntRect, y, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x9c) + r[3].uw[0];
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawMapCheckFrame, markOffsets[0].x, call.ram, r[4].uw[0] + 0x30)));
+                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = DC_MEMBER(DrawMapCheckFrame, screenPos.x, call.ram, call.sp() + 0x98) + r[3].uw[0];
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawMapCheckFrame, markOffsets[0].y, call.ram, r[4].uw[0] + 0x32)));
+                        DC_MEMBER(IntRect, y, call.ram, r[17].uw[0]) = DC_MEMBER(DrawMapCheckFrame, screenPos.y, call.ram, call.sp() + 0x9c) + r[3].uw[0];
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
                         r[1].ud[0] = 0x1da0000;
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.mapHalf));

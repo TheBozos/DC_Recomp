@@ -643,12 +643,12 @@ namespace dc::game
         L1bf3d0:
             r[7].ud[0] = sx(r[3].uw[0] << 2);
             r[4].ud[0] = sx(r[7].uw[0] + call.sp());
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x40)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DngStatusInitFrame, startHp, call.ram, r[4].uw[0] + 0x40)));
             r[5].ud[0] = sx((r[3].uw[0] << 1) + r[16].uw[0]);
             DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[5].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
             DC_ELEMENT(CDngStatusData, hp, call.ram, r[5].uw[0] + 0x12) = static_cast<uint16_t>(r[2].uw[0]);
             r[2].ud[0] = sx(r[7].uw[0] + r[16].uw[0]);
-            DC_ELEMENT(CDngStatusData, defense, call.ram, r[2].uw[0] + 0x4348) = word(call, r[4].uw[0] + 0x60);
+            DC_ELEMENT(CDngStatusData, defense, call.ram, r[2].uw[0] + 0x4348) = DC_ELEMENT(DngStatusInitFrame, startDefense, call.ram, r[4].uw[0] + 0x60);
             DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[2].uw[0] + 0x42c8) = 0;
             DC_ELEMENT(CDngStatusData, statusTimers, call.ram, r[5].uw[0] + 0x42e0) = static_cast<uint16_t>(0);
             r[4].ud[0] = sx(0xffffffff);

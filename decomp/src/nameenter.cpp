@@ -893,7 +893,7 @@ namespace dc::game
                 goto L239284;
             L23926c:
                 r[9].ud[0] = sx(r[6].uw[0] + call.sp());
-                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[9].uw[0]) + 0xf0)));
+                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, ((r[4].uw[0] << 1) + r[9].uw[0]) + 0xf0)));
                 r[2].ud[0] = sx(r[2].uw[0] + r[8].uw[0]);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             }
@@ -944,7 +944,7 @@ namespace dc::game
         {
         L239338:
             r[5].ud[0] = sx(r[6].uw[0] + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[5].uw[0]) + 0xf0)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, ((r[4].uw[0] << 1) + r[5].uw[0]) + 0xf0)));
             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L239350:
@@ -955,7 +955,7 @@ namespace dc::game
                 return;
         }
         r[3].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + (r[6].uw[0] + call.sp()));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xf0)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, r[3].uw[0] + 0xf0)));
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x190) = r[2].uw[0];
         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x194) = 0x148;
         DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x198) = r[3].uw[0];

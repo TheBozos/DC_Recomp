@@ -1643,8 +1643,8 @@ namespace dc::game
             DC_MEMBER(EdSetVillagerNextPosFrame, weights[3], call.ram, call.sp() + 0x2bc) = r[3].uw[0];
             r[2].ud[0] = 0xf;
             r[3].ud[0] = sx(call.sp() + 0x2c0);
-            DC_MEMBER(EdSetVillagerNextPosFrame, weightRest, call.ram, r[3].uw[0]) = r[2].uw[0];
-            r[20].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, weightRest, call.ram, r[3].uw[0]));
+            DC_MEMBER(EdSetVillagerNextPosFrame, weights[4], call.ram, r[3].uw[0]) = r[2].uw[0];
+            r[20].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, weights[4], call.ram, r[3].uw[0]));
             r[4] = r[30];
             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
             f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
@@ -1674,8 +1674,8 @@ namespace dc::game
             L1879e4:
                 r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
                 r[22].ud[0] = sx(r[2].uw[0] + 0x2b0);
-                r[21].ud[0] = sx(word(call, r[22].uw[0]));
-                word(call, r[22].uw[0]) = 0;
+                r[21].ud[0] = sx(DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[22].uw[0]));
+                DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[22].uw[0]) = 0;
                 DC_MEMBER(EdSetVillagerNextPosFrame, facing, call.ram, call.sp() + 0xb0) = 0;
                 r[23] = {};
                 goto L187a64;
@@ -1795,7 +1795,7 @@ namespace dc::game
                                 r[21].ud[0] = 1;
                             }
                             r[20].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                            word(call, r[22].uw[0]) = r[21].uw[0];
+                            DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[22].uw[0]) = r[21].uw[0];
                         }
                     }
                     if (r[23].ud[0] != 0)
@@ -1815,7 +1815,7 @@ namespace dc::game
                                 {
                                 L187bf4:
                                     r[20].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                                    word(call, r[22].uw[0]) = r[21].uw[0];
+                                    DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[22].uw[0]) = r[21].uw[0];
                                 }
                             }
                         }
@@ -1836,7 +1836,7 @@ namespace dc::game
             {
             L187c18:
                 r[4].ud[0] = sx(((r[17].uw[0] << 2) + call.sp()) + 0x2b0);
-                r[3].ud[0] = sx(word(call, r[4].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[4].uw[0]));
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
                 bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[20].uw[0]);
@@ -1845,7 +1845,7 @@ namespace dc::game
                     call.ctx->pc = 0x187c48; bozo_break(call.ram, call.ctx, call.rt, 0x7);
                 }
                 r[2].ud[0] = call.ctx->lo;
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[4].uw[0]) = r[2].uw[0];
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L187c58:
                 r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
@@ -1861,9 +1861,9 @@ namespace dc::game
             L187c70:
                 r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
                 r[4].ud[0] = sx(r[2].uw[0] + 0x2b0);
-                r[3].ud[0] = sx(word(call, r[4].uw[0]));
-                r[2].ud[0] = sx(r[3].uw[0] + word(call, r[2].uw[0] + 0x2ac));
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                r[3].ud[0] = sx(DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[4].uw[0]));
+                r[2].ud[0] = sx(r[3].uw[0] + DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[2].uw[0] + 0x2ac));
+                DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[4].uw[0]) = r[2].uw[0];
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L187c90:
                 r[2].ud[0] = sd(r[17].ud[0]) < 5 ? 1 : 0;
@@ -1878,11 +1878,11 @@ namespace dc::game
             {
             L187ca8:
                 r[3].ud[0] = sx(((r[17].uw[0] << 2) + call.sp()) + 0x2b0);
-                r[2].ud[0] = sx(word(call, r[3].uw[0]));
+                r[2].ud[0] = sx(DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[3].uw[0]));
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = sx(0xffffffff);
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    DC_ELEMENT(EdSetVillagerNextPosFrame, weights, call.ram, r[3].uw[0]) = r[2].uw[0];
                 }
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L187ccc:
@@ -3409,23 +3409,23 @@ namespace dc::game
         }
         call.open(0xc0, saves);
         r[2].ud[0] = sx(r[4].uw[0] + 0x10);
-        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        DC_MEMBER(MGClipBoxFrame, ends[0], call.ram, call.sp() + 0xb0) = r[2].uw[0];
         DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0xb4) = r[4].uw[0];
         r[17].ud[0] = 0x3f;
         r[16] = {};
         goto L12ed4c;
     L12ecac:
         r[3].ud[0] = sx((r[16].uw[0] << 4) + call.sp());
-        word(call, r[3].uw[0] + 0x3c) = 0x3f800000;
+        DC_MEMBER(MGClipBoxFrame, corners[0].w, call.ram, r[3].uw[0] + 0x3c) = 0x3f800000;
         r[2].ud[0] = 0 < (r[16].ud[0] & 0x1) ? 1 : 0;
         r[4].ud[0] = sx(r[3].uw[0] + 0x30);
-        word(call, r[4].uw[0]) = word(call, word(call, ((r[2].uw[0] << 2) + call.sp()) + 0xb0));
+        DC_MEMBER(FVector, x, call.ram, r[4].uw[0]) = DC_MEMBER(FVector, x, call.ram, DC_ELEMENT(MGClipBoxFrame, ends, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xb0));
         r[2].ud[0] = 0 < (r[16].ud[0] & 0x2) ? 1 : 0;
-        word(call, r[3].uw[0] + 0x34) = word(call, word(call, ((r[2].uw[0] << 2) + call.sp()) + 0xb0) + 0x4);
+        DC_MEMBER(MGClipBoxFrame, corners[0].y, call.ram, r[3].uw[0] + 0x34) = DC_MEMBER(FVector, y, call.ram, DC_ELEMENT(MGClipBoxFrame, ends, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xb0) + 0x4);
         r[2].ud[0] = 0 < (r[16].ud[0] & 0x4) ? 1 : 0;
-        r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0xb0));
-        f[0] = word(call, r[2].uw[0] + 0x8);
-        word(call, r[3].uw[0] + 0x38) = f[0];
+        r[2].ud[0] = sx(DC_ELEMENT(MGClipBoxFrame, ends, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xb0));
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x8);
+        DC_MEMBER(MGClipBoxFrame, corners[0].z, call.ram, r[3].uw[0] + 0x38) = f[0];
         if (call.callGuest(8, 0x12ea40, 0x12ed1c)) // MGClipVertex
             return;
     L12ed1c:

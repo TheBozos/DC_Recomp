@@ -15606,8 +15606,7 @@ namespace dc::decomp
         FVector offsets[10]; // + 0x1A0: each near villager's place less this one's (DistVector's)
         uint32_t distances[12]; // + 0x240: each near villager's distance (float bits; kept while within 210)
         FVector dirs[4]; // + 0x270: the four step directions (copied from the table at 0x2699F0)
-        uint32_t weights[4]; // + 0x2B0: each direction's weight for the random pick (40, 20, 5, 20; 0 for a blocked one)
-        uint32_t weightRest; // + 0x2C0: the last weight (15)
+        uint32_t weights[5]; // + 0x2B0: each direction's weight for the random pick (40, 20, 5, 20; 0 for a blocked one), then staying put's (15); scaled to the total, made cumulative, -1 for a 0
         uint8_t gap2C4[0xC];
         FVector candidate; // + 0x2D0: the candidate place (the place plus a direction)
         BoxCorners partBox; // + 0x2E0: the candidate's part's box (CEditGround::GetPartsBox), widened
@@ -15624,7 +15623,6 @@ namespace dc::decomp
     static_assert(offsetof(EdSetVillagerNextPosFrame, distances) == 0x240);
     static_assert(offsetof(EdSetVillagerNextPosFrame, dirs) == 0x270);
     static_assert(offsetof(EdSetVillagerNextPosFrame, weights) == 0x2B0);
-    static_assert(offsetof(EdSetVillagerNextPosFrame, weightRest) == 0x2C0);
     static_assert(offsetof(EdSetVillagerNextPosFrame, candidate) == 0x2D0);
     static_assert(offsetof(EdSetVillagerNextPosFrame, partBox) == 0x2E0);
     static_assert(offsetof(EdSetVillagerNextPosFrame, nextPos) == 0x300);
@@ -18273,6 +18271,20 @@ namespace dc::decomp
     static_assert(offsetof(SaveMenuTextureEnterFrame, slotTexNames) == 0x80);
     static_assert(offsetof(SaveMenuTextureEnterFrame, parts) == 0x90);
     // </view SaveMenuTextureEnterFrame>
+
+    // <view MGClipBoxFrame>
+    // MGClipBox(CBoxVu0 *)'s stack frame (some of it): the box's eight corners built one at a time (each axis from one of its two ends by the corner's bits, w 1.0) for MGClipVertex, and the two ends.
+    struct MGClipBoxFrame
+    {
+        uint8_t gap000[0x30];
+        FVector corners[8]; // + 0x30: corner i (x from end (i & 1), y from end (i & 2), z from end (i & 4); w 1.0)
+        uint32_t ends[2]; // + 0xB0: the box's two ends (float *): its + 0x10, then the box itself (the argument)
+        uint8_t gap0B8[0x8];
+    };
+    static_assert(sizeof(MGClipBoxFrame) == 0xC0);
+    static_assert(offsetof(MGClipBoxFrame, corners) == 0x30);
+    static_assert(offsetof(MGClipBoxFrame, ends) == 0xB0);
+    // </view MGClipBoxFrame>
 
     // </views>
 }

@@ -7743,13 +7743,13 @@ namespace dc::game
                                 return;
                         L1d4bc0:
                             r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                             r[5].ud[0] = sx(call.sp() + 0x60);
                             if (call.callGuest(8, 0x127ee0, 0x1d4bdc)) // CFrame::SetPosition
                                 return;
                         L1d4bdc:
                             r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
                             f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
                             f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78);
@@ -7757,13 +7757,13 @@ namespace dc::game
                                 return;
                         L1d4c00:
                             r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                             r[5] = r[16];
                             if (call.callGuest(8, 0x128180, 0x1d4c1c)) // C::SetReference
                                 return;
                         L1d4c1c:
                             r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                             if (call.callGuest(8, 0x12ed80, 0x1d4c34)) // MGDraw
                                 return;
                         L1d4c34:
@@ -7795,13 +7795,13 @@ namespace dc::game
                             return;
                     L1d4ca8:
                         r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0x60);
                         if (call.callGuest(8, 0x127ee0, 0x1d4cc4)) // CFrame::SetPosition
                             return;
                     L1d4cc4:
                         r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                         f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
                         f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
                         f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78);
@@ -7809,12 +7809,12 @@ namespace dc::game
                             return;
                     L1d4ce8:
                         r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                         if (call.callGuest(8, 0x1281a0, 0x1d4d00)) // C::DeleteReference
                             return;
                     L1d4d00:
                         r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                         if (call.callGuest(8, 0x12ed80, 0x1d4d18)) // MGDraw
                             return;
                     L1d4d18:
@@ -7829,7 +7829,7 @@ namespace dc::game
                         return;
                 L1d4d40:
                     r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                     if (call.callGuest(8, 0x1281a0, 0x1d4d58)) // C::DeleteReference
                         return;
                 L1d4d58:
@@ -7846,13 +7846,13 @@ namespace dc::game
                         return;
                 L1d4d94:
                     r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0x60);
                     if (call.callGuest(8, 0x127ee0, 0x1d4db0)) // CFrame::SetPosition
                         return;
                 L1d4db0:
                     r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                     f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
                     f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
                     f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78);
@@ -7860,7 +7860,7 @@ namespace dc::game
                         return;
                 L1d4dd4:
                     r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
                     if (call.callGuest(8, 0x12ed80, 0x1d4dec)) // MGDraw
                         return;
                 }

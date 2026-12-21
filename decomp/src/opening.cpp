@@ -7604,7 +7604,7 @@ namespace dc::game
             return;
     attr1:
         r[16].ud[0] = sx(call.sp() + 0xc8);
-        byte(call, r[16].uw[0]) = 0;
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = 0;
         if (attr(0x1df8d1c, 0xc0, 0x1dc45a0))
             return;
     set1:
@@ -7624,7 +7624,7 @@ namespace dc::game
         if (pack(0x1dfc170, 0x1ddfc28, 0x1dc45fc))
             return;
     chara2:
-        byte(call, r[16].uw[0]) = 0;
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = 0;
         if (attr(0x1dfc22c, 0xc0, 0x1dc461c))
             return;
     set2:

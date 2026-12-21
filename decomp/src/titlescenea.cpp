@@ -2950,7 +2950,7 @@ namespace dc::game
             return;
     L1dcd610:
         r[16].ud[0] = sx(call.sp() + 0xf8);
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xf0);
@@ -2988,7 +2988,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1397f0, 0x1dcd6a8)) // CCharacter::LoadPackData
             return;
     L1dcd6a8:
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1e00000;
         r[4].ud[0] = sx(opChara(call.ram, 8).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xf0);
@@ -5318,7 +5318,7 @@ namespace dc::game
             return;
     L1dd00a8:
         r[16].ud[0] = sx(call.sp() + 0xc8);
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(opChara(call.ram, 0).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -5353,7 +5353,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1397f0, 0x1dd0130)) // CCharacter::LoadPackData
             return;
     L1dd0130:
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(opChara(call.ram, 1).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -5382,7 +5382,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1397f0, 0x1dd01a0)) // CCharacter::LoadPackData
             return;
     L1dd01a0:
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(opChara(call.ram, 2).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -5411,7 +5411,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1397f0, 0x1dd0210)) // CCharacter::LoadPackData
             return;
     L1dd0210:
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[1].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(opChara(call.ram, 3).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0xc0);
@@ -5485,7 +5485,7 @@ namespace dc::game
         r[16] = r[2];
         r[6].ud[0] = 1;
         r[17].ud[0] = sx(call.sp() + 0x12c);
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x120);
         r[7].ud[0] = 0x40;
@@ -5542,7 +5542,7 @@ namespace dc::game
     L1dd03e8:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x120);
         r[7].ud[0] = 0x40;
@@ -5600,7 +5600,7 @@ namespace dc::game
     L1dd04bc:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x120);
         r[7].ud[0] = 0x40;
@@ -5658,7 +5658,7 @@ namespace dc::game
     L1dd0590:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x120);
         r[7].ud[0] = 0x40;
@@ -5716,7 +5716,7 @@ namespace dc::game
     L1dd0664:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x120);
         r[7].ud[0] = 0x40;
@@ -5774,7 +5774,7 @@ namespace dc::game
     L1dd0738:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x120);
         r[7].ud[0] = 0x40;
@@ -6168,7 +6168,7 @@ namespace dc::game
         r[16] = r[2];
         r[6].ud[0] = 1;
         r[17].ud[0] = sx(call.sp() + 0x11c);
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x110);
         r[7].ud[0] = 0x40;
@@ -6225,7 +6225,7 @@ namespace dc::game
     L1dd1090:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x110);
         r[7].ud[0] = 0x40;
@@ -6283,7 +6283,7 @@ namespace dc::game
     L1dd1164:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x110);
         r[7].ud[0] = 0x40;
@@ -6341,7 +6341,7 @@ namespace dc::game
     L1dd1238:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x110);
         r[7].ud[0] = 0x40;
@@ -6399,7 +6399,7 @@ namespace dc::game
     L1dd130c:
         r[16] = r[2];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4] = r[16];
         r[5].ud[0] = sx(call.sp() + 0x110);
         r[7].ud[0] = 0x40;

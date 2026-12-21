@@ -8771,10 +8771,10 @@ namespace dc::game
         if (call.callGuest(8, 0x217dc0, 0x1fa394)) // DrawMenuNumber
             return;
     L1fa394:
-        r[2].ud[0] = sx(word(call, r[23].uw[0]) + 0x18);
-        word(call, r[23].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_MEMBER(DrawWeaponStatusTagFrame, penY, call.ram, r[23].uw[0]) + 0x18);
+        DC_MEMBER(DrawWeaponStatusTagFrame, penY, call.ram, r[23].uw[0]) = r[2].uw[0];
         r[17].ud[0] = sx(DC_MEMBER(DrawWeaponStatusTagFrame, penX, call.ram, call.sp() + 0xc0));
-        r[18].ud[0] = sx(word(call, r[23].uw[0]));
+        r[18].ud[0] = sx(DC_MEMBER(DrawWeaponStatusTagFrame, penY, call.ram, r[23].uw[0]));
         r[4] = r[21];
         if (call.callGuest(8, 0x232080, 0x1fa3b4)) // GetWeaponMaxExp
             return;
@@ -8810,7 +8810,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x1fa42c)) // DrawMenu2DSprite
             return;
     L1fa42c:
-        r[2].ud[0] = sx(word(call, r[30].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(DrawWeaponStatusTagFrame, digitStepY, call.ram, r[30].uw[0]));
         r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
         r[4] = r[19];
         if (call.callGuest(8, 0x22df00, 0x1fa440)) // GetNumberKeta
@@ -9050,7 +9050,7 @@ namespace dc::game
             r[3].ud[0] = sx(word(call, (r[17].uw[0] + call.sp()) + 0x100));
             r[17].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
             r[4].ud[0] = sx(DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x120));
-            r[5].ud[0] = sx(word(call, r[21].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(ScreenRect, y, call.ram, r[21].uw[0]));
             r[6] = r[2];
             r[7] = r[23];
             if (call.callGuest(8, 0x1f9e40, 0x1fa7cc)) // DrawWeaponStatusWaku
@@ -9069,15 +9069,15 @@ namespace dc::game
             if (r[23].ud[0] != 0)
             {
                 r[4].ud[0] = sx(DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x120) + 0x4);
-                r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                r[2].ud[0] = sx(DC_MEMBER(ScreenRect, y, call.ram, r[21].uw[0]));
                 r[5].ud[0] = sx(r[2].uw[0] + 0x3);
                 r[6].ud[0] = 0x80;
                 if (call.callGuest(8, 0x1f9eb0, 0x1fa814)) // DrawLimmitMax
                     return;
             }
         L1fa814:
-            r[3].ud[0] = sx(word(call, r[21].uw[0]) + 0x10);
-            word(call, r[21].uw[0]) = r[3].uw[0];
+            r[3].ud[0] = sx(DC_MEMBER(ScreenRect, y, call.ram, r[21].uw[0]) + 0x10);
+            DC_MEMBER(ScreenRect, y, call.ram, r[21].uw[0]) = r[3].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1fa824:
             r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;

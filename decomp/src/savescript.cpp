@@ -3873,7 +3873,7 @@ namespace dc::game
             f[2] = r[2].uw[0];
             f[1] = gpWord(call, -0x7ed8);
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70)), f[1]);
-            word(call, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[3].uw[0])), f[1]);
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, y, call.ram, r[3].uw[0])), f[1]);
             f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, r[4].uw[0])), f[1]);
             DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
         }
@@ -3906,7 +3906,7 @@ namespace dc::game
                 f[2] = r[2].uw[0];
                 f[1] = gpWord(call, -0x7ed8);
                 DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80)), f[1]);
-                word(call, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[3].uw[0])), f[1]);
+                DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, y, call.ram, r[3].uw[0])), f[1]);
                 f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, r[4].uw[0])), f[1]);
                 DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
             }
@@ -3939,7 +3939,7 @@ namespace dc::game
                 f[2] = r[2].uw[0];
                 f[1] = gpWord(call, -0x7ed8);
                 DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90)), f[1]);
-                word(call, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], word(call, r[3].uw[0])), f[1]);
+                DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, y, call.ram, r[3].uw[0])), f[1]);
                 f[0] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, r[4].uw[0])), f[1]);
                 DC_MEMBER(FVector, z, call.ram, r[4].uw[0]) = f[0];
             }

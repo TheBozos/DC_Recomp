@@ -2129,7 +2129,7 @@ namespace dc::game
             }
             DC_FIELD(CFish, speed, call.ram, r[16].uw[0]) = f[1];
         L240998:
-            f[12] = word(call, r[17].uw[0]);
+            f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x11d8a0, 0x2409a4)) // sinf
                 return;
         L2409a4:
@@ -2137,7 +2137,7 @@ namespace dc::game
             f[0] = bozo::fmul(call.ctx, f[1], f[0]);
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = f[0];
             DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = 0;
-            f[12] = word(call, r[17].uw[0]);
+            f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
             if (call.callGuest(8, 0x11d6b0, 0x2409c0)) // cosf
                 return;
         L2409c0:

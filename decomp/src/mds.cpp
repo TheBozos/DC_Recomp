@@ -674,8 +674,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x70c0, saves);
-        r[5].ud[0] = sx(r[4].uw[0] + word(call, r[4].uw[0] + 0x28));
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x10));
+        r[5].ud[0] = sx(r[4].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[4].uw[0]));
+        r[3].ud[0] = sx(DC_FIELD(MdtHeader, vertexOffset, call.ram, r[4].uw[0]));
         r[17].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
         r[23].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
         r[20].ud[0] = sx(r[5].uw[0] + 0x10);
@@ -733,34 +733,34 @@ namespace dc::game
             L126c44:
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
                 r[6].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 2);
-                half(call, (r[6].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[4].uw[0]);
+                DC_MEMBER(ShadowEdge, from, call.ram, (r[6].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[4].uw[0]);
                 r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0xc)));
                 r[3].ud[0] = sx(call.sp() + 0x92);
-                half(call, r[3].uw[0] + r[6].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
+                DC_MEMBER(ShadowEdge, to, call.ram, r[3].uw[0] + r[6].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
                 r[4].ud[0] = sx(call.sp() + 0x94);
-                half(call, r[4].uw[0] + r[6].uw[0]) = static_cast<uint16_t>(0);
+                DC_MEMBER(ShadowEdge, matched, call.ram, r[4].uw[0] + r[6].uw[0]) = static_cast<uint16_t>(0);
                 r[5].ud[0] = sx(call.sp() + 0x98);
-                word(call, r[5].uw[0] + r[6].uw[0]) = r[20].uw[0] + 0x8;
+                DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[6].uw[0]) = r[20].uw[0] + 0x8;
                 word(call, r[20].uw[0] + 0x8) = 0;
                 r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0xc)));
                 r[7].ud[0] = sx(r[16].uw[0] + 0x1);
                 r[9].ud[0] = sx(((r[7].uw[0] << 1) + r[7].uw[0]) << 2);
-                half(call, (r[9].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[8].uw[0]);
+                DC_MEMBER(ShadowEdge, from, call.ram, (r[9].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[8].uw[0]);
                 r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x18)));
-                half(call, r[3].uw[0] + r[9].uw[0]) = static_cast<uint16_t>(r[7].uw[0]);
-                half(call, r[4].uw[0] + r[9].uw[0]) = static_cast<uint16_t>(0);
-                word(call, r[5].uw[0] + r[9].uw[0]) = r[20].uw[0] + 0x14;
+                DC_MEMBER(ShadowEdge, to, call.ram, r[3].uw[0] + r[9].uw[0]) = static_cast<uint16_t>(r[7].uw[0]);
+                DC_MEMBER(ShadowEdge, matched, call.ram, r[4].uw[0] + r[9].uw[0]) = static_cast<uint16_t>(0);
+                DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[9].uw[0]) = r[20].uw[0] + 0x14;
                 word(call, r[20].uw[0] + 0x14) = 0;
                 r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x18)));
                 r[7].ud[0] = sx(r[16].uw[0] + 0x2);
                 r[7].ud[0] = sx(((r[7].uw[0] << 1) + r[7].uw[0]) << 2);
-                half(call, (r[7].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[8].uw[0]);
+                DC_MEMBER(ShadowEdge, from, call.ram, (r[7].uw[0] + call.sp()) + 0x90) = static_cast<uint16_t>(r[8].uw[0]);
                 r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0])));
-                half(call, r[3].uw[0] + r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
-                half(call, r[4].uw[0] + r[7].uw[0]) = static_cast<uint16_t>(0);
+                DC_MEMBER(ShadowEdge, to, call.ram, r[3].uw[0] + r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
+                DC_MEMBER(ShadowEdge, matched, call.ram, r[4].uw[0] + r[7].uw[0]) = static_cast<uint16_t>(0);
                 r[4].ud[0] = sx(r[20].uw[0] + 0x20);
                 r[3].ud[0] = sx(r[5].uw[0] + r[7].uw[0]);
-                word(call, r[3].uw[0]) = r[4].uw[0];
+                DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[3].uw[0]) = r[4].uw[0];
                 word(call, r[20].uw[0] + 0x20) = 0;
                 r[16].ud[0] = sx(r[16].uw[0] + 0x3);
                 r[1].ud[0] = sd(r[16].ud[0]) < 1021 ? 1 : 0;
@@ -807,7 +807,7 @@ namespace dc::game
             r[20].ud[0] = sx(((r[17].uw[0] << 1) + r[17].uw[0]) << 2);
             r[23].ud[0] = sx(call.sp() + 0x94);
             r[22].ud[0] = sx(r[23].uw[0] + r[20].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0])));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, matched, call.ram, r[22].uw[0])));
             if (r[3].ud[0] == 0)
             {
                 r[18].ud[0] = sx(r[17].uw[0] + 0x1);
@@ -817,16 +817,16 @@ namespace dc::game
                 L126da8:
                     r[19].ud[0] = sx(((r[18].uw[0] << 1) + r[18].uw[0]) << 2);
                     r[21].ud[0] = sx(r[23].uw[0] + r[19].uw[0]);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, matched, call.ram, r[21].uw[0])));
                     if (r[3].ud[0] == 0)
                     {
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[20].uw[0] + call.sp()) + 0x90)));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, from, call.ram, (r[20].uw[0] + call.sp()) + 0x90)));
                         r[5].ud[0] = sx(call.sp() + 0x92);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + r[19].uw[0])));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, to, call.ram, r[5].uw[0] + r[19].uw[0])));
                         if (r[4].ud[0] == r[3].ud[0])
                         {
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + r[20].uw[0])));
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[19].uw[0] + call.sp()) + 0x90)));
+                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, to, call.ram, r[5].uw[0] + r[20].uw[0])));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShadowEdge, from, call.ram, (r[19].uw[0] + call.sp()) + 0x90)));
                             if (r[4].ud[0] == r[3].ud[0])
                             {
                                 r[3].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
@@ -844,11 +844,11 @@ namespace dc::game
                                         goto L126e5c;
                                 }
                                 r[4].ud[0] = 1;
-                                half(call, r[22].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                                DC_MEMBER(ShadowEdge, matched, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                                 r[5].ud[0] = sx(call.sp() + 0x98);
-                                word(call, word(call, r[5].uw[0] + r[20].uw[0])) = r[4].uw[0];
-                                half(call, r[21].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-                                r[3].ud[0] = sx(word(call, r[5].uw[0] + r[19].uw[0]));
+                                word(call, DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[20].uw[0])) = r[4].uw[0];
+                                DC_MEMBER(ShadowEdge, matched, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                                r[3].ud[0] = sx(DC_MEMBER(ShadowEdge, flagAddr, call.ram, r[5].uw[0] + r[19].uw[0]));
                                 word(call, r[3].uw[0]) = r[4].uw[0];
                                 goto L126e6c;
                             }

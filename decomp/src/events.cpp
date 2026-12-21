@@ -4250,11 +4250,11 @@ namespace dc::game
         r[2].ud[0] = 0x3f800000;
         DC_MEMBER(FVector, w, call.ram, r[3].uw[0]) = r[2].uw[0];
     L12ea8c:
-        f[1] = bozo::fdiv(call.ctx, 0x3f800000u, word(call, r[3].uw[0]));
+        f[1] = bozo::fdiv(call.ctx, 0x3f800000u, DC_MEMBER(FVector, w, call.ram, r[3].uw[0]));
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20), f[1]);
         r[2].ud[0] = sx(call.sp() + 0x24);
         DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, r[2].uw[0]), f[1]);
-        f[1] = word(call, r[3].uw[0]);
+        f[1] = DC_MEMBER(FVector, w, call.ram, r[3].uw[0]);
         r[1].ud[0] = 0x1c70000;
         f[0] = mgRenderInfo(call.ram).nearDist;
         {
@@ -4284,7 +4284,7 @@ namespace dc::game
         }
         r[1].ud[0] = 0x1c70000;
         f[0] = mgRenderInfo(call.ram).screenCenterY;
-        f[1] = bozo::fsub(call.ctx, word(call, r[2].uw[0]), f[0]);
+        f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[2].uw[0]), f[0]);
         r[2].ud[0] = 0x42e00000;
         f[0] = r[2].uw[0] ^ 0x80000000;
         {

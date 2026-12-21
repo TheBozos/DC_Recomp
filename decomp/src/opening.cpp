@@ -15977,9 +15977,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x1281b0, 0x1dc1b90)) // CFrame::GetLWMatrix
                         return;
                 L1dc1b90:
-                    f[12] = word(call, r[18].uw[0]);
-                    f[13] = word(call, r[17].uw[0]);
-                    f[14] = word(call, r[16].uw[0]);
+                    f[12] = DC_MEMBER(FMatrix, m30, call.ram, r[18].uw[0]);
+                    f[13] = DC_MEMBER(FMatrix, m31, call.ram, r[17].uw[0]);
+                    f[14] = DC_MEMBER(FMatrix, m32, call.ram, r[16].uw[0]);
                     r[4].ud[0] = 0xb;
                     if (call.callGuest(8, 0x1dc2360, 0x1dc1ba8)) // DrawShadow
                         return;
@@ -16088,9 +16088,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x1281b0, 0x1dc1d10)) // CFrame::GetLWMatrix
                         return;
                 L1dc1d10:
-                    f[12] = word(call, r[18].uw[0]);
-                    f[13] = word(call, r[17].uw[0]);
-                    f[14] = word(call, r[16].uw[0]);
+                    f[12] = DC_MEMBER(FMatrix, m30, call.ram, r[18].uw[0]);
+                    f[13] = DC_MEMBER(FMatrix, m31, call.ram, r[17].uw[0]);
+                    f[14] = DC_MEMBER(FMatrix, m32, call.ram, r[16].uw[0]);
                     r[4].ud[0] = 0xd;
                     if (call.callGuest(8, 0x1dc2360, 0x1dc1d28)) // DrawShadow
                         return;
@@ -16203,9 +16203,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x1281b0, 0x1dc1ea0)) // CFrame::GetLWMatrix
                         return;
                 L1dc1ea0:
-                    f[12] = word(call, r[18].uw[0]);
-                    f[13] = word(call, r[17].uw[0]);
-                    f[14] = word(call, r[16].uw[0]);
+                    f[12] = DC_MEMBER(FMatrix, m30, call.ram, r[18].uw[0]);
+                    f[13] = DC_MEMBER(FMatrix, m31, call.ram, r[17].uw[0]);
+                    f[14] = DC_MEMBER(FMatrix, m32, call.ram, r[16].uw[0]);
                     r[4].ud[0] = 0xf;
                     if (call.callGuest(8, 0x1dc2360, 0x1dc1eb8)) // DrawShadow
                         return;

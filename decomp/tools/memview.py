@@ -254,6 +254,13 @@ def _sizes():
     return _SIZES
 
 
+# Arguments the mangled name types only as `unsigned int *` (a file's bytes) that are known records: {mangled: [(register,
+# class)]}, in place of what the name gives.
+PARAMS = {
+    'ArrangeShadowMDT__FPUi': [(4, 'MdtHeader')],  # the shadow model's MDT file (its + 0x10 vertices, + 0x28 polygons)
+}
+
+
 def params(mangled):
     """[(register, class)] of a routine's pointer and reference arguments to classes, from its mangled name (gcc 2's:
     `SetParent__6CFrameFP6CFrame`); a method's `this` is r4, the arguments follow in r5.. (a float goes to an FP
@@ -261,6 +268,8 @@ def params(mangled):
     bytes). At what this doesn't read (a repeat, a function pointer, a double) the registers
     after it are unknown: the arguments before it are kept.
     None when the name isn't a routine's with its arguments (no `F`)."""
+    if mangled in PARAMS:
+        return list(PARAMS[mangled])
     m = re.match(r'(\w+?)__(C?)(\d*)', mangled)
     if not m:
         return None

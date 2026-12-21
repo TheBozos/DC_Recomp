@@ -136,9 +136,9 @@ namespace dc::game
             if (call.callGuest(8, kCopyMatrix, 0x1dadebc))
                 return;
         matrix:
-            word(call, sp + 0x140) = word(call, sp + 0x1b0);
-            word(call, sp + 0x144) = word(call, sp + 0x1b4);
-            f[0] = word(call, sp + 0x1b8);
+            word(call, sp + 0x140) = DC_MEMBER(DrawMainUnitFrame, unitMatrix.m30, call.ram, sp + 0x1b0);
+            word(call, sp + 0x144) = DC_MEMBER(DrawMainUnitFrame, unitMatrix.m31, call.ram, sp + 0x1b4);
+            f[0] = DC_MEMBER(DrawMainUnitFrame, unitMatrix.m32, call.ram, sp + 0x1b8);
             word(call, sp + 0x148) = f[0];
             r[4] = r[16];
             r[5].ud[0] = sx(sp + 0x170);
@@ -152,14 +152,14 @@ namespace dc::game
             if (call.callGuest(8, kCopyVector, 0x1dadefc))
                 return;
         camera: // the direction (frame - camera, 12 lower) and its length
-            word(call, sp + 0x160) = bozo::fsub(call.ctx, word(call, sp + 0x170), word(call, sp + 0x150));
+            DC_MEMBER(DrawMainUnitFrame, toUnit.x, call.ram, sp + 0x160) = bozo::fsub(call.ctx, DC_MEMBER(DrawMainUnitFrame, unitPos.x, call.ram, sp + 0x170), DC_MEMBER(DrawMainUnitFrame, cameraPos.x, call.ram, sp + 0x150));
             r[2].ud[0] = 0x41400000;
-            f[0] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, word(call, sp + 0x174), word(call, sp + 0x154)), 0x41400000u);
+            f[0] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, DC_MEMBER(DrawMainUnitFrame, unitPos.y, call.ram, sp + 0x174), DC_MEMBER(DrawMainUnitFrame, cameraPos.y, call.ram, sp + 0x154)), 0x41400000u);
             r[16].ud[0] = sx(sp + 0x164);
             word(call, r[16].uw[0]) = f[0];
             r[17].ud[0] = sx(sp + 0x168);
-            word(call, r[17].uw[0]) = bozo::fsub(call.ctx, word(call, sp + 0x178), word(call, sp + 0x158));
-            f[0] = word(call, sp + 0x160);
+            word(call, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(DrawMainUnitFrame, unitPos.z, call.ram, sp + 0x178), DC_MEMBER(DrawMainUnitFrame, cameraPos.z, call.ram, sp + 0x158));
+            f[0] = DC_MEMBER(DrawMainUnitFrame, toUnit.x, call.ram, sp + 0x160);
             f[1] = bozo::fmul(call.ctx, f[0], f[0]);
             f[0] = word(call, r[16].uw[0]);
             f[0] = bozo::fmul(call.ctx, f[0], f[0]);
@@ -193,15 +193,15 @@ namespace dc::game
             if (call.callGuest(8, kNormalize, 0x1dadfd4))
                 return;
         normalised:
-            word(call, sp + 0x160) = bozo::fmul(call.ctx, word(call, sp + 0x160), f[20]);
+            DC_MEMBER(DrawMainUnitFrame, toUnit.x, call.ram, sp + 0x160) = bozo::fmul(call.ctx, DC_MEMBER(DrawMainUnitFrame, toUnit.x, call.ram, sp + 0x160), f[20]);
             word(call, r[16].uw[0]) = bozo::fmul(call.ctx, word(call, r[16].uw[0]), f[20]);
             word(call, r[17].uw[0]) = bozo::fmul(call.ctx, word(call, r[17].uw[0]), f[20]);
-            word(call, sp + 0x16c) = 0;
-            word(call, sp + 0x4c) = word(call, sp + 0x160);
-            word(call, sp + 0x5c) = word(call, r[16].uw[0]);
+            DC_MEMBER(DrawMainUnitFrame, toUnit.w, call.ram, sp + 0x16c) = 0;
+            DC_MEMBER(DrawMainUnitFrame, lights.m03, call.ram, sp + 0x4c) = DC_MEMBER(DrawMainUnitFrame, toUnit.x, call.ram, sp + 0x160);
+            DC_MEMBER(DrawMainUnitFrame, lights.m13, call.ram, sp + 0x5c) = word(call, r[16].uw[0]);
             f[0] = word(call, r[17].uw[0]);
-            word(call, sp + 0x6c) = f[0];
-            word(call, sp + 0x7c) = 0;
+            DC_MEMBER(DrawMainUnitFrame, lights.m23, call.ram, sp + 0x6c) = f[0];
+            DC_MEMBER(DrawMainUnitFrame, lights.m33, call.ram, sp + 0x7c) = 0;
             f[1] = world().dunLampLevel;
             {
                 static constexpr uint32_t kColour[4] = {0x3f560000, 0x3f7a0000, 0x3f290000, 0x3f000000};
@@ -258,8 +258,8 @@ namespace dc::game
                         w.mainUnitPulse = f[0];
                     }
                     r[2].ud[0] = 0x42c00000;
-                    word(call, sp + 0x1c0) = 0x42c00000;
-                    word(call, sp + 0x1c4) = 0x42c00000;
+                    DC_MEMBER(DrawMainUnitFrame, ambient.x, call.ram, sp + 0x1c0) = 0x42c00000;
+                    DC_MEMBER(DrawMainUnitFrame, ambient.y, call.ram, sp + 0x1c4) = 0x42c00000;
                     f[12] = w.mainUnitPulse;
                     if (call.callGuest(8, kSinf, 0x1dae11c))
                         return;
@@ -267,7 +267,7 @@ namespace dc::game
                     r[2].ud[0] = 0x42c00000;
                     f[1] = 0x42c00000;
                     f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[1], f[0]));
-                    word(call, sp + 0x1c8) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.z, call.ram, sp + 0x1c8) = f[0];
                 }
                 // The status error's colour, when one shows.
                 if (call.callGuest(8, kErrColour, 0x1dae13c)) // BtStatusErrColorSet
@@ -277,11 +277,11 @@ namespace dc::game
                 {
                     r[1].ud[0] = 0x1d50000;
                     f[0] = world().statusColor.r;
-                    word(call, sp + 0x1c0) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.x, call.ram, sp + 0x1c0) = f[0];
                     f[0] = world().statusColor.g;
-                    word(call, sp + 0x1c4) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.y, call.ram, sp + 0x1c4) = f[0];
                     f[0] = world().statusColor.b;
-                    word(call, sp + 0x1c8) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.z, call.ram, sp + 0x1c8) = f[0];
                 }
                 r[4] = {};
                 if (call.callGuest(8, kDamageColour, 0x1dae174)) // setUnitDamageColor(0)
@@ -292,10 +292,10 @@ namespace dc::game
                 call.leaveCondition(bozo::ps2f::eq(f[1], f[0]));
                 if (!bozo::ps2f::eq(f[1], f[0]))
                 {
-                    word(call, sp + 0x1c0) = f[0];
-                    word(call, sp + 0x1c4) = f[0];
-                    word(call, sp + 0x1c8) = f[0];
-                    word(call, sp + 0x1cc) = r[2].uw[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.x, call.ram, sp + 0x1c0) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.y, call.ram, sp + 0x1c4) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.z, call.ram, sp + 0x1c8) = f[0];
+                    DC_MEMBER(DrawMainUnitFrame, ambient.w, call.ram, sp + 0x1cc) = r[2].uw[0];
                 }
                 r[4].ud[0] = sx(sp + 0x1c0);
                 if (call.callGuest(8, kAmbientAnime, 0x1dae1ac)) // unitAmbientAnime

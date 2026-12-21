@@ -1649,7 +1649,7 @@ namespace dc::game
                     r[2].ud[0] = sx(commonMenuMes3(call.ram).mesId);
                     if (sd(r[2].ud[0]) > 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[4].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
                         r[2].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {

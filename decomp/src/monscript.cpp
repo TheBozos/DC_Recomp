@@ -218,8 +218,8 @@ namespace dc::game
         DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58) = f[0];
         f[1] = 0x40a00000;
         word(call, call.sp() + 0x44) = bozo::fadd(call.ctx, word(call, call.sp() + 0x44), f[1]);
-        f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0]), f[1]);
-        word(call, r[3].uw[0]) = f[0];
+        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), f[1]);
+        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
         r[2].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
         r[3].ud[0] = sx(w.nowMonstorUnit);
@@ -2779,7 +2779,7 @@ namespace dc::game
         r[2].ud[0] = sx(call.sp() + 0x38);
         DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0x30) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x30), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        word(call, r[3].uw[0]) = bozo::fsub(call.ctx, word(call, r[3].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44));
+        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44));
         f[1] = DC_MEMBER(FVector, z, call.ram, r[2].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
         DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
@@ -3263,7 +3263,7 @@ namespace dc::game
         r[2].ud[0] = sx(call.sp() + 0x38);
         DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0x30) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x30), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        word(call, r[3].uw[0]) = bozo::fsub(call.ctx, word(call, r[3].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44));
+        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44));
         f[1] = DC_MEMBER(FVector, z, call.ram, r[2].uw[0]);
         f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
         DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];

@@ -1042,9 +1042,9 @@ namespace dc::game
                     enemyLifeGage(call.ram).gaugeY = 0;
                 }
             }
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
             f[0] = bozo::fadd(call.ctx, f[1], 0x41200000u);
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
             r[2].ud[0] = 0x3f800000;
             DC_MEMBER(FVector, w, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x90);
@@ -1253,7 +1253,7 @@ namespace dc::game
     L1dc0ee8:
         r[4].ud[0] = sx(w.dunMainChara);
         f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20);
-        f[13] = word(call, r[2].uw[0]);
+        f[13] = DC_MEMBER(FVector, y, call.ram, r[2].uw[0]);
         f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28);
         if (call.callGuest(8, 0x128dc0, 0x1dc0f00)) // CFrame::SetRotation
             return;

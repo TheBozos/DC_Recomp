@@ -2109,7 +2109,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x43000000;
                 f[0] = bozo::fsub(call.ctx, r[2].uw[0], f[20]);
-                word(call, r[20].uw[0]) = f[0];
+                DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
                 r[4].ud[0] = sx(call.sp() + 0xe0);
                 if (call.callGuest(8, 0x12dd00, 0x188500)) // MGSetAmbient
                     return;
@@ -2143,7 +2143,7 @@ namespace dc::game
                 }
             }
         L18855c:
-            word(call, r[20].uw[0]) = f[20];
+            DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[20];
             r[2].ud[0] = 2;
             if (r[18].ud[0] != r[2].ud[0])
             {
@@ -2207,7 +2207,7 @@ namespace dc::game
         r[1].ud[0] = 0x1c70000;
         mgRenderInfo(call.ram).skyFlag = 0;
         r[3].ud[0] = 0x43000000;
-        word(call, r[20].uw[0]) = r[3].uw[0];
+        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = r[3].uw[0];
         r[16] = {};
         r[2].ud[0] = 0x40000000;
         f[0] = r[2].uw[0];
@@ -2227,7 +2227,7 @@ namespace dc::game
         }
         f[1] = r[3].uw[0];
         f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, f[0], f[23]));
-        word(call, r[20].uw[0]) = f[0];
+        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
         r[16].ud[0] = 1;
     L188688:
         r[2].ud[0] = 0x40a00000;
@@ -2249,7 +2249,7 @@ namespace dc::game
         r[2].ud[0] = 0x43000000;
         f[1] = r[2].uw[0];
         f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, f[0], f[23]));
-        word(call, r[20].uw[0]) = f[0];
+        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
         r[16].ud[0] = 1;
     L1886dc:
         r[2].ud[0] = 0x41000000;
@@ -2271,7 +2271,7 @@ namespace dc::game
         r[2].ud[0] = 0x43000000;
         f[1] = r[2].uw[0];
         f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, f[0], f[23]));
-        word(call, r[20].uw[0]) = f[0];
+        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
         r[16].ud[0] = 1;
     L188730:
         r[2].ud[0] = 0x41300000;
@@ -2285,15 +2285,15 @@ namespace dc::game
         f[1] = 0x43000000;
         r[2].ud[0] = 0x41400000;
         f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, r[2].uw[0], f[23]));
-        word(call, r[20].uw[0]) = f[0];
+        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
         r[16].ud[0] = 1;
     L188770:
-        f[20] = word(call, r[20].uw[0]);
+        f[20] = DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]);
         if (r[16].ud[0] != 0)
         {
             r[2].ud[0] = 0x43000000;
             f[0] = bozo::fsub(call.ctx, r[2].uw[0], f[20]);
-            word(call, r[20].uw[0]) = f[0];
+            DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
             r[4].ud[0] = sx(call.sp() + 0xe0);
             if (call.callGuest(8, 0x12dd00, 0x18879c)) // MGSetAmbient
                 return;
@@ -2319,7 +2319,7 @@ namespace dc::game
                 return;
         }
     L1887dc:
-        word(call, r[20].uw[0]) = f[20];
+        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[20];
         r[4].ud[0] = sx(call.sp() + 0xe0);
         if (call.callGuest(8, 0x12dd00, 0x1887ec)) // MGSetAmbient
             return;
@@ -2353,7 +2353,7 @@ namespace dc::game
         {
             if (r[17].ud[0] != 0)
             {
-                word(call, r[20].uw[0]) = 0;
+                DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = 0;
                 r[2].ud[0] = 0x40b00000;
                 f[0] = r[2].uw[0];
                 {
@@ -2382,7 +2382,7 @@ namespace dc::game
                         return;
                 L1888b0:
                     r[3].ud[0] = 0x43000000;
-                    word(call, r[20].uw[0]) = r[3].uw[0];
+                    DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = r[3].uw[0];
                     r[2].ud[0] = 0x40b00000;
                     f[0] = r[2].uw[0];
                     {
@@ -2403,7 +2403,7 @@ namespace dc::game
                     f[1] = bozo::fmul(call.ctx, f[2], bozo::fsub(call.ctx, f[0], f[23]));
                     r[2].ud[0] = 0x40000000;
                     f[0] = bozo::fsub(call.ctx, f[2], bozo::fmul(call.ctx, r[2].uw[0], f[1]));
-                    word(call, r[20].uw[0]) = f[0];
+                    DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
                 L188914:
                     r[2].ud[0] = 0x41080000;
                     f[0] = r[2].uw[0];
@@ -2424,7 +2424,7 @@ namespace dc::game
                     f[1] = bozo::fmul(call.ctx, 0x43000000u, bozo::fsub(call.ctx, f[0], f[23]));
                     r[2].ud[0] = 0x40000000;
                     f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                    word(call, r[20].uw[0]) = f[0];
+                    DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
                 L188974:
                     r[4].ud[0] = sx(call.sp() + 0xe0);
                     if (call.callGuest(8, 0x12dd00, 0x188980)) // MGSetAmbient

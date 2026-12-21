@@ -4238,10 +4238,10 @@ namespace dc::game
             if (r[17].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = 0x74;
-                word(call, r[23].uw[0]) = r[2].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, r[23].uw[0]) = r[2].uw[0];
             }
-            r[3].ud[0] = sx(word(call, r[22].uw[0]) - 0x1);
-            r[2].ud[0] = sx(word(call, r[23].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[22].uw[0]) - 0x1);
+            r[2].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[23].uw[0]));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = r[16].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = r[30].uw[0];
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[2].uw[0];
@@ -4255,9 +4255,9 @@ namespace dc::game
         L1f371c:
             r[16].ud[0] = sx(r[16].uw[0] + word(call, ((r[17].uw[0] << 2) + call.sp()) + 0x190));
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            r[3].ud[0] = sx(word(call, r[18].uw[0]));
-            r[2].ud[0] = sx(r[3].uw[0] + word(call, r[22].uw[0]));
-            word(call, r[18].uw[0]) = r[2].uw[0];
+            r[3].ud[0] = sx(DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]));
+            r[2].ud[0] = sx(r[3].uw[0] + DC_MEMBER(IntRect, h, call.ram, r[22].uw[0]));
+            DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) = r[2].uw[0];
         L1f3740:
             r[1].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
             if (r[1].ud[0] == 0)

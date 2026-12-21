@@ -3640,7 +3640,7 @@ namespace dc::game
                         return;
                 L1dbc12c:
                     f[12] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-                    f[1] = word(call, r[16].uw[0]);
+                    f[1] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
                     f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48);
                     f[13] = bozo::fsub(call.ctx, f[1], f[0]);
                     if (call.callGuest(8, 0x11dd40, 0x1dbc14c)) // atan2f

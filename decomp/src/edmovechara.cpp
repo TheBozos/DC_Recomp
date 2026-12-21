@@ -715,8 +715,8 @@ namespace dc::game
                 L16a66c:
                     word(call, r[2].uw[0]) = f[1];
                     DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160), f[1]);
-                    f[0] = bozo::fmul(call.ctx, word(call, r[20].uw[0]), f[1]);
-                    word(call, r[20].uw[0]) = f[0];
+                    f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[20].uw[0]), f[1]);
+                    DC_MEMBER(FVector, z, call.ram, r[20].uw[0]) = f[0];
                 }
             }
         }
@@ -1009,7 +1009,7 @@ namespace dc::game
     L16aad8:
         if (r[19].ud[0] != 0)
         {
-            f[1] = word(call, r[3].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -1017,7 +1017,7 @@ namespace dc::game
                 if (!c)
                     goto L16ab08;
             }
-            word(call, r[3].uw[0]) = 0;
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = 0;
             r[2].ud[0] = 1;
             DC_FIELD(CMainChara, word11D0, call.ram, r[18].uw[0]) = r[2].uw[0];
         }
@@ -1485,7 +1485,7 @@ namespace dc::game
                         r[22] = {};
                     }
                 L16b1ec:
-                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0x350) = word(call, r[23].uw[0]) ^ 0x80000000;
+                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0x350) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) ^ 0x80000000;
                     DC_MEMBER(FVector, y, call.ram, call.sp() + 0x354) = 0;
                     f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x300);
                     DC_MEMBER(FVector, z, call.ram, call.sp() + 0x358) = f[0];
@@ -4616,7 +4616,7 @@ namespace dc::game
                         }
                     }
                 L18744c:
-                    word(call, r[21].uw[0]) = f[20];
+                    DC_MEMBER(FVector, y, call.ram, r[21].uw[0]) = f[20];
                     r[4] = r[19];
                     r[5].ud[0] = sx(call.sp() + 0x140);
                     if (call.callGuest(8, 0x1390e0, 0x187460)) // CCharacter::SetPosition

@@ -11107,7 +11107,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L196c44:
         DC_MEMBER(BoxCorners, maxX, call.ram, call.sp() + 0x10) = f[0];
-        word(call, r[3].uw[0]) = 0;
+        DC_MEMBER(BoxCorners, minY, call.ram, r[3].uw[0]) = 0;
         r[4] = r[5];
         if (call.callGuest(8, 0x18a3a0, 0x196c58)) // GetStackFloat
             return;

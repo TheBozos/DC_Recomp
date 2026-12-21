@@ -110,7 +110,7 @@ namespace dc::game
         }
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
     L163590:
-        f[1] = word(call, r[19].uw[0]);
+        f[1] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
         r[2].ud[0] = 0x437f0000;
         f[0] = r[2].uw[0];
         {
@@ -119,9 +119,9 @@ namespace dc::game
             if (c)
                 goto L1635b4;
         }
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = r[2].uw[0];
     L1635b4:
-        f[1] = word(call, r[20].uw[0]);
+        f[1] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
         r[2].ud[0] = 0x437f0000;
         f[0] = r[2].uw[0];
         {
@@ -130,7 +130,7 @@ namespace dc::game
             if (c)
                 goto L1635d8;
         }
-        word(call, r[20].uw[0]) = r[2].uw[0];
+        DC_MEMBER(FVector, z, call.ram, r[20].uw[0]) = r[2].uw[0];
     L1635d8:
         r[2].ud[0] = sx(DC_FIELD(CRunEffect, lit, call.ram, r[16].uw[0]));
         if (r[2].ud[0] != 0)
@@ -140,12 +140,12 @@ namespace dc::game
                 return;
         L1635f0:
             DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
-            f[12] = word(call, r[19].uw[0]);
+            f[12] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x163600)) // fptosi
                 return;
         L163600:
             DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0xfd) = static_cast<uint8_t>(r[2].uw[0]);
-            f[12] = word(call, r[20].uw[0]);
+            f[12] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x163610)) // fptosi
                 return;
         L163610:

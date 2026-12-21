@@ -5453,7 +5453,7 @@ namespace dc::game
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7ce0));
             DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
         L155f48:
-            f[1] = word(call, r[16].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
             f[0] = gpWord(call, -0x7cdc);
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -5462,7 +5462,7 @@ namespace dc::game
                     goto L155f6c;
             }
             f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7cd8));
-            word(call, r[16].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
         L155f6c:
             r[4].ud[0] = sx(DC_FIELD(CActionSeq, chara, call.ram, r[18].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x80);

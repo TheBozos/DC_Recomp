@@ -42,7 +42,7 @@ namespace dc::game
         {
             auto &r = call.ctx->r;
             r[1].ud[0] = 0x1da0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
             r[5].ud[0] = sx(world().menuUserStatus);
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
             r[2].ud[0] = 0xaa8;
@@ -112,8 +112,8 @@ namespace dc::game
     board:
         r[2].ud[0] = 4;
         r[1].ud[0] = 0x1da0000;
-        half(call, kItem) = 4;
-        half(call, kItem + 2) = static_cast<uint16_t>(r[18].uw[0]);
+        itemMenuMode(call.ram).mode = 4;
+        itemMenuMode(call.ram).chara = static_cast<uint16_t>(r[18].uw[0]);
         r[4].ud[0] = sx(world().saveDataPtr);
         if (call.callGuest(8, 0x157b40, 0x202634)) // CSaveData::GetMenuCursor
             return;
@@ -124,9 +124,9 @@ namespace dc::game
         {
             r[2].ud[0] = 4;
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem) = 4;
-            word(call, kItem + 0x2c) = 0;
-            word(call, kItem + 0x38) = 0;
+            itemMenuMode(call.ram).mode = 4;
+            itemMenuMode(call.ram).boardCursor = 0;
+            itemMenuMode(call.ram).boardScroll = 0;
             r[4] = {};
             if (call.callGuest(8, 0x22f760, 0x202708)) // PersonalRetMax
                 return;
@@ -135,13 +135,13 @@ namespace dc::game
         {
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, screen[0], call.ram, r[16].uw[0]))));
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem) = static_cast<uint16_t>(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem)));
+            itemMenuMode(call.ram).mode = static_cast<uint16_t>(r[2].uw[0]);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).mode));
             if (sd(r[2].ud[0]) < 0 || (r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0) == 0)
             {
                 r[2].ud[0] = 4;
                 r[1].ud[0] = 0x1da0000;
-                half(call, kItem) = 4;
+                itemMenuMode(call.ram).mode = 4;
             }
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, itemCategory, call.ram, r[16].uw[0]))));
             if (call.callGuest(8, 0x22f760, 0x202684))
@@ -150,15 +150,15 @@ namespace dc::game
             r[17] = r[2];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(CMenuCursor, cursor[0], call.ram, r[16].uw[0]))));
             r[1].ud[0] = 0x1da0000;
-            word(call, kItem + 0x2c) = r[2].uw[0];
-            r[3].ud[0] = sx(word(call, kItem + 0x2c));
+            itemMenuMode(call.ram).boardCursor = r[2].uw[0];
+            r[3].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
             r[2].ud[0] = 5;
             bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[2].ud[0] = sx(static_cast<uint32_t>(call.ctx->lo) - 3);
-            word(call, kItem + 0x38) = r[2].uw[0];
-            r[2].ud[0] = sx(word(call, kItem + 0x38));
+            itemMenuMode(call.ram).boardScroll = r[2].uw[0];
+            r[2].ud[0] = sx(itemMenuMode(call.ram).boardScroll);
             if (sd(r[2].ud[0]) < 0)
-                word(call, kItem + 0x38) = 0;
+                itemMenuMode(call.ram).boardScroll = 0;
             goto clear;
         }
     maxNone:
@@ -188,8 +188,8 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1da0000;
-        half(call, kItem + 0xa) = 0;
-        half(call, kItem + 0xc) = 0;
+        itemMenuMode(call.ram).categoryBits = 0;
+        itemMenuMode(call.ram).weaponFlag = 0;
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[5] = {};
         if (call.callGuest(8, 0x20f4d0, 0x202770)) // CheckItemThrow
@@ -248,8 +248,8 @@ namespace dc::game
                     r[2].ud[0] = 1;
                     r[3].ud[0] = sx(1u << ((r[5].uw[0] + 1) & 31));
                     r[1].ud[0] = 0x1da0000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 0xa))) | r[3].ud[0];
-                    half(call, kItem + 0xa) = static_cast<uint16_t>(r[2].uw[0]);
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).categoryBits)) | r[3].ud[0];
+                    itemMenuMode(call.ram).categoryBits = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[5].ud[0] = sx(r[5].uw[0] + 1);
             bitsTest:
@@ -267,9 +267,9 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 r[3].ud[0] = sx(1u << ((r[5].uw[0] + 1) & 31));
                 r[1].ud[0] = 0x1da0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 0xa))) & r[3].ud[0];
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).categoryBits)) & r[3].ud[0];
                 if (r[2].ud[0] != 0)
-                    word(call, kItem + 0x24) = r[5].uw[0];
+                    itemMenuMode(call.ram).itemCategory = r[5].uw[0];
                 r[5].ud[0] = sx(r[5].uw[0] - 1);
             slotTest:
                 if (sd(r[5].ud[0]) < 0)
@@ -278,7 +278,7 @@ namespace dc::game
                     return;
             }
             r[1].ud[0] = 0x1da0000;
-            r[3].ud[0] = sx(word(call, kItem + 0x24));
+            r[3].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
             r[2].ud[0] = 1;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -286,50 +286,50 @@ namespace dc::game
                     return;
             equipped:
                 r[1].ud[0] = 0x1da0000;
-                word(call, kItem + 0x2c) = ((r[2].uw[0] << 2) + r[2].uw[0]) << 1;
-                r[3].ud[0] = sx(word(call, kItem + 0x2c));
+                itemMenuMode(call.ram).boardCursor = ((r[2].uw[0] << 2) + r[2].uw[0]) << 1;
+                r[3].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
                 r[2].ud[0] = 5;
                 bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                 r[2].ud[0] = call.ctx->lo;
-                word(call, kItem + 0x38) = r[2].uw[0];
-                r[2].ud[0] = sx(word(call, kItem + 0x38));
+                itemMenuMode(call.ram).boardScroll = r[2].uw[0];
+                r[2].ud[0] = sx(itemMenuMode(call.ram).boardScroll);
                 if (sd(r[2].ud[0]) < 0)
-                    word(call, kItem + 0x38) = 0;
-                r[2].ud[0] = sx(word(call, kItem + 0x38));
+                    itemMenuMode(call.ram).boardScroll = 0;
+                r[2].ud[0] = sx(itemMenuMode(call.ram).boardScroll);
                 r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
                 if (r[1].ud[0] == 0)
                 {
                     r[2].ud[0] = 9;
                     r[1].ud[0] = 0x1da0000;
-                    word(call, kItem + 0x38) = 9;
+                    itemMenuMode(call.ram).boardScroll = 9;
                 }
             }
             r[3].ud[0] = 1;
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem + 0xc) = 1;
+            itemMenuMode(call.ram).weaponFlag = 1;
             r[2].ud[0] = sx(world().menuUserStatus);
             DC_FIELD(CDngStatusData, stockFull, call.ram, r[2].uw[0]) = 1;
         }
         r[4].ud[0] = 0x7f;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(word(call, kItem + 0x38));
+        r[3].ud[0] = sx(itemMenuMode(call.ram).boardScroll);
         f[0] = bozo::ps2f::fromInt(r[4].uw[0] - (r[3].uw[0] * 40));
-        word(call, kItem + 0x30) = f[0];
+        itemMenuMode(call.ram).boardListY = f[0];
         r[2].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
         r[3].ud[0] = call.ctx->lo;
         r[2].ud[0] = 0x42e40000;
         f[1] = 0x42e40000; // 114.0f
         f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-        f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(word(call, kItem + 0x38))), f[0]);
+        f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(itemMenuMode(call.ram).boardScroll)), f[0]);
         r[2].ud[0] = 0x430c0000;
         f[0] = 0x430c0000; // 140.0f
         f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-        word(call, kItem + 0x34) = f[0];
+        itemMenuMode(call.ram).boardBarY = f[0];
         r[2].ud[0] = 1;
-        word(call, kItem + 0x28) = 1;
-        half(call, kItem + 0x18) = 1;
-        word(call, kItem + 0x1c) = 0;
+        itemMenuMode(call.ram).boardPage = 1;
+        itemMenuMode(call.ram).step = 1;
+        itemMenuMode(call.ram).stepFrames = 0;
         r[4].ud[0] = sx(world().menuModelBuffer);
         r[16] = r[4];
         r[5].ud[0] = sx(call.sp() + 0x5c);
@@ -466,7 +466,7 @@ namespace dc::game
                 goto out;
         }
         r[1].ud[0] = 0x1da0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
         r[2].ud[0] = sx(world().menuUserStatus);
         r[17].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, r[2].uw[0]))));
         if (down(5, 0x202da4))
@@ -475,12 +475,12 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem + 2) = static_cast<uint16_t>(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)))) - 1);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
+            itemMenuMode(call.ram).chara = static_cast<uint16_t>(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara))) - 1);
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
             if (sd(r[2].ud[0]) < 0)
             {
                 r[2].ud[0] = sx(r[17].uw[0] - 1);
-                half(call, kItem + 2) = static_cast<uint16_t>(r[2].uw[0]);
+                itemMenuMode(call.ram).chara = static_cast<uint16_t>(r[2].uw[0]);
             }
         }
         if (down(0xa, 0x202df0))
@@ -489,18 +489,18 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1da0000;
-            half(call, kItem + 2) = static_cast<uint16_t>(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)))) + 1);
+            itemMenuMode(call.ram).chara = static_cast<uint16_t>(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara))) + 1);
             r[4].ud[0] = sx(r[17].uw[0] - 1);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
             r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
                 r[1].ud[0] = 0x1da0000;
-                half(call, kItem + 2) = 0;
+                itemMenuMode(call.ram).chara = 0;
             }
         }
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
         if (r[16].ud[0] == r[4].ud[0])
             goto out;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, world().menuUserStatus + 5)));
@@ -518,7 +518,7 @@ namespace dc::game
             return;
     broken:
         r[1].ud[0] = 0x1da0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kItem + 2)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
         r[4].ud[0] = sx(w.itemMenuBuffer);
         r[6] = {};
         if (call.callGuest(8, kStartLoadCharaMds, 0x202e80)) // StartLoadCharaMDS

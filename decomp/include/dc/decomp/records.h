@@ -582,7 +582,7 @@ namespace dc::decomp
         uint32_t boardPage; // + 0x28: the personal board's page (1 or 2; 1 from InitPersonalBoardMode)
         uint32_t boardCursor; // + 0x2C: the cursor's index in the category's list
         uint32_t boardListY; // + 0x30: the personal board's list Y (a float: 127 - 40 x the scroll row)
-        uint8_t gap034[0x4];
+        uint32_t boardBarY; // + 0x34: the list's scroll bar's Y (a float: 140 + 114 x the scroll row / the rows; InitItemMode)
         uint32_t boardScroll; // + 0x38: the list's first visible row
         uint16_t half3C; // + 0x3C: int16 set to 1 by ItemMenuMainKey when IsEnableTrushThrow allows the throw (with + 0x40 cleared)
         uint8_t gap03E[0x2];
@@ -613,6 +613,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMode, boardPage) == 0x28);
     static_assert(offsetof(ItemMenuMode, boardCursor) == 0x2C);
     static_assert(offsetof(ItemMenuMode, boardListY) == 0x30);
+    static_assert(offsetof(ItemMenuMode, boardBarY) == 0x34);
     static_assert(offsetof(ItemMenuMode, boardScroll) == 0x38);
     static_assert(offsetof(ItemMenuMode, half3C) == 0x3C);
     static_assert(offsetof(ItemMenuMode, word40) == 0x40);
@@ -12821,6 +12822,69 @@ namespace dc::decomp
     static_assert(offsetof(TexScroll2Frame, right) == 0x70);
     static_assert(offsetof(TexScroll2Frame, left) == 0x80);
     // </view TexScroll2Frame>
+    // <view DrawMainUnitFrame>
+    // Draw_MainUnit()'s stack frame (the dungeon's player unit drawn under its lights): the point lights' direction and colour matrices (MGGetPLight) and their kept copies, put back after; the camera's place, the light's direction to the unit (scaled by the strength), the unit's world place and matrix; the ambient light set for it (flashed by the error colour, the damage colour, the ambient animation) and the one kept.
+    struct DrawMainUnitFrame
+    {
+        uint8_t gap000[0x40];
+        FMatrix lights; // + 0x40: the point lights' directions (MGGetPLight's first; the unit's light in column 3)
+        FMatrix lightColours; // + 0x80: their colours (MGGetPLight's second; row 3 the unit light's)
+        FMatrix keptLights; // + 0xC0: the directions found, put back after
+        FMatrix keptColours; // + 0x100: the colours found, put back after
+        uint8_t gap140[0x10];
+        FVector cameraPos; // + 0x150: the camera's place
+        FVector toUnit; // + 0x160: the unit's place less the camera's (y lowered 12), normalized, times the strength
+        FVector unitPos; // + 0x170: the unit's world place
+        FMatrix unitMatrix; // + 0x180: the unit's world matrix
+        FVector ambient; // + 0x1C0: the ambient light set for the unit
+        FVector keptAmbient; // + 0x1D0: the ambient light found, put back after
+    };
+    static_assert(sizeof(DrawMainUnitFrame) == 0x1E0);
+    static_assert(offsetof(DrawMainUnitFrame, lights) == 0x40);
+    static_assert(offsetof(DrawMainUnitFrame, lightColours) == 0x80);
+    static_assert(offsetof(DrawMainUnitFrame, keptLights) == 0xC0);
+    static_assert(offsetof(DrawMainUnitFrame, keptColours) == 0x100);
+    static_assert(offsetof(DrawMainUnitFrame, cameraPos) == 0x150);
+    static_assert(offsetof(DrawMainUnitFrame, toUnit) == 0x160);
+    static_assert(offsetof(DrawMainUnitFrame, unitPos) == 0x170);
+    static_assert(offsetof(DrawMainUnitFrame, unitMatrix) == 0x180);
+    static_assert(offsetof(DrawMainUnitFrame, ambient) == 0x1C0);
+    static_assert(offsetof(DrawMainUnitFrame, keptAmbient) == 0x1D0);
+    // </view DrawMainUnitFrame>
+    // <view ShadowEdge>
+    // An edge of the shadow model's triangles (ArrangeShadowMDT's table on its stack, three a triangle): its two vertices, whether the opposite edge of a neighbour with the same facing was found, and the address of the word in the triangle's entry that ArrangeShadowMDT sets to 1 for a shared edge (cleared first).
+    struct ShadowEdge
+    {
+        uint16_t from; // + 0x00: the edge's first vertex (the entry's vertex number)
+        uint16_t to; // + 0x02: its second vertex
+        uint16_t matched; // + 0x04: 1 once the edge is found shared (a later edge running to -> from with a normal within gp - 0x7F6C)
+        uint8_t gap006[0x2];
+        uint32_t flagAddr; // + 0x08: the address of the triangle entry's word for this edge (+ 0x8, + 0x14 or + 0x20), set to 1 when shared
+    };
+    static_assert(sizeof(ShadowEdge) == 0xC);
+    static_assert(offsetof(ShadowEdge, from) == 0x0);
+    static_assert(offsetof(ShadowEdge, to) == 0x2);
+    static_assert(offsetof(ShadowEdge, matched) == 0x4);
+    static_assert(offsetof(ShadowEdge, flagAddr) == 0x8);
+    // </view ShadowEdge>
+    // <view ArrangeShadowMdtFrame>
+    // ArrangeShadowMDT(unsigned int *)'s stack frame: the shadow model's edges (three a triangle, at most 1,020) and each triangle's normal (kept three times, once an edge), the two edges' vectors and their cross product.
+    struct ArrangeShadowMdtFrame
+    {
+        uint8_t gap000[0x90];
+        ShadowEdge edges[1024]; // + 0x90: the edges (three a triangle)
+        FVector normals[1024]; // + 0x3090: each edge's triangle's normal (sceVu0Normalize of the cross product; copied to its next two)
+        FVector edgeA; // + 0x7090: the triangle's second vertex less its first (sceVu0SubVector)
+        FVector edgeB; // + 0x70A0: its third vertex less its first
+        FVector cross; // + 0x70B0: edgeA x edgeB (sceVu0OuterProduct)
+    };
+    static_assert(sizeof(ArrangeShadowMdtFrame) == 0x70C0);
+    static_assert(offsetof(ArrangeShadowMdtFrame, edges) == 0x90);
+    static_assert(offsetof(ArrangeShadowMdtFrame, normals) == 0x3090);
+    static_assert(offsetof(ArrangeShadowMdtFrame, edgeA) == 0x7090);
+    static_assert(offsetof(ArrangeShadowMdtFrame, edgeB) == 0x70A0);
+    static_assert(offsetof(ArrangeShadowMdtFrame, cross) == 0x70B0);
+    // </view ArrangeShadowMdtFrame>
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).

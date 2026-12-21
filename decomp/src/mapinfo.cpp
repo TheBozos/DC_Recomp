@@ -2155,7 +2155,7 @@ namespace dc::game
             r[5].ud[0] = sx(call.sp() + 0x80);
             r[6].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
             r[7].ud[0] = sx(DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74));
-            r[8].ud[0] = sx(word(call, r[19].uw[0]));
+            r[8].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[19].uw[0]));
             if (call.callGuest(8, 0x16d920, 0x1a0d70)) // CEditArea::GetPos
                 return;
         L1a0d70:
@@ -2173,7 +2173,7 @@ namespace dc::game
         L1a0da0:
             r[4] = r[17];
             r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
-            r[6].ud[0] = sx(word(call, r[19].uw[0]));
+            r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[19].uw[0]));
             if (call.callGuest(8, 0x16e470, 0x1a0db4)) // CEditArea::SetRiverParts
                 return;
         L1a0db4:

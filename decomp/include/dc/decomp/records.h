@@ -2269,6 +2269,55 @@ namespace dc::decomp
     static_assert(offsetof(CFakePointLight, positionW) == 0x2C);
     // </view CFakePointLight>
 
+    // <view FishExchangeItem>
+    // An item the fishing points buy (the table at 0x2929D0 in .data, 4 bytes an entry; GetExchangeItemList hands one
+    // out by number: FishingExchangeKey, FishExchangeItemDraw).
+    struct FishExchangeItem
+    {
+        int16_t item; // + 0x0: the item's number (GetCommonItemInfo's)
+        int16_t points; // + 0x2: its price in fishing points (5, 15, 50, 100...; compared with the points held)
+    };
+    static_assert(sizeof(FishExchangeItem) == 0x4);
+    static_assert(offsetof(FishExchangeItem, item) == 0x0);
+    static_assert(offsetof(FishExchangeItem, points) == 0x2);
+    // </view FishExchangeItem>
+    // <view PutAreaBox>
+    // A dungeon part's put areas (the tables 0x279D50[dunNumber] points at in .data, 0x64 bytes a record, ended by a
+    // part of -1: SearchiDoPutArea turns each box to its cell and offers points in it; CDungeonMap::DrawMap draws them
+    // as the map's markers). A box is two corners, in tenths of a map unit.
+    struct PutAreaBox
+    {
+        uint32_t x0; // + 0x00: the first corner's x (float bits; x10 in use)
+        uint32_t y0; // + 0x04: its y
+        uint32_t z0; // + 0x08: its z (x10 in use)
+        uint32_t x1; // + 0x0C: the second corner's x
+        uint32_t y1; // + 0x10: its y
+        uint32_t z1; // + 0x14: its z
+    };
+    static_assert(sizeof(PutAreaBox) == 0x18);
+    static_assert(offsetof(PutAreaBox, x0) == 0x0);
+    static_assert(offsetof(PutAreaBox, y0) == 0x4);
+    static_assert(offsetof(PutAreaBox, z0) == 0x8);
+    static_assert(offsetof(PutAreaBox, x1) == 0xC);
+    static_assert(offsetof(PutAreaBox, y1) == 0x10);
+    static_assert(offsetof(PutAreaBox, z1) == 0x14);
+    // </view PutAreaBox>
+    // <view PutAreaRecord>
+    // A dungeon part's record in the put-area table (see PutAreaBox).
+    struct PutAreaRecord
+    {
+        int8_t part; // + 0x00: the part it is for (the cell's DngCell.part; -1 ends the table)
+        int8_t boxCount; // + 0x01: its boxes (1..4)
+        int8_t direction; // + 0x02: the direction the boxes are given in (0..3; turned by 4 - this - the cell's)
+        uint8_t pad03;
+        PutAreaBox boxes[4]; // + 0x04
+    };
+    static_assert(sizeof(PutAreaRecord) == 0x64);
+    static_assert(offsetof(PutAreaRecord, part) == 0x0);
+    static_assert(offsetof(PutAreaRecord, boxCount) == 0x1);
+    static_assert(offsetof(PutAreaRecord, direction) == 0x2);
+    static_assert(offsetof(PutAreaRecord, boxes) == 0x4);
+    // </view PutAreaRecord>
     // <view WorldMapPlace>
     // A place on the world map (the table at 0x2935C0 in .data, 16 entries of 16 bytes: MenuMoveKey, DrawMenuMove,
     // GetNearWorldPos; worldMapEntry points at the one chosen).
@@ -14002,7 +14051,7 @@ namespace dc::decomp
     struct SearchiDoPutAreaFrame
     {
         uint8_t gap000[0xB0];
-        uint32_t putTable; // + 0xB0: the dungeon's put-area table (the word at 0x279D50 + dunNumber * 4): 0x18-byte records, a part's number then its box (two corners, x10)
+        uint32_t putTable; // + 0xB0: the dungeon's put-area table (the word at 0x279D50 + dunNumber * 4): PutAreaRecords, 0x64 bytes each, ended by a part of -1
         uint8_t gap0B4[0xC];
         uint32_t cellPart; // + 0xC0: the cell's part (DngCell.part)
         uint8_t gap0C4[0xC];
@@ -14019,7 +14068,7 @@ namespace dc::decomp
         uint32_t row; // + 0x124: the area's first row (the 3rd argument)
         uint32_t column; // + 0x128: the area's first column (the 2nd argument)
         uint32_t cells; // + 0x12C: the map's cells (the 1st argument: MAPPARTS, 20 to a row of 0x140 bytes)
-        uint8_t gap130[0x24C0];
+        uint32_t points[2352]; // + 0x130: the points offered, 0x30 bytes each (at most 196): a point's four corners' x, y, z (float bits)
         uint32_t cornerX[4]; // + 0x25F0: the box's four corners' x (float bits: the record's two x's, x10)
         uint32_t cornerY[4]; // + 0x2600: the four corners' y (float bits)
         uint32_t cornerZ[4]; // + 0x2610: the four corners' z (float bits: the record's two z's, x10)
@@ -14036,6 +14085,7 @@ namespace dc::decomp
     static_assert(offsetof(SearchiDoPutAreaFrame, row) == 0x124);
     static_assert(offsetof(SearchiDoPutAreaFrame, column) == 0x128);
     static_assert(offsetof(SearchiDoPutAreaFrame, cells) == 0x12C);
+    static_assert(offsetof(SearchiDoPutAreaFrame, points) == 0x130);
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerX) == 0x25F0);
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerY) == 0x2600);
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerZ) == 0x2610);
@@ -14337,7 +14387,7 @@ namespace dc::decomp
     struct DungeonDrawMapFrame
     {
         uint8_t gap000[0xD0];
-        uint32_t markers; // + 0xD0: the dungeon's map markers (0x279D50[dungeon]: 0x18-byte entries)
+        uint32_t markers; // + 0xD0: the dungeon's map markers (0x279D50[dungeon]: the put-area table, PutAreaRecords)
         uint8_t gap0D4[0xC];
         uint32_t nearestPart; // + 0xE0: the nearest special cell's part (0x41, 0x4B)
         uint8_t gap0E4[0xC];
@@ -14357,7 +14407,7 @@ namespace dc::decomp
         FVector savedAmbient; // + 0x1A0: the ambient put back after the cell's parts are drawn
         FVector corners[4]; // + 0x1B0: a marker's corners, turned about its position
         FVector screenCorners[4]; // + 0x1F0: the corners projected (MGRotTransPers)
-        uint32_t cornerX[4]; // + 0x230: the marker's corners' x (floats, the 0x18-byte entry's scaled by 10)
+        uint32_t cornerX[4]; // + 0x230: the marker's corners' x (floats, a PutAreaBox's scaled by 10)
         uint32_t cornerZ[4]; // + 0x240: the marker's corners' z
     };
     static_assert(sizeof(DungeonDrawMapFrame) == 0x250);
@@ -16119,6 +16169,105 @@ namespace dc::decomp
     static_assert(offsetof(SkyColorFrame, topColour) == 0x20);
     static_assert(offsetof(SkyColorFrame, bottomColour) == 0x30);
     // </view SkyColorFrame>
+
+    // <view CompareBuildUpModelData2Frame>
+    // CompareBuildUpModelData2(WEAPON_HAVE *, WEAPON_HAVE *)'s stack frame: the second weapon with its attachments summed in (WeaponAllValueSet's WEAPON_HAVE *), the attack and magic to reach (the sum's) and the first weapon's, compared pair by pair, then the element and monster values.
+    struct CompareBuildUpModelData2Frame
+    {
+        uint8_t gap000[0x20];
+        WeaponHave summed; // + 0x20: the second weapon with its attachments summed in (WeaponAllValueSet's)
+        uint16_t needed[2]; // + 0x118: the sum's attack and magic (int16)
+        uint16_t have[2]; // + 0x11C: the first weapon's attack and magic (int16)
+    };
+    static_assert(sizeof(CompareBuildUpModelData2Frame) == 0x120);
+    static_assert(offsetof(CompareBuildUpModelData2Frame, summed) == 0x20);
+    static_assert(offsetof(CompareBuildUpModelData2Frame, needed) == 0x118);
+    static_assert(offsetof(CompareBuildUpModelData2Frame, have) == 0x11C);
+    // </view CompareBuildUpModelData2Frame>
+
+    // <view CheckItemVolumeFrame>
+    // CMenuItemStep::CheckItemVolume()'s stack frame: each pack slot's guard (cleared first; a guard gem at a slot adds 100 to the slots beside it: left and right, above and below in the pack's rows of five), at most 100, and the 16 bytes copied from 0x295830.
+    struct CheckItemVolumeFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t guard[100]; // + 0x70: each pack slot's guard (100: the slot's item kept whole)
+        uint32_t table[4]; // + 0x200: 16 bytes copied from 0x295830
+    };
+    static_assert(sizeof(CheckItemVolumeFrame) == 0x210);
+    static_assert(offsetof(CheckItemVolumeFrame, guard) == 0x70);
+    static_assert(offsetof(CheckItemVolumeFrame, table) == 0x200);
+    // </view CheckItemVolumeFrame>
+
+    // <view ItemShopDraw2Frame>
+    // ItemShopDraw2()'s stack frame: the help message for the shop's focus (three words from 0x2929B0), the message's x and y offsets by language (bytes from 0x2929C0: ItemShopMesOffsets) and the help message's offsets (GetMainMenuRightHelpMsgLangOffset's int &s).
+    struct ItemShopDraw2Frame
+    {
+        uint8_t gap000[0x60];
+        uint32_t focusMes[3]; // + 0x60: the help message by the shop's focus
+        uint8_t gap06C[0x4];
+        uint8_t mesOffsets[14]; // + 0x70: the message's x and y offsets by language (signed bytes)
+        uint8_t gap07E[0x6];
+        uint32_t helpMsgX; // + 0x84: the help message's x offset (the first int &)
+        uint32_t helpMsgY; // + 0x88: its y offset (the second int &)
+        uint8_t gap08C[0x4];
+    };
+    static_assert(sizeof(ItemShopDraw2Frame) == 0x90);
+    static_assert(offsetof(ItemShopDraw2Frame, focusMes) == 0x60);
+    static_assert(offsetof(ItemShopDraw2Frame, mesOffsets) == 0x70);
+    static_assert(offsetof(ItemShopDraw2Frame, helpMsgX) == 0x84);
+    static_assert(offsetof(ItemShopDraw2Frame, helpMsgY) == 0x88);
+    // </view ItemShopDraw2Frame>
+
+    // <view DrawMiniMapFrame>
+    // CDungeonMap::DrawMiniMap's stack frame: three byte tables by the mini map's mode (copied from the gp data: the cell value, and the two values passed on to each cell's draw), the picked first value, and dunMapReady and equipMasuisyou saved across the draw.
+    struct DrawMiniMapFrame
+    {
+        uint8_t gap000[0xB0];
+        uint8_t cellValue; // + 0xB0: the first table's value for the mini map's mode
+        uint8_t gap0B1[0xF];
+        uint32_t savedMapReady; // + 0xC0: dunMapReady, saved on entry and put back on leaving
+        uint8_t gap0C4[0xC];
+        uint32_t savedMasuisyou; // + 0xD0: equipMasuisyou, saved on entry and put back on leaving
+        uint8_t gap0D4[0xB0];
+        uint8_t modeTable0[4]; // + 0x184: the first table by mode (3 bytes, from gp - 0x7830)
+        uint8_t modeTable1[4]; // + 0x188: the second table by mode (from gp - 0x782C)
+        uint8_t modeTable2[4]; // + 0x18C: the third table by mode (from gp - 0x7828)
+    };
+    static_assert(sizeof(DrawMiniMapFrame) == 0x190);
+    static_assert(offsetof(DrawMiniMapFrame, cellValue) == 0xB0);
+    static_assert(offsetof(DrawMiniMapFrame, savedMapReady) == 0xC0);
+    static_assert(offsetof(DrawMiniMapFrame, savedMasuisyou) == 0xD0);
+    static_assert(offsetof(DrawMiniMapFrame, modeTable0) == 0x184);
+    static_assert(offsetof(DrawMiniMapFrame, modeTable1) == 0x188);
+    static_assert(offsetof(DrawMiniMapFrame, modeTable2) == 0x18C);
+    // </view DrawMiniMapFrame>
+
+    // <view DrawWeaponVsMonsterFrame>
+    // DrawWeaponVsMonster(int, int, WEAPON_HAVE *, int, int, int)'s stack frame: the rows' rectangle, the ten anti-monster ups from the attachments and the weapon data's own ten values (both zeroed from .data first), and the bar's three values handed to WepStatusVolumeDraw.
+    struct DrawWeaponVsMonsterFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t firstRowY; // + 0xB0: the first row's y (the y given + 0x30; the second column starts there again)
+        uint8_t gap0B4[0x1C];
+        ScreenRect rect; // + 0xD0: the row's rectangle (x the column, y moved 0x18 a row)
+        uint32_t attachUps[10]; // + 0xE0: the attachments' anti-monster ups (GetWeaponAttachStatusUp 0xE..0x17; zero from 0x293180)
+        uint8_t gap108[0x8];
+        uint32_t dataValues[10]; // + 0x110: the weapon data's anti-monster values (its int16s at + 0x1C; zero from 0x2931B0)
+        uint8_t gap138[0x8];
+        uint32_t barMax; // + 0x140: the bar's full value (from 0x293170)
+        uint32_t barValue; // + 0x144: the value drawn (the weapon's plus the attachments', times the weapon's rate, at most 99)
+        uint32_t barBase; // + 0x148: the weapon's own value (at most 99)
+        uint8_t gap14C[0x4];
+    };
+    static_assert(sizeof(DrawWeaponVsMonsterFrame) == 0x150);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, firstRowY) == 0xB0);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, rect) == 0xD0);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, attachUps) == 0xE0);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, dataValues) == 0x110);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, barMax) == 0x140);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, barValue) == 0x144);
+    static_assert(offsetof(DrawWeaponVsMonsterFrame, barBase) == 0x148);
+    // </view DrawWeaponVsMonsterFrame>
 
     // </views>
 }

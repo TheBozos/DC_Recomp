@@ -1199,7 +1199,7 @@ namespace dc::game
                 return;
         L1f0fac:
             f[1] = gpWord(call, -0x6b58);
-            f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x84));
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(ItemShopDraw2Frame, helpMsgX, call.ram, call.sp() + 0x84));
             f[12] = bozo::fadd(call.ctx, f[1], f[0]);
             if (call.callGuest(8, 0x1110b0, 0x1f0fc4)) // fptosi
                 return;
@@ -1207,7 +1207,7 @@ namespace dc::game
             r[1].ud[0] = 0x1da0000;
             commonMenuMes2(call.ram).x = r[2].uw[0];
             f[1] = gpWord(call, -0x6b54);
-            f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x88));
+            f[0] = bozo::ps2f::fromInt(DC_MEMBER(ItemShopDraw2Frame, helpMsgY, call.ram, call.sp() + 0x88));
             f[12] = bozo::fadd(call.ctx, f[1], f[0]);
             if (call.callGuest(8, 0x1110b0, 0x1f0fe4)) // fptosi
                 return;
@@ -1254,10 +1254,10 @@ namespace dc::game
                 r[3].ud[0] = sx(call.sp() + 0x60);
                 f[0] = itemShopFocusMes(call.ram).focus2Mes;
                 dword(call, r[3].uw[0]) = dword(call, r[4].uw[0]);
-                word(call, r[3].uw[0] + 0x8) = f[0];
+                DC_MEMBER(ItemShopDraw2Frame, focusMes[2], call.ram, r[3].uw[0] + 0x8) = f[0];
                 r[1].ud[0] = 0x1d90000;
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).focus));
-                r[5].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x60));
+                r[5].ud[0] = sx(DC_ELEMENT(ItemShopDraw2Frame, focusMes, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x60));
                 r[1].ud[0] = 0x1da0000;
                 r[2].ud[0] = sx(atoraNameMes(call.ram).mesId);
                 if (r[2].ud[0] != r[5].ud[0])
@@ -1319,7 +1319,7 @@ namespace dc::game
             r[1].ud[0] = 0x1d90000;
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).language));
             r[4].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x70)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ItemShopDraw2Frame, mesOffsets, call.ram, r[4].uw[0] + 0x70)));
             r[1].ud[0] = 0x1da0000;
             commonMenuMes1(call.ram).x = r[2].uw[0] + 0x12c;
             r[1].ud[0] = 0x1da0000;
@@ -1329,7 +1329,7 @@ namespace dc::game
             r[2].ud[0] = 0xe;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0] + 0x71)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(ItemShopDraw2Frame, mesOffsets, call.ram, r[4].uw[0] + 0x71)));
                 r[2].ud[0] = sx(r[2].uw[0] + 0x64);
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes1(call.ram).x = r[2].uw[0];
@@ -8299,7 +8299,7 @@ namespace dc::game
                                                                             r[2].ud[0] = sd(r[19].ud[0]) < 257 ? 1 : 0;
                                                                             if (r[2].ud[0] == 0)
                                                                             {
-                                                                                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x6)));
+                                                                                r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, level, call.ram, r[3].uw[0] + 0x4)));
                                                                             }
                                                                             r[2].ud[0] = sd(r[19].ud[0]) < 91 ? 1 : 0;
                                                                             if (r[2].ud[0] == 0)
@@ -8319,13 +8319,13 @@ namespace dc::game
                                                                             if (r[19].ud[0] != r[2].ud[0])
                                                                                 goto L1f0704;
                                                                             r[2].ud[0] = sx(r[21].uw[0] + w.shopList);
-                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x6)));
+                                                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, weaponId, call.ram, r[2].uw[0] + 0x4)));
                                                                             if (call.callGuest(8, 0x22a840, 0x1f05ec)) // GetWeaponMsgNo2
                                                                                 return;
                                                                         L1f05ec:
                                                                             r[18] = r[2];
                                                                             r[2].ud[0] = sx(r[21].uw[0] + w.shopList);
-                                                                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0xa)));
+                                                                            r[17].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(AttachList, weaponLevel, call.ram, r[2].uw[0] + 0x4)));
                                                                         }
                                                                         else
                                                                         {

@@ -3655,7 +3655,7 @@ namespace dc::game
                     }
                 }
             }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FishExchangeItem, item, call.ram, r[22].uw[0])));
             r[8].ud[0] = sx(r[20].uw[0] + 0xce);
             r[5] = r[21];
             r[6] = r[17];
@@ -3688,7 +3688,7 @@ namespace dc::game
             r[8].ud[0] = sx(call.sp() + 0xb0);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[8].uw[0], &r[2]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x2)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(FishExchangeItem, points, call.ram, r[22].uw[0])));
             r[5].ud[0] = sx(r[21].uw[0] + 0x106);
             r[6].ud[0] = sx(r[17].uw[0] + 0x6);
             r[7].ud[0] = sx(w.fishRecordTexture);

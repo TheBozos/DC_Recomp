@@ -1807,7 +1807,7 @@ namespace dc::game
                         r[2].ud[0] = sx(DC_MEMBER(EdSetVillagerNextPosFrame, partsHere, call.ram, call.sp() + 0xac));
                         if (r[2].ud[0] != 0)
                         {
-                            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0x118));
+                            r[3].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[2].uw[0]));
                             r[2].ud[0] = 3;
                             if (r[3].ud[0] != r[2].ud[0])
                             {
@@ -1933,7 +1933,7 @@ namespace dc::game
                 r[4] = r[16];
                 r[5].ud[0] = sx(call.sp() + 0x300);
                 r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xdc));
-                f[12] = word(call, r[2].uw[0] + 0x58);
+                f[12] = DC_FIELD(VillagerInfo, walkSpeed, call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x1563a0, 0x187d7c)) // CNPCharacter::SetSeq
                     return;
             L187d7c:

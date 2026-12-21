@@ -809,12 +809,8 @@ namespace dc::decomp
         uint32_t ambientB; // + 0x3B8: the ambient light, third float
         uint32_t ambientA; // + 0x3BC: the ambient light, fourth float
         uint8_t gap3C0[0x40];
-        uint32_t iArg; // + 0x400: the event's integer arguments, the first (GET_I_ARG)
-        uint32_t iArg1; // + 0x404: the event's second integer argument (GET_I_ARG 1; EdInitHashigo: the event point's + 0x1C)
-        uint32_t iArg2; // + 0x408: the event's third integer argument (GET_I_ARG 2; EdInitHashigo: the event point's + 0x20)
-        uint8_t gap40C[0x14];
-        uint32_t fArg; // + 0x420: the event's float arguments, the first (GET_F_ARG; EdInitHashigo stores an int there: the event point's + 0x6C made an int)
-        uint8_t gap424[0x1C];
+        uint32_t iArgs[8]; // + 0x400: the event's integer arguments (GET_I_ARG i; EdInitHashigo: 1 the event point's + 0x1C, 2 its + 0x20)
+        uint32_t fArgs[8]; // + 0x420: the event's float arguments (GET_F_ARG i; EdInitHashigo stores an int in the first: the event point's + 0x6C made an int)
         uint32_t fadeoutEvent; // + 0x440: the event to run after the fade out (FADEOUT_TO_EVENT, -1 none)
         uint32_t nextEvent; // + 0x444: the next event the script asked for (NEXT_EVENT, -1 none)
         uint32_t result; // + 0x448: the event's result (8 a map jump)
@@ -886,10 +882,8 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, ambientG) == 0x3B4);
     static_assert(offsetof(EdEventInfo, ambientB) == 0x3B8);
     static_assert(offsetof(EdEventInfo, ambientA) == 0x3BC);
-    static_assert(offsetof(EdEventInfo, iArg) == 0x400);
-    static_assert(offsetof(EdEventInfo, iArg1) == 0x404);
-    static_assert(offsetof(EdEventInfo, iArg2) == 0x408);
-    static_assert(offsetof(EdEventInfo, fArg) == 0x420);
+    static_assert(offsetof(EdEventInfo, iArgs) == 0x400);
+    static_assert(offsetof(EdEventInfo, fArgs) == 0x420);
     static_assert(offsetof(EdEventInfo, fadeoutEvent) == 0x440);
     static_assert(offsetof(EdEventInfo, nextEvent) == 0x444);
     static_assert(offsetof(EdEventInfo, result) == 0x448);
@@ -5989,12 +5983,10 @@ namespace dc::decomp
     // The fishing line's points (point, 24 16-byte vectors, 0x1D55E30 in .bss; src/fishing.cpp FishLineStep): a typed view.
     struct FishLinePoints
     {
-        uint8_t gap000[0x174];
-        uint32_t lastY; // + 0x174: the last point's y (float bits; fishPull added each step)
-        uint8_t gap178[0x8];
+        FVector points[24]; // + 0x00: the line's points (the last one's y gets fishPull added each step; FishLineDraw compares each one's y with the water level)
     };
     static_assert(sizeof(FishLinePoints) == 0x180);
-    static_assert(offsetof(FishLinePoints, lastY) == 0x174);
+    static_assert(offsetof(FishLinePoints, points) == 0x0);
     // the fishing line's 24 points
     constexpr uint32_t kFishLinePoints = 0x1D55E30;
     inline FishLinePoints &fishLinePoints(uint8_t *ram) { return *Ptr<FishLinePoints>{ram, kFishLinePoints}; }
@@ -6072,6 +6064,33 @@ namespace dc::decomp
     // the float's links' lengths (six)
     constexpr uint32_t kUkiLinkLengths = 0x1D56410;
     // </view FishLinkLengths>
+    // <view DunMonsterTables>
+    // The dungeons' monster tables (0x2917B0 in .data; src/dunbattle.cpp BtLoadMonstor): for each dungeon a table of 0x70
+    // bytes a floor (the floor's monsters, 12 bytes each), the first list's when BtLoadMonstor's argument is 0, else the
+    // second's: a typed view.
+    struct DunMonsterTables
+    {
+        uint32_t tables[8]; // + 0x00: dungeon i's floors' monsters (0 after the seventh), BtLoadMonstor(0)'s
+        uint32_t tables2[8]; // + 0x20: dungeon i's floors' monsters for BtLoadMonstor's other argument
+    };
+    static_assert(sizeof(DunMonsterTables) == 0x40);
+    static_assert(offsetof(DunMonsterTables, tables) == 0x0);
+    static_assert(offsetof(DunMonsterTables, tables2) == 0x20);
+    // the dungeons' monster tables
+    constexpr uint32_t kDunMonsterTables = 0x2917B0;
+    // </view DunMonsterTables>
+    // <view FishingRect>
+    // The fishing spot's box (0x1D549D0 in .bss; src/fishing.cpp: FishingSetRect copies its CBoxVu0 in whole, FishingPickUpPoly
+    // hands its corners on, FishingCheckUkiHook tests the float and the hook against them axis by axis): a typed view.
+    struct FishingRect
+    {
+        FVector corners[2]; // + 0x00: the box's two corners (as the CBoxVu0 holds them)
+    };
+    static_assert(sizeof(FishingRect) == 0x20);
+    static_assert(offsetof(FishingRect, corners) == 0x0);
+    // the fishing spot's box
+    constexpr uint32_t kFishingRect = 0x1D549D0;
+    // </view FishingRect>
 
     // <view IconAutoGetSlotX>
     // The menu icons' slot x targets (@1515, 3 ints at 0x2959A0 in .bss/.data; src/saveusers.cpp CMenuIconAutoGet::IconAutoMove): a typed view.
@@ -6694,18 +6713,10 @@ namespace dc::decomp
     // The characters' effect entry pointers (MyEffectEntry_Tbl, 0x1DC21F0 in the dungeon overlay's .data: 15 pointers to 0x70-byte entries, character 3's five at +0xC, character 5's six at +0x24; Get_Main_EffectPtr; src/dunchara.cpp): a typed view.
     struct MyEffectEntryTbl
     {
-        uint32_t chara0Effect; // + 0x00: character 0's effect entry (pointer, 0x1DC1B60: "c01_fuusya")
-        uint32_t chara1Effect; // + 0x04: character 1's (Xiao's) effect entry (pointer, 0x1DC1BD0)
-        uint32_t chara2Effect; // + 0x08: character 2's effect entry (pointer, 0x1DC1C40)
-        uint8_t gap00C[0x14];
-        uint32_t chara4Effect; // + 0x20: character 4's effect entry (pointer, 0x1DC1D90)
-        uint8_t gap024[0x18];
+        uint32_t effects[15]; // + 0x00: the effect entries (pointers): 0 character 0's (0x1DC1B60: "c01_fuusya"), 1 character 1's (Xiao's, 0x1DC1BD0), 2 character 2's (0x1DC1C40), 3..7 character 3's five, 8 character 4's (0x1DC1D90), 9..14 character 5's six
     };
     static_assert(sizeof(MyEffectEntryTbl) == 0x3C);
-    static_assert(offsetof(MyEffectEntryTbl, chara0Effect) == 0x0);
-    static_assert(offsetof(MyEffectEntryTbl, chara1Effect) == 0x4);
-    static_assert(offsetof(MyEffectEntryTbl, chara2Effect) == 0x8);
-    static_assert(offsetof(MyEffectEntryTbl, chara4Effect) == 0x20);
+    static_assert(offsetof(MyEffectEntryTbl, effects) == 0x0);
     // the characters' effect entries by character (MyEffectEntry_Tbl)
     constexpr uint32_t kMyEffectEntryTbl = 0x1DC21F0; // in the dungeon overlay
     inline MyEffectEntryTbl &myEffectEntryTbl(uint8_t *ram) { return *Ptr<MyEffectEntryTbl>{ram, kMyEffectEntryTbl}; }

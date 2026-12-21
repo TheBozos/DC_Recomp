@@ -2151,7 +2151,7 @@ namespace dc::game
             if (call.callGuest(8, 0x121830, 0x16d768)) // sceVu0CopyVector
                 return;
         L16d768:
-            DC_FIELD(EdEventInfo, iArg, call.ram, r[16].uw[0]) = 0;
+            DC_FIELD(EdEventInfo, iArgs[0], call.ram, r[16].uw[0]) = 0;
         }
         else
         {
@@ -2166,7 +2166,7 @@ namespace dc::game
                 return;
         L16d794:
             r[2].ud[0] = 1;
-            DC_FIELD(EdEventInfo, iArg, call.ram, r[16].uw[0]) = r[2].uw[0];
+            DC_FIELD(EdEventInfo, iArgs[0], call.ram, r[16].uw[0]) = r[2].uw[0];
         }
         r[4].ud[0] = sx(r[16].uw[0] + 0x3e0);
         r[5].ud[0] = sx(r[17].uw[0] + 0x30);
@@ -2178,10 +2178,10 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x16d7bc)) // fptosi
             return;
     L16d7bc:
-        DC_FIELD(EdEventInfo, fArg, call.ram, r[16].uw[0]) = r[2].uw[0];
-        DC_FIELD(EdEventInfo, iArg1, call.ram, r[16].uw[0]) = DC_FIELD(EdEventPoint, side, call.ram, DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]));
+        DC_FIELD(EdEventInfo, fArgs[0], call.ram, r[16].uw[0]) = r[2].uw[0];
+        DC_FIELD(EdEventInfo, iArgs[1], call.ram, r[16].uw[0]) = DC_FIELD(EdEventPoint, side, call.ram, DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0]));
         r[3].ud[0] = sx(DC_FIELD(EdEventPoint, value20, call.ram, DC_FIELD(EdEventParam, point, call.ram, r[17].uw[0])));
-        DC_FIELD(EdEventInfo, iArg2, call.ram, r[16].uw[0]) = r[3].uw[0];
+        DC_FIELD(EdEventInfo, iArgs[2], call.ram, r[16].uw[0]) = r[3].uw[0];
     out:
         call.close(0x30, saves);
     }

@@ -4636,7 +4636,7 @@ namespace dc::game
                                                 L17a7bc:
                                                     r[2].ud[0] = sx(w.mapEscape);
                                                     r[1].ud[0] = 0x1d40000;
-                                                    edEventInfo(call.ram).iArg = r[2].uw[0];
+                                                    edEventInfo(call.ram).iArgs[0] = r[2].uw[0];
                                                     r[4].ud[0] = 2;
                                                     r[5].ud[0] = sx(world().talkCamera);
                                                     if (call.callGuest(8, 0x177ac0, 0x17a7d8)) // RunSystemEvent

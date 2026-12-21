@@ -1712,9 +1712,9 @@ namespace dc::game
         }
         f[21] = world().fishPull;
         r[1].ud[0] = 0x1d50000;
-        f[0] = bozo::fadd(call.ctx, fishLinePoints(call.ram).lastY, f[21]);
+        f[0] = bozo::fadd(call.ctx, fishLinePoints(call.ram).points[23].y, f[21]);
         r[1].ud[0] = 0x1d50000;
-        fishLinePoints(call.ram).lastY = f[0];
+        fishLinePoints(call.ram).points[23].y = f[0];
         r[16] = {};
         goto L1aa690;
         for (;;)
@@ -2580,7 +2580,7 @@ namespace dc::game
             r[17] = r[2];
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(0x1d55e34u + r[21].uw[0]);
-            f[1] = word(call, r[2].uw[0]);
+            f[1] = DC_MEMBER(FishLinePoints, points[0].y, call.ram, r[2].uw[0]);
             f[0] = w.fishWaterLevel;
             r[2].ud[0] = 1;
             {
@@ -6394,7 +6394,7 @@ namespace dc::game
         r[4].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = 0x1d50000;
         r[2].ud[0] = sx(0x1d549d0u + r[4].uw[0]);
-        f[0] = word(call, r[2].uw[0]);
+        f[0] = DC_MEMBER(FishingRect, corners[0].x, call.ram, r[2].uw[0]);
         f[1] = word(call, (r[4].uw[0] + call.sp()) + 0x10);
         r[2].ud[0] = 1;
         {
@@ -6424,7 +6424,7 @@ namespace dc::game
         L1aa274:
             r[2].ud[0] = 0x1d50000;
             r[2].ud[0] = sx(0x1d549e0u + r[4].uw[0]);
-            f[0] = word(call, r[2].uw[0]);
+            f[0] = DC_MEMBER(FishingRect, corners[1].x, call.ram, r[2].uw[0]);
             {
                 const bool c = bozo::ps2f::le(f[0], f[1]);
                 call.leaveCondition(c);

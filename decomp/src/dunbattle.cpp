@@ -5394,14 +5394,14 @@ namespace dc::game
             r[3].ud[0] = sx(world().dunNumber << 2);
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x2917b0u + r[3].uw[0]);
-            r[17].ud[0] = sx(word(call, r[2].uw[0]));
+            r[17].ud[0] = sx(DC_ELEMENT(DunMonsterTables, tables, call.ram, r[2].uw[0]));
         }
         else
         {
             r[3].ud[0] = sx(world().dunNumber << 2);
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(0x2917d0u + r[3].uw[0]);
-            r[17].ud[0] = sx(word(call, r[2].uw[0]));
+            r[17].ud[0] = sx(DC_ELEMENT(DunMonsterTables, tables2, call.ram, r[2].uw[0]));
         }
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
         r[2].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 4);

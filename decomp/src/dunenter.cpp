@@ -2202,7 +2202,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x290000;
                 r[2].ud[0] = sx(0x294150u + (r[20].uw[0] << 2));
-                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(DunFloorCounts, counts, call.ram, r[2].uw[0]));
                 r[2].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {

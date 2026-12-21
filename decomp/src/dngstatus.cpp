@@ -1874,18 +1874,18 @@ namespace dc::game
             L1bf968:
                 r[3].ud[0] = sx((r[9].uw[0] << 2) + ((r[6].uw[0] << 5) + ((((r[5].uw[0] << 2) + r[5].uw[0]) << 8) + r[4].uw[0])));
                 r[8].ud[0] = sx(r[3].uw[0] + 0x278);
-                r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x278));
+                r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, atlaSlots, call.ram, r[3].uw[0] + 0x278));
                 if (r[3].ud[0] == r[7].ud[0])
                 {
-                    word(call, r[8].uw[0]) = 0xfffffffd;
+                    DC_ELEMENT(CDngStatusData, atlaSlots, call.ram, r[8].uw[0]) = 0xfffffffd;
                     r[5].ud[0] = sx((r[5].uw[0] << 4) - r[5].uw[0]);
                     r[4].ud[0] = sx((((r[7].uw[0] << 1) + r[7].uw[0]) << 2) + (((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[4].uw[0]));
-                    word(call, r[4].uw[0] + 0x2080) = word(call, r[4].uw[0] + 0x2080) - 0x1;
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x2080));
+                    DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080) = DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080) - 0x1;
+                    r[3].ud[0] = sx(DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080));
                     if (r[3].ud[0] == 0)
                     {
                         r[3].ud[0] = sx(0xffffffff);
-                        word(call, r[4].uw[0] + 0x2078) = r[3].uw[0];
+                        DC_MEMBER(AtlaKind, id, call.ram, r[4].uw[0] + 0x2078) = r[3].uw[0];
                     }
                     goto L1bfaa8;
                 }
@@ -1902,19 +1902,19 @@ namespace dc::game
         L1bfa0c:
             r[3].ud[0] = sx((r[9].uw[0] << 2) + ((r[6].uw[0] << 5) + ((((r[5].uw[0] << 2) + r[5].uw[0]) << 8) + r[4].uw[0])));
             r[10].ud[0] = sx(r[3].uw[0] + 0x278);
-            r[8].ud[0] = sx(word(call, r[3].uw[0] + 0x278));
+            r[8].ud[0] = sx(DC_ELEMENT(CDngStatusData, atlaSlots, call.ram, r[3].uw[0] + 0x278));
             r[3].ud[0] = sx(0xfffffffe);
             if (r[8].ud[0] != r[3].ud[0])
                 goto L1bfa98;
-            word(call, r[10].uw[0]) = 0xfffffffd;
+            DC_ELEMENT(CDngStatusData, atlaSlots, call.ram, r[10].uw[0]) = 0xfffffffd;
             r[5].ud[0] = sx((r[5].uw[0] << 4) - r[5].uw[0]);
             r[4].ud[0] = sx((((r[7].uw[0] << 1) + r[7].uw[0]) << 2) + (((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[4].uw[0]));
-            word(call, r[4].uw[0] + 0x2080) = word(call, r[4].uw[0] + 0x2080) - 0x1;
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x2080));
+            DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080) = DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080) - 0x1;
+            r[3].ud[0] = sx(DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080));
             if (r[3].ud[0] == 0)
             {
                 r[3].ud[0] = sx(0xffffffff);
-                word(call, r[4].uw[0] + 0x2078) = r[3].uw[0];
+                DC_MEMBER(AtlaKind, id, call.ram, r[4].uw[0] + 0x2078) = r[3].uw[0];
                 goto L1bfaa8;
             L1bfa98:
                 r[9].ud[0] = sx(r[9].uw[0] + 0x1);

@@ -906,7 +906,7 @@ namespace dc::game
         for (;;)
         {
         L1a318c:
-            r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x20));
+            r[3].ud[0] = sx(DC_FIELD(CGroundWater, on, call.ram, r[18].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 r[4].ud[0] = sx(r[18].uw[0] + 0x90);
@@ -923,7 +923,7 @@ namespace dc::game
                         r[21].ud[0] = sx(r[17].uw[0] << 4);
                         r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                         r[22].ud[0] = sx(r[2].uw[0] + 0x5c);
-                        f[0] = word(call, r[2].uw[0] + 0x5c);
+                        f[0] = DC_MEMBER(CGroundWater, shakes[0].height, call.ram, r[2].uw[0] + 0x5c);
                         f[1] = 0;
                         {
                             const bool c = bozo::ps2f::eq(f[1], f[0]);
@@ -931,7 +931,7 @@ namespace dc::game
                             if (!c)
                                 goto L1a31f4;
                         }
-                        f[0] = word(call, r[2].uw[0] + 0x58);
+                        f[0] = DC_MEMBER(CGroundWater, shakes[0].spread, call.ram, r[2].uw[0] + 0x58);
                         {
                             const bool c = bozo::ps2f::eq(f[1], f[0]);
                             call.leaveCondition(c);
@@ -940,20 +940,20 @@ namespace dc::game
                         }
                     L1a31f4:
                         r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0x50);
+                        f[12] = DC_MEMBER(CGroundWater, shakes[0].row, call.ram, r[2].uw[0] + 0x50);
                         if (call.callGuest(8, 0x1110b0, 0x1a3204)) // fptosi
                             return;
                     L1a3204:
                         r[19] = r[2];
                         r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0x54);
+                        f[12] = DC_MEMBER(CGroundWater, shakes[0].column, call.ram, r[2].uw[0] + 0x54);
                         if (call.callGuest(8, 0x1110b0, 0x1a3218)) // fptosi
                             return;
                     L1a3218:
                         r[20] = r[2];
                         if (sd(r[19].ud[0]) < 0)
                         {
-                            r[19].ud[0] = sx(word(call, r[18].uw[0] + 0x90));
+                            r[19].ud[0] = sx(DC_MEMBER(CGroundWater, water.rows, call.ram, r[18].uw[0] + 0x90));
                             if (call.callGuest(8, 0x1046f8, 0x1a3230)) // rand
                                 return;
                         L1a3230:
@@ -968,7 +968,7 @@ namespace dc::game
                         }
                         if (sd(r[20].ud[0]) < 0)
                         {
-                            r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x90));
+                            r[20].ud[0] = sx(DC_MEMBER(CGroundWater, water.rows, call.ram, r[18].uw[0] + 0x90));
                             if (call.callGuest(8, 0x1046f8, 0x1a327c)) // rand
                                 return;
                         L1a327c:
@@ -986,8 +986,8 @@ namespace dc::game
                     L1a32bc:
                         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
                         r[2].ud[0] = 0x4f000000;
-                        f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, word(call, (r[21].uw[0] + r[18].uw[0]) + 0x58), f[1]), r[2].uw[0]);
-                        f[0] = word(call, r[22].uw[0]);
+                        f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, DC_MEMBER(CGroundWater, shakes[0].spread, call.ram, (r[21].uw[0] + r[18].uw[0]) + 0x58), f[1]), r[2].uw[0]);
+                        f[0] = DC_MEMBER(CGroundWater, shakes[0].height, call.ram, r[22].uw[0]);
                         f[12] = bozo::fadd(call.ctx, f[0], f[1]);
                         r[4].ud[0] = sx(r[18].uw[0] + 0x90);
                         r[5] = r[19];

@@ -2552,14 +2552,14 @@ namespace dc::game
             f[0] = DC_MEMBER(WaterSurfaceInfo, corner1.z, call.ram, r[17].uw[0] + 0x38);
             DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc78) = f[0];
             r[2].ud[0] = 1;
-            word(call, r[18].uw[0] + 0x20) = r[2].uw[0];
+            DC_FIELD(CGroundWater, on, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[4] = r[18];
             r[5] = r[17];
             if (call.callGuest(8, 0x105568, 0x182244)) // strcpy
                 return;
         L182244:
             r[2].ud[0] = sx(DC_MEMBER(WaterSurfaceInfo, partsNo, call.ram, r[17].uw[0] + 0x18));
-            word(call, r[18].uw[0] + 0x34) = r[2].uw[0];
+            DC_FIELD(CGroundWater, partsNo, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(r[18].uw[0] + 0x40);
             r[5].ud[0] = sx(r[17].uw[0] + 0x40);
             if (call.callGuest(8, 0x121830, 0x18225c)) // sceVu0CopyVector
@@ -2573,7 +2573,7 @@ namespace dc::game
                 r[5].ud[0] = sx(r[4].uw[0] << 2);
                 r[3].ud[0] = sx(DC_ELEMENT(WaterSurfaceInfo, groundWater, call.ram, (r[5].uw[0] + r[17].uw[0]) + 0x70));
                 r[2].ud[0] = sx(r[5].uw[0] + r[18].uw[0]);
-                word(call, r[2].uw[0] + 0x24) = r[3].uw[0];
+                DC_ELEMENT(CGroundWater, groundWater, call.ram, r[2].uw[0] + 0x24) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L182280:
                 r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;

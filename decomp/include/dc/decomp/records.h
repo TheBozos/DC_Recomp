@@ -2353,6 +2353,31 @@ namespace dc::decomp
     static_assert(offsetof(SeTableEntry, byte03) == 0x3);
     static_assert(offsetof(SeTableEntry, seNo) == 0x4);
     // </view SeTableEntry>
+    // <view OpPlacedModel>
+    // A model the opening places (OpB_InitProcess's two tables, copied to its frame: 68 at 0x1DD6B40 and 23 at
+    // 0x1DD73C0 in the title overlay): its files, place and turn (degrees: made radians through the double library).
+    struct OpPlacedModel
+    {
+        uint32_t model; // + 0x0: the model's file (char *, e.g. opdat/norn/e01h01_0.mds; 0: no entry)
+        uint32_t shadowModel; // + 0x4: its shadow model's file (char *; 0: none)
+        uint32_t posX; // + 0x8: its place's x (float bits; x 10 when placed)
+        uint32_t posY; // + 0xC: its y (float bits)
+        uint32_t posZ; // + 0x10: its z (float bits)
+        uint32_t rotX; // + 0x14: its turn about x (float bits, degrees)
+        uint32_t rotY; // + 0x18: about y
+        uint32_t rotZ; // + 0x1C: about z (applied first)
+    };
+    static_assert(sizeof(OpPlacedModel) == 0x20);
+    static_assert(offsetof(OpPlacedModel, model) == 0x0);
+    static_assert(offsetof(OpPlacedModel, shadowModel) == 0x4);
+    static_assert(offsetof(OpPlacedModel, posX) == 0x8);
+    static_assert(offsetof(OpPlacedModel, posY) == 0xC);
+    static_assert(offsetof(OpPlacedModel, posZ) == 0x10);
+    static_assert(offsetof(OpPlacedModel, rotX) == 0x14);
+    static_assert(offsetof(OpPlacedModel, rotY) == 0x18);
+    static_assert(offsetof(OpPlacedModel, rotZ) == 0x1C);
+    // </view OpPlacedModel>
+
     // <view SmallItemList>
     // A floor's small item list (PresetSmallItemNo_Get: the pointer table at 0x2763D0, [dungeon + 7 x kind], each
     // pointing at lists of these, a floor of -1 ending them): the items the floor's boxes and drops are picked from.
@@ -3528,7 +3553,7 @@ namespace dc::decomp
         uint16_t pointCount; // + 0x12: the points set (int16, up to 6): TEIGIMdsLoad adds one (its place a vector at + 0x20 + 16 i, a byte 2 at + 0x80 + i); DrawFire, DrawFireFreeStyle and DrawRaster loop over them
         uint8_t gap014[0xC];
         FVector points[6]; // + 0x20: the points' places (TEIGIMdsLoad sets the next, pointCount of them; DrawFire, DrawFireFreeStyle and DrawRaster draw there)
-        uint8_t pointKinds[6]; // + 0x80: the points' kinds (byte; TEIGIMdsLoad puts 2)
+        uint8_t pointKinds[6]; // + 0x80: the points' kinds (byte; TEIGIMdsLoad puts 2, a TEIGI_PT_FIRE point 3)
         uint8_t gap086[0xA];
         uint32_t waterSet; // + 0x90: 1 once TEIGIMdsLoad has set the part's water box (+ 0xA0 on); CheckHealingWater takes the part while it is set
         uint8_t gap094[0xC];
@@ -5809,7 +5834,8 @@ namespace dc::decomp
     // </view FMatrix>
     // <view TitleLightSet>
     // The title's and the opening's lights (0x251B80 in .data): the light direction matrix (titleLightMatrix) read by
-    // light, then the colour matrix (one row a light), both handed to 0x12DC20 (the lights set).
+    // light, then the colour matrix (one row a light), both handed to 0x12DC20 (the lights set). The dungeon floor's two
+    // light sets (0x1DF86B0 and 0x1DF8730, TEIGIMdsLoad's TEIGI_LIGHT_C) are laid out the same.
     struct TitleLightSet
     {
         uint32_t dirX[4]; // + 0x00: the lights' directions' x (float bits; one a light: the direction matrix's first row)
@@ -8550,6 +8576,28 @@ namespace dc::decomp
     inline CDungeonEventMan &uraEventMan(uint8_t *ram) { return *Ptr<CDungeonEventMan>{ram, kUraEventMan}; }
     // </view CDungeonEventMan>
 
+    // <view EditCell>
+    // A cell of a town edit area's grid (CEditArea cells, 0x1C bytes; Clear sets them as below): what part stands on it.
+    struct EditCell
+    {
+        uint32_t partsNo; // + 0x00: the part's number in the town parts table (SetPartsNo; -1 none)
+        uint32_t alt; // + 0x04: the cell's altitude in steps (int; SetAlt, GetAlt_i; GetAlt scales it by unitAlt; 0 from Clear)
+        uint32_t word08; // + 0x08: 0 from Clear
+        uint32_t partsId; // + 0x0C: the part's ID (SetPartsID, GetPartsID; -1 none)
+        uint32_t code; // + 0x10: the cell's code (SetCode, GetCode; -1 none)
+        uint32_t partsExtra; // + 0x14: the part's extra (SetPartsExtra; -1 none)
+        uint32_t word18; // + 0x18: -1 from Clear
+    };
+    static_assert(sizeof(EditCell) == 0x1C);
+    static_assert(offsetof(EditCell, partsNo) == 0x00);
+    static_assert(offsetof(EditCell, alt) == 0x04);
+    static_assert(offsetof(EditCell, word08) == 0x08);
+    static_assert(offsetof(EditCell, partsId) == 0x0C);
+    static_assert(offsetof(EditCell, code) == 0x10);
+    static_assert(offsetof(EditCell, partsExtra) == 0x14);
+    static_assert(offsetof(EditCell, word18) == 0x18);
+    // </view EditCell>
+
     // <view CEditArea>
     // The town editor's area (CEditArea: a grid of cells, 0x1C bytes each in rows of 0x1C0 from + 0x28, holding each cell's parts number, ID, extra, code and altitudes, with the grid's size, offset, unit size and grid frame; src/eddebug.cpp, src/editparts.cpp, src/riverchain.cpp): a typed view.
     struct CEditArea
@@ -8564,7 +8612,8 @@ namespace dc::decomp
         uint8_t gap01C[0x4];
         uint32_t unitSize; // + 0x20: a cell's size (float bits; SetSize; GetUnitSize)
         uint32_t unitAlt; // + 0x24: one altitude step (float bits; SetSize; GetUnitAlt)
-        uint8_t gap028[0x2000];
+        EditCell cells[288]; // + 0x28: the grid, a row of 16 cells (0x1C0 bytes) for each step across (width rows; a town's area 14 x 12)
+        uint8_t gap1FA8[0x80];
         uint32_t gridFrame; // + 0x2028: the grid's frame (CFrameVu1 *; SetGridFrame; DrawGrid places and draws it, RemakeGrid rebuilds it)
         uint8_t gap202C[0x4];
         uint32_t partsBoxMaxX; // + 0x2030: the box round the cells holding parts, its far corner's x (float bits; + 0x2030..0x203C, then the near corner at + 0x2040..0x204C; MakePartsBox, GetPartsBox copies the 0x20 bytes)
@@ -8599,7 +8648,110 @@ namespace dc::decomp
     static_assert(offsetof(CEditArea, partsBoxMinW) == 0x204C);
     static_assert(offsetof(CEditArea, gridChanged) == 0x2050);
     static_assert(offsetof(CEditArea, gridRemakeFrames) == 0x2054);
+    static_assert(offsetof(CEditArea, cells) == 0x28);
     // </view CEditArea>
+
+    // <view CWater>
+    // A rippling water surface (CWater: a grid of heights in two buffers that Hamon steps as ripples and Shake disturbs, built into double-buffered VU data and drawn through its visual at + 0x70 and its frame (a CFrameVu1) at + 0xB0; src/water.cpp): a typed view.
+    struct CWater
+    {
+        uint32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
+        uint32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
+        uint32_t heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
+        uint32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
+        uint32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
+        uint8_t gap014[0xC];
+        uint32_t cornerX; // + 0x20: the first corner's (SetVertex's first vector, 4 corners from + 0x20, 16 bytes each) x: the grid's origin (float bits)
+        uint32_t cornerY; // + 0x24: the first corner's y (float bits; the heights are added to it)
+        uint32_t cornerZ; // + 0x28: the first corner's z (float bits)
+        uint8_t gap02C[0x34];
+        uint32_t word60; // + 0x60: used by __as, __ct (cleared, copied)
+        uint32_t vuDataA; // + 0x64: the first VU data buffer (SetSize builds it; DrawVu1 picks one of the two by the frame's parity)
+        uint32_t vuDataB; // + 0x68: the second VU data buffer (SetSize builds it)
+        uint8_t gap06C[0xC];
+        uint32_t visualVtable; // + 0x78: the vtable pointer of the visual at + 0x70 (a CVisualVu1 kind, 0x2A1660), set by the constructor; DrawVu1 draws through its + 0x1C entry
+        uint8_t gap07C[0xC];
+        uint32_t visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
+        uint32_t visualVuDataSize; // + 0x8C: the visual's VU data size in quadwords (its + 0x1C; CreateVUData sets it)
+        uint8_t red; // + 0x90: the water's color's red (0x80 from the constructor; SetColor; CopyParam copies the four as a word)
+        uint8_t green; // + 0x91: its green
+        uint8_t blue; // + 0x92: its blue
+        uint8_t alpha; // + 0x93: its alpha
+        uint32_t ripple; // + 0x94: the ripples' spread (float bits; SetParam's first; Hamon weights the four neighbours by its square)
+        uint32_t damping; // + 0x98: the ripples' damping (float bits; SetParam's second; Hamon takes it x each point's change off)
+        uint32_t heightScale; // + 0x9C: the heights' scale (float bits; SetParam's third; CreateVUData puts each vertex at the corner's y + height x it)
+        uint32_t slopeScale; // + 0xA0: the slopes' scale (float bits; SetParam's fourth; CreateVUData shifts each vertex's texture coordinates by its height differences x it)
+        uint32_t vuDataBuilt; // + 0xA4: set once SetSize has built the VU data: CreateVUData then only rewrites the vertices
+    };
+    static_assert(sizeof(CWater) == 0xA8);
+    static_assert(offsetof(CWater, rows) == 0x0);
+    static_assert(offsetof(CWater, columns) == 0x4);
+    static_assert(offsetof(CWater, heights) == 0x8);
+    static_assert(offsetof(CWater, heightsA) == 0xC);
+    static_assert(offsetof(CWater, heightsB) == 0x10);
+    static_assert(offsetof(CWater, cornerX) == 0x20);
+    static_assert(offsetof(CWater, cornerY) == 0x24);
+    static_assert(offsetof(CWater, cornerZ) == 0x28);
+    static_assert(offsetof(CWater, word60) == 0x60);
+    static_assert(offsetof(CWater, vuDataA) == 0x64);
+    static_assert(offsetof(CWater, vuDataB) == 0x68);
+    static_assert(offsetof(CWater, visualVtable) == 0x78);
+    static_assert(offsetof(CWater, visualVuData) == 0x88);
+    static_assert(offsetof(CWater, visualVuDataSize) == 0x8C);
+    static_assert(offsetof(CWater, red) == 0x90);
+    static_assert(offsetof(CWater, green) == 0x91);
+    static_assert(offsetof(CWater, blue) == 0x92);
+    static_assert(offsetof(CWater, alpha) == 0x93);
+    static_assert(offsetof(CWater, ripple) == 0x94);
+    static_assert(offsetof(CWater, damping) == 0x98);
+    static_assert(offsetof(CWater, heightScale) == 0x9C);
+    static_assert(offsetof(CWater, slopeScale) == 0xA0);
+    static_assert(offsetof(CWater, vuDataBuilt) == 0xA4);
+    // </view CWater>
+
+    // <view WaterShake>
+    // One of a ground water's four shakes (CGroundWater shakes, from the edit map's WATER_SHAKE: StepWater shakes the
+    // water there each step while the height and spread aren't both 0).
+    struct WaterShake
+    {
+        uint32_t row; // + 0x0: the row shaken (float bits, made an int; below 0: a random row)
+        uint32_t column; // + 0x4: the column (float bits; below 0: a random one)
+        uint32_t spread; // + 0x8: a random part added to the height, up to it (float bits)
+        uint32_t height; // + 0xC: the shake's height (float bits; CWater::Shake's float, the random part added)
+    };
+    static_assert(sizeof(WaterShake) == 0x10);
+    static_assert(offsetof(WaterShake, row) == 0x0);
+    static_assert(offsetof(WaterShake, column) == 0x4);
+    static_assert(offsetof(WaterShake, spread) == 0x8);
+    static_assert(offsetof(WaterShake, height) == 0xC);
+    // </view WaterShake>
+
+    // <view CGroundWater>
+    // One of the town ground's four waters (CGroundWater, 0x3B0 bytes, at CEditGround + 0x15040: LoadGroundData sets
+    // each up from the edit map's water surface info; StepWater shakes and ripples it, DrawWater draws it). The
+    // interior's water (0x1D536F0, editin's LoadData, StepWater and DrawWaterSurface) is one too.
+    struct CGroundWater
+    {
+        uint8_t name[0x20]; // + 0x00: the water's name (strcpy'd from its info)
+        uint32_t on; // + 0x20: 1 once set up (StepWater skips the water while 0)
+        uint32_t groundWater[3]; // + 0x24: three flags from its info (WaterSurfaceInfo groundWater): the water follows the camera along x, y, z (the interior's DrawWaterSurface)
+        uint8_t gap030[0x4];
+        uint32_t partsNo; // + 0x34: the parts number current when its info was read
+        uint8_t gap038[0x8];
+        FVector pos; // + 0x40: its position (from its info)
+        WaterShake shakes[4]; // + 0x50: its shakes (from its info)
+        CWater water; // + 0x90: the water itself (CWater::Shake, Hamon, CheckClip)
+        uint8_t gap138[0x278];
+    };
+    static_assert(sizeof(CGroundWater) == 0x3B0);
+    static_assert(offsetof(CGroundWater, name) == 0x00);
+    static_assert(offsetof(CGroundWater, on) == 0x20);
+    static_assert(offsetof(CGroundWater, groundWater) == 0x24);
+    static_assert(offsetof(CGroundWater, partsNo) == 0x34);
+    static_assert(offsetof(CGroundWater, pos) == 0x40);
+    static_assert(offsetof(CGroundWater, shakes) == 0x50);
+    static_assert(offsetof(CGroundWater, water) == 0x90);
+    // </view CGroundWater>
 
     // <view CEditGround>
     // The town editor's ground (CEditGround, 0x20960 bytes (CreateEditGround's new): the town being edited, its four edit areas, its map parts and waters; src/editparts.cpp): a typed view.
@@ -8611,7 +8763,8 @@ namespace dc::decomp
         uint8_t gap024[0xC];
         CMapParts parts[128]; // + 0x30: the town's map parts (the constructor's __construct_array of 128 CMapParts)
         uint32_t partsInfo; // + 0x15030: the town's parts info (CEditPartsInfo *; 0 by Initialize): Clear passes it to CEditPartsInfo::GetPartsInfo; DeleteMapParts and RequestCheck read it
-        uint8_t gap15034[0xECC]; // 0xC bytes, then from + 0x15040 4 CGroundWater of 0x3B0 bytes (the constructor's __construct_array; a CWater at each one's + 0x90)
+        uint8_t gap15034[0xC];
+        CGroundWater waters[4]; // + 0x15040: the ground's waters (the constructor's __construct_array of 4)
         uint32_t effectTime; // + 0x15F00: the build effect's frames left (SetBuildEffect: 15; EffectTask counts it down, then clears effectPart)
         uint32_t effectPart; // + 0x15F04: the part the build effect is on (its index in parts; -1 none: Clear, EffectTask)
         uint32_t effectFrom; // + 0x15F08: the build effect's first value (float bits; SetBuildEffect)
@@ -8667,6 +8820,7 @@ namespace dc::decomp
     static_assert(offsetof(CEditGround, peoplePoints) == 0x20758);
     static_assert(offsetof(CEditGround, peoplePointCount) == 0x20958);
     static_assert(offsetof(CEditGround, waterOff) == 0x2095C);
+    static_assert(offsetof(CEditGround, waters) == 0x15040);
     // </view CEditGround>
 
     // <view CEffect>
@@ -10999,64 +11153,6 @@ namespace dc::decomp
     static_assert(offsetof(CVisualVu1, vuDataSize) == 0x1C);
     // </view CVisualVu1>
 
-    // <view CWater>
-    // A rippling water surface (CWater: a grid of heights in two buffers that Hamon steps as ripples and Shake disturbs, built into double-buffered VU data and drawn through its visual at + 0x70 and its frame (a CFrameVu1) at + 0xB0; src/water.cpp): a typed view.
-    struct CWater
-    {
-        uint32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
-        uint32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
-        uint32_t heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
-        uint32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
-        uint32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
-        uint8_t gap014[0xC];
-        uint32_t cornerX; // + 0x20: the first corner's (SetVertex's first vector, 4 corners from + 0x20, 16 bytes each) x: the grid's origin (float bits)
-        uint32_t cornerY; // + 0x24: the first corner's y (float bits; the heights are added to it)
-        uint32_t cornerZ; // + 0x28: the first corner's z (float bits)
-        uint8_t gap02C[0x34];
-        uint32_t word60; // + 0x60: used by __as, __ct (cleared, copied)
-        uint32_t vuDataA; // + 0x64: the first VU data buffer (SetSize builds it; DrawVu1 picks one of the two by the frame's parity)
-        uint32_t vuDataB; // + 0x68: the second VU data buffer (SetSize builds it)
-        uint8_t gap06C[0xC];
-        uint32_t visualVtable; // + 0x78: the vtable pointer of the visual at + 0x70 (a CVisualVu1 kind, 0x2A1660), set by the constructor; DrawVu1 draws through its + 0x1C entry
-        uint8_t gap07C[0xC];
-        uint32_t visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
-        uint32_t visualVuDataSize; // + 0x8C: the visual's VU data size in quadwords (its + 0x1C; CreateVUData sets it)
-        uint8_t red; // + 0x90: the water's color's red (0x80 from the constructor; SetColor; CopyParam copies the four as a word)
-        uint8_t green; // + 0x91: its green
-        uint8_t blue; // + 0x92: its blue
-        uint8_t alpha; // + 0x93: its alpha
-        uint32_t ripple; // + 0x94: the ripples' spread (float bits; SetParam's first; Hamon weights the four neighbours by its square)
-        uint32_t damping; // + 0x98: the ripples' damping (float bits; SetParam's second; Hamon takes it x each point's change off)
-        uint32_t heightScale; // + 0x9C: the heights' scale (float bits; SetParam's third; CreateVUData puts each vertex at the corner's y + height x it)
-        uint32_t slopeScale; // + 0xA0: the slopes' scale (float bits; SetParam's fourth; CreateVUData shifts each vertex's texture coordinates by its height differences x it)
-        uint32_t vuDataBuilt; // + 0xA4: set once SetSize has built the VU data: CreateVUData then only rewrites the vertices
-    };
-    static_assert(sizeof(CWater) == 0xA8);
-    static_assert(offsetof(CWater, rows) == 0x0);
-    static_assert(offsetof(CWater, columns) == 0x4);
-    static_assert(offsetof(CWater, heights) == 0x8);
-    static_assert(offsetof(CWater, heightsA) == 0xC);
-    static_assert(offsetof(CWater, heightsB) == 0x10);
-    static_assert(offsetof(CWater, cornerX) == 0x20);
-    static_assert(offsetof(CWater, cornerY) == 0x24);
-    static_assert(offsetof(CWater, cornerZ) == 0x28);
-    static_assert(offsetof(CWater, word60) == 0x60);
-    static_assert(offsetof(CWater, vuDataA) == 0x64);
-    static_assert(offsetof(CWater, vuDataB) == 0x68);
-    static_assert(offsetof(CWater, visualVtable) == 0x78);
-    static_assert(offsetof(CWater, visualVuData) == 0x88);
-    static_assert(offsetof(CWater, visualVuDataSize) == 0x8C);
-    static_assert(offsetof(CWater, red) == 0x90);
-    static_assert(offsetof(CWater, green) == 0x91);
-    static_assert(offsetof(CWater, blue) == 0x92);
-    static_assert(offsetof(CWater, alpha) == 0x93);
-    static_assert(offsetof(CWater, ripple) == 0x94);
-    static_assert(offsetof(CWater, damping) == 0x98);
-    static_assert(offsetof(CWater, heightScale) == 0x9C);
-    static_assert(offsetof(CWater, slopeScale) == 0xA0);
-    static_assert(offsetof(CWater, vuDataBuilt) == 0xA4);
-    // </view CWater>
-
     // <view CWeaponEffect>
     // A weapon's trail (CWeaponEffect: a ring of 32 point pairs taken from two frames of the weapon's model, the pair i at + 0x10 + 32 i, its fade at + 0x410 + 4 i and its flag at + 0x490 + 4 i, drawn as fading quads; src/monstorunit.cpp): a typed view.
     struct CWeaponEffect
@@ -11353,6 +11449,40 @@ namespace dc::decomp
     static_assert(offsetof(HaveItem, count) == 0x12);
     // </view HaveItem>
 
+    // <view WaterSurfaceInfo>
+    // A water surface in the edit map's info (0xC0 bytes: CommandWATER_SURFACE and WATER_SHAKE; LoadGroundData sets up four).
+    struct WaterSurfaceInfo
+    {
+        uint8_t name; // + 0x00: its name's first byte (a C string)
+        uint8_t gap001[0xF];
+        uint32_t sizeX; // + 0x10: its size in cells across (CWater::SetSize; 0 or less: none)
+        uint32_t sizeZ; // + 0x14: its size in cells deep (SetSize)
+        uint32_t partsNo; // + 0x18: the parts number current when it was read
+        uint8_t gap01C[0x4];
+        FVector corner0; // + 0x20: its first corner (x0, y, z0; w 1.0)
+        FVector corner1; // + 0x30: its second corner (x1, z1; w 1.0)
+        FVector pos; // + 0x40: its position (CFrame::SetPosition; w 1.0)
+        uint32_t color[3]; // + 0x50: its colour (ints whose low bytes are r, g, b: CWater::SetColor)
+        uint8_t gap05C[0x4];
+        uint32_t params[4]; // + 0x60: its parameters (float bits; CWater::SetParam)
+        uint32_t groundWater[3]; // + 0x70: three ints copied to the ground's water at + 0x24
+        uint8_t gap07C[0x4];
+        uint32_t shakes[16]; // + 0x80: four shakes of 16 bytes (two values made floats, then the command's third and second arguments; free when + 8 and + 0xC are 0)
+    };
+    static_assert(sizeof(WaterSurfaceInfo) == 0xC0);
+    static_assert(offsetof(WaterSurfaceInfo, name) == 0x0);
+    static_assert(offsetof(WaterSurfaceInfo, sizeX) == 0x10);
+    static_assert(offsetof(WaterSurfaceInfo, sizeZ) == 0x14);
+    static_assert(offsetof(WaterSurfaceInfo, partsNo) == 0x18);
+    static_assert(offsetof(WaterSurfaceInfo, corner0) == 0x20);
+    static_assert(offsetof(WaterSurfaceInfo, corner1) == 0x30);
+    static_assert(offsetof(WaterSurfaceInfo, pos) == 0x40);
+    static_assert(offsetof(WaterSurfaceInfo, color) == 0x50);
+    static_assert(offsetof(WaterSurfaceInfo, params) == 0x60);
+    static_assert(offsetof(WaterSurfaceInfo, groundWater) == 0x70);
+    static_assert(offsetof(WaterSurfaceInfo, shakes) == 0x80);
+    // </view WaterSurfaceInfo>
+
     // <view InteriorInfo>
     // the inside view's info (EdInInfo: 0x44C0 bytes from the town's allocator, cleared by EditInInit): its projection, light, background colour and fog set by its map info's tags, its event points and models
     struct InteriorInfo
@@ -11377,9 +11507,12 @@ namespace dc::decomp
         uint8_t gap57B[0x1];
         uint32_t fog5; // + 0x57C: the FOG tag's sixth value (float bits; as MGSetFogParm's sixth argument, 255.0 in EditInInit's default)
         uint32_t fog6; // + 0x580: the FOG tag's seventh value (float bits; as MGSetFogParm's seventh argument, 255.0 in EditInInit's default)
-        uint8_t gap584[0x3F3C];
+        uint8_t gap584[0x393C];
+        WaterSurfaceInfo waterSurface; // + 0x3EC0: the interior's water surface (editin's LoadData sets the water at 0x1D536F0 up from it while its sizeX is above 0)
+        uint8_t gap3F80[0x540];
     };
     static_assert(sizeof(InteriorInfo) == 0x44C0);
+    static_assert(offsetof(InteriorInfo, waterSurface) == 0x3EC0);
     static_assert(offsetof(InteriorInfo, projection) == 0x4C0);
     static_assert(offsetof(InteriorInfo, ambientR) == 0x4D0);
     static_assert(offsetof(InteriorInfo, ambientG) == 0x4D4);
@@ -13462,40 +13595,6 @@ namespace dc::decomp
     static_assert(offsetof(MotionPartInfo, rot) == 0x4C);
     // </view MotionPartInfo>
 
-    // <view WaterSurfaceInfo>
-    // A water surface in the edit map's info (0xC0 bytes: CommandWATER_SURFACE and WATER_SHAKE; LoadGroundData sets up four).
-    struct WaterSurfaceInfo
-    {
-        uint8_t name; // + 0x00: its name's first byte (a C string)
-        uint8_t gap001[0xF];
-        uint32_t sizeX; // + 0x10: its size in cells across (CWater::SetSize; 0 or less: none)
-        uint32_t sizeZ; // + 0x14: its size in cells deep (SetSize)
-        uint32_t partsNo; // + 0x18: the parts number current when it was read
-        uint8_t gap01C[0x4];
-        FVector corner0; // + 0x20: its first corner (x0, y, z0; w 1.0)
-        FVector corner1; // + 0x30: its second corner (x1, z1; w 1.0)
-        FVector pos; // + 0x40: its position (CFrame::SetPosition; w 1.0)
-        uint32_t color[3]; // + 0x50: its colour (ints whose low bytes are r, g, b: CWater::SetColor)
-        uint8_t gap05C[0x4];
-        uint32_t params[4]; // + 0x60: its parameters (float bits; CWater::SetParam)
-        uint32_t groundWater[3]; // + 0x70: three ints copied to the ground's water at + 0x24
-        uint8_t gap07C[0x4];
-        uint32_t shakes[16]; // + 0x80: four shakes of 16 bytes (two values made floats, then the command's third and second arguments; free when + 8 and + 0xC are 0)
-    };
-    static_assert(sizeof(WaterSurfaceInfo) == 0xC0);
-    static_assert(offsetof(WaterSurfaceInfo, name) == 0x0);
-    static_assert(offsetof(WaterSurfaceInfo, sizeX) == 0x10);
-    static_assert(offsetof(WaterSurfaceInfo, sizeZ) == 0x14);
-    static_assert(offsetof(WaterSurfaceInfo, partsNo) == 0x18);
-    static_assert(offsetof(WaterSurfaceInfo, corner0) == 0x20);
-    static_assert(offsetof(WaterSurfaceInfo, corner1) == 0x30);
-    static_assert(offsetof(WaterSurfaceInfo, pos) == 0x40);
-    static_assert(offsetof(WaterSurfaceInfo, color) == 0x50);
-    static_assert(offsetof(WaterSurfaceInfo, params) == 0x60);
-    static_assert(offsetof(WaterSurfaceInfo, groundWater) == 0x70);
-    static_assert(offsetof(WaterSurfaceInfo, shakes) == 0x80);
-    // </view WaterSurfaceInfo>
-
     // <view EditFog>
     // A light number's fog in the edit map's info (0x14 bytes; EditInit copies the one in use to 0x1D33190).
     struct EditFog
@@ -14427,9 +14526,14 @@ namespace dc::decomp
     {
         uint8_t gap000[0x80];
         TextureFileEntry textures[24]; // + 0x80: the texture list (LOADTEXTURE_INFO2)
+        OpPlacedModel models[68]; // + 0x1A0: the scene's models (0x1DD6B40, copied): loaded, placed and turned
+        uint8_t gapA20[0x60];
+        OpPlacedModel models2[23]; // + 0xA80: the second table's models (0x1DD73C0, copied)
     };
-    static_assert(sizeof(OpBInitProcessFrame) == 0x1A0);
+    static_assert(sizeof(OpBInitProcessFrame) == 0xD60);
     static_assert(offsetof(OpBInitProcessFrame, textures) == 0x80);
+    static_assert(offsetof(OpBInitProcessFrame, models) == 0x1A0);
+    static_assert(offsetof(OpBInitProcessFrame, models2) == 0xA80);
     // </view OpBInitProcessFrame>
 
     // <view OpeningLoadTextureFrame>

@@ -8416,7 +8416,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                         r[3].ud[0] = sx(((r[2].uw[0] << 4) - r[2].uw[0]) << 2);
                         r[2].ud[0] = sx(((r[3].uw[0] - r[2].uw[0]) << 4) + r[4].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] + 0x5060) = r[16].uw[0];
+                        DC_MEMBER(CEditGround, waters[0].on, call.ram, r[1].uw[0] + 0x5060) = r[16].uw[0];
                     }
                 }
             }

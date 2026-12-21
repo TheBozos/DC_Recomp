@@ -660,32 +660,32 @@ namespace dc::game
                 r[6].ud[0] = sx(r[3].uw[0] << 2);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86b0u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x270);
+                DC_ELEMENT(TitleLightSet, dirX, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x270);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86c0u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
+                DC_ELEMENT(TitleLightSet, dirY, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86d0u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
+                DC_ELEMENT(TitleLightSet, dirZ, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b630u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[4], call.ram, r[2].uw[0]);
                 r[3].ud[0] = sx(r[3].uw[0] << 4);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86f0u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(TitleLightSet, colours[0].x, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b634u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[5], call.ram, r[2].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86f4u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(TitleLightSet, colours[0].y, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b638u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[6], call.ram, r[2].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86f8u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(TitleLightSet, colours[0].z, call.ram, r[2].uw[0]) = f[0];
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiAmbient(call.ram).tagId);
@@ -746,32 +746,32 @@ namespace dc::game
                 r[6].ud[0] = sx(r[3].uw[0] << 2);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8740u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x280);
+                DC_ELEMENT(TitleLightSet, dirX, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x280);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8750u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
+                DC_ELEMENT(TitleLightSet, dirY, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8760u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
+                DC_ELEMENT(TitleLightSet, dirZ, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b630u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[4], call.ram, r[2].uw[0]);
                 r[3].ud[0] = sx(r[3].uw[0] << 4);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8780u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(TitleLightSet, colours[0].x, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b634u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[5], call.ram, r[2].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8784u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(TitleLightSet, colours[0].y, call.ram, r[2].uw[0]) = f[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b638u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[6], call.ram, r[2].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8788u + r[3].uw[0]);
-                word(call, r[2].uw[0]) = f[0];
+                DC_MEMBER(TitleLightSet, colours[0].z, call.ram, r[2].uw[0]) = f[0];
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiUraAmbient(call.ram).tagId);
@@ -1144,8 +1144,8 @@ namespace dc::game
                 {
                     r[20].ud[0] = 1;
                 }
-                half(call, r[23].uw[0] + 0xb0) = static_cast<uint16_t>(r[20].uw[0]);
-                word(call, r[23].uw[0]) = r[20].uw[0];
+                DC_FIELD(CFrame, attr.drawFlags, call.ram, r[23].uw[0]) = static_cast<uint16_t>(r[20].uw[0]);
+                DC_FIELD(CFrame, collisionFlags, call.ram, r[23].uw[0]) = r[20].uw[0];
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiDummyModel(call.ram).tagId);
@@ -1523,16 +1523,16 @@ namespace dc::game
                 {
                     r[8].ud[0] = sx((((((r[7].uw[0] << 3) - r[7].uw[0]) << 2) + r[7].uw[0]) << 4) + r[6].uw[0]);
                     r[7].ud[0] = sx((DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) << 2) + r[8].uw[0]);
-                    word(call, r[7].uw[0] + 0x640) = r[22].uw[0];
+                    DC_MEMBER(DngMap, parts[0].subFrames[0], call.ram, r[7].uw[0] + 0x640) = r[22].uw[0];
                     f[1] = 0x41200000;
                     r[6].ud[0] = sx((DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) << 4) + r[8].uw[0]);
-                    word(call, r[6].uw[0] + 0x5a0) = bozo::fmul(call.ctx, f[1], f[20]);
-                    word(call, r[6].uw[0] + 0x5a4) = bozo::fmul(call.ctx, f[1], f[21]);
-                    word(call, r[6].uw[0] + 0x5a8) = bozo::fmul(call.ctx, f[1], f[22]);
+                    DC_MEMBER(DngMap, parts[0].subOffsets[0].x, call.ram, r[6].uw[0] + 0x5a0) = bozo::fmul(call.ctx, f[1], f[20]);
+                    DC_MEMBER(DngMap, parts[0].subOffsets[0].y, call.ram, r[6].uw[0] + 0x5a4) = bozo::fmul(call.ctx, f[1], f[21]);
+                    DC_MEMBER(DngMap, parts[0].subOffsets[0].z, call.ram, r[6].uw[0] + 0x5a8) = bozo::fmul(call.ctx, f[1], f[22]);
                     r[3].ud[0] = 0x3f800000;
-                    word(call, r[6].uw[0] + 0x5ac) = r[3].uw[0];
+                    DC_MEMBER(DngMap, parts[0].subOffsets[0].w, call.ram, r[6].uw[0] + 0x5ac) = r[3].uw[0];
                     f[0] = bozo::ps2f::fromInt(r[20].uw[0]);
-                    word(call, r[7].uw[0] + 0x600) = f[0];
+                    DC_MEMBER(DngMap, parts[0].subTurns[0], call.ram, r[7].uw[0] + 0x600) = f[0];
                     DC_MEMBER(CDungeonParts, half000, call.ram, r[8].uw[0] + 0x490) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[2].ud[0] = sx(DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) + 0x1);
@@ -2033,7 +2033,7 @@ namespace dc::game
                     DC_MEMBER(FVector, z, call.ram, ((r[2].uw[0] << 4) + r[6].uw[0]) + 0x4b8) = f[2];
                     r[3].ud[0] = 2;
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
-                    byte(call, (r[2].uw[0] + r[6].uw[0]) + 0x510) = static_cast<uint8_t>(r[3].uw[0]);
+                    DC_ELEMENT(CDungeonParts, pointKinds, call.ram, (r[2].uw[0] + r[6].uw[0]) + 0x510) = static_cast<uint8_t>(r[3].uw[0]);
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2)));
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                     DC_MEMBER(CDungeonParts, pointCount, call.ram, r[6].uw[0] + 0x4a2) = static_cast<uint16_t>(r[2].uw[0]);
@@ -2730,7 +2730,7 @@ namespace dc::game
                     DC_MEMBER(FVector, z, call.ram, ((r[3].uw[0] << 4) + r[7].uw[0]) + 0x4b8) = f[2];
                     r[6].ud[0] = 3;
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
-                    byte(call, (r[3].uw[0] + r[7].uw[0]) + 0x510) = static_cast<uint8_t>(r[6].uw[0]);
+                    DC_ELEMENT(CDungeonParts, pointKinds, call.ram, (r[3].uw[0] + r[7].uw[0]) + 0x510) = static_cast<uint8_t>(r[6].uw[0]);
                     r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2)));
                     r[3].ud[0] = sx(r[3].uw[0] + 0x1);
                     DC_MEMBER(CDungeonParts, pointCount, call.ram, r[7].uw[0] + 0x4a2) = static_cast<uint16_t>(r[3].uw[0]);

@@ -765,13 +765,13 @@ namespace dc::game
                 r[6].ud[0] = sx(0xffffffff);
                 r[5].ud[0] = sx((((r[7].uw[0] << 3) - r[7].uw[0]) << 6) + r[4].uw[0]);
                 r[3].ud[0] = sx((((r[8].uw[0] << 3) - r[8].uw[0]) << 2) + r[5].uw[0]);
-                word(call, r[3].uw[0] + 0x28) = r[6].uw[0];
-                word(call, r[3].uw[0] + 0x2c) = 0;
-                word(call, r[3].uw[0] + 0x30) = 0;
-                word(call, r[3].uw[0] + 0x34) = r[6].uw[0];
-                word(call, r[3].uw[0] + 0x38) = r[6].uw[0];
-                word(call, r[3].uw[0] + 0x3c) = r[6].uw[0];
-                word(call, r[3].uw[0] + 0x40) = r[6].uw[0];
+                DC_MEMBER(CEditArea, cells[0].partsNo, call.ram, r[3].uw[0] + 0x28) = r[6].uw[0];
+                DC_MEMBER(CEditArea, cells[0].alt, call.ram, r[3].uw[0] + 0x2c) = 0;
+                DC_MEMBER(CEditArea, cells[0].word08, call.ram, r[3].uw[0] + 0x30) = 0;
+                DC_MEMBER(CEditArea, cells[0].partsId, call.ram, r[3].uw[0] + 0x34) = r[6].uw[0];
+                DC_MEMBER(CEditArea, cells[0].code, call.ram, r[3].uw[0] + 0x38) = r[6].uw[0];
+                DC_MEMBER(CEditArea, cells[0].partsExtra, call.ram, r[3].uw[0] + 0x3c) = r[6].uw[0];
+                DC_MEMBER(CEditArea, cells[0].word18, call.ram, r[3].uw[0] + 0x40) = r[6].uw[0];
                 r[8].ud[0] = sx(r[8].uw[0] + 0x1);
             L17001c:
                 r[3].ud[0] = sd(r[8].ud[0]) < sd(sx(DC_FIELD(CEditArea, height, call.ram, r[4].uw[0]))) ? 1 : 0;

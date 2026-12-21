@@ -2619,10 +2619,10 @@ namespace dc::game
                                 r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, r[2].uw[0] + 0xe)));
                                 r[21].ud[0] = sx(r[2].uw[0] + 0xdc);
                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, itemCounts, call.ram, r[2].uw[0] + 0xdc)));
-                                word(call, call.sp() + 0x90) = r[2].uw[0];
+                                DC_MEMBER(ChargeShopKeyFrame, iconData[0], call.ram, call.sp() + 0x90) = r[2].uw[0];
                                 r[2].ud[0] = 0x2a0000;
                                 r[4].ud[0] = 0x29d230;
-                                r[5].ud[0] = sx(word(call, call.sp() + 0x90));
+                                r[5].ud[0] = sx(DC_MEMBER(ChargeShopKeyFrame, iconData[0], call.ram, call.sp() + 0x90));
                                 if (call.callGuest(8, 0x104698, 0x1e8d50)) // printf
                                     return;
                             L1e8d50:
@@ -2794,7 +2794,7 @@ namespace dc::game
                                 return;
                         }
                     L1e9000:
-                        half(call, call.sp() + 0x3bc) = static_cast<uint16_t>(0);
+                        DC_MEMBER(ChargeShopKeyFrame, goodItem, call.ram, call.sp() + 0x3bc) = static_cast<uint16_t>(0);
                         r[4].ud[0] = sx(call.sp() + 0x190);
                         r[5] = {};
                         r[6].ud[0] = 0xf8;
@@ -2813,7 +2813,7 @@ namespace dc::game
                                 {
                                     goto L1e90c0;
                                 }
-                                half(call, call.sp() + 0x3be) = static_cast<uint16_t>(0);
+                                DC_MEMBER(ChargeShopKeyFrame, goodCount, call.ram, call.sp() + 0x3be) = static_cast<uint16_t>(0);
                                 r[4].ud[0] = sx(w.shopBag);
                                 r[1].ud[0] = 0x1d90000;
                                 r[5].ud[0] = sx(shopMenu(call.ram).cursor);
@@ -2822,8 +2822,8 @@ namespace dc::game
                                 if (call.callGuest(8, 0x23f6c0, 0x1e9068)) // CStockItem::SetItemToPos
                                     return;
                             L1e9068:
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x3be)));
-                                word(call, call.sp() + 0x190) = r[2].uw[0];
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeShopKeyFrame, goodCount, call.ram, call.sp() + 0x3be)));
+                                DC_MEMBER(ChargeShopKeyFrame, bagData[0], call.ram, call.sp() + 0x190) = r[2].uw[0];
                                 goto L1e90c0;
                             }
                             r[4].ud[0] = sx(w.shopBag);
@@ -2833,8 +2833,8 @@ namespace dc::game
                             if (call.callGuest(8, 0x23f7d0, 0x1e9090)) // CStockItem::SetAttachToPos
                                 return;
                         L1e9090:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x190)));
-                            half(call, call.sp() + 0x3bc) = static_cast<uint16_t>(r[2].uw[0]);
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(ChargeShopKeyFrame, bagData[0], call.ram, call.sp() + 0x190))));
+                            DC_MEMBER(ChargeShopKeyFrame, goodItem, call.ram, call.sp() + 0x3bc) = static_cast<uint16_t>(r[2].uw[0]);
                         }
                         else
                         {
@@ -2845,11 +2845,11 @@ namespace dc::game
                             if (call.callGuest(8, 0x23f710, 0x1e90b8)) // CStockItem::SetWepToPos
                                 return;
                         L1e90b8:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x190)));
-                            half(call, call.sp() + 0x3bc) = static_cast<uint16_t>(r[2].uw[0]);
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(ChargeShopKeyFrame, bagData[0], call.ram, call.sp() + 0x190))));
+                            DC_MEMBER(ChargeShopKeyFrame, goodItem, call.ram, call.sp() + 0x3bc) = static_cast<uint16_t>(r[2].uw[0]);
                         }
                     L1e90c0:
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x3bc)));
+                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeShopKeyFrame, goodItem, call.ram, call.sp() + 0x3bc)));
                         r[5].ud[0] = sx(call.sp() + 0x3b8);
                         if (call.callGuest(8, 0x2315c0, 0x1e90d0)) // GetBoardSpace
                             return;
@@ -2875,7 +2875,7 @@ namespace dc::game
                         f[12] = bozo::ps2f::fromInt((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) + 0x34);
                         f[0] = (((r[6].uw[0] << 2) + r[6].uw[0]) << 3) + 0x94;
                         f[13] = bozo::ps2f::fromInt(f[0]);
-                        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x3bc)));
+                        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeShopKeyFrame, goodItem, call.ram, call.sp() + 0x3bc)));
                         r[3].ud[0] = 0x1d90000;
                         r[4].ud[0] = 0x1d90280;
                         r[5] = r[2];

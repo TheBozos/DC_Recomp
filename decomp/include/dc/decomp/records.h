@@ -12886,6 +12886,58 @@ namespace dc::decomp
     static_assert(offsetof(ArrangeShadowMdtFrame, edgeB) == 0x70A0);
     static_assert(offsetof(ArrangeShadowMdtFrame, cross) == 0x70B0);
     // </view ArrangeShadowMdtFrame>
+    // <view OpMapPlace>
+    // A map object's placement in the opening's tables (32 bytes; MapLoad copies 75 and 87 of them from 0x1DD7F30 and
+    // 0x1DD8890 to its frame, MapLoad2 76 and 62 from 0x1DD9370 and 0x1DD9CF0): the model's file, its place (times
+    // 10) and its turn (degrees, made radians: z first, then y, then x).
+    struct OpMapPlace
+    {
+        uint32_t file; // + 0x00: the model's file name (a char *; 0 for none: the object skipped)
+        uint32_t word04; // + 0x04: (not read)
+        uint32_t x; // + 0x08: its place's x (float bits; times 10 for setPositionVec)
+        uint32_t y; // + 0x0C: its place's y (float bits)
+        uint32_t z; // + 0x10: its place's z (float bits)
+        uint32_t rotX; // + 0x14: its turn about x (float bits, degrees)
+        uint32_t rotY; // + 0x18: its turn about y (float bits, degrees)
+        uint32_t rotZ; // + 0x1C: its turn about z (float bits, degrees)
+    };
+    static_assert(sizeof(OpMapPlace) == 0x20);
+    static_assert(offsetof(OpMapPlace, file) == 0x0);
+    static_assert(offsetof(OpMapPlace, word04) == 0x4);
+    static_assert(offsetof(OpMapPlace, x) == 0x8);
+    static_assert(offsetof(OpMapPlace, y) == 0xC);
+    static_assert(offsetof(OpMapPlace, z) == 0x10);
+    static_assert(offsetof(OpMapPlace, rotX) == 0x14);
+    static_assert(offsetof(OpMapPlace, rotY) == 0x18);
+    static_assert(offsetof(OpMapPlace, rotZ) == 0x1C);
+    // </view OpMapPlace>
+
+    // <view OpMapLoadFrame>
+    // MapLoad()'s stack frame (the opening's first map loaded): the two placement tables copied from the overlay's data.
+    struct OpMapLoadFrame
+    {
+        uint8_t gap000[0x90];
+        OpMapPlace places[75]; // + 0x90: the map's objects (from 0x1DD7F30)
+        uint8_t gap9F0[0x60];
+        OpMapPlace places2[87]; // + 0xA50: the second table's objects (from 0x1DD8890)
+    };
+    static_assert(offsetof(OpMapLoadFrame, places2) == 0xA50);
+    static_assert(sizeof(OpMapLoadFrame) == 0x1530);
+    // </view OpMapLoadFrame>
+
+    // <view OpMapLoad2Frame>
+    // MapLoad2()'s stack frame (the opening's second map loaded): the two placement tables copied from the overlay's data.
+    struct OpMapLoad2Frame
+    {
+        uint8_t gap000[0x90];
+        OpMapPlace places[76]; // + 0x90: the map's objects (from 0x1DD9370)
+        uint8_t gapA10[0x60];
+        OpMapPlace places2[62]; // + 0xA70: the second table's objects (from 0x1DD9CF0)
+    };
+    static_assert(offsetof(OpMapLoad2Frame, places2) == 0xA70);
+    static_assert(sizeof(OpMapLoad2Frame) == 0x1230);
+    // </view OpMapLoad2Frame>
+
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).
@@ -13992,15 +14044,30 @@ namespace dc::decomp
         uint8_t gap0F4[0x18];
         uint32_t itemData; // + 0x10C: the item's data (GetItemData: a UseItemData)
         uint32_t boardSlotValue; // + 0x110: the board cursor's slot's half at + 0xDC of the menu's items (world().menuItems)
-        uint8_t gap114[0xE4];
-        uint64_t gpConstant; // + 0x1F8: a doubleword copied from gp - 0x7768
-        uint8_t gap200[0x10];
+        uint8_t gap114[0xC];
+        uint32_t throwA[18]; // + 0x120: CheckItemThrow's first int * (an int an item slot, cleared first)
+        uint8_t gap168[0x8];
+        uint32_t throwB[18]; // + 0x170: CheckItemThrow's second int * (an int an item slot, cleared first)
+        uint8_t gap1B8[0x8];
+        uint32_t useSounds[4]; // + 0x1C0: the sound for each of ItemUseFunc's first four answers (copied from 0x2934D0)
+        uint32_t modeMes[7]; // + 0x1D0: the message for each menu mode (copied from 0x2934E0, then modes 4 and 5's and 6's from the item modes' messages)
+        uint8_t gap1EC[0xC];
+        uint64_t gpConstant; // + 0x1F8: a doubleword copied from gp - 0x7768 (the sounds for ItemUseFunc's answers 1 and 2)
+        uint16_t helpMes[6]; // + 0x200: the help message for each menu mode (copied from 0x293500, then modes 4 and 5's)
+        uint8_t gap20C[0x4];
         uint32_t modeMaxNum; // + 0x210: GetNowModeMaxNum's count (its out argument)
-        uint8_t gap214[0x4];
+        uint16_t useSounds2[2]; // + 0x214: the sounds for ItemUseFunc's answers 1 and 2 (a word copied from gp - 0x7760)
         uint32_t msgArg2; // + 0x218: the message's second value (GetAttachVolumeForMsg; GetNowEquipWeaponDataForMsg's second out argument)
         uint32_t msgArg1; // + 0x21C: the message's first value (GetWeaponMsgNo2; GetNowEquipWeaponDataForMsg's first out argument)
     };
     static_assert(sizeof(ItemMenuMainKeyFrame) == 0x220);
+    static_assert(offsetof(ItemMenuMainKeyFrame, throwA) == 0x120);
+    static_assert(offsetof(ItemMenuMainKeyFrame, throwB) == 0x170);
+    static_assert(offsetof(ItemMenuMainKeyFrame, useSounds) == 0x1C0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, modeMes) == 0x1D0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, gpConstant) == 0x1F8);
+    static_assert(offsetof(ItemMenuMainKeyFrame, helpMes) == 0x200);
+    static_assert(offsetof(ItemMenuMainKeyFrame, useSounds2) == 0x214);
     static_assert(offsetof(ItemMenuMainKeyFrame, oldMode) == 0xB0);
     static_assert(offsetof(ItemMenuMainKeyFrame, oldBoardCursor) == 0xC0);
     static_assert(offsetof(ItemMenuMainKeyFrame, oldChara) == 0xD0);
@@ -14818,6 +14885,66 @@ namespace dc::decomp
     static_assert(offsetof(GetRectPartsFrame, cell) == 0xD0);
     static_assert(offsetof(GetRectPartsFrame, empty) == 0xE0);
     // </view GetRectPartsFrame>
+
+    // <view ChargeShopKeyFrame>
+    // ChargeShopKey()'s stack frame (the charge shop's keys): the flying icon's MENU_ITEMDATA (an item's count, or the attachment's record copied), the bag good's MENU_ITEMDATA (its count, or its weapon's or attachment's record from CStockItem's Set*ToPos), a weapon's and an attachment's records, the bag good's board kind (GetBoardSpace), its item and count (CStockItem::SetItemToPos's short *).
+    struct ChargeShopKeyFrame
+    {
+        uint8_t gap000[0x90];
+        uint32_t iconData[64]; // + 0x90: the flying icon's MENU_ITEMDATA (IconMoveTarSet's; an item's count first)
+        uint32_t bagData[64]; // + 0x190: the bag good's MENU_ITEMDATA (its count first, or the record copied)
+        WeaponHave weapon; // + 0x290: a weapon's record
+        uint8_t gap388[0x8];
+        AttachList attach; // + 0x390: an attachment's record
+        uint8_t gap3B0[0x8];
+        uint32_t boardKind; // + 0x3B8: the bag good's board kind (GetBoardSpace's int *)
+        uint16_t goodItem; // + 0x3BC: the bag good's item (CStockItem::SetItemToPos's first short *; or the record's first half)
+        uint16_t goodCount; // + 0x3BE: its count (SetItemToPos's second short *)
+    };
+    static_assert(sizeof(ChargeShopKeyFrame) == 0x3C0);
+    static_assert(offsetof(ChargeShopKeyFrame, iconData) == 0x90);
+    static_assert(offsetof(ChargeShopKeyFrame, bagData) == 0x190);
+    static_assert(offsetof(ChargeShopKeyFrame, weapon) == 0x290);
+    static_assert(offsetof(ChargeShopKeyFrame, attach) == 0x390);
+    static_assert(offsetof(ChargeShopKeyFrame, boardKind) == 0x3B8);
+    static_assert(offsetof(ChargeShopKeyFrame, goodItem) == 0x3BC);
+    static_assert(offsetof(ChargeShopKeyFrame, goodCount) == 0x3BE);
+    // </view ChargeShopKeyFrame>
+
+    // <view ItemMenuCharaStatusFrame>
+    // ItemMenuCharaStatusDraw(int, int, int, int)'s stack frame (a character's status panel in the item menu): the character's HP, the HP and WHp gauges' lengths, the water gauge's cells, the party's size and the loop over it, the character's offset into the status arrays, the now/max pair DrawStatusNumberNowAndMax draws, and the texture place RetCTex gives.
+    struct ItemMenuCharaStatusFrame
+    {
+        uint8_t gap000[0xC0];
+        uint32_t hp; // + 0xC0: the character's HP now (int)
+        uint8_t gap0C4[0xC];
+        uint32_t hpBarLen; // + 0xD0: the HP gauge's length (most HP * 153 / 200)
+        uint8_t gap0D4[0x14];
+        uint32_t whpBarLen; // + 0xE8: the WHp gauge's length (the weapon's most WHp * 153 / 99)
+        uint32_t waterCells; // + 0xEC: the water gauge's cells (most water / 10)
+        uint32_t partySize; // + 0xF0: the party's size (the user status's partySize)
+        uint8_t gap0F4[0xC];
+        uint32_t member; // + 0x100: the party member the loop is at
+        uint8_t gap104[0xC];
+        uint32_t charaOffset; // + 0x110: the character's offset into the user status's word arrays (index * 4)
+        uint8_t gap114[0x334];
+        uint32_t nowMax[2]; // + 0x448: the now and most values DrawStatusNumberNowAndMax draws (its int *)
+        uint8_t gap450[0x18];
+        uint32_t texU; // + 0x468: the texture's u (RetCTex's int *)
+        uint32_t texV; // + 0x46C: the texture's v (RetCTex's second int *)
+    };
+    static_assert(sizeof(ItemMenuCharaStatusFrame) == 0x470);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, hp) == 0xC0);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, hpBarLen) == 0xD0);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, whpBarLen) == 0xE8);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, waterCells) == 0xEC);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, partySize) == 0xF0);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, member) == 0x100);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, charaOffset) == 0x110);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, nowMax) == 0x448);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, texU) == 0x468);
+    static_assert(offsetof(ItemMenuCharaStatusFrame, texV) == 0x46C);
+    // </view ItemMenuCharaStatusFrame>
 
     // </views>
 }

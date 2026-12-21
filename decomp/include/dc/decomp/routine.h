@@ -63,6 +63,8 @@ namespace dc::decomp
         const char *module = nullptr;
         // It waits for a frame (DC_WAITS): never checked, its check's side can make no stop to let one come.
         bool waits = false;
+        // It waits for a frame when called on this object (DC_WAITS_FOR: a0): a script runner on the script that waits.
+        uint32_t waitsFor = 0;
         // The port replaces it outright (DC_REPLACED: its native renderer's sprite and packet routines), or BozoEngine
         // answers it by name (its kernel calls, its libm and libc): never bound, the original's code written out all
         // the same.
@@ -119,6 +121,7 @@ namespace dc::decomp
     struct MarkWaits
     {
         explicit MarkWaits(Routine &routine) { routine.waits = true; }
+        MarkWaits(Routine &routine, uint32_t object) { routine.waitsFor = object; }
     };
     struct MarkReplaced
     {
@@ -189,6 +192,11 @@ namespace dc::decomp
 // it skipped. Written after the routine, like its labels.
 #define DC_WAITS(address)                                                                                              \
     static ::dc::decomp::MarkWaits DC_DECOMP_CAT(dc_waits_, address){DC_DECOMP_CAT(dc_routine_entry_, address)}
+// A routine that waits only on one object (its a0): the script runner on the event script, whose _LOAD_SYNC and
+// _LOAD_SND_SYNC loops end when a vsync lets the background read go on; the monsters' scripts stay checked. Run on from
+// one of its labels, where a0 is no longer the object, it is taken to wait.
+#define DC_WAITS_FOR(address, object)                                                                                  \
+    static ::dc::decomp::MarkWaits DC_DECOMP_CAT(dc_waits_, address){DC_DECOMP_CAT(dc_routine_entry_, address), object}
 #define DC_OVERLAY_WAITS(module, address)                                                                              \
     static ::dc::decomp::MarkWaits DC_DECOMP_CAT(dc_waits_##module##_, address){                                      \
         DC_DECOMP_CAT(dc_routine_entry_##module##_, address)}

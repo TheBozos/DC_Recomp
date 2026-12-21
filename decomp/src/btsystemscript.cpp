@@ -111,6 +111,7 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1bb8f0, 0x1bb904);
+    DC_WAITS(0x1bb8f0);
 
     // void BtSetMapJumpFloor(int floor): the dungeon floor.
     DC_ROUTINE(0x1bb920, "BtSetMapJumpFloor__Fi", leaf, none)

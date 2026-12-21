@@ -1708,6 +1708,7 @@ namespace dc::game
                0x198418, 0x19842c, 0x198458, 0x198460, 0x1984ac, 0x1984f0, 0x1984f8, 0x198504, 0x19852c, 0x198548,
                0x198568, 0x198590, 0x1985a0, 0x1985b0, 0x1985d8, 0x198628, 0x198650, 0x19867c, 0x1986ac, 0x1986c4,
                0x1986f0, 0x198708, 0x198720, 0x198738, 0x198750, 0x198760, 0x198780, 0x198790, 0x1987a0);
+    DC_WAITS(0x197ad0);
 
     // int EdTalkModeInit(CNPCharacter *, int info): the talk with a villager started (edTalk...): its info id (the
     // villager's own when below 0), one of its talks at random when it has several; 0 when it cannot talk.

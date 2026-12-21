@@ -236,6 +236,7 @@ namespace dc::game
     }
     DC_RESUMES(0x1973b0, 0x1973fc, 0x197468, 0x197498, 0x1974c4, 0x197518, 0x197560, 0x1975e8, 0x1975f8, 0x197618,
                0x19762c, 0x19764c, 0x19765c);
+    DC_WAITS(0x1973b0);
     // bool EdSetEventScript(char *script, char *messages, CDataAlloc2<1> *alloc): without a script, none set: false.
     // Else set; its stack (0x40 bytes) and calls (0x180) allocated and the script loaded into the runner (0x1D4A430,
     // 0x80 and 0x200 deep); its messages (the script's own, at its + 0x14, when none are given) given to the first

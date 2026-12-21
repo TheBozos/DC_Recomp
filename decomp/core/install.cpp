@@ -772,9 +772,11 @@ namespace dc::decomp
             // Checked at any depth while no check runs (its decompiled side: g_noStops; its original: g_reference,
             // above): a check keeps one copy of the state at a time. DC_DECOMP_OUTER=1: the outermost routine only.
             const bool checkable = g_mode == Mode::check && !g_noStops && (!g_outerOnly || g_depth == 1);
-            if (checkable && b->routine->waits)
+            const uint32_t waitsFor = b->routine->waitsFor;
+            const bool waits = b->routine->waits || (waitsFor && (from || ctx->r[4].uw[0] == waitsFor));
+            if (checkable && waits)
                 ++b->skipped;
-            if (checkable && !b->routine->waits &&
+            if (checkable && !waits &&
                 (from ? b->resumed <= 4096 || g_every : sampled(*b, g_depth > 1)))
                 check(*b, ram, ctx, rt, from);
             else

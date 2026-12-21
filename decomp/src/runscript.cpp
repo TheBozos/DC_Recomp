@@ -881,6 +881,7 @@ namespace dc::game
         call.close(0x20, saves);
     }
     DC_RESUMES(0x23de70, 0x23dee4, 0x23df38, 0x23df7c, 0x23dfa8, 0x23dfcc);
+    DC_WAITS_FOR(0x23de70, kEdEventScript);
 
     // CRunScript::check_program(int): a leaf (no calls).
     DC_ROUTINE(0x23dff0, "check_program__10CRunScriptFi", leaf, v0)
@@ -939,6 +940,7 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23e050, 0x23e068);
+    DC_WAITS_FOR(0x23e050, kEdEventScript);
 
     // CRunScript::exe(vmcode_t *): it calls CRunScript::push, CRunScript::pop, chk_int, CRunScript::push_ptr,
     // CRunScript::push_int, CRunScript::push_str, CRunScript::push_float, is_true and others.
@@ -2704,6 +2706,7 @@ namespace dc::game
                0x23f180, 0x23f198, 0x23f1b4, 0x23f1c4, 0x23f1e4, 0x23f1f4, 0x23f220, 0x23f22c, 0x23f244, 0x23f26c,
                0x23f298, 0x23f2a4, 0x23f2bc, 0x23f2dc, 0x23f300, 0x23f32c, 0x23f338, 0x23f350, 0x23f36c, 0x23f38c,
                0x23f39c, 0x23f3c8, 0x23f3d4, 0x23f404, 0x23f444, 0x23f478, 0x23f4a0, 0x23f4c4, 0x23f4e8, 0x23f50c);
+    DC_WAITS_FOR(0x23e080, kEdEventScript);
 
     // CRunScript::resume(): it calls CRunScript::exe.
     DC_ROUTINE(0x23de40, "resume__10CRunScriptFv", calls, v0)
@@ -2726,6 +2729,7 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x23de40, 0x23de5c);
+    DC_WAITS_FOR(0x23de40, kEdEventScript);
 
     // CRunScript::CRunScript(): a leaf (no calls).
     DC_ROUTINE(0x23d940, "__ct__10CRunScriptFv", leaf, v0)

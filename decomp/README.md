@@ -97,7 +97,12 @@ call to it, direct or indirect, reaches the decompiled routine.
   `LoadData` and `OpeningInit`, `CGamePad::Init`, `MGInitVSyncCallBack` and `init_now_loading`, the shot effects'
   `Entry`s, `SndBgmFadeOutStop` (it waits for vblanks with `sceGsSyncV` as the music fades: its frames ended inside
   the check of `EditExit`, which put the clock back behind the last frame's end and stopped the run); a caller of a
-  marked one is marked too (`EditExit`, `EditInLoop`). A routine that calls `sceGsSyncV`, `WaitVSync` or `MGEndFrame`,
+  marked one is marked too (`EditExit`, `EditInLoop`). `DC_WAITS_FOR(0xADDR, object)` marks a routine that waits only
+  when called on that object (its `a0`): `CRunScript`'s `run`, `resume`, `skip` and `exe` and `RunEvent` on the event's
+  script (`kEdEventScript`), which loops on `_LOAD_SYNC` or `_LOAD_SND_SYNC` until a vsync lets the background read go
+  on; the monsters' scripts stay checked. The event's own routines (`EdEventInit`, `EdRunEvent`, `EdResumeEvent`,
+  `EdEventSkip`, `EdEventMode`, `EventMode`, `BtSystemScriptRun`) are `DC_WAITS`. A routine that calls `sceGsSyncV`,
+  `WaitVSync` or `MGEndFrame`,
   or a caller of one, is marked (`main` and `EditLoop` among them). A check that runs past two minutes is named and
   ends the run (`[dc:decomp] the check of ... has run for two minutes`). A game frame that ends on a check's
   decompiled side is named too and ends the run (`[dc:decomp] a game frame ended in the check of ...`): the host's
@@ -412,11 +417,12 @@ registers, which the port retired (the engine refuses them: graphics hardware, n
 with no handler, where the original faults too (in `__sjthrow`).
 A run from a save state does not retrace a full run (a state written at frame n and loaded gives other hashes than the
 run that wrote it), so a difference is narrowed with full runs (`--frames n` for each n), then `DC_TRACE_CHECKPOINTS` on
-the first frame that differs. The check is for the four references and short runs: on long coverage runs it can stop
-before the end, where none and on run equal (a hang: in the menus run, 30,031 checks with none failed, then at frame
-58,150 the next map's event script waits for its sound to load, `_LOAD_SND_SYNC` in a loop of `CRunScript::run`'s, and
-on the check's sides, where no event is taken, it never loads; marking `CRunScript::run` `DC_WAITS` would take the
-monsters' scripts out of the check); the load and new-game scenarios check with only the boot's two known failures. A
+the first frame that differs. The check runs long scenarios too: `dcheats` and `dunwalk1` to frame 58,200, `menus` to 58,800
+and `bigbox` to its 57,000, 159,498 checks, none failed (three runs at a time: each check copies and compares all of
+RAM, and six at once took three times as long each). Every dungeon's and some maps' entry scene
+used to hang it (`dunwalk1` at frame 54,050, `menus` at 58,150): the event script waits for a background load in a loop,
+and on the check's sides, where no event is taken, it never loads; its routines are marked now (`DC_WAITS_FOR`, above).
+The load and new-game scenarios check with only the boot's two known failures. A
 world field's comparison once copied the 8-byte `oldVCount` into a 4-byte word and overwrote the check's own saved state
 (a crash freeing it); the crash report named the routine.
 

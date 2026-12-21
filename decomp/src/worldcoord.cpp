@@ -293,6 +293,7 @@ namespace dc::game
         call.close(0x30, saves);
     }
     DC_RESUMES(0x1976a0, 0x197720, 0x197730, 0x197740, 0x197754);
+    DC_WAITS_FOR(0x1976a0, kEdEventScript);
 
     // set_obj_scale(OBJ_HANDLE *, float *): it calls CFrame::SetScale.
     DC_ROUTINE(0x18ac50, "set_obj_scale__FP10OBJ_HANDLEPf", calls, v0)
@@ -1573,6 +1574,7 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1977b0, 0x1977c8);
+    DC_WAITS(0x1977b0);
 
     // EdEventSkip(): it calls CRunScript::skip.
     DC_ROUTINE(0x1977e0, "EdEventSkip__Fv", calls, v0)
@@ -1594,6 +1596,7 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x1977e0, 0x1977f8);
+    DC_WAITS(0x1977e0);
 
     // EdEventAllClear(): it calls CCharacter::ClearTexAnime, CTexAnimeData::Initialize, CCharacter::InitializeTexAnime,
     // CCharacter::DeleteExtendTexture, CCharacter::DeleteExtendMotion, GetNPC, CTextureManager::DeleteTextureBlock,
@@ -1821,4 +1824,5 @@ namespace dc::game
         call.close(0x10, saves);
     }
     DC_RESUMES(0x197770, 0x197794);
+    DC_WAITS(0x197770);
 }

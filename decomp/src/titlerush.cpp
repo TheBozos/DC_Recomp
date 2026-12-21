@@ -1890,19 +1890,19 @@ namespace dc::game
                 r[2].ud[0] = sx(titleScript(call.ram).act);
                 if (r[2].ud[0] == 0)
                 {
-                    word(call, call.sp() + 0x50) = gpWord(call, -0x7f64);
+                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = gpWord(call, -0x7f64);
                     f[0] = gpWord(call, -0x7e34);
-                    word(call, call.sp() + 0x58) = f[0];
-                    word(call, call.sp() + 0x54) = 0;
-                    word(call, call.sp() + 0x5c) = 0;
+                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54) = 0;
+                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = 0;
                 }
                 else
                 {
-                    word(call, call.sp() + 0x50) = gpWord(call, -0x7e34);
+                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = gpWord(call, -0x7e34);
                     f[0] = gpWord(call, -0x7f64);
-                    word(call, call.sp() + 0x58) = f[0];
-                    word(call, call.sp() + 0x54) = 0;
-                    word(call, call.sp() + 0x5c) = 0;
+                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54) = 0;
+                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = 0;
                 }
                 r[2].ud[0] = 0x1e40000;
                 r[4].ud[0] = 0x1e3ccc0;

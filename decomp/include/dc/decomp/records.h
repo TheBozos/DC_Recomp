@@ -2269,6 +2269,64 @@ namespace dc::decomp
     static_assert(offsetof(CFakePointLight, positionW) == 0x2C);
     // </view CFakePointLight>
 
+    // <view WorldMapPlace>
+    // A place on the world map (the table at 0x2935C0 in .data, 16 entries of 16 bytes: MenuMoveKey, DrawMenuMove,
+    // GetNearWorldPos; worldMapEntry points at the one chosen).
+    struct WorldMapPlace
+    {
+        char frame[6]; // + 0x0: its marker frame's name in the world map model ("e01", "d01", "s04"...; CFrame::SearchFrame)
+        int16_t open; // + 0x6: above 0 once the place can be gone to (GetNearWorldPos skips it otherwise)
+        int32_t x; // + 0x8: its marker's screen x (set when the world map is laid out)
+        int32_t y; // + 0xC: its marker's screen y
+    };
+    static_assert(sizeof(WorldMapPlace) == 0x10);
+    static_assert(offsetof(WorldMapPlace, frame) == 0x0);
+    static_assert(offsetof(WorldMapPlace, open) == 0x6);
+    static_assert(offsetof(WorldMapPlace, x) == 0x8);
+    static_assert(offsetof(WorldMapPlace, y) == 0xC);
+    // </view WorldMapPlace>
+    // <view MapJumpCompare>
+    // MAP_JUMP_COMPARE: a place weighed by GetNearWorldPos (its 16 on the stack, sorted by score; MenuDataSwap swaps
+    // two with memcpy).
+    struct MapJumpCompare
+    {
+        int8_t place; // + 0x0: the place's number (its index in the world map's places; the answer)
+        int8_t usable; // + 0x1: 1 when the place can be gone to and is not the current one
+        uint8_t gap02[0x2];
+        uint32_t score; // + 0x4: how well it lies in the pad's direction (float bits: the unit offset dotted with the pad's)
+        int32_t dx; // + 0x8: its x less the current place's
+        int32_t dy; // + 0xC: its y less the current place's
+        int32_t distance2; // + 0x10: dx * dx + dy * dy (the nearest one in the right half-plane wins)
+    };
+    static_assert(sizeof(MapJumpCompare) == 0x14);
+    static_assert(offsetof(MapJumpCompare, place) == 0x0);
+    static_assert(offsetof(MapJumpCompare, usable) == 0x1);
+    static_assert(offsetof(MapJumpCompare, score) == 0x4);
+    static_assert(offsetof(MapJumpCompare, dx) == 0x8);
+    static_assert(offsetof(MapJumpCompare, dy) == 0xC);
+    static_assert(offsetof(MapJumpCompare, distance2) == 0x10);
+    // </view MapJumpCompare>
+    // <view CTextureAnime>
+    // A texture animation set: five 24-word tables, then the pool of CTexAnimeData entries it plays.
+    struct CTextureAnime
+    {
+        uint32_t enabled[24]; // + 0x0: the slots' on flags (Enable sets 1, Disable 0; TexAnime skips a slot at 0; Initialize clears them)
+        uint32_t first[24]; // + 0x60: the slots' first entries (CTexAnimeData *: NewTexAnimeGroupData sets it when 0; TexAnime goes back to it after the last)
+        uint32_t last[24]; // + 0xC0: the slots' last entries (CTexAnimeData *: NewTexAnimeGroupData appends after it)
+        uint32_t current[24]; // + 0x120: the slots' entries playing (CTexAnimeData *: TexAnime plays it and moves on through next; Disable resets it to first)
+        uint32_t frames[24]; // + 0x180: the frames the slots' entries have been shown (TexAnime counts them unless texAnimeStopped; past the entry's duration it moves on and sets 0)
+        uint32_t animeData; // + 0x1E0: the CTexAnimeData pool (0x58-byte entries; half 0 is -1 when free); set by Initialize(data, n)
+        uint32_t animeDataCount; // + 0x1E4: the pool's entry count; set by Initialize
+    };
+    static_assert(sizeof(CTextureAnime) == 0x1E8);
+    static_assert(offsetof(CTextureAnime, frames) == 0x180);
+    static_assert(offsetof(CTextureAnime, current) == 0x120);
+    static_assert(offsetof(CTextureAnime, last) == 0xC0);
+    static_assert(offsetof(CTextureAnime, first) == 0x60);
+    static_assert(offsetof(CTextureAnime, enabled) == 0x0);
+    static_assert(offsetof(CTextureAnime, animeData) == 0x1E0);
+    static_assert(offsetof(CTextureAnime, animeDataCount) == 0x1E4);
+    // </view CTextureAnime>
     // <view CCharacter>
     // The characters and models (CCharacter, 4,528 bytes): the dungeon's main character and its hand, the menus' character model, the town's scene model, the title overlay's cast (23), logo, clouds and effect: a typed view.
     struct CCharacter
@@ -2306,7 +2364,8 @@ namespace dc::decomp
         uint32_t texName3; // + 0xD0: the fourth texture name (pointer; 0 none)
         uint32_t infoCopy; // + 0xD4: a copy of the character's info file (pointer, from the model's allocator; 0 none); its texture animations are read again from it
         uint32_t infoSize; // + 0xD8: the info file copy's size in bytes
-        uint8_t gap0DC[0x1F0];
+        CTextureAnime texAnime; // + 0xDC: its texture animation (InitializeTexAnime, TexAnimeOn / Off, ClearTexAnime work on it)
+        uint8_t gap2C4[0x8];
         uint32_t frameData; // + 0x2CC: the model's animation frame data (AnimeDataInit's, made at the first MOTION; each motion's +0x60)
         uint32_t shadowFrameData; // + 0x2D0: the shadow model's animation frame data (made at the first SHADOW_MOTION)
         uint8_t gap2D4[0x1C];
@@ -2403,6 +2462,7 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, texName3) == 0xD0);
     static_assert(offsetof(CCharacter, infoCopy) == 0xD4);
     static_assert(offsetof(CCharacter, infoSize) == 0xD8);
+    static_assert(offsetof(CCharacter, texAnime) == 0xDC);
     static_assert(offsetof(CCharacter, frameData) == 0x2CC);
     static_assert(offsetof(CCharacter, shadowFrameData) == 0x2D0);
     static_assert(offsetof(CCharacter, motionFrame) == 0x2F0);
@@ -10628,27 +10688,6 @@ namespace dc::decomp
     static_assert(offsetof(CTexture, preSwizzled) == 0x4C);
     // </view CTexture>
 
-    // <view CTextureAnime>
-    // A texture animation set: five 24-word tables, then the pool of CTexAnimeData entries it plays.
-    struct CTextureAnime
-    {
-        uint32_t enabled[24]; // + 0x0: the slots' on flags (Enable sets 1, Disable 0; TexAnime skips a slot at 0; Initialize clears them)
-        uint32_t first[24]; // + 0x60: the slots' first entries (CTexAnimeData *: NewTexAnimeGroupData sets it when 0; TexAnime goes back to it after the last)
-        uint32_t last[24]; // + 0xC0: the slots' last entries (CTexAnimeData *: NewTexAnimeGroupData appends after it)
-        uint32_t current[24]; // + 0x120: the slots' entries playing (CTexAnimeData *: TexAnime plays it and moves on through next; Disable resets it to first)
-        uint32_t frames[24]; // + 0x180: the frames the slots' entries have been shown (TexAnime counts them unless texAnimeStopped; past the entry's duration it moves on and sets 0)
-        uint32_t animeData; // + 0x1E0: the CTexAnimeData pool (0x58-byte entries; half 0 is -1 when free); set by Initialize(data, n)
-        uint32_t animeDataCount; // + 0x1E4: the pool's entry count; set by Initialize
-    };
-    static_assert(sizeof(CTextureAnime) == 0x1E8);
-    static_assert(offsetof(CTextureAnime, frames) == 0x180);
-    static_assert(offsetof(CTextureAnime, current) == 0x120);
-    static_assert(offsetof(CTextureAnime, last) == 0xC0);
-    static_assert(offsetof(CTextureAnime, first) == 0x60);
-    static_assert(offsetof(CTextureAnime, enabled) == 0x0);
-    static_assert(offsetof(CTextureAnime, animeData) == 0x1E0);
-    static_assert(offsetof(CTextureAnime, animeDataCount) == 0x1E4);
-    // </view CTextureAnime>
 
     // <view CTextureBlock>
     // A texture block (CTextureBlock, 0x3C bytes: 72 in the texture manager from + 0x18, the textures loaded and sent to the GS together: their GS area and their pixels' range in the buffer; src/texmanager.cpp): a typed view.
@@ -11395,13 +11434,16 @@ namespace dc::decomp
     // A collision polygon as the PickUpNearPoly routines gather them (0x50 bytes; GetFootPoly copies one whole as five quadwords).
     struct CollisionPoly
     {
-        uint8_t gap000[0x40];
+        FVector vertices[3]; // + 0x00: its three corners (IntersectionPoint_line_poly3's)
+        FVector normal; // + 0x30: its face's normal (sceVu0Normalize'd by MoveCheck; y its slope)
         uint32_t attr40; // + 0x40: the attribute halves at + 0x40 and + 0x42: GetFootPoly and GetEventPoly give each the first non-zero one among the polygons hit
         uint32_t attr44; // + 0x44: the attribute half at + 0x44 (merged the same way) and the half at + 0x46
         uint32_t word48; // + 0x48: copied with the attribute block; used by GetEventPoly, GetFootPoly
         uint32_t word4C; // + 0x4C: copied with the attribute block; used by GetEventPoly, GetFootPoly
     };
     static_assert(sizeof(CollisionPoly) == 0x50);
+    static_assert(offsetof(CollisionPoly, vertices) == 0x0);
+    static_assert(offsetof(CollisionPoly, normal) == 0x30);
     static_assert(offsetof(CollisionPoly, attr40) == 0x40);
     static_assert(offsetof(CollisionPoly, attr44) == 0x44);
     static_assert(offsetof(CollisionPoly, word48) == 0x48);
@@ -14448,17 +14490,28 @@ namespace dc::decomp
     // DngComStatus(int, int, int, int)'s stack frame (the main menu's character status): the HP and the weapon's WHP with their maxima (floats, a maximum under 1 taken as 32) drawn as gauges, two by two.
     struct DngComStatusFrame
     {
-        uint8_t gap000[0xC0];
+        uint8_t gap000[0xBC];
+        uint32_t barWidth; // + 0xBC: the gauge's filled width (its value over its maximum, times the width)
         uint32_t gaugeY; // + 0xC0: the gauge's texture row (0x50, then 0x10 further for the next)
         uint8_t gap0C4[0xC];
         uint32_t pairOffset; // + 0xD0: the gauge's offset in the pairs (gauge * 8)
-        uint8_t gap0D4[0x2C];
+        uint8_t gap0D4[0xC];
+        uint32_t gauge; // + 0xE0: the gauge's value (its address in gauges)
+        uint8_t gap0E4[0x1C];
         uint32_t gauges[4]; // + 0x100: the HP, its maximum, the WHP, its maximum (floats)
+        uint8_t gap110[0x20];
+        SpriteRgba colours[4]; // + 0x130: the gauge's four corner colours (GetGradationColorInfo2's 16 bytes)
+        uint8_t gap140[0x108];
+        uint32_t shown[2]; // + 0x248: the value and its maximum as shown (GetDispVolumeForFloat; DrawStatusNumberNowAndMax's int *)
     };
-    static_assert(sizeof(DngComStatusFrame) == 0x110);
+    static_assert(sizeof(DngComStatusFrame) == 0x250);
+    static_assert(offsetof(DngComStatusFrame, barWidth) == 0xBC);
     static_assert(offsetof(DngComStatusFrame, gaugeY) == 0xC0);
     static_assert(offsetof(DngComStatusFrame, pairOffset) == 0xD0);
+    static_assert(offsetof(DngComStatusFrame, gauge) == 0xE0);
     static_assert(offsetof(DngComStatusFrame, gauges) == 0x100);
+    static_assert(offsetof(DngComStatusFrame, colours) == 0x130);
+    static_assert(offsetof(DngComStatusFrame, shown) == 0x248);
     // </view DngComStatusFrame>
 
     // <view WeaponLevelUpDrawMesFrame>
@@ -15729,6 +15782,212 @@ namespace dc::decomp
     static_assert(offsetof(TitleInitProcIFrame, textures) == 0x30);
     static_assert(offsetof(TitleInitProcIFrame, packNames) == 0x220);
     // </view TitleInitProcIFrame>
+
+    // <view MoveCheckFrame>
+    // MoveCheck(float *, float *, float *, MoveCheckInfo *, CCPoly *, int, int)'s stack frame: whether the move is free, the wall polygon hit, the hit point (CheckHit's), the probe's two ends (the start raised, the end), the floor polygon under the end (GetFootPoly's copy, its normal normalised) and the probe point stepped along, and the width check's point (CheckWidth).
+    struct MoveCheckFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t free; // + 0xB0: 1 when the move hits no wall (CheckHit's answer below 0)
+        uint8_t gap0B4[0xC];
+        uint32_t wall; // + 0xC0: the wall polygon hit (its address: the CCPoly list + its number x 0x50)
+        uint8_t gap0C4[0x1C];
+        FVector hitPos; // + 0xE0: the hit point (CheckHit's and GetFootPoly's float *)
+        FVector from; // + 0xF0: the probe's start (the move's start raised 17, then 4)
+        FVector to; // + 0x100: the probe's end
+        CollisionPoly footPoly; // + 0x110: the floor polygon under the end (GetFootPoly's CCPoly *)
+        FVector probe; // + 0x160: the point probed for the floor (stepped along the move)
+        FVector widthPos; // + 0x170: the width check's point (CheckWidth's float *)
+    };
+    static_assert(sizeof(MoveCheckFrame) == 0x180);
+    static_assert(offsetof(MoveCheckFrame, free) == 0xB0);
+    static_assert(offsetof(MoveCheckFrame, wall) == 0xC0);
+    static_assert(offsetof(MoveCheckFrame, hitPos) == 0xE0);
+    static_assert(offsetof(MoveCheckFrame, from) == 0xF0);
+    static_assert(offsetof(MoveCheckFrame, to) == 0x100);
+    static_assert(offsetof(MoveCheckFrame, footPoly) == 0x110);
+    static_assert(offsetof(MoveCheckFrame, probe) == 0x160);
+    static_assert(offsetof(MoveCheckFrame, widthPos) == 0x170);
+    // </view MoveCheckFrame>
+
+    // <view GetEventPolyFrame>
+    // GetEventPoly(float *, float *, CCPoly *, int *, float *, CCPoly *, int, int)'s stack frame: the probe's two ends, CheckHits' lists (the polygons hit and the hit points, at most 32), and the attribute block merged from them (each half the first non-zero one among the polygons hit; copied to the CCPoly given's + 0x40).
+    struct GetEventPolyFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t hitPolys[32]; // + 0xA0: the polygons hit (CheckHits' int *)
+        FVector from; // + 0x120: the probe's start (the point given)
+        FVector to; // + 0x130: the probe's end (the start plus the vector given)
+        FVector hitPoints[32]; // + 0x140: the hit points (CheckHits' float (*)[4])
+        uint16_t attrs[8]; // + 0x340: the merged attribute block (halves; the answer is its first)
+    };
+    static_assert(sizeof(GetEventPolyFrame) == 0x350);
+    static_assert(offsetof(GetEventPolyFrame, hitPolys) == 0xA0);
+    static_assert(offsetof(GetEventPolyFrame, from) == 0x120);
+    static_assert(offsetof(GetEventPolyFrame, to) == 0x130);
+    static_assert(offsetof(GetEventPolyFrame, hitPoints) == 0x140);
+    static_assert(offsetof(GetEventPolyFrame, attrs) == 0x340);
+    // </view GetEventPolyFrame>
+
+    // <view GetFootPolyFrame>
+    // GetFootPoly(float *, float, CCPoly *, float *, CCPoly *, int, int)'s stack frame: the probe's two ends, CheckHits' lists (the polygons hit and the hit points, at most 32), and the attribute block merged from them (each half the first non-zero one among the polygons hit).
+    struct GetFootPolyFrame
+    {
+        uint8_t gap000[0x90];
+        uint32_t hitPolys[32]; // + 0x90: the polygons hit (CheckHits' int *)
+        FVector from; // + 0x110: the probe's start
+        FVector to; // + 0x120: the probe's end
+        FVector hitPoints[32]; // + 0x130: the hit points (CheckHits' float (*)[4])
+        uint8_t gap330[0x200];
+        uint16_t attrs[8]; // + 0x530: the merged attribute block (halves)
+    };
+    static_assert(sizeof(GetFootPolyFrame) == 0x540);
+    static_assert(offsetof(GetFootPolyFrame, hitPolys) == 0x90);
+    static_assert(offsetof(GetFootPolyFrame, from) == 0x110);
+    static_assert(offsetof(GetFootPolyFrame, to) == 0x120);
+    static_assert(offsetof(GetFootPolyFrame, hitPoints) == 0x130);
+    static_assert(offsetof(GetFootPolyFrame, attrs) == 0x530);
+    // </view GetFootPolyFrame>
+
+    // <view EdInitVilagerPositionFrame>
+    // EdInitVilagerPosition(CNPCharacter *, VILLAGER_INFO *, CEditGround *, float (*)[4])'s stack frame: how many villagers to place at random, rand's state kept (srand'd back at the end), the chosen villager's placed and walks flags (their addresses), its place and turn, its route's points, and the random spots found on its part (CEditGround::GetRandomPlanePos).
+    struct EdInitVilagerPositionFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t toPlace; // + 0xA0: the villagers to place at random (the count less its half)
+        uint8_t gap0A4[0x18];
+        uint32_t seed; // + 0xBC: rand's value on entry (srand'd back at the end)
+        uint32_t walksFlag; // + 0xC0: the chosen villager's walks flag (its VILLAGER_INFO's + 0x54: its address)
+        uint8_t gap0C4[0xC];
+        uint32_t placedFlag; // + 0xD0: the chosen villager's placed flag (its VILLAGER_INFO's + 0x40: its address)
+        uint8_t gap0D4[0xC];
+        FVector pos; // + 0xE0: the villager's place (GetPeoplePos's, copied)
+        FVector rot; // + 0xF0: the villager's turn
+        FVector peoplePos; // + 0x100: CEditGround::GetPeoplePos's float * (w: its angle at + 0xC)
+        FVector route[11]; // + 0x110: the villager's route's points
+        FVector spot; // + 0x1C0: the random spot found (GetRandomPlanePos's float *)
+        FVector partPos; // + 0x1D0: the part's place (GetRandomPlanePos's last float *)
+    };
+    static_assert(sizeof(EdInitVilagerPositionFrame) == 0x1E0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, toPlace) == 0xA0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, seed) == 0xBC);
+    static_assert(offsetof(EdInitVilagerPositionFrame, walksFlag) == 0xC0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, placedFlag) == 0xD0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, pos) == 0xE0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, rot) == 0xF0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, peoplePos) == 0x100);
+    static_assert(offsetof(EdInitVilagerPositionFrame, route) == 0x110);
+    static_assert(offsetof(EdInitVilagerPositionFrame, spot) == 0x1C0);
+    static_assert(offsetof(EdInitVilagerPositionFrame, partPos) == 0x1D0);
+    // </view EdInitVilagerPositionFrame>
+
+    // <view ClsMesStepFrame>
+    // ClsMes::Step()'s stack frame: the tail's base point and its two corners turned about it by the tail's angle (RollPos: float x, y pairs).
+    struct ClsMesStepFrame
+    {
+        uint8_t gap000[0x48];
+        uint32_t tailBase[2]; // + 0x48: the tail's base (floats; RollPos's centre)
+        uint32_t corner[2]; // + 0x50: the first corner before the turn (floats)
+        uint32_t cornerTurned[2]; // + 0x58: it turned (RollPos's float *)
+        uint32_t corner2[2]; // + 0x60: the second corner before the turn
+        uint32_t corner2Turned[2]; // + 0x68: it turned
+    };
+    static_assert(sizeof(ClsMesStepFrame) == 0x70);
+    static_assert(offsetof(ClsMesStepFrame, tailBase) == 0x48);
+    static_assert(offsetof(ClsMesStepFrame, corner) == 0x50);
+    static_assert(offsetof(ClsMesStepFrame, cornerTurned) == 0x58);
+    static_assert(offsetof(ClsMesStepFrame, corner2) == 0x60);
+    static_assert(offsetof(ClsMesStepFrame, corner2Turned) == 0x68);
+    // </view ClsMesStepFrame>
+
+    // <view FishExchangeItemDrawFrame>
+    // FishExchangeItemDraw(int, int, int)'s stack frame: the help window's place and sizes (GetMainMenuRightHelpWinLangOffset's float &s, in its argument order: x, y, then the two MenuHelpWinDraw takes) and its message's offset (GetMainMenuRightHelpMsgLangOffset's int &s).
+    struct FishExchangeItemDrawFrame
+    {
+        uint8_t gap000[0x158];
+        uint32_t helpX; // + 0x158: the help window's x (float bits; the first float &)
+        uint32_t helpY; // + 0x15C: its y (float bits; the second)
+        uint32_t helpH; // + 0x160: the help window's height (float bits; the fourth float &, MenuHelpWinDraw's second float)
+        uint32_t helpW; // + 0x164: the help window's width (float bits; the third float &, MenuHelpWinDraw's first float)
+        uint32_t msgX; // + 0x168: the help message's x offset (the first int &)
+        uint32_t msgY; // + 0x16C: its y offset (the second int &)
+    };
+    static_assert(sizeof(FishExchangeItemDrawFrame) == 0x170);
+    static_assert(offsetof(FishExchangeItemDrawFrame, helpX) == 0x158);
+    static_assert(offsetof(FishExchangeItemDrawFrame, helpY) == 0x15C);
+    static_assert(offsetof(FishExchangeItemDrawFrame, helpH) == 0x160);
+    static_assert(offsetof(FishExchangeItemDrawFrame, helpW) == 0x164);
+    static_assert(offsetof(FishExchangeItemDrawFrame, msgX) == 0x168);
+    static_assert(offsetof(FishExchangeItemDrawFrame, msgY) == 0x16C);
+    // </view FishExchangeItemDrawFrame>
+
+    // <view DeleteMapPartsFrame>
+    // CEditArea::DeleteMapParts(int, CMapParts *, float, float, float)'s stack frame: the part's size in cells (CMapParts::GetWidth, GetHeight), its cell (CEditArea::GetPos's int *), and its place (its height from CEditArea::GetAlt).
+    struct DeleteMapPartsFrame
+    {
+        uint8_t gap000[0xA8];
+        uint32_t partWidth; // + 0xA8: the part's width in cells (CMapParts::GetWidth)
+        uint32_t partHeight; // + 0xAC: its height in cells (CMapParts::GetHeight)
+        IntVector cell; // + 0xB0: the part's cell (CEditArea::GetPos's int *)
+        uint8_t gap0BC[0x4];
+        FVector pos; // + 0xC0: the part's place (CMapParts::GetPosition; y its height, CEditArea::GetAlt)
+    };
+    static_assert(sizeof(DeleteMapPartsFrame) == 0xD0);
+    static_assert(offsetof(DeleteMapPartsFrame, partWidth) == 0xA8);
+    static_assert(offsetof(DeleteMapPartsFrame, partHeight) == 0xAC);
+    static_assert(offsetof(DeleteMapPartsFrame, cell) == 0xB0);
+    static_assert(offsetof(DeleteMapPartsFrame, pos) == 0xC0);
+    // </view DeleteMapPartsFrame>
+
+    // <view LensFlareFrame>
+    // LensFlare(CTexture *, float *, unsigned char, unsigned char, unsigned char)'s stack frame: the flash's colour (the three bytes given), the light's screen point (MGRotTransPers2D's), the eight ghosts' places along the line through the screen's centre and their sizes (two 32-byte tables copied from the data), the ghost's sprite and texture rects, and the whole-screen flash box (MGFillBox).
+    struct LensFlareFrame
+    {
+        uint8_t gap000[0xBD];
+        uint8_t blue; // + 0xBD: the flash's blue (the fifth argument)
+        uint8_t green; // + 0xBE: its green (the fourth)
+        uint8_t red; // + 0xBF: its red (the third)
+        IntVector screen; // + 0xC0: the light's screen point (MGRotTransPers2D's int *)
+        uint8_t gap0CC[0x4];
+        uint32_t ghostPlaces[8]; // + 0xD0: the ghosts' places along the line (floats: 0 at the light, 1 at the centre)
+        uint32_t ghostSizes[8]; // + 0xF0: the ghosts' sizes (floats, times 64 pixels)
+        IntRect sprite; // + 0x110: the ghost's sprite (set2DSprite's)
+        IntRect tex; // + 0x120: its texture rect (64 x 64)
+        IntRect flash; // + 0x130: the flash's box (the whole screen, MGFillBox's)
+    };
+    static_assert(sizeof(LensFlareFrame) == 0x140);
+    static_assert(offsetof(LensFlareFrame, blue) == 0xBD);
+    static_assert(offsetof(LensFlareFrame, green) == 0xBE);
+    static_assert(offsetof(LensFlareFrame, red) == 0xBF);
+    static_assert(offsetof(LensFlareFrame, screen) == 0xC0);
+    static_assert(offsetof(LensFlareFrame, ghostPlaces) == 0xD0);
+    static_assert(offsetof(LensFlareFrame, ghostSizes) == 0xF0);
+    static_assert(offsetof(LensFlareFrame, sprite) == 0x110);
+    static_assert(offsetof(LensFlareFrame, tex) == 0x120);
+    static_assert(offsetof(LensFlareFrame, flash) == 0x130);
+    // </view LensFlareFrame>
+
+    // <view GetNearWorldPosFrame>
+    // GetNearWorldPos(int, int *)'s stack frame: the 16 world map places weighed against the pad's direction (MAP_JUMP_COMPARE records), sorted by score; the nearest usable one on the pad's side is the answer.
+    struct GetNearWorldPosFrame
+    {
+        uint8_t gap000[0x90];
+        MapJumpCompare places[16]; // + 0x90: the places weighed (one per world map place)
+    };
+    static_assert(sizeof(GetNearWorldPosFrame) == 0x1D0);
+    static_assert(offsetof(GetNearWorldPosFrame, places) == 0x90);
+    // </view GetNearWorldPosFrame>
+
+    // <view GetTownOrDngPosFrame>
+    // GetTownOrDngPos()'s stack frame: a world map place's marker point on the screen (Get3DPosTo2DPos's int *), kept in the place as its x less 4 and y less 42.
+    struct GetTownOrDngPosFrame
+    {
+        uint8_t gap000[0x58];
+        uint32_t screen[2]; // + 0x58: the marker's screen x and y (Get3DPosTo2DPos's int *)
+    };
+    static_assert(sizeof(GetTownOrDngPosFrame) == 0x60);
+    static_assert(offsetof(GetTownOrDngPosFrame, screen) == 0x58);
+    // </view GetTownOrDngPosFrame>
 
     // </views>
 }

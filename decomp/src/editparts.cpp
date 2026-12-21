@@ -2842,12 +2842,12 @@ namespace dc::game
             if (call.callGuest(8, 0x19aa20, 0x16e28c)) // CMapParts::GetWidth
                 return;
         L16e28c:
-            word(call, call.sp() + 0xa8) = r[2].uw[0];
+            DC_MEMBER(DeleteMapPartsFrame, partWidth, call.ram, call.sp() + 0xa8) = r[2].uw[0];
             r[4] = r[23];
             if (call.callGuest(8, 0x19aa80, 0x16e29c)) // CMapParts::GetHeight
                 return;
         L16e29c:
-            word(call, call.sp() + 0xac) = r[2].uw[0];
+            DC_MEMBER(DeleteMapPartsFrame, partHeight, call.ram, call.sp() + 0xac) = r[2].uw[0];
             r[16] = {};
             goto L16e420;
             for (;;)
@@ -2858,9 +2858,9 @@ namespace dc::game
                 for (;;)
                 {
                 L16e2b8:
-                    r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xb0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xa8)) >> 1));
+                    r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xb0) - static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(DeleteMapPartsFrame, partWidth, call.ram, call.sp() + 0xa8)) >> 1));
                     r[18].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xac)) >> 1));
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(DeleteMapPartsFrame, partHeight, call.ram, call.sp() + 0xac)) >> 1));
                     r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xb8) - r[3].uw[0]);
                     r[19].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                     r[4] = r[23];
@@ -2905,7 +2905,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x16dd60, 0x16e384)) // CEditArea::GetAlt
                                 return;
                         L16e384:
-                            word(call, call.sp() + 0xc4) = f[0];
+                            DC_MEMBER(DeleteMapPartsFrame, pos.y, call.ram, call.sp() + 0xc4) = f[0];
                             r[4] = r[20];
                             r[5].ud[0] = sx(call.sp() + 0xc0);
                             r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[20].uw[0]) + 0x14));
@@ -2945,7 +2945,7 @@ namespace dc::game
                 L16e408:
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L16e40c:
-                    r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, call.sp() + 0xac))) ? 1 : 0;
+                    r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_MEMBER(DeleteMapPartsFrame, partHeight, call.ram, call.sp() + 0xac))) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                         break;
                     if (call.checkpoint(32, 0x16e2b8))
@@ -2953,7 +2953,7 @@ namespace dc::game
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L16e420:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0xa8))) ? 1 : 0;
+                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DeleteMapPartsFrame, partWidth, call.ram, call.sp() + 0xa8))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x16e2ac))
@@ -5414,15 +5414,15 @@ namespace dc::game
             L1a2154:
                 DC_MEMBER(FVector, y, call.ram, call.sp() + 0x164) = 0;
                 f[1] = DC_MEMBER(EditAreaClipFrame, box[0].x, call.ram, call.sp() + 0x90);
-                word(call, call.sp() + 0x130) = f[1];
-                word(call, call.sp() + 0x134) = 0;
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130) = f[1];
+                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x134) = 0;
                 f[3] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xa8);
-                word(call, call.sp() + 0x138) = f[3];
+                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138) = f[3];
                 f[0] = DC_MEMBER(FVector, x, call.ram, r[19].uw[0]);
-                word(call, call.sp() + 0x140) = f[0];
-                word(call, call.sp() + 0x144) = 0;
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140) = f[0];
+                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x144) = 0;
                 f[4] = DC_MEMBER(EditAreaClipFrame, box[0].z, call.ram, r[21].uw[0]);
-                word(call, call.sp() + 0x148) = f[4];
+                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x148) = f[4];
                 r[3] = {};
                 r[6] = {};
                 f[2] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0);
@@ -5694,8 +5694,8 @@ namespace dc::game
             {
                 goto L1a2694;
             }
-            f[1] = word(call, call.sp() + 0xf0);
-            f[0] = word(call, call.sp() + 0xf8);
+            f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
+            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
                 call.leaveCondition(c);

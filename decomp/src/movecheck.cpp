@@ -107,8 +107,8 @@ namespace dc::game
     L14a808:
         r[3].ud[0] = sd(r[2].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
         r[3].ud[0] = r[3].ud[0] ^ 0x1;
-        word(call, call.sp() + 0xb0) = r[3].uw[0];
-        r[3].ud[0] = sx(word(call, call.sp() + 0xb0));
+        DC_MEMBER(MoveCheckFrame, free, call.ram, call.sp() + 0xb0) = r[3].uw[0];
+        r[3].ud[0] = sx(DC_MEMBER(MoveCheckFrame, free, call.ram, call.sp() + 0xb0));
         if (r[3].ud[0] == 0)
         {
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100);
@@ -124,14 +124,14 @@ namespace dc::game
         else
         {
             r[3].ud[0] = sx(r[2].uw[0] << 2);
-            word(call, call.sp() + 0xc0) = r[23].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+            DC_MEMBER(MoveCheckFrame, wall, call.ram, call.sp() + 0xc0) = r[23].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4);
+            r[2].ud[0] = sx(DC_MEMBER(MoveCheckFrame, wall, call.ram, call.sp() + 0xc0));
             r[4].ud[0] = sx(r[2].uw[0] + 0x30);
             r[5] = r[4];
             if (call.callGuest(8, 0x121648, 0x14a890)) // sceVu0Normalize
                 return;
         L14a890:
-            f[1] = word(call, word(call, call.sp() + 0xc0) + 0x34);
+            f[1] = DC_FIELD(CollisionPoly, normal.y, call.ram, DC_MEMBER(MoveCheckFrame, wall, call.ram, call.sp() + 0xc0));
             r[2].ud[0] = 0x3f000000;
             f[0] = r[2].uw[0];
             {
@@ -253,7 +253,7 @@ namespace dc::game
                     goto L14aa98;
             }
             DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = r[3].uw[0];
-            f[1] = word(call, call.sp() + 0x144);
+            f[1] = DC_MEMBER(MoveCheckFrame, footPoly.normal.y, call.ram, call.sp() + 0x144);
             r[2].ud[0] = 0x3f000000;
             f[0] = r[2].uw[0];
             {
@@ -309,9 +309,9 @@ namespace dc::game
         lq(call.ram, r[19].uw[0], &r[2]);
         r[6].ud[0] = sx(call.sp() + 0x170);
         sq(call.ram, r[6].uw[0], &r[2]);
-        f[1] = word(call, call.sp() + 0x174);
+        f[1] = DC_MEMBER(MoveCheckFrame, widthPos.y, call.ram, call.sp() + 0x174);
         f[0] = bozo::fadd(call.ctx, f[1], 0x40800000u);
-        word(call, call.sp() + 0x174) = f[0];
+        DC_MEMBER(MoveCheckFrame, widthPos.y, call.ram, call.sp() + 0x174) = f[0];
         r[2].ud[0] = 0x40a00000;
         f[12] = r[2].uw[0];
         r[4] = r[23];
@@ -327,7 +327,7 @@ namespace dc::game
             f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
             DC_FIELD(FVector, z, call.ram, r[19].uw[0]) = f[0];
         }
-        r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+        r[2].ud[0] = sx(DC_MEMBER(MoveCheckFrame, free, call.ram, call.sp() + 0xb0));
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x180, saves);
     }
@@ -1097,18 +1097,18 @@ namespace dc::game
             return;
     L14ac48:
         r[16] = r[2];
-        half(call, call.sp() + 0x530) = static_cast<uint16_t>(0);
+        DC_MEMBER(GetFootPolyFrame, attrs[0], call.ram, call.sp() + 0x530) = static_cast<uint16_t>(0);
         r[17].ud[0] = sx(call.sp() + 0x532);
-        half(call, r[17].uw[0]) = static_cast<uint16_t>(0);
+        DC_MEMBER(GetFootPolyFrame, attrs[1], call.ram, r[17].uw[0]) = static_cast<uint16_t>(0);
         r[18].ud[0] = sx(call.sp() + 0x534);
-        half(call, r[18].uw[0]) = static_cast<uint16_t>(0);
+        DC_MEMBER(GetFootPolyFrame, attrs[2], call.ram, r[18].uw[0]) = static_cast<uint16_t>(0);
         r[2].ud[0] = sx(call.sp() + 0x530);
         r[3].ud[0] = sx(call.sp() + 0x540);
         lq(call.ram, r[2].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         if (sd(r[16].ud[0]) > 0)
         {
-            r[3].ud[0] = sx(word(call, call.sp() + 0x90));
+            r[3].ud[0] = sx(DC_MEMBER(GetFootPolyFrame, hitPolys[0], call.ram, call.sp() + 0x90));
             r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
             r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
             r[3].ud[0] = 5;
@@ -1137,25 +1137,25 @@ namespace dc::game
         for (;;)
         {
         L14accc:
-            r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x90));
+            r[3].ud[0] = sx(DC_ELEMENT(GetFootPolyFrame, hitPolys, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0x90));
             r[3].ud[0] = sx((r[19].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4)) + 0x40);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x530)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetFootPolyFrame, attrs[0], call.ram, call.sp() + 0x530)));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr40, call.ram, r[3].uw[0]))));
-                half(call, call.sp() + 0x530) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(GetFootPolyFrame, attrs[0], call.ram, call.sp() + 0x530) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetFootPolyFrame, attrs[1], call.ram, r[17].uw[0])));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x2)));
-                half(call, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(GetFootPolyFrame, attrs[1], call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetFootPolyFrame, attrs[2], call.ram, r[18].uw[0])));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr44, call.ram, r[3].uw[0] + 0x4))));
-                half(call, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(GetFootPolyFrame, attrs[2], call.ram, r[18].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L14ad2c:
@@ -1232,16 +1232,16 @@ namespace dc::game
             return;
     L14ae28:
         r[16] = r[2];
-        half(call, call.sp() + 0x340) = static_cast<uint16_t>(0);
+        DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340) = static_cast<uint16_t>(0);
         r[21].ud[0] = sx(call.sp() + 0x342);
-        half(call, r[21].uw[0]) = static_cast<uint16_t>(0);
+        DC_MEMBER(GetEventPolyFrame, attrs[1], call.ram, r[21].uw[0]) = static_cast<uint16_t>(0);
         r[22].ud[0] = sx(call.sp() + 0x344);
-        half(call, r[22].uw[0]) = static_cast<uint16_t>(0);
+        DC_MEMBER(GetEventPolyFrame, attrs[2], call.ram, r[22].uw[0]) = static_cast<uint16_t>(0);
         r[2].ud[0] = sx(0xffffffff);
         word(call, r[19].uw[0]) = r[2].uw[0];
         if (sd(r[16].ud[0]) > 0)
         {
-            r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
+            r[3].ud[0] = sx(DC_MEMBER(GetEventPolyFrame, hitPolys[0], call.ram, call.sp() + 0xa0));
             r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
             r[5].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
             r[3].ud[0] = 5;
@@ -1259,7 +1259,7 @@ namespace dc::game
                 if (call.checkpoint(32, 0x14ae6c))
                     return;
             }
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
+            r[2].ud[0] = sx(DC_MEMBER(GetEventPolyFrame, hitPolys[0], call.ram, call.sp() + 0xa0));
             word(call, r[19].uw[0]) = r[2].uw[0];
             r[4] = r[18];
             r[5].ud[0] = sx(call.sp() + 0x140);
@@ -1272,25 +1272,25 @@ namespace dc::game
         for (;;)
         {
         L14aeac:
-            r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + call.sp()) + 0xa0));
+            r[3].ud[0] = sx(DC_ELEMENT(GetEventPolyFrame, hitPolys, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0xa0));
             r[3].ud[0] = sx((r[17].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4)) + 0x40);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x340)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340)));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr40, call.ram, r[3].uw[0]))));
-                half(call, call.sp() + 0x340) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[21].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[1], call.ram, r[21].uw[0])));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0x2)));
-                half(call, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(GetEventPolyFrame, attrs[1], call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0])));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[2], call.ram, r[22].uw[0])));
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(CollisionPoly, attr44, call.ram, r[3].uw[0] + 0x4))));
-                half(call, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_MEMBER(GetEventPolyFrame, attrs[2], call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L14af0c:
@@ -1309,7 +1309,7 @@ namespace dc::game
         DC_FIELD(CollisionPoly, attr44, call.ram, r[20].uw[0]) = f[2];
         DC_FIELD(CollisionPoly, word48, call.ram, r[20].uw[0]) = f[1];
         DC_FIELD(CollisionPoly, word4C, call.ram, r[20].uw[0]) = f[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x340)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(GetEventPolyFrame, attrs[0], call.ram, call.sp() + 0x340)));
         call.close(0x350, saves);
     }
     DC_RESUMES(0x14ad90, 0x14ade8, 0x14adfc, 0x14ae28, 0x14ae6c, 0x14aea0, 0x14aeac);

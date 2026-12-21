@@ -2985,8 +2985,8 @@ namespace dc::game
             r[3].ud[0] = sx(DC_FIELD(ClsMes, tailOn, call.ram, r[16].uw[0]));
             if (r[3].ud[0] != 0)
             {
-                word(call, call.sp() + 0x48) = bozo::ps2f::fromInt(DC_FIELD(ClsMes, tailBaseX, call.ram, r[16].uw[0]));
-                word(call, call.sp() + 0x4c) = bozo::ps2f::fromInt(DC_FIELD(ClsMes, tailBaseY, call.ram, r[16].uw[0]));
+                DC_MEMBER(ClsMesStepFrame, tailBase[0], call.ram, call.sp() + 0x48) = bozo::ps2f::fromInt(DC_FIELD(ClsMes, tailBaseX, call.ram, r[16].uw[0]));
+                DC_MEMBER(ClsMesStepFrame, tailBase[1], call.ram, call.sp() + 0x4c) = bozo::ps2f::fromInt(DC_FIELD(ClsMes, tailBaseY, call.ram, r[16].uw[0]));
                 r[3].ud[0] = sx(DC_FIELD(ClsMes, tailTargetX, call.ram, r[16].uw[0]));
                 r[2].ud[0] = sx(r[3].uw[0] - DC_FIELD(ClsMes, tailBaseX, call.ram, r[16].uw[0]));
                 f[0] = r[2].uw[0];
@@ -3014,9 +3014,9 @@ namespace dc::game
                 f[20] = f[0];
                 r[3].ud[0] = sx(DC_FIELD(ClsMes, tailBaseX, call.ram, r[16].uw[0]));
                 r[2].ud[0] = sx(r[3].uw[0] - DC_FIELD(ClsMes, tailHalfWidth, call.ram, r[16].uw[0]));
-                word(call, call.sp() + 0x50) = bozo::ps2f::fromInt(r[2].uw[0]);
+                DC_MEMBER(ClsMesStepFrame, corner[0], call.ram, call.sp() + 0x50) = bozo::ps2f::fromInt(r[2].uw[0]);
                 f[0] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, tailBaseY, call.ram, r[16].uw[0]));
-                word(call, call.sp() + 0x54) = f[0];
+                DC_MEMBER(ClsMesStepFrame, corner[1], call.ram, call.sp() + 0x54) = f[0];
                 r[4].ud[0] = sx(call.sp() + 0x48);
                 r[5].ud[0] = sx(call.sp() + 0x50);
                 f[12] = f[20];
@@ -3024,21 +3024,21 @@ namespace dc::game
                 if (call.callGuest(8, 0x14c690, 0x14df3c)) // RollPos
                     return;
             L14df3c:
-                f[12] = word(call, call.sp() + 0x58);
+                f[12] = DC_MEMBER(ClsMesStepFrame, cornerTurned[0], call.ram, call.sp() + 0x58);
                 if (call.callGuest(8, 0x1110b0, 0x14df48)) // fptosi
                     return;
             L14df48:
                 DC_FIELD(ClsMes, tailCorner0X, call.ram, r[16].uw[0]) = r[2].uw[0];
-                f[12] = word(call, call.sp() + 0x5c);
+                f[12] = DC_MEMBER(ClsMesStepFrame, cornerTurned[1], call.ram, call.sp() + 0x5c);
                 if (call.callGuest(8, 0x1110b0, 0x14df58)) // fptosi
                     return;
             L14df58:
                 DC_FIELD(ClsMes, tailCorner0Y, call.ram, r[16].uw[0]) = r[2].uw[0];
                 r[3].ud[0] = sx(DC_FIELD(ClsMes, tailBaseX, call.ram, r[16].uw[0]));
                 r[2].ud[0] = sx(r[3].uw[0] + DC_FIELD(ClsMes, tailHalfWidth, call.ram, r[16].uw[0]));
-                word(call, call.sp() + 0x60) = bozo::ps2f::fromInt(r[2].uw[0]);
+                DC_MEMBER(ClsMesStepFrame, corner2[0], call.ram, call.sp() + 0x60) = bozo::ps2f::fromInt(r[2].uw[0]);
                 f[0] = bozo::ps2f::fromInt(DC_FIELD(ClsMes, tailBaseY, call.ram, r[16].uw[0]));
-                word(call, call.sp() + 0x64) = f[0];
+                DC_MEMBER(ClsMesStepFrame, corner2[1], call.ram, call.sp() + 0x64) = f[0];
                 r[4].ud[0] = sx(call.sp() + 0x48);
                 r[5].ud[0] = sx(call.sp() + 0x60);
                 f[12] = f[20];

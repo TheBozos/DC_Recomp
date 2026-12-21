@@ -1629,9 +1629,9 @@ namespace dc::game
         call.open(0x140, saves);
         DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[22] = r[4];
-        byte(call, call.sp() + 0xbf) = static_cast<uint8_t>(r[6].uw[0]);
-        byte(call, call.sp() + 0xbe) = static_cast<uint8_t>(r[7].uw[0]);
-        byte(call, call.sp() + 0xbd) = static_cast<uint8_t>(r[8].uw[0]);
+        DC_MEMBER(LensFlareFrame, red, call.ram, call.sp() + 0xbf) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(LensFlareFrame, green, call.ram, call.sp() + 0xbe) = static_cast<uint8_t>(r[7].uw[0]);
+        DC_MEMBER(LensFlareFrame, blue, call.ram, call.sp() + 0xbd) = static_cast<uint8_t>(r[8].uw[0]);
         if (r[22].ud[0] != 0)
         {
             r[4].ud[0] = sx(call.sp() + 0xc0);
@@ -1640,8 +1640,8 @@ namespace dc::game
                 return;
         L158f08:
             r[30] = r[2];
-            r[16].ud[0] = sx(word(call, call.sp() + 0xc0));
-            r[17].ud[0] = sx(word(call, call.sp() + 0xc4));
+            r[16].ud[0] = sx(DC_MEMBER(LensFlareFrame, screen.x, call.ram, call.sp() + 0xc0));
+            r[17].ud[0] = sx(DC_MEMBER(LensFlareFrame, screen.y, call.ram, call.sp() + 0xc4));
             r[3].ud[0] = 0x260000;
             r[3].ud[0] = 0x25df70;
             r[7].ud[0] = sx(call.sp() + 0xd0);
@@ -1662,10 +1662,10 @@ namespace dc::game
             {
             L158f58:
                 r[3].ud[0] = sx((r[21].uw[0] << 2) + call.sp());
-                f[20] = word(call, r[3].uw[0] + 0xd0);
+                f[20] = DC_MEMBER(LensFlareFrame, ghostPlaces[0], call.ram, r[3].uw[0] + 0xd0);
                 r[2].ud[0] = 0x42800000;
                 f[1] = r[2].uw[0];
-                f[0] = word(call, r[3].uw[0] + 0xf0);
+                f[0] = DC_MEMBER(LensFlareFrame, ghostSizes[0], call.ram, r[3].uw[0] + 0xf0);
                 f[12] = bozo::fmul(call.ctx, f[1], f[0]);
                 if (call.callGuest(8, 0x1110b0, 0x158f7c)) // fptosi
                     return;
@@ -1792,9 +1792,9 @@ namespace dc::game
                             L159140:
                                 r[8].ud[0] = r[2].ud[0] & 0xff;
                                 r[4].ud[0] = sx(call.sp() + 0x130);
-                                r[5].ud[0] = byte(call, call.sp() + 0xbf);
-                                r[6].ud[0] = byte(call, call.sp() + 0xbe);
-                                r[7].ud[0] = byte(call, call.sp() + 0xbd);
+                                r[5].ud[0] = DC_MEMBER(LensFlareFrame, red, call.ram, call.sp() + 0xbf);
+                                r[6].ud[0] = DC_MEMBER(LensFlareFrame, green, call.ram, call.sp() + 0xbe);
+                                r[7].ud[0] = DC_MEMBER(LensFlareFrame, blue, call.ram, call.sp() + 0xbd);
                                 if (call.callGuest(8, 0x12fa70, 0x15915c)) // MGFillBox
                                     return;
                             }

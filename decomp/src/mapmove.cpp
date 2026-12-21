@@ -1704,8 +1704,8 @@ namespace dc::game
         r[2].ud[0] = sx(w.worldMapEntry);
         if (r[2].ud[0] != 0)
         {
-            r[20].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
-            r[16].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+            r[20].ud[0] = sx(DC_FIELD(WorldMapPlace, x, call.ram, r[2].uw[0]));
+            r[16].ud[0] = sx(DC_FIELD(WorldMapPlace, y, call.ram, r[2].uw[0]));
         }
         else
         {
@@ -2702,7 +2702,7 @@ namespace dc::game
             r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
             if (r[5].ud[0] != 0)
             {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + 0x6)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WorldMapPlace, open, call.ram, r[5].uw[0])));
                 if (sd(r[3].ud[0]) > 0)
                 {
                     r[1].ud[0] = 0x1d90000;
@@ -2835,12 +2835,12 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = sx(0xffffffff);
-                    half(call, r[17].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(WorldMapPlace, open, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 else
                 {
                     r[2].ud[0] = 1;
-                    half(call, r[17].uw[0] + 0x6) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_FIELD(WorldMapPlace, open, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 r[1].ud[0] = 0x1d90000;
                 r[4].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
@@ -2863,9 +2863,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x22c020, 0x208450)) // Get3DPosTo2DPos
                     return;
             L208450:
-                word(call, r[17].uw[0] + 0x8) = word(call, call.sp() + 0x58) - 0x4;
-                r[3].ud[0] = sx(word(call, call.sp() + 0x5c) - 0x2a);
-                word(call, r[17].uw[0] + 0xc) = r[3].uw[0];
+                DC_FIELD(WorldMapPlace, x, call.ram, r[17].uw[0]) = DC_MEMBER(GetTownOrDngPosFrame, screen[0], call.ram, call.sp() + 0x58) - 0x4;
+                r[3].ud[0] = sx(DC_MEMBER(GetTownOrDngPosFrame, screen[1], call.ram, call.sp() + 0x5c) - 0x2a);
+                DC_FIELD(WorldMapPlace, y, call.ram, r[17].uw[0]) = r[3].uw[0];
             }
         L208468:
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -3162,11 +3162,11 @@ namespace dc::game
             {
             L20a5e0:
                 r[22].ud[0] = sx(((((r[21].uw[0] << 2) + r[21].uw[0]) << 2) + call.sp()) + 0x90);
-                byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[21].uw[0]);
+                DC_FIELD(MapJumpCompare, place, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[21].uw[0]);
                 r[3].ud[0] = sx(r[21].uw[0] << 4);
                 r[2].ud[0] = 0x290000;
                 r[4].ud[0] = sx(0x2935c0u + r[3].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x6)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WorldMapPlace, open, call.ram, r[4].uw[0])));
                 if (sd(r[2].ud[0]) <= 0)
                     goto L20a624;
                 r[1].ud[0] = 0x1da0000;
@@ -3174,23 +3174,23 @@ namespace dc::game
                 if (r[21].ud[0] == r[2].ud[0])
                 {
                 L20a624:
-                    byte(call, r[22].uw[0] + 0x1) = static_cast<uint8_t>(0);
+                    DC_FIELD(MapJumpCompare, usable, call.ram, r[22].uw[0]) = static_cast<uint8_t>(0);
                 }
                 else
                 {
                     r[2].ud[0] = 1;
-                    byte(call, r[22].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
+                    DC_FIELD(MapJumpCompare, usable, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
                 }
-                word(call, r[22].uw[0] + 0x8) = word(call, r[4].uw[0] + 0x8) - word(call, r[20].uw[0] + 0x8);
-                r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xc));
-                word(call, r[22].uw[0] + 0xc) = r[3].uw[0] - word(call, r[20].uw[0] + 0xc);
-                r[2].ud[0] = sx(word(call, r[22].uw[0] + 0x8));
+                DC_FIELD(MapJumpCompare, dx, call.ram, r[22].uw[0]) = DC_FIELD(WorldMapPlace, x, call.ram, r[4].uw[0]) - DC_FIELD(WorldMapPlace, x, call.ram, r[20].uw[0]);
+                r[3].ud[0] = sx(DC_FIELD(WorldMapPlace, y, call.ram, r[4].uw[0]));
+                DC_FIELD(MapJumpCompare, dy, call.ram, r[22].uw[0]) = r[3].uw[0] - DC_FIELD(WorldMapPlace, y, call.ram, r[20].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(MapJumpCompare, dx, call.ram, r[22].uw[0]));
                 r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(word(call, r[22].uw[0] + 0xc));
+                r[2].ud[0] = sx(DC_FIELD(MapJumpCompare, dy, call.ram, r[22].uw[0]));
                 r[2].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[2].uw[0], r[2].uw[0]);
                 r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                word(call, r[22].uw[0] + 0x10) = r[2].uw[0];
-                r[4].ud[0] = sx(word(call, r[22].uw[0] + 0x10));
+                DC_FIELD(MapJumpCompare, distance2, call.ram, r[22].uw[0]) = r[2].uw[0];
+                r[4].ud[0] = sx(DC_FIELD(MapJumpCompare, distance2, call.ram, r[22].uw[0]));
                 if (call.callGuest(8, 0x1103f0, 0x20a67c)) // litodp
                     return;
             L20a67c:
@@ -3202,8 +3202,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x110648, 0x20a694)) // dptofp
                     return;
             L20a694:
-                f[2] = bozo::ps2f::fromInt(word(call, r[22].uw[0] + 0x8));
-                f[3] = bozo::ps2f::fromInt(word(call, r[22].uw[0] + 0xc));
+                f[2] = bozo::ps2f::fromInt(DC_FIELD(MapJumpCompare, dx, call.ram, r[22].uw[0]));
+                f[3] = bozo::ps2f::fromInt(DC_FIELD(MapJumpCompare, dy, call.ram, r[22].uw[0]));
                 f[1] = 0;
                 {
                     const bool c = bozo::ps2f::eq(f[1], f[0]);
@@ -3216,7 +3216,7 @@ namespace dc::game
             L20a6c4:
                 call.ctx->facc = bozo::fmul(call.ctx, f[2], f[20]);
                 f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[3], f[21]);
-                word(call, r[22].uw[0] + 0x4) = f[0];
+                DC_FIELD(MapJumpCompare, score, call.ram, r[22].uw[0]) = f[0];
                 r[21].ud[0] = sx(r[21].uw[0] + 0x1);
             L20a6d4:
                 r[2].ud[0] = sd(r[21].ud[0]) < 16 ? 1 : 0;
@@ -3240,8 +3240,8 @@ namespace dc::game
                 L20a710:
                     r[2].ud[0] = sx((((r[6].uw[0] << 2) + r[6].uw[0]) << 2) + call.sp());
                     r[5].ud[0] = sx(r[2].uw[0] + 0x90);
-                    f[1] = word(call, r[4].uw[0] + 0x4);
-                    f[0] = word(call, r[5].uw[0] + 0x4);
+                    f[1] = DC_FIELD(MapJumpCompare, score, call.ram, r[4].uw[0]);
+                    f[0] = DC_FIELD(MapJumpCompare, score, call.ram, r[5].uw[0]);
                     {
                         const bool c = bozo::ps2f::lt(f[1], f[0]);
                         call.leaveCondition(c);
@@ -3283,38 +3283,38 @@ namespace dc::game
             {
             L20a790:
                 r[6].ud[0] = sx(((((r[5].uw[0] << 2) + r[5].uw[0]) << 2) + call.sp()) + 0x90);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0] + 0x1)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapJumpCompare, usable, call.ram, r[6].uw[0])));
                 if (sd(r[3].ud[0]) > 0)
                 {
                     if (r[16].ud[0] != 0)
                     {
-                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dy, call.ram, r[6].uw[0]));
                         if (sd(r[3].ud[0]) >= 0)
                             goto L20a818;
                     }
                     if (r[17].ud[0] != 0)
                     {
-                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0xc));
+                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dy, call.ram, r[6].uw[0]));
                         if (sd(r[3].ud[0]) <= 0)
                             goto L20a818;
                     }
                     if (r[18].ud[0] != 0)
                     {
-                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dx, call.ram, r[6].uw[0]));
                         if (sd(r[3].ud[0]) <= 0)
                             goto L20a818;
                     }
                     if (r[19].ud[0] != 0)
                     {
-                        r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x8));
+                        r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, dx, call.ram, r[6].uw[0]));
                         if (sd(r[3].ud[0]) >= 0)
                             goto L20a818;
                     }
-                    r[3].ud[0] = sx(word(call, r[6].uw[0] + 0x10));
+                    r[3].ud[0] = sx(DC_FIELD(MapJumpCompare, distance2, call.ram, r[6].uw[0]));
                     r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0])));
+                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(MapJumpCompare, place, call.ram, r[6].uw[0])));
                         r[4] = r[3];
                     }
                 }

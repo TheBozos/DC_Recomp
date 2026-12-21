@@ -2619,10 +2619,10 @@ namespace dc::game
             }
         L1ab290:
             if (!bozo_native_instruction(call.ram, call.ctx, call.rt, 0x1ab290)) // the port's native fishing-line site
-                r[3].ud[0] = sx(word(call, call.sp() + 0x70));
+                r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
             goto L1ab2b8;
             r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-            r[2].ud[0] = sx(word(call, call.sp() + 0x78)) << 32;
+            r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78)) << 32;
             r[6].ud[0] = r[2].ud[0] | r[3].ud[0];
             r[4] = r[20];
             if (call.callGuest(8, 0x121028, 0x1ab2b8)) // sceVif1PkAddGsAD
@@ -2666,7 +2666,7 @@ namespace dc::game
     L1ab32c:
         if (r[16].ud[0] != 0)
         {
-            f[1] = word(call, call.sp() + 0xe4);
+            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
             f[0] = w.fishWaterLevel;
             {
                 const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -2678,7 +2678,7 @@ namespace dc::game
         }
         else
         {
-            f[1] = word(call, call.sp() + 0xe4);
+            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
             f[0] = w.fishWaterLevel;
             {
                 const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -3778,19 +3778,19 @@ namespace dc::game
         if (call.callGuest(8, 0x22e310, 0x1f2900)) // GetMainMenuRightHelpWinLangOffset
             return;
     L1f2900:
-        f[12] = word(call, call.sp() + 0x158);
+        f[12] = DC_MEMBER(FishExchangeItemDrawFrame, helpX, call.ram, call.sp() + 0x158);
         if (call.callGuest(8, 0x1110b0, 0x1f290c)) // fptosi
             return;
     L1f290c:
         r[18] = r[2];
-        f[12] = word(call, call.sp() + 0x15c);
+        f[12] = DC_MEMBER(FishExchangeItemDrawFrame, helpY, call.ram, call.sp() + 0x15c);
         if (call.callGuest(8, 0x1110b0, 0x1f291c)) // fptosi
             return;
     L1f291c:
         r[4] = r[18];
         r[5] = r[2];
-        f[12] = word(call, call.sp() + 0x164);
-        f[13] = word(call, call.sp() + 0x160);
+        f[12] = DC_MEMBER(FishExchangeItemDrawFrame, helpW, call.ram, call.sp() + 0x164);
+        f[13] = DC_MEMBER(FishExchangeItemDrawFrame, helpH, call.ram, call.sp() + 0x160);
         r[6].ud[0] = 0x80;
         if (call.callGuest(8, 0x217a60, 0x1f2938)) // MenuHelpWinDraw
             return;
@@ -3802,16 +3802,16 @@ namespace dc::game
     L1f2948:
         r[1].ud[0] = 0x1da0000;
         commonMenuMes2(call.ram).alpha = r[19].uw[0];
-        f[1] = word(call, call.sp() + 0x158);
-        f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x168));
+        f[1] = DC_MEMBER(FishExchangeItemDrawFrame, helpX, call.ram, call.sp() + 0x158);
+        f[0] = bozo::ps2f::fromInt(DC_MEMBER(FishExchangeItemDrawFrame, msgX, call.ram, call.sp() + 0x168));
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1f2968)) // fptosi
             return;
     L1f2968:
         r[1].ud[0] = 0x1da0000;
         commonMenuMes2(call.ram).x = r[2].uw[0];
-        f[1] = word(call, call.sp() + 0x15c);
-        f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x16c));
+        f[1] = DC_MEMBER(FishExchangeItemDrawFrame, helpY, call.ram, call.sp() + 0x15c);
+        f[0] = bozo::ps2f::fromInt(DC_MEMBER(FishExchangeItemDrawFrame, msgY, call.ram, call.sp() + 0x16c));
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (call.callGuest(8, 0x1110b0, 0x1f2988)) // fptosi
             return;

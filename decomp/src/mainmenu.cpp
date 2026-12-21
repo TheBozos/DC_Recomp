@@ -5315,15 +5315,15 @@ namespace dc::game
                 if (call.callGuest(8, 0x22cf20, 0x1f4ffc)) // DrawMenu2DSprite
                     return;
             L1f4ffc:
-                word(call, call.sp() + 0xe0) = (DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) + call.sp()) + 0x100;
-                r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
-                f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[22].uw[0]), word(call, r[2].uw[0]));
+                DC_MEMBER(DngComStatusFrame, gauge, call.ram, call.sp() + 0xe0) = (DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) + call.sp()) + 0x100;
+                r[2].ud[0] = sx(DC_MEMBER(DngComStatusFrame, gauge, call.ram, call.sp() + 0xe0));
+                f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[22].uw[0]), DC_ELEMENT(DngComStatusFrame, gauges, call.ram, r[2].uw[0]));
                 f[0] = word(call, r[30].uw[0]);
                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1f5034)) // fptosi
                     return;
             L1f5034:
-                word(call, call.sp() + 0xbc) = r[2].uw[0];
+                DC_MEMBER(DngComStatusFrame, barWidth, call.ram, call.sp() + 0xbc) = r[2].uw[0];
                 if (r[18].ud[0] == 0)
                 {
                     f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[21]);
@@ -5366,7 +5366,7 @@ namespace dc::game
                 DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x133) = static_cast<uint8_t>(r[20].uw[0]);
                 DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1a0) = r[17].uw[0] + 0x14;
                 DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1a4) = r[21].uw[0] + 0x6;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1a8) = word(call, call.sp() + 0xbc);
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x1a8) = DC_MEMBER(DngComStatusFrame, barWidth, call.ram, call.sp() + 0xbc);
                 r[2].ud[0] = 6;
                 DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ac) = r[2].uw[0];
                 r[4].ud[0] = sx(call.sp() + 0x1a0);
@@ -5391,17 +5391,17 @@ namespace dc::game
                     if (call.checkpoint(32, 0x1f5110))
                         return;
                 }
-                r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
-                f[12] = word(call, r[2].uw[0]);
+                r[2].ud[0] = sx(DC_MEMBER(DngComStatusFrame, gauge, call.ram, call.sp() + 0xe0));
+                f[12] = DC_ELEMENT(DngComStatusFrame, gauges, call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x22abc0, 0x1f5138)) // GetDispVolumeForFloat
                     return;
             L1f5138:
-                word(call, call.sp() + 0x248) = r[2].uw[0];
+                DC_MEMBER(DngComStatusFrame, shown[0], call.ram, call.sp() + 0x248) = r[2].uw[0];
                 f[12] = word(call, r[30].uw[0]);
                 if (call.callGuest(8, 0x22abc0, 0x1f5148)) // GetDispVolumeForFloat
                     return;
             L1f5148:
-                word(call, call.sp() + 0x24c) = r[2].uw[0];
+                DC_MEMBER(DngComStatusFrame, shown[1], call.ram, call.sp() + 0x24c) = r[2].uw[0];
                 r[6].ud[0] = sx(r[21].uw[0] + 0x6);
                 r[4].ud[0] = sx(call.sp() + 0x248);
                 r[5] = r[19];

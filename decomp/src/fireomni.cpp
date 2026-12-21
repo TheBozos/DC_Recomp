@@ -490,7 +490,7 @@ namespace dc::game
             return;
     L161bbc:
         f[0] = gpWord(call, -0x78f8);
-        word(call, call.sp() + 0x16c) = f[0];
+        DC_MEMBER(FireOmniDrawFireFrame, fog, call.ram, call.sp() + 0x16c) = f[0];
         r[2].ud[0] = r[16].ud[0] & 0x1;
         if (r[2].ud[0] != 0)
         {
@@ -755,17 +755,17 @@ namespace dc::game
             r[3].ud[0] = 1;
             if (r[2].ud[0] == r[3].ud[0])
             {
-                word(call, call.sp() + 0x100) = word(call, call.sp() + 0xf0);
-                word(call, call.sp() + 0x104) = word(call, call.sp() + 0xe4);
+                DC_MEMBER(FireOmniDrawFireFrame, cornerB.x, call.ram, call.sp() + 0x100) = DC_MEMBER(FireOmniDrawFireFrame, spriteMax.x, call.ram, call.sp() + 0xf0);
+                DC_MEMBER(FireOmniDrawFireFrame, cornerB.y, call.ram, call.sp() + 0x104) = DC_MEMBER(FireOmniDrawFireFrame, spriteMin.y, call.ram, call.sp() + 0xe4);
                 r[19].ud[0] = sx(call.sp() + 0xe8);
                 r[20].ud[0] = sx(call.sp() + 0x108);
-                word(call, r[20].uw[0]) = word(call, r[19].uw[0]);
+                DC_MEMBER(FireOmniDrawFireFrame, cornerB.z, call.ram, r[20].uw[0]) = DC_MEMBER(FireOmniDrawFireFrame, spriteMin.z, call.ram, r[19].uw[0]);
                 word(call, call.sp() + 0x10c) = word(call, call.sp() + 0xec);
-                word(call, call.sp() + 0x110) = word(call, call.sp() + 0xe0);
-                word(call, call.sp() + 0x114) = word(call, call.sp() + 0xf4);
+                DC_MEMBER(FireOmniDrawFireFrame, cornerC.x, call.ram, call.sp() + 0x110) = DC_MEMBER(FireOmniDrawFireFrame, spriteMin.x, call.ram, call.sp() + 0xe0);
+                DC_MEMBER(FireOmniDrawFireFrame, cornerC.y, call.ram, call.sp() + 0x114) = DC_MEMBER(FireOmniDrawFireFrame, spriteMax.y, call.ram, call.sp() + 0xf4);
                 r[22].ud[0] = sx(call.sp() + 0xf8);
                 r[18].ud[0] = sx(call.sp() + 0x118);
-                word(call, r[18].uw[0]) = word(call, r[22].uw[0]);
+                DC_MEMBER(FireOmniDrawFireFrame, cornerC.z, call.ram, r[18].uw[0]) = DC_MEMBER(FireOmniDrawFireFrame, spriteMax.z, call.ram, r[22].uw[0]);
                 word(call, call.sp() + 0x11c) = word(call, call.sp() + 0xfc);
                 DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90));
                 DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94));
@@ -786,11 +786,11 @@ namespace dc::game
                 r[3].ud[0] = 1;
                 if (r[2].ud[0] == r[3].ud[0])
                 {
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xb8));
-                    word(call, r[22].uw[0]) = r[2].uw[0];
-                    word(call, r[18].uw[0]) = r[2].uw[0];
-                    word(call, r[19].uw[0]) = r[2].uw[0];
-                    word(call, r[20].uw[0]) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_MEMBER(FireOmniDrawFireFrame, innerMin.z, call.ram, call.sp() + 0xb8));
+                    DC_MEMBER(FireOmniDrawFireFrame, spriteMax.z, call.ram, r[22].uw[0]) = r[2].uw[0];
+                    DC_MEMBER(FireOmniDrawFireFrame, cornerC.z, call.ram, r[18].uw[0]) = r[2].uw[0];
+                    DC_MEMBER(FireOmniDrawFireFrame, spriteMin.z, call.ram, r[19].uw[0]) = r[2].uw[0];
+                    DC_MEMBER(FireOmniDrawFireFrame, cornerB.z, call.ram, r[20].uw[0]) = r[2].uw[0];
                 }
                 DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0;
                 DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0;

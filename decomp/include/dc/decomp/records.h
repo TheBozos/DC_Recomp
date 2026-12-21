@@ -12808,6 +12808,19 @@ namespace dc::decomp
     static_assert(offsetof(CClothVtbl, initializeMdt) == 0x24);
     // </view CClothVtbl>
 
+    // <view TexScroll2Frame>
+    // The second setTexScroll()'s stack frame (the title's water texture, scrolled sideways): the two source rectangles MoveImageTest copies (the columns right of the scroll position to the left, then the columns left of it after them).
+    struct TexScroll2Frame
+    {
+        uint8_t gap000[0x70];
+        IntRect right; // + 0x70: the columns from the scroll position on (x the position, y 0, 128 less the position wide, 128 high)
+        IntRect left; // + 0x80: the columns left of the scroll position (x 0, y 0, the position wide, 128 high)
+        uint8_t gap090[0x10];
+    };
+    static_assert(sizeof(TexScroll2Frame) == 0xA0);
+    static_assert(offsetof(TexScroll2Frame, right) == 0x70);
+    static_assert(offsetof(TexScroll2Frame, left) == 0x80);
+    // </view TexScroll2Frame>
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).
@@ -14511,6 +14524,199 @@ namespace dc::decomp
     static_assert(offsetof(SetMapPartsFrame, deletedA) == 0xF8);
     static_assert(offsetof(SetMapPartsFrame, deletedB) == 0xFC);
     // </view SetMapPartsFrame>
+
+    // <view LoadPTSPartsFrame>
+    // LoadPTS(CMapParts *, unsigned *, MAP_PARTS_INFO *, ...)'s stack frame: the PTS file's sections' addresses (cleared from the table at 0x2698F0 first) handed to LoadMapObject; the part's nine frames (its four LODs, its extra model, its collision frame, the second extra, the sub frame, the second collision) handed to InitObjAnime; the bounds of its collision frames (GetBoundBox, merged by VectorMaxMin, copied to the part's bbox); the part's place for its virtual setPositionPtr.
+    struct LoadPTSPartsFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t lods[4]; // + 0xB0: the LOD models' sections (LoadMapObject's unsigned int **)
+        uint32_t extraA; // + 0xC0: the first extra section
+        uint32_t collision; // + 0xC4: the collision section
+        uint32_t extraB; // + 0xC8: the second extra section
+        uint32_t sub; // + 0xCC: the sub model section
+        uint32_t collision2; // + 0xD0: the second collision section
+        uint8_t gap0D4[0xC];
+        uint32_t frames[4]; // + 0xE0: the part's LOD frames (CMapParts frames; InitObjAnime's CFrame **)
+        uint32_t extraModelA; // + 0xF0: the part's extra model frame
+        uint32_t collisionFrame; // + 0xF4: its collision frame (CMapObject::GetCollisionFrame)
+        uint32_t extraModelB; // + 0xF8: the second extra model frame
+        uint32_t subFrame; // + 0xFC: the sub frame
+        uint32_t collisionFrame2; // + 0x100: the second collision frame (placed and turned as the part first)
+        uint8_t gap104[0xC];
+        FVector boundsMax; // + 0x110: the bounds' largest corner (CFrame::GetBoundBox's CBoxVu0, then VectorMaxMin's; copied to the part's bbox)
+        FVector boundsMin; // + 0x120: the bounds' smallest corner
+        FVector frameMax; // + 0x130: one collision frame's largest corner (GetBoundBox)
+        FVector frameMin; // + 0x140: its smallest corner
+        FVector position; // + 0x150: the part's place (the PTS info's): setPositionPtr's float *
+    };
+    static_assert(sizeof(LoadPTSPartsFrame) == 0x160);
+    static_assert(offsetof(LoadPTSPartsFrame, lods) == 0xB0);
+    static_assert(offsetof(LoadPTSPartsFrame, extraA) == 0xC0);
+    static_assert(offsetof(LoadPTSPartsFrame, collision) == 0xC4);
+    static_assert(offsetof(LoadPTSPartsFrame, extraB) == 0xC8);
+    static_assert(offsetof(LoadPTSPartsFrame, sub) == 0xCC);
+    static_assert(offsetof(LoadPTSPartsFrame, collision2) == 0xD0);
+    static_assert(offsetof(LoadPTSPartsFrame, frames) == 0xE0);
+    static_assert(offsetof(LoadPTSPartsFrame, extraModelA) == 0xF0);
+    static_assert(offsetof(LoadPTSPartsFrame, collisionFrame) == 0xF4);
+    static_assert(offsetof(LoadPTSPartsFrame, extraModelB) == 0xF8);
+    static_assert(offsetof(LoadPTSPartsFrame, subFrame) == 0xFC);
+    static_assert(offsetof(LoadPTSPartsFrame, collisionFrame2) == 0x100);
+    static_assert(offsetof(LoadPTSPartsFrame, boundsMax) == 0x110);
+    static_assert(offsetof(LoadPTSPartsFrame, boundsMin) == 0x120);
+    static_assert(offsetof(LoadPTSPartsFrame, frameMax) == 0x130);
+    static_assert(offsetof(LoadPTSPartsFrame, frameMin) == 0x140);
+    static_assert(offsetof(LoadPTSPartsFrame, position) == 0x150);
+    // </view LoadPTSPartsFrame>
+
+    // <view TexScrollFrame>
+    // setTexScroll()'s stack frame (the title's scrolling smoke texture): the two source rectangles MoveImageTest copies (the rows below the scroll position to the top, then the rows above it below them).
+    struct TexScrollFrame
+    {
+        uint8_t gap000[0x80];
+        IntRect lower; // + 0x80: the rows from the scroll position down (x 0, y the position, 128 wide, 128 less the position high)
+        IntRect upper; // + 0x90: the rows above the scroll position (x 0, y 0, 128 wide, the position high)
+    };
+    static_assert(sizeof(TexScrollFrame) == 0xA0);
+    static_assert(offsetof(TexScrollFrame, lower) == 0x80);
+    static_assert(offsetof(TexScrollFrame, upper) == 0x90);
+    // </view TexScrollFrame>
+
+    // <view FireOmniDrawFireFrame>
+    // CFireOmni::DrawFire's stack frame: the camera's direction to the fire (GetPos less GetRef, normalized, scaled); the flame's place and its projected screen corners (MGRotTransPers3DSprite), the two other corners made from them, a second, smaller sprite's corners; the texture windows; the GS TEST, ZBUF and ALPHA fields put in the packet; the fog value.
+    struct FireOmniDrawFireFrame
+    {
+        uint8_t gap000[0x90];
+        FVector toCamera; // + 0x90: the camera's place less its reference point, normalized and scaled
+        FVector cameraRef; // + 0xA0: the camera's reference point (CCamera::GetRef)
+        IntVector innerMin; // + 0xB0: the inner sprite's projected first corner (MGRotTransPers3DSprite)
+        uint8_t gap0BC[0x4];
+        IntVector innerMax; // + 0xC0: its other corner
+        uint8_t gap0CC[0x4];
+        FVector center; // + 0xD0: the flame's place (the fire's x and z, its y raised)
+        IntVector spriteMin; // + 0xE0: the flame's projected first corner (MGRotTransPers3DSprite)
+        uint8_t gap0EC[0x4];
+        IntVector spriteMax; // + 0xF0: its other corner
+        uint8_t gap0FC[0x4];
+        IntVector cornerB; // + 0x100: the corner at the second's x and the first's y (z and w the first's)
+        uint8_t gap10C[0x4];
+        IntVector cornerC; // + 0x110: the corner at the first's x and the second's y (z and w the second's)
+        uint8_t gap11C[0x4];
+        IntRect texRect; // + 0x120: the first texture's window (0, 0, its size)
+        IntRect texRect2; // + 0x130: the second texture's window
+        IntRect texRect3; // + 0x140: the inner sprite's window (0, 0, 64, 64)
+        GsTestFields test; // + 0x150: the GS TEST register's fields put in the packet
+        GsZbufFields zbuf; // + 0x158: the GS ZBUF register's fields
+        GsAlphaFields alpha; // + 0x160: the GS ALPHA register's fields (blendTextuer's blend)
+        uint8_t gap168[0x4];
+        uint32_t fog; // + 0x16C: the fog value set3DSpriteFog takes (float bits, gp - 0x78F8's)
+    };
+    static_assert(sizeof(FireOmniDrawFireFrame) == 0x170);
+    static_assert(offsetof(FireOmniDrawFireFrame, toCamera) == 0x90);
+    static_assert(offsetof(FireOmniDrawFireFrame, cameraRef) == 0xA0);
+    static_assert(offsetof(FireOmniDrawFireFrame, innerMin) == 0xB0);
+    static_assert(offsetof(FireOmniDrawFireFrame, innerMax) == 0xC0);
+    static_assert(offsetof(FireOmniDrawFireFrame, center) == 0xD0);
+    static_assert(offsetof(FireOmniDrawFireFrame, spriteMin) == 0xE0);
+    static_assert(offsetof(FireOmniDrawFireFrame, spriteMax) == 0xF0);
+    static_assert(offsetof(FireOmniDrawFireFrame, cornerB) == 0x100);
+    static_assert(offsetof(FireOmniDrawFireFrame, cornerC) == 0x110);
+    static_assert(offsetof(FireOmniDrawFireFrame, texRect) == 0x120);
+    static_assert(offsetof(FireOmniDrawFireFrame, texRect2) == 0x130);
+    static_assert(offsetof(FireOmniDrawFireFrame, texRect3) == 0x140);
+    static_assert(offsetof(FireOmniDrawFireFrame, test) == 0x150);
+    static_assert(offsetof(FireOmniDrawFireFrame, zbuf) == 0x158);
+    static_assert(offsetof(FireOmniDrawFireFrame, alpha) == 0x160);
+    static_assert(offsetof(FireOmniDrawFireFrame, fog) == 0x16C);
+    // </view FireOmniDrawFireFrame>
+
+    // <view SeireiKingDraw2Frame>
+    // CSeireiKing::Draw2's stack frame (the spirit king's light): the camera's direction to it (GetPos less the place, normalized, scaled); the light's place and its projected screen corners (MGRotTransPers3DSprite), the two other corners made from them, a second, smaller sprite's corners; the texture window; the GS ALPHA and ZBUF fields.
+    struct SeireiKingDraw2Frame
+    {
+        uint8_t gap000[0xA0];
+        FVector toCamera; // + 0xA0: the camera's place less the light's, normalized and scaled
+        FVector center; // + 0xB0: the light's place (the king's light at + 0x130)
+        IntVector spriteMin; // + 0xC0: the light's projected first corner (MGRotTransPers3DSprite)
+        uint8_t gap0CC[0x4];
+        IntVector spriteMax; // + 0xD0: its other corner
+        uint8_t gap0DC[0x4];
+        IntVector innerMin; // + 0xE0: the inner sprite's projected first corner
+        uint8_t gap0EC[0x4];
+        IntVector innerMax; // + 0xF0: its other corner
+        uint8_t gap0FC[0x4];
+        IntVector cornerB; // + 0x100: the corner at the second's x and the first's y (z and w the first's)
+        uint8_t gap10C[0x4];
+        IntVector cornerC; // + 0x110: the corner at the first's x and the second's y (z and w the second's)
+        uint8_t gap11C[0x4];
+        IntRect texRect; // + 0x120: the light texture's window
+        GsAlphaFields alpha; // + 0x130: the GS ALPHA fields (MGSetGsALPHA)
+        GsZbufFields zbuf; // + 0x138: the GS ZBUF fields (MGSetGsZBUF)
+    };
+    static_assert(sizeof(SeireiKingDraw2Frame) == 0x140);
+    static_assert(offsetof(SeireiKingDraw2Frame, toCamera) == 0xA0);
+    static_assert(offsetof(SeireiKingDraw2Frame, center) == 0xB0);
+    static_assert(offsetof(SeireiKingDraw2Frame, spriteMin) == 0xC0);
+    static_assert(offsetof(SeireiKingDraw2Frame, spriteMax) == 0xD0);
+    static_assert(offsetof(SeireiKingDraw2Frame, innerMin) == 0xE0);
+    static_assert(offsetof(SeireiKingDraw2Frame, innerMax) == 0xF0);
+    static_assert(offsetof(SeireiKingDraw2Frame, cornerB) == 0x100);
+    static_assert(offsetof(SeireiKingDraw2Frame, cornerC) == 0x110);
+    static_assert(offsetof(SeireiKingDraw2Frame, texRect) == 0x120);
+    static_assert(offsetof(SeireiKingDraw2Frame, alpha) == 0x130);
+    static_assert(offsetof(SeireiKingDraw2Frame, zbuf) == 0x138);
+    // </view SeireiKingDraw2Frame>
+
+    // <view EdDrawSkyFrame>
+    // EdDrawSky's stack frame (the town's sky by the time of day): this period's sky model and the next one's (from the list by the hour / 3), the period; the ambient light blended for the sky and the one it found (put back after); the sky's transform (a unit matrix lifted 2100); the camera's place and the sky's centre under it.
+    struct EdDrawSkyFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t skyNow; // + 0xB0: this period's sky model (CFrameVu1 *, the list's entry at the period)
+        uint8_t gap0B4[0xC];
+        uint32_t skyNext; // + 0xC0: the next period's sky model (0 after the fourth)
+        uint8_t gap0C4[0x18];
+        uint32_t period; // + 0xDC: the period (the hour / 3, as an int; 0 when the map's time is stopped)
+        FVector ambient; // + 0xE0: the ambient light set for the sky (from the saved one, blended by the hour)
+        FVector savedAmbient; // + 0xF0: the ambient light found (MGGetAmbient), put back at the end
+        FMatrix transform; // + 0x100: the sky's transform (sceVu0UnitMatrix; its m31 2100): C::SetTransMatrix's
+        FVector cameraPos; // + 0x140: the camera's place (CCamera::GetPos; x, y and z zeroed for the fixed sky)
+        FVector center; // + 0x150: the clouds' place (the camera's, its y moved)
+    };
+    static_assert(sizeof(EdDrawSkyFrame) == 0x160);
+    static_assert(offsetof(EdDrawSkyFrame, skyNow) == 0xB0);
+    static_assert(offsetof(EdDrawSkyFrame, skyNext) == 0xC0);
+    static_assert(offsetof(EdDrawSkyFrame, period) == 0xDC);
+    static_assert(offsetof(EdDrawSkyFrame, ambient) == 0xE0);
+    static_assert(offsetof(EdDrawSkyFrame, savedAmbient) == 0xF0);
+    static_assert(offsetof(EdDrawSkyFrame, transform) == 0x100);
+    static_assert(offsetof(EdDrawSkyFrame, cameraPos) == 0x140);
+    static_assert(offsetof(EdDrawSkyFrame, center) == 0x150);
+    // </view EdDrawSkyFrame>
+
+    // <view CheckHitsFrame>
+    // CheckHits(CCPoly *, int, float *, float *, ...)'s stack frame: the line's box and each polygon's box (VectorMaxMin, the largest corner first; a polygon whose box misses the line's is skipped), the line's direction, the point the line meets a polygon (IntersectionPoint_line_poly3), and a vector kept while two hits swap places (nearest first).
+    struct CheckHitsFrame
+    {
+        uint8_t gap000[0xC0];
+        FVector hitPoint; // + 0xC0: where the line meets the polygon (IntersectionPoint_line_poly3)
+        FVector polyMin; // + 0xD0: the polygon's smallest corner (VectorMaxMin of its three points)
+        FVector polyMax; // + 0xE0: the polygon's largest corner
+        FVector lineMax; // + 0xF0: the line's largest corner (VectorMaxMin of its two points)
+        FVector lineMin; // + 0x100: the line's smallest corner
+        FVector direction; // + 0x110: the line's end less its start (sceVu0SubVector)
+        FVector swap; // + 0x120: a hit point kept while two hits change places
+    };
+    static_assert(sizeof(CheckHitsFrame) == 0x130);
+    static_assert(offsetof(CheckHitsFrame, hitPoint) == 0xC0);
+    static_assert(offsetof(CheckHitsFrame, polyMin) == 0xD0);
+    static_assert(offsetof(CheckHitsFrame, polyMax) == 0xE0);
+    static_assert(offsetof(CheckHitsFrame, lineMax) == 0xF0);
+    static_assert(offsetof(CheckHitsFrame, lineMin) == 0x100);
+    static_assert(offsetof(CheckHitsFrame, direction) == 0x110);
+    static_assert(offsetof(CheckHitsFrame, swap) == 0x120);
+    // </view CheckHitsFrame>
 
     // </views>
 }

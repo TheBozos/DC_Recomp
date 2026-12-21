@@ -1799,15 +1799,15 @@ namespace dc::game
         if (call.callGuest(8, 0x1110b0, 0x18801c)) // fptosi
             return;
     L18801c:
-        word(call, call.sp() + 0xdc) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xdc));
+        DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc));
         r[30].ud[0] = sx(r[2].uw[0] + 0x1);
         r[3].ud[0] = sx(r[2].uw[0] - 0x1);
         r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, world().editMapList));
         if (r[2].ud[0] != 0)
         {
             f[23] = 0;
-            word(call, call.sp() + 0xdc) = 0;
+            DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) = 0;
             r[30] = {};
             r[3] = {};
         }
@@ -1819,12 +1819,12 @@ namespace dc::game
         if (sd(r[3].ud[0]) >= 0)
             goto L188064;
     L188064:
-        word(call, call.sp() + 0xb0) = word(call, r[18].uw[0] + (word(call, call.sp() + 0xdc) << 2));
-        word(call, call.sp() + 0xc0) = word(call, r[18].uw[0] + (r[30].uw[0] << 2));
-        r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+        DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0) = word(call, r[18].uw[0] + (DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) << 2));
+        DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0) = word(call, r[18].uw[0] + (r[30].uw[0] << 2));
+        r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+            r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0));
             if (r[2].ud[0] != 0)
                 goto L1880a0;
         }
@@ -2305,7 +2305,7 @@ namespace dc::game
             if (call.callGuest(8, 0x133070, 0x1887b4)) // CTextureManager::ReloadTexture
                 return;
         L1887b4:
-            r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+            r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0));
             if (r[2].ud[0] != 0)
             {
                 r[4] = r[2];
@@ -2314,7 +2314,7 @@ namespace dc::game
                     return;
             }
         L1887d0:
-            r[4].ud[0] = sx(word(call, call.sp() + 0xc0));
+            r[4].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0));
             if (call.callGuest(8, 0x12ed80, 0x1887dc)) // MGDraw
                 return;
         }
@@ -2324,14 +2324,14 @@ namespace dc::game
         if (call.callGuest(8, 0x12dd00, 0x1887ec)) // MGSetAmbient
             return;
     L1887ec:
-        r[6].ud[0] = sx(word(call, call.sp() + 0xdc) + 0x3);
+        r[6].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) + 0x3);
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0;
         if (call.callGuest(8, 0x133070, 0x188808)) // CTextureManager::ReloadTexture
             return;
     L188808:
-        r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+        r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0));
         if (r[2].ud[0] != 0)
         {
             r[4] = r[2];
@@ -2340,7 +2340,7 @@ namespace dc::game
                 return;
         }
     L188824:
-        r[4].ud[0] = sx(word(call, call.sp() + 0xb0));
+        r[4].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0));
         if (call.callGuest(8, 0x12ed80, 0x188830)) // MGDraw
             return;
     L188830:

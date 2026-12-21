@@ -8,6 +8,9 @@
 # reference cards ("-": newgame.boot). One line a scenario: the masked RAM hashes side by side (same or DIFF), the frame
 # ends whose EE clock differs (their count, the first), and how each run ended.
 #   decomp/tools/coverage.sh <dc-headless.exe> <tag> [frames (58200)] [jobs (8)] [scenario...]
+# DC_COVERAGE_NONE=<tag>: the none side taken from that earlier suite's runs (their lines and logs) instead of run again:
+# none mode runs none of decomp/src, so its runs only change with the engine or the generated code (run the whole suite
+# again after a bump). The runs start longest first (by that tag's logs) and a run starts as soon as one ends.
 set -u
 exe=$1 tag=$2 frames=${3:-58200} jobs=${4:-8}; shift $(($# < 4 ? $# : 4))
 here=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)
@@ -25,9 +28,18 @@ for s in "${names[@]}"; do
     DC_REF_KEEP_CARDS=1 DC_DECOMP=none DC_REF_PAD=$here/coverage/$src.pad bash "$here/ref.sh" "$exe" \
         "$tag-cards-$src" 56000 --cheat-script "$here/coverage/$src.cheat" > /dev/null
 done
-n=0
+base=${DC_COVERAGE_NONE:-}
+modes=(none on); [ -n "$base" ] && modes=(on)
+# Longest first: the earlier suite's run times (its log's last write less its creation), so the long runs don't end last.
+if [ -n "$base" ]; then
+    mapfile -t names < <(for s in "${names[@]}"; do
+        l=$O/$base-none-$s.log
+        echo "$(( $(stat -c %Y "$l" 2>/dev/null || echo 0) - $(stat -c %W "$l" 2>/dev/null || echo 0) )) $s"
+    done | sort -rn | cut -d' ' -f2)
+fi
 for s in "${names[@]}"; do
-    for v in none on; do
+    for v in "${modes[@]}"; do
+        while [ "$(jobs -rp | wc -l)" -ge "$jobs" ]; do wait -n; done
         if [ -f "$here/coverage/$s.boot" ]; then
             read -r src boot < "$here/coverage/$s.boot"
             cards=$O/$tag-cards-$src-cards; [ "$src" = - ] && cards=$R/re/map/cards
@@ -42,17 +54,17 @@ for s in "${names[@]}"; do
              DC_DECOMP=$v DC_REF_PAD=$pad bash "$here/ref.sh" "$exe" "$tag-$v-$s" "$n_frames" \
                 --cheat-script "$here/coverage/$s.cheat" > "$O/$tag-$v-$s.line") &
         fi
-        n=$((n + 1)); [ $((n % jobs)) -eq 0 ] && wait
     done
 done
 wait
 clocks() { grep -h "^\[dc\] frame=" "$1" | cut -d' ' -f2,4; }
 ended() { grep -h "end=" "$1" | sed 's/.*end=//' | cut -c1-40; }
+none=$tag; [ -n "$base" ] && none=$base
 for s in "${names[@]}"; do
-    a=$(cut -d' ' -f7 "$O/$tag-none-$s.line") b=$(cut -d' ' -f7 "$O/$tag-on-$s.line")
+    a=$(cut -d' ' -f7 "$O/$none-none-$s.line") b=$(cut -d' ' -f7 "$O/$tag-on-$s.line")
     [ "$a" = "$b" ] && m=same || m=DIFF
-    clk=$(paste -d' ' <(clocks "$O/$tag-none-$s.log") <(clocks "$O/$tag-on-$s.log") |
+    clk=$(paste -d' ' <(clocks "$O/$none-none-$s.log") <(clocks "$O/$tag-on-$s.log") |
           awk '$1 != $3 || $2 != $4 {n++; if (!f) f = $1} END {print n + 0, f}')
     printf '%-12s %s  none %s  on %s  clock-diffs %s | %s | %s\n' "$s" "$m" "$a" "$b" "$clk" \
-        "$(ended "$O/$tag-none-$s.log")" "$(ended "$O/$tag-on-$s.log")"
+        "$(ended "$O/$none-none-$s.log")" "$(ended "$O/$tag-on-$s.log")"
 done

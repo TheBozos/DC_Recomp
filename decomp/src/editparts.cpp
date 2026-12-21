@@ -1464,7 +1464,7 @@ namespace dc::game
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, lodOffsets[0], call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xb0) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, lods[0], call.ram, call.sp() + 0xb0) = r[2].uw[0];
             }
             else
             {
@@ -1476,56 +1476,56 @@ namespace dc::game
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, lodOffsets[1], call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xb4) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, lods[1], call.ram, call.sp() + 0xb4) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, lodSizes[2], call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, lodOffsets[2], call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xb8) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, lods[2], call.ram, call.sp() + 0xb8) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, lodSizes[3], call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, lodOffsets[3], call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xbc) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, lods[3], call.ram, call.sp() + 0xbc) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, extraASize, call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, extraAOffset, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xc0) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, extraA, call.ram, call.sp() + 0xc0) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, collisionSize, call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, collisionOffset, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xc4) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, collision, call.ram, call.sp() + 0xc4) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, extraBSize, call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, extraBOffset, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xc8) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, extraB, call.ram, call.sp() + 0xc8) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, subSize, call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, subOffset, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xcc) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, sub, call.ram, call.sp() + 0xcc) = r[2].uw[0];
             }
             r[2].ud[0] = sx(DC_FIELD(PtsPart, collision2Size, call.ram, r[17].uw[0]));
             if (sd(r[2].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(DC_FIELD(PtsPart, collision2Offset, call.ram, r[17].uw[0]));
                 r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                word(call, call.sp() + 0xd0) = r[2].uw[0];
+                DC_MEMBER(LoadPTSPartsFrame, collision2, call.ram, call.sp() + 0xd0) = r[2].uw[0];
             }
             r[5].ud[0] = sx(call.sp() + 0xb0);
             r[4] = r[21];
@@ -1568,16 +1568,16 @@ namespace dc::game
                 return;
         }
         r[2].ud[0] = sx(DC_FIELD(CMapParts, extraModelA, call.ram, r[21].uw[0]));
-        word(call, call.sp() + 0xf0) = r[2].uw[0];
+        DC_MEMBER(LoadPTSPartsFrame, extraModelA, call.ram, call.sp() + 0xf0) = r[2].uw[0];
         r[4] = r[21];
         if (call.callGuest(8, 0x1574f0, 0x182b94)) // CMapObject::GetCollisionFrame
             return;
     L182b94:
-        word(call, call.sp() + 0xf4) = r[2].uw[0];
+        DC_MEMBER(LoadPTSPartsFrame, collisionFrame, call.ram, call.sp() + 0xf4) = r[2].uw[0];
         r[2].ud[0] = sx(DC_FIELD(CMapParts, extraModelB, call.ram, r[21].uw[0]));
-        word(call, call.sp() + 0xf8) = r[2].uw[0];
+        DC_MEMBER(LoadPTSPartsFrame, extraModelB, call.ram, call.sp() + 0xf8) = r[2].uw[0];
         r[2].ud[0] = sx(DC_FIELD(CMapParts, subFrame, call.ram, r[21].uw[0]));
-        word(call, call.sp() + 0xfc) = r[2].uw[0];
+        DC_MEMBER(LoadPTSPartsFrame, subFrame, call.ram, call.sp() + 0xfc) = r[2].uw[0];
         r[4].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[21].uw[0]));
         if (r[4].ud[0] == 0)
         {
@@ -1600,8 +1600,8 @@ namespace dc::game
         L182bec:
             r[2].ud[0] = sx(DC_FIELD(CMapParts, collisionFrame2, call.ram, r[21].uw[0]));
         }
-        word(call, call.sp() + 0x100) = r[2].uw[0];
-        r[4].ud[0] = sx(word(call, call.sp() + 0xe0));
+        DC_MEMBER(LoadPTSPartsFrame, collisionFrame2, call.ram, call.sp() + 0x100) = r[2].uw[0];
+        r[4].ud[0] = sx(DC_MEMBER(LoadPTSPartsFrame, frames[0], call.ram, call.sp() + 0xe0));
         if (r[4].ud[0] == 0)
         {
             r[2] = {};
@@ -1849,14 +1849,14 @@ namespace dc::game
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[5].uw[0], &r[2]);
             f[0] = DC_FIELD(PtsInfo, positionX, call.ram, r[16].uw[0]);
-            word(call, call.sp() + 0x150) = f[0];
+            DC_MEMBER(LoadPTSPartsFrame, position.x, call.ram, call.sp() + 0x150) = f[0];
             f[0] = DC_FIELD(PtsInfo, positionY, call.ram, r[16].uw[0]);
-            word(call, call.sp() + 0x154) = f[0];
+            DC_MEMBER(LoadPTSPartsFrame, position.y, call.ram, call.sp() + 0x154) = f[0];
             f[0] = DC_FIELD(PtsInfo, positionZ, call.ram, r[16].uw[0]);
-            word(call, call.sp() + 0x158) = f[0];
+            DC_MEMBER(LoadPTSPartsFrame, position.z, call.ram, call.sp() + 0x158) = f[0];
             r[4] = r[21];
             r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[21].uw[0]));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x14));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setPositionPtr, call.ram, r[25].uw[0] + 0x14));
             if (call.callGuest(8, r[25].uw[0], 0x182fac))
                 return;
         L182fac:
@@ -1865,7 +1865,7 @@ namespace dc::game
             f[13] = DC_FIELD(PtsInfo, rotationY, call.ram, r[16].uw[0]);
             f[14] = DC_FIELD(PtsInfo, rotationZ, call.ram, r[16].uw[0]);
             r[25].ud[0] = sx(DC_FIELD(CMapParts, vtable, call.ram, r[21].uw[0]));
-            r[25].ud[0] = sx(word(call, r[25].uw[0] + 0x30));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationXyz, call.ram, r[25].uw[0] + 0x30));
             if (call.callGuest(8, r[25].uw[0], 0x182fcc))
                 return;
         L182fcc:

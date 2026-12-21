@@ -71,7 +71,7 @@ namespace dc::game
             f[1] = bozo::fmul(call.ctx, 0x3f000000u, f[1]);
             r[2].ud[0] = 0x4f000000;
             f[0] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-            word(call, p + 0x50) = f[0];
+            DC_MEMBER(CEffectParam, waveAmpX, call.ram, p + 0x50) = f[0];
         }
         // After the second: p + 0x60 = gp - 0x7F50's float / (20 + rand * 10 / 2^31), its kind words 2 and kind, and
         // p + 0xB8 the float at gp + life.
@@ -85,14 +85,14 @@ namespace dc::game
             r[2].ud[0] = 0x41a00000;
             f[1] = bozo::fadd(call.ctx, 0x41a00000u, bozo::fdiv(call.ctx, f[1], 0x4f000000u));
             f[0] = bozo::fdiv(call.ctx, gpWord(call, -0x7f50), f[1]);
-            word(call, p + 0x60) = f[0];
+            DC_MEMBER(CEffectParam, waveFreqX, call.ram, p + 0x60) = f[0];
             r[2].ud[0] = 2;
-            word(call, p + 0xb0) = 2;
+            DC_MEMBER(CEffectParam, fadeMode, call.ram, p + 0xb0) = 2;
             if (kind != 2)
                 r[2].ud[0] = kind;
-            word(call, p + 0xb4) = kind;
+            DC_MEMBER(CEffectParam, blend, call.ram, p + 0xb4) = kind;
             f[0] = gpWord(call, life);
-            word(call, p + 0xb8) = f[0];
+            DC_MEMBER(CEffectParam, alpha, call.ram, p + 0xb8) = f[0];
         }
         // After the third: p + 0x34 = 1.5 + gp - 0x7D64's float * rand / 2^31, p + 0x80 and + 0x84 gp - 0x7DFC's,
         // p = 0x78; then GetTexture(name)'s arguments.
@@ -104,12 +104,12 @@ namespace dc::game
             r[2].ud[0] = 0x4f000000;
             f[1] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
             r[2].ud[0] = 0x3fc00000;
-            word(call, p + 0x34) = bozo::fadd(call.ctx, 0x3fc00000u, f[1]);
+            DC_MEMBER(CEffectParam, velY, call.ram, p + 0x34) = bozo::fadd(call.ctx, 0x3fc00000u, f[1]);
             f[0] = gpWord(call, -0x7dfc);
-            word(call, p + 0x80) = f[0];
-            word(call, p + 0x84) = f[0];
+            DC_MEMBER(CEffectParam, scaleVelX, call.ram, p + 0x80) = f[0];
+            DC_MEMBER(CEffectParam, scaleVelY, call.ram, p + 0x84) = f[0];
             r[2].ud[0] = 0x78;
-            word(call, p) = 0x78;
+            DC_MEMBER(CEffectParam, life, call.ram, p) = 0x78;
             r[2].ud[0] = 0x1de0000;
             r[4].ud[0] = sx(kTextures);
             r[5].ud[0] = sx(name);
@@ -244,7 +244,7 @@ namespace dc::game
         r[2].ud[0] = 0x41500000;
         word(call, p + 0xc) = 0x41500000; // 13.0f
         r[2].ud[0] = 0x3c;
-        word(call, p + 0xd4) = 0x3c;
+        DC_MEMBER(CEffectParam, texAnimeLoop, call.ram, p + 0xd4) = 0x3c;
         r[4].ud[0] = sx(group);
         r[5].ud[0] = sx(p);
         if (call.callGuest(8, kEnter, 0x1db6b6c))
@@ -434,10 +434,10 @@ namespace dc::game
         if (r[4].ud[0] == r[3].ud[0])
             goto moved;
         r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        word(call, call.sp() + 0x80) = 0;
-        word(call, call.sp() + 0x84) = r[4].uw[0];
-        word(call, call.sp() + 0x88) = r[3].uw[0];
-        word(call, call.sp() + 0x8c) = r[2].uw[0];
+        DC_MEMBER(TexScrollFrame, lower.x, call.ram, call.sp() + 0x80) = 0;
+        DC_MEMBER(TexScrollFrame, lower.y, call.ram, call.sp() + 0x84) = r[4].uw[0];
+        DC_MEMBER(TexScrollFrame, lower.w, call.ram, call.sp() + 0x88) = r[3].uw[0];
+        DC_MEMBER(TexScrollFrame, lower.h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
         stacked(call, 0);
         moveImage(call, 0x80, 0);
         if (call.callGuest(8, kMoveImage, 0x1db84cc))
@@ -446,10 +446,10 @@ namespace dc::game
         r[3].ud[0] = sx(static_cast<uint32_t>(w.titleScrollOffset));
         if (r[3].ud[0] == 0)
             goto out;
-        word(call, call.sp() + 0x90) = 0;
-        word(call, call.sp() + 0x94) = 0;
-        word(call, call.sp() + 0x98) = 0x80;
-        word(call, call.sp() + 0x9c) = r[3].uw[0];
+        DC_MEMBER(TexScrollFrame, upper.x, call.ram, call.sp() + 0x90) = 0;
+        DC_MEMBER(TexScrollFrame, upper.y, call.ram, call.sp() + 0x94) = 0;
+        DC_MEMBER(TexScrollFrame, upper.w, call.ram, call.sp() + 0x98) = 0x80;
+        DC_MEMBER(TexScrollFrame, upper.h, call.ram, call.sp() + 0x9c) = r[3].uw[0];
         r[2].ud[0] = sx(0x80u - r[3].uw[0]);
         stacked(call, 0);
         *Ptr<uint64_t>{call.ram, call.sp() + 8} = r[2].ud[0];
@@ -667,10 +667,10 @@ namespace dc::game
         if (r[4].ud[0] == r[3].ud[0])
             goto moved;
         r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        word(call, call.sp() + 0x70) = r[4].uw[0];
-        word(call, call.sp() + 0x74) = 0;
-        word(call, call.sp() + 0x78) = r[2].uw[0];
-        word(call, call.sp() + 0x7c) = r[3].uw[0];
+        DC_MEMBER(TexScroll2Frame, right.x, call.ram, call.sp() + 0x70) = r[4].uw[0];
+        DC_MEMBER(TexScroll2Frame, right.y, call.ram, call.sp() + 0x74) = 0;
+        DC_MEMBER(TexScroll2Frame, right.w, call.ram, call.sp() + 0x78) = r[2].uw[0];
+        DC_MEMBER(TexScroll2Frame, right.h, call.ram, call.sp() + 0x7c) = r[3].uw[0];
         stacked(call, 0);
         moveImage(call, 0x70, 0x13);
         if (call.callGuest(8, kMoveImage, 0x1dc3a58))
@@ -679,10 +679,10 @@ namespace dc::game
         r[3].ud[0] = sx(static_cast<uint32_t>(w.titleScroll2Offset));
         if (r[3].ud[0] == 0)
             goto out;
-        word(call, call.sp() + 0x80) = 0;
-        word(call, call.sp() + 0x84) = 0;
-        word(call, call.sp() + 0x88) = r[3].uw[0];
-        word(call, call.sp() + 0x8c) = 0x80;
+        DC_MEMBER(TexScroll2Frame, left.x, call.ram, call.sp() + 0x80) = 0;
+        DC_MEMBER(TexScroll2Frame, left.y, call.ram, call.sp() + 0x84) = 0;
+        DC_MEMBER(TexScroll2Frame, left.w, call.ram, call.sp() + 0x88) = r[3].uw[0];
+        DC_MEMBER(TexScroll2Frame, left.h, call.ram, call.sp() + 0x8c) = 0x80;
         r[2].ud[0] = sx(0x80u - r[3].uw[0]);
         stacked(call, r[2].ud[0]);
         moveImage(call, 0x80, 0x13);

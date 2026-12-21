@@ -766,48 +766,48 @@ namespace dc::game
                 if (call.callGuest(8, 0x123090, 0x14a2e0)) // VectorMaxMin
                     return;
             L14a2e0:
-                f[1] = word(call, call.sp() + 0xf0);
-                f[0] = word(call, call.sp() + 0xd0);
+                f[1] = DC_MEMBER(CheckHitsFrame, lineMax.x, call.ram, call.sp() + 0xf0);
+                f[0] = DC_MEMBER(CheckHitsFrame, polyMin.x, call.ram, call.sp() + 0xd0);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L14a488;
                 }
-                f[1] = word(call, call.sp() + 0xf4);
-                f[0] = word(call, call.sp() + 0xd4);
+                f[1] = DC_MEMBER(CheckHitsFrame, lineMax.y, call.ram, call.sp() + 0xf4);
+                f[0] = DC_MEMBER(CheckHitsFrame, polyMin.y, call.ram, call.sp() + 0xd4);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L14a488;
                 }
-                f[1] = word(call, call.sp() + 0xf8);
-                f[0] = word(call, call.sp() + 0xd8);
+                f[1] = DC_MEMBER(CheckHitsFrame, lineMax.z, call.ram, call.sp() + 0xf8);
+                f[0] = DC_MEMBER(CheckHitsFrame, polyMin.z, call.ram, call.sp() + 0xd8);
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
                     call.leaveCondition(c);
                     if (c)
                         goto L14a488;
                 }
-                f[1] = word(call, call.sp() + 0x100);
-                f[0] = word(call, call.sp() + 0xe0);
+                f[1] = DC_MEMBER(CheckHitsFrame, lineMin.x, call.ram, call.sp() + 0x100);
+                f[0] = DC_MEMBER(CheckHitsFrame, polyMax.x, call.ram, call.sp() + 0xe0);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);
                     if (!c)
                         goto L14a488;
                 }
-                f[1] = word(call, call.sp() + 0x104);
-                f[0] = word(call, call.sp() + 0xe4);
+                f[1] = DC_MEMBER(CheckHitsFrame, lineMin.y, call.ram, call.sp() + 0x104);
+                f[0] = DC_MEMBER(CheckHitsFrame, polyMax.y, call.ram, call.sp() + 0xe4);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);
                     if (!c)
                         goto L14a488;
                 }
-                f[1] = word(call, call.sp() + 0x108);
-                f[0] = word(call, call.sp() + 0xe8);
+                f[1] = DC_MEMBER(CheckHitsFrame, lineMin.z, call.ram, call.sp() + 0x108);
+                f[0] = DC_MEMBER(CheckHitsFrame, polyMax.z, call.ram, call.sp() + 0xe8);
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
                     call.leaveCondition(c);

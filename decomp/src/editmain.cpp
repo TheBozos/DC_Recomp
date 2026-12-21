@@ -1083,11 +1083,11 @@ namespace dc::game
                 return;
         imageFile:
             r[4].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-            word(call, r[4].uw[0] + 0x100) = r[2].uw[0];
+            DC_MEMBER(EditLoadTextureFrame, packImages[0].name, call.ram, r[4].uw[0] + 0x100) = r[2].uw[0];
             r[3].ud[0] = sx(r[20].uw[0] + world().editMapList);
-            word(call, r[4].uw[0] + 0x104) = word(call, r[3].uw[0] + 0xa20);
-            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0xa24));
-            word(call, r[4].uw[0] + 0x108) = r[2].uw[0];
+            DC_MEMBER(EditLoadTextureFrame, packImages[0].slot, call.ram, r[4].uw[0] + 0x104) = DC_MEMBER(EditMapInfo, images[0].value40, call.ram, r[3].uw[0] + 0xa20);
+            r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, images[0].value44, call.ram, r[3].uw[0] + 0xa24));
+            DC_MEMBER(EditLoadTextureFrame, packImages[0].value, call.ram, r[4].uw[0] + 0x108) = r[2].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 1);
             r[17].ud[0] = sx(r[17].uw[0] + 1);
         imageTest:
@@ -1100,9 +1100,9 @@ namespace dc::game
                 return;
         }
         r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-        word(call, r[2].uw[0] + 0x100) = 0;
-        word(call, r[2].uw[0] + 0x104) = 0;
-        word(call, r[2].uw[0] + 0x108) = 0;
+        DC_MEMBER(EditLoadTextureFrame, packImages[0].name, call.ram, r[2].uw[0] + 0x100) = 0;
+        DC_MEMBER(EditLoadTextureFrame, packImages[0].slot, call.ram, r[2].uw[0] + 0x104) = 0;
+        DC_MEMBER(EditLoadTextureFrame, packImages[0].value, call.ram, r[2].uw[0] + 0x108) = 0;
         if (block(0x181298))
             return;
     imagesLoaded:
@@ -1168,10 +1168,10 @@ namespace dc::game
                 r[5].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
                 r[4].ud[0] = sx(r[5].uw[0] + 0x9e0);
                 r[3].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-                word(call, r[3].uw[0] + 0x540) = r[4].uw[0];
-                word(call, r[3].uw[0] + 0x544) = word(call, r[5].uw[0] + 0xa20);
-                r[2].ud[0] = sx(word(call, r[5].uw[0] + 0xa24));
-                word(call, r[3].uw[0] + 0x548) = r[2].uw[0];
+                DC_MEMBER(EditLoadTextureFrame, bufferImages[0].name, call.ram, r[3].uw[0] + 0x540) = r[4].uw[0];
+                DC_MEMBER(EditLoadTextureFrame, bufferImages[0].slot, call.ram, r[3].uw[0] + 0x544) = DC_MEMBER(EditMapInfo, images[0].value40, call.ram, r[5].uw[0] + 0xa20);
+                r[2].ud[0] = sx(DC_MEMBER(EditMapInfo, images[0].value44, call.ram, r[5].uw[0] + 0xa24));
+                DC_MEMBER(EditLoadTextureFrame, bufferImages[0].value, call.ram, r[3].uw[0] + 0x548) = r[2].uw[0];
                 r[17].ud[0] = sx(r[17].uw[0] + 1);
                 r[16].ud[0] = sx(r[16].uw[0] + 1);
             bufTest:
@@ -1184,9 +1184,9 @@ namespace dc::game
                     return;
             }
             r[3].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-            word(call, r[3].uw[0] + 0x540) = r[5].uw[0] + 0x9e0;
-            word(call, r[3].uw[0] + 0x544) = word(call, r[5].uw[0] + 0xa20);
-            word(call, r[3].uw[0] + 0x548) = word(call, r[5].uw[0] + 0xa24);
+            DC_MEMBER(EditLoadTextureFrame, bufferImages[0].name, call.ram, r[3].uw[0] + 0x540) = r[5].uw[0] + 0x9e0;
+            DC_MEMBER(EditLoadTextureFrame, bufferImages[0].slot, call.ram, r[3].uw[0] + 0x544) = DC_MEMBER(EditMapInfo, images[0].value40, call.ram, r[5].uw[0] + 0xa20);
+            DC_MEMBER(EditLoadTextureFrame, bufferImages[0].value, call.ram, r[3].uw[0] + 0x548) = DC_MEMBER(EditMapInfo, images[0].value44, call.ram, r[5].uw[0] + 0xa24);
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = sx(kTextures);
             r[5].ud[0] = sx(0xffffffff);
@@ -7001,7 +7001,7 @@ namespace dc::game
                 {
                     r[4] = r[18];
                     r[5].ud[0] = sx(call.sp() + 0x90);
-                    r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x17fcbc))
                         return;
                 L17fcbc:

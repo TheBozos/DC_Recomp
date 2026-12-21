@@ -2175,7 +2175,7 @@ namespace dc::game
                 r[2].ud[0] = 0x1d40000;
                 r[9].ud[0] = 0x1d3a050;
                 r[10] = {};
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xbc));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData2, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xbc));
                 if (call.callGuest(8, r[25].uw[0], 0x181c78))
                     return;
             L181c78:

@@ -413,7 +413,7 @@ namespace dc::game
         }
     rubySet:
         r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(word(call, kChara + 0xbc));
+        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[6].ud[0] = 1;
         r[7].ud[0] = 4;
@@ -423,7 +423,7 @@ namespace dc::game
         if (r[20].ud[0] == 0)
         {
             r[1].ud[0] = 0x1ea0000;
-            r[4].ud[0] = sx(word(call, kChara + 0xbc));
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
             r[5].ud[0] = sx(call.sp() + 0xe0);
             if (call.callGuest(8, 0x127ee0, 0x1dba678)) // CFrame::SetPosition
                 return;
@@ -431,7 +431,7 @@ namespace dc::game
             r[16].ud[0] = sx(call.sp() + 0xf4);
             r[20].ud[0] = sx(call.sp() + 0xf8);
             r[1].ud[0] = 0x1ea0000;
-            r[4].ud[0] = sx(word(call, kChara + 0xbc));
+            r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
             facing();
             if (call.callGuest(8, 0x128dc0, 0x1dba69c)) // CFrame::SetRotation
                 return;
@@ -450,7 +450,7 @@ namespace dc::game
         }
     charaFaced:
         r[1].ud[0] = 0x1ea0000;
-        world().dunMainChara = word(call, kChara + 0xbc);
+        world().dunMainChara = charaMain(call.ram).rootFrame;
         r[2].ud[0] = 5;
         if (r[21].ud[0] == r[2].ud[0])
         {

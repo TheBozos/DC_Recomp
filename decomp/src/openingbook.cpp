@@ -2,6 +2,7 @@
 // out, then the hero's name entered. The menu buffer's place in the book's file left guest RAM for the native world
 // (world.h: openingBookBuffer); this routine is its only reader and writer. The book's own state (0x1DABC70..7C,
 // halfwords) is the typed record world().openBook (half1 reaches it as the original does); the message object (ClsMes at 0x1DA2350) stays in guest memory.
+#include "dc/decomp/records.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -168,7 +169,7 @@ namespace dc::game
                         return;
                 file:
                     r[17] = r[2];
-                    r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = sx(0x29f6f8);
                     r[6] = r[0];
@@ -195,15 +196,15 @@ namespace dc::game
                         return;
                 loaded:
                     // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[17].uw[0] + 0x90)) >> 4) << 4);
-                    r[2].ud[0] = sx((word(call, r[17].uw[0] + 0x8c) + r[3].uw[0]) + 0x10);
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[17].uw[0])) >> 4) << 4);
+                    r[2].ud[0] = sx((DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]) + r[3].uw[0]) + 0x10);
                     wd.openingBookBuffer = static_cast<int32_t>(r[2].uw[0]);
                     r[4].ud[0] = sx(static_cast<uint32_t>(wd.openingBookBuffer));
                     if (call.callGuest(8, kMenuCalcBufAlignment, 0x23d058))
                         return;
                 aligned:
                     wd.openingBookBuffer = static_cast<int32_t>(r[2].uw[0]);
-                    r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]));
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = sx(0x29f708);
                     r[6] = r[0];

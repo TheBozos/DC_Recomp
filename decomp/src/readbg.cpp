@@ -38,7 +38,7 @@ namespace dc::game
         clear:
             r[4].ud[0] = sx(r[5].uw[0] * kRequestSize);
             r[3].ud[0] = sx(kRequests + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
+            DC_FIELD(ReadBGRequest, busy, call.ram, r[3].uw[0]) = 0;
             r[5].ud[0] = sx(r[5].uw[0] + 1);
         }
         r[3].ud[0] = sx(0xffffffffu);
@@ -89,11 +89,11 @@ namespace dc::game
                 if (call.checkpoint(32, 0x13ed34))
                     return;
             request:
-                r[3].ud[0] = sx(word(call, r[16].uw[0]));
+                r[3].ud[0] = sx(DC_FIELD(ReadBGRequest, busy, call.ram, r[16].uw[0]));
                 if (r[3].ud[0] != 0)
                 {
-                    r[5].ud[0] = sx(word(call, r[16].uw[0] + 4));
-                    r[3].ud[0] = sx(word(call, r[16].uw[0] + 8));
+                    r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, readId, call.ram, r[16].uw[0]));
+                    r[3].ud[0] = sx(DC_FIELD(ReadBGRequest, done, call.ram, r[16].uw[0]));
                     if (r[3].ud[0] == 0)
                         break;
                 }
@@ -103,18 +103,18 @@ namespace dc::game
             r[3].ud[0] = 0x20;
             if (r[4].ud[0] != 0x20)
             {
-                r[3].ud[0] = sx(word(call, r[16].uw[0] + 4));
+                r[3].ud[0] = sx(DC_FIELD(ReadBGRequest, readId, call.ram, r[16].uw[0]));
                 if (r[3].ud[0] == 0)
                 {
                     w.readBgFrames = 0;
-                    r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x94));
-                    r[5].ud[0] = sx(word(call, r[16].uw[0] + 0x98));
-                    r[6].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, firstSector, call.ram, r[16].uw[0]));
+                    r[5].ud[0] = sx(DC_FIELD(ReadBGRequest, sectorCount, call.ram, r[16].uw[0]));
+                    r[6].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                     r[7].ud[0] = sx(call.sp() + 0x2c);
                     if (call.callGuest(8, 0x10a4c0, 0x13edb4)) // sceCdRead
                         return;
                 started:
-                    word(call, r[16].uw[0] + 4) = r[2].uw[0];
+                    DC_FIELD(ReadBGRequest, readId, call.ram, r[16].uw[0]) = r[2].uw[0];
                     goto done;
                 }
                 r[4].ud[0] = 1;
@@ -129,7 +129,7 @@ namespace dc::game
                     if (r[2].ud[0] == 0)
                     {
                         r[3].ud[0] = 1;
-                        word(call, r[16].uw[0] + 8) = 1;
+                        DC_FIELD(ReadBGRequest, done, call.ram, r[16].uw[0]) = 1;
                         goto done;
                     }
                     r[2].ud[0] = 0x2a0000;
@@ -138,7 +138,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x104698, 0x13ee00)) // printf
                         return;
                 printed:
-                    word(call, r[16].uw[0] + 4) = 0;
+                    DC_FIELD(ReadBGRequest, readId, call.ram, r[16].uw[0]) = 0;
                 }
             }
         }

@@ -381,7 +381,7 @@ namespace dc::game
         constexpr uint32_t kGetPackFile = 0x13f720;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto pack = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = sx(name);
             r[6] = {};

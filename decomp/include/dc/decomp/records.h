@@ -86,6 +86,9 @@ namespace dc::decomp
     // the town editor character's held rotation
     constexpr uint32_t kFixCharaRot = 0x1D35960;
     inline FVector &fixCharaRot(uint8_t *ram) { return *Ptr<FVector>{ram, kFixCharaRot}; }
+    // the item data view's model's turn (DrawItemDataView: the right stick turns it, each axis wrapped to within one turn)
+    constexpr uint32_t kItemViewTurn = 0x294300;
+    inline FVector &itemViewTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kItemViewTurn}; }
     // the lock-on marker's place
     constexpr uint32_t kIventPos = 0x1EB6410; // in the dungeon overlay
     inline FVector &iventPos(uint8_t *ram) { return *Ptr<FVector>{ram, kIventPos}; }
@@ -146,6 +149,9 @@ namespace dc::decomp
     // the player's previous velocity
     constexpr uint32_t kVeloOld = 0x1F00140; // in the dungeon overlay
     inline FVector &veloOld(uint8_t *ram) { return *Ptr<FVector>{ram, kVeloOld}; }
+    // the event coordinates' point (SetWorldCoord: the place the event's coordinates are taken from; w 1.0)
+    constexpr uint32_t kWorldCoordPoint = 0x1D3EEE0;
+    inline FVector &worldCoordPoint(uint8_t *ram) { return *Ptr<FVector>{ram, kWorldCoordPoint}; }
     // the event coordinates' turn (SetWorldCoord; only its y is used)
     constexpr uint32_t kWorldCoordTurn = 0x1D3EEF0;
     inline FVector &worldCoordTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kWorldCoordTurn}; }
@@ -2778,6 +2784,15 @@ namespace dc::decomp
             return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<uint32_t *>(p + 0x18)};
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<uint32_t>{ram, o + 0x18}};
     }
+    // the item data view's debug print buffer (DrawItemDataView's text)
+    constexpr uint32_t kItemViewFont = 0x1DA8DA0;
+    inline CDebugFontFields itemViewFont(uint8_t *ram)
+    {
+        const uint32_t o = kItemViewFont;
+        if (uint8_t *p = viewWhole(ram, o, 0x21C))
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<uint32_t *>(p + 0x8), *reinterpret_cast<uint32_t *>(p + 0xC), *reinterpret_cast<uint32_t *>(p + 0x10), *reinterpret_cast<uint32_t *>(p + 0x14), *reinterpret_cast<uint32_t *>(p + 0x18)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}, *Ptr<uint32_t>{ram, o + 0x10}, *Ptr<uint32_t>{ram, o + 0x14}, *Ptr<uint32_t>{ram, o + 0x18}};
+    }
     // the main program's debug font (DebugFont, set up by MenuInit; MemCheckLoop clears its text)
     constexpr uint32_t kMenuDebugFont = 0x1CE7340;
     inline CDebugFontFields menuDebugFont(uint8_t *ram)
@@ -3941,6 +3956,10 @@ namespace dc::decomp
     // the opening's object animations (OPMdsLoad's OBJ_ANIME tags fill them, opObjAnimeCount of them)
     constexpr uint32_t kOpObjAnimes = 0x1E1C520; // 32 of them, in the title overlay
     inline ObjAnimeSeq &opObjAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpObjAnimes + i * 0x90}; }
+    // scene C's two object animations (OpC_InitProcess5 sets them up; OpC_MotionProcess sets the second's z speed, the
+    // wind's, at the script's kinds 0x60, 0x61 and 0x64)
+    constexpr uint32_t kOpCAnimes = 0x1E2AB70; // 2 of them, in the title overlay
+    inline ObjAnimeSeq &opCAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpCAnimes + i * 0x90}; }
     // the dungeon floor's object animations (TEIGIMdsLoad's GLIGHT, ROT and SCALE tags; the battle's motionDrive plays them)
     constexpr uint32_t kTeigiObjAnimes = 0x1D81F20; // 48 of them
     inline ObjAnimeSeq &teigiObjAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kTeigiObjAnimes + i * 0x90}; }
@@ -16895,6 +16914,54 @@ namespace dc::decomp
     static_assert(offsetof(MapPartsDrawPartsFrame, lights) == 0xC0);
     static_assert(offsetof(MapPartsDrawPartsFrame, lodDistances) == 0x1E0);
     // </view MapPartsDrawPartsFrame>
+
+    // <view WeaponLevelUpStepFrame>
+    // CWeaponLevelUp::Step()'s stack frame (some of it): the effect files' names (copied from 0x295920 and 0x295940), the kinds' file index (copied from 0x295908, int8 by kind) and the model's scale.
+    struct WeaponLevelUpStepFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t cfgNames[5]; // + 0x80: the effect's .cfg names (char *; by the kind's file index)
+        uint8_t gap094[0xC];
+        uint32_t imgNames[14]; // + 0xA0: the effect's .img names (char *; by the kind's file index)
+        uint8_t gap0D8[0x58];
+        uint8_t fileIndex[14]; // + 0x130: each kind's file index (int8)
+        uint8_t gap13E[0x2];
+        uint32_t scale[3]; // + 0x140: the model's scale (float bits: gp - 0x7CEC's, or 2.0)
+        uint8_t gap14C[0x4];
+    };
+    static_assert(sizeof(WeaponLevelUpStepFrame) == 0x150);
+    static_assert(offsetof(WeaponLevelUpStepFrame, cfgNames) == 0x80);
+    static_assert(offsetof(WeaponLevelUpStepFrame, imgNames) == 0xA0);
+    static_assert(offsetof(WeaponLevelUpStepFrame, fileIndex) == 0x130);
+    static_assert(offsetof(WeaponLevelUpStepFrame, scale) == 0x140);
+    // </view WeaponLevelUpStepFrame>
+
+    // <view EditLoadTextureFrame>
+    // The town editor's LoadTexture stack frame (some of it): the map's image lists for CTextureManager::LoadTextureBlock: with the img.pak its files (GetPackFile), else the names in the load buffer; each entry's two ints from the map list's image (EditImage value40, value44); a zero entry ends each.
+    struct EditLoadTextureFrame
+    {
+        uint8_t gap000[0x100];
+        TextureFileEntry packImages[64]; // + 0x100: the map's images in its img.pak (the files GetPackFile finds)
+        uint8_t gap400[0x140];
+        TextureFileEntry bufferImages[64]; // + 0x540: the map's images by name, read from the load buffer (no img.pak)
+    };
+    static_assert(sizeof(EditLoadTextureFrame) == 0x840);
+    static_assert(offsetof(EditLoadTextureFrame, packImages) == 0x100);
+    static_assert(offsetof(EditLoadTextureFrame, bufferImages) == 0x540);
+    // </view EditLoadTextureFrame>
+
+    // <view LoadMotionDataFrame>
+    // Scene A's LoadMotionData stack frame: the two dancers' file names by motion (0xA0 bytes copied from 0x1DD6980): two words a motion, the pack's file (LoadFileBG reads it ahead) and the name CCharacter::LoadPackData takes.
+    struct LoadMotionDataFrame
+    {
+        uint8_t gap000[0x10];
+        uint32_t dancerFiles[20]; // + 0x10: the dancer's (opChara 6) files by motion: [2n] the pack's file, [2n + 1] the pack's name
+        uint32_t partnerFiles[20]; // + 0x60: the partner's (opChara 7) files by motion: [2n] the pack's file, [2n + 1] the pack's name
+    };
+    static_assert(sizeof(LoadMotionDataFrame) == 0xB0);
+    static_assert(offsetof(LoadMotionDataFrame, dancerFiles) == 0x10);
+    static_assert(offsetof(LoadMotionDataFrame, partnerFiles) == 0x60);
+    // </view LoadMotionDataFrame>
 
     // </views>
 }

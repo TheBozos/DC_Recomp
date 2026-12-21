@@ -142,7 +142,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x13eb24))
                 return;
         slot:
-            r[2].ud[0] = sx(word(call, r[16].uw[0]));
+            r[2].ud[0] = sx(DC_FIELD(ReadBGRequest, busy, call.ram, r[16].uw[0]));
             if (r[2].ud[0] == 0)
                 break;
             r[3].ud[0] = sx(r[3].uw[0] + 1);
@@ -196,23 +196,22 @@ namespace dc::game
             return;
     named:
     {
-        const uint32_t s = r[16].uw[0], file = r[17].uw[0];
         r[2].ud[0] = 1;
-        word(call, s) = 1;
-        word(call, s + 4) = 0;
-        word(call, s + 8) = 0;
-        word(call, s + 0x8c) = r[19].uw[0];
-        r[2].ud[0] = sx(word(call, file + 8));
-        word(call, s + 0x90) = r[2].uw[0];
+        DC_FIELD(ReadBGRequest, busy, call.ram, r[16].uw[0]) = 1;
+        DC_FIELD(ReadBGRequest, readId, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ReadBGRequest, done, call.ram, r[16].uw[0]) = 0;
+        DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]) = r[19].uw[0];
+        r[2].ud[0] = sx(DC_FIELD(DataFileHeader, size, call.ram, r[17].uw[0]));
+        DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0]) = r[2].uw[0];
         if (r[18].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, file + 8));
+            r[2].ud[0] = sx(DC_FIELD(DataFileHeader, size, call.ram, r[17].uw[0]));
             word(call, r[18].uw[0]) = r[2].uw[0];
         }
-        r[3].ud[0] = sx(word(call, file + 0xc));
+        r[3].ud[0] = sx(DC_FIELD(DataFileHeader, sector, call.ram, r[17].uw[0]));
         r[2].ud[0] = get(world().fileDataSector);
-        word(call, s + 0x94) = r[3].uw[0] + r[2].uw[0];
-        word(call, s + 0x98) = word(call, file + 0x10);
+        DC_FIELD(ReadBGRequest, firstSector, call.ram, r[16].uw[0]) = r[3].uw[0] + r[2].uw[0];
+        DC_FIELD(ReadBGRequest, sectorCount, call.ram, r[16].uw[0]) = DC_FIELD(DataFileHeader, sectorCount, call.ram, r[17].uw[0]);
         r[2].ud[0] = 1;
     }
     done:

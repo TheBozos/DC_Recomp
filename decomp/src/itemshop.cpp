@@ -422,7 +422,7 @@ namespace dc::game
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // GetPackFile(the background pack, name, 0).
         const auto packFile = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = sx(name);
             r[6] = {};

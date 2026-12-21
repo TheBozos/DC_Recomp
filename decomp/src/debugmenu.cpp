@@ -42,7 +42,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kFont = 0x1ce7340, kLength = 0x1ce7358, kNames = 0x251f50, kSprintf = 0x105058;
+        constexpr uint32_t kFont = 0x1ce7340, kNames = 0x251f50, kSprintf = 0x105058;
         // The pad's keys, by the value they change (0 the cursor, 1 the town, 2 the floor, 3 the event, 4 the memory
         // card, 5 the language), the button, the change and the call's return.
         struct Key
@@ -81,7 +81,7 @@ namespace dc::game
         // The text's end: r[reg] = the font + its length.
         const auto end = [&](int reg) {
             r[1].ud[0] = 0x1ce0000;
-            r[3].ud[0] = sx(word(call, kLength));
+            r[3].ud[0] = sx(menuDebugFont(call.ram).textLen);
             r[2].ud[0] = 0x1ce0000;
             r[2].ud[0] = sx(kFont);
             r[reg].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
@@ -89,9 +89,9 @@ namespace dc::game
         // The length grown by sprintf's count.
         const auto grow = [&] {
             r[1].ud[0] = 0x1ce0000;
-            r[3].ud[0] = sx(word(call, kLength));
+            r[3].ud[0] = sx(menuDebugFont(call.ram).textLen);
             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            word(call, kLength) = r[2].uw[0];
+            menuDebugFont(call.ram).textLen = r[2].uw[0];
         };
         // The mark's place for row (r2 = 4 when it is the cursor's, then + sp).
         const auto mark = [&](uint32_t row) {
@@ -142,7 +142,7 @@ namespace dc::game
         }
         call.open(0x30, saves);
         r[1].ud[0] = 0x1ce0000;
-        word(call, kLength) = 0;
+        menuDebugFont(call.ram).textLen = 0;
         r[16] = {};
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.debugMenuStarted)));
         if (r[2].ud[0] == 0)

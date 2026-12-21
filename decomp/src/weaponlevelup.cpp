@@ -262,7 +262,7 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[3]);
         f[2] = word(call, r[2].uw[0] + 0x10);
         sq(call.ram, r[4].uw[0], &r[3]);
-        word(call, r[4].uw[0] + 0x10) = f[2];
+        DC_MEMBER(WeaponLevelUpStepFrame, cfgNames[4], call.ram, r[4].uw[0] + 0x10) = f[2];
         r[2].ud[0] = 0x290000;
         r[5].ud[0] = sx(0x295940);
         r[4].ud[0] = sx(call.sp() + 0xa0);
@@ -283,13 +283,13 @@ namespace dc::game
         r[16].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = sx(r[16].uw[0] + call.sp());
         r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0xa0));
+        r[5].ud[0] = sx(DC_ELEMENT(WeaponLevelUpStepFrame, imgNames, call.ram, r[2].uw[0] + 0xa0));
         if (call.callGuest(8, kStrcpy, 0x2371fc))
             return;
     image:
         r[2].ud[0] = sx(r[16].uw[0] + call.sp());
         r[4].ud[0] = sx(call.sp() + 0x100);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+        r[5].ud[0] = sx(DC_ELEMENT(WeaponLevelUpStepFrame, cfgNames, call.ram, r[2].uw[0] + 0x80));
         if (call.callGuest(8, kStrcpy, 0x237210))
             return;
     config:
@@ -430,7 +430,7 @@ namespace dc::game
             scale1:
                 f[0] = word(call, call.gpRelative(-0x7cec));
                 r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x140) = f[0];
+                DC_ELEMENT(WeaponLevelUpStepFrame, scale, call.ram, r[2].uw[0] + 0x140) = f[0];
                 r[3].ud[0] = sx(r[3].uw[0] + 1);
             scale1Test:
                 r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
@@ -445,7 +445,7 @@ namespace dc::game
             scale2:
                 r[3].ud[0] = 0x40000000;
                 r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x140) = r[3].uw[0];
+                DC_ELEMENT(WeaponLevelUpStepFrame, scale, call.ram, r[2].uw[0] + 0x140) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 1);
             scale2Test:
                 r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;

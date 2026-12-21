@@ -444,8 +444,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kAnime = 0x1d41970, kPlayer = 0x1d3d21c, kVillagers = 0x1d3d228, kVillagerCount = 0x1d3d3c8,
-                           kInitTexAnime = 0x137ff0;
+        constexpr uint32_t kAnime = 0x1d41970, kInitTexAnime = 0x137ff0;
         switch (call.from)
         {
         case 0x197238: goto simple;
@@ -495,7 +494,7 @@ namespace dc::game
         r[2].ud[0] = sx(edEventInfo(call.ram).playerTexAnime);
         if (r[2].ud[0] == 0)
         {
-            r[4].ud[0] = sx(word(call, kPlayer));
+            r[4].ud[0] = sx(edEventInfo(call.ram).player);
             r[5].ud[0] = sx(kAnime);
             r[6].ud[0] = 0x140;
             if (call.callGuest(8, kInitTexAnime, 0x1972e4)) // CCharacter::InitializeTexAnime
@@ -509,13 +508,13 @@ namespace dc::game
         villager:
             r[3].ud[0] = sx(r[16].uw[0] * 33);
             r[17].ud[0] = sx(r[16].uw[0] * 0x14a0);
-            r[2].ud[0] = sx(word(call, kVillagers));
+            r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
             r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-            r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xc4));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
             if (call.callGuest(8, r[25].uw[0], 0x197320))
                 return;
         reset:
-            r[2].ud[0] = sx(word(call, kVillagers));
+            r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
             r[4].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
             r[5].ud[0] = sx(kAnime);
             r[6].ud[0] = 0x140;
@@ -531,13 +530,13 @@ namespace dc::game
             r[16].ud[0] = sx(r[16].uw[0] + 1);
         villagerTest:
             r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sx(word(call, kVillagerCount))) ? 1 : 0;
+            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < static_cast<int64_t>(sx(edEventInfo(call.ram).villagerCount)) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1972f0))
                 return;
         }
-        r[3].ud[0] = sx(word(call, kPlayer));
+        r[3].ud[0] = sx(edEventInfo(call.ram).player);
         if (r[3].ud[0] != 0)
         {
             word(call, r[3].uw[0] + 0xc68) = 0;
@@ -3439,7 +3438,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x18c2c0, 0x18dc18)) // get_buffer
                 return;
         L18dc18:
-            r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[4].uw[0]));
             r[5] = r[2];
             r[6] = {};
             r[7] = {};
@@ -4486,7 +4485,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 r[4] = r[3];
                 f[13] = f[12];
                 f[14] = f[12];
-                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0x84));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[3].uw[0] + 0xa0) + 0x84));
                 if (call.callGuest(8, r[25].uw[0], 0x18e820))
                     return;
             L18e820:
@@ -4505,7 +4504,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             L18e848:
                 r[4] = r[3];
                 f[14] = f[0];
-                r[25].ud[0] = sx(word(call, word(call, r[3].uw[0] + 0xa0) + 0x84));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[3].uw[0] + 0xa0) + 0x84));
                 if (call.callGuest(8, r[25].uw[0], 0x18e860))
                     return;
             }
@@ -6486,7 +6485,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0xa0));
+        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
         if (call.callGuest(8, r[25].uw[0], 0x19162c))
             return;
     L19162c:

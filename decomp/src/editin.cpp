@@ -522,12 +522,12 @@ namespace dc::game
             r[2].ud[0] = 0x41600000;
             f[1] = 0x41600000;
             r[1].ud[0] = 0x1d30000;
-            f[0] = word(call, kPos + 4);
+            f[0] = fixCharaPos(call.ram).y;
             f[13] = bozo::fadd(call.ctx, f[1], f[0]);
             r[2].ud[0] = 0x1d30000;
             r[4].ud[0] = kCameraObject;
-            f[12] = word(call, kPos);
-            f[14] = word(call, kPos + 8);
+            f[12] = fixCharaPos(call.ram).x;
+            f[14] = fixCharaPos(call.ram).z;
             return call.callGuest(8, kSetRef, ret);
         };
         auto copy = [&](uint32_t to, uint32_t from, uint32_t ret) {
@@ -545,9 +545,9 @@ namespace dc::game
         auto turn = [&](uint32_t ret) { // its rotation (virtual 0x30)
             r[4].ud[0] = sx(world().edChara);
             r[1].ud[0] = 0x1d30000;
-            f[12] = word(call, kRot);
-            f[13] = word(call, kRot + 4);
-            f[14] = word(call, kRot + 8);
+            f[12] = fixCharaRot(call.ram).x;
+            f[13] = fixCharaRot(call.ram).y;
+            f[14] = fixCharaRot(call.ram).z;
             return virtualCall(call, 0x30, ret);
         };
         auto cameraAt = [&](uint32_t ret) {
@@ -4003,7 +4003,7 @@ namespace dc::game
                 {
                     r[4] = r[18];
                     r[5].ud[0] = sx(call.sp() + 0x90);
-                    r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0x14));
+                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[18].uw[0] + 0xa0) + 0x14));
                     if (call.callGuest(8, r[25].uw[0], 0x19ec50))
                         return;
                 L19ec50:

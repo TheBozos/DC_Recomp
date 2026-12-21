@@ -64,7 +64,7 @@ namespace dc::game
     point:
         r[2].ud[0] = kOne;
         r[1].ud[0] = kHi;
-        word(call, kPoint + 0xc) = kOne;
+        worldCoordPoint(call.ram).w = kOne;
         r[2].ud[0] = kHi;
         r[4].ud[0] = sx(kTurn);
         r[5] = r[16];
@@ -72,7 +72,7 @@ namespace dc::game
             return;
     turn:
         r[1].ud[0] = kHi;
-        word(call, kTurn + 0xc) = 0;
+        worldCoordTurn(call.ram).w = 0;
         r[2].ud[0] = kHi;
         r[4].ud[0] = sx(kMatrix);
         if (call.callGuest(8, kUnitMatrix, 0x18b3c0))
@@ -83,7 +83,7 @@ namespace dc::game
         r[2].ud[0] = kHi;
         r[5].ud[0] = sx(kMatrix);
         r[1].ud[0] = kHi;
-        fu[12] = word(call, kTurn + 4);
+        fu[12] = worldCoordTurn(call.ram).y;
         if (call.callGuest(8, kRotMatrixY, 0x18b3e0))
             return;
     turned:
@@ -195,7 +195,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = kOne;
                     r[1].ud[0] = kHi;
-                    word(call, kPoint + 0xc) = kOne;
+                    worldCoordPoint(call.ram).w = kOne;
                 }
                 if (i == 5)
                     break;
@@ -207,7 +207,7 @@ namespace dc::game
                     return;
             }
             r[1].ud[0] = kHi;
-            word(call, kTurn + 0xc) = 0;
+            worldCoordTurn(call.ram).w = 0;
             r[2].ud[0] = kHi;
             r[4].ud[0] = sx(kPoint);
             r[2].ud[0] = kHi;

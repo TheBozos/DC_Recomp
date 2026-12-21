@@ -3,6 +3,7 @@
 // face button to load it. The choice and its first-call byte left guest RAM for the native world (world.h:
 // dunLoader...). A VIF1 packet's end (sceVif1Pk*) after it is never run (its jump skips it), kept only for the
 // resumes: the port retires those builders, so reaching one throws.
+#include "dc/decomp/records.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -39,7 +40,7 @@ namespace dc::game
         // sprintf at the print buffer's end; its length grown by what it wrote (the first call sets it).
         const auto line = [&](uint32_t format, uint32_t site) {
             r[1].ud[0] = 0x1f00000;
-            r[3].ud[0] = sx(word(call, kPrint + 0x18));
+            r[3].ud[0] = sx(dunLoaderFont(call.ram).textLen);
             r[2].ud[0] = 0x1f00000;
             r[2].ud[0] = sx(kPrint);
             r[4].ud[0] = sx((r[2].uw[0] + r[3].uw[0]) + 0x1c);
@@ -49,10 +50,10 @@ namespace dc::game
         };
         const auto grown = [&] {
             r[1].ud[0] = 0x1f00000;
-            r[3].ud[0] = sx(word(call, kPrint + 0x18));
+            r[3].ud[0] = sx(dunLoaderFont(call.ram).textLen);
             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
             r[1].ud[0] = 0x1f00000;
-            word(call, kPrint + 0x18) = r[2].uw[0];
+            dunLoaderFont(call.ram).textLen = r[2].uw[0];
         };
         // A pad button's Down (0x12B870 on 0x1CBC540).
         const auto down = [&](uint32_t button, uint32_t site) {
@@ -92,7 +93,7 @@ namespace dc::game
             return;
     titled:
         r[1].ud[0] = 0x1f00000;
-        word(call, kPrint + 0x18) = r[2].uw[0];
+        dunLoaderFont(call.ram).textLen = r[2].uw[0];
         r[16] = {};
         goto test;
         for (;;)
@@ -110,7 +111,7 @@ namespace dc::game
             {
                 const bool chosen = r[2].ud[0] == r[16].ud[0];
                 r[1].ud[0] = 0x1f00000;
-                r[3].ud[0] = sx(word(call, kPrint + 0x18));
+                r[3].ud[0] = sx(dunLoaderFont(call.ram).textLen);
                 r[2].ud[0] = 0x1f00000;
                 r[2].ud[0] = sx(kPrint);
                 r[6].ud[0] = sx(r[16].uw[0] + 1);

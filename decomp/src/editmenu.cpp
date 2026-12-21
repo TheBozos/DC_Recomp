@@ -807,7 +807,7 @@ namespace dc::game
             return;
     x:
         r[1].ud[0] = 0x1da0000;
-        word(call, kMes) = r[2].uw[0];
+        commonMenuMes2(call.ram).x = r[2].uw[0];
         f[1] = gpWord(call, -0x697c);
         f[0] = bozo::ps2f::fromInt(word(call, call.sp() + 0x2c));
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
@@ -815,7 +815,7 @@ namespace dc::game
             return;
     y:
         r[1].ud[0] = 0x1da0000;
-        word(call, kMes + 4) = r[2].uw[0];
+        commonMenuMes2(call.ram).y = r[2].uw[0];
         r[2].ud[0] = sx(w.editMenuHelpShown);
         if (r[2].ud[0] != 0)
         {

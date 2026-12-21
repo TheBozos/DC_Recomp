@@ -1078,7 +1078,7 @@ namespace dc::game
         };
         // GetPackFile(the background pack, name, 0).
         const auto packFile = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = sx(name);
             r[6] = {};
@@ -6088,7 +6088,7 @@ namespace dc::game
                 r[2].ud[0] = 0x2a0000;
                 r[5].ud[0] = 0x29b460;
                 r[6] = r[17];
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x90));
+                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x90));
                 if (call.callGuest(8, r[25].uw[0], 0x1a871c))
                     return;
             L1a871c:
@@ -6122,7 +6122,7 @@ namespace dc::game
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = 0x29b460;
                     r[6] = r[17];
-                    r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x90));
+                    r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapParts, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x90));
                     if (call.callGuest(8, r[25].uw[0], 0x1a87ac))
                         return;
                 }

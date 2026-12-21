@@ -514,8 +514,8 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        constexpr uint32_t kMes = 0x1e0cdf0, kMark = 0x1e0e4b8;
-        const auto mes = [&](uint32_t off) -> uint32_t & { return word(call, kMes + off); };
+        constexpr uint32_t kMes = 0x1e0cdf0;
+        ClsMes &win = opMes1(call.ram);
         switch (call.from)
         {
         case 0x1db0b30: goto reloaded;
@@ -534,7 +534,7 @@ namespace dc::game
         if (r[1].ud[0] == 0)
         {
             r[1].ud[0] = 0x1e10000;
-            mes(0xb0) = 0;
+            win.autoPage = 0;
         }
         r[1].ud[0] = 0x1de0000;
         r[3].ud[0] = sx(opScript(call.ram).message);
@@ -583,7 +583,7 @@ namespace dc::game
                 }
             }
             r[1].ud[0] = 0x1e10000;
-            word(call, kMark) = 0;
+            opMes1(call.ram).bottomMark = 0;
             r[1].ud[0] = 0x1de0000;
             r[2].ud[0] = sx(opScript(call.ram).waiting);
             if (r[2].ud[0] != 0)
@@ -601,7 +601,7 @@ namespace dc::game
                 if (r[2].ud[0] != 3)
                 {
                     r[1].ud[0] = 0x1e10000;
-                    r[2].ud[0] = sx(mes(0xb0));
+                    r[2].ud[0] = sx(win.autoPage);
                     if (r[2].ud[0] != 0)
                         goto noMark;
                     r[2].ud[0] = 0x1e10000;
@@ -626,12 +626,12 @@ namespace dc::game
                 {
                     r[2].ud[0] = 1;
                     r[1].ud[0] = 0x1e10000;
-                    word(call, kMark) = 1;
+                    opMes1(call.ram).bottomMark = 1;
                 }
                 else
                 {
                     r[1].ud[0] = 0x1e10000;
-                    word(call, kMark) = 0;
+                    opMes1(call.ram).bottomMark = 0;
                 }
                 w.opMessBlink = w.opMessBlink + 1;
                 r[2].ud[0] = sx(w.opMessBlink);
@@ -641,7 +641,7 @@ namespace dc::game
                 goto place;
             noMark:
                 r[1].ud[0] = 0x1e10000;
-                word(call, kMark) = 0;
+                opMes1(call.ram).bottomMark = 0;
             }
         }
     place:
@@ -649,30 +649,30 @@ namespace dc::game
         r[2].ud[0] = sx(opScript(call.ram).messageAutoFrames);
         opMes1(call.ram).pageAutoFrames = r[2].uw[0];
         r[3].ud[0] = sx(opScript(call.ram).messageX);
-        mes(0) = r[3].uw[0];
+        win.x = r[3].uw[0];
         r[4].ud[0] = sx(opScript(call.ram).messageY);
-        mes(4) = r[4].uw[0];
+        win.y = r[4].uw[0];
         r[5].ud[0] = sx(opScript(call.ram).pointerX);
         if (r[5].ud[0] == 0)
-            mes(0x70) = 0;
+            win.tailLength = 0;
         else
         {
             r[2].ud[0] = 0x40;
-            mes(0x70) = 0x40;
-            mes(0x5c) = r[5].uw[0];
+            win.tailLength = 0x40;
+            win.tailTargetX = r[5].uw[0];
             r[2].ud[0] = sx(opScript(call.ram).pointerY);
-            mes(0x60) = r[2].uw[0];
+            win.tailTargetY = r[2].uw[0];
         }
-        mes(0x3c) = r[3].uw[0];
-        mes(0x40) = r[4].uw[0];
-        r[2].ud[0] = sx(mes(0x4c));
+        win.centerX = r[3].uw[0];
+        win.centerY = r[4].uw[0];
+        r[2].ud[0] = sx(win.frameWidth);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
-        r[2].ud[0] = sx(mes(0x44));
+        r[2].ud[0] = sx(win.frameX);
         r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[2].ud[0] = sx(mes(0x5c));
+        r[2].ud[0] = sx(win.tailTargetX);
         r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0] - r[2].uw[0]) >> 2));
         r[2].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-        mes(0x64) = r[2].uw[0];
+        win.tailBaseX = r[2].uw[0];
         if (r[5].ud[0] != 0)
         {
             const bool up = static_cast<int64_t>(r[3].ud[0]) > 0;
@@ -680,28 +680,28 @@ namespace dc::game
             bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
             r[3].ud[0] = call.ctx->lo;
             r[1].ud[0] = 0x1e10000;
-            r[2].ud[0] = sx(mes(0x70));
+            r[2].ud[0] = sx(win.tailLength);
             r[2].ud[0] = sx(up ? r[2].uw[0] + r[3].uw[0] : r[2].uw[0] - r[3].uw[0]);
-            mes(0x70) = r[2].uw[0];
+            win.tailLength = r[2].uw[0];
         }
-        r[3].ud[0] = sx(mes(0x40));
-        r[2].ud[0] = sx(mes(0x60));
+        r[3].ud[0] = sx(win.centerY);
+        r[2].ud[0] = sx(win.tailTargetY);
         r[1].ud[0] = static_cast<int64_t>(r[2].ud[0]) < static_cast<int64_t>(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            r[2].ud[0] = sx(mes(0x48) + 0x14);
-            mes(0x68) = r[2].uw[0];
+            r[2].ud[0] = sx(win.frameY + 0x14);
+            win.tailBaseY = r[2].uw[0];
         }
         else
         {
-            r[3].ud[0] = sx(mes(0x48));
-            r[2].ud[0] = sx(mes(0x50));
+            r[3].ud[0] = sx(win.frameY);
+            r[2].ud[0] = sx(win.frameHeight);
             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0] - 0x14);
-            mes(0x68) = r[2].uw[0];
+            win.tailBaseY = r[2].uw[0];
         }
         r[1].ud[0] = 0x1e10000;
         f[0] = gpWord(call, -0x7f80); // 0.1
-        mes(0x8c) = f[0];
+        win.fadeStep = f[0];
         r[2].ud[0] = sx(w.mesWinRemake);
         if (r[2].ud[0] != 0)
         {
@@ -1939,9 +1939,9 @@ namespace dc::game
         if (r[1].ud[0] == 0)
             goto out;
         r[1].ud[0] = 0x1df0000;
-        r[3].ud[0] = sx(word(call, word(call, kDancer) + 4) - 1);
+        r[3].ud[0] = sx(word(call, opChara(call.ram, 6).keyData + 4) - 1);
         f[1] = bozo::ps2f::fromInt(r[3].uw[0]);
-        f[0] = word(call, kDancerFrame);
+        f[0] = opChara(call.ram, 6).motionFrame;
         {
             const bool c = bozo::ps2f::le(f[0], f[1]);
             call.leaveCondition(c);
@@ -1957,7 +1957,7 @@ namespace dc::game
             r[3].ud[0] = sx((r[4].uw[0] << 3) + call.sp());
             r[2].ud[0] = 0x1df0000;
             r[4].ud[0] = sx(0x1df6900);
-            r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
+            r[6].ud[0] = sx(DC_ELEMENT(LoadMotionDataFrame, dancerFiles, call.ram, r[3].uw[0] + 0x14));
             r[7].ud[0] = sx(0x1defe40);
             r[8].ud[0] = sx(0x1defe60);
             r[9] = {};
@@ -1968,7 +1968,7 @@ namespace dc::game
             r[2].ud[0] = 0x1df0000;
             r[4].ud[0] = sx(0x1df7ab0);
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x64));
+            r[6].ud[0] = sx(DC_ELEMENT(LoadMotionDataFrame, partnerFiles, call.ram, r[3].uw[0] + 0x64));
             r[7].ud[0] = sx(0x1defe40);
             r[8].ud[0] = sx(0x1defe60);
             r[9] = {};
@@ -1990,14 +1990,14 @@ namespace dc::game
                 r[2].ud[0] = sx(world().readBuffer);
                 r[1].ud[0] = 0x10c900;
                 r[5].ud[0] = sx(r[2].uw[0] + 0x10c900);
-                r[4].ud[0] = sx(word(call, r[3].uw[0] + 0x10));
+                r[4].ud[0] = sx(DC_ELEMENT(LoadMotionDataFrame, dancerFiles, call.ram, r[3].uw[0] + 0x10));
                 r[6] = {};
                 if (call.callGuest(8, kLoadFileBG, 0x1db92fc)) // LoadFileBG
                     return;
             read1:
                 r[2].ud[0] = sx((static_cast<uint32_t>(w.opAMotion) << 3) + call.sp());
                 r[5].ud[0] = sx(world().readBuffer);
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+                r[4].ud[0] = sx(DC_ELEMENT(LoadMotionDataFrame, partnerFiles, call.ram, r[2].uw[0] + 0x60));
                 r[6] = {};
                 if (call.callGuest(8, kLoadFileBG, 0x1db931c))
                     return;
@@ -2009,7 +2009,7 @@ namespace dc::game
         opChara(call.ram, 6).motionFlags = 0;
         r[3].ud[0] = 0xffffffffbf800000ull;
         opChara(call.ram, 6).motionOverride = 0xbf800000; // -1.0f
-        f[1] = word(call, kDancerFrame);
+        f[1] = opChara(call.ram, 6).motionFrame;
         r[3].ud[0] = 0x43610000;
         f[0] = 0x43610000; // 225.0f
         {
@@ -4452,7 +4452,7 @@ namespace dc::game
     // (0x1E2AC90) set and stepped. Three function statics (each a word and its started byte: world.h: opCMotion,
     // opCMotionStarted): 0 the last kind seen (0x1DE1B00), on a change the cloth stepped (kinds 0x5F, 0x3B: once
     // and ten times) or two speeds set (0x4B..0x4D); the object animations played (unless opPause); 1 and 2 the
-    // camera's sway: at kinds 0x60, 0x61 and 0x64 the wind's speed (0x1E2AC48), at 0x64 by the dancer's frame the
+    // camera's sway: at kinds 0x60, 0x61 and 0x64 the wind's speed (opCAnimes' second's z speed), at 0x64 by the dancer's frame the
     // reference point shaken (rand % 10 over 2's scale, which grows by 0.5 to 100) and the glow (1) set into three
     // places; then the majin loaded while 0x1DE1C28 is not -1.
     DC_OVERLAY_ROUTINE(title, 0x1dbf300, "OpC_MotionProcess__Fv", calls, none)
@@ -4463,7 +4463,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
         constexpr uint32_t kSearch = 0x128700, kMatrix = 0x1281b0, kNormalize = 0x121648, kPosition = 0x138fb0,
                            kRotation = 0x139150, kCloth = 0x138e50, kObjAnime = 0x1661e0,
-                           kWind = 0x1e2ac90, kWindSpeed = 0x1e2ac48;
+                           kWind = 0x1e2ac90;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // A static's first use (its word 0, or init; its guard 1) through r3.
         const auto guard = [&](int i, uint32_t init = 0) {
@@ -4902,7 +4902,7 @@ namespace dc::game
                 w.opCMotion[2] = 0x40000000; // 2.0f
                 f[0] = gpWord(call, -0x7c2c);
                 r[1].ud[0] = 0x1e30000;
-                word(call, kWindSpeed) = f[0];
+                opCAnimes(call.ram, 1).speed[2] = f[0];
                 goto majin;
             }
             r[3].ud[0] = 0x60;
@@ -4910,7 +4910,7 @@ namespace dc::game
                 goto majin;
             f[0] = gpWord(call, -0x7c30);
             r[1].ud[0] = 0x1e30000;
-            word(call, kWindSpeed) = f[0];
+            opCAnimes(call.ram, 1).speed[2] = f[0];
         }
         else
         {
@@ -4929,7 +4929,7 @@ namespace dc::game
             }
             w.opCMotion[1] = gpWord(call, -0x7d98);
             r[1].ud[0] = 0x1e30000;
-            word(call, kWindSpeed) = gpWord(call, -0x7c28);
+            opCAnimes(call.ram, 1).speed[2] = gpWord(call, -0x7c28);
             f[1] = w.opCGlow;
             r[3].ud[0] = 0x3f800000;
             f[0] = 0x3f800000; // 1.0f
@@ -4993,7 +4993,7 @@ namespace dc::game
             w.opCMotion[1] = 0x3f000000; // 0.5f
             r[3].ud[0] = sx(0xc1200000);
             r[1].ud[0] = 0x1e30000;
-            word(call, kWindSpeed) = 0xc1200000; // -10.0f
+            opCAnimes(call.ram, 1).speed[2] = 0xc1200000; // -10.0f
             r[3].ud[0] = 0x3f800000;
             w.opCGlow = 0x3f800000;
         glow:
@@ -6175,7 +6175,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
         constexpr uint32_t kCamera = 0x1e095e0, kRand = 0x1046f8, kAtan2 = 0x11dd40,
-                           kRotation = 0x139150, kPosition = 0x138fb0, kCharas = 0x1defee0, kLoad = 0x1de1c68;
+                           kRotation = 0x139150, kPosition = 0x138fb0, kCharas = 0x1defee0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // MGSetRenderInfo(the far clip, depth, 65535): depthFirst as the original orders the loads.
         const auto renderInfo = [&](uint32_t depth, bool depthFirst, uint32_t ret) {
@@ -6515,7 +6515,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = byte(call, kLoad);
+        r[3].ud[0] = opScript(call.ram).actors[6].on;
         if (r[3].ud[0] != 0)
         {
             if (call.callGuest(8, 0x1db90e0, 0x1db71e0)) // LoadMotionData
@@ -6746,7 +6746,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = byte(call, kLoad);
+        r[3].ud[0] = opScript(call.ram).actors[6].on;
         if (r[3].ud[0] != 0)
         {
             if (call.callGuest(8, 0x1db75d0, 0x1db755c)) // MoveDancers
@@ -16508,7 +16508,7 @@ namespace dc::game
             DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1548) = f[0];
             r[4] = r[19];
             r[5].ud[0] = sx(call.sp() + 0x1540);
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x2c));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x2c));
             if (call.callGuest(8, r[25].uw[0], 0x1dbe8a8))
                 return;
         L1dbe8a8:
@@ -16516,7 +16516,7 @@ namespace dc::game
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = 0x1ddf5e8;
             r[6] = {};
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x90));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
             if (call.callGuest(8, r[25].uw[0], 0x1dbe8c8))
                 return;
         L1dbe8c8:
@@ -16524,7 +16524,7 @@ namespace dc::game
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = 0x1ddf5f0;
             r[6] = {};
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x90));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
             if (call.callGuest(8, r[25].uw[0], 0x1dbe8e8))
                 return;
         L1dbe8e8:
@@ -16764,7 +16764,7 @@ namespace dc::game
             DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1568) = f[0];
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x1560);
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x2c));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x2c));
             if (call.callGuest(8, r[25].uw[0], 0x1dbec18))
                 return;
         L1dbec18:
@@ -17071,7 +17071,7 @@ namespace dc::game
             DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1248) = f[0];
             r[4] = r[19];
             r[5].ud[0] = sx(call.sp() + 0x1240);
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x2c));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x2c));
             if (call.callGuest(8, r[25].uw[0], 0x1dbef68))
                 return;
         L1dbef68:
@@ -17079,7 +17079,7 @@ namespace dc::game
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = 0x1ddf5e8;
             r[6] = {};
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x90));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
             if (call.callGuest(8, r[25].uw[0], 0x1dbef88))
                 return;
         L1dbef88:
@@ -17087,7 +17087,7 @@ namespace dc::game
             r[2].ud[0] = 0x1de0000;
             r[5].ud[0] = 0x1ddf5f0;
             r[6] = {};
-            r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x90));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x90));
             if (call.callGuest(8, r[25].uw[0], 0x1dbefa8))
                 return;
         L1dbefa8:
@@ -17309,7 +17309,7 @@ namespace dc::game
             DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x1268) = f[0];
             r[4] = r[17];
             r[5].ud[0] = sx(call.sp() + 0x1260);
-            r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x2c));
+            r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, setRotationVec, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x2c));
             if (call.callGuest(8, r[25].uw[0], 0x1dbf298))
                 return;
         L1dbf298:
@@ -17319,7 +17319,7 @@ namespace dc::game
                 r[2].ud[0] = 0x1de0000;
                 r[5].ud[0] = 0x1ddf5f8;
                 r[6] = {};
-                r[25].ud[0] = sx(word(call, word(call, r[17].uw[0] + 0xa0) + 0x90));
+                r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_MEMBER(CMapObject, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x90));
                 if (call.callGuest(8, r[25].uw[0], 0x1dbf2c0))
                     return;
             }

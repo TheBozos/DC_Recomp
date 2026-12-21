@@ -376,7 +376,7 @@ namespace dc::game
         load128(call, 2, r[2].uw[0] + 0x10);
         store128(call, r[5].uw[0], 3);
         store128(call, r[5].uw[0] + 0x10, 2);
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
         r[6] = r[0];
         if (call.callGuest(8, kGetPackFile, 0x233fb0))
             return;
@@ -400,8 +400,8 @@ namespace dc::game
         if (call.callGuest(8, kLoadTextureBlockEX, 0x233ff4))
             return;
     loaded:
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[16].uw[0] + 0x90)) >> 4) << 4);
-        r[2].ud[0] = sx((word(call, r[16].uw[0] + 0x8c) + r[3].uw[0]) + 0x10);
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[16].uw[0])) >> 4) << 4);
+        r[2].ud[0] = sx((DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]) + r[3].uw[0]) + 0x10);
         wB(call, kBuffer) = r[2].uw[0];
         mes(call, 17);
         {
@@ -446,7 +446,7 @@ namespace dc::game
         windows1:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[4].uw[0] << 2) + r[17].uw[0]);
-            word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         }
         r[3] = r[0];
@@ -459,7 +459,7 @@ namespace dc::game
                 return;
         lines1:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + r[17].uw[0]);
-            word(call, r[2].uw[0] + 0x1708) = 0;
+            DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0] + 0x1708) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 1);
         }
         DC_FIELD(ClsMes, number, call.ram, r[17].uw[0]) = 0;
@@ -524,10 +524,10 @@ namespace dc::game
             mes(call, 5);
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[4].uw[0] << 2) + r[5].uw[0]);
-            word(call, r[2].uw[0] + 0x16e0) = r[3].uw[0];
+            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0] + 0x16e0) = r[3].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         }
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = sx(0x29f348);
         r[6] = r[0];

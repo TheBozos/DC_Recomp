@@ -22,7 +22,7 @@ namespace dc::game
         constexpr uint32_t kDpMul = 0x10fe78, kDpToFp = 0x110648, kFpToDp = 0x111240, kFptosi = 0x1110b0,
                            kCos = 0x11cfd0, kSin = 0x11d310, kAtan2f = 0x11dd40, kPacket = 0x12e280,
                            kGetTexture = 0x1312d0, kSet2DSprite = 0x15c310;
-        constexpr uint32_t kTextures = 0x1c75870, kSheet = 0x1ddfe40, kPage = 0x1de1b14;
+        constexpr uint32_t kTextures = 0x1c75870, kSheet = 0x1ddfe40;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
@@ -347,7 +347,7 @@ namespace dc::game
                 goto out;
 
             r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(word(call, kPage));
+            r[3].ud[0] = sx(opScript(call.ram).cue);
             r[2].ud[0] = 5;
             if (r[3].ud[0] == r[2].ud[0])
             {
@@ -700,7 +700,7 @@ namespace dc::game
         }
 
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kPage));
+        r[4].ud[0] = sx(opScript(call.ram).cue);
         r[3].ud[0] = 6;
         if (r[4].ud[0] == r[3].ud[0])
         {

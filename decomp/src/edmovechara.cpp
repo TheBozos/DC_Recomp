@@ -4366,7 +4366,7 @@ namespace dc::game
                 }
                 r[4] = r[18];
                 r[5].ud[0] = sx(call.sp() + 0xc0);
-                r[25].ud[0] = sx(word(call, word(call, r[18].uw[0] + 0xa0) + 0xa0));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[18].uw[0] + 0xa0) + 0xa0));
                 if (call.callGuest(8, r[25].uw[0], 0x1870c8))
                     return;
             L1870c8:
@@ -5435,14 +5435,14 @@ namespace dc::game
                 r[1].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
                 r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x8));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x8));
                 if (call.callGuest(8, r[25].uw[0], 0x1988c8))
                     return;
             L1988c8:
                 r[1].ud[0] = 0x1d40000;
                 r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
                 r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x90));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x90));
                 if (call.callGuest(8, r[25].uw[0], 0x1988e4))
                     return;
             }
@@ -5488,7 +5488,7 @@ namespace dc::game
                 r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
                 r[4].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
                 r[5] = {};
-                r[25].ud[0] = sx(word(call, word(call, r[4].uw[0] + 0xa0) + 0x94));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothStep, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x94));
                 if (call.callGuest(8, r[25].uw[0], 0x198994))
                     return;
             }

@@ -323,7 +323,7 @@ namespace dc::game
             r[5].ud[0] = sx(world().menuTexBlock);
             local(0x174) = r[5].uw[0];
             local(0x180) = r[5].uw[0];
-            r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x8c));
+            r[2].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[18].uw[0]));
             local(0x17c) = r[2].uw[0];
             textures();
             if (call.callGuest(8, 0x133700, 0x20d5f0)) // CTextureManager::DeleteTextureBlock
@@ -420,7 +420,7 @@ namespace dc::game
                 s = kSteps[s].next;
                 if (s >= 0)
                     goto stepRun;
-                r[4].ud[0] = sx(word(call, r[30].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[30].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x150);
                 r[6] = {};
                 if (call.callGuest(8, 0x13f720, 0x20d868)) // GetPackFile
@@ -445,17 +445,17 @@ namespace dc::game
             }
             if (r[19].ud[0] == 0)
             {
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[18].uw[0] + 0x90)) >> 4) << 4);
-                r[2].ud[0] = sx((word(call, r[18].uw[0] + 0x8c) + r[3].uw[0]) + 0x10);
+                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[18].uw[0])) >> 4) << 4);
+                r[2].ud[0] = sx((DC_FIELD(ReadBGRequest, data, call.ram, r[18].uw[0]) + r[3].uw[0]) + 0x10);
             }
             else
             {
-                r[4].ud[0] = sx(word(call, r[19].uw[0] + 0x8c));
+                r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[19].uw[0]));
                 if (call.callGuest(8, 0x20d0a0, 0x20d8a8)) // SetWepEffectMenuReadBuf
                     return;
             effect:
                 r[1].ud[0] = 0x2d010;
-                r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x8c) + r[1].uw[0]);
+                r[2].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[19].uw[0]) + r[1].uw[0]);
             }
             w.weaponModelBuildBuffer = r[2].uw[0];
             r[4] = r[17];

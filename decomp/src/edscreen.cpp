@@ -54,7 +54,7 @@ namespace dc::game
                 if (from)
                     r[3].ud[0] = from;
                 r[1].ud[0] = 0x1d40000;
-                word(call, kFadeColour + 0xc) = from;
+                fadeColour(call.ram).alpha = from;
             }
             r[3].ud[0] = sx(static_cast<uint32_t>(dir));
             w.edFadeDir = dir, w.edFadeDone = 0;
@@ -129,16 +129,16 @@ namespace dc::game
             r[16 + channel] = r[2];
         }
         r[1].ud[0] = 0x1d40000;
-        f[1] = word(call, kFadeColour + 0xc);
+        f[1] = fadeColour(call.ram).alpha;
         f[0] = w.edFadeStep;
         if (sd(r[20].ud[0]) > 0)
         {
             f[1] = fsub(f[1], f[0]);
-            word(call, kFadeColour + 0xc) = f[1];
+            fadeColour(call.ram).alpha = f[1];
             f[0] = 0;
             if (cond(bozo::ps2f::le(f[1], f[0])))
             {
-                word(call, kFadeColour + 0xc) = 0;
+                fadeColour(call.ram).alpha = 0;
                 w.edFadeDir = 0;
                 r[3].ud[0] = 1;
                 w.edFadeDone = 1;
@@ -147,12 +147,12 @@ namespace dc::game
         else
         {
             f[1] = fadd(f[1], f[0]);
-            word(call, kFadeColour + 0xc) = f[1];
+            fadeColour(call.ram).alpha = f[1];
             r[3].ud[0] = kOpaque;
             f[0] = kOpaque;
             if (!cond(bozo::ps2f::lt(f[1], f[0])))
             {
-                word(call, kFadeColour + 0xc) = kOpaque;
+                fadeColour(call.ram).alpha = kOpaque;
                 r[3].ud[0] = 1;
                 w.edFadeDone = 1;
             }

@@ -183,7 +183,7 @@ namespace dc::game
                         return;
                 textures:
                     r[17] = r[2];
-                    DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x3c) = word(call, r[2].uw[0] + 0x8c);
+                    DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x3c) = DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]);
                     r[2].ud[0] = 0x1c70000;
                     r[4].ud[0] = sx(kTextures);
                     r[5].ud[0] = sx(world().itemMenuTexBlock);
@@ -207,15 +207,15 @@ namespace dc::game
                         r[2] = {};
                         goto out;
                     }
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[17].uw[0] + 0x90)) >> 4) << 4);
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[17].uw[0])) >> 4) << 4);
                     r[1].ud[0] = 0x1db0000;
-                    menuItemCashBuffer(call.ram).base = (word(call, r[17].uw[0] + 0x8c) + r[3].uw[0]) + 0x10;
+                    menuItemCashBuffer(call.ram).base = (DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]) + r[3].uw[0]) + 0x10;
                     r[2].ud[0] = 0x6080;
                     menuItemCashBuffer(call.ram).size = 0x6080;
                     menuItemCashBuffer(call.ram).used = 0;
                     r[2].ud[0] = 1;
                     world().itemViewLoaded = 1;
-                    r[4].ud[0] = sx(word(call, r[16].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
                     r[2].ud[0] = 0x1db0000;
                     r[5].ud[0] = sx(0x1da8d90);
                     r[6] = {};
@@ -324,10 +324,10 @@ namespace dc::game
         r[1].ud[0] = 0x290000;
         r[2].ud[0] = 0x42000000;
         f[2] = 0x42000000; // 32.0f
-        word(call, kTurn) = bozo::fadd(call.ctx, word(call, kTurn), bozo::fdiv(call.ctx, f[0], f[2]));
-        f[1] = word(call, kTurn + 4);
+        itemViewTurn(call.ram).x = bozo::fadd(call.ctx, itemViewTurn(call.ram).x, bozo::fdiv(call.ctx, f[0], f[2]));
+        f[1] = itemViewTurn(call.ram).y;
         f[0] = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[20], f[2]));
-        word(call, kTurn + 4) = f[0];
+        itemViewTurn(call.ram).y = f[0];
         r[4] = {};
         goto wrapTest;
         for (;;)
@@ -437,9 +437,9 @@ namespace dc::game
         }
         r[4].ud[0] = sx(w.itemViewFrame);
         r[1].ud[0] = 0x290000;
-        f[12] = word(call, kTurn);
-        f[13] = word(call, kTurn + 4);
-        f[14] = word(call, kTurn + 8);
+        f[12] = itemViewTurn(call.ram).x;
+        f[13] = itemViewTurn(call.ram).y;
+        f[14] = itemViewTurn(call.ram).z;
         if (call.callGuest(8, 0x128dc0, 0x22b164)) // CFrame::SetRotation
             return;
     rotated:
@@ -732,12 +732,12 @@ namespace dc::game
         // The message's length grown by sprintf's count (r2), then r4 = its end's text.
         const auto append = [&] {
             r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(word(call, kMes + 0x18));
+            r[3].ud[0] = sx(itemViewFont(call.ram).textLen);
             r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            word(call, kMes + 0x18) = r[2].uw[0];
+            itemViewFont(call.ram).textLen = r[2].uw[0];
         };
         const auto end = [&] {
-            r[3].ud[0] = sx(word(call, kMes + 0x18));
+            r[3].ud[0] = sx(itemViewFont(call.ram).textLen);
             r[2].ud[0] = sx(kMes);
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
         };
@@ -810,7 +810,7 @@ namespace dc::game
         if (r[2].ud[0] == 0)
         {
             r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(word(call, kMes + 0x18));
+            r[3].ud[0] = sx(itemViewFont(call.ram).textLen);
             r[2].ud[0] = sx(kMes + r[3].uw[0]);
             r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
             r[2].ud[0] = 0x2a0000;

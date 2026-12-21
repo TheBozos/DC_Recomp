@@ -501,7 +501,7 @@ namespace dc::game
                         return;
                 file:
                     r[17] = r[2];
-                    r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8c));
+                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = sx(0x29eb00);
                     r[6] = r[0];
@@ -535,7 +535,7 @@ namespace dc::game
                     r[2].ud[0] = sx(wB(call, kHelpOff));
                     if (r[2].ud[0] == 0)
                     {
-                        r[4].ud[0] = sx(word(call, r[17].uw[0] + 0x8c));
+                        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]));
                         r[2].ud[0] = 0x2a0000;
                         r[5].ud[0] = sx(0x29eb18);
                         r[6] = r[0];

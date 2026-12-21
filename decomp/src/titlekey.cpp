@@ -19,7 +19,7 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kWaiting = 0x1de1b24, kMenu = 0x1e0cdf0, kMenuA = 0x1e0ce94, kMenuB = 0x1e0ce98,
+        constexpr uint32_t kMenu = 0x1e0cdf0,
                            kPad = 0x1cbc540, kKing = 0x1e2e490, kScenes = 0x1e09bc0, kSceneModels = 0x1e0998c;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
@@ -30,7 +30,7 @@ namespace dc::game
 
     // void WaitKeyProcess(): see above. The scene (gp - 0x67FC, 0x11B0 bytes each from 0x1E09BC0) gives the alpha
     // (gp - 0x67E0); nothing while opPause is set; the pad at 0x1CBC540 (0x12B870: 0x20 START, 0x40 the cross);
-    // CMenu's state (0x14E080), its start (0x14E170), its two scales (0x1E0CE94, 0x1E0CE98).
+    // the subtitle window's state (0x14E080), its start (0x14E170), its two text speeds (opMes1's textSpeed, textSpeedNormal).
     DC_OVERLAY_ROUTINE(title, 0x1daff10, "WaitKeyProcess__Fv", calls, none)
     {
         auto &r = call.ctx->r;
@@ -62,7 +62,7 @@ namespace dc::game
             w.titleWait2Started = 1;
         }
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kWaiting));
+        r[3].ud[0] = sx(opScript(call.ram).waiting);
         if (r[3].ud[0] != 0)
         {
             r[3].ud[0] = sx(w.titleWait);
@@ -108,8 +108,8 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x3f800000;
                 r[1].ud[0] = 0x1e10000;
-                word(call, kMenuA) = 0x3f800000;
-                word(call, kMenuB) = 0x3f800000;
+                opMes1(call.ram).textSpeed = 0x3f800000;
+                opMes1(call.ram).textSpeedNormal = 0x3f800000;
                 r[2].ud[0] = 0x1e10000;
                 r[4].ud[0] = sx(kMenu);
                 if (call.callGuest(8, 0x14e170, 0x1db0010))
@@ -125,21 +125,21 @@ namespace dc::game
             if (r[2].ud[0] == 3)
             {
                 r[1].ud[0] = 0x1de0000;
-                word(call, kWaiting) = 0;
+                opScript(call.ram).waiting = 0;
                 w.titleWait = 0;
                 goto out;
             }
             r[1].ud[0] = 0x1e10000;
-            word(call, kMenuA) = 0;
-            word(call, kMenuB) = 0;
+            opMes1(call.ram).textSpeed = 0;
+            opMes1(call.ram).textSpeedNormal = 0;
             goto out;
         }
         w.titleWait = 0;
         w.titleWait2 = 0;
         r[3].ud[0] = 0x3f800000;
         r[1].ud[0] = 0x1e10000;
-        word(call, kMenuA) = 0x3f800000;
-        word(call, kMenuB) = 0x3f800000;
+        opMes1(call.ram).textSpeed = 0x3f800000;
+        opMes1(call.ram).textSpeedNormal = 0x3f800000;
     out:
         call.close(0x10, saves);
     }
@@ -247,7 +247,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        constexpr uint32_t kFade = 0x1e0e5b0, kTitle = 0x1de1b18;
+        constexpr uint32_t kFade = 0x1e0e5b0;
         const uint32_t sound = call.gpRelative(-0x72c4);
         // 0x146960(sound, channel, volume): the four channels 15 to 12, from step `from` (0 to 3).
         const auto channels = [&](uint32_t volume, uint32_t step, const uint32_t (&sites)[4]) {
@@ -341,7 +341,7 @@ namespace dc::game
                 return;
         stopped:
             r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(word(call, kTitle));
+            r[2].ud[0] = sx(opScript(call.ram).act);
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(sound);
@@ -390,7 +390,7 @@ namespace dc::game
             return;
     restored:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kTitle));
+        r[3].ud[0] = sx(opScript(call.ram).act);
         if (r[3].ud[0] != 0)
         {
             r[4].ud[0] = sx(sound);

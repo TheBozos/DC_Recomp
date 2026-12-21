@@ -617,7 +617,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kStep = 0x1de1b00, kToDouble = 0x111240, kMul = 0x10fe78, kAdd = 0x10fdb8, kSub = 0x10fe10,
+        constexpr uint32_t kToDouble = 0x111240, kMul = 0x10fe78, kAdd = 0x10fdb8, kSub = 0x10fe10,
                            kToFloat = 0x110648, kNormalize = 0x121648, kCopyMatrix = 0x121840;
         constexpr uint64_t k25 = 0x4039000000000000ull, k5 = 0x4014000000000000ull;
         const auto sp = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
@@ -657,7 +657,7 @@ namespace dc::game
         call.open(0x110, saves);
         r[16] = r[4];
         r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(word(call, kStep));
+        r[4].ud[0] = sx(opScript(call.ram).step);
         r[3].ud[0] = static_cast<int64_t>(r[4].ud[0]) < 111 ? 1 : 0;
         if (r[3].ud[0] != 0)
             goto out;
@@ -692,7 +692,7 @@ namespace dc::game
             return;
     matrix:
         r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(word(call, kStep));
+        r[3].ud[0] = sx(opScript(call.ram).step);
         r[2].ud[0] = 0x71;
         if (r[3].ud[0] != 0x71)
         {

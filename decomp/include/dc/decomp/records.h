@@ -19254,5 +19254,56 @@ namespace dc::decomp
     static_assert(offsetof(GetMesWidthSystemFrame, lineWidths) == 0x48);
     // </view GetMesWidthSystemFrame>
 
+    // <view LoadBaseTextureFrame>
+    // LoadBaseTexture()'s stack frame (some of it): the dungeon's base texture list for CTextureManager::LoadTextureBlock.
+    struct LoadBaseTextureFrame
+    {
+        uint8_t gap000[0x40];
+        TextureFileEntry textures[97]; // + 0x40: the texture list: each file found in the loaded pack (GetPackFile), zeros after the last
+        uint8_t gap4CC[0x4];
+    };
+    static_assert(sizeof(LoadBaseTextureFrame) == 0x4D0);
+    static_assert(offsetof(LoadBaseTextureFrame, textures) == 0x40);
+    // </view LoadBaseTextureFrame>
+
+    // <view LoadTempTextureFrame>
+    // LoadTempTexture(char **, int, char *)'s stack frame (some of it): the texture list for CTextureManager::LoadTextureBlockEX.
+    struct LoadTempTextureFrame
+    {
+        uint8_t gap000[0x60];
+        TextureFileEntry textures[7]; // + 0x60: the texture list: the names given, each at its slot, zeros after the last (the pack's path read here first)
+        uint8_t gap0B4[0xC];
+    };
+    static_assert(sizeof(LoadTempTextureFrame) == 0xC0);
+    static_assert(offsetof(LoadTempTextureFrame, textures) == 0x60);
+    // </view LoadTempTextureFrame>
+
+    // <view PickUpNearPolyFrame>
+    // CFrame::PickUpNearPoly(CCPoly *, const CBoxVu0 &)'s stack frame (some of it): the box and its eight corners.
+    struct PickUpNearPolyFrame
+    {
+        uint8_t gap000[0x60];
+        FVector corners[8]; // + 0x60: the box's eight corners (corner i: bit 0 picks the min x, bit 1 the min y, bit 2 the min z; w 1.0)
+        uint8_t gap0E0[0xC0];
+        BoxCorners box; // + 0x1A0: the box (its maximum, then its minimum corner)
+    };
+    static_assert(sizeof(PickUpNearPolyFrame) == 0x1C0);
+    static_assert(offsetof(PickUpNearPolyFrame, corners) == 0x60);
+    static_assert(offsetof(PickUpNearPolyFrame, box) == 0x1A0);
+    // </view PickUpNearPolyFrame>
+
+    // <view FishingPickUpPolyFrame>
+    // FishingPickUpPoly(CCPoly *)'s stack frame (some of it): the box and its eight corners.
+    struct FishingPickUpPolyFrame
+    {
+        uint8_t gap000[0x50];
+        FVector corners[8]; // + 0x50: the box's eight corners (corner i: bit 0 picks the min x, bit 1 the min y, bit 2 the min z; w 1.0)
+        BoxCorners box; // + 0xD0: the box (its maximum, then its minimum corner)
+    };
+    static_assert(sizeof(FishingPickUpPolyFrame) == 0xF0);
+    static_assert(offsetof(FishingPickUpPolyFrame, corners) == 0x50);
+    static_assert(offsetof(FishingPickUpPolyFrame, box) == 0xD0);
+    // </view FishingPickUpPolyFrame>
+
     // </views>
 }

@@ -125,15 +125,15 @@ namespace dc::game
                     {
                     L12a430:
                         r[5].ud[0] = sx((r[3].uw[0] << 4) + call.sp());
-                        word(call, r[5].uw[0] + 0x6c) = 0x3f800000;
+                        DC_MEMBER(PickUpNearPolyFrame, corners[0].w, call.ram, r[5].uw[0] + 0x6c) = 0x3f800000;
                         r[4].ud[0] = 0 < (r[3].ud[0] & 0x1) ? 1 : 0;
-                        word(call, r[5].uw[0] + 0x60) = word(call, ((r[4].uw[0] << 4) + call.sp()) + 0x1a0);
+                        DC_MEMBER(PickUpNearPolyFrame, corners[0].x, call.ram, r[5].uw[0] + 0x60) = DC_MEMBER(PickUpNearPolyFrame, box.maxX, call.ram, ((r[4].uw[0] << 4) + call.sp()) + 0x1a0);
                         r[4].ud[0] = 0 < (r[3].ud[0] & 0x2) ? 1 : 0;
-                        word(call, r[5].uw[0] + 0x64) = word(call, ((r[4].uw[0] << 4) + call.sp()) + 0x1a4);
+                        DC_MEMBER(PickUpNearPolyFrame, corners[0].y, call.ram, r[5].uw[0] + 0x64) = DC_MEMBER(PickUpNearPolyFrame, box.maxY, call.ram, ((r[4].uw[0] << 4) + call.sp()) + 0x1a4);
                         r[4].ud[0] = 0 < (r[3].ud[0] & 0x4) ? 1 : 0;
                         r[4].ud[0] = sx((r[4].uw[0] << 4) + call.sp());
-                        f[0] = word(call, r[4].uw[0] + 0x1a8);
-                        word(call, r[5].uw[0] + 0x68) = f[0];
+                        f[0] = DC_MEMBER(PickUpNearPolyFrame, box.maxZ, call.ram, r[4].uw[0] + 0x1a8);
+                        DC_MEMBER(PickUpNearPolyFrame, corners[0].z, call.ram, r[5].uw[0] + 0x68) = f[0];
                         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
                     L12a48c:
                         r[4].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;

@@ -7299,7 +7299,7 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                word(call, r[2].uw[0] + 0x40) = r[17].uw[0];
+                DC_MEMBER(LoadBaseTextureFrame, textures[0].name, call.ram, r[2].uw[0] + 0x40) = r[17].uw[0];
             }
             else
             {
@@ -7312,7 +7312,7 @@ namespace dc::game
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = sx(r[18].uw[0] + call.sp());
-                    word(call, r[3].uw[0] + 0x40) = r[2].uw[0];
+                    DC_MEMBER(LoadBaseTextureFrame, textures[0].name, call.ram, r[3].uw[0] + 0x40) = r[2].uw[0];
                     goto L1dabe50;
                 }
                 r[2].ud[0] = 0x1dc0000;
@@ -7331,7 +7331,7 @@ namespace dc::game
             r[2].ud[0] = sx(0x1dc2584u + r[18].uw[0]);
             r[3].ud[0] = sx(word(call, r[2].uw[0]));
             r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-            word(call, r[2].uw[0] + 0x44) = r[3].uw[0];
+            DC_MEMBER(LoadBaseTextureFrame, textures[0].slot, call.ram, r[2].uw[0] + 0x44) = r[3].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1dabe6c:
             r[18].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 2);
@@ -7343,7 +7343,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x1dabde0))
                 return;
         }
-        word(call, (r[18].uw[0] + call.sp()) + 0x40) = 0;
+        DC_MEMBER(LoadBaseTextureFrame, textures[0].name, call.ram, (r[18].uw[0] + call.sp()) + 0x40) = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = sx(0xffffffff);
@@ -7516,8 +7516,8 @@ namespace dc::game
             r[3].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xbc));
             r[17].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
             r[2].ud[0] = sx((((r[16].uw[0] << 1) + r[16].uw[0]) << 2) + call.sp());
-            word(call, r[2].uw[0] + 0x64) = r[19].uw[0];
-            word(call, r[2].uw[0] + 0x60) = r[18].uw[0];
+            DC_MEMBER(LoadTempTextureFrame, textures[0].slot, call.ram, r[2].uw[0] + 0x64) = r[19].uw[0];
+            DC_MEMBER(LoadTempTextureFrame, textures[0].name, call.ram, r[2].uw[0] + 0x60) = r[18].uw[0];
             r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 6) + 0x1) << 6);
             r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);

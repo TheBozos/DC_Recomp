@@ -1825,7 +1825,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[4].uw[0] << 2);
             r[2].ud[0] = 0x1e60000;
             r[2].ud[0] = sx(0x1e593d0u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_ELEMENT(CWeaponFx, words490, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1dad41c:
             r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;

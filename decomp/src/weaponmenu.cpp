@@ -6271,11 +6271,11 @@ namespace dc::game
             r[2].ud[0] = 0x1da0000;
             r[2].ud[0] = sx(0x1da69b0u + r[7].uw[0]);
             r[3].ud[0] = sx(r[7].uw[0] + call.sp());
-            word(call, r[3].uw[0] + 0xa0) = DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]);
+            DC_ELEMENT(WeaponNameDrawFrame, textVars, call.ram, r[3].uw[0] + 0xa0) = DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]);
             r[2].ud[0] = 0x1da0000;
             r[2].ud[0] = sx(0x1da69d8u + r[7].uw[0]);
             r[2].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]));
-            word(call, r[3].uw[0] + 0xb0) = r[2].uw[0];
+            DC_ELEMENT(WeaponNameDrawFrame, numbers, call.ram, r[3].uw[0] + 0xb0) = r[2].uw[0];
             r[6].ud[0] = sx(r[6].uw[0] + 0x1);
         L1f9764:
             r[2].ud[0] = sd(r[6].ud[0]) < 4 ? 1 : 0;
@@ -6488,13 +6488,13 @@ namespace dc::game
             r[2].ud[0] = sx(0x1da69b0u + r[6].uw[0]);
             r[4].ud[0] = sx(r[6].uw[0] + call.sp());
             r[3].ud[0] = sx(DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]));
-            r[2].ud[0] = 0 < (r[3].ud[0] ^ sx(word(call, r[4].uw[0] + 0xa0))) ? 1 : 0;
+            r[2].ud[0] = 0 < (r[3].ud[0] ^ sx(DC_ELEMENT(WeaponNameDrawFrame, textVars, call.ram, r[4].uw[0] + 0xa0))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 0x1da0000;
                 r[2].ud[0] = sx(0x1da69d8u + r[6].uw[0]);
                 r[3].ud[0] = sx(DC_ELEMENT(ClsMes, numbers, call.ram, r[2].uw[0]));
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xb0));
+                r[2].ud[0] = sx(DC_ELEMENT(WeaponNameDrawFrame, numbers, call.ram, r[4].uw[0] + 0xb0));
                 if (r[3].ud[0] == r[2].ud[0])
                     goto L1f9aa4;
             }
@@ -7633,14 +7633,14 @@ namespace dc::game
         r[2].ud[0] = sx(w.menuLanguage);
         r[6].ud[0] = sx(r[2].uw[0] << 3);
         r[5].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x98)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(DrawBuildUpWeaponSelectFrame, offsets, call.ram, r[5].uw[0] + 0x98)));
         r[4].ud[0] = sx((r[20].uw[0] - 0xe) + r[2].uw[0]);
         r[3].ud[0] = sx(r[19].uw[0] - 0xc);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0] + 0x99)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(DrawBuildUpWeaponSelectFrame, offsets[1], call.ram, r[5].uw[0] + 0x99)));
         r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
         r[2].ud[0] = sx(r[6].uw[0] + call.sp());
-        f[12] = word(call, r[2].uw[0] + 0x60);
-        f[13] = word(call, r[2].uw[0] + 0x64);
+        f[12] = DC_MEMBER(DrawBuildUpWeaponSelectFrame, scales[0].x, call.ram, r[2].uw[0] + 0x60);
+        f[13] = DC_MEMBER(DrawBuildUpWeaponSelectFrame, scales[0].y, call.ram, r[2].uw[0] + 0x64);
         r[6].ud[0] = 0x80;
         if (call.callGuest(8, 0x217a60, 0x200b0c)) // MenuHelpWinDraw
             return;

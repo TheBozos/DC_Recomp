@@ -3209,7 +3209,8 @@ namespace dc::decomp
     // The equipped weapon's effect (CWeaponFx, 0x1E58F40..0x1E59480 in .bss; src/dunchara.cpp SetWeaponColor, src/dunbattle.cpp EquipWeaponFrame): a typed view.
     struct CWeaponFx
     {
-        uint8_t gap000[0x510];
+        uint8_t gap000[0x490];
+        uint32_t words490[32]; // + 0x490: 32 words GameInit and EquipWeaponFrame clear (otherwise unread here)
         uint8_t colorR; // + 0x510: the weapon colour's component 0 (R), the attribute colour table's byte >> 2 (0x40 by default)
         uint8_t colorG; // + 0x511: the weapon colour's component 1 (G), the attribute colour table's byte >> 2 (0x40 by default)
         uint8_t colorB; // + 0x512: the weapon colour's component 2 (B), the attribute colour table's byte >> 2 (0x40 by default)
@@ -3231,6 +3232,7 @@ namespace dc::decomp
         uint8_t gap528[0x18];
     };
     static_assert(sizeof(CWeaponFx) == 0x540);
+    static_assert(offsetof(CWeaponFx, words490) == 0x490);
     static_assert(offsetof(CWeaponFx, colorR) == 0x510);
     static_assert(offsetof(CWeaponFx, colorG) == 0x511);
     static_assert(offsetof(CWeaponFx, colorB) == 0x512);
@@ -8958,6 +8960,18 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaWeapons) == 0xAA8);
     static_assert(offsetof(CharaWeapons, weapons) == 0x0);
+    // <view MesScale>
+    // A message's x and y scale (8 bytes; DrawBuildUpWeaponSelect's per language, from 0x293320: 14.2 x 13.4 for the first, 13.4 x 1.0 after).
+    struct MesScale
+    {
+        uint32_t x; // + 0x00: the x scale (float bits)
+        uint32_t y; // + 0x04: the y scale (float bits)
+    };
+    static_assert(sizeof(MesScale) == 0x8);
+    static_assert(offsetof(MesScale, x) == 0x0);
+    static_assert(offsetof(MesScale, y) == 0x4);
+    // </view MesScale>
+
     // <view CellStep>
     // A step to a neighbouring dungeon cell (8 bytes; setCollisionData's eight, copied from 0x279E60: the cell itself,
     // then left, up, right, down and the four diagonals).
@@ -19361,6 +19375,55 @@ namespace dc::decomp
     static_assert(offsetof(EdDMoveCharaFrame, xzRange) == 0x320);
     static_assert(offsetof(EdDMoveCharaFrame, yRange) == 0x328);
     // </view EdDMoveCharaFrame>
+
+    // <view ClothSearchCommandFrame>
+    // The cloth info file's SearchCommand(input_str &, int *)'s stack frame (some of it): the command word read.
+    struct ClothSearchCommandFrame
+    {
+        uint8_t gap000[0x50];
+        uint8_t word[0x100]; // + 0x50: the word read (its characters while CheckChar takes them, then a 0): strcmp'd against the commands' names
+    };
+    static_assert(sizeof(ClothSearchCommandFrame) == 0x150);
+    static_assert(offsetof(ClothSearchCommandFrame, word) == 0x50);
+    // </view ClothSearchCommandFrame>
+
+    // <view InfoSearchCommandFrame>
+    // The character info file's SearchCommand(input_str &, int *)'s stack frame (some of it): the command word read.
+    struct InfoSearchCommandFrame
+    {
+        uint8_t gap000[0x50];
+        uint8_t word[0x100]; // + 0x50: the word read (its characters while CheckChar takes them, then a 0): strcmp'd against InfoCommandDef's names
+    };
+    static_assert(sizeof(InfoSearchCommandFrame) == 0x150);
+    static_assert(offsetof(InfoSearchCommandFrame, word) == 0x50);
+    // </view InfoSearchCommandFrame>
+
+    // <view DrawBuildUpWeaponSelectFrame>
+    // DrawBuildUpWeaponSelect(int, int, int)'s stack frame (some of it): the help window's text scale and offset per menu language.
+    struct DrawBuildUpWeaponSelectFrame
+    {
+        uint8_t gap000[0x60];
+        MesScale scales[7]; // + 0x60: each language's text scale (copied from 0x293320): given to MenuHelpWinDraw
+        uint8_t offsets[14]; // + 0x98: each language's help window x and y offsets (signed bytes, copied from BuildUpSelectMesOffsets at 0x293358)
+        uint8_t gap0A6[0xA];
+    };
+    static_assert(sizeof(DrawBuildUpWeaponSelectFrame) == 0xB0);
+    static_assert(offsetof(DrawBuildUpWeaponSelectFrame, scales) == 0x60);
+    static_assert(offsetof(DrawBuildUpWeaponSelectFrame, offsets) == 0x98);
+    // </view DrawBuildUpWeaponSelectFrame>
+
+    // <view WeaponNameDrawFrame>
+    // WeaponNameDraw(int, int, int)'s stack frame (some of it): the message system's text values and numbers kept across the draw.
+    struct WeaponNameDrawFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t textVars[4]; // + 0xA0: ClsMes's textVars as they were (compared afterwards; a changed one sets the redraw)
+        uint32_t numbers[4]; // + 0xB0: ClsMes's numbers as they were (compared afterwards)
+    };
+    static_assert(sizeof(WeaponNameDrawFrame) == 0xC0);
+    static_assert(offsetof(WeaponNameDrawFrame, textVars) == 0xA0);
+    static_assert(offsetof(WeaponNameDrawFrame, numbers) == 0xB0);
+    // </view WeaponNameDrawFrame>
 
     // </views>
 }

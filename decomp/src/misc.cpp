@@ -1310,14 +1310,14 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[16].uw[0] + call.sp());
-                byte(call, r[2].uw[0] + 0x50) = static_cast<uint8_t>(r[17].uw[0]);
+                DC_ELEMENT(InfoSearchCommandFrame, word, call.ram, r[2].uw[0] + 0x50) = static_cast<uint8_t>(r[17].uw[0]);
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 if (call.checkpoint(32, 0x13b060))
                     return;
                 goto L13b060;
             }
             r[2].ud[0] = sx(r[16].uw[0] + call.sp());
-            byte(call, r[2].uw[0] + 0x50) = static_cast<uint8_t>(0);
+            DC_ELEMENT(InfoSearchCommandFrame, word, call.ram, r[2].uw[0] + 0x50) = static_cast<uint8_t>(0);
             r[16] = {};
             goto L13b134;
             for (;;)

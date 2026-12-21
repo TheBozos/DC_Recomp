@@ -2254,7 +2254,7 @@ namespace dc::game
     L15b894:
         if (r[2].ud[0] != 0)
         {
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0x4)));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeTableEntry, seNo, call.ram, r[2].uw[0])));
             if (sd(r[6].ud[0]) < 0)
             {
                 r[8].ud[0] = 0x40;
@@ -2299,8 +2299,8 @@ namespace dc::game
     L15b910:
         if (r[2].ud[0] != 0)
         {
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0])));
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0x1)));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[2].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[2].uw[0] + 0x1)));
             r[4].ud[0] = sx(call.gpRelative(-0x72c4));
             r[5].ud[0] = 0xc;
             r[8] = {};
@@ -2339,7 +2339,7 @@ namespace dc::game
             if (call.callGuest(8, 0x143b60, 0x15b984)) // CSound::GetSeInfTbl
                 return;
         L15b984:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SeTableEntry, seNo, call.ram, r[16].uw[0] + 0x4)));
             r[3].ud[0] = sx(r[3].uw[0] << 2);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[3].uw[0] + r[2].uw[0]) + 0x2)));
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -2356,8 +2356,8 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x7f;
             }
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[16].uw[0])));
+            r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[16].uw[0] + 0x1)));
             r[4].ud[0] = sx(call.gpRelative(-0x72c4));
             r[5].ud[0] = 0xc;
             r[8] = r[2];
@@ -2418,7 +2418,7 @@ namespace dc::game
                 return;
         L15ba78:
             r[7].ud[0] = sx(r[2].uw[0] + 0x40);
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + 0x4)));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SeTableEntry, seNo, call.ram, r[16].uw[0] + 0x4)));
             r[4].ud[0] = sx(call.gpRelative(-0x72c4));
             r[5].ud[0] = 0xc;
             r[8] = {};

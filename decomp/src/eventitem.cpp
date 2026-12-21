@@ -659,12 +659,12 @@ namespace dc::game
         for (;;)
         {
         good:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[6].uw[0] << 1) + r[3].uw[0]) + 0xe)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, ((r[6].uw[0] << 1) + r[3].uw[0]) + 0xe)));
             r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
-                half(call, r[2].uw[0] + 0xc0) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_ELEMENT(EventItemSelectDrawFrame, goods, call.ram, r[2].uw[0] + 0xc0) = static_cast<uint16_t>(r[3].uw[0]);
                 r[21].ud[0] = sx(r[21].uw[0] + 1);
             }
             r[6].ud[0] = sx(r[6].uw[0] + 1);
@@ -686,7 +686,7 @@ namespace dc::game
         {
             r[18].ud[0] = sx(r[20].uw[0] + 4);
             r[2].ud[0] = sx((r[21].uw[0] << 1) + call.sp());
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xc0)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(EventItemSelectDrawFrame, goods, call.ram, r[2].uw[0] + 0xc0)));
             r[5] = r[17];
             r[6] = r[18];
             r[7] = r[30];
@@ -824,7 +824,7 @@ namespace dc::game
         r[2].ud[0] = 0x41a00000;
         f[0] = 0x41a00000; // 20.0f
         f[1] = bozo::fadd(call.ctx, f[0], f[20]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x190)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(EventItemSelectDrawFrame, mesOffsets, call.ram, (r[17].uw[0] + call.sp()) + 0x190)));
         f[0] = toFloat(r[2].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (ftoi(0x2252e0))
@@ -834,7 +834,7 @@ namespace dc::game
         r[2].ud[0] = 0x43120000;
         f[0] = 0x43120000; // 146.0f
         f[1] = bozo::fadd(call.ctx, f[0], f[21]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x191)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(EventItemSelectDrawFrame, mesOffsets, call.ram, (r[17].uw[0] + call.sp()) + 0x191)));
         f[0] = toFloat(r[2].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[1], f[0]);
         if (ftoi(0x225314))

@@ -204,7 +204,7 @@ namespace dc::game
             return;
     mes:
         r[1].ud[0] = 0x1d90000;
-        word(call, kMes + 0x18) = world().menuModelBuffer; // 0x1D90408: the message work area
+        menuMes(call.ram).workArea = world().menuModelBuffer;
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29d608; // "msg work area\n"
         if (call.callGuest(8, 0x104698, 0x1f5ed0)) // printf
@@ -4908,7 +4908,7 @@ namespace dc::game
         }
         f[21] = f[0];
     L1f4910:
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[6].uw[0] + r[19].uw[0]) + 0x4340)));
+        r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[6].uw[0] + r[19].uw[0]) + 0x4340)));
         r[3].ud[0] = 0xaa8;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[3].uw[0]);
         r[8].ud[0] = sx((r[19].uw[0] + r[3].uw[0]) + 0x450c);
@@ -5194,7 +5194,7 @@ namespace dc::game
         r[3].ud[0] = 0x42000000;
         f[21] = r[3].uw[0];
     L1f4dc8:
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[23].uw[0] + r[7].uw[0]) + 0x4340)));
+        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[23].uw[0] + r[7].uw[0]) + 0x4340)));
         r[3].ud[0] = 0xaa8;
         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[23].uw[0], r[3].uw[0]);
         r[7].ud[0] = sx((r[7].uw[0] + r[3].uw[0]) + 0x450c);
@@ -7189,7 +7189,7 @@ namespace dc::game
             r[2].ud[0] = 0xaa8;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[18].uw[0] + r[3].uw[0]) + 0x4340)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[18].uw[0] + r[3].uw[0]) + 0x4340)));
             r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
             r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
             r[4] = r[18];

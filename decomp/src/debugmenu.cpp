@@ -2140,7 +2140,7 @@ namespace dc::game
             r[2].ud[0] = dword(call, r[4].uw[0]);
             f[0] = debugSetting50Names(call.ram).name2;
             dword(call, r[3].uw[0]) = r[2].ud[0];
-            word(call, r[3].uw[0] + 0x8) = f[0];
+            DC_MEMBER(DebugInfoDrawFrame, setting50Names[2], call.ram, r[3].uw[0] + 0x8) = f[0];
             r[16] = {};
             goto L1b4630;
             for (;;)
@@ -2324,7 +2324,7 @@ namespace dc::game
                                                                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                                 r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                                 r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+                                                                r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, switchNames, call.ram, r[2].uw[0] + 0x150));
                                                                 if (call.callGuest(8, 0x105058, 0x1b4264)) // sprintf
                                                                     return;
                                                             L1b4264:
@@ -2343,7 +2343,7 @@ namespace dc::game
                                                             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                             r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                             r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+                                                            r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, switchNames, call.ram, r[2].uw[0] + 0x150));
                                                             if (call.callGuest(8, 0x105058, 0x1b42b8)) // sprintf
                                                                 return;
                                                         L1b42b8:
@@ -2362,7 +2362,7 @@ namespace dc::game
                                                         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                         r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                         r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+                                                        r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, switchNames, call.ram, r[2].uw[0] + 0x150));
                                                         if (call.callGuest(8, 0x105058, 0x1b430c)) // sprintf
                                                             return;
                                                     L1b430c:
@@ -2381,7 +2381,7 @@ namespace dc::game
                                                     r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                     r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                     r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                    r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+                                                    r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, switchNames, call.ram, r[2].uw[0] + 0x150));
                                                     if (call.callGuest(8, 0x105058, 0x1b4360)) // sprintf
                                                         return;
                                                 L1b4360:
@@ -2400,7 +2400,7 @@ namespace dc::game
                                                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                 r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                                 r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x150));
+                                                r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, switchNames, call.ram, r[2].uw[0] + 0x150));
                                                 if (call.callGuest(8, 0x105058, 0x1b43b4)) // sprintf
                                                     return;
                                             L1b43b4:
@@ -2419,7 +2419,7 @@ namespace dc::game
                                             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                             r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                             r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x160));
+                                            r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, setting50Names, call.ram, r[2].uw[0] + 0x160));
                                             if (call.callGuest(8, 0x105058, 0x1b4408)) // sprintf
                                                 return;
                                         L1b4408:
@@ -2474,7 +2474,7 @@ namespace dc::game
                                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                 r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                                 r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                                r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x158));
+                                r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, switchNames2, call.ram, r[2].uw[0] + 0x158));
                                 if (call.callGuest(8, 0x105058, 0x1b44ec)) // sprintf
                                     return;
                             L1b44ec:
@@ -2511,7 +2511,7 @@ namespace dc::game
                         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                         r[4].ud[0] = sx(r[3].uw[0] + 0x1c);
                         r[5].ud[0] = sx(word(call, r[18].uw[0]));
-                        r[6].ud[0] = sx(word(call, r[2].uw[0] + 0xf0));
+                        r[6].ud[0] = sx(DC_ELEMENT(DebugInfoDrawFrame, setting44Names, call.ram, r[2].uw[0] + 0xf0));
                         if (call.callGuest(8, 0x105058, 0x1b4588)) // sprintf
                             return;
                     L1b4588:

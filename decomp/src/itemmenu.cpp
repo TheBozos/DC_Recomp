@@ -44,7 +44,7 @@ namespace dc::game
             r[1].ud[0] = 0x1da0000;
             r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
             r[5].ud[0] = sx(world().menuUserStatus);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
             r[2].ud[0] = 0xaa8;
             r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
             r[4].ud[0] = sx((r[5].uw[0] + r[2].uw[0]) + 0x450c);
@@ -7442,7 +7442,7 @@ namespace dc::game
         r[5].ud[0] = sx(world().dunStatus);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
         DC_MEMBER(StackArgs, arg13, call.ram, call.sp() + 0x20) = dword(call, call.gpRelative(-0x7660));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[4].uw[0] + r[5].uw[0]) + 0x4340)));
         r[2].ud[0] = 0xaa8;
         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
         r[5].ud[0] = sx((r[5].uw[0] + r[2].uw[0]) + 0x450c);

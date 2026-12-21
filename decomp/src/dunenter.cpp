@@ -799,11 +799,10 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
                                                                      {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        constexpr uint32_t kDungeon = 0x1da8b80;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto dungeon = [&] {
             r[1].ud[0] = 0x1db0000;
-            return static_cast<uint64_t>(static_cast<int8_t>(byte(call, kDungeon)));
+            return static_cast<uint64_t>(static_cast<int8_t>(dEnterMenu(call.ram).dungeon));
         };
         switch (call.from)
         {

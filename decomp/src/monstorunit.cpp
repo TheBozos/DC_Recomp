@@ -10647,8 +10647,8 @@ namespace dc::game
                 r[1].ud[0] = 0x10000;
                 r[1].ud[0] = r[1].ud[0] | 0xe3fa;
                 r[8].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]) + r[1].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + (r[6].uw[0] << 1))));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[8].uw[0] + (r[7].uw[0] << 1))));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MonsterSlot, halves02A, call.ram, r[8].uw[0] + (r[6].uw[0] << 1))));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MonsterSlot, halves02A, call.ram, r[8].uw[0] + (r[7].uw[0] << 1))));
                 r[3].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                 if (r[3].ud[0] != 0)
                 {

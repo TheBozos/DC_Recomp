@@ -758,11 +758,11 @@ namespace dc::game
         {
         L127e18:
             r[3].ud[0] = sx((r[4].uw[0] << 4) + r[16].uw[0]);
-            word(call, r[3].uw[0] + 0x30) = 0;
-            word(call, r[3].uw[0] + 0x34) = 0;
-            word(call, r[3].uw[0] + 0x38) = 0;
+            DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x30) = 0;
+            DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x34) = 0;
+            DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x38) = 0;
             r[2].ud[0] = 0x3f800000;
-            word(call, r[3].uw[0] + 0x3c) = r[2].uw[0];
+            DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x3c) = r[2].uw[0];
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L127e38:
             r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;

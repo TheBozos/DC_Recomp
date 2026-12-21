@@ -244,9 +244,9 @@ namespace dc::game
             goto counted;
         call.open(0x10, saves);
         r[1].ud[0] = 0x1f00000;
-        word(call, kAmbientColour) = f[14];
-        word(call, kAmbientColour + 4) = f[15];
-        word(call, kAmbientColour + 8) = f[16];
+        unitAmbientPulse(call.ram).x = f[14];
+        unitAmbientPulse(call.ram).y = f[15];
+        unitAmbientPulse(call.ram).z = f[16];
         w.ambientPhase = 0;
         w.ambientPeriod = f[12];
         f[12] = f[13];

@@ -352,7 +352,7 @@ namespace dc::game
             goto recordNext;
         r[19].ud[0] = sx(((((((r[18].uw[0] << 1) + r[18].uw[0]) << 4) - r[18].uw[0]) << 4) + call.sp()) + 0x90);
         r[2].ud[0] = sx(DC_FIELD(EditPartFunction, id, call.ram, r[17].uw[0]));
-        word(call, r[19].uw[0] + 0x2e0) = r[2].uw[0];
+        DC_FIELD(CameraBox, id, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[21].ud[0] = sx(DC_FIELD(EditPartFunction, frame, call.ram, r[17].uw[0]));
         r[4].ud[0] = sx(r[19].uw[0] + 0x2d0);
         r[5].ud[0] = sx(r[17].uw[0] + 0x60);
@@ -425,7 +425,7 @@ namespace dc::game
         goto boxTest;
     box:
         r[19].ud[0] = sx(((((((r[16].uw[0] << 1) + r[16].uw[0]) << 4) - r[16].uw[0]) << 4) + call.sp()) + 0x90);
-        r[3].ud[0] = sx(word(call, r[19].uw[0] + 0x2e0));
+        r[3].ud[0] = sx(DC_FIELD(CameraBox, id, call.ram, r[19].uw[0]));
         if (r[3].ud[0] == 0)
         {
             r[17] = r[19];
@@ -445,34 +445,34 @@ namespace dc::game
     applied:
     {
         f[1] = local(0x80);
-        f[0] = word(call, r[19].uw[0] + 0x2d0);
+        f[0] = DC_FIELD(CameraBox, boxMin.x, call.ram, r[19].uw[0]);
         bool c = bozo::ps2f::lt(f[1], f[0]);
         call.leaveCondition(c);
         if (c)
             goto boxNext;
         f[2] = local(0x84);
-        f[0] = word(call, r[19].uw[0] + 0x2d4);
+        f[0] = DC_FIELD(CameraBox, boxMin.y, call.ram, r[19].uw[0]);
         c = bozo::ps2f::lt(f[2], f[0]);
         call.leaveCondition(c);
         if (c)
             goto boxNext;
         f[3] = local(0x88);
-        f[0] = word(call, r[19].uw[0] + 0x2d8);
+        f[0] = DC_FIELD(CameraBox, boxMin.z, call.ram, r[19].uw[0]);
         c = bozo::ps2f::lt(f[3], f[0]);
         call.leaveCondition(c);
         if (c)
             goto boxNext;
-        f[0] = word(call, r[19].uw[0] + 0x2c0);
+        f[0] = DC_FIELD(CameraBox, boxMax.x, call.ram, r[19].uw[0]);
         c = bozo::ps2f::le(f[1], f[0]);
         call.leaveCondition(c);
         if (!c)
             goto boxNext;
-        f[0] = word(call, r[19].uw[0] + 0x2c4);
+        f[0] = DC_FIELD(CameraBox, boxMax.y, call.ram, r[19].uw[0]);
         c = bozo::ps2f::le(f[2], f[0]);
         call.leaveCondition(c);
         if (!c)
             goto boxNext;
-        f[0] = word(call, r[19].uw[0] + 0x2c8);
+        f[0] = DC_FIELD(CameraBox, boxMax.z, call.ram, r[19].uw[0]);
         c = bozo::ps2f::le(f[3], f[0]);
         call.leaveCondition(c);
         if (!c)

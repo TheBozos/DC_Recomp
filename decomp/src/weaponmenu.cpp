@@ -2556,7 +2556,7 @@ namespace dc::game
                 r[2].ud[0] = 0xaa8;
                 r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
                 world().menuWeapon = (r[4].uw[0] + r[2].uw[0]) + 0x450c;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[3].uw[0] + r[4].uw[0]) + 0x4340)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[3].uw[0] + r[4].uw[0]) + 0x4340)));
                 r[1].ud[0] = 0x1da0000;
                 wepMenu(call.ram).weaponSlot = static_cast<uint8_t>(r[2].uw[0]);
                 r[1].ud[0] = 0x1da0000;
@@ -10018,7 +10018,7 @@ namespace dc::game
                             btActStatus(call.ram).weaponEffectKind = 0;
                         }
                         r[4].ud[0] = sx(world().dunStatus);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[4].uw[0]) + 0x4340)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[16].uw[0] + r[4].uw[0]) + 0x4340)));
                         r[2].ud[0] = 0xaa8;
                         r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
                         r[4].ud[0] = sx((r[4].uw[0] + r[2].uw[0]) + 0x450c);

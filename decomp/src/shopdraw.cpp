@@ -509,9 +509,9 @@ namespace dc::game
             {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
         // A slot's number and kind byte.
         const auto slot = [&](uint32_t number, uint8_t kind) {
-            half(call, ((r[18].uw[0] << 1) + call.sp()) + 0xa0) = static_cast<uint16_t>(number);
+            DC_ELEMENT(ChargeShopBoardFrame, numbers, call.ram, ((r[18].uw[0] << 1) + call.sp()) + 0xa0) = static_cast<uint16_t>(number);
             r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-            byte(call, r[2].uw[0] + 0x190) = kind;
+            DC_ELEMENT(ChargeShopBoardFrame, kinds, call.ram, r[2].uw[0] + 0x190) = kind;
         };
         switch (call.from)
         {
@@ -566,7 +566,7 @@ namespace dc::game
             goto weaponTest;
         weapon:
             r[2].ud[0] = sx((((r[18].uw[0] << 5) - r[18].uw[0]) << 3) + world().shopBag);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xf0)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CStockItem, weapons[0].weaponId, call.ram, r[2].uw[0] + 0xf0)));
             slot(r[3].uw[0], 0);
             r[18].ud[0] = sx(r[18].uw[0] + 1);
         weaponTest:
@@ -584,10 +584,10 @@ namespace dc::game
             goto itemTest;
         item:
             r[4].ud[0] = sx(r[18].uw[0] << 1);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, world().shopBag + r[4].uw[0])));
-            half(call, (r[4].uw[0] + call.sp()) + 0xa0) = static_cast<uint16_t>(r[3].uw[0]);
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CStockItem, items, call.ram, world().shopBag + r[4].uw[0])));
+            DC_ELEMENT(ChargeShopBoardFrame, numbers, call.ram, (r[4].uw[0] + call.sp()) + 0xa0) = static_cast<uint16_t>(r[3].uw[0]);
             r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-            byte(call, r[2].uw[0] + 0x190) = 0;
+            DC_ELEMENT(ChargeShopBoardFrame, kinds, call.ram, r[2].uw[0] + 0x190) = 0;
             r[18].ud[0] = sx(r[18].uw[0] + 1);
         itemTest:
             r[2].ud[0] = sd(r[18].ud[0]) < 60 ? 1 : 0;
@@ -617,7 +617,7 @@ namespace dc::game
                 {
                     r[3].ud[0] = byte(call, ((r[3].uw[0] << 1) + r[4].uw[0]) + 0x1d52);
                     r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                    byte(call, r[2].uw[0] + 0x190) = static_cast<uint8_t>(r[3].uw[0]);
+                    DC_ELEMENT(ChargeShopBoardFrame, kinds, call.ram, r[2].uw[0] + 0x190) = static_cast<uint8_t>(r[3].uw[0]);
                     goto attachNext;
                 }
             }
@@ -626,12 +626,12 @@ namespace dc::game
             {
                 r[3].ud[0] = static_cast<uint8_t>(DC_MEMBER(AttachList, weaponId, call.ram, (r[5].uw[0] + r[6].uw[0]) + 0x1e02));
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                byte(call, r[2].uw[0] + 0x190) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_ELEMENT(ChargeShopBoardFrame, kinds, call.ram, r[2].uw[0] + 0x190) = static_cast<uint8_t>(r[3].uw[0]);
             }
             else
             {
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                byte(call, r[2].uw[0] + 0x190) = 0;
+                DC_ELEMENT(ChargeShopBoardFrame, kinds, call.ram, r[2].uw[0] + 0x190) = 0;
             }
         attachNext:
             r[18].ud[0] = sx(r[18].uw[0] + 1);

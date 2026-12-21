@@ -95,6 +95,9 @@ namespace dc::decomp
     // the dungeon floor's ambient light (set from TEIGI_AMBIENT by TEIGIMdsLoad)
     constexpr uint32_t kMainAmbientLight = 0x1DF8730; // in the dungeon overlay
     inline FVector &mainAmbientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kMainAmbientLight}; }
+    // the units' ambient pulse's amplitudes (setUnitAmbientAnime's r, g, b; the pulse scales them by its sine)
+    constexpr uint32_t kUnitAmbientPulse = 0x1F068D0; // in the dungeon overlay
+    inline FVector &unitAmbientPulse(uint8_t *ram) { return *Ptr<FVector>{ram, kUnitAmbientPulse}; }
     // the world map's marker's step per frame (mapmovev)
     constexpr uint32_t kMapMoveStep = 0x2936D0;
     inline FVector &mapMoveStep(uint8_t *ram) { return *Ptr<FVector>{ram, kMapMoveStep}; }
@@ -3128,7 +3131,8 @@ namespace dc::decomp
         uint8_t gap004[0x4];
         uint32_t x; // + 0x08: the message's x (640, off screen, when not shown)
         uint32_t y; // + 0x0C: the message's y
-        uint8_t gap010[0xC];
+        uint8_t gap010[0x8];
+        uint32_t workArea; // + 0x18: the message's work area (BattleMenuInit points it at the menu model buffer)
         uint32_t windowPtr; // + 0x1C: pointer to the message's window object (its +0x2c and +0x30 set to 16 by InitWeaponSelect)
     };
     static_assert(sizeof(MenuMes) == 0x20);
@@ -3136,6 +3140,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuMes, alpha) == 0x2);
     static_assert(offsetof(MenuMes, x) == 0x8);
     static_assert(offsetof(MenuMes, y) == 0xC);
+    static_assert(offsetof(MenuMes, workArea) == 0x18);
     static_assert(offsetof(MenuMes, windowPtr) == 0x1C);
     // the weapon select's message window
     constexpr uint32_t kMenuMes = 0x1D903F0;
@@ -9405,6 +9410,27 @@ namespace dc::decomp
     static_assert(offsetof(CFrame, touched) == 0x24C);
     static_assert(offsetof(CFrame, vtable) == 0x250);
     // </view CFrame>
+
+    // <view CameraBox>
+    // A camera box SetCameraPos builds on its stack (0x2F0 bytes, 8 of them from sp + 0x90; src/mapinfo.cpp): a map
+    // record of kind 7's frame (constructed here, its matrix the named frame's world matrix x the record's), its box's
+    // two corners (the record's + 0x70 and + 0x60) and its id (0: a box without a flag).
+    struct CameraBox
+    {
+        uint8_t gap000[0x60];
+        CFrame frame; // + 0x60: the box's frame (CFrame::CFrame; GetInverseMatrix takes who's place into its space)
+        uint8_t gap2B4[0xC];
+        FVector boxMax; // + 0x2C0: the box's upper corner (the record's + 0x70): who inside is at most this
+        FVector boxMin; // + 0x2D0: the box's lower corner (the record's + 0x60): who inside is at least this
+        uint32_t id; // + 0x2E0: the record's id (EditPartFunction id; 0: the box is a fallback, taken when none holds who)
+        uint8_t gap2E4[0xC];
+    };
+    static_assert(sizeof(CameraBox) == 0x2F0);
+    static_assert(offsetof(CameraBox, frame) == 0x60);
+    static_assert(offsetof(CameraBox, boxMax) == 0x2C0);
+    static_assert(offsetof(CameraBox, boxMin) == 0x2D0);
+    static_assert(offsetof(CameraBox, id) == 0x2E0);
+    // </view CameraBox>
 
     // <view CFrameVu1>
     // A frame drawn through VU1 (CFrameVu1, 0x270 bytes (InitBee and DrawBee step through an array of them 0x270 apart): a CFrame, 0x254 bytes, with its CVisualVu1 visual at + 0x260; src/frame.cpp): a typed view.
@@ -16962,6 +16988,55 @@ namespace dc::decomp
     static_assert(offsetof(LoadMotionDataFrame, dancerFiles) == 0x10);
     static_assert(offsetof(LoadMotionDataFrame, partnerFiles) == 0x60);
     // </view LoadMotionDataFrame>
+
+    // <view ChargeShopBoardFrame>
+    // ChargeShopBoardDraw()'s stack frame (some of it): the tab's goods drawn by ShopIconDraw: their numbers (the stock's weapons', items' or attachments' item numbers) and their kind bytes.
+    struct ChargeShopBoardFrame
+    {
+        uint8_t gap000[0xA0];
+        uint16_t numbers[60]; // + 0xA0: the goods' item numbers (int16; -1 past them)
+        uint8_t gap118[0x78];
+        uint8_t kinds[60]; // + 0x190: their kinds' bytes (the attachments' 91..94 their value's low byte, 90 a broken weapon's kind; 0 the rest)
+        uint8_t gap1CC[0x4];
+    };
+    static_assert(sizeof(ChargeShopBoardFrame) == 0x1D0);
+    static_assert(offsetof(ChargeShopBoardFrame, numbers) == 0xA0);
+    static_assert(offsetof(ChargeShopBoardFrame, kinds) == 0x190);
+    // </view ChargeShopBoardFrame>
+
+    // <view DebugInfoDrawFrame>
+    // DebugInfomationDraw()'s stack frame (some of it): the settings' value names, copied for the status page (each printed by the setting's value: sprintf's string).
+    struct DebugInfoDrawFrame
+    {
+        uint8_t gap000[0xF0];
+        uint32_t setting44Names[6]; // + 0xF0: setting 44's names (char *; 0x26B160's six)
+        uint8_t gap108[0x48];
+        uint32_t switchNames[2]; // + 0x150: the two-way settings' names (char *; gp - 0x7848's pair)
+        uint32_t switchNames2[2]; // + 0x158: another two-way setting's names (char *; gp - 0x7840's pair)
+        uint32_t setting50Names[3]; // + 0x160: setting 50's names (char *; 0x26B178's three)
+        uint8_t gap16C[0x4];
+    };
+    static_assert(sizeof(DebugInfoDrawFrame) == 0x170);
+    static_assert(offsetof(DebugInfoDrawFrame, setting44Names) == 0xF0);
+    static_assert(offsetof(DebugInfoDrawFrame, switchNames) == 0x150);
+    static_assert(offsetof(DebugInfoDrawFrame, switchNames2) == 0x158);
+    static_assert(offsetof(DebugInfoDrawFrame, setting50Names) == 0x160);
+    // </view DebugInfoDrawFrame>
+
+    // <view EventItemSelectDrawFrame>
+    // EventItemSelectDraw()'s stack frame (some of it): the pack's goods listed (the items under 132, cleared to 0 first) and the message's offsets by the language (copied from 0x294140).
+    struct EventItemSelectDrawFrame
+    {
+        uint8_t gap000[0xC0];
+        uint16_t goods[100]; // + 0xC0: the items listed (int16; the pack's items under 132, in order)
+        uint8_t gap188[0x8];
+        uint8_t mesOffsets[14]; // + 0x190: the message's (x, y) offsets by the language (signed bytes)
+        uint8_t gap19E[0x2];
+    };
+    static_assert(sizeof(EventItemSelectDrawFrame) == 0x1A0);
+    static_assert(offsetof(EventItemSelectDrawFrame, goods) == 0xC0);
+    static_assert(offsetof(EventItemSelectDrawFrame, mesOffsets) == 0x190);
+    // </view EventItemSelectDrawFrame>
 
     // </views>
 }

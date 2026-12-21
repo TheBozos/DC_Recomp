@@ -539,10 +539,10 @@ namespace dc::game
         r[3].ud[0] = sx(edEventInfo(call.ram).player);
         if (r[3].ud[0] != 0)
         {
-            word(call, r[3].uw[0] + 0xc68) = 0;
-            word(call, r[3].uw[0] + 0xc64) = 0;
+            DC_FIELD(CCharacter, motionNo, call.ram, r[3].uw[0]) = 0;
+            DC_FIELD(CCharacter, motionFlags, call.ram, r[3].uw[0]) = 0;
             r[2].ud[0] = 0xffffffffbf800000ull;
-            word(call, r[3].uw[0] + 0xc60) = r[2].uw[0];
+            DC_FIELD(CCharacter, motionOverride, call.ram, r[3].uw[0]) = r[2].uw[0];
         }
         r[2].ud[0] = 1;
         call.close(0x30, saves);

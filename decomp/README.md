@@ -1007,6 +1007,13 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
   there every frame), the stacks, the heap, the code, and the bytes on the partial host pages at the ends of the
   regions; nothing takes a block out in a normal run.
 - Every object a routine reaches at a fixed address is named: a typed record of the native world, or a typed view
-  (records.h: 409 objects, 7,019 uses), and no fixed-address access is left. The classes' methods name the members
-  they reach through `this`, every routine those it reaches through its typed arguments and the world's 30
-  pointers (6347 accesses in all; records.h: 358 types). Every use is checked by `tools/audit.py` against its original.
+  (records.h: 498 objects), and no fixed-address access is left. The classes' methods name the members they reach
+  through `this`, every routine those it reaches through its typed arguments, the world's 30 pointers and what the
+  getters return (`tools/memflow.py`), and by hand the rest: the stack frames' locals (286 frame views: the tables
+  copied onto the stack, the paths and name lists, the boxes' corners...), the arrays reached through an index, the
+  objects a loop walks. 33,372 accesses are named (`DC_FIELD`, `DC_MEMBER`, `DC_ELEMENT`; records.h: 806 types),
+  about 84% of the routines' guest memory accesses. What is left raw is the GS and VIF packet builders (`sprite.cpp`,
+  `frame.cpp`, `texmanager.cpp`, `syslib.cpp`), the copy loops over blocks no view splits (`CCharacter::operator=`,
+  `CSHOT_EFFECT::Entry`, `SetupViewMonstor`), the strings, message codes and `int *`/`float *` out-parameters a
+  routine walks, the 2-D tables and the scalars a routine reaches through an index (the option rows, the language
+  rows' alphas). Every use is checked by `tools/audit.py` against its original.

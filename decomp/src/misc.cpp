@@ -1326,7 +1326,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((r[16].uw[0] << 4) + r[16].uw[0]) << 2);
                 r[2].ud[0] = 0x250000;
                 r[2].ud[0] = sx(0x250f60u + r[3].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(InfoCommandDef, name, call.ram, r[2].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x50);
                 if (call.callGuest(8, 0x105420, 0x13b118)) // strcmp
                     return;

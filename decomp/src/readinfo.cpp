@@ -211,7 +211,7 @@ namespace dc::game
                         r[3].ud[0] = sx(0x250f60 + (((r[3].uw[0] << 4) + r[3].uw[0]) << 2));
                         r[2].ud[0] = 0x2a0000;
                         r[4].ud[0] = sx(0x299058); // the bad arguments' message, with the command's name
-                        r[5].ud[0] = sx(word(call, r[3].uw[0]));
+                        r[5].ud[0] = sx(DC_MEMBER(InfoCommandDef, name, call.ram, r[3].uw[0]));
                         if (call.callGuest(8, kPrintf, 0x139f18))
                             return;
                     }

@@ -1888,7 +1888,7 @@ namespace dc::game
     L15ae24:
         r[2].ud[0] = 0x1d00000;
         r[3].ud[0] = sx(0x1cfb530u + (r[7].uw[0] << 3));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[3].uw[0])));
         if (sd(r[2].ud[0]) < 0)
         {
             r[8] = r[3];
@@ -1915,12 +1915,12 @@ namespace dc::game
                 r[9].ud[0] = sx(r[7].uw[0] << 3);
                 r[2].ud[0] = 0x1d00000;
                 r[2].ud[0] = sx(0x1cfb530u + r[9].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(SeSequence, seNo, call.ram, r[2].uw[0])));
                 if (r[5].ud[0] == r[3].ud[0])
                 {
                     r[3].ud[0] = 0x1d00000;
                     r[3].ud[0] = sx(0x1cfb536u + r[9].uw[0]);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(SeSequence, pan, call.ram, r[3].uw[0])));
                     if (r[6].ud[0] == r[3].ud[0])
                     {
                         r[3].ud[0] = 1;

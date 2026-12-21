@@ -6726,6 +6726,18 @@ namespace dc::decomp
     }
     // </view MoveCameraSigns>
 
+    // <view MonsterShotEffects>
+    // The monsters' shot effects (0x27FA70: 34 pointers to BtShotEffect, 0x70 apart from 0x27EB90): SetupBaseModel enters
+    // a base model's shot and shot2 through it (CSHOT_E::Entry).
+    struct MonsterShotEffects
+    {
+        uint32_t effects[34]; // + 0x00: the shot's effect (BtShotEffect *), by MonsterParams.shot
+    };
+    static_assert(sizeof(MonsterShotEffects) == 0x88);
+    static_assert(offsetof(MonsterShotEffects, effects) == 0x0);
+    constexpr uint32_t kMonsterShotEffects = 0x27FA70;
+    // </view MonsterShotEffects>
+
     // <view MyEffectEntryTbl>
     // The characters' effect entry pointers (MyEffectEntry_Tbl, 0x1DC21F0 in the dungeon overlay's .data: 15 pointers to 0x70-byte entries, character 3's five at +0xC, character 5's six at +0x24; Get_Main_EffectPtr; src/dunchara.cpp): a typed view.
     struct MyEffectEntryTbl
@@ -8946,6 +8958,31 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaWeapons) == 0xAA8);
     static_assert(offsetof(CharaWeapons, weapons) == 0x0);
+    // <view AtlaFloorRanges>
+    // The dungeons' Atla floor ranges (0x279E20; BtAtraListMake, BtAtraFloorCyoice): a -1 Atla goes to a random floor
+    // below splitFloors, a -2 one to splitFloors plus a random one below endFloors - splitFloors - 1.
+    struct AtlaFloorRanges
+    {
+        uint32_t splitFloors[8]; // + 0x00: the dungeon's split floor (8, 9, 9, 9, 8, 13; also BtAtraFloorCyoice's count)
+        uint32_t endFloors[8]; // + 0x20: the dungeon's end floor (15, 17, 18, 18, 15, 25)
+    };
+    static_assert(sizeof(AtlaFloorRanges) == 0x40);
+    static_assert(offsetof(AtlaFloorRanges, splitFloors) == 0x0);
+    static_assert(offsetof(AtlaFloorRanges, endFloors) == 0x20);
+    constexpr uint32_t kAtlaFloorRanges = 0x279E20;
+    // </view AtlaFloorRanges>
+
+    // <view AtlaKindLists>
+    // The dungeons' Atla kind lists (0x25DF30, six used): BtAtraListMake copies the dungeon's into CDngStatusData.atlaKinds.
+    struct AtlaKindLists
+    {
+        uint32_t lists[8]; // + 0x00: the dungeon's list (AtlaKind *)
+    };
+    static_assert(sizeof(AtlaKindLists) == 0x20);
+    static_assert(offsetof(AtlaKindLists, lists) == 0x0);
+    constexpr uint32_t kAtlaKindLists = 0x25DF30;
+    // </view AtlaKindLists>
+
     // <view AtlaKind>
     // An Atla kind a dungeon holds (CDngStatusData.atlaKinds, 12 bytes: BtAtraListMake copies them from the dungeon's list).
     struct AtlaKind
@@ -12754,6 +12791,21 @@ namespace dc::decomp
     static_assert(offsetof(InitPartsInfo, word48) == 0x48);
     // </view InitPartsInfo>
 
+    // <view InfoCommandDef>
+    // A character info file's command (0x44 bytes; 19 of them at 0x250F60, their handlers at 0x251470): SearchCommand
+    // matches the name, GetArg reads the arguments by the kinds, ReadInfo calls the handler.
+    struct InfoCommandDef
+    {
+        uint32_t name; // + 0x00: the command's name (char *; strcmp'd by SearchCommand, printed with bad arguments)
+        uint32_t argKinds[16]; // + 0x04: its arguments' kinds (GetArg's int *): -1 ends them
+    };
+    static_assert(sizeof(InfoCommandDef) == 0x44);
+    static_assert(offsetof(InfoCommandDef, name) == 0x0);
+    static_assert(offsetof(InfoCommandDef, argKinds) == 0x4);
+    constexpr uint32_t kInfoCommandDefs = 0x250F60; // 19 of them
+    inline InfoCommandDef &infoCommandDef(uint8_t *ram, uint32_t i) { return *Ptr<InfoCommandDef>{ram, kInfoCommandDefs + i * 0x44}; }
+    // </view InfoCommandDef>
+
     // <view InputText>
     // A text being parsed (the cloth and frame info files: PreProcess, SkipSpace, SearchCommand, GetArg): the text, its size, the read position.
     struct InputText
@@ -13339,6 +13391,8 @@ namespace dc::decomp
     static_assert(offsetof(SeSequence, length) == 0x2);
     static_assert(offsetof(SeSequence, count) == 0x4);
     static_assert(offsetof(SeSequence, pan) == 0x6);
+    constexpr uint32_t kSeSequences = 0x1CFB530; // 32 of them
+    inline SeSequence &seSequence(uint8_t *ram, uint32_t i) { return *Ptr<SeSequence>{ram, kSeSequences + i * 0x8}; }
     // </view SeSequence>
 
     // <view ShopListItem>

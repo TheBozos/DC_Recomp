@@ -454,7 +454,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
             r[2].ud[0] = 0x1eb0000;
             r[2].ud[0] = sx(0x1ea851cu + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_MEMBER(CNPCharacter, rootFrame, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1bb418:
             r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
@@ -3613,7 +3613,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
             r[2].ud[0] = 0x1eb0000;
             r[2].ud[0] = sx(0x1ea851cu + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
+            DC_MEMBER(CNPCharacter, rootFrame, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 0x1);
         L1bb148:
             r[2].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
@@ -4393,7 +4393,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
         r[2].ud[0] = 0x1eb0000;
         r[2].ud[0] = sx(0x1ea851cu + r[3].uw[0]);
-        r[4].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(CNPCharacter, rootFrame, call.ram, r[2].uw[0]));
         r[5].ud[0] = 0xf;
         if (call.callGuest(8, 0x1d9420, 0x1bd160)) // InitBee
             return;

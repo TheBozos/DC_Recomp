@@ -2592,7 +2592,7 @@ namespace dc::game
                 r[4].ud[0] = 1;
                 r[3].ud[0] = 0x1d50000;
                 r[3].ud[0] = sx(0x1d5699cu + r[5].uw[0]);
-                word(call, r[3].uw[0]) = r[4].uw[0];
+                DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[3].uw[0]) = r[4].uw[0];
                 goto L1c9a84;
             }
             r[17].ud[0] = 0x26;
@@ -2614,7 +2614,7 @@ namespace dc::game
             r[4].ud[0] = 1;
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d5699cu + r[5].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
+            DC_ELEMENT(ScanRoomInfoWork, cells, call.ram, r[3].uw[0]) = r[4].uw[0];
             goto L1c9a84;
         L1c9a6c:
             r[2].ud[0] = 0x2a0000;

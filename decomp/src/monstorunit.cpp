@@ -513,12 +513,12 @@ namespace dc::game
             return;
     L1e0164:
         r[16].ud[0] = 2;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x78)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half078, call.ram, r[20].uw[0] + 0x78)));
         if (r[2].ud[0] == r[16].ud[0])
         {
             r[16].ud[0] = 6;
         }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x68)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, shot, call.ram, r[20].uw[0] + 0x68)));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -526,7 +526,7 @@ namespace dc::game
             r[2].ud[0] = 0x280000;
             r[2].ud[0] = sx(0x27fa70u + r[3].uw[0]);
             r[4].ud[0] = sx(w.dunMonsterData);
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            r[5].ud[0] = sx(DC_ELEMENT(MonsterShotEffects, effects, call.ram, r[2].uw[0]));
             r[6].ud[0] = sx(world().readBuffer);
             r[7] = r[22];
             r[8] = r[17];
@@ -549,7 +549,7 @@ namespace dc::game
             DC_MEMBER(MonsterParams, shot, call.ram, r[1].uw[0] - 0x2168) = static_cast<uint16_t>(r[2].uw[0]);
         }
     L1e01ec:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[20].uw[0] + 0x6a)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, shot2, call.ram, r[20].uw[0] + 0x6a)));
         r[2].ud[0] = sx(0xffffffff);
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -557,7 +557,7 @@ namespace dc::game
             r[2].ud[0] = 0x280000;
             r[2].ud[0] = sx(0x27fa70u + r[3].uw[0]);
             r[4].ud[0] = sx(w.dunMonsterData);
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            r[5].ud[0] = sx(DC_ELEMENT(MonsterShotEffects, effects, call.ram, r[2].uw[0]));
             r[6].ud[0] = sx(world().readBuffer);
             r[7] = r[22];
             r[8] = r[17];

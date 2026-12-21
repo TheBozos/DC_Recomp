@@ -2956,7 +2956,7 @@ namespace dc::game
                         r[2].ud[0] = 0x1eb0000;
                         r[2].ud[0] = sx(0x1ea98ecu + r[3].uw[0]);
                         r[4] = r[17];
-                        r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                        r[5].ud[0] = sx(DC_MEMBER(CNPCharacter, textureGroup, call.ram, r[2].uw[0]));
                         if (call.callGuest(8, 0x138050, 0x1dae928))
                             return;
                     L1dae928:
@@ -2972,7 +2972,7 @@ namespace dc::game
                             r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
                             r[2].ud[0] = 0x1eb0000;
                             r[2].ud[0] = sx(0x1ea851cu + r[3].uw[0]);
-                            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+                            r[4].ud[0] = sx(DC_MEMBER(CNPCharacter, rootFrame, call.ram, r[2].uw[0]));
                             r[5].ud[0] = 0xf;
                             if (call.callGuest(8, 0x1d9590, 0x1dae974))
                                 return;

@@ -1298,8 +1298,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {
-            r[20].ud[0] = sx(word(call, r[18].uw[0]));
-            r[21].ud[0] = sx(word(call, r[18].uw[0] + 0x4));
+            r[20].ud[0] = sx(DC_MEMBER(PieroPrizes, shallow.count0, call.ram, r[18].uw[0]));
+            r[21].ud[0] = sx(DC_MEMBER(PieroPrizes, shallow.count1, call.ram, r[18].uw[0] + 0x4));
             r[22].ud[0] = sx(0xffffffff);
             r[23] = r[22];
             goto L1bfc04;
@@ -1333,7 +1333,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1110b0, 0x1bfbdc)) // fptosi
                     return;
             L1bfbdc:
-                r[3].ud[0] = sx((word(call, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x8) << 1) + r[19].uw[0]);
+                r[3].ud[0] = sx((DC_ELEMENT(PieroPrizeSet, items0, call.ram, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x8) << 1) + r[19].uw[0]);
                 r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)))) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
@@ -1377,7 +1377,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1110b0, 0x1bfca4)) // fptosi
                     return;
             L1bfca4:
-                r[3].ud[0] = sx((word(call, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x108) << 1) + r[19].uw[0]);
+                r[3].ud[0] = sx((DC_ELEMENT(PieroPrizeSet, items1, call.ram, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x108) << 1) + r[19].uw[0]);
                 r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)))) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
@@ -1390,14 +1390,14 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.checkpoint(32, 0x1bfc18))
                     return;
             }
-            word(call, r[17].uw[0]) = word(call, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x8);
-            r[3].ud[0] = sx(word(call, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x108));
+            word(call, r[17].uw[0]) = DC_ELEMENT(PieroPrizeSet, items0, call.ram, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x8);
+            r[3].ud[0] = sx(DC_ELEMENT(PieroPrizeSet, items1, call.ram, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x108));
             word(call, r[16].uw[0]) = r[3].uw[0];
         }
         else
         {
-            r[20].ud[0] = sx(word(call, r[18].uw[0] + 0x208));
-            r[21].ud[0] = sx(word(call, r[18].uw[0] + 0x20c));
+            r[20].ud[0] = sx(DC_MEMBER(PieroPrizes, deep.count0, call.ram, r[18].uw[0] + 0x208));
+            r[21].ud[0] = sx(DC_MEMBER(PieroPrizes, deep.count1, call.ram, r[18].uw[0] + 0x20c));
             r[22].ud[0] = sx(0xffffffff);
             r[23] = r[22];
             goto L1bfdcc;
@@ -1431,7 +1431,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1110b0, 0x1bfda4)) // fptosi
                     return;
             L1bfda4:
-                r[3].ud[0] = sx((word(call, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x210) << 1) + r[19].uw[0]);
+                r[3].ud[0] = sx((DC_ELEMENT(PieroPrizeSet, items0, call.ram, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x210) << 1) + r[19].uw[0]);
                 r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)))) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
@@ -1475,7 +1475,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1110b0, 0x1bfe6c)) // fptosi
                     return;
             L1bfe6c:
-                r[3].ud[0] = sx((word(call, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x310) << 1) + r[19].uw[0]);
+                r[3].ud[0] = sx((DC_ELEMENT(PieroPrizeSet, items1, call.ram, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x310) << 1) + r[19].uw[0]);
                 r[3].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0x2)))) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
@@ -1488,8 +1488,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.checkpoint(32, 0x1bfde0))
                     return;
             }
-            word(call, r[17].uw[0]) = word(call, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x210);
-            r[3].ud[0] = sx(word(call, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x310));
+            word(call, r[17].uw[0]) = DC_ELEMENT(PieroPrizeSet, items0, call.ram, ((r[22].uw[0] << 2) + r[18].uw[0]) + 0x210);
+            r[3].ud[0] = sx(DC_ELEMENT(PieroPrizeSet, items1, call.ram, ((r[23].uw[0] << 2) + r[18].uw[0]) + 0x310));
             word(call, r[16].uw[0]) = r[3].uw[0];
         }
     out:
@@ -4687,23 +4687,23 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (r[2].ud[0] == r[3].ud[0])
                 {
                     r[4].ud[0] = sx((r[17].uw[0] << 1) + call.sp());
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x2ae)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, r[4].uw[0] + 0x2ae)));
                     r[3].ud[0] = sx(r[3].uw[0] - 0xa);
-                    half(call, r[4].uw[0] + 0x2ae) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, r[4].uw[0] + 0x2ae) = static_cast<uint16_t>(r[3].uw[0]);
                 }
                 r[3].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
                 if (r[3].ud[0] == 0)
                 {
                     r[4].ud[0] = sx((r[17].uw[0] << 1) + call.sp());
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x2ae)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, r[4].uw[0] + 0x2ae)));
                     r[3].ud[0] = sx(r[3].uw[0] - 0x14);
-                    half(call, r[4].uw[0] + 0x2ae) = static_cast<uint16_t>(r[3].uw[0]);
+                    DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, r[4].uw[0] + 0x2ae) = static_cast<uint16_t>(r[3].uw[0]);
                 }
                 r[4].ud[0] = sx(((r[17].uw[0] << 1) + call.sp()) + 0x2ae);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, r[4].uw[0])));
                 if (sd(r[3].ud[0]) <= 0)
                 {
-                    half(call, r[4].uw[0]) = static_cast<uint16_t>(0);
+                    DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
                 }
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
@@ -4717,7 +4717,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[5] = {};
         r[6].ud[0] = sx(0xffffffff);
     L1bffec:
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + (((r[5].uw[0] << 6) + r[5].uw[0]) << 3)));
+        r[4].ud[0] = sx(DC_FIELD(SmallItemList, floor, call.ram, r[16].uw[0] + (((r[5].uw[0] << 6) + r[5].uw[0]) << 3)));
         r[3].ud[0] = sx(0xffffffff);
         if (r[4].ud[0] != r[3].ud[0])
         {
@@ -4748,7 +4748,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         r[5] = {};
     L1c0060:
         r[3].ud[0] = sx(((r[5].uw[0] << 6) + r[5].uw[0]) << 3);
-        r[4].ud[0] = sx(word(call, r[16].uw[0] + r[3].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(SmallItemList, floor, call.ram, r[16].uw[0] + r[3].uw[0]));
         if (r[6].ud[0] != r[4].ud[0])
         {
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
@@ -4783,13 +4783,13 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                         if (r[1].ud[0] != 0)
                         {
                             r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                            word(call, r[2].uw[0] + 0x70) = r[4].uw[0];
+                            DC_ELEMENT(PresetSmallItemFrame, candidates, call.ram, r[2].uw[0] + 0x70) = r[4].uw[0];
                             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                         }
                     }
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                 L1c00ec:
-                    r[4].ud[0] = sx(word(call, ((r[5].uw[0] << 2) + (r[3].uw[0] + r[16].uw[0])) + 0x8));
+                    r[4].ud[0] = sx(DC_ELEMENT(SmallItemList, items, call.ram, ((r[5].uw[0] << 2) + (r[3].uw[0] + r[16].uw[0])) + 0x8));
                     r[2].ud[0] = sx(0xffffffff);
                     if (r[4].ud[0] == r[2].ud[0])
                         break;
@@ -4840,8 +4840,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1110b0, 0x1c01d4)) // fptosi
                     return;
             L1c01d4:
-                r[4].ud[0] = sx(word(call, ((r[19].uw[0] << 2) + call.sp()) + 0x70));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[16].uw[0]) - 0x2)));
+                r[4].ud[0] = sx(DC_ELEMENT(PresetSmallItemFrame, candidates, call.ram, ((r[19].uw[0] << 2) + call.sp()) + 0x70));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, ((r[4].uw[0] << 1) + r[16].uw[0]) - 0x2)));
                 r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
@@ -4871,12 +4871,12 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                     if (r[2].ud[0] == 0)
                     {
                         r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                        word(call, r[2].uw[0] + 0x70) = r[4].uw[0];
+                        DC_ELEMENT(PresetSmallItemFrame, candidates, call.ram, r[2].uw[0] + 0x70) = r[4].uw[0];
                         r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                     }
                     r[5].ud[0] = sx(r[5].uw[0] + 0x1);
                 L1c0254:
-                    r[4].ud[0] = sx(word(call, ((r[5].uw[0] << 2) + (r[3].uw[0] + r[16].uw[0])) + 0x8));
+                    r[4].ud[0] = sx(DC_ELEMENT(SmallItemList, items, call.ram, ((r[5].uw[0] << 2) + (r[3].uw[0] + r[16].uw[0])) + 0x8));
                     r[2].ud[0] = sx(0xffffffff);
                     if (r[4].ud[0] == r[2].ud[0])
                         break;
@@ -4931,8 +4931,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 if (call.callGuest(8, 0x1110b0, 0x1c034c)) // fptosi
                     return;
             L1c034c:
-                r[4].ud[0] = sx(word(call, ((r[19].uw[0] << 2) + call.sp()) + 0x70));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[4].uw[0] << 1) + r[16].uw[0]) - 0x2)));
+                r[4].ud[0] = sx(DC_ELEMENT(PresetSmallItemFrame, candidates, call.ram, ((r[19].uw[0] << 2) + call.sp()) + 0x70));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(PresetSmallItemFrame, chances, call.ram, ((r[4].uw[0] << 1) + r[16].uw[0]) - 0x2)));
                 r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {

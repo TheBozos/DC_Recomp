@@ -8033,12 +8033,12 @@ namespace dc::game
         lq(call.ram, r[6].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
         r[16] = {};
-        r[17].ud[0] = sx(word(call, call.sp() + 0xa0));
+        r[17].ud[0] = sx(DC_MEMBER(PickUpPolyFrame, area.x, call.ram, call.sp() + 0xa0));
         goto L16fa18;
         for (;;)
         {
         L16f780:
-            r[19].ud[0] = sx(word(call, call.sp() + 0xa4));
+            r[19].ud[0] = sx(DC_MEMBER(PickUpPolyFrame, area.y, call.ram, call.sp() + 0xa4));
             r[18] = r[19];
             goto L16fa00;
             for (;;)
@@ -8152,10 +8152,10 @@ namespace dc::game
                                         return;
                                 L16f96c:
                                     r[2].ud[0] = sx(call.sp() + 0x110);
-                                    f[3] = word(call, r[2].uw[0]);
-                                    f[2] = word(call, r[2].uw[0] + 0x4);
-                                    f[1] = word(call, r[2].uw[0] + 0x8);
-                                    f[0] = word(call, r[2].uw[0] + 0xc);
+                                    f[3] = DC_MEMBER(PickUpPolyFrame, attr40, call.ram, r[2].uw[0]);
+                                    f[2] = DC_MEMBER(PickUpPolyFrame, attr44, call.ram, r[2].uw[0] + 0x4);
+                                    f[1] = DC_MEMBER(PickUpPolyFrame, word48, call.ram, r[2].uw[0] + 0x8);
+                                    f[0] = DC_MEMBER(PickUpPolyFrame, word4C, call.ram, r[2].uw[0] + 0xc);
                                     DC_FIELD(CollisionPoly, attr40, call.ram, r[20].uw[0]) = f[3];
                                     DC_FIELD(CollisionPoly, attr44, call.ram, r[20].uw[0]) = f[2];
                                     DC_FIELD(CollisionPoly, word48, call.ram, r[20].uw[0]) = f[1];
@@ -8181,14 +8181,14 @@ namespace dc::game
                                         return;
                                 L16f9d0:
                                     r[2].ud[0] = sx(call.sp() + 0x110);
-                                    f[3] = word(call, r[2].uw[0]);
-                                    f[2] = word(call, r[2].uw[0] + 0x4);
-                                    f[1] = word(call, r[2].uw[0] + 0x8);
-                                    f[0] = word(call, r[2].uw[0] + 0xc);
-                                    word(call, r[20].uw[0] + 0x90) = f[3];
-                                    word(call, r[20].uw[0] + 0x94) = f[2];
-                                    word(call, r[20].uw[0] + 0x98) = f[1];
-                                    word(call, r[20].uw[0] + 0x9c) = f[0];
+                                    f[3] = DC_MEMBER(PickUpPolyFrame, attr40, call.ram, r[2].uw[0]);
+                                    f[2] = DC_MEMBER(PickUpPolyFrame, attr44, call.ram, r[2].uw[0] + 0x4);
+                                    f[1] = DC_MEMBER(PickUpPolyFrame, word48, call.ram, r[2].uw[0] + 0x8);
+                                    f[0] = DC_MEMBER(PickUpPolyFrame, word4C, call.ram, r[2].uw[0] + 0xc);
+                                    DC_FIELD(CollisionPoly, attr40, call.ram, r[20].uw[0] + 0x50) = f[3];
+                                    DC_FIELD(CollisionPoly, attr44, call.ram, r[20].uw[0] + 0x50) = f[2];
+                                    DC_FIELD(CollisionPoly, word48, call.ram, r[20].uw[0] + 0x50) = f[1];
+                                    DC_FIELD(CollisionPoly, word4C, call.ram, r[20].uw[0] + 0x50) = f[0];
                                     r[20].ud[0] = sx(r[20].uw[0] + 0xa0);
                                     r[16].ud[0] = sx(r[16].uw[0] + 0x2);
                                 }
@@ -8198,7 +8198,7 @@ namespace dc::game
                 }
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L16fa00:
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(r[19].uw[0] + word(call, call.sp() + 0xac))) ? 1 : 0;
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(r[19].uw[0] + DC_MEMBER(PickUpPolyFrame, area.h, call.ram, call.sp() + 0xac))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x16f790))
@@ -8206,8 +8206,8 @@ namespace dc::game
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L16fa18:
-            r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[3].uw[0] + word(call, call.sp() + 0xa8))) ? 1 : 0;
+            r[3].ud[0] = sx(DC_MEMBER(PickUpPolyFrame, area.x, call.ram, call.sp() + 0xa0));
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[3].uw[0] + DC_MEMBER(PickUpPolyFrame, area.w, call.ram, call.sp() + 0xa8))) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x16f780))

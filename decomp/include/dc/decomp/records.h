@@ -2333,6 +2333,72 @@ namespace dc::decomp
     static_assert(offsetof(PartsFilterRule, kind) == 0x4);
     static_assert(offsetof(PartsFilterRule, word04) == 0x8);
     // </view PartsFilterRule>
+    // <view SeTableEntry>
+    // A sound effect's entry in the game's effect tables (6 bytes: the common table at 0x25DFB0, 2800 entries; the
+    // banks', the maps' (0x265BA0) and the voice sets' (0x266580) lists, 100 each): the program and note it plays,
+    // and the effect number SndInitSeTable looks up for them (CSound::GetSeNo; a program of -128 ends a list; the table
+    // at 0x2665B0 too).
+    struct SeTableEntry
+    {
+        int8_t program; // + 0x0: the MIDI program (negative: no effect; -128 ends a list)
+        int8_t note; // + 0x1: the note
+        uint8_t byte02; // + 0x2: 0 in the entries seen
+        uint8_t byte03; // + 0x3: 0x0D in the entries seen (not read by SndInitSeTable)
+        int16_t seNo; // + 0x4: the effect's number in the loaded SE table (GetSeNo's answer, set by SndInitSeTable)
+    };
+    static_assert(sizeof(SeTableEntry) == 0x6);
+    static_assert(offsetof(SeTableEntry, program) == 0x0);
+    static_assert(offsetof(SeTableEntry, note) == 0x1);
+    static_assert(offsetof(SeTableEntry, byte02) == 0x2);
+    static_assert(offsetof(SeTableEntry, byte03) == 0x3);
+    static_assert(offsetof(SeTableEntry, seNo) == 0x4);
+    // </view SeTableEntry>
+    // <view SmallItemList>
+    // A floor's small item list (PresetSmallItemNo_Get: the pointer table at 0x2763D0, [dungeon + 7 x kind], each
+    // pointing at lists of these, a floor of -1 ending them): the items the floor's boxes and drops are picked from.
+    struct SmallItemList
+    {
+        uint32_t floor; // + 0x0: the floor it is for (int; 0x100 and 0xFF the default lists, by the dungeon's floor threshold; -1 ends the lists)
+        uint32_t count; // + 0x4: the items listed
+        uint32_t items[128]; // + 0x8: the item numbers (-1 ends them)
+    };
+    static_assert(sizeof(SmallItemList) == 0x208);
+    static_assert(offsetof(SmallItemList, floor) == 0x0);
+    static_assert(offsetof(SmallItemList, count) == 0x4);
+    static_assert(offsetof(SmallItemList, items) == 0x8);
+    // </view SmallItemList>
+
+    // <view PieroPrizeSet>
+    // One of the clown's prize lists (GetPieroItem): two item lists, one pick from each (an index by rand, kept when
+    // rand's percent is below the dungeon's chance for the item: an int16 per item, the table at 0x279D30[dungeon]).
+    struct PieroPrizeSet
+    {
+        uint32_t count0; // + 0x0: the items in items0
+        uint32_t count1; // + 0x4: the items in items1
+        uint32_t items0[64]; // + 0x8: the first pick's items (its answer in the first int *)
+        uint32_t items1[64]; // + 0x108: the second pick's items (its answer in the second int *)
+    };
+    static_assert(sizeof(PieroPrizeSet) == 0x208);
+    static_assert(offsetof(PieroPrizeSet, count0) == 0x0);
+    static_assert(offsetof(PieroPrizeSet, count1) == 0x4);
+    static_assert(offsetof(PieroPrizeSet, items0) == 0x8);
+    static_assert(offsetof(PieroPrizeSet, items1) == 0x108);
+    // </view PieroPrizeSet>
+
+    // <view PieroPrizes>
+    // The clown's prizes for a dungeon and a kind (GetPieroItem's first two arguments: the pointer table at 0x279CF0,
+    // [dungeon + 7 x kind], 0x276410..0x279CF0): the lists above the dungeon's floor threshold (0x279D70[dungeon])
+    // and the ones from it on.
+    struct PieroPrizes
+    {
+        PieroPrizeSet shallow; // + 0x0: the prizes while the floor is below the threshold
+        PieroPrizeSet deep; // + 0x208: the prizes from the threshold on
+    };
+    static_assert(sizeof(PieroPrizes) == 0x410);
+    static_assert(offsetof(PieroPrizes, shallow) == 0x0);
+    static_assert(offsetof(PieroPrizes, deep) == 0x208);
+    // </view PieroPrizes>
+
     // <view WorldMapPlace>
     // A place on the world map (the table at 0x2935C0 in .data, 16 entries of 16 bytes: MenuMoveKey, DrawMenuMove,
     // GetNearWorldPos; worldMapEntry points at the one chosen).
@@ -7803,7 +7869,11 @@ namespace dc::decomp
         uint32_t refX; // + 0x270: the point looked at's x (float bits; a vector at +0x270; SetRef sets it and the target at +0x290)
         uint32_t refY; // + 0x274: the point looked at's y (float bits)
         uint32_t refZ; // + 0x278: the point looked at's z (float bits)
-        uint8_t gap27C[0x14];
+        uint8_t gap27C[0x4];
+        uint32_t nextPosX; // + 0x280: x of where Step moves the eye to (float bits; a vector at +0x280: Stay copies it back into the eye)
+        uint32_t nextPosY; // + 0x284: y of where Step moves the eye to (float bits)
+        uint32_t nextPosZ; // + 0x288: z of where Step moves the eye to (float bits)
+        uint8_t gap28C[0x4];
         uint32_t nextRefX; // + 0x290: x of where Step moves the point looked at to (float bits; a vector at +0x290)
         uint32_t nextRefY; // + 0x294: y of where Step moves the point looked at to (float bits)
         uint32_t nextRefZ; // + 0x298: z of where Step moves the point looked at to (float bits)
@@ -7823,6 +7893,9 @@ namespace dc::decomp
     static_assert(offsetof(CCamera, refX) == 0x270);
     static_assert(offsetof(CCamera, refY) == 0x274);
     static_assert(offsetof(CCamera, refZ) == 0x278);
+    static_assert(offsetof(CCamera, nextPosX) == 0x280);
+    static_assert(offsetof(CCamera, nextPosY) == 0x284);
+    static_assert(offsetof(CCamera, nextPosZ) == 0x288);
     static_assert(offsetof(CCamera, nextRefX) == 0x290);
     static_assert(offsetof(CCamera, nextRefY) == 0x294);
     static_assert(offsetof(CCamera, nextRefZ) == 0x298);
@@ -15349,7 +15422,11 @@ namespace dc::decomp
         uint32_t hitOffset; // + 0x130: the hit's offset in hitPolys (its number times 4)
         uint8_t gap134[0x1C];
         FVector rotation; // + 0x150: the player's turn (CCharacter getRotationPtr)
-        uint8_t gap160[0x170];
+        uint8_t gap160[0x30];
+        FVector eyeTurn; // + 0x190: the player's turn for the eye (getRotationPtr, y moved by the stick and wrapped, then setRotationPtr; y kept as edEyeYaw)
+        uint8_t gap1A0[0x50];
+        FVector velocity; // + 0x1F0: the player's velocity (getVelocityVec; y with the fall added, then setVelocity)
+        uint8_t gap200[0xD0];
         FVector hitPos; // + 0x2D0: the hit's point (CheckHit's and CheckHitVertical's float *)
         uint8_t gap2E0[0x100];
         uint32_t hitPolys[32]; // + 0x3E0: the polys hit (CheckHits' int *, at most 32)
@@ -15376,6 +15453,8 @@ namespace dc::decomp
     static_assert(offsetof(EdMoveCharaFrame, hitPoint) == 0x120);
     static_assert(offsetof(EdMoveCharaFrame, hitOffset) == 0x130);
     static_assert(offsetof(EdMoveCharaFrame, rotation) == 0x150);
+    static_assert(offsetof(EdMoveCharaFrame, eyeTurn) == 0x190);
+    static_assert(offsetof(EdMoveCharaFrame, velocity) == 0x1F0);
     static_assert(offsetof(EdMoveCharaFrame, hitPos) == 0x2D0);
     static_assert(offsetof(EdMoveCharaFrame, hitPolys) == 0x3E0);
     static_assert(offsetof(EdMoveCharaFrame, hitPoints) == 0x460);
@@ -16461,6 +16540,83 @@ namespace dc::decomp
     static_assert(offsetof(GetRoomLinkInfoFrame, cells) == 0x80);
     static_assert(offsetof(GetRoomLinkInfoFrame, rooms) == 0x180);
     // </view GetRoomLinkInfoFrame>
+
+    // <view PickUpPolyFrame>
+    // CEditArea::PickUpPoly's stack frame (some of it): the rectangle given (copied: the cells looked at), a cell's flat normal and its polygons' attribute block (zeroed, the map's attribute half at + 2 from 0x266ED0), copied into each of the cell's two polygons.
+    struct PickUpPolyFrame
+    {
+        uint8_t gap000[0xA0];
+        IntRect area; // + 0xA0: the CRect given (copied): the first column and row, the columns and rows
+        uint8_t gap0B0[0x50];
+        FVector normal; // + 0x100: the polygons' normal (0, y, 0, 0)
+        uint32_t attr40; // + 0x110: the attribute block's first word (its half at + 2 the map's attribute)
+        uint32_t attr44; // + 0x114: its second word
+        uint32_t word48; // + 0x118: its third word
+        uint32_t word4C; // + 0x11C: its fourth word
+    };
+    static_assert(sizeof(PickUpPolyFrame) == 0x120);
+    static_assert(offsetof(PickUpPolyFrame, area) == 0xA0);
+    static_assert(offsetof(PickUpPolyFrame, normal) == 0x100);
+    static_assert(offsetof(PickUpPolyFrame, attr40) == 0x110);
+    static_assert(offsetof(PickUpPolyFrame, attr44) == 0x114);
+    static_assert(offsetof(PickUpPolyFrame, word48) == 0x118);
+    static_assert(offsetof(PickUpPolyFrame, word4C) == 0x11C);
+    // </view PickUpPolyFrame>
+
+    // <view EdDrawCharacterFrame>
+    // EdDrawCharacter()'s stack frame (some of it): the villager's offset in the CNPCharacter array (its index times 0x14A0) and the address of its texture group, kept across the calls that reload and animate its texture.
+    struct EdDrawCharacterFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t villagerOffset; // + 0xB0: the villager's offset in the array (index x 0x14A0)
+        uint8_t gap0B4[0xC];
+        uint32_t textureGroupAt; // + 0xC0: the villager's textureGroup's address (CNPCharacter + 0x148C)
+        uint8_t gap0C4[0xC];
+    };
+    static_assert(sizeof(EdDrawCharacterFrame) == 0xD0);
+    static_assert(offsetof(EdDrawCharacterFrame, villagerOffset) == 0xB0);
+    static_assert(offsetof(EdDrawCharacterFrame, textureGroupAt) == 0xC0);
+    // </view EdDrawCharacterFrame>
+
+    // <view EdSetLightParamFrame>
+    // EdSetLightParam()'s stack frame (some of it): the light number's fog (copied out of the map info, its distances scaled by 10, then handed on), the other vectors being the colours it blends.
+    struct EdSetLightParamFrame
+    {
+        uint8_t gap000[0xB0];
+        EditFog fog; // + 0xB0: the light number's fog (EditMapInfo fogs[n], copied; near and far x 10)
+        uint8_t gap0C4[0xC];
+    };
+    static_assert(sizeof(EdSetLightParamFrame) == 0xD0);
+    static_assert(offsetof(EdSetLightParamFrame, fog) == 0xB0);
+    // </view EdSetLightParamFrame>
+
+    // <view PresetSmallItemFrame>
+    // PresetSmallItemNo_Get()'s stack frame (some of it): the candidate items gathered from the floor's list, and the dungeon's item chances (copied, 190 int16 by item number from 1; lowered by 10 or 20 for items held).
+    struct PresetSmallItemFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t candidates[144]; // + 0x70: the items gathered (from the floor's list, the 81..256 range)
+        uint16_t chances[190]; // + 0x2B0: the items' chances (int16, item n at [n - 1]; 0 at most lowered to 0)
+        uint8_t gap42C[0x4];
+    };
+    static_assert(sizeof(PresetSmallItemFrame) == 0x430);
+    static_assert(offsetof(PresetSmallItemFrame, candidates) == 0x70);
+    static_assert(offsetof(PresetSmallItemFrame, chances) == 0x2B0);
+    // </view PresetSmallItemFrame>
+
+    // <view BtAtraFloorCyoiceFrame>
+    // BtAtraFloorCyoice()'s stack frame (some of it): the dungeon's Atla kinds (copied out of CDngStatusData, their counts taken down as each floor gets one) and the floors' picks, compacted (-1 for none).
+    struct BtAtraFloorCyoiceFrame
+    {
+        uint8_t gap000[0x70];
+        AtlaKind kinds[100]; // + 0x70: the dungeon's Atla kinds (CDngStatusData atlaKinds, copied)
+        uint8_t gap520[0x150];
+        uint32_t picks[8]; // + 0x670: the floors' Atlas picked, the ones set first (-1 the rest)
+    };
+    static_assert(sizeof(BtAtraFloorCyoiceFrame) == 0x690);
+    static_assert(offsetof(BtAtraFloorCyoiceFrame, kinds) == 0x70);
+    static_assert(offsetof(BtAtraFloorCyoiceFrame, picks) == 0x670);
+    // </view BtAtraFloorCyoiceFrame>
 
     // </views>
 }

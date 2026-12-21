@@ -978,15 +978,15 @@ namespace dc::game
             r[3].ud[0] = 0x260000;
             r[3].ud[0] = 0x25dfb0;
             r[17].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+            r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[17].uw[0])));
             if (sd(r[5].ud[0]) >= 0)
             {
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x1)));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[17].uw[0] + 0x1)));
                 r[4].ud[0] = sx(call.gpRelative(-0x72c4));
                 if (call.callGuest(8, 0x143b70, 0x1593e8)) // CSound::GetSeNo
                     return;
             L1593e8:
-                half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SeTableEntry, seNo, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1593f0:
@@ -1011,18 +1011,18 @@ namespace dc::game
                 goto L159470;
             L159430:
                 r[19].ud[0] = sx(r[18].uw[0] + (((r[16].uw[0] << 1) + r[16].uw[0]) << 1));
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[19].uw[0])));
                 r[3].ud[0] = sx(0xffffff80);
                 if (r[5].ud[0] != r[3].ud[0])
                 {
                     if (sd(r[5].ud[0]) >= 0)
                     {
-                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
+                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[19].uw[0] + 0x1)));
                         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
                         if (call.callGuest(8, 0x143b70, 0x159468)) // CSound::GetSeNo
                             return;
                     L159468:
-                        half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_FIELD(SeTableEntry, seNo, call.ram, r[19].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     }
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L159470:
@@ -1057,18 +1057,18 @@ namespace dc::game
                 goto L1594fc;
             L1594bc:
                 r[19].ud[0] = sx(r[18].uw[0] + (((r[16].uw[0] << 1) + r[16].uw[0]) << 1));
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[19].uw[0])));
                 r[3].ud[0] = sx(0xffffff80);
                 if (r[5].ud[0] != r[3].ud[0])
                 {
                     if (sd(r[5].ud[0]) >= 0)
                     {
-                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
+                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[19].uw[0] + 0x1)));
                         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
                         if (call.callGuest(8, 0x143b70, 0x1594f4)) // CSound::GetSeNo
                             return;
                     L1594f4:
-                        half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_FIELD(SeTableEntry, seNo, call.ram, r[19].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     }
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L1594fc:
@@ -1104,18 +1104,18 @@ namespace dc::game
                 goto L15958c;
             L15954c:
                 r[19].ud[0] = sx(r[18].uw[0] + (((r[16].uw[0] << 1) + r[16].uw[0]) << 1));
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[19].uw[0])));
                 r[3].ud[0] = sx(0xffffff80);
                 if (r[5].ud[0] != r[3].ud[0])
                 {
                     if (sd(r[5].ud[0]) >= 0)
                     {
-                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x1)));
+                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[19].uw[0] + 0x1)));
                         r[4].ud[0] = sx(call.gpRelative(-0x72c4));
                         if (call.callGuest(8, 0x143b70, 0x159584)) // CSound::GetSeNo
                             return;
                     L159584:
-                        half(call, r[19].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                        DC_FIELD(SeTableEntry, seNo, call.ram, r[19].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
                     }
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L15958c:
@@ -1142,18 +1142,18 @@ namespace dc::game
         r[4].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 1);
         r[3].ud[0] = 0x260000;
         r[17].ud[0] = sx(0x2665b0u + r[4].uw[0]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0])));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(SeTableEntry, program, call.ram, r[17].uw[0])));
         r[3].ud[0] = sx(0xffffff80);
         if (r[5].ud[0] != r[3].ud[0])
         {
             if (sd(r[5].ud[0]) >= 0)
             {
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + 0x1)));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(SeTableEntry, note, call.ram, r[17].uw[0] + 0x1)));
                 r[4].ud[0] = sx(call.gpRelative(-0x72c4));
                 if (call.callGuest(8, 0x143b70, 0x1595f4)) // CSound::GetSeNo
                     return;
             L1595f4:
-                half(call, r[17].uw[0] + 0x4) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_FIELD(SeTableEntry, seNo, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1595fc:

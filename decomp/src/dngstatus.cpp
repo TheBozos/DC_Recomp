@@ -2694,17 +2694,17 @@ namespace dc::game
             {
             L1c0a48:
                 r[4].ud[0] = sx(r[5].uw[0] + r[16].uw[0]);
-                r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
+                r[6].ud[0] = sx(DC_MEMBER(AtlaKind, floorSpec, call.ram, r[4].uw[0] + 0x4));
                 r[3].ud[0] = sx(0xffffffff);
                 if (r[6].ud[0] == r[3].ud[0])
                 {
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+                    r[3].ud[0] = sx(DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x8));
                     r[22].ud[0] = sx(r[22].uw[0] + r[3].uw[0]);
                 }
                 r[3].ud[0] = sx(0xfffffffe);
                 if (r[6].ud[0] == r[3].ud[0])
                 {
-                    r[3].ud[0] = sx(word(call, (r[5].uw[0] + r[16].uw[0]) + 0x8));
+                    r[3].ud[0] = sx(DC_MEMBER(AtlaKind, left, call.ram, (r[5].uw[0] + r[16].uw[0]) + 0x8));
                     r[18].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
                 }
                 r[3].ud[0] = sx(0xffffffff);
@@ -2725,7 +2725,7 @@ namespace dc::game
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L1c0ab0:
                 r[5].ud[0] = sx(((r[17].uw[0] << 1) + r[17].uw[0]) << 2);
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + r[5].uw[0]));
+                r[4].ud[0] = sx(DC_FIELD(AtlaKind, id, call.ram, r[16].uw[0] + r[5].uw[0]));
                 r[3].ud[0] = sx(0xffffffff);
                 if (r[4].ud[0] == r[3].ud[0])
                     break;
@@ -2863,13 +2863,13 @@ namespace dc::game
             L1c0c74:
                 r[9].ud[0] = sx(((r[8].uw[0] << 1) + r[8].uw[0]) << 2);
                 r[7].ud[0] = sx(r[16].uw[0] + r[9].uw[0]);
-                r[6].ud[0] = sx(word(call, r[7].uw[0]));
+                r[6].ud[0] = sx(DC_FIELD(AtlaKind, id, call.ram, r[7].uw[0]));
                 r[5].ud[0] = sx(world().dunStatus);
                 r[4].ud[0] = sx((r[21].uw[0] << 4) - r[21].uw[0]);
                 r[10].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
-                word(call, (r[9].uw[0] + (r[10].uw[0] + r[5].uw[0])) + 0x2078) = r[6].uw[0];
-                word(call, (r[9].uw[0] + (r[10].uw[0] + world().dunStatus)) + 0x207c) = word(call, r[7].uw[0] + 0x4);
-                r[4].ud[0] = sx(word(call, r[7].uw[0] + 0x8));
+                DC_MEMBER(AtlaKind, id, call.ram, (r[9].uw[0] + (r[10].uw[0] + r[5].uw[0])) + 0x2078) = r[6].uw[0];
+                DC_MEMBER(AtlaKind, floorSpec, call.ram, (r[9].uw[0] + (r[10].uw[0] + world().dunStatus)) + 0x207c) = DC_MEMBER(AtlaKind, floorSpec, call.ram, r[7].uw[0] + 0x4);
+                r[4].ud[0] = sx(DC_MEMBER(AtlaKind, left, call.ram, r[7].uw[0] + 0x8));
                 r[3].ud[0] = sx(r[9].uw[0] + (r[10].uw[0] + world().dunStatus));
                 DC_MEMBER(AtlaKind, left, call.ram, r[3].uw[0] + 0x2080) = r[4].uw[0];
                 r[8].ud[0] = sx(r[8].uw[0] + 0x1);
@@ -2944,10 +2944,10 @@ namespace dc::game
                 r[3].ud[0] = sx((r[18].uw[0] << 4) - r[18].uw[0]);
                 r[4].ud[0] = sx(r[6].uw[0] + (((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + world().dunStatus));
                 r[3].ud[0] = sx(r[6].uw[0] + call.sp());
-                word(call, r[3].uw[0] + 0x70) = DC_MEMBER(AtlaKind, id, call.ram, r[4].uw[0] + 0x2078);
-                word(call, r[3].uw[0] + 0x74) = DC_MEMBER(AtlaKind, floorSpec, call.ram, r[4].uw[0] + 0x207c);
+                DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].id, call.ram, r[3].uw[0] + 0x70) = DC_MEMBER(AtlaKind, id, call.ram, r[4].uw[0] + 0x2078);
+                DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].floorSpec, call.ram, r[3].uw[0] + 0x74) = DC_MEMBER(AtlaKind, floorSpec, call.ram, r[4].uw[0] + 0x207c);
                 r[2].ud[0] = sx(DC_MEMBER(AtlaKind, left, call.ram, r[4].uw[0] + 0x2080));
-                word(call, r[3].uw[0] + 0x78) = r[2].uw[0];
+                DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].left, call.ram, r[3].uw[0] + 0x78) = r[2].uw[0];
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L1c0dfc:
                 r[2].ud[0] = sd(r[5].ud[0]) < 100 ? 1 : 0;
@@ -2998,20 +2998,20 @@ namespace dc::game
                                 return;
                         L1c0ea4:
                             r[5].ud[0] = sx((((r[2].uw[0] << 1) + r[2].uw[0]) << 2) + call.sp());
-                            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x70));
+                            r[4].ud[0] = sx(DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].id, call.ram, r[5].uw[0] + 0x70));
                             r[3].ud[0] = sx(0xffffffff);
                             if (r[4].ud[0] != r[3].ud[0])
                             {
                                 r[4].ud[0] = sx(r[5].uw[0] + 0x78);
-                                r[3].ud[0] = sx(word(call, r[4].uw[0]));
+                                r[3].ud[0] = sx(DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].left, call.ram, r[4].uw[0]));
                                 if (sd(r[3].ud[0]) > 0)
                                 {
-                                    r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x74));
+                                    r[3].ud[0] = sx(DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].floorSpec, call.ram, r[5].uw[0] + 0x74));
                                     if (r[18].ud[0] == r[3].ud[0])
                                     {
                                         word(call, r[21].uw[0]) = r[2].uw[0];
-                                        r[2].ud[0] = sx(word(call, r[4].uw[0]) - 0x1);
-                                        word(call, r[4].uw[0]) = r[2].uw[0];
+                                        r[2].ud[0] = sx(DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].left, call.ram, r[4].uw[0]) - 0x1);
+                                        DC_MEMBER(BtAtraFloorCyoiceFrame, kinds[0].left, call.ram, r[4].uw[0]) = r[2].uw[0];
                                         r[20].ud[0] = 1;
                                     }
                                 }
@@ -3040,7 +3040,7 @@ namespace dc::game
             L1c0f1c:
                 r[3].ud[0] = sx(0xffffffff);
                 r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x670) = r[3].uw[0];
+                DC_ELEMENT(BtAtraFloorCyoiceFrame, picks, call.ram, r[2].uw[0] + 0x670) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L1c0f30:
                 r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
@@ -3060,7 +3060,7 @@ namespace dc::game
                 if (sd(r[5].ud[0]) >= 0)
                 {
                     r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                    word(call, r[2].uw[0] + 0x670) = r[5].uw[0];
+                    DC_ELEMENT(BtAtraFloorCyoiceFrame, picks, call.ram, r[2].uw[0] + 0x670) = r[5].uw[0];
                     r[3].ud[0] = sx(r[3].uw[0] + 0x1);
                 }
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);

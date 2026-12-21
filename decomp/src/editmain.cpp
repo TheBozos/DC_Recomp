@@ -3898,7 +3898,7 @@ namespace dc::game
                     r[3].ud[0] = sx(word(call, gpWord(call, -0x6f20) + r[5].uw[0]));
                     r[2].ud[0] = 0x1d40000;
                     r[2].ud[0] = sx(0x1d3b850u + r[5].uw[0]);
-                    word(call, r[2].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(EdMapListNames, names, call.ram, r[2].uw[0]) = r[3].uw[0];
                     r[4].ud[0] = sx(r[4].uw[0] + 0x1);
                 L179e64:
                     r[2].ud[0] = sd(r[4].ud[0]) < 64 ? 1 : 0;
@@ -3917,7 +3917,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[16].uw[0] << 2);
                     r[2].ud[0] = 0x1d40000;
                     r[2].ud[0] = sx(0x1d3b850u + r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, word(call, r[2].uw[0]))));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, DC_ELEMENT(EdMapListNames, names, call.ram, r[2].uw[0]))));
                     if (r[2].ud[0] == 0)
                         break;
                     if (call.checkpoint(32, 0x179e7c))
@@ -3995,7 +3995,7 @@ namespace dc::game
                     r[2].ud[0] = 0x2a0000;
                     r[5].ud[0] = 0x29aad8;
                     r[6].ud[0] = sx(word(call, r[6].uw[0] + 0x3e8));
-                    r[7].ud[0] = sx(word(call, r[3].uw[0]));
+                    r[7].ud[0] = sx(DC_ELEMENT(EdMapListNames, names, call.ram, r[3].uw[0]));
                     if (call.callGuest(8, 0x105058, 0x179fc4)) // sprintf
                         return;
                 L179fc4:
@@ -4053,7 +4053,7 @@ namespace dc::game
                     r[3].ud[0] = 0x1d40000;
                     r[3].ud[0] = sx(0x1d3b850u + r[4].uw[0]);
                     r[4] = r[2];
-                    r[5].ud[0] = sx(word(call, r[3].uw[0]));
+                    r[5].ud[0] = sx(DC_ELEMENT(EdMapListNames, names, call.ram, r[3].uw[0]));
                     if (call.callGuest(8, 0x184eb0, 0x17a088)) // EdMapJump
                         return;
                 L17a088:
@@ -4076,7 +4076,7 @@ namespace dc::game
                     r[3].ud[0] = sx(0x1d3b850u + r[3].uw[0]);
                     r[2].ud[0] = 0x1d30000;
                     r[4].ud[0] = 0x1d35980;
-                    r[5].ud[0] = sx(word(call, r[3].uw[0]));
+                    r[5].ud[0] = sx(DC_ELEMENT(EdMapListNames, names, call.ram, r[3].uw[0]));
                     if (call.callGuest(8, 0x105568, 0x17a0c8)) // strcpy
                         return;
                 L17a0c8:

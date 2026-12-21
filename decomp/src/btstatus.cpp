@@ -774,7 +774,7 @@ namespace dc::game
             r[2].ud[0] = 0x270000;
             r[2].ud[0] = sx(0x26b000u + (r[19].uw[0] << 2));
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-            r[2].ud[0] = sx(word(call, r[2].uw[0]) - 0x1);
+            r[2].ud[0] = sx(DC_ELEMENT(DunStatusTables, floorCounts, call.ram, r[2].uw[0]) - 0x1);
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
@@ -2133,7 +2133,7 @@ namespace dc::game
         r[3].ud[0] = sx(r[2].uw[0] << 2);
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = sx(0x26b000u + r[3].uw[0]);
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(DC_ELEMENT(DunStatusTables, floorCounts, call.ram, r[2].uw[0]));
         r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xbc) + 0x1);
         if (r[2].ud[0] == r[3].ud[0])
         {
@@ -2338,7 +2338,7 @@ namespace dc::game
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
         r[2].ud[0] = 0x270000;
         r[2].ud[0] = sx(0x26b020u + (r[5].uw[0] << 2));
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
+        r[3].ud[0] = sx(DC_ELEMENT(DunStatusTables, charaWeapons, call.ram, r[2].uw[0]));
         r[2].ud[0] = sx(r[3].uw[0] + 0x1);
         if (r[4].ud[0] == r[2].ud[0])
         {

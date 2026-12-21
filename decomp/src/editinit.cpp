@@ -1809,7 +1809,7 @@ namespace dc::game
             r[2].ud[0] = 0x1d30000;
             r[2].ud[0] = 0x1d35730;
             r[17].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-            word(call, r[17].uw[0]) = 0;
+            DC_ELEMENT(EdSkyFrames, skies, call.ram, r[17].uw[0]) = 0;
             r[4].ud[0] = sx(call.sp() + 0x120);
             if (call.callGuest(8, 0x127d40, 0x1816e8)) // C::__ct
                 return;
@@ -1834,8 +1834,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x1262b0, 0x18173c)) // LoadMDSFile
                     return;
             L18173c:
-                word(call, r[17].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                DC_ELEMENT(EdSkyFrames, skies, call.ram, r[17].uw[0]) = r[2].uw[0];
+                r[4].ud[0] = sx(DC_ELEMENT(EdSkyFrames, skies, call.ram, r[17].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x120);
                 r[6].ud[0] = 1;
                 r[7].ud[0] = 0x1000;
@@ -1853,7 +1853,7 @@ namespace dc::game
                     {
                         r[2].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
                         r[5].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                        r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[4].ud[0] = sx(DC_ELEMENT(EdSkyFrames, skies, call.ram, r[17].uw[0]));
                         if (call.callGuest(8, 0x165d00, 0x18179c)) // InitObjAnime
                             return;
                     }
@@ -1869,7 +1869,7 @@ namespace dc::game
             }
             r[2].ud[0] = 0x1d30000;
             r[17].ud[0] = sx(0x1d35740u + r[18].uw[0]);
-            word(call, r[17].uw[0]) = 0;
+            DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]) = 0;
             r[3].ud[0] = sx(r[16].uw[0] + world().editMapList);
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(EditSkyInfo, name, call.ram, r[3].uw[0] + 0x20c8)));
             if (r[2].ud[0] != 0)
@@ -1888,8 +1888,8 @@ namespace dc::game
                 if (call.callGuest(8, 0x1262b0, 0x181800)) // LoadMDSFile
                     return;
             L181800:
-                word(call, r[17].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]) = r[2].uw[0];
+                r[4].ud[0] = sx(DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x120);
                 r[6].ud[0] = 1;
                 r[7].ud[0] = 0x1000;
@@ -1897,14 +1897,14 @@ namespace dc::game
                     return;
             }
         L18181c:
-            r[2].ud[0] = sx(word(call, r[17].uw[0]));
+            r[2].ud[0] = sx(DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]));
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(call.sp() + 0x180);
                 if (call.callGuest(8, 0x1218a8, 0x181834)) // sceVu0UnitMatrix
                     return;
             L181834:
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x180);
                 if (call.callGuest(8, 0x128560, 0x181844)) // C::SetTransMatrix
                     return;
@@ -1913,17 +1913,17 @@ namespace dc::game
                 f[12] = r[2].uw[0];
                 f[14] = 0;
                 f[13] = f[14];
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]));
                 if (call.callGuest(8, 0x128dc0, 0x181864)) // CFrame::SetRotation
                     return;
             L181864:
                 r[2].ud[0] = sx(r[18].uw[0] + call.sp());
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]));
                 r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x110));
                 if (call.callGuest(8, 0x128700, 0x181878)) // CFrame::SearchFrame
                     return;
             L181878:
-                word(call, r[17].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(EdSkyFrames, suns, call.ram, r[17].uw[0]) = r[2].uw[0];
             }
             r[20].ud[0] = sx(r[20].uw[0] + 0x1);
         L181880:

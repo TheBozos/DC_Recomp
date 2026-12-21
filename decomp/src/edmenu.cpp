@@ -481,10 +481,10 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         r[1].ud[0] = 0x1d20000;
-        useItemList(call.ram).item0 = 0x64;
+        useItemList(call.ram).items[0] = 0x64;
         r[3].ud[0] = sx(0xffffffff);
         r[1].ud[0] = 0x1d20000;
-        useItemList(call.ram).item1 = r[3].uw[0];
+        useItemList(call.ram).items[1] = r[3].uw[0];
         gpWord(call, -0x7090) = r[3].uw[0];
         return;
     }
@@ -513,8 +513,8 @@ namespace dc::game
     L172c38:
         r[3].ud[0] = 0x1d20000;
         r[3].ud[0] = sx(0x1d19a00u + r[18].uw[0]);
-        word(call, r[3].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sx(word(call, r[3].uw[0]));
+        DC_ELEMENT(UseItemList, items, call.ram, r[3].uw[0]) = r[2].uw[0];
+        r[3].ud[0] = sx(DC_ELEMENT(UseItemList, items, call.ram, r[3].uw[0]));
         if (sd(r[3].ud[0]) >= 0)
         {
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);

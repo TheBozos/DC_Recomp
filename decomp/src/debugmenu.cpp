@@ -613,7 +613,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x26b0e0u + (w.debugInfoPage << 2));
-                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x5a;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -647,7 +647,7 @@ namespace dc::game
             {
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x26b0e0u + (w.debugInfoPage << 2));
-                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x8c;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -916,7 +916,7 @@ namespace dc::game
             L1b4c7c:
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x26b0e0u + (r[16].uw[0] << 2));
-                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[3].ud[0] == r[2].ud[0])
                     break;
@@ -978,7 +978,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x270000;
                     r[2].ud[0] = sx(0x26b0e0u + (w.debugInfoPage << 2));
-                    r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x8c;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
@@ -1203,7 +1203,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x270000;
                     r[2].ud[0] = sx(0x26b0e0u + (w.debugInfoPage << 2));
-                    r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x8c;
                     if (r[3].ud[0] == r[2].ud[0])
                         goto L1b5420;
@@ -1436,7 +1436,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x270000;
                     r[2].ud[0] = sx(0x26b0e0u + (w.debugInfoPage << 2));
-                    r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x82;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
@@ -1505,7 +1505,7 @@ namespace dc::game
                 {
                     r[2].ud[0] = 0x270000;
                     r[2].ud[0] = sx(0x26b0e0u + (w.debugInfoPage << 2));
-                    r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                     r[2].ud[0] = 0x82;
                     if (r[3].ud[0] != r[2].ud[0])
                     {
@@ -2185,7 +2185,7 @@ namespace dc::game
                 }
                 r[2].ud[0] = 0x270000;
                 r[2].ud[0] = sx(0x26b0e0u + r[17].uw[0]);
-                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(DebugInfoPages, codes, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x8c;
                 if (r[3].ud[0] != r[2].ud[0])
                 {

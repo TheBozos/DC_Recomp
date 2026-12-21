@@ -5368,9 +5368,9 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d00000;
             r[3].ud[0] = sx(0x1cf8ff0u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = f[0];
+            DC_ELEMENT(RandTable, values, call.ram, r[3].uw[0]) = f[0];
             f[0] = bozo::fadd(call.ctx, f[0], f[21]);
-            word(call, r[3].uw[0]) = f[0];
+            DC_ELEMENT(RandTable, values, call.ram, r[3].uw[0]) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L150484:
             r[3].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
@@ -5415,9 +5415,9 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d00000;
             r[3].ud[0] = sx(0x1cf90f0u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = f[0];
+            DC_ELEMENT(RandTable, values, call.ram, r[3].uw[0]) = f[0];
             f[0] = bozo::fadd(call.ctx, f[0], f[21]);
-            word(call, r[3].uw[0]) = f[0];
+            DC_ELEMENT(RandTable, values, call.ram, r[3].uw[0]) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L150524:
             r[3].ud[0] = sd(r[16].ud[0]) < 64 ? 1 : 0;
@@ -5743,7 +5743,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[22].uw[0] << 2);
             r[2].ud[0] = 0x1d00000;
             r[2].ud[0] = sx(0x1cf8ff0u + r[3].uw[0]);
-            f[0] = word(call, r[2].uw[0]);
+            f[0] = DC_ELEMENT(RandTable, values, call.ram, r[2].uw[0]);
             f[22] = bozo::fadd(call.ctx, f[22], f[0]);
         }
         else
@@ -6022,7 +6022,7 @@ namespace dc::game
         L15110c:
             r[30] = r[2];
             r[1].ud[0] = 0x1d00000;
-            f[12] = randTbl(call.ram).value0;
+            f[12] = randTbl(call.ram).values[0];
             if (call.callGuest(8, 0x1110b0, 0x151120)) // fptosi
                 return;
         L151120:
@@ -6356,7 +6356,7 @@ namespace dc::game
                 }
             }
             r[1].ud[0] = 0x1d00000;
-            f[0] = randTbl2(call.ram).value0;
+            f[0] = randTbl2(call.ram).values[0];
             f[20] = bozo::fmul(call.ctx, 0x3f800000u, f[0]);
             f[21] = bozo::fmul(call.ctx, 0u, f[0]);
             f[0] = 0x3f000000;

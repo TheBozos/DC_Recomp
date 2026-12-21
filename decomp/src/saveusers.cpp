@@ -2431,7 +2431,7 @@ namespace dc::game
         else
         {
             r[4] = r[20];
-            r[5].ud[0] = sx(word(call, r[16].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(EditPartRecord, partNo, call.ram, r[16].uw[0]));
             if (call.callGuest(8, 0x158e00, 0x218df8)) // GetEditAtraPartsData
                 return;
         L218df8:
@@ -2444,7 +2444,7 @@ namespace dc::game
             {
                 goto L218e94;
             }
-            r[6].ud[0] = sx(word(call, r[16].uw[0]));
+            r[6].ud[0] = sx(DC_MEMBER(EditPartRecord, partNo, call.ram, r[16].uw[0]));
             if (sd(r[6].ud[0]) < 0)
             {
                 r[17].ud[0] = sx(0xfffffc18);
@@ -2483,7 +2483,7 @@ namespace dc::game
                         r[17] = r[2];
                         r[1].ud[0] = 0x1db0000;
                         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-                        r[5].ud[0] = sx(word(call, r[16].uw[0]));
+                        r[5].ud[0] = sx(DC_MEMBER(EditPartRecord, partNo, call.ram, r[16].uw[0]));
                         if (call.callGuest(8, 0x158e00, 0x218ed0)) // GetEditAtraPartsData
                             return;
                     L218ed0:
@@ -2498,15 +2498,15 @@ namespace dc::game
                             r[17].ud[0] = sx(r[17].uw[0] + 0x28);
                         }
                         r[3].ud[0] = sx(r[19].uw[0] << 5);
-                        r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[16].uw[0]) + 0xc));
+                        r[2].ud[0] = sx(DC_MEMBER(EditPartRecord, pieces[0].got, call.ram, (r[3].uw[0] + r[16].uw[0]) + 0xc)); // piece r19 - 1 (r19 counts from 1)
                         if (r[2].ud[0] == 0)
                         {
                             r[17].ud[0] = sx(r[17].uw[0] + 0x3c);
                         }
-                        r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[16].uw[0]) + 0x8));
+                        r[2].ud[0] = sx(DC_MEMBER(EditPartRecord, pieces[0].word04, call.ram, (r[3].uw[0] + r[16].uw[0]) + 0x8));
                         if (sd(r[2].ud[0]) >= 0)
                         {
-                            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 5) + r[16].uw[0]) + 0x2c));
+                            r[2].ud[0] = sx(DC_MEMBER(EditPartRecord, pieces[0].got, call.ram, ((r[2].uw[0] << 5) + r[16].uw[0]) + 0x2c));
                             if (r[2].ud[0] == 0)
                                 goto L218f68;
                         }

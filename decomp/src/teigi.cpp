@@ -1395,7 +1395,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[22].uw[0] << 2);
                     r[2].ud[0] = 0x1d80000;
                     r[2].ud[0] = sx(0x1d84c20u + r[3].uw[0]);
-                    r[22].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[22].ud[0] = sx(DC_ELEMENT(TeigiLoads, files, call.ram, r[2].uw[0]));
                 }
                 else
                 {
@@ -1489,7 +1489,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[2].uw[0] << 2);
                     r[2].ud[0] = 0x1d80000;
                     r[2].ud[0] = sx(0x1d84c20u + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[22].uw[0];
+                    DC_ELEMENT(TeigiLoads, files, call.ram, r[2].uw[0]) = r[22].uw[0];
                     r[2].ud[0] = sx(w.teigiFilePathCount);
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                     w.teigiFilePathCount = r[2].uw[0];
@@ -1605,7 +1605,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[21].uw[0] << 2);
                     r[2].ud[0] = 0x1d80000;
                     r[2].ud[0] = sx(0x1d87140u + r[3].uw[0]);
-                    r[21].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[21].ud[0] = sx(DC_ELEMENT(TeigiLoads, cols, call.ram, r[2].uw[0]));
                 }
                 else
                 {
@@ -1696,7 +1696,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[2].uw[0] << 2);
                     r[2].ud[0] = 0x1d80000;
                     r[2].ud[0] = sx(0x1d87140u + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[21].uw[0];
+                    DC_ELEMENT(TeigiLoads, cols, call.ram, r[2].uw[0]) = r[21].uw[0];
                     r[2].ud[0] = sx(w.teigiColCount);
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                     w.teigiColCount = r[2].uw[0];
@@ -1780,7 +1780,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[23].uw[0] << 2);
                     r[2].ud[0] = 0x1d80000;
                     r[2].ud[0] = sx(0x1d87140u + r[3].uw[0]);
-                    r[20].ud[0] = sx(word(call, r[2].uw[0]));
+                    r[20].ud[0] = sx(DC_ELEMENT(TeigiLoads, cols, call.ram, r[2].uw[0]));
                 }
                 else
                 {
@@ -1860,7 +1860,7 @@ namespace dc::game
                     r[3].ud[0] = sx(r[2].uw[0] << 2);
                     r[2].ud[0] = 0x1d80000;
                     r[2].ud[0] = sx(0x1d87140u + r[3].uw[0]);
-                    word(call, r[2].uw[0]) = r[20].uw[0];
+                    DC_ELEMENT(TeigiLoads, cols, call.ram, r[2].uw[0]) = r[20].uw[0];
                     r[2].ud[0] = sx(w.teigiColCount);
                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                     w.teigiColCount = r[2].uw[0];

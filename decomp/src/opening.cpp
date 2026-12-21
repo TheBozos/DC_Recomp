@@ -7212,7 +7212,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2acc0u + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+            r[4].ud[0] = sx(DC_ELEMENT(TaimatsuFrames, frames, call.ram, r[2].uw[0]));
             r[5] = r[18];
             if (call.callGuest(8, kInitAnime, 0x1dbe48c))
                 return;
@@ -7246,7 +7246,7 @@ namespace dc::game
             return;
     e51c:
         r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(taimatsuFrames(call.ram).frame8);
+        r[4].ud[0] = sx(taimatsuFrames(call.ram).frames[8]);
         if (initAnime(0x1e2b170, 0x1dbe534))
             return;
     e534:
@@ -14426,7 +14426,7 @@ namespace dc::game
             r[3].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = 0x1e30000;
             r[2].ud[0] = sx(0x1e2acc0u + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
+            r[4].ud[0] = sx(DC_ELEMENT(TaimatsuFrames, frames, call.ram, r[2].uw[0]));
             r[5] = r[18];
             if (call.callGuest(8, 0x165d00, 0x1dbcb58)) // InitObjAnime
                 return;
@@ -14470,7 +14470,7 @@ namespace dc::game
             return;
     L1dbcbe8:
         r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(taimatsuFrames(call.ram).frame8);
+        r[4].ud[0] = sx(taimatsuFrames(call.ram).frames[8]);
         r[2].ud[0] = 0x1e30000;
         r[5].ud[0] = 0x1e2b170;
         if (call.callGuest(8, 0x165d00, 0x1dbcc00)) // InitObjAnime
@@ -16622,7 +16622,7 @@ namespace dc::game
             if (r[16].ud[0] == r[2].ud[0])
             {
                 r[1].ud[0] = 0x1e30000;
-                taimatsuFrames(call.ram).frame8 = r[18].uw[0];
+                taimatsuFrames(call.ram).frames[8] = r[18].uw[0];
             }
             if (r[16].ud[0] == 0)
             {
@@ -17185,7 +17185,7 @@ namespace dc::game
             if (r[16].ud[0] == r[2].ud[0])
             {
                 r[1].ud[0] = 0x1e30000;
-                taimatsuFrames(call.ram).frame8 = r[18].uw[0];
+                taimatsuFrames(call.ram).frames[8] = r[18].uw[0];
             }
             r[19].ud[0] = sx(((r[16].uw[0] << 4) - r[16].uw[0]) << 4);
             r[2].ud[0] = 0x1e20000;

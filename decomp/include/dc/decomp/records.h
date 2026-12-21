@@ -678,7 +678,7 @@ namespace dc::decomp
         uint32_t runEvent; // + 0x30: the number of the event being run (-1 none)
         uint32_t scriptReload; // + 0x34: nonzero when the script is loaded again from the event's own file rather than the floor's
         uint32_t eventStarted; // + 0x38: set when an event starts; MainDraw acts on the player's model once and clears it
-        uint8_t gap03C[0x40];
+        uint32_t itemList[16]; // + 0x3C: the item window's items (_ITEM_USE_WINDOW's script arguments, -1 after the last), handed to the dungeon's item window (btmini)
         uint32_t itemListed; // + 0x7C: 1 when the item window script gave a list of items to choose from
         uint32_t itemResultPtr; // + 0x80: where the item window's chosen item is written (script variable, 0 none)
         uint32_t entranceResultPtr; // + 0x84: where the entrance window's choice is written (script variable, 0 none)
@@ -711,6 +711,7 @@ namespace dc::decomp
     static_assert(offsetof(BtEventInfo, runEvent) == 0x30);
     static_assert(offsetof(BtEventInfo, scriptReload) == 0x34);
     static_assert(offsetof(BtEventInfo, eventStarted) == 0x38);
+    static_assert(offsetof(BtEventInfo, itemList) == 0x3C);
     static_assert(offsetof(BtEventInfo, itemListed) == 0x7C);
     static_assert(offsetof(BtEventInfo, itemResultPtr) == 0x80);
     static_assert(offsetof(BtEventInfo, entranceResultPtr) == 0x84);
@@ -3391,27 +3392,10 @@ namespace dc::decomp
     // The fishing line's four points (ukip, 4 vectors of 16 bytes at 0x1D56350..0x1D56390 in .bss; src/fishing.cpp FishLineInit, FishLineStep): a typed view.
     struct Ukip
     {
-        uint8_t gap000[0x4];
-        uint32_t point0Y; // + 0x04: the first point's height (float bits), compared with the water level in FishLineStep
-        uint8_t gap008[0x10];
-        uint32_t point1Z; // + 0x18: the second point's z (float bits), offset from the rod's tip in FishLineInit
-        uint8_t gap01C[0x4];
-        uint32_t point2X; // + 0x20: the third point's x (float bits), offset in FishLineInit
-        uint8_t gap024[0x4];
-        uint32_t point2Z; // + 0x28: the third point's z (float bits), offset in FishLineInit
-        uint8_t gap02C[0x4];
-        uint32_t point3X; // + 0x30: the fourth point's x (float bits), offset in FishLineInit
-        uint8_t gap034[0x4];
-        uint32_t point3Z; // + 0x38: the fourth point's z (float bits), offset in FishLineInit
-        uint8_t gap03C[0x4];
+        FVector points[4]; // + 0x00: the float's points (point 0's y is compared with the water level in FishLineStep; FishLineInit offsets points 1 to 3 from the rod's tip and pulls each one's y down)
     };
     static_assert(sizeof(Ukip) == 0x40);
-    static_assert(offsetof(Ukip, point0Y) == 0x4);
-    static_assert(offsetof(Ukip, point1Z) == 0x18);
-    static_assert(offsetof(Ukip, point2X) == 0x20);
-    static_assert(offsetof(Ukip, point2Z) == 0x28);
-    static_assert(offsetof(Ukip, point3X) == 0x30);
-    static_assert(offsetof(Ukip, point3Z) == 0x38);
+    static_assert(offsetof(Ukip, points) == 0x0);
     // the fishing line's points, set from the rod's tip, hook and float
     constexpr uint32_t kUkip = 0x1D56350;
     inline Ukip &ukip(uint8_t *ram) { return *Ptr<Ukip>{ram, kUkip}; }
@@ -4526,12 +4510,10 @@ namespace dc::decomp
     // The opening scene C's table of the map's frame pointers (12 words, 0x1E2ACC0 in .bss; src/opening.cpp MapLoad, MapLoad2, OpC_InitProcess, OpC_InitProcess5): a typed view.
     struct TaimatsuFrames
     {
-        uint8_t gap000[0x20];
-        uint32_t frame8; // + 0x20: a frame pointer: set by MapLoad (entry 0x29) / MapLoad2 (entry 0x1A), given to the animation init in OpC_InitProcess, OpC_InitProcess5
-        uint8_t gap024[0xC];
+        uint32_t frames[12]; // + 0x00: frame i (CFrame *); frames[8] set by MapLoad (entry 0x29) / MapLoad2 (entry 0x1A), given to the animation init in OpC_InitProcess, OpC_InitProcess5
     };
     static_assert(sizeof(TaimatsuFrames) == 0x30);
-    static_assert(offsetof(TaimatsuFrames, frame8) == 0x20);
+    static_assert(offsetof(TaimatsuFrames, frames) == 0x0);
     // the frames (torches) found in the map, handed to the animation set-up
     constexpr uint32_t kTaimatsuFrames = 0x1E2ACC0; // in the title overlay
     inline TaimatsuFrames &taimatsuFrames(uint8_t *ram) { return *Ptr<TaimatsuFrames>{ram, kTaimatsuFrames}; }
@@ -5757,7 +5739,7 @@ namespace dc::decomp
     struct EditPartPiece
     {
         uint32_t tipId; // + 0x00: the Atla tip it needs (negative: none; 40 or more a person; CheckComplete, AtoraAllTipGet)
-        uint32_t word04; // + 0x04: the data piece's + 4 (-1 in the default data)
+        uint32_t word04; // + 0x04: the data piece's + 4 (-1 in the default data); 0 or more another piece of the part (AtoraMsgNoGet then also asks that one is got)
         uint32_t got; // + 0x08: the tip is got (0 at set-up; saved as a half; CheckComplete reads it)
         uint32_t names[4]; // + 0x0C: its names (char *: the data piece's, those not empty)
         uint32_t person; // + 0x1C: the person it stands for (0 or more: AlreadyPeopleTalk)
@@ -6067,19 +6049,29 @@ namespace dc::decomp
     // The fishing line's three hook points (hookp, three 16-byte vectors, 0x1D562B0 in .bss; src/fishing.cpp FishLineInit, FishLineDraw): a typed view.
     struct HookPoints
     {
-        uint8_t gap000[0x10];
-        uint32_t point1X; // + 0x10: the second point's x (float bits; FishLineInit subtracts 1.0)
-        uint8_t gap014[0xC];
-        uint32_t point2X; // + 0x20: the third point's x (float bits; FishLineInit adds 1.0)
-        uint8_t gap024[0xC];
+        FVector points[3]; // + 0x00: the hook's points (FishLineInit takes 1.0 off point 1's x, adds 1.0 to point 2's, and 2.0 off each one's y)
     };
     static_assert(sizeof(HookPoints) == 0x30);
-    static_assert(offsetof(HookPoints, point1X) == 0x10);
-    static_assert(offsetof(HookPoints, point2X) == 0x20);
+    static_assert(offsetof(HookPoints, points) == 0x0);
     // the fishing line's three hook points
     constexpr uint32_t kHookp = 0x1D562B0;
     inline HookPoints &hookp(uint8_t *ram) { return *Ptr<HookPoints>{ram, kHookp}; }
     // </view HookPoints>
+    // <view FishLinkLengths>
+    // The fishing line's links' rest lengths (src/fishing.cpp: FishLineInit measures each pair of points, FishLinePair's,
+    // FishLineStep pulls each link back to its length by half the difference): the hook's three (0x1D56340 in .bss) and the
+    // float's six (0x1D56410): a typed view.
+    struct FishLinkLengths
+    {
+        uint32_t lengths[6]; // + 0x00: link i's length (float bits; the hook has three)
+    };
+    static_assert(sizeof(FishLinkLengths) == 0x18);
+    static_assert(offsetof(FishLinkLengths, lengths) == 0x0);
+    // the hook's links' lengths (three)
+    constexpr uint32_t kHookLinkLengths = 0x1D56340;
+    // the float's links' lengths (six)
+    constexpr uint32_t kUkiLinkLengths = 0x1D56410;
+    // </view FishLinkLengths>
 
     // <view IconAutoGetSlotX>
     // The menu icons' slot x targets (@1515, 3 ints at 0x2959A0 in .bss/.data; src/saveusers.cpp CMenuIconAutoGet::IconAutoMove): a typed view.
@@ -7114,6 +7106,80 @@ namespace dc::decomp
     // the opening's loaded model frames
     constexpr uint32_t kOpMdsFrames = 0x1E0E610;
     // </view OpMdsFrames>
+    // <view EdSkyFrames>
+    // The town editor's sky and sun models (0x1D35730 in .bss, up to the system effect sprites at 0x1D35750;
+    // src/editinit.cpp LoadGroundData loads the edit map's first four skies and suns into them with LoadMDSFile;
+    // src/editdraw.cpp draws the skies and hands EdDrawLensFlare the suns): a typed view.
+    struct EdSkyFrames
+    {
+        uint32_t skies[4]; // + 0x00: sky i's frame (CFrame *; 0 none: the map's sky has no name)
+        uint32_t suns[4]; // + 0x10: sun i's frame (CFrame *; EdDrawLensFlare's CFrame **)
+    };
+    static_assert(sizeof(EdSkyFrames) == 0x20);
+    static_assert(offsetof(EdSkyFrames, skies) == 0x0);
+    static_assert(offsetof(EdSkyFrames, suns) == 0x10);
+    // the town editor's sky and sun models
+    constexpr uint32_t kEdSkyFrames = 0x1D35730;
+    // </view EdSkyFrames>
+    // <view DebugInfoPages>
+    // The debug information's pages (0x26B0E0 in .data: 14 page codes, 10, 20, 41, 70, 50, 150, 100, 30, 110, 80, 90, 120,
+    // 130 and 140, then -1; src/debugmenu.cpp DebugInfomationIF steps debugInfoPage through them and acts on the codes
+    // 90 and 140): a typed view.
+    struct DebugInfoPages
+    {
+        uint32_t codes[15]; // + 0x00: page i's code (-1 after the last)
+    };
+    static_assert(sizeof(DebugInfoPages) == 0x3C);
+    static_assert(offsetof(DebugInfoPages, codes) == 0x0);
+    // the debug information's page codes
+    constexpr uint32_t kDebugInfoPages = 0x26B0E0;
+    // </view DebugInfoPages>
+    // <view EdMapListNames>
+    // The town editor's map list (0x1D3B850 in .bss: 64 names; src/editmain.cpp EditLoop copies them from the table at
+    // gp - 0x6F20 when the list opens, counts them to the first empty name, and draws them): a typed view.
+    struct EdMapListNames
+    {
+        uint32_t names[64]; // + 0x00: entry i's name (char *; an empty one ends the list)
+    };
+    static_assert(sizeof(EdMapListNames) == 0x100);
+    static_assert(offsetof(EdMapListNames, names) == 0x0);
+    // the town editor's map list
+    constexpr uint32_t kEdMapListNames = 0x1D3B850;
+    // </view EdMapListNames>
+    // <view TeigiLoads>
+    // The dungeon floor definitions' loaded files (0x1D83A20 in .bss, up to the bees' cells at 0x1D87380; src/teigi.cpp
+    // TEIGIMdsLoad): each model path loaded once (LoadMDSFile; teigiFilePathCount of them) and each collision path once
+    // (LoadCollisionFile; teigiColCount of them), found again by name (strcmp) for the next line asking for it: a typed view.
+    struct TeigiLoads
+    {
+        uint8_t filePaths[72][0x40]; // + 0x0000: model i's path (strcpy'd)
+        uint32_t files[72]; // + 0x1200: model i's frame (CFrame *: LoadMDSFile's, given SetAttr and SetFrameAttr)
+        uint8_t colPaths[144][0x40]; // + 0x1320: collision i's path (strcpy'd)
+        uint32_t cols[144]; // + 0x3720: collision i (LoadCollisionFile's)
+    };
+    static_assert(sizeof(TeigiLoads) == 0x3960);
+    static_assert(offsetof(TeigiLoads, filePaths) == 0x0);
+    static_assert(offsetof(TeigiLoads, files) == 0x1200);
+    static_assert(offsetof(TeigiLoads, colPaths) == 0x1320);
+    static_assert(offsetof(TeigiLoads, cols) == 0x3720);
+    // the dungeon floor definitions' loaded files
+    constexpr uint32_t kTeigiLoads = 0x1D83A20;
+    // </view TeigiLoads>
+    // <view DunStatusTables>
+    // Two small tables of the dungeon status (0x26B000 in .data; src/btstatus.cpp): each dungeon's floor count (15, 17, 18,
+    // 18, 15, 25, 100; SetBattleStyle takes the last floor, count - 1, as the boss's), and a weapon number for each
+    // character (topStatusInfo marks the held weapon when its number is that plus one): a typed view.
+    struct DunStatusTables
+    {
+        uint32_t floorCounts[8]; // + 0x00: dungeon i's floor count (0 after the seventh)
+        uint32_t charaWeapons[8]; // + 0x20: character i's weapon number less one (257, 299, 314, 331, 347, 363; 0 after the sixth)
+    };
+    static_assert(sizeof(DunStatusTables) == 0x40);
+    static_assert(offsetof(DunStatusTables, floorCounts) == 0x0);
+    static_assert(offsetof(DunStatusTables, charaWeapons) == 0x20);
+    // the dungeon status's floor counts and characters' weapon numbers
+    constexpr uint32_t kDunStatusTables = 0x26B000;
+    // </view DunStatusTables>
 
     // <view CShot>
     // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts
@@ -7197,11 +7263,10 @@ namespace dc::decomp
     // The speech bubbles' random table (RandTbl, 64 floats, 0x1CF8FF0 in .bss; src/clsmes.cpp MakeRandTbl, DrawMaru, ClsMes::MakeFukidashi_sub): a typed view.
     struct RandTable
     {
-        uint32_t value0; // + 0x00: the first of the 64 floats MakeRandTbl fills (float bits)
-        uint8_t gap004[0xFC];
+        uint32_t values[64]; // + 0x00: the 64 floats MakeRandTbl (MakeRandTbl2 for the second table) fills: rand() / 2^31 times the span, plus the low end (float bits)
     };
     static_assert(sizeof(RandTable) == 0x100);
-    static_assert(offsetof(RandTable, value0) == 0x0);
+    static_assert(offsetof(RandTable, values) == 0x0);
     // the speech bubbles' random table (64 floats)
     constexpr uint32_t kRandTbl = 0x1CF8FF0;
     inline RandTable &randTbl(uint8_t *ram) { return *Ptr<RandTable>{ram, kRandTbl}; }
@@ -7736,13 +7801,10 @@ namespace dc::decomp
     // The town's usable items list (use_item_list, 0x1D19A00 in .bss: 32 item numbers, -1 ending; EdSetUseItem fills it, InitEventItemSelect shows it; src/edmenu.cpp): a typed view.
     struct UseItemList
     {
-        uint32_t item0; // + 0x00: the first item's number (100 from EdUseItemInit)
-        uint32_t item1; // + 0x04: the second item's number (-1, the end, from EdUseItemInit)
-        uint8_t gap008[0x78];
+        uint32_t items[32]; // + 0x00: item i's number (-1 after the last; EdUseItemInit sets 100, then -1)
     };
     static_assert(sizeof(UseItemList) == 0x80);
-    static_assert(offsetof(UseItemList, item0) == 0x0);
-    static_assert(offsetof(UseItemList, item1) == 0x4);
+    static_assert(offsetof(UseItemList, items) == 0x0);
     // the town's usable items list (use_item_list)
     constexpr uint32_t kUseItemList = 0x1D19A00;
     inline UseItemList &useItemList(uint8_t *ram) { return *Ptr<UseItemList>{ram, kUseItemList}; }

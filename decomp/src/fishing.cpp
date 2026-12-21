@@ -1894,7 +1894,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56340u + r[3].uw[0]);
-                f[2] = bozo::fsub(call.ctx, f[0], word(call, r[2].uw[0]));
+                f[2] = bozo::fsub(call.ctx, f[0], DC_ELEMENT(FishLinkLengths, lengths, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x3f000000;
                 f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[2]);
                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
@@ -1998,7 +1998,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1d50000;
                 r[2].ud[0] = sx(0x1d56410u + r[3].uw[0]);
-                f[2] = bozo::fsub(call.ctx, f[0], word(call, r[2].uw[0]));
+                f[2] = bozo::fsub(call.ctx, f[0], DC_ELEMENT(FishLinkLengths, lengths, call.ram, r[2].uw[0]));
                 r[2].ud[0] = 0x3f000000;
                 f[1] = bozo::fmul(call.ctx, r[2].uw[0], f[2]);
                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
@@ -2285,7 +2285,7 @@ namespace dc::game
                         goto L1aaed4;
                 }
                 r[1].ud[0] = 0x1d50000;
-                f[0] = ukip(call.ram).point0Y;
+                f[0] = ukip(call.ram).points[0].y;
                 {
                     const bool c = bozo::ps2f::lt(f[0], f[20]);
                     call.leaveCondition(c);
@@ -2306,7 +2306,7 @@ namespace dc::game
             }
         L1aaed4:
             r[1].ud[0] = 0x1d50000;
-            f[3] = ukip(call.ram).point0Y;
+            f[3] = ukip(call.ram).points[0].y;
             {
                 const bool c = bozo::ps2f::lt(f[3], f[20]);
                 call.leaveCondition(c);
@@ -3098,10 +3098,10 @@ namespace dc::game
         L1a9d10:
             r[3].ud[0] = 0x1d50000;
             r[4].ud[0] = sx(0x1d562b4u + (r[16].uw[0] << 4));
-            f[1] = word(call, r[4].uw[0]);
+            f[1] = DC_MEMBER(HookPoints, points[0].y, call.ram, r[4].uw[0]);
             r[3].ud[0] = 0x40000000;
             f[0] = bozo::fsub(call.ctx, f[1], r[3].uw[0]);
-            word(call, r[4].uw[0]) = f[0];
+            DC_MEMBER(HookPoints, points[0].y, call.ram, r[4].uw[0]) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1a9d3c:
             r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
@@ -3114,11 +3114,11 @@ namespace dc::game
         r[3].ud[0] = 0x3f800000;
         f[1] = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        hookp(call.ram).point1X = bozo::fsub(call.ctx, hookp(call.ram).point1X, f[1]);
+        hookp(call.ram).points[1].x = bozo::fsub(call.ctx, hookp(call.ram).points[1].x, f[1]);
         r[1].ud[0] = 0x1d50000;
-        f[0] = bozo::fadd(call.ctx, hookp(call.ram).point2X, f[1]);
+        f[0] = bozo::fadd(call.ctx, hookp(call.ram).points[2].x, f[1]);
         r[1].ud[0] = 0x1d50000;
-        hookp(call.ram).point2X = f[0];
+        hookp(call.ram).points[2].x = f[0];
         r[16] = {};
         goto L1a9dc8;
         for (;;)
@@ -3171,7 +3171,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56340u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = f[0];
+            DC_ELEMENT(FishLinkLengths, lengths, call.ram, r[3].uw[0]) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1a9e44:
             r[3].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
@@ -3209,9 +3209,9 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 4);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56354u + r[4].uw[0]);
-            f[1] = word(call, r[3].uw[0]);
+            f[1] = DC_MEMBER(Ukip, points[0].y, call.ram, r[3].uw[0]);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7ee4));
-            word(call, r[3].uw[0]) = f[0];
+            DC_MEMBER(Ukip, points[0].y, call.ram, r[3].uw[0]) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1a9ebc:
             r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
@@ -3222,23 +3222,23 @@ namespace dc::game
         }
         r[1].ud[0] = 0x1d50000;
         r[1].ud[0] = 0x1d50000;
-        ukip(call.ram).point1Z = bozo::fadd(call.ctx, ukip(call.ram).point1Z, gpWord(call, -0x7ee0));
+        ukip(call.ram).points[1].z = bozo::fadd(call.ctx, ukip(call.ram).points[1].z, gpWord(call, -0x7ee0));
         r[1].ud[0] = 0x1d50000;
         f[2] = gpWord(call, -0x7ee4);
         r[1].ud[0] = 0x1d50000;
-        ukip(call.ram).point2X = bozo::fadd(call.ctx, ukip(call.ram).point2X, f[2]);
+        ukip(call.ram).points[2].x = bozo::fadd(call.ctx, ukip(call.ram).points[2].x, f[2]);
         r[1].ud[0] = 0x1d50000;
         r[3].ud[0] = 0x3f000000;
         f[1] = r[3].uw[0];
         r[1].ud[0] = 0x1d50000;
-        ukip(call.ram).point2Z = bozo::fsub(call.ctx, ukip(call.ram).point2Z, f[1]);
+        ukip(call.ram).points[2].z = bozo::fsub(call.ctx, ukip(call.ram).points[2].z, f[1]);
         r[1].ud[0] = 0x1d50000;
         r[1].ud[0] = 0x1d50000;
-        ukip(call.ram).point3X = bozo::fsub(call.ctx, ukip(call.ram).point3X, f[2]);
+        ukip(call.ram).points[3].x = bozo::fsub(call.ctx, ukip(call.ram).points[3].x, f[2]);
         r[1].ud[0] = 0x1d50000;
-        f[0] = bozo::fsub(call.ctx, ukip(call.ram).point3Z, f[1]);
+        f[0] = bozo::fsub(call.ctx, ukip(call.ram).points[3].z, f[1]);
         r[1].ud[0] = 0x1d50000;
-        ukip(call.ram).point3Z = f[0];
+        ukip(call.ram).points[3].z = f[0];
         r[16] = {};
         goto L1a9f8c;
         for (;;)
@@ -3291,7 +3291,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] << 2);
             r[3].ud[0] = 0x1d50000;
             r[3].ud[0] = sx(0x1d56410u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = f[0];
+            DC_ELEMENT(FishLinkLengths, lengths, call.ram, r[3].uw[0]) = f[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1aa008:
             r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;

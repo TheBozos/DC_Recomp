@@ -215,7 +215,7 @@ namespace dc::game
             r[19].ud[0] = sx(r[18].uw[0] << 2);
             r[3].ud[0] = sx(r[19].uw[0] + call.sp());
             textures(call);
-            r[5].ud[0] = sx(word(call, r[3].uw[0] + 0x80));
+            r[5].ud[0] = sx(DC_ELEMENT(SaveMenuTextureEnterFrame, slotTexNames, call.ram, r[3].uw[0] + 0x80));
             r[6].ud[0] = sx(0xffffffff);
             if (call.callGuest(8, kGetTexture, 0x222784))
                 return;
@@ -270,13 +270,13 @@ namespace dc::game
             r[19].ud[0] = sx(((r[18].uw[0] << 1) + r[18].uw[0]) << 2);
             r[2].ud[0] = sx((r[19].uw[0] + call.sp()) + 0x90);
             r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(PackFileRequest, name, call.ram, r[2].uw[0]));
             r[6].ud[0] = sx(r[2].uw[0] + 8);
             if (call.callGuest(8, kGetPackFile, 0x222884))
                 return;
         partPacked:
             r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-            word(call, r[3].uw[0] + 0x94) = r[2].uw[0];
+            DC_MEMBER(SaveMenuTextureEnterFrame, parts[0].file, call.ram, r[3].uw[0] + 0x94) = r[2].uw[0];
             r[18].ud[0] = sx(r[18].uw[0] + 1);
         }
         card(call);

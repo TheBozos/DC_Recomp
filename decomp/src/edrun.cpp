@@ -8572,14 +8572,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d500u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
+        DC_ELEMENT(EdEventLights, lightXs, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d510u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
+        DC_ELEMENT(EdEventLights, lightYs, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
         f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d520u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
+        DC_ELEMENT(EdEventLights, lightZs, call.ram, r[2].uw[0]) = f[0];
         r[1].ud[0] = sd(r[19].ud[0]) < 5 ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
@@ -8591,7 +8591,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[3].ud[0] = sx(r[16].uw[0] << 4);
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d540u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = f[0];
+            DC_MEMBER(FVector, x, call.ram, r[2].uw[0]) = f[0];
             r[4] = r[20];
             r[20].ud[0] = sx(r[4].uw[0] + 0x8);
             if (call.callGuest(8, 0x18a3a0, 0x193634)) // GetStackFloat
@@ -8599,14 +8599,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L193634:
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d544u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[0];
             r[4] = r[20];
             if (call.callGuest(8, 0x18a3a0, 0x193650)) // GetStackFloat
                 return;
         L193650:
             r[2].ud[0] = 0x1d40000;
             r[2].ud[0] = sx(0x1d3d548u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
         }
         r[2].ud[0] = 1;
     L193664:
@@ -8655,7 +8655,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         r[3].ud[0] = sx(r[3].uw[0] << 4);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d540u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
+        DC_MEMBER(FVector, x, call.ram, r[2].uw[0]) = f[0];
         r[4] = r[16];
         r[16].ud[0] = sx(r[4].uw[0] + 0x8);
         if (call.callGuest(8, 0x18a3a0, 0x19370c)) // GetStackFloat
@@ -8663,14 +8663,14 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
     L19370c:
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d544u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
+        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[0];
         r[4] = r[16];
         if (call.callGuest(8, 0x18a3a0, 0x193728)) // GetStackFloat
             return;
     L193728:
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d548u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = f[0];
+        DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
         r[2].ud[0] = 1;
     L19373c:
     out:

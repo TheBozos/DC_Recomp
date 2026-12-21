@@ -2558,7 +2558,7 @@ namespace dc::decomp
         uint8_t gap2FC[0x8];
         uint32_t stepMotion; // + 0x304: the motion number the motion block is stepping (0 at set-up; 1 on the opening's second model)
         uint32_t lastMotion; // + 0x308: the motion number last stepped (a change from stepMotion restarts the motion)
-        uint32_t word30C; // + 0x30C: the motion block's word at +0x2C; used by no title routine (only a stack local of TitleInit has this offset)
+        uint32_t word30C; // + 0x30C: the motion block's word at +0x2C (TitleInit clears it on the title's characters)
         uint32_t motionCamera; // + 0x310: the camera its motion moves (CCamera *; the motion state at + 0x2F0's camera, MotionState + 0x20: the opening's camera rigs point it at OP_MainCamera)
         uint32_t frameHeld; // + 0x314: 1 while motionDrive holds the main character's named frame (target set, no weapon flag), else 0
         uint32_t heldFrame; // + 0x318: the main character's frame (CFrame pointer) found by name for frameHeld
@@ -6817,6 +6817,115 @@ namespace dc::decomp
     static_assert(offsetof(OpSceneModelFile, file) == 0x0);
     static_assert(offsetof(OpSceneModelFile, pack) == 0x4);
     // </view OpSceneModelFile>
+    // <view PackFileRequest>
+    // A pack file to look up (SaveMenuTextureEnter's parts, on its stack): GetPackFile's name and size out, and the file it found.
+    struct PackFileRequest
+    {
+        uint32_t name; // + 0x00: the file's name (a char *; GetPackFile's second argument)
+        uint32_t file; // + 0x04: the file found in the pack (GetPackFile's result)
+        uint32_t size; // + 0x08: its size (GetPackFile's int * points here)
+    };
+    static_assert(sizeof(PackFileRequest) == 0xC);
+    static_assert(offsetof(PackFileRequest, name) == 0x0);
+    static_assert(offsetof(PackFileRequest, file) == 0x4);
+    static_assert(offsetof(PackFileRequest, size) == 0x8);
+    // </view PackFileRequest>
+    // <view EdEventLights>
+    // The town event's lights (0x1D3D500 in .bss; src/edrun.cpp EdEventInit saves the point light into them with
+    // MGGetPLight, _SET_LIGHT and _SET_LIGHT_COLOR change them): sceVu0's normal light matrix, its light colour matrix
+    // and the ambient: a typed view.
+    struct EdEventLights
+    {
+        uint32_t lightXs[4]; // + 0x00: light i's direction x (float bits; the normal light matrix's first row: _SET_LIGHT normalizes the direction)
+        uint32_t lightYs[4]; // + 0x10: light i's direction y (float bits)
+        uint32_t lightZs[4]; // + 0x20: light i's direction z (float bits)
+        uint8_t gap030[0x10];
+        FVector colors[4]; // + 0x40: light i's colour (r, g, b in x, y, z: _SET_LIGHT's or _SET_LIGHT_COLOR's floats)
+        FVector ambient; // + 0x80: the ambient colour (MGGetPLight's third)
+    };
+    static_assert(sizeof(EdEventLights) == 0x90);
+    static_assert(offsetof(EdEventLights, lightXs) == 0x0);
+    static_assert(offsetof(EdEventLights, lightYs) == 0x10);
+    static_assert(offsetof(EdEventLights, lightZs) == 0x20);
+    static_assert(offsetof(EdEventLights, colors) == 0x40);
+    static_assert(offsetof(EdEventLights, ambient) == 0x80);
+    // the town event's lights
+    constexpr uint32_t kEdEventLights = 0x1D3D500;
+    // </view EdEventLights>
+    // <view GaijiGlyph>
+    // A message's special glyph (the gaiji table, 32 bytes a code, element code + 0x300 from 0x2529D0 in .data;
+    // src/clsmes.cpp DrawMesWin draws codes -735..-612 with it through ClsMes::DrawGaijiFont).
+    struct GaijiGlyph
+    {
+        uint32_t code; // + 0x00: the glyph's code (negative; -701 and -698 are not shifted for punctuation)
+        uint32_t texU; // + 0x04: its x in the font texture (+ 0x80 in the wide glyph modes)
+        uint32_t texV; // + 0x08: its y in the font texture
+        uint32_t width; // + 0x0C: its width in pixels
+        uint32_t height; // + 0x10: its height (centred in the cell height)
+        uint32_t offsetX; // + 0x14: the x added after centring in its cells
+        uint32_t offsetY; // + 0x18: the y added
+        uint32_t cells; // + 0x1C: the cells it takes (times the cell width)
+    };
+    static_assert(sizeof(GaijiGlyph) == 0x20);
+    static_assert(offsetof(GaijiGlyph, code) == 0x0);
+    static_assert(offsetof(GaijiGlyph, texU) == 0x4);
+    static_assert(offsetof(GaijiGlyph, texV) == 0x8);
+    static_assert(offsetof(GaijiGlyph, width) == 0xC);
+    static_assert(offsetof(GaijiGlyph, height) == 0x10);
+    static_assert(offsetof(GaijiGlyph, offsetX) == 0x14);
+    static_assert(offsetof(GaijiGlyph, offsetY) == 0x18);
+    static_assert(offsetof(GaijiGlyph, cells) == 0x1C);
+    // </view GaijiGlyph>
+    // <view MesFuchiPass>
+    // One pass of a message glyph's outline (the fuchi table, 24 bytes a pass from 0x253F20 in .data; src/clsmes.cpp
+    // ClsMes::Myset2DSprite_Fuchi draws the glyph once a pass, shifted and tinted, until a pass marked as the end).
+    struct MesFuchiPass
+    {
+        uint32_t dx; // + 0x00: the pass's x shift
+        uint32_t dy; // + 0x04: its y shift
+        uint8_t red; // + 0x08: its tint's red
+        uint8_t gap009[0x3];
+        uint8_t green; // + 0x0C: green
+        uint8_t gap00D[0x3];
+        uint8_t blue; // + 0x10: blue
+        uint8_t gap011[0x3];
+        uint32_t more; // + 0x14: above 0 for a pass to draw (checked on each pass after the first: 0 or less ends the loop)
+    };
+    static_assert(sizeof(MesFuchiPass) == 0x18);
+    static_assert(offsetof(MesFuchiPass, dx) == 0x0);
+    static_assert(offsetof(MesFuchiPass, dy) == 0x4);
+    static_assert(offsetof(MesFuchiPass, red) == 0x8);
+    static_assert(offsetof(MesFuchiPass, green) == 0xC);
+    static_assert(offsetof(MesFuchiPass, blue) == 0x10);
+    static_assert(offsetof(MesFuchiPass, more) == 0x14);
+    // </view MesFuchiPass>
+    // <view StatusPallet>
+    // A monster flash colour (the pallet table, 12 bytes an entry from 0x291850 in .data; src/monscript.cpp
+    // _STATUS_SET_PALLET sets the monster's flash red, green and blue from the entry its pallet number picks).
+    struct StatusPallet
+    {
+        uint32_t red; // + 0x00: the flash's red (an int, made a float)
+        uint32_t green; // + 0x04: green
+        uint32_t blue; // + 0x08: blue
+    };
+    static_assert(sizeof(StatusPallet) == 0xC);
+    static_assert(offsetof(StatusPallet, red) == 0x0);
+    static_assert(offsetof(StatusPallet, green) == 0x4);
+    static_assert(offsetof(StatusPallet, blue) == 0x8);
+    // </view StatusPallet>
+    // <view BtExtendFunc>
+    // One of the battle script's extension functions (the extend table, 8 bytes an entry from 0x2918A0 in .data, ended
+    // by a null function; src/monscript.cpp BtSetEventExtendTable copies each into the 256 slots at 0x1D8FCB0 by its
+    // number, printing a duplicate or an out-of-range number).
+    struct BtExtendFunc
+    {
+        uint32_t func; // + 0x00: the function (0 ends the table)
+        uint32_t no; // + 0x04: its number (its slot, 0..255)
+    };
+    static_assert(sizeof(BtExtendFunc) == 0x8);
+    static_assert(offsetof(BtExtendFunc, func) == 0x0);
+    static_assert(offsetof(BtExtendFunc, no) == 0x4);
+    // </view BtExtendFunc>
 
     // <view CShot>
     // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts
@@ -17966,6 +18075,20 @@ namespace dc::decomp
     static_assert(sizeof(MainMenuRightHelpWinLangFrame) == 0xC0);
     static_assert(offsetof(MainMenuRightHelpWinLangFrame, langOffsets) == 0x50);
     // </view MainMenuRightHelpWinLangFrame>
+
+    // <view SaveMenuTextureEnterFrame>
+    // SaveMenuTextureEnter's stack frame (some of it): the four card slots' texture names (copied from 0x294010) and the three parts' pack file look-ups (copied from 0x294020).
+    struct SaveMenuTextureEnterFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t slotTexNames[4]; // + 0x80: a slot's texture name (a char *; CTextureManager::GetTexture's)
+        PackFileRequest parts[3]; // + 0x90: a part's pack file look-up
+        uint8_t gap0B4[0xC];
+    };
+    static_assert(sizeof(SaveMenuTextureEnterFrame) == 0xC0);
+    static_assert(offsetof(SaveMenuTextureEnterFrame, slotTexNames) == 0x80);
+    static_assert(offsetof(SaveMenuTextureEnterFrame, parts) == 0x90);
+    // </view SaveMenuTextureEnterFrame>
 
     // </views>
 }

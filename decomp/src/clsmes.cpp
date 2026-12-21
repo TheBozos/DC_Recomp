@@ -3518,22 +3518,22 @@ namespace dc::game
                 DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = word(call, call.sp() + 0x150);
                 r[4].ud[0] = 0x250000;
                 r[4].ud[0] = sx(0x253f24u + r[3].uw[0]);
-                r[5].ud[0] = sx(r[18].uw[0] + word(call, r[4].uw[0]));
+                r[5].ud[0] = sx(r[18].uw[0] + DC_MEMBER(MesFuchiPass, dy, call.ram, r[4].uw[0]));
                 r[4].ud[0] = 0x250000;
                 r[4].ud[0] = sx(0x253f20u + r[3].uw[0]);
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[19].uw[0] + word(call, r[4].uw[0]);
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[19].uw[0] + DC_MEMBER(MesFuchiPass, dx, call.ram, r[4].uw[0]);
                 DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[5].uw[0];
                 DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[17].uw[0];
                 DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[16].uw[0];
                 r[4].ud[0] = 0x250000;
                 r[4].ud[0] = sx(0x253f28u + r[3].uw[0]);
-                r[8].ud[0] = byte(call, r[4].uw[0]);
+                r[8].ud[0] = DC_MEMBER(MesFuchiPass, red, call.ram, r[4].uw[0]);
                 r[4].ud[0] = 0x250000;
                 r[4].ud[0] = sx(0x253f2cu + r[3].uw[0]);
-                r[9].ud[0] = byte(call, r[4].uw[0]);
+                r[9].ud[0] = DC_MEMBER(MesFuchiPass, green, call.ram, r[4].uw[0]);
                 r[4].ud[0] = 0x250000;
                 r[3].ud[0] = sx(0x253f30u + r[3].uw[0]);
-                r[10].ud[0] = byte(call, r[3].uw[0]);
+                r[10].ud[0] = DC_MEMBER(MesFuchiPass, blue, call.ram, r[3].uw[0]);
                 r[11].ud[0] = r[2].ud[0] & 0xff;
                 r[4] = r[21];
                 r[5] = r[20];
@@ -3547,7 +3547,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((r[30].uw[0] << 1) + r[30].uw[0]) << 3);
                 r[4].ud[0] = 0x250000;
                 r[4].ud[0] = sx(0x253f34u + r[3].uw[0]);
-                r[4].ud[0] = sx(word(call, r[4].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(MesFuchiPass, more, call.ram, r[4].uw[0]));
                 if (sd(r[4].ud[0]) <= 0)
                     break;
                 if (call.checkpoint(32, 0x1509a4))
@@ -4148,7 +4148,7 @@ namespace dc::game
                                 r[5].ud[0] = sx((r[3].uw[0] + 0x300) << 5);
                                 r[2].ud[0] = 0x250000;
                                 r[2].ud[0] = sx(0x2529d4u + r[5].uw[0]);
-                                r[11].ud[0] = sx(word(call, r[2].uw[0]));
+                                r[11].ud[0] = sx(DC_MEMBER(GaijiGlyph, texU, call.ram, r[2].uw[0]));
                                 r[2].ud[0] = sd(r[3].ud[0]) < -735 ? 1 : 0;
                                 if (r[2].ud[0] == 0)
                                 {
@@ -4177,30 +4177,30 @@ namespace dc::game
                             L153820:
                                 r[2].ud[0] = 0x250000;
                                 r[2].ud[0] = sx(0x2529d8u + r[5].uw[0]);
-                                r[2].ud[0] = sx(word(call, r[2].uw[0]));
+                                r[2].ud[0] = sx(DC_MEMBER(GaijiGlyph, texV, call.ram, r[2].uw[0]));
                                 r[3].ud[0] = 0x250000;
                                 r[3].ud[0] = sx(0x2529dcu + r[5].uw[0]);
-                                r[9].ud[0] = sx(word(call, r[3].uw[0]));
+                                r[9].ud[0] = sx(DC_MEMBER(GaijiGlyph, width, call.ram, r[3].uw[0]));
                                 r[3].ud[0] = 0x250000;
                                 r[3].ud[0] = sx(0x2529e0u + r[5].uw[0]);
-                                r[10].ud[0] = sx(word(call, r[3].uw[0]));
+                                r[10].ud[0] = sx(DC_MEMBER(GaijiGlyph, height, call.ram, r[3].uw[0]));
                                 r[3].ud[0] = 0x250000;
                                 r[3].ud[0] = sx(0x2529ecu + r[5].uw[0]);
                                 r[4].ud[0] = sx(DC_FIELD(ClsMes, cellW, call.ram, r[21].uw[0]));
-                                r[3].ud[0] = sx(word(call, r[3].uw[0]));
+                                r[3].ud[0] = sx(DC_MEMBER(GaijiGlyph, cells, call.ram, r[3].uw[0]));
                                 r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
                                 r[6].ud[0] = sx(DC_FIELD(ClsMes, cellH, call.ram, r[21].uw[0]));
                                 r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0] - r[10].uw[0]) >> 1));
                                 r[8].ud[0] = 0x250000;
                                 r[8].ud[0] = sx(0x2529e4u + r[5].uw[0]);
-                                r[8].ud[0] = sx(word(call, r[8].uw[0]));
+                                r[8].ud[0] = sx(DC_MEMBER(GaijiGlyph, offsetX, call.ram, r[8].uw[0]));
                                 r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0] - r[9].uw[0]) >> 1) + r[8].uw[0]);
                                 r[8].ud[0] = sx(DC_FIELD(ClsMes, shiftPunct, call.ram, r[21].uw[0]));
                                 if (r[8].ud[0] != 0)
                                 {
                                     r[8].ud[0] = 0x250000;
                                     r[8].ud[0] = sx(0x2529d0u + r[5].uw[0]);
-                                    r[13].ud[0] = sx(word(call, r[8].uw[0]));
+                                    r[13].ud[0] = sx(DC_MEMBER(GaijiGlyph, code, call.ram, r[8].uw[0]));
                                     r[8].ud[0] = sx(0xfffffd43);
                                     if (r[13].ud[0] == r[8].ud[0])
                                         goto L1538c4;
@@ -4213,7 +4213,7 @@ namespace dc::game
                                 }
                                 r[8].ud[0] = 0x250000;
                                 r[8].ud[0] = 0x2529e8;
-                                r[4].ud[0] = sx(r[4].uw[0] + word(call, r[8].uw[0] + r[5].uw[0]));
+                                r[4].ud[0] = sx(r[4].uw[0] + DC_MEMBER(GaijiGlyph, offsetY, call.ram, r[8].uw[0] + r[5].uw[0]));
                                 r[5].ud[0] = 0x14;
                                 if (r[6].ud[0] == r[5].ud[0])
                                 {

@@ -1,0 +1,18 @@
+# The Cheats page's numbers and one-shot edits (edit ...), in Divine Beast Cave's first floor, then next to its
+# monsters: the game applies them at the party's next step (its own GetItem for the spawns).
+54010 dungeon 0 1
+54100 edit abs 4
+54110 edit damage 3
+54120 edit move 150
+54130 edit gilda 5000
+54160 edit bag 80
+54190 edit atk 200
+54220 edit spawn 132 3
+54250 edit spawn 81 1
+54280 edit spawn 258 1
+54310 edit levelup
+54330 slot 0 132
+54345 status16 17256 1
+54370 edit qty 0 2
+54400 monster
+56000 monster

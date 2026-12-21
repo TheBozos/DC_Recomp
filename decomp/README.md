@@ -27,7 +27,7 @@ The plan, shared with VP2S's decompilation (its `decomp/native-state` work):
 | `src/shared.cpp`, `core/shared_sites.cpp` | The library functions BozoEngine's shared routines answer (`DC_SHARED`), and the generated code's sites their binding needs ("Shared library routines"). |
 | `tools/shared_sites.py`, `tools/drop_routines.py` | Write `core/shared_sites.cpp` from the generated code; take DC's own copies of the `DC_SHARED` functions out of `src/`. |
 | `tools/ref.sh`, `tools/verify.sh`, `tools/ramhash.py`, `tools/world.py` | The deterministic reference runs, their RAM hashes (the world's old homes masked, read from `core/world.cpp`) and diffs, the world against a reference's guest words. |
-| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 79 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the East King's event, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
+| `tools/coverage.sh`, `tools/coverage/` | The coverage suite: 81 scenarios (the opening, the title's attract scenes, treasure boxes, random walks of the town's menu, a fish caught, the shops, fishing, a house, the georama's edit menu, the East King's event, the menus, a save, its load and a new game among them, and script commands and library routines called directly), none against on. |
 | `core/profile.cpp`, `tools/profile.py` | `DC_PROFILE`: a sampling profiler of the game's host thread, and its sums by function. |
 | `tools/resumes.py` | Each routine's `DC_RESUMES` against the generated function's return addresses and checkpointed loop heads. |
 | `tools/audit.py` | Static checks against the generated originals: address constants, typed views' fields, members named through a pointer and gp offsets no original uses, addresses taken from sp before `call.open`. |
@@ -382,7 +382,7 @@ whose EE clock differs (`DC_FRAME_EVERY` sets the clock line's interval, 60 by d
 every clock, and the save written to the card is byte for byte the baseline's (`DC_REF_KEEP_CARDS=1` keeps a run's cards
 in `<tag>-cards`, `DC_REF_CARDS=<dir>` starts from others; with `DC_REF_BOOT=1` a pad script goes with the extra
 arguments). With `DC_COVERAGE_ARGS` more `dc-headless` arguments for every run (`"--language fr"`: `attract`, `newgame`, `titleopt`, `titleskip` and `load` in French, German, Italian and Spanish answer the same in none and on, each language's hashes its own). With `DC_DECOMP_CALLS=1` the on runs print each routine's calls, as the check does: what a scenario reaches
-past where its check stops. The 79 scenarios and the references reach 3,793 of the 3,821 routines bound (502 of them
+past where its check stops. The 81 scenarios and the references reach 3,793 of the 3,821 routines bound (502 of them
 BozoEngine's shared routines; 110 more are the port's, `DC_REPLACED`); the 28 left are all SDK library routines the game
 links and never calls in play (the CD's streaming, tray and pause, the SIF's ELF loading, `sceVpu0Reset`, the thread
 roots, the exception unwinder). The scenes the others need, reached: `menuinit`, `initsave` and `langset` call the debug
@@ -390,7 +390,7 @@ start menu's set-up, its save's and the language select's from the town, the fra
 down, so the run ends there); `intwalk` puts the interior's event in free walk for three frames with its fourth event
 word set, where `EditInLoop` moves the characters (`MoveCharacter`); `dtrash` puts an item past the full bag's 50 (the
 overflow the battle menu asks to throw, `CheckItemThrow`) and opens the dungeon's menu (`InitItemTrushStart`,
-`ItemTrushKey`); `dcheats` turns on, in Divine Beast Cave's first floor, the eight cheats no other scenario does (durability, thirst, stamina, the frozen time of day, the fast lock, the revealed map, one-hit kills and the key finder) and goes next to its monsters: the key finder's `GetPosition` call was entered with the map routine's return as its pc, which a bound routine takes for a resume (on drifted from none, off faulted at 0x1DB0348); it now enters at the routine's address, as the port's other calls of game routines do; `chargeshop` opens shop 100 (`shop <n>`, decimal: 100..105 the charge shop); `editsun` opens the
+`ItemTrushKey`); `dcheats` turns on, in Divine Beast Cave's first floor, the eight cheats no other scenario does (durability, thirst, stamina, the frozen time of day, the fast lock, the revealed map, one-hit kills and the key finder) and goes next to its monsters: the key finder's `GetPosition` call was entered with the map routine's return as its pc, which a bound routine takes for a resume (on drifted from none, off faulted at 0x1DB0348); it now enters at the routine's address, as the port's other calls of game routines do; `dedits` makes the Cheats page's numbers and one-shot edits there (the cheat script's `edit`: the ABS and damage multipliers, the movement, Gilda, the bag's size, the weapon's ATK, its level-up through `GetWeaponMaxExp`, a bag item, an attachment and a weapon spawned through `GetItem`, an active slot's quantity); `options` opens the town menu's Options and every page of the port's (Game Options, Graphics, every Cheats row toggled, nudged and applied, Travel's choices, Language, Quit's Cancel), then walks, where the edits apply (`DC_PROBE_CHEATS=1` logs each page opened); `chargeshop` opens shop 100 (`shop <n>`, decimal: 100..105 the charge shop); `editsun` opens the
 georama's edit menu in Yellow Drops (`YellowRequest`); `titleskip` (START every 10 frames from power-on) skips the
 title's fade (`CScFader::Skip`) and `titleopt` opens the title's options and leaves them (`CScFader::In2`); `libfake`
 also gives `_INIT_BEE` a fake character frame, `FishingExit` six constructed fish (`CFish::CFish`, the array the town
@@ -992,7 +992,7 @@ through `gameHome` (as raw guest reads, the texture manager's records were taken
 
 ## Next
 
-- More coverage. The 79 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
+- More coverage. The 81 scenarios reach every dungeon (with battles, deeper floors' monsters too), every town, three
   chapters, the georama, the world map, every screen of the town's menu, a save to the memory card, its load from the
   title and a new game's start; the dungeon's menu and map, five shops, fishing (a fish caught too), a house, the
   georama's edit menu, the opening, the town menu's random walks, the title's attract scenes, the treasure boxes (a big one too), three

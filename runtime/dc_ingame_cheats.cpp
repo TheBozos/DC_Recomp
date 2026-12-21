@@ -14,6 +14,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <iterator>
@@ -417,7 +418,9 @@ void key(uint8_t *r,R5900Context *c,Runtime *rt)
         if(pressed&kUp)menu.root=(menu.root+rootCount-1)%rootCount;else if(pressed&kDown)menu.root=(menu.root+1)%rootCount;
         if(pressed&kCross){menu.page=rootPages[menu.root];travel.note="";
             menu.graphics=windowSettings().applied;menu.graphicsRow=0;menu.graphicsStatus="";menu.quitChoice=0;menu.held=menu.ticks=0;menu.attack=std::max(0,equippedWeaponAttack());menu.gold=std::max(0,gilda());menu.capacity=std::clamp(inventorySize(),1,100);menu.quantity=std::max(1,activeConsumable(menu.slot).quantity);menu.queued=false;
-            if(menu.page==Page::Language)openLanguage(r);}
+            if(menu.page==Page::Language)openLanguage(r);
+            // DC_PROBE_CHEATS=1: each page opened, in the log (which ones a scripted or random menu walk reaches).
+            static const bool probe=std::getenv("DC_PROBE_CHEATS")!=nullptr;if(probe)std::fprintf(stderr,"[dc:options] page %d opened\n",int(menu.page));}
     }else if(menu.page==Page::Graphics){
         const video::Shared shared=windowSettings();
         if(shared.open){

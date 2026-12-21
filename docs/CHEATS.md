@@ -86,6 +86,7 @@ all recreated, and an advanced save is not the same as a played one.
 | `monster`, `georama`, `world`, `chapter <1-7>` | As the Travel rows |
 | `flag <n> <0/1>`, `intflag <n> <value>` | A story flag or counter, through the game's own setter |
 | `cheat <name> <0/1>` | `health`, `durability`, `thirst`, `stamina`, `time`, `fast`, `fishing`, `map`, `onehit`, `nodamage`, `key` |
+| `edit <what> [value] [count]` | The Cheats page's numbers and one-shot edits: `abs`, `damage` (1-16), `move` (50-200), `gilda`, `bag`, `atk`, `levelup`, `spawn <id> [count]`, `qty <slot> <quantity>`; the one-shot edits apply at the party's next step, as when Options closes |
 | `talk <0/1>` | Cross tapped every 16 frames while a conversation or an event waits, so a run reads through the story |
 | `wait <frames>` | The next command that many frames later |
 | `party <1-6>` | The allies up to that many, as their join scenes give them (the party size, each ally's weapon, its default weapon selected) |

@@ -87,7 +87,7 @@ namespace dc::warp
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
                           Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box, Drop,
-                          Ext, Call, Request, Poke };
+                          Ext, Call, Request, Poke, Edit };
         struct Command
         {
             Kind kind;
@@ -120,7 +120,7 @@ namespace dc::warp
         void push(Command command)
         {
             std::lock_guard<std::mutex> lock(g_mutex);
-            if (command.kind == Kind::Peek || command.kind == Kind::Cheat || command.kind == Kind::Talk)
+            if (command.kind == Kind::Peek || command.kind == Kind::Cheat || command.kind == Kind::Talk || command.kind == Kind::Edit)
                 g_immediate.push_back(std::move(command));
             else
             {
@@ -665,6 +665,31 @@ namespace dc::warp
             finish(std::string("Story: chapter ") + kChapters[chapter]);
         }
 
+        // edit <what> [value] [count]: the Cheats page's numbers and one-shot edits, as its rows request them; the
+        // game applies the one-shot ones at the party's next step (dc_cheats: its own routines for the level-up and
+        // the spawn).
+        std::string edit(const std::string &what, int value, int count)
+        {
+            namespace c = dc::cheats;
+            const std::string v = std::to_string(value);
+            if (what == "abs") return c::setAbsMultiplier(value), "ABS multiplier " + v;
+            if (what == "damage") return c::setDamageMultiplier(value), "Damage multiplier " + v;
+            if (what == "move") return c::setMovementPercent(value), "Movement " + v + "%";
+            if (what == "gilda") return c::requestGilda(value), "Gilda " + v + " requested";
+            if (what == "bag") return c::requestInventorySize(value), "Bag size " + v + " requested";
+            if (what == "atk") return c::requestWeaponAttack(value), "Weapon ATK " + v + " requested";
+            if (what == "levelup") return c::requestWeaponLevelUp(), std::string("Weapon level-up requested");
+            if (what == "spawn") return c::requestSpawn(value, std::max(1, count)), "Spawn " + v + " x" + std::to_string(std::max(1, count)) + " requested";
+            if (what == "qty")
+            {
+                const auto item = c::activeConsumable(value);
+                if (item.id < 0) return "Active slot " + v + " is empty";
+                c::requestConsumableQuantity(value, count);
+                return "Active slot " + v + " quantity " + std::to_string(count) + " requested";
+            }
+            return "Unknown edit " + what;
+        }
+
         bool setCheat(const std::string &name, bool on)
         {
             using C = dc::cheats::Cheat;
@@ -705,6 +730,8 @@ namespace dc::warp
                     say(where(ram));
                 else if (now.kind == Kind::Talk)
                     say((g_talk = now.a != 0) ? "Dialogue advance on" : "Dialogue advance off");
+                else if (now.kind == Kind::Edit)
+                    say(edit(now.text, now.a, now.b));
 
                 else
                     say(setCheat(now.text, now.a != 0) ? "Cheat " + now.text + (now.a ? " on" : " off") : "Unknown cheat " + now.text);
@@ -1128,6 +1155,11 @@ namespace dc::warp
             }
             if (word == "kill")
                 return out.kind = Kind::Kill, true;
+            if (word == "edit" && (in >> out.text))
+            {
+                in >> out.a >> out.b;
+                return out.kind = Kind::Edit, true;
+            }
             if (word == "menu" && (in >> out.a))
                 return out.kind = Kind::Menu, true;
             if (word == "shop" && (in >> out.a))

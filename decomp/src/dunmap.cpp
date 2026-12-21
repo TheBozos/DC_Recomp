@@ -3262,9 +3262,9 @@ namespace dc::game
                     L1ca64c:
                         r[5].ud[0] = 0x3b;
                         r[4].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x54));
+                        r[3].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[4].uw[0] + 0x54));
                         r[3].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 2);
-                        r[2].ud[0] = sx(((word(call, r[4].uw[0] + 0x50) + r[3].uw[0]) << 4) + r[18].uw[0]);
+                        r[2].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[4].uw[0] + 0x50) + r[3].uw[0]) << 4) + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
                         DC_MEMBER(DngMap, cells[0].part, call.ram, r[1].uw[0] - 0x63b0) = r[5].uw[0];
                     }
@@ -3333,8 +3333,8 @@ namespace dc::game
                             return;
                     L1ca7a0:
                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                        r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
+                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                        r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
                         r[4].ud[0] = sx((r[3].uw[0] + 0x1c58) + 0x7ff8);
                         r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x33);
                         DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3368,8 +3368,8 @@ namespace dc::game
                                     return;
                             L1ca864:
                                 r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                                r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                                r[3].ud[0] = sx((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4);
+                                r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                                r[3].ud[0] = sx((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4);
                                 r[4].ud[0] = sx(((r[3].uw[0] + r[18].uw[0]) + 0x1c58) + 0x7ff8);
                                 r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x33);
                                 DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3410,8 +3410,8 @@ namespace dc::game
                         return;
                 L1ca938:
                     r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                    r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                    r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
+                    r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                    r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
                     r[4].ud[0] = sx((r[3].uw[0] + 0x1c58) + 0x7ff8);
                     r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x37);
                     DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3445,8 +3445,8 @@ namespace dc::game
                                 return;
                         L1ca9fc:
                             r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                            r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
+                            r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                            r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
                             r[4].ud[0] = sx((r[3].uw[0] + 0x1c58) + 0x7ff8);
                             r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x33);
                             DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3483,8 +3483,8 @@ namespace dc::game
                                 return;
                         L1caac4:
                             r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                            r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
+                            r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                            r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
                             r[4].ud[0] = sx((r[3].uw[0] + 0x1c58) + 0x7ff8);
                             r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x37);
                             DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3525,9 +3525,9 @@ namespace dc::game
             L1cab98:
                 r[6].ud[0] = 0x44;
                 r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
+                r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
                 r[4].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 2);
-                r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
+                r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                 DC_MEMBER(DngMap, cells[0].part, call.ram, r[1].uw[0] - 0x63b0) = r[6].uw[0];
                 goto L1cb204;
@@ -3560,8 +3560,8 @@ namespace dc::game
                             return;
                     L1cac58:
                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                        r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
+                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                        r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
                         r[4].ud[0] = sx((r[3].uw[0] + 0x1c58) + 0x7ff8);
                         r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x33);
                         DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3598,8 +3598,8 @@ namespace dc::game
                             return;
                     L1cad20:
                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                        r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
+                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                        r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4) + r[18].uw[0]);
                         r[4].ud[0] = sx((r[3].uw[0] + 0x1c58) + 0x7ff8);
                         r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x37);
                         DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3637,9 +3637,9 @@ namespace dc::game
                     L1cade8:
                         r[6].ud[0] = 0x44;
                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
+                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
                         r[4].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 2);
-                        r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
+                        r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                         DC_MEMBER(DngMap, cells[0].part, call.ram, r[1].uw[0] - 0x63b0) = r[6].uw[0];
                         goto L1cb204;
@@ -3679,9 +3679,9 @@ namespace dc::game
                         L1caeb8:
                             r[6].ud[0] = 0x45;
                             r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
+                            r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
                             r[4].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 2);
-                            r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
+                            r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
                             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                             DC_MEMBER(DngMap, cells[0].part, call.ram, r[1].uw[0] - 0x63b0) = r[6].uw[0];
                             goto L1cb204;
@@ -3714,8 +3714,8 @@ namespace dc::game
                                             return;
                                     L1caf78:
                                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                                        r[3].ud[0] = sx((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4);
+                                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                                        r[3].ud[0] = sx((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4);
                                         r[4].ud[0] = sx(((r[3].uw[0] + r[18].uw[0]) + 0x1c58) + 0x7ff8);
                                         r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x33);
                                         DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3753,8 +3753,8 @@ namespace dc::game
                                             return;
                                     L1cb040:
                                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
-                                        r[3].ud[0] = sx((word(call, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4);
+                                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
+                                        r[3].ud[0] = sx((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2)) << 4);
                                         r[4].ud[0] = sx(((r[3].uw[0] + r[18].uw[0]) + 0x1c58) + 0x7ff8);
                                         r[3].ud[0] = sx(DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) + 0x37);
                                         DC_FIELD(DngCell, part, call.ram, r[4].uw[0]) = r[3].uw[0];
@@ -3793,9 +3793,9 @@ namespace dc::game
                                     L1cb108:
                                         r[6].ud[0] = 0x44;
                                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
+                                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
                                         r[4].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 2);
-                                        r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
+                                        r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
                                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                                         DC_MEMBER(DngMap, cells[0].part, call.ram, r[1].uw[0] - 0x63b0) = r[6].uw[0];
                                         goto L1cb204;
@@ -3833,9 +3833,9 @@ namespace dc::game
                                     L1cb1cc:
                                         r[6].ud[0] = 0x45;
                                         r[5].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-                                        r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x54));
+                                        r[4].ud[0] = sx(DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x54));
                                         r[4].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 2);
-                                        r[3].ud[0] = sx(((word(call, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
+                                        r[3].ud[0] = sx(((DC_ELEMENT(BuildCharaSpecialPartsFrame, cells, call.ram, r[5].uw[0] + 0x50) + r[4].uw[0]) << 4) + r[18].uw[0]);
                                         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
                                         DC_MEMBER(DngMap, cells[0].part, call.ram, r[1].uw[0] - 0x63b0) = r[6].uw[0];
                                     }
@@ -8530,8 +8530,8 @@ namespace dc::game
                 {
                 L1ca354:
                     r[12].ud[0] = sx((r[11].uw[0] << 3) + call.sp());
-                    r[14].ud[0] = sx(word(call, r[12].uw[0]));
-                    r[13].ud[0] = sx(r[3].uw[0] + word(call, r[12].uw[0] + 0x4));
+                    r[14].ud[0] = sx(DC_ELEMENT(CreatPartsListFrame, sides, call.ram, r[12].uw[0]));
+                    r[13].ud[0] = sx(r[3].uw[0] + DC_ELEMENT(CreatPartsListFrame, sides, call.ram, r[12].uw[0] + 0x4));
                     r[14].ud[0] = sx(r[14].uw[0] + (r[9].uw[0] + (((r[13].uw[0] << 2) + r[13].uw[0]) << 2)));
                     r[1].ud[0] = sx(((r[14].uw[0] << 4) + r[4].uw[0]) + 0x10000u);
                     r[13].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));

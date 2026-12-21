@@ -671,16 +671,16 @@ namespace dc::game
         {
         L225844:
             r[3].ud[0] = sx(r[16].uw[0] << 1);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[3].uw[0] + r[17].uw[0]) + 0x8)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, (r[3].uw[0] + r[17].uw[0]) + 0x8)));
             f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[20]);
             r[19].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[19].uw[0] + 0x8)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, r[19].uw[0] + 0x8)));
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[12] = bozo::fadd(call.ctx, f[0], f[1]);
             if (call.callGuest(8, 0x1110b0, 0x225880)) // fptosi
                 return;
         L225880:
-            half(call, r[19].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
+            DC_ELEMENT(AttachList, values, call.ram, r[19].uw[0] + 0x8) = static_cast<uint16_t>(r[2].uw[0]);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L225888:
             r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
@@ -697,13 +697,13 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[17].uw[0]) + 0x10)));
             f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[20]);
             r[19].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x10)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, elements, call.ram, r[19].uw[0] + 0x10)));
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[12] = bozo::fadd(call.ctx, f[0], f[1]);
             if (call.callGuest(8, 0x1110b0, 0x2258d8)) // fptosi
                 return;
         L2258d8:
-            byte(call, r[19].uw[0] + 0x10) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_ELEMENT(AttachList, elements, call.ram, r[19].uw[0] + 0x10) = static_cast<uint8_t>(r[2].uw[0]);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L2258e0:
             r[3].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
@@ -720,13 +720,13 @@ namespace dc::game
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[17].uw[0]) + 0x15)));
             f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[20]);
             r[19].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0] + 0x15)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, vsValues, call.ram, r[19].uw[0] + 0x15)));
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             f[12] = bozo::fadd(call.ctx, f[0], f[1]);
             if (call.callGuest(8, 0x1110b0, 0x225930)) // fptosi
                 return;
         L225930:
-            byte(call, r[19].uw[0] + 0x15) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_ELEMENT(AttachList, vsValues, call.ram, r[19].uw[0] + 0x15) = static_cast<uint8_t>(r[2].uw[0]);
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L225938:
             r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;

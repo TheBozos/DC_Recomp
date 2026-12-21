@@ -31,7 +31,6 @@ namespace dc::game
         uint16_t &half(const Call &call, uint32_t a) { return *Ptr<uint16_t>{call.ram, a}; }
         uint8_t &byte(const Call &call, uint32_t a) { return *Ptr<uint8_t>{call.ram, a}; }
 
-        constexpr uint32_t kSelect = 0x1da8b20; // the event item select's work
         constexpr uint32_t kFtoi = 0x1110b0, kBoardVer = 0x224910;
     }
 
@@ -107,13 +106,13 @@ namespace dc::game
     cursor:
         world().stayTexture = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        half(call, kSelect) = static_cast<uint16_t>(r[22].uw[0]);
+        eventItemSelect(call.ram).kind = static_cast<uint16_t>(r[22].uw[0]);
         w.eventItemBlock = r[21].uw[0];
         if (call.callGuest(8, 0x22ba00, 0x223d08)) // GetMenuLangFlag
             return;
     language:
         r[1].ud[0] = 0x1db0000;
-        half(call, kSelect + 6) = static_cast<uint16_t>(r[2].uw[0]);
+        eventItemSelect(call.ram).language = static_cast<uint16_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0xa8);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x767c))));
         r[2].ud[0] = byte(call, call.gpRelative(-0x767a));
@@ -122,14 +121,14 @@ namespace dc::game
         byte(call, r[4].uw[0] + 6) = static_cast<uint8_t>(r[2].uw[0]);
         w.eventItemX = bozo::ps2f::fromInt(r[18].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).language));
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[2].uw[0] + call.sp()) + 0xa8)));
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
         f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[17].uw[0]), f[1]);
         w.eventItemY = f[0];
         w.eventItemPack = r[19].uw[0];
         r[1].ud[0] = 0x1db0000;
-        half(call, kSelect + 4) = 0;
+        eventItemSelect(call.ram).usable = 0;
         r[3] = {};
         goto countTest;
         for (;;)
@@ -140,10 +139,10 @@ namespace dc::game
             if (r[2].ud[0] == 0)
             {
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).usable));
                 r[2].ud[0] = sx(r[2].uw[0] + 1);
                 r[1].ud[0] = 0x1db0000;
-                half(call, kSelect + 4) = static_cast<uint16_t>(r[2].uw[0]);
+                eventItemSelect(call.ram).usable = static_cast<uint16_t>(r[2].uw[0]);
             }
             r[3].ud[0] = sx(r[3].uw[0] + 1);
         countTest:
@@ -155,31 +154,31 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1db0000;
-        byte(call, kSelect + 0x45) = 0;
+        eventItemSelect(call.ram).wantedCount = 0;
         goto wantedTest;
     wanted:
         r[4].ud[0] = sx(r[3].uw[0] << 2);
         r[2].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(kSelect + 0xc + r[4].uw[0]);
-        word(call, r[2].uw[0]) = word(call, r[20].uw[0] + r[4].uw[0]);
+        r[2].ud[0] = sx(kEventItemSelect + 0xc + r[4].uw[0]);
+        DC_ELEMENT(EventItemSelect, wanted, call.ram, r[2].uw[0]) = word(call, r[20].uw[0] + r[4].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x45)))) << 2);
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).wantedCount))) << 2);
         r[3].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
         r[5].ud[0] = sx(word(call, r[3].uw[0]));
         if (print(0x29ed38, 0x223e14)) // "itemno = %d\n"
             return;
     printed:
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x45)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).wantedCount));
         r[2].ud[0] = sx(word(call, r[20].uw[0] + (r[3].uw[0] << 2)));
         if (sd(r[2].ud[0]) >= 0)
         {
             r[2].ud[0] = sx(r[3].uw[0] + 1);
             r[1].ud[0] = 0x1db0000;
-            byte(call, kSelect + 0x45) = static_cast<uint8_t>(r[2].uw[0]);
+            eventItemSelect(call.ram).wantedCount = static_cast<uint8_t>(r[2].uw[0]);
         wantedTest:
             r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x45)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).wantedCount));
             r[2].ud[0] = sd(r[3].ud[0]) < 13 ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
@@ -189,11 +188,11 @@ namespace dc::game
             }
         }
         r[1].ud[0] = 0x1db0000;
-        word(call, kSelect + 0x40) = 0xffffffff;
+        eventItemSelect(call.ram).choice = 0xffffffff;
         r[1].ud[0] = 0x1db0000;
-        word(call, kSelect + 0x48) = r[16].uw[0];
+        eventItemSelect(call.ram).vanish = r[16].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, kSelect + 0x48));
+        r[2].ud[0] = sx(eventItemSelect(call.ram).vanish);
         if (r[2].ud[0] != 0)
         {
             if (print(0x29ed50, 0x223e84)) // "vanish after use !\n"
@@ -243,11 +242,11 @@ namespace dc::game
             return;
     readDone:
         r[1].ud[0] = 0x1db0000;
-        word(call, kSelect + 8) = 0;
+        eventItemSelect(call.ram).cursor = 0;
         r[1].ud[0] = 0x1db0000;
-        byte(call, kSelect + 0x44) = 0;
+        eventItemSelect(call.ram).topRow = 0;
         r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).topRow));
         f[1] = bozo::ps2f::fromInt(r[16].uw[0] * 40);
         r[2].ud[0] = 0x42600000;
         f[0] = 0x42600000; // 56.0f
@@ -280,7 +279,7 @@ namespace dc::game
         f[0] = bozo::fadd(call.ctx, f[3], f[1]);
         w.eventItemScroll = f[0];
         r[1].ud[0] = 0x1db0000;
-        r[6].ud[0] = sx(word(call, kSelect + 8));
+        r[6].ud[0] = sx(eventItemSelect(call.ram).cursor);
         r[3].ud[0] = sx(r[6].uw[0] + 5);
         r[5].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[5].uw[0]);
@@ -297,7 +296,7 @@ namespace dc::game
         w.eventItemCursorY = f[0];
         r[3].ud[0] = 2;
         r[1].ud[0] = 0x1db0000;
-        half(call, kSelect + 0x4c) = 2;
+        eventItemSelect(call.ram).fade = 2;
         w.eventItemLoaded = 0;
         f[20] = local(0);
         call.close(0xb0, saves);
@@ -407,7 +406,7 @@ namespace dc::game
         r[16].ud[0] = sx((r[20].uw[0] + 0xf6) + r[17].uw[0]);
         r[2].ud[0] = 0x42880000;
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).topRow));
         f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42880000u, bozo::ps2f::fromInt(r[2].uw[0])), bozo::ps2f::fromInt(r[3].uw[0]));
         r[2].ud[0] = sx(r[19].uw[0] + 0x3c);
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -531,11 +530,11 @@ namespace dc::game
             goto out;
         r[16].ud[0] = 0x80;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).fade));
         r[2].ud[0] = 3;
         if (r[3].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = sx(word(call, kSelect + 0x50) << 3);
+            r[2].ud[0] = sx(eventItemSelect(call.ram).fadeFrames << 3);
             r[16].ud[0] = sx(r[16].uw[0] - r[2].uw[0]);
             if (sd(r[16].ud[0]) < 0)
                 r[16] = {};
@@ -545,14 +544,14 @@ namespace dc::game
             r[2].ud[0] = 2;
             if (r[3].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sx(word(call, kSelect + 0x50));
+                r[2].ud[0] = sx(eventItemSelect(call.ram).fadeFrames);
                 r[16].ud[0] = sx(r[2].uw[0] << 3);
                 r[1].ud[0] = sd(r[16].ud[0]) < 129 ? 1 : 0;
                 if (r[1].ud[0] == 0)
                 {
                     r[16].ud[0] = 0x80;
                     r[1].ud[0] = 0x1db0000;
-                    half(call, kSelect + 0x4c) = 0;
+                    eventItemSelect(call.ram).fade = 0;
                 }
             }
         }
@@ -568,7 +567,7 @@ namespace dc::game
     y:
         r[18] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).kind));
         r[22].ud[0] = sx(r[2].ud[0] != 0 ? w.eventItemFishBoard : w.eventItemBoard); // the board's texture
         r[2].ud[0] = 0x42600000;
         f[0] = 0x42600000; // 56.0f
@@ -602,7 +601,7 @@ namespace dc::game
     boardX:
         local(0xbc) = r[2].uw[0];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).topRow));
         r[2].ud[0] = sx(r[3].uw[0] * 40);
         f[0] = toFloat(r[2].uw[0]);
         f[12] = bozo::fsub(call.ctx, f[23], f[0]);
@@ -732,7 +731,7 @@ namespace dc::game
             return;
     frameY:
         r[1].ud[0] = 0x1db0000;
-        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 6)));
+        r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).language));
         r[4] = r[22];
         r[5] = r[17];
         r[6] = r[2];
@@ -741,7 +740,7 @@ namespace dc::game
             return;
     framed:
         r[1].ud[0] = 0x1db0000;
-        r[18].ud[0] = sx(word(call, kSelect + 8));
+        r[18].ud[0] = sx(eventItemSelect(call.ram).cursor);
         r[3].ud[0] = sx(r[18].uw[0] + 5);
         r[2].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
@@ -756,7 +755,7 @@ namespace dc::game
     cursorX:
         r[17] = r[2];
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).topRow));
         r[3].ud[0] = sx(r[18].uw[0] - (r[3].uw[0] * 5));
         r[2].ud[0] = 5;
         bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
@@ -820,7 +819,7 @@ namespace dc::game
         word(call, r[6].uw[0] + 8) = f[0];
         half(call, r[6].uw[0] + 0xc) = static_cast<uint16_t>(r[2].uw[0]);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 6)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).language));
         r[17].ud[0] = sx(r[2].uw[0] << 1);
         r[2].ud[0] = 0x41a00000;
         f[0] = 0x41a00000; // 20.0f
@@ -849,7 +848,7 @@ namespace dc::game
             return;
     mesDrawn:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).fade));
         r[5].ud[0] = 1;
         if (r[2].ud[0] == r[5].ud[0])
         {
@@ -879,17 +878,17 @@ namespace dc::game
         }
     helpDrawn:
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).fade));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = sx(word(call, kSelect + 0x50) + 1);
+            r[2].ud[0] = sx(eventItemSelect(call.ram).fadeFrames + 1);
             r[1].ud[0] = 0x1db0000;
-            word(call, kSelect + 0x50) = r[2].uw[0];
+            eventItemSelect(call.ram).fadeFrames = r[2].uw[0];
         }
         else
         {
             r[1].ud[0] = 0x1db0000;
-            word(call, kSelect + 0x50) = 0;
+            eventItemSelect(call.ram).fadeFrames = 0;
         }
         r[4].ud[0] = 1;
         if (call.callGuest(8, 0x15bc10, 0x2253d0)) // setbilinear
@@ -978,12 +977,12 @@ namespace dc::game
     read:
         r[17].ud[0] = 0x40;
         r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).fade));
         if (r[3].ud[0] == 3)
         {
             r[2].ud[0] = 3;
             r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(word(call, kSelect + 0x50) << 2);
+            r[2].ud[0] = sx(eventItemSelect(call.ram).fadeFrames << 2);
             r[17].ud[0] = sx(r[2].uw[0] + 0x40);
             r[1].ud[0] = sd(r[17].ud[0]) < 129 ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -996,7 +995,7 @@ namespace dc::game
             {
                 r[3].ud[0] = 0x80;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(word(call, kSelect + 0x50) << 2);
+                r[2].ud[0] = sx(eventItemSelect(call.ram).fadeFrames << 2);
                 r[17].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
                 r[1].ud[0] = sd(r[17].ud[0]) < 64 ? 1 : 0;
                 if (r[1].ud[0] != 0)
@@ -1077,7 +1076,7 @@ namespace dc::game
             r[6] = {};
             return call.callGuest(8, kGetPackFile, ret);
         };
-        const auto cursor = [&]() -> uint32_t & { return word(call, kSelect + 8); };
+        const auto cursor = [&]() -> uint32_t & { return eventItemSelect(call.ram).cursor; };
         switch (call.from)
         {
         case 0x224294: goto synced;
@@ -1217,7 +1216,7 @@ namespace dc::game
         r[17].ud[0] = sx(cursor());
         r[2].ud[0] = sx(w.eventItemPack);
         r[18].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(ItemPack, size, call.ram, r[2].uw[0]))));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 0x4c)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).fade));
         if (r[3].ud[0] != 0)
         {
             r[2].ud[0] = 1;
@@ -1229,7 +1228,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[1].ud[0] = 0x1db0000;
-                half(call, kSelect + 0x4c) = 0;
+                eventItemSelect(call.ram).fade = 0;
             }
         }
         else
@@ -1296,20 +1295,20 @@ namespace dc::game
                     cursor() = r[2].uw[0];
                 }
             }
-            // The list's top row (kSelect + 0x44) kept so the cursor is in its two rows.
+            // The list's top row (eventItemSelect.topRow) kept so the cursor is in its two rows.
             r[1].ud[0] = 0x1db0000;
             r[4].ud[0] = sx(cursor());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
+            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).topRow));
             r[2].ud[0] = sx(r[3].uw[0] * 5);
             r[1].ud[0] = sd(r[4].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
             if (r[1].ud[0] != 0)
             {
                 r[2].ud[0] = sx(r[3].uw[0] - 1);
                 r[1].ud[0] = 0x1db0000;
-                byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
+                eventItemSelect(call.ram).topRow = static_cast<uint8_t>(r[2].uw[0]);
             }
             r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, kSelect + 0x44)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(eventItemSelect(call.ram).topRow));
             r[3].ud[0] = sx(((r[4].uw[0] + 2) * 5) - 1);
             r[1].ud[0] = 0x1db0000;
             r[2].ud[0] = sx(cursor());
@@ -1318,7 +1317,7 @@ namespace dc::game
             {
                 r[2].ud[0] = sx(r[4].uw[0] + 1);
                 r[1].ud[0] = 0x1db0000;
-                byte(call, kSelect + 0x44) = static_cast<uint8_t>(r[2].uw[0]);
+                eventItemSelect(call.ram).topRow = static_cast<uint8_t>(r[2].uw[0]);
             }
             r[1].ud[0] = 0x1db0000;
             r[2].ud[0] = sx(cursor());
@@ -1353,7 +1352,7 @@ namespace dc::game
                 r[1].ud[0] = 0x1db0000;
                 r[6].ud[0] = sx(cursor());
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 4)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).usable));
                 r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
@@ -1404,7 +1403,7 @@ namespace dc::game
                 }
                 r[5].ud[0] = 1;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(word(call, kSelect + 0x48));
+                r[2].ud[0] = sx(eventItemSelect(call.ram).vanish);
                 if (r[2].ud[0] != 0)
                 {
                     r[1].ud[0] = sd(r[4].ud[0]) < 0 ? 1 : 0;
@@ -1421,8 +1420,8 @@ namespace dc::game
                         wantedTest:
                             if (r[19].ud[0] != 0)
                             {
-                                r[2].ud[0] = sx(kSelect + 0xc + (r[6].uw[0] << 2));
-                                r[3].ud[0] = sx(word(call, r[2].uw[0]));
+                                r[2].ud[0] = sx(kEventItemSelect + 0xc + (r[6].uw[0] << 2));
+                                r[3].ud[0] = sx(DC_ELEMENT(EventItemSelect, wanted, call.ram, r[2].uw[0]));
                                 r[2].ud[0] = sd(r[3].ud[0]) < 132 ? 1 : 0;
                                 if (r[2].ud[0] == 0)
                                 {
@@ -1466,13 +1465,13 @@ namespace dc::game
             missSound:
                 r[16].ud[0] = 1;
                 r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).kind));
                 if (r[2].ud[0] != 0)
                 {
                     r[16] = {};
                     r[2].ud[0] = 1;
                     r[1].ud[0] = 0x1db0000;
-                    half(call, kSelect + 0x4c) = 1;
+                    eventItemSelect(call.ram).fade = 1;
                 }
                 goto message;
             }
@@ -1496,7 +1495,7 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[6].ud[0] = sx(cursor());
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kSelect + 4)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).usable));
         r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
         if (r[1].ud[0] != 0)
         {

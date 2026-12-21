@@ -5889,12 +5889,12 @@ namespace dc::game
                 if (call.callGuest(8, 0x170170, 0x1a2778)) // CEditArea::GetWidth
                     return;
             L1a2778:
-                word(call, call.sp() + 0xa8) = r[2].uw[0];
+                DC_MEMBER(GetRandomPlanePosFrame, areaWidth, call.ram, call.sp() + 0xa8) = r[2].uw[0];
                 r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
                 if (call.callGuest(8, 0x170180, 0x1a2788)) // CEditArea::GetHeight
                     return;
             L1a2788:
-                word(call, call.sp() + 0xac) = r[2].uw[0];
+                DC_MEMBER(GetRandomPlanePosFrame, areaHeight, call.ram, call.sp() + 0xac) = r[2].uw[0];
                 r[17].ud[0] = 2;
                 goto L1a2944;
                 for (;;)
@@ -5933,15 +5933,15 @@ namespace dc::game
                             return;
                     L1a2800:
                         f[0] = DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x2100);
-                        word(call, call.sp() + 0x20f0) = f[0];
+                        DC_MEMBER(GetRandomPlanePosFrame, partPos.x, call.ram, call.sp() + 0x20f0) = f[0];
                         r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[21].uw[0]));
                         r[5] = r[17];
                         r[6] = r[18];
                         if (call.callGuest(8, 0x16dd60, 0x1a281c)) // CEditArea::GetAlt
                             return;
                     L1a281c:
-                        word(call, call.sp() + 0x20f4) = f[0];
-                        word(call, call.sp() + 0x20f8) = DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x2108);
+                        DC_MEMBER(GetRandomPlanePosFrame, partPos.y, call.ram, call.sp() + 0x20f4) = f[0];
+                        DC_MEMBER(GetRandomPlanePosFrame, partPos.z, call.ram, call.sp() + 0x20f8) = DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x2108);
                         r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r8, call.ram, call.sp() + 0xc0));
                         f[1] = word(call, r[2].uw[0] + 0xc);
                         f[0] = 0;
@@ -5971,15 +5971,15 @@ namespace dc::game
                         for (;;)
                         {
                         L1a2880:
-                            word(call, call.sp() + 0xb0) = r[20].uw[0] << 4;
+                            DC_MEMBER(GetRandomPlanePosFrame, pointOffset, call.ram, call.sp() + 0xb0) = r[20].uw[0] << 4;
                             r[3].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xd0));
-                            r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+                            r[2].ud[0] = sx(DC_MEMBER(GetRandomPlanePosFrame, pointOffset, call.ram, call.sp() + 0xb0));
                             r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
                             r[5].ud[0] = sx(call.sp() + 0x20f0);
                             if (call.callGuest(8, 0x123590, 0x1a28a0)) // DistVector
                                 return;
                         L1a28a0:
-                            r[3].ud[0] = sx(word(call, call.sp() + 0xb0));
+                            r[3].ud[0] = sx(DC_MEMBER(GetRandomPlanePosFrame, pointOffset, call.ram, call.sp() + 0xb0));
                             r[2].ud[0] = sx(r[3].uw[0] + DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xd0));
                             f[1] = word(call, r[2].uw[0] + 0xc);
                             {
@@ -6014,13 +6014,13 @@ namespace dc::game
                         {
                             r[3].ud[0] = sx(r[19].uw[0] << 16) | (r[17].ud[0] | sx(r[18].uw[0] << 8));
                             r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                            word(call, r[2].uw[0] + 0xf0) = r[3].uw[0];
+                            DC_ELEMENT(GetRandomPlanePosFrame, cells, call.ram, r[2].uw[0] + 0xf0) = r[3].uw[0];
                             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                         }
                     L1a2928:
                         r[18].ud[0] = sx(r[18].uw[0] + 0x1);
                     L1a292c:
-                        r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(word(call, call.sp() + 0xac) - 0x2)) ? 1 : 0;
+                        r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_MEMBER(GetRandomPlanePosFrame, areaHeight, call.ram, call.sp() + 0xac) - 0x2)) ? 1 : 0;
                         if (r[2].ud[0] == 0)
                             break;
                         if (call.checkpoint(32, 0x1a27a4))
@@ -6028,7 +6028,7 @@ namespace dc::game
                     }
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                 L1a2944:
-                    r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, call.sp() + 0xa8) - 0x2)) ? 1 : 0;
+                    r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_MEMBER(GetRandomPlanePosFrame, areaWidth, call.ram, call.sp() + 0xa8) - 0x2)) ? 1 : 0;
                     if (r[2].ud[0] == 0)
                         break;
                     if (call.checkpoint(32, 0x1a2798))
@@ -6056,7 +6056,7 @@ namespace dc::game
                 call.ctx->pc = 0x1a2990; bozo_break(call.ram, call.ctx, call.rt, 0x7);
             }
             r[2].ud[0] = call.ctx->hi;
-            r[3].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0xf0));
+            r[3].ud[0] = sx(DC_ELEMENT(GetRandomPlanePosFrame, cells, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xf0));
             r[16].ud[0] = r[3].ud[0] & 0xff;
             r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 8)) & 0xff;
             r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 16)) & 0xff;

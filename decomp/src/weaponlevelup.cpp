@@ -1778,7 +1778,7 @@ namespace dc::game
             {
             L23669c:
                 r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0xb)));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponData, slots, call.ram, r[2].uw[0] + 0xb)));
                 if (sd(r[3].ud[0]) > 0)
                 {
                     r[2].ud[0] = 2;

@@ -4268,7 +4268,7 @@ namespace dc::game
                         return;
                 L1ea488:
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, call.sp() + 0x60)));
-                    half(call, call.sp() + 0x18c) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(ChargeSelectKeyFrame, goodItem, call.ram, call.sp() + 0x18c) = static_cast<uint16_t>(r[2].uw[0]);
                 }
                 else
                 {
@@ -4280,15 +4280,15 @@ namespace dc::game
                         return;
                 L1ea4b0:
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, call.sp() + 0x80)));
-                    half(call, call.sp() + 0x18c) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(ChargeSelectKeyFrame, goodItem, call.ram, call.sp() + 0x18c) = static_cast<uint16_t>(r[2].uw[0]);
                 }
             L1ea4b8:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x18c)));
+                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeSelectKeyFrame, goodItem, call.ram, call.sp() + 0x18c)));
                 r[5].ud[0] = sx(call.sp() + 0x184);
                 if (call.callGuest(8, 0x2315c0, 0x1ea4c8)) // GetBoardSpace
                     return;
             L1ea4c8:
-                word(call, call.sp() + 0x188) = 0;
+                DC_MEMBER(ChargeSelectKeyFrame, modeMaxNum, call.ram, call.sp() + 0x188) = 0;
                 r[17] = {};
                 r[18] = {};
                 r[1].ud[0] = 0x1d90000;
@@ -4297,7 +4297,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x232290, 0x1ea4e8)) // GetNowModeMaxNum
                     return;
             L1ea4e8:
-                r[3].ud[0] = sx(word(call, call.sp() + 0x184));
+                r[3].ud[0] = sx(DC_MEMBER(ChargeSelectKeyFrame, boardKind, call.ram, call.sp() + 0x184));
                 r[2].ud[0] = 2;
                 if (r[3].ud[0] != r[2].ud[0])
                 {
@@ -4353,7 +4353,7 @@ namespace dc::game
                         goto L1ea650;
                     }
                     r[18].ud[0] = 0xa;
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x18c)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeSelectKeyFrame, goodItem, call.ram, call.sp() + 0x18c)));
                     if (call.callGuest(8, 0x231e90, 0x1ea5ac)) // WhoIsWeaponEquip
                         return;
                 L1ea5ac:
@@ -4417,12 +4417,12 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 1;
-                    word(call, call.sp() + 0x188) = r[2].uw[0];
+                    DC_MEMBER(ChargeSelectKeyFrame, modeMaxNum, call.ram, call.sp() + 0x188) = r[2].uw[0];
                 }
-                r[2].ud[0] = sx(word(call, call.sp() + 0x188));
+                r[2].ud[0] = sx(DC_MEMBER(ChargeSelectKeyFrame, modeMaxNum, call.ram, call.sp() + 0x188));
                 if (r[2].ud[0] != 0)
                 {
-                    r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x18c)))) < 81 ? 1 : 0;
+                    r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeSelectKeyFrame, goodItem, call.ram, call.sp() + 0x18c)))) < 81 ? 1 : 0;
                     if (r[2].ud[0] == 0)
                     {
                         r[16] = {};
@@ -4433,7 +4433,7 @@ namespace dc::game
                     }
                 }
             L1ea6a8:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x18c)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ChargeSelectKeyFrame, goodItem, call.ram, call.sp() + 0x18c)));
                 r[1].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {

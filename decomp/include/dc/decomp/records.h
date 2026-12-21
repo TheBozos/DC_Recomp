@@ -8033,13 +8033,20 @@ namespace dc::decomp
         uint16_t weaponId; // + 0x02: with item 0x5A, the broken weapon's kind (int16; ChargeShopKey, ItemShopKey2, DrawMenuVibeItem)
         uint16_t statusFlags; // + 0x4: status bits (int16): with item 0x5A, WeaponLevelUpValueCalc ORs them (when not 0 or 1) into the weapon's statusFlags
         uint8_t weaponLevel; // + 0x06: with item 0x5A, the broken weapon's level (a byte from its WEAPON_HAVE's + 2: SetStatusBreak; CWeaponLevelUp::DrawMes shows it)
-        uint8_t gap007[0x19];
+        uint8_t gap007[0x1];
+        uint16_t values[4]; // + 0x08: the attachment's attack, endurance, speed and magic (int16s; PlusAttachmentVolume adds another's, scaled)
+        uint8_t elements[5]; // + 0x10: its five element values (signed bytes; PlusAttachmentVolume adds them)
+        uint8_t vsValues[10]; // + 0x15: its ten values against the monster kinds (signed bytes; PlusAttachmentVolume adds them)
+        uint8_t gap01F[0x1];
     };
     static_assert(sizeof(AttachList) == 0x20);
     static_assert(offsetof(AttachList, statusFlags) == 0x4);
     static_assert(offsetof(AttachList, weaponLevel) == 0x6);
     static_assert(offsetof(AttachList, itemId) == 0x0);
     static_assert(offsetof(AttachList, weaponId) == 0x2);
+    static_assert(offsetof(AttachList, values) == 0x8);
+    static_assert(offsetof(AttachList, elements) == 0x10);
+    static_assert(offsetof(AttachList, vsValues) == 0x15);
     // </view AttachList>
 
     // <view WeaponData>
@@ -8053,7 +8060,8 @@ namespace dc::decomp
         uint16_t speed; // + 0x06: its speed (int16)
         uint16_t magic; // + 0x08: its magic (int16)
         uint8_t owner; // + 0x0A: its character (a signed byte: BtGetWeaponNamePath3 takes the character's first weapon number, 0x26B190 + 4 x it, off the weapon's for its model path)
-        uint8_t gap00B[0x7];
+        uint8_t slots[6]; // + 0x0B: a signed byte per attachment slot: positive when the weapon has it (WeaponAllValueSet and the build-up's sums count that slot's attachment only then)
+        uint8_t gap011[0x1];
         uint16_t elementValues[5]; // + 0x12: its five element values (int16; the new weapon's bytes, its element the largest's)
         uint16_t vsValues[10]; // + 0x1C: its ten values against the monster kinds (int16; the new weapon's bytes)
         uint16_t expBase; // + 0x30: the ABS its first level up needs (GetWeaponMaxExp)
@@ -8067,6 +8075,7 @@ namespace dc::decomp
         uint8_t gap048[0x4];
     };
     static_assert(sizeof(WeaponData) == 0x4C);
+    static_assert(offsetof(WeaponData, slots) == 0xB);
     static_assert(offsetof(WeaponData, maxWhp) == 0x0);
     static_assert(offsetof(WeaponData, attack) == 0x2);
     static_assert(offsetof(WeaponData, endurance) == 0x4);
@@ -12949,6 +12958,43 @@ namespace dc::decomp
     static_assert(offsetof(MotionTable, motions) == 0x0);
     // </view MotionTable>
 
+    // <view EventItemSelect>
+    // The event item list's state (0x1DA8B20 in .bss; src/eventitem.cpp: InitEventItemSelect sets it up,
+    // EventItemSelect and EventItemSelectDraw run it): the kind of list, the usable items counted, the cursor, the
+    // items the event wants, the list's top row and the message's fade.
+    struct EventItemSelect
+    {
+        uint16_t kind; // + 0x00: InitEventItemSelect's kind argument (non-zero: a wrong item shows the message and waits)
+        uint8_t gap002[0x2];
+        uint16_t usable; // + 0x04: the pack's items below 132 (the usable ones) counted
+        uint16_t language; // + 0x06: GetMenuLangFlag's answer (picks the list's y offset from a gp table)
+        uint32_t cursor; // + 0x08: the cursor's place in the list (5 a row)
+        uint32_t wanted[13]; // + 0x0C: the items the event wants (copied from InitEventItemSelect's int *, a negative one ending them)
+        uint32_t choice; // + 0x40: the item chosen (-1 from InitEventItemSelect)
+        uint8_t topRow; // + 0x44: the list's top row (kept so the cursor stays in its two rows)
+        uint8_t wantedCount; // + 0x45: the wanted items copied
+        uint8_t gap046[0x2];
+        uint32_t vanish; // + 0x48: InitEventItemSelect's vanish argument (non-zero: the item goes once used)
+        uint16_t fade; // + 0x4C: the message's state: 0 none, 1 a wrong item's message waiting for a press, 2 fading in, 3 fading out
+        uint8_t gap04E[0x2];
+        uint32_t fadeFrames; // + 0x50: the frames in that state (the alpha is 8 a frame, up to 128)
+    };
+    static_assert(sizeof(EventItemSelect) == 0x54);
+    static_assert(offsetof(EventItemSelect, kind) == 0x0);
+    static_assert(offsetof(EventItemSelect, usable) == 0x4);
+    static_assert(offsetof(EventItemSelect, language) == 0x6);
+    static_assert(offsetof(EventItemSelect, cursor) == 0x8);
+    static_assert(offsetof(EventItemSelect, wanted) == 0xC);
+    static_assert(offsetof(EventItemSelect, choice) == 0x40);
+    static_assert(offsetof(EventItemSelect, topRow) == 0x44);
+    static_assert(offsetof(EventItemSelect, wantedCount) == 0x45);
+    static_assert(offsetof(EventItemSelect, vanish) == 0x48);
+    static_assert(offsetof(EventItemSelect, fade) == 0x4C);
+    static_assert(offsetof(EventItemSelect, fadeFrames) == 0x50);
+    constexpr uint32_t kEventItemSelect = 0x1DA8B20;
+    inline EventItemSelect &eventItemSelect(uint8_t *ram) { return *Ptr<EventItemSelect>{ram, kEventItemSelect}; }
+    // </view EventItemSelect>
+
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).
@@ -14024,7 +14070,13 @@ namespace dc::decomp
         uint32_t penY; // + 0xC4: the numbers' pen y (the tag's y + 0x30)
         uint32_t digitStepX; // + 0xC8: a digit's step in x (from the table)
         uint32_t digitStepY; // + 0xCC: a digit's step in y (from the table)
-        uint8_t gap0D0[0xEC];
+        uint8_t gap0D0[0x10];
+        uint32_t values[4]; // + 0xE0: the weapon's attack, endurance, speed and magic (the 16 bytes copied from 0x2930A0 first)
+        uint32_t gains[4]; // + 0xF0: the values' gains shown beside them (copied from 0x2930B0)
+        uint32_t others[4]; // + 0x100: the compared values (copied from 0x2930C0; the other record's four halves from + 2 when one is given)
+        uint32_t maxima[4]; // + 0x110: the values' maxima (from 0x2930D0: the weapon data's attackMax first and magicMax last; scaled by the tag's rate)
+        uint8_t gap120[0x90];
+        uint32_t barBase[3]; // + 0x1B0: the gauges' full lengths (from 0x2930F0; 100 first)
         uint16_t whpNow; // + 0x1BC: the WHP's value (half; the gauge's)
         uint16_t whpMax; // + 0x1BE: the WHP's maximum (WeaponHave.maxWhp; half)
     };
@@ -14034,6 +14086,11 @@ namespace dc::decomp
     static_assert(offsetof(DrawWeaponStatusTagFrame, penY) == 0xC4);
     static_assert(offsetof(DrawWeaponStatusTagFrame, digitStepX) == 0xC8);
     static_assert(offsetof(DrawWeaponStatusTagFrame, digitStepY) == 0xCC);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, values) == 0xE0);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, gains) == 0xF0);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, others) == 0x100);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, maxima) == 0x110);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, barBase) == 0x1B0);
     static_assert(offsetof(DrawWeaponStatusTagFrame, whpNow) == 0x1BC);
     static_assert(offsetof(DrawWeaponStatusTagFrame, whpMax) == 0x1BE);
     // </view DrawWeaponStatusTagFrame>
@@ -14977,6 +15034,114 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuSelectFrame, buildMes) == 0xD8);
     static_assert(offsetof(WeaponMenuSelectFrame, shownWeapons) == 0xE8);
     // </view WeaponMenuSelectFrame>
+
+    // <view BuildCharaSpecialPartsFrame>
+    // CDungeonMap::BuildCharaSpecialParts()'s stack frame: the floor's cells that fit a special part (CDungeonMap::CreatPartsList's int *: 64 x, y pairs), one picked at random for each part.
+    struct BuildCharaSpecialPartsFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t cells[128]; // + 0x50: the cells CreatPartsList found: an x and a y an entry (64 at most)
+    };
+    static_assert(sizeof(BuildCharaSpecialPartsFrame) == 0x250);
+    static_assert(offsetof(BuildCharaSpecialPartsFrame, cells) == 0x50);
+    // </view BuildCharaSpecialPartsFrame>
+
+    // <view CreatPartsListFrame>
+    // CDungeonMap::CreatPartsList(int *, int, int, int)'s stack frame: the four neighbours' offsets (x, y pairs, from 0x27A070) a cell's sides are checked by.
+    struct CreatPartsListFrame
+    {
+        uint32_t sides[8]; // + 0x00: the four neighbours' offsets: an x and a y each
+    };
+    static_assert(sizeof(CreatPartsListFrame) == 0x20);
+    static_assert(offsetof(CreatPartsListFrame, sides) == 0x0);
+    // </view CreatPartsListFrame>
+
+    // <view WeaponAllValueSetFrame>
+    // WeaponAllValueSet(WEAPON_HAVE *, WEAPON_HAVE *, int)'s stack frame: the weapon's attachments summed (an ATTACH_LIST cleared, then PlusAttachmentVolume for each, scaled by the weapon's rate), and the new values worked out from the weapon data's.
+    struct WeaponAllValueSetFrame
+    {
+        uint8_t gap000[0xA0];
+        AttachList sum; // + 0xA0: the attachments summed (cleared first; PlusAttachmentVolume's first ATTACH_LIST *)
+        uint32_t maxima[4]; // + 0xC0: the values' maxima (from 0x294170: the weapon data's attackMax first and magicMax last; scaled by the weapon's rate)
+    };
+    static_assert(sizeof(WeaponAllValueSetFrame) == 0xD0);
+    static_assert(offsetof(WeaponAllValueSetFrame, sum) == 0xA0);
+    static_assert(offsetof(WeaponAllValueSetFrame, maxima) == 0xC0);
+    // </view WeaponAllValueSetFrame>
+
+    // <view GetRandomPlanePosFrame>
+    // CEditGround::GetRandomPlanePos(float *, float (*)[4], int, float *)'s stack frame: the area's size in cells, the free flat cells found (x, y and height packed in a word each: x the low byte, y the next, height the third), the part's place with its height (for DistVector), and the cells' places from CEditArea::GetPos.
+    struct GetRandomPlanePosFrame
+    {
+        uint8_t gap000[0xA8];
+        uint32_t areaWidth; // + 0xA8: the area's width in cells (CEditArea::GetWidth)
+        uint32_t areaHeight; // + 0xAC: the area's height in cells (CEditArea::GetHeight)
+        uint32_t pointOffset; // + 0xB0: the given point's offset in the point list (its index times 16)
+        uint8_t gap0B4[0x3C];
+        uint32_t cells[2048]; // + 0xF0: the free flat cells found: x | y << 8 | height << 16 each (one is picked at random)
+        FVector3 partPos; // + 0x20F0: the part's place: its cell's x and z, its height (CEditArea::GetAlt)
+        uint8_t gap20FC[0x4];
+        FVector3 cellPos; // + 0x2100: the part's cell's place (CEditArea::GetPos's float *)
+        uint8_t gap210C[0x4];
+        FVector3 pickedPos; // + 0x2110: the picked cell's place (CEditArea::GetPos's float *)
+        uint8_t gap211C[0x4];
+    };
+    static_assert(sizeof(GetRandomPlanePosFrame) == 0x2120);
+    static_assert(offsetof(GetRandomPlanePosFrame, areaWidth) == 0xA8);
+    static_assert(offsetof(GetRandomPlanePosFrame, areaHeight) == 0xAC);
+    static_assert(offsetof(GetRandomPlanePosFrame, pointOffset) == 0xB0);
+    static_assert(offsetof(GetRandomPlanePosFrame, cells) == 0xF0);
+    static_assert(offsetof(GetRandomPlanePosFrame, partPos) == 0x20F0);
+    static_assert(offsetof(GetRandomPlanePosFrame, cellPos) == 0x2100);
+    static_assert(offsetof(GetRandomPlanePosFrame, pickedPos) == 0x2110);
+    // </view GetRandomPlanePosFrame>
+
+    // <view ChargeSelectKeyFrame>
+    // ChargeSelectKey()'s stack frame (the charge shop's selection keys): the bag's items kept on entry (20 bytes of the shop's held items, compared after to see a change), the bag good's attachment and weapon records (CStockItem::GetAttachInfo, GetWeaponInfo), its board kind (GetBoardSpace), the mode's count (GetNowModeMaxNum) and its item and count (CStockItem::GetItemInfo's short *).
+    struct ChargeSelectKeyFrame
+    {
+        uint8_t gap000[0x40];
+        uint8_t keptItems[20]; // + 0x40: the shop's held items on entry (20 bytes, memcmp'd after)
+        uint8_t gap054[0xC];
+        AttachList attach; // + 0x60: the good's attachment record (CStockItem::GetAttachInfo's ATTACH_LIST *)
+        WeaponHave weapon; // + 0x80: the good's weapon record (CStockItem::GetWeaponInfo's WEAPON_HAVE *)
+        uint8_t gap178[0xC];
+        uint32_t boardKind; // + 0x184: the good's board kind (GetBoardSpace's int *)
+        uint32_t modeMaxNum; // + 0x188: the bag tab's count (GetNowModeMaxNum's int *)
+        uint16_t goodItem; // + 0x18C: the good's item (CStockItem::GetItemInfo's first short *; or the record's number)
+        uint16_t goodCount; // + 0x18E: its count (GetItemInfo's second short *)
+    };
+    static_assert(sizeof(ChargeSelectKeyFrame) == 0x190);
+    static_assert(offsetof(ChargeSelectKeyFrame, keptItems) == 0x40);
+    static_assert(offsetof(ChargeSelectKeyFrame, attach) == 0x60);
+    static_assert(offsetof(ChargeSelectKeyFrame, weapon) == 0x80);
+    static_assert(offsetof(ChargeSelectKeyFrame, boardKind) == 0x184);
+    static_assert(offsetof(ChargeSelectKeyFrame, modeMaxNum) == 0x188);
+    static_assert(offsetof(ChargeSelectKeyFrame, goodItem) == 0x18C);
+    static_assert(offsetof(ChargeSelectKeyFrame, goodCount) == 0x18E);
+    // </view ChargeSelectKeyFrame>
+
+    // <view EdInitEventPointFrame>
+    // EdInitEventPoint(CMapParts *, short *, EPARTS_FUNC_DATA *, int, ED_EVENT_POINT *, int)'s stack frame: whether the marker's offset was placed yet, the new points counted (the answer), the point's offset in the list, and the marker's offset turned by the point's turn (a vector from 0x269930 and the turn's matrix).
+    struct EdInitEventPointFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t offsetPlaced; // + 0xA0: 1 once the marker's offset is turned and added (0 for each point)
+        uint8_t gap0A4[0xC];
+        uint32_t added; // + 0xB0: the new event points made (the answer)
+        uint8_t gap0B4[0xC];
+        uint32_t pointOffset; // + 0xC0: the point's offset in the ED_EVENT_POINT list (its number times 0x90)
+        uint8_t gap0C4[0x1C];
+        FVector offset; // + 0xE0: the marker's offset (from 0x269930), turned by the point's turn
+        FMatrix turn; // + 0xF0: the point's turn about y (sceVu0UnitMatrix, sceVu0RotMatrixY)
+    };
+    static_assert(sizeof(EdInitEventPointFrame) == 0x130);
+    static_assert(offsetof(EdInitEventPointFrame, offsetPlaced) == 0xA0);
+    static_assert(offsetof(EdInitEventPointFrame, added) == 0xB0);
+    static_assert(offsetof(EdInitEventPointFrame, pointOffset) == 0xC0);
+    static_assert(offsetof(EdInitEventPointFrame, offset) == 0xE0);
+    static_assert(offsetof(EdInitEventPointFrame, turn) == 0xF0);
+    // </view EdInitEventPointFrame>
 
     // </views>
 }

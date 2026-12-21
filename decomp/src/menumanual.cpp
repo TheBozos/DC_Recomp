@@ -821,7 +821,7 @@ namespace dc::game
             store128(call, r[3].uw[0], 2);
             r[17] = r[0];
             r[2].ud[0] = sx(wB(call, kPart));
-            r[18].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x50));
+            r[18].ud[0] = sx(DC_ELEMENT(MenuManualKeyFrame, partLimits, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x50));
             r[2].ud[0] = kB;
             r[19].ud[0] = sx(lo(kB, kPage));
         }
@@ -1291,7 +1291,7 @@ namespace dc::game
                 }
                 r[4].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]));
                 r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = DC_ELEMENT(DrawPrevNextCursorFrame, cursorXs, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
                 r[2].ud[0] = 0x106;
                 DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[2].uw[0];
                 DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];

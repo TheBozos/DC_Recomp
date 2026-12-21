@@ -3506,6 +3506,18 @@ namespace dc::decomp
     inline OpDefEntry &opArgValBuff(uint8_t *ram, uint32_t i) { return *Ptr<OpDefEntry>{ram, kOpArgValBuff + i * 0x100}; }
     // </view OpDefEntry>
 
+    // <view OpArgText>
+    // An opening definition line's argument (64 bytes, the title overlay's, from 0x1E10440 up to argValBuff): checkArg
+    // copies its characters there and ends it with 0; OPMdsLoad takes the lines whose first character is set.
+    struct OpArgText
+    {
+        uint8_t text[64]; // + 0x00: the argument's characters (0 ends them)
+    };
+    static_assert(sizeof(OpArgText) == 0x40);
+    static_assert(offsetof(OpArgText, text) == 0x0);
+    constexpr uint32_t kOpArgText = 0x1E10440; // 128 of them, in the title overlay
+    // </view OpArgText>
+
     // <view ScanRoomInfoWork>
     // CDungeonMap::GetRoomLinkInfo's scan grid (scanRoomInfoWork, 16 x 16 words, row-major; src/dunmap.cpp).
     struct ScanRoomInfoWork
@@ -17342,6 +17354,97 @@ namespace dc::decomp
     static_assert(sizeof(InitCDFileFrame) == 0x4B040);
     static_assert(offsetof(InitCDFileFrame, dataFileLsn) == 0x4B030);
     // </view InitCDFileFrame>
+
+    // <view OpBgmPlayFrame>
+    // OpBgmPlay's stack frame (some of it): the opening's music cues, copied from 0x1DD5C10.
+    struct OpBgmPlayFrame
+    {
+        uint8_t gap000[0x10];
+        uint32_t cues[8]; // + 0x10: the cue per opening part (opBgmIndex picks one; kept as opBgmCue)
+    };
+    static_assert(sizeof(OpBgmPlayFrame) == 0x30);
+    static_assert(offsetof(OpBgmPlayFrame, cues) == 0x10);
+    // </view OpBgmPlayFrame>
+
+    // <view WhatIsKindofItemFrame>
+    // WhatIsKindofItem's stack frame (some of it): the board kind per item kind, copied from the item kind table.
+    struct WhatIsKindofItemFrame
+    {
+        uint8_t gap000[0x10];
+        uint32_t kinds[3]; // + 0x10: the board kind for each ItemInfo kind (0x295638's three words)
+        uint8_t gap01C[0x4];
+    };
+    static_assert(sizeof(WhatIsKindofItemFrame) == 0x20);
+    static_assert(offsetof(WhatIsKindofItemFrame, kinds) == 0x10);
+    // </view WhatIsKindofItemFrame>
+
+    // <view GetNowModeSpaceFrame>
+    // CStockItem::GetNowModeSpace's stack frame (some of it): each mode's places, copied from the stock's mode table.
+    struct GetNowModeSpaceFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t spaces[3]; // + 0x50: the places for each mode (0x296038's three words); the search stops at the mode's count
+        uint8_t gap05C[0x4];
+    };
+    static_assert(sizeof(GetNowModeSpaceFrame) == 0x60);
+    static_assert(offsetof(GetNowModeSpaceFrame, spaces) == 0x50);
+    // </view GetNowModeSpaceFrame>
+
+    // <view ItemMenuModeKeyFrame>
+    // ItemMenuModeKey's stack frame (some of it): a board cursor per item menu mode, copied from 0x293560.
+    struct ItemMenuModeKeyFrame
+    {
+        uint8_t gap000[0x10];
+        uint32_t boardCursors[4]; // + 0x10: the board cursor for each mode (the menu's mode picks one when the weapon flag is set)
+    };
+    static_assert(sizeof(ItemMenuModeKeyFrame) == 0x20);
+    static_assert(offsetof(ItemMenuModeKeyFrame, boardCursors) == 0x10);
+    // </view ItemMenuModeKeyFrame>
+
+    // <view MenuMoveKeyFrame>
+    // MenuMoveKey's stack frame (some of it): a map number per map move entry, copied from 0x293710 (64 bytes).
+    struct MenuMoveKeyFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t mapNumbers[16]; // + 0x80: the entry's map number (menuMove.map picks one; 10 is added)
+    };
+    static_assert(sizeof(MenuMoveKeyFrame) == 0xC0);
+    static_assert(offsetof(MenuMoveKeyFrame, mapNumbers) == 0x80);
+    // </view MenuMoveKeyFrame>
+
+    // <view MenuManualKeyFrame>
+    // MenuManualKey's stack frame (some of it): a limit per manual part, copied from 0x295800 (32 bytes).
+    struct MenuManualKeyFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t partLimits[8]; // + 0x50: the part's limit (kPart picks one; the keys compare with it)
+    };
+    static_assert(sizeof(MenuManualKeyFrame) == 0x70);
+    static_assert(offsetof(MenuManualKeyFrame, partLimits) == 0x50);
+    // </view MenuManualKeyFrame>
+
+    // <view DrawPrevNextCursorFrame>
+    // DrawPrevNextCursor's stack frame (some of it): the two cursors' x, from gp - 0x7630.
+    struct DrawPrevNextCursorFrame
+    {
+        uint8_t gap000[0x98];
+        uint32_t cursorXs[2]; // + 0x98: the previous and next cursors' x (int)
+    };
+    static_assert(sizeof(DrawPrevNextCursorFrame) == 0xA0);
+    static_assert(offsetof(DrawPrevNextCursorFrame, cursorXs) == 0x98);
+    // </view DrawPrevNextCursorFrame>
+
+    // <view IconAutoMoveFrame>
+    // CMenuIconAutoGet::IconAutoMove's stack frame (some of it): the three slots' x, copied from IconAutoGetSlotX.
+    struct IconAutoMoveFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t slotXs[3]; // + 0x60: the slot's x (int; an icon moves toward its slot's)
+        uint8_t gap06C[0x4];
+    };
+    static_assert(sizeof(IconAutoMoveFrame) == 0x70);
+    static_assert(offsetof(IconAutoMoveFrame, slotXs) == 0x60);
+    // </view IconAutoMoveFrame>
 
     // </views>
 }

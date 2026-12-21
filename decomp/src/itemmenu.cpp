@@ -7808,7 +7808,7 @@ namespace dc::game
                         if (r[3].ud[0] != 0)
                         {
                             r[1].ud[0] = 0x1da0000;
-                            itemMenuMode(call.ram).boardCursor = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x10);
+                            itemMenuMode(call.ram).boardCursor = DC_ELEMENT(ItemMenuModeKeyFrame, boardCursors, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x10);
                             r[1].ud[0] = 0x1da0000;
                             r[4].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
                             r[1].ud[0] = 0x1da0000;

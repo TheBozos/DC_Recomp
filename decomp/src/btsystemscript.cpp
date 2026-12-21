@@ -2091,7 +2091,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         if (r[6].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-            word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
+            DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4) = r[5].uw[0];
         }
         return;
     }
@@ -2149,7 +2149,7 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         if (r[5].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-            word(call, r[3].uw[0] + 0x4) = f[12];
+            DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4) = f[12];
         }
         return;
     }

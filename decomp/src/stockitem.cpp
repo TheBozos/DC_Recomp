@@ -139,7 +139,7 @@ namespace dc::game
         r[2].ud[0] = dword(call, r[4].uw[0]);
         f[0] = stockModeSpaces(call.ram).mode2Places;
         dword(call, r[3].uw[0]) = r[2].ud[0];
-        word(call, r[3].uw[0] + 0x8) = f[0];
+        DC_MEMBER(GetNowModeSpaceFrame, spaces[2], call.ram, r[3].uw[0] + 0x8) = f[0];
         r[17] = {};
         goto L240008;
     L23ffdc:
@@ -157,7 +157,7 @@ namespace dc::game
         {
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L240008:
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(word(call, ((r[18].uw[0] << 2) + call.sp()) + 0x50))) ? 1 : 0;
+            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_ELEMENT(GetNowModeSpaceFrame, spaces, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x50))) ? 1 : 0;
             if (r[2].ud[0] != 0)
             {
                 if (call.checkpoint(32, 0x23ffdc))

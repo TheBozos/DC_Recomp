@@ -864,9 +864,9 @@ namespace dc::game
             r[3].ud[0] = dword(call, r[5].uw[0]);
             f[0] = itemKindTable(call.ram).kind2;
             dword(call, r[4].uw[0]) = r[3].ud[0];
-            word(call, r[4].uw[0] + 0x8) = f[0];
+            DC_MEMBER(WhatIsKindofItemFrame, kinds[2], call.ram, r[4].uw[0] + 0x8) = f[0];
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
-            r[2].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x10));
+            r[2].ud[0] = sx(DC_ELEMENT(WhatIsKindofItemFrame, kinds, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x10));
         }
     out:
         call.close(0x20, saves);

@@ -262,7 +262,7 @@ namespace dc::game
         }
     played:
         r[4].ud[0] = sx(w.opBgmIndex);
-        w.opBgmCue = word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x10);
+        w.opBgmCue = DC_ELEMENT(OpBgmPlayFrame, cues, call.ram, ((r[4].uw[0] << 2) + call.sp()) + 0x10);
         r[3].ud[0] = sx(r[4].uw[0] + 1);
         w.opBgmIndex = r[3].uw[0];
         call.close(0x30, saves);
@@ -10010,7 +10010,7 @@ namespace dc::game
                     r[3].ud[0] = sx((r[16].uw[0] + r[17].uw[0]) << 6);
                     r[2].ud[0] = 0x1e10000;
                     r[22].ud[0] = sx(0x1e10440u + r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[22].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(OpArgText, text, call.ram, r[22].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
                         r[19].ud[0] = sx(((r[17].uw[0] << 7) + call.sp()) + 0x170);
@@ -10349,7 +10349,7 @@ namespace dc::game
                     r[3].ud[0] = sx((r[16].uw[0] + r[17].uw[0]) << 6);
                     r[2].ud[0] = 0x1e10000;
                     r[22].ud[0] = sx(0x1e10440u + r[3].uw[0]);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[22].uw[0])));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(OpArgText, text, call.ram, r[22].uw[0])));
                     if (r[2].ud[0] != 0)
                     {
                         r[19].ud[0] = sx(((r[17].uw[0] << 7) + call.sp()) + 0x170);
@@ -19502,7 +19502,7 @@ namespace dc::game
                             r[3].ud[0] = 0x1e10000;
                             r[3].ud[0] = sx(0x1e10440u + r[4].uw[0]);
                             r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                            byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+                            DC_ELEMENT(OpArgText, text, call.ram, r[3].uw[0]) = static_cast<uint8_t>(0);
                             r[19].ud[0] = sx(r[19].uw[0] + 0x1);
                         }
                         else
@@ -19511,7 +19511,7 @@ namespace dc::game
                             r[4].ud[0] = 0x1e10000;
                             r[4].ud[0] = sx(0x1e10440u + r[5].uw[0]);
                             r[4].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                            byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+                            DC_ELEMENT(OpArgText, text, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
                             r[19].ud[0] = sx(r[19].uw[0] + 0x1);
                             r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                         L1db4a6c:

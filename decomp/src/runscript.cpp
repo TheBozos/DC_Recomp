@@ -299,7 +299,7 @@ namespace dc::game
         if (r[6].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-            word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
+            DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4) = r[5].uw[0];
         }
         return;
     }

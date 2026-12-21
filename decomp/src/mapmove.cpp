@@ -1309,7 +1309,7 @@ namespace dc::game
         }
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(world().menuMove.map);
-        r[17].ud[0] = sx(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80) + 0xa);
+        r[17].ud[0] = sx(DC_ELEMENT(MenuMoveKeyFrame, mapNumbers, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80) + 0xa);
         r[2].ud[0] = 0x138;
         if (r[18].ud[0] == r[2].ud[0])
         {

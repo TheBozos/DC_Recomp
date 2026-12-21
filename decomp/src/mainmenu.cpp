@@ -2528,11 +2528,11 @@ namespace dc::game
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(kRing + 1);
             r[3].ud[0] = sx(r[2].uw[0] + (((r[4].uw[0] << 1) + r[4].uw[0]) << 2));
-            r[2].ud[0] = sb(byte(call, r[3].uw[0]));
-            byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0] + 1);
-            r[2].ud[0] = sb(byte(call, r[3].uw[0]));
+            r[2].ud[0] = sb(DC_MEMBER(SysCharaSlot, slot, call.ram, r[3].uw[0]));
+            DC_MEMBER(SysCharaSlot, slot, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0] + 1);
+            r[2].ud[0] = sb(DC_MEMBER(SysCharaSlot, slot, call.ram, r[3].uw[0]));
             if (r[5].ud[0] == r[2].ud[0])
-                byte(call, r[3].uw[0]) = 0;
+                DC_MEMBER(SysCharaSlot, slot, call.ram, r[3].uw[0]) = 0;
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         forwardTest:
             r[5].ud[0] = sb(mv(w.menuCharaRing.count));
@@ -2549,14 +2549,14 @@ namespace dc::game
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(kRing + 1);
             r[5].ud[0] = sx(r[2].uw[0] + (((r[4].uw[0] << 1) + r[4].uw[0]) << 2));
-            r[2].ud[0] = sb(byte(call, r[5].uw[0]));
-            byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[2].uw[0] - 1);
-            r[3].ud[0] = sb(byte(call, r[5].uw[0]));
+            r[2].ud[0] = sb(DC_MEMBER(SysCharaSlot, slot, call.ram, r[5].uw[0]));
+            DC_MEMBER(SysCharaSlot, slot, call.ram, r[5].uw[0]) = static_cast<uint8_t>(r[2].uw[0] - 1);
+            r[3].ud[0] = sb(DC_MEMBER(SysCharaSlot, slot, call.ram, r[5].uw[0]));
             r[2].ud[0] = sx(0xffffffff);
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = sx(r[6].uw[0] - 1);
-                byte(call, r[5].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(SysCharaSlot, slot, call.ram, r[5].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             }
             r[4].ud[0] = sx(r[4].uw[0] + 1);
         backwardTest:
@@ -2575,12 +2575,12 @@ namespace dc::game
         r[3].ud[0] = sx(((r[16].uw[0] << 1) + r[16].uw[0]) << 2);
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = sx(kRing + 1);
-        r[2].ud[0] = sb(byte(call, r[2].uw[0] + r[3].uw[0]));
+        r[2].ud[0] = sb(DC_MEMBER(SysCharaSlot, slot, call.ram, r[2].uw[0] + r[3].uw[0]));
         if (r[2].ud[0] == 0)
         {
             r[2].ud[0] = 0x290000;
             r[2].ud[0] = sx(kRing);
-            r[3].ud[0] = sb(byte(call, r[2].uw[0] + r[3].uw[0]));
+            r[3].ud[0] = sb(DC_MEMBER(SysCharaSlot, chara, call.ram, r[2].uw[0] + r[3].uw[0]));
             r[5].ud[0] = sx(r[3].uw[0] + 0x1e);
             r[2].ud[0] = sb(DC_MEMBER(CDngStatusData, partySize, call.ram, world().menuUserStatus + 5));
             r[2].ud[0] = sx(r[2].uw[0] - 1);
@@ -2734,13 +2734,13 @@ namespace dc::game
                 r[7].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 2);
                 r[6].ud[0] = 0x290000;
                 r[6].ud[0] = sx(kRing + 1);
-                r[6].ud[0] = sb(byte(call, r[6].uw[0] + r[7].uw[0]));
+                r[6].ud[0] = sb(DC_MEMBER(SysCharaSlot, slot, call.ram, r[6].uw[0] + r[7].uw[0]));
                 if (r[6].ud[0] == 0)
                 {
                     r[6].ud[0] = 0x290000;
                     r[6].ud[0] = sx(kRing);
-                    r[8].ud[0] = sb(byte(call, r[6].uw[0] + r[7].uw[0]));
-                    r[6].ud[0] = sb(byte(call, r[3].uw[0] + 5));
+                    r[8].ud[0] = sb(DC_MEMBER(SysCharaSlot, chara, call.ram, r[6].uw[0] + r[7].uw[0]));
+                    r[6].ud[0] = sb(DC_MEMBER(CDngStatusData, partySize, call.ram, r[3].uw[0] + 5));
                     r[6].ud[0] = sx(r[6].uw[0] - 1);
                     r[1].ud[0] = sd(r[6].ud[0]) < sd(r[8].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
@@ -2751,8 +2751,8 @@ namespace dc::game
                     else
                     {
                         r[6].ud[0] = sx((r[8].uw[0] << 1) + r[3].uw[0]);
-                        r[7].ud[0] = shw(*Ptr<uint16_t>{call.ram, r[6].uw[0] + 0x12});
-                        r[6].ud[0] = sx(word(call, ((r[8].uw[0] << 2) + r[3].uw[0]) + 0x42c8));
+                        r[7].ud[0] = shw(DC_ELEMENT(CDngStatusData, hp, call.ram, r[6].uw[0] + 0x12));
+                        r[6].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[8].uw[0] << 2) + r[3].uw[0]) + 0x42c8));
                         if (sd(r[7].ud[0]) > 0)
                         {
                             r[6].ud[0] = r[6].ud[0] & 2;

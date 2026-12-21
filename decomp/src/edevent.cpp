@@ -1137,22 +1137,22 @@ namespace dc::game
             if (vectorPrint(0x29b1c8, 0x110, 0x197e44))
                 return;
         L197e44:
-            f[12] = word(call, r[18].uw[0] + 0xce0);
+            f[12] = DC_FIELD(CCharacter, ambientAddR, call.ram, r[18].uw[0]);
             if (toDouble(0x197e50))
                 return;
         L197e50:
             r[20] = r[2];
-            f[12] = word(call, r[18].uw[0] + 0xce4);
+            f[12] = DC_FIELD(CCharacter, ambientAddG, call.ram, r[18].uw[0]);
             if (toDouble(0x197e60))
                 return;
         L197e60:
             r[19] = r[2];
-            f[12] = word(call, r[18].uw[0] + 0xce8);
+            f[12] = DC_FIELD(CCharacter, ambientAddB, call.ram, r[18].uw[0]);
             if (toDouble(0x197e70))
                 return;
         L197e70:
             r[17] = r[2];
-            f[12] = word(call, r[18].uw[0] + 0xcec);
+            f[12] = DC_FIELD(CCharacter, ambientAlpha, call.ram, r[18].uw[0]);
             if (toDouble(0x197e80))
                 return;
         L197e80:
@@ -1518,7 +1518,7 @@ namespace dc::game
                 L1984ac:
                     r[3].ud[0] = sx(w.edUseItemRecord);
                     if (r[3].ud[0] != 0)
-                        word(call, r[3].uw[0] + 4) = r[2].uw[0];
+                        DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 4) = r[2].uw[0];
                     w.edUseItemRecord = 0;
                 }
                 else
@@ -1528,7 +1528,7 @@ namespace dc::game
                     {
                         r[2].ud[0] = sx(world().mapEscape);
                         r[2].ud[0] = sx(r[2].uw[0] + 1);
-                        word(call, r[3].uw[0] + 4) = r[2].uw[0];
+                        DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 4) = r[2].uw[0];
                     }
                     w.edWorldMapResult = 0;
                 }
@@ -3190,7 +3190,7 @@ namespace dc::game
         if (r[6].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-            word(call, r[3].uw[0] + 0x4) = r[5].uw[0];
+            DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4) = r[5].uw[0];
         }
         return;
     }
@@ -3642,7 +3642,7 @@ namespace dc::game
         if (r[5].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-            word(call, r[3].uw[0] + 0x4) = f[12];
+            DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4) = f[12];
         }
         return;
     }

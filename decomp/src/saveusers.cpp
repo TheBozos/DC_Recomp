@@ -2558,7 +2558,7 @@ namespace dc::game
         r[2].ud[0] = dword(call, r[4].uw[0]);
         f[0] = iconAutoGetSlotX(call.ram).slot2X;
         dword(call, r[3].uw[0]) = r[2].ud[0];
-        word(call, r[3].uw[0] + 0x8) = f[0];
+        DC_MEMBER(IconAutoMoveFrame, slotXs[2], call.ram, r[3].uw[0] + 0x8) = f[0];
         r[18] = {};
         goto L238328;
         for (;;)
@@ -2572,7 +2572,7 @@ namespace dc::game
                 r[16].ud[0] = 1;
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MenuIconMove, target, call.ram, r[4].uw[0] + 0xa)));
                 f[1] = DC_MEMBER(MenuIconMove, x, call.ram, r[4].uw[0]);
-                f[0] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x60)), f[1]);
+                f[0] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(DC_ELEMENT(IconAutoMoveFrame, slotXs, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x60)), f[1]);
                 f[2] = 0x40800000;
                 DC_MEMBER(MenuIconMove, x, call.ram, r[4].uw[0]) = bozo::fadd(call.ctx, f[1], bozo::fdiv(call.ctx, f[0], f[2]));
                 f[1] = DC_MEMBER(MenuIconMove, y, call.ram, r[4].uw[0] + 0x4);

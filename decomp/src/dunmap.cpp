@@ -2257,7 +2257,7 @@ namespace dc::game
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
                         r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        DC_MEMBER(DngAtlaBall, atlaNo, call.ram, r[1].uw[0] - 0x4370) = word(call, ((r[20].uw[0] << 2) + call.sp()) + 0xc0);
+                        DC_MEMBER(DngAtlaBall, atlaNo, call.ram, r[1].uw[0] - 0x4370) = DC_ELEMENT(BuildEventDataFrame, atlaNos, call.ram, ((r[20].uw[0] << 2) + call.sp()) + 0xc0);
                         r[3].ud[0] = 1;
                         r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
                         r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);

@@ -4028,11 +4028,11 @@ namespace dc::game
         r[16].ud[0] = sx(r[16].uw[0] << 2);
         r[2].ud[0] = sx(r[16].uw[0] + call.sp());
         r[4] = r[18];
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
+        r[5].ud[0] = sx(DC_ELEMENT(MakeWeaponNameFrame, namePrefixes, call.ram, r[2].uw[0] + 0x40));
         if (call.callGuest(8, 0x1052f0, 0x1b70a4)) // strcat
             return;
     L1b70a4:
-        r[2].ud[0] = sx(word(call, (r[16].uw[0] + call.sp()) + 0x60));
+        r[2].ud[0] = sx(DC_ELEMENT(MakeWeaponNameFrame, firstWeapons, call.ram, (r[16].uw[0] + call.sp()) + 0x60));
         r[6].ud[0] = sx(r[17].uw[0] - r[2].uw[0]);
         r[1].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
         if (r[1].ud[0] != 0)
@@ -4187,7 +4187,7 @@ namespace dc::game
         r[2].ud[0] = weaponPathPrefix(call.ram).chara45;
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[19].ud[0] = sx(word(call, ((r[6].uw[0] << 2) + call.sp()) + 0x50));
+        r[19].ud[0] = sx(DC_ELEMENT(BtGetWeaponNamePath2Frame, pathPrefixes, call.ram, ((r[6].uw[0] << 2) + call.sp()) + 0x50));
         r[2].ud[0] = 0x1d50000;
         r[4].ud[0] = 0x1d566c0;
         r[5] = r[19];

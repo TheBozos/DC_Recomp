@@ -2179,7 +2179,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-        if (load(word(call, r[2].uw[0] + 0x40), 0x1d237c)) // the box by the weapon kind
+        if (load(DC_ELEMENT(BtGetTreasureboxSmallInitFrame, boxPacks, call.ram, r[2].uw[0] + 0x40), 0x1d237c)) // the box by the weapon kind
             return;
     boxRead:
         if (alloc(0x1d23a0))
@@ -3075,7 +3075,7 @@ namespace dc::game
         r[2].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
+        r[4].ud[0] = sx(DC_ELEMENT(BtGetTreasureboxBigInitFrame, boxPacks, call.ram, r[2].uw[0] + 0x20));
         r[6].ud[0] = sx(call.sp() + 0xcc);
         if (call.callGuest(8, kLoadFileBG, 0x1d172c))
             return;

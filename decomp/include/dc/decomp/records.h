@@ -19590,5 +19590,183 @@ namespace dc::decomp
     static_assert(offsetof(DrawMapCheckFrame, screenPos) == 0x98);
     // </view DrawMapCheckFrame>
 
+    // <view EbSetMotionScriptFrame>
+    // The script's _EB_SET_MOTION(RS_STACKDATA *, int)'s stack frame (some of it): the motion list handed to EBSetMotion.
+    struct EbSetMotionScriptFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t motions[128]; // + 0x50: the motion numbers (int; the script's arguments after the character, then -1 to end the list)
+    };
+    static_assert(sizeof(EbSetMotionScriptFrame) == 0x250);
+    static_assert(offsetof(EbSetMotionScriptFrame, motions) == 0x50);
+    // </view EbSetMotionScriptFrame>
+
+    // <view MoveEditCursorFrame>
+    // MoveEditCursor()'s stack frame (some of it): the follow camera's distance and height for each cursor zoom.
+    struct MoveEditCursorFrame
+    {
+        uint8_t gap000[0xE0];
+        uint32_t zoomDistances[4]; // + 0xE0: the camera's distance per zoom (float bits, from 0x269498: 1000, 2000, 4000): CCameraFollow::SetDistance's
+        uint32_t zoomHeights[4]; // + 0xF0: the camera's height per zoom (float bits, from 0x2694A8: 1000, 1400, 2000): CCameraFollow::SetHeight's
+    };
+    static_assert(sizeof(MoveEditCursorFrame) == 0x100);
+    static_assert(offsetof(MoveEditCursorFrame, zoomDistances) == 0xE0);
+    static_assert(offsetof(MoveEditCursorFrame, zoomHeights) == 0xF0);
+    // </view MoveEditCursorFrame>
+
+    // <view EdPartsObjectOnOffFrame>
+    // EdPartsObjectOnOff(CMapParts *, EDITPARTS_INFO *, int)'s stack frame (some of it): the part's element object names and the values they are switched to.
+    struct EdPartsObjectOnOffFrame
+    {
+        uint8_t gap000[0x80];
+        uint8_t nameBuffers[0x400]; // + 0x80: 32 name buffers of 0x20 bytes each (cleared first): GetElementObjName fills them
+        uint32_t names[32]; // + 0x480: the name buffers' addresses (char *): GetElementObjName's list; a leading '*' or '-' picks how the object is switched
+        uint32_t onOffValues[2]; // + 0x500: the two values handed to frameObjectOnOff (from gp - 0x7870): a '-' name takes the one the int picks, a '*' name the second
+        uint8_t gap508[0x8];
+    };
+    static_assert(sizeof(EdPartsObjectOnOffFrame) == 0x510);
+    static_assert(offsetof(EdPartsObjectOnOffFrame, nameBuffers) == 0x80);
+    static_assert(offsetof(EdPartsObjectOnOffFrame, names) == 0x480);
+    static_assert(offsetof(EdPartsObjectOnOffFrame, onOffValues) == 0x500);
+    // </view EdPartsObjectOnOffFrame>
+
+    // <view BattleActionDrinkFrame>
+    // BattleActionDrink()'s stack frame (some of it): each character's drink motion frame.
+    struct BattleActionDrinkFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t drinkFrames[6]; // + 0x20: each character's motion frame (float bits, from 0x1DC28A0 and DrinkFrame) the drink motion must pass before the item takes effect
+        uint8_t gap038[0x8];
+    };
+    static_assert(sizeof(BattleActionDrinkFrame) == 0x40);
+    static_assert(offsetof(BattleActionDrinkFrame, drinkFrames) == 0x20);
+    // </view BattleActionDrinkFrame>
+
+    // <view BattleActionThlowFrame>
+    // BattleActionThlow()'s stack frame (some of it): each character's throw release frame.
+    struct BattleActionThlowFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t releaseFrames[6]; // + 0x60: each character's motion frame (float bits, from 0x1DC2860 and ThrowReleaseFrame) the throw motion must pass before the item leaves the hand
+        uint8_t gap078[0x8];
+    };
+    static_assert(sizeof(BattleActionThlowFrame) == 0x80);
+    static_assert(offsetof(BattleActionThlowFrame, releaseFrames) == 0x60);
+    // </view BattleActionThlowFrame>
+
+    // <view MakeWeaponNameFrame>
+    // makeWeaponName(char *, int)'s stack frame (some of it): each character's weapon name prefix and first weapon.
+    struct MakeWeaponNameFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t namePrefixes[6]; // + 0x40: each character's weapon file name part (char *, from 0x26B1F0 and WeaponNamePrefix): strcat'd after the base
+        uint8_t gap058[0x8];
+        uint32_t firstWeapons[6]; // + 0x60: each character's first weapon (from 0x26B210 and WeaponNameFirst): taken from the weapon for its number
+        uint8_t gap078[0x8];
+    };
+    static_assert(sizeof(MakeWeaponNameFrame) == 0x80);
+    static_assert(offsetof(MakeWeaponNameFrame, namePrefixes) == 0x40);
+    static_assert(offsetof(MakeWeaponNameFrame, firstWeapons) == 0x60);
+    // </view MakeWeaponNameFrame>
+
+    // <view BtGetWeaponNamePath2Frame>
+    // BtGetWeaponNamePath2(char *, char *, int, int)'s stack frame (some of it): each character's weapon path prefix.
+    struct BtGetWeaponNamePath2Frame
+    {
+        uint8_t gap000[0x50];
+        uint32_t pathPrefixes[6]; // + 0x50: each character's weapon path part (char *, from 0x26B230 and WeaponPathPrefix): strcpy'd first
+        uint8_t gap068[0x8];
+    };
+    static_assert(sizeof(BtGetWeaponNamePath2Frame) == 0x70);
+    static_assert(offsetof(BtGetWeaponNamePath2Frame, pathPrefixes) == 0x50);
+    // </view BtGetWeaponNamePath2Frame>
+
+    // <view BtStatusErrStepFrame>
+    // BtStatusErrStep()'s stack frame (some of it): each character's ailment hit value height.
+    struct BtStatusErrStepFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t hitHeights[6]; // + 0x50: each character's height for the ailment's hit value (float bits, from 0x26B040: 16, 14, 16, 16, 18, 15)
+        uint8_t gap068[0x8];
+    };
+    static_assert(sizeof(BtStatusErrStepFrame) == 0x70);
+    static_assert(offsetof(BtStatusErrStepFrame, hitHeights) == 0x50);
+    // </view BtStatusErrStepFrame>
+
+    // <view BtGetTreasureboxSmallInitFrame>
+    // BtGetTreasureboxSmall_Init(int)'s stack frame (some of it): each character's treasure box pack name.
+    struct BtGetTreasureboxSmallInitFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t boxPacks[6]; // + 0x40: each character's box pack (char *, from 0x27E7F0: "dun/mainchara/c01d_ex00.chr"...): the one the dungeon's character picks is loaded
+        uint8_t gap058[0x8];
+    };
+    static_assert(sizeof(BtGetTreasureboxSmallInitFrame) == 0x60);
+    static_assert(offsetof(BtGetTreasureboxSmallInitFrame, boxPacks) == 0x40);
+    // </view BtGetTreasureboxSmallInitFrame>
+
+    // <view BtGetTreasureboxBigInitFrame>
+    // BtGetTreasureboxBig_Init()'s stack frame (some of it): each character's treasure box pack name.
+    struct BtGetTreasureboxBigInitFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t boxPacks[6]; // + 0x20: each character's box pack (char *, from 0x27E7D0: "dun/mainchara/c01d_ex00.chr"...): the one the dungeon's character picks is loaded
+        uint8_t gap038[0x8];
+    };
+    static_assert(sizeof(BtGetTreasureboxBigInitFrame) == 0x40);
+    static_assert(offsetof(BtGetTreasureboxBigInitFrame, boxPacks) == 0x20);
+    // </view BtGetTreasureboxBigInitFrame>
+
+    // <view DrawThunderFrame>
+    // CWeaponElement::Draw_Thunder()'s stack frame (some of it): the bolt's texture cells.
+    struct DrawThunderFrame
+    {
+        uint8_t gap000[0xE0];
+        IntPoint boltCells[4]; // + 0xE0: each bolt frame's texel corner in the texture (from 0x26B2C0: (0, 48), (24, 48), (0, 152), (0, 152)): the sprite's u and v (24 x 104)
+    };
+    static_assert(sizeof(DrawThunderFrame) == 0x100);
+    static_assert(offsetof(DrawThunderFrame, boltCells) == 0xE0);
+    // </view DrawThunderFrame>
+
+    // <view BuildEventDataFrame>
+    // CDungeonMap::buildEventData(int, int, int)'s stack frame (some of it): the floor's Atla numbers.
+    struct BuildEventDataFrame
+    {
+        uint8_t gap000[0xC0];
+        uint32_t atlaNos[8]; // + 0xC0: the Atlas this floor holds (int: BtAtraFloorCyoice's list, its answer the count): each atla ball placed takes the next
+    };
+    static_assert(sizeof(BuildEventDataFrame) == 0xE0);
+    static_assert(offsetof(BuildEventDataFrame, atlaNos) == 0xC0);
+    // </view BuildEventDataFrame>
+
+    // <view InitClothFrame>
+    // InitCloth(CFrameVu1 *, input_str &, CDataAlloc2<1> *)'s stack frame (some of it): the command's argument buffers and the command read.
+    struct InitClothFrame
+    {
+        uint8_t gap000[0x30];
+        uint8_t argBuffers[0x1000]; // + 0x30: 16 argument buffers of 256 bytes each (GetArg fills them)
+        uint32_t args[16]; // + 0x1030: the argument buffers' addresses (char *): handed to the command's handler
+        uint8_t gap1070[0xC];
+        uint32_t command; // + 0x107C: the command found (int: SearchCommand's; 0 to 8 pick a handler)
+    };
+    static_assert(sizeof(InitClothFrame) == 0x1080);
+    static_assert(offsetof(InitClothFrame, argBuffers) == 0x30);
+    static_assert(offsetof(InitClothFrame, args) == 0x1030);
+    static_assert(offsetof(InitClothFrame, command) == 0x107C);
+    // </view InitClothFrame>
+
+    // <view DrawWaterLingFrame>
+    // DrawWaterLing()'s stack frame (some of it): the water ring's four corners and their screen positions.
+    struct DrawWaterLingFrame
+    {
+        uint8_t gap000[0x60];
+        FVector corners[4]; // + 0x60: the ring's corners around its place (w set to 1.0 before each is projected)
+        FVector screenCorners[4]; // + 0xA0: the corners on the screen (MGRotTransPers's)
+    };
+    static_assert(sizeof(DrawWaterLingFrame) == 0xE0);
+    static_assert(offsetof(DrawWaterLingFrame, corners) == 0x60);
+    static_assert(offsetof(DrawWaterLingFrame, screenCorners) == 0xA0);
+    // </view DrawWaterLingFrame>
+
     // </views>
 }

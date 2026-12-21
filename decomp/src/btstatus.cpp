@@ -308,7 +308,7 @@ namespace dc::game
                 *Ptr<uint64_t>{call.ram, r[4].uw[0] + 0x10} = r[2].ud[0];
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0]))));
                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                f[0] = word(call, r[2].uw[0] + 0x50);
+                f[0] = DC_ELEMENT(BtStatusErrStepFrame, hitHeights, call.ram, r[2].uw[0] + 0x50);
                 word(call, call.sp() + 0x44) = f[0];
                 r[4].ud[0] = sx(world().dunHitValues);
                 r[6] = r[16];
@@ -2870,7 +2870,7 @@ namespace dc::game
                 L1afc74:
                     r[3].ud[0] = 0x3f800000;
                     r[2].ud[0] = sx((r[19].uw[0] << 4) + call.sp());
-                    word(call, r[2].uw[0] + 0x6c) = r[3].uw[0];
+                    DC_MEMBER(DrawWaterLingFrame, corners[0].w, call.ram, r[2].uw[0] + 0x6c) = r[3].uw[0];
                     r[4].ud[0] = sx(r[2].uw[0] + 0xa0);
                     r[5].ud[0] = sx(r[2].uw[0] + 0x60);
                     r[6] = {};

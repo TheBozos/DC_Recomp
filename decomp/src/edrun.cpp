@@ -10581,7 +10581,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                     return;
             L19669c:
                 r[3].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                word(call, r[3].uw[0] + 0x50) = r[2].uw[0];
+                DC_ELEMENT(EbSetMotionScriptFrame, motions, call.ram, r[3].uw[0] + 0x50) = r[2].uw[0];
                 r[17].ud[0] = sx(r[17].uw[0] + 0x1);
             L1966ac:
                 r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[18].uw[0] - 0x1)) ? 1 : 0;
@@ -10592,7 +10592,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             }
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0x50) = r[3].uw[0];
+            DC_ELEMENT(EbSetMotionScriptFrame, motions, call.ram, r[2].uw[0] + 0x50) = r[3].uw[0];
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
             if (call.callGuest(8, 0x1682b0, 0x1966dc)) // EBSetMotion

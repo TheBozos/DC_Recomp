@@ -2119,14 +2119,14 @@ namespace dc::game
         r[2].ud[0] = sx(static_cast<uint32_t>(w.editCursorZoom) << 2);
         r[3].ud[0] = sx(r[2].uw[0] + call.sp());
         camera();
-        f[12] = word(call, r[3].uw[0] + 0xe0);
+        f[12] = DC_ELEMENT(MoveEditCursorFrame, zoomDistances, call.ram, r[3].uw[0] + 0xe0);
         if (call.callGuest(8, 0x124b70, 0x180468)) // CCameraFollow::SetDistance
             return;
     distanced:
         r[2].ud[0] = sx(static_cast<uint32_t>(w.editCursorZoom) << 2);
         r[3].ud[0] = sx(r[2].uw[0] + call.sp());
         camera();
-        f[12] = word(call, r[3].uw[0] + 0xf0);
+        f[12] = DC_ELEMENT(MoveEditCursorFrame, zoomHeights, call.ram, r[3].uw[0] + 0xf0);
         if (call.callGuest(8, 0x124bb0, 0x180488)) // CCameraFollow::SetHeight
             return;
     heightened:

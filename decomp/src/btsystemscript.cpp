@@ -3508,8 +3508,8 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
         L1bafa0:
             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CWeaponElement, boltFrames, call.ram, (r[19].uw[0] + r[21].uw[0]) + 0x79c)));
             r[2].ud[0] = sx((r[2].uw[0] << 3) + call.sp());
-            r[3].ud[0] = sx(word(call, r[2].uw[0] + 0xe0));
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0xe4));
+            r[3].ud[0] = sx(DC_MEMBER(DrawThunderFrame, boltCells[0].x, call.ram, r[2].uw[0] + 0xe0));
+            r[2].ud[0] = sx(DC_MEMBER(DrawThunderFrame, boltCells[0].y, call.ram, r[2].uw[0] + 0xe4));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[3].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[2].uw[0];
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = 0x18;

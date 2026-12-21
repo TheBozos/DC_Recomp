@@ -916,7 +916,7 @@ namespace dc::game
                             {
                                 r[4] = r[18];
                                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                                r[6].ud[0] = sx(word(call, call.sp() + 0x504));
+                                r[6].ud[0] = sx(DC_MEMBER(EdPartsObjectOnOffFrame, onOffValues[1], call.ram, call.sp() + 0x504));
                                 r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                                 if (call.callGuest(8, r[25].uw[0], 0x1851b8))
                                     return;
@@ -941,7 +941,7 @@ namespace dc::game
                             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                             r[4] = r[18];
                             r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x500));
+                            r[6].ud[0] = sx(DC_ELEMENT(EdPartsObjectOnOffFrame, onOffValues, call.ram, r[2].uw[0] + 0x500));
                             r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                             if (call.callGuest(8, r[25].uw[0], 0x185220))
                                 return;
@@ -951,7 +951,7 @@ namespace dc::game
                         {
                             r[2].ud[0] = sx((r[20].uw[0] << 2) + call.sp());
                             r[4] = r[18];
-                            r[6].ud[0] = sx(word(call, r[2].uw[0] + 0x500));
+                            r[6].ud[0] = sx(DC_ELEMENT(EdPartsObjectOnOffFrame, onOffValues, call.ram, r[2].uw[0] + 0x500));
                             r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, frameObjectOnOff, call.ram, DC_FIELD(CMapParts, vtable, call.ram, r[18].uw[0]) + 0x90));
                             if (call.callGuest(8, r[25].uw[0], 0x185248))
                                 return;

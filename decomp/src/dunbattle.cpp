@@ -2971,7 +2971,7 @@ namespace dc::game
             btActStatus(call.ram).motion = 0x1cu;
             r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
             r[3].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-            f[20] = word(call, r[3].uw[0] + 0x20);
+            f[20] = DC_ELEMENT(BattleActionDrinkFrame, drinkFrames, call.ram, r[3].uw[0] + 0x20);
             r[1].ud[0] = 0x1ea0000;
             f[21] = charaMain(call.ram).motionFrame;
             {
@@ -3688,7 +3688,7 @@ namespace dc::game
                 f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[27].endFrame, call.ram, charaMain(call.ram).keyData + 0x1b4));
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                f[1] = word(call, r[3].uw[0] + 0x60);
+                f[1] = DC_ELEMENT(BattleActionThlowFrame, releaseFrames, call.ram, r[3].uw[0] + 0x60);
                 r[1].ud[0] = 0x1ea0000;
                 f[2] = charaMain(call.ram).motionFrame;
                 {

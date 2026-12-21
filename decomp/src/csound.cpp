@@ -1675,10 +1675,10 @@ namespace dc::game
         if (call.callGuest(8, 0x121380, 0x143cac)) // sceSdRemote
             return;
     L143cac:
-        half(call, call.sp() + 0x48) = static_cast<uint16_t>(0);
-        half(call, call.sp() + 0x4a) = static_cast<uint16_t>(0);
+        DC_MEMBER(SetReverbFrame, attr.depthL, call.ram, call.sp() + 0x48) = static_cast<uint16_t>(0);
+        DC_MEMBER(SetReverbFrame, attr.depthR, call.ram, call.sp() + 0x4a) = static_cast<uint16_t>(0);
         r[2].ud[0] = r[18].ud[0] | 0x100;
-        word(call, call.sp() + 0x44) = r[2].uw[0];
+        DC_MEMBER(SetReverbFrame, attr.mode, call.ram, call.sp() + 0x44) = r[2].uw[0];
         r[4].ud[0] = 1;
         r[5].ud[0] = 0x8130;
         r[6] = r[16];
@@ -1784,11 +1784,11 @@ namespace dc::game
             if (call.callGuest(8, 0x121380, 0x143df4)) // sceSdRemote
                 return;
         L143df4:
-            half(call, call.sp() + 0x38) = static_cast<uint16_t>(0);
-            half(call, call.sp() + 0x3a) = static_cast<uint16_t>(0);
+            DC_MEMBER(SetSpuFrame, attr.depthL, call.ram, call.sp() + 0x38) = static_cast<uint16_t>(0);
+            DC_MEMBER(SetSpuFrame, attr.depthR, call.ram, call.sp() + 0x3a) = static_cast<uint16_t>(0);
             r[17].ud[0] = sx(r[16].uw[0] << 2);
             r[2].ud[0] = sx(word(call, (r[17].uw[0] + call.sp()) + 0x50)) | 0x100;
-            word(call, call.sp() + 0x34) = r[2].uw[0];
+            DC_MEMBER(SetSpuFrame, attr.mode, call.ram, call.sp() + 0x34) = r[2].uw[0];
             r[4].ud[0] = 1;
             r[5].ud[0] = 0x8130;
             r[6] = r[16];

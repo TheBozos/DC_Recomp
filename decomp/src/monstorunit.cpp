@@ -4641,7 +4641,7 @@ namespace dc::game
         L1d6ff4:
             r[18].ud[0] = sx(r[17].uw[0] << 2);
             r[4].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-            word(call, call.sp() + 0xb0) = r[4].uw[0] + 0x290;
+            DC_MEMBER(RandomItemCheckPositionFrame, kindSlot, call.ram, call.sp() + 0xb0) = r[4].uw[0] + 0x290;
             r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, r[4].uw[0] + 0x290));
             r[2].ud[0] = sx(0xffffffff);
             if (r[3].ud[0] != r[2].ud[0])
@@ -4697,7 +4697,7 @@ namespace dc::game
                         if (r[2].ud[0] == r[3].ud[0])
                         {
                             r[2].ud[0] = sx(r[4].uw[0] + 0x594);
-                            word(call, call.sp() + 0xa0) = r[2].uw[0];
+                            DC_MEMBER(RandomItemCheckPositionFrame, itemNoSlot, call.ram, call.sp() + 0xa0) = r[2].uw[0];
                             r[5].ud[0] = sx(DC_ELEMENT(CRandomItem, itemNos, call.ram, r[4].uw[0] + 0x594));
                             if (r[5].ud[0] != r[3].ud[0])
                             {
@@ -4707,9 +4707,9 @@ namespace dc::game
                             L1d70e8:
                                 if (r[2].ud[0] == 0)
                                 {
-                                    DC_ELEMENT(CRandomItem, pendingItems, call.ram, (r[18].uw[0] + r[21].uw[0]) + 0x494) = word(call, word(call, call.sp() + 0xa0));
+                                    DC_ELEMENT(CRandomItem, pendingItems, call.ram, (r[18].uw[0] + r[21].uw[0]) + 0x494) = word(call, DC_MEMBER(RandomItemCheckPositionFrame, itemNoSlot, call.ram, call.sp() + 0xa0));
                                     r[3].ud[0] = sx(0xffffffff);
-                                    r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+                                    r[2].ud[0] = sx(DC_MEMBER(RandomItemCheckPositionFrame, kindSlot, call.ram, call.sp() + 0xb0));
                                     word(call, r[2].uw[0]) = r[3].uw[0];
                                     goto L1d71a8;
                                 }

@@ -751,10 +751,10 @@ namespace dc::game
             return;
     L164834:
         DC_FIELD(CEffectParam, texture, call.ram, r[16].uw[0]) = 0;
-        word(call, call.sp() + 0x20) = 0;
-        word(call, call.sp() + 0x24) = 0;
-        word(call, call.sp() + 0x28) = 0;
-        word(call, call.sp() + 0x2c) = 0;
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = 0;
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = 0;
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28) = 0;
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x2c) = 0;
         r[3].ud[0] = sx(call.sp() + 0x20);
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, (r[16].uw[0] + 0xc0), &r[3]);
@@ -838,10 +838,10 @@ namespace dc::game
             return;
     L164940:
         DC_FIELD(CEffect, texture, call.ram, r[16].uw[0]) = 0;
-        word(call, call.sp() + 0x20) = 0;
-        word(call, call.sp() + 0x24) = 0;
-        word(call, call.sp() + 0x28) = 0;
-        word(call, call.sp() + 0x2c) = 0;
+        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = 0;
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = 0;
+        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28) = 0;
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x2c) = 0;
         r[3].ud[0] = sx(call.sp() + 0x20);
         lq(call.ram, r[3].uw[0], &r[3]);
         sq(call.ram, (r[16].uw[0] + 0xe0), &r[3]);

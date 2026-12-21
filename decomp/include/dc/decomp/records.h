@@ -14045,6 +14045,43 @@ namespace dc::decomp
     static_assert(offsetof(McSyncResult, result) == 0x0);
     // </view McSyncResult>
 
+    // <view SdEffectAttr>
+    // The SPU2 reverb's settings (the SDK's sceSdEffectAttr, 0x14 bytes), handed to sceSdRemote's
+    // SetEffectAttr (0x8130): SetReverb and set_spu build one on their stacks per core.
+    struct SdEffectAttr
+    {
+        uint32_t core; // + 0x00: the core (not written by DC's callers: the call passes the core itself)
+        uint32_t mode; // + 0x04: the reverb's mode, with 0x100 (clear the work area)
+        uint16_t depthL; // + 0x08: the left depth (0 here; set after)
+        uint16_t depthR; // + 0x0A: the right depth (0 here)
+        uint32_t delay; // + 0x0C: the echo's delay
+        uint32_t feedback; // + 0x10: the echo's feedback
+    };
+    static_assert(sizeof(SdEffectAttr) == 0x14);
+    static_assert(offsetof(SdEffectAttr, core) == 0x0);
+    static_assert(offsetof(SdEffectAttr, mode) == 0x4);
+    static_assert(offsetof(SdEffectAttr, depthL) == 0x8);
+    static_assert(offsetof(SdEffectAttr, depthR) == 0xA);
+    static_assert(offsetof(SdEffectAttr, delay) == 0xC);
+    static_assert(offsetof(SdEffectAttr, feedback) == 0x10);
+    // </view SdEffectAttr>
+
+    // <view CdReadMode>
+    // A CD read's mode (the SDK's sceCdRMode, 4 bytes): CDRead builds one on its stack for sceCdRead.
+    struct CdReadMode
+    {
+        uint8_t tryCount; // + 0x00: the retries (0: the default)
+        uint8_t spindle; // + 0x01: the spindle control (1: normal speed)
+        uint8_t dataPattern; // + 0x02: the sector's data size (0: 2048 bytes)
+        uint8_t pad; // + 0x03
+    };
+    static_assert(sizeof(CdReadMode) == 0x4);
+    static_assert(offsetof(CdReadMode, tryCount) == 0x0);
+    static_assert(offsetof(CdReadMode, spindle) == 0x1);
+    static_assert(offsetof(CdReadMode, dataPattern) == 0x2);
+    static_assert(offsetof(CdReadMode, pad) == 0x3);
+    // </view CdReadMode>
+
     // <view SndInfo>
     // A sound set's info (SND_INFO, 0x10 bytes): LoadSoundInfo clears it, then its tags fill it (CommandREVERBE,
     // CommandTABLE: each copies the two words its arguments point at). SetSoundFile's is on its stack.
@@ -18690,6 +18727,71 @@ namespace dc::decomp
     static_assert(sizeof(SetupEventFrame) == 0xB0);
     static_assert(offsetof(SetupEventFrame, part) == 0xA0);
     // </view SetupEventFrame>
+
+    // <view SetReverbFrame>
+    // CSound::SetReverb(int, int, int)'s stack frame (some of it): the reverb's settings for sceSdRemote's SetEffectAttr.
+    struct SetReverbFrame
+    {
+        uint8_t gap000[0x40];
+        SdEffectAttr attr; // + 0x40: the reverb's settings (mode with 0x100, depths 0)
+        uint8_t gap054[0xC];
+    };
+    static_assert(sizeof(SetReverbFrame) == 0x60);
+    static_assert(offsetof(SetReverbFrame, attr) == 0x40);
+    // </view SetReverbFrame>
+
+    // <view SetSpuFrame>
+    // set_spu(int, int, int, int)'s stack frame (some of it): each core's reverb settings for sceSdRemote's SetEffectAttr.
+    struct SetSpuFrame
+    {
+        uint8_t gap000[0x30];
+        SdEffectAttr attr; // + 0x30: a core's reverb settings (its mode from the arguments, with 0x100; depths 0)
+        uint8_t gap044[0xC];
+    };
+    static_assert(sizeof(SetSpuFrame) == 0x50);
+    static_assert(offsetof(SetSpuFrame, attr) == 0x30);
+    // </view SetSpuFrame>
+
+    // <view CDReadFrame>
+    // CDRead(char *, unsigned int *, int *)'s stack frame (some of it): the read's mode for sceCdRead.
+    struct CDReadFrame
+    {
+        uint8_t gap000[0x4C];
+        CdReadMode mode; // + 0x4C: the read's mode (default retries, normal speed, 2048-byte sectors)
+    };
+    static_assert(sizeof(CDReadFrame) == 0x50);
+    static_assert(offsetof(CDReadFrame, mode) == 0x4C);
+    // </view CDReadFrame>
+
+    // <view GetPackFileExtFrame>
+    // GetPackFileExt(unsigned int *, char *, unsigned int **, int, int *, char **)'s stack frame (some of it): a pack entry's size and name (GetPackFile(pack, i, &name, &size)'s outputs).
+    struct GetPackFileExtFrame
+    {
+        uint8_t gap000[0xA8];
+        uint32_t size; // + 0xA8: entry i's size
+        uint32_t name; // + 0xAC: entry i's name (char *): its extension compared (strcasecmp)
+    };
+    static_assert(sizeof(GetPackFileExtFrame) == 0xB0);
+    static_assert(offsetof(GetPackFileExtFrame, size) == 0xA8);
+    static_assert(offsetof(GetPackFileExtFrame, name) == 0xAC);
+    // </view GetPackFileExtFrame>
+
+    // <view RandomItemCheckPositionFrame>
+    // CRandomItem::CheckPosition()'s stack frame (some of it): the player's place, and item i's kind and number slots kept across calls.
+    struct RandomItemCheckPositionFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t itemNoSlot; // + 0xA0: item i's itemNos slot (its address): the number given (CheckItemGet), then queued in pendingItems
+        uint8_t gap0A4[0xC];
+        uint32_t kindSlot; // + 0xB0: item i's kinds slot (its address): set to -1 once the item is taken
+        uint8_t gap0B4[0xC];
+        FVector playerPos; // + 0xC0: the player's place (copied from 0x1EA1D30, the main character's + 0x10): each item's distance from it
+    };
+    static_assert(sizeof(RandomItemCheckPositionFrame) == 0xD0);
+    static_assert(offsetof(RandomItemCheckPositionFrame, itemNoSlot) == 0xA0);
+    static_assert(offsetof(RandomItemCheckPositionFrame, kindSlot) == 0xB0);
+    static_assert(offsetof(RandomItemCheckPositionFrame, playerPos) == 0xC0);
+    // </view RandomItemCheckPositionFrame>
 
     // </views>
 }

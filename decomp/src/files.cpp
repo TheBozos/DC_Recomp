@@ -520,10 +520,10 @@ namespace dc::game
             r[2] = r[0];
             goto done;
         }
-        byte(call, call.sp() + 0x4c) = 0;
+        DC_MEMBER(CDReadFrame, mode.tryCount, call.ram, call.sp() + 0x4c) = 0;
         r[2].ud[0] = 1;
-        byte(call, call.sp() + 0x4d) = 1;
-        byte(call, call.sp() + 0x4e) = 0;
+        DC_MEMBER(CDReadFrame, mode.spindle, call.ram, call.sp() + 0x4d) = 1;
+        DC_MEMBER(CDReadFrame, mode.dataPattern, call.ram, call.sp() + 0x4e) = 0;
         for (;;)
         {
         read:

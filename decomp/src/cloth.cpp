@@ -453,7 +453,7 @@ namespace dc::game
         r[18] = r[2];
         if (r[18].ud[0] != 0)
         {
-            r[5].ud[0] = sx(word(call, call.sp() + 0xac));
+            r[5].ud[0] = sx(DC_MEMBER(GetPackFileExtFrame, name, call.ram, call.sp() + 0xac));
             goto L13f910;
         L13f8ec:
             r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
@@ -485,13 +485,13 @@ namespace dc::game
             word(call, r[2].uw[0]) = r[18].uw[0];
             if (r[19].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, call.sp() + 0xac));
+                r[3].ud[0] = sx(DC_MEMBER(GetPackFileExtFrame, name, call.ram, call.sp() + 0xac));
                 r[2].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
                 word(call, r[2].uw[0]) = r[3].uw[0];
             }
             if (r[20].ud[0] != 0)
             {
-                r[3].ud[0] = sx(word(call, call.sp() + 0xa8));
+                r[3].ud[0] = sx(DC_MEMBER(GetPackFileExtFrame, size, call.ram, call.sp() + 0xa8));
                 r[2].ud[0] = sx(r[20].uw[0] + r[4].uw[0]);
                 word(call, r[2].uw[0]) = r[3].uw[0];
             }

@@ -6055,7 +6055,7 @@ namespace dc::game
                 r[16].ud[0] = r[16].ud[0] | 0x4;
             }
             r[16].ud[0] = r[16].ud[0] | 0x8;
-            word(call, call.sp() + 0x4c) = 0;
+            DC_MEMBER(NowWeaponStatusValueFrame, buildUpCount, call.ram, call.sp() + 0x4c) = 0;
             r[4] = r[18];
             r[5].ud[0] = sx(call.sp() + 0x4c);
             if (call.callGuest(8, 0x20ce70, 0x1fbf44)) // WeaponStatusBuildUp
@@ -6069,7 +6069,7 @@ namespace dc::game
             L1fbf58:
                 if (r[2].ud[0] == 0)
                 {
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x4c));
+                    r[2].ud[0] = sx(DC_MEMBER(NowWeaponStatusValueFrame, buildUpCount, call.ram, call.sp() + 0x4c));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[16].ud[0] = r[16].ud[0] | 0x10;

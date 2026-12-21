@@ -18962,5 +18962,98 @@ namespace dc::decomp
     static_assert(offsetof(EdSetSoundSrcVolFrame, pan2) == 0xFC);
     // </view EdSetSoundSrcVolFrame>
 
+    // <view SndSePlayAtFrame>
+    // SndSePlay(int, float *, float, float, float)'s stack frame (some of it): the effect's volume and pan from its place (SndGetVolPan's outputs).
+    struct SndSePlayAtFrame
+    {
+        uint8_t gap000[0x28];
+        uint32_t volume; // + 0x28: the volume (float bits), SndSePlay's
+        uint32_t pan; // + 0x2C: the pan (float bits)
+    };
+    static_assert(sizeof(SndSePlayAtFrame) == 0x30);
+    static_assert(offsetof(SndSePlayAtFrame, volume) == 0x28);
+    static_assert(offsetof(SndSePlayAtFrame, pan) == 0x2C);
+    // </view SndSePlayAtFrame>
+
+    // <view SndPlayFootSoundFrame>
+    // SndPlayFootSound(int, int, float *)'s stack frame (some of it): the step's volume and pan from its place (SndGetVolPan's outputs).
+    struct SndPlayFootSoundFrame
+    {
+        uint8_t gap000[0x28];
+        uint32_t volume; // + 0x28: the volume (float bits)
+        uint32_t pan; // + 0x2C: the pan (float bits)
+    };
+    static_assert(sizeof(SndPlayFootSoundFrame) == 0x30);
+    static_assert(offsetof(SndPlayFootSoundFrame, volume) == 0x28);
+    static_assert(offsetof(SndPlayFootSoundFrame, pan) == 0x2C);
+    // </view SndPlayFootSoundFrame>
+
+    // <view AttachMentValuePlusFrame>
+    // AttachMentValuePlus(ATTACH_LIST *, ATTACH_LIST *, float)'s stack frame (some of it): the four values' caps.
+    struct AttachMentValuePlusFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t caps[4]; // + 0x70: value i's cap: attack, endurance, speed, magic (999, 99, 99, 999 from 0x295840; the weapon's attack and magic maxima when it has a record)
+    };
+    static_assert(sizeof(AttachMentValuePlusFrame) == 0x80);
+    static_assert(offsetof(AttachMentValuePlusFrame, caps) == 0x70);
+    // </view AttachMentValuePlusFrame>
+
+    // <view NowWeaponStatusValueFrame>
+    // NowWeaponStatusValue(WEAPON_HAVE *)'s stack frame (some of it): the weapon's build-up count.
+    struct NowWeaponStatusValueFrame
+    {
+        uint8_t gap000[0x4C];
+        uint32_t buildUpCount; // + 0x4C: the build-ups the weapon can make (WeaponStatusBuildUp's int &): above 0, bit 0x10
+    };
+    static_assert(sizeof(NowWeaponStatusValueFrame) == 0x50);
+    static_assert(offsetof(NowWeaponStatusValueFrame, buildUpCount) == 0x4C);
+    // </view NowWeaponStatusValueFrame>
+
+    // <view CommandIMGFrame>
+    // CommandIMG(void **)'s stack frame (some of it): the picture file's size.
+    struct CommandIMGFrame
+    {
+        uint8_t gap000[0x3C];
+        uint32_t fileSize; // + 0x3C: the picture file's size (GetPackFile's out): the allocation, in 16-byte units, and the copy's length
+    };
+    static_assert(sizeof(CommandIMGFrame) == 0x40);
+    static_assert(offsetof(CommandIMGFrame, fileSize) == 0x3C);
+    // </view CommandIMGFrame>
+
+    // <view CharaChangeInitToGL2Frame>
+    // CharaChangeInitToGL2(int)'s stack frame (some of it): the loaded file's size.
+    struct CharaChangeInitToGL2Frame
+    {
+        uint8_t gap000[0x1C];
+        uint32_t fileSize; // + 0x1C: the file's size (LoadFileBGMenuData's): the buffer moves on by it, rounded down to 16 plus 16
+    };
+    static_assert(sizeof(CharaChangeInitToGL2Frame) == 0x20);
+    static_assert(offsetof(CharaChangeInitToGL2Frame, fileSize) == 0x1C);
+    // </view CharaChangeInitToGL2Frame>
+
+    // <view ShopPersonBuildFrame>
+    // ShopPersonBuild(int, int)'s stack frame (some of it): the second shop buffer's size.
+    struct ShopPersonBuildFrame
+    {
+        uint8_t gap000[0xDC];
+        uint32_t buffer2Size; // + 0xDC: the menu buffer's size less the first shop buffer's: the second shop buffer's size
+    };
+    static_assert(sizeof(ShopPersonBuildFrame) == 0xE0);
+    static_assert(offsetof(ShopPersonBuildFrame, buffer2Size) == 0xDC);
+    // </view ShopPersonBuildFrame>
+
+    // <view ShotCheckCollisionFrame>
+    // checkCollision(float *, float *, float *, int, float)'s stack frame (some of it): the hit monster's mimic state.
+    struct ShotCheckCollisionFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t mimicState; // + 0xB0: the hit monster slot's mimic state (int16, MonsterSlot's): not 0, the shot passes
+        uint8_t gap0B4[0xC];
+    };
+    static_assert(sizeof(ShotCheckCollisionFrame) == 0xC0);
+    static_assert(offsetof(ShotCheckCollisionFrame, mimicState) == 0xB0);
+    // </view ShotCheckCollisionFrame>
+
     // </views>
 }

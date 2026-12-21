@@ -942,7 +942,7 @@ namespace dc::game
         r[16] = r[2];
         if (r[16].ud[0] == 0)
             goto out;
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x3c)) >> 4));
+        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(CommandIMGFrame, fileSize, call.ram, call.sp() + 0x3c)) >> 4));
         r[5].ud[0] = sx(r[2].uw[0] + 1);
         r[4].ud[0] = get(w.infoAllocD);
         if (call.callGuest(8, kAlloc, 0x13aac8))
@@ -950,7 +950,7 @@ namespace dc::game
     allocated:
         r[3].ud[0] = sx(kTextures + (r[17].uw[0] << 2));
         word(call, r[3].uw[0]) = r[2].uw[0];
-        r[6].ud[0] = sx(word(call, call.sp() + 0x3c));
+        r[6].ud[0] = sx(DC_MEMBER(CommandIMGFrame, fileSize, call.ram, call.sp() + 0x3c));
         r[4].ud[0] = sx(word(call, r[3].uw[0]));
         r[5] = r[16];
         if (call.callGuest(8, kMemcpy, 0x13aaf0))

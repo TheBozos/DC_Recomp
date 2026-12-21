@@ -4958,8 +4958,8 @@ namespace dc::game
         if (call.callGuest(8, 0x12e4e0, 0x14c9e0)) // MGRotTransPers2D
             return;
     L14c9e0:
-        DC_FIELD(IntVector, x, call.ram, r[16].uw[0]) = word(call, call.sp() + 0x40);
-        r[3].ud[0] = sx(word(call, call.sp() + 0x44));
+        DC_FIELD(IntVector, x, call.ram, r[16].uw[0]) = DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x40);
+        r[3].ud[0] = sx(DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x44));
         DC_FIELD(IntVector, y, call.ram, r[16].uw[0]) = r[3].uw[0];
         call.close(0x50, saves);
     }

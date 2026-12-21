@@ -1484,8 +1484,8 @@ namespace dc::game
             return;
     L15a884:
         r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x28);
-        f[13] = word(call, call.sp() + 0x2c);
+        f[12] = DC_MEMBER(SndSePlayAtFrame, volume, call.ram, call.sp() + 0x28);
+        f[13] = DC_MEMBER(SndSePlayAtFrame, pan, call.ram, call.sp() + 0x2c);
         r[5] = {};
         if (call.callGuest(8, 0x15a760, 0x15a89c)) // SndSePlay
             return;
@@ -1719,8 +1719,8 @@ namespace dc::game
             return;
     L15abcc:
         r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x28);
-        f[13] = word(call, call.sp() + 0x2c);
+        f[12] = DC_MEMBER(SndPlayFootSoundFrame, volume, call.ram, call.sp() + 0x28);
+        f[13] = DC_MEMBER(SndPlayFootSoundFrame, pan, call.ram, call.sp() + 0x2c);
         r[5] = {};
         if (call.callGuest(8, 0x15a760, 0x15abe4)) // SndSePlay
             return;

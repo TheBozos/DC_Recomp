@@ -423,11 +423,11 @@ namespace dc::game
         if (call.callGuest(8, 0x1a9bc0, 0x1a9958)) // GetHookPos
             return;
     hook:
-        f[1] = word(call, call.sp() + 0x24);
+        f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24);
         r[3].ud[0] = 0x40400000;
         f[0] = 0x40400000; // 3
         f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-        word(call, call.sp() + 0x24) = f[0];
+        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = f[0];
         r[3].ud[0] = sx(world().fishingFish);
         if (r[3].ud[0] == 0)
             goto out;

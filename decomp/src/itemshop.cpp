@@ -9270,8 +9270,8 @@ namespace dc::game
         r[1].ud[0] = 0x1d90000;
         r[1].ud[0] = 0x1d20000;
         r[3].ud[0] = sx(edMenuBuffer(call.ram).size);
-        word(call, call.sp() + 0xdc) = r[3].uw[0] - shopCashBuffer(call.ram).size;
-        r[2].ud[0] = sx(word(call, call.sp() + 0xdc));
+        DC_MEMBER(ShopPersonBuildFrame, buffer2Size, call.ram, call.sp() + 0xdc) = r[3].uw[0] - shopCashBuffer(call.ram).size;
+        r[2].ud[0] = sx(DC_MEMBER(ShopPersonBuildFrame, buffer2Size, call.ram, call.sp() + 0xdc));
         r[1].ud[0] = 0x1d90000;
         shopCashBuffer2(call.ram).base = r[17].uw[0];
         r[1].ud[0] = 0x1d90000;

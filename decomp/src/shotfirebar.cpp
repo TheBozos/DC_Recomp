@@ -1076,10 +1076,10 @@ namespace dc::game
                             {
                                 r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                                word(call, call.sp() + 0xb0) = r[2].uw[0];
+                                DC_MEMBER(ShotCheckCollisionFrame, mimicState, call.ram, call.sp() + 0xb0) = r[2].uw[0];
                             }
                         }
-                        r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+                        r[2].ud[0] = sx(DC_MEMBER(ShotCheckCollisionFrame, mimicState, call.ram, call.sp() + 0xb0));
                         if (r[2].ud[0] != 0)
                         {
                             r[19] = {};

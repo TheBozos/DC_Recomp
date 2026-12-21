@@ -365,8 +365,8 @@ namespace dc::game
             if (call.callGuest(8, 0x22bab0, 0x20e8ec)) // LoadFileBGMenuData
                 return;
         read:
-            word(call, call.sp() + 0x1c) = r[2].uw[0];
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x1c)) >> 4) << 4);
+            DC_MEMBER(CharaChangeInitToGL2Frame, fileSize, call.ram, call.sp() + 0x1c) = r[2].uw[0];
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(CharaChangeInitToGL2Frame, fileSize, call.ram, call.sp() + 0x1c)) >> 4) << 4);
             r[2].ud[0] = sx((w.charaChangeBuffer + r[3].uw[0]) + 0x10);
             w.charaChangeBuffer = r[2].uw[0];
         }

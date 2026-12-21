@@ -5677,6 +5677,24 @@ namespace dc::decomp
     constexpr uint32_t kMgZeroMatrix = 0x1C7A740;
     inline FMatrix &mgZeroMatrix(uint8_t *ram) { return *Ptr<FMatrix>{ram, kMgZeroMatrix}; }
     // </view FMatrix>
+    // <view TitleLightSet>
+    // The title's and the opening's lights (0x251B80 in .data): the light direction matrix (titleLightMatrix) read by
+    // light, then the colour matrix (one row a light), both handed to 0x12DC20 (the lights set).
+    struct TitleLightSet
+    {
+        uint32_t dirX[4]; // + 0x00: the lights' directions' x (float bits; one a light: the direction matrix's first row)
+        uint32_t dirY[4]; // + 0x10: their y
+        uint32_t dirZ[4]; // + 0x20: their z
+        uint32_t dirW[4]; // + 0x30: their w
+        FVector colours[4]; // + 0x40: the lights' colours (the colour matrix, one row a light; the fourth the ambient)
+    };
+    static_assert(sizeof(TitleLightSet) == 0x80);
+    static_assert(offsetof(TitleLightSet, dirX) == 0x0);
+    static_assert(offsetof(TitleLightSet, dirY) == 0x10);
+    static_assert(offsetof(TitleLightSet, dirZ) == 0x20);
+    static_assert(offsetof(TitleLightSet, dirW) == 0x30);
+    static_assert(offsetof(TitleLightSet, colours) == 0x40);
+    // </view TitleLightSet>
 
     // <view FadeColour>
     // The event screen's fade colour (fade_col, 0x1D3D1C0 in .bss; src/edscreen.cpp): a typed view.
@@ -11829,7 +11847,10 @@ namespace dc::decomp
         uint8_t gap000[0xC];
         uint32_t vertexCount; // + 0x0C: the vertices (GetVertexAddress hands it out with their address)
         uint32_t vertexOffset; // + 0x10: the vertices' offset from the header (16-byte vectors; CCloth::Initialize copies one per grid point to + 0x1110)
-        uint8_t gap014[0x14];
+        uint8_t gap014[0x8];
+        uint32_t colourCount; // + 0x1C: the vertex colours (0: none; SkyColor sets them)
+        uint32_t colourOffset; // + 0x20: the vertex colours' offset from the header (16-byte float colours, 1.0 the full value)
+        uint8_t gap024[0x4];
         uint32_t polygonOffset; // + 0x28: the polygon block's offset from the header (its + 0x8 the count, its entries from + 0x10)
         uint8_t gap02C[0x4];
         uint32_t vectorTableOffset; // + 0x30: the offset of a table of 16-byte vectors (CCloth::Initialize copies the one each polygon entry's + 0x8 picks to the point's + 0x6110)
@@ -11839,6 +11860,8 @@ namespace dc::decomp
     static_assert(offsetof(MdtHeader, vertexCount) == 0xC);
     static_assert(sizeof(MdtHeader) == 0x3C);
     static_assert(offsetof(MdtHeader, vertexOffset) == 0x10);
+    static_assert(offsetof(MdtHeader, colourCount) == 0x1C);
+    static_assert(offsetof(MdtHeader, colourOffset) == 0x20);
     static_assert(offsetof(MdtHeader, polygonOffset) == 0x28);
     static_assert(offsetof(MdtHeader, vectorTableOffset) == 0x30);
     static_assert(offsetof(MdtHeader, recordTableOffset) == 0x38);
@@ -14984,15 +15007,21 @@ namespace dc::decomp
     // WeaponMenuDraw()'s stack frame: the cursor's rectangle (picked from the table below by the screen, or set by the step), the screens' list positions (x, y pairs from the table at 0x293370, the rest by the board's cursor and choices), and the cursor's rectangles by screen (from the table at 0x2933A0, the rest by the list's place).
     struct WeaponMenuDrawFrame
     {
-        uint8_t gap000[0xB0];
+        uint8_t gap000[0xA0];
+        uint16_t buildUps[8]; // + 0xA0: the build-up list (EnableBuildUpModel's WEP_BUILDUP_INFO *): a weapon number and a buildable flag an entry
         IntRect cursor; // + 0xB0: the cursor's rectangle (x, y, w, h; drawn at the end)
         uint16_t screenXY[24]; // + 0xC0: each screen's list position: x then y (int16), two a screen
         IntRect cursorRects[12]; // + 0xF0: the cursor's rectangle for each screen (its x and y)
+        uint8_t gap1B0[0x40];
+        uint8_t mesOffsets[12]; // + 0x1F0: the message's x and y offsets by language (bytes, from WeaponMenuMesOffsets at 0x293460)
+        uint8_t gap1FC[0x4];
     };
-    static_assert(sizeof(WeaponMenuDrawFrame) == 0x1B0);
+    static_assert(sizeof(WeaponMenuDrawFrame) == 0x200);
+    static_assert(offsetof(WeaponMenuDrawFrame, buildUps) == 0xA0);
     static_assert(offsetof(WeaponMenuDrawFrame, cursor) == 0xB0);
     static_assert(offsetof(WeaponMenuDrawFrame, screenXY) == 0xC0);
     static_assert(offsetof(WeaponMenuDrawFrame, cursorRects) == 0xF0);
+    static_assert(offsetof(WeaponMenuDrawFrame, mesOffsets) == 0x1F0);
     // </view WeaponMenuDrawFrame>
 
     // <view GetRectPartsFrame>
@@ -15988,6 +16017,108 @@ namespace dc::decomp
     static_assert(sizeof(GetTownOrDngPosFrame) == 0x60);
     static_assert(offsetof(GetTownOrDngPosFrame, screen) == 0x58);
     // </view GetTownOrDngPosFrame>
+
+    // <view SetCharaDoorFrame>
+    // CDungeonMap::SetCharaDoor(int)'s stack frame: the floor's cells that fit the part placed (CDungeonMap::CreatPartsList's int *: 64 x, y pairs), one picked at random.
+    struct SetCharaDoorFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t cells[128]; // + 0x30: the cells CreatPartsList found: an x and a y an entry (64 at most)
+    };
+    static_assert(sizeof(SetCharaDoorFrame) == 0x230);
+    static_assert(offsetof(SetCharaDoorFrame, cells) == 0x30);
+    // </view SetCharaDoorFrame>
+
+    // <view SetRoomDividFrame>
+    // setRoomDivid()'s stack frame: the lines a room can be divided along (64 at most; a straight run of floor cells across the room), one picked at random and its cells flagged (0x10, its door 0x20).
+    struct SetRoomDividFrame
+    {
+        uint8_t gap000[0x50];
+        uint32_t lineX[64]; // + 0x50: the line's start cell x
+        uint32_t lineZ[64]; // + 0x150: the line's start cell z
+        uint32_t lineLength[64]; // + 0x250: its length in cells (the room's width or depth)
+        uint32_t lineAlongZ[64]; // + 0x350: 0: the line runs along x; 1: along z
+    };
+    static_assert(sizeof(SetRoomDividFrame) == 0x450);
+    static_assert(offsetof(SetRoomDividFrame, lineX) == 0x50);
+    static_assert(offsetof(SetRoomDividFrame, lineZ) == 0x150);
+    static_assert(offsetof(SetRoomDividFrame, lineLength) == 0x250);
+    static_assert(offsetof(SetRoomDividFrame, lineAlongZ) == 0x350);
+    // </view SetRoomDividFrame>
+
+    // <view SetStairFrame>
+    // setStair()'s stack frame: the floor cells a stair can stand on (an x and a z an entry, 60 at most; all set to -1 first), one picked at random for the up stair, then for the down one.
+    struct SetStairFrame
+    {
+        uint8_t gap000[0x20];
+        uint32_t cells[120]; // + 0x20: the cells found: an x and a z an entry
+    };
+    static_assert(sizeof(SetStairFrame) == 0x200);
+    static_assert(offsetof(SetStairFrame, cells) == 0x20);
+    // </view SetStairFrame>
+
+    // <view BtCheckDamageProcFrame>
+    // BtCheckDamageProc()'s stack frame: the player's place raised by the active character's height (three copies of the six heights table, 0x1DC1B40, one per check: the shot hit, the monster's blow, the trap), the places checked and the push away from the monster.
+    struct BtCheckDamageProcFrame
+    {
+        uint8_t gap000[0xA0];
+        FVector playerPos; // + 0xA0: the player's place raised by its height (the shot check's)
+        FVector shotPos; // + 0xB0: the shot's place (the hit's)
+        FVector hitPos; // + 0xC0: the hit's place (copied for the hit mark)
+        FVector blowPos; // + 0xD0: the player's place for the blow check (y raised by its height)
+        FVector monsterPos; // + 0xE0: the monster's place
+        FVector push; // + 0xF0: the push: the player less the monster (y 0), over its length
+        FVector trapPos; // + 0x100: the player's place for the trap check (y raised by its height)
+        uint32_t heights[6]; // + 0x110: the characters' heights (floats; the shot check's copy)
+        uint8_t gap128[0x8];
+        uint32_t blowHeights[6]; // + 0x130: the same (the blow check's copy)
+        uint8_t gap148[0x8];
+        uint32_t trapHeights[6]; // + 0x150: the same (the trap check's copy)
+        uint8_t gap168[0x8];
+    };
+    static_assert(sizeof(BtCheckDamageProcFrame) == 0x170);
+    static_assert(offsetof(BtCheckDamageProcFrame, playerPos) == 0xA0);
+    static_assert(offsetof(BtCheckDamageProcFrame, shotPos) == 0xB0);
+    static_assert(offsetof(BtCheckDamageProcFrame, hitPos) == 0xC0);
+    static_assert(offsetof(BtCheckDamageProcFrame, blowPos) == 0xD0);
+    static_assert(offsetof(BtCheckDamageProcFrame, monsterPos) == 0xE0);
+    static_assert(offsetof(BtCheckDamageProcFrame, push) == 0xF0);
+    static_assert(offsetof(BtCheckDamageProcFrame, trapPos) == 0x100);
+    static_assert(offsetof(BtCheckDamageProcFrame, heights) == 0x110);
+    static_assert(offsetof(BtCheckDamageProcFrame, blowHeights) == 0x130);
+    static_assert(offsetof(BtCheckDamageProcFrame, trapHeights) == 0x150);
+    // </view BtCheckDamageProcFrame>
+
+    // <view ItemMenuModeDrawFrame>
+    // ItemMenuModeDraw()'s stack frame: the help window's first float by the menu's language (ItemHelpWinArgs' copy), the mode's cursor point by mode (x, y halves, from 0x293530; the first and the twelfth half follow the board's cursor), and the system cursor's three offsets (ItemCursorOffsets' copy).
+    struct ItemMenuModeDrawFrame
+    {
+        uint8_t gap000[0x90];
+        uint32_t helpArgs[7]; // + 0x90: the help window's first float by language (floats)
+        uint8_t gap0AC[0x4];
+        uint16_t modePos[14]; // + 0xB0: the cursor's point by mode: an x and a y each (halves)
+        uint8_t gap0CC[0x4];
+        uint16_t cursorOffsets[6]; // + 0xD0: the system cursor's offsets: an x and a y each (halves)
+        uint8_t gap0DC[0x4];
+    };
+    static_assert(sizeof(ItemMenuModeDrawFrame) == 0xE0);
+    static_assert(offsetof(ItemMenuModeDrawFrame, helpArgs) == 0x90);
+    static_assert(offsetof(ItemMenuModeDrawFrame, modePos) == 0xB0);
+    static_assert(offsetof(ItemMenuModeDrawFrame, cursorOffsets) == 0xD0);
+    // </view ItemMenuModeDrawFrame>
+
+    // <view SkyColorFrame>
+    // SkyColor(CFrameVu1 *)'s stack frame: the sky's two colours (from 0x1DDB040 and 0x1DDB050, over 128), written to the model's 32 vertex colours: the first to each four's first two, the second to the rest.
+    struct SkyColorFrame
+    {
+        uint8_t gap000[0x20];
+        FVector topColour; // + 0x20: the first colour (r, g, b over 128)
+        FVector bottomColour; // + 0x30: the second colour
+    };
+    static_assert(sizeof(SkyColorFrame) == 0x40);
+    static_assert(offsetof(SkyColorFrame, topColour) == 0x20);
+    static_assert(offsetof(SkyColorFrame, bottomColour) == 0x30);
+    // </view SkyColorFrame>
 
     // </views>
 }

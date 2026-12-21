@@ -1651,20 +1651,20 @@ namespace dc::game
             return;
     bodyTurned:
         r[17].ud[0] = sx(call.sp() + 0x34);
-        f[1] = word(call, r[17].uw[0]);
+        f[1] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
         r[2].ud[0] = 0x41500000;
         f[0] = 0x41500000; // 13.0f
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[17].uw[0]) = f[0];
+        DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(world().btItemModel);
         r[5].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, kSetFramePosition, 0x1d265c))
             return;
     itemPlaced:
-        f[1] = word(call, r[17].uw[0]);
+        f[1] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
         r[2].ud[0] = 0x41500000;
         f[0] = bozo::fsub(call.ctx, f[1], 0x41500000u);
-        word(call, r[17].uw[0]) = f[0];
+        DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(world().btItemModel);
         f[12] = gpWord(call, -0x7bec);
         f[13] = f[12];

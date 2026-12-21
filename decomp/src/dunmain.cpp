@@ -3475,9 +3475,9 @@ namespace dc::game
                     return;
             L1daefd4:
                 r[16].ud[0] = sx(call.sp() + 0x1f4);
-                f[1] = word(call, r[16].uw[0]);
+                f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
                 f[0] = bozo::fadd(call.ctx, f[1], 0x41b00000u);
-                word(call, r[16].uw[0]) = f[0];
+                DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
                 r[2].ud[0] = sb(w.dunDrawSpinSet[2]);
                 if (r[2].ud[0] == 0)
                 {
@@ -3505,8 +3505,8 @@ namespace dc::game
                     return;
             L1daf04c:
                 f[1] = bozo::fmul(call.ctx, 0x3f000000u, f[0]);
-                f[0] = bozo::fadd(call.ctx, word(call, r[16].uw[0]), f[1]);
-                word(call, r[16].uw[0]) = f[0];
+                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), f[1]);
+                DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
                 r[5].ud[0] = sx(world().dunStatus);
                 r[2].ud[0] = 0x1dc0000;
                 r[2].ud[0] = 0x1dc1b40;
@@ -3517,10 +3517,10 @@ namespace dc::game
                 dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
                 f[2] = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x640);
-                f[1] = word(call, r[16].uw[0]);
+                f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
                 r[2].ud[0] = 0x41700000;
                 f[0] = bozo::fadd(call.ctx, f[1], bozo::fsub(call.ctx, f[2], r[2].uw[0]));
-                word(call, r[16].uw[0]) = f[0];
+                DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
                 r[4].ud[0] = sx(w.dunBicModel);
                 r[5].ud[0] = sx(call.sp() + 0x1f0);
                 if (call.callGuest(8, 0x127ee0, 0x1daf0c4))

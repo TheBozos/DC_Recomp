@@ -149,7 +149,7 @@ namespace dc::game
                     dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
                     r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                    f[12] = word(call, r[2].uw[0] + 0x110);
+                    f[12] = DC_ELEMENT(BtCheckDamageProcFrame, heights, call.ram, r[2].uw[0] + 0x110);
                     r[4].ud[0] = sx(world().dunCollision);
                     r[5].ud[0] = sx(call.sp() + 0xa0);
                     r[6].ud[0] = 1;
@@ -696,8 +696,8 @@ namespace dc::game
                             dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
                             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                            f[0] = word(call, r[2].uw[0] + 0x130);
-                            word(call, call.sp() + 0xd4) = f[0];
+                            f[0] = DC_ELEMENT(BtCheckDamageProcFrame, blowHeights, call.ram, r[2].uw[0] + 0x130);
+                            DC_MEMBER(BtCheckDamageProcFrame, blowPos.y, call.ram, call.sp() + 0xd4) = f[0];
                             r[4].ud[0] = sx(world().dunHitValues);
                             r[6] = r[17];
                             r[7].ud[0] = 2;
@@ -904,8 +904,8 @@ namespace dc::game
                         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
                         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-                        f[0] = word(call, r[2].uw[0] + 0x150);
-                        word(call, call.sp() + 0x104) = f[0];
+                        f[0] = DC_ELEMENT(BtCheckDamageProcFrame, trapHeights, call.ram, r[2].uw[0] + 0x150);
+                        DC_MEMBER(BtCheckDamageProcFrame, trapPos.y, call.ram, call.sp() + 0x104) = f[0];
                         r[4].ud[0] = sx(world().dunHitValues);
                         r[6] = r[17];
                         r[7].ud[0] = 2;
@@ -931,9 +931,9 @@ namespace dc::game
                         if (call.callGuest(8, 0x121830, 0x1dbbd4c))
                             return;
                     L1dbbd4c:
-                        word(call, r[16].uw[0] + 0x18) = 1;
-                        word(call, r[16].uw[0] + 0x14) = 0;
-                        word(call, r[16].uw[0] + 0x10) = 0x10;
+                        DC_FIELD(CHitPointMark, shown, call.ram, r[16].uw[0]) = 1;
+                        DC_FIELD(CHitPointMark, blink, call.ram, r[16].uw[0]) = 0;
+                        DC_FIELD(CHitPointMark, timer, call.ram, r[16].uw[0]) = 0x10;
                         r[3].ud[0] = sx(w.btDamageEffectSlot);
                         r[2].ud[0] = sd(r[3].ud[0]) < 15 ? 1 : 0;
                         if (r[2].ud[0] == 0)

@@ -3412,10 +3412,10 @@ namespace dc::game
                             if (call.callGuest(8, 0x121830, 0x1daf98)) // sceVu0CopyVector
                                 return;
                         L1daf98:
-                            word(call, r[17].uw[0] + 0x18) = 1;
-                            word(call, r[17].uw[0] + 0x14) = 0;
+                            DC_FIELD(CHitPointMark, shown, call.ram, r[17].uw[0]) = 1;
+                            DC_FIELD(CHitPointMark, blink, call.ram, r[17].uw[0]) = 0;
                             r[2].ud[0] = 0x10;
-                            word(call, r[17].uw[0] + 0x10) = r[2].uw[0];
+                            DC_FIELD(CHitPointMark, timer, call.ram, r[17].uw[0]) = r[2].uw[0];
                             r[4].ud[0] = 0xa2;
                             r[5].ud[0] = sx(0xffffffff);
                             r[6] = {};
@@ -3752,9 +3752,9 @@ namespace dc::game
                 return;
         L1db668:
             r[2].ud[0] = sx(DC_MEMBER(CheckDmgFrame, dmgEffect, call.ram, call.sp() + 0xc0));
-            word(call, r[2].uw[0] + 0x18) = 1;
-            word(call, r[2].uw[0] + 0x14) = 0;
-            word(call, r[2].uw[0] + 0x10) = 0x10;
+            DC_FIELD(CHitPointMark, shown, call.ram, r[2].uw[0]) = 1;
+            DC_FIELD(CHitPointMark, blink, call.ram, r[2].uw[0]) = 0;
+            DC_FIELD(CHitPointMark, timer, call.ram, r[2].uw[0]) = 0x10;
             r[3].ud[0] = sx(w.monDmgKind);
             r[2].ud[0] = 0xf;
             if (r[3].ud[0] == r[2].ud[0])
@@ -6715,11 +6715,11 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
         f[1] = word(call, ((r[3].uw[0] << 2) + call.sp()) + 0x130);
         r[4].ud[0] = sx(call.sp() + 0x114);
-        f[0] = bozo::fadd(call.ctx, word(call, r[4].uw[0]), f[1]);
-        word(call, r[4].uw[0]) = f[0];
+        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[4].uw[0]), f[1]);
+        DC_MEMBER(FVector, y, call.ram, r[4].uw[0]) = f[0];
         r[3].ud[0] = 0x3f800000;
         DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124) = r[3].uw[0];
-        f[20] = word(call, r[4].uw[0]);
+        f[20] = DC_MEMBER(FVector, y, call.ram, r[4].uw[0]);
         f[21] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
         r[16] = {};
         goto L1dcd80;

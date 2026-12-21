@@ -3456,20 +3456,20 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
                 return;
         L1baec0:
             r[18].ud[0] = sx(call.sp() + 0x104);
-            f[1] = word(call, r[18].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x3f800000;
             f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
-            word(call, r[18].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
             r[4].ud[0] = sx(call.sp() + 0x90);
             r[5].ud[0] = sx(call.sp() + 0x100);
             r[6] = {};
             if (call.callGuest(8, 0x12e290, 0x1baef0)) // MGRotTransPers
                 return;
         L1baef0:
-            f[1] = word(call, r[18].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x40000000;
             f[0] = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
-            word(call, r[18].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
             r[22].ud[0] = sx(call.sp() + 0xa0);
             r[4] = r[22];
             r[5].ud[0] = sx(call.sp() + 0x100);
@@ -3484,10 +3484,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x121830, 0x1baf40)) // sceVu0CopyVector
                 return;
         L1baf40:
-            f[1] = word(call, r[18].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x3f800000;
             f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
-            word(call, r[18].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
             r[23].ud[0] = sx(call.sp() + 0xb0);
             r[4] = r[23];
             r[5].ud[0] = sx(call.sp() + 0x100);
@@ -3495,10 +3495,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             if (call.callGuest(8, 0x12e290, 0x1baf70)) // MGRotTransPers
                 return;
         L1baf70:
-            f[1] = word(call, r[18].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             r[2].ud[0] = 0x40000000;
             f[0] = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
-            word(call, r[18].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
             r[18].ud[0] = sx(call.sp() + 0xc0);
             r[4] = r[18];
             r[5].ud[0] = sx(call.sp() + 0x100);

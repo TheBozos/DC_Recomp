@@ -1821,7 +1821,7 @@ namespace dc::game
                         }
                     L1a3d7c:
                         r[20].ud[0] = sx(call.sp() + 0x88);
-                        f[0] = word(call, r[20].uw[0]);
+                        f[0] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
                         {
                             const bool c = bozo::ps2f::le(f[0], f[21]);
                             call.leaveCondition(c);
@@ -1842,7 +1842,7 @@ namespace dc::game
                         if (r[3].ud[0] != 0)
                         {
                             r[5].ud[0] = 0 < r[18].ud[0] ? 1 : 0;
-                            f[1] = word(call, r[20].uw[0]);
+                            f[1] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
                             r[2].ud[0] = 0x43960000;
                             f[0] = r[2].uw[0];
                             {
@@ -1899,7 +1899,7 @@ namespace dc::game
                         return;
                 L1a3e7c:
                     r[20].ud[0] = sx(call.sp() + 0x88);
-                    f[0] = word(call, r[20].uw[0]);
+                    f[0] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
                     {
                         const bool c = bozo::ps2f::le(f[0], f[21]);
                         call.leaveCondition(c);
@@ -1920,7 +1920,7 @@ namespace dc::game
                     if (r[3].ud[0] != 0)
                     {
                         r[5].ud[0] = 0 < r[18].ud[0] ? 1 : 0;
-                        f[1] = word(call, r[20].uw[0]);
+                        f[1] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
                         r[2].ud[0] = 0x43960000;
                         f[0] = r[2].uw[0];
                         {

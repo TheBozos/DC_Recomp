@@ -4801,12 +4801,12 @@ namespace dc::game
             f[2] = itemHelpWinArgs(call.ram).lang6Arg;
             sq(call.ram, r[5].uw[0], &r[4]);
             dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
-            word(call, r[5].uw[0] + 0x18) = f[2];
+            DC_MEMBER(ItemMenuModeDrawFrame, helpArgs[6], call.ram, r[5].uw[0] + 0x18) = f[2];
             r[2].ud[0] = sx(world().menuLanguage);
             r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
             r[4].ud[0] = 0x36;
             r[5].ud[0] = 0x154;
-            f[12] = word(call, r[2].uw[0] + 0x90);
+            f[12] = DC_ELEMENT(ItemMenuModeDrawFrame, helpArgs, call.ram, r[2].uw[0] + 0x90);
             f[13] = gpWord(call, -0x7cf8);
             r[6].ud[0] = 0x80;
             if (call.callGuest(8, 0x217a60, 0x205bd8)) // MenuHelpWinDraw
@@ -4855,13 +4855,13 @@ namespace dc::game
         word(call, r[6].uw[0] + 0x18) = f[3];
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(itemMenuMode(call.ram).boardCursor)));
-        half(call, call.sp() + 0xb0) = static_cast<uint16_t>((r[4].uw[0] << 6) + 0x3e);
-        half(call, call.sp() + 0xc6) = static_cast<uint16_t>((((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2) + 0x7e);
+        DC_MEMBER(ItemMenuModeDrawFrame, modePos[0], call.ram, call.sp() + 0xb0) = static_cast<uint16_t>((r[4].uw[0] << 6) + 0x3e);
+        DC_MEMBER(ItemMenuModeDrawFrame, modePos[11], call.ram, call.sp() + 0xc6) = static_cast<uint16_t>((((((r[4].uw[0] << 2) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2) + 0x7e);
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).mode));
         r[4].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xb0)));
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xb2)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuModeDrawFrame, modePos, call.ram, r[4].uw[0] + 0xb0)));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuModeDrawFrame, modePos, call.ram, r[4].uw[0] + 0xb2)));
         r[4].ud[0] = 0x1da0000;
         r[18].ud[0] = 0x1d9ec10;
         r[4].ud[0] = 4;
@@ -4978,9 +4978,9 @@ namespace dc::game
         dword(call, r[4].uw[0]) = dword(call, r[5].uw[0]);
         word(call, r[4].uw[0] + 0x8) = f[0];
         r[4].ud[0] = sx((r[21].uw[0] << 2) + call.sp());
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xd0)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuModeDrawFrame, cursorOffsets, call.ram, r[4].uw[0] + 0xd0)));
         r[16].ud[0] = sx(r[16].uw[0] + r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0xd2)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemMenuModeDrawFrame, cursorOffsets, call.ram, r[4].uw[0] + 0xd2)));
         r[17].ud[0] = sx(r[17].uw[0] + r[3].uw[0]);
         r[21].ud[0] = sx((r[21].uw[0] << 5) + 0x40);
         r[1].ud[0] = 0x1d90000;

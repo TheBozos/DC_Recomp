@@ -2709,7 +2709,7 @@ namespace dc::game
             L1dc880c:
                 f[1] = bozo::fsub(call.ctx, 0x43000000u, bozo::fmul(call.ctx, 0x42200000u, word(call, r[19].uw[0])));
                 r[2].ud[0] = sx(call.sp() + 0x5c);
-                word(call, r[2].uw[0]) = f[1];
+                DC_MEMBER(FVector, w, call.ram, r[2].uw[0]) = f[1];
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -2717,7 +2717,7 @@ namespace dc::game
                     if (!c)
                         goto L1dc8850;
                 }
-                word(call, r[2].uw[0]) = 0;
+                DC_MEMBER(FVector, w, call.ram, r[2].uw[0]) = 0;
             L1dc8850:
                 r[4].ud[0] = sx(call.sp() + 0x50);
                 if (call.callGuest(8, 0x12dd00, 0x1dc885c)) // MGSetAmbient

@@ -523,7 +523,7 @@ namespace dc::game
                     return;
             L16a3bc:
                 r[2].ud[0] = sx(call.sp() + 0x184);
-                f[1] = word(call, r[2].uw[0]);
+                f[1] = DC_MEMBER(FVector, y, call.ram, r[2].uw[0]);
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -533,7 +533,7 @@ namespace dc::game
                 }
                 f[1] = f[1] ^ 0x80000000;
             L16a3e8:
-                word(call, r[2].uw[0]) = f[1];
+                DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[1];
                 DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160), f[1]);
                 f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x168), f[1]);
                 DC_MEMBER(FVector, z, call.ram, call.sp() + 0x168) = f[0];
@@ -703,7 +703,7 @@ namespace dc::game
                         return;
                 L16a640:
                     r[2].ud[0] = sx(call.sp() + 0x1a4);
-                    f[1] = word(call, r[2].uw[0]);
+                    f[1] = DC_MEMBER(FVector, y, call.ram, r[2].uw[0]);
                     f[0] = 0;
                     {
                         const bool c = bozo::ps2f::lt(f[1], f[0]);
@@ -713,7 +713,7 @@ namespace dc::game
                     }
                     f[1] = f[1] ^ 0x80000000;
                 L16a66c:
-                    word(call, r[2].uw[0]) = f[1];
+                    DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[1];
                     DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160), f[1]);
                     f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[20].uw[0]), f[1]);
                     DC_MEMBER(FVector, z, call.ram, r[20].uw[0]) = f[0];
@@ -1350,7 +1350,7 @@ namespace dc::game
                         r[2].ud[0] = 0x3f000000;
                         f[1] = r[2].uw[0];
                         r[16].ud[0] = sx(call.sp() + 0x3d4);
-                        f[0] = word(call, r[16].uw[0]);
+                        f[0] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
                         f[12] = bozo::fmul(call.ctx, f[1], f[0]);
                         r[4] = r[17];
                         if (call.callGuest(8, 0x124b50, 0x16b02c))
@@ -1367,7 +1367,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x124b30, 0x16b054)) // CCamera::SetAngleSoon
                             return;
                     L16b054:
-                        f[1] = word(call, r[16].uw[0]);
+                        f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
                         f[0] = 0;
                         {
                             const bool c = bozo::ps2f::le(f[1], f[0]);

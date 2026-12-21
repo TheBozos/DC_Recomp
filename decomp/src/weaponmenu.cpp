@@ -3167,7 +3167,7 @@ namespace dc::game
         L2013a4:
             r[1].ud[0] = 0x1da0000;
             r[3].ud[0] = sx((wepMenu(call.ram).boardCursor << 2) + call.sp());
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xa0)));
+            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponMenuDrawFrame, buildUps, call.ram, r[3].uw[0] + 0xa0)));
             r[4].ud[0] = 0x16c;
             r[5].ud[0] = 0x78;
             r[6] = r[2];
@@ -3335,8 +3335,8 @@ namespace dc::game
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).screen));
         r[3].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc0)));
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xc2)));
+        r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponMenuDrawFrame, screenXY, call.ram, r[3].uw[0] + 0xc0)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(WeaponMenuDrawFrame, screenXY, call.ram, r[3].uw[0] + 0xc2)));
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xc;
@@ -3399,10 +3399,10 @@ namespace dc::game
         DC_MEMBER(WeaponMenuDrawFrame, cursorRects[10].y, call.ram, call.sp() + 0x194) = r[4].uw[0];
         r[3].ud[0] = sx(((r[2].uw[0] << 4) + call.sp()) + 0xf0);
         r[2].ud[0] = sx(call.sp() + 0xb0);
-        f[3] = word(call, r[3].uw[0]);
-        f[2] = word(call, r[3].uw[0] + 0x4);
-        f[1] = word(call, r[3].uw[0] + 0x8);
-        f[0] = word(call, r[3].uw[0] + 0xc);
+        f[3] = DC_FIELD(IntRect, x, call.ram, r[3].uw[0]);
+        f[2] = DC_FIELD(IntRect, y, call.ram, r[3].uw[0]);
+        f[1] = DC_FIELD(IntRect, w, call.ram, r[3].uw[0]);
+        f[0] = DC_FIELD(IntRect, h, call.ram, r[3].uw[0]);
         DC_MEMBER(WeaponMenuDrawFrame, cursor.x, call.ram, r[2].uw[0]) = f[3];
         DC_MEMBER(WeaponMenuDrawFrame, cursor.y, call.ram, r[2].uw[0] + 0x4) = f[2];
         DC_MEMBER(WeaponMenuDrawFrame, cursor.w, call.ram, r[2].uw[0] + 0x8) = f[1];
@@ -3744,10 +3744,10 @@ namespace dc::game
             commonMenuMes1(call.ram).anchorMode = 0xffffffff;
             r[2].ud[0] = sx(world().menuLanguage);
             r[3].ud[0] = sx((r[2].uw[0] << 1) + call.sp());
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x1f0)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponMenuDrawFrame, mesOffsets, call.ram, r[3].uw[0] + 0x1f0)));
             r[1].ud[0] = 0x1da0000;
             commonMenuMes1(call.ram).x = r[2].uw[0] + 0x190;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[3].uw[0] + 0x1f1)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponMenuDrawFrame, mesOffsets, call.ram, r[3].uw[0] + 0x1f1)));
             r[2].ud[0] = sx(r[2].uw[0] + 0xbe);
             r[1].ud[0] = 0x1da0000;
             commonMenuMes1(call.ram).y = r[2].uw[0];

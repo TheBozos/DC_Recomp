@@ -757,7 +757,7 @@ namespace dc::game
             {
                 r[3].ud[0] = sx(call.sp() + 0x104);
                 f[2] = word(call, call.sp() + 0x114);
-                f[1] = bozo::fsub(call.ctx, word(call, r[3].uw[0]), f[2]);
+                f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), f[2]);
                 r[2].ud[0] = 0x41c80000;
                 f[0] = r[2].uw[0];
                 {
@@ -767,7 +767,7 @@ namespace dc::game
                         goto L1dbf3b8;
                 }
                 f[1] = bozo::fadd(call.ctx, f[0], f[2]);
-                word(call, r[3].uw[0]) = f[1];
+                DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[1];
                 f[1] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, r[23].uw[0]));
                 f[0] = gpWord(call, -0x7bec);
                 f[12] = bozo::fsub(call.ctx, f[1], f[0]);

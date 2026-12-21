@@ -531,11 +531,11 @@ namespace dc::game
             return;
     worldPos:
         r[16].ud[0] = sx(call.sp() + 0x74);
-        f[1] = word(call, r[16].uw[0]);
+        f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
         r[2].ud[0] = 0x41880000;
         f[0] = 0x41880000; // 17.0f
         f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        word(call, r[16].uw[0]) = f[0];
+        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
         r[4] = r[20];
         r[5].ud[0] = sx(call.sp() + 0x1850);
         if (call.callGuest(8, 0x124290, 0x19e8a8)) // CCamera::SetPos
@@ -557,7 +557,7 @@ namespace dc::game
         r[4] = r[20];
         r[5] = {};
         f[12] = local(0x70);
-        f[13] = word(call, r[16].uw[0]);
+        f[13] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
         f[14] = local(0x78);
         if (call.callGuest(8, 0x124380, 0x19e8f0)) // CCamera::SetNextRef
             return;

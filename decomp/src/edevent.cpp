@@ -527,8 +527,8 @@ namespace dc::game
         f[0] = 0x40000000; // 2.0f
         f[1] = bozo::fadd(call.ctx, f[0], DC_MEMBER(CNPCharacter, shopTalkScale, call.ram, 0x1d25c44 + r[17].uw[0]));
         r[19].ud[0] = sx(call.sp() + 0x74);
-        f[0] = bozo::fadd(call.ctx, word(call, r[19].uw[0]), f[1]);
-        word(call, r[19].uw[0]) = f[0];
+        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[19].uw[0]), f[1]);
+        DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[0];
         r[2].ud[0] = sx(world().edInterior);
         if (r[2].ud[0] == 0)
         {
@@ -550,9 +550,9 @@ namespace dc::game
                         if (r[3].ud[0] == 8)
                             goto next;
                     }
-                    f[1] = word(call, r[19].uw[0]);
+                    f[1] = DC_MEMBER(FVector, y, call.ram, r[19].uw[0]);
                     f[0] = bozo::fadd(call.ctx, f[1], w.edCursorBob);
-                    word(call, r[19].uw[0]) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = f[0];
                     r[4].ud[0] = sx(w.edArrowModel);
                     r[5].ud[0] = sx(call.sp() + 0x70);
                     if (call.callGuest(8, 0x127ee0, 0x17cdb0)) // CFrame::SetPosition

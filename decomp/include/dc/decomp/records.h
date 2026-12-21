@@ -12938,6 +12938,17 @@ namespace dc::decomp
     static_assert(sizeof(OpMapLoad2Frame) == 0x1230);
     // </view OpMapLoad2Frame>
 
+    // <view MotionTable>
+    // A model's motion table (a CCharacter's keyData, MOTION_INFO *): one MotionInfo a motion, by its number. The
+    // table is as long as the model's motions; 64 here (the code reads up to motion 40 by a constant).
+    struct MotionTable
+    {
+        MotionInfo motions[64]; // + 0x00: the motions' frame ranges
+    };
+    static_assert(sizeof(MotionTable) == 0x400);
+    static_assert(offsetof(MotionTable, motions) == 0x0);
+    // </view MotionTable>
+
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
     // 0 once a request is queued, sceMcSync waits for it).
@@ -14061,13 +14072,6 @@ namespace dc::decomp
         uint32_t msgArg1; // + 0x21C: the message's first value (GetWeaponMsgNo2; GetNowEquipWeaponDataForMsg's first out argument)
     };
     static_assert(sizeof(ItemMenuMainKeyFrame) == 0x220);
-    static_assert(offsetof(ItemMenuMainKeyFrame, throwA) == 0x120);
-    static_assert(offsetof(ItemMenuMainKeyFrame, throwB) == 0x170);
-    static_assert(offsetof(ItemMenuMainKeyFrame, useSounds) == 0x1C0);
-    static_assert(offsetof(ItemMenuMainKeyFrame, modeMes) == 0x1D0);
-    static_assert(offsetof(ItemMenuMainKeyFrame, gpConstant) == 0x1F8);
-    static_assert(offsetof(ItemMenuMainKeyFrame, helpMes) == 0x200);
-    static_assert(offsetof(ItemMenuMainKeyFrame, useSounds2) == 0x214);
     static_assert(offsetof(ItemMenuMainKeyFrame, oldMode) == 0xB0);
     static_assert(offsetof(ItemMenuMainKeyFrame, oldBoardCursor) == 0xC0);
     static_assert(offsetof(ItemMenuMainKeyFrame, oldChara) == 0xD0);
@@ -14075,8 +14079,14 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMainKeyFrame, boardCursor) == 0xF0);
     static_assert(offsetof(ItemMenuMainKeyFrame, itemData) == 0x10C);
     static_assert(offsetof(ItemMenuMainKeyFrame, boardSlotValue) == 0x110);
+    static_assert(offsetof(ItemMenuMainKeyFrame, throwA) == 0x120);
+    static_assert(offsetof(ItemMenuMainKeyFrame, throwB) == 0x170);
+    static_assert(offsetof(ItemMenuMainKeyFrame, useSounds) == 0x1C0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, modeMes) == 0x1D0);
     static_assert(offsetof(ItemMenuMainKeyFrame, gpConstant) == 0x1F8);
+    static_assert(offsetof(ItemMenuMainKeyFrame, helpMes) == 0x200);
     static_assert(offsetof(ItemMenuMainKeyFrame, modeMaxNum) == 0x210);
+    static_assert(offsetof(ItemMenuMainKeyFrame, useSounds2) == 0x214);
     static_assert(offsetof(ItemMenuMainKeyFrame, msgArg2) == 0x218);
     static_assert(offsetof(ItemMenuMainKeyFrame, msgArg1) == 0x21C);
     // </view ItemMenuMainKeyFrame>
@@ -14945,6 +14955,28 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuCharaStatusFrame, texU) == 0x468);
     static_assert(offsetof(ItemMenuCharaStatusFrame, texV) == 0x46C);
     // </view ItemMenuCharaStatusFrame>
+
+    // <view WeaponMenuSelectFrame>
+    // WeaponMenuSelect()'s stack frame (the weapon menu's help line chosen): the weapon's build-up list (EnableBuildUpModel's WEP_BUILDUP_INFO *: a weapon number and a buildable flag an entry, -1 ending it), the help message for each screen (from 0x2932C0) and each step (from 0x2932F0), the build-up screen's messages (from 0x2932D8), and the message window's shown weapons kept as halves.
+    struct WeaponMenuSelectFrame
+    {
+        uint8_t gap000[0x90];
+        uint16_t buildUps[8]; // + 0x90: the build-up list: a weapon number and a buildable flag an entry (-1 ends it)
+        uint16_t screenMes[12]; // + 0xA0: the help message for each screen (int16; from 0x2932C0, the rest set by the board's cursor and choices)
+        uint8_t gap0B8[0x8];
+        uint16_t stepMes[10]; // + 0xC0: the help message for each step message (int16; from 0x2932F0)
+        uint8_t gap0D4[0x4];
+        uint16_t buildMes[5]; // + 0xD8: the messages for screens 3 to 7 (int16; from 0x2932D8)
+        uint8_t gap0E2[0x6];
+        uint16_t shownWeapons[4]; // + 0xE8: the message window's text values (its weapons) kept as halves
+    };
+    static_assert(sizeof(WeaponMenuSelectFrame) == 0xF0);
+    static_assert(offsetof(WeaponMenuSelectFrame, buildUps) == 0x90);
+    static_assert(offsetof(WeaponMenuSelectFrame, screenMes) == 0xA0);
+    static_assert(offsetof(WeaponMenuSelectFrame, stepMes) == 0xC0);
+    static_assert(offsetof(WeaponMenuSelectFrame, buildMes) == 0xD8);
+    static_assert(offsetof(WeaponMenuSelectFrame, shownWeapons) == 0xE8);
+    // </view WeaponMenuSelectFrame>
 
     // </views>
 }

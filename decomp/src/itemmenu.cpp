@@ -4221,7 +4221,7 @@ namespace dc::game
         f[2] = itemModeMes(call.ram).mode6Mes;
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
-        word(call, r[5].uw[0] + 0x18) = f[2];
+        DC_MEMBER(ItemMenuMainKeyFrame, modeMes[6], call.ram, r[5].uw[0] + 0x18) = f[2];
         r[1].ud[0] = 0x1da0000;
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).mode));
         r[3].ud[0] = sx(r[4].uw[0] << 2);

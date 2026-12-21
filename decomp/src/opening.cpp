@@ -21485,7 +21485,7 @@ namespace dc::game
         r[1].ud[0] = 0x1dd0000;
         r[3].ud[0] = sx(opNoroiMotion(call.ram, 0).length);
         r[1].ud[0] = 0x1df0000;
-        word(call, opChara(call.ram, 6).keyData + 0x4) = r[3].uw[0];
+        DC_MEMBER(MotionTable, motions[0].endFrame, call.ram, opChara(call.ram, 6).keyData + 0x4) = r[3].uw[0];
         r[5].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[4].ud[0] = 0x1dddd80;

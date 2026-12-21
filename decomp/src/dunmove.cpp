@@ -2068,7 +2068,7 @@ namespace dc::game
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).motion = r[2].uw[0];
                             r[1].ud[0] = 0x1ea0000;
-                            f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x84));
+                            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[8].endFrame, call.ram, charaMain(call.ram).keyData + 0x84));
                             r[1].ud[0] = 0x1ea0000;
                             f[2] = charaMain(call.ram).motionFrame;
                             r[2].ud[0] = 0x3f800000;
@@ -2128,7 +2128,7 @@ namespace dc::game
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).motion = r[2].uw[0];
                             r[1].ud[0] = 0x1ea0000;
-                            f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0xa4));
+                            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[10].endFrame, call.ram, charaMain(call.ram).keyData + 0xa4));
                             r[1].ud[0] = 0x1ea0000;
                             f[2] = charaMain(call.ram).motionFrame;
                             r[2].ud[0] = 0x3fc00000;
@@ -3685,7 +3685,7 @@ namespace dc::game
                     if (r[3].ud[0] == r[2].ud[0])
                     {
                         r[1].ud[0] = 0x1ea0000;
-                        f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x44));
+                        f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[4].endFrame, call.ram, charaMain(call.ram).keyData + 0x44));
                         r[1].ud[0] = 0x1ea0000;
                         f[2] = charaMain(call.ram).motionFrame;
                         r[2].ud[0] = 0x40000000;
@@ -3717,7 +3717,7 @@ namespace dc::game
                     if (r[3].ud[0] == r[2].ud[0])
                     {
                         r[1].ud[0] = 0x1ea0000;
-                        f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x64));
+                        f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[6].endFrame, call.ram, charaMain(call.ram).keyData + 0x64));
                         r[1].ud[0] = 0x1ea0000;
                         f[2] = charaMain(call.ram).motionFrame;
                         r[2].ud[0] = 0x40000000;

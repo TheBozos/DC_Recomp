@@ -787,7 +787,7 @@ namespace dc::game
         goto out;
     step2:
         r[1].ud[0] = 0x1ea0000;
-        f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x224));
+        f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[34].endFrame, call.ram, charaMain(call.ram).keyData + 0x224));
         f[2] = charaMain(call.ram).motionFrame;
         r[2].ud[0] = 0x3f000000;
         f[0] = 0x3f000000; // 0.5f

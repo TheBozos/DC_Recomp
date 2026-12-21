@@ -1667,7 +1667,7 @@ namespace dc::game
                         return;
                 L1db7bfc:
                     r[1].ud[0] = 0x1eb0000;
-                    f[1] = bozo::ps2f::fromInt(word(call, waterSplash(call.ram).keyData + 0x4));
+                    f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[0].endFrame, call.ram, waterSplash(call.ram).keyData + 0x4));
                     r[1].ud[0] = 0x1eb0000;
                     f[2] = waterSplash(call.ram).motionFrame;
                     r[2].ud[0] = 0x3f000000;
@@ -3024,7 +3024,7 @@ namespace dc::game
                 return;
         L1dbc71c:
             r[1].ud[0] = 0x1ea0000;
-            f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x1c4));
+            f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[28].endFrame, call.ram, charaMain(call.ram).keyData + 0x1c4));
             r[1].ud[0] = 0x1ea0000;
             f[2] = charaMain(call.ram).motionFrame;
             r[3].ud[0] = 0x3f800000;
@@ -3685,7 +3685,7 @@ namespace dc::game
                 sq(call.ram, r[5].uw[0], &r[4]);
                 dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
                 r[1].ud[0] = 0x1ea0000;
-                f[0] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x1b4));
+                f[0] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[27].endFrame, call.ram, charaMain(call.ram).keyData + 0x1b4));
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, world().dunStatus)));
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
                 f[1] = word(call, r[3].uw[0] + 0x60);
@@ -3901,7 +3901,7 @@ namespace dc::game
                 r[1].ud[0] = 0x1dc0000;
                 btActStatus(call.ram).motion = 0x1bu;
                 r[1].ud[0] = 0x1ea0000;
-                f[1] = bozo::ps2f::fromInt(word(call, charaMain(call.ram).keyData + 0x1b4));
+                f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionTable, motions[27].endFrame, call.ram, charaMain(call.ram).keyData + 0x1b4));
                 r[1].ud[0] = 0x1ea0000;
                 f[2] = charaMain(call.ram).motionFrame;
                 r[3].ud[0] = 0x40000000;

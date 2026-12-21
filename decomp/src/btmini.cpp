@@ -26,9 +26,9 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kPause = 0x1dc12c0, kPaused = 0x1ea7690;
-        // The escape's allocator, the battle's event, its message switch, the auto camera's trial, the follow camera.
-        constexpr uint32_t kAllocator = 0x1f06850, kEvent = 0x1dc448c, kMessageOn = 0x1dc451c, kAutoCam = 0x1dbe970,
+        constexpr uint32_t kPause = 0x1dc12c0;
+        // The escape's allocator, the auto camera's trial, the follow camera.
+        constexpr uint32_t kAllocator = 0x1f06850, kAutoCam = 0x1dbe970,
                            kFollow = 0x1dc48e0;
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
@@ -53,7 +53,7 @@ namespace dc::game
             return;
     paused:
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 0;
+        dngMessMan(call.ram).pending = 0;
         world().btMiniChrStep = 0;
         world().btMiniChr = r[16].uw[0];
         call.close(0x20, saves);
@@ -129,7 +129,7 @@ namespace dc::game
     unpaused:
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 1;
+        dngMessMan(call.ram).pending = 1;
         r[2].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
         world().dunSelectChara = r[2].uw[0];
@@ -157,7 +157,7 @@ namespace dc::game
             return;
     paused:
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 0;
+        dngMessMan(call.ram).pending = 0;
         world().btMiniItemStep = 0;
         r[3].ud[0] = 1;
         world().dunPaused = 1;
@@ -239,7 +239,7 @@ namespace dc::game
     unpaused:
         r[16].ud[0] = 1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 1;
+        dngMessMan(call.ram).pending = 1;
     out:
         r[2] = r[16];
         call.close(0x20, saves);
@@ -317,7 +317,7 @@ namespace dc::game
             return;
     allocated2:
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 0;
+        dngMessMan(call.ram).pending = 0;
         r[3].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = 1;
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
@@ -556,13 +556,13 @@ namespace dc::game
             return;
     reset:
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 0;
+        dngMessMan(call.ram).pending = 0;
         r[3].ud[0] = sx(world().dunStatus);
         r[2].ud[0] = 1;
         word(call, (r[3].uw[0] + 0x10000) - 0x74f4) = 1;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0;
-        word(call, kMessageOn) = 1;
+        btActStatus(call.ram).motion = 0;
+        btActStatus(call.ram).keepAnimated = 1;
         w.btGetStep = 0;
         if (call.callGuest(8, kAutoCam, 0x1d368c)) // autoCamTrial
             return;
@@ -702,7 +702,7 @@ namespace dc::game
         world().dunHudFlag = 1;
         r[2].ud[0] = 0x22;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x22;
+        btActStatus(call.ram).motion = 0x22;
         r[2].ud[0] = 0x1dc0000;
         r[4].ud[0] = sx(kFollow);
         if (call.callGuest(8, 0x124b10, 0x1d3814)) // CCameraFollow::FollowOff
@@ -811,7 +811,7 @@ namespace dc::game
     said:
         r[2].ud[0] = 0x23;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x23;
+        btActStatus(call.ram).motion = 0x23;
         r[2].ud[0] = sx(static_cast<uint32_t>(w.btGetStep) + 1);
         w.btGetStep = static_cast<int32_t>(r[2].uw[0]);
         goto out;
@@ -837,7 +837,7 @@ namespace dc::game
     cleaned:
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 1;
+        dngMessMan(call.ram).pending = 1;
         r[2].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000);
         word(call, r[1].uw[0] - 0x74f4) = 0;
@@ -850,7 +850,7 @@ namespace dc::game
         world().dunHudFlag = 0;
         world().btGateKeyShown = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kMessageOn) = 0;
+        btActStatus(call.ram).keepAnimated = 0;
         if (call.callGuest(8, 0x1600d0, 0x1d3a48)) // ClearSystemMes
             return;
     cleared:
@@ -972,7 +972,7 @@ namespace dc::game
             goto out;
         r[4].ud[0] = 1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 1;
+        dngMessMan(call.ram).pending = 1;
         r[2].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000);
         word(call, r[1].uw[0] - 0x74f4) = 0;
@@ -983,7 +983,7 @@ namespace dc::game
         world().dunHudFlag4 = 0;
         world().btGateKeyShown = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kMessageOn) = 0;
+        btActStatus(call.ram).keepAnimated = 0;
         if (call.callGuest(8, 0x1600d0, 0x1d3bd4)) // ClearSystemMes
             return;
     cleared:
@@ -1238,7 +1238,7 @@ namespace dc::game
     turned2:
         r[2].ud[0] = 0x2e;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x2e;
+        btActStatus(call.ram).motion = 0x2e;
         r[2].ud[0] = 1;
         world().dunBattleTold = 1;
         r[2].ud[0] = 0x1dc0000;
@@ -1309,7 +1309,7 @@ namespace dc::game
         w.btAtraMesFade = 0;
         r[2].ud[0] = 0x2f;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x2f;
+        btActStatus(call.ram).motion = 0x2f;
         nextStep();
         goto out;
     step2:
@@ -1390,7 +1390,7 @@ namespace dc::game
     mapOn:
         r[2].ud[0] = 1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 1;
+        dngMessMan(call.ram).pending = 1;
         world().dunLampState = 0;
         r[2].ud[0] = 0x1dc0000;
         world().dunCamera = 0x1dc45e0;
@@ -1421,8 +1421,8 @@ namespace dc::game
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
         DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0;
-        word(call, kMessageOn) = 0;
+        btActStatus(call.ram).motion = 0;
+        btActStatus(call.ram).keepAnimated = 0;
         r[16].ud[0] = 1;
     out:
         r[2] = r[16];
@@ -1449,9 +1449,8 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kPlayer = 0x1ea1d20, kLid = 0x1eb5e50, kBody = 0x1eb5ef0, kFrame = 0x1eb5f10,
-                           kDown = 0x12b870, kPad = 0x1cbc540, kSetFramePosition = 0x127ee0, kSetScale = 0x127f50,
-                           kTextures = 0x1c75870;
+        constexpr uint32_t kPlayer = 0x1ea1d20, kDown = 0x12b870, kPad = 0x1cbc540, kSetFramePosition = 0x127ee0,
+                           kSetScale = 0x127f50, kTextures = 0x1c75870;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto nextStep = [&] {
             r[2].ud[0] = sx(world().btBoxStep + 1);
@@ -1483,7 +1482,7 @@ namespace dc::game
         // setCameraPassData(the body's frame, the camera, "cam", "int").
         const auto cameraPath = [&](uint32_t ret) {
             r[1].ud[0] = 0x1eb0000;
-            r[4].ud[0] = sx(word(call, kBody));
+            r[4].ud[0] = sx(itemOpenSmallFx(call.ram).mds);
             r[5].ud[0] = sx(world().dunCamera);
             r[2].ud[0] = 0x2a0000;
             r[6].ud[0] = sx(0x29c680);
@@ -1500,12 +1499,12 @@ namespace dc::game
         const auto resume = [&] {
             r[4].ud[0] = 1;
             r[1].ud[0] = 0x1ea0000;
-            word(call, kPaused) = 1;
+            dngMessMan(call.ram).pending = 1;
             r[2].ud[0] = sx(world().dunStatus);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
             DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
             r[1].ud[0] = 0x1dc0000;
-            word(call, kMessageOn) = 0;
+            btActStatus(call.ram).keepAnimated = 0;
         };
         switch (call.from)
         {
@@ -1631,13 +1630,13 @@ namespace dc::game
         boxAt();
         DC_MEMBER(DngMap, treasureBoxes[0].closed, call.ram, r[2].uw[0] + 0xb684) = 0;
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, kLid));
+        r[4].ud[0] = sx(itemOpenSmall(call.ram).model);
         r[5].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, kSetFramePosition, 0x1d25fc)) // CFrame::SetPosition
             return;
     lidPlaced:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, kBody));
+        r[4].ud[0] = sx(itemOpenSmallFx(call.ram).mds);
         r[5].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, kSetFramePosition, 0x1d2610))
             return;
@@ -1646,7 +1645,7 @@ namespace dc::game
         f[12] = f[13];
         f[14] = f[13];
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, kBody));
+        r[4].ud[0] = sx(itemOpenSmallFx(call.ram).mds);
         if (call.callGuest(8, 0x128dc0, 0x1d2630)) // CFrame::SetRotation
             return;
     bodyTurned:
@@ -1690,11 +1689,11 @@ namespace dc::game
     playerTurned:
         r[2].ud[0] = 0x2a;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x2a;
+        btActStatus(call.ram).motion = 0x2a;
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1eb0000;
         itemOpenSmall(call.ram).motionFrame = 0x41200000; // 10.0f
-        word(call, kFrame) = 0x41200000;
+        itemOpenSmallFx(call.ram).motionFrame = 0x41200000;
         r[2].ud[0] = 1;
         world().btSmallBoxShown = 1;
         r[2].ud[0] = 0x1dc0000;
@@ -1720,7 +1719,7 @@ namespace dc::game
             return;
     path2:
         r[1].ud[0] = 0x1eb0000;
-        f[1] = word(call, kFrame);
+        f[1] = itemOpenSmallFx(call.ram).motionFrame;
         r[2].ud[0] = 0x41980000;
         f[0] = 0x41980000; // 19.0f
         if (le(f[1], f[0]))
@@ -1740,7 +1739,7 @@ namespace dc::game
             return;
     played:
         r[1].ud[0] = 0x1eb0000;
-        f[2] = word(call, kFrame);
+        f[2] = itemOpenSmallFx(call.ram).motionFrame;
         r[2].ud[0] = 0x42480000;
         f[1] = 0x42480000; // 50.0f
         if (le(f[2], f[1]))
@@ -1760,14 +1759,14 @@ namespace dc::game
             return;
     grown:
         r[1].ud[0] = 0x1eb0000;
-        f[1] = word(call, kFrame);
+        f[1] = itemOpenSmallFx(call.ram).motionFrame;
         r[2].ud[0] = 0x429e0000;
         f[0] = 0x429e0000; // 79.0f
         if (lt(f[1], f[0]))
             goto out;
         r[2].ud[0] = 0x2b;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x2b;
+        btActStatus(call.ram).motion = 0x2b;
         r[2].ud[0] = 2;
         world().btSmallBoxShown = 2;
         r[5].ud[0] = sx(w.btItemCount);
@@ -1860,7 +1859,7 @@ namespace dc::game
             return;
     mesCleared:
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0;
+        btActStatus(call.ram).motion = 0;
         resume();
         if (call.callGuest(8, kPause, 0x1d2a0c))
             return;
@@ -1956,14 +1955,14 @@ namespace dc::game
         // The battle paused, the event's message on, the event 0, step 0.
         const auto pause = [&] {
             r[1].ud[0] = 0x1ea0000;
-            word(call, kPaused) = 0;
+            dngMessMan(call.ram).pending = 0;
             r[3].ud[0] = sx(world().dunStatus);
             r[2].ud[0] = 1;
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
             DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
             r[1].ud[0] = 0x1dc0000;
-            word(call, kMessageOn) = 1;
-            word(call, kEvent) = 0;
+            btActStatus(call.ram).keepAnimated = 1;
+            btActStatus(call.ram).motion = 0;
             world().btBoxStep = 0;
         };
         switch (call.from)
@@ -2062,13 +2061,13 @@ namespace dc::game
         world().dunHudFlag2 = 1;
         world().dunHudFlag = 1;
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 0;
+        dngMessMan(call.ram).pending = 0;
         r[3].ud[0] = sx(world().dunStatus);
         r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
         DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = r[2].uw[0];
         r[1].ud[0] = 0x1dc0000;
-        word(call, kMessageOn) = r[2].uw[0];
-        word(call, kEvent) = 0;
+        btActStatus(call.ram).keepAnimated = r[2].uw[0];
+        btActStatus(call.ram).motion = 0;
         r[2].ud[0] = 0xa;
         world().btBoxStep = 0xa;
         if (call.callGuest(8, kAutoCam, 0x1d213c))
@@ -2295,7 +2294,7 @@ namespace dc::game
             return;
     soundAlloc:
         r[1].ud[0] = 0x1ea0000;
-        word(call, kPaused) = 0;
+        dngMessMan(call.ram).pending = 0;
         if (call.callGuest(8, 0x1dc1400, 0x1d2c30)) // ResetMovePower
             return;
     reset:
@@ -2308,7 +2307,7 @@ namespace dc::game
         world().btBoxIndex = 0xffffffff;
         w.btAtraShortStep = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kMessageOn) = 1;
+        btActStatus(call.ram).keepAnimated = 1;
         call.close(0x20, saves);
     }
     DC_RESUMES(0x1d2af0, 0x1d2b2c, 0x1d2b5c, 0x1d2b80, 0x1d2bb0, 0x1d2bd4, 0x1d2bfc, 0x1d2c20, 0x1d2c30);
@@ -2330,7 +2329,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kPlayer = 0x1ea1d20, kLid = 0x1eb5f90, kBody = 0x1eb6030, kFrame = 0x1eb6050,
+        constexpr uint32_t kPlayer = 0x1ea1d20,
                            kPad = 0x1cbc540, kSetFramePosition = 0x127ee0, kSetRotation = 0x128dc0,
                            kSetScale = 0x127f50, kTextures = 0x1c75870, kClearSystemMes = 0x1600d0;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
@@ -2363,7 +2362,7 @@ namespace dc::game
         const auto cameraPath = [&](uint32_t ret) {
             r[5].ud[0] = sx(world().dunCamera);
             r[1].ud[0] = 0x1eb0000;
-            r[4].ud[0] = sx(word(call, kBody));
+            r[4].ud[0] = sx(itemOpenBigFx(call.ram).mds);
             r[2].ud[0] = 0x2a0000;
             r[6].ud[0] = sx(0x29c680); // "cam"
             r[7].ud[0] = sx(0x29c688); // "int"
@@ -2379,7 +2378,7 @@ namespace dc::game
         const auto paused = [&] {
             r[4].ud[0] = 1;
             r[1].ud[0] = 0x1ea0000;
-            word(call, kPaused) = 1;
+            dngMessMan(call.ram).pending = 1;
             r[2].ud[0] = sx(world().dunStatus);
             r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
             DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 0;
@@ -2530,13 +2529,13 @@ namespace dc::game
         boxAt();
         DC_MEMBER(DngMap, treasureBoxes[0].closed, call.ram, r[2].uw[0] + 0xb684) = 0;
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, kLid));
+        r[4].ud[0] = sx(itemOpenBig(call.ram).model);
         r[5].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, kSetFramePosition, 0x1d19b4))
             return;
     lidPlaced:
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, kBody));
+        r[4].ud[0] = sx(itemOpenBigFx(call.ram).mds);
         r[5].ud[0] = sx(call.sp() + 0x30);
         if (call.callGuest(8, kSetFramePosition, 0x1d19c8))
             return;
@@ -2545,7 +2544,7 @@ namespace dc::game
         f[13] = f[12];
         f[14] = f[12];
         r[1].ud[0] = 0x1eb0000;
-        r[4].ud[0] = sx(word(call, kBody));
+        r[4].ud[0] = sx(itemOpenBigFx(call.ram).mds);
         if (call.callGuest(8, kSetRotation, 0x1d19e8)) // CFrame::SetRotation
             return;
     bodyTurned:
@@ -2653,11 +2652,11 @@ namespace dc::game
     playerTurned:
         r[2].ud[0] = 0x2c;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x2c;
+        btActStatus(call.ram).motion = 0x2c;
         r[2].ud[0] = 0x41200000;
         r[1].ud[0] = 0x1eb0000;
         itemOpenBig(call.ram).word88 = 0x41200000; // 10.0f
-        word(call, kFrame) = 0x41200000;
+        itemOpenBigFx(call.ram).motionFrame = 0x41200000;
         r[2].ud[0] = 1;
         world().btBigBoxShown = 1;
         r[2].ud[0] = 0x1dc0000;
@@ -2683,7 +2682,7 @@ namespace dc::game
             return;
     path2:
         r[1].ud[0] = 0x1eb0000;
-        f[1] = word(call, kFrame);
+        f[1] = itemOpenBigFx(call.ram).motionFrame;
         r[2].ud[0] = 0x41600000;
         f[0] = 0x41600000; // 14.0f
         if (le(f[1], f[0]))
@@ -2704,7 +2703,7 @@ namespace dc::game
             return;
     played:
         r[1].ud[0] = 0x1eb0000;
-        f[3] = word(call, kFrame);
+        f[3] = itemOpenBigFx(call.ram).motionFrame;
         r[2].ud[0] = 0x42480000;
         f[2] = 0x42480000; // 50.0f
         if (le(f[3], f[2]))
@@ -2726,7 +2725,7 @@ namespace dc::game
             return;
     grown:
         r[1].ud[0] = 0x1eb0000;
-        f[1] = word(call, kFrame);
+        f[1] = itemOpenBigFx(call.ram).motionFrame;
         r[2].ud[0] = 0x429e0000;
         f[0] = 0x429e0000; // 79.0f
         if (lt(f[1], f[0]))
@@ -2735,7 +2734,7 @@ namespace dc::game
         world().btBigBoxShown = 2;
         r[2].ud[0] = 0x2d;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0x2d;
+        btActStatus(call.ram).motion = 0x2d;
         nextStep();
         r[4].ud[0] = sx(world().btBigItem);
         r[5].ud[0] = sx(0xffffffff);
@@ -2803,7 +2802,7 @@ namespace dc::game
             return;
     turned:
         r[1].ud[0] = 0x1dc0000;
-        word(call, kEvent) = 0;
+        btActStatus(call.ram).motion = 0;
         paused();
         if (call.callGuest(8, kPause, 0x1d1ec4))
             return;
@@ -2814,7 +2813,7 @@ namespace dc::game
         world().dunHudFlag = 0;
         world().btBigBoxShown = 0;
         r[1].ud[0] = 0x1dc0000;
-        word(call, kMessageOn) = 0;
+        btActStatus(call.ram).keepAnimated = 0;
         if (call.callGuest(8, kClearSystemMes, 0x1d1ee8))
             return;
     mesCleared:
@@ -2834,7 +2833,7 @@ namespace dc::game
     mesClearedEmpty:
         paused();
         r[1].ud[0] = 0x1dc0000;
-        word(call, kMessageOn) = 0;
+        btActStatus(call.ram).keepAnimated = 0;
         boxRow(5);
         r[2].ud[0] = sx((r[2].uw[0] << 6) + r[5].uw[0]);
         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
@@ -2912,14 +2911,14 @@ namespace dc::game
         // The battle paused, the event's message on, the event 0.
         const auto pause = [&] {
             r[1].ud[0] = 0x1ea0000;
-            word(call, kPaused) = 0;
+            dngMessMan(call.ram).pending = 0;
             r[3].ud[0] = sx(world().dunStatus);
             r[2].ud[0] = 1;
             r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
             DC_MEMBER(CDngStatusData, pickUpShown, call.ram, r[1].uw[0] - 0x74f4) = 1;
             r[1].ud[0] = 0x1dc0000;
-            word(call, kEvent) = 0;
-            word(call, kMessageOn) = 1;
+            btActStatus(call.ram).motion = 0;
+            btActStatus(call.ram).keepAnimated = 1;
         };
         switch (call.from)
         {

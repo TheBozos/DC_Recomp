@@ -6695,7 +6695,7 @@ namespace dc::game
         f[2] = DC_MEMBER(DngMap, dummyModels[0], call.ram, r[3].uw[0]);
         f[1] = mainDungeonMap(call.ram).dummyModel1;
         f[0] = mainDungeonMap(call.ram).dummyModel2;
-        word(call, 0x1dd5b5cu) = f[2];
+        uraDungeonMap(call.ram).dummyModels[0] = f[2];
         uraDungeonMap(call.ram).dummyModels[1] = f[1];
         uraDungeonMap(call.ram).dummyModels[2] = f[0];
         r[2].ud[0] = 0x1dc0000;

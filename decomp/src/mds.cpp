@@ -125,9 +125,9 @@ namespace dc::game
         r[17] = r[21];
         r[21].ud[0] = sx(r[21].uw[0] + 0x10);
         w.mdsVisualSize = 0;
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 8));
+        r[2].ud[0] = sx(DC_MEMBER(MdsHeader, frameCount, call.ram, r[17].uw[0] + 8));
         w.mdsFrameCount = static_cast<int32_t>(r[2].uw[0]);
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 8));
+        r[3].ud[0] = sx(DC_MEMBER(MdsHeader, frameCount, call.ram, r[17].uw[0] + 8));
         frames(call, 3);
         r[5].ud[0] = sx(r[2].uw[0] >> 4);
         r[4] = r[30];
@@ -135,7 +135,7 @@ namespace dc::game
             return;
     reserved:
         // new[] of count * 0x270 + 16 (the count first), in doublewords as the original computes it.
-        r[16].ud[0] = word(call, r[17].uw[0] + 8);
+        r[16].ud[0] = DC_MEMBER(MdsHeader, frameCount, call.ram, r[17].uw[0] + 8);
         r[3].ud[0] = (((((r[16].ud[0] << 2) + r[16].ud[0]) << 3) - r[16].ud[0]) << 4) + 0x10;
         r[4].ud[0] = sx(r[3].uw[0]);
         r[5] = r[2];
@@ -155,7 +155,7 @@ namespace dc::game
         r[16] = r[0];
         for (;;)
         {
-            r[2].ud[0] = r[16].ud[0] < sx(word(call, r[17].uw[0] + 8)) ? 1 : 0;
+            r[2].ud[0] = r[16].ud[0] < sx(DC_MEMBER(MdsHeader, frameCount, call.ram, r[17].uw[0] + 8)) ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;
             if (call.checkpoint(32, 0x1263f8))
@@ -216,7 +216,7 @@ namespace dc::game
                     cell:
                         r[5].ud[0] = sx(r[3].uw[0] << 2);
                         r[6].ud[0] = sx(r[4].uw[0] << 4);
-                        f[0] = word(call, (r[5].uw[0] + (r[6].uw[0] + r[18].uw[0])) + 0x30);
+                        f[0] = DC_ELEMENT(MdsFrameEntry, matrix, call.ram, (r[5].uw[0] + (r[6].uw[0] + r[18].uw[0])) + 0x30);
                         r[2].ud[0] = sx(r[6].uw[0] + sp());
                         r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
                         word(call, r[2].uw[0] + 0xb0) = f[0];
@@ -239,7 +239,7 @@ namespace dc::game
                 if (call.callGuest(8, kSetFrameAttr, 0x12652c))
                     return;
             attrSet:
-                r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x2c));
+                r[3].ud[0] = sx(DC_MEMBER(MdsFrameEntry, parent, call.ram, r[18].uw[0] + 0x2c));
                 if (sd(r[3].ud[0]) < 0)
                 {
                     r[4] = r[19];
@@ -256,13 +256,13 @@ namespace dc::game
                         return;
                 }
             parented:
-                r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x28));
+                r[2].ud[0] = sx(DC_MEMBER(MdsFrameEntry, model, call.ram, r[18].uw[0] + 0x28));
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x10));
+                    r[2].ud[0] = sx(DC_MEMBER(MdtHeader, vertexOffset, call.ram, r[3].uw[0] + 0x10));
                     r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[6].ud[0] = sx(word(call, r[3].uw[0] + 0xc));
+                    r[6].ud[0] = sx(DC_MEMBER(MdtHeader, vertexCount, call.ram, r[3].uw[0] + 0xc));
                     r[4].ud[0] = sx(r[19].uw[0] + 0x10);
                     if (call.callGuest(8, kCreateBBox, 0x12659c))
                         return;
@@ -282,7 +282,7 @@ namespace dc::game
                     corner:
                         r[4].ud[0] = 0x3f800000;
                         r[2].ud[0] = sx((r[3].uw[0] << 4) + r[19].uw[0]);
-                        word(call, r[2].uw[0] + 0x3c) = r[4].uw[0];
+                        DC_MEMBER(CFrame, boxCorners[0].w, call.ram, r[2].uw[0] + 0x3c) = r[4].uw[0];
                         for (uint32_t axis = 0; axis < 3; ++axis)
                         {
                             r[4].ud[0] = r[3].ud[0] & (1ull << axis);
@@ -344,7 +344,7 @@ namespace dc::game
                             r[22].ud[0] = sx(r[22].uw[0] + 4);
                         }
                     }
-                    r[2].ud[0] = sx(word(call, r[18].uw[0] + 0x28));
+                    r[2].ud[0] = sx(DC_MEMBER(MdsFrameEntry, model, call.ram, r[18].uw[0] + 0x28));
                     r[4].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                     r[5] = r[30], r[6] = r[20];
                     if (call.callGuest(8, kCreateVisual, 0x1266dc))
@@ -967,7 +967,7 @@ namespace dc::game
         r[19] = r[4];
         r[20] = r[4];
         r[19].ud[0] = sx(r[19].uw[0] + 0x10);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
+        r[3].ud[0] = sx(DC_MEMBER(MdsHeader, frameCount, call.ram, r[4].uw[0] + 0x8));
         if (r[3].ud[0] == 0)
         {
             r[2] = {};
@@ -980,7 +980,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1278a0, 0x126fe0)) // CDataAlloc2_1_::Alloc
                 return;
         L126fe0:
-            r[16].ud[0] = word(call, r[20].uw[0] + 0x8);
+            r[16].ud[0] = DC_MEMBER(MdsHeader, frameCount, call.ram, r[20].uw[0] + 0x8);
             r[3].ud[0] = (((((r[16].ud[0] << 2) + r[16].ud[0]) << 3) - r[16].ud[0]) << 4) + 0x10;
             r[4].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32);
             r[5] = r[2];
@@ -1007,7 +1007,7 @@ namespace dc::game
                 r[2].ud[0] = sx(((((r[18].uw[0] << 2) + r[18].uw[0]) << 3) - r[18].uw[0]) << 4);
                 r[22].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                 r[4] = r[22];
-                r[25].ud[0] = sx(word(call, word(call, r[22].uw[0] + 0x250) + 0x10));
+                r[25].ud[0] = sx(DC_MEMBER(CFrameVtbl, initialize, call.ram, DC_MEMBER(CFrame, vtable, call.ram, r[22].uw[0] + 0x250) + 0x10));
                 if (call.callGuest(8, r[25].uw[0], 0x127074))
                     return;
             L127074:
@@ -1023,7 +1023,7 @@ namespace dc::game
                     L12708c:
                         r[5].ud[0] = sx(r[3].uw[0] << 2);
                         r[6].ud[0] = sx(r[4].uw[0] << 4);
-                        f[0] = word(call, (r[5].uw[0] + (r[6].uw[0] + r[21].uw[0])) + 0x30);
+                        f[0] = DC_ELEMENT(MdsFrameEntry, matrix, call.ram, (r[5].uw[0] + (r[6].uw[0] + r[21].uw[0])) + 0x30);
                         r[2].ud[0] = sx(r[5].uw[0] + (r[6].uw[0] + call.sp()));
                         word(call, r[2].uw[0] + 0x80) = f[0];
                         r[4].ud[0] = sx(r[4].uw[0] + 0x1);
@@ -1052,7 +1052,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x128560, 0x1270ec)) // CFrame::SetTransMatrix
                     return;
             L1270ec:
-                r[3].ud[0] = sx(word(call, r[21].uw[0] + 0x2c));
+                r[3].ud[0] = sx(DC_MEMBER(MdsFrameEntry, parent, call.ram, r[21].uw[0] + 0x2c));
                 if (sd(r[3].ud[0]) < 0)
                 {
                     r[4] = r[22];
@@ -1070,7 +1070,7 @@ namespace dc::game
                         return;
                 }
             L127134:
-                r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x28));
+                r[2].ud[0] = sx(DC_MEMBER(MdsFrameEntry, model, call.ram, r[21].uw[0] + 0x28));
                 if (r[2].ud[0] != 0)
                 {
                     r[21].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
@@ -1084,9 +1084,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x12a190, 0x127164)) // CFrame::SetCollision
                         return;
                 L127164:
-                    r[2].ud[0] = sx(word(call, r[21].uw[0] + 0x10));
+                    r[2].ud[0] = sx(DC_MEMBER(MdtHeader, vertexOffset, call.ram, r[21].uw[0] + 0x10));
                     r[5].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                    r[6].ud[0] = sx(word(call, r[21].uw[0] + 0xc));
+                    r[6].ud[0] = sx(DC_MEMBER(MdtHeader, vertexCount, call.ram, r[21].uw[0] + 0xc));
                     r[4].ud[0] = sx(r[22].uw[0] + 0x10);
                     if (call.callGuest(8, 0x1274e0, 0x12717c)) // CreateBBox
                         return;
@@ -1100,15 +1100,15 @@ namespace dc::game
                     {
                     L127198:
                         r[4].ud[0] = sx((r[2].uw[0] << 4) + r[22].uw[0]);
-                        word(call, r[4].uw[0] + 0x3c) = 0x3f800000;
+                        DC_MEMBER(CFrame, boxCorners[0].w, call.ram, r[4].uw[0] + 0x3c) = 0x3f800000;
                         r[3].ud[0] = 0 < (r[2].ud[0] & 0x1) ? 1 : 0;
-                        word(call, r[4].uw[0] + 0x30) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
+                        DC_MEMBER(CFrame, boxCorners[0].x, call.ram, r[4].uw[0] + 0x30) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
                         r[3].ud[0] = 0 < (r[2].ud[0] & 0x2) ? 1 : 0;
-                        word(call, r[4].uw[0] + 0x34) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8) + 0x4);
+                        DC_MEMBER(CFrame, boxCorners[0].y, call.ram, r[4].uw[0] + 0x34) = word(call, word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8) + 0x4);
                         r[3].ud[0] = 0 < (r[2].ud[0] & 0x4) ? 1 : 0;
                         r[3].ud[0] = sx(word(call, ((r[3].uw[0] << 2) + call.sp()) + 0xc8));
                         f[0] = word(call, r[3].uw[0] + 0x8);
-                        word(call, r[4].uw[0] + 0x38) = f[0];
+                        DC_MEMBER(CFrame, boxCorners[0].z, call.ram, r[4].uw[0] + 0x38) = f[0];
                         r[2].ud[0] = sx(r[2].uw[0] + 0x1);
                     L127200:
                         r[3].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
@@ -1120,7 +1120,7 @@ namespace dc::game
                 }
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L127210:
-                r[2].ud[0] = r[18].ud[0] < sx(word(call, r[20].uw[0] + 0x8)) ? 1 : 0;
+                r[2].ud[0] = r[18].ud[0] < sx(DC_MEMBER(MdsHeader, frameCount, call.ram, r[20].uw[0] + 0x8)) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x127040))

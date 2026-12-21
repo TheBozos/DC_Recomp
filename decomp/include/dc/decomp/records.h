@@ -4147,9 +4147,13 @@ namespace dc::decomp
     struct TeigiTag
     {
         uint32_t tagId; // + 0x00: the tag's id, compared with a scene's first value by OPMdsLoad
+        uint32_t argCount; // + 0x04: how many arguments the tag's line takes (checkArg reads that many; 0 none)
+        uint32_t argKinds[2]; // + 0x08: each argument's kind (0 a string, 1 an int, 2 a float: checkArg parses it so), as many as argCount (the longer tags' run on past this view)
     };
-    static_assert(sizeof(TeigiTag) == 0x4);
+    static_assert(sizeof(TeigiTag) == 0x10);
     static_assert(offsetof(TeigiTag, tagId) == 0x0);
+    static_assert(offsetof(TeigiTag, argCount) == 0x4);
+    static_assert(offsetof(TeigiTag, argKinds) == 0x8);
     // TEIGI_ADDCRD
     constexpr uint32_t kTeigiAddCrd = 0x1DD5F50; // in the title overlay
     inline TeigiTag &teigiAddCrd(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiAddCrd}; }
@@ -4544,11 +4548,16 @@ namespace dc::decomp
         uint8_t gap50C[0x4];
         uint32_t clearIndex; // + 0x510: the index of the table entry (at +0x550) OpC_DrawProcess clears
         uint8_t clearPending; // + 0x514: 1 when that entry is to be cleared (cleared once done)
-        uint8_t gap515[0x4B];
+        uint8_t gap515[0xB];
+        FVector bombPos[3]; // + 0x520: the bombs' places (a command's first three arguments, into the entry at clearIndex; OpC_DrawProcess copies them to the bomb effects)
+        uint32_t bombArg[3]; // + 0x550: the bombs' fourth arguments (float bits)
+        uint8_t gap55C[0x4];
         uint32_t beamPoint; // + 0x560: the demon beam's current body point (0..5)
         uint8_t beamOn; // + 0x564: 1 while the demon beam is on
         uint8_t byte565; // + 0x565: 1 when a command's argument is -1.0, else 0 (CheckScript); MajinBeemProcess tests it before the beam's points are copied
-        uint8_t gap566[0x6A];
+        uint8_t gap566[0xA];
+        FVector beamBody[3]; // + 0x570: the demon beam's body points (a command's first three arguments, into the entry at beamPoint; MajinBeemProcess copies them to the beam)
+        FVector beamTarget[3]; // + 0x5A0: the beam's targets (the command's next three arguments; MajinBeemProcess copies them to the beam's + 0x3C0)
         uint32_t seKind; // + 0x5D0: the sound effect asked for (0: SE 14, 1: SE 12)
         uint32_t seArg; // + 0x5D4: the sound effect's argument (OpPlayVolSE's, SE_Stop's)
         uint32_t sePlay; // + 0x5D8: the sound effect's play request (non-zero; cleared once started; SE_Stop's last argument)
@@ -4559,14 +4568,8 @@ namespace dc::decomp
         uint8_t gap5EC[0xDAD4]; // the script's text from + 0x600 (LoadFile reads it there)
         uint32_t text; // + 0xE0C0: the script text's address (this + 0x600, set by Load; Step and CheckScript read from it)
         uint32_t textPos; // + 0xE0C4: the read position in the text (0 at Load; SkipSpace and CheckScript move it on; -1 at its end)
-        uint32_t arg0; // + 0xE0C8: the command's first argument (float bits; CheckArg parses up to 128 from + 0xE0C8, Load zeroes them): an entry number for most commands
-        uint32_t arg1; // + 0xE0CC: the command's second argument (float bits)
-        uint32_t arg2; // + 0xE0D0: the command's third argument (float bits)
-        uint32_t arg3; // + 0xE0D4: the command's fourth argument (float bits)
-        uint32_t arg4; // + 0xE0D8: the command's fifth argument (float bits): CheckScript makes it an int for messageY or pointerX, or copies it to a beam point's + 0x5A4
-        uint32_t arg5; // + 0xE0DC: the command's sixth argument (float bits): CheckScript makes it an int for pointerX or pointerY, or copies it to a beam point's + 0x5A8
-        uint32_t arg6; // + 0xE0E0: the command's seventh argument (float bits): CheckScript makes it an int for pointerY
-        uint8_t gapE0E4[0x21C]; // the rest of the 128 arguments
+        uint32_t args[128]; // + 0xE0C8: the command's arguments (float bits; CheckArg parses up to 128, Load zeroes them): the first an entry number for most commands; CheckScript makes the fifth an int for messageY or pointerX (or a beam target's y), the sixth for pointerX or pointerY (or a beam target's z), the seventh for pointerY
+        uint8_t gapE2C8[0x38];
     };
     static_assert(sizeof(CScript) == 0xE300);
     static_assert(offsetof(CScript, actors) == 0x30);
@@ -4596,6 +4599,10 @@ namespace dc::decomp
     static_assert(offsetof(CScript, messageAutoFrames) == 0x508);
     static_assert(offsetof(CScript, clearIndex) == 0x510);
     static_assert(offsetof(CScript, clearPending) == 0x514);
+    static_assert(offsetof(CScript, bombPos) == 0x520);
+    static_assert(offsetof(CScript, bombArg) == 0x550);
+    static_assert(offsetof(CScript, beamBody) == 0x570);
+    static_assert(offsetof(CScript, beamTarget) == 0x5A0);
     static_assert(offsetof(CScript, beamPoint) == 0x560);
     static_assert(offsetof(CScript, beamOn) == 0x564);
     static_assert(offsetof(CScript, byte565) == 0x565);
@@ -4608,13 +4615,7 @@ namespace dc::decomp
     static_assert(offsetof(CScript, scriptSize) == 0x5E8);
     static_assert(offsetof(CScript, text) == 0xE0C0);
     static_assert(offsetof(CScript, textPos) == 0xE0C4);
-    static_assert(offsetof(CScript, arg0) == 0xE0C8);
-    static_assert(offsetof(CScript, arg1) == 0xE0CC);
-    static_assert(offsetof(CScript, arg2) == 0xE0D0);
-    static_assert(offsetof(CScript, arg3) == 0xE0D4);
-    static_assert(offsetof(CScript, arg4) == 0xE0D8);
-    static_assert(offsetof(CScript, arg5) == 0xE0DC);
-    static_assert(offsetof(CScript, arg6) == 0xE0E0);
+    static_assert(offsetof(CScript, args) == 0xE0C8);
     // the opening's script (its steps, acts, motions, subtitles and sound requests)
     constexpr uint32_t kOpScript = 0x1DE1B00; // in the title overlay
     inline CScript &opScript(uint8_t *ram) { return *Ptr<CScript>{ram, kOpScript}; }
@@ -5963,6 +5964,22 @@ namespace dc::decomp
     inline IconAutoGetSlotX &iconAutoGetSlotX(uint8_t *ram) { return *Ptr<IconAutoGetSlotX>{ram, kIconAutoGetSlotX}; }
     // </view IconAutoGetSlotX>
 
+    // <view Reent>
+    // The C library's reentrancy state (newlib's struct _reent, what _impure_ptr points to; its first members): a typed view.
+    struct Reent
+    {
+        uint32_t errnoValue; // + 0x00: errno
+        uint32_t stdinFile; // + 0x04: stdin (FILE *)
+        uint32_t stdoutFile; // + 0x08: stdout (FILE *; print flushes it)
+        uint32_t stderrFile; // + 0x0C: stderr (FILE *; runerror and CRunScript::exe print their errors to it)
+    };
+    static_assert(sizeof(Reent) == 0x10);
+    static_assert(offsetof(Reent, errnoValue) == 0x0);
+    static_assert(offsetof(Reent, stdinFile) == 0x4);
+    static_assert(offsetof(Reent, stdoutFile) == 0x8);
+    static_assert(offsetof(Reent, stderrFile) == 0xC);
+    // </view Reent>
+
     // <view ImpurePtr>
     // The C library's reentrancy pointer (_impure_ptr, 0x24FDEC in .bss/.data; src/runscript.cpp print, runerror, chk_int, CRunScript::exe): a typed view.
     struct ImpurePtr
@@ -6130,14 +6147,34 @@ namespace dc::decomp
     struct ItemOpenBigFx
     {
         uint32_t mds; // + 0x00: the model loaded from its pack (CMotionModel::LoadPack); MainDraw draws it with MGDraw while btBigBoxShown
-        uint8_t gap004[0x9C];
+        uint8_t gap004[0x1C];
+        uint32_t motionFrame; // + 0x20: the motion's frame (float bits; BtGetTreasureboxBig_Loop sets 10.0 as the box opens and reads it as the motion runs)
+        uint8_t gap024[0x7C];
     };
     static_assert(sizeof(ItemOpenBigFx) == 0xA0);
     static_assert(offsetof(ItemOpenBigFx, mds) == 0x0);
+    static_assert(offsetof(ItemOpenBigFx, motionFrame) == 0x20);
     // the big treasure box's opening effect model (a CMotionModel)
     constexpr uint32_t kItemOpenBigFx = 0x1EB6030; // in the dungeon overlay
     inline ItemOpenBigFx &itemOpenBigFx(uint8_t *ram) { return *Ptr<ItemOpenBigFx>{ram, kItemOpenBigFx}; }
     // </view ItemOpenBigFx>
+
+    // <view ItemOpenSmallFx>
+    // The small treasure box's body model (a CMotionModel, 0x1EB5EF0 in the dungeon overlay's .bss; src/btmini.cpp, dunmain.cpp, dunbattle.cpp): a typed view.
+    struct ItemOpenSmallFx
+    {
+        uint32_t mds; // + 0x00: the model loaded from its pack (CMotionModel::LoadPack); BtGetTreasureboxSmall_Loop moves and draws it
+        uint8_t gap004[0x1C];
+        uint32_t motionFrame; // + 0x20: the motion's frame (float bits; 10.0 as the box opens)
+        uint8_t gap024[0x7C];
+    };
+    static_assert(sizeof(ItemOpenSmallFx) == 0xA0);
+    static_assert(offsetof(ItemOpenSmallFx, mds) == 0x0);
+    static_assert(offsetof(ItemOpenSmallFx, motionFrame) == 0x20);
+    // the small treasure box's body model (a CMotionModel)
+    constexpr uint32_t kItemOpenSmallFx = 0x1EB5EF0; // in the dungeon overlay
+    inline ItemOpenSmallFx &itemOpenSmallFx(uint8_t *ram) { return *Ptr<ItemOpenSmallFx>{ram, kItemOpenSmallFx}; }
+    // </view ItemOpenSmallFx>
 
     // <view ItemOpenSmall>
     // The small treasure box's lid model (itemOpenSmall, 0x1EB5E50 in the dungeon overlay's .bss; src/btmini.cpp): a typed view.
@@ -9223,7 +9260,8 @@ namespace dc::decomp
         uint32_t boxBX; // + 0x20: the bounding box's other corner, x (float bits)
         uint32_t boxBY; // + 0x24: the bounding box's other corner, y (float bits)
         uint32_t boxBZ; // + 0x28: the bounding box's other corner, z (float bits)
-        uint8_t gap02C[0x84];
+        uint8_t gap02C[0x4];
+        FVector boxCorners[8]; // + 0x30: the box's eight corners (float bits; LoadMDSFile: corner i takes each axis from the first corner or the other by bit i, w 1)
         FrameAttributes attr; // + 0xB0: the drawing attributes (SetAttr copies them in, whole or by mask)
         uint32_t parent; // + 0x110: the parent frame (CFrame *; SetParent, which then makes this its child; SetReference points it at a frame with + 0x114 set; 0 from Initialize and __as)
         uint32_t isReference; // + 0x114: 1 when + 0x110 is a reference (SetReference), not a parent: GetLWMatrix then rebuilds the matrix each time (0 from Initialize, DeleteReference)
@@ -9265,6 +9303,7 @@ namespace dc::decomp
     static_assert(offsetof(CFrame, boxBX) == 0x20);
     static_assert(offsetof(CFrame, boxBY) == 0x24);
     static_assert(offsetof(CFrame, boxBZ) == 0x28);
+    static_assert(offsetof(CFrame, boxCorners) == 0x30);
     static_assert(offsetof(CFrame, parent) == 0x110);
     static_assert(offsetof(CFrame, isReference) == 0x114);
     static_assert(offsetof(CFrame, name) == 0x118);
@@ -9787,7 +9826,7 @@ namespace dc::decomp
         uint32_t maxLife; // + 0x20: the life at full (SetupViewMonstor; _STATUS_GET_LIFE_RATE divides the life by it)
         uint32_t life; // + 0x24: the life left (SetupViewMonstor; CheckDmg takes damage off it; _STATUS_SET_LIFE sets it from a rate of maxLife)
         uint16_t half028; // + 0x28: from the base model's parameters (SetupViewMonstor; 8 sets the unit up as a mimic, SetMimicEvent); SelectAttachi reads it
-        uint8_t gap02A[0xA];
+        uint16_t halves02A[5]; // + 0x2A: the parameters' 5 halves from + 0x56 (SetupViewMonstor copies them)
         uint32_t dropAmount; // + 0x34: from the parameters (SetupViewMonstor): Step adds a random part of it to what a kill drops while the roll is below + 0x38
         uint32_t dropChance; // + 0x38: from the parameters (SetupViewMonstor): Step's random roll must be below it; cleared once Step drops + 0x3C's item
         uint32_t dropItem; // + 0x3C: the item a kill drops (CRandomItem::Set at the unit's place when > 0; BtCheckDamageProc adds to it)
@@ -9918,6 +9957,7 @@ namespace dc::decomp
     static_assert(offsetof(MonsterSlot, viewDistance) == 0x18);
     static_assert(offsetof(MonsterSlot, baseModel) == 0x1C);
     static_assert(offsetof(MonsterSlot, half028) == 0x28);
+    static_assert(offsetof(MonsterSlot, halves02A) == 0x2A);
     static_assert(offsetof(MonsterSlot, dropAmount) == 0x34);
     static_assert(offsetof(MonsterSlot, dropChance) == 0x38);
     static_assert(offsetof(MonsterSlot, dropItem) == 0x3C);
@@ -10016,11 +10056,23 @@ namespace dc::decomp
     static_assert(offsetof(CRunScript, result) == 0x44);
     // </view CRunScript>
 
+    // <view MonsterPartName>
+    // A base model's extra part's name (16 chars; MonsterParams' three from + 0x10): a typed view.
+    struct MonsterPartName
+    {
+        uint8_t name[16]; // + 0x00: the name (empty, its first byte 0, when the model has no such part)
+    };
+    static_assert(sizeof(MonsterPartName) == 0x10);
+    static_assert(offsetof(MonsterPartName, name) == 0x0);
+    // </view MonsterPartName>
+
     // A base model's parameters (0x9C bytes; CMonstorUnit's 9 from + 0x1DE30: SetupBaseModel copies them in with a memcpy,
     // SetupViewMonstor copies them into the unit's MonsterSlot): a typed view.
     struct MonsterParams
     {
-        uint8_t gap000[0x50];
+        uint8_t gap000[0x10];
+        MonsterPartName partNames[3]; // + 0x10: the extra parts' names (16 chars each; SetupViewMonstor copies a part's character into the unit when its first byte isn't 0)
+        uint8_t gap040[0x10];
         uint32_t life; // + 0x50: the life (SetupViewMonstor: the slot's maxLife and life)
         uint16_t half054; // + 0x54: the slot's half028 (8: SetupViewMonstor sets the unit up as a mimic)
         uint16_t halves056[5]; // + 0x56: copied into the slot's 5 halves from + 0x2A
@@ -10048,6 +10100,7 @@ namespace dc::decomp
     };
     static_assert(sizeof(MonsterParams) == 0x9C);
     static_assert(offsetof(MonsterParams, life) == 0x50);
+    static_assert(offsetof(MonsterParams, partNames) == 0x10);
     static_assert(offsetof(MonsterParams, half054) == 0x54);
     static_assert(offsetof(MonsterParams, halves056) == 0x56);
     static_assert(offsetof(MonsterParams, radius) == 0x60);
@@ -10805,26 +10858,26 @@ namespace dc::decomp
     // </view CScriptInterpreter>
 
     // <view CSeireiKing>
-    // The title's spirit-king light trail (CSeireiKing: a trail of 19 points with their ages, and a light; src/opening.cpp): a typed view.
+    // The title's spirit-king light trail (CSeireiKing: a trail of 19 points with their ages and sprite levels, and a light; src/opening.cpp): a typed view.
     struct CSeireiKing
     {
-        uint32_t trail0X; // + 0x00: the trail's newest point's x (float bits; Draw puts it at its argument plus a random jitter; an array of 19 x,y,z,w points that Step shifts along)
-        uint32_t trail0Y; // + 0x04: the trail's newest point's y (float bits)
-        uint32_t trail0Z; // + 0x08: the trail's newest point's z (float bits)
-        uint8_t gap00C[0x124];
+        FVector trail[19]; // + 0x00: the trail's points, newest first (float bits; Draw puts the first at its argument plus a random jitter; Step shifts them along)
         uint32_t lightX; // + 0x130: the light's x (float bits; Draw2 copies its third argument; a vector at +0x130)
         uint32_t lightY; // + 0x134: the light's y (float bits)
         uint32_t lightZ; // + 0x138: the light's z (float bits)
-        uint8_t gap13C[0xA0];
+        uint8_t gap13C[0x4];
+        uint32_t ages[19]; // + 0x140: each point's age (int; Step adds 1 as it shifts them; Draw draws the points whose age isn't below 0)
+        uint8_t gap18C[0x4];
+        uint32_t levels[19]; // + 0x190: each point's sprite level (float bits; made an unsigned int for set3DSprite's byte value)
         uint32_t lightLevel; // + 0x1DC: the light's level (float bits; set3DSprite's byte value; Draw2 lowers it by 1 a call while above 0)
     };
     static_assert(sizeof(CSeireiKing) == 0x1E0);
-    static_assert(offsetof(CSeireiKing, trail0X) == 0x0);
-    static_assert(offsetof(CSeireiKing, trail0Y) == 0x4);
-    static_assert(offsetof(CSeireiKing, trail0Z) == 0x8);
+    static_assert(offsetof(CSeireiKing, trail) == 0x0);
     static_assert(offsetof(CSeireiKing, lightX) == 0x130);
     static_assert(offsetof(CSeireiKing, lightY) == 0x134);
     static_assert(offsetof(CSeireiKing, lightZ) == 0x138);
+    static_assert(offsetof(CSeireiKing, ages) == 0x140);
+    static_assert(offsetof(CSeireiKing, levels) == 0x190);
     static_assert(offsetof(CSeireiKing, lightLevel) == 0x1DC);
     // </view CSeireiKing>
 
@@ -12112,6 +12165,35 @@ namespace dc::decomp
     static_assert(offsetof(InputText, size) == 0x4);
     static_assert(offsetof(InputText, pos) == 0x8);
     // </view InputText>
+
+    // <view MdsFrameEntry>
+    // A frame of an MDS file (a model's node list: 0x70 bytes each from the file's + 0x10; LoadMDSFile makes a CFrameVu1 of each): a typed view.
+    struct MdsFrameEntry
+    {
+        uint8_t gap000[0x8];
+        uint8_t name[0x20]; // + 0x08: the frame's name (LoadMDSFile skips the "dummy" ones and names the CFrameVu1 by it)
+        uint32_t model; // + 0x28: the frame's model (an MDT, its offset from the file's start; 0 none)
+        uint32_t parent; // + 0x2C: the parent frame's number (-1 none)
+        uint32_t matrix[16]; // + 0x30: the frame's local matrix (float bits, 4x4 by rows: LoadMDSFile copies it to the CFrameVu1)
+    };
+    static_assert(sizeof(MdsFrameEntry) == 0x70);
+    static_assert(offsetof(MdsFrameEntry, name) == 0x8);
+    static_assert(offsetof(MdsFrameEntry, model) == 0x28);
+    static_assert(offsetof(MdsFrameEntry, parent) == 0x2C);
+    static_assert(offsetof(MdsFrameEntry, matrix) == 0x30);
+    // </view MdsFrameEntry>
+
+    // <view MdsHeader>
+    // An MDS file's header (a model's frame list; LoadMDSFile; its frames from + 0x10): a typed view.
+    struct MdsHeader
+    {
+        uint8_t gap000[0x8];
+        uint32_t frameCount; // + 0x08: the frames in the file (LoadMDSFile makes that many CFrameVu1s)
+        uint8_t gap00C[0x4];
+    };
+    static_assert(sizeof(MdsHeader) == 0x10);
+    static_assert(offsetof(MdsHeader, frameCount) == 0x8);
+    // </view MdsHeader>
 
     // <view MdtHeader>
     // An MDT model file's header: offsets (from the header) of its tables (CCloth::Initialize builds the cloth's points from them).
@@ -16721,6 +16803,20 @@ namespace dc::decomp
     static_assert(offsetof(BtAtraFloorCyoiceFrame, kinds) == 0x70);
     static_assert(offsetof(BtAtraFloorCyoiceFrame, picks) == 0x670);
     // </view BtAtraFloorCyoiceFrame>
+
+    // <view MapPartsDrawPartsFrame>
+    // CMapParts::DrawParts(float, float *, int, int, int *)'s stack frame (some of it): the lights set for the part (the effect lights' directions, normalized, and their colours scaled; MGSetPLight's matrices) and the LOD distances (the ones given plus a quarter of the part's box size; DrawLOD's float *).
+    struct MapPartsDrawPartsFrame
+    {
+        uint8_t gap000[0xC0];
+        TitleLightSet lights; // + 0xC0: the part's lights (MGSetPLight's two matrices: the directions by light, the colours)
+        uint8_t gap140[0xA0];
+        uint32_t lodDistances[4]; // + 0x1E0: the LOD distances (float bits; the float * given plus a quarter of the box size)
+    };
+    static_assert(sizeof(MapPartsDrawPartsFrame) == 0x1F0);
+    static_assert(offsetof(MapPartsDrawPartsFrame, lights) == 0xC0);
+    static_assert(offsetof(MapPartsDrawPartsFrame, lodDistances) == 0x1E0);
+    // </view MapPartsDrawPartsFrame>
 
     // </views>
 }

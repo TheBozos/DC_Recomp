@@ -5944,7 +5944,7 @@ namespace dc::game
             L1e0940:
                 r[3].ud[0] = sx((((((r[21].uw[0] << 2) + r[21].uw[0]) << 3) - r[21].uw[0]) << 2) + r[22].uw[0]);
                 r[1].ud[0] = sx(((r[16].uw[0] << 4) + r[3].uw[0]) + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[1].uw[0] - 0x21c0)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CMonstorUnit, params[0].partNames[0].name[0], call.ram, r[1].uw[0] - 0x21c0)));
                 if (r[2].ud[0] != 0)
                 {
                     r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
@@ -6383,12 +6383,12 @@ namespace dc::game
             L1e0ff0:
                 r[8].ud[0] = sx(r[7].uw[0] << 1);
                 r[1].ud[0] = sx((r[8].uw[0] + (r[4].uw[0] + r[22].uw[0])) + 0x20000u);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x217a)));
+                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, params[0].halves056[0], call.ram, r[1].uw[0] - 0x217a)));
                 r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
                 r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
                 r[2].ud[0] = sx(r[8].uw[0] + (((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]));
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                half(call, r[1].uw[0] - 0x1c06) = static_cast<uint16_t>(r[6].uw[0]);
+                DC_MEMBER(CMonstorUnit, slots[0].halves02A[0], call.ram, r[1].uw[0] - 0x1c06) = static_cast<uint16_t>(r[6].uw[0]);
                 r[7].ud[0] = sx(r[7].uw[0] + 0x1);
             L1e1038:
                 r[2].ud[0] = sd(r[7].ud[0]) < 5 ? 1 : 0;
@@ -6517,7 +6517,7 @@ namespace dc::game
                 {
                 L1e13fc:
                     r[1].ud[0] = sx(((r[3].uw[0] << 1) + (r[4].uw[0] + r[22].uw[0])) + 0x20000u);
-                    r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[1].uw[0] - 0x2146)));
+                    r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, params[0].halves08A[0], call.ram, r[1].uw[0] - 0x2146)));
                     r[8].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
                     r[8].ud[0] = sx((r[8].uw[0] << 3) + r[8].uw[0]);
                     r[8].ud[0] = sx((((r[2].uw[0] << 1) + r[2].uw[0]) << 3) + (((r[8].uw[0] + (r[8].uw[0] << 3)) << 4) + r[22].uw[0]));
@@ -6596,7 +6596,7 @@ namespace dc::game
                 r[3].ud[0] = sx((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]) << 5) + r[22].uw[0]);
                 r[2].ud[0] = sx((r[4].uw[0] << 1) + r[3].uw[0]);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                half(call, r[1].uw[0] + 0x550) = static_cast<uint16_t>(0);
+                DC_MEMBER(CMonstorUnit, guards[0].used[0], call.ram, r[1].uw[0] + 0x550) = static_cast<uint16_t>(0);
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L1e157c:
                 r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;

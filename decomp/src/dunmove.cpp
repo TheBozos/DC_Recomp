@@ -3314,7 +3314,7 @@ namespace dc::game
                                                     if (r[3].ud[0] != r[2].ud[0])
                                                         goto L1db2e48;
                                                     r[4].ud[0] = sx(0xffffffff);
-                                                    half(call, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                                                    DC_ELEMENT(CDngStatusData, slotItems, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                                                     r[2].ud[0] = sx(world().dunItemSlot);
                                                     DC_ELEMENT(CDngStatusData, slotCounts, call.ram, ((r[2].uw[0] << 1) + r[6].uw[0]) + 0x6) = static_cast<uint16_t>(0);
                                                     r[2].ud[0] = sx(world().dunItemSlot);

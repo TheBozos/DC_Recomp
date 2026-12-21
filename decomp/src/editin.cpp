@@ -1627,7 +1627,7 @@ namespace dc::game
             {
             frameCopy:
                 r[5].ud[0] = sx(r[3].uw[0] << 2);
-                r[4].ud[0] = sx(word(call, (r[5].uw[0] + r[19].uw[0]) + 0xb0));
+                r[4].ud[0] = sx(DC_ELEMENT(CMapParts, frames, call.ram, (r[5].uw[0] + r[19].uw[0]) + 0xb0));
                 r[2].ud[0] = sx(r[5].uw[0] + call.sp());
                 word(call, r[2].uw[0] + 0x150) = r[4].uw[0];
                 r[3].ud[0] = sx(r[3].uw[0] + 1);
@@ -1680,8 +1680,8 @@ namespace dc::game
             {
             slots:
                 r[2].ud[0] = sx((r[3].uw[0] << 2) + r[19].uw[0]);
-                word(call, r[2].uw[0] + 0x1d8) = 0;
-                word(call, r[2].uw[0] + 0x238) = 0;
+                DC_ELEMENT(CMapParts, effectUsed, call.ram, r[2].uw[0] + 0x1d8) = 0;
+                DC_ELEMENT(CMapParts, effects, call.ram, r[2].uw[0] + 0x238) = 0;
                 r[3].ud[0] = sx(r[3].uw[0] + 1);
             slotTest:
                 r[2].ud[0] = sd(r[3].ud[0]) < 24 ? 1 : 0;
@@ -1804,7 +1804,7 @@ namespace dc::game
         for (;;)
         {
         box:
-            r[4].ud[0] = sx(word(call, r[5].uw[0] + 0x10));
+            r[4].ud[0] = sx(DC_MEMBER(EditPartFunction, kind, call.ram, r[5].uw[0] + 0x10));
             r[3].ud[0] = 7;
             if (r[4].ud[0] == r[3].ud[0])
             {
@@ -1990,10 +1990,10 @@ namespace dc::game
                 return;
         sized:
             r[4] = r[18];
-            f[12] = word(call, r[17].uw[0] + 0x60);
-            f[13] = word(call, r[17].uw[0] + 0x64);
-            f[14] = word(call, r[17].uw[0] + 0x68);
-            f[15] = word(call, r[17].uw[0] + 0x6c);
+            f[12] = DC_ELEMENT(WaterSurfaceInfo, params, call.ram, r[17].uw[0] + 0x60);
+            f[13] = DC_ELEMENT(WaterSurfaceInfo, params, call.ram, r[17].uw[0] + 0x64);
+            f[14] = DC_ELEMENT(WaterSurfaceInfo, params, call.ram, r[17].uw[0] + 0x68);
+            f[15] = DC_ELEMENT(WaterSurfaceInfo, params, call.ram, r[17].uw[0] + 0x6c);
             if (call.callGuest(8, 0x1607a0, 0x19f69c)) // CWater::SetParam
                 return;
         param:

@@ -1679,7 +1679,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[18].uw[0] << 2);
                 f[0] = bozo::fadd(call.ctx, f[2], word(call, r[5].uw[0] + r[3].uw[0]));
                 r[2].ud[0] = sx(r[3].uw[0] + call.sp());
-                word(call, r[2].uw[0] + 0x1e0) = f[0];
+                DC_ELEMENT(MapPartsDrawPartsFrame, lodDistances, call.ram, r[2].uw[0] + 0x1e0) = f[0];
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L19b308:
                 r[2].ud[0] = sd(r[18].ud[0]) < 4 ? 1 : 0;
@@ -1785,16 +1785,16 @@ namespace dc::game
                     return;
             L19b45c:
                 r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0xc0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x200);
-                word(call, r[2].uw[0] + 0xd0) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x204);
-                word(call, r[2].uw[0] + 0xe0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x208);
+                DC_ELEMENT(TitleLightSet, dirX, call.ram, r[2].uw[0] + 0xc0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x200);
+                DC_ELEMENT(TitleLightSet, dirY, call.ram, r[2].uw[0] + 0xd0) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x204);
+                DC_ELEMENT(TitleLightSet, dirZ, call.ram, r[2].uw[0] + 0xe0) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x208);
                 r[3].ud[0] = sx((r[17].uw[0] << 4) + call.sp());
-                word(call, r[3].uw[0] + 0x100) = DC_FIELD(EditEffectInfo, scaleX, call.ram, r[19].uw[0]);
-                word(call, r[3].uw[0] + 0x104) = DC_FIELD(EditEffectInfo, scaleY, call.ram, r[19].uw[0]);
+                DC_MEMBER(MapPartsDrawPartsFrame, lights.colours[0].x, call.ram, r[3].uw[0] + 0x100) = DC_FIELD(EditEffectInfo, scaleX, call.ram, r[19].uw[0]);
+                DC_MEMBER(MapPartsDrawPartsFrame, lights.colours[0].y, call.ram, r[3].uw[0] + 0x104) = DC_FIELD(EditEffectInfo, scaleY, call.ram, r[19].uw[0]);
                 f[0] = DC_FIELD(EditEffectInfo, scaleZ, call.ram, r[19].uw[0]);
-                word(call, r[3].uw[0] + 0x108) = f[0];
+                DC_MEMBER(MapPartsDrawPartsFrame, lights.colours[0].z, call.ram, r[3].uw[0] + 0x108) = f[0];
                 r[2].ud[0] = 0x43000000;
-                word(call, r[3].uw[0] + 0x10c) = r[2].uw[0];
+                DC_MEMBER(MapPartsDrawPartsFrame, lights.colours[0].w, call.ram, r[3].uw[0] + 0x10c) = r[2].uw[0];
                 r[17].ud[0] = sx(r[17].uw[0] - 0x1);
                 if (sd(r[17].ud[0]) >= 0)
                 {

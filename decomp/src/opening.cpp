@@ -12334,7 +12334,7 @@ namespace dc::game
                 r[3].ud[0] = sx(r[16].uw[0] << 2);
                 r[2].ud[0] = 0x1de0000;
                 r[2].ud[0] = sx(0x1de2050u + r[3].uw[0]);
-                f[20] = word(call, r[2].uw[0]);
+                f[20] = DC_ELEMENT(CScript, bombArg, call.ram, r[2].uw[0]);
                 r[17] = {};
                 goto L1dc1864;
                 for (;;)
@@ -19453,7 +19453,7 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[6];
         r[19] = r[5];
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_MEMBER(TeigiTag, argCount, call.ram, r[6].uw[0] + 0x4));
         if (r[2].ud[0] == 0)
         {
             r[2] = r[5];
@@ -19465,14 +19465,14 @@ namespace dc::game
             for (;;)
             {
             L1db4990:
-                f[0] = bozo::ps2f::fromInt(word(call, r[16].uw[0]));
+                f[0] = bozo::ps2f::fromInt(DC_FIELD(TeigiTag, tagId, call.ram, r[16].uw[0]));
                 r[3].ud[0] = sx(w.opScriptArgs);
                 r[2].ud[0] = 0x1e10000;
                 r[2].ud[0] = sx(0x1e12440u + (r[3].uw[0] << 8));
                 DC_FIELD(OpDefEntry, values[0], call.ram, r[2].uw[0]) = f[0];
                 r[20].ud[0] = sx(r[18].uw[0] << 2);
                 r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+                r[4].ud[0] = sx(DC_ELEMENT(TeigiTag, argKinds, call.ram, r[2].uw[0] + 0x8));
                 r[6].ud[0] = 2;
                 if (r[4].ud[0] != r[6].ud[0])
                 {
@@ -19565,7 +19565,7 @@ namespace dc::game
                         r[2].ud[0] = 0x1e10000;
                         r[2].ud[0] = sx(0x1e12444u + r[3].uw[0]);
                         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                        word(call, r[2].uw[0]) = r[4].uw[0];
+                        DC_ELEMENT(OpDefEntry, values, call.ram, r[2].uw[0]) = r[4].uw[0];
                         r[19].ud[0] = sx(r[19].uw[0] + 0x2);
                     }
                     else
@@ -19583,7 +19583,7 @@ namespace dc::game
                             r[2].ud[0] = 0x1e10000;
                             r[2].ud[0] = sx(0x1e12444u + r[3].uw[0]);
                             r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                            word(call, r[2].uw[0]) = 0;
+                            DC_ELEMENT(OpDefEntry, values, call.ram, r[2].uw[0]) = 0;
                             r[19].ud[0] = sx(r[19].uw[0] + 0x3);
                             goto L1db4c94;
                         }
@@ -19620,7 +19620,7 @@ namespace dc::game
                         r[2].ud[0] = 0x1e10000;
                         r[2].ud[0] = sx(0x1e12444u + r[3].uw[0]);
                         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                        word(call, r[2].uw[0]) = f[0];
+                        DC_ELEMENT(OpDefEntry, values, call.ram, r[2].uw[0]) = f[0];
                         r[2] = {};
                         goto L1db4c70;
                     L1db4c00:
@@ -19693,7 +19693,7 @@ namespace dc::game
                         r[2].ud[0] = 0x1e10000;
                         r[2].ud[0] = sx(0x1e12444u + r[3].uw[0]);
                         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                        word(call, r[2].uw[0]) = r[4].uw[0];
+                        DC_ELEMENT(OpDefEntry, values, call.ram, r[2].uw[0]) = r[4].uw[0];
                         r[19].ud[0] = sx(r[19].uw[0] + 0x2);
                     }
                     else
@@ -19711,7 +19711,7 @@ namespace dc::game
                             r[2].ud[0] = 0x1e10000;
                             r[2].ud[0] = sx(0x1e12444u + r[3].uw[0]);
                             r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                            word(call, r[2].uw[0]) = 0;
+                            DC_ELEMENT(OpDefEntry, values, call.ram, r[2].uw[0]) = 0;
                             r[19].ud[0] = sx(r[19].uw[0] + 0x3);
                             goto L1db4e60;
                         }
@@ -19748,7 +19748,7 @@ namespace dc::game
                         r[2].ud[0] = 0x1e10000;
                         r[2].ud[0] = sx(0x1e12444u + r[3].uw[0]);
                         r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                        word(call, r[2].uw[0]) = f[0];
+                        DC_ELEMENT(OpDefEntry, values, call.ram, r[2].uw[0]) = f[0];
                         r[2] = {};
                         goto L1db4e3c;
                     L1db4dcc:
@@ -19808,7 +19808,7 @@ namespace dc::game
             L1db4e74:
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L1db4e78:
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(word(call, r[16].uw[0] + 0x4))) ? 1 : 0;
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_MEMBER(TeigiTag, argCount, call.ram, r[16].uw[0] + 0x4))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1db4990))
@@ -22860,8 +22860,8 @@ namespace dc::game
         r[18].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 2);
         r[2].ud[0] = 0x42c80000;
         f[1] = bozo::fdiv(call.ctx, bozo::ps2f::fromInt(r[18].uw[0] - r[4].uw[0]), r[2].uw[0]);
-        f[0] = bozo::fadd(call.ctx, DC_FIELD(CSeireiKing, trail0X, call.ram, r[20].uw[0]), f[1]);
-        DC_FIELD(CSeireiKing, trail0X, call.ram, r[20].uw[0]) = f[0];
+        f[0] = bozo::fadd(call.ctx, DC_FIELD(CSeireiKing, trail[0].x, call.ram, r[20].uw[0]), f[1]);
+        DC_FIELD(CSeireiKing, trail[0].x, call.ram, r[20].uw[0]) = f[0];
         if (call.callGuest(8, 0x1046f8, 0x1dae6f8)) // rand
             return;
     L1dae6f8:
@@ -22874,8 +22874,8 @@ namespace dc::game
         f[1] = bozo::ps2f::fromInt(r[18].uw[0] - r[2].uw[0]);
         r[2].ud[0] = 0x42c80000;
         f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-        f[0] = bozo::fadd(call.ctx, DC_FIELD(CSeireiKing, trail0Y, call.ram, r[20].uw[0]), f[1]);
-        DC_FIELD(CSeireiKing, trail0Y, call.ram, r[20].uw[0]) = f[0];
+        f[0] = bozo::fadd(call.ctx, DC_FIELD(CSeireiKing, trail[0].y, call.ram, r[20].uw[0]), f[1]);
+        DC_FIELD(CSeireiKing, trail[0].y, call.ram, r[20].uw[0]) = f[0];
         if (call.callGuest(8, 0x1046f8, 0x1dae740)) // rand
             return;
     L1dae740:
@@ -22888,23 +22888,23 @@ namespace dc::game
         f[1] = bozo::ps2f::fromInt(r[18].uw[0] - r[2].uw[0]);
         r[2].ud[0] = 0x42c80000;
         f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-        f[0] = bozo::fadd(call.ctx, DC_FIELD(CSeireiKing, trail0Z, call.ram, r[20].uw[0]), f[1]);
-        DC_FIELD(CSeireiKing, trail0Z, call.ram, r[20].uw[0]) = f[0];
+        f[0] = bozo::fadd(call.ctx, DC_FIELD(CSeireiKing, trail[0].z, call.ram, r[20].uw[0]), f[1]);
+        DC_FIELD(CSeireiKing, trail[0].z, call.ram, r[20].uw[0]) = f[0];
         r[16] = {};
         goto L1daed48;
         for (;;)
         {
         L1dae78c:
             r[19].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(word(call, (r[19].uw[0] + r[20].uw[0]) + 0x140));
+            r[2].ud[0] = sx(DC_ELEMENT(CSeireiKing, ages, call.ram, (r[19].uw[0] + r[20].uw[0]) + 0x140));
             if (sd(r[2].ud[0]) >= 0)
             {
                 r[2].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 4));
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = word(call, r[2].uw[0]);
+                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0) = DC_MEMBER(CSeireiKing, trail[0].x, call.ram, r[2].uw[0]);
                 r[23].ud[0] = sx(call.sp() + 0xa4);
-                DC_MEMBER(FVector, y, call.ram, r[23].uw[0]) = word(call, r[2].uw[0] + 0x4);
+                DC_MEMBER(FVector, y, call.ram, r[23].uw[0]) = DC_MEMBER(CSeireiKing, trail[0].y, call.ram, r[2].uw[0] + 0x4);
                 r[22].ud[0] = sx(call.sp() + 0xa8);
-                DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = word(call, r[2].uw[0] + 0x8);
+                DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = DC_MEMBER(CSeireiKing, trail[0].z, call.ram, r[2].uw[0] + 0x8);
                 DC_MEMBER(FVector, w, call.ram, call.sp() + 0xac) = 0x3f800000;
                 r[2].ud[0] = 0x40000000;
                 f[0] = r[2].uw[0];
@@ -22961,7 +22961,7 @@ namespace dc::game
                         L1dae8c0:
                             r[21] = r[2];
                             r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                            f[12] = word(call, r[2].uw[0] + 0x190);
+                            f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                             if (call.callGuest(8, 0x111140, 0x1dae8d4)) // fptoui
                                 return;
                         L1dae8d4:
@@ -22993,7 +22993,7 @@ namespace dc::game
                     L1dae934:
                         r[21] = r[2];
                         r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0x190);
+                        f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                         if (call.callGuest(8, 0x111140, 0x1dae948)) // fptoui
                             return;
                     L1dae948:
@@ -23025,7 +23025,7 @@ namespace dc::game
                 L1dae9a8:
                     r[21] = r[2];
                     r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                    f[12] = word(call, r[2].uw[0] + 0x190);
+                    f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                     if (call.callGuest(8, 0x111140, 0x1dae9bc)) // fptoui
                         return;
                 L1dae9bc:
@@ -23143,7 +23143,7 @@ namespace dc::game
                             L1daebac:
                                 r[21] = r[2];
                                 r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                                f[12] = word(call, r[2].uw[0] + 0x190);
+                                f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                                 if (call.callGuest(8, 0x111140, 0x1daebc0)) // fptoui
                                     return;
                             L1daebc0:
@@ -23175,7 +23175,7 @@ namespace dc::game
                         L1daec20:
                             r[21] = r[2];
                             r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                            f[12] = word(call, r[2].uw[0] + 0x190);
+                            f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                             if (call.callGuest(8, 0x111140, 0x1daec34)) // fptoui
                                 return;
                         L1daec34:
@@ -23207,7 +23207,7 @@ namespace dc::game
                     L1daec94:
                         r[21] = r[2];
                         r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                        f[12] = word(call, r[2].uw[0] + 0x190);
+                        f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                         if (call.callGuest(8, 0x111140, 0x1daeca8)) // fptoui
                             return;
                     L1daeca8:
@@ -23239,7 +23239,7 @@ namespace dc::game
                 L1daed08:
                     r[21] = r[2];
                     r[2].ud[0] = sx(r[19].uw[0] + r[20].uw[0]);
-                    f[12] = word(call, r[2].uw[0] + 0x190);
+                    f[12] = DC_ELEMENT(CSeireiKing, levels, call.ram, r[2].uw[0] + 0x190);
                     if (call.callGuest(8, 0x111140, 0x1daed1c)) // fptoui
                         return;
                 L1daed1c:
@@ -23730,7 +23730,7 @@ namespace dc::game
             L1dabe2c:
                 r[3].ud[0] = sx((r[6].uw[0] << 2) + r[16].uw[0]);
                 r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                word(call, r[1].uw[0] - 0x1f38) = 0;
+                DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = 0;
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L1dabe44:
                 r[3].ud[0] = sd(r[6].ud[0]) < 128 ? 1 : 0;
@@ -24073,13 +24073,13 @@ namespace dc::game
             }
         L1dac174:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac188)) // fptosi
                 return;
         L1dac188:
             r[16] = r[2];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac1a0)) // fptosi
                 return;
         L1dac1a0:
@@ -24087,13 +24087,13 @@ namespace dc::game
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
             DC_MEMBER(CScriptActor, motion, call.ram, r[2].uw[0] + 0x34) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[12] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac1d0)) // fptosi
                 return;
         L1dac1d0:
             r[16] = r[2];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac1e8)) // fptosi
                 return;
         L1dac1e8:
@@ -24103,13 +24103,13 @@ namespace dc::game
             goto L1dacc2c;
         L1dac20c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac220)) // fptosi
                 return;
         L1dac220:
             r[16] = r[2];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac238)) // fptosi
                 return;
         L1dac238:
@@ -24118,7 +24118,7 @@ namespace dc::game
             DC_MEMBER(CScriptActor, motion, call.ram, r[2].uw[0] + 0x34) = r[16].uw[0];
             r[16].ud[0] = sx(0xffffffff);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac26c)) // fptosi
                 return;
         L1dac26c:
@@ -24128,13 +24128,13 @@ namespace dc::game
             goto L1dacc2c;
         L1dac290:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac2a4)) // fptosi
                 return;
         L1dac2a4:
             r[16] = r[2];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac2bc)) // fptosi
                 return;
         L1dac2bc:
@@ -24143,7 +24143,7 @@ namespace dc::game
             DC_MEMBER(CScriptActor, dancerPart, call.ram, r[2].uw[0] + 0x3c) = r[16].uw[0];
             r[16].ud[0] = 1;
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac2f0)) // fptosi
                 return;
         L1dac2f0:
@@ -24154,7 +24154,7 @@ namespace dc::game
         L1dac314:
             r[16].ud[0] = 1;
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac32c)) // fptosi
                 return;
         L1dac32c:
@@ -24162,18 +24162,18 @@ namespace dc::game
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
             DC_MEMBER(CScriptActor, talking, call.ram, r[2].uw[0] + 0x54) = static_cast<uint8_t>(r[16].uw[0]);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac35c)) // fptosi
                 return;
         L1dac35c:
             DC_FIELD(CScript, message, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[0] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             DC_FIELD(CScript, messageTime, call.ram, r[18].uw[0]) = f[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[20] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[20] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac390)) // fptosi
                 return;
         L1dac390:
@@ -24181,31 +24181,31 @@ namespace dc::game
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
             DC_MEMBER(CScriptActor, talkTime, call.ram, r[2].uw[0] + 0x50) = f[20];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
+            f[12] = DC_MEMBER(CScript, args[3], call.ram, r[1].uw[0] - 0x1f2c);
             if (call.callGuest(8, 0x1110b0, 0x1dac3c0)) // fptosi
                 return;
         L1dac3c0:
             DC_FIELD(CScript, messageX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg4, call.ram, r[1].uw[0] - 0x1f28);
+            f[12] = DC_MEMBER(CScript, args[4], call.ram, r[1].uw[0] - 0x1f28);
             if (call.callGuest(8, 0x1110b0, 0x1dac3d8)) // fptosi
                 return;
         L1dac3d8:
             DC_FIELD(CScript, messageY, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac3f0)) // fptosi
                 return;
         L1dac3f0:
             DC_FIELD(CScript, word4FC, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg5, call.ram, r[1].uw[0] - 0x1f24);
+            f[12] = DC_MEMBER(CScript, args[5], call.ram, r[1].uw[0] - 0x1f24);
             if (call.callGuest(8, 0x1110b0, 0x1dac408)) // fptosi
                 return;
         L1dac408:
             DC_FIELD(CScript, pointerX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg6, call.ram, r[1].uw[0] - 0x1f20);
+            f[12] = DC_MEMBER(CScript, args[6], call.ram, r[1].uw[0] - 0x1f20);
             if (call.callGuest(8, 0x1110b0, 0x1dac420)) // fptosi
                 return;
         L1dac420:
@@ -24213,13 +24213,13 @@ namespace dc::game
             goto L1dacc2c;
         L1dac42c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac440)) // fptosi
                 return;
         L1dac440:
             r[16].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac45c)) // fptosi
                 return;
         L1dac45c:
@@ -24227,9 +24227,9 @@ namespace dc::game
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
             DC_MEMBER(CScriptActor, eyeCell, call.ram, r[2].uw[0] + 0x44) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[20] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[20] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac498)) // fptosi
                 return;
         L1dac498:
@@ -24239,13 +24239,13 @@ namespace dc::game
             goto L1dacc2c;
         L1dac4bc:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac4d0)) // fptosi
                 return;
         L1dac4d0:
             r[16].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac4ec)) // fptosi
                 return;
         L1dac4ec:
@@ -24253,9 +24253,9 @@ namespace dc::game
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
             DC_MEMBER(CScriptActor, mouthCell, call.ram, r[2].uw[0] + 0x4c) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[20] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[20] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac528)) // fptosi
                 return;
         L1dac528:
@@ -24265,7 +24265,7 @@ namespace dc::game
             goto L1dacc2c;
         L1dac54c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[1] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             r[2].ud[0] = 0x3f800000;
             f[0] = r[2].uw[0];
             {
@@ -24276,7 +24276,7 @@ namespace dc::game
             }
             r[16].ud[0] = 1;
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac58c)) // fptosi
                 return;
         L1dac58c:
@@ -24286,7 +24286,7 @@ namespace dc::game
             goto L1dacc2c;
         L1dac5b0:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac5c4)) // fptosi
                 return;
         L1dac5c4:
@@ -24296,9 +24296,9 @@ namespace dc::game
             goto L1dacc2c;
         L1dac5e8:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[20] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[20] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac608)) // fptosi
                 return;
         L1dac608:
@@ -24310,44 +24310,44 @@ namespace dc::game
             r[2].ud[0] = sx(DC_FIELD(CScript, step, call.ram, r[18].uw[0]));
             DC_FIELD(CScript, word04, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac648)) // fptosi
                 return;
         L1dac648:
             DC_FIELD(CScript, step, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac660)) // fptosi
                 return;
         L1dac660:
             DC_FIELD(CScript, motionStart, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[12] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac678)) // fptosi
                 return;
         L1dac678:
             DC_FIELD(CScript, motionEnd, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
+            f[0] = DC_MEMBER(CScript, args[3], call.ram, r[1].uw[0] - 0x1f2c);
             DC_FIELD(CScript, motionSpeed, call.ram, r[18].uw[0]) = f[0];
             r[2].ud[0] = 1;
             DC_FIELD(CScript, motionReading, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             goto L1dacc2c;
         L1dac69c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac6b0)) // fptosi
                 return;
         L1dac6b0:
             DC_FIELD(CScript, seKind, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac6c8)) // fptosi
                 return;
         L1dac6c8:
             DC_FIELD(CScript, seArg, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[12] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac6e0)) // fptosi
                 return;
         L1dac6e0:
@@ -24357,25 +24357,25 @@ namespace dc::game
             goto L1dacc2c;
         L1dac6f4:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac708)) // fptosi
                 return;
         L1dac708:
             DC_FIELD(CScript, seKind, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac720)) // fptosi
                 return;
         L1dac720:
             DC_FIELD(CScript, seArg, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[12] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac738)) // fptosi
                 return;
         L1dac738:
             DC_FIELD(CScript, sePlay, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
+            f[12] = DC_MEMBER(CScript, args[3], call.ram, r[1].uw[0] - 0x1f2c);
             if (call.callGuest(8, 0x1110b0, 0x1dac750)) // fptosi
                 return;
         L1dac750:
@@ -24383,19 +24383,19 @@ namespace dc::game
             goto L1dacc2c;
         L1dac75c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac770)) // fptosi
                 return;
         L1dac770:
             DC_FIELD(CScript, seKind, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac788)) // fptosi
                 return;
         L1dac788:
             DC_FIELD(CScript, fadeArg, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[12] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac7a0)) // fptosi
                 return;
         L1dac7a0:
@@ -24403,7 +24403,7 @@ namespace dc::game
             goto L1dacc2c;
         L1dac7ac:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[1] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::eq(f[0], f[1]);
@@ -24419,12 +24419,12 @@ namespace dc::game
             DC_FIELD(CScript, fadeRequest, call.ram, r[18].uw[0]) = r[2].uw[0];
         L1dac7e8:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[0] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             DC_FIELD(CScript, fadeTime, call.ram, r[18].uw[0]) = f[0];
             goto L1dacc2c;
         L1dac800:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[1] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             f[0] = 0;
             {
                 const bool c = bozo::ps2f::eq(f[0], f[1]);
@@ -24440,27 +24440,27 @@ namespace dc::game
             DC_FIELD(CScript, fadeRequest, call.ram, r[18].uw[0]) = r[2].uw[0];
         L1dac83c:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[0] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             DC_FIELD(CScript, fadeTime, call.ram, r[18].uw[0]) = f[0];
             goto L1dacc2c;
         L1dac854:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac868)) // fptosi
                 return;
         L1dac868:
             DC_FIELD(CScript, message, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[0] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             DC_FIELD(CScript, messageTime, call.ram, r[18].uw[0]) = f[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            f[12] = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             if (call.callGuest(8, 0x1110b0, 0x1dac890)) // fptosi
                 return;
         L1dac890:
             DC_FIELD(CScript, messageX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
+            f[12] = DC_MEMBER(CScript, args[3], call.ram, r[1].uw[0] - 0x1f2c);
             if (call.callGuest(8, 0x1110b0, 0x1dac8a8)) // fptosi
                 return;
         L1dac8a8:
@@ -24468,13 +24468,13 @@ namespace dc::game
             r[2].ud[0] = sx(0xffffffff);
             DC_FIELD(CScript, word4FC, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg4, call.ram, r[1].uw[0] - 0x1f28);
+            f[12] = DC_MEMBER(CScript, args[4], call.ram, r[1].uw[0] - 0x1f28);
             if (call.callGuest(8, 0x1110b0, 0x1dac8c8)) // fptosi
                 return;
         L1dac8c8:
             DC_FIELD(CScript, pointerX, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg5, call.ram, r[1].uw[0] - 0x1f24);
+            f[12] = DC_MEMBER(CScript, args[5], call.ram, r[1].uw[0] - 0x1f24);
             if (call.callGuest(8, 0x1110b0, 0x1dac8e0)) // fptosi
                 return;
         L1dac8e0:
@@ -24482,7 +24482,7 @@ namespace dc::game
             goto L1dacc2c;
         L1dac8ec:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac900)) // fptosi
                 return;
         L1dac900:
@@ -24493,13 +24493,13 @@ namespace dc::game
             goto L1dacc2c;
         L1dac918:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac92c)) // fptosi
                 return;
         L1dac92c:
             r[16] = r[2];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac944)) // fptosi
                 return;
         L1dac944:
@@ -24507,7 +24507,7 @@ namespace dc::game
             r[2].ud[0] = sx(((r[3].uw[0] + r[2].uw[0]) << 2) + r[18].uw[0]);
             DC_MEMBER(CScriptActor, loadPack, call.ram, r[2].uw[0] + 0x58) = r[16].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            f[12] = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             if (call.callGuest(8, 0x1110b0, 0x1dac974)) // fptosi
                 return;
         L1dac974:
@@ -24517,7 +24517,7 @@ namespace dc::game
             goto L1dacc2c;
         L1dac998:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dac9ac)) // fptosi
                 return;
         L1dac9ac:
@@ -24534,16 +24534,16 @@ namespace dc::game
             }
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, clearIndex, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x520) = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            DC_MEMBER(CScript, bombPos[0].x, call.ram, r[2].uw[0] + 0x520) = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, clearIndex, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x524) = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            DC_MEMBER(CScript, bombPos[0].y, call.ram, r[2].uw[0] + 0x524) = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, clearIndex, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x528) = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            DC_MEMBER(CScript, bombPos[0].z, call.ram, r[2].uw[0] + 0x528) = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
-            word(call, ((DC_FIELD(CScript, clearIndex, call.ram, r[18].uw[0]) << 2) + r[18].uw[0]) + 0x550) = f[0];
+            f[0] = DC_MEMBER(CScript, args[3], call.ram, r[1].uw[0] - 0x1f2c);
+            DC_ELEMENT(CScript, bombArg, call.ram, ((DC_FIELD(CScript, clearIndex, call.ram, r[18].uw[0]) << 2) + r[18].uw[0]) + 0x550) = f[0];
             r[2].ud[0] = 1;
             DC_FIELD(CScript, clearPending, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             goto L1dacc2c;
@@ -24556,7 +24556,7 @@ namespace dc::game
                 DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) = 0;
             }
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[1] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             r[2].ud[0] = 0xffffffffbf800000ull;
             f[0] = r[2].uw[0];
             {
@@ -24572,30 +24572,30 @@ namespace dc::game
             DC_FIELD(CScript, byte565, call.ram, r[18].uw[0]) = static_cast<uint8_t>(0);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x570) = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            DC_MEMBER(CScript, beamBody[0].x, call.ram, r[2].uw[0] + 0x570) = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x574) = DC_MEMBER(CScript, arg1, call.ram, r[1].uw[0] - 0x1f34);
+            DC_MEMBER(CScript, beamBody[0].y, call.ram, r[2].uw[0] + 0x574) = DC_MEMBER(CScript, args[1], call.ram, r[1].uw[0] - 0x1f34);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x578) = DC_MEMBER(CScript, arg2, call.ram, r[1].uw[0] - 0x1f30);
+            DC_MEMBER(CScript, beamBody[0].z, call.ram, r[2].uw[0] + 0x578) = DC_MEMBER(CScript, args[2], call.ram, r[1].uw[0] - 0x1f30);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x5a0) = DC_MEMBER(CScript, arg3, call.ram, r[1].uw[0] - 0x1f2c);
+            DC_MEMBER(CScript, beamTarget[0].x, call.ram, r[2].uw[0] + 0x5a0) = DC_MEMBER(CScript, args[3], call.ram, r[1].uw[0] - 0x1f2c);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x5a4) = DC_MEMBER(CScript, arg4, call.ram, r[1].uw[0] - 0x1f28);
+            DC_MEMBER(CScript, beamTarget[0].y, call.ram, r[2].uw[0] + 0x5a4) = DC_MEMBER(CScript, args[4], call.ram, r[1].uw[0] - 0x1f28);
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[0] = DC_MEMBER(CScript, arg5, call.ram, r[1].uw[0] - 0x1f24);
+            f[0] = DC_MEMBER(CScript, args[5], call.ram, r[1].uw[0] - 0x1f24);
             r[2].ud[0] = sx((DC_FIELD(CScript, beamPoint, call.ram, r[18].uw[0]) << 4) + r[18].uw[0]);
-            word(call, r[2].uw[0] + 0x5a8) = f[0];
+            DC_MEMBER(CScript, beamTarget[0].z, call.ram, r[2].uw[0] + 0x5a8) = f[0];
         L1dacb64:
             r[2].ud[0] = 1;
             DC_FIELD(CScript, beamOn, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             goto L1dacc2c;
         L1dacb74:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dacb88)) // fptosi
                 return;
         L1dacb88:
@@ -24603,13 +24603,13 @@ namespace dc::game
             goto L1dacc2c;
         L1dacb94:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dacba8)) // fptosi
                 return;
         L1dacba8:
             DC_FIELD(CScript, act, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[12] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[12] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             if (call.callGuest(8, 0x1110b0, 0x1dacbc0)) // fptosi
                 return;
         L1dacbc0:
@@ -24617,14 +24617,14 @@ namespace dc::game
             goto L1dacc2c;
         L1dacbcc:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[1] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             r[2].ud[0] = 0x3f800000;
             f[0] = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
             DC_FIELD(CScript, waitTime, call.ram, r[18].uw[0]) = f[0];
             goto L1dacc2c;
         L1dacbf4:
             r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            f[1] = DC_MEMBER(CScript, arg0, call.ram, r[1].uw[0] - 0x1f38);
+            f[1] = DC_MEMBER(CScript, args[0], call.ram, r[1].uw[0] - 0x1f38);
             r[2].ud[0] = 0x3f800000;
             f[0] = r[2].uw[0];
             f[12] = bozo::fadd(call.ctx, f[0], f[1]);
@@ -24728,7 +24728,7 @@ namespace dc::game
                     r[3].ud[0] = 0x3f800000;
                     r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x1f38) = r[3].uw[0];
+                    DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = r[3].uw[0];
                     r[19].ud[0] = sx(r[19].uw[0] + 0x2);
                 }
                 else
@@ -24744,7 +24744,7 @@ namespace dc::game
                     {
                         r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x1f38) = 0;
+                        DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = 0;
                         r[19].ud[0] = sx(r[19].uw[0] + 0x3);
                         goto L1dace84;
                     }
@@ -24779,7 +24779,7 @@ namespace dc::game
                 L1dacdd4:
                     r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x1f38) = f[0];
+                    DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = f[0];
                     r[2] = {};
                     goto L1dace60;
                 L1dacdf0:
@@ -24851,7 +24851,7 @@ namespace dc::game
                     r[3].ud[0] = 0x3f800000;
                     r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x1f38) = r[3].uw[0];
+                    DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = r[3].uw[0];
                     r[19].ud[0] = sx(r[19].uw[0] + 0x2);
                 }
                 else
@@ -24867,7 +24867,7 @@ namespace dc::game
                     {
                         r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                         r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        word(call, r[1].uw[0] - 0x1f38) = 0;
+                        DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = 0;
                         r[19].ud[0] = sx(r[19].uw[0] + 0x3);
                         goto L1dad030;
                     }
@@ -24902,7 +24902,7 @@ namespace dc::game
                 L1dacf80:
                     r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
                     r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    word(call, r[1].uw[0] - 0x1f38) = f[0];
+                    DC_ELEMENT(CScript, args, call.ram, r[1].uw[0] - 0x1f38) = f[0];
                     r[2] = {};
                     goto L1dad00c;
                 L1dacf9c:
@@ -26043,8 +26043,8 @@ namespace dc::game
                 return;
         L1daf178:
             r[4].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x140) + 0x1);
-            word(call, r[4].uw[0] + 0x140) = r[3].uw[0];
+            r[3].ud[0] = sx(DC_ELEMENT(CSeireiKing, ages, call.ram, r[4].uw[0] + 0x140) + 0x1);
+            DC_ELEMENT(CSeireiKing, ages, call.ram, r[4].uw[0] + 0x140) = r[3].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1daf190:
             r[3].ud[0] = sd(r[16].ud[0]) < 18 ? 1 : 0;

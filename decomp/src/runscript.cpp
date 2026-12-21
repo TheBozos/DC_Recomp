@@ -368,7 +368,7 @@ namespace dc::game
         L23d8f4:
             r[1].ud[0] = 0x250000;
             r[2].ud[0] = sx(impurePtr(call.ram).reent);
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+            r[4].ud[0] = sx(DC_MEMBER(Reent, stdoutFile, call.ram, r[2].uw[0] + 0x8));
             if (call.callGuest(8, 0x101820, 0x23d908)) // fflush
                 return;
         L23d908:
@@ -524,7 +524,7 @@ namespace dc::game
         r[6] = r[4];
         r[1].ud[0] = 0x250000;
         r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
         r[2].ud[0] = 0x2a0000;
         r[5].ud[0] = 0x29f770;
         if (call.callGuest(8, 0x101bb8, 0x23d6e8)) // fprintf
@@ -581,7 +581,7 @@ namespace dc::game
         {
             r[1].ud[0] = 0x250000;
             r[2].ud[0] = sx(impurePtr(call.ram).reent);
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+            r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
             r[2].ud[0] = 0x2a0000;
             r[5].ud[0] = 0x29f7a0;
             r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[6].uw[0]));
@@ -1702,7 +1702,7 @@ namespace dc::game
                                     r[1].ud[0] = 0x250000;
                                     r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                     r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                    r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                    r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                     r[2].ud[0] = 0x2a0000;
                                     r[5].ud[0] = 0x29f8a0;
                                     r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -1914,7 +1914,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f8e0;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2004,7 +2004,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f920;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2094,7 +2094,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f960;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2197,7 +2197,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f990;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2335,7 +2335,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29f9d0;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2385,7 +2385,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fa10;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2435,7 +2435,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fa50;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2468,7 +2468,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fa90;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2510,7 +2510,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fac0;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));
@@ -2555,7 +2555,7 @@ namespace dc::game
                                         r[1].ud[0] = 0x250000;
                                         r[2].ud[0] = sx(impurePtr(call.ram).reent);
                                         r[3].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-                                        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0xc));
+                                        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
                                         r[2].ud[0] = 0x2a0000;
                                         r[5].ud[0] = 0x29fb00;
                                         r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[3].uw[0]));

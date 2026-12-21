@@ -495,7 +495,7 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kSelect = 0x1da8fc0, kPage = 0x1da8fc4, kView = 0x1da8fc8, kConv = 0x22b1f0,
+        constexpr uint32_t kConv = 0x22b1f0,
                            kSe = 0x22cef0, kGetItem = 0x1be060;
         const auto down = [&](uint32_t bit, uint32_t ret) {
             r[2].ud[0] = 0x1cc0000;
@@ -505,8 +505,8 @@ namespace dc::game
         };
         const auto move = [&](int32_t by) {
             r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(word(call, kSelect) + static_cast<uint32_t>(by));
-            word(call, kSelect) = r[2].uw[0];
+            r[2].ud[0] = sx(debugItemGet(call.ram).select + static_cast<uint32_t>(by));
+            debugItemGet(call.ram).select = r[2].uw[0];
         };
         const auto se = [&](uint32_t n, uint32_t ret) {
             r[4].ud[0] = n;
@@ -541,8 +541,8 @@ namespace dc::game
         call.open(0x40, saves);
         r[16] = {};
         r[1].ud[0] = 0x1db0000;
-        r[17].ud[0] = sx(word(call, kSelect));
-        r[18].ud[0] = sx(word(call, kPage));
+        r[17].ud[0] = sx(debugItemGet(call.ram).select);
+        r[18].ud[0] = sx(debugItemGet(call.ram).page);
         if (down(0x1000, 0x22b27c))
             return;
     up:
@@ -569,17 +569,17 @@ namespace dc::game
         if (r[2].ud[0] != 0)
         {
             r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(word(call, kView));
+            r[2].ud[0] = sx(debugItemGet(call.ram).view);
             if (r[2].ud[0] != 0)
             {
-                word(call, kView) = 0;
+                debugItemGet(call.ram).view = 0;
             }
             else
             {
                 r[2].ud[0] = 1;
-                word(call, kView) = 1;
+                debugItemGet(call.ram).view = 1;
             }
-            r[4].ud[0] = sx(word(call, kSelect));
+            r[4].ud[0] = sx(debugItemGet(call.ram).select);
             if (call.callGuest(8, kConv, 0x22b380)) // ConvDebugSelectToExcelListNo
                 return;
         viewItem:
@@ -601,26 +601,26 @@ namespace dc::game
         if (r[2].ud[0] != 0)
             move(0x40);
         r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(word(call, kSelect));
+        r[2].ud[0] = sx(debugItemGet(call.ram).select);
         if (sd(r[2].ud[0]) < 0)
         {
             r[2].ud[0] = sx(r[2].uw[0] + 0x140);
-            word(call, kSelect) = r[2].uw[0];
+            debugItemGet(call.ram).select = r[2].uw[0];
         }
-        r[2].ud[0] = sx(word(call, kSelect));
+        r[2].ud[0] = sx(debugItemGet(call.ram).select);
         r[1].ud[0] = sd(r[2].ud[0]) < 320 ? 1 : 0;
         if (r[1].ud[0] == 0)
         {
             r[2].ud[0] = sx(r[2].uw[0] - 0x140);
             r[1].ud[0] = 0x1db0000;
-            word(call, kSelect) = r[2].uw[0];
+            debugItemGet(call.ram).select = r[2].uw[0];
         }
         r[1].ud[0] = 0x1db0000;
-        word(call, kPage) = static_cast<uint32_t>(static_cast<int32_t>(word(call, kSelect)) >> 6);
-        r[2].ud[0] = sx(word(call, kSelect));
+        debugItemGet(call.ram).page = static_cast<uint32_t>(static_cast<int32_t>(debugItemGet(call.ram).select) >> 6);
+        r[2].ud[0] = sx(debugItemGet(call.ram).select);
         if (r[17].ud[0] == r[2].ud[0])
         {
-            r[2].ud[0] = sx(word(call, kPage));
+            r[2].ud[0] = sx(debugItemGet(call.ram).page);
             if (r[18].ud[0] == r[2].ud[0])
                 goto give;
         }
@@ -644,7 +644,7 @@ namespace dc::game
             r[2].ud[0] = call.ctx->hi;
             r[6].ud[0] = sx(r[2].uw[0] + 1);
             r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = sx(word(call, kSelect));
+            r[4].ud[0] = sx(debugItemGet(call.ram).select);
             if (call.callGuest(8, kConv, 0x22b4c8))
                 return;
         giveItem:

@@ -2809,7 +2809,7 @@ namespace dc::game
         r[17] = r[4];
         r[16] = r[6];
         r[19] = r[5];
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
+        r[2].ud[0] = sx(DC_MEMBER(TeigiTag, argCount, call.ram, r[6].uw[0] + 0x4));
         if (r[2].ud[0] == 0)
         {
             r[2] = r[5];
@@ -2821,14 +2821,14 @@ namespace dc::game
             for (;;)
             {
             L1cda70:
-                f[0] = bozo::ps2f::fromInt(word(call, r[16].uw[0]));
+                f[0] = bozo::ps2f::fromInt(DC_FIELD(TeigiTag, tagId, call.ram, r[16].uw[0]));
                 r[3].ud[0] = sx(w.teigiEntry);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b620u + (((r[3].uw[0] << 3) + r[3].uw[0]) << 4));
                 DC_FIELD(TeigiEntry, values[0], call.ram, r[2].uw[0]) = f[0];
                 r[20].ud[0] = sx(r[18].uw[0] << 2);
                 r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x8));
+                r[4].ud[0] = sx(DC_ELEMENT(TeigiTag, argKinds, call.ram, r[2].uw[0] + 0x8));
                 r[6].ud[0] = 2;
                 if (r[4].ud[0] != r[6].ud[0])
                 {
@@ -3218,7 +3218,7 @@ namespace dc::game
             L1ce044:
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L1ce048:
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(word(call, r[16].uw[0] + 0x4))) ? 1 : 0;
+                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_MEMBER(TeigiTag, argCount, call.ram, r[16].uw[0] + 0x4))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x1cda70))

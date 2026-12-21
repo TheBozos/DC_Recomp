@@ -3586,7 +3586,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x1f260c)) // DrawMenu2DSprite
             return;
     L1f260c:
-        word(call, r[18].uw[0]) = word(call, r[18].uw[0]) + 0x4;
+        DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) = DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) + 0x4;
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = r[22].uw[0];
         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = r[17].uw[0] + 0x4;
         r[2].ud[0] = 8;
@@ -3603,7 +3603,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x1f2654)) // DrawMenu2DSprite
             return;
     L1f2654:
-        word(call, r[18].uw[0]) = word(call, r[18].uw[0]) + 0x4;
+        DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) = DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) + 0x4;
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[22].uw[0];
         r[2].ud[0] = sx(r[17].uw[0] + 0x4);
         f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
@@ -3919,9 +3919,9 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x1f2b08)) // DrawMenu2DSprite
                 return;
         L1f2b08:
-            word(call, r[18].uw[0]) = word(call, r[18].uw[0]) + 0x20;
+            DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) = DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) + 0x20;
             r[2].ud[0] = 0x20;
-            word(call, r[19].uw[0]) = r[2].uw[0];
+            DC_MEMBER(IntRect, y, call.ram, r[19].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(w.fishRecordTexture);
             r[5].ud[0] = sx(call.sp() + 0xc0);
             r[6].ud[0] = sx(call.sp() + 0xd0);
@@ -4295,7 +4295,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x1f37d0)) // DrawMenu2DSprite
             return;
     L1f37d0:
-        word(call, r[18].uw[0]) = word(call, r[18].uw[0]) + 0x4;
+        DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) = DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) + 0x4;
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[16].uw[0];
         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[17].uw[0] + 0x4;
         DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = 8;
@@ -4312,7 +4312,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x1f381c)) // DrawMenu2DSprite
             return;
     L1f381c:
-        word(call, r[18].uw[0]) = word(call, r[18].uw[0]) + 0x4;
+        DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) = DC_MEMBER(IntRect, y, call.ram, r[18].uw[0]) + 0x4;
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[16].uw[0];
         f[1] = bozo::ps2f::fromInt(r[17].uw[0] + 0x4);
         r[2].ud[0] = 0x41bc0000;

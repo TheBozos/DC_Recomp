@@ -1315,10 +1315,10 @@ namespace dc::game
                 r[30].ud[0] = sx(r[21].uw[0] + 0x4);
                 r[17].ud[0] = sx(r[21].uw[0] + 0x8);
                 r[23].ud[0] = sx(r[21].uw[0] + 0xc);
-                word(call, r[21].uw[0]) = 0;
-                word(call, r[21].uw[0] + 0x4) = 0;
-                word(call, r[21].uw[0] + 0x8) = 0;
-                word(call, r[21].uw[0] + 0xc) = 0;
+                DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]) = 0;
+                DC_MEMBER(MesWinSize, rows, call.ram, r[21].uw[0] + 0x4) = 0;
+                DC_MEMBER(MesWinSize, widthPx, call.ram, r[21].uw[0] + 0x8) = 0;
+                DC_MEMBER(MesWinSize, heightPx, call.ram, r[21].uw[0] + 0xc) = 0;
                 DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8) = 0;
                 r[18] = {};
                 DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) = 0;
@@ -1357,12 +1357,12 @@ namespace dc::game
                             goto L1503d4;
                         }
                         DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8) = DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8) + 0x1;
-                        r[3].ud[0] = sx(word(call, r[21].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]));
                         r[4].ud[0] = sx(DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8));
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] != 0)
                         {
-                            word(call, r[21].uw[0]) = r[4].uw[0];
+                            DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]) = r[4].uw[0];
                         }
                         r[3].ud[0] = sx(DC_FIELD(ClsMes, extraH, call.ram, r[22].uw[0]));
                         if (sd(r[3].ud[0]) < 0)
@@ -1380,7 +1380,7 @@ namespace dc::game
                         r[3].ud[0] = sx(r[4].uw[0] + DC_FIELD(ClsMes, cellW, call.ram, r[22].uw[0]));
                         DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) = r[3].uw[0];
                     L14febc:
-                        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
                         r[4].ud[0] = sx(DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac));
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] == 0)
@@ -1389,22 +1389,22 @@ namespace dc::game
                                 return;
                             goto L14fde4;
                         }
-                        word(call, r[17].uw[0]) = r[4].uw[0];
+                        DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]) = r[4].uw[0];
                         if (call.checkpoint(32, 0x14fde4))
                             return;
                         goto L14fde4;
                     }
                     DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8) = 0;
                     r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                    r[3].ud[0] = sx(word(call, r[30].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(MesWinSize, rows, call.ram, r[30].uw[0]));
                     r[1].ud[0] = sd(r[3].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
-                        word(call, r[30].uw[0]) = r[18].uw[0];
+                        DC_MEMBER(MesWinSize, rows, call.ram, r[30].uw[0]) = r[18].uw[0];
                     }
                     DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) = 0;
                     r[19].ud[0] = sx(r[19].uw[0] + DC_FIELD(ClsMes, cellH, call.ram, r[22].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[23].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(MesWinSize, heightPx, call.ram, r[23].uw[0]));
                     r[1].ud[0] = sd(r[3].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
                     if (r[1].ud[0] == 0)
                     {
@@ -1412,7 +1412,7 @@ namespace dc::game
                             return;
                         goto L14fde4;
                     }
-                    word(call, r[23].uw[0]) = r[19].uw[0];
+                    DC_MEMBER(MesWinSize, heightPx, call.ram, r[23].uw[0]) = r[19].uw[0];
                     if (call.checkpoint(32, 0x14fde4))
                         return;
                     goto L14fde4;
@@ -1499,15 +1499,15 @@ namespace dc::game
                     if (r[1].ud[0] != 0)
                     {
                         DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8) = DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8) + 0x1;
-                        r[3].ud[0] = sx(word(call, r[21].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]));
                         r[4].ud[0] = sx(DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8));
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] != 0)
                         {
-                            word(call, r[21].uw[0]) = r[4].uw[0];
+                            DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]) = r[4].uw[0];
                         }
                         DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) = DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) + (r[5].uw[0] + 0x700);
-                        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
                         r[4].ud[0] = sx(DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac));
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] == 0)
@@ -1516,7 +1516,7 @@ namespace dc::game
                                 return;
                             goto L14fde4;
                         }
-                        word(call, r[17].uw[0]) = r[4].uw[0];
+                        DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]) = r[4].uw[0];
                         if (call.checkpoint(32, 0x14fde4))
                             return;
                         goto L14fde4;
@@ -1750,14 +1750,14 @@ namespace dc::game
                     L150360:
                         r[4].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
                         DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) = DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac) + r[4].uw[0];
-                        r[3].ud[0] = sx(word(call, r[21].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]));
                         r[4].ud[0] = sx(DC_MEMBER(NeedMesWinWHFrame, lineChars, call.ram, call.sp() + 0x1a8));
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] != 0)
                         {
-                            word(call, r[21].uw[0]) = r[4].uw[0];
+                            DC_MEMBER(MesWinSize, columns, call.ram, r[21].uw[0]) = r[4].uw[0];
                         }
-                        r[3].ud[0] = sx(word(call, r[17].uw[0]));
+                        r[3].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
                         r[4].ud[0] = sx(DC_MEMBER(NeedMesWinWHFrame, lineWidth, call.ram, call.sp() + 0x1ac));
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] == 0)
@@ -1766,7 +1766,7 @@ namespace dc::game
                                 return;
                             goto L14fde4;
                         }
-                        word(call, r[17].uw[0]) = r[4].uw[0];
+                        DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]) = r[4].uw[0];
                         if (call.checkpoint(32, 0x14fde4))
                             return;
                         goto L14fde4;
@@ -2703,13 +2703,13 @@ namespace dc::game
             return;
     L1506ac:
         r[6].ud[0] = sx(call.sp() + 0x34);
-        word(call, r[6].uw[0]) = word(call, r[6].uw[0]) + 0x1;
+        DC_MEMBER(MesWinSize, rows, call.ram, r[6].uw[0]) = DC_MEMBER(MesWinSize, rows, call.ram, r[6].uw[0]) + 0x1;
         r[7].ud[0] = sx(call.sp() + 0x3c);
-        word(call, r[7].uw[0]) = word(call, r[7].uw[0]) + DC_FIELD(ClsMes, cellH, call.ram, r[17].uw[0]);
-        DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x30);
-        DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = word(call, r[6].uw[0]);
-        DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x38);
-        r[2].ud[0] = sx(word(call, r[7].uw[0]));
+        DC_MEMBER(MesWinSize, heightPx, call.ram, r[7].uw[0]) = DC_MEMBER(MesWinSize, heightPx, call.ram, r[7].uw[0]) + DC_FIELD(ClsMes, cellH, call.ram, r[17].uw[0]);
+        DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]) = DC_MEMBER(MesWinSize, columns, call.ram, call.sp() + 0x30);
+        DC_FIELD(ClsMes, rows, call.ram, r[17].uw[0]) = DC_MEMBER(MesWinSize, rows, call.ram, r[6].uw[0]);
+        DC_FIELD(ClsMes, textWidthPx, call.ram, r[17].uw[0]) = DC_MEMBER(MesWinSize, widthPx, call.ram, call.sp() + 0x38);
+        r[2].ud[0] = sx(DC_MEMBER(MesWinSize, heightPx, call.ram, r[7].uw[0]));
         DC_FIELD(ClsMes, textHeightPx, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(DC_FIELD(ClsMes, cols, call.ram, r[17].uw[0]));
         r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;

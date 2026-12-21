@@ -218,7 +218,7 @@ namespace dc::game
         if (call.callGuest(8, 0x14fd60, 0x20f1e0)) // ClsMes::NeedMesWinWH
             return;
     measured:
-        r[16].ud[0] = sx(r[16].uw[0] - word(call, call.sp() + 0xd8));
+        r[16].ud[0] = sx(r[16].uw[0] - DC_MEMBER(MesWinSize, widthPx, call.ram, call.sp() + 0xd8));
         r[3].ud[0] = sx(w.escapeMes);
         DC_FIELD(ClsMes, x, call.ram, r[3].uw[0]) = r[16].uw[0] - 0x26;
         r[4].ud[0] = 0x140;

@@ -2322,10 +2322,10 @@ namespace dc::game
                                                         return;
                                                 L237db0:
                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
-                                                    word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
+                                                    DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0] + 0x64;
                                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, weapon.level, call.ram, r[17].uw[0])));
                                                     r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                                                    word(call, call.sp() + 0x38) = r[2].uw[0];
+                                                    DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38) = r[2].uw[0];
                                                     goto L237edc;
                                                 }
                                                 r[16].ud[0] = 0x191;
@@ -2334,9 +2334,9 @@ namespace dc::game
                                                     return;
                                             L237de0:
                                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
-                                                word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
+                                                DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0] + 0x64;
                                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CWeaponLevelUp, breakRecord.weaponLevel, call.ram, r[17].uw[0])));
-                                                word(call, call.sp() + 0x38) = r[2].uw[0];
+                                                DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38) = r[2].uw[0];
                                                 goto L237edc;
                                             }
                                             r[16].ud[0] = 0x192;
@@ -2347,8 +2347,8 @@ namespace dc::game
                                         L237e10:
                                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
                                             r[2].ud[0] = sx(r[2].uw[0] + 0x64);
-                                            word(call, call.sp() + 0x30) = r[2].uw[0];
-                                            word(call, call.sp() + 0x38) = 0;
+                                            DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0];
+                                            DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38) = 0;
                                             goto L237edc;
                                         }
                                         r[16].ud[0] = 0x193;
@@ -2358,17 +2358,17 @@ namespace dc::game
                                             return;
                                     L237e3c:
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
-                                        word(call, call.sp() + 0x30) = r[2].uw[0] + 0x64;
+                                        DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0] + 0x64;
                                         r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, weaponHave, call.ram, r[17].uw[0]));
                                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, level, call.ram, r[2].uw[0])));
-                                        word(call, call.sp() + 0x38) = r[2].uw[0];
+                                        DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38) = r[2].uw[0];
                                         goto L237edc;
                                     }
                                     r[16].ud[0] = 0x194;
                                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half12E2, call.ram, r[17].uw[0])));
-                                    word(call, call.sp() + 0x30) = r[2].uw[0] + 0x32;
+                                    DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0] + 0x32;
                                     r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, word12E4, call.ram, r[17].uw[0]));
-                                    word(call, call.sp() + 0x38) = r[2].uw[0];
+                                    DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38) = r[2].uw[0];
                                     goto L237edc;
                                 }
                                 r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half12E2, call.ram, r[17].uw[0])));
@@ -2377,25 +2377,25 @@ namespace dc::game
                             r[16].ud[0] = 0x195;
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half12E2, call.ram, r[17].uw[0])));
                             r[2].ud[0] = sx(r[2].uw[0] + 0x32);
-                            word(call, call.sp() + 0x30) = r[2].uw[0];
+                            DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0];
                             goto L237edc;
                         }
                         r[16].ud[0] = 0x196;
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half12E2, call.ram, r[17].uw[0])));
                         r[2].ud[0] = sx(r[2].uw[0] + 0x32);
-                        word(call, call.sp() + 0x30) = r[2].uw[0];
+                        DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0];
                         goto L237edc;
                     }
                     r[16].ud[0] = 0x197;
                     r[2].ud[0] = sx(DC_FIELD(CWeaponLevelUp, word12E4, call.ram, r[17].uw[0]));
-                    word(call, call.sp() + 0x38) = r[2].uw[0];
+                    DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38) = r[2].uw[0];
                 }
                 else
                 {
                     r[16].ud[0] = 0x198;
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponLevelUp, half12E2, call.ram, r[17].uw[0])));
                     r[2].ud[0] = sx(r[2].uw[0] + 0x32);
-                    word(call, call.sp() + 0x30) = r[2].uw[0];
+                    DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30) = r[2].uw[0];
                 }
             L237edc:
                 r[1].ud[0] = 0x1da0000;
@@ -2404,12 +2404,12 @@ namespace dc::game
                 {
                     r[1].ud[0] = 0x1da0000;
                     r[3].ud[0] = sx(commonMenuMes1(call.ram).textVars[0]);
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x30));
+                    r[2].ud[0] = sx(DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30));
                     if (r[3].ud[0] == r[2].ud[0])
                     {
                         r[1].ud[0] = 0x1da0000;
                         r[3].ud[0] = sx(commonMenuMes1(call.ram).numbers[0]);
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x38));
+                        r[2].ud[0] = sx(DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38));
                         if (r[3].ud[0] == r[2].ud[0])
                             goto L237fd0;
                     }
@@ -2451,9 +2451,9 @@ namespace dc::game
                 commonMenuMes1(call.ram).anchorMode = r[2].uw[0];
             L237f98:
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).textVars[0] = word(call, call.sp() + 0x30);
+                commonMenuMes1(call.ram).textVars[0] = DC_MEMBER(WeaponLevelUpDrawMesFrame, textVar, call.ram, call.sp() + 0x30);
                 r[1].ud[0] = 0x1da0000;
-                commonMenuMes1(call.ram).numbers[0] = word(call, call.sp() + 0x38);
+                commonMenuMes1(call.ram).numbers[0] = DC_MEMBER(WeaponLevelUpDrawMesFrame, number, call.ram, call.sp() + 0x38);
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes1(call.ram).mesId = 0xffffffff;
                 r[2].ud[0] = 0x1da0000;

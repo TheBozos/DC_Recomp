@@ -1238,10 +1238,10 @@ namespace dc::game
                 if (r[3].ud[0] == 0)
                     goto out;
             }
-            word(call, call.sp() + 0xc0) = r[6].uw[0];
-            word(call, call.sp() + 0xc4) = r[5].uw[0];
-            word(call, call.sp() + 0xc8) = r[8].uw[0];
-            word(call, call.sp() + 0xcc) = r[7].uw[0];
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[6].uw[0];
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[5].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[8].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[7].uw[0];
             if (call.callGuest(8, kPacket, 0x168d20))
                 return;
         endSprite:
@@ -1311,10 +1311,10 @@ namespace dc::game
                 r[4].ud[0] = sx(caution(call.ram).height);
                 r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1));
                 r[2].ud[0] = sx(0xe0u - r[3].uw[0]);
-                word(call, call.sp() + 0xd0) = r[6].uw[0];
-                word(call, call.sp() + 0xd4) = r[2].uw[0];
-                word(call, call.sp() + 0xd8) = r[5].uw[0];
-                word(call, call.sp() + 0xdc) = r[4].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[6].uw[0];
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[2].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[5].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[4].uw[0];
                 if (call.callGuest(8, kPacket, 0x168ea4))
                     return;
             introSprite:

@@ -87,16 +87,16 @@ namespace dc::game
             L161850:
                 r[3].ud[0] = sx(call.sp() + 0xd0);
                 dword(call, r[3].uw[0]) = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
-                word(call, call.sp() + 0x80) = r[16].uw[0] << 6;
-                word(call, call.sp() + 0x84) = r[17].uw[0] << 6;
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[16].uw[0] << 6;
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[17].uw[0] << 6;
                 r[2].ud[0] = 0x40;
-                word(call, call.sp() + 0x88) = r[2].uw[0];
-                word(call, call.sp() + 0x8c) = r[2].uw[0];
-                word(call, call.sp() + 0x70) = 0;
-                word(call, call.sp() + 0x74) = 0;
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
+                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0;
+                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0;
                 r[2].ud[0] = 0x80;
-                word(call, call.sp() + 0x78) = r[2].uw[0];
-                word(call, call.sp() + 0x7c) = r[2].uw[0];
+                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[2].uw[0];
+                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
                 f[12] = DC_FIELD(CFireOmni, scroll, call.ram, r[18].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x161898)) // fptosi
                     return;
@@ -160,16 +160,16 @@ namespace dc::game
             if (call.callGuest(8, 0x1110b0, 0x16198c)) // fptosi
                 return;
         L16198c:
-            word(call, call.sp() + 0xc0) = 0;
-            word(call, call.sp() + 0xc4) = r[2].uw[0] << 6;
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = 0;
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[2].uw[0] << 6;
             r[2].ud[0] = 0x40;
-            word(call, call.sp() + 0xc8) = r[2].uw[0];
-            word(call, call.sp() + 0xcc) = r[2].uw[0];
-            word(call, call.sp() + 0xb0) = 0;
-            word(call, call.sp() + 0xb4) = 0;
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = 0;
+            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = 0;
             r[2].ud[0] = 0x80;
-            word(call, call.sp() + 0xb8) = r[2].uw[0];
-            word(call, call.sp() + 0xbc) = r[2].uw[0];
+            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
+            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
             f[12] = DC_FIELD(CFireOmni, scroll, call.ram, r[18].uw[0]);
             if (call.callGuest(8, 0x1110b0, 0x1619c4)) // fptosi
                 return;
@@ -768,8 +768,8 @@ namespace dc::game
                 word(call, r[18].uw[0]) = word(call, r[22].uw[0]);
                 word(call, call.sp() + 0x11c) = word(call, call.sp() + 0xfc);
                 DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90));
-                word(call, r[16].uw[0]) = bozo::fadd(call.ctx, word(call, r[16].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94));
-                word(call, r[17].uw[0]) = bozo::fadd(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98));
+                DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94));
+                DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[17].uw[0]), DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98));
                 f[1] = bozo::fmul(call.ctx, 0x42340000u, f[20]);
                 f[12] = bozo::fadd(call.ctx, f[1], DC_FIELD(CFireOmni, flickerW, call.ram, r[21].uw[0]));
                 f[1] = bozo::fadd(call.ctx, f[1], DC_FIELD(CFireOmni, flickerH, call.ram, r[21].uw[0]));
@@ -1330,10 +1330,10 @@ namespace dc::game
     L1629d8:
         r[6].ud[0] = sx(call.sp() + 0xb8);
         dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[4].ud[0] = byte(call, r[22].uw[0]);
+        r[4].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, r[22].uw[0]);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         r[4] = r[21];
         r[5].ud[0] = 0x4e;
         r[6].ud[0] = dword(call, r[6].uw[0]);

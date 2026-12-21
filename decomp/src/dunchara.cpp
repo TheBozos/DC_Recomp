@@ -296,9 +296,9 @@ namespace dc::game
             return;
     attrMade:
         r[2].ud[0] = 1;
-        byte(call, call.sp() + 0x8c) = 1;
-        byte(call, call.sp() + 0x88) = 0;
-        byte(call, call.sp() + 0x8b) = 0;
+        DC_MEMBER(FrameAttributes, renderByte, call.ram, call.sp() + 0x8c) = 1;
+        DC_MEMBER(FrameAttributes, scissor, call.ram, call.sp() + 0x88) = 0;
+        DC_MEMBER(FrameAttributes, renderBit, call.ram, call.sp() + 0x8b) = 0;
         if (r[20].ud[0] == 0)
         {
             r[2].ud[0] = sx(world().dunMainChara);

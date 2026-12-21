@@ -397,17 +397,17 @@ namespace dc::game
         if (call.callGuest(8, kSub, 0x17059c))
             return;
     offset:
-        f[0] = word(call, call.sp() + 0x60);
+        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
         r[18].ud[0] = sx(call.sp() + 0x68);
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
         f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
         if (call.callGuest(8, kSqrtf, 0x1705b8))
             return;
     distance:
         f[20] = f[0];
-        f[12] = word(call, call.sp() + 0x60);
-        f[13] = word(call, r[18].uw[0]);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
+        f[13] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
         if (call.callGuest(8, kAtan2f, 0x1705cc))
             return;
     angle:
@@ -617,17 +617,17 @@ namespace dc::game
         if (call.callGuest(8, kSub, 0x17091c))
             return;
     offset:
-        f[0] = word(call, call.sp() + 0x60);
+        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
         r[18].ud[0] = sx(call.sp() + 0x68);
-        f[0] = word(call, r[18].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
         f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
         if (call.callGuest(8, kSqrtf, 0x170938))
             return;
     distance:
         f[20] = f[0];
-        f[12] = word(call, call.sp() + 0x60);
-        f[13] = word(call, r[18].uw[0]);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
+        f[13] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
         if (call.callGuest(8, kAtan2f, 0x17094c))
             return;
     angle:

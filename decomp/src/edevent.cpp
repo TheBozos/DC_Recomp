@@ -382,7 +382,7 @@ namespace dc::game
             f[12] = 0;
             f[14] = f[12];
             r[4] = r[17];
-            f[13] = word(call, call.sp() + 0x94);
+            f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94);
             if (call.callGuest(8, 0x128dc0, 0x1849a4)) // CFrame::SetRotation
                 return;
         markerTurned:
@@ -1923,7 +1923,7 @@ namespace dc::game
     L19919c:
         f[20] = f[0];
         f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) ^ 0x80000000;
-        f[0] = word(call, r[16].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
         f[13] = f[0] ^ 0x80000000;
         if (call.callGuest(8, 0x11dd40, 0x1991b8)) // atan2f
             return;

@@ -778,7 +778,7 @@ namespace dc::game
             r[2].ud[0] = sx((r[19].uw[0] << 6) - r[19].uw[0]);
             r[5].ud[0] = sx(r[2].uw[0] << 2);
             r[3].ud[0] = sx(r[6].uw[0] + r[5].uw[0]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0])));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopGood, item, call.ram, r[3].uw[0])));
             r[10] = {};
             r[2].ud[0] = sd(r[4].ud[0]) < 91 ? 1 : 0;
             if (r[2].ud[0] == 0)

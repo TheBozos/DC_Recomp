@@ -663,10 +663,10 @@ namespace dc::game
                 word(call, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x270);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86c0u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = word(call, r[30].uw[0]);
+                word(call, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df86d0u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = word(call, r[23].uw[0]);
+                word(call, r[2].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b630u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[4], call.ram, r[2].uw[0]);
@@ -749,10 +749,10 @@ namespace dc::game
                 word(call, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x280);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8750u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = word(call, r[30].uw[0]);
+                word(call, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
                 r[2].ud[0] = 0x1e00000;
                 r[2].ud[0] = sx(0x1df8760u + r[6].uw[0]);
-                word(call, r[2].uw[0]) = word(call, r[23].uw[0]);
+                word(call, r[2].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b630u + r[16].uw[0]);
                 f[0] = DC_MEMBER(TeigiEntry, values[4], call.ram, r[2].uw[0]);

@@ -606,7 +606,7 @@ namespace dc::game
         r[17] = r[6];
         r[3].ud[0] = sx(call.sp() + 0x4c);
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7950))));
-        half(call, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
+        DC_MEMBER(LoadSoundFileFromPackFrame, separators, call.ram, r[3].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x2997a8;
         if (call.callGuest(8, 0x104698, 0x14410c)) // printf
@@ -680,7 +680,7 @@ namespace dc::game
                 L1441ec:
                     r[4] = r[18];
                     r[5] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     if (call.callGuest(8, 0x147730, 0x144200)) // CSound::LoadSeq_A
                         return;
                 L144200:
@@ -756,7 +756,7 @@ namespace dc::game
                 L144300:
                     r[4] = r[18];
                     r[5] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     if (call.callGuest(8, 0x1477f0, 0x144314)) // CSound::LoadSeq_E
                         return;
                 L144314:
@@ -832,7 +832,7 @@ namespace dc::game
                 L144414:
                     r[4] = r[18];
                     r[5] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     if (call.callGuest(8, 0x1478b0, 0x144428)) // CSound::LoadSeq_I
                         return;
                 L144428:
@@ -942,9 +942,9 @@ namespace dc::game
                 L14459c:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x1469c0, 0x1445b8)) // CSound::LoadHdBd_A
                         return;
                 }
@@ -990,9 +990,9 @@ namespace dc::game
                 L144640:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x146b40, 0x14465c)) // CSound::LoadHdBd_C
                         return;
                 }
@@ -1039,9 +1039,9 @@ namespace dc::game
                 L1446e8:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x146d70, 0x144704)) // CSound::LoadHdBd_E
                         return;
                 }
@@ -1088,9 +1088,9 @@ namespace dc::game
                 L144790:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x147070, 0x1447ac)) // CSound::LoadHdBd_I
                         return;
                 }
@@ -1137,9 +1137,9 @@ namespace dc::game
                 L144838:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x146ef0, 0x144854)) // CSound::LoadHdBd_G
                         return;
                 }
@@ -1186,9 +1186,9 @@ namespace dc::game
                 L1448e0:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x1472e0, 0x1448fc)) // CSound::LoadHdBd_M
                         return;
                 }
@@ -1235,9 +1235,9 @@ namespace dc::game
                 L144988:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x147450, 0x1449a4)) // CSound::LoadHdBd_Q
                         return;
                 }
@@ -1284,9 +1284,9 @@ namespace dc::game
                 L144a30:
                     r[4] = r[18];
                     r[5] = r[16];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x44));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, size, call.ram, call.sp() + 0x44));
                     r[7] = r[2];
-                    r[8].ud[0] = sx(word(call, call.sp() + 0x48));
+                    r[8].ud[0] = sx(DC_MEMBER(LoadSoundFileFromPackFrame, bodySize, call.ram, call.sp() + 0x48));
                     if (call.callGuest(8, 0x1475c0, 0x144a4c)) // CSound::LoadHdBd_S
                         return;
                 }
@@ -2247,15 +2247,15 @@ namespace dc::game
         if (call.callGuest(8, 0x11f290, 0x1456bc)) // sceMSIn_PutMsg
             return;
     L1456bc:
-        byte(call, call.sp() + 0xa8) = static_cast<uint8_t>(0xf9);
+        DC_MEMBER(HsSynthMessage, status, call.ram, call.sp() + 0xa8) = static_cast<uint8_t>(0xf9);
         r[19].ud[0] = sx(call.sp() + 0xa9);
-        byte(call, r[19].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, r[19].uw[0]) = static_cast<uint8_t>(0);
         r[20].ud[0] = sx(call.sp() + 0xaa);
-        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, r[20].uw[0]) = static_cast<uint8_t>(0);
         r[21].ud[0] = sx(call.sp() + 0xab);
-        byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[22].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[22].uw[0]);
         r[22].ud[0] = sx(call.sp() + 0xac);
-        byte(call, r[22].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, r[22].uw[0]) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1ce0000;
         r[4].ud[0] = 0x1ce7570;
         r[5] = r[18];
@@ -2263,15 +2263,15 @@ namespace dc::game
         if (call.callGuest(8, 0x11f3b8, 0x1456fc)) // sceMSIn_PutHsMsg
             return;
     L1456fc:
-        byte(call, r[19].uw[0]) = static_cast<uint8_t>(2);
-        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
-        byte(call, r[21].uw[0]) = static_cast<uint8_t>(0);
-        byte(call, r[22].uw[0]) = static_cast<uint8_t>(0x40);
-        byte(call, call.sp() + 0xa8) = static_cast<uint8_t>(0xf9);
-        byte(call, r[19].uw[0]) = static_cast<uint8_t>(1);
-        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
-        byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[16].uw[0]);
-        byte(call, r[22].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, r[19].uw[0]) = static_cast<uint8_t>(2);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, r[20].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, r[21].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, r[22].uw[0]) = static_cast<uint8_t>(0x40);
+        DC_MEMBER(HsSynthMessage, status, call.ram, call.sp() + 0xa8) = static_cast<uint8_t>(0xf9);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, r[19].uw[0]) = static_cast<uint8_t>(1);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, r[20].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[16].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, r[22].uw[0]) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1ce0000;
         r[4].ud[0] = 0x1ce7570;
         r[5] = r[18];
@@ -2279,13 +2279,13 @@ namespace dc::game
         if (call.callGuest(8, 0x11f3b8, 0x145748)) // sceMSIn_PutHsMsg
             return;
     L145748:
-        byte(call, call.sp() + 0xa8) = static_cast<uint8_t>(0xfd);
-        byte(call, r[19].uw[0]) = static_cast<uint8_t>(0x10);
-        byte(call, r[20].uw[0]) = static_cast<uint8_t>(0);
-        byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[17].uw[0]);
-        byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[30].uw[0]);
-        byte(call, call.sp() + 0xad) = static_cast<uint8_t>(r[23].uw[0]);
-        byte(call, call.sp() + 0xae) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, status, call.ram, call.sp() + 0xa8) = static_cast<uint8_t>(0xfd);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, r[19].uw[0]) = static_cast<uint8_t>(0x10);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, r[20].uw[0]) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[17].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[30].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[4], call.ram, call.sp() + 0xad) = static_cast<uint8_t>(r[23].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[5], call.ram, call.sp() + 0xae) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1ce0000;
         r[4].ud[0] = 0x1ce7570;
         r[5] = r[18];
@@ -2420,13 +2420,13 @@ namespace dc::game
         if (call.callGuest(8, 0x11f290, 0x145930)) // sceMSIn_PutMsg
             return;
     L145930:
-        byte(call, call.sp() + 0x58) = static_cast<uint8_t>(0xfd);
-        byte(call, call.sp() + 0x59) = static_cast<uint8_t>(0);
-        byte(call, call.sp() + 0x5a) = static_cast<uint8_t>(0);
-        byte(call, call.sp() + 0x5b) = static_cast<uint8_t>(r[19].uw[0]);
-        byte(call, call.sp() + 0x5c) = static_cast<uint8_t>(r[17].uw[0]);
-        byte(call, call.sp() + 0x5d) = static_cast<uint8_t>(r[18].uw[0]);
-        byte(call, call.sp() + 0x5e) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, status, call.ram, call.sp() + 0x58) = static_cast<uint8_t>(0xfd);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, call.sp() + 0x59) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, call.sp() + 0x5a) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, call.sp() + 0x5b) = static_cast<uint8_t>(r[19].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, call.sp() + 0x5c) = static_cast<uint8_t>(r[17].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[4], call.ram, call.sp() + 0x5d) = static_cast<uint8_t>(r[18].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[5], call.ram, call.sp() + 0x5e) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1ce0000;
         r[4].ud[0] = 0x1ce7570;
         r[5] = r[16];
@@ -2514,13 +2514,13 @@ namespace dc::game
         if (call.callGuest(8, 0x11f290, 0x145a40)) // sceMSIn_PutMsg
             return;
     L145a40:
-        byte(call, call.sp() + 0x58) = static_cast<uint8_t>(0xfd);
-        byte(call, call.sp() + 0x59) = static_cast<uint8_t>(1);
-        byte(call, call.sp() + 0x5a) = static_cast<uint8_t>(0);
-        byte(call, call.sp() + 0x5b) = static_cast<uint8_t>(r[19].uw[0]);
-        byte(call, call.sp() + 0x5c) = static_cast<uint8_t>(r[17].uw[0]);
-        byte(call, call.sp() + 0x5d) = static_cast<uint8_t>(r[18].uw[0]);
-        byte(call, call.sp() + 0x5e) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, status, call.ram, call.sp() + 0x58) = static_cast<uint8_t>(0xfd);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, call.sp() + 0x59) = static_cast<uint8_t>(1);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, call.sp() + 0x5a) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, call.sp() + 0x5b) = static_cast<uint8_t>(r[19].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, call.sp() + 0x5c) = static_cast<uint8_t>(r[17].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[4], call.ram, call.sp() + 0x5d) = static_cast<uint8_t>(r[18].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[5], call.ram, call.sp() + 0x5e) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1ce0000;
         r[4].ud[0] = 0x1ce7570;
         r[5] = r[16];
@@ -2635,13 +2635,13 @@ namespace dc::game
         if (call.callGuest(8, 0x11f290, 0x145b98)) // sceMSIn_PutMsg
             return;
     L145b98:
-        byte(call, call.sp() + 0x48) = static_cast<uint8_t>(0xfd);
-        byte(call, call.sp() + 0x49) = static_cast<uint8_t>(0x10);
-        byte(call, call.sp() + 0x4a) = static_cast<uint8_t>(0);
-        byte(call, call.sp() + 0x4b) = static_cast<uint8_t>(r[18].uw[0]);
-        byte(call, call.sp() + 0x4c) = static_cast<uint8_t>(r[17].uw[0]);
-        byte(call, call.sp() + 0x4d) = static_cast<uint8_t>(0);
-        byte(call, call.sp() + 0x4e) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, status, call.ram, call.sp() + 0x48) = static_cast<uint8_t>(0xfd);
+        DC_MEMBER(HsSynthMessage, data[0], call.ram, call.sp() + 0x49) = static_cast<uint8_t>(0x10);
+        DC_MEMBER(HsSynthMessage, data[1], call.ram, call.sp() + 0x4a) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[2], call.ram, call.sp() + 0x4b) = static_cast<uint8_t>(r[18].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[3], call.ram, call.sp() + 0x4c) = static_cast<uint8_t>(r[17].uw[0]);
+        DC_MEMBER(HsSynthMessage, data[4], call.ram, call.sp() + 0x4d) = static_cast<uint8_t>(0);
+        DC_MEMBER(HsSynthMessage, data[5], call.ram, call.sp() + 0x4e) = static_cast<uint8_t>(0);
         r[2].ud[0] = 0x1ce0000;
         r[4].ud[0] = 0x1ce7570;
         r[5] = r[16];

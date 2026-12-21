@@ -7473,7 +7473,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
                 return;
         L192654:
             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
-            f[13] = word(call, r[16].uw[0]);
+            f[13] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
             if (call.callGuest(8, 0x11dd40, 0x192664)) // atan2f
                 return;
         L192664:

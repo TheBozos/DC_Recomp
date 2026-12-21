@@ -680,11 +680,11 @@ namespace dc::game
         load128(call, 2, r[2].uw[0]);
         store128(call, r[4].uw[0], 2);
         r[2].ud[0] = sh(hB(call, kTex0));
-        word(call, call.sp() + 0x10) = r[2].uw[0];
+        DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x10) = r[2].uw[0];
         r[2].ud[0] = sh(hB(call, kTex1));
-        word(call, call.sp() + 0x14) = r[2].uw[0];
+        DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x14) = r[2].uw[0];
         r[2].ud[0] = sh(hB(call, kTex2));
-        word(call, call.sp() + 0x18) = r[2].uw[0];
+        DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x18) = r[2].uw[0];
         if (call.callGuest(8, kMenuTextureDelete, 0x2344d8))
             return;
     deleted:

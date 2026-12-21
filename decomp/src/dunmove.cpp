@@ -1800,8 +1800,8 @@ namespace dc::game
                             return;
                     L1db18d4:
                         f[12] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x180), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
-                        f[1] = word(call, r[17].uw[0]);
-                        f[0] = word(call, r[16].uw[0]);
+                        f[1] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
+                        f[0] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
                         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
                         if (call.callGuest(8, 0x11dd40, 0x1db18f4)) // atan2f
                             return;
@@ -5062,7 +5062,7 @@ namespace dc::game
                         DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x544), word(call, r[17].uw[0]));
                         f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x548);
                         r[19].ud[0] = sx(call.sp() + 0x538);
-                        DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = bozo::fsub(call.ctx, f[1], word(call, r[16].uw[0]));
+                        DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[16].uw[0]));
                         DC_MEMBER(FVector, w, call.ram, call.sp() + 0x53c) = 0x3f800000;
                         r[2].ud[0] = 0x41a00000;
                         f[0] = r[2].uw[0];

@@ -93,7 +93,7 @@ namespace dc::game
         synced:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, call.sp() + 0x38));
+                r[2].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0x38));
                 r[4].ud[0] = 1;
                 if (r[2].ud[0] != r[4].ud[0])
                 {
@@ -104,8 +104,8 @@ namespace dc::game
                     goto searching;
                 }
                 DC_FIELD(MemoryCardInfo, present, call.ram, r[16].uw[0]) = r[4].uw[0];
-                DC_FIELD(MemoryCardInfo, result, call.ram, r[16].uw[0]) = word(call, call.sp() + 0x3c);
-                r[3].ud[0] = sx(word(call, call.sp() + 0x3c));
+                DC_FIELD(MemoryCardInfo, result, call.ram, r[16].uw[0]) = DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0x3c);
+                r[3].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0x3c));
                 r[2].ud[0] = sx(0xfffffffeu);
                 if (r[3].ud[0] == r[2].ud[0])
                     DC_FIELD(MemoryCardInfo, formatted, call.ram, r[16].uw[0]) = 0; // -2: unformatted

@@ -2603,7 +2603,7 @@ namespace dc::game
         mgRenderInfo(call.ram).cameraYaw = f[0];
         f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
         call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
-        f[0] = word(call, r[16].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
         f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
         if (call.callGuest(8, 0x11de68, 0x12df10)) // sqrtf
             return;

@@ -6328,7 +6328,7 @@ namespace dc::game
                 r[2].ud[0] = 0x1d30000;
                 r[4].ud[0] = 0x1d34540;
                 f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-                f[13] = word(call, r[16].uw[0]);
+                f[13] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
                 f[14] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
                 if (call.callGuest(8, 0x124ae0, 0x17ec10)) // CCameraFollow::SetFollow
                     return;
@@ -7182,7 +7182,7 @@ namespace dc::game
             f[20] = f[0];
             r[4].ud[0] = sx(w.editGround);
             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            f[13] = word(call, r[22].uw[0]);
+            f[13] = DC_MEMBER(FVector, y, call.ram, r[22].uw[0]);
             f[14] = DC_MEMBER(FVector, z, call.ram, r[23].uw[0]);
             if (call.callGuest(8, 0x1a16b0, 0x17ff84)) // CEditGround::GetAreaCode
                 return;

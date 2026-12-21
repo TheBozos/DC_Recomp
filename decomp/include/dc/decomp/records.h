@@ -8556,21 +8556,48 @@ namespace dc::decomp
         uint32_t width; // + 0x08: the base width (float bits; times the size at +0x70)
         uint32_t height; // + 0x0C: the base height (float bits; times the size at +0x74)
         uint32_t flat; // + 0x10: its half goes to the effect's +6; non-zero draws a flat quad in x/z
-        uint32_t sizeSwayFlags; // + 0x14: to the effect's +0x70
+        uint32_t sizeSwayFlags; // + 0x14: to the effect's +0x70; bit 0 sways the size by sine (+0x90, +0xA0)
         uint8_t gap018[0x8];
-        uint32_t posX; // + 0x20: the position's x (float bits; velocity at +0x30, acceleration at +0x40)
+        uint32_t posX; // + 0x20: the position's x (float bits; to the effect's +0x20)
         uint32_t posY; // + 0x24: the position's y (float bits)
         uint32_t posZ; // + 0x28: the position's z (float bits)
         uint32_t posW; // + 0x2C: the position's w (float bits)
-        uint8_t gap030[0x40];
-        uint32_t sizeX; // + 0x70: the width's scale (float bits; 1.0 by default; to the effect's +0x80; growth at +0x80 to its +0x90)
+        uint32_t velX; // + 0x30: the velocity's x, added to the position each step (float bits; to the effect's +0x30)
+        uint32_t velY; // + 0x34: the velocity's y (float bits)
+        uint32_t velZ; // + 0x38: the velocity's z (float bits)
+        uint8_t gap03C[0x4];
+        uint32_t accelX; // + 0x40: the acceleration's x, added to the velocity each step (float bits; to the effect's +0x40)
+        uint32_t accelY; // + 0x44: the acceleration's y (float bits)
+        uint32_t accelZ; // + 0x48: the acceleration's z (float bits)
+        uint8_t gap04C[0x4];
+        uint32_t waveAmpX; // + 0x50: the position sway's x amplitude (float bits; to the effect's +0x50)
+        uint32_t waveAmpY; // + 0x54: the position sway's y amplitude (float bits)
+        uint32_t waveAmpZ; // + 0x58: the position sway's z amplitude (float bits)
+        uint8_t gap05C[0x4];
+        uint32_t waveFreqX; // + 0x60: the position sway's x frequency a frame (float bits; to the effect's +0x60)
+        uint32_t waveFreqY; // + 0x64: the position sway's y frequency a frame (float bits)
+        uint32_t waveFreqZ; // + 0x68: the position sway's z frequency a frame (float bits)
+        uint8_t gap06C[0x4];
+        uint32_t sizeX; // + 0x70: the width's scale (float bits; 1.0 by default; to the effect's +0x80)
         uint32_t sizeY; // + 0x74: the height's scale (float bits; 1.0 by default)
-        uint8_t gap078[0x38];
+        uint8_t gap078[0x8];
+        uint32_t scaleVelX; // + 0x80: added to the width's scale each step (float bits; to the effect's +0x90)
+        uint32_t scaleVelY; // + 0x84: added to the height's scale each step (float bits)
+        uint8_t gap088[0x8];
+        uint32_t scaleWaveAmpX; // + 0x90: the size sway's width amplitude (float bits; to the effect's +0xA0)
+        uint32_t scaleWaveAmpY; // + 0x94: the size sway's height amplitude (float bits)
+        uint8_t gap098[0x8];
+        uint32_t scaleWaveFreqX; // + 0xA0: the size sway's width frequency a frame (float bits; to the effect's +0xB0)
+        uint32_t scaleWaveFreqY; // + 0xA4: the size sway's height frequency a frame (float bits)
+        uint8_t gap0A8[0x8];
         uint32_t fadeMode; // + 0xB0: 0 constant, 1 fades up to 1.0, 2 fades down to 0, over the life
         uint32_t blend; // + 0xB4: to the effect's +0xCC; non-zero sets the GS ZBUF and ALPHA registers
         uint32_t alpha; // + 0xB8: the starting alpha (float bits; 1.0 by default)
-        uint32_t texture; // + 0xBC: the texture (its window u,v,w,h at +0xC0)
-        uint8_t gap0C0[0x10];
+        uint32_t texture; // + 0xBC: the texture
+        uint32_t texU; // + 0xC0: the texture window's u (to the effect with the rest of the window)
+        uint32_t texV; // + 0xC4: the window's v
+        uint32_t texW; // + 0xC8: the window's width
+        uint32_t texH; // + 0xCC: the window's height
         uint32_t texAnime; // + 0xD0: a texture frame list: entries {limit, texture, window at +0x10, next at +0x20}
         uint32_t texAnimeLoop; // + 0xD4: the frame list's loop length (the age is taken mod it)
     };
@@ -8585,12 +8612,34 @@ namespace dc::decomp
     static_assert(offsetof(CEffectParam, posY) == 0x24);
     static_assert(offsetof(CEffectParam, posZ) == 0x28);
     static_assert(offsetof(CEffectParam, posW) == 0x2C);
+    static_assert(offsetof(CEffectParam, velX) == 0x30);
+    static_assert(offsetof(CEffectParam, velY) == 0x34);
+    static_assert(offsetof(CEffectParam, velZ) == 0x38);
+    static_assert(offsetof(CEffectParam, accelX) == 0x40);
+    static_assert(offsetof(CEffectParam, accelY) == 0x44);
+    static_assert(offsetof(CEffectParam, accelZ) == 0x48);
+    static_assert(offsetof(CEffectParam, waveAmpX) == 0x50);
+    static_assert(offsetof(CEffectParam, waveAmpY) == 0x54);
+    static_assert(offsetof(CEffectParam, waveAmpZ) == 0x58);
+    static_assert(offsetof(CEffectParam, waveFreqX) == 0x60);
+    static_assert(offsetof(CEffectParam, waveFreqY) == 0x64);
+    static_assert(offsetof(CEffectParam, waveFreqZ) == 0x68);
     static_assert(offsetof(CEffectParam, sizeX) == 0x70);
     static_assert(offsetof(CEffectParam, sizeY) == 0x74);
+    static_assert(offsetof(CEffectParam, scaleVelX) == 0x80);
+    static_assert(offsetof(CEffectParam, scaleVelY) == 0x84);
+    static_assert(offsetof(CEffectParam, scaleWaveAmpX) == 0x90);
+    static_assert(offsetof(CEffectParam, scaleWaveAmpY) == 0x94);
+    static_assert(offsetof(CEffectParam, scaleWaveFreqX) == 0xA0);
+    static_assert(offsetof(CEffectParam, scaleWaveFreqY) == 0xA4);
     static_assert(offsetof(CEffectParam, fadeMode) == 0xB0);
     static_assert(offsetof(CEffectParam, blend) == 0xB4);
     static_assert(offsetof(CEffectParam, alpha) == 0xB8);
     static_assert(offsetof(CEffectParam, texture) == 0xBC);
+    static_assert(offsetof(CEffectParam, texU) == 0xC0);
+    static_assert(offsetof(CEffectParam, texV) == 0xC4);
+    static_assert(offsetof(CEffectParam, texW) == 0xC8);
+    static_assert(offsetof(CEffectParam, texH) == 0xCC);
     static_assert(offsetof(CEffectParam, texAnime) == 0xD0);
     static_assert(offsetof(CEffectParam, texAnimeLoop) == 0xD4);
     // </view CEffectParam>
@@ -12221,6 +12270,17 @@ namespace dc::decomp
     static_assert(offsetof(ScriptStackData, value) == 0x4);
     // </view ScriptStackData>
 
+    // <view ScriptStackValue>
+    // The same script stack value read or written whole (a doubleword: CRunScript::pop returns it in memory, its
+    // callers pass it on by value to chk_int, chk_float and the like).
+    struct ScriptStackValue
+    {
+        uint64_t packed; // + 0x00: the type (low word) and the value (high word)
+    };
+    static_assert(sizeof(ScriptStackValue) == 0x8);
+    static_assert(offsetof(ScriptStackValue, packed) == 0x0);
+    // </view ScriptStackValue>
+
     // <view SeSequence>
     // A sound effect played for a time (32 of them, 8 bytes each, at 0x1CFB530: SndSeSeqPlayStop, SndSeSeqStep, SndSeSeqAllStop).
     struct SeSequence
@@ -12393,6 +12453,67 @@ namespace dc::decomp
     static_assert(offsetof(IntBounds, right) == 0x8);
     static_assert(offsetof(IntBounds, bottom) == 0xC);
     // </view IntBounds>
+
+    // <view HsSynthMessage>
+    // A message for the hardware synthesizer's MIDI input (sceMSIn_PutHsMsg's third argument): a status byte, then
+    // its data bytes (CSound::SE_Play sends 0xF9 with a sub-command, a channel and a value, then 0xFD with the effect's
+    // number, volume, pan and pitch).
+    struct HsSynthMessage
+    {
+        uint8_t status; // + 0x00: the message (0xF9, 0xFD)
+        uint8_t data[0x7]; // + 0x01: its data bytes
+    };
+    static_assert(sizeof(HsSynthMessage) == 0x8);
+    static_assert(offsetof(HsSynthMessage, status) == 0x0);
+    static_assert(offsetof(HsSynthMessage, data) == 0x1);
+    // </view HsSynthMessage>
+
+    // <view MesWinSize>
+    // A message window's size as ClsMes::NeedMesWinWH gives it back (its int *): the longest line in characters, the
+    // lines, and the same in pixels.
+    struct MesWinSize
+    {
+        uint32_t columns; // + 0x00: the longest line's characters
+        uint32_t rows; // + 0x04: the lines (callers add one)
+        uint32_t widthPx; // + 0x08: the window's width in pixels
+        uint32_t heightPx; // + 0x0C: the window's height in pixels (callers add the cell height)
+    };
+    static_assert(sizeof(MesWinSize) == 0x10);
+    static_assert(offsetof(MesWinSize, columns) == 0x0);
+    static_assert(offsetof(MesWinSize, rows) == 0x4);
+    static_assert(offsetof(MesWinSize, widthPx) == 0x8);
+    static_assert(offsetof(MesWinSize, heightPx) == 0xC);
+    // </view MesWinSize>
+
+    // <view ShopGood>
+    // A shop's good (0xFC bytes: the shop's list of 30, shopList, and the goods held back while it is open,
+    // itemShopHeld): its item number, then an item's count, or a weapon's (0xF8 bytes, WeaponHave) or an
+    // attachment's (0x20, AttachList) copy from + 4 (ShopCancelGoodReturn2, the shop menus).
+    struct ShopGood
+    {
+        uint16_t item; // + 0x00: the good's item number (below 81: an item; a weapon from 257; else an attachment)
+        uint8_t gap002[0x2];
+        uint32_t count; // + 0x04: an item's count (a weapon's or an attachment's record starts here instead)
+        uint8_t gap008[0xF4];
+    };
+    static_assert(sizeof(ShopGood) == 0xFC);
+    static_assert(offsetof(ShopGood, item) == 0x0);
+    static_assert(offsetof(ShopGood, count) == 0x4);
+    // </view ShopGood>
+
+    // <view ShopCancelGoodReturn2Frame>
+    // ShopCancelGoodReturn2's stack frame: the bag's item pack and GetBoardSpace's answer for a bought good.
+    struct ShopCancelGoodReturn2Frame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t itemPack; // + 0xA0: the party's item pack (the user status's + 0x4360, ItemPack)
+        uint8_t gap0A4[0x18];
+        uint32_t boardKind; // + 0xBC: the board a bought good goes to (GetBoardSpace's int *: 0 the pack, 1 a weapon, 2 an attachment; -1 before)
+    };
+    static_assert(sizeof(ShopCancelGoodReturn2Frame) == 0xC0);
+    static_assert(offsetof(ShopCancelGoodReturn2Frame, itemPack) == 0xA0);
+    static_assert(offsetof(ShopCancelGoodReturn2Frame, boardKind) == 0xBC);
+    // </view ShopCancelGoodReturn2Frame>
 
     // <view McSyncCommand>
     // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
@@ -13716,6 +13837,169 @@ namespace dc::decomp
     static_assert(sizeof(SetRoadPartsFrame) == 0x70);
     static_assert(offsetof(SetRoadPartsFrame, linked) == 0x60);
     // </view SetRoadPartsFrame>
+
+    // <view UnitRotationFrame>
+    // unitRotation(CFrameVu1 *, float)'s stack frame: the frame's rotation (CFrame::GetRotation), its y turned toward the angle given by the shortest way.
+    struct UnitRotationFrame
+    {
+        uint8_t gap000[0x40];
+        FVector rotation; // + 0x40: the frame's rotation (x, y, z in radians)
+    };
+    static_assert(sizeof(UnitRotationFrame) == 0x50);
+    static_assert(offsetof(UnitRotationFrame, rotation) == 0x40);
+    // </view UnitRotationFrame>
+
+    // <view OpCInitProcess5Frame>
+    // OpC_InitProcess5's stack frame: the scene's texture list (15 entries copied from 0x1DD7E70, its first entries pointed at their files in the pack) for CTextureManager::LoadTextureBlock, loaded twice over.
+    struct OpCInitProcess5Frame
+    {
+        uint8_t gap000[0x70];
+        TextureFileEntry textures[15]; // + 0x70: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap124[0xC];
+    };
+    static_assert(sizeof(OpCInitProcess5Frame) == 0x130);
+    static_assert(offsetof(OpCInitProcess5Frame, textures) == 0x70);
+    // </view OpCInitProcess5Frame>
+
+    // <view TitleInitProcAFrame>
+    // The title's InitProcA stack frame: its texture list (12 entries copied from 0x1DDB190, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the five characters' pack names (copied from 0x1DDB220) handed to CCharacter::LoadPackData.
+    struct TitleInitProcAFrame
+    {
+        uint8_t gap000[0x60];
+        TextureFileEntry textures[12]; // + 0x60: the texture list (LOADTEXTURE_INFO2)
+        uint32_t packNames[5]; // + 0xF0: the characters' pack file names (char *)
+        uint8_t gap104[0xC];
+    };
+    static_assert(sizeof(TitleInitProcAFrame) == 0x110);
+    static_assert(offsetof(TitleInitProcAFrame, textures) == 0x60);
+    static_assert(offsetof(TitleInitProcAFrame, packNames) == 0xF0);
+    // </view TitleInitProcAFrame>
+
+    // <view LoadSoundFileFromPackFrame>
+    // CSound::LoadSoundFileFromPack(char *, unsigned int *)'s stack frame: the sizes GetPackFile gives back for the list file and the files it names, and the line separators strtok splits the list with.
+    struct LoadSoundFileFromPackFrame
+    {
+        uint8_t gap000[0x44];
+        uint32_t size; // + 0x44: the last file's size (GetPackFile's int *size; the .hd's for a bank)
+        uint32_t bodySize; // + 0x48: a bank's .bd size
+        uint16_t separators; // + 0x4C: strtok's separators (a 2-byte string from the small data)
+        uint8_t gap04E[0x2];
+    };
+    static_assert(sizeof(LoadSoundFileFromPackFrame) == 0x50);
+    static_assert(offsetof(LoadSoundFileFromPackFrame, size) == 0x44);
+    static_assert(offsetof(LoadSoundFileFromPackFrame, bodySize) == 0x48);
+    static_assert(offsetof(LoadSoundFileFromPackFrame, separators) == 0x4C);
+    // </view LoadSoundFileFromPackFrame>
+
+    // <view CheckHitFrame>
+    // CheckHit(CCPoly *, int, float *, float *, float *, int, int)'s stack frame: the segment's and each polygon's bounding boxes (VectorMaxMin) for the quick rejection, then the hit point on the polygon and its distance to the segment's start, the nearest kept.
+    struct CheckHitFrame
+    {
+        uint8_t gap000[0xC0];
+        FVector hitPoint; // + 0xC0: the segment's crossing of the polygon (IntersectionPoint_line_poly3)
+        FVector toHit; // + 0xD0: the segment's start less the hit point (its length compared)
+        FVector polyMin; // + 0xE0: the polygon's least corner
+        FVector polyMax; // + 0xF0: the polygon's greatest corner
+        FVector segmentMax; // + 0x100: the segment's greatest corner
+        FVector segmentMin; // + 0x110: the segment's least corner
+        FVector edge; // + 0x120: a difference of two of the polygon's points (sceVu0SubVector), dotted with the normal
+    };
+    static_assert(sizeof(CheckHitFrame) == 0x130);
+    static_assert(offsetof(CheckHitFrame, hitPoint) == 0xC0);
+    static_assert(offsetof(CheckHitFrame, toHit) == 0xD0);
+    static_assert(offsetof(CheckHitFrame, polyMin) == 0xE0);
+    static_assert(offsetof(CheckHitFrame, polyMax) == 0xF0);
+    static_assert(offsetof(CheckHitFrame, segmentMax) == 0x100);
+    static_assert(offsetof(CheckHitFrame, segmentMin) == 0x110);
+    static_assert(offsetof(CheckHitFrame, edge) == 0x120);
+    // </view CheckHitFrame>
+
+    // <view ScissiorFrame>
+    // scissior(float (*)[4], float (*)[4], float (*)[4], float z)'s stack frame: the z of the two triangles' three corners less the cutting plane's z (their signs counted, the products locating the crossings).
+    struct ScissiorFrame
+    {
+        uint8_t gap000[0xF0];
+        uint32_t depthA[3]; // + 0xF0: the second argument's corners' z less the plane's (floats)
+        uint8_t gap0FC[0x4];
+        uint32_t depthB[3]; // + 0x100: the third argument's corners' z less the plane's (floats)
+        uint8_t gap10C[0x4];
+    };
+    static_assert(sizeof(ScissiorFrame) == 0x110);
+    static_assert(offsetof(ScissiorFrame, depthA) == 0xF0);
+    static_assert(offsetof(ScissiorFrame, depthB) == 0x100);
+    // </view ScissiorFrame>
+
+    // <view DngComStatusFrame>
+    // DngComStatus(int, int, int, int)'s stack frame (the main menu's character status): the HP and the weapon's WHP with their maxima (floats, a maximum under 1 taken as 32) drawn as gauges, two by two.
+    struct DngComStatusFrame
+    {
+        uint8_t gap000[0xC0];
+        uint32_t gaugeY; // + 0xC0: the gauge's texture row (0x50, then 0x10 further for the next)
+        uint8_t gap0C4[0xC];
+        uint32_t pairOffset; // + 0xD0: the gauge's offset in the pairs (gauge * 8)
+        uint8_t gap0D4[0x2C];
+        uint32_t gauges[4]; // + 0x100: the HP, its maximum, the WHP, its maximum (floats)
+    };
+    static_assert(sizeof(DngComStatusFrame) == 0x110);
+    static_assert(offsetof(DngComStatusFrame, gaugeY) == 0xC0);
+    static_assert(offsetof(DngComStatusFrame, pairOffset) == 0xD0);
+    static_assert(offsetof(DngComStatusFrame, gauges) == 0x100);
+    // </view DngComStatusFrame>
+
+    // <view WeaponLevelUpDrawMesFrame>
+    // CWeaponLevelUp::DrawMes's stack frame: the message's text variable and number for the level-up message picked by the stat that rose (each pair cleared from the small data first), compared with the shown message's to rebuild it only on a change.
+    struct WeaponLevelUpDrawMesFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t textVar; // + 0x30: the message's text variable (an item's message + 0x64, a stat's name ...)
+        uint8_t gap034[0x4];
+        uint32_t number; // + 0x38: the message's number (the new level, the stat's value)
+        uint8_t gap03C[0x4];
+    };
+    static_assert(sizeof(WeaponLevelUpDrawMesFrame) == 0x40);
+    static_assert(offsetof(WeaponLevelUpDrawMesFrame, textVar) == 0x30);
+    static_assert(offsetof(WeaponLevelUpDrawMesFrame, number) == 0x38);
+    // </view WeaponLevelUpDrawMesFrame>
+
+    // <view CharacterStepFrame>
+    // CCharacter::Step's stack frame: GetMotionParam's answers for the character's motion (its index in its slot, the slot holding it) and the character's position (its virtual slot 0xA4) for the footstep sounds.
+    struct CharacterStepFrame
+    {
+        uint8_t gap000[0x40];
+        FVector position; // + 0x40: the character's position (SndPlayFootSound's float *)
+        uint8_t gap050[0x8];
+        uint32_t motionIndex; // + 0x58: the motion's number less its slot's first (GetMotionParam's int *offset; -1 before): its index in the slot's motion infos
+        uint32_t motionSlot; // + 0x5C: the motion slot whose window holds the frame (GetMotionParam's int *index)
+    };
+    static_assert(sizeof(CharacterStepFrame) == 0x60);
+    static_assert(offsetof(CharacterStepFrame, position) == 0x40);
+    static_assert(offsetof(CharacterStepFrame, motionIndex) == 0x58);
+    static_assert(offsetof(CharacterStepFrame, motionSlot) == 0x5C);
+    // </view CharacterStepFrame>
+
+    // <view EditAreaClipFrame>
+    // CEditGround::EditAreaClip(CCamera *, float)'s stack frame: the camera's position, reference point and view direction (the reference moved along the flattened direction), and each edit area's box (from its offset, width, height and altitude) tested against the view (MGClipBox) and by its centre's side of the camera.
+    struct EditAreaClipFrame
+    {
+        uint8_t gap000[0x90];
+        FVector box[2]; // + 0x90: the area's box: its least and greatest corners (MGClipBox's float (*)[4])
+        FVector cameraPos; // + 0xB0: the camera's position (CCamera::GetPos)
+        FVector cameraRef; // + 0xC0: the camera's reference point (CCamera::GetRef), moved
+        FVector viewDir; // + 0xD0: the reference less the position
+        FVector flatDir; // + 0xE0: the view direction with y cleared, normalised and scaled
+        uint8_t gap0F0[0x20];
+        FVector toCenter; // + 0x110: the box's centre less the camera's position (dotted with the view direction)
+        FVector center; // + 0x120: the box's centre (its corners' sum halved)
+    };
+    static_assert(sizeof(EditAreaClipFrame) == 0x130);
+    static_assert(offsetof(EditAreaClipFrame, box) == 0x90);
+    static_assert(offsetof(EditAreaClipFrame, cameraPos) == 0xB0);
+    static_assert(offsetof(EditAreaClipFrame, cameraRef) == 0xC0);
+    static_assert(offsetof(EditAreaClipFrame, viewDir) == 0xD0);
+    static_assert(offsetof(EditAreaClipFrame, flatDir) == 0xE0);
+    static_assert(offsetof(EditAreaClipFrame, toCenter) == 0x110);
+    static_assert(offsetof(EditAreaClipFrame, center) == 0x120);
+    // </view EditAreaClipFrame>
 
     // </views>
 }

@@ -410,7 +410,7 @@ namespace dc::game
             f[1] = fmul(f[1], bozo::ps2f::fromInt(r[3].uw[0]));
             r[2].ud[0] = 0x41a00000;
             f[0] = fdiv(call, f[1], 0x41a00000u);
-            word(call, call.sp() + 0x1c) = f[0];
+            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x1c) = f[0];
         }
         r[2].ud[0] = get(w.itemBoxOpening);
         if (r[2].ud[0] != 0)

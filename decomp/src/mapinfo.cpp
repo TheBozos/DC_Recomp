@@ -1894,7 +1894,7 @@ namespace dc::game
             if (call.callGuest(8, 0x16ddf0, 0x1a09c0)) // CEditArea::GetAlt
                 return;
         L1a09c0:
-            word(call, r[16].uw[0]) = f[0];
+            DC_MEMBER(FVector3, y, call.ram, r[16].uw[0]) = f[0];
             r[4].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, r[18].uw[0]));
             if (call.callGuest(8, 0x170200, 0x1a09d0)) // CEditArea::GetUnitSize
                 return;
@@ -1906,8 +1906,8 @@ namespace dc::game
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[5].uw[0], &r[2]);
             word(call, call.sp() + 0xe0) = DC_MEMBER(FVector3, x, call.ram, call.sp() + 0xd0);
-            word(call, call.sp() + 0xe4) = word(call, r[16].uw[0]);
-            f[0] = word(call, r[21].uw[0]);
+            word(call, call.sp() + 0xe4) = DC_MEMBER(FVector3, y, call.ram, r[16].uw[0]);
+            f[0] = DC_MEMBER(FVector3, z, call.ram, r[21].uw[0]);
             word(call, call.sp() + 0xe8) = f[0];
             r[4] = r[19];
             r[25].ud[0] = sx(word(call, word(call, r[19].uw[0] + 0xa0) + 0x14));

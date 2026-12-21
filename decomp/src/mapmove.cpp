@@ -1552,7 +1552,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x14fd60, 0x209190)) // ClsMes::NeedMesWinWH
                             return;
                     L209190:
-                        r[2].ud[0] = sx(r[16].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x88)) >> 1));
+                        r[2].ud[0] = sx(r[16].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(MesWinSize, widthPx, call.ram, call.sp() + 0x88)) >> 1));
                         r[1].ud[0] = 0x1da0000;
                         commonMenuMes3(call.ram).x = r[2].uw[0] + 0xa;
                         r[1].ud[0] = 0x1da0000;
@@ -1599,7 +1599,7 @@ namespace dc::game
                     return;
             L209258:
                 r[17].ud[0] = sx(call.sp() + 0x88);
-                r[4].ud[0] = sx(word(call, r[17].uw[0]));
+                r[4].ud[0] = sx(DC_MEMBER(MesWinSize, widthPx, call.ram, r[17].uw[0]));
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes3(call.ram).x = (r[16].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0]) >> 1)) + 0xa;
                 r[1].ud[0] = 0x1da0000;
@@ -1614,7 +1614,7 @@ namespace dc::game
                         r[2].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
-                            r[3].ud[0] = sx(word(call, call.sp() + 0x8c));
+                            r[3].ud[0] = sx(DC_MEMBER(MesWinSize, heightPx, call.ram, call.sp() + 0x8c));
                             r[1].ud[0] = sd(r[3].ud[0]) < 201 ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {
@@ -1653,7 +1653,7 @@ namespace dc::game
                         r[2].ud[0] = sd(r[4].ud[0]) < 40 ? 1 : 0;
                         if (r[2].ud[0] == 0)
                         {
-                            r[3].ud[0] = sx(word(call, call.sp() + 0x8c));
+                            r[3].ud[0] = sx(DC_MEMBER(MesWinSize, heightPx, call.ram, call.sp() + 0x8c));
                             r[1].ud[0] = sd(r[3].ud[0]) < 201 ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {

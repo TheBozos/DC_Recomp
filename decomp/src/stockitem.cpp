@@ -2085,7 +2085,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1239d0, 0x240914)) // AngleInterpolate
                 return;
         L240914:
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
             r[4] = r[16];
             r[5].ud[0] = sx(call.sp() + 0x50);
             if (call.callGuest(8, 0x241000, 0x240928)) // C::SetRotation

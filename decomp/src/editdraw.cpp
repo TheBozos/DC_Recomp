@@ -316,7 +316,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x1a1760, 0x17b9f8)) // GetAlt__11CEditGroundFfff
                         return;
                 L17b9f8:
-                    word(call, r[16].uw[0]) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
                     r[4].ud[0] = sx(world().editGround);
                     r[5].ud[0] = sx(world().edCursorPart);
                     r[6].ud[0] = sx(call.sp() + 0xd0);
@@ -385,7 +385,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x1a1760, 0x17bae8)) // GetAlt__11CEditGroundFfff
                         return;
                 L17bae8:
-                    word(call, r[16].uw[0]) = f[0];
+                    DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
                     r[4].ud[0] = sx(world().editGround);
                     r[5].ud[0] = sx(world().edCursorPart);
                     r[6].ud[0] = sx(call.sp() + 0xf0);

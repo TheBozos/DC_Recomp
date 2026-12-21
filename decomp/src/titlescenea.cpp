@@ -411,10 +411,10 @@ namespace dc::game
                                         {0xfffffffffffffff3ull, 8}, {0xffffffffffffffcfull, 0},
                                         {0xffffffffffffff3full, 0x40}})
         {
-            r[4].ud[0] = byte(call, call.sp() + 0x128);
+            r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128);
             r[3].ud[0] = bits;
             r[2].ud[0] = (r[4].ud[0] & mask) | bits;
-            byte(call, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
         }
         r[4] = {};
         if (call.callGuest(8, kSetAlpha, 0x1dcc360)) // setAlphaFlag
@@ -634,7 +634,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb5c8)) // GetPackFile
             return;
     L1dcb5c8:
-        word(call, call.sp() + 0x78) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[2].name, call.ram, call.sp() + 0x78) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0220;
@@ -642,7 +642,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb5e4)) // GetPackFile
             return;
     L1dcb5e4:
-        word(call, call.sp() + 0x84) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[3].name, call.ram, call.sp() + 0x84) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0230;
@@ -650,7 +650,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb600)) // GetPackFile
             return;
     L1dcb600:
-        word(call, call.sp() + 0x90) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[4].name, call.ram, call.sp() + 0x90) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0240;
@@ -658,7 +658,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb61c)) // GetPackFile
             return;
     L1dcb61c:
-        word(call, call.sp() + 0x9c) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[5].name, call.ram, call.sp() + 0x9c) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0250;
@@ -666,7 +666,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb638)) // GetPackFile
             return;
     L1dcb638:
-        word(call, call.sp() + 0xa8) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[6].name, call.ram, call.sp() + 0xa8) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0260;
@@ -674,7 +674,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb654)) // GetPackFile
             return;
     L1dcb654:
-        word(call, call.sp() + 0xb4) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[7].name, call.ram, call.sp() + 0xb4) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0270;
@@ -682,7 +682,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb670)) // GetPackFile
             return;
     L1dcb670:
-        word(call, call.sp() + 0xc0) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[8].name, call.ram, call.sp() + 0xc0) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0280;
@@ -690,7 +690,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb68c)) // GetPackFile
             return;
     L1dcb68c:
-        word(call, call.sp() + 0xcc) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[9].name, call.ram, call.sp() + 0xcc) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1de0290;
@@ -698,7 +698,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dcb6a8)) // GetPackFile
             return;
     L1dcb6a8:
-        word(call, call.sp() + 0xd8) = r[2].uw[0];
+        DC_MEMBER(TitleInitProcAFrame, textures[10].name, call.ram, call.sp() + 0xd8) = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0x3fe0;
@@ -740,7 +740,7 @@ namespace dc::game
         lq(call.ram, r[2].uw[0], &r[3]);
         f[2] = sceneAPackNames(call.ram).name4;
         sq(call.ram, r[4].uw[0], &r[3]);
-        word(call, r[4].uw[0] + 0x10) = f[2];
+        DC_MEMBER(TitleInitProcAFrame, packNames[4], call.ram, r[4].uw[0] + 0x10) = f[2];
         r[1].ud[0] = 0x1e40000;
         charaDataBuffer(call.ram).used = 0;
         r[16] = {};
@@ -821,7 +821,7 @@ namespace dc::game
             r[18].ud[0] = sx(0x1defee0u + r[17].uw[0]);
             r[4] = r[18];
             r[5].ud[0] = sx(world().readBuffer);
-            r[6].ud[0] = sx(word(call, call.sp() + 0x100));
+            r[6].ud[0] = sx(DC_MEMBER(TitleInitProcAFrame, packNames[4], call.ram, call.sp() + 0x100));
             r[2].ud[0] = 0x1e40000;
             r[7].ud[0] = 0x1e3d020;
             r[8] = {};

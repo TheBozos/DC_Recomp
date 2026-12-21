@@ -1006,7 +1006,7 @@ namespace dc::game
             return;
     ambientCopied:
         r[2].ud[0] = 0x42000000;
-        word(call, call.sp() + 0x7c) = 0x42000000;
+        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x7c) = 0x42000000;
         r[4].ud[0] = sx(call.sp() + 0x70);
         if (call.callGuest(8, kAmbient, 0x1dc662c)) // MGSetAmbient
             return;

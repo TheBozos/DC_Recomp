@@ -2914,9 +2914,9 @@ namespace dc::game
                     if (call.callGuest(8, 0x22cf20, 0x201000)) // DrawMenu2DSprite
                         return;
                 L201000:
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) + word(call, r[21].uw[0]);
+                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) + DC_MEMBER(IntRect, w, call.ram, r[21].uw[0]);
                     r[4].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[22].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[21].uw[0]));
+                    r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[21].uw[0]));
                     DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x1e0) = r[19].uw[0] + 0x174;
                     r[2].ud[0] = 0x48;
                     DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x1e4) = r[2].uw[0];
@@ -8626,7 +8626,7 @@ namespace dc::game
         r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, maxWhp, call.ram, r[21].uw[0])));
         DC_MEMBER(DrawWeaponStatusTagFrame, whpMax, call.ram, call.sp() + 0x1be) = static_cast<uint16_t>(r[19].uw[0]);
         r[17].ud[0] = sx(DC_MEMBER(DrawWeaponStatusTagFrame, penX, call.ram, call.sp() + 0xc0));
-        r[18].ud[0] = sx(word(call, r[23].uw[0]));
+        r[18].ud[0] = sx(DC_MEMBER(DrawWeaponStatusTagFrame, penY, call.ram, r[23].uw[0]));
         f[12] = f[20];
         if (call.callGuest(8, 0x1110b0, 0x1fa180)) // fptosi
             return;

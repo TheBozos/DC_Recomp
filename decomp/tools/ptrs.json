@@ -29,6 +29,7 @@
  "interiorChara": "CMainChara",
  "interiorInfo": "InteriorInfo",
  "itemBoxFrame": "CFrameVu1",
+ "itemShopHeld": "ShopGood",
  "mapRecords": "EditPartFunction",
  "menuHaveData": "HaveItem",
  "menuItems": "ItemPack",
@@ -45,6 +46,7 @@
  "saveDataPtr": "CSaveData",
  "shopHaveAttach": "AttachList",
  "shopHaveItems": "HaveItem",
+ "shopList": "ShopGood",
  "shopParty": "CDngStatusData",
  "workBuffer": "CDataAlloc2"
 }

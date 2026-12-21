@@ -182,9 +182,9 @@ namespace dc::game
         r[3].ud[0] = remainder(call, r[3].uw[0], 6, 0x164c04);
         if (r[3].ud[0] != 0)
             goto done;
-        word(call, call.sp() + 0x11c) = 0, word(call, call.sp() + 0x118) = 0, word(call, call.sp() + 0x114) = 0;
+        DC_MEMBER(CEffectParam, texH, call.ram, call.sp() + 0x11c) = 0, DC_MEMBER(CEffectParam, texW, call.ram, call.sp() + 0x118) = 0, DC_MEMBER(CEffectParam, texV, call.ram, call.sp() + 0x114) = 0;
         r[16].ud[0] = sx(call.sp() + 0x110);
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(CEffectParam, texU, call.ram, r[16].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, kInitialize, 0x164c34)) // CEffectParam::Initialize
             return;
@@ -201,30 +201,30 @@ namespace dc::game
         if (r[3].ud[0] != 0)
         {
             r[2].ud[0] = 1;
-            word(call, call.sp() + 0x54) = 1;
+            DC_MEMBER(CEffectParam, swayFlags, call.ram, call.sp() + 0x54) = 1;
             if (call.callGuest(8, kRand, 0x164c7c))
                 return;
         speedX:
-            word(call, call.sp() + 0xa0) = spread(call, -0x7d70);
+            DC_MEMBER(CEffectParam, waveAmpX, call.ram, call.sp() + 0xa0) = spread(call, -0x7d70);
             if (call.callGuest(8, kRand, 0x164cac))
                 return;
         lifeX:
-            word(call, call.sp() + 0xb0) = life(call, -0x7f50);
+            DC_MEMBER(CEffectParam, waveFreqX, call.ram, call.sp() + 0xb0) = life(call, -0x7f50);
             if (call.callGuest(8, kRand, 0x164cf8))
                 return;
         speedZ:
-            word(call, call.sp() + 0xa8) = spread(call, -0x7d70);
+            DC_MEMBER(CEffectParam, waveAmpZ, call.ram, call.sp() + 0xa8) = spread(call, -0x7d70);
             if (call.callGuest(8, kRand, 0x164d28))
                 return;
         lifeZ:
-            word(call, call.sp() + 0xb8) = life(call, -0x7f50);
+            DC_MEMBER(CEffectParam, waveFreqZ, call.ram, call.sp() + 0xb8) = life(call, -0x7f50);
         }
         r[2].ud[0] = 2;
-        word(call, call.sp() + 0x100) = 2;
+        DC_MEMBER(CEffectParam, fadeMode, call.ram, call.sp() + 0x100) = 2;
         r[2].ud[0] = 1;
-        word(call, call.sp() + 0x104) = 1;
+        DC_MEMBER(CEffectParam, blend, call.ram, call.sp() + 0x104) = 1;
         fu[0] = constant(call, -0x7f80);
-        word(call, call.sp() + 0x108) = fu[0];
+        DC_MEMBER(CEffectParam, alpha, call.ram, call.sp() + 0x108) = fu[0];
         r[4].ud[0] = sx(call.sp() + 0x80);
         r[5] = r[4];
         fu[12] = constant(call, -0x7e2c);
@@ -246,12 +246,12 @@ namespace dc::game
         fu[0] = bozo::fadd(call.ctx, fu[0], fu[1]);
         DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84) = fu[0];
         fu[0] = constant(call, -0x7cd0);
-        word(call, call.sp() + 0xd0) = fu[0], word(call, call.sp() + 0xd4) = fu[0];
-        word(call, call.sp() + 0xc0) = fu[20], word(call, call.sp() + 0xc4) = fu[20];
+        DC_MEMBER(CEffectParam, scaleVelX, call.ram, call.sp() + 0xd0) = fu[0], DC_MEMBER(CEffectParam, scaleVelY, call.ram, call.sp() + 0xd4) = fu[0];
+        DC_MEMBER(CEffectParam, sizeX, call.ram, call.sp() + 0xc0) = fu[20], DC_MEMBER(CEffectParam, sizeY, call.ram, call.sp() + 0xc4) = fu[20];
         r[2].ud[0] = 0x78;
-        word(call, call.sp() + 0x50) = 0x78;
+        DC_MEMBER(CEffectParam, life, call.ram, call.sp() + 0x50) = 0x78;
         r[2].ud[0] = get(world().effectSmokeTex);
-        word(call, call.sp() + 0x10c) = r[2].uw[0];
+        DC_MEMBER(CEffectParam, texture, call.ram, call.sp() + 0x10c) = r[2].uw[0];
         if (call.callGuest(8, kRand, 0x164e00))
             return;
     quarter:
@@ -274,7 +274,7 @@ namespace dc::game
             }
         }
         r[2].ud[0] = kTen;
-        word(call, call.sp() + 0x58) = kTen, word(call, call.sp() + 0x5c) = kTen;
+        DC_MEMBER(CEffectParam, width, call.ram, call.sp() + 0x58) = kTen, DC_MEMBER(CEffectParam, height, call.ram, call.sp() + 0x5c) = kTen;
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, kEnter, 0x164f00)) // CEffectGroup::EnterEffect
@@ -322,9 +322,9 @@ namespace dc::game
         r[3].ud[0] = remainder(call, r[3].uw[0] + r[8].uw[0], 7, 0x164f68);
         if (r[3].ud[0] != 0)
             goto done;
-        word(call, call.sp() + 0x12c) = 0, word(call, call.sp() + 0x128) = 0, word(call, call.sp() + 0x124) = 0;
+        DC_MEMBER(CEffectParam, texH, call.ram, call.sp() + 0x12c) = 0, DC_MEMBER(CEffectParam, texW, call.ram, call.sp() + 0x128) = 0, DC_MEMBER(CEffectParam, texV, call.ram, call.sp() + 0x124) = 0;
         r[16].ud[0] = sx(call.sp() + 0x120);
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(CEffectParam, texU, call.ram, r[16].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, kInitialize, 0x164f98)) // CEffectParam::Initialize
             return;
@@ -337,11 +337,11 @@ namespace dc::game
     {
         const uint32_t dir = r[17].uw[0];
         r[2].ud[0] = 2;
-        word(call, call.sp() + 0x110) = 2;
+        DC_MEMBER(CEffectParam, fadeMode, call.ram, call.sp() + 0x110) = 2;
         r[2].ud[0] = 1;
-        word(call, call.sp() + 0x114) = 1;
+        DC_MEMBER(CEffectParam, blend, call.ram, call.sp() + 0x114) = 1;
         r[2].ud[0] = kHalf;
-        word(call, call.sp() + 0x118) = kHalf;
+        DC_MEMBER(CEffectParam, alpha, call.ram, call.sp() + 0x118) = kHalf;
         fu[1] = constant(call, -0x7d64);
         fu[0] = word(call, dir);
         fu[20] = bozo::fmul(call.ctx, fu[1], fu[0]);
@@ -383,7 +383,7 @@ namespace dc::game
         fu[0] = kHalf;
         fu[0] = bozo::fmul(call.ctx, fu[0], fu[20]);
         fu[0] = bozo::fsub(call.ctx, fu[1], fu[0]);
-        word(call, call.sp() + 0x90) = fu[0];
+        DC_MEMBER(CEffectParam, velX, call.ram, call.sp() + 0x90) = fu[0];
         if (call.callGuest(8, kRand, 0x165084))
             return;
     spreadZ:
@@ -398,7 +398,7 @@ namespace dc::game
         fu[0] = bozo::fmul(call.ctx, fu[1], fu[21]);
         fu[0] = bozo::fsub(call.ctx, fu[2], fu[0]);
         fu[0] = bozo::fsub(call.ctx, fu[0], fu[1]);
-        word(call, call.sp() + 0x98) = fu[0];
+        DC_MEMBER(CEffectParam, velZ, call.ram, call.sp() + 0x98) = fu[0];
         if (call.callGuest(8, kRand, 0x1650c8))
             return;
     speedY:
@@ -413,28 +413,28 @@ namespace dc::game
         r[2].ud[0] = kOne;
         fu[0] = kOne;
         fu[0] = bozo::fadd(call.ctx, fu[0], fu[1]);
-        word(call, call.sp() + 0x94) = fu[0];
+        DC_MEMBER(CEffectParam, velY, call.ram, call.sp() + 0x94) = fu[0];
         fu[0] = constant(call, -0x7c88);
-        word(call, call.sp() + 0xa4) = fu[0];
+        DC_MEMBER(CEffectParam, accelY, call.ram, call.sp() + 0xa4) = fu[0];
         r[2].ud[0] = kThirty;
         fu[1] = kThirty;
         fu[0] = bozo::fdiv(call.ctx, fu[22], fu[1]);
-        word(call, call.sp() + 0xe0) = fu[0];
+        DC_MEMBER(CEffectParam, scaleVelX, call.ram, call.sp() + 0xe0) = fu[0];
         fu[0] = bozo::fdiv(call.ctx, fu[23], fu[1]);
-        word(call, call.sp() + 0xe4) = fu[0];
+        DC_MEMBER(CEffectParam, scaleVelY, call.ram, call.sp() + 0xe4) = fu[0];
         fu[1] = constant(call, -0x7d64);
         fu[0] = bozo::fmul(call.ctx, fu[1], fu[22]);
-        word(call, call.sp() + 0xd0) = fu[0];
+        DC_MEMBER(CEffectParam, sizeX, call.ram, call.sp() + 0xd0) = fu[0];
         fu[0] = bozo::fmul(call.ctx, fu[1], fu[23]);
-        word(call, call.sp() + 0xd4) = fu[0];
+        DC_MEMBER(CEffectParam, sizeY, call.ram, call.sp() + 0xd4) = fu[0];
         r[2].ud[0] = 0x28;
-        word(call, call.sp() + 0x60) = 0x28;
+        DC_MEMBER(CEffectParam, life, call.ram, call.sp() + 0x60) = 0x28;
         r[2].ud[0] = get(world().effectSprayTex);
-        word(call, call.sp() + 0x11c) = r[2].uw[0];
+        DC_MEMBER(CEffectParam, texture, call.ram, call.sp() + 0x11c) = r[2].uw[0];
         r[2].ud[0] = 0x40;
         window(call, 0x140, 0, 0, 0x40, 0x40);
         r[2].ud[0] = kTen;
-        word(call, call.sp() + 0x68) = kTen, word(call, call.sp() + 0x6c) = kTen;
+        DC_MEMBER(CEffectParam, width, call.ram, call.sp() + 0x68) = kTen, DC_MEMBER(CEffectParam, height, call.ram, call.sp() + 0x6c) = kTen;
         r[4] = r[19];
         r[5].ud[0] = sx(call.sp() + 0x60);
         if (call.callGuest(8, kEnter, 0x16518c)) // CEffectGroup::EnterEffect
@@ -464,9 +464,9 @@ namespace dc::game
         word(call, call.sp()) = fu[20];
         r[17] = r[4], r[18] = r[5];
         fu[20] = fu[12];
-        word(call, call.sp() + 0x11c) = 0, word(call, call.sp() + 0x118) = 0, word(call, call.sp() + 0x114) = 0;
+        DC_MEMBER(CEffectParam, texH, call.ram, call.sp() + 0x11c) = 0, DC_MEMBER(CEffectParam, texW, call.ram, call.sp() + 0x118) = 0, DC_MEMBER(CEffectParam, texV, call.ram, call.sp() + 0x114) = 0;
         r[16].ud[0] = sx(call.sp() + 0x110);
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(CEffectParam, texU, call.ram, r[16].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, kInitialize, 0x165204)) // CEffectParam::Initialize
             return;
@@ -477,22 +477,22 @@ namespace dc::game
             return;
     copied:
         r[2].ud[0] = 2;
-        word(call, call.sp() + 0x100) = 2;
+        DC_MEMBER(CEffectParam, fadeMode, call.ram, call.sp() + 0x100) = 2;
         r[3].ud[0] = 1;
-        word(call, call.sp() + 0x104) = 1;
+        DC_MEMBER(CEffectParam, blend, call.ram, call.sp() + 0x104) = 1;
         r[2].ud[0] = kOne;
-        word(call, call.sp() + 0x108) = kOne;
-        word(call, call.sp() + 0x60) = 1;
+        DC_MEMBER(CEffectParam, alpha, call.ram, call.sp() + 0x108) = kOne;
+        DC_MEMBER(CEffectParam, flat, call.ram, call.sp() + 0x60) = 1;
         r[2].ud[0] = 0x28;
-        word(call, call.sp() + 0x50) = 0x28;
+        DC_MEMBER(CEffectParam, life, call.ram, call.sp() + 0x50) = 0x28;
         fu[0] = constant(call, -0x7d98);
-        word(call, call.sp() + 0xd0) = fu[0], word(call, call.sp() + 0xd4) = fu[0], word(call, call.sp() + 0xd8) = fu[0];
-        word(call, call.sp() + 0xc0) = 0, word(call, call.sp() + 0xc4) = 0, word(call, call.sp() + 0xc8) = 0;
+        DC_MEMBER(CEffectParam, scaleVelX, call.ram, call.sp() + 0xd0) = fu[0], DC_MEMBER(CEffectParam, scaleVelY, call.ram, call.sp() + 0xd4) = fu[0], word(call, call.sp() + 0xd8) = fu[0];
+        DC_MEMBER(CEffectParam, sizeX, call.ram, call.sp() + 0xc0) = 0, DC_MEMBER(CEffectParam, sizeY, call.ram, call.sp() + 0xc4) = 0, word(call, call.sp() + 0xc8) = 0;
         r[2].ud[0] = get(world().effectHamonTex);
-        word(call, call.sp() + 0x10c) = r[2].uw[0];
+        DC_MEMBER(CEffectParam, texture, call.ram, call.sp() + 0x10c) = r[2].uw[0];
         r[2].ud[0] = 0x20;
         window(call, 0x130, 0, 0, 0x20, 0x20);
-        word(call, call.sp() + 0x58) = fu[20], word(call, call.sp() + 0x5c) = fu[20];
+        DC_MEMBER(CEffectParam, width, call.ram, call.sp() + 0x58) = fu[20], DC_MEMBER(CEffectParam, height, call.ram, call.sp() + 0x5c) = fu[20];
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x50);
         if (call.callGuest(8, kEnter, 0x165294)) // CEffectGroup::EnterEffect

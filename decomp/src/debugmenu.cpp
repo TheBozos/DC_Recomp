@@ -1862,12 +1862,12 @@ namespace dc::game
                     return;
             L1b3b2c:
                 r[20] = r[2];
-                f[12] = word(call, r[17].uw[0]);
+                f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
                 if (call.callGuest(8, 0x111240, 0x1b3b3c)) // fptodp
                     return;
             L1b3b3c:
                 r[17] = r[2];
-                f[12] = word(call, r[16].uw[0]);
+                f[12] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
                 if (call.callGuest(8, 0x111240, 0x1b3b4c)) // fptodp
                     return;
             L1b3b4c:
@@ -1898,7 +1898,7 @@ namespace dc::game
                     return;
             L1b3bb0:
                 r[16] = r[2];
-                f[12] = word(call, r[18].uw[0]);
+                f[12] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
                 if (call.callGuest(8, 0x111240, 0x1b3bc0)) // fptodp
                     return;
             L1b3bc0:

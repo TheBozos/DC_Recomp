@@ -1546,7 +1546,7 @@ namespace dc::game
             return;
     L244f58:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        word(call, r[17].uw[0]) = 0x5f;
+        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x5f;
         DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
         DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
@@ -1578,7 +1578,7 @@ namespace dc::game
             return;
     L244fd4:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        word(call, r[17].uw[0]) = 0x9c;
+        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x9c;
         DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
         DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
@@ -1610,7 +1610,7 @@ namespace dc::game
             return;
     L245050:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        word(call, r[17].uw[0]) = 0xd9;
+        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0xd9;
         DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
         DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
@@ -1642,7 +1642,7 @@ namespace dc::game
             return;
     L2450cc:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        word(call, r[17].uw[0]) = 0x116;
+        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x116;
         DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
         DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
@@ -1674,7 +1674,7 @@ namespace dc::game
             return;
     L245148:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        word(call, r[17].uw[0]) = 0x153;
+        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x153;
         DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
         DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];

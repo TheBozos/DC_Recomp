@@ -5220,10 +5220,10 @@ namespace dc::game
             r[3].ud[0] = sx(call.sp() + 0x100);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, call.sp() + 0x100) = f[20];
-            word(call, call.sp() + 0x104) = f[21];
-            word(call, call.sp() + 0x108) = f[1];
-            word(call, call.sp() + 0x10c) = f[2];
+            DC_MEMBER(DngComStatusFrame, gauges[0], call.ram, call.sp() + 0x100) = f[20];
+            DC_MEMBER(DngComStatusFrame, gauges[1], call.ram, call.sp() + 0x104) = f[21];
+            DC_MEMBER(DngComStatusFrame, gauges[2], call.ram, call.sp() + 0x108) = f[1];
+            DC_MEMBER(DngComStatusFrame, gauges[3], call.ram, call.sp() + 0x10c) = f[2];
             r[3].ud[0] = sx(call.sp() + 0x238);
             dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x77b8));
             r[2].ud[0] = 0x290000;
@@ -5235,7 +5235,7 @@ namespace dc::game
             dword(call, r[6].uw[0] + 0x10) = r[2].ud[0];
             r[3].ud[0] = sx(call.sp() + 0x240);
             dword(call, r[3].uw[0]) = dword(call, call.gpRelative(-0x77b0));
-            word(call, call.sp() + 0xc0) = 0x50;
+            DC_MEMBER(DngComStatusFrame, gaugeY, call.ram, call.sp() + 0xc0) = 0x50;
             r[2].ud[0] = r[21].ud[0] & 0x1;
             if (sd(r[21].ud[0]) < 0)
             {
@@ -5253,8 +5253,8 @@ namespace dc::game
             for (;;)
             {
             L1f4ec0:
-                word(call, call.sp() + 0xd0) = r[18].uw[0] << 3;
-                r[30].ud[0] = sx((word(call, call.sp() + 0xd0) + call.sp()) + 0x104);
+                DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) = r[18].uw[0] << 3;
+                r[30].ud[0] = sx((DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) + call.sp()) + 0x104);
                 f[1] = bozo::fmul(call.ctx, 0x43140000u, word(call, r[30].uw[0]));
                 r[19].ud[0] = sx(r[18].uw[0] << 2);
                 r[2].ud[0] = sx(r[19].uw[0] + call.sp());
@@ -5315,7 +5315,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x22cf20, 0x1f4ffc)) // DrawMenu2DSprite
                     return;
             L1f4ffc:
-                word(call, call.sp() + 0xe0) = (word(call, call.sp() + 0xd0) + call.sp()) + 0x100;
+                word(call, call.sp() + 0xe0) = (DC_MEMBER(DngComStatusFrame, pairOffset, call.ram, call.sp() + 0xd0) + call.sp()) + 0x100;
                 r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
                 f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[22].uw[0]), word(call, r[2].uw[0]));
                 f[0] = word(call, r[30].uw[0]);
@@ -5411,8 +5411,8 @@ namespace dc::game
                     return;
             L1f5168:
                 r[21].ud[0] = sx(r[21].uw[0] + 0x10);
-                r[2].ud[0] = sx(word(call, call.sp() + 0xc0) + 0x10);
-                word(call, call.sp() + 0xc0) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_MEMBER(DngComStatusFrame, gaugeY, call.ram, call.sp() + 0xc0) + 0x10);
+                DC_MEMBER(DngComStatusFrame, gaugeY, call.ram, call.sp() + 0xc0) = r[2].uw[0];
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             L1f517c:
                 r[2].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
@@ -5827,7 +5827,7 @@ namespace dc::game
             return;
     L1fa038:
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) + DC_MEMBER(IntRect, w, call.ram, r[19].uw[0]);
-        r[4].ud[0] = sx(word(call, r[18].uw[0]));
+        r[4].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[18].uw[0]));
         r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[19].uw[0]));
         r[2].ud[0] = sx(r[16].uw[0] + r[21].uw[0]);
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[2].uw[0];
@@ -9236,7 +9236,7 @@ namespace dc::game
             if (call.callGuest(8, 0x14fd60, 0x22c10c)) // ClsMes::NeedMesWinWH
                 return;
         L22c10c:
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x38)) >> 1));
+            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(MesWinSize, widthPx, call.ram, call.sp() + 0x38)) >> 1));
             r[16].ud[0] = sx(r[16].uw[0] - r[3].uw[0]);
             DC_FIELD(ClsMes, x, call.ram, r[17].uw[0]) = r[16].uw[0];
         }
@@ -10262,22 +10262,22 @@ namespace dc::game
         r[5].ud[0] = sx(0xfffffffe);
         r[2].ud[0] = (r[2].ud[0] & r[5].ud[0]) | r[3].ud[0];
         DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0xa8) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = byte(call, r[20].uw[0]);
+        r[4].ud[0] = DC_MEMBER(GsTestFields, alphaFail, call.ram, r[20].uw[0]);
         r[3].ud[0] = 0 + 0x40;
         r[2].ud[0] = (r[4].ud[0] & sx(0xffffffbf)) | r[3].ud[0];
-        byte(call, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        r[2].ud[0] = byte(call, r[18].uw[0]);
+        DC_MEMBER(GsTestFields, alphaFail, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[2].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, r[18].uw[0]);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[2].ud[0] & r[5].ud[0]) | r[3].ud[0];
-        byte(call, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = byte(call, r[18].uw[0]);
+        DC_MEMBER(GsTestFields, depthTest, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, r[18].uw[0]);
         r[3].ud[0] = 0 + 0x2;
         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff9)) | r[3].ud[0];
-        byte(call, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = byte(call, r[20].uw[0]);
+        DC_MEMBER(GsTestFields, depthTest, call.ram, r[18].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        r[4].ud[0] = DC_MEMBER(GsTestFields, alphaFail, call.ram, r[20].uw[0]);
         r[3].ud[0] = 0 + 0x80;
         r[2].ud[0] = (r[4].ud[0] & sx(0xffffff7f)) | r[3].ud[0];
-        byte(call, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsTestFields, alphaFail, call.ram, r[20].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0xa8);
         if (call.callGuest(8, 0x12edf0, 0x151e30)) // MGSetGsTEST
             return;

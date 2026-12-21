@@ -402,7 +402,7 @@ namespace dc::game
             return;
     L14083c:
         r[17].ud[0] = sx(call.sp() + 0x44);
-        f[20] = bozo::fsub(call.ctx, f[21], word(call, r[17].uw[0]));
+        f[20] = bozo::fsub(call.ctx, f[21], DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]));
         f[0] = 0;
         {
             const bool c = bozo::ps2f::le(f[20], f[0]);
@@ -491,15 +491,15 @@ namespace dc::game
     L14095c:
         if (r[2].ud[0] != 0)
         {
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
             f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7bd4));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[0];
         }
         else
         {
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7bd4));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[0];
         }
     L14098c:
         f[0] = 0;
@@ -520,15 +520,15 @@ namespace dc::game
     L1409c0:
         if (r[2].ud[0] != 0)
         {
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7bd4));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[0];
         }
         else
         {
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
             f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7bd4));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[0];
         }
     L1409f0:
         f[0] = 0;
@@ -538,9 +538,9 @@ namespace dc::game
             if (!c)
                 goto L140a0c;
         }
-        word(call, r[17].uw[0]) = f[21];
+        DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[21];
     L140a0c:
-        f[12] = word(call, r[17].uw[0]);
+        f[12] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x111240, 0x140a18)) // fptodp
             return;
     L140a18:
@@ -551,11 +551,11 @@ namespace dc::game
     L140a28:
         if (r[2].ud[0] != 0)
         {
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
             f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7bd0));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[0];
         }
-        f[12] = word(call, r[17].uw[0]);
+        f[12] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
         if (call.callGuest(8, 0x111240, 0x140a4c)) // fptodp
             return;
     L140a4c:
@@ -566,11 +566,11 @@ namespace dc::game
     L140a5c:
         if (r[2].ud[0] != 0)
         {
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7bd0));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]) = f[0];
         }
-        f[0] = word(call, r[17].uw[0]);
+        f[0] = DC_MEMBER(UnitRotationFrame, rotation.y, call.ram, r[17].uw[0]);
         f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
         f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());

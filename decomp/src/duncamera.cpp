@@ -168,9 +168,9 @@ namespace dc::game
         L1dbea4c:
             f[1] = 0x41f00000;
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[1]);
-            word(call, r[18].uw[0]) = bozo::fmul(call.ctx, word(call, r[18].uw[0]), f[1]);
-            f[0] = bozo::fmul(call.ctx, word(call, r[19].uw[0]), f[1]);
-            word(call, r[19].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, r[18].uw[0]), f[1]);
+            f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[19].uw[0]), f[1]);
+            DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = f[0];
             r[2].ud[0] = sx(world().workBuffer);
             DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
             r[4].ud[0] = sx(world().workBuffer);

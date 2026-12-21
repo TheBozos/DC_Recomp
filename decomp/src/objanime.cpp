@@ -199,10 +199,10 @@ namespace dc::game
                 return;
         positionCopied:
             r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
-            word(call, call.sp() + 0x70) = DC_FIELD(CFrame, scaleX, call.ram, r[2].uw[0]);
-            word(call, call.sp() + 0x74) = DC_FIELD(CFrame, scaleY, call.ram, r[2].uw[0]);
+            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = DC_FIELD(CFrame, scaleX, call.ram, r[2].uw[0]);
+            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74) = DC_FIELD(CFrame, scaleY, call.ram, r[2].uw[0]);
             f[0] = DC_FIELD(CFrame, scaleZ, call.ram, r[2].uw[0]);
-            word(call, call.sp() + 0x78) = f[0];
+            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78) = f[0];
             r[4].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[17].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x80);
             if (call.callGuest(8, kGetRotation, 0x166370))
@@ -227,9 +227,9 @@ namespace dc::game
                         return;
                 childRotationSet:
                     r[4].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[18].uw[0]));
-                    f[12] = word(call, call.sp() + 0x80);
-                    f[13] = word(call, call.sp() + 0x84);
-                    f[14] = word(call, call.sp() + 0x88);
+                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
+                    f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
+                    f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
                     if (call.callGuest(8, kRotate, 0x1663b8))
                         return;
                 childRotated:

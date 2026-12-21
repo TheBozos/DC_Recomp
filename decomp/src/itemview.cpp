@@ -88,7 +88,7 @@ namespace dc::game
             r[2].ud[0] = 1;
             goto out;
         }
-        r[2].ud[0] = sx((r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xac)) >> 4) << 4)) + 0x10);
+        r[2].ud[0] = sx((r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xac)) >> 4) << 4)) + 0x10);
         r[4] = r[2];
         if (call.callGuest(8, kAlignment, 0x22acdc))
             return;

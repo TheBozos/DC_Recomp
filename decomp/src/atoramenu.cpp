@@ -1483,7 +1483,7 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf90, 0x21b344)) // DrawMenu2DSprite__FP8CTexture8CRect_i_8CRect_i_UcUcUci
                 return;
         L21b344:
-            r[18].ud[0] = sx(word(call, r[20].uw[0]));
+            r[18].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[20].uw[0]));
             r[19].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8));
             r[2].ud[0] = 0x80;
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = r[2].uw[0];

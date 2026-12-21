@@ -506,12 +506,12 @@ namespace dc::game
         r[5].ud[0] = sx(word(call, r[18].uw[0] + 8));
         r[18].ud[0] = sx(word(call, r[18].uw[0] + 0xc));
         r[23].ud[0] = sx(call.sp() + 0x9c);
-        word(call, r[23].uw[0]) = r[17].uw[0];
-        word(call, call.sp() + 0x90) = r[5].uw[0];
+        DC_MEMBER(MotionFileInfo, motName, call.ram, r[23].uw[0]) = r[17].uw[0];
+        DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = r[5].uw[0];
         r[22].ud[0] = sx(call.sp() + 0xa8);
-        word(call, r[22].uw[0]) = r[18].uw[0];
+        DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[22].uw[0]) = r[18].uw[0];
         r[19].ud[0] = sx(call.sp() + 0x98);
-        word(call, r[19].uw[0]) = 0;
+        DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[19].uw[0]) = 0;
         r[20].ud[0] = sx(call.sp() + 0xa4);
         word(call, r[20].uw[0]) = 0;
         r[21].ud[0] = sx(call.sp() + 0xb0);
@@ -521,30 +521,30 @@ namespace dc::game
         if (call.callGuest(8, kGetPackFile, 0x13a338))
             return;
     file1:
-        word(call, call.sp() + 0x94) = r[2].uw[0];
+        DC_MEMBER(MotionFileInfo, bbpData, call.ram, call.sp() + 0x94) = r[2].uw[0];
         r[4].ud[0] = get(w.infoPack);
         r[5] = r[17];
         r[6] = r[20];
         if (call.callGuest(8, kGetPackFile, 0x13a350))
             return;
     file2:
-        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        DC_MEMBER(MotionFileInfo, motData, call.ram, call.sp() + 0xa0) = r[2].uw[0];
         r[4].ud[0] = get(w.infoPack);
         r[5] = r[18];
         r[6] = r[21];
         if (call.callGuest(8, kGetPackFile, 0x13a368))
             return;
     file3:
-        word(call, call.sp() + 0xac) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[19].uw[0]));
+        DC_MEMBER(MotionFileInfo, wgtData, call.ram, call.sp() + 0xac) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[19].uw[0]));
         if (r[2].ud[0] == 0)
-            word(call, call.sp() + 0x90) = 0;
+            DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = 0;
         r[2].ud[0] = sx(word(call, r[20].uw[0]));
         if (r[2].ud[0] == 0)
-            word(call, r[23].uw[0]) = 0;
+            DC_MEMBER(MotionFileInfo, motName, call.ram, r[23].uw[0]) = 0;
         r[2].ud[0] = sx(word(call, r[21].uw[0]));
         if (r[2].ud[0] == 0)
-            word(call, r[22].uw[0]) = 0;
+            DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[22].uw[0]) = 0;
         r[4] = r[16];
         r[5].ud[0] = get(w.infoMotionAlloc);
         r[6].ud[0] = sx(call.sp() + 0x90);
@@ -629,22 +629,22 @@ namespace dc::game
         r[18].ud[0] = sx(word(call, r[19].uw[0] + 4));
         r[19].ud[0] = sx(word(call, r[19].uw[0] + 8));
         r[6].ud[0] = sx(call.sp() + 0x98);
-        word(call, r[6].uw[0]) = 0;
+        DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[6].uw[0]) = 0;
         r[22].ud[0] = sx(call.sp() + 0xa4);
         word(call, r[22].uw[0]) = 0;
         r[23].ud[0] = sx(call.sp() + 0xb0);
         word(call, r[23].uw[0]) = 0;
-        word(call, call.sp() + 0x9c) = r[17].uw[0];
-        word(call, call.sp() + 0x90) = r[18].uw[0];
+        DC_MEMBER(MotionFileInfo, motName, call.ram, call.sp() + 0x9c) = r[17].uw[0];
+        DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = r[18].uw[0];
         r[20].ud[0] = sx(call.sp() + 0xa8);
-        word(call, r[20].uw[0]) = r[19].uw[0];
+        DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[20].uw[0]) = r[19].uw[0];
         r[4].ud[0] = get(w.infoPack);
         r[5] = r[18];
         if (call.callGuest(8, kGetPackFile, 0x13a510))
             return;
     file1:
         r[21].ud[0] = sx(call.sp() + 0x94);
-        word(call, r[21].uw[0]) = r[2].uw[0];
+        DC_MEMBER(MotionFileInfo, bbpData, call.ram, r[21].uw[0]) = r[2].uw[0];
         r[4].ud[0] = get(w.infoPack);
         r[5] = r[17];
         r[6] = r[22];
@@ -652,7 +652,7 @@ namespace dc::game
             return;
     file2:
         r[17].ud[0] = sx(call.sp() + 0xa0);
-        word(call, r[17].uw[0]) = r[2].uw[0];
+        DC_MEMBER(MotionFileInfo, motData, call.ram, r[17].uw[0]) = r[2].uw[0];
         r[4].ud[0] = get(w.infoPack);
         r[5] = r[19];
         r[6] = r[23];
@@ -660,20 +660,20 @@ namespace dc::game
             return;
     file3:
         r[4].ud[0] = sx(call.sp() + 0xac);
-        word(call, r[4].uw[0]) = r[2].uw[0];
+        DC_MEMBER(MotionFileInfo, wgtData, call.ram, r[4].uw[0]) = r[2].uw[0];
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0])));
         if (r[3].ud[0] == 0)
-            word(call, call.sp() + 0x90) = 0;
+            DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = 0;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
         if (r[3].ud[0] == 0)
-            word(call, r[20].uw[0]) = 0;
-        r[3].ud[0] = sx(word(call, r[21].uw[0]));
+            DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[20].uw[0]) = 0;
+        r[3].ud[0] = sx(DC_MEMBER(MotionFileInfo, bbpData, call.ram, r[21].uw[0]));
         if (r[3].ud[0] == 0)
         {
-            r[3].ud[0] = sx(word(call, r[17].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(MotionFileInfo, motData, call.ram, r[17].uw[0]));
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = sx(word(call, r[4].uw[0]));
+                r[3].ud[0] = sx(DC_MEMBER(MotionFileInfo, wgtData, call.ram, r[4].uw[0]));
                 if (r[3].ud[0] == 0)
                     goto out;
             }

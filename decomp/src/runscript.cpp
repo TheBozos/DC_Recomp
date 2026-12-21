@@ -1233,7 +1233,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x23db80, 0x23e15c)) // CRunScript::pop
                                 return;
                         L23e15c:
-                            r[4].ud[0] = dword(call, call.sp() + 0x68);
+                            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x68);
                             r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                             if (call.callGuest(8, 0x23d740, 0x23e16c)) // chk_int
                                 return;
@@ -1253,7 +1253,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x23db80, 0x23e1b0)) // CRunScript::pop
                             return;
                     L23e1b0:
-                        r[4].ud[0] = dword(call, call.sp() + 0x70);
+                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x70);
                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                         if (call.callGuest(8, 0x23d740, 0x23e1c0)) // chk_int
                             return;
@@ -1284,7 +1284,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x23db80, 0x23e24c)) // CRunScript::pop
                     return;
             L23e24c:
-                r[4].ud[0] = dword(call, call.sp() + 0x78);
+                r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x78);
                 r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                 if (call.callGuest(8, 0x23d740, 0x23e25c)) // chk_int
                     return;
@@ -1306,7 +1306,7 @@ namespace dc::game
             if (call.callGuest(8, 0x23db80, 0x23e2c0)) // CRunScript::pop
                 return;
         L23e2c0:
-            r[4].ud[0] = dword(call, call.sp() + 0x80);
+            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x80);
             r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
             if (call.callGuest(8, 0x23d740, 0x23e2d0)) // chk_int
                 return;
@@ -1359,7 +1359,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x23db80, 0x23e3b4)) // CRunScript::pop
                                 return;
                         L23e3b4:
-                            r[4].ud[0] = dword(call, call.sp() + 0x88);
+                            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x88);
                             r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                             if (call.callGuest(8, 0x23d740, 0x23e3c4)) // chk_int
                                 return;
@@ -1379,7 +1379,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x23db80, 0x23e404)) // CRunScript::pop
                             return;
                     L23e404:
-                        r[4].ud[0] = dword(call, call.sp() + 0x90);
+                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x90);
                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                         if (call.callGuest(8, 0x23d740, 0x23e414)) // chk_int
                             return;
@@ -1408,7 +1408,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x23db80, 0x23e47c)) // CRunScript::pop
                     return;
             L23e47c:
-                r[4].ud[0] = dword(call, call.sp() + 0x98);
+                r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x98);
                 r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                 if (call.callGuest(8, 0x23d740, 0x23e48c)) // chk_int
                     return;
@@ -1428,7 +1428,7 @@ namespace dc::game
             if (call.callGuest(8, 0x23db80, 0x23e4cc)) // CRunScript::pop
                 return;
         L23e4cc:
-            r[4].ud[0] = dword(call, call.sp() + 0xa0);
+            r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xa0);
             r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
             if (call.callGuest(8, 0x23d740, 0x23e4dc)) // chk_int
                 return;
@@ -1455,12 +1455,12 @@ namespace dc::game
         L23e530:
             r[3].ud[0] = sx(call.sp() + 0x50);
             r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0xac));
-            f[1] = word(call, r[3].uw[0]);
-            f[0] = word(call, r[3].uw[0] + 0x4);
+            f[1] = DC_MEMBER(ScriptStackData, type, call.ram, r[3].uw[0]);
+            f[0] = DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4);
             word(call, r[2].uw[0]) = f[1];
             word(call, r[2].uw[0] + 0x4) = f[0];
             r[4] = r[17];
-            r[5].ud[0] = dword(call, call.sp() + 0x50);
+            r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
             if (call.callGuest(8, 0x23d9c0, 0x23e558)) // CRunScript::push
                 return;
         L23e558:
@@ -1521,7 +1521,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x23db80, 0x23e62c)) // CRunScript::pop
                             return;
                     L23e62c:
-                        r[4].ud[0] = dword(call, call.sp() + 0xb0);
+                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xb0);
                         if (call.callGuest(8, 0x23d7b0, 0x23e638)) // is_true
                             return;
                     L23e638:
@@ -1551,7 +1551,7 @@ namespace dc::game
                                 if (call.callGuest(8, 0x23db80, 0x23e698)) // CRunScript::pop
                                     return;
                             L23e698:
-                                r[4].ud[0] = dword(call, call.sp() + 0xb8);
+                                r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xb8);
                                 if (call.callGuest(8, 0x23d7b0, 0x23e6a4)) // is_true
                                     return;
                             L23e6a4:
@@ -2215,7 +2215,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23ef20)) // CRunScript::pop
                                             return;
                                     L23ef20:
-                                        r[4].ud[0] = dword(call, call.sp() + 0xc0);
+                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xc0);
                                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                                         if (call.callGuest(8, 0x23d740, 0x23ef30)) // chk_int
                                             return;
@@ -2232,7 +2232,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23ef54)) // CRunScript::pop
                                             return;
                                     L23ef54:
-                                        r[4].ud[0] = dword(call, call.sp() + 0xc8);
+                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xc8);
                                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                                         if (call.callGuest(8, 0x23d740, 0x23ef64)) // chk_int
                                             return;
@@ -2254,7 +2254,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23ef9c)) // CRunScript::pop
                                             return;
                                     L23ef9c:
-                                        r[4].ud[0] = dword(call, call.sp() + 0xd0);
+                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xd0);
                                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                                         if (call.callGuest(8, 0x23d740, 0x23efac)) // chk_int
                                             return;
@@ -2265,7 +2265,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23efc0)) // CRunScript::pop
                                             return;
                                     L23efc0:
-                                        r[4].ud[0] = dword(call, call.sp() + 0xd8);
+                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xd8);
                                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                                         if (call.callGuest(8, 0x23d740, 0x23efd0)) // chk_int
                                             return;
@@ -2282,7 +2282,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23eff8)) // CRunScript::pop
                                             return;
                                     L23eff8:
-                                        r[4].ud[0] = dword(call, call.sp() + 0xe0);
+                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xe0);
                                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                                         if (call.callGuest(8, 0x23d740, 0x23f008)) // chk_int
                                             return;
@@ -2293,7 +2293,7 @@ namespace dc::game
                                         if (call.callGuest(8, 0x23db80, 0x23f01c)) // CRunScript::pop
                                             return;
                                     L23f01c:
-                                        r[4].ud[0] = dword(call, call.sp() + 0xe8);
+                                        r[4].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0xe8);
                                         r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
                                         if (call.callGuest(8, 0x23d740, 0x23f02c)) // chk_int
                                             return;
@@ -2630,10 +2630,10 @@ namespace dc::game
                                             }
                                             else
                                             {
-                                                r[2].ud[0] = sx(word(call, call.sp() + 0x54));
+                                                r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x54));
                                                 DC_FIELD(CRunScript, result, call.ram, r[17].uw[0]) = r[2].uw[0];
                                                 r[4] = r[17];
-                                                r[5].ud[0] = dword(call, call.sp() + 0x50);
+                                                r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
                                                 if (call.callGuest(8, 0x23d9c0, 0x23f4e8)) // CRunScript::push
                                                     return;
                                             L23f4e8:
@@ -2643,7 +2643,7 @@ namespace dc::game
                                                 goto L23f568;
                                             }
                                             r[4] = r[17];
-                                            r[5].ud[0] = dword(call, call.sp() + 0x50);
+                                            r[5].ud[0] = DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x50);
                                             if (call.callGuest(8, 0x23d9c0, 0x23f50c)) // CRunScript::push
                                                 return;
                                         L23f50c:

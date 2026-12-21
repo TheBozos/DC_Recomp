@@ -5258,7 +5258,7 @@ namespace dc::game
                 f[1] = bozo::fmul(call.ctx, 0x43140000u, word(call, r[30].uw[0]));
                 r[19].ud[0] = sx(r[18].uw[0] << 2);
                 r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-                f[0] = word(call, r[2].uw[0] + 0x238);
+                f[0] = DC_ELEMENT(DngComStatusFrame, gaugeScales, call.ram, r[2].uw[0] + 0x238);
                 f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1f4efc)) // fptosi
                     return;
@@ -5334,8 +5334,8 @@ namespace dc::game
                             goto L1f5068;
                     }
                     r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x240) + 0x1);
-                    word(call, r[3].uw[0] + 0x240) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) + 0x1);
+                    DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) = r[2].uw[0];
                 L1f5068:
                     f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7db8), f[21]);
                     {
@@ -5345,12 +5345,12 @@ namespace dc::game
                             goto L1f5090;
                     }
                     r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x240) + 0x1);
-                    word(call, r[3].uw[0] + 0x240) = r[2].uw[0];
+                    r[2].ud[0] = sx(DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) + 0x1);
+                    DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[3].uw[0] + 0x240) = r[2].uw[0];
                 }
             L1f5090:
                 r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x240));
+                r[4].ud[0] = sx(DC_ELEMENT(DngComStatusFrame, colourSteps, call.ram, r[2].uw[0] + 0x240));
                 if (call.callGuest(8, 0x1f3ee0, 0x1f50a0)) // GetGradationColorInfo2
                     return;
             L1f50a0:

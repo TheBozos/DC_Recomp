@@ -398,16 +398,16 @@ namespace dc::game
                 if (r[5].ud[0] == 0)
                     goto L12afc0;
                 r[7].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
-                word(call, r[7].uw[0] + 0x8) = word(call, r[7].uw[0] + 0x8) + 0x1;
-                r[6].ud[0] = sx(word(call, r[7].uw[0] + 0x8));
-                r[5].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[7].uw[0] + 0x88))) ? 1 : 0;
+                DC_ELEMENT(AutoRepeat, counts, call.ram, r[7].uw[0] + 0x8) = DC_ELEMENT(AutoRepeat, counts, call.ram, r[7].uw[0] + 0x8) + 0x1;
+                r[6].ud[0] = sx(DC_ELEMENT(AutoRepeat, counts, call.ram, r[7].uw[0] + 0x8));
+                r[5].ud[0] = sd(r[6].ud[0]) < sd(sx(DC_ELEMENT(AutoRepeat, delays, call.ram, r[7].uw[0] + 0x88))) ? 1 : 0;
                 if (r[5].ud[0] == 0)
                 {
                     r[5].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4)) | r[3].ud[0];
                     DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4) = r[5].uw[0];
                     goto L12afdc;
                 L12afc0:
-                    word(call, ((r[16].uw[0] << 2) + r[4].uw[0]) + 0x8) = 0;
+                    DC_ELEMENT(AutoRepeat, counts, call.ram, ((r[16].uw[0] << 2) + r[4].uw[0]) + 0x8) = 0;
                     r[6].ud[0] = ~(r[3].ud[0] | 0);
                     r[5].ud[0] = sx(DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4)) & r[6].ud[0];
                     DC_MEMBER(CGamePad, repeats[0].repeating, call.ram, r[4].uw[0] + 0x4) = r[5].uw[0];
@@ -415,8 +415,8 @@ namespace dc::game
             L12afdc:
                 r[5].ud[0] = sx((r[16].uw[0] << 2) + r[4].uw[0]);
                 r[7].ud[0] = sx(r[5].uw[0] + 0x8);
-                r[6].ud[0] = sx(word(call, r[5].uw[0] + 0x8));
-                r[5].ud[0] = sd(r[6].ud[0]) < sd(sx(word(call, r[5].uw[0] + 0x108))) ? 1 : 0;
+                r[6].ud[0] = sx(DC_ELEMENT(AutoRepeat, counts, call.ram, r[5].uw[0] + 0x8));
+                r[5].ud[0] = sd(r[6].ud[0]) < sd(sx(DC_ELEMENT(AutoRepeat, intervals, call.ram, r[5].uw[0] + 0x108))) ? 1 : 0;
                 r[5].ud[0] = r[5].ud[0] ^ 0x1;
                 if (r[5].ud[0] != 0)
                 {
@@ -426,7 +426,7 @@ namespace dc::game
                         r[6].ud[0] = ~(r[3].ud[0] | 0);
                         r[5].ud[0] = sx(DC_FIELD(CGamePad, pads[0].buttons, call.ram, r[19].uw[0])) & r[6].ud[0];
                         DC_FIELD(CGamePad, pads[0].buttons, call.ram, r[19].uw[0]) = r[5].uw[0];
-                        word(call, r[7].uw[0]) = 0;
+                        DC_ELEMENT(AutoRepeat, counts, call.ram, r[7].uw[0]) = 0;
                     }
                 }
             }

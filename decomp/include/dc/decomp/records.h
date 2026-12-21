@@ -15091,7 +15091,9 @@ namespace dc::decomp
         uint32_t gauges[4]; // + 0x100: the HP, its maximum, the WHP, its maximum (floats)
         uint8_t gap110[0x20];
         SpriteRgba colours[4]; // + 0x130: the gauge's four corner colours (GetGradationColorInfo2's 16 bytes)
-        uint8_t gap140[0x108];
+        uint8_t gap140[0xF8];
+        uint32_t gaugeScales[2]; // + 0x238: the gauge's divisor (a float, from gp - 0x77B8): its length is 148 times the maximum over it
+        uint32_t colourSteps[2]; // + 0x240: the gauge's colour step (from gp - 0x77B0, one more for each threshold the value is under; GetGradationColorInfo2's)
         uint32_t shown[2]; // + 0x248: the value and its maximum as shown (GetDispVolumeForFloat; DrawStatusNumberNowAndMax's int *)
     };
     static_assert(sizeof(DngComStatusFrame) == 0x250);
@@ -15101,6 +15103,8 @@ namespace dc::decomp
     static_assert(offsetof(DngComStatusFrame, gauge) == 0xE0);
     static_assert(offsetof(DngComStatusFrame, gauges) == 0x100);
     static_assert(offsetof(DngComStatusFrame, colours) == 0x130);
+    static_assert(offsetof(DngComStatusFrame, gaugeScales) == 0x238);
+    static_assert(offsetof(DngComStatusFrame, colourSteps) == 0x240);
     static_assert(offsetof(DngComStatusFrame, shown) == 0x248);
     // </view DngComStatusFrame>
 
@@ -15155,9 +15159,9 @@ namespace dc::decomp
     static_assert(offsetof(EditAreaClipFrame, cameraPos) == 0xB0);
     static_assert(offsetof(EditAreaClipFrame, cameraRef) == 0xC0);
     static_assert(offsetof(EditAreaClipFrame, viewDir) == 0xD0);
+    static_assert(offsetof(EditAreaClipFrame, flatDir) == 0xE0);
     static_assert(offsetof(EditAreaClipFrame, areaDepths) == 0xF0);
     static_assert(offsetof(EditAreaClipFrame, areaDots) == 0x100);
-    static_assert(offsetof(EditAreaClipFrame, flatDir) == 0xE0);
     static_assert(offsetof(EditAreaClipFrame, toCenter) == 0x110);
     static_assert(offsetof(EditAreaClipFrame, center) == 0x120);
     // </view EditAreaClipFrame>
@@ -17835,6 +17839,16 @@ namespace dc::decomp
     static_assert(offsetof(TEIGIImgLoadFrame, textures2) == 0x1D0);
     static_assert(offsetof(TEIGIImgLoadFrame, packSize) == 0x21C);
     // </view TEIGIImgLoadFrame>
+
+    // <view SetFishingRankFrame>
+    // CSaveData::SetFishingRank's stack frame (some of it): the rank held while two are swapped by the sort.
+    struct SetFishingRankFrame
+    {
+        SaveFishRank swap; // + 0x00: the rank being swapped (a copy)
+    };
+    static_assert(sizeof(SetFishingRankFrame) == 0x10);
+    static_assert(offsetof(SetFishingRankFrame, swap) == 0x0);
+    // </view SetFishingRankFrame>
 
     // </views>
 }

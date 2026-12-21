@@ -258,7 +258,7 @@ namespace dc::game
         }
 
         call.open(0x320, saves);
-        word(call, call.sp() + 4) = f[21];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
         DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         first(call, w.setsumeiBlinkAStarted, w.setsumeiBlinkA, 0);
         first(call, w.setsumeiBlinkAStepStarted, w.setsumeiBlinkAStep, 0);
@@ -709,7 +709,7 @@ namespace dc::game
             goto sprites;
         }
     out:
-        f[21] = word(call, call.sp() + 4);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x320, saves);
     }

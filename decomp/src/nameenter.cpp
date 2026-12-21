@@ -867,7 +867,7 @@ namespace dc::game
         {
             r[6].ud[0] = sx(((((r[19].uw[0] << 2) + r[19].uw[0]) << 1) + r[19].uw[0]) << 1);
             r[7].ud[0] = sx(r[22].uw[0] << 1);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + (r[6].uw[0] + call.sp())) + 0xc0)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnX, call.ram, (r[7].uw[0] + (r[6].uw[0] + call.sp())) + 0xc0)));
             r[17].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
             bozo::div(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[3].uw[0]);
             if (r[3].ud[0] == 0)
@@ -911,7 +911,7 @@ namespace dc::game
                 r[18].ud[0] = sx(r[18].uw[0] + 0x4);
                 r[5].ud[0] = 0x28;
             }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[7].uw[0] + (r[6].uw[0] + call.sp())) + 0xf0)));
+            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnW, call.ram, (r[7].uw[0] + (r[6].uw[0] + call.sp())) + 0xf0)));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = r[2].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = r[3].uw[0];
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = r[4].uw[0];
@@ -933,8 +933,8 @@ namespace dc::game
     L2392f4:
         r[6].ud[0] = sx(((((r[19].uw[0] << 2) + r[19].uw[0]) << 1) + r[19].uw[0]) << 1);
         r[3].ud[0] = sx(r[6].uw[0] + call.sp());
-        word(call, call.sp() + 0xb0) = r[16].uw[0] << 1;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (word(call, call.sp() + 0xb0) + r[3].uw[0]) + 0xc0)));
+        DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) = r[16].uw[0] << 1;
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, columnX, call.ram, (DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + r[3].uw[0]) + 0xc0)));
         r[17].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
         r[18].ud[0] = sx(r[30].uw[0] + 0x6);
         r[4] = {};
@@ -954,7 +954,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x239338))
                 return;
         }
-        r[3].ud[0] = sx(word(call, call.sp() + 0xb0) + (r[6].uw[0] + call.sp()));
+        r[3].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + (r[6].uw[0] + call.sp()));
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] + 0xf0)));
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x190) = r[2].uw[0];
         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x194) = 0x148;
@@ -981,13 +981,13 @@ namespace dc::game
         if (r[16].ud[0] == 0)
         {
             r[3].ud[0] = sx(w.nameTexture2);
-            word(call, call.sp() + 0xa0) = r[3].uw[0];
+            DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0) = r[3].uw[0];
         }
         r[3].ud[0] = 1;
         if (r[16].ud[0] == r[3].ud[0])
         {
             r[3].ud[0] = sx(w.nameTexture1);
-            word(call, call.sp() + 0xa0) = r[3].uw[0];
+            DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0) = r[3].uw[0];
         }
         r[3].ud[0] = 3;
         if (r[16].ud[0] != r[3].ud[0])
@@ -1030,7 +1030,7 @@ namespace dc::game
                     DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1ac) = r[3].uw[0];
                     r[2].ud[0] = sx(((r[20].uw[0] << 2) + r[20].uw[0]) << 4);
                     r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
-                    r[4].ud[0] = sx(word(call, call.sp() + 0xa0));
+                    r[4].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0));
                     r[5].ud[0] = sx(call.sp() + 0x1a0);
                     r[6].ud[0] = sx(call.sp() + 0x120);
                     r[7] = {};
@@ -1047,7 +1047,7 @@ namespace dc::game
                     r[7].ud[0] = r[21].ud[0] & 0xff;
                     r[8] = r[7];
                     r[9] = r[7];
-                    r[4].ud[0] = sx(word(call, call.sp() + 0xa0));
+                    r[4].ud[0] = sx(DC_MEMBER(DrawNameTempleteFrame, texture, call.ram, call.sp() + 0xa0));
                     r[5].ud[0] = sx(call.sp() + 0x1b0);
                     r[6].ud[0] = sx(call.sp() + 0x120);
                     r[10] = r[20];
@@ -1147,7 +1147,7 @@ namespace dc::game
                 L239658:
                     r[22].ud[0] = sx(r[22].uw[0] + 0x1);
                 L23965c:
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (word(call, call.sp() + 0xb0) + call.sp()) + 0x208)));
+                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameTempleteFrame, counts, call.ram, (DC_MEMBER(DrawNameTempleteFrame, tableOffset, call.ram, call.sp() + 0xb0) + call.sp()) + 0x208)));
                     r[3].ud[0] = sd(r[22].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
                     if (r[3].ud[0] == 0)
                         break;
@@ -1258,7 +1258,7 @@ namespace dc::game
             L239834:
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L239838:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x20c)))) ? 1 : 0;
+                r[3].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawNameTempleteFrame, counts[2], call.ram, call.sp() + 0x20c)))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x23968c))
@@ -1344,7 +1344,7 @@ namespace dc::game
                 }
                 r[16].ud[0] = sx(r[16].uw[0] + 0x1);
             L23998c:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x20e)))) ? 1 : 0;
+                r[3].ud[0] = sd(r[16].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(DrawNameTempleteFrame, counts[3], call.ram, call.sp() + 0x20e)))) ? 1 : 0;
                 if (r[3].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x239860))

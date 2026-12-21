@@ -108,8 +108,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x90, saves);
-        word(call, call.sp() + 8) = f[22];
-        word(call, call.sp() + 4) = f[21];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
         DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         r[3].ud[0] = sx(static_cast<uint32_t>(w.objAnimeStopped));
@@ -558,8 +558,8 @@ namespace dc::game
         }
 
     out:
-        f[22] = word(call, call.sp() + 8);
-        f[21] = word(call, call.sp() + 4);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x90, saves);
     }

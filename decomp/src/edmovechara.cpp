@@ -390,14 +390,14 @@ namespace dc::game
         r[1].ud[0] = 0x1d20000;
         r[22].ud[0] = sx(edMoveCharaInfo(call.ram).viewCamera);
         r[1].ud[0] = 0x1d20000;
-        word(call, call.sp() + 0xd0) = edMoveCharaInfo(call.ram).eventLock;
+        DC_MEMBER(EdMoveCharaFrame, eventLock, call.ram, call.sp() + 0xd0) = edMoveCharaInfo(call.ram).eventLock;
         r[1].ud[0] = 0x1d20000;
         r[18].ud[0] = sx(edMoveCharaInfo(call.ram).chara);
         r[1].ud[0] = 0x1d20000;
         r[19].ud[0] = sx(edMoveCharaInfo(call.ram).inside);
         r[1].ud[0] = 0x1d20000;
         r[23].ud[0] = sx(edMoveCharaInfo(call.ram).ground);
-        r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+        r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, eventLock, call.ram, call.sp() + 0xd0));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = sx(w.edKeyLock) | 0x1;
@@ -439,7 +439,7 @@ namespace dc::game
             return;
     L16a290:
         f[23] = f[0];
-        r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+        r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, eventLock, call.ram, call.sp() + 0xd0));
         if (r[2].ud[0] != 0)
             goto L16a2b0;
         r[2].ud[0] = sx(w.edFishState);
@@ -608,7 +608,7 @@ namespace dc::game
             if (call.callGuest(8, 0x11dd40, 0x16a4dc)) // atan2f
                 return;
         L16a4dc:
-            f[12] = word(call, call.sp() + 0x154);
+            f[12] = DC_MEMBER(EdMoveCharaFrame, rotation.y, call.ram, call.sp() + 0x154);
             f[13] = f[0];
             f[14] = gpWord(call, -0x7f64);
             r[4] = {};
@@ -744,7 +744,7 @@ namespace dc::game
             r[2].ud[0] = sx(world().edDebugMove);
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+                r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, eventLock, call.ram, call.sp() + 0xd0));
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = sx(w.edFishState);
@@ -948,7 +948,7 @@ namespace dc::game
             DC_MEMBER(FVector, z, call.ram, call.sp() + 0x1c8) = f[0];
         }
         r[2].ud[0] = sx(0xffffffff);
-        word(call, call.sp() + 0x7d0) = r[2].uw[0];
+        DC_MEMBER(EdMoveCharaFrame, eventNo, call.ram, call.sp() + 0x7d0) = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0x270);
         r[5].ud[0] = sx(call.sp() + 0x140);
         if (call.callGuest(8, 0x121830, 0x16aa08))
@@ -959,7 +959,7 @@ namespace dc::game
         f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x274), f[1]);
         DC_MEMBER(FVector, y, call.ram, call.sp() + 0x274) = f[0];
         r[30].ud[0] = sx(call.sp() + 0x154);
-        f[12] = word(call, r[30].uw[0]);
+        f[12] = DC_MEMBER(EdMoveCharaFrame, rotation.y, call.ram, r[30].uw[0]);
         if (call.callGuest(8, 0x11d8a0, 0x16aa34)) // sinf
             return;
     L16aa34:
@@ -968,7 +968,7 @@ namespace dc::game
         f[0] = bozo::fmul(call.ctx, f[1], f[0]);
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0x250) = f[0];
         DC_MEMBER(FVector, y, call.ram, call.sp() + 0x254) = 0;
-        f[12] = word(call, r[30].uw[0]);
+        f[12] = DC_MEMBER(EdMoveCharaFrame, rotation.y, call.ram, r[30].uw[0]);
         if (call.callGuest(8, 0x11d6b0, 0x16aa58)) // cosf
             return;
     L16aa58:
@@ -987,7 +987,7 @@ namespace dc::game
         if (call.callGuest(8, 0x14ad90, 0x16aa94)) // GetEventPoly
             return;
     L16aa94:
-        word(call, call.sp() + 0xec) = r[2].uw[0];
+        DC_MEMBER(EdMoveCharaFrame, eventPoly, call.ram, call.sp() + 0xec) = r[2].uw[0];
         r[4].ud[0] = sx(call.sp() + 0x170);
         r[5].ud[0] = sx(call.sp() + 0x1c0);
         r[6].ud[0] = sx(call.sp() + 0x140);
@@ -1202,7 +1202,7 @@ namespace dc::game
             }
         }
     L16ade8:
-        word(call, call.sp() + 0xf0) = 0;
+        DC_MEMBER(EdMoveCharaFrame, onDoor, call.ram, call.sp() + 0xf0) = 0;
         r[2].ud[0] = sx(DC_FIELD(CMainChara, word1230, call.ram, r[18].uw[0]));
         if (r[2].ud[0] != 0)
         {
@@ -1211,11 +1211,11 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[2].ud[0] = 1;
-                word(call, call.sp() + 0xf0) = r[2].uw[0];
+                DC_MEMBER(EdMoveCharaFrame, onDoor, call.ram, call.sp() + 0xf0) = r[2].uw[0];
             }
         }
-        word(call, call.sp() + 0x100) = 1;
-        r[22].ud[0] = sx(word(call, call.sp() + 0x100));
+        DC_MEMBER(EdMoveCharaFrame, canMove, call.ram, call.sp() + 0x100) = 1;
+        r[22].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, canMove, call.ram, call.sp() + 0x100));
         r[20] = r[22];
         r[2].ud[0] = sx(w.edViewMode);
         if (r[2].ud[0] == 0)
@@ -1400,7 +1400,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x14a230, 0x16b0c0)) // CheckHits
                         return;
                 L16b0c0:
-                    word(call, call.sp() + 0x11c) = r[2].uw[0];
+                    DC_MEMBER(EdMoveCharaFrame, hitCount, call.ram, call.sp() + 0x11c) = r[2].uw[0];
                     r[4].ud[0] = sx(call.sp() + 0x660);
                     r[5].ud[0] = sx(call.sp() + 0x2c0);
                     if (call.callGuest(8, 0x121830, 0x16b0d4))
@@ -1563,7 +1563,7 @@ namespace dc::game
                         r[20] = {};
                     }
                 L16b300:
-                    r[2].ud[0] = sx(word(call, call.sp() + 0x11c));
+                    r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitCount, call.ram, call.sp() + 0x11c));
                     if (sd(r[2].ud[0]) > 0)
                     {
                         r[2].ud[0] = 0x42a00000;
@@ -1596,7 +1596,7 @@ namespace dc::game
                             r[23] = r[16];
                             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                         L16b370:
-                            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0x11c))) ? 1 : 0;
+                            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(EdMoveCharaFrame, hitCount, call.ram, call.sp() + 0x11c))) ? 1 : 0;
                             if (r[2].ud[0] == 0)
                                 break;
                             if (call.checkpoint(32, 0x16b324))
@@ -1605,9 +1605,9 @@ namespace dc::game
                     L16b380:
                         if (sd(r[23].ud[0]) >= 0)
                         {
-                            word(call, call.sp() + 0x100) = 0;
-                            word(call, call.sp() + 0x130) = r[23].uw[0] << 2;
-                            r[16].ud[0] = sx((word(call, call.sp() + 0x130) + call.sp()) + 0x3e0);
+                            DC_MEMBER(EdMoveCharaFrame, canMove, call.ram, call.sp() + 0x100) = 0;
+                            DC_MEMBER(EdMoveCharaFrame, hitOffset, call.ram, call.sp() + 0x130) = r[23].uw[0] << 2;
+                            r[16].ud[0] = sx((DC_MEMBER(EdMoveCharaFrame, hitOffset, call.ram, call.sp() + 0x130) + call.sp()) + 0x3e0);
                             r[3].ud[0] = sx(word(call, r[16].uw[0]));
                             r[2].ud[0] = sx(r[21].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4));
                             r[4].ud[0] = sx(call.sp() + 0x670);
@@ -1628,14 +1628,14 @@ namespace dc::game
                                     goto L16b598;
                             }
                             r[3].ud[0] = sx(r[23].uw[0] + 0x1);
-                            r[2].ud[0] = sx(word(call, call.sp() + 0x11c));
+                            r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitCount, call.ram, call.sp() + 0x11c));
                             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {
                                 r[2].ud[0] = sx(((r[3].uw[0] << 4) + call.sp()) + 0x460);
-                                word(call, call.sp() + 0x120) = r[2].uw[0];
+                                DC_MEMBER(EdMoveCharaFrame, hitPoint, call.ram, call.sp() + 0x120) = r[2].uw[0];
                                 r[4].ud[0] = sx(call.sp() + 0x2c0);
-                                r[5].ud[0] = sx(word(call, call.sp() + 0x120));
+                                r[5].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitPoint, call.ram, call.sp() + 0x120));
                                 if (call.callGuest(8, 0x123590, 0x16b420))
                                     return;
                             L16b420:
@@ -1655,11 +1655,11 @@ namespace dc::game
                                     if (!c)
                                         goto L16b498;
                                 }
-                                r[3].ud[0] = sx(word(call, (word(call, call.sp() + 0x130) + call.sp()) + 0x3e4));
+                                r[3].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitPolys[1], call.ram, (DC_MEMBER(EdMoveCharaFrame, hitOffset, call.ram, call.sp() + 0x130) + call.sp()) + 0x3e4));
                                 r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
                                 r[5].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
                                 r[4] = r[17];
-                                r[6].ud[0] = sx(word(call, call.sp() + 0x120));
+                                r[6].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitPoint, call.ram, call.sp() + 0x120));
                                 f[12] = f[22];
                                 f[13] = f[25];
                                 if (call.callGuest(8, 0x169b70, 0x16b490)) // CameraAutoMove
@@ -1697,7 +1697,7 @@ namespace dc::game
                         L16b514:
                             goto L16b598;
                         }
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x3e0));
+                        r[3].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitPolys[0], call.ram, call.sp() + 0x3e0));
                         r[2].ud[0] = sx(r[21].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 4));
                         r[4].ud[0] = sx(call.sp() + 0x680);
                         r[5].ud[0] = sx(r[2].uw[0] + 0x30);
@@ -1716,7 +1716,7 @@ namespace dc::game
                             if (!c)
                                 goto L16b598;
                         }
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x3e0));
+                        r[3].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitPolys[0], call.ram, call.sp() + 0x3e0));
                         r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) << 4);
                         r[5].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
                         r[4] = r[17];
@@ -1726,7 +1726,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x169b70, 0x16b594)) // CameraAutoMove
                             return;
                     L16b594:
-                        word(call, call.sp() + 0x100) = 0;
+                        DC_MEMBER(EdMoveCharaFrame, canMove, call.ram, call.sp() + 0x100) = 0;
                     }
                 L16b598:
                     r[4].ud[0] = sx(call.sp() + 0x2f0);
@@ -1756,7 +1756,7 @@ namespace dc::game
                         if (call.callGuest(8, 0x121648, 0x16b60c))
                             return;
                     L16b60c:
-                        f[2] = word(call, call.sp() + 0x2d4);
+                        f[2] = DC_MEMBER(EdMoveCharaFrame, hitPos.y, call.ram, call.sp() + 0x2d4);
                         f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x2c4), f[2]);
                         r[2].ud[0] = 0x41900000;
                         f[0] = r[2].uw[0];
@@ -1821,10 +1821,10 @@ namespace dc::game
                             goto L16b7c8;
                     }
                 L16b704:
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xf0));
+                    r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, onDoor, call.ram, call.sp() + 0xf0));
                     if (r[2].ud[0] == 0)
                     {
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x11c));
+                        r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, hitCount, call.ram, call.sp() + 0x11c));
                         if (sd(r[2].ud[0]) > 0)
                         {
                             r[4] = r[17];
@@ -2183,7 +2183,7 @@ namespace dc::game
                     }
                 }
             L16bbb8:
-                r[2].ud[0] = sx(word(call, call.sp() + 0x100));
+                r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, canMove, call.ram, call.sp() + 0x100));
                 if (r[2].ud[0] != 0)
                 {
                     r[4] = r[17];
@@ -2212,7 +2212,7 @@ namespace dc::game
                         return;
                 L16bc14:
                     f[22] = 0x40a00000;
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xf0));
+                    r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, onDoor, call.ram, call.sp() + 0xf0));
                     if (r[2].ud[0] != 0)
                     {
                         r[2].ud[0] = 0x420c0000;
@@ -2644,7 +2644,7 @@ namespace dc::game
                         if (r[19].ud[0] == 0)
                             goto L16c25c;
                     }
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+                    r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, eventLock, call.ram, call.sp() + 0xd0));
                     if (r[2].ud[0] == 0)
                     {
                         if (sd(r[16].ud[0]) < 0)
@@ -2664,7 +2664,7 @@ namespace dc::game
                             r[20].ud[0] = 1;
                             goto L16c25c;
                         L16c248:
-                            r[2].ud[0] = sx(word(call, call.sp() + 0xec));
+                            r[2].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, eventPoly, call.ram, call.sp() + 0xec));
                             if (sd(r[2].ud[0]) > 0)
                             {
                                 r[22] = r[2];
@@ -2964,7 +2964,7 @@ namespace dc::game
                 L16c640:
                     f[23] = f[0] ^ 0x80000000;
                     r[16].ud[0] = sx(call.sp() + 0x6d4);
-                    f[12] = word(call, r[16].uw[0]);
+                    f[12] = DC_MEMBER(EdMoveCharaFrame, cameraTurn.y, call.ram, r[16].uw[0]);
                     f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7f80), f[23]);
                     f[13] = bozo::fadd(call.ctx, f[12], f[0]);
                     f[14] = gpWord(call, -0x7da0);
@@ -2972,7 +2972,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x1239d0, 0x16c668)) // AngleInterpolate
                         return;
                 L16c668:
-                    word(call, r[16].uw[0]) = f[0];
+                    DC_MEMBER(EdMoveCharaFrame, cameraTurn.y, call.ram, r[16].uw[0]) = f[0];
                     r[4] = r[18];
                     r[5].ud[0] = sx(call.sp() + 0x6d0);
                     r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationPtr, call.ram, DC_FIELD(CMainChara, chara.vtable, call.ram, r[18].uw[0]) + 0x34));
@@ -3049,7 +3049,7 @@ namespace dc::game
                     L16c77c:
                         r[2].ud[0] = 0x40a00000;
                         f[1] = bozo::fadd(call.ctx, r[2].uw[0], f[0]);
-                        f[0] = word(call, call.sp() + 0x6f4);
+                        f[0] = DC_MEMBER(EdMoveCharaFrame, hookPos.y, call.ram, call.sp() + 0x6f4);
                         {
                             const bool c = bozo::ps2f::lt(f[0], f[1]);
                             call.leaveCondition(c);
@@ -3179,7 +3179,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x1a91d0, 0x16c968)) // FishingGetWaterLevel
                         return;
                 L16c968:
-                    word(call, call.sp() + 0x704) = f[0];
+                    DC_MEMBER(EdMoveCharaFrame, floatPos.y, call.ram, call.sp() + 0x704) = f[0];
                     r[2].ud[0] = 0x1cc0000;
                     r[4].ud[0] = 0x1cbc540;
                     r[5].ud[0] = 1;
@@ -3258,11 +3258,11 @@ namespace dc::game
                         DC_FIELD(CMainChara, chara.motionFlags, call.ram, r[18].uw[0]) = 2;
                         r[2].ud[0] = 0xffffffffbf800000ull;
                         DC_FIELD(CMainChara, chara.motionOverride, call.ram, r[18].uw[0]) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, call.sp() + 0x7d4));
+                        r[4].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, fishStatus, call.ram, call.sp() + 0x7d4));
                         if (call.callGuest(8, 0x1a9650, 0x16ca98))
                             return;
                     L16ca98:
-                        r[4].ud[0] = sx(word(call, call.sp() + 0x7d4));
+                        r[4].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, fishStatus, call.ram, call.sp() + 0x7d4));
                         if (call.callGuest(8, 0x1a96c0, 0x16caa4))
                             return;
                     L16caa4:
@@ -3414,7 +3414,7 @@ namespace dc::game
                         DC_FIELD(CMainChara, chara.motionFlags, call.ram, r[18].uw[0]) = 0;
                         r[2].ud[0] = 0xffffffffbf800000ull;
                         DC_FIELD(CMainChara, chara.motionOverride, call.ram, r[18].uw[0]) = r[2].uw[0];
-                        r[4].ud[0] = sx(word(call, call.sp() + 0x7d4));
+                        r[4].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, fishStatus, call.ram, call.sp() + 0x7d4));
                         if (call.callGuest(8, 0x1a97b0, 0x16cce8))
                             return;
                     L16cce8:
@@ -3443,7 +3443,7 @@ namespace dc::game
                     f[20] = f[0];
                     goto L16d0a8;
                 L16cd44:
-                    f[12] = word(call, call.sp() + 0x6d4);
+                    f[12] = DC_MEMBER(EdMoveCharaFrame, cameraTurn.y, call.ram, call.sp() + 0x6d4);
                     if (call.callGuest(8, 0x123be0, 0x16cd50)) // AngleLimit
                         return;
                 L16cd50:
@@ -3530,11 +3530,11 @@ namespace dc::game
                                 return;
                         L16ce84:
                             r[4].ud[0] = sx(world().saveDataPtr);
-                            r[5].ud[0] = sx(word(call, call.sp() + 0x7dc));
+                            r[5].ud[0] = sx(DC_MEMBER(EdMoveCharaFrame, fishFp, call.ram, call.sp() + 0x7dc));
                             if (call.callGuest(8, 0x157d40, 0x16ce94)) // CSaveData::AddFishingPoint
                                 return;
                         L16ce94:
-                            f[0] = word(call, call.sp() + 0x7d8);
+                            f[0] = DC_MEMBER(EdMoveCharaFrame, fishSize, call.ram, call.sp() + 0x7d8);
                             f[12] = bozo::ps2f::fromInt(f[0]);
                             r[4].ud[0] = sx(world().saveDataPtr);
                             r[5] = r[20];
@@ -3551,9 +3551,9 @@ namespace dc::game
                             r[1].ud[0] = 0x1d20000;
                             editMes1(call.ram).textVars[0] = r[2].uw[0];
                             r[1].ud[0] = 0x1d20000;
-                            editMes1(call.ram).numbers[0] = word(call, call.sp() + 0x7d8);
+                            editMes1(call.ram).numbers[0] = DC_MEMBER(EdMoveCharaFrame, fishSize, call.ram, call.sp() + 0x7d8);
                             r[1].ud[0] = 0x1d20000;
-                            editMes1(call.ram).numbers[1] = word(call, call.sp() + 0x7dc);
+                            editMes1(call.ram).numbers[1] = DC_MEMBER(EdMoveCharaFrame, fishFp, call.ram, call.sp() + 0x7dc);
                             r[1].ud[0] = 0x1d20000;
                             editMes1(call.ram).numbers[2] = DC_FIELD(CSaveData, fishingPoints, call.ram, world().saveDataPtr);
                             r[1].ud[0] = 0x1d20000;
@@ -3613,7 +3613,7 @@ namespace dc::game
                     f[22] = r[2].uw[0];
                     goto L16d0a8;
                 L16cfd0:
-                    f[12] = word(call, call.sp() + 0x6d4);
+                    f[12] = DC_MEMBER(EdMoveCharaFrame, cameraTurn.y, call.ram, call.sp() + 0x6d4);
                     if (call.callGuest(8, 0x123be0, 0x16cfdc)) // AngleLimit
                         return;
                 L16cfdc:
@@ -3888,7 +3888,7 @@ namespace dc::game
                 if (!c)
                     goto L16d430;
             }
-            f[0] = word(call, call.sp() + 0x794);
+            f[0] = DC_MEMBER(EdMoveCharaFrame, floatPos2.y, call.ram, call.sp() + 0x794);
             {
                 const bool c = bozo::ps2f::lt(f[0], f[20]);
                 call.leaveCondition(c);
@@ -3959,7 +3959,7 @@ namespace dc::game
                 if (c)
                     goto L16d4e8;
             }
-            f[0] = word(call, call.sp() + 0x794);
+            f[0] = DC_MEMBER(EdMoveCharaFrame, floatPos2.y, call.ram, call.sp() + 0x794);
             {
                 const bool c = bozo::ps2f::le(f[0], f[20]);
                 call.leaveCondition(c);

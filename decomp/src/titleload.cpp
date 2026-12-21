@@ -288,8 +288,8 @@ namespace dc::game
         default: break;
         }
         call.open(0x30, saves);
-        word(call, call.sp() + 8) = f[22];
-        word(call, call.sp() + 4) = f[21];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
         DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         f[22] = f[12];
         f[21] = f[14];
@@ -344,8 +344,8 @@ namespace dc::game
         if (call.callGuest(8, 0x12dd00, 0x1db7b6c)) // MGSetAmbient
             return;
     out:
-        f[22] = word(call, call.sp() + 8);
-        f[21] = word(call, call.sp() + 4);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0x30, saves);
     }

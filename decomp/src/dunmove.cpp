@@ -728,7 +728,7 @@ namespace dc::game
     L1db0a1c:
         r[4].ud[0] = sx(call.sp() + 0xf0);
         r[5] = r[4];
-        f[12] = word(call, call.sp() + 0xd4);
+        f[12] = DC_MEMBER(MoveCharaFrame, rotation.y, call.ram, call.sp() + 0xd4);
         if (call.callGuest(8, 0x121a98, 0x1db0a30)) // sceVu0RotMatrixY
             return;
     L1db0a30:
@@ -4161,10 +4161,10 @@ namespace dc::game
                                 if (call.checkpoint(32, 0x1db3aa0))
                                     return;
                             }
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x362)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MoveCharaFrame, floorAttrs1[1], call.ram, call.sp() + 0x362)));
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).floorAttrB = static_cast<uint16_t>(r[2].uw[0]);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x360)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MoveCharaFrame, floorAttrs1[0], call.ram, call.sp() + 0x360)));
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).floorAttrA = static_cast<uint16_t>(r[2].uw[0]);
                         }
@@ -4172,7 +4172,7 @@ namespace dc::game
                         if (r[2].ud[0] == 0)
                             goto L1db3fe4;
                         f[1] = DC_MEMBER(FVector, y, call.ram, r[20].uw[0]);
-                        f[0] = bozo::fsub(call.ctx, f[1], word(call, call.sp() + 0x2e4));
+                        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(MoveCharaFrame, check1.foot.y, call.ram, call.sp() + 0x2e4));
                         r[1].ud[0] = 0x1dc0000;
                         btActStatus(call.ram).groundGap = f[0];
                     }
@@ -4462,10 +4462,10 @@ namespace dc::game
                                 if (call.checkpoint(32, 0x1db3f4c))
                                     return;
                             }
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4b2)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MoveCharaFrame, floorAttrs2[1], call.ram, call.sp() + 0x4b2)));
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).floorAttrB = static_cast<uint16_t>(r[2].uw[0]);
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x4b0)));
+                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MoveCharaFrame, floorAttrs2[0], call.ram, call.sp() + 0x4b0)));
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).floorAttrA = static_cast<uint16_t>(r[2].uw[0]);
                         }
@@ -4473,7 +4473,7 @@ namespace dc::game
                         if (r[2].ud[0] != 0)
                         {
                             f[1] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
-                            f[0] = bozo::fsub(call.ctx, f[1], word(call, call.sp() + 0x444));
+                            f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(MoveCharaFrame, check2.foot.y, call.ram, call.sp() + 0x444));
                             r[1].ud[0] = 0x1dc0000;
                             btActStatus(call.ram).groundGap = f[0];
                             goto L1db3fe4;
@@ -6569,10 +6569,10 @@ namespace dc::game
                                                     if (call.checkpoint(32, 0x1db5cbc))
                                                         return;
                                                 }
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6a2)));
+                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MoveCharaFrame, floorAttrs3[1], call.ram, call.sp() + 0x6a2)));
                                                 r[1].ud[0] = 0x1dc0000;
                                                 btActStatus(call.ram).floorAttrB = static_cast<uint16_t>(r[2].uw[0]);
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x6a0)));
+                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MoveCharaFrame, floorAttrs3[0], call.ram, call.sp() + 0x6a0)));
                                                 r[1].ud[0] = 0x1dc0000;
                                                 btActStatus(call.ram).floorAttrA = static_cast<uint16_t>(r[2].uw[0]);
                                             }
@@ -6580,7 +6580,7 @@ namespace dc::game
                                             if (r[2].ud[0] != 0)
                                             {
                                                 f[1] = DC_MEMBER(FVector, y, call.ram, r[23].uw[0]);
-                                                f[0] = bozo::fsub(call.ctx, f[1], word(call, call.sp() + 0x624));
+                                                f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(MoveCharaFrame, check3.foot.y, call.ram, call.sp() + 0x624));
                                                 r[1].ud[0] = 0x1dc0000;
                                                 btActStatus(call.ram).groundGap = f[0];
                                             }
@@ -7182,7 +7182,7 @@ namespace dc::game
                                         return;
                                 L1db6508:
                                     f[0] = world().dunEyeYaw;
-                                    word(call, call.sp() + 0x6d4) = f[0];
+                                    DC_MEMBER(MoveCharaFrame, objectTurn.y, call.ram, call.sp() + 0x6d4) = f[0];
                                     r[2].ud[0] = 0x1ea0000;
                                     r[4].ud[0] = 0x1ea1d20;
                                     r[5].ud[0] = sx(call.sp() + 0x6d0);
@@ -7416,7 +7416,7 @@ namespace dc::game
                                             return;
                                     L1db6878:
                                         f[0] = world().dunEyeYaw;
-                                        word(call, call.sp() + 0x704) = f[0];
+                                        DC_MEMBER(MoveCharaFrame, objectTurn2.y, call.ram, call.sp() + 0x704) = f[0];
                                         r[2].ud[0] = 0x1ea0000;
                                         r[4].ud[0] = 0x1ea1d20;
                                         r[5].ud[0] = sx(call.sp() + 0x700);

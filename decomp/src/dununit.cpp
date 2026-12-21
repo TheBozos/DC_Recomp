@@ -78,8 +78,8 @@ namespace dc::game
         default: break;
         }
         call.open(0xf0, saves);
-        word(call, call.sp() + 8) = f[22];
-        word(call, call.sp() + 4) = f[21];
+        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8) = f[22];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
         DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[17] = r[4];
         f[22] = f[12];
@@ -161,8 +161,8 @@ namespace dc::game
         if (call.callGuest(8, 0x1dbfd10, 0x1dc0130)) // DrawTargetLife
             return;
     out:
-        f[22] = word(call, call.sp() + 8);
-        f[21] = word(call, call.sp() + 4);
+        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 8);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xf0, saves);
     }
@@ -404,7 +404,7 @@ namespace dc::game
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-        f[21] = word(call, r[2].uw[0] + 0x340);
+        f[21] = DC_ELEMENT(SetNearLockOnTargetFrame, reach, call.ram, r[2].uw[0] + 0x340);
         r[4].ud[0] = sx(world().dunMainChara);
         r[5].ud[0] = sx(call.sp() + 0xc0);
         if (call.callGuest(8, 0x128e30, 0x1dc01dc)) // CFrame::GetRotation
@@ -451,7 +451,7 @@ namespace dc::game
         L1dc025c:
             r[3].ud[0] = sx(0xffffffff);
             r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0x220) = r[3].uw[0];
+            DC_ELEMENT(SetNearLockOnTargetFrame, candidates, call.ram, r[2].uw[0] + 0x220) = r[3].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L1dc0270:
             r[2].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
@@ -489,10 +489,10 @@ namespace dc::game
                         {
                             r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                            word(call, call.sp() + 0xb0) = r[2].uw[0];
+                            DC_MEMBER(SetNearLockOnTargetFrame, mimicState, call.ram, call.sp() + 0xb0) = r[2].uw[0];
                         }
                     }
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+                    r[2].ud[0] = sx(DC_MEMBER(SetNearLockOnTargetFrame, mimicState, call.ram, call.sp() + 0xb0));
                     if (r[2].ud[0] != 0)
                     {
                         r[1].ud[0] = sx((r[18].uw[0] + r[5].uw[0]) + 0x20000u);
@@ -528,8 +528,8 @@ namespace dc::game
                                 if (!c)
                                     goto L1dc0420;
                             }
-                            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fsub(call.ctx, word(call, r[19].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0));
-                            f[1] = word(call, (r[23].uw[0] + call.sp()) + 0xe8);
+                            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, r[19].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0));
+                            f[1] = DC_MEMBER(SetNearLockOnTargetFrame, monsterPos[0].z, call.ram, (r[23].uw[0] + call.sp()) + 0xe8);
                             f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8));
                             DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8) = f[0];
                             DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = 0;
@@ -555,8 +555,8 @@ namespace dc::game
                                     goto L1dc0420;
                             }
                             r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                            word(call, r[2].uw[0] + 0x220) = r[16].uw[0];
-                            word(call, r[2].uw[0] + 0x1e0) = f[20];
+                            DC_ELEMENT(SetNearLockOnTargetFrame, candidates, call.ram, r[2].uw[0] + 0x220) = r[16].uw[0];
+                            DC_ELEMENT(SetNearLockOnTargetFrame, candidateDist, call.ram, r[2].uw[0] + 0x1e0) = f[20];
                             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                         }
                     }
@@ -588,7 +588,7 @@ namespace dc::game
             L1dc045c:
                 r[3].ud[0] = sx(0xffffffff);
                 r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x2f0) = r[3].uw[0];
+                DC_ELEMENT(SetNearLockOnTargetFrame, sorted, call.ram, r[2].uw[0] + 0x2f0) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 0x1);
             L1dc0470:
                 r[2].ud[0] = sd(r[4].ud[0]) < 16 ? 1 : 0;
@@ -609,14 +609,14 @@ namespace dc::game
                     r[6].ud[0] = sx(r[6].uw[0] + 0x1);
                 L1dc0494:
                     r[4].ud[0] = sx((r[6].uw[0] << 2) + call.sp());
-                    r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x220));
+                    r[3].ud[0] = sx(DC_ELEMENT(SetNearLockOnTargetFrame, candidates, call.ram, r[4].uw[0] + 0x220));
                     r[2].ud[0] = sx(0xffffffff);
                     if (r[3].ud[0] != r[2].ud[0])
                         break;
                     if (call.checkpoint(32, 0x1dc0490))
                         return;
                 }
-                f[0] = word(call, r[4].uw[0] + 0x1e0);
+                f[0] = DC_ELEMENT(SetNearLockOnTargetFrame, candidateDist, call.ram, r[4].uw[0] + 0x1e0);
                 r[7] = {};
                 goto L1dc04fc;
                 for (;;)
@@ -625,11 +625,11 @@ namespace dc::game
                     if (r[7].ud[0] != r[5].ud[0])
                     {
                         r[4].ud[0] = sx((r[7].uw[0] << 2) + call.sp());
-                        r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x220));
+                        r[3].ud[0] = sx(DC_ELEMENT(SetNearLockOnTargetFrame, candidates, call.ram, r[4].uw[0] + 0x220));
                         r[2].ud[0] = sx(0xffffffff);
                         if (r[3].ud[0] != r[2].ud[0])
                         {
-                            f[1] = word(call, r[4].uw[0] + 0x1e0);
+                            f[1] = DC_ELEMENT(SetNearLockOnTargetFrame, candidateDist, call.ram, r[4].uw[0] + 0x1e0);
                             {
                                 const bool c = bozo::ps2f::lt(f[1], f[0]);
                                 call.leaveCondition(c);
@@ -650,10 +650,10 @@ namespace dc::game
                         return;
                 }
                 r[4].ud[0] = sx(((r[6].uw[0] << 2) + call.sp()) + 0x220);
-                r[3].ud[0] = sx(word(call, r[4].uw[0]));
-                word(call, ((r[5].uw[0] << 2) + call.sp()) + 0x2f0) = r[3].uw[0];
+                r[3].ud[0] = sx(DC_ELEMENT(SetNearLockOnTargetFrame, candidates, call.ram, r[4].uw[0]));
+                DC_ELEMENT(SetNearLockOnTargetFrame, sorted, call.ram, ((r[5].uw[0] << 2) + call.sp()) + 0x2f0) = r[3].uw[0];
                 r[2].ud[0] = sx(0xffffffff);
-                word(call, r[4].uw[0]) = r[2].uw[0];
+                DC_ELEMENT(SetNearLockOnTargetFrame, candidates, call.ram, r[4].uw[0]) = r[2].uw[0];
                 r[5].ud[0] = sx(r[5].uw[0] + 0x1);
             L1dc0530:
                 r[2].ud[0] = sd(r[5].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
@@ -667,7 +667,7 @@ namespace dc::game
                 r[2].ud[0] = 1;
                 if (r[17].ud[0] == r[2].ud[0])
                 {
-                    r[16].ud[0] = sx(word(call, call.sp() + 0x2f0));
+                    r[16].ud[0] = sx(DC_MEMBER(SetNearLockOnTargetFrame, sorted[0], call.ram, call.sp() + 0x2f0));
                     goto L1dc05b4;
                 }
                 r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
@@ -676,7 +676,7 @@ namespace dc::game
                     r[21] = {};
                 }
                 r[3].ud[0] = sx(w.dunLockOnIndex);
-                r[2].ud[0] = sx(word(call, ((r[21].uw[0] << 2) + call.sp()) + 0x2f0));
+                r[2].ud[0] = sx(DC_ELEMENT(SetNearLockOnTargetFrame, sorted, call.ram, ((r[21].uw[0] << 2) + call.sp()) + 0x2f0));
                 if (r[3].ud[0] == r[2].ud[0])
                 {
                     r[21].ud[0] = sx(r[21].uw[0] + 0x1);
@@ -687,11 +687,11 @@ namespace dc::game
                     r[21] = {};
                 }
                 r[2].ud[0] = sx((r[21].uw[0] << 2) + call.sp());
-                r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x2f0));
+                r[16].ud[0] = sx(DC_ELEMENT(SetNearLockOnTargetFrame, sorted, call.ram, r[2].uw[0] + 0x2f0));
             }
             else
             {
-                r[16].ud[0] = sx(word(call, call.sp() + 0x2f0));
+                r[16].ud[0] = sx(DC_MEMBER(SetNearLockOnTargetFrame, sorted[0], call.ram, call.sp() + 0x2f0));
             }
         L1dc05b4:
             r[2].ud[0] = sx(0xffffffff);
@@ -752,17 +752,17 @@ namespace dc::game
                     if (call.callGuest(8, 0x20eb60, 0x1dc06a0)) // SetMonsterNameDrawFlag
                         return;
                 L1dc06a0:
-                    r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x330) - 0x6c00) >> 4));
+                    r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(SetNearLockOnTargetFrame, screen[0], call.ram, call.sp() + 0x330) - 0x6c00) >> 4));
                     r[18].ud[0] = sx(call.sp() + 0x334);
-                    r[2].ud[0] = sx(word(call, r[18].uw[0]) - 0x7900);
+                    r[2].ud[0] = sx(DC_MEMBER(SetNearLockOnTargetFrame, screen[1], call.ram, r[18].uw[0]) - 0x7900);
                     r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
                     if (call.callGuest(8, 0x20ee10, 0x1dc06c4)) // MonsterNamePosSet
                         return;
                 L1dc06c4:
-                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x330) - 0x6c00) >> 4));
+                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(SetNearLockOnTargetFrame, screen[0], call.ram, call.sp() + 0x330) - 0x6c00) >> 4));
                     r[1].ud[0] = 0x1e60000;
                     enemyLifeGage(call.ram).gaugeX = r[2].uw[0];
-                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, r[18].uw[0]) - 0x7900) >> 4) + 0x2a);
+                    r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(SetNearLockOnTargetFrame, screen[1], call.ram, r[18].uw[0]) - 0x7900) >> 4) + 0x2a);
                     r[1].ud[0] = 0x1e60000;
                     enemyLifeGage(call.ram).gaugeY = r[2].uw[0];
                 }

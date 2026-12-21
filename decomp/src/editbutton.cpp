@@ -1184,7 +1184,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xe0, saves);
-        word(call, call.sp() + 4) = f[21];
+        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
         DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
         r[3].ud[0] = sx(w.ebIntro);
         if (r[3].ud[0] == 0)
@@ -1418,7 +1418,7 @@ namespace dc::game
         if (call.callGuest(8, 0x169490, 0x1690bc)) // draw_ok
             return;
     out:
-        f[21] = word(call, call.sp() + 4);
+        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
         f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
         call.close(0xe0, saves);
     }

@@ -12014,13 +12014,19 @@ namespace dc::decomp
     struct MoveCheckInfo
     {
         uint32_t onFloor; // + 0x00: 1 when the move's end is close enough above the floor polygon found that it stands on it (the result takes the foot point); else 0
-        uint8_t gap004[0x5C];
+        uint8_t gap004[0xC];
+        CollisionPoly poly; // + 0x10: the floor polygon found (GetFootPoly's CCPoly *)
         uint32_t polyFound; // + 0x60: 1 when GetFootPoly found a floor polygon (its 0x50 bytes copied to + 0x10 and + 0x70, the foot point to + 0xC0); else 0
-        uint8_t gap064[0x6C];
+        uint8_t gap064[0xC];
+        CollisionPoly poly2; // + 0x70: the floor polygon again (its copy)
+        FVector foot; // + 0xC0: the foot point on it (GetFootPoly's float *)
     };
     static_assert(sizeof(MoveCheckInfo) == 0xD0);
     static_assert(offsetof(MoveCheckInfo, onFloor) == 0x0);
     static_assert(offsetof(MoveCheckInfo, polyFound) == 0x60);
+    static_assert(offsetof(MoveCheckInfo, poly) == 0x10);
+    static_assert(offsetof(MoveCheckInfo, poly2) == 0x70);
+    static_assert(offsetof(MoveCheckInfo, foot) == 0xC0);
     // </view MoveCheckInfo>
 
     // <view NameTree>
@@ -15142,6 +15148,301 @@ namespace dc::decomp
     static_assert(offsetof(EdInitEventPointFrame, offset) == 0xE0);
     static_assert(offsetof(EdInitEventPointFrame, turn) == 0xF0);
     // </view EdInitEventPointFrame>
+
+    // <view DrawMenuMoveFrame>
+    // DrawMenuMove()'s stack frame (the world map drawn): the places' marker positions (an x and a y a place, from 0x293750, picked by MapNoTransFunc's number), and the right help window's place and size (GetMainMenuRightHelpWinLangOffset's floats) and its message's offset (GetMainMenuRightHelpMsgLangOffset's ints).
+    struct DrawMenuMoveFrame
+    {
+        uint8_t gap000[0x90];
+        uint16_t placeXY[30]; // + 0x90: the places' marker positions: an x and a y (int16) each, from 0x293750
+        uint8_t gap0CC[0x3C];
+        uint32_t helpX; // + 0x108: the help window's x (float bits; GetMainMenuRightHelpWinLangOffset's first float *, 12 less in some languages)
+        uint32_t helpY; // + 0x10C: the help window's y (float bits)
+        uint32_t helpW; // + 0x110: the help window's width (float bits; a gp constant added in some languages)
+        uint32_t helpH; // + 0x114: the help window's height (float bits)
+        uint32_t msgX; // + 0x118: the help message's x offset (GetMainMenuRightHelpMsgLangOffset's first int *)
+        uint32_t msgY; // + 0x11C: the help message's y offset (its second int *)
+    };
+    static_assert(sizeof(DrawMenuMoveFrame) == 0x120);
+    static_assert(offsetof(DrawMenuMoveFrame, placeXY) == 0x90);
+    static_assert(offsetof(DrawMenuMoveFrame, helpX) == 0x108);
+    static_assert(offsetof(DrawMenuMoveFrame, helpY) == 0x10C);
+    static_assert(offsetof(DrawMenuMoveFrame, helpW) == 0x110);
+    static_assert(offsetof(DrawMenuMoveFrame, helpH) == 0x114);
+    static_assert(offsetof(DrawMenuMoveFrame, msgX) == 0x118);
+    static_assert(offsetof(DrawMenuMoveFrame, msgY) == 0x11C);
+    // </view DrawMenuMoveFrame>
+
+    // <view EdMoveCharaFrame>
+    // EdMoveChara()'s stack frame (the town's player moved), its scalars and the vectors passed by address: the event lock kept, the event poly found (GetEventPoly), the door and walking flags, the wall hits (CheckHits' list: the polys' numbers and the hit points), the fishing line's hook and float, the fish's status, and the caught fish's size and FP.
+    struct EdMoveCharaFrame
+    {
+        uint8_t gap000[0xD0];
+        uint32_t eventLock; // + 0xD0: edMoveCharaInfo.eventLock on entry
+        uint8_t gap0D4[0x18];
+        uint32_t eventPoly; // + 0xEC: GetEventPoly's answer (the event poly under the player, or none)
+        uint32_t onDoor; // + 0xF0: 1 when the player's half1284 is 0xA (with word1230 set), else 0
+        uint8_t gap0F4[0xC];
+        uint32_t canMove; // + 0x100: 1 to start; 0 once a wall hit stops the move
+        uint8_t gap104[0x18];
+        uint32_t hitCount; // + 0x11C: the wall hits found (CheckHits' answer)
+        uint32_t hitPoint; // + 0x120: the hit's point in hitPoints (its address)
+        uint8_t gap124[0xC];
+        uint32_t hitOffset; // + 0x130: the hit's offset in hitPolys (its number times 4)
+        uint8_t gap134[0x1C];
+        FVector rotation; // + 0x150: the player's turn (CCharacter getRotationPtr)
+        uint8_t gap160[0x170];
+        FVector hitPos; // + 0x2D0: the hit's point (CheckHit's and CheckHitVertical's float *)
+        uint8_t gap2E0[0x100];
+        uint32_t hitPolys[32]; // + 0x3E0: the polys hit (CheckHits' int *, at most 32)
+        FVector hitPoints[32]; // + 0x460: the hit points (CheckHits' float (*)[4])
+        uint8_t gap660[0x70];
+        FVector cameraTurn; // + 0x6D0: the camera's turn (a vtable call's float *; y its angle, AngleLimit)
+        uint8_t gap6E0[0x10];
+        FVector hookPos; // + 0x6F0: the line's hook (FishLineGetHook)
+        FVector floatPos; // + 0x700: the line's float (FishLineGetUki)
+        uint8_t gap710[0x80];
+        FVector floatPos2; // + 0x790: the line's float again (FishLineGetUki)
+        uint8_t gap7A0[0x30];
+        uint32_t eventNo; // + 0x7D0: GetEventPoly's int * (-1 to start)
+        uint32_t fishStatus; // + 0x7D4: the fish's status (FishingFishStatus's int *; FishingBattleFish's int)
+        uint32_t fishSize; // + 0x7D8: the caught fish's size x 10 (FishingGetAngleFishSize's int *size)
+        uint32_t fishFp; // + 0x7DC: the caught fish's FP (FishingGetAngleFishSize's int *fp; CSaveData::AddFishingPoint's)
+    };
+    static_assert(sizeof(EdMoveCharaFrame) == 0x7E0);
+    static_assert(offsetof(EdMoveCharaFrame, eventLock) == 0xD0);
+    static_assert(offsetof(EdMoveCharaFrame, eventPoly) == 0xEC);
+    static_assert(offsetof(EdMoveCharaFrame, onDoor) == 0xF0);
+    static_assert(offsetof(EdMoveCharaFrame, canMove) == 0x100);
+    static_assert(offsetof(EdMoveCharaFrame, hitCount) == 0x11C);
+    static_assert(offsetof(EdMoveCharaFrame, hitPoint) == 0x120);
+    static_assert(offsetof(EdMoveCharaFrame, hitOffset) == 0x130);
+    static_assert(offsetof(EdMoveCharaFrame, rotation) == 0x150);
+    static_assert(offsetof(EdMoveCharaFrame, hitPos) == 0x2D0);
+    static_assert(offsetof(EdMoveCharaFrame, hitPolys) == 0x3E0);
+    static_assert(offsetof(EdMoveCharaFrame, hitPoints) == 0x460);
+    static_assert(offsetof(EdMoveCharaFrame, cameraTurn) == 0x6D0);
+    static_assert(offsetof(EdMoveCharaFrame, hookPos) == 0x6F0);
+    static_assert(offsetof(EdMoveCharaFrame, floatPos) == 0x700);
+    static_assert(offsetof(EdMoveCharaFrame, floatPos2) == 0x790);
+    static_assert(offsetof(EdMoveCharaFrame, eventNo) == 0x7D0);
+    static_assert(offsetof(EdMoveCharaFrame, fishStatus) == 0x7D4);
+    static_assert(offsetof(EdMoveCharaFrame, fishSize) == 0x7D8);
+    static_assert(offsetof(EdMoveCharaFrame, fishFp) == 0x7DC);
+    // </view EdMoveCharaFrame>
+
+    // <view DrawMesWinSubFrame>
+    // ClsMes::DrawMesWin_sub(CTexture *, int, int, int)'s stack frame: the window's box (its frame, grown by AreaAddPos to take its centre and its tail's points), the rows and columns of its nine pieces (it opens from its centre by its fade), the sprites' rectangles (a texture and a screen one for each piece), and the two colours (SetspRGBA).
+    struct DrawMesWinSubFrame
+    {
+        uint8_t gap000[0xC0];
+        uint32_t boxTop; // + 0xC0: the box's top (its y0)
+        uint8_t gap0C4[0x14];
+        uint32_t height; // + 0xD8: the window's height, scaled by its fade
+        uint32_t topY; // + 0xDC: the top row's y
+        uint32_t middleY; // + 0xE0: the middle row's y
+        uint8_t gap0E4[0xC];
+        uint32_t bottomY; // + 0xF0: the bottom row's y
+        uint8_t gap0F4[0xC];
+        uint32_t topHeight; // + 0x100: the top row's height
+        uint8_t gap104[0xC];
+        uint32_t bottomHeight; // + 0x110: the bottom row's height
+        uint8_t gap114[0xC];
+        uint32_t relBottomY; // + 0x120: the bottom row's y from the box's top (with mesAbsDrawOff set)
+        uint8_t gap124[0xC];
+        uint32_t relTopHeight; // + 0x130: the top row's height (the same, from the box's top)
+        uint8_t gap134[0xC];
+        uint32_t relBottomHeight; // + 0x140: the bottom row's height (from the box's top)
+        uint8_t gap144[0xC];
+        uint32_t middleX; // + 0x150: the middle column's x
+        uint8_t gap154[0x1C];
+        uint32_t box[4]; // + 0x170: the box: x0, y0, x1, y1 (the frame's, then AreaAddPos's int *)
+        IntRect rects[22]; // + 0x180: the pieces' rectangles: a texture one, then a screen one (set2DSprite's)
+        uint32_t point[2]; // + 0x2E0: a point the box takes in (its centre, its tail's tip and corners; AreaAddPos's int *)
+        uint32_t colour; // + 0x2E8: a colour (SetspRGBA)
+        uint32_t colour2; // + 0x2EC: the pieces' colour (SetspRGBA; set2DSprite's)
+    };
+    static_assert(sizeof(DrawMesWinSubFrame) == 0x2F0);
+    static_assert(offsetof(DrawMesWinSubFrame, boxTop) == 0xC0);
+    static_assert(offsetof(DrawMesWinSubFrame, height) == 0xD8);
+    static_assert(offsetof(DrawMesWinSubFrame, topY) == 0xDC);
+    static_assert(offsetof(DrawMesWinSubFrame, middleY) == 0xE0);
+    static_assert(offsetof(DrawMesWinSubFrame, bottomY) == 0xF0);
+    static_assert(offsetof(DrawMesWinSubFrame, topHeight) == 0x100);
+    static_assert(offsetof(DrawMesWinSubFrame, bottomHeight) == 0x110);
+    static_assert(offsetof(DrawMesWinSubFrame, relBottomY) == 0x120);
+    static_assert(offsetof(DrawMesWinSubFrame, relTopHeight) == 0x130);
+    static_assert(offsetof(DrawMesWinSubFrame, relBottomHeight) == 0x140);
+    static_assert(offsetof(DrawMesWinSubFrame, middleX) == 0x150);
+    static_assert(offsetof(DrawMesWinSubFrame, box) == 0x170);
+    static_assert(offsetof(DrawMesWinSubFrame, rects) == 0x180);
+    static_assert(offsetof(DrawMesWinSubFrame, point) == 0x2E0);
+    static_assert(offsetof(DrawMesWinSubFrame, colour) == 0x2E8);
+    static_assert(offsetof(DrawMesWinSubFrame, colour2) == 0x2EC);
+    // </view DrawMesWinSubFrame>
+
+    // <view DrawNameTempleteFrame>
+    // DrawNameTemplete(int, int, int, int)'s stack frame (the name entry's letter table drawn): the columns' x and widths for the two languages (11 halves each, from 0x295A10 and 0x295A40), the table's texture, the sprites' rectangles, and the four tables' counts (8 bytes from gp - 0x75F0).
+    struct DrawNameTempleteFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t texture; // + 0xA0: the letters' texture (nameTexture2 for table 0, nameTexture1 for table 1)
+        uint8_t gap0A4[0xC];
+        uint32_t tableOffset; // + 0xB0: the table's number times 2 (its count's offset)
+        uint8_t gap0B4[0xC];
+        uint16_t columnX[22]; // + 0xC0: the columns' x: 11 for each language (from 0x295A10)
+        uint8_t gap0EC[0x4];
+        uint16_t columnW[22]; // + 0xF0: the columns' widths: 11 for each language (from 0x295A40)
+        uint8_t gap11C[0x4];
+        IntRect rects[14]; // + 0x120: the sprites' rectangles: texture and screen ones (DrawMenu2DSprite's)
+        uint8_t gap200[0x8];
+        uint16_t counts[4]; // + 0x208: the four tables' counts (int16s, from gp - 0x75F0)
+    };
+    static_assert(sizeof(DrawNameTempleteFrame) == 0x210);
+    static_assert(offsetof(DrawNameTempleteFrame, texture) == 0xA0);
+    static_assert(offsetof(DrawNameTempleteFrame, tableOffset) == 0xB0);
+    static_assert(offsetof(DrawNameTempleteFrame, columnX) == 0xC0);
+    static_assert(offsetof(DrawNameTempleteFrame, columnW) == 0xF0);
+    static_assert(offsetof(DrawNameTempleteFrame, rects) == 0x120);
+    static_assert(offsetof(DrawNameTempleteFrame, counts) == 0x208);
+    // </view DrawNameTempleteFrame>
+
+    // <view MoveCharaFrame>
+    // MoveChara()'s stack frame (the dungeon's player moved): the player's turn, the three moves checked (MoveCheck's results: the floor polygon and the foot point), each floor polygon's copy (its attribute halves become btActStatus's floorAttrA and floorAttrB), and the camera object's turns.
+    struct MoveCharaFrame
+    {
+        uint8_t gap000[0xD0];
+        FVector rotation; // + 0xD0: the player's root frame's turn (CFrame::GetRotation; y for sceVu0RotMatrixY)
+        uint8_t gap0E0[0x140];
+        MoveCheckInfo check1; // + 0x220: the first move's check (MoveCheck's)
+        uint8_t gap2F0[0x70];
+        uint16_t floorAttrs1[2]; // + 0x360: its floor polygon's attribute halves (its copy's + 0x40 and + 0x42)
+        uint8_t gap364[0x1C];
+        MoveCheckInfo check2; // + 0x380: the second move's check
+        uint8_t gap450[0x60];
+        uint16_t floorAttrs2[2]; // + 0x4B0: its floor polygon's attribute halves
+        uint8_t gap4B4[0xAC];
+        MoveCheckInfo check3; // + 0x560: the third move's check
+        uint8_t gap630[0x70];
+        uint16_t floorAttrs3[2]; // + 0x6A0: its floor polygon's attribute halves
+        uint8_t gap6A4[0x2C];
+        FVector objectTurn; // + 0x6D0: the camera object's turn (CObject::GetRotation of 0x1EA1D20)
+        uint8_t gap6E0[0x20];
+        FVector objectTurn2; // + 0x700: the camera object's turn again
+    };
+    static_assert(sizeof(MoveCharaFrame) == 0x710);
+    static_assert(offsetof(MoveCharaFrame, rotation) == 0xD0);
+    static_assert(offsetof(MoveCharaFrame, check1) == 0x220);
+    static_assert(offsetof(MoveCharaFrame, floorAttrs1) == 0x360);
+    static_assert(offsetof(MoveCharaFrame, check2) == 0x380);
+    static_assert(offsetof(MoveCharaFrame, floorAttrs2) == 0x4B0);
+    static_assert(offsetof(MoveCharaFrame, check3) == 0x560);
+    static_assert(offsetof(MoveCharaFrame, floorAttrs3) == 0x6A0);
+    static_assert(offsetof(MoveCharaFrame, objectTurn) == 0x6D0);
+    static_assert(offsetof(MoveCharaFrame, objectTurn2) == 0x700);
+    // </view MoveCharaFrame>
+
+    // <view TitleInitProcBFrame>
+    // The title's InitProcB stack frame: its texture list (14 entries copied from the scene's table, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, the characters' pack names (from 0x1DDB360 and 0x1DDB370) handed to CCharacter::LoadPackData, and the water's four corners (CWater::SetVertex).
+    struct TitleInitProcBFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[14]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0D8[0x8];
+        uint32_t packNames[4]; // + 0xE0: the characters' pack file names (char *, from 0x1DDB360)
+        uint8_t gap0F0[0xC0];
+        uint32_t packNames2[4]; // + 0x1B0: the next characters' pack file names (char *, from 0x1DDB370)
+        FVector waterCorners[4]; // + 0x1C0: the water's corners (CWater::SetVertex's four float *)
+    };
+    static_assert(sizeof(TitleInitProcBFrame) == 0x200);
+    static_assert(offsetof(TitleInitProcBFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcBFrame, packNames) == 0xE0);
+    static_assert(offsetof(TitleInitProcBFrame, packNames2) == 0x1B0);
+    static_assert(offsetof(TitleInitProcBFrame, waterCorners) == 0x1C0);
+    // </view TitleInitProcBFrame>
+
+    // <view TitleInitProcFFrame>
+    // The title's InitProcF stack frame: its texture list (11 entries copied from 0x1DDB7D0, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB860 and 0x1DDB880) handed to CCharacter::LoadPackData.
+    struct TitleInitProcFFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[11]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0B4[0xC];
+        uint32_t packNames[6]; // + 0xC0: the characters' pack file names (char *, from 0x1DDB860)
+        uint8_t gap0D8[0xC8];
+        uint32_t packNames2[4]; // + 0x1A0: the next characters' pack file names (char *, from 0x1DDB880)
+    };
+    static_assert(sizeof(TitleInitProcFFrame) == 0x1B0);
+    static_assert(offsetof(TitleInitProcFFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcFFrame, packNames) == 0xC0);
+    static_assert(offsetof(TitleInitProcFFrame, packNames2) == 0x1A0);
+    // </view TitleInitProcFFrame>
+
+    // <view TitleInitProcGFrame>
+    // The title's InitProcG stack frame: its texture list (11 entries copied from 0x1DDB890, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock, and the characters' pack names (from 0x1DDB920 and 0x1DDB930) handed to CCharacter::LoadPackData.
+    struct TitleInitProcGFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[11]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0B4[0x10C];
+        uint32_t packNames[3]; // + 0x1C0: the characters' pack file names (char *, from 0x1DDB920)
+        uint8_t gap1CC[0x4];
+        uint32_t packNames2[3]; // + 0x1D0: the next characters' pack file names (char *, from 0x1DDB930)
+        uint8_t gap1DC[0x4];
+    };
+    static_assert(sizeof(TitleInitProcGFrame) == 0x1E0);
+    static_assert(offsetof(TitleInitProcGFrame, textures) == 0x30);
+    static_assert(offsetof(TitleInitProcGFrame, packNames) == 0x1C0);
+    static_assert(offsetof(TitleInitProcGFrame, packNames2) == 0x1D0);
+    // </view TitleInitProcGFrame>
+
+    // <view TitleInitProcHFrame>
+    // The title's InitProcH stack frame: its texture list (11 entries copied from 0x1DDB940, pointed at their files in the read buffer's pack) for CTextureManager::LoadTextureBlock.
+    struct TitleInitProcHFrame
+    {
+        uint8_t gap000[0x30];
+        TextureFileEntry textures[11]; // + 0x30: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap0B4[0xC];
+    };
+    static_assert(sizeof(TitleInitProcHFrame) == 0xC0);
+    static_assert(offsetof(TitleInitProcHFrame, textures) == 0x30);
+    // </view TitleInitProcHFrame>
+
+    // <view SetNearLockOnTargetFrame>
+    // SetNearLockOnTarget(int, int)'s stack frame: the player's place and the way it faces, the monsters' places, the candidates in front within reach (their numbers and distances, then sorted nearest first), the reach for each character (from 0x1DC1B20), and the cursor's screen point.
+    struct SetNearLockOnTargetFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t mimicState; // + 0xB0: the monster's mimic state (its MonsterSlot's; 0 skips it)
+        uint8_t gap0B4[0xC];
+        FVector playerPos; // + 0xC0: the player's place (the cursor's place after)
+        FVector toMonster; // + 0xD0: the way to the monster (x and z, normalised)
+        FVector monsterPos[16]; // + 0xE0: the monsters' places (CCharacter getPositionPtr)
+        uint32_t candidateDist[16]; // + 0x1E0: the candidates' distances (float bits)
+        uint32_t candidates[16]; // + 0x220: the candidates' monster numbers
+        FVector front; // + 0x260: the way the player faces (0x10 turned by its turn, normalised)
+        FMatrix unit; // + 0x270: sceVu0UnitMatrix's matrix
+        FMatrix turn; // + 0x2B0: the player's turn about y (sceVu0RotMatrixY)
+        uint32_t sorted[16]; // + 0x2F0: the candidates sorted nearest first
+        uint32_t screen[2]; // + 0x330: the cursor's screen point (MGRotTransPers; x - 0x6C00 >> 4)
+        uint8_t gap338[0x8];
+        uint32_t reach[6]; // + 0x340: the reach scale for each character (float bits, from 0x1DC1B20)
+        uint8_t gap358[0x8];
+    };
+    static_assert(sizeof(SetNearLockOnTargetFrame) == 0x360);
+    static_assert(offsetof(SetNearLockOnTargetFrame, mimicState) == 0xB0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, playerPos) == 0xC0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, toMonster) == 0xD0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, monsterPos) == 0xE0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, candidateDist) == 0x1E0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, candidates) == 0x220);
+    static_assert(offsetof(SetNearLockOnTargetFrame, front) == 0x260);
+    static_assert(offsetof(SetNearLockOnTargetFrame, unit) == 0x270);
+    static_assert(offsetof(SetNearLockOnTargetFrame, turn) == 0x2B0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, sorted) == 0x2F0);
+    static_assert(offsetof(SetNearLockOnTargetFrame, screen) == 0x330);
+    static_assert(offsetof(SetNearLockOnTargetFrame, reach) == 0x340);
+    // </view SetNearLockOnTargetFrame>
 
     // </views>
 }

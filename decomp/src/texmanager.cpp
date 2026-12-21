@@ -1236,10 +1236,10 @@ namespace dc::game
                     L13414c:
                         r[18].ud[0] = 1;
                         r[2].ud[0] = 0x20;
-                        word(call, call.sp() + 0xd4) = r[2].uw[0];
-                        word(call, call.sp() + 0xd8) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlockEXFrame, dummyWidth, call.ram, call.sp() + 0xd4) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlockEXFrame, dummyHeight, call.ram, call.sp() + 0xd8) = r[2].uw[0];
                         r[2].ud[0] = 4;
-                        word(call, call.sp() + 0xdc) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlockEXFrame, dummyKind, call.ram, call.sp() + 0xdc) = r[2].uw[0];
                         r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0xb0);
                         r[6].ud[0] = sx(call.sp() + 0xd4);
@@ -1262,9 +1262,9 @@ namespace dc::game
                             r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0xb0);
                             r[7] = {};
-                            r[8].ud[0] = sx(word(call, call.sp() + 0xd4));
-                            r[9].ud[0] = sx(word(call, call.sp() + 0xd8));
-                            r[10].ud[0] = sx(word(call, call.sp() + 0xdc));
+                            r[8].ud[0] = sx(DC_MEMBER(LoadTextureBlockEXFrame, dummyWidth, call.ram, call.sp() + 0xd4));
+                            r[9].ud[0] = sx(DC_MEMBER(LoadTextureBlockEXFrame, dummyHeight, call.ram, call.sp() + 0xd8));
+                            r[10].ud[0] = sx(DC_MEMBER(LoadTextureBlockEXFrame, dummyKind, call.ram, call.sp() + 0xdc));
                             r[11] = {};
                             if (call.callGuest(8, 0x131b60, 0x1341d0)) // CTextureManager::EnterTextureEX
                                 return;
@@ -1363,10 +1363,10 @@ namespace dc::game
                     L133df4:
                         r[18].ud[0] = 1;
                         r[2].ud[0] = 0x20;
-                        word(call, call.sp() + 0xe4) = r[2].uw[0];
-                        word(call, call.sp() + 0xe8) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlockFrame, dummyWidth, call.ram, call.sp() + 0xe4) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlockFrame, dummyHeight, call.ram, call.sp() + 0xe8) = r[2].uw[0];
                         r[2].ud[0] = 4;
-                        word(call, call.sp() + 0xec) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlockFrame, dummyKind, call.ram, call.sp() + 0xec) = r[2].uw[0];
                         r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0xc0);
                         r[6].ud[0] = sx(call.sp() + 0xe4);
@@ -1389,9 +1389,9 @@ namespace dc::game
                             r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0xc0);
                             r[7] = {};
-                            r[8].ud[0] = sx(word(call, call.sp() + 0xe4));
-                            r[9].ud[0] = sx(word(call, call.sp() + 0xe8));
-                            r[10].ud[0] = sx(word(call, call.sp() + 0xec));
+                            r[8].ud[0] = sx(DC_MEMBER(LoadTextureBlockFrame, dummyWidth, call.ram, call.sp() + 0xe4));
+                            r[9].ud[0] = sx(DC_MEMBER(LoadTextureBlockFrame, dummyHeight, call.ram, call.sp() + 0xe8));
+                            r[10].ud[0] = sx(DC_MEMBER(LoadTextureBlockFrame, dummyKind, call.ram, call.sp() + 0xec));
                             r[11] = {};
                             if (call.callGuest(8, 0x1313b0, 0x133e78)) // CTextureManager::EnterTexture
                                 return;
@@ -1497,10 +1497,10 @@ namespace dc::game
                     L133fac:
                         r[18].ud[0] = 1;
                         r[2].ud[0] = 0x20;
-                        word(call, call.sp() + 0xd4) = r[2].uw[0];
-                        word(call, call.sp() + 0xd8) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlock2Frame, dummyWidth, call.ram, call.sp() + 0xd4) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlock2Frame, dummyHeight, call.ram, call.sp() + 0xd8) = r[2].uw[0];
                         r[2].ud[0] = 4;
-                        word(call, call.sp() + 0xdc) = r[2].uw[0];
+                        DC_MEMBER(LoadTextureBlock2Frame, dummyKind, call.ram, call.sp() + 0xdc) = r[2].uw[0];
                         r[4].ud[0] = sx(DC_FIELD(TextureFileEntry, name, call.ram, r[16].uw[0]));
                         r[5].ud[0] = sx(call.sp() + 0xb0);
                         r[6].ud[0] = sx(call.sp() + 0xd4);
@@ -1523,9 +1523,9 @@ namespace dc::game
                             r[5].ud[0] = sx(DC_FIELD(TextureFileEntry, slot, call.ram, r[16].uw[0]));
                             r[6].ud[0] = sx(call.sp() + 0xb0);
                             r[7] = {};
-                            r[8].ud[0] = sx(word(call, call.sp() + 0xd4));
-                            r[9].ud[0] = sx(word(call, call.sp() + 0xd8));
-                            r[10].ud[0] = sx(word(call, call.sp() + 0xdc));
+                            r[8].ud[0] = sx(DC_MEMBER(LoadTextureBlock2Frame, dummyWidth, call.ram, call.sp() + 0xd4));
+                            r[9].ud[0] = sx(DC_MEMBER(LoadTextureBlock2Frame, dummyHeight, call.ram, call.sp() + 0xd8));
+                            r[10].ud[0] = sx(DC_MEMBER(LoadTextureBlock2Frame, dummyKind, call.ram, call.sp() + 0xdc));
                             r[11] = {};
                             if (call.callGuest(8, 0x1313b0, 0x134030)) // CTextureManager::EnterTexture
                                 return;

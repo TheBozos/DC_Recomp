@@ -155,7 +155,7 @@ namespace dc::game
                 goto done;
             }
             w.infoFile = as(r[2].ud[0]);
-            r[3].ud[0] = sx(word(call, call.sp() + 0x1078));
+            r[3].ud[0] = sx(DC_MEMBER(ReadInfoFrame, fileSize, call.ram, call.sp() + 0x1078));
             w.infoFileSize = as(r[3].ud[0]);
             // The input (input_str at sp + 0x1068): the file, its size, the position.
             r[4].ud[0] = sx(call.sp() + 0x106c);
@@ -184,14 +184,14 @@ namespace dc::game
             buffer:
                 r[3].ud[0] = sx(((r[4].uw[0] << 8) + call.sp()) + 0x20);
                 r[2].ud[0] = sx((r[4].uw[0] << 2) + call.sp());
-                word(call, r[2].uw[0] + 0x1020) = r[3].uw[0];
+                DC_ELEMENT(ReadInfoFrame, args, call.ram, r[2].uw[0] + 0x1020) = r[3].uw[0];
                 r[4].ud[0] = sx(r[4].uw[0] + 1);
             }
             goto next;
             for (;;)
             {
             command:
-                r[3].ud[0] = sx(word(call, call.sp() + 0x107c));
+                r[3].ud[0] = sx(DC_MEMBER(ReadInfoFrame, command, call.ram, call.sp() + 0x107c));
                 r[1].ud[0] = sd(r[3].ud[0]) < 19 ? 1u : 0u;
                 if (!(r[1].ud[0] == 0 || sd(r[3].ud[0]) < 0))
                 {
@@ -207,7 +207,7 @@ namespace dc::game
                         goto done;
                     if (sd(r[2].ud[0]) < 0)
                     {
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x107c));
+                        r[3].ud[0] = sx(DC_MEMBER(ReadInfoFrame, command, call.ram, call.sp() + 0x107c));
                         r[3].ud[0] = sx(0x250f60 + (((r[3].uw[0] << 4) + r[3].uw[0]) << 2));
                         r[2].ud[0] = 0x2a0000;
                         r[4].ud[0] = sx(0x299058); // the bad arguments' message, with the command's name
@@ -217,7 +217,7 @@ namespace dc::game
                     }
                 handle:
                     r[4].ud[0] = sx(call.sp() + 0x1020);
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x107c) << 2);
+                    r[3].ud[0] = sx(DC_MEMBER(ReadInfoFrame, command, call.ram, call.sp() + 0x107c) << 2);
                     r[2].ud[0] = sx(word(call, 0x251470 + r[3].uw[0]));
                     if (call.callGuest(8, r[2].uw[0], 0x139f3c)) // the command's handler
                         return;

@@ -18542,5 +18542,83 @@ namespace dc::decomp
     static_assert(offsetof(EnterIMGFileFrame, mipImages) == 0xD0);
     // </view EnterIMGFileFrame>
 
+    // <view LoadTextureBlockEXFrame>
+    // CTextureManager::LoadTextureBlockEX(int, LOADTEXTURE_INFO2 *)'s stack frame (some of it): a dummy texture's size and kind, read from its file name (GetDummyInfo).
+    struct LoadTextureBlockEXFrame
+    {
+        uint8_t gap000[0xD4];
+        uint32_t dummyWidth; // + 0xD4: a dummy texture's width (32 unless its file name, '#name,width,height,kind', says: GetDummyInfo's); EnterTextureEX's
+        uint32_t dummyHeight; // + 0xD8: its height (32 unless the name says)
+        uint32_t dummyKind; // + 0xDC: its pixel kind (4 unless the name says)
+    };
+    static_assert(sizeof(LoadTextureBlockEXFrame) == 0xE0);
+    static_assert(offsetof(LoadTextureBlockEXFrame, dummyWidth) == 0xD4);
+    static_assert(offsetof(LoadTextureBlockEXFrame, dummyHeight) == 0xD8);
+    static_assert(offsetof(LoadTextureBlockEXFrame, dummyKind) == 0xDC);
+    // </view LoadTextureBlockEXFrame>
+
+    // <view LoadTextureBlockFrame>
+    // CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO *, unsigned int *)'s stack frame (some of it): a dummy texture's size and kind, read from its file name (GetDummyInfo).
+    struct LoadTextureBlockFrame
+    {
+        uint8_t gap000[0xE4];
+        uint32_t dummyWidth; // + 0xE4: a dummy texture's width (32 unless its file name, '#name,width,height,kind', says: GetDummyInfo's); EnterTextureEX's
+        uint32_t dummyHeight; // + 0xE8: its height (32 unless the name says)
+        uint32_t dummyKind; // + 0xEC: its pixel kind (4 unless the name says)
+    };
+    static_assert(sizeof(LoadTextureBlockFrame) == 0xF0);
+    static_assert(offsetof(LoadTextureBlockFrame, dummyWidth) == 0xE4);
+    static_assert(offsetof(LoadTextureBlockFrame, dummyHeight) == 0xE8);
+    static_assert(offsetof(LoadTextureBlockFrame, dummyKind) == 0xEC);
+    // </view LoadTextureBlockFrame>
+
+    // <view LoadTextureBlock2Frame>
+    // CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO2 *)'s stack frame (some of it): a dummy texture's size and kind, read from its file name (GetDummyInfo).
+    struct LoadTextureBlock2Frame
+    {
+        uint8_t gap000[0xD4];
+        uint32_t dummyWidth; // + 0xD4: a dummy texture's width (32 unless its file name, '#name,width,height,kind', says: GetDummyInfo's); EnterTextureEX's
+        uint32_t dummyHeight; // + 0xD8: its height (32 unless the name says)
+        uint32_t dummyKind; // + 0xDC: its pixel kind (4 unless the name says)
+    };
+    static_assert(sizeof(LoadTextureBlock2Frame) == 0xE0);
+    static_assert(offsetof(LoadTextureBlock2Frame, dummyWidth) == 0xD4);
+    static_assert(offsetof(LoadTextureBlock2Frame, dummyHeight) == 0xD8);
+    static_assert(offsetof(LoadTextureBlock2Frame, dummyKind) == 0xDC);
+    // </view LoadTextureBlock2Frame>
+
+    // <view CreateCollisionMDTFrame>
+    // CreateCollisionMDT(unsigned int *, CDataAlloc2<1> *)'s stack frame (some of it): where the MDT's records and polygons are.
+    struct CreateCollisionMDTFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t recordTable; // + 0xA0: the MDT's record table (the MDT plus its recordTableOffset): a polygon's record, 16 bytes, copied to its + 0x40
+        uint8_t gap0A4[0xC];
+        uint32_t polygons; // + 0xB0: the polygon block plus 0x10 (the MDT plus its polygonOffset): its + 0x4 the polygon count, its + 0x8 the first polygon (0x14 bytes each: three vertex numbers, then the record)
+        uint8_t gap0B4[0xC];
+    };
+    static_assert(sizeof(CreateCollisionMDTFrame) == 0xC0);
+    static_assert(offsetof(CreateCollisionMDTFrame, recordTable) == 0xA0);
+    static_assert(offsetof(CreateCollisionMDTFrame, polygons) == 0xB0);
+    // </view CreateCollisionMDTFrame>
+
+    // <view ReadInfoFrame>
+    // ReadInfo(CCharacter *, ...)'s stack frame (some of it): the info file's 16 argument buffers and their list, the file's size and the command found.
+    struct ReadInfoFrame
+    {
+        uint8_t gap000[0x20];
+        uint8_t argBuffers[0x1000]; // + 0x20: the arguments' text (0x100 bytes each, argument i's at 0x100 x i; GetArg fills them)
+        uint32_t args[16]; // + 0x1020: argument i's buffer (argBuffers[i]): the list GetArg and the command's handler take
+        uint8_t gap1060[0x18];
+        uint32_t fileSize; // + 0x1078: the info file's size (GetPackFile's out)
+        uint32_t command; // + 0x107C: the command SearchCommand found (0..18: its entry in the table at 0x250F60, 0x44 bytes each, and its handler in the one at 0x251470)
+    };
+    static_assert(sizeof(ReadInfoFrame) == 0x1080);
+    static_assert(offsetof(ReadInfoFrame, argBuffers) == 0x20);
+    static_assert(offsetof(ReadInfoFrame, args) == 0x1020);
+    static_assert(offsetof(ReadInfoFrame, fileSize) == 0x1078);
+    static_assert(offsetof(ReadInfoFrame, command) == 0x107C);
+    // </view ReadInfoFrame>
+
     // </views>
 }

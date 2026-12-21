@@ -5994,10 +5994,10 @@ namespace dc::game
             return;
     L127314:
         r[17].ud[0] = sx(r[16].uw[0] + DC_FIELD(MdtHeader, vertexOffset, call.ram, r[16].uw[0]));
-        word(call, call.sp() + 0xa0) = r[16].uw[0] + DC_FIELD(MdtHeader, recordTableOffset, call.ram, r[16].uw[0]);
+        DC_MEMBER(CreateCollisionMDTFrame, recordTable, call.ram, call.sp() + 0xa0) = r[16].uw[0] + DC_FIELD(MdtHeader, recordTableOffset, call.ram, r[16].uw[0]);
         r[3].ud[0] = sx(r[16].uw[0] + DC_FIELD(MdtHeader, polygonOffset, call.ram, r[16].uw[0]));
-        word(call, call.sp() + 0xb0) = r[3].uw[0] + 0x10;
-        r[18].ud[0] = sx(word(call, call.sp() + 0xb0) + 0x8);
+        DC_MEMBER(CreateCollisionMDTFrame, polygons, call.ram, call.sp() + 0xb0) = r[3].uw[0] + 0x10;
+        r[18].ud[0] = sx(DC_MEMBER(CreateCollisionMDTFrame, polygons, call.ram, call.sp() + 0xb0) + 0x8);
         r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x14));
         r[2].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 4);
         r[5].ud[0] = sx(r[2].uw[0] >> 4);
@@ -6040,7 +6040,7 @@ namespace dc::game
             goto L12740c;
         L1273f8:
             r[3].ud[0] = sx(r[3].uw[0] << 4);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xa0) + r[3].uw[0]);
+            r[2].ud[0] = sx(DC_MEMBER(CreateCollisionMDTFrame, recordTable, call.ram, call.sp() + 0xa0) + r[3].uw[0]);
             lq(call.ram, r[2].uw[0], &r[2]);
             sq(call.ram, (r[21].uw[0] + 0x40), &r[2]);
         L12740c:
@@ -6062,7 +6062,7 @@ namespace dc::game
         L127444:
             r[19].ud[0] = sx(r[19].uw[0] + 0x1);
         L127448:
-            r[3].ud[0] = sx(word(call, word(call, call.sp() + 0xb0) + 0x4));
+            r[3].ud[0] = sx(word(call, DC_MEMBER(CreateCollisionMDTFrame, polygons, call.ram, call.sp() + 0xb0) + 0x4));
             r[2].ud[0] = r[19].ud[0] < r[3].ud[0] ? 1 : 0;
             if (r[2].ud[0] == 0)
                 break;

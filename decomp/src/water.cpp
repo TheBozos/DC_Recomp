@@ -79,14 +79,14 @@ namespace dc::game
         L160f94:
             r[6].ud[0] = sx(call.sp() + 0x88);
             dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7418));
-            r[4].ud[0] = byte(call, call.sp() + 0x88);
+            r[4].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x88);
             r[3].ud[0] = 0 & 0x1;
             r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-            byte(call, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = byte(call, call.sp() + 0x89);
+            DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x88) = static_cast<uint8_t>(r[2].uw[0]);
+            r[4].ud[0] = DC_MEMBER(GsTestFields, alphaFail, call.ram, call.sp() + 0x89);
             r[3].ud[0] = sx(r[3].uw[0] << 6);
             r[2].ud[0] = (r[4].ud[0] & sx(0xffffffbf)) | r[3].ud[0];
-            byte(call, call.sp() + 0x89) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(GsTestFields, alphaFail, call.ram, call.sp() + 0x89) = static_cast<uint8_t>(r[2].uw[0]);
             r[4] = r[16];
             r[5].ud[0] = 0x47;
             r[6].ud[0] = dword(call, r[6].uw[0]);

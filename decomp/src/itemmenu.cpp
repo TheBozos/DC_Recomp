@@ -1608,15 +1608,15 @@ namespace dc::game
     L20301c:
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).mode));
-        word(call, call.sp() + 0xb0) = r[2].uw[0];
+        DC_MEMBER(ItemMenuMainKeyFrame, oldMode, call.ram, call.sp() + 0xb0) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
-        word(call, call.sp() + 0xc0) = itemMenuMode(call.ram).boardCursor;
+        DC_MEMBER(ItemMenuMainKeyFrame, oldBoardCursor, call.ram, call.sp() + 0xc0) = itemMenuMode(call.ram).boardCursor;
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
-        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        DC_MEMBER(ItemMenuMainKeyFrame, oldChara, call.ram, call.sp() + 0xd0) = r[2].uw[0];
         r[1].ud[0] = 0x1da0000;
         r[2].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
-        word(call, call.sp() + 0xe0) = r[2].uw[0];
+        DC_MEMBER(ItemMenuMainKeyFrame, oldItemCategory, call.ram, call.sp() + 0xe0) = r[2].uw[0];
         r[3] = {};
         goto L20306c;
         for (;;)
@@ -1645,13 +1645,13 @@ namespace dc::game
         for (;;)
         {
         L20309c:
-            word(call, call.sp() + 0x210) = 0;
+            DC_MEMBER(ItemMenuMainKeyFrame, modeMaxNum, call.ram, call.sp() + 0x210) = 0;
             r[4] = r[18];
             r[5].ud[0] = sx(call.sp() + 0x210);
             if (call.callGuest(8, 0x232290, 0x2030b0)) // GetNowModeMaxNum
                 return;
         L2030b0:
-            r[2].ud[0] = sx(word(call, call.sp() + 0x210));
+            r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, modeMaxNum, call.ram, call.sp() + 0x210));
             if (r[2].ud[0] != 0)
             {
                 r[17].ud[0] = 1;
@@ -1933,7 +1933,7 @@ namespace dc::game
                                                     if (r[1].ud[0] != 0)
                                                     {
                                                         r[3].ud[0] = dword(call, call.gpRelative(-0x7768));
-                                                        dword(call, call.sp() + 0x1f8) = r[3].ud[0];
+                                                        DC_MEMBER(ItemMenuMainKeyFrame, gpConstant, call.ram, call.sp() + 0x1f8) = r[3].ud[0];
                                                         r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                                                         r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x1f4));
                                                         if (call.callGuest(8, 0x22cef0, 0x203474)) // ComMenuSePlay
@@ -3637,7 +3637,7 @@ namespace dc::game
                                                         if (r[2].ud[0] != 0)
                                                         {
                                                             r[1].ud[0] = 0x1da0000;
-                                                            word(call, call.sp() + 0xf0) = itemMenuMode(call.ram).boardCursor;
+                                                            DC_MEMBER(ItemMenuMainKeyFrame, boardCursor, call.ram, call.sp() + 0xf0) = itemMenuMode(call.ram).boardCursor;
                                                             r[4].ud[0] = sx(world().menuItems);
                                                             r[16].ud[0] = sx(r[4].uw[0] + 0xe);
                                                             r[1].ud[0] = 0x1da0000;
@@ -3649,7 +3649,7 @@ namespace dc::game
                                                                 {
                                                                     goto L205384;
                                                                 }
-                                                                r[23].ud[0] = sx(word(call, call.sp() + 0xf0) << 1);
+                                                                r[23].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, boardCursor, call.ram, call.sp() + 0xf0) << 1);
                                                                 r[2].ud[0] = sx(r[4].uw[0] + r[23].uw[0]);
                                                                 r[17].ud[0] = sx(r[2].uw[0] + 0x2);
                                                                 r[18].ud[0] = sx(r[2].uw[0] + 0x8);
@@ -3804,7 +3804,7 @@ namespace dc::game
                                                                             r[2].ud[0] = 0x1da0000;
                                                                             r[4].ud[0] = 0x1d9ed80;
                                                                             r[5] = r[30];
-                                                                            r[6].ud[0] = sx(word(call, call.sp() + 0xf0));
+                                                                            r[6].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, boardCursor, call.ram, call.sp() + 0xf0));
                                                                             r[7] = r[20];
                                                                             if (call.callGuest(8, 0x238360, 0x204f3c)) // CMenuIconAutoGet::IconMoveTarSet
                                                                                 return;
@@ -3936,7 +3936,7 @@ namespace dc::game
                                                                 if (call.callGuest(8, 0x1d0e80, 0x2050e4)) // GetItemData
                                                                     return;
                                                             L2050e4:
-                                                                word(call, call.sp() + 0x10c) = r[2].uw[0];
+                                                                DC_MEMBER(ItemMenuMainKeyFrame, itemData, call.ram, call.sp() + 0x10c) = r[2].uw[0];
                                                                 r[3].ud[0] = sx(DC_FIELD(UseItemData, word10, call.ram, r[2].uw[0]));
                                                                 r[2].ud[0] = 2;
                                                                 if (r[3].ud[0] == r[2].ud[0])
@@ -3951,7 +3951,7 @@ namespace dc::game
                                                                 r[1].ud[0] = 0x1da0000;
                                                                 r[2].ud[0] = sx((itemMenuMode(call.ram).boardCursor << 1) + r[3].uw[0]);
                                                                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0] + 0xdc)));
-                                                                word(call, call.sp() + 0x110) = r[2].uw[0];
+                                                                DC_MEMBER(ItemMenuMainKeyFrame, boardSlotValue, call.ram, call.sp() + 0x110) = r[2].uw[0];
                                                                 r[22] = {};
                                                                 r[20].ud[0] = sx(0xffffffff);
                                                                 r[19] = {};
@@ -3967,7 +3967,7 @@ namespace dc::game
                                                                 if (call.callGuest(8, 0x238130, 0x205164)) // CMenuIconAutoGet::GetMoveIconGole
                                                                     return;
                                                             L205164:
-                                                                r[3].ud[0] = sx(word(call, call.sp() + 0x10c));
+                                                                r[3].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, itemData, call.ram, call.sp() + 0x10c));
                                                                 r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x10));
                                                                 if (r[6].ud[0] == 0)
                                                                 {
@@ -4076,7 +4076,7 @@ namespace dc::game
                                                                         r[5] = r[30];
                                                                         r[6] = r[21];
                                                                         r[7] = r[18];
-                                                                        r[8].ud[0] = sx(word(call, call.sp() + 0x110));
+                                                                        r[8].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, boardSlotValue, call.ram, call.sp() + 0x110));
                                                                         if (call.callGuest(8, 0x238360, 0x205310)) // CMenuIconAutoGet::IconMoveTarSet
                                                                             return;
                                                                     L205310:
@@ -4129,22 +4129,22 @@ namespace dc::game
     L205384:
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).mode));
-        r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
+        r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, oldMode, call.ram, call.sp() + 0xb0));
         if (r[2].ud[0] != r[3].ud[0])
             goto L2053d4;
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
-        r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+        r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, oldBoardCursor, call.ram, call.sp() + 0xc0));
         if (r[2].ud[0] != r[3].ud[0])
             goto L2053d4;
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
-        r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+        r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, oldChara, call.ram, call.sp() + 0xd0));
         if (r[2].ud[0] != r[3].ud[0])
             goto L2053d4;
         r[1].ud[0] = 0x1da0000;
         r[3].ud[0] = sx(itemMenuMode(call.ram).itemCategory);
-        r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
+        r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, oldItemCategory, call.ram, call.sp() + 0xe0));
         if (r[2].ud[0] != r[3].ud[0])
         {
         L2053d4:
@@ -4168,7 +4168,7 @@ namespace dc::game
             {
                 r[1].ud[0] = 0x1da0000;
                 r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(itemMenuMode(call.ram).chara));
-                r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
+                r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, oldChara, call.ram, call.sp() + 0xd0));
                 if (r[2].ud[0] == r[3].ud[0])
                 {
                     r[4].ud[0] = 2;
@@ -4182,8 +4182,8 @@ namespace dc::game
         r[16].ud[0] = 0x1d9ec10;
         r[17].ud[0] = sx(itemMenuMode(call.ram).boardCursor);
         r[18].ud[0] = sx(0xffffffff);
-        word(call, call.sp() + 0x218) = r[18].uw[0];
-        word(call, call.sp() + 0x21c) = r[18].uw[0];
+        DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218) = r[18].uw[0];
+        DC_MEMBER(ItemMenuMainKeyFrame, msgArg1, call.ram, call.sp() + 0x21c) = r[18].uw[0];
         r[2].ud[0] = sx(world().menuHaveData);
         r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, r[2].uw[0])));
         if (call.callGuest(8, 0x1d0dd0, 0x205458)) // GetCommonItemInfo
@@ -4204,14 +4204,14 @@ namespace dc::game
                 if (call.callGuest(8, 0x22a840, 0x205490)) // GetWeaponMsgNo2
                     return;
             L205490:
-                word(call, call.sp() + 0x21c) = r[2].uw[0];
+                DC_MEMBER(ItemMenuMainKeyFrame, msgArg1, call.ram, call.sp() + 0x21c) = r[2].uw[0];
             }
             r[2].ud[0] = 0x1da0000;
             r[4].ud[0] = 0x1d9ed4c;
             if (call.callGuest(8, 0x2260b0, 0x2054a4)) // GetAttachVolumeForMsg
                 return;
         L2054a4:
-            word(call, call.sp() + 0x218) = r[2].uw[0];
+            DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218) = r[2].uw[0];
         }
         r[2].ud[0] = 0x290000;
         r[2].ud[0] = 0x2934e0;
@@ -4306,7 +4306,7 @@ namespace dc::game
                         L2055f8:
                             r[19].ud[0] = sx(r[2].uw[0] + 0x1f4);
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CharaWeapons, weapons[10].level, call.ram, r[16].uw[0] + 0x2)));
-                            word(call, call.sp() + 0x218) = r[2].uw[0];
+                            DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218) = r[2].uw[0];
                             goto L2057ec;
                         }
                         r[3].ud[0] = sx(r[3].uw[0] + 0x1);
@@ -4333,13 +4333,13 @@ namespace dc::game
                         if (call.callGuest(8, 0x22a840, 0x205668)) // GetWeaponMsgNo2
                             return;
                     L205668:
-                        word(call, call.sp() + 0x21c) = r[2].uw[0];
+                        DC_MEMBER(ItemMenuMainKeyFrame, msgArg1, call.ram, call.sp() + 0x21c) = r[2].uw[0];
                     }
                     r[4] = r[16];
                     if (call.callGuest(8, 0x2260b0, 0x205678)) // GetAttachVolumeForMsg
                         return;
                 L205678:
-                    word(call, call.sp() + 0x218) = r[2].uw[0];
+                    DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218) = r[2].uw[0];
                     goto L2057ec;
                 L205684:
                     r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
@@ -4393,7 +4393,7 @@ namespace dc::game
                     L205760:
                         r[19].ud[0] = sx(r[2].uw[0] + 0x1f4);
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, level, call.ram, r[16].uw[0] + 0x2)));
-                        word(call, call.sp() + 0x218) = r[2].uw[0];
+                        DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218) = r[2].uw[0];
                         goto L2057ec;
                     L205774:
                         r[1].ud[0] = 0x1da0000;
@@ -4407,7 +4407,7 @@ namespace dc::game
                             if (call.callGuest(8, 0x2260b0, 0x2057a8)) // GetAttachVolumeForMsg
                                 return;
                         L2057a8:
-                            word(call, call.sp() + 0x218) = r[2].uw[0];
+                            DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218) = r[2].uw[0];
                             r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
                             r[2].ud[0] = 0x5a;
                             if (r[3].ud[0] == r[2].ud[0])
@@ -4416,7 +4416,7 @@ namespace dc::game
                                 if (call.callGuest(8, 0x22a840, 0x2057c8)) // GetWeaponMsgNo2
                                     return;
                             L2057c8:
-                                word(call, call.sp() + 0x21c) = r[2].uw[0];
+                                DC_MEMBER(ItemMenuMainKeyFrame, msgArg1, call.ram, call.sp() + 0x21c) = r[2].uw[0];
                                 goto L2057ec;
                             L2057d4:
                                 r[2].ud[0] = sx(world().menuHaveData);
@@ -4453,14 +4453,14 @@ namespace dc::game
             r[4].ud[0] = sx(commonMenuMes2(call.ram).textVars[0]);
             r[1].ud[0] = 0x1da0000;
             r[5].ud[0] = sx(commonMenuMes2(call.ram).number);
-            r[6].ud[0] = sx(word(call, call.sp() + 0x21c));
+            r[6].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, msgArg1, call.ram, call.sp() + 0x21c));
             if (sd(r[6].ud[0]) > 0)
             {
                 r[2].ud[0] = sx(r[6].uw[0] + 0x64);
                 if (r[4].ud[0] != r[2].ud[0])
                     goto L205874;
             }
-            r[2].ud[0] = sx(word(call, call.sp() + 0x218));
+            r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218));
             if (sd(r[2].ud[0]) >= 0)
             {
                 if (r[5].ud[0] != r[2].ud[0])
@@ -4481,7 +4481,7 @@ namespace dc::game
                 commonMenuMes2(call.ram).numberSigned = 1;
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes2(call.ram).numberZero = 0;
-                r[2].ud[0] = sx(word(call, call.sp() + 0x218));
+                r[2].ud[0] = sx(DC_MEMBER(ItemMenuMainKeyFrame, msgArg2, call.ram, call.sp() + 0x218));
                 r[1].ud[0] = 0x1da0000;
                 commonMenuMes2(call.ram).number = r[2].uw[0];
                 if (sd(r[6].ud[0]) > 0)
@@ -7028,7 +7028,7 @@ namespace dc::game
         default: break;
         }
         call.open(0xf0, saves);
-        word(call, call.sp() + 0xec) = 0;
+        DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xec) = 0;
         r[2].ud[0] = sx(w.menuUserStatus);
         r[19].ud[0] = sx(r[2].uw[0] + 0x4360);
         if (r[19].ud[0] == 0)
@@ -7084,7 +7084,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x13eab0, 0x22a2f0)) // LoadFileBG
                         return;
                 L22a2f0:
-                    r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xec)) >> 6) + 0x1) << 6);
+                    r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xec)) >> 6) + 0x1) << 6);
                     r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
                     r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                     r[4].ud[0] = sx(call.sp() + 0xa0);
@@ -7093,7 +7093,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x13eab0, 0x22a320)) // LoadFileBG
                         return;
                 L22a320:
-                    r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xec)) >> 6) + 0x1) << 6);
+                    r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xec)) >> 6) + 0x1) << 6);
                     r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
                     r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                 }
@@ -7305,10 +7305,10 @@ namespace dc::game
         }
         else
         {
-            word(call, call.sp() + 0x54) = r[5].uw[0];
-            word(call, call.sp() + 0x58) = 0x20;
+            DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0x54) = r[5].uw[0];
+            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x58) = 0x20;
             r[2].ud[0] = 0xc0;
-            word(call, call.sp() + 0x5c) = r[2].uw[0];
+            DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x5c) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x54);
             r[5].ud[0] = sx(call.sp() + 0x5c);
             r[6].ud[0] = sx(call.sp() + 0x58);
@@ -7317,14 +7317,14 @@ namespace dc::game
             if (call.callGuest(8, 0x22de80, 0x22d538)) // MenuTextureClip
                 return;
         L22d538:
-            r[4].ud[0] = sx(word(call, call.sp() + 0x58));
-            r[3].ud[0] = sx(word(call, call.sp() + 0x5c));
+            r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x58));
+            r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x5c));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x40) = 0x13c;
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x44) = r[3].uw[0];
             r[2].ud[0] = 0x20;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x48) = r[2].uw[0];
             DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4c) = r[4].uw[0];
-            r[3].ud[0] = sx(word(call, call.sp() + 0x54));
+            r[3].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0x54));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = r[17].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x34) = r[3].uw[0];
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x38) = r[2].uw[0];
@@ -7931,7 +7931,7 @@ namespace dc::game
         }
         else
         {
-            word(call, call.sp() + 0xc0) = r[20].uw[0];
+            DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xc0) = r[20].uw[0];
             if (call.callGuest(8, 0x1d0dd0, 0x22d618)) // GetCommonItemInfo
                 return;
         L22d618:
@@ -7950,7 +7950,7 @@ namespace dc::game
                     if (r[16].ud[0] != 0)
                     {
                         r[2].ud[0] = 0x20;
-                        word(call, call.sp() + 0xcc) = r[2].uw[0];
+                        DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xcc) = r[2].uw[0];
                         r[4].ud[0] = sx(call.sp() + 0xc0);
                         r[5].ud[0] = sx(call.sp() + 0xc8);
                         r[6].ud[0] = sx(call.sp() + 0xcc);
@@ -7959,14 +7959,14 @@ namespace dc::game
                         if (call.callGuest(8, 0x22de80, 0x22d674)) // MenuTextureClip
                             return;
                     L22d674:
-                        r[4].ud[0] = sx(word(call, call.sp() + 0xcc));
-                        r[3].ud[0] = sx(word(call, call.sp() + 0xc8));
+                        r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xcc));
+                        r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0xc8));
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = word(call, call.sp() + 0xc4);
                         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[3].uw[0];
                         r[3].ud[0] = 0x20;
                         DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[3].uw[0];
                         DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[4].uw[0];
-                        r[5].ud[0] = sx(word(call, call.sp() + 0xc0) + 0x1);
+                        r[5].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xc0) + 0x1);
                         r[2].ud[0] = sx(r[21].uw[0] + 0x2);
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = r[2].uw[0];
                         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[5].uw[0];
@@ -7987,8 +7987,8 @@ namespace dc::game
                         if (call.callGuest(8, 0x15c630, 0x22d6f0)) // set2DSprite
                             return;
                     L22d6f0:
-                        r[3].ud[0] = sx(word(call, call.sp() + 0xcc));
-                        r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+                        r[3].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xcc));
+                        r[2].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xc0));
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[21].uw[0];
                         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[2].uw[0];
                         r[2].ud[0] = 0x20;

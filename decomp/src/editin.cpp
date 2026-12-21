@@ -3991,7 +3991,7 @@ namespace dc::game
             L19ec10:
                 goto L19ec28;
             L19ec18:
-                word(call, r[23].uw[0]) = 0;
+                DC_MEMBER(FVector, y, call.ram, r[23].uw[0]) = 0;
                 goto L19ec28;
             L19ec24:
                 DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94) = 0;
@@ -4151,7 +4151,7 @@ namespace dc::game
     L19bae0:
         if (r[2].ud[0] != 0)
         {
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4) + 0x1);
+            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x13c)) >> 4) + 0x1);
             r[2].ud[0] = 0x1d20000;
             r[4].ud[0] = 0x1d1b3a0;
             if (call.callGuest(8, 0x1278a0, 0x19bb04)) // CDataAlloc2_1_::Alloc
@@ -4171,7 +4171,7 @@ namespace dc::game
         L19bb34:
             if (r[2].ud[0] != 0)
             {
-                r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4) + 0x1);
+                r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x13c)) >> 4) + 0x1);
                 r[2].ud[0] = 0x1d20000;
                 r[4].ud[0] = 0x1d1b3a0;
                 if (call.callGuest(8, 0x1278a0, 0x19bb58)) // CDataAlloc2_1_::Alloc
@@ -4223,7 +4223,7 @@ namespace dc::game
     L19bbf0:
         if (r[2].ud[0] != 0)
         {
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4) + 0x1);
+            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x13c)) >> 4) + 0x1);
             r[2].ud[0] = 0x1d20000;
             r[4].ud[0] = 0x1d1b3a0;
             if (call.callGuest(8, 0x1278a0, 0x19bc14)) // CDataAlloc2_1_::Alloc

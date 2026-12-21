@@ -2721,7 +2721,7 @@ namespace dc::game
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x30)));
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = word(call, call.sp() + 0x98) + r[3].uw[0];
                         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + 0x32)));
-                        word(call, r[17].uw[0]) = word(call, call.sp() + 0x9c) + r[3].uw[0];
+                        DC_MEMBER(IntRect, y, call.ram, r[17].uw[0]) = word(call, call.sp() + 0x9c) + r[3].uw[0];
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0;
                         r[1].ud[0] = 0x1da0000;
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().menuMove.mapHalf));

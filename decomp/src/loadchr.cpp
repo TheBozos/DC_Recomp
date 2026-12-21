@@ -103,7 +103,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x13eab0, 0x18c41c))
                     return;
             read:
-                r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xdc)) >> 6) + 1) << 6);
+                r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xdc)) >> 6) + 1) << 6);
                 r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
                 r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
             }

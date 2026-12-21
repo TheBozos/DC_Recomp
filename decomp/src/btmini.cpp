@@ -506,7 +506,7 @@ namespace dc::game
             return call.callGuest(8, 0x13eab0, ret); // LoadFileBG
         };
         const auto alloc = [&](uint32_t ret) {
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x9c)) >> 6) + 1) << 6);
+            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x9c)) >> 6) + 1) << 6);
             r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
             r[2].ud[0] = 0x1f00000;
             r[4].ud[0] = sx(kAllocator);
@@ -3186,8 +3186,8 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1d10b8)) // wait_now_loading_vsync
             return;
     L1d10b8:
-        word(call, call.sp() + 0x19c) = ((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2;
-        r[3].ud[0] = sx(word(call, call.sp() + 0x19c) << 2);
+        DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c) = ((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2;
+        r[3].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c) << 2);
         r[16].ud[0] = sx(world().readBuffer + r[3].uw[0]);
         r[2].ud[0] = 0x280000;
         r[2].ud[0] = 0x27e790;
@@ -3230,7 +3230,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f360, 0x1d1180)) // LoadFile
             return;
     L1d1180:
-        r[2].ud[0] = sx((((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2) << 2);
+        r[2].ud[0] = sx((((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2) << 2);
         r[17].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x110);
         r[2].ud[0] = 0x2a0000;
@@ -3245,7 +3245,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f360, 0x1d11c8)) // LoadFile
             return;
     L1d11c8:
-        r[2].ud[0] = sx((((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2) << 2);
+        r[2].ud[0] = sx((((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c)) >> 6) + 0x1) << 6) >> 2) << 2);
         r[19].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x110);
         r[2].ud[0] = 0x2a0000;
@@ -3308,7 +3308,7 @@ namespace dc::game
     L1d12a8:
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29c580;
-        r[5].ud[0] = sx(word(call, call.sp() + 0x19c));
+        r[5].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x19c));
         if (call.callGuest(8, 0x104698, 0x1d12bc)) // printf
             return;
     L1d12bc:
@@ -3458,9 +3458,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x153f70, 0x1d3f58)) // wait_now_loading_vsync
                     return;
             L1d3f58:
-                r[2].ud[0] = sx(((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x118)) >> 6) + 0x1) << 6) >> 2);
-                word(call, call.sp() + 0x118) = r[2].uw[0];
-                r[2].ud[0] = sx(word(call, call.sp() + 0x118) << 2);
+                r[2].ud[0] = sx(((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118)) >> 6) + 0x1) << 6) >> 2);
+                DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118) << 2);
                 r[5].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                 r[4].ud[0] = sx(call.sp() + 0xd0);
                 r[6].ud[0] = sx(call.sp() + 0x11c);
@@ -3485,8 +3485,8 @@ namespace dc::game
                     r[2].ud[0] = sx(0xffffffff);
                     DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]) = r[2].uw[0];
                 }
-                r[18].ud[0] = sx(word(call, call.sp() + 0x11c));
-                r[23].ud[0] = sx(r[16].uw[0] + (word(call, call.sp() + 0x118) << 2));
+                r[18].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x11c));
+                r[23].ud[0] = sx(r[16].uw[0] + (DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x118) << 2));
                 r[5].ud[0] = sx(DC_ELEMENT(ActiveItem, slotModels, call.ram, r[21].uw[0]));
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[5].ud[0] != r[2].ud[0])

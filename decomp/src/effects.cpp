@@ -1133,50 +1133,50 @@ namespace dc::game
                     r[4].ud[0] = sx(call.sp() + 0xf8);
                     DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
                     dword(call, call.sp() + 0x100) = dword(call, call.gpRelative(-0x7408));
-                    r[5].ud[0] = byte(call, call.sp() + 0xfc);
+                    r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0xfc);
                     r[3].ud[0] = 0 + 0x1;
                     r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-                    byte(call, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
+                    DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
                     if (call.callGuest(8, 0x12eec0, 0x164504)) // MGSetGsZBUF
                         return;
                 L164504:
                     r[2].ud[0] = sx(DC_FIELD(CEffect, blendFlags, call.ram, r[17].uw[0])) & 0x1;
                     if (r[2].ud[0] != 0)
                     {
-                        r[3].ud[0] = byte(call, call.sp() + 0x100);
+                        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[5].ud[0] = 0 & 0x3;
                         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[5].ud[0];
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[3].ud[0] = 0 + 0x8;
                         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcf)) | sx(r[5].uw[0] << 4);
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[3].ud[0] = 0 + 0x40;
                         r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
                     }
                     r[2].ud[0] = sx(DC_FIELD(CEffect, blendFlags, call.ram, r[17].uw[0])) & 0x2;
                     if (r[2].ud[0] != 0)
                     {
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[3].ud[0] = 0 + 0x2;
                         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffc)) | r[3].ud[0];
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[5].ud[0] = 0 & 0x3;
                         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3)) | sx(r[5].uw[0] << 2);
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcf)) | sx(r[5].uw[0] << 4);
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
-                        r[4].ud[0] = byte(call, call.sp() + 0x100);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100);
                         r[3].ud[0] = 0 + 0x40;
                         r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-                        byte(call, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
+                        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x100) = static_cast<uint8_t>(r[2].uw[0]);
                     }
                     r[4].ud[0] = sx(call.sp() + 0x100);
                     if (call.callGuest(8, 0x12ef90, 0x1645f4)) // MGSetGsALPHA
@@ -1364,7 +1364,7 @@ namespace dc::game
         call.open(0x1c0, saves);
         r[16] = r[4];
         DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xdc) = r[5].uw[0];
-        word(call, call.sp() + 0xc0) = r[6].uw[0];
+        DC_MEMBER(DepthOfFieldFrame, focusPoint, call.ram, call.sp() + 0xc0) = r[6].uw[0];
         r[21] = r[7];
         r[4].ud[0] = sx(call.sp() + 0x1a0);
         if (call.callGuest(8, 0x12f130, 0x165308)) // MGGetFBuffTex
@@ -1434,13 +1434,13 @@ namespace dc::game
             if (call.checkpoint(32, 0x1653dc))
                 return;
         }
-        word(call, call.sp() + 0xe8) = word(call, r[16].uw[0]);
-        word(call, call.sp() + 0xf8) = bozo::fadd(call.ctx, 0x41f00000u, word(call, r[16].uw[0]));
-        word(call, call.sp() + 0x108) = word(call, r[16].uw[0] + 0x4);
+        DC_MEMBER(DepthOfFieldFrame, points[0].z, call.ram, call.sp() + 0xe8) = word(call, r[16].uw[0]);
+        DC_MEMBER(DepthOfFieldFrame, points[1].z, call.ram, call.sp() + 0xf8) = bozo::fadd(call.ctx, 0x41f00000u, word(call, r[16].uw[0]));
+        DC_MEMBER(DepthOfFieldFrame, points[2].z, call.ram, call.sp() + 0x108) = word(call, r[16].uw[0] + 0x4);
         f[1] = word(call, r[16].uw[0] + 0x4);
         r[2].ud[0] = 0x41a00000;
         f[0] = bozo::fadd(call.ctx, r[2].uw[0], f[1]);
-        word(call, call.sp() + 0x118) = f[0];
+        DC_MEMBER(DepthOfFieldFrame, points[3].z, call.ram, call.sp() + 0x118) = f[0];
         r[16] = {};
         goto L16548c;
         for (;;)
@@ -1511,29 +1511,29 @@ namespace dc::game
     L165510:
         r[2].ud[0] = sx(call.sp() + 0x1b0);
         dword(call, r[2].uw[0]) = dword(call, call.gpRelative(-0x7418));
-        r[3].ud[0] = byte(call, call.sp() + 0x1b0);
+        r[3].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x1b0);
         r[4].ud[0] = 0 & 0x1;
         r[6].ud[0] = sx(0xfffffffe);
         r[3].ud[0] = (r[3].ud[0] & r[6].ud[0]) | r[4].ud[0];
-        byte(call, call.sp() + 0x1b0) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x1b0) = static_cast<uint8_t>(r[3].uw[0]);
         r[5].ud[0] = half(call, call.sp() + 0x1b0);
         r[3].ud[0] = 0 & 0xff;
         r[4].ud[0] = sx(r[3].uw[0] << 4);
         r[3].ud[0] = (r[5].ud[0] & sx(0xfffff00f)) | r[4].ud[0];
         half(call, call.sp() + 0x1b0) = static_cast<uint16_t>(r[3].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x1b0);
+        r[5].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x1b0);
         r[4].ud[0] = 0 + 0x2;
         r[3].ud[0] = (r[5].ud[0] & sx(0xfffffff1)) | r[4].ud[0];
-        byte(call, call.sp() + 0x1b0) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x1b0) = static_cast<uint8_t>(r[3].uw[0]);
         r[7].ud[0] = sx(call.sp() + 0x1b2);
-        r[3].ud[0] = byte(call, r[7].uw[0]);
+        r[3].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, r[7].uw[0]);
         r[4].ud[0] = 0 + 0x1;
         r[3].ud[0] = (r[3].ud[0] & r[6].ud[0]) | r[4].ud[0];
-        byte(call, r[7].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-        r[5].ud[0] = byte(call, r[7].uw[0]);
+        DC_MEMBER(GsTestFields, depthTest, call.ram, r[7].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, r[7].uw[0]);
         r[4].ud[0] = 0 + 0x4;
         r[3].ud[0] = (r[5].ud[0] & sx(0xfffffff9)) | r[4].ud[0];
-        byte(call, r[7].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_MEMBER(GsTestFields, depthTest, call.ram, r[7].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[5].ud[0] = 0x47;
         r[6].ud[0] = dword(call, r[2].uw[0]);
@@ -1542,10 +1542,10 @@ namespace dc::game
     L1655ac:
         r[6].ud[0] = sx(call.sp() + 0x1b8);
         dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[4].ud[0] = byte(call, call.sp() + 0x1bc);
+        r[4].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x1bc);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x1bc) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x1bc) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[5].ud[0] = 0x4e;
         r[6].ud[0] = dword(call, r[6].uw[0]);
@@ -1610,7 +1610,7 @@ namespace dc::game
                     r[19].ud[0] = sx(r[18].uw[0] << 9);
                     r[30].ud[0] = sx(r[19].uw[0] + 0x7900);
                     r[20].ud[0] = sx(r[17].uw[0] << 7);
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+                    r[2].ud[0] = sx(DC_MEMBER(DepthOfFieldFrame, focusPoint, call.ram, call.sp() + 0xc0));
                     r[2] = r[2];
                     r[3].ud[0] = r[2].ud[0] << 24;
                     r[2].ud[0] = 0x800000;
@@ -1787,7 +1787,7 @@ namespace dc::game
             if (sd(r[21].ud[0]) > 0)
             {
                 r[2].ud[0] = 0x80;
-                word(call, call.sp() + 0xc0) = r[2].uw[0];
+                DC_MEMBER(DepthOfFieldFrame, focusPoint, call.ram, call.sp() + 0xc0) = r[2].uw[0];
             }
             r[17] = {};
             goto L165bf4;
@@ -1800,7 +1800,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x121028, 0x165988)) // sceVif1PkAddGsAD
                     return;
             L165988:
-                r[2].ud[0] = sx(word(call, call.sp() + 0xc0));
+                r[2].ud[0] = sx(DC_MEMBER(DepthOfFieldFrame, focusPoint, call.ram, call.sp() + 0xc0));
                 r[2] = r[2];
                 r[3].ud[0] = r[2].ud[0] << 24;
                 r[2].ud[0] = 0x800000;

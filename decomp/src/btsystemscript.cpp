@@ -74,7 +74,7 @@ namespace dc::game
         if (call.callGuest(8, 0x153f70, 0x1bb2c0)) // wait_now_loading_vsync
             return;
     loaded:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x3c)) >> 4) + 1);
+        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x3c)) >> 4) + 1);
         r[2].ud[0] = 0x1f00000;
         r[4].ud[0] = sx(kAllocator);
         if (call.callGuest(8, 0x1278a0, 0x1bb2dc)) // CDataAlloc2<1>::Alloc

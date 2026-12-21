@@ -3396,9 +3396,9 @@ namespace dc::game
             if (call.callGuest(8, 0x127ee0, 0x1397a8)) // CFrame::SetPosition
                 return;
         L1397a8:
-            f[1] = word(call, r[17].uw[0]);
+            f[1] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
             f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7f68));
-            word(call, r[17].uw[0]) = f[0];
+            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = f[0];
             r[4].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[16].uw[0]));
             r[5].ud[0] = sx(call.sp() + 0x30);
             r[6].ud[0] = sx(call.sp() + 0x40);

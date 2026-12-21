@@ -415,7 +415,7 @@ namespace dc::game
         };
         // The size read (sp + 0xEC) rounded up to a quadword past s1.
         const auto past = [&] {
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xec)) >> 4) + 1) << 4);
+            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xec)) >> 4) + 1) << 4);
             r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
         };
         switch (call.from)

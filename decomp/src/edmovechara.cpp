@@ -5124,8 +5124,8 @@ namespace dc::game
                         return;
                 L198e60:
                     r[30].ud[0] = sx(call.sp() + 0xb8);
-                    f[12] = word(call, call.sp() + 0xb0);
-                    f[13] = word(call, r[30].uw[0]);
+                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
+                    f[13] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
                     if (call.callGuest(8, 0x11dd40, 0x198e74)) // atan2f
                         return;
                 L198e74:
@@ -5135,8 +5135,8 @@ namespace dc::game
                     if (call.callGuest(8, 0x156c10, 0x198e88)) // CObject::GetDir
                         return;
                 L198e88:
-                    f[12] = word(call, call.sp() + 0xb0);
-                    f[13] = word(call, r[30].uw[0]);
+                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
+                    f[13] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
                     if (call.callGuest(8, 0x11dd40, 0x198e98)) // atan2f
                         return;
                 L198e98:

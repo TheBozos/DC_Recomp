@@ -3112,7 +3112,7 @@ namespace dc::game
                 return;
         L1944d4:
             r[4] = r[16];
-            f[12] = word(call, r[17].uw[0]);
+            f[12] = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
             f[13] = f[0];
             if (call.callGuest(8, 0x1550b0, 0x1944e8)) // CActionSeq::RotAngleSeq
                 return;

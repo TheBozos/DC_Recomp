@@ -324,7 +324,7 @@ namespace dc::game
                 return;
         }
     L141044:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x5c)) >> 4) + 0x1);
+        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x5c)) >> 4) + 0x1);
         r[2].ud[0] = 0x1cc0000;
         r[4].ud[0] = 0x1cbca00;
         if (call.callGuest(8, 0x143720, 0x141060)) // CDataAlloc_1_6000_::Alloc

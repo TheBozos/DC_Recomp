@@ -1923,7 +1923,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x13eab0, 0x18dabc)) // LoadFileBG
             return;
     L18dabc:
-        r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x12c)) >> 6) + 0x1) << 6);
+        r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x12c)) >> 6) + 0x1) << 6);
         r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4);
         r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x20);
@@ -6541,7 +6541,7 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             r[4] = r[17];
             r[5] = {};
             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
-            f[13] = word(call, r[18].uw[0]);
+            f[13] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
             f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
             if (call.callGuest(8, 0x124380, 0x19170c)) // CCamera::SetNextRef
                 return;
@@ -8576,8 +8576,8 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         word(call, r[2].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d510u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = word(call, r[17].uw[0]);
-        f[0] = word(call, r[18].uw[0]);
+        word(call, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
         r[2].ud[0] = 0x1d40000;
         r[2].ud[0] = sx(0x1d3d520u + r[3].uw[0]);
         word(call, r[2].uw[0]) = f[0];

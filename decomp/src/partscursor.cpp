@@ -1395,7 +1395,7 @@ namespace dc::game
                             if (call.callGuest(8, r[25].uw[0], 0x1a3824))
                                 return;
                         L1a3824:
-                            f[0] = bozo::fsub(call.ctx, word(call, r[21].uw[0]), f[20]);
+                            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[21].uw[0]), f[20]);
                             DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[0];
                             r[4] = r[18];
                             r[5].ud[0] = sx(call.sp() + 0x90);

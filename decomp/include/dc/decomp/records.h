@@ -11569,6 +11569,83 @@ namespace dc::decomp
     static_assert(offsetof(GsAlphaReg, value) == 0x0);
     // </view GsAlphaReg>
 
+    // <view GsAlphaFields>
+    // The same GS ALPHA_1 register value by the bytes the code builds it with (sceGsAlpha's bit fields: A, B, C and D
+    // two bits each in its first byte, FIX its fifth), before MGSetGsALPHA or setAlphaFlag adds it to a packet: the
+    // blend is (A - B) * C >> 7 + D, each of A, B, D 0 the source, 1 the frame buffer, 2 zero, C 0 the source alpha,
+    // 1 the frame buffer's, 2 FIX.
+    struct GsAlphaFields
+    {
+        uint8_t blend; // + 0x00: A (bits 0-1), B (2-3), C (4-5), D (6-7)
+        uint8_t gap001[0x3];
+        uint8_t fix; // + 0x04: FIX (the fixed alpha C selects with 2)
+        uint8_t gap005[0x3];
+    };
+    static_assert(sizeof(GsAlphaFields) == 0x8);
+    static_assert(offsetof(GsAlphaFields, blend) == 0x0);
+    static_assert(offsetof(GsAlphaFields, fix) == 0x4);
+    // </view GsAlphaFields>
+
+    // <view GsTestFields>
+    // The same GS TEST_1 register value by the bytes the code builds it with (sceGsTest's bit fields), before
+    // MGSetGsTEST or SetGsReg3 adds it to a packet.
+    struct GsTestFields
+    {
+        uint8_t alphaTest; // + 0x00: ATE (bit 0: alpha test on), ATST (1-3: its comparison), AREF's low 4 bits (4-7)
+        uint8_t alphaFail; // + 0x01: AREF's high 4 bits (0-3), AFAIL (4-5: what a failing pixel keeps), DATE (6), DATM (7)
+        uint8_t depthTest; // + 0x02: ZTE (bit 0: depth test on), ZTST (1-2: 0 never, 1 always, 2 greater or equal, 3 greater)
+        uint8_t gap003[0x5];
+    };
+    static_assert(sizeof(GsTestFields) == 0x8);
+    static_assert(offsetof(GsTestFields, alphaTest) == 0x0);
+    static_assert(offsetof(GsTestFields, alphaFail) == 0x1);
+    static_assert(offsetof(GsTestFields, depthTest) == 0x2);
+    // </view GsTestFields>
+
+    // <view GsZbufFields>
+    // The same GS ZBUF_1 register value by the bytes the code builds it with (sceGsZbuf's bit fields), before
+    // MGSetGsZBUF or SetGsReg3 adds it to a packet.
+    struct GsZbufFields
+    {
+        uint8_t gap000[0x3];
+        uint8_t format; // + 0x03: PSM (bits 0-3: the z buffer's format, Z32/Z24/Z16/Z16S)
+        uint8_t mask; // + 0x04: ZMSK (bit 0: the z buffer is not written)
+        uint8_t gap005[0x3];
+    };
+    static_assert(sizeof(GsZbufFields) == 0x8);
+    static_assert(offsetof(GsZbufFields, format) == 0x3);
+    static_assert(offsetof(GsZbufFields, mask) == 0x4);
+    // </view GsZbufFields>
+
+    // <view GsTexaFields>
+    // A GS TEXA register value by the bytes the code builds it with (sceGsTexa's bit fields): the alpha given to
+    // RGB24 and 16-bit texels.
+    struct GsTexaFields
+    {
+        uint8_t alpha0; // + 0x00: TA0 (the alpha of RGB24 texels, and of 16-bit texels whose A bit is 0)
+        uint8_t mode; // + 0x01: AEM (bit 7: black texels transparent)
+        uint8_t gap002[0x2];
+        uint8_t alpha1; // + 0x04: TA1 (the alpha of 16-bit texels whose A bit is 1)
+        uint8_t gap005[0x3];
+    };
+    static_assert(sizeof(GsTexaFields) == 0x8);
+    static_assert(offsetof(GsTexaFields, alpha0) == 0x0);
+    static_assert(offsetof(GsTexaFields, mode) == 0x1);
+    static_assert(offsetof(GsTexaFields, alpha1) == 0x4);
+    // </view GsTexaFields>
+
+    // <view GsTex1Fields>
+    // A GS TEX1_1 register value by the half the code builds it with (sceGsTex1's bit fields): the texture's
+    // filtering.
+    struct GsTex1Fields
+    {
+        uint16_t filter; // + 0x00: LCM (bit 0), MXL (2-4: the mipmap levels), MMAG (5: bilinear when magnified), MMIN (6-8: when minified)
+        uint8_t gap002[0x6];
+    };
+    static_assert(sizeof(GsTex1Fields) == 0x8);
+    static_assert(offsetof(GsTex1Fields, filter) == 0x0);
+    // </view GsTex1Fields>
+
     // <view GsTestReg>
     // A GS TEST_1 register value (64 bits), as the sce libraries hold it; MGSetGsTEST add it to a VIF1 packet with sceVif1PkAddGsAD (register 0x47).
     struct GsTestReg
@@ -12247,6 +12324,97 @@ namespace dc::decomp
     static_assert(offsetof(ArgSpills, r10) == 0x18);
     static_assert(offsetof(ArgSpills, r11) == 0x1C);
     // </view ArgSpills>
+
+    // <view FileSize>
+    // A file's size out argument (int *size: GetPackFile, LoadFile, LoadFile2 and LoadFileBG store the file's
+    // bytes there when it is non-zero).
+    struct FileSize
+    {
+        uint32_t size; // + 0x00: the file's size in bytes
+    };
+    static_assert(sizeof(FileSize) == 0x4);
+    static_assert(offsetof(FileSize, size) == 0x0);
+    // </view FileSize>
+
+    // <view MenuClipY>
+    // MenuTextureClip's first argument (int &y: a sprite row's screen y, moved down to the clip's top).
+    struct MenuClipY
+    {
+        uint32_t y; // + 0x00: the row's screen y
+    };
+    static_assert(sizeof(MenuClipY) == 0x4);
+    static_assert(offsetof(MenuClipY, y) == 0x0);
+    // </view MenuClipY>
+
+    // <view MenuClipV>
+    // MenuTextureClip's second argument (int &v: the row's texture v, moved down as much as its y).
+    struct MenuClipV
+    {
+        uint32_t v; // + 0x00: the row's texture v
+    };
+    static_assert(sizeof(MenuClipV) == 0x4);
+    static_assert(offsetof(MenuClipV, v) == 0x0);
+    // </view MenuClipV>
+
+    // <view MenuClipHeight>
+    // MenuTextureClip's third argument (int &height: the row's height, cut to the clip's top and bottom).
+    struct MenuClipHeight
+    {
+        uint32_t height; // + 0x00: the row's height
+    };
+    static_assert(sizeof(MenuClipHeight) == 0x4);
+    static_assert(offsetof(MenuClipHeight, height) == 0x0);
+    // </view MenuClipHeight>
+
+    // <view IntPoint>
+    // A screen point of two ints (AreaAddPos's int *point).
+    struct IntPoint
+    {
+        uint32_t x; // + 0x00: x
+        uint32_t y; // + 0x04: y
+    };
+    static_assert(sizeof(IntPoint) == 0x8);
+    static_assert(offsetof(IntPoint, x) == 0x0);
+    static_assert(offsetof(IntPoint, y) == 0x4);
+    // </view IntPoint>
+
+    // <view IntBounds>
+    // A box as its edges, four ints (AreaAddPos's int *box and int *out: grown to take in a point).
+    struct IntBounds
+    {
+        uint32_t left; // + 0x00: the left edge (the least x)
+        uint32_t top; // + 0x04: the top edge (the least y)
+        uint32_t right; // + 0x08: the right edge (the most x)
+        uint32_t bottom; // + 0x0C: the bottom edge (the most y)
+    };
+    static_assert(sizeof(IntBounds) == 0x10);
+    static_assert(offsetof(IntBounds, left) == 0x0);
+    static_assert(offsetof(IntBounds, top) == 0x4);
+    static_assert(offsetof(IntBounds, right) == 0x8);
+    static_assert(offsetof(IntBounds, bottom) == 0xC);
+    // </view IntBounds>
+
+    // <view McSyncCommand>
+    // sceMcSync's command out argument (int *cmd: the memory card request that finished; the libmc functions return
+    // 0 once a request is queued, sceMcSync waits for it).
+    struct McSyncCommand
+    {
+        uint32_t command; // + 0x00: the request that finished (sceMcFunc: 1 GetInfo, 2 Open, 3 Close, 5 Read, 6 Write, ...; the callers keep the libmc call's own return in it before the wait)
+    };
+    static_assert(sizeof(McSyncCommand) == 0x4);
+    static_assert(offsetof(McSyncCommand, command) == 0x0);
+    // </view McSyncCommand>
+
+    // <view McSyncResult>
+    // sceMcSync's result out argument (int *result: the finished request's result: a file descriptor for Open, the
+    // bytes for Read and Write, negative on an error).
+    struct McSyncResult
+    {
+        uint32_t result; // + 0x00: the request's result
+    };
+    static_assert(sizeof(McSyncResult) == 0x4);
+    static_assert(offsetof(McSyncResult, result) == 0x0);
+    // </view McSyncResult>
 
     // <view StackArgs>
     // A call's arguments past the eight argument registers, at the bottom of the caller's stack frame (the gcc EE ABI:
@@ -13200,6 +13368,354 @@ namespace dc::decomp
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerY) == 0x2600);
     static_assert(offsetof(SearchiDoPutAreaFrame, cornerZ) == 0x2610);
     // </view SearchiDoPutAreaFrame>
+
+    // <view ReloadTextureFrame>
+    // CTextureManager::ReloadTexture's stack frame (0x110 bytes): a texture block's textures loaded back to VRAM through the VIF1 packet (LoadImage for each texture's CLUT and its image and mip levels), each from a copy of its GS TEX0 register value whose base pointer moves on per mip level.
+    struct ReloadTextureFrame
+    {
+        uint8_t gap000[0xBC];
+        uint32_t packetStart; // + 0xBC: the packet's current on entry (the loads' size is measured from it for sceVif1PkReserve)
+        uint32_t mipLevel; // + 0xC0: the image being loaded (0..3: the texture's images at its + 0x38, halved each level)
+        uint8_t gap0C4[0xC];
+        uint32_t texelBytes; // + 0xD0: the texture's bytes per texel (CTexture.kind; 4 for a pre-swizzled 8-bit texture, loaded as 32-bit texels at half its size)
+        uint8_t gap0D4[0xC];
+        uint32_t blockLoaded; // + 0xE0: the address of the block's CTextureBlock.loaded
+        uint8_t gap0E4[0xC];
+        uint32_t texels; // + 0xF0: the image's texels (width * height)
+        uint8_t gap0F4[0x14];
+        uint64_t tex0; // + 0x108: a copy of the texture's TEX0 (the GS register: its TBP0 in the low 14 bits, TBW at bit 14, PSM at bit 20, CBP at bit 37)
+    };
+    static_assert(sizeof(ReloadTextureFrame) == 0x110);
+    static_assert(offsetof(ReloadTextureFrame, packetStart) == 0xBC);
+    static_assert(offsetof(ReloadTextureFrame, mipLevel) == 0xC0);
+    static_assert(offsetof(ReloadTextureFrame, texelBytes) == 0xD0);
+    static_assert(offsetof(ReloadTextureFrame, blockLoaded) == 0xE0);
+    static_assert(offsetof(ReloadTextureFrame, texels) == 0xF0);
+    static_assert(offsetof(ReloadTextureFrame, tex0) == 0x108);
+    // </view ReloadTextureFrame>
+
+    // <view MakeMesWinTblFrame>
+    // ClsMes::MakeMesWinTbl's stack frame (0x50 bytes): the pen laying a message's characters out in the window table (ClsMes::SetMesWinTbl takes its x and line as halves; MakeMesWinTbl_value moves it by reference).
+    struct MakeMesWinTblFrame
+    {
+        uint8_t gap000[0x48];
+        uint32_t penX; // + 0x48: the pen's x (back to 0 on a new line; moved by each character's, gaiji's and space's width)
+        uint32_t penLine; // + 0x4C: the pen's line (one more for each new line)
+    };
+    static_assert(sizeof(MakeMesWinTblFrame) == 0x50);
+    static_assert(offsetof(MakeMesWinTblFrame, penX) == 0x48);
+    static_assert(offsetof(MakeMesWinTblFrame, penLine) == 0x4C);
+    // </view MakeMesWinTblFrame>
+
+    // <view NeedMesWinWHFrame>
+    // ClsMes::NeedMesWinWH's stack frame (0x1B0 bytes): a message measured for its window, line by line (two sprintf'd number texts at + 0xA0 and + 0x120, counted by NeedMesWinWH_sub as a run of characters of a width).
+    struct NeedMesWinWHFrame
+    {
+        uint8_t gap000[0x1A8];
+        uint32_t lineChars; // + 0x1A8: the line's characters so far (the most of any line kept by the caller)
+        uint32_t lineWidth; // + 0x1AC: the line's width so far (each character's cell width, or the message's extra width; the widest line kept by the caller)
+    };
+    static_assert(sizeof(NeedMesWinWHFrame) == 0x1B0);
+    static_assert(offsetof(NeedMesWinWHFrame, lineChars) == 0x1A8);
+    static_assert(offsetof(NeedMesWinWHFrame, lineWidth) == 0x1AC);
+    // </view NeedMesWinWHFrame>
+
+    // <view TeigiMdsLoadFrame>
+    // TEIGIMdsLoad's stack frame (0x390 bytes): a dungeon map's definition file read entry by entry (TeigiEntry: a keyword and its values); the values kept here wait for the part or event they are stored into.
+    struct TeigiMdsLoadFrame
+    {
+        uint8_t gap000[0xC0];
+        uint32_t slot; // + 0xC0: the part's slot being filled (0..5: its words at + 0x640 and vectors at + 0x5A0, x10)
+        uint8_t gap0C4[0xC];
+        uint8_t waterRed; // + 0xD0: the water's red (the entry's 8th value, fptoui'd; CDungeonParts.waterR)
+        uint8_t gap0D1[0xF];
+        uint8_t waterGreen; // + 0xE0: the water's green (the 9th value; CDungeonParts.waterG)
+        uint8_t gap0E1[0xF];
+        uint8_t waterBlue; // + 0xF0: the water's blue (the 10th value; CDungeonParts.waterB)
+        uint8_t gap0F1[0x1B];
+        uint32_t event1Word20; // + 0x10C: the first event kind's CDungeonEvent.word20 (the entry's 4th value, fptosi'd)
+        uint32_t event1Word28; // + 0x110: its CDungeonEvent.word28 (the 5th value)
+        uint32_t event1Word24; // + 0x114: its CDungeonEvent.word24 (the 6th value)
+        uint32_t event1Active; // + 0x118: its CDungeonEvent.active (the 7th value)
+        uint32_t event2Word20; // + 0x11C: the second event kind's CDungeonEvent.word20 (the 4th value)
+        uint32_t event2HitKind; // + 0x120: its CDungeonEvent.hitKind
+        uint32_t event2Active; // + 0x124: its CDungeonEvent.active
+        uint32_t event2Word38; // + 0x128: its CDungeonEvent.word38
+        uint8_t gap12C[0x4];
+    };
+    static_assert(sizeof(TeigiMdsLoadFrame) == 0x130);
+    static_assert(offsetof(TeigiMdsLoadFrame, slot) == 0xC0);
+    static_assert(offsetof(TeigiMdsLoadFrame, waterRed) == 0xD0);
+    static_assert(offsetof(TeigiMdsLoadFrame, waterGreen) == 0xE0);
+    static_assert(offsetof(TeigiMdsLoadFrame, waterBlue) == 0xF0);
+    static_assert(offsetof(TeigiMdsLoadFrame, event1Word20) == 0x10C);
+    static_assert(offsetof(TeigiMdsLoadFrame, event1Word28) == 0x110);
+    static_assert(offsetof(TeigiMdsLoadFrame, event1Word24) == 0x114);
+    static_assert(offsetof(TeigiMdsLoadFrame, event1Active) == 0x118);
+    static_assert(offsetof(TeigiMdsLoadFrame, event2Word20) == 0x11C);
+    static_assert(offsetof(TeigiMdsLoadFrame, event2HitKind) == 0x120);
+    static_assert(offsetof(TeigiMdsLoadFrame, event2Active) == 0x124);
+    static_assert(offsetof(TeigiMdsLoadFrame, event2Word38) == 0x128);
+    // </view TeigiMdsLoadFrame>
+
+    // <view DrawWeaponStatusTagFrame>
+    // DrawWeaponStatusTag's stack frame (0x1C0 bytes): a weapon's status tag (its WHP and its gauge, its level and experience, its numbers drawn digit by digit from a pen that starts at the tag's x and y).
+    struct DrawWeaponStatusTagFrame
+    {
+        uint8_t gap000[0xB4];
+        uint32_t whp; // + 0xB4: the weapon's WHP shown (WeaponHave.whp rounded up)
+        uint8_t gap0B8[0x8];
+        uint32_t penX; // + 0xC0: the numbers' pen x (the tag's x + 0x4B; the 16 bytes from + 0xC0 start as a copy of the table at 0x293090)
+        uint32_t penY; // + 0xC4: the numbers' pen y (the tag's y + 0x30)
+        uint32_t digitStepX; // + 0xC8: a digit's step in x (from the table)
+        uint32_t digitStepY; // + 0xCC: a digit's step in y (from the table)
+        uint8_t gap0D0[0xEC];
+        uint16_t whpNow; // + 0x1BC: the WHP's value (half; the gauge's)
+        uint16_t whpMax; // + 0x1BE: the WHP's maximum (WeaponHave.maxWhp; half)
+    };
+    static_assert(sizeof(DrawWeaponStatusTagFrame) == 0x1C0);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, whp) == 0xB4);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, penX) == 0xC0);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, penY) == 0xC4);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, digitStepX) == 0xC8);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, digitStepY) == 0xCC);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, whpNow) == 0x1BC);
+    static_assert(offsetof(DrawWeaponStatusTagFrame, whpMax) == 0x1BE);
+    // </view DrawWeaponStatusTagFrame>
+
+    // <view ItemMenuMainKeyFrame>
+    // ItemMenuMainKey's stack frame (0x220 bytes): the item menu's input, with the menu's mode, board cursor, character and item category kept on entry (a change of any plays the cursor sound at the end).
+    struct ItemMenuMainKeyFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t oldMode; // + 0xB0: the menu's mode on entry (ItemMenuMode.mode)
+        uint8_t gap0B4[0xC];
+        uint32_t oldBoardCursor; // + 0xC0: the board cursor on entry (ItemMenuMode.boardCursor)
+        uint8_t gap0C4[0xC];
+        uint32_t oldChara; // + 0xD0: the character on entry (ItemMenuMode.chara)
+        uint8_t gap0D4[0xC];
+        uint32_t oldItemCategory; // + 0xE0: the item category on entry (ItemMenuMode.itemCategory)
+        uint8_t gap0E4[0xC];
+        uint32_t boardCursor; // + 0xF0: the board cursor of the item being moved
+        uint8_t gap0F4[0x18];
+        uint32_t itemData; // + 0x10C: the item's data (GetItemData: a UseItemData)
+        uint32_t boardSlotValue; // + 0x110: the board cursor's slot's half at + 0xDC of the menu's items (world().menuItems)
+        uint8_t gap114[0xE4];
+        uint64_t gpConstant; // + 0x1F8: a doubleword copied from gp - 0x7768
+        uint8_t gap200[0x10];
+        uint32_t modeMaxNum; // + 0x210: GetNowModeMaxNum's count (its out argument)
+        uint8_t gap214[0x4];
+        uint32_t msgArg2; // + 0x218: the message's second value (GetAttachVolumeForMsg; GetNowEquipWeaponDataForMsg's second out argument)
+        uint32_t msgArg1; // + 0x21C: the message's first value (GetWeaponMsgNo2; GetNowEquipWeaponDataForMsg's first out argument)
+    };
+    static_assert(sizeof(ItemMenuMainKeyFrame) == 0x220);
+    static_assert(offsetof(ItemMenuMainKeyFrame, oldMode) == 0xB0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, oldBoardCursor) == 0xC0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, oldChara) == 0xD0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, oldItemCategory) == 0xE0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, boardCursor) == 0xF0);
+    static_assert(offsetof(ItemMenuMainKeyFrame, itemData) == 0x10C);
+    static_assert(offsetof(ItemMenuMainKeyFrame, boardSlotValue) == 0x110);
+    static_assert(offsetof(ItemMenuMainKeyFrame, gpConstant) == 0x1F8);
+    static_assert(offsetof(ItemMenuMainKeyFrame, modeMaxNum) == 0x210);
+    static_assert(offsetof(ItemMenuMainKeyFrame, msgArg2) == 0x218);
+    static_assert(offsetof(ItemMenuMainKeyFrame, msgArg1) == 0x21C);
+    // </view ItemMenuMainKeyFrame>
+
+    // <view CheckDmgFrame>
+    // CMonstorUnit::CheckDmg's stack frame (0x210 bytes): the current monster's damage checks, one weapon hit (collision entry, 0xA0 bytes at world().dunCollision) after another.
+    struct CheckDmgFrame
+    {
+        uint8_t gap000[0xB0];
+        uint32_t hit; // + 0xB0: the hit being checked (0..15: the monster's per-hit words at + 0x5450 of its unit's 0x510-byte work; stored to MonsterUnitWork.word500)
+        uint8_t gap0B4[0xC];
+        uint32_t dmgEffect; // + 0xC0: the damage effect's entry (0x1EC4740 + world().monDmgKind * 0x20: its vector copied, + 0x18 set, + 0x14 cleared)
+        uint8_t gap0C4[0xC];
+        uint32_t collision; // + 0xD0: the hit's collision entry (world().dunCollision + entry * 0xA0)
+        uint8_t gap0D4[0xC];
+        uint32_t collisionFlags; // + 0xE0: the entry's flags (its + 0x50: 0x100, 0x200 and 0x800 tested)
+        uint8_t gap0E4[0xC];
+        uint32_t unit; // + 0xF0: the current unit (CMonstorUnit.currentUnit)
+        uint8_t gap0F4[0xC];
+        uint32_t dunStatus; // + 0x100: the dungeon's status (world().dunStatus)
+        uint8_t gap104[0xC];
+    };
+    static_assert(sizeof(CheckDmgFrame) == 0x110);
+    static_assert(offsetof(CheckDmgFrame, hit) == 0xB0);
+    static_assert(offsetof(CheckDmgFrame, dmgEffect) == 0xC0);
+    static_assert(offsetof(CheckDmgFrame, collision) == 0xD0);
+    static_assert(offsetof(CheckDmgFrame, collisionFlags) == 0xE0);
+    static_assert(offsetof(CheckDmgFrame, unit) == 0xF0);
+    static_assert(offsetof(CheckDmgFrame, dunStatus) == 0x100);
+    // </view CheckDmgFrame>
+
+    // <view LoadObjectPartsFrame>
+    // LoadObjectParts's stack frame (0xC00 bytes): the town's object parts set up and their PTS files loaded (LoadPTS gets the edit map info's tables), from a table of 0x24-byte entries on the stack.
+    struct LoadObjectPartsFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t objAnimes; // + 0xA0: the map info's object animations (world().editMapList + 0x1A260: EditMapInfo.objAnimes)
+        uint8_t gap0A4[0xC];
+        uint32_t partsEffects; // + 0xB0: its parts' effects (+ 0x20660: EditMapInfo.partsEffects)
+        uint8_t gap0B4[0xC];
+        uint32_t objTimers; // + 0xC0: its object timers (+ 0x22260: EditMapInfo.objTimers)
+        uint8_t gap0C4[0xC];
+        uint32_t eventPoints; // + 0xD0: its event points (+ 0x23260: EditMapInfo.eventPoints)
+        uint8_t gap0D4[0xC];
+        uint32_t parentParts; // + 0xE0: the part's parent (its entry's word at + 0x320: LoadPTS's last argument)
+        uint8_t gap0E4[0xC];
+        uint32_t hasPts; // + 0xF0: 1 once SearchPTS found the part's PTS
+        uint8_t gap0F4[0x14];
+        uint32_t partsNo; // + 0x108: the part's number (CMapParts.partsNo)
+        uint32_t index; // + 0x10C: the part's index (CMapParts.index)
+        uint32_t entryOffset; // + 0x110: the entry's offset in the table (entry * 0x24)
+        uint8_t gap114[0xC];
+    };
+    static_assert(sizeof(LoadObjectPartsFrame) == 0x120);
+    static_assert(offsetof(LoadObjectPartsFrame, objAnimes) == 0xA0);
+    static_assert(offsetof(LoadObjectPartsFrame, partsEffects) == 0xB0);
+    static_assert(offsetof(LoadObjectPartsFrame, objTimers) == 0xC0);
+    static_assert(offsetof(LoadObjectPartsFrame, eventPoints) == 0xD0);
+    static_assert(offsetof(LoadObjectPartsFrame, parentParts) == 0xE0);
+    static_assert(offsetof(LoadObjectPartsFrame, hasPts) == 0xF0);
+    static_assert(offsetof(LoadObjectPartsFrame, partsNo) == 0x108);
+    static_assert(offsetof(LoadObjectPartsFrame, index) == 0x10C);
+    static_assert(offsetof(LoadObjectPartsFrame, entryOffset) == 0x110);
+    // </view LoadObjectPartsFrame>
+
+    // <view OpBInitProcessFrame>
+    // OpB_InitProcess's stack frame (0xE10 bytes): the opening's texture list (24 entries copied from 0x1DD6A20, the 6th to the 22nd pointed at their files in the read buffer's pack by GetPackFile) for CTextureManager::LoadTextureBlock.
+    struct OpBInitProcessFrame
+    {
+        uint8_t gap000[0x80];
+        TextureFileEntry textures[24]; // + 0x80: the texture list (LOADTEXTURE_INFO2)
+    };
+    static_assert(sizeof(OpBInitProcessFrame) == 0x1A0);
+    static_assert(offsetof(OpBInitProcessFrame, textures) == 0x80);
+    // </view OpBInitProcessFrame>
+
+    // <view OpeningLoadTextureFrame>
+    // The opening's LoadTexture stack frame (0x180 bytes): its texture list (30 entries, 0x168 bytes copied from 0x1DD6280; the 5th on pointed at their files in the loaded pack by GetPackFile) for CTextureManager::LoadTextureBlock.
+    struct OpeningLoadTextureFrame
+    {
+        uint8_t gap000[0x10];
+        TextureFileEntry textures[30]; // + 0x10: the texture list (LOADTEXTURE_INFO2)
+        uint8_t gap178[0x8];
+    };
+    static_assert(sizeof(OpeningLoadTextureFrame) == 0x180);
+    static_assert(offsetof(OpeningLoadTextureFrame, textures) == 0x10);
+    // </view OpeningLoadTextureFrame>
+
+    // <view FrameDrawVu1Frame>
+    // CFrameVu1::DrawVu1(unsigned int *, RenderInfo *)'s stack frame (0x2F0 bytes): the shadow box's eight corners (ShadowClipBox) and their projected bounds, the light's colour added to the ambient, and the three GS registers (TEST, ZBUF, ALPHA) built from the frame's attributes for SetGsReg3.
+    struct FrameDrawVu1Frame
+    {
+        uint8_t gap000[0x1E0];
+        FVector clipBox[8]; // + 0x1E0: the shadow box's corners (ShadowClipBox, then ApplyMatrixN)
+        uint8_t gap260[0x40];
+        FVector clipMax; // + 0x2A0: the projected corners' greatest x, y
+        FVector clipMin; // + 0x2B0: the projected corners' least x, y
+        uint32_t lightR; // + 0x2C0: light 0's red (float), scaled into the ambient
+        uint32_t lightG; // + 0x2C4: light 0's green (float)
+        uint32_t lightB; // + 0x2C8: light 0's blue (float)
+        uint8_t gap2CC[0xC];
+        GsTestFields test; // + 0x2D8: the TEST register (the alpha reference, the depth test)
+        GsZbufFields zbuf; // + 0x2E0: the ZBUF register (its write mask)
+        GsAlphaFields alpha; // + 0x2E8: the ALPHA register (the blend)
+    };
+    static_assert(sizeof(FrameDrawVu1Frame) == 0x2F0);
+    static_assert(offsetof(FrameDrawVu1Frame, clipBox) == 0x1E0);
+    static_assert(offsetof(FrameDrawVu1Frame, clipMax) == 0x2A0);
+    static_assert(offsetof(FrameDrawVu1Frame, clipMin) == 0x2B0);
+    static_assert(offsetof(FrameDrawVu1Frame, lightR) == 0x2C0);
+    static_assert(offsetof(FrameDrawVu1Frame, lightG) == 0x2C4);
+    static_assert(offsetof(FrameDrawVu1Frame, lightB) == 0x2C8);
+    static_assert(offsetof(FrameDrawVu1Frame, test) == 0x2D8);
+    static_assert(offsetof(FrameDrawVu1Frame, zbuf) == 0x2E0);
+    static_assert(offsetof(FrameDrawVu1Frame, alpha) == 0x2E8);
+    // </view FrameDrawVu1Frame>
+
+    // <view DungeonDrawMapFrame>
+    // CDungeonMap::DrawMap(CCameraFollow *, CFrameVu1 *)'s stack frame (0x260 bytes): the camera's position and direction, the nearest special cell (parts 0x41 and 0x4B), the ambient faded with the distance, and the four corners of each of the dungeon's map markers turned and projected.
+    struct DungeonDrawMapFrame
+    {
+        uint8_t gap000[0xD0];
+        uint32_t markers; // + 0xD0: the dungeon's map markers (0x279D50[dungeon]: 0x18-byte entries)
+        uint8_t gap0D4[0xC];
+        uint32_t nearestPart; // + 0xE0: the nearest special cell's part (0x41, 0x4B)
+        uint8_t gap0E4[0xC];
+        uint32_t markerDrawn; // + 0xF0: set once a marker is drawn
+        uint8_t gap0F4[0xC];
+        uint32_t turnsAddr; // + 0x100: the address of the turn count the cell's part copies
+        uint8_t gap104[0xC];
+        uint32_t cornerOffset; // + 0x110: the current corner's offset (corner * 0x10)
+        uint8_t gap114[0xC];
+        FVector cameraPos; // + 0x120: the camera's position (CCamera::GetPos)
+        uint8_t gap130[0x10];
+        FVector cameraRef; // + 0x140: the camera's reference point (CCamera::GetRef)
+        uint8_t gap150[0x20];
+        FVector nearestPos; // + 0x170: the nearest special cell's position
+        FVector distance; // + 0x180: the vector whose length DistVector takes
+        FVector ambient; // + 0x190: the ambient (MGGetAmbient: r, g, b, a), its alpha faded with the distance
+        FVector savedAmbient; // + 0x1A0: the ambient put back after the cell's parts are drawn
+        FVector corners[4]; // + 0x1B0: a marker's corners, turned about its position
+        FVector screenCorners[4]; // + 0x1F0: the corners projected (MGRotTransPers)
+        uint32_t cornerX[4]; // + 0x230: the marker's corners' x (floats, the 0x18-byte entry's scaled by 10)
+        uint32_t cornerZ[4]; // + 0x240: the marker's corners' z
+    };
+    static_assert(sizeof(DungeonDrawMapFrame) == 0x250);
+    static_assert(offsetof(DungeonDrawMapFrame, markers) == 0xD0);
+    static_assert(offsetof(DungeonDrawMapFrame, nearestPart) == 0xE0);
+    static_assert(offsetof(DungeonDrawMapFrame, markerDrawn) == 0xF0);
+    static_assert(offsetof(DungeonDrawMapFrame, turnsAddr) == 0x100);
+    static_assert(offsetof(DungeonDrawMapFrame, cornerOffset) == 0x110);
+    static_assert(offsetof(DungeonDrawMapFrame, cameraPos) == 0x120);
+    static_assert(offsetof(DungeonDrawMapFrame, cameraRef) == 0x140);
+    static_assert(offsetof(DungeonDrawMapFrame, nearestPos) == 0x170);
+    static_assert(offsetof(DungeonDrawMapFrame, distance) == 0x180);
+    static_assert(offsetof(DungeonDrawMapFrame, ambient) == 0x190);
+    static_assert(offsetof(DungeonDrawMapFrame, savedAmbient) == 0x1A0);
+    static_assert(offsetof(DungeonDrawMapFrame, corners) == 0x1B0);
+    static_assert(offsetof(DungeonDrawMapFrame, screenCorners) == 0x1F0);
+    static_assert(offsetof(DungeonDrawMapFrame, cornerX) == 0x230);
+    static_assert(offsetof(DungeonDrawMapFrame, cornerZ) == 0x240);
+    // </view DungeonDrawMapFrame>
+
+    // <view DepthOfFieldFrame>
+    // DepthOfField(float *, int, int, int)'s stack frame (0x1C0 bytes): the frame buffer shrunk into a texture and back, four points around the focus (copied from 0x266930, their z set from the focus) projected for their depths, and the GS registers of the blur's sprites.
+    struct DepthOfFieldFrame
+    {
+        uint8_t gap000[0xC0];
+        uint32_t focusPoint; // + 0xC0: the third argument: which of the four points' depth the blur keeps
+        uint8_t gap0C4[0x1C];
+        FVector points[4]; // + 0xE0: the four points (the view matrix applied, z divided by w)
+    };
+    static_assert(sizeof(DepthOfFieldFrame) == 0x120);
+    static_assert(offsetof(DepthOfFieldFrame, focusPoint) == 0xC0);
+    static_assert(offsetof(DepthOfFieldFrame, points) == 0xE0);
+    // </view DepthOfFieldFrame>
+
+    // <view SetRiverPartsFrame>
+    // CEditArea::SetRiverParts(int x, int y)'s stack frame: whether each of the cell's four neighbours carries a river (its GetPartsExtra 2, 3 or 5), which picks the river part laid there.
+    struct SetRiverPartsFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t linked[4]; // + 0x70: the neighbours above (y - 1), right (x + 1), below (y + 1) and left (x - 1): 1 for a river
+    };
+    static_assert(sizeof(SetRiverPartsFrame) == 0x80);
+    static_assert(offsetof(SetRiverPartsFrame, linked) == 0x70);
+    // </view SetRiverPartsFrame>
+
+    // <view SetRoadPartsFrame>
+    // CEditArea::SetRoadParts(int x, int y)'s stack frame: whether each of the cell's four neighbours carries a road (its GetPartsExtra 1), which picks the road part laid there.
+    struct SetRoadPartsFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t linked[4]; // + 0x60: the neighbours above, right, below and left: 1 for a road
+    };
+    static_assert(sizeof(SetRoadPartsFrame) == 0x70);
+    static_assert(offsetof(SetRoadPartsFrame, linked) == 0x60);
+    // </view SetRoadPartsFrame>
 
     // </views>
 }

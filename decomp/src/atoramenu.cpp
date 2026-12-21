@@ -1508,21 +1508,21 @@ namespace dc::game
             {
                 r[4].ud[0] = sx(call.sp() + 0x1b0);
                 DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-                r[3].ud[0] = byte(call, call.sp() + 0x1b0);
+                r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0);
                 r[6].ud[0] = 0 & 0x3;
                 r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-                byte(call, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
-                r[5].ud[0] = byte(call, call.sp() + 0x1b0);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
+                r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0);
                 r[3].ud[0] = 0 + 0x8;
                 r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-                byte(call, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
-                r[5].ud[0] = byte(call, call.sp() + 0x1b0);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
+                r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0);
                 r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-                byte(call, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
-                r[5].ud[0] = byte(call, call.sp() + 0x1b0);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
+                r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0);
                 r[3].ud[0] = 0 + 0x40;
                 r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-                byte(call, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x1b0) = static_cast<uint8_t>(r[2].uw[0]);
                 if (call.callGuest(8, 0x12ef90, 0x21b410))
                     return;
             L21b410:
@@ -3692,8 +3692,8 @@ namespace dc::game
             if (call.callGuest(8, 0x15c980, 0x21da90)) // set2DSprite
                 return;
         L21da90:
-            byte(call, r[16].uw[0]) = static_cast<uint8_t>(0x80);
-            byte(call, r[17].uw[0]) = static_cast<uint8_t>(0);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0x80);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, r[17].uw[0]) = static_cast<uint8_t>(0);
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0;
             r[2].ud[0] = 0x3c;
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[2].uw[0];
@@ -3717,8 +3717,8 @@ namespace dc::game
             if (call.callGuest(8, 0x15c980, 0x21dafc)) // set2DSprite
                 return;
         L21dafc:
-            byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
-            byte(call, r[17].uw[0]) = static_cast<uint8_t>(0x80);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, r[17].uw[0]) = static_cast<uint8_t>(0x80);
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = 0;
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = 0x114;
             r[3].ud[0] = 0x140;
@@ -3742,8 +3742,8 @@ namespace dc::game
                 return;
         L21db6c:
             r[2].ud[0] = 0x80;
-            byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-            byte(call, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+            DC_MEMBER(SpriteRgba, alpha, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0;
             r[4].ud[0] = 0x16e;
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[4].uw[0];

@@ -1291,7 +1291,7 @@ namespace dc::game
         L1cf618:
             if (r[20].ud[0] == r[2].ud[0])
             {
-                word(call, call.sp() + 0xc0) = 0;
+                DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) = 0;
             }
             r[20].ud[0] = sx(gpWord(call, -0x7810));
             f[12] = f[20];
@@ -1323,7 +1323,7 @@ namespace dc::game
         L1cf684:
             if (r[20].ud[0] == r[2].ud[0])
             {
-                r[2].ud[0] = sd(sx(word(call, call.sp() + 0xc0))) < 6 ? 1 : 0;
+                r[2].ud[0] = sd(sx(DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0))) < 6 ? 1 : 0;
                 if (r[2].ud[0] == 0)
                 {
                     r[2].ud[0] = 0x2a0000;
@@ -1522,10 +1522,10 @@ namespace dc::game
                 if (r[1].ud[0] != 0)
                 {
                     r[8].ud[0] = sx((((((r[7].uw[0] << 3) - r[7].uw[0]) << 2) + r[7].uw[0]) << 4) + r[6].uw[0]);
-                    r[7].ud[0] = sx((word(call, call.sp() + 0xc0) << 2) + r[8].uw[0]);
+                    r[7].ud[0] = sx((DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) << 2) + r[8].uw[0]);
                     word(call, r[7].uw[0] + 0x640) = r[22].uw[0];
                     f[1] = 0x41200000;
-                    r[6].ud[0] = sx((word(call, call.sp() + 0xc0) << 4) + r[8].uw[0]);
+                    r[6].ud[0] = sx((DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) << 4) + r[8].uw[0]);
                     word(call, r[6].uw[0] + 0x5a0) = bozo::fmul(call.ctx, f[1], f[20]);
                     word(call, r[6].uw[0] + 0x5a4) = bozo::fmul(call.ctx, f[1], f[21]);
                     word(call, r[6].uw[0] + 0x5a8) = bozo::fmul(call.ctx, f[1], f[22]);
@@ -1535,8 +1535,8 @@ namespace dc::game
                     word(call, r[7].uw[0] + 0x600) = f[0];
                     DC_MEMBER(CDungeonParts, half000, call.ram, r[8].uw[0] + 0x490) = static_cast<uint16_t>(r[2].uw[0]);
                 }
-                r[2].ud[0] = sx(word(call, call.sp() + 0xc0) + 0x1);
-                word(call, call.sp() + 0xc0) = r[2].uw[0];
+                r[2].ud[0] = sx(DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) + 0x1);
+                DC_MEMBER(TeigiMdsLoadFrame, slot, call.ram, call.sp() + 0xc0) = r[2].uw[0];
             }
             r[1].ud[0] = 0x280000;
             r[20].ud[0] = sx(dunTeigiPtCols(call.ram).tagId);
@@ -2115,21 +2115,21 @@ namespace dc::game
                 if (call.callGuest(8, 0x111140, 0x1d02c4)) // fptoui
                     return;
             L1d02c4:
-                byte(call, call.sp() + 0xd0) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(TeigiMdsLoadFrame, waterRed, call.ram, call.sp() + 0xd0) = static_cast<uint8_t>(r[2].uw[0]);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b640u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[8], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x111140, 0x1d02e0)) // fptoui
                     return;
             L1d02e0:
-                byte(call, call.sp() + 0xe0) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(TeigiMdsLoadFrame, waterGreen, call.ram, call.sp() + 0xe0) = static_cast<uint8_t>(r[2].uw[0]);
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b644u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[9], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x111140, 0x1d02fc)) // fptoui
                     return;
             L1d02fc:
-                byte(call, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(TeigiMdsLoadFrame, waterBlue, call.ram, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
                 r[4].ud[0] = sx(w.teigiPartsCount);
                 r[30].ud[0] = sx(world().nowDngMap);
                 r[3].ud[0] = 1;
@@ -2157,14 +2157,14 @@ namespace dc::game
                 if (call.callGuest(8, 0x121830, 0x1d036c)) // sceVu0CopyVector
                     return;
             L1d036c:
-                r[2].ud[0] = byte(call, call.sp() + 0xd0);
+                r[2].ud[0] = DC_MEMBER(TeigiMdsLoadFrame, waterRed, call.ram, call.sp() + 0xd0);
                 r[2] = r[2];
                 r[3].ud[0] = sx(r[23].uw[0] + r[30].uw[0]);
                 DC_MEMBER(CDungeonParts, waterR, call.ram, r[3].uw[0] + 0x570) = r[2].uw[0];
-                r[2].ud[0] = byte(call, call.sp() + 0xe0);
+                r[2].ud[0] = DC_MEMBER(TeigiMdsLoadFrame, waterGreen, call.ram, call.sp() + 0xe0);
                 r[2] = r[2];
                 DC_MEMBER(CDungeonParts, waterG, call.ram, r[3].uw[0] + 0x574) = r[2].uw[0];
-                r[2].ud[0] = byte(call, call.sp() + 0xf0);
+                r[2].ud[0] = DC_MEMBER(TeigiMdsLoadFrame, waterBlue, call.ram, call.sp() + 0xf0);
                 r[2] = r[2];
                 DC_MEMBER(CDungeonParts, waterB, call.ram, r[3].uw[0] + 0x578) = r[2].uw[0];
                 DC_MEMBER(CDungeonParts, wordEC, call.ram, r[3].uw[0] + 0x57c) = 0;
@@ -2194,28 +2194,28 @@ namespace dc::game
                 if (call.callGuest(8, 0x1110b0, 0x1d0400)) // fptosi
                     return;
             L1d0400:
-                word(call, call.sp() + 0x10c) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event1Word20, call.ram, call.sp() + 0x10c) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b630u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[4], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1d041c)) // fptosi
                     return;
             L1d041c:
-                word(call, call.sp() + 0x110) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event1Word28, call.ram, call.sp() + 0x110) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b634u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[5], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1d0438)) // fptosi
                     return;
             L1d0438:
-                word(call, call.sp() + 0x114) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event1Word24, call.ram, call.sp() + 0x114) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b638u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[6], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1d0454)) // fptosi
                     return;
             L1d0454:
-                word(call, call.sp() + 0x118) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event1Active, call.ram, call.sp() + 0x118) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b63cu + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[7], call.ram, r[2].uw[0]);
@@ -2259,13 +2259,13 @@ namespace dc::game
                         return;
                 L1d04ec:
                     DC_FIELD(CDungeonEvent, radius, call.ram, r[20].uw[0]) = f[20];
-                    DC_FIELD(CDungeonEvent, word20, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x10c);
-                    DC_FIELD(CDungeonEvent, word28, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x110);
-                    DC_FIELD(CDungeonEvent, word24, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x114);
+                    DC_FIELD(CDungeonEvent, word20, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event1Word20, call.ram, call.sp() + 0x10c);
+                    DC_FIELD(CDungeonEvent, word28, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event1Word28, call.ram, call.sp() + 0x110);
+                    DC_FIELD(CDungeonEvent, word24, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event1Word24, call.ram, call.sp() + 0x114);
                     r[2].ud[0] = sx(0xffffffff);
                     DC_FIELD(CDungeonEvent, hitKind, call.ram, r[20].uw[0]) = r[2].uw[0];
                     DC_FIELD(CDungeonEvent, element, call.ram, r[20].uw[0]) = r[2].uw[0];
-                    DC_FIELD(CDungeonEvent, active, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x118);
+                    DC_FIELD(CDungeonEvent, active, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event1Active, call.ram, call.sp() + 0x118);
                     DC_FIELD(CDungeonEvent, word38, call.ram, r[20].uw[0]) = r[30].uw[0];
                     r[2].ud[0] = 1;
                     DC_FIELD(CDungeonEvent, used, call.ram, r[20].uw[0]) = r[2].uw[0];
@@ -2297,14 +2297,14 @@ namespace dc::game
                 if (call.callGuest(8, 0x1110b0, 0x1d0590)) // fptosi
                     return;
             L1d0590:
-                word(call, call.sp() + 0x11c) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event2Word20, call.ram, call.sp() + 0x11c) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b630u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[4], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1d05ac)) // fptosi
                     return;
             L1d05ac:
-                word(call, call.sp() + 0x120) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event2HitKind, call.ram, call.sp() + 0x120) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b634u + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[5], call.ram, r[2].uw[0]);
@@ -2323,14 +2323,14 @@ namespace dc::game
                 if (call.callGuest(8, 0x1110b0, 0x1d05f8)) // fptosi
                     return;
             L1d05f8:
-                word(call, call.sp() + 0x124) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event2Active, call.ram, call.sp() + 0x124) = r[2].uw[0];
                 r[2].ud[0] = 0x1d70000;
                 r[2].ud[0] = sx(0x1d6b63cu + r[16].uw[0]);
                 f[12] = DC_MEMBER(TeigiEntry, values[7], call.ram, r[2].uw[0]);
                 if (call.callGuest(8, 0x1110b0, 0x1d0614)) // fptosi
                     return;
             L1d0614:
-                word(call, call.sp() + 0x128) = r[2].uw[0];
+                DC_MEMBER(TeigiMdsLoadFrame, event2Word38, call.ram, call.sp() + 0x128) = r[2].uw[0];
                 r[4].ud[0] = sx(world().dunEventMan);
                 if (call.callGuest(8, 0x1cc940, 0x1d0624)) // CDungeonEventMan::SearchSlot
                     return;
@@ -2367,13 +2367,13 @@ namespace dc::game
                         return;
                 L1d0690:
                     DC_FIELD(CDungeonEvent, radius, call.ram, r[20].uw[0]) = f[20];
-                    DC_FIELD(CDungeonEvent, word20, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x11c);
+                    DC_FIELD(CDungeonEvent, word20, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event2Word20, call.ram, call.sp() + 0x11c);
                     DC_FIELD(CDungeonEvent, word28, call.ram, r[20].uw[0]) = 0;
                     DC_FIELD(CDungeonEvent, word24, call.ram, r[20].uw[0]) = 0;
-                    DC_FIELD(CDungeonEvent, hitKind, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x120);
+                    DC_FIELD(CDungeonEvent, hitKind, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event2HitKind, call.ram, call.sp() + 0x120);
                     DC_FIELD(CDungeonEvent, element, call.ram, r[20].uw[0]) = r[23].uw[0];
-                    DC_FIELD(CDungeonEvent, active, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x124);
-                    DC_FIELD(CDungeonEvent, word38, call.ram, r[20].uw[0]) = word(call, call.sp() + 0x128);
+                    DC_FIELD(CDungeonEvent, active, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event2Active, call.ram, call.sp() + 0x124);
+                    DC_FIELD(CDungeonEvent, word38, call.ram, r[20].uw[0]) = DC_MEMBER(TeigiMdsLoadFrame, event2Word38, call.ram, call.sp() + 0x128);
                     r[2].ud[0] = 1;
                     DC_FIELD(CDungeonEvent, used, call.ram, r[20].uw[0]) = r[2].uw[0];
                 }

@@ -1975,8 +1975,8 @@ namespace dc::game
                 if (r[16].ud[0] != 0)
                 {
                     f[1] = DC_FIELD(CMapObject, shadowY, call.ram, r[17].uw[0]);
-                    f[0] = bozo::fadd(call.ctx, word(call, r[18].uw[0]), f[1]);
-                    word(call, r[18].uw[0]) = f[0];
+                    f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[18].uw[0]), f[1]);
+                    DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
                     r[4].ud[0] = sx(DC_FIELD(CMapObject, shadowFrame, call.ram, r[17].uw[0]));
                     r[5].ud[0] = sx(call.sp() + 0x40);
                     r[6].ud[0] = sx(call.sp() + 0x50);
@@ -1986,8 +1986,8 @@ namespace dc::game
                     goto L157850;
                 }
                 f[1] = DC_FIELD(CMapObject, shadowY, call.ram, r[17].uw[0]);
-                f[0] = bozo::fadd(call.ctx, word(call, r[18].uw[0]), f[1]);
-                word(call, r[18].uw[0]) = f[0];
+                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[18].uw[0]), f[1]);
+                DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
                 r[4].ud[0] = sx(DC_FIELD(CMapObject, shadowFrame, call.ram, r[17].uw[0]));
                 r[5].ud[0] = sx(call.sp() + 0x40);
                 r[6].ud[0] = sx(call.sp() + 0x50);
@@ -2351,7 +2351,7 @@ namespace dc::game
         r[2].ud[0] = 0x42c80000;
         DC_MEMBER(FrameAttributes, attrFloat, call.ram, call.sp() + 0x84) = r[2].uw[0];
         r[6].ud[0] = 1;
-        byte(call, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
+        DC_MEMBER(FrameAttributes, scissor, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
         r[4].ud[0] = sx(word(call, call.sp() + 0x70));
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[7] = {};

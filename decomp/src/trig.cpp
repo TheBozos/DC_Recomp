@@ -703,7 +703,7 @@ namespace dc::game
                 return;
         L1241a0:
             f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) ^ 0x80000000;
-            f[0] = word(call, r[17].uw[0]);
+            f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
             f[13] = f[0] ^ 0x80000000;
             if (call.callGuest(8, 0x11dd40, 0x1241b8)) // atan2f
                 return;
@@ -711,7 +711,7 @@ namespace dc::game
             DC_FIELD(CCamera, angleH, call.ram, r[16].uw[0]) = f[0];
             f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
             call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
-            f[0] = word(call, r[18].uw[0]);
+            f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
             f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
             if (call.callGuest(8, 0x11de68, 0x1241d4)) // sqrtf
                 return;

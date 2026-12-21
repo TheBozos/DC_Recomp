@@ -1790,16 +1790,16 @@ namespace dc::game
                         if (call.callGuest(8, r[25].uw[0], 0x1db18ac))
                             return;
                     L1db18ac:
-                        f[12] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), word(call, call.sp() + 0x180));
+                        f[12] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x180));
                         r[16].ud[0] = sx(call.sp() + 0xb8);
                         f[1] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
                         r[17].ud[0] = sx(call.sp() + 0x188);
-                        f[0] = word(call, r[17].uw[0]);
+                        f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
                         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
                         if (call.callGuest(8, 0x11dd40, 0x1db18d4)) // atan2f
                             return;
                     L1db18d4:
-                        f[12] = bozo::fsub(call.ctx, word(call, call.sp() + 0x180), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
+                        f[12] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x180), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
                         f[1] = word(call, r[17].uw[0]);
                         f[0] = word(call, r[16].uw[0]);
                         f[13] = bozo::fsub(call.ctx, f[1], f[0]);
@@ -6579,7 +6579,7 @@ namespace dc::game
                                             r[2].ud[0] = sx(DC_MEMBER(MoveCheckInfo, polyFound, call.ram, call.sp() + 0x5c0));
                                             if (r[2].ud[0] != 0)
                                             {
-                                                f[1] = word(call, r[23].uw[0]);
+                                                f[1] = DC_MEMBER(FVector, y, call.ram, r[23].uw[0]);
                                                 f[0] = bozo::fsub(call.ctx, f[1], word(call, call.sp() + 0x624));
                                                 r[1].ud[0] = 0x1dc0000;
                                                 btActStatus(call.ram).groundGap = f[0];
@@ -6590,7 +6590,7 @@ namespace dc::game
                                             if (call.callGuest(8, 0x1390e0, 0x1db5d24)) // CCharacter::SetPosition
                                                 return;
                                         L1db5d24:
-                                            f[1] = word(call, r[23].uw[0]);
+                                            f[1] = DC_MEMBER(FVector, y, call.ram, r[23].uw[0]);
                                             r[2].ud[0] = 0xffffffffc1f00000ull;
                                             f[0] = r[2].uw[0];
                                             {

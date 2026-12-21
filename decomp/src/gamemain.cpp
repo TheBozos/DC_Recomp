@@ -1547,9 +1547,9 @@ namespace dc::game
     L244f58:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x5f;
-        word(call, r[18].uw[0]) = 0x144;
+        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = sx(langsetAlpha(call.ram).row0Alpha);
@@ -1579,9 +1579,9 @@ namespace dc::game
     L244fd4:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x9c;
-        word(call, r[18].uw[0]) = 0x144;
+        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = sx(langsetAlpha(call.ram).row1Alpha);
@@ -1611,9 +1611,9 @@ namespace dc::game
     L245050:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0xd9;
-        word(call, r[18].uw[0]) = 0x144;
+        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = sx(langsetAlpha(call.ram).row2Alpha);
@@ -1643,9 +1643,9 @@ namespace dc::game
     L2450cc:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x116;
-        word(call, r[18].uw[0]) = 0x144;
+        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = sx(langsetAlpha(call.ram).row3Alpha);
@@ -1675,9 +1675,9 @@ namespace dc::game
     L245148:
         DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
         word(call, r[17].uw[0]) = 0x153;
-        word(call, r[18].uw[0]) = 0x144;
+        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
         r[2].ud[0] = 0x3c;
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4].ud[0] = sx(call.gpRelative(-0x6818));
         r[1].ud[0] = 0x1db0000;
         r[5].ud[0] = sx(langsetAlpha(call.ram).row4Alpha);

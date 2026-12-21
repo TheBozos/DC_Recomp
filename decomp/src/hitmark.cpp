@@ -1136,7 +1136,7 @@ namespace dc::game
             return;
     L1b6c04:
         DC_MEMBER(MotionFileInfo, wgtData, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-        r[2].ud[0] = sx(word(call, r[23].uw[0]));
+        r[2].ud[0] = sx(DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[23].uw[0]));
         if (r[2].ud[0] == 0)
         {
             DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0xa0) = 0;

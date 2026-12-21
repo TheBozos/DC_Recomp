@@ -617,8 +617,8 @@ namespace dc::game
                 return;
         L1e742c:
             r[18] = r[2];
-            r[3].ud[0] = sx(word(call, r[19].uw[0]));
-            r[2].ud[0] = sx(word(call, r[20].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]));
+            r[2].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[16].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[18].uw[0];
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
@@ -630,9 +630,9 @@ namespace dc::game
             if (call.callGuest(8, 0x22cf20, 0x1e7460)) // DrawMenu2DSprite
                 return;
         L1e7460:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) + word(call, r[20].uw[0]);
-            r[4].ud[0] = sx(word(call, r[19].uw[0]));
-            r[3].ud[0] = sx(word(call, r[20].uw[0]));
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) + DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]);
+            r[4].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
             r[2].ud[0] = sx(r[16].uw[0] + r[17].uw[0]);
             DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[2].uw[0];
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[18].uw[0];

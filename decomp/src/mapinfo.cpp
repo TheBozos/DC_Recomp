@@ -875,9 +875,9 @@ namespace dc::game
         r[4].ud[0] = sx(r[16].uw[0] - 0x1);
         r[5].ud[0] = sx(r[4].uw[0] << 2);
         word(call, (r[5].uw[0] + w.interiorInfo) + 0x4e0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x4f0) = word(call, r[17].uw[0]);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x500) = word(call, r[18].uw[0]);
-        word(call, (r[5].uw[0] + w.interiorInfo) + 0x510) = word(call, r[19].uw[0]);
+        word(call, (r[5].uw[0] + w.interiorInfo) + 0x4f0) = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
+        word(call, (r[5].uw[0] + w.interiorInfo) + 0x500) = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
+        word(call, (r[5].uw[0] + w.interiorInfo) + 0x510) = DC_MEMBER(FVector, w, call.ram, r[19].uw[0]);
         r[5].ud[0] = sx(r[4].uw[0] << 4);
         word(call, (r[5].uw[0] + w.interiorInfo) + 0x520) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0xc));
         word(call, (r[5].uw[0] + w.interiorInfo) + 0x524) = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[20].uw[0] + 0x10));

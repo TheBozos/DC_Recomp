@@ -1876,13 +1876,13 @@ namespace dc::game
         if (call.callGuest(8, 0x12edf0, 0x1dd2f84)) // MGSetGsTEST
             return;
     L1dd2f84:
-        r[5].ud[0] = byte(call, call.sp() + 0x481);
+        r[5].ud[0] = DC_MEMBER(GsTestFields, alphaFail, call.ram, call.sp() + 0x481);
         r[4].ud[0] = 0 & 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffffbf)) | sx(r[4].uw[0] << 6);
-        byte(call, call.sp() + 0x481) = static_cast<uint8_t>(r[2].uw[0]);
-        r[3].ud[0] = byte(call, call.sp() + 0x480);
+        DC_MEMBER(GsTestFields, alphaFail, call.ram, call.sp() + 0x481) = static_cast<uint8_t>(r[2].uw[0]);
+        r[3].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x480);
         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffe)) | r[4].ud[0];
-        byte(call, call.sp() + 0x480) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x480) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0x480);
         if (call.callGuest(8, 0x12edf0, 0x1dd2fc0)) // MGSetGsTEST
             return;

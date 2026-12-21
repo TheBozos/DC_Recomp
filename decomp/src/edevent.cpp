@@ -2980,28 +2980,28 @@ namespace dc::game
                         r[3].ud[0] = sx(call.sp() + 0xb4);
                         DC_MEMBER(IntRect, y, call.ram, r[3].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, width, call.ram, r[19].uw[0])));
-                        word(call, r[20].uw[0]) = r[2].uw[0];
+                        DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, height, call.ram, r[19].uw[0])));
-                        word(call, r[21].uw[0]) = r[2].uw[0];
+                        DC_MEMBER(IntRect, h, call.ram, r[21].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texU, call.ram, r[19].uw[0])));
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[2].uw[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texV, call.ram, r[19].uw[0])));
-                        word(call, r[30].uw[0]) = r[2].uw[0];
+                        DC_MEMBER(IntRect, y, call.ram, r[30].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texWidth, call.ram, r[19].uw[0])));
-                        word(call, r[23].uw[0]) = r[2].uw[0];
+                        DC_MEMBER(IntRect, w, call.ram, r[23].uw[0]) = r[2].uw[0];
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texHeight, call.ram, r[19].uw[0])));
-                        word(call, r[22].uw[0]) = r[2].uw[0];
-                        r[2].ud[0] = sx(word(call, r[20].uw[0]));
+                        DC_MEMBER(IntRect, h, call.ram, r[22].uw[0]) = r[2].uw[0];
+                        r[2].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
                         if (sd(r[2].ud[0]) < 0)
                         {
-                            r[2].ud[0] = sx(word(call, r[23].uw[0]));
-                            word(call, r[20].uw[0]) = r[2].uw[0];
+                            r[2].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[23].uw[0]));
+                            DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]) = r[2].uw[0];
                         }
-                        r[2].ud[0] = sx(word(call, r[21].uw[0]));
+                        r[2].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[21].uw[0]));
                         if (sd(r[2].ud[0]) < 0)
                         {
-                            r[2].ud[0] = sx(word(call, r[22].uw[0]));
-                            word(call, r[21].uw[0]) = r[2].uw[0];
+                            r[2].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[22].uw[0]));
+                            DC_MEMBER(IntRect, h, call.ram, r[21].uw[0]) = r[2].uw[0];
                         }
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(EdSprite, texture.group, call.ram, r[19].uw[0])));
                         if (r[2].ud[0] == r[16].ud[0])

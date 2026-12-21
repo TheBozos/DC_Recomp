@@ -736,7 +736,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13eab0, 0x22bb20)) // LoadFileBG
             return;
     L22bb20:
-        r[2].ud[0] = sx(word(call, call.sp() + 0x3c));
+        r[2].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x3c));
     L22bb28:
     out:
         call.close(0x40, saves);
@@ -5692,20 +5692,20 @@ namespace dc::game
     L13e0c8:
         r[2].ud[0] = sx(call.sp() + 0x120);
         dword(call, r[2].uw[0]) = dword(call, call.gpRelative(-0x7418));
-        r[3].ud[0] = byte(call, call.sp() + 0x120);
+        r[3].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x120);
         r[4].ud[0] = 0 & 0x1;
         r[5].ud[0] = sx(0xfffffffe);
         r[3].ud[0] = (r[3].ud[0] & r[5].ud[0]) | r[4].ud[0];
-        byte(call, call.sp() + 0x120) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x120) = static_cast<uint8_t>(r[3].uw[0]);
         r[6].ud[0] = sx(call.sp() + 0x122);
-        r[3].ud[0] = byte(call, r[6].uw[0]);
+        r[3].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, r[6].uw[0]);
         r[4].ud[0] = 0 + 0x1;
         r[3].ud[0] = (r[3].ud[0] & r[5].ud[0]) | r[4].ud[0];
-        byte(call, r[6].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-        r[5].ud[0] = byte(call, r[6].uw[0]);
+        DC_MEMBER(GsTestFields, depthTest, call.ram, r[6].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, r[6].uw[0]);
         r[4].ud[0] = 0 + 0x2;
         r[3].ud[0] = (r[5].ud[0] & sx(0xfffffff9)) | r[4].ud[0];
-        byte(call, r[6].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+        DC_MEMBER(GsTestFields, depthTest, call.ram, r[6].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[5].ud[0] = 0x47;
         r[6].ud[0] = dword(call, r[2].uw[0]);
@@ -5714,10 +5714,10 @@ namespace dc::game
     L13e130:
         r[6].ud[0] = sx(call.sp() + 0x128);
         dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[4].ud[0] = byte(call, call.sp() + 0x12c);
+        r[4].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x12c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x12c) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x12c) = static_cast<uint8_t>(r[2].uw[0]);
         r[4].ud[0] = sx(gpWord(call, -0x742c));
         r[5].ud[0] = 0x4e;
         r[6].ud[0] = dword(call, r[6].uw[0]);

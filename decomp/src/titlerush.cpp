@@ -2725,21 +2725,21 @@ namespace dc::game
             L1dc885c:
                 r[5].ud[0] = sx(call.sp() + 0x68);
                 DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = dword(call, call.gpRelative(-0x7408));
-                r[3].ud[0] = byte(call, call.sp() + 0x68);
+                r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68);
                 r[6].ud[0] = 0 & 0x3;
                 r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-                byte(call, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
-                r[4].ud[0] = byte(call, call.sp() + 0x68);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
+                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68);
                 r[3].ud[0] = 0 + 0x8;
                 r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-                byte(call, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
-                r[4].ud[0] = byte(call, call.sp() + 0x68);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
+                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68);
                 r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-                byte(call, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
-                r[4].ud[0] = byte(call, call.sp() + 0x68);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
+                r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68);
                 r[3].ud[0] = 0 + 0x40;
                 r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-                byte(call, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x68) = static_cast<uint8_t>(r[2].uw[0]);
                 r[4].ud[0] = 0;
                 if (call.callGuest(8, 0x15bc20, 0x1dc88d4)) // setAlphaFlag
                     return;

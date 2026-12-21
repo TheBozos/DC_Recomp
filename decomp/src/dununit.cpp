@@ -729,8 +729,8 @@ namespace dc::game
                 r[2].ud[0] = sx(r[18].uw[0] + world().nowMonstorUnit);
                 r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
                 f[1] = DC_MEMBER(MonsterModel, charas[0].shopTalkScale, call.ram, r[1].uw[0] - 0x27c);
-                f[0] = bozo::fadd(call.ctx, word(call, r[30].uw[0]), f[1]);
-                word(call, r[30].uw[0]) = f[0];
+                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[30].uw[0]), f[1]);
+                DC_MEMBER(FVector, y, call.ram, r[30].uw[0]) = f[0];
                 r[4].ud[0] = sx(w.dunLockOnFrame);
                 r[5].ud[0] = sx(call.sp() + 0xc0);
                 if (call.callGuest(8, 0x127ee0, 0x1dc0660)) // CFrame::SetPosition
@@ -1046,7 +1046,7 @@ namespace dc::game
             f[0] = bozo::fadd(call.ctx, f[1], 0x41200000u);
             word(call, r[17].uw[0]) = f[0];
             r[2].ud[0] = 0x3f800000;
-            word(call, r[18].uw[0]) = r[2].uw[0];
+            DC_MEMBER(FVector, w, call.ram, r[18].uw[0]) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0x90);
             r[5].ud[0] = sx(call.sp() + 0x50);
             r[6] = {};

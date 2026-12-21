@@ -9206,11 +9206,11 @@ namespace dc::game
                     if (!c)
                         goto L1db2d50;
                 }
-                byte(call, r[30].uw[0]) = static_cast<uint8_t>(0);
+                DC_MEMBER(FrameAttributes, renderBit, call.ram, r[30].uw[0]) = static_cast<uint8_t>(0);
                 goto L1db2d58;
             L1db2d50:
                 r[2].ud[0] = 1;
-                byte(call, r[30].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(FrameAttributes, renderBit, call.ram, r[30].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
             }
         L1db2d58:
             r[1].ud[0] = 0x1dd0000;
@@ -12662,7 +12662,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db94f0))
             return;
     L1db94f0:
-        word(call, call.sp() + 0xbc) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[5].name, call.ram, call.sp() + 0xbc) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde858;
@@ -12670,7 +12670,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db950c))
             return;
     L1db950c:
-        word(call, call.sp() + 0xc8) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[6].name, call.ram, call.sp() + 0xc8) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde868;
@@ -12678,7 +12678,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9528))
             return;
     L1db9528:
-        word(call, call.sp() + 0xd4) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[7].name, call.ram, call.sp() + 0xd4) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde878;
@@ -12686,7 +12686,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9544))
             return;
     L1db9544:
-        word(call, call.sp() + 0xe0) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[8].name, call.ram, call.sp() + 0xe0) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde888;
@@ -12694,7 +12694,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9560))
             return;
     L1db9560:
-        word(call, call.sp() + 0xec) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[9].name, call.ram, call.sp() + 0xec) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde898;
@@ -12702,7 +12702,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db957c))
             return;
     L1db957c:
-        word(call, call.sp() + 0xf8) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[10].name, call.ram, call.sp() + 0xf8) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8a8;
@@ -12710,7 +12710,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9598))
             return;
     L1db9598:
-        word(call, call.sp() + 0x104) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[11].name, call.ram, call.sp() + 0x104) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8b8;
@@ -12718,7 +12718,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db95b4))
             return;
     L1db95b4:
-        word(call, call.sp() + 0x110) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[12].name, call.ram, call.sp() + 0x110) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8c8;
@@ -12726,7 +12726,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db95d0))
             return;
     L1db95d0:
-        word(call, call.sp() + 0x11c) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[13].name, call.ram, call.sp() + 0x11c) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8d8;
@@ -12734,7 +12734,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db95ec))
             return;
     L1db95ec:
-        word(call, call.sp() + 0x128) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[14].name, call.ram, call.sp() + 0x128) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8e8;
@@ -12742,7 +12742,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9608))
             return;
     L1db9608:
-        word(call, call.sp() + 0x134) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[15].name, call.ram, call.sp() + 0x134) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde8f8;
@@ -12750,7 +12750,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9624))
             return;
     L1db9624:
-        word(call, call.sp() + 0x140) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[16].name, call.ram, call.sp() + 0x140) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde908;
@@ -12758,7 +12758,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9640))
             return;
     L1db9640:
-        word(call, call.sp() + 0x14c) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[17].name, call.ram, call.sp() + 0x14c) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde918;
@@ -12766,7 +12766,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db965c))
             return;
     L1db965c:
-        word(call, call.sp() + 0x158) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[18].name, call.ram, call.sp() + 0x158) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde928;
@@ -12774,7 +12774,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9678))
             return;
     L1db9678:
-        word(call, call.sp() + 0x164) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[19].name, call.ram, call.sp() + 0x164) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde938;
@@ -12782,7 +12782,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db9694))
             return;
     L1db9694:
-        word(call, call.sp() + 0x170) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[20].name, call.ram, call.sp() + 0x170) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde948;
@@ -12790,7 +12790,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db96b0))
             return;
     L1db96b0:
-        word(call, call.sp() + 0x17c) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[21].name, call.ram, call.sp() + 0x17c) = r[2].uw[0];
         r[4].ud[0] = sx(world().readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dde958;
@@ -12798,7 +12798,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db96cc))
             return;
     L1db96cc:
-        word(call, call.sp() + 0x188) = r[2].uw[0];
+        DC_MEMBER(OpBInitProcessFrame, textures[22].name, call.ram, call.sp() + 0x188) = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = 0x3fe0;
@@ -13976,10 +13976,10 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1dbc444)) // GetPackFile
             return;
     L1dbc444:
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[19].uw[0]) = r[2].uw[0];
         DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xd0) = 8;
         DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xd4) = 0;
-        word(call, r[20].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[20].uw[0]) = 0;
         DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xdc) = 0;
         DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0xe0) = 0;
         r[2].ud[0] = 0x1c70000;
@@ -21208,7 +21208,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db50f8)) // GetPackFile
             return;
     L1db50f8:
-        word(call, call.sp() + 0x40) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[4].name, call.ram, call.sp() + 0x40) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddb50;
@@ -21216,7 +21216,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5114)) // GetPackFile
             return;
     L1db5114:
-        word(call, call.sp() + 0x4c) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[5].name, call.ram, call.sp() + 0x4c) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddb60;
@@ -21224,7 +21224,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5130)) // GetPackFile
             return;
     L1db5130:
-        word(call, call.sp() + 0x58) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[6].name, call.ram, call.sp() + 0x58) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddb70;
@@ -21232,7 +21232,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db514c)) // GetPackFile
             return;
     L1db514c:
-        word(call, call.sp() + 0x64) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[7].name, call.ram, call.sp() + 0x64) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddb80;
@@ -21240,7 +21240,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5168)) // GetPackFile
             return;
     L1db5168:
-        word(call, call.sp() + 0x70) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[8].name, call.ram, call.sp() + 0x70) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddb90;
@@ -21248,7 +21248,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5184)) // GetPackFile
             return;
     L1db5184:
-        word(call, call.sp() + 0x7c) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[9].name, call.ram, call.sp() + 0x7c) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddba0;
@@ -21256,7 +21256,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db51a0)) // GetPackFile
             return;
     L1db51a0:
-        word(call, call.sp() + 0x88) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[10].name, call.ram, call.sp() + 0x88) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddbb0;
@@ -21264,7 +21264,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db51bc)) // GetPackFile
             return;
     L1db51bc:
-        word(call, call.sp() + 0x94) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[11].name, call.ram, call.sp() + 0x94) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddbc0;
@@ -21272,7 +21272,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db51d8)) // GetPackFile
             return;
     L1db51d8:
-        word(call, call.sp() + 0xa0) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[12].name, call.ram, call.sp() + 0xa0) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddbd0;
@@ -21280,7 +21280,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db51f4)) // GetPackFile
             return;
     L1db51f4:
-        word(call, call.sp() + 0xac) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[13].name, call.ram, call.sp() + 0xac) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddbe0;
@@ -21288,7 +21288,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5210)) // GetPackFile
             return;
     L1db5210:
-        word(call, call.sp() + 0xb8) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[14].name, call.ram, call.sp() + 0xb8) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddbf0;
@@ -21296,7 +21296,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db522c)) // GetPackFile
             return;
     L1db522c:
-        word(call, call.sp() + 0xc4) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[15].name, call.ram, call.sp() + 0xc4) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc00;
@@ -21304,7 +21304,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5248)) // GetPackFile
             return;
     L1db5248:
-        word(call, call.sp() + 0xd0) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[16].name, call.ram, call.sp() + 0xd0) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc10;
@@ -21312,7 +21312,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5264)) // GetPackFile
             return;
     L1db5264:
-        word(call, call.sp() + 0xdc) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[17].name, call.ram, call.sp() + 0xdc) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc18;
@@ -21320,7 +21320,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5280)) // GetPackFile
             return;
     L1db5280:
-        word(call, call.sp() + 0xe8) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[18].name, call.ram, call.sp() + 0xe8) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc28;
@@ -21328,7 +21328,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db529c)) // GetPackFile
             return;
     L1db529c:
-        word(call, call.sp() + 0xf4) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[19].name, call.ram, call.sp() + 0xf4) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc38;
@@ -21336,7 +21336,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db52b8)) // GetPackFile
             return;
     L1db52b8:
-        word(call, call.sp() + 0x100) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[20].name, call.ram, call.sp() + 0x100) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc48;
@@ -21344,7 +21344,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db52d4)) // GetPackFile
             return;
     L1db52d4:
-        word(call, call.sp() + 0x10c) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[21].name, call.ram, call.sp() + 0x10c) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc58;
@@ -21352,7 +21352,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db52f0)) // GetPackFile
             return;
     L1db52f0:
-        word(call, call.sp() + 0x118) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[22].name, call.ram, call.sp() + 0x118) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc68;
@@ -21360,7 +21360,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db530c)) // GetPackFile
             return;
     L1db530c:
-        word(call, call.sp() + 0x124) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[23].name, call.ram, call.sp() + 0x124) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc78;
@@ -21368,7 +21368,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5328)) // GetPackFile
             return;
     L1db5328:
-        word(call, call.sp() + 0x130) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[24].name, call.ram, call.sp() + 0x130) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc88;
@@ -21376,7 +21376,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5344)) // GetPackFile
             return;
     L1db5344:
-        word(call, call.sp() + 0x13c) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[25].name, call.ram, call.sp() + 0x13c) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddc98;
@@ -21384,7 +21384,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5360)) // GetPackFile
             return;
     L1db5360:
-        word(call, call.sp() + 0x148) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[26].name, call.ram, call.sp() + 0x148) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddca8;
@@ -21392,7 +21392,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db537c)) // GetPackFile
             return;
     L1db537c:
-        word(call, call.sp() + 0x154) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[27].name, call.ram, call.sp() + 0x154) = r[2].uw[0];
         r[4].ud[0] = sx(w.readBuffer);
         r[2].ud[0] = 0x1de0000;
         r[5].ud[0] = 0x1dddcb8;
@@ -21400,7 +21400,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f720, 0x1db5398)) // GetPackFile
             return;
     L1db5398:
-        word(call, call.sp() + 0x160) = r[2].uw[0];
+        DC_MEMBER(OpeningLoadTextureFrame, textures[28].name, call.ram, call.sp() + 0x160) = r[2].uw[0];
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5].ud[0] = sx(0xffffffff);
@@ -22142,7 +22142,7 @@ namespace dc::game
         DC_MEMBER(TextureFileEntry, slot, call.ram, r[17].uw[0]) = r[5].uw[0];
         r[18].ud[0] = sx(call.sp() + 0x48);
         DC_MEMBER(TextureFileEntry, value, call.ram, r[18].uw[0]) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -22193,9 +22193,9 @@ namespace dc::game
     L1dbcf74:
         DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x40) = r[2].uw[0];
         r[5].ud[0] = 4;
-        word(call, r[17].uw[0]) = r[5].uw[0];
-        word(call, r[18].uw[0]) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, slot, call.ram, r[17].uw[0]) = r[5].uw[0];
+        DC_MEMBER(TextureFileEntry, value, call.ram, r[18].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -22244,9 +22244,9 @@ namespace dc::game
     L1dbd02c:
         DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x40) = r[2].uw[0];
         r[5].ud[0] = 9;
-        word(call, r[17].uw[0]) = r[5].uw[0];
-        word(call, r[18].uw[0]) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, slot, call.ram, r[17].uw[0]) = r[5].uw[0];
+        DC_MEMBER(TextureFileEntry, value, call.ram, r[18].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -22328,9 +22328,9 @@ namespace dc::game
     L1dbd15c:
         DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x40) = r[2].uw[0];
         r[5].ud[0] = 5;
-        word(call, r[17].uw[0]) = r[5].uw[0];
-        word(call, r[18].uw[0]) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, slot, call.ram, r[17].uw[0]) = r[5].uw[0];
+        DC_MEMBER(TextureFileEntry, value, call.ram, r[18].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -22378,9 +22378,9 @@ namespace dc::game
     L1dbd218:
         DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x40) = r[2].uw[0];
         r[5].ud[0] = 6;
-        word(call, r[17].uw[0]) = r[5].uw[0];
-        word(call, r[18].uw[0]) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, slot, call.ram, r[17].uw[0]) = r[5].uw[0];
+        DC_MEMBER(TextureFileEntry, value, call.ram, r[18].uw[0]) = 0;
+        DC_MEMBER(TextureFileEntry, name, call.ram, r[16].uw[0]) = 0;
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[6].ud[0] = sx(call.sp() + 0x40);
@@ -22737,7 +22737,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13eab0, 0x1dc4130)) // LoadFileBG
             return;
     L1dc4130:
-        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x1c)) >> 4) << 4);
+        r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x1c)) >> 4) << 4);
         r[2].ud[0] = sx(w.readBuffer + r[3].uw[0]);
         r[5].ud[0] = sx(r[2].uw[0] + 0x10);
         r[4] = {};
@@ -22812,30 +22812,30 @@ namespace dc::game
         r[16] = r[6];
         r[4].ud[0] = sx(call.sp() + 0x160);
         DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[3].ud[0] = byte(call, call.sp() + 0x160);
+        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-        byte(call, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x160);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
         r[3].ud[0] = 0 + 0x8;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-        byte(call, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x160);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        byte(call, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x160);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
         r[3].ud[0] = 0 + 0x40;
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        byte(call, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12ef90, 0x1dae644)) // MGSetGsALPHA
             return;
     L1dae644:
         r[4].ud[0] = sx(call.sp() + 0x168);
         DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = byte(call, call.sp() + 0x16c);
+        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x16c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x16c) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x16c) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12eec0, 0x1dae670)) // MGSetGsZBUF
             return;
     L1dae670:
@@ -23067,8 +23067,8 @@ namespace dc::game
                 f[1] = bozo::ps2f::fromInt(r[18].uw[0] - r[2].uw[0]);
                 r[2].ud[0] = 0x42c80000;
                 f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-                f[0] = bozo::fadd(call.ctx, word(call, r[23].uw[0]), f[1]);
-                word(call, r[23].uw[0]) = f[0];
+                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[23].uw[0]), f[1]);
+                DC_MEMBER(FVector, y, call.ram, r[23].uw[0]) = f[0];
                 if (call.callGuest(8, 0x1046f8, 0x1daea7c)) // rand
                     return;
             L1daea7c:
@@ -23081,8 +23081,8 @@ namespace dc::game
                 f[1] = bozo::ps2f::fromInt(r[18].uw[0] - r[2].uw[0]);
                 r[2].ud[0] = 0x42c80000;
                 f[1] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-                f[0] = bozo::fadd(call.ctx, word(call, r[22].uw[0]), f[1]);
-                word(call, r[22].uw[0]) = f[0];
+                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[22].uw[0]), f[1]);
+                DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = f[0];
                 r[4].ud[0] = sx(call.sp() + 0xb0);
                 r[5].ud[0] = sx(call.sp() + 0xc0);
                 r[6].ud[0] = sx(call.sp() + 0xa0);
@@ -23335,30 +23335,30 @@ namespace dc::game
         word(call, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x130);
         DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[3].ud[0] = byte(call, call.sp() + 0x130);
+        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[3].ud[0] = 0 + 0x8;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[3].ud[0] = 0 + 0x40;
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12ef90, 0x1daeee0)) // MGSetGsALPHA
             return;
     L1daeee0:
         r[4].ud[0] = sx(call.sp() + 0x138);
         DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = byte(call, call.sp() + 0x13c);
+        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x13c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x13c) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x13c) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12eec0, 0x1daef0c)) // MGSetGsZBUF
             return;
     L1daef0c:
@@ -23412,9 +23412,9 @@ namespace dc::game
             word(call, call.sp() + 0x11c) = word(call, call.sp() + 0xdc);
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0));
             word(call, r[18].uw[0]) = bozo::fadd(call.ctx, word(call, r[18].uw[0]), word(call, r[16].uw[0]));
-            f[1] = word(call, r[19].uw[0]);
+            f[1] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
             f[0] = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0]));
-            word(call, r[19].uw[0]) = f[0];
+            DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = f[0];
             f[12] = 0x40a00000;
             r[2].ud[0] = 0x40200000;
             f[13] = r[2].uw[0];
@@ -23530,30 +23530,30 @@ namespace dc::game
         word(call, r[17].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x130);
         DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[3].ud[0] = byte(call, call.sp() + 0x130);
+        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[3].ud[0] = 0 + 0x8;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[3].ud[0] = 0 + 0x40;
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12ef90, 0x1dae0d0)) // MGSetGsALPHA
             return;
     L1dae0d0:
         r[4].ud[0] = sx(call.sp() + 0x138);
         DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = byte(call, call.sp() + 0x13c);
+        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x13c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x13c) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x13c) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12eec0, 0x1dae0fc)) // MGSetGsZBUF
             return;
     L1dae0fc:
@@ -23609,8 +23609,8 @@ namespace dc::game
             word(call, call.sp() + 0x11c) = word(call, call.sp() + 0xdc);
             DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0));
             word(call, r[18].uw[0]) = bozo::fadd(call.ctx, word(call, r[18].uw[0]), word(call, r[16].uw[0]));
-            f[1] = word(call, r[19].uw[0]);
-            word(call, r[19].uw[0]) = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0]));
+            f[1] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
+            DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = bozo::fadd(call.ctx, f[1], word(call, r[17].uw[0]));
             f[12] = DC_FIELD(CMajinBeem, glowSize, call.ram, r[21].uw[0]);
             r[2].ud[0] = 0x40000000;
             f[0] = r[2].uw[0];
@@ -25480,30 +25480,30 @@ namespace dc::game
     L1dad654:
         r[4].ud[0] = sx(call.sp() + 0x130);
         DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[3].ud[0] = byte(call, call.sp() + 0x130);
+        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[3].ud[0] = 0 + 0x8;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0x130);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130);
         r[3].ud[0] = 0 + 0x40;
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        byte(call, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x130) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12ef90, 0x1dad6c8)) // MGSetGsALPHA
             return;
     L1dad6c8:
         r[4].ud[0] = sx(call.sp() + 0x138);
         DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = byte(call, call.sp() + 0x13c);
+        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x13c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x13c) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x13c) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12eec0, 0x1dad6f4)) // MGSetGsZBUF
             return;
     L1dad6f4:
@@ -25540,13 +25540,13 @@ namespace dc::game
                     f[2] = bozo::ps2f::fromInt(DC_ELEMENT(CBombEffect, phase, call.ram, r[3].uw[0] + 0x80));
                     f[3] = bozo::fmul(call.ctx, 0x40e00000u, bozo::ps2f::fromInt(r[16].uw[0]));
                     DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), bozo::fadd(call.ctx, f[3], f[2]));
-                    f[0] = word(call, r[19].uw[0]);
+                    f[0] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
                     f[0] = bozo::fmul(call.ctx, f[0], bozo::fadd(call.ctx, f[3], bozo::ps2f::fromInt(DC_ELEMENT(CBombEffect, phase, call.ram, r[3].uw[0] + 0x80))));
-                    word(call, r[19].uw[0]) = f[0];
+                    DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = f[0];
                     DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), DC_MEMBER(FVector, x, call.ram, r[20].uw[0]));
                     r[2] = r[20];
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4) = bozo::fadd(call.ctx, word(call, r[30].uw[0]), DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x4));
-                    f[1] = word(call, r[19].uw[0]);
+                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[30].uw[0]), DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x4));
+                    f[1] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
                     DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8) = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[23].uw[0]));
                     DC_MEMBER(FVector, w, call.ram, call.sp() + 0xcc) = 0x3f800000;
                     f[12] = DC_ELEMENT(CBombEffect, size, call.ram, r[3].uw[0] + 0xc0);
@@ -25695,30 +25695,30 @@ namespace dc::game
     L1dadd7c:
         r[4].ud[0] = sx(call.sp() + 0xc0);
         DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[3].ud[0] = byte(call, call.sp() + 0xc0);
+        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0);
         r[6].ud[0] = 0 & 0x3;
         r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-        byte(call, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0xc0);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0);
         r[3].ud[0] = 0 + 0x8;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-        byte(call, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0xc0);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0);
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        byte(call, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = byte(call, call.sp() + 0xc0);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
+        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0);
         r[3].ud[0] = 0 + 0x40;
         r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        byte(call, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xc0) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12ef90, 0x1daddf0)) // MGSetGsALPHA
             return;
     L1daddf0:
         r[4].ud[0] = sx(call.sp() + 0xc8);
         DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = byte(call, call.sp() + 0xcc);
+        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0xcc);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0xcc) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0xcc) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12eec0, 0x1dade1c)) // MGSetGsZBUF
             return;
     L1dade1c:

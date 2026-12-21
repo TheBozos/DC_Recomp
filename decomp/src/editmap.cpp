@@ -698,7 +698,7 @@ namespace dc::game
                     return;
             recordTest:
                 r[3].ud[0] = sx(r[16].uw[0] - r[18].uw[0]);
-                r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < static_cast<int64_t>(sx(word(call, call.sp() + 0x8c))) ? 1 : 0;
+                r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < static_cast<int64_t>(sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x8c))) ? 1 : 0;
                 if (r[2].ud[0] == 0)
                     break;
                 if (call.checkpoint(32, 0x17462c))
@@ -713,7 +713,7 @@ namespace dc::game
         made:
             r[4].ud[0] = sx((call.sp() + 0x7b18) + 0x7ff8);
             r[5] = r[18];
-            r[6].ud[0] = sx(word(call, call.sp() + 0x8c));
+            r[6].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x8c));
             if (call.callGuest(8, 0x15f270, 0x174708)) // CScriptInterpreter::SetScript
                 return;
         handed:

@@ -3863,8 +3863,8 @@ namespace dc::game
                     f[1] = 0x40900000;
                     DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), f[1]);
                     word(call, r[16].uw[0]) = bozo::fmul(call.ctx, word(call, r[16].uw[0]), f[1]);
-                    f[0] = bozo::fmul(call.ctx, word(call, r[17].uw[0]), f[1]);
-                    word(call, r[17].uw[0]) = f[0];
+                    f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[17].uw[0]), f[1]);
+                    DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
                     r[1].ud[0] = 0x1ec0000;
                     r[4].ud[0] = sx(activeItem(call.ram).modelHandle);
                     r[3].ud[0] = sx(0xffffffff);

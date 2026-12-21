@@ -3385,7 +3385,7 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x2308d0)) // DrawMenu2DSprite
             return;
     L2308d0:
-        word(call, r[19].uw[0]) = word(call, r[19].uw[0]) + 0x4;
+        DC_MEMBER(IntRect, y, call.ram, r[19].uw[0]) = DC_MEMBER(IntRect, y, call.ram, r[19].uw[0]) + 0x4;
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[16].uw[0];
         r[2].ud[0] = 0x40800000;
         f[0] = r[2].uw[0];
@@ -3405,8 +3405,8 @@ namespace dc::game
         if (call.callGuest(8, 0x22cf20, 0x230928)) // DrawMenu2DSprite
             return;
     L230928:
-        r[2].ud[0] = sx(word(call, r[19].uw[0]) + 0x4);
-        word(call, r[19].uw[0]) = r[2].uw[0];
+        r[2].ud[0] = sx(DC_MEMBER(IntRect, y, call.ram, r[19].uw[0]) + 0x4);
+        DC_MEMBER(IntRect, y, call.ram, r[19].uw[0]) = r[2].uw[0];
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[16].uw[0];
         f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
         f[12] = bozo::fadd(call.ctx, f[20], f[0]);
@@ -3466,9 +3466,9 @@ namespace dc::game
         }
         else
         {
-            word(call, call.sp() + 0xe0) = 0x14;
+            DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0xe0) = 0x14;
             r[2].ud[0] = 0x28;
-            word(call, call.sp() + 0xe4) = r[2].uw[0];
+            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xe4) = r[2].uw[0];
             r[4].ud[0] = sx(call.sp() + 0xbc);
             r[5].ud[0] = sx(call.sp() + 0xe0);
             r[6].ud[0] = sx(call.sp() + 0xe4);
@@ -3497,8 +3497,8 @@ namespace dc::game
             for (;;)
             {
             L230ce8:
-                r[4].ud[0] = sx(word(call, call.sp() + 0xe4));
-                r[3].ud[0] = sx(word(call, call.sp() + 0xe0));
+                r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xe4));
+                r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0xe0));
                 DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0x20;
                 DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[3].uw[0];
                 r[2].ud[0] = 0x28;
@@ -3526,12 +3526,12 @@ namespace dc::game
                     return;
             L230d54:
                 r[3].ud[0] = DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec);
-                byte(call, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                byte(call, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_MEMBER(SpriteRgba, blue, call.ram, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_MEMBER(SpriteRgba, green, call.ram, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                 DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
                 r[3].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
-                byte(call, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                byte(call, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_MEMBER(SpriteRgba, blue, call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
+                DC_MEMBER(SpriteRgba, green, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
                 DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
                 r[19].ud[0] = sx(r[19].uw[0] - 0x1);
                 r[18].ud[0] = sx(r[18].uw[0] + 0x28);
@@ -3625,10 +3625,10 @@ namespace dc::game
         if (r[5].ud[0] != 0)
         {
             r[30].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xc0) - 0x4);
-            word(call, call.sp() + 0xfc) = r[16].uw[0] - 0x8;
-            word(call, call.sp() + 0x100) = 0x3c;
-            word(call, call.sp() + 0x104) = 0x10;
-            r[4].ud[0] = sx(word(call, call.sp() + 0xfc));
+            DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xfc) = r[16].uw[0] - 0x8;
+            DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x100) = 0x3c;
+            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x104) = 0x10;
+            r[4].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xfc));
             r[3].ud[0] = sx(r[4].uw[0] + 0x10);
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -3661,14 +3661,14 @@ namespace dc::game
                     for (;;)
                     {
                     L230f50:
-                        r[4].ud[0] = sx(word(call, call.sp() + 0x104));
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x100));
+                        r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x104));
+                        r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x100));
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0x20;
                         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[3].uw[0];
                         r[2].ud[0] = 0x28;
                         DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
                         DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[4].uw[0];
-                        r[3].ud[0] = sx(word(call, call.sp() + 0xfc));
+                        r[3].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xfc));
                         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[30].uw[0];
                         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[3].uw[0];
                         DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];

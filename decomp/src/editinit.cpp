@@ -586,7 +586,7 @@ namespace dc::game
         L1788ac:
             r[7].ud[0] = sx(world().readBuffer);
             r[6] = {};
-            r[5].ud[0] = sx(word(call, call.sp() + 0x298));
+            r[5].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x298));
             r[3] = {};
             r[4] = {};
             goto L1789b4;
@@ -1341,7 +1341,7 @@ namespace dc::game
             }
         }
     L17938c:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x29c)) >> 4) + 0x1);
+        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x29c)) >> 4) + 0x1);
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d1b390;
         if (call.callGuest(8, 0x1278a0, 0x1793a8))
@@ -1369,7 +1369,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f360, 0x1793fc)) // LoadFile__FPcPvPi
             return;
     L1793fc:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x29c)) >> 4) + 0x1);
+        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x29c)) >> 4) + 0x1);
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d1b390;
         if (call.callGuest(8, 0x1278a0, 0x179418))
@@ -1478,7 +1478,7 @@ namespace dc::game
                 return;
         }
     L17958c:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x29c)) >> 4) + 0x1);
+        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x29c)) >> 4) + 0x1);
         r[2].ud[0] = 0x1d20000;
         r[4].ud[0] = 0x1d1b390;
         if (call.callGuest(8, 0x1278a0, 0x1795a8))
@@ -2230,12 +2230,12 @@ namespace dc::game
         if (r[2].ud[0] == 0)
         {
             w.edPtsBuffer = 0;
-            word(call, call.sp() + 0xc8c) = 0;
+            DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xc8c) = 0;
         }
         r[3].ud[0] = sx(w.edPtsBuffer);
         if (r[3].ud[0] != 0)
         {
-            r[2].ud[0] = sx(r[3].uw[0] + ((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xc8c)) >> 6) + 0x1) << 6));
+            r[2].ud[0] = sx(r[3].uw[0] + ((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0xc8c)) >> 6) + 0x1) << 6));
             w.edGroundPack = r[2].uw[0];
         }
         else
@@ -2698,17 +2698,17 @@ namespace dc::game
         r[4].ud[0] = sx(world().editMapList);
         r[1].ud[0] = 0x10000;
         r[1].ud[0] = r[1].ud[0] | 0xa260;
-        word(call, call.sp() + 0xa0) = r[4].uw[0] + r[1].uw[0];
+        DC_MEMBER(LoadObjectPartsFrame, objAnimes, call.ram, call.sp() + 0xa0) = r[4].uw[0] + r[1].uw[0];
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x660;
-        word(call, call.sp() + 0xb0) = r[4].uw[0] + r[1].uw[0];
+        DC_MEMBER(LoadObjectPartsFrame, partsEffects, call.ram, call.sp() + 0xb0) = r[4].uw[0] + r[1].uw[0];
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x2260;
-        word(call, call.sp() + 0xc0) = r[4].uw[0] + r[1].uw[0];
+        DC_MEMBER(LoadObjectPartsFrame, objTimers, call.ram, call.sp() + 0xc0) = r[4].uw[0] + r[1].uw[0];
         r[1].ud[0] = 0x20000;
         r[1].ud[0] = r[1].ud[0] | 0x3260;
         r[3].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-        word(call, call.sp() + 0xd0) = r[3].uw[0];
+        DC_MEMBER(LoadObjectPartsFrame, eventPoints, call.ram, call.sp() + 0xd0) = r[3].uw[0];
         r[5] = {};
         goto L182434;
         for (;;)
@@ -2750,15 +2750,15 @@ namespace dc::game
         for (;;)
         {
         L182488:
-            word(call, call.sp() + 0xe0) = 0;
-            word(call, call.sp() + 0xf0) = 0;
+            DC_MEMBER(LoadObjectPartsFrame, parentParts, call.ram, call.sp() + 0xe0) = 0;
+            DC_MEMBER(LoadObjectPartsFrame, hasPts, call.ram, call.sp() + 0xf0) = 0;
             r[5].ud[0] = sx(world().editMapList);
             r[4].ud[0] = 0x2d8;
             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[4].uw[0]);
             r[3].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
             r[20].ud[0] = sx((r[3].uw[0] + 0x5d18) + 0x7ff8);
             r[23] = {};
-            word(call, call.sp() + 0x108) = r[16].uw[0];
+            DC_MEMBER(LoadObjectPartsFrame, partsNo, call.ram, call.sp() + 0x108) = r[16].uw[0];
             r[3].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
             if (r[3].ud[0] == 0)
             {
@@ -2792,7 +2792,7 @@ namespace dc::game
                     r[3].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
                     r[2].ud[0] = sx(w.edParts23);
                     r[19].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    word(call, call.sp() + 0x10c) = r[17].uw[0];
+                    DC_MEMBER(LoadObjectPartsFrame, index, call.ram, call.sp() + 0x10c) = r[17].uw[0];
                     r[17].ud[0] = sx(r[17].uw[0] + 0x1);
                     goto L1825b0;
                 }
@@ -2800,7 +2800,7 @@ namespace dc::game
                 r[3].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 5);
                 r[2].ud[0] = sx(w.edParts1);
                 r[19].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                word(call, call.sp() + 0x10c) = r[18].uw[0];
+                DC_MEMBER(LoadObjectPartsFrame, index, call.ram, call.sp() + 0x10c) = r[18].uw[0];
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             }
             else
@@ -2815,14 +2815,14 @@ namespace dc::game
                     return;
             L1825a8:
                 r[23] = r[2];
-                word(call, call.sp() + 0x10c) = r[16].uw[0];
+                DC_MEMBER(LoadObjectPartsFrame, index, call.ram, call.sp() + 0x10c) = r[16].uw[0];
             }
         L1825b0:
             r[21] = {};
             goto L182608;
         L1825bc:
-            word(call, call.sp() + 0x110) = ((r[21].uw[0] << 3) + r[21].uw[0]) << 2;
-            r[2].ud[0] = sx(word(call, call.sp() + 0x110) + call.sp());
+            DC_MEMBER(LoadObjectPartsFrame, entryOffset, call.ram, call.sp() + 0x110) = ((r[21].uw[0] << 3) + r[21].uw[0]) << 2;
+            r[2].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, entryOffset, call.ram, call.sp() + 0x110) + call.sp());
             r[4] = r[20];
             r[5].ud[0] = sx(r[2].uw[0] + 0x300);
             if (call.callGuest(8, 0x105420, 0x1825e4)) // strcmp
@@ -2830,8 +2830,8 @@ namespace dc::game
         L1825e4:
             if (r[2].ud[0] == 0)
             {
-                r[2].ud[0] = sx(word(call, (word(call, call.sp() + 0x110) + call.sp()) + 0x320));
-                word(call, call.sp() + 0xe0) = r[2].uw[0];
+                r[2].ud[0] = sx(word(call, (DC_MEMBER(LoadObjectPartsFrame, entryOffset, call.ram, call.sp() + 0x110) + call.sp()) + 0x320));
+                DC_MEMBER(LoadObjectPartsFrame, parentParts, call.ram, call.sp() + 0xe0) = r[2].uw[0];
             }
             else
             {
@@ -2854,7 +2854,7 @@ namespace dc::game
             if (r[21].ud[0] != 0)
             {
                 r[2].ud[0] = 1;
-                word(call, call.sp() + 0xf0) = r[2].uw[0];
+                DC_MEMBER(LoadObjectPartsFrame, hasPts, call.ram, call.sp() + 0xf0) = r[2].uw[0];
             }
             r[4] = r[19];
             if (call.callGuest(8, 0x19a8c0, 0x182644)) // CMapParts::Initialize
@@ -2873,7 +2873,7 @@ namespace dc::game
                     r[2].ud[0] = sx(DC_MEMBER(CMapParts, partsKind, call.ram, ((((r[3].uw[0] << 2) - r[3].uw[0]) << 5) + r[4].uw[0]) + 0x118));
                     if (r[5].ud[0] == r[2].ud[0])
                     {
-                        word(call, call.sp() + 0x108) = r[6].uw[0];
+                        DC_MEMBER(LoadObjectPartsFrame, partsNo, call.ram, call.sp() + 0x108) = r[6].uw[0];
                         goto L1826a0;
                     }
                     r[6].ud[0] = sx(r[6].uw[0] + 0x1);
@@ -2887,24 +2887,24 @@ namespace dc::game
             }
         L1826a0:
             r[3].ud[0] = sx(word(call, r[20].uw[0] + 0x248));
-            DC_FIELD(CMapParts, index, call.ram, r[19].uw[0]) = word(call, call.sp() + 0x10c);
+            DC_FIELD(CMapParts, index, call.ram, r[19].uw[0]) = DC_MEMBER(LoadObjectPartsFrame, index, call.ram, call.sp() + 0x10c);
             DC_FIELD(CMapParts, category, call.ram, r[19].uw[0]) = r[3].uw[0];
-            DC_FIELD(CMapParts, partsNo, call.ram, r[19].uw[0]) = word(call, call.sp() + 0x108);
+            DC_FIELD(CMapParts, partsNo, call.ram, r[19].uw[0]) = DC_MEMBER(LoadObjectPartsFrame, partsNo, call.ram, call.sp() + 0x108);
             DC_FIELD(CMapParts, partsKind, call.ram, r[19].uw[0]) = word(call, r[20].uw[0] + 0x244);
             f[0] = word(call, r[20].uw[0] + 0x264);
             DC_FIELD(CMapParts, liftY, call.ram, r[19].uw[0]) = f[0];
             DC_FIELD(CMapParts, word114, call.ram, r[19].uw[0]) = word(call, r[20].uw[0] + 0x240);
-            r[2].ud[0] = sx(word(call, call.sp() + 0xf0));
+            r[2].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, hasPts, call.ram, call.sp() + 0xf0));
             if (r[2].ud[0] != 0)
             {
                 r[4] = r[19];
                 r[5] = r[21];
                 r[6] = r[20];
-                r[7].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[8].ud[0] = sx(word(call, call.sp() + 0xb0));
-                r[9].ud[0] = sx(word(call, call.sp() + 0xc0));
-                r[10].ud[0] = sx(word(call, call.sp() + 0xd0));
-                r[11].ud[0] = sx(word(call, call.sp() + 0xe0));
+                r[7].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, objAnimes, call.ram, call.sp() + 0xa0));
+                r[8].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, partsEffects, call.ram, call.sp() + 0xb0));
+                r[9].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, objTimers, call.ram, call.sp() + 0xc0));
+                r[10].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, eventPoints, call.ram, call.sp() + 0xd0));
+                r[11].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, parentParts, call.ram, call.sp() + 0xe0));
                 if (call.callGuest(8, 0x1828b0, 0x182704)) // LoadPTS
                     return;
             L182704:
@@ -2935,10 +2935,10 @@ namespace dc::game
             L18277c:
                 r[4] = r[19];
                 r[5] = r[20];
-                r[6].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[7].ud[0] = sx(word(call, call.sp() + 0xb0));
-                r[8].ud[0] = sx(word(call, call.sp() + 0xc0));
-                r[9].ud[0] = sx(word(call, call.sp() + 0xd0));
+                r[6].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, objAnimes, call.ram, call.sp() + 0xa0));
+                r[7].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, partsEffects, call.ram, call.sp() + 0xb0));
+                r[8].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, objTimers, call.ram, call.sp() + 0xc0));
+                r[9].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, eventPoints, call.ram, call.sp() + 0xd0));
                 if (call.callGuest(8, 0x183010, 0x18279c)) // LoadPTS
                     return;
             }
@@ -2955,7 +2955,7 @@ namespace dc::game
         L1827bc:
             r[2].ud[0] = 0x1d20000;
             r[4].ud[0] = 0x1d19bf0;
-            r[5].ud[0] = sx(word(call, call.sp() + 0x108));
+            r[5].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, partsNo, call.ram, call.sp() + 0x108));
             if (call.callGuest(8, 0x199fd0, 0x1827d0)) // CEditPartsInfo::GetPartsInfo
                 return;
         L1827d0:
@@ -2986,7 +2986,7 @@ namespace dc::game
                 }
             }
         L18282c:
-            r[3].ud[0] = sx(word(call, call.sp() + 0xe0));
+            r[3].ud[0] = sx(DC_MEMBER(LoadObjectPartsFrame, parentParts, call.ram, call.sp() + 0xe0));
             if (r[3].ud[0] == 0)
             {
                 r[21].ud[0] = sx(((r[22].uw[0] << 3) + r[22].uw[0]) << 2);
@@ -4406,7 +4406,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x13eab0, 0x186044)) // LoadFileBG
                     return;
             L186044:
-                r[3].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 6) + 0x1) << 6);
+                r[3].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x13c)) >> 6) + 0x1) << 6);
                 r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 4) << 4);
                 r[19].ud[0] = sx(r[19].uw[0] + r[3].uw[0]);
             }

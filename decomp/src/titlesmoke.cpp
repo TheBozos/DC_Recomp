@@ -771,10 +771,10 @@ namespace dc::game
     L1dc3354:
         r[4].ud[0] = sx(call.sp() + 0x58);
         DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = byte(call, call.sp() + 0x5c);
+        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x5c);
         r[3].ud[0] = 0 + 0x1;
         r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        byte(call, call.sp() + 0x5c) = static_cast<uint8_t>(r[2].uw[0]);
+        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x5c) = static_cast<uint8_t>(r[2].uw[0]);
         if (call.callGuest(8, 0x12eec0, 0x1dc3380)) // MGSetGsZBUF
             return;
     L1dc3380:
@@ -976,11 +976,11 @@ namespace dc::game
         r[1].ud[0] = 0x250000;
         titleLightMatrix(call.ram).m10 = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
         r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m20 = word(call, r[16].uw[0]);
+        titleLightMatrix(call.ram).m20 = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
         DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40) = f[22];
         DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = gpWord(call, -0x7c04);
         f[0] = bozo::fsub(call.ctx, f[20], gpWord(call, -0x7c08));
-        word(call, r[16].uw[0]) = f[0];
+        DC_MEMBER(FVector, z, call.ram, r[16].uw[0]) = f[0];
         r[4].ud[0] = sx(call.sp() + 0x40);
         r[5] = r[4];
         if (call.callGuest(8, 0x121648, 0x1dc3670)) // sceVu0Normalize
@@ -989,8 +989,8 @@ namespace dc::game
         r[1].ud[0] = 0x250000;
         titleLightMatrix(call.ram).m01 = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
         r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m11 = word(call, r[17].uw[0]);
-        f[0] = word(call, r[16].uw[0]);
+        titleLightMatrix(call.ram).m11 = DC_MEMBER(FVector, y, call.ram, r[17].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[16].uw[0]);
         r[1].ud[0] = 0x250000;
         titleLightMatrix(call.ram).m21 = f[0];
         r[4].ud[0] = sx(call.sp() + 0x50);

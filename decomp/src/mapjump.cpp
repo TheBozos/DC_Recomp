@@ -595,7 +595,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                     goto L185088;
             }
-            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x9c)) >> 6) + 0x1) << 6);
+            r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x9c)) >> 6) + 0x1) << 6);
             r[16].ud[0] = sx(r[16].uw[0] + (static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) << 4));
             r[4].ud[0] = sx(call.sp() + 0x50);
             r[2].ud[0] = 0x2a0000;
@@ -645,7 +645,7 @@ namespace dc::game
                 if (r[2].ud[0] == 0)
                     goto L185088;
             }
-            r[3].ud[0] = sx(word(call, call.sp() + 0x9c));
+            r[3].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x9c));
             r[1].ud[0] = 0x200000;
             r[1].ud[0] = sd(r[3].ud[0]) < sd(r[1].ud[0] | 0x1) ? 1 : 0;
             if (r[1].ud[0] == 0)

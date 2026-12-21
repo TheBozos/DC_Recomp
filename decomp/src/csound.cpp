@@ -1397,7 +1397,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f360, 0x144be4)) // LoadFile
             return;
     L144be4:
-        byte(call, r[16].uw[0] + word(call, call.sp() + 0x28)) = static_cast<uint8_t>(0);
+        byte(call, r[16].uw[0] + DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x28)) = static_cast<uint8_t>(0);
         r[4].ud[0] = sx(call.sp() + 0x20);
         f[0] = gpWord(call, -0x7940);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x793c))));
@@ -1496,7 +1496,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x144c40))
                 return;
         }
-        r[2].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[2].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x28));
     out:
         call.close(0x30, saves);
     }
@@ -1530,7 +1530,7 @@ namespace dc::game
         if (call.callGuest(8, 0x13f360, 0x144ab4)) // LoadFile
             return;
     L144ab4:
-        byte(call, r[16].uw[0] + word(call, call.sp() + 0x28)) = static_cast<uint8_t>(0);
+        byte(call, r[16].uw[0] + DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x28)) = static_cast<uint8_t>(0);
         r[4].ud[0] = sx(call.sp() + 0x20);
         f[0] = gpWord(call, -0x7948);
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7944))));
@@ -1599,7 +1599,7 @@ namespace dc::game
             if (call.checkpoint(32, 0x144b08))
                 return;
         }
-        r[2].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[2].ud[0] = sx(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x28));
     out:
         call.close(0x30, saves);
     }

@@ -509,10 +509,10 @@ namespace dc::game
             L17bc7c:
                 r[4].ud[0] = sx(call.sp() + 0x420);
                 DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-                r[5].ud[0] = byte(call, call.sp() + 0x424);
+                r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x424);
                 r[3].ud[0] = 0 + 0x1;
                 r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-                byte(call, call.sp() + 0x424) = static_cast<uint8_t>(r[2].uw[0]);
+                DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x424) = static_cast<uint8_t>(r[2].uw[0]);
                 if (call.callGuest(8, 0x12eec0, 0x17bca8))
                     return;
             L17bca8:

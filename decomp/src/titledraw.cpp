@@ -153,8 +153,8 @@ namespace dc::game
         DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = 0;
         r[1].ud[0] = 0x250000;
         titleLightMatrix(call.ram).m03 = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        titleLightMatrix(call.ram).m13 = word(call, r[16].uw[0]);
-        f[0] = word(call, r[17].uw[0]);
+        titleLightMatrix(call.ram).m13 = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
+        f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
         titleLightMatrix(call.ram).m23 = f[0];
         titleLightMatrix(call.ram).m33 = 0;
         f[1] = w.atraLightPhase;

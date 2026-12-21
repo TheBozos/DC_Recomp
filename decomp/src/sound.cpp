@@ -1807,7 +1807,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1217b8, 0x15acf4)) // sceVu0SubVector
             return;
     L15acf4:
-        word(call, r[19].uw[0]) = 0;
+        DC_MEMBER(FVector, y, call.ram, r[19].uw[0]) = 0;
         r[4].ud[0] = sx(call.sp() + 0x60);
         r[5] = r[4];
         if (call.callGuest(8, 0x121648, 0x15ad08)) // sceVu0Normalize

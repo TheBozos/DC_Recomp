@@ -38,7 +38,7 @@ namespace dc::game
         constexpr int16_t kDoor = -0x6fc8;
         constexpr uint32_t kAllocator = 0x1d1b350; // CDataAlloc2<1>: base +0, used blocks +8, size +0xC, ...
         constexpr uint32_t kVillagers = 0x1d25b90, kVillagerSize = 0x14a0,
-                           kFollow = 0x1d53ab0, kWorkUsed = 0x1d1b3c8;
+                           kFollow = 0x1d53ab0;
         // A virtual call on the player: r25 its slot at vtable (+0xA0) + slot, the call made through it.
         bool virtualCall(const Call &call, uint32_t slot, uint32_t ret)
         {
@@ -351,10 +351,10 @@ namespace dc::game
     events:
         if (call.callGuest(8, 0x19bda0, 0x19c248)) // InitWorkBuffer
             return;
-    work: // printf("buffer %d\n", the work buffer's end - its start)
+    work: // printf("buffer %d\n", the work buffer's size - its used blocks)
         r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(word(call, kWorkUsed + 4));
-        r[5].ud[0] = sx(r[3].uw[0] - word(call, kWorkUsed));
+        r[3].ud[0] = sx(edWorkBuffer(call.ram).size);
+        r[5].ud[0] = sx(r[3].uw[0] - edWorkBuffer(call.ram).used);
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x29b2b8;
         if (call.callGuest(8, 0x104698, 0x19c26c)) // printf

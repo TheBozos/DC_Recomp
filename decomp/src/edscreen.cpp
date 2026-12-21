@@ -289,7 +289,7 @@ namespace dc::game
     posed:
         r[4].ud[0] = get(w.itemBoxFrame);
         r[1].ud[0] = 0x1d20000;
-        f[12] = word(call, kBoxRot), f[13] = word(call, kBoxRot + 4), f[14] = word(call, kBoxRot + 8);
+        f[12] = itemBoxRot(call.ram).x, f[13] = itemBoxRot(call.ram).y, f[14] = itemBoxRot(call.ram).z;
         if (call.callGuest(8, kSetFrameRotation, 0x173bbc))
             return;
     turned:
@@ -388,7 +388,7 @@ namespace dc::game
     posed:
         r[4].ud[0] = get(w.itemBoxFrame);
         r[1].ud[0] = 0x1d20000;
-        f[12] = word(call, kBoxRot), f[13] = word(call, kBoxRot + 4), f[14] = word(call, kBoxRot + 8);
+        f[12] = itemBoxRot(call.ram).x, f[13] = itemBoxRot(call.ram).y, f[14] = itemBoxRot(call.ram).z;
         if (call.callGuest(8, kSetFrameRotation, 0x173d60))
             return;
     turned:

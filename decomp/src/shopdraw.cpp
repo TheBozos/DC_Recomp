@@ -1368,7 +1368,7 @@ namespace dc::game
             {
                 r[5].ud[0] = 1;
                 r[4].ud[0] = sx(((r[18].uw[0] << 6) - r[18].uw[0]) << 2);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, w.shopList + r[4].uw[0])));
+                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShopGood, item, call.ram, w.shopList + r[4].uw[0])));
                 r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {

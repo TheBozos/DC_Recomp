@@ -2263,9 +2263,9 @@ namespace dc::game
             if (r[1].ud[0] != 0)
             {
                 r[3].ud[0] = sx((r[17].uw[0] << 1) + r[16].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[3].uw[0] - 0xae)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, r[3].uw[0] - 0xae)));
                 r[2].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                half(call, r[3].uw[0] - 0xae) = static_cast<uint16_t>(r[2].uw[0]);
+                DC_ELEMENT(AttachList, values, call.ram, r[3].uw[0] - 0xae) = static_cast<uint16_t>(r[2].uw[0]);
             }
         }
         r[2] = {};
@@ -9104,7 +9104,7 @@ namespace dc::game
                 if (sd(r[3].ud[0]) >= 0)
                 {
                     r[6].ud[0] = 1;
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[5].uw[0] + r[17].uw[0]) + 0xe8)));
+                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(WeaponHave, attachBytes, call.ram, (r[5].uw[0] + r[17].uw[0]) + 0xe8)));
                     r[3].ud[0] = 3;
                     if (r[4].ud[0] == r[3].ud[0])
                     {
@@ -9115,7 +9115,7 @@ namespace dc::game
                     r[1].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
                     if (r[1].ud[0] != 0)
                     {
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[16].uw[0] << 1) + r[4].uw[0]) + 0x6)));
+                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, ((r[16].uw[0] << 1) + r[4].uw[0]) + 0x6)));
                         r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[6].uw[0]);
                         r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                         goto L225a6c;
@@ -9126,7 +9126,7 @@ namespace dc::game
                         r[1].ud[0] = sd(r[16].ud[0]) < 13 ? 1 : 0;
                         if (r[1].ud[0] != 0)
                         {
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[4].uw[0]) + 0x8)));
+                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(AttachList, elements, call.ram, (r[16].uw[0] + r[4].uw[0]) + 0x8)));
                             r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[6].uw[0]);
                             r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
                             goto L225a6c;

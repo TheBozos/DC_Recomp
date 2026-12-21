@@ -310,7 +310,7 @@ namespace dc::game
                                 r[2].ud[0] = sx(DC_MEMBER(ShopCancelGoodReturn2Frame, itemPack, call.ram, call.sp() + 0xa0));
                                 r[3].ud[0] = sx((r[18].uw[0] << 1) + r[2].uw[0]);
                                 DC_ELEMENT(ItemPack, items, call.ram, r[3].uw[0] + 0xe) = static_cast<uint16_t>(r[20].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (r[21].uw[0] + world().shopList) + 4)));
+                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShopGood, count, call.ram, (r[21].uw[0] + world().shopList) + 4)));
                                 DC_ELEMENT(ItemPack, counts, call.ram, r[3].uw[0] + 0xdc) = static_cast<uint16_t>(r[2].uw[0]);
                                 r[23].ud[0] = sx(world().shopItemFlags);
                                 goto boughtClear;
@@ -418,7 +418,7 @@ namespace dc::game
         auto &f = call.ctx->fu;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kTextures = 0x1c75870, kBlock = 0x1d9025a, kGetTexture = 0x1312d0, kPackFile = 0x13f720;
+        constexpr uint32_t kTextures = 0x1c75870, kGetTexture = 0x1312d0, kPackFile = 0x13f720;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // GetPackFile(the background pack, name, 0).
         const auto packFile = [&](uint32_t name, uint32_t ret) {
@@ -431,7 +431,7 @@ namespace dc::game
         // CTextureManager::GetTexture(the textures, name, the block).
         const auto texture = [&](uint32_t name, uint32_t ret) {
             r[1].ud[0] = 0x1d90000;
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kBlock)));
+            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
             r[2].ud[0] = 0x1c70000;
             r[4].ud[0] = sx(kTextures);
             r[2].ud[0] = 0x2a0000;
@@ -477,7 +477,7 @@ namespace dc::game
         f[2] = word(call, r[5].uw[0]);
         word(call, r[4].uw[0]) = f[2];
         r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kBlock)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
         local(0x34) = r[2].uw[0];
         local(0x40) = r[2].uw[0];
         r[4] = {};
@@ -490,7 +490,7 @@ namespace dc::game
     file:
         local(0x3c) = r[2].uw[0];
         r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kBlock)));
+        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = sx(kTextures);
         if (call.callGuest(8, 0x133700, 0x1e7d68)) // CTextureManager::DeleteTextureBlock
@@ -5467,7 +5467,7 @@ namespace dc::game
                     }
                 }
             L1edff4:
-                half(call, w.shopList + (((r[17].uw[0] << 6) - r[17].uw[0]) << 2)) = static_cast<uint16_t>(r[18].uw[0]);
+                DC_MEMBER(ShopGood, item, call.ram, w.shopList + (((r[17].uw[0] << 6) - r[17].uw[0]) << 2)) = static_cast<uint16_t>(r[18].uw[0]);
                 r[4].ud[0] = 1;
                 r[3].ud[0] = sx(r[17].uw[0] << 2);
                 r[2].ud[0] = sx(w.shopFlags + r[3].uw[0]);

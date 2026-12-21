@@ -323,7 +323,7 @@ namespace dc::game
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
                                                                     {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
                                                                     {17, 0x10}, {16, 0}};
-        constexpr uint32_t kMode = 0x1d9ea7c, kSprite = 0x22cf20, kSpriteColor = 0x22cf90, kSinf = 0x11d8a0,
+        constexpr uint32_t kSprite = 0x22cf20, kSpriteColor = 0x22cf90, kSinf = 0x11d8a0,
                            kFptosi = 0x1110b0, kAbs = 0x1001c8, kWrap = 0xf4241;
         const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         const auto rect = [&](uint32_t at, uint32_t x, uint32_t y, uint32_t width, uint32_t height) {
@@ -415,7 +415,7 @@ namespace dc::game
         local(0xac) = r[2].uw[0];
         r[4].ud[0] = 0x68;
         r[1].ud[0] = 0x1da0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
+        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[2].ud[0] = 5;
         if (r[3].ud[0] == r[2].ud[0])
             r[4].ud[0] = sx(r[4].uw[0] + 0xa0);
@@ -597,7 +597,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, kMode)));
+        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(wepMenu(call.ram).step));
         r[3].ud[0] = 0xd;
         if (r[4].ud[0] != r[3].ud[0])
         {

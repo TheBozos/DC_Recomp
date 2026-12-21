@@ -6888,7 +6888,7 @@ namespace dc::game
         {
         L20f4ec:
             r[7].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, packSize, call.ram, r[9].uw[0])));
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, (((r[7].uw[0] + r[3].uw[0]) << 1) + r[9].uw[0]) + 0xe)));
+            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, (((r[7].uw[0] + r[3].uw[0]) << 1) + r[9].uw[0]) + 0xe)));
             r[7].ud[0] = sd(r[8].ud[0]) < 132 ? 1 : 0;
             if (r[7].ud[0] == 0)
             {
@@ -6974,7 +6974,7 @@ namespace dc::game
                         if (r[1].ud[0] != 0)
                         {
                             r[7].ud[0] = sx((r[9].uw[0] << 1) + (r[11].uw[0] + r[10].uw[0]));
-                            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + 0x452)));
+                            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, r[7].uw[0] + 0x452)));
                             r[7].ud[0] = sx((r[3].uw[0] << 2) + r[5].uw[0]);
                             word(call, r[7].uw[0] + 0x10) = r[8].uw[0];
                         }

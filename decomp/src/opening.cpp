@@ -3445,9 +3445,9 @@ namespace dc::game
             return;
     animeInit:
         r[1].ud[0] = 0x1e30000;
-        word(call, kObjAnime + 0x10) = 0;
+        opDoor(call.ram).type = 0;
         r[2].ud[0] = 3;
-        word(call, kObjAnime + 0x14) = 3;
+        opDoor(call.ram).mode = 3;
         for (const uint32_t at : {0x20u, 0x24u, 0x28u, 0x30u, 0x34u, 0x38u, 0x40u, 0x44u, 0x48u})
             word(call, kObjAnime + at) = 0;
         r[2].ud[0] = 0x1e30000;
@@ -3951,7 +3951,7 @@ namespace dc::game
         motion(0x1e086f0, 0x1e10000);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e10000;
-        byte(call, 0x1e095c6) = 3;
+        opCharaTex(call.ram).texSlot[22] = 3;
         r[2].ud[0] = 0x1df0000;
         r[4].ud[0] = sx(0x1df5750);
         if (pack(0x1dc4e18))
@@ -3964,7 +3964,7 @@ namespace dc::game
         motion(0x1df5a40, 0x1df0000);
         r[2].ud[0] = 3;
         r[1].ud[0] = 0x1e10000;
-        byte(call, 0x1e095b5) = 3;
+        opCharaTex(call.ram).texSlot[5] = 3;
         r[4].ud[0] = sx(call.gpRelative(kSound));
         r[5] = {};
         r[6].ud[0] = 4;
@@ -5938,14 +5938,14 @@ namespace dc::game
         local(0x40) = r[2].uw[0];
         r[2].ud[0] = 0xa;
         r[16].ud[0] = sx(call.sp() + 0x44);
-        word(call, r[16].uw[0]) = 0xa;
+        DC_MEMBER(OpCInitProcess3Frame, textures[0].slot, call.ram, r[16].uw[0]) = 0xa;
         r[17].ud[0] = sx(call.sp() + 0x48);
-        word(call, r[17].uw[0]) = 0;
+        DC_MEMBER(OpCInitProcess3Frame, textures[0].value, call.ram, r[17].uw[0]) = 0;
         if (pack(0x1ddf028, 0x1dbd3d4))
             return;
     d3d4:
         r[18].ud[0] = sx(call.sp() + 0x4c);
-        word(call, r[18].uw[0]) = r[2].uw[0];
+        DC_MEMBER(OpCInitProcess3Frame, textures[1].name, call.ram, r[18].uw[0]) = r[2].uw[0];
         r[2].ud[0] = 0xa;
         local(0x50) = 0xa;
         local(0x54) = 0;
@@ -7502,17 +7502,17 @@ namespace dc::game
         local(0x50) = r[2].uw[0];
         r[2].ud[0] = 1;
         r[18].ud[0] = sx(call.sp() + 0x54);
-        word(call, r[18].uw[0]) = 1;
+        DC_MEMBER(OpDInitProcessFrame, textures[0].slot, call.ram, r[18].uw[0]) = 1;
         r[19].ud[0] = sx(call.sp() + 0x58);
-        word(call, r[19].uw[0]) = 0;
+        DC_MEMBER(OpDInitProcessFrame, textures[0].value, call.ram, r[19].uw[0]) = 0;
         if (packFile(0x1ddfbb8, 0x1dc4358))
             return;
     file1b:
-        word(call, r[16].uw[0]) = r[2].uw[0];
+        DC_MEMBER(OpDInitProcessFrame, textures[1].name, call.ram, r[16].uw[0]) = r[2].uw[0];
         r[5].ud[0] = 1;
         local(0x60) = 1;
         local(0x64) = 0;
-        word(call, r[17].uw[0]) = 0;
+        DC_MEMBER(OpDInitProcessFrame, textures[2].name, call.ram, r[17].uw[0]) = 0;
         if (block(0x1dc4380))
             return;
     loaded1:
@@ -7521,9 +7521,9 @@ namespace dc::game
     file2:
         local(0x50) = r[2].uw[0];
         r[5].ud[0] = 2;
-        word(call, r[18].uw[0]) = 2;
-        word(call, r[19].uw[0]) = 0;
-        word(call, r[16].uw[0]) = 0;
+        DC_MEMBER(OpDInitProcessFrame, textures[0].slot, call.ram, r[18].uw[0]) = 2;
+        DC_MEMBER(OpDInitProcessFrame, textures[0].value, call.ram, r[19].uw[0]) = 0;
+        DC_MEMBER(OpDInitProcessFrame, textures[1].name, call.ram, r[16].uw[0]) = 0;
         if (block(0x1dc43c0))
             return;
     loaded2:
@@ -7620,7 +7620,7 @@ namespace dc::game
         opChara(call.ram, 8).lastMotion = 0;
         r[2].ud[0] = 1;
         r[1].ud[0] = sx(hi(0x1e095b8));
-        byte(call, 0x1e095b8) = 1;
+        opCharaTex(call.ram).texSlot[8] = 1;
         if (pack(0x1dfc170, 0x1ddfc28, 0x1dc45fc))
             return;
     chara2:
@@ -7640,7 +7640,7 @@ namespace dc::game
         r[1].ud[0] = 0x1e00000;
         opChara(call.ram, 11).lastMotion = 1;
         r[1].ud[0] = sx(hi(0x1e095bb));
-        byte(call, 0x1e095bb) = 1;
+        opCharaTex(call.ram).texSlot[11] = 1;
         if (pack(0x1e07250, 0x1ddfc38, 0x1dc4678))
             return;
     chara3:
@@ -7664,7 +7664,7 @@ namespace dc::game
         opChara(call.ram, 21).lastMotion = 0;
         r[2].ud[0] = 2;
         r[1].ud[0] = sx(hi(0x1e095c5));
-        byte(call, 0x1e095c5) = 2;
+        opCharaTex(call.ram).texSlot[21] = 2;
         if (pack(0x1e2d2e0, 0x1ddfc48, 0x1dc4700))
             return;
     chara4:

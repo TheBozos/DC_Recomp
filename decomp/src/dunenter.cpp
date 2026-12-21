@@ -2400,7 +2400,7 @@ namespace dc::game
                 r[1].ud[0] = sd(r[5].ud[0]) < 95 ? 1 : 0;
                 if (r[1].ud[0] != 0)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 1) + r[4].uw[0]) - 0xae)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, ((r[5].uw[0] << 1) + r[4].uw[0]) - 0xae)));
                 }
             }
             r[3].ud[0] = 0x5a;

@@ -375,7 +375,7 @@ namespace dc::game
         auto &r = call.ctx->r;
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kCamera = 0x1e2e680, kMode = 0x1e2e9d8;
+        constexpr uint32_t kCamera = 0x1e2e680;
         // The modes' draws and their return sites.
         static constexpr uint32_t kDraws[10][2] = {
             {0x1dcbd90, 0x1dc9f8c}, {0x1dccd20, 0x1dc9f9c}, {0x1dcdae0, 0x1dc9fac}, {0x1dce480, 0x1dc9fbc},
@@ -481,7 +481,7 @@ namespace dc::game
             return;
     mode:
         r[1].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(word(call, kMode));
+        r[4].ud[0] = sx(titleScript(call.ram).act);
         r[1].ud[0] = r[4].ud[0] < 10 ? 1 : 0;
         if (r[1].ud[0] == 0)
             goto drawn;
@@ -504,7 +504,7 @@ namespace dc::game
             return;
     drawn:
         r[1].ud[0] = 0x1e30000;
-        r[3].ud[0] = sx(word(call, kMode));
+        r[3].ud[0] = sx(titleScript(call.ram).act);
         r[2].ud[0] = 9;
         if (r[3].ud[0] != r[2].ud[0])
         {
@@ -916,8 +916,7 @@ namespace dc::game
         World &w = world();
         static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
         constexpr uint32_t kCopyVector = 0x121830, kAmbient = 0x12dd00, kAlpha = 0x15bc20, kLW = 0x1281b0,
-                           kUnit = 0x1218a8, kRotY = 0x121a98, kMul = 0x1215b8, kTrans = 0x128560, kPrism = 0x1e2d2e0,
-                           kPrismFrame = 0x1e2d39c, kKing = 0x1e2e490;
+                           kUnit = 0x1218a8, kRotY = 0x121a98, kMul = 0x1215b8, kTrans = 0x128560, kPrism = 0x1e2d2e0, kKing = 0x1e2e490;
         switch (call.from)
         {
         case 0x1dc6618: goto ambientCopied;
@@ -1091,7 +1090,7 @@ namespace dc::game
                     return;
             a5:
                 r[1].ud[0] = 0x1e30000;
-                r[4].ud[0] = sx(word(call, kPrismFrame));
+                r[4].ud[0] = sx(titleEffect(call.ram).rootFrame);
                 r[5].ud[0] = sx(call.sp() + 0x30);
                 if (call.callGuest(8, kTrans, 0x1dc6770)) // CFrame::SetTransMatrix
                     return;
@@ -1147,13 +1146,13 @@ namespace dc::game
                     return;
             b6:
                 r[1].ud[0] = 0x1e30000;
-                r[4].ud[0] = sx(word(call, kPrismFrame));
+                r[4].ud[0] = sx(titleEffect(call.ram).rootFrame);
                 r[5].ud[0] = sx(call.sp() + 0x30);
                 if (call.callGuest(8, kTrans, 0x1dc6830))
                     return;
             b7:
                 r[1].ud[0] = 0x1e30000;
-                r[4].ud[0] = sx(word(call, kPrismFrame));
+                r[4].ud[0] = sx(titleEffect(call.ram).rootFrame);
                 if (call.callGuest(8, 0x12ed80, 0x1dc6840)) // MGDraw
                     return;
             }

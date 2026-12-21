@@ -1280,7 +1280,7 @@ namespace dc::game
         if (r[5].ud[0] != r[3].ud[0])
             goto L1dbfa48;
         r[6].ud[0] = sx(0xffffffff);
-        half(call, r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
+        DC_ELEMENT(CDngStatusData, slotItems, call.ram, r[7].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
         DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[8].uw[0]) = static_cast<uint16_t>(0);
         r[4].ud[0] = sx(r[4].uw[0] << 2);
         r[3].ud[0] = 0x1ec0000;

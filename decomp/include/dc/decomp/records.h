@@ -86,6 +86,12 @@ namespace dc::decomp
     // the town editor character's held rotation
     constexpr uint32_t kFixCharaRot = 0x1D35960;
     inline FVector &fixCharaRot(uint8_t *ram) { return *Ptr<FVector>{ram, kFixCharaRot}; }
+    // the town's opened item box's place (its two CFrameVu1s are posed at it)
+    constexpr uint32_t kItemBoxPos = 0x1D19A80;
+    inline FVector &itemBoxPos(uint8_t *ram) { return *Ptr<FVector>{ram, kItemBoxPos}; }
+    // the town's opened item box's turn
+    constexpr uint32_t kItemBoxRot = 0x1D19A90;
+    inline FVector &itemBoxRot(uint8_t *ram) { return *Ptr<FVector>{ram, kItemBoxRot}; }
     // the item data view's model's turn (DrawItemDataView: the right stick turns it, each axis wrapped to within one turn)
     constexpr uint32_t kItemViewTurn = 0x294300;
     inline FVector &itemViewTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kItemViewTurn}; }
@@ -4026,11 +4032,10 @@ namespace dc::decomp
     // </view CFire>
 
     // <view CharaTexOp>
-    // The opening's table of texture slots, one byte per character slot (CharaTexOp, 0x1E095B0..0x1E095C6 in .bss; src/opening.cpp): a typed view.
+    // The opening's table of texture slots, one byte per character slot (CharaTexOp, 0x1E095B0..0x1E095C7 in .bss; src/opening.cpp): a typed view.
     struct CharaTexOp
     {
-        uint8_t texSlot[21]; // + 0x00: the texture slot (CTextureManager id) reloaded before drawing each opening character slot, 0..18 (the DrawProcesses read slot i's), 19 and 20 the dancers' (DrawDancer; set by OpC_InitProcess); set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess
-        uint8_t gap015[0x2];
+        uint8_t texSlot[23]; // + 0x00: the texture slot (CTextureManager id) reloaded before drawing each opening character slot, 0..18 (the DrawProcesses read slot i's), 19 and 20 the dancers' (DrawDancer; set by OpC_InitProcess), 21 and 22 set by OpD_InitProcess and OpD_InitProcess2; set per scene by LoadTexture, OpB_InitProcess, OpC_InitProcess
     };
     static_assert(sizeof(CharaTexOp) == 0x17);
     static_assert(offsetof(CharaTexOp, texSlot) == 0x0);
@@ -17037,6 +17042,30 @@ namespace dc::decomp
     static_assert(offsetof(EventItemSelectDrawFrame, goods) == 0xC0);
     static_assert(offsetof(EventItemSelectDrawFrame, mesOffsets) == 0x190);
     // </view EventItemSelectDrawFrame>
+
+    // <view OpDInitProcessFrame>
+    // Scene D's set-up stack frame (some of it): the texture list LoadTextureBlock takes, refilled from the pack (GetPackFile) for each block.
+    struct OpDInitProcessFrame
+    {
+        uint8_t gap000[0x50];
+        TextureFileEntry textures[3]; // + 0x50: the texture list (LOADTEXTURE_INFO2; the third's name 0 ends it)
+        uint8_t gap074[0xC];
+    };
+    static_assert(sizeof(OpDInitProcessFrame) == 0x80);
+    static_assert(offsetof(OpDInitProcessFrame, textures) == 0x50);
+    // </view OpDInitProcessFrame>
+
+    // <view OpCInitProcess3Frame>
+    // Scene C's third set-up stack frame (some of it): the texture list LoadTextureBlock takes, refilled from the pack (GetPackFile) for each block.
+    struct OpCInitProcess3Frame
+    {
+        uint8_t gap000[0x40];
+        TextureFileEntry textures[3]; // + 0x40: the texture list (LOADTEXTURE_INFO2; a zero name ends it)
+        uint8_t gap064[0xC];
+    };
+    static_assert(sizeof(OpCInitProcess3Frame) == 0x70);
+    static_assert(offsetof(OpCInitProcess3Frame, textures) == 0x40);
+    // </view OpCInitProcess3Frame>
 
     // </views>
 }

@@ -419,14 +419,14 @@ namespace dc::game
                     if (call.callGuest(8, 0x18c2c0, 0x18c7f4)) // get_buffer
                         return;
                 L18c7f4:
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x15c)) >> 4));
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(LoadCharaTextureScriptFrame, fileSize, call.ram, call.sp() + 0x15c)) >> 4));
                     r[5].ud[0] = sx(r[3].uw[0] + 0x1);
                     r[4] = r[2];
                     if (call.callGuest(8, 0x1278a0, 0x18c80c)) // CDataAlloc2_1_::Alloc
                         return;
                 L18c80c:
                     r[21] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x15c));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadCharaTextureScriptFrame, fileSize, call.ram, call.sp() + 0x15c));
                     r[4] = r[21];
                     r[5] = r[20];
                     if (call.callGuest(8, 0x1033b0, 0x18c824)) // memcpy
@@ -530,14 +530,14 @@ namespace dc::game
                     if (call.callGuest(8, 0x18c2c0, 0x18c96c)) // get_buffer
                         return;
                 L18c96c:
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4));
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(LoadSpriteTextureScriptFrame, fileSize, call.ram, call.sp() + 0x13c)) >> 4));
                     r[5].ud[0] = sx(r[3].uw[0] + 0x1);
                     r[4] = r[2];
                     if (call.callGuest(8, 0x1278a0, 0x18c984)) // CDataAlloc2_1_::Alloc
                         return;
                 L18c984:
                     r[19] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadSpriteTextureScriptFrame, fileSize, call.ram, call.sp() + 0x13c));
                     r[4] = r[19];
                     r[5] = r[18];
                     if (call.callGuest(8, 0x1033b0, 0x18c99c)) // memcpy
@@ -640,14 +640,14 @@ namespace dc::game
                     if (call.callGuest(8, 0x18c2c0, 0x18cadc)) // get_buffer
                         return;
                 L18cadc:
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x13c)) >> 4));
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(LoadBgSpriteTextureScriptFrame, fileSize, call.ram, call.sp() + 0x13c)) >> 4));
                     r[5].ud[0] = sx(r[3].uw[0] + 0x1);
                     r[4] = r[2];
                     if (call.callGuest(8, 0x1278a0, 0x18caf4)) // CDataAlloc2_1_::Alloc
                         return;
                 L18caf4:
                     r[19] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x13c));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadBgSpriteTextureScriptFrame, fileSize, call.ram, call.sp() + 0x13c));
                     r[4] = r[19];
                     r[5] = r[18];
                     if (call.callGuest(8, 0x1033b0, 0x18cb0c)) // memcpy
@@ -765,14 +765,14 @@ namespace dc::game
                     if (call.callGuest(8, 0x18c2c0, 0x18cc80)) // get_buffer
                         return;
                 L18cc80:
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x14c)) >> 4));
+                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(LoadTextureScriptFrame, fileSize, call.ram, call.sp() + 0x14c)) >> 4));
                     r[5].ud[0] = sx(r[3].uw[0] + 0x1);
                     r[4] = r[2];
                     if (call.callGuest(8, 0x1278a0, 0x18cc98)) // CDataAlloc2_1_::Alloc
                         return;
                 L18cc98:
                     r[20] = r[2];
-                    r[6].ud[0] = sx(word(call, call.sp() + 0x14c));
+                    r[6].ud[0] = sx(DC_MEMBER(LoadTextureScriptFrame, fileSize, call.ram, call.sp() + 0x14c));
                     r[4] = r[20];
                     r[5] = r[19];
                     if (call.callGuest(8, 0x1033b0, 0x18ccb0)) // memcpy

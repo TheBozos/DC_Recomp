@@ -8361,12 +8361,12 @@ namespace dc::game
                     {
                         f[2] = 0x43200000;
                         f[1] = 0x42a00000;
-                        word(call, call.sp() + 0x80) = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(r[20].uw[0])));
-                        word(call, call.sp() + 0x84) = 0;
+                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80) = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(r[20].uw[0])));
+                        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84) = 0;
                         f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(r[19].uw[0])));
-                        word(call, call.sp() + 0x88) = f[0];
+                        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88) = f[0];
                         r[2].ud[0] = 0x3f800000;
-                        word(call, call.sp() + 0x8c) = r[2].uw[0];
+                        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x8c) = r[2].uw[0];
                         r[4].ud[0] = sx(call.sp() + 0x80);
                         r[5].ud[0] = sx(call.sp() + 0x70);
                         if (call.callGuest(8, 0x123590, 0x1c94dc)) // DistVector

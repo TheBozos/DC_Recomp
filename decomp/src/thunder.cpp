@@ -1052,8 +1052,8 @@ namespace dc::game
                                             r[1].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
                                             if (r[1].ud[0] != 0)
                                             {
-                                                DC_ELEMENT(SoundSrc, volumes, call.ram, ((r[2].uw[0] << 2) + r[21].uw[0]) + 0x8) = word(call, call.sp() + 0xf0);
-                                                f[0] = word(call, call.sp() + 0xf4);
+                                                DC_ELEMENT(SoundSrc, volumes, call.ram, ((r[2].uw[0] << 2) + r[21].uw[0]) + 0x8) = DC_MEMBER(EdSetSoundSrcVolFrame, volume, call.ram, call.sp() + 0xf0);
+                                                f[0] = DC_MEMBER(EdSetSoundSrcVolFrame, pan, call.ram, call.sp() + 0xf4);
                                                 DC_ELEMENT(SoundSrc, pans, call.ram, ((DC_FIELD(SoundSrc, count, call.ram, r[21].uw[0]) << 2) + r[21].uw[0]) + 0x48) = f[0];
                                                 r[2].ud[0] = sx(DC_FIELD(SoundSrc, count, call.ram, r[21].uw[0]) + 0x1);
                                                 DC_FIELD(SoundSrc, count, call.ram, r[21].uw[0]) = r[2].uw[0];
@@ -1110,8 +1110,8 @@ namespace dc::game
                             r[1].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {
-                                DC_ELEMENT(SoundSrc, volumes, call.ram, ((r[2].uw[0] << 2) + r[16].uw[0]) + 0x8) = word(call, call.sp() + 0xf8);
-                                f[0] = word(call, call.sp() + 0xfc);
+                                DC_ELEMENT(SoundSrc, volumes, call.ram, ((r[2].uw[0] << 2) + r[16].uw[0]) + 0x8) = DC_MEMBER(EdSetSoundSrcVolFrame, volume2, call.ram, call.sp() + 0xf8);
+                                f[0] = DC_MEMBER(EdSetSoundSrcVolFrame, pan2, call.ram, call.sp() + 0xfc);
                                 DC_ELEMENT(SoundSrc, pans, call.ram, ((DC_FIELD(SoundSrc, count, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x48) = f[0];
                                 r[2].ud[0] = sx(DC_FIELD(SoundSrc, count, call.ram, r[16].uw[0]) + 0x1);
                                 DC_FIELD(SoundSrc, count, call.ram, r[16].uw[0]) = r[2].uw[0];

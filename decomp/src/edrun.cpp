@@ -1902,10 +1902,10 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         if (call.callGuest(8, 0x173350, 0x18da78)) // EdGetItemFile
             return;
     L18da78:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0x20)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(LoadItemFileScriptFrame, mdsPath[0], call.ram, call.sp() + 0x20)));
         if (r[2].ud[0] != 0)
         {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, call.sp() + 0xa0)));
+            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(LoadItemFileScriptFrame, imgPath[0], call.ram, call.sp() + 0xa0)));
             if (r[2].ud[0] != 0)
                 goto L18da9c;
         }
@@ -3822,12 +3822,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e05c:
             r[4] = r[16];
             r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-            r[5].ud[0] = sx(word(call, call.sp() + 0x28));
+            r[5].ud[0] = sx(DC_MEMBER(GetCharaTalkPosScriptFrame, screenPos.x, call.ram, call.sp() + 0x28));
             if (call.callGuest(8, 0x18a3e0, 0x18e070)) // SetStack
                 return;
         L18e070:
             r[4] = r[16];
-            r[5].ud[0] = sx(word(call, call.sp() + 0x2c));
+            r[5].ud[0] = sx(DC_MEMBER(GetCharaTalkPosScriptFrame, screenPos.y, call.ram, call.sp() + 0x2c));
             if (call.callGuest(8, 0x18a3e0, 0x18e080)) // SetStack
                 return;
         L18e080:
@@ -4056,12 +4056,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
         L18e310:
             r[4] = r[16];
             r[16].ud[0] = sx(r[4].uw[0] + 0x8);
-            r[5].ud[0] = sx(word(call, call.sp() + 0x38));
+            r[5].ud[0] = sx(DC_MEMBER(GetNpcTalkPosScriptFrame, screenPos.x, call.ram, call.sp() + 0x38));
             if (call.callGuest(8, 0x18a3e0, 0x18e324)) // SetStack
                 return;
         L18e324:
             r[4] = r[16];
-            r[5].ud[0] = sx(word(call, call.sp() + 0x3c));
+            r[5].ud[0] = sx(DC_MEMBER(GetNpcTalkPosScriptFrame, screenPos.y, call.ram, call.sp() + 0x3c));
             if (call.callGuest(8, 0x18a3e0, 0x18e334)) // SetStack
                 return;
         L18e334:
@@ -10322,12 +10322,12 @@ DC_ROUTINE(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", calls, v0)
             return;
     L1963cc:
         r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x58);
+        f[12] = DC_MEMBER(SetSpecialSeVolScriptFrame, volume, call.ram, call.sp() + 0x58);
         if (call.callGuest(8, 0x15b950, 0x1963dc)) // SndSetSPSeVolf
             return;
     L1963dc:
         r[4] = r[16];
-        f[12] = word(call, call.sp() + 0x5c);
+        f[12] = DC_MEMBER(SetSpecialSeVolScriptFrame, pan, call.ram, call.sp() + 0x5c);
         if (call.callGuest(8, 0x15ba00, 0x1963ec)) // SndSetSPSePanf
             return;
     L1963ec:

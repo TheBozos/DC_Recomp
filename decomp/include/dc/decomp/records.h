@@ -18834,5 +18834,133 @@ namespace dc::decomp
     static_assert(offsetof(GetPieroItemScriptFrame, item1) == 0x2C);
     // </view GetPieroItemScriptFrame>
 
+    // <view LoadCharaTextureScriptFrame>
+    // _LOAD_CHARA_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
+    struct LoadCharaTextureScriptFrame
+    {
+        uint8_t gap000[0x15C];
+        uint32_t fileSize; // + 0x15C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units
+    };
+    static_assert(sizeof(LoadCharaTextureScriptFrame) == 0x160);
+    static_assert(offsetof(LoadCharaTextureScriptFrame, fileSize) == 0x15C);
+    // </view LoadCharaTextureScriptFrame>
+
+    // <view LoadTextureScriptFrame>
+    // _LOAD_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
+    struct LoadTextureScriptFrame
+    {
+        uint8_t gap000[0x14C];
+        uint32_t fileSize; // + 0x14C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units, and the copy's length
+    };
+    static_assert(sizeof(LoadTextureScriptFrame) == 0x150);
+    static_assert(offsetof(LoadTextureScriptFrame, fileSize) == 0x14C);
+    // </view LoadTextureScriptFrame>
+
+    // <view LoadSpriteTextureScriptFrame>
+    // _LOAD_SPRITE_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
+    struct LoadSpriteTextureScriptFrame
+    {
+        uint8_t gap000[0x13C];
+        uint32_t fileSize; // + 0x13C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units, and the copy's length
+    };
+    static_assert(sizeof(LoadSpriteTextureScriptFrame) == 0x140);
+    static_assert(offsetof(LoadSpriteTextureScriptFrame, fileSize) == 0x13C);
+    // </view LoadSpriteTextureScriptFrame>
+
+    // <view LoadBgSpriteTextureScriptFrame>
+    // _LOAD_BG_SPRITE_TEXTURE(RS_STACKDATA *, int)'s stack frame (some of it): the texture file's size.
+    struct LoadBgSpriteTextureScriptFrame
+    {
+        uint8_t gap000[0x13C];
+        uint32_t fileSize; // + 0x13C: the texture file's size (GetPackFile's out): the buffer allocated, in 16-byte units, and the copy's length
+    };
+    static_assert(sizeof(LoadBgSpriteTextureScriptFrame) == 0x140);
+    static_assert(offsetof(LoadBgSpriteTextureScriptFrame, fileSize) == 0x13C);
+    // </view LoadBgSpriteTextureScriptFrame>
+
+    // <view GetCharaTalkPosScriptFrame>
+    // _GET_CHARA_TALK_POS(RS_STACKDATA *, int)'s stack frame (some of it): the character's place on the screen.
+    struct GetCharaTalkPosScriptFrame
+    {
+        uint8_t gap000[0x28];
+        IntPoint screenPos; // + 0x28: the character's place on the screen (GetScrPosFromChar's): x and y each set to a script variable
+    };
+    static_assert(sizeof(GetCharaTalkPosScriptFrame) == 0x30);
+    static_assert(offsetof(GetCharaTalkPosScriptFrame, screenPos) == 0x28);
+    // </view GetCharaTalkPosScriptFrame>
+
+    // <view GetNpcTalkPosScriptFrame>
+    // _GET_NPC_TALK_POS(RS_STACKDATA *, int)'s stack frame (some of it): the villager's place on the screen.
+    struct GetNpcTalkPosScriptFrame
+    {
+        uint8_t gap000[0x38];
+        IntPoint screenPos; // + 0x38: the villager's place on the screen (GetScrPosFromChar's): x and y each set to a script variable
+    };
+    static_assert(sizeof(GetNpcTalkPosScriptFrame) == 0x40);
+    static_assert(offsetof(GetNpcTalkPosScriptFrame, screenPos) == 0x38);
+    // </view GetNpcTalkPosScriptFrame>
+
+    // <view LoadItemFileScriptFrame>
+    // _LOAD_ITEM_FILE(RS_STACKDATA *, int)'s stack frame (some of it): the item's file paths (EdGetItemFile, BtGetItemNamePath's) and the loaded file's size.
+    struct LoadItemFileScriptFrame
+    {
+        uint8_t gap000[0x20];
+        uint8_t mdsPath[0x80]; // + 0x20: the item's model path ('dun/item/main_data/' + its name + '.mds'); empty: none
+        uint8_t imgPath[0x80]; // + 0xA0: the item's picture path (+ '.img'); empty: none, else LoadFileBG reads it
+        uint8_t gap120[0xC];
+        FileSize imgSize; // + 0x12C: the picture file's size (LoadFileBG's out)
+    };
+    static_assert(sizeof(LoadItemFileScriptFrame) == 0x130);
+    static_assert(offsetof(LoadItemFileScriptFrame, mdsPath) == 0x20);
+    static_assert(offsetof(LoadItemFileScriptFrame, imgPath) == 0xA0);
+    static_assert(offsetof(LoadItemFileScriptFrame, imgSize) == 0x12C);
+    // </view LoadItemFileScriptFrame>
+
+    // <view SetSpecialSeVolScriptFrame>
+    // _SET_SPECIAL_SE_VOL(RS_STACKDATA *, int)'s stack frame (some of it): the character's place and the sound's volume and pan from it.
+    struct SetSpecialSeVolScriptFrame
+    {
+        uint8_t gap000[0x40];
+        FVector pos; // + 0x40: the character's place (GetPosition's)
+        uint8_t gap050[0x8];
+        uint32_t volume; // + 0x58: the volume (float bits, SndGetVolPan's)
+        uint32_t pan; // + 0x5C: the pan (float bits, SndGetVolPan's)
+    };
+    static_assert(sizeof(SetSpecialSeVolScriptFrame) == 0x60);
+    static_assert(offsetof(SetSpecialSeVolScriptFrame, pos) == 0x40);
+    static_assert(offsetof(SetSpecialSeVolScriptFrame, volume) == 0x58);
+    static_assert(offsetof(SetSpecialSeVolScriptFrame, pan) == 0x5C);
+    // </view SetSpecialSeVolScriptFrame>
+
+    // <view ChkMoveInfoScriptFrame>
+    // _CHK_MOVE_INFO(RS_STACKDATA *, int)'s stack frame (some of it): the monster's place and the script's offset from it.
+    struct ChkMoveInfoScriptFrame
+    {
+        uint8_t gap000[0x40];
+        FVector pos; // + 0x40: the monster's place (its GetPosition); y moved by the script's second float
+        FVector offset; // + 0x50: the script's three floats (GetStackFloat's)
+    };
+    static_assert(sizeof(ChkMoveInfoScriptFrame) == 0x60);
+    static_assert(offsetof(ChkMoveInfoScriptFrame, pos) == 0x40);
+    static_assert(offsetof(ChkMoveInfoScriptFrame, offset) == 0x50);
+    // </view ChkMoveInfoScriptFrame>
+
+    // <view EdSetSoundSrcVolFrame>
+    // EdSetSoundSrcVol(float, CMapParts **, int, float *, float *)'s stack frame (some of it): the two kinds of sound source's volume and pan (SndGetVolPan's outputs), each kept in the source's volumes.
+    struct EdSetSoundSrcVolFrame
+    {
+        uint8_t gap000[0xF0];
+        uint32_t volume; // + 0xF0: the first loop's volume (float bits)
+        uint32_t pan; // + 0xF4: its pan (float bits)
+        uint32_t volume2; // + 0xF8: the second loop's volume (float bits)
+        uint32_t pan2; // + 0xFC: its pan (float bits)
+    };
+    static_assert(sizeof(EdSetSoundSrcVolFrame) == 0x100);
+    static_assert(offsetof(EdSetSoundSrcVolFrame, volume) == 0xF0);
+    static_assert(offsetof(EdSetSoundSrcVolFrame, pan) == 0xF4);
+    static_assert(offsetof(EdSetSoundSrcVolFrame, volume2) == 0xF8);
+    static_assert(offsetof(EdSetSoundSrcVolFrame, pan2) == 0xFC);
+    // </view EdSetSoundSrcVolFrame>
+
     // </views>
 }

@@ -217,7 +217,7 @@ namespace dc::game
     L1e29ac:
         DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58) = f[0];
         f[1] = 0x40a00000;
-        word(call, call.sp() + 0x44) = bozo::fadd(call.ctx, word(call, call.sp() + 0x44), f[1]);
+        DC_MEMBER(ChkMoveInfoScriptFrame, pos.y, call.ram, call.sp() + 0x44) = bozo::fadd(call.ctx, DC_MEMBER(ChkMoveInfoScriptFrame, pos.y, call.ram, call.sp() + 0x44), f[1]);
         f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), f[1]);
         DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = f[0];
         r[3].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);

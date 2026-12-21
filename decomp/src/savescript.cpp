@@ -2418,11 +2418,11 @@ namespace dc::game
         }
         else
         {
-            f[0] = word(call, r[2].uw[0] + 0xa8);
-            word(call, r[2].uw[0] + 0xa4) = f[0];
+            f[0] = DC_FIELD(ClsMes, textSpeedNormal, call.ram, r[2].uw[0]);
+            DC_FIELD(ClsMes, textSpeed, call.ram, r[2].uw[0]) = f[0];
             r[3].ud[0] = sx(0xffffffff);
-            word(call, r[2].uw[0] + 0x16bc) = r[3].uw[0];
-            word(call, r[2].uw[0] + 0x94) = 0;
+            DC_FIELD(ClsMes, mesId, call.ram, r[2].uw[0]) = r[3].uw[0];
+            DC_FIELD(ClsMes, fadeIn, call.ram, r[2].uw[0]) = 0;
             r[2].ud[0] = 1;
         }
         call.close(0x10, saves);
@@ -2656,7 +2656,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x18fe28)) // GetStackInt
                 return;
         L18fe28:
-            word(call, r[16].uw[0] + 0x58) = r[2].uw[0];
+            DC_FIELD(ClsMes, tailOn, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[1].ud[0] = sd(r[17].ud[0]) < 3 ? 1 : 0;
             if (r[1].ud[0] == 0)
             {
@@ -2665,7 +2665,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a350, 0x18fe48)) // GetStackInt
                     return;
             L18fe48:
-                word(call, r[16].uw[0] + 0x70) = r[2].uw[0];
+                DC_FIELD(ClsMes, tailLength, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
             r[1].ud[0] = sd(r[17].ud[0]) < 4 ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -2674,7 +2674,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x18a350, 0x18fe64)) // GetStackInt
                     return;
             L18fe64:
-                word(call, r[16].uw[0] + 0x6c) = r[2].uw[0];
+                DC_FIELD(ClsMes, tailHalfWidth, call.ram, r[16].uw[0]) = r[2].uw[0];
             }
             r[2].ud[0] = 1;
         }
@@ -2714,7 +2714,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x18fedc)) // GetStackInt
                 return;
         L18fedc:
-            word(call, r[16].uw[0] + 0x54) = r[2].uw[0];
+            DC_FIELD(ClsMes, anchorMode, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
         call.close(0x30, saves);
@@ -2793,7 +2793,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x18ffbc)) // GetStackInt
                 return;
         L18ffbc:
-            word(call, r[16].uw[0] + 0x1740) = r[2].uw[0];
+            DC_FIELD(ClsMes, cursorLine, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
         call.close(0x30, saves);
@@ -2832,7 +2832,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x19002c)) // GetStackInt
                 return;
         L19002c:
-            word(call, r[16].uw[0] + 0x16c4) = r[2].uw[0];
+            DC_FIELD(ClsMes, endCursor, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
         call.close(0x30, saves);
@@ -2871,7 +2871,7 @@ namespace dc::game
             if (call.callGuest(8, 0x18a350, 0x19009c)) // GetStackInt
                 return;
         L19009c:
-            word(call, r[16].uw[0] + 0x98) = r[2].uw[0];
+            DC_FIELD(ClsMes, fitToText, call.ram, r[16].uw[0]) = r[2].uw[0];
             r[2].ud[0] = 1;
         }
         call.close(0x30, saves);

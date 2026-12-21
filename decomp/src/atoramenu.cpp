@@ -1326,8 +1326,8 @@ namespace dc::game
         }
         if (r[17].ud[0] == 0)
             goto L21b100;
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0xc));
-        r[2].ud[0] = sx(word(call, r[17].uw[0] + 0x18));
+        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[17].uw[0]));
+        r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[17].uw[0]));
         if (r[3].ud[0] == r[2].ud[0])
         {
             r[18] = {};

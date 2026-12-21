@@ -849,7 +849,7 @@ namespace dc::game
         L1dac5d4:
             r[2].ud[0] = 0x1df0000;
             r[3].ud[0] = sx(0x1df36b0u + (r[4].uw[0] << 6));
-            byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
+            DC_ELEMENT(CDungeonEvent, name, call.ram, r[3].uw[0]) = static_cast<uint8_t>(0);
             r[2].ud[0] = sx(0xffffffff);
             DC_MEMBER(CDungeonEvent, word20, call.ram, r[3].uw[0] + 0x20) = r[2].uw[0];
             DC_MEMBER(CDungeonEvent, partsId, call.ram, r[3].uw[0] + 0x1c) = r[2].uw[0];

@@ -1396,6 +1396,13 @@ RETURNS = {
     'GetCharaName__9CSaveDataFi': 'SaveCharaName',  # charaNames[chara] (0 out of range)
     'get_sound_src__Fi': 'SoundSrc',  # a sound's source, or a free one (4 at 0x1D19720), or 0
     'GetNewEventPoint__FP9CMapPartsP16EPARTS_FUNC_DATAP14ED_EVENT_POINTi': 'EdEventPoint',  # that one, set up from the function, or 0
+    'GetObjAnime__Fi': 'ObjAnimeSeq',  # the town event's object animation i (16 at 0x1D3E5A0), or 0
+    'GetWeaponDataInfo__Fi': 'WeaponData',  # the weapon's entry in the table at 0x27A6C0 (0 for a negative number)
+    'SearchAtoraInfo__Fi': 'EditPartRecord',  # the part of the town's parts info holding that Atla, or 0
+    'GetSPInfo__Fi': 'SeTableEntry',  # entry i of the table at 0x2665B0 (64), or 0
+    'GetExchangeItemList__Fi': 'FishExchangeItem',  # the fishing points' item i (the table at 0x2929D0)
+    'GetMenuWeaponModelData__Fi': 'MenuWeaponModelSlot',  # slot i of the 42 at 0x1D9EDD0
+    'GetMes__Fi': 'ClsMes',  # the town event's message window i (EdEventInfo mesWin[i]; 0 out of range)
 }
 # the same by address (main fills it from the routines' names)
 RETURNS_AT = {}

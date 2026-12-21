@@ -907,7 +907,7 @@ namespace dc::game
         L231edc:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[2].uw[0] + 0xa)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponData, owner, call.ram, r[2].uw[0])));
                 goto L231ef4;
             }
             r[2].ud[0] = sx(0xffffffff);

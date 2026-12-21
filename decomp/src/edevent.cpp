@@ -3546,7 +3546,7 @@ namespace dc::game
                 r[4].ud[0] = sx(((r[6].uw[0] << 3) + r[6].uw[0]) << 4);
                 r[3].ud[0] = 0x1d40000;
                 r[3].ud[0] = sx(0x1d3e5b0u + r[4].uw[0]);
-                word(call, r[3].uw[0]) = r[5].uw[0];
+                DC_MEMBER(ObjAnimeSeq, type, call.ram, r[3].uw[0]) = r[5].uw[0];
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
             L18a270:
                 r[3].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
@@ -3564,7 +3564,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[3].ud[0] = sx(0xffffffff);
-                word(call, r[2].uw[0] + 0x10) = r[3].uw[0];
+                DC_FIELD(ObjAnimeSeq, type, call.ram, r[2].uw[0]) = r[3].uw[0];
             }
         }
     out:

@@ -7208,16 +7208,16 @@ namespace dc::game
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[2].uw[0]));
+            r[3].ud[0] = sx(DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[2].uw[0]));
             if (r[3].ud[0] == 0)
             {
-                r[3].ud[0] = sx(word(call, r[17].uw[0]));
-                word(call, r[2].uw[0]) = r[3].uw[0];
+                r[3].ud[0] = sx(DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[17].uw[0]));
+                DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[2].uw[0]) = r[3].uw[0];
             }
         }
-        r[4].ud[0] = sx(word(call, r[16].uw[0]));
-        r[5].ud[0] = sx(word(call, r[17].uw[0]));
-        r[6].ud[0] = sx(word(call, r[2].uw[0]));
+        r[4].ud[0] = sx(DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[17].uw[0]));
+        r[6].ud[0] = sx(DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[2].uw[0]));
         r[7] = r[18];
         r[8].ud[0] = 1;
         if (call.callGuest(8, 0x1db9840, 0x20de44)) // LoadWeapon2

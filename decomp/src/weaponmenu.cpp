@@ -433,7 +433,7 @@ namespace dc::game
                     if (call.callGuest(8, 0x20d3b0, 0x20d880)) // GetMenuWeaponModelData
                         return;
                 stored:
-                    word(call, r[2].uw[0]) = r[5].uw[0];
+                    DC_FIELD(MenuWeaponModelSlot, model, call.ram, r[2].uw[0]) = r[5].uw[0];
                 }
                 r[20].ud[0] = sx(r[20].uw[0] + 1);
             modelTest:

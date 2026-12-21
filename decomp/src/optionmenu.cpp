@@ -1417,7 +1417,7 @@ namespace dc::game
             {
                 r[1].ud[0] = 0x1db0000;
                 r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-                r[5].ud[0] = sx(word(call, r[2].uw[0]));
+                r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[2].uw[0]));
                 if (call.callGuest(8, 0x218cc0, 0x21dd68)) // GetAtraMsgNo
                     return;
             L21dd68:

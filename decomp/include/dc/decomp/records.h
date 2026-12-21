@@ -3983,6 +3983,9 @@ namespace dc::decomp
     // wind's, at the script's kinds 0x60, 0x61 and 0x64)
     constexpr uint32_t kOpCAnimes = 0x1E2AB70; // 2 of them, in the title overlay
     inline ObjAnimeSeq &opCAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpCAnimes + i * 0x90}; }
+    // the town event's object animations (GetObjAnime's; ClearObjAnime sets each one's type to -1)
+    constexpr uint32_t kEdObjAnimes = 0x1D3E5A0; // 16 of them
+    inline ObjAnimeSeq &edObjAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kEdObjAnimes + i * 0x90}; }
     // the dungeon floor's object animations (TEIGIMdsLoad's GLIGHT, ROT and SCALE tags; the battle's motionDrive plays them)
     constexpr uint32_t kTeigiObjAnimes = 0x1D81F20; // 48 of them
     inline ObjAnimeSeq &teigiObjAnimes(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kTeigiObjAnimes + i * 0x90}; }
@@ -6091,6 +6094,20 @@ namespace dc::decomp
     // the fishing spot's box
     constexpr uint32_t kFishingRect = 0x1D549D0;
     // </view FishingRect>
+    // <view MenuWeaponModelSlot>
+    // A weapon's model slot in the menus (42 words at 0x1D9EDD0 in .bss, one a weapon counted from its character's
+    // default weapon; InitMenuWeaponModelData clears them; GetMenuWeaponModelData hands one out; src/mainmenu.cpp
+    // DngWeaponEquipModelBuild fills an empty one with the model it builds): a typed view.
+    struct MenuWeaponModelSlot
+    {
+        uint32_t model; // + 0x00: the weapon's model (0 none yet)
+    };
+    static_assert(sizeof(MenuWeaponModelSlot) == 0x4);
+    static_assert(offsetof(MenuWeaponModelSlot, model) == 0x0);
+    // the menus' weapon model slots
+    constexpr uint32_t kMenuWeaponModelSlots = 0x1D9EDD0; // 42 of them
+    inline MenuWeaponModelSlot &menuWeaponModelSlots(uint8_t *ram, uint32_t i) { return *Ptr<MenuWeaponModelSlot>{ram, kMenuWeaponModelSlots + i * 0x4}; }
+    // </view MenuWeaponModelSlot>
 
     // <view IconAutoGetSlotX>
     // The menu icons' slot x targets (@1515, 3 ints at 0x2959A0 in .bss/.data; src/saveusers.cpp CMenuIconAutoGet::IconAutoMove): a typed view.

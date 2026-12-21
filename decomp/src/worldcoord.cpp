@@ -457,9 +457,9 @@ namespace dc::game
         r[2] = {};
         goto L18ae78;
     L18ae28:
-        word(call, r[16].uw[0] + 0x10) = r[6].uw[0];
-        word(call, r[16].uw[0] + 0x14) = r[7].uw[0];
-        byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
+        DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]) = r[6].uw[0];
+        DC_FIELD(ObjAnimeSeq, mode, call.ram, r[16].uw[0]) = r[7].uw[0];
+        DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[16].uw[0]) = static_cast<uint8_t>(0);
         r[4].ud[0] = sx(r[16].uw[0] + 0x40);
         r[5] = r[8];
         if (call.callGuest(8, 0x121830, 0x18ae44)) // sceVu0CopyVector

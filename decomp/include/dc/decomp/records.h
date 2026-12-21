@@ -17894,5 +17894,52 @@ namespace dc::decomp
     static_assert(offsetof(RequestCheckFrame, counts) == 0x1830);
     // </view RequestCheckFrame>
 
+    // <view NornRequestFrame>
+    // CEditGround::NornRequest's stack frame (some of it): the parts in the area's rectangle (GetPartsRect's int *, up to 256).
+    struct NornRequestFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t parts[256]; // + 0x70: a part's index in the town's parts (GetPartsRect's list)
+    };
+    static_assert(sizeof(NornRequestFrame) == 0x470);
+    static_assert(offsetof(NornRequestFrame, parts) == 0x70);
+    // </view NornRequestFrame>
+
+    // <view MatatagiRequestFrame>
+    // CEditGround::MatatagiRequest's stack frame (some of it): two lists of the parts in a rectangle (GetPartsRect's int *, up to 256 each).
+    struct MatatagiRequestFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t parts[256]; // + 0x40: a part's index (the first rectangle's list)
+        uint8_t gap440[0x60];
+        uint32_t parts2[256]; // + 0x4A0: a part's index (the second rectangle's list)
+    };
+    static_assert(sizeof(MatatagiRequestFrame) == 0x8A0);
+    static_assert(offsetof(MatatagiRequestFrame, parts) == 0x40);
+    static_assert(offsetof(MatatagiRequestFrame, parts2) == 0x4A0);
+    // </view MatatagiRequestFrame>
+
+    // <view CheckPartsRectFrame>
+    // CEditGround::CheckPartsRect's stack frame (some of it): the parts in the rectangle (GetPartsRect's int *, up to 256).
+    struct CheckPartsRectFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t parts[256]; // + 0x30: a part's index (GetPartsRect's list)
+    };
+    static_assert(sizeof(CheckPartsRectFrame) == 0x430);
+    static_assert(offsetof(CheckPartsRectFrame, parts) == 0x30);
+    // </view CheckPartsRectFrame>
+
+    // <view LoadMapObjectFrame>
+    // LoadMapObject's stack frame (some of it): the part's four LOD frames (LoadMDSFileLOD fills them; each gets the frame attributes, then CObjectFrame::SetFrame).
+    struct LoadMapObjectFrame
+    {
+        uint8_t gap000[0x70];
+        uint32_t lodFrames[4]; // + 0x70: a LOD's frame (CFrame *; 0 none)
+    };
+    static_assert(sizeof(LoadMapObjectFrame) == 0x80);
+    static_assert(offsetof(LoadMapObjectFrame, lodFrames) == 0x70);
+    // </view LoadMapObjectFrame>
+
     // </views>
 }

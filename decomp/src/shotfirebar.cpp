@@ -2285,7 +2285,7 @@ namespace dc::game
         r[18] = r[7];
         r[17] = r[8];
         r[2].ud[0] = 0x3f800000;
-        word(call, r[6].uw[0] + 0xc) = r[2].uw[0];
+        DC_MEMBER(FVector, w, call.ram, r[6].uw[0] + 0xc) = r[2].uw[0];
         r[4] = r[16];
         r[5] = r[16];
         if (call.callGuest(8, 0x121648, 0x1aed88)) // sceVu0Normalize
@@ -2306,18 +2306,18 @@ namespace dc::game
             f[3] = bozo::ps2f::fromInt(r[16].uw[0]);
             f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60), f[3]));
             r[3].ud[0] = sx(r[20].uw[0] + ((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4));
-            f[2] = bozo::fsub(call.ctx, f[1], word(call, r[3].uw[0]));
+            f[2] = bozo::fsub(call.ctx, f[1], DC_MEMBER(CSHOT_FIREBAR, pos[0].x, call.ram, r[3].uw[0]));
             f[4] = bozo::fadd(call.ctx, 0x3f800000u, bozo::fmul(call.ctx, 0x3f000000u, f[3]));
-            word(call, r[3].uw[0] + 0x400) = bozo::fdiv(call.ctx, f[2], f[4]);
+            DC_MEMBER(CSHOT_FIREBAR, vel[0].x, call.ram, r[3].uw[0] + 0x400) = bozo::fdiv(call.ctx, f[2], f[4]);
             f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64), f[3]));
             r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4) + r[20].uw[0]);
-            word(call, r[2].uw[0] + 0x404) = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], word(call, r[2].uw[0] + 0x4)), f[4]);
+            DC_MEMBER(CSHOT_FIREBAR, vel[0].y, call.ram, r[2].uw[0] + 0x404) = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], DC_MEMBER(CSHOT_FIREBAR, pos[0].y, call.ram, r[2].uw[0] + 0x4)), f[4]);
             f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68), f[3]));
             r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4) + r[20].uw[0]);
-            f[0] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], word(call, r[2].uw[0] + 0x8)), f[4]);
-            word(call, r[2].uw[0] + 0x408) = f[0];
+            f[0] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], DC_MEMBER(CSHOT_FIREBAR, pos[0].z, call.ram, r[2].uw[0] + 0x8)), f[4]);
+            DC_MEMBER(CSHOT_FIREBAR, vel[0].z, call.ram, r[2].uw[0] + 0x408) = f[0];
             r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]);
-            word(call, r[2].uw[0] + 0xc00) = 0;
+            DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[2].uw[0] + 0xc00) = 0;
             if (call.callGuest(8, 0x1046f8, 0x1aee84)) // rand
                 return;
         L1aee84:
@@ -2327,10 +2327,10 @@ namespace dc::game
             f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
             f[1] = bozo::ps2f::fromInt(r[16].uw[0]);
             f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[3], bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[1])), f[2]);
-            word(call, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x800) = f[0];
+            DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x800) = f[0];
             f[1] = bozo::fmul(call.ctx, 0x41000000u, f[1]);
             f[0] = bozo::fsub(call.ctx, 0x43340000u, f[1]);
-            word(call, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x900) = f[0];
+            DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x900) = f[0];
             r[2].ud[0] = sx((r[16].uw[0] << 2) + r[20].uw[0]);
             DC_ELEMENT(CSHOT_FIREBAR, hitSize, call.ram, r[2].uw[0] + 0xa00) = r[18].uw[0];
             DC_ELEMENT(CSHOT_FIREBAR, kind, call.ram, r[2].uw[0] + 0xb00) = r[17].uw[0];

@@ -2352,13 +2352,13 @@ namespace dc::game
         DC_MEMBER(FrameAttributes, attrFloat, call.ram, call.sp() + 0x84) = r[2].uw[0];
         r[6].ud[0] = 1;
         DC_MEMBER(FrameAttributes, scissor, call.ram, r[17].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-        r[4].ud[0] = sx(word(call, call.sp() + 0x70));
+        r[4].ud[0] = sx(DC_MEMBER(LoadMapObjectFrame, lodFrames[0], call.ram, call.sp() + 0x70));
         r[5].ud[0] = sx(call.sp() + 0x80);
         r[7] = {};
         if (call.callGuest(8, 0x128b50, 0x19b868)) // CFrame::SetAttr
             return;
     L19b868:
-        r[4].ud[0] = sx(word(call, call.sp() + 0x70));
+        r[4].ud[0] = sx(DC_MEMBER(LoadMapObjectFrame, lodFrames[0], call.ram, call.sp() + 0x70));
         r[5].ud[0] = 1;
         if (call.callGuest(8, 0x125ef0, 0x19b878)) // SetFrameAttr
             return;
@@ -2370,7 +2370,7 @@ namespace dc::game
         L19b884:
             r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
             r[4] = r[20];
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+            r[5].ud[0] = sx(DC_ELEMENT(LoadMapObjectFrame, lodFrames, call.ram, r[2].uw[0] + 0x70));
             r[6] = r[16];
             if (call.callGuest(8, 0x1570c0, 0x19b8a0)) // CObjectFrame::SetFrame
                 return;

@@ -10041,7 +10041,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[3].uw[0] << 1);
         r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
         r[4].ud[0] = sx(DC_MEMBER(MonsterSounds, loopSe, call.ram, r[1].uw[0] - 0x10a4));
-        f[12] = word(call, call.sp() + 0x60);
+        f[12] = DC_MEMBER(MonstorSoundCheckFrame, volume, call.ram, call.sp() + 0x60);
         if (call.callGuest(8, 0x15aab0, 0x1d8b08)) // SndSetSeVolf
             return;
     L1d8b08:
@@ -10050,7 +10050,7 @@ namespace dc::game
         r[5].ud[0] = sx(r[3].uw[0] << 1);
         r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
         r[4].ud[0] = sx(DC_MEMBER(MonsterSounds, loopSe, call.ram, r[1].uw[0] - 0x10a4));
-        f[12] = word(call, call.sp() + 0x64);
+        f[12] = DC_MEMBER(MonstorSoundCheckFrame, pan, call.ram, call.sp() + 0x64);
         if (call.callGuest(8, 0x15ab10, 0x1d8b38)) // SndSetSePanf
             return;
     L1d8b38:
@@ -10110,7 +10110,7 @@ namespace dc::game
                     r[2].ud[0] = sx(r[17].uw[0] + ((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[18].uw[0]));
                     r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
                     r[4].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130));
-                    f[12] = word(call, call.sp() + 0x68);
+                    f[12] = DC_MEMBER(MonstorSoundCheckFrame, volume2, call.ram, call.sp() + 0x68);
                     r[5] = {};
                     if (call.callGuest(8, 0x15aab0, 0x1d8c34)) // SndSetSeVolf
                         return;
@@ -10119,7 +10119,7 @@ namespace dc::game
                     r[2].ud[0] = sx(r[17].uw[0] + ((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[18].uw[0]));
                     r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
                     r[4].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130));
-                    f[12] = word(call, call.sp() + 0x6c);
+                    f[12] = DC_MEMBER(MonstorSoundCheckFrame, pan2, call.ram, call.sp() + 0x6c);
                     r[5] = {};
                     if (call.callGuest(8, 0x15ab10, 0x1d8c68)) // SndSetSePanf
                         return;

@@ -4470,9 +4470,9 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x10);
         lq(call.ram, r[5].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        f[12] = word(call, call.sp() + 0x10);
-        f[13] = word(call, call.sp() + 0x14);
-        f[14] = word(call, call.sp() + 0x18);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x10);
+        f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x14);
+        f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x18);
         if (call.callGuest(8, 0x138fb0, 0x139138)) // CCharacter::SetPosition
             return;
     L139138:
@@ -4495,9 +4495,9 @@ namespace dc::game
         r[3].ud[0] = sx(call.sp() + 0x10);
         lq(call.ram, r[5].uw[0], &r[2]);
         sq(call.ram, r[3].uw[0], &r[2]);
-        f[12] = word(call, call.sp() + 0x10);
-        f[13] = word(call, call.sp() + 0x14);
-        f[14] = word(call, call.sp() + 0x18);
+        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x10);
+        f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x14);
+        f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x18);
         if (call.callGuest(8, 0x139150, 0x139238)) // CCharacter::SetRotation
             return;
     L139238:

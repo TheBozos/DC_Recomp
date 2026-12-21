@@ -8970,9 +8970,9 @@ namespace dc::game
                 L1ccfac:
                     r[30].ud[0] = sx((r[18].uw[0] + (((r[19].uw[0] << 2) + r[19].uw[0]) << 2)) << 4);
                     r[23].ud[0] = sx(((r[30].uw[0] + r[20].uw[0]) + 0x1c58) + 0x7ff8);
-                    word(call, call.sp() + 0xa0) = DC_MEMBER(DngCell, part, call.ram, r[23].uw[0]);
+                    DC_MEMBER(SetupEventFrame, part, call.ram, call.sp() + 0xa0) = DC_MEMBER(DngCell, part, call.ram, r[23].uw[0]);
                     r[4].ud[0] = sx(0xffffffff);
-                    r[3].ud[0] = sx(word(call, call.sp() + 0xa0));
+                    r[3].ud[0] = sx(DC_MEMBER(SetupEventFrame, part, call.ram, call.sp() + 0xa0));
                     if (r[3].ud[0] != r[4].ud[0])
                     {
                         r[22] = {};
@@ -8982,7 +8982,7 @@ namespace dc::game
                         L1ccff0:
                             r[4] = r[21];
                             r[5] = r[22];
-                            r[6].ud[0] = sx(word(call, call.sp() + 0xa0));
+                            r[6].ud[0] = sx(DC_MEMBER(SetupEventFrame, part, call.ram, call.sp() + 0xa0));
                             if (call.callGuest(8, 0x1cc8f0, 0x1cd004)) // CDungeonEventMan::SearchPartsID
                                 return;
                         L1cd004:

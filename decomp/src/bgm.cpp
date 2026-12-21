@@ -111,22 +111,22 @@ namespace dc::game
         if (r[5].ud[0] == 0)
             goto done;
         r[4].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(word(call, call.sp() + 0x9c));
+        r[6].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, infoSize, call.ram, call.sp() + 0x9c));
         if (call.callGuest(8, 0x15bab0, 0x1598d4)) // LoadSoundInfo
             return;
     info:
         r[16].ud[0] = sx(call.sp() + 0x84);
         r[4].ud[0] = sound(call);
         r[5] = {};
-        r[6].ud[0] = sx(word(call, call.sp() + 0x80));
-        r[7].ud[0] = sx(word(call, r[16].uw[0]));
+        r[6].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbMode, call.ram, call.sp() + 0x80));
+        r[7].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbDepth, call.ram, r[16].uw[0]));
         if (call.callGuest(8, 0x143c50, 0x1598f0)) // CSound::SetReverb
             return;
     reverb:
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = 0x299f90;
-        r[5].ud[0] = sx(word(call, call.sp() + 0x80));
-        r[6].ud[0] = sx(word(call, r[16].uw[0]));
+        r[5].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbMode, call.ram, call.sp() + 0x80));
+        r[6].ud[0] = sx(DC_MEMBER(SetBGMFileFrame, info.reverbDepth, call.ram, r[16].uw[0]));
         if (call.callGuest(8, kPrintf, 0x159908))
             return;
     done:

@@ -784,7 +784,7 @@ namespace dc::game
                 if (call.callGuest(8, 0x1b7690, 0x1afff0)) // BtBattleMusic_Excg
                     return;
             L1afff0:
-                f[1] = word(call, call.sp() + 0x8c);
+                f[1] = DC_MEMBER(SetBattleStyleFrame, ambience, call.ram, call.sp() + 0x8c);
                 f[0] = 0;
                 {
                     const bool c = bozo::ps2f::le(f[1], f[0]);
@@ -798,12 +798,12 @@ namespace dc::game
             L1b0018:
                 if (r[18].ud[0] == 0)
                 {
-                    f[12] = word(call, call.sp() + 0x88);
+                    f[12] = DC_MEMBER(SetBattleStyleFrame, music, call.ram, call.sp() + 0x88);
                     if (call.callGuest(8, 0x159d90, 0x1b002c)) // SndSetBgmVolf
                         return;
                 }
             L1b002c:
-                f[12] = word(call, call.sp() + 0x8c);
+                f[12] = DC_MEMBER(SetBattleStyleFrame, ambience, call.ram, call.sp() + 0x8c);
                 if (call.callGuest(8, 0x15b240, 0x1b0038)) // SndAmbientSetVolf
                     return;
             }

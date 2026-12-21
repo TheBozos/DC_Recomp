@@ -18620,5 +18620,76 @@ namespace dc::decomp
     static_assert(offsetof(ReadInfoFrame, command) == 0x107C);
     // </view ReadInfoFrame>
 
+    // <view WeaponLevelUpValueCalcFrame>
+    // WeaponLevelUpValueCalc(WEAPON_HAVE *, WEAPON_HAVE *, int, int)'s stack frame (some of it): the weapon's attachments summed.
+    struct WeaponLevelUpValueCalcFrame
+    {
+        uint8_t gap000[0xA0];
+        AttachList total; // + 0xA0: the six attachments summed (cleared, then AttachMentValuePlus adds each, doubled for a kind-3 slot): its values plus one each go to the new weapon's attack, endurance, speed and magic
+    };
+    static_assert(sizeof(WeaponLevelUpValueCalcFrame) == 0xC0);
+    static_assert(offsetof(WeaponLevelUpValueCalcFrame, total) == 0xA0);
+    // </view WeaponLevelUpValueCalcFrame>
+
+    // <view MonstorSoundCheckFrame>
+    // CMonstorUnit::SoundCheck()'s stack frame (some of it): the monster's position and its sounds' volume and pan.
+    struct MonstorSoundCheckFrame
+    {
+        uint8_t gap000[0x50];
+        FVector pos; // + 0x50: the current monster's position (its character's GetPosition)
+        uint32_t volume; // + 0x60: the playing sound's volume (float bits, SndGetVolPan's; SndSetSeVolf)
+        uint32_t pan; // + 0x64: its pan (float bits; SndSetSePanf)
+        uint32_t volume2; // + 0x68: the second sound's volume (float bits, SndGetVolPan's; SndSetSeVolf)
+        uint32_t pan2; // + 0x6C: its pan (float bits; SndSetSePanf)
+    };
+    static_assert(sizeof(MonstorSoundCheckFrame) == 0x70);
+    static_assert(offsetof(MonstorSoundCheckFrame, pos) == 0x50);
+    static_assert(offsetof(MonstorSoundCheckFrame, volume) == 0x60);
+    static_assert(offsetof(MonstorSoundCheckFrame, pan) == 0x64);
+    static_assert(offsetof(MonstorSoundCheckFrame, volume2) == 0x68);
+    static_assert(offsetof(MonstorSoundCheckFrame, pan2) == 0x6C);
+    // </view MonstorSoundCheckFrame>
+
+    // <view SetBGMFileFrame>
+    // SetBGMFile(int, unsigned int *, char *)'s stack frame (some of it): the info file's name, the music's info LoadSoundInfo fills, and the file's size (SetSoundFile's layout).
+    struct SetBGMFileFrame
+    {
+        uint8_t gap000[0x40];
+        uint8_t infoName[0x40]; // + 0x40: the info file's name: the music's name up to its '.', then the extension (strcat)
+        SndInfo info; // + 0x80: the music's info (LoadSoundInfo's)
+        uint8_t gap090[0xC];
+        uint32_t infoSize; // + 0x9C: the info file's size (GetPackFile's out)
+    };
+    static_assert(sizeof(SetBGMFileFrame) == 0xA0);
+    static_assert(offsetof(SetBGMFileFrame, infoName) == 0x40);
+    static_assert(offsetof(SetBGMFileFrame, info) == 0x80);
+    static_assert(offsetof(SetBGMFileFrame, infoSize) == 0x9C);
+    // </view SetBGMFileFrame>
+
+    // <view SetBattleStyleFrame>
+    // SetBattleStyle(int, int)'s stack frame (some of it): the battle music mix's two levels.
+    struct SetBattleStyleFrame
+    {
+        uint8_t gap000[0x88];
+        uint32_t music; // + 0x88: the music's level (float bits, BtBattleMusic_Excg's)
+        uint32_t ambience; // + 0x8C: the ambience's level (float bits, BtBattleMusic_Excg's): above 0, SndAmbientPlay(0)
+    };
+    static_assert(sizeof(SetBattleStyleFrame) == 0x90);
+    static_assert(offsetof(SetBattleStyleFrame, music) == 0x88);
+    static_assert(offsetof(SetBattleStyleFrame, ambience) == 0x8C);
+    // </view SetBattleStyleFrame>
+
+    // <view SetupEventFrame>
+    // CDungeonEventMan::SetupEvent(CDungeonMap *, int)'s stack frame (some of it): the cell's part looked up.
+    struct SetupEventFrame
+    {
+        uint8_t gap000[0xA0];
+        uint32_t part; // + 0xA0: the cell's part (DngCell part; -1 none): SearchPartsID's third argument
+        uint8_t gap0A4[0xC];
+    };
+    static_assert(sizeof(SetupEventFrame) == 0xB0);
+    static_assert(offsetof(SetupEventFrame, part) == 0xA0);
+    // </view SetupEventFrame>
+
     // </views>
 }

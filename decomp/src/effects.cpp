@@ -1457,7 +1457,7 @@ namespace dc::game
             r[2].ud[0] = sx(r[17].uw[0] + call.sp());
             r[3].ud[0] = sx(r[2].uw[0] + 0xe8);
             f[1] = word(call, r[3].uw[0]);
-            f[0] = word(call, r[2].uw[0] + 0xec);
+            f[0] = DC_MEMBER(DepthOfFieldFrame, points[0].w, call.ram, r[2].uw[0] + 0xec);
             f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
             word(call, r[3].uw[0]) = f[12];
             if (call.callGuest(8, 0x1110b0, 0x165480)) // fptosi

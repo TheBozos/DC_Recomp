@@ -8960,6 +8960,31 @@ namespace dc::decomp
     };
     static_assert(sizeof(CharaWeapons) == 0xAA8);
     static_assert(offsetof(CharaWeapons, weapons) == 0x0);
+    // <view ItemTypeSortOrder>
+    // The items' sort rank by type (0x295FF0 in .data; src/seiton.cpp CompChargeItem): type 0 last (9), the others in
+    // their order (0..7).
+    struct ItemTypeSortOrder
+    {
+        uint32_t ranks[9]; // + 0x00: the type's rank (int; CompChargeItem compares two items' by their UseItemData type)
+    };
+    static_assert(sizeof(ItemTypeSortOrder) == 0x24);
+    static_assert(offsetof(ItemTypeSortOrder, ranks) == 0x0);
+    constexpr uint32_t kItemTypeSortOrder = 0x295FF0;
+    inline ItemTypeSortOrder &itemTypeSortOrder(uint8_t *ram) { return *Ptr<ItemTypeSortOrder>{ram, kItemTypeSortOrder}; }
+    // </view ItemTypeSortOrder>
+
+    // <view CharaFilePack>
+    // A character's file and its pack's name (8 bytes; the opening's LoadCharaData's six, copied from 0x1DD6950).
+    struct CharaFilePack
+    {
+        uint32_t file; // + 0x00: the file read (char *; LoadFileBG's)
+        uint32_t pack; // + 0x04: the pack's name (char *; CCharacter::LoadPackData's)
+    };
+    static_assert(sizeof(CharaFilePack) == 0x8);
+    static_assert(offsetof(CharaFilePack, file) == 0x0);
+    static_assert(offsetof(CharaFilePack, pack) == 0x4);
+    // </view CharaFilePack>
+
     // <view HalfXY>
     // An x and y pair of signed halves (4 bytes; DrawMapCheck's mark offsets, copied onto the stack from 0x293860).
     struct HalfXY
@@ -19767,6 +19792,69 @@ namespace dc::decomp
     static_assert(offsetof(DrawWaterLingFrame, corners) == 0x60);
     static_assert(offsetof(DrawWaterLingFrame, screenCorners) == 0xA0);
     // </view DrawWaterLingFrame>
+
+    // <view OpLoadCharaDataFrame>
+    // The opening's LoadCharaData(int, int)'s stack frame (some of it): the characters' files and pack names.
+    struct OpLoadCharaDataFrame
+    {
+        uint8_t gap000[0x70];
+        CharaFilePack files[6]; // + 0x70: each character's file and pack name (copied from 0x1DD6950): the second int picks one
+    };
+    static_assert(sizeof(OpLoadCharaDataFrame) == 0xA0);
+    static_assert(offsetof(OpLoadCharaDataFrame, files) == 0x70);
+    // </view OpLoadCharaDataFrame>
+
+    // <view MajinBeemProcessFrame>
+    // The opening's MajinBeemProcess()'s stack frame (some of it): the demon's frames the beam can leave from.
+    struct MajinBeemProcessFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t beamFrames[8]; // + 0x60: the frame names (char *, from 0x1DDA960) searched in the demon's model (CFrame::SearchFrame): the beam's point picks one
+    };
+    static_assert(sizeof(MajinBeemProcessFrame) == 0x80);
+    static_assert(offsetof(MajinBeemProcessFrame, beamFrames) == 0x60);
+    // </view MajinBeemProcessFrame>
+
+    // <view InitDancerPosFrame>
+    // The opening's InitDancerPos()'s stack frame (some of it): the dancers' places.
+    struct InitDancerPosFrame
+    {
+        uint8_t gap000[0x10];
+        FVector places[35]; // + 0x10: each dancer's place (copied from 0x1DD6410; x, y and z scaled by 10, z then moved by 10)
+    };
+    static_assert(sizeof(InitDancerPosFrame) == 0x240);
+    static_assert(offsetof(InitDancerPosFrame, places) == 0x10);
+    // </view InitDancerPosFrame>
+
+    // <view DrawTrushItemFrame>
+    // DrawTrushItem()'s stack frame (some of it): the items CheckItemThrow found and their counts.
+    struct DrawTrushItemFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t items[7]; // + 0x60: the items that can be thrown (CheckItemThrow fills them; cleared first): each drawn by DrawIconParts
+        uint8_t gap07C[0x4];
+        uint32_t counts[7]; // + 0x80: their counts (CheckItemThrow's; cleared first)
+        uint8_t gap09C[0x4];
+    };
+    static_assert(sizeof(DrawTrushItemFrame) == 0xA0);
+    static_assert(offsetof(DrawTrushItemFrame, items) == 0x60);
+    static_assert(offsetof(DrawTrushItemFrame, counts) == 0x80);
+    // </view DrawTrushItemFrame>
+
+    // <view DebugItemGetDrawFrame>
+    // DebugItemGetDraw()'s stack frame (some of it): each tab's icon texture and its strip's place in it.
+    struct DebugItemGetDrawFrame
+    {
+        uint8_t gap000[0x40];
+        uint32_t pageTextures[5]; // + 0x40: each tab's icon texture (CTexture *: the item icons for tabs 0 and 1, the weapon icons for 2 and 3, then tab 4's)
+        uint8_t gap054[0xC];
+        uint32_t pageOffsets[5]; // + 0x60: each tab's strip offset in its texture (from 0x2943A0: 0, 256, 0, 256, 512)
+        uint8_t gap074[0xC];
+    };
+    static_assert(sizeof(DebugItemGetDrawFrame) == 0x80);
+    static_assert(offsetof(DebugItemGetDrawFrame, pageTextures) == 0x40);
+    static_assert(offsetof(DebugItemGetDrawFrame, pageOffsets) == 0x60);
+    // </view DebugItemGetDrawFrame>
 
     // </views>
 }

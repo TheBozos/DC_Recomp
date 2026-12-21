@@ -14694,7 +14694,7 @@ namespace dc::game
                 r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
                 r[1].ud[0] = 0x1df0000;
                 r[4].ud[0] = sx(opChara(call.ram, 1).rootFrame);
-                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+                r[5].ud[0] = sx(DC_ELEMENT(MajinBeemProcessFrame, beamFrames, call.ram, r[2].uw[0] + 0x60));
                 if (call.callGuest(8, 0x128700, 0x1dc2564)) // CFrame::SearchFrame
                     return;
             L1dc2564:
@@ -21581,7 +21581,7 @@ namespace dc::game
                 }
                 r[2].ud[0] = sx((r[20].uw[0] << 3) + call.sp());
                 r[5].ud[0] = sx(w.readBuffer);
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x70));
+                r[4].ud[0] = sx(DC_MEMBER(OpLoadCharaDataFrame, files[0].file, call.ram, r[2].uw[0] + 0x70));
                 r[6] = {};
                 if (call.callGuest(8, 0x13eab0, 0x1db8fbc)) // LoadFileBG
                     return;
@@ -21619,7 +21619,7 @@ namespace dc::game
             r[7].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
             r[4] = r[17];
             r[5].ud[0] = sx(w.readBuffer);
-            r[6].ud[0] = sx(word(call, r[3].uw[0] + 0x74));
+            r[6].ud[0] = sx(DC_MEMBER(OpLoadCharaDataFrame, files[0].pack, call.ram, r[3].uw[0] + 0x74));
             r[8] = {};
             if (call.callGuest(8, 0x1397f0, 0x1db904c)) // CCharacter::LoadPackData
                 return;
@@ -26864,13 +26864,13 @@ namespace dc::game
             f[1] = 0x41200000;
             r[2].ud[0] = 0x1e20000;
             r[2].ud[0] = sx(0x1e1e060u + r[5].uw[0]);
-            DC_FIELD(TitleVec4, x, call.ram, r[2].uw[0]) = bozo::fmul(call.ctx, f[1], word(call, r[3].uw[0] + 0x10));
+            DC_FIELD(TitleVec4, x, call.ram, r[2].uw[0]) = bozo::fmul(call.ctx, f[1], DC_MEMBER(InitDancerPosFrame, places[0].x, call.ram, r[3].uw[0] + 0x10));
             r[2].ud[0] = 0x1e20000;
             r[2].ud[0] = sx(0x1e1e064u + r[5].uw[0]);
-            DC_MEMBER(TitleVec4, y, call.ram, r[2].uw[0]) = bozo::fmul(call.ctx, f[1], word(call, r[3].uw[0] + 0x14));
+            DC_MEMBER(TitleVec4, y, call.ram, r[2].uw[0]) = bozo::fmul(call.ctx, f[1], DC_MEMBER(InitDancerPosFrame, places[0].y, call.ram, r[3].uw[0] + 0x14));
             r[2].ud[0] = 0x1e20000;
             r[2].ud[0] = sx(0x1e1e068u + r[5].uw[0]);
-            DC_MEMBER(TitleVec4, z, call.ram, r[2].uw[0]) = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[1], word(call, r[3].uw[0] + 0x18)));
+            DC_MEMBER(TitleVec4, z, call.ram, r[2].uw[0]) = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[1], DC_MEMBER(InitDancerPosFrame, places[0].z, call.ram, r[3].uw[0] + 0x18)));
             r[2].ud[0] = 0x1e20000;
             r[3].ud[0] = sx(0x1e1e290u + r[5].uw[0]);
             DC_FIELD(TitleVec4, x, call.ram, r[3].uw[0]) = 0;

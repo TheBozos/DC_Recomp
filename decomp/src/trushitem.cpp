@@ -67,8 +67,8 @@ namespace dc::game
         {
         clear:
             r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0x60) = 0;
-            word(call, r[2].uw[0] + 0x80) = 0;
+            DC_ELEMENT(DrawTrushItemFrame, items, call.ram, r[2].uw[0] + 0x60) = 0;
+            DC_ELEMENT(DrawTrushItemFrame, counts, call.ram, r[2].uw[0] + 0x80) = 0;
             r[3].ud[0] = sx(r[3].uw[0] + 1);
         clearTest:
             r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 7 ? 1 : 0;
@@ -171,12 +171,12 @@ namespace dc::game
             framed:
                 r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
                 r[6].ud[0] = sx(r[18].uw[0] + 6);
-                r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+                r[4].ud[0] = sx(DC_ELEMENT(DrawTrushItemFrame, items, call.ram, r[2].uw[0] + 0x60));
                 r[5].ud[0] = 0x13c;
                 r[7] = {};
                 r[8].ud[0] = 0x280;
                 r[9].ud[0] = 0x80;
-                r[10].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
+                r[10].ud[0] = sx(DC_ELEMENT(DrawTrushItemFrame, counts, call.ram, r[2].uw[0] + 0x80));
                 if (call.callGuest(8, 0x22d5a0, 0x202328)) // DrawIconParts
                     return;
             drawn:

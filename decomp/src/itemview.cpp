@@ -924,8 +924,8 @@ namespace dc::game
         r[1].ud[0] = 0x1db0000;
         r[3].ud[0] = sx(debugItemGet(call.ram).page);
         r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-        r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x60));
+        r[16].ud[0] = sx(DC_ELEMENT(DebugItemGetDrawFrame, pageTextures, call.ram, r[2].uw[0] + 0x40));
+        r[17].ud[0] = sx(DC_ELEMENT(DebugItemGetDrawFrame, pageOffsets, call.ram, r[2].uw[0] + 0x60));
         r[18].ud[0] = 0x100;
         r[2].ud[0] = 4;
         if (r[3].ud[0] == r[2].ud[0])

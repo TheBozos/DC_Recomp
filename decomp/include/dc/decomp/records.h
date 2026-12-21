@@ -6806,6 +6806,17 @@ namespace dc::decomp
     constexpr uint32_t kOpSceneFiles = 0x1DD5800; // in the title overlay
     inline OpSceneFiles &opSceneFiles(uint8_t *ram) { return *Ptr<OpSceneFiles>{ram, kOpSceneFiles}; }
     // </view OpSceneFiles>
+    // <view OpSceneModelFile>
+    // One of the opening scene's model files (OpSceneFiles' pairs, copied to LoadScene's stack).
+    struct OpSceneModelFile
+    {
+        uint32_t file; // + 0x00: the model's file name (a char *; LoadFile's)
+        uint32_t pack; // + 0x04: the model's pack name (a char *; CCharacter::LoadPackData's)
+    };
+    static_assert(sizeof(OpSceneModelFile) == 0x8);
+    static_assert(offsetof(OpSceneModelFile, file) == 0x0);
+    static_assert(offsetof(OpSceneModelFile, pack) == 0x4);
+    // </view OpSceneModelFile>
 
     // <view CShot>
     // The dungeon's shots (CSHOT, 0x400 bytes, 0x1EC8540 in the dungeon overlay: dunShots; the genie's attack starts
@@ -17635,6 +17646,163 @@ namespace dc::decomp
     static_assert(sizeof(DrawAallWeaponFrame) == 0xE0);
     static_assert(offsetof(DrawAallWeaponFrame, holeScales) == 0xD8);
     // </view DrawAallWeaponFrame>
+
+    // <view NameEnterDrawFrame>
+    // NameEnterDraw's stack frame (some of it): the key table and the cursor x's, copied from 0x295AE0 and NameCursorXs (0x295B00).
+    struct NameEnterDrawFrame
+    {
+        uint8_t gap000[0x90];
+        uint16_t keyTable[11]; // + 0x90: the key table entry for the cursor (int16; nameSelect.cursor picks one)
+        uint8_t gap0A6[0xA];
+        uint16_t cursorXs[11]; // + 0xB0: the cursor's x (int16; nameSelect.cursor picks one)
+        uint8_t gap0C6[0xA];
+    };
+    static_assert(sizeof(NameEnterDrawFrame) == 0xD0);
+    static_assert(offsetof(NameEnterDrawFrame, keyTable) == 0x90);
+    static_assert(offsetof(NameEnterDrawFrame, cursorXs) == 0xB0);
+    // </view NameEnterDrawFrame>
+
+    // <view EyeCameraFrame>
+    // EyeCamera's stack frame (some of it): each character's hit height, copied from dunCharaHitHeights (0x1DC1B40).
+    struct EyeCameraFrame
+    {
+        uint8_t gap000[0xE0];
+        uint32_t heights[6]; // + 0xE0: the character's height (a float; the dungeon's character picks one)
+        uint8_t gap0F8[0x8];
+    };
+    static_assert(sizeof(EyeCameraFrame) == 0x100);
+    static_assert(offsetof(EyeCameraFrame, heights) == 0xE0);
+    // </view EyeCameraFrame>
+
+    // <view CMenuEffectDataLoadFrame>
+    // CWeaponLevelUp::CMenuEffectDataLoad's stack frame (some of it): the effects' sound numbers and file numbers by kind, copied from 0x2958C0 and LevelUpEffectFileNo (0x2958B0).
+    struct CMenuEffectDataLoadFrame
+    {
+        uint8_t gap000[0xB0];
+        uint16_t seNos[14]; // + 0xB0: the kind's sound number (int16)
+        uint8_t gap0CC[0xC];
+        uint8_t fileNos[14]; // + 0xD8: the kind's effect file number (int8)
+        uint8_t gap0E6[0xA];
+    };
+    static_assert(sizeof(CMenuEffectDataLoadFrame) == 0xF0);
+    static_assert(offsetof(CMenuEffectDataLoadFrame, seNos) == 0xB0);
+    static_assert(offsetof(CMenuEffectDataLoadFrame, fileNos) == 0xD8);
+    // </view CMenuEffectDataLoadFrame>
+
+    // <view SetTextureInfoFrame>
+    // SetTextureInfo's stack frame (some of it): the mip levels' pixel addresses (first copied from 0x250EA0), then stored in the texture.
+    struct SetTextureInfoFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t mipPixels[4]; // + 0x80: the mip level's pixels (the image's address plus the TIM2 header's sizes)
+    };
+    static_assert(sizeof(SetTextureInfoFrame) == 0x90);
+    static_assert(offsetof(SetTextureInfoFrame, mipPixels) == 0x80);
+    // </view SetTextureInfoFrame>
+
+    // <view EdCreateVillagerTableFrame>
+    // EdCreateVillagerTable's stack frame (some of it): the map's people, listed, shuffled (100 random swaps) and dealt to the four time tables.
+    struct EdCreateVillagerTableFrame
+    {
+        uint8_t gap000[0x60];
+        uint32_t people[16]; // + 0x60: a person (EditMapInfo peopleList; -1 when unused)
+    };
+    static_assert(sizeof(EdCreateVillagerTableFrame) == 0xA0);
+    static_assert(offsetof(EdCreateVillagerTableFrame, people) == 0x60);
+    // </view EdCreateVillagerTableFrame>
+
+    // <view IsLoadMapNoFrame>
+    // IsLoadMapNo's stack frame (some of it): the load map number of each town map and each dungeon, copied from 0x2938A0 and gp - 0x7728; the highest of those visited or quested wins.
+    struct IsLoadMapNoFrame
+    {
+        uint8_t gap000[0x30];
+        uint8_t townMaps[80]; // + 0x30: the town map's load map number (int8; counted when the map was visited)
+        uint8_t gap080[0x8];
+        uint8_t dungeonMaps[6]; // + 0x88: the dungeon's load map number (int8; dungeons 1 to 5 read the entry before theirs, counted when quested)
+        uint8_t gap08E[0x2];
+    };
+    static_assert(sizeof(IsLoadMapNoFrame) == 0x90);
+    static_assert(offsetof(IsLoadMapNoFrame, townMaps) == 0x30);
+    static_assert(offsetof(IsLoadMapNoFrame, dungeonMaps) == 0x88);
+    // </view IsLoadMapNoFrame>
+
+    // <view MotionDriveFrame>
+    // motionDrive's stack frame (some of it): each character's hit height, copied from dunCharaHitHeights (0x1DC1B40).
+    struct MotionDriveFrame
+    {
+        uint8_t gap000[0x80];
+        uint32_t heights[6]; // + 0x80: the character's height (a float; the dungeon's character picks one)
+        uint8_t gap098[0x8];
+    };
+    static_assert(sizeof(MotionDriveFrame) == 0xA0);
+    static_assert(offsetof(MotionDriveFrame, heights) == 0x80);
+    // </view MotionDriveFrame>
+
+    // <view LoadWeapon2Frame>
+    // LoadWeapon2's stack frame (some of it): LoadWeapon2Table and each character's first weapon number, copied from 0x1DC27B0 and DunCharaFirstWeapon (0x1DC27D0).
+    struct LoadWeapon2Frame
+    {
+        uint8_t gap000[0x60];
+        uint32_t table[6]; // + 0x60: LoadWeapon2Table's words (not read here)
+        uint8_t gap078[0x8];
+        uint32_t firstWeapons[6]; // + 0x80: the character's first weapon number (the weapon id less it numbers the weapon's file)
+        uint8_t gap098[0x8];
+    };
+    static_assert(sizeof(LoadWeapon2Frame) == 0xA0);
+    static_assert(offsetof(LoadWeapon2Frame, table) == 0x60);
+    static_assert(offsetof(LoadWeapon2Frame, firstWeapons) == 0x80);
+    // </view LoadWeapon2Frame>
+
+    // <view LoadStartLogoFrame>
+    // LoadStartLogo's stack frame (some of it): the start logos' file names and texture places, copied from StartLogoFiles (0x1DC2900) and StartLogoTextures (0x1DC2920); the argument picks one.
+    struct LoadStartLogoFrame
+    {
+        uint8_t gap000[0x30];
+        uint32_t files[7]; // + 0x30: the logo's file name (a char *; NameExchg's)
+        uint8_t gap04C[0x4];
+        uint32_t textures[7]; // + 0x50: the logo's texture
+        uint8_t gap06C[0x4];
+    };
+    static_assert(sizeof(LoadStartLogoFrame) == 0x70);
+    static_assert(offsetof(LoadStartLogoFrame, files) == 0x30);
+    static_assert(offsetof(LoadStartLogoFrame, textures) == 0x50);
+    // </view LoadStartLogoFrame>
+
+    // <view OpLoadSceneFrame>
+    // The opening's LoadScene stack frame (some of it): the three models' file and pack names, copied from OpSceneFiles (0x1DD5800).
+    struct OpLoadSceneFrame
+    {
+        uint8_t gap000[0x40];
+        OpSceneModelFile models[3]; // + 0x40: the model's file and pack names
+        uint8_t gap058[0x8];
+    };
+    static_assert(sizeof(OpLoadSceneFrame) == 0x60);
+    static_assert(offsetof(OpLoadSceneFrame, models) == 0x40);
+    // </view OpLoadSceneFrame>
+
+    // <view InitEventItemSelectFrame>
+    // InitEventItemSelect's stack frame (some of it): a y offset per menu language, from gp - 0x7680.
+    struct InitEventItemSelectFrame
+    {
+        uint8_t gap000[0xA8];
+        uint8_t langYs[7]; // + 0xA8: the language's y offset (int8; added to the select's y)
+        uint8_t gap0AF[0x1];
+    };
+    static_assert(sizeof(InitEventItemSelectFrame) == 0xB0);
+    static_assert(offsetof(InitEventItemSelectFrame, langYs) == 0xA8);
+    // </view InitEventItemSelectFrame>
+
+    // <view EastKingTextureEnterFrame>
+    // EastKingTextureEnter's stack frame (some of it): a cell width per menu language, from gp - 0x7638.
+    struct EastKingTextureEnterFrame
+    {
+        uint8_t gap000[0xA8];
+        uint8_t langCellWs[7]; // + 0xA8: the language's cell width (int8; the message's cellW)
+        uint8_t gap0AF[0x1];
+    };
+    static_assert(sizeof(EastKingTextureEnterFrame) == 0xB0);
+    static_assert(offsetof(EastKingTextureEnterFrame, langCellWs) == 0xA8);
+    // </view EastKingTextureEnterFrame>
 
     // </views>
 }

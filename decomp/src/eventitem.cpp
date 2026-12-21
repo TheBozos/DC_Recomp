@@ -122,7 +122,7 @@ namespace dc::game
         w.eventItemX = bozo::ps2f::fromInt(r[18].uw[0]);
         r[1].ud[0] = 0x1db0000;
         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(eventItemSelect(call.ram).language));
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[2].uw[0] + call.sp()) + 0xa8)));
+        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(InitEventItemSelectFrame, langYs, call.ram, (r[2].uw[0] + call.sp()) + 0xa8)));
         f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
         f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[17].uw[0]), f[1]);
         w.eventItemY = f[0];

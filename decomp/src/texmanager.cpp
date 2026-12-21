@@ -2915,7 +2915,7 @@ namespace dc::game
             {
             L13487c:
                 r[7].ud[0] = sx(r[6].uw[0] << 2);
-                word(call, (r[7].uw[0] + call.sp()) + 0x80) = r[4].uw[0];
+                DC_ELEMENT(SetTextureInfoFrame, mipPixels, call.ram, (r[7].uw[0] + call.sp()) + 0x80) = r[4].uw[0];
                 r[3].ud[0] = sx(word(call, (r[7].uw[0] + r[2].uw[0]) + 0x40));
                 r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
                 r[6].ud[0] = sx(r[6].uw[0] + 0x1);
@@ -2941,7 +2941,7 @@ namespace dc::game
         {
         L1348cc:
             r[6].ud[0] = sx(r[5].uw[0] << 2);
-            r[4].ud[0] = sx(word(call, (r[6].uw[0] + call.sp()) + 0x80));
+            r[4].ud[0] = sx(DC_ELEMENT(SetTextureInfoFrame, mipPixels, call.ram, (r[6].uw[0] + call.sp()) + 0x80));
             r[3].ud[0] = sx(r[6].uw[0] + r[22].uw[0]);
             word(call, r[3].uw[0] + 0x38) = r[4].uw[0];
             r[5].ud[0] = sx(r[5].uw[0] + 0x1);

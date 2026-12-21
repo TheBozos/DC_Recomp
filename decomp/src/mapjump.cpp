@@ -1046,7 +1046,7 @@ namespace dc::game
         L185350:
             r[4].ud[0] = sx(0xffffffff);
             r[3].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-            word(call, r[3].uw[0] + 0x60) = r[4].uw[0];
+            DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, r[3].uw[0] + 0x60) = r[4].uw[0];
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
         L185364:
             r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
@@ -1066,7 +1066,7 @@ namespace dc::game
             if (sd(r[4].ud[0]) >= 0)
             {
                 r[3].ud[0] = sx((r[18].uw[0] << 2) + call.sp());
-                word(call, r[3].uw[0] + 0x60) = r[4].uw[0];
+                DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, r[3].uw[0] + 0x60) = r[4].uw[0];
                 r[18].ud[0] = sx(r[18].uw[0] + 0x1);
             }
             r[16].ud[0] = sx(r[16].uw[0] + 0x1);
@@ -1108,11 +1108,11 @@ namespace dc::game
                     }
                     r[4].ud[0] = call.ctx->hi;
                     r[6].ud[0] = sx(((r[20].uw[0] << 2) + call.sp()) + 0x60);
-                    r[5].ud[0] = sx(word(call, r[6].uw[0]));
+                    r[5].ud[0] = sx(DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, r[6].uw[0]));
                     r[4].ud[0] = sx(((r[4].uw[0] << 2) + call.sp()) + 0x60);
-                    r[3].ud[0] = sx(word(call, r[4].uw[0]));
-                    word(call, r[6].uw[0]) = r[3].uw[0];
-                    word(call, r[4].uw[0]) = r[5].uw[0];
+                    r[3].ud[0] = sx(DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, r[4].uw[0]));
+                    DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, r[6].uw[0]) = r[3].uw[0];
+                    DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, r[4].uw[0]) = r[5].uw[0];
                     r[16].ud[0] = sx(r[16].uw[0] + 0x1);
                 L18543c:
                     r[3].ud[0] = sd(r[16].ud[0]) < 100 ? 1 : 0;
@@ -1127,7 +1127,7 @@ namespace dc::game
                 {
                 L185454:
                     r[5].ud[0] = sx(r[16].uw[0] << 2);
-                    r[4].ud[0] = sx(word(call, (r[5].uw[0] + call.sp()) + 0x60));
+                    r[4].ud[0] = sx(DC_ELEMENT(EdCreateVillagerTableFrame, people, call.ram, (r[5].uw[0] + call.sp()) + 0x60));
                     r[3].ud[0] = sx(r[5].uw[0] + ((r[17].uw[0] << 6) + r[19].uw[0]));
                     r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
                     DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[1].uw[0] - 0x7300) = r[4].uw[0];

@@ -1327,11 +1327,11 @@ namespace dc::game
                     r[2].ud[0] = byte(call, call.gpRelative(-0x7632));
                     word(call, r[4].uw[0]) = f[0];
                     half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-                    byte(call, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
+                    DC_MEMBER(EastKingTextureEnterFrame, langCellWs[6], call.ram, r[4].uw[0] + 0x6) = static_cast<uint8_t>(r[2].uw[0]);
                     if (call.callGuest(8, 0x22ba00, 0x232b94)) // GetMenuLangFlag
                         return;
                 L232b94:
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[2].uw[0] + call.sp()) + 0xa8)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(EastKingTextureEnterFrame, langCellWs, call.ram, (r[2].uw[0] + call.sp()) + 0xa8)));
                     r[1].ud[0] = 0x1db0000;
                     eastKingMsgCls(call.ram).cellW = r[2].uw[0];
                     r[1].ud[0] = 0x1db0000;

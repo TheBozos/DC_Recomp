@@ -21078,7 +21078,7 @@ namespace dc::game
             r[17].ud[0] = sx(r[16].uw[0] << 3);
             r[2].ud[0] = sx(r[17].uw[0] + call.sp());
             r[5].ud[0] = sx(w.readBuffer);
-            r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
+            r[4].ud[0] = sx(DC_MEMBER(OpLoadSceneFrame, models[0].file, call.ram, r[2].uw[0] + 0x40));
             r[6] = {};
             if (call.callGuest(8, 0x13f360, 0x1daf718)) // LoadFile
                 return;
@@ -21092,7 +21092,7 @@ namespace dc::game
             r[2].ud[0] = 0x1defe80;
             r[7].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
             r[5].ud[0] = sx(w.readBuffer);
-            r[6].ud[0] = sx(word(call, (r[17].uw[0] + call.sp()) + 0x44));
+            r[6].ud[0] = sx(DC_MEMBER(OpLoadSceneFrame, models[0].pack, call.ram, (r[17].uw[0] + call.sp()) + 0x44));
             r[8] = {};
             if (call.callGuest(8, 0x1397f0, 0x1daf754)) // CCharacter::LoadPackData
                 return;

@@ -459,7 +459,7 @@ namespace dc::game
         visited:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x30)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(IsLoadMapNoFrame, townMaps, call.ram, (r[17].uw[0] + call.sp()) + 0x30)));
                 r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     r[16] = r[2];
@@ -487,7 +487,7 @@ namespace dc::game
         quested:
             if (r[2].ud[0] != 0)
             {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[17].uw[0] + call.sp()) + 0x87)));
+                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(IsLoadMapNoFrame, dungeonMaps, call.ram, (r[17].uw[0] + call.sp()) + 0x87)));
                 r[1].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                 if (r[1].ud[0] != 0)
                     r[16] = r[2];

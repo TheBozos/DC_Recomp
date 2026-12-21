@@ -1324,8 +1324,8 @@ namespace dc::game
         sq(call.ram, r[5].uw[0], &r[4]);
         dword(call, r[5].uw[0] + 0x10) = r[3].ud[0];
         word(call, r[5].uw[0] + 0x18) = f[2];
-        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[18].uw[0] + call.sp()) + 0xd8)));
-        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[18].uw[0] << 1) + call.sp()) + 0xb0)));
+        r[16].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CMenuEffectDataLoadFrame, fileNos, call.ram, (r[18].uw[0] + call.sp()) + 0xd8)));
+        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CMenuEffectDataLoadFrame, seNos, call.ram, ((r[18].uw[0] << 1) + call.sp()) + 0xb0)));
         r[2].ud[0] = 2;
         if (r[18].ud[0] == r[2].ud[0])
         {

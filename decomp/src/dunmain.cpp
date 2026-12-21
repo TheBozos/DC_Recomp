@@ -5202,7 +5202,7 @@ namespace dc::game
         f[2] = startLogoFiles(call.ram).file6;
         sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[3].ud[0];
-        word(call, r[6].uw[0] + 0x18) = f[2];
+        DC_MEMBER(LoadStartLogoFrame, files[6], call.ram, r[6].uw[0] + 0x18) = f[2];
         r[2].ud[0] = 0x1dc0000;
         r[2].ud[0] = 0x1dc2920;
         r[6].ud[0] = sx(call.sp() + 0x50);
@@ -5211,10 +5211,10 @@ namespace dc::game
         f[2] = startLogoTextures(call.ram).texture6;
         sq(call.ram, r[6].uw[0], &r[5]);
         dword(call, r[6].uw[0] + 0x10) = r[3].ud[0];
-        word(call, r[6].uw[0] + 0x18) = f[2];
+        DC_MEMBER(LoadStartLogoFrame, textures[6], call.ram, r[6].uw[0] + 0x18) = f[2];
         r[16].ud[0] = sx(r[4].uw[0] << 2);
         r[2].ud[0] = sx(r[16].uw[0] + call.sp());
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + 0x30));
+        r[4].ud[0] = sx(DC_ELEMENT(LoadStartLogoFrame, files, call.ram, r[2].uw[0] + 0x30));
         r[5] = {};
         if (call.callGuest(8, 0x1b5740, 0x1dc11f0)) // NameExchg
             return;
@@ -5238,7 +5238,7 @@ namespace dc::game
         if (call.callGuest(8, 0x1278a0, 0x1dc123c)) // CDataAlloc2::Alloc
             return;
     L1dc123c:
-        r[16].ud[0] = sx(word(call, (r[16].uw[0] + call.sp()) + 0x50));
+        r[16].ud[0] = sx(DC_ELEMENT(LoadStartLogoFrame, textures, call.ram, (r[16].uw[0] + call.sp()) + 0x50));
         r[2].ud[0] = 0x1c70000;
         r[4].ud[0] = 0x1c75870;
         r[5] = r[16];

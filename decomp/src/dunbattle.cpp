@@ -1424,7 +1424,7 @@ namespace dc::game
                 sq(call.ram, r[4].uw[0], &r[3]);
                 dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-                f[2] = word(call, ((r[2].uw[0] << 2) + call.sp()) + 0x80);
+                f[2] = DC_ELEMENT(MotionDriveFrame, heights, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x80);
                 f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
                 f[0] = bozo::fadd(call.ctx, f[1], bozo::fsub(call.ctx, f[2], 0x40400000u));
                 DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74) = f[0];
@@ -4719,7 +4719,7 @@ namespace dc::game
         r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, weaponSlots, call.ram, (r[3].uw[0] + r[5].uw[0]) + 0x4340)));
         r[2].ud[0] = sx((((r[3].uw[0] << 5) - r[3].uw[0]) << 3) + r[4].uw[0]);
         r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[2].uw[0] + 0x450c)));
-        r[2].ud[0] = sx(word(call, (r[16].uw[0] + call.sp()) + 0x80));
+        r[2].ud[0] = sx(DC_ELEMENT(LoadWeapon2Frame, firstWeapons, call.ram, (r[16].uw[0] + call.sp()) + 0x80));
         r[7].ud[0] = sx(r[7].uw[0] - r[2].uw[0]);
         r[4].ud[0] = sx(call.sp() + 0xa0);
         r[5].ud[0] = sx(call.sp() + 0xe0);

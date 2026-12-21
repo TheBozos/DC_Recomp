@@ -1886,10 +1886,10 @@ namespace dc::game
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameEnterDrawInit2(call.ram).last));
                     sq(call.ram, r[8].uw[0], &r[7]);
                     word(call, r[8].uw[0] + 0x10) = f[6];
-                    half(call, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(NameEnterDrawFrame, keyTable[10], call.ram, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
                     r[1].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[2].uw[0] << 1) + call.sp()) + 0x90)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(NameEnterDrawFrame, keyTable, call.ram, ((r[2].uw[0] << 1) + call.sp()) + 0x90)));
                     f[0] = r[2].uw[0];
                     f[20] = bozo::ps2f::fromInt(f[0]);
                 }
@@ -1904,10 +1904,10 @@ namespace dc::game
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(nameCursorXs(call.ram).cursorX10));
                     sq(call.ram, r[8].uw[0], &r[7]);
                     word(call, r[8].uw[0] + 0x10) = f[6];
-                    half(call, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
+                    DC_MEMBER(NameEnterDrawFrame, cursorXs[10], call.ram, r[8].uw[0] + 0x14) = static_cast<uint16_t>(r[2].uw[0]);
                     r[1].ud[0] = 0x1db0000;
                     r[2].ud[0] = sx(world().nameSelect.cursor);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[2].uw[0] << 1) + call.sp()) + 0xb0)));
+                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(NameEnterDrawFrame, cursorXs, call.ram, ((r[2].uw[0] << 1) + call.sp()) + 0xb0)));
                     f[0] = r[2].uw[0];
                     f[20] = bozo::ps2f::fromInt(f[0]);
                 }

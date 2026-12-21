@@ -2500,8 +2500,8 @@ namespace dc::game
             return;
     L16de0c:
         r[4] = r[16];
-        r[5].ud[0] = sx(word(call, call.sp() + 0x20));
-        r[6].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x20));
+        r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x28));
         if (call.callGuest(8, 0x16dd60, 0x16de20)) // CEditArea::GetAlt
             return;
     L16de20:
@@ -2528,8 +2528,8 @@ namespace dc::game
             return;
     L16de5c:
         r[4] = r[16];
-        r[5].ud[0] = sx(word(call, call.sp() + 0x20));
-        r[6].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x20));
+        r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x28));
         if (call.callGuest(8, 0x16dce0, 0x16de70)) // CEditArea::GetAlt_i
             return;
     L16de70:
@@ -2710,10 +2710,10 @@ namespace dc::game
             for (;;)
             {
             L16e0d0:
-                r[2].ud[0] = sx(word(call, call.sp() + 0xc0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xbc)) >> 1));
+                r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xc0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xbc)) >> 1));
                 r[19].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                 r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[30].uw[0]) >> 1));
-                r[2].ud[0] = sx(word(call, call.sp() + 0xc8) - r[3].uw[0]);
+                r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xc8) - r[3].uw[0]);
                 r[20].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                 r[4] = r[18];
                 r[5] = r[16];
@@ -2858,10 +2858,10 @@ namespace dc::game
                 for (;;)
                 {
                 L16e2b8:
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xb0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xa8)) >> 1));
+                    r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xb0) - static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xa8)) >> 1));
                     r[18].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                     r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0xac)) >> 1));
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xb8) - r[3].uw[0]);
+                    r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xb8) - r[3].uw[0]);
                     r[19].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                     r[4] = r[23];
                     r[5] = r[16];
@@ -3526,9 +3526,9 @@ namespace dc::game
         if (call.callGuest(8, 0x16d880, 0x16ebfc)) // CEditArea::GetPos
             return;
     L16ebfc:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x20));
+        r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x20));
         r[4].ud[0] = sx((((r[3].uw[0] << 3) - r[3].uw[0]) << 6) + r[16].uw[0]);
-        r[3].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x28));
         r[2].ud[0] = sx(word(call, ((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[4].uw[0]) + 0x34));
     out:
         call.close(0x30, saves);
@@ -3553,8 +3553,8 @@ namespace dc::game
             return;
     L16ec5c:
         r[4] = r[16];
-        r[5].ud[0] = sx(word(call, call.sp() + 0x20));
-        r[6].ud[0] = sx(word(call, call.sp() + 0x28));
+        r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x20));
+        r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x28));
         if (call.callGuest(8, 0x16de90, 0x16ec70)) // CEditArea::GetPartsExtra
             return;
     L16ec70:
@@ -3836,9 +3836,9 @@ namespace dc::game
         if (call.callGuest(8, 0x16d880, 0x16f16c)) // CEditArea::GetPos
             return;
     L16f16c:
-        r[5].ud[0] = sx(word(call, call.sp() + 0x40) - static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
+        r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x40) - static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
         r[4].ud[0] = sx((r[18].uw[0] + r[5].uw[0]) - 0x1);
-        r[6].ud[0] = sx(word(call, call.sp() + 0x48) - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
+        r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x48) - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
         r[2].ud[0] = sx(r[16].uw[0] + r[6].uw[0]);
         r[3].ud[0] = sx(r[2].uw[0] - 0x1);
         if (sd(r[5].ud[0]) >= 0)
@@ -3921,8 +3921,8 @@ namespace dc::game
             if (r[3].ud[0] == r[2].ud[0])
             {
                 r[4] = r[22];
-                r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[6].ud[0] = sx(word(call, call.sp() + 0xa8));
+                r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
+                r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8));
                 if (call.callGuest(8, 0x16de90, 0x16f280)) // CEditArea::GetPartsExtra
                     return;
             L16f280:
@@ -3962,9 +3962,9 @@ namespace dc::game
                 for (;;)
                 {
                 L16f2ec:
-                    r[19].ud[0] = sx(r[16].uw[0] + (word(call, call.sp() + 0xa0) - static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1)));
+                    r[19].ud[0] = sx(r[16].uw[0] + (DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0) - static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1)));
                     r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xa8) - r[3].uw[0]);
+                    r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8) - r[3].uw[0]);
                     r[20].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
                     if (sd(r[19].ud[0]) < 0)
                         goto L16f324;
@@ -4038,8 +4038,8 @@ namespace dc::game
             {
                 r[16].ud[0] = sx(call.sp() + 0xa8);
                 r[4] = r[22];
-                r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[6].ud[0] = sx(word(call, r[16].uw[0]));
+                r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
+                r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[16].uw[0]));
                 if (call.callGuest(8, 0x16dce0, 0x16f424)) // CEditArea::GetAlt_i
                     return;
             L16f424:
@@ -4048,7 +4048,7 @@ namespace dc::game
                     r[2] = {};
                     goto L16f620;
                 }
-                r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
+                r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
                 r[5].ud[0] = sx(r[2].uw[0] + 0x1);
                 r[4] = r[22];
                 r[6].ud[0] = sx(word(call, r[16].uw[0]));
@@ -4056,7 +4056,7 @@ namespace dc::game
                     return;
             L16f450:
                 word(call, call.sp() + 0xb0) = r[2].uw[0];
-                r[2].ud[0] = sx(word(call, call.sp() + 0xa0));
+                r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
                 r[5].ud[0] = sx(r[2].uw[0] - 0x1);
                 r[4] = r[22];
                 r[6].ud[0] = sx(word(call, r[16].uw[0]));
@@ -4067,7 +4067,7 @@ namespace dc::game
                 r[2].ud[0] = sx(word(call, r[16].uw[0]));
                 r[6].ud[0] = sx(r[2].uw[0] - 0x1);
                 r[4] = r[22];
-                r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
+                r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
                 if (call.callGuest(8, 0x16de90, 0x16f488)) // CEditArea::GetPartsExtra
                     return;
             L16f488:
@@ -4075,7 +4075,7 @@ namespace dc::game
                 r[2].ud[0] = sx(word(call, r[16].uw[0]));
                 r[6].ud[0] = sx(r[2].uw[0] + 0x1);
                 r[4] = r[22];
-                r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
+                r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
                 if (call.callGuest(8, 0x16de90, 0x16f4a4)) // CEditArea::GetPartsExtra
                     return;
             L16f4a4:
@@ -4124,8 +4124,8 @@ namespace dc::game
             {
                 r[19].ud[0] = sx(call.sp() + 0xa8);
                 r[4] = r[22];
-                r[5].ud[0] = sx(word(call, call.sp() + 0xa0));
-                r[6].ud[0] = sx(word(call, r[19].uw[0]));
+                r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0));
+                r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[19].uw[0]));
                 if (call.callGuest(8, 0x16dce0, 0x16f554)) // CEditArea::GetAlt_i
                     return;
             L16f554:
@@ -4144,7 +4144,7 @@ namespace dc::game
                     for (;;)
                     {
                     L16f580:
-                        r[2].ud[0] = sx(word(call, call.sp() + 0xa0) - static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1));
+                        r[2].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0) - static_cast<uint32_t>(static_cast<int32_t>(r[23].uw[0]) >> 1));
                         r[5].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
                         r[3].ud[0] = sx(word(call, r[19].uw[0]));
                         r[2].ud[0] = sx(r[3].uw[0] - static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 1));
@@ -4237,8 +4237,8 @@ namespace dc::game
             if (call.callGuest(8, 0x16d880, 0x16f6c8)) // CEditArea::GetPos
                 return;
         L16f6c8:
-            r[3].ud[0] = sx(word(call, call.sp() + 0x48) - 0x1);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = word(call, call.sp() + 0x40) - 0x1;
+            r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x48) - 0x1);
+            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x40) - 0x1;
             DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[3].uw[0];
             r[2].ud[0] = 2;
             DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = r[2].uw[0];
@@ -4308,13 +4308,13 @@ namespace dc::game
             if (call.callGuest(8, 0x16d880, 0x1a1064)) // CEditArea::GetPos
                 return;
         L1a1064:
-            word(call, call.sp() + 0x70) = word(call, call.sp() + 0x70) + r[19].uw[0];
+            DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70) + r[19].uw[0];
             r[19].ud[0] = sx(call.sp() + 0x78);
-            r[2].ud[0] = sx(word(call, r[19].uw[0]) + r[18].uw[0]);
-            word(call, r[19].uw[0]) = r[2].uw[0];
+            r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[19].uw[0]) + r[18].uw[0]);
+            DC_MEMBER(IntVector, z, call.ram, r[19].uw[0]) = r[2].uw[0];
             r[4] = r[17];
-            r[5].ud[0] = sx(word(call, call.sp() + 0x70));
-            r[6].ud[0] = sx(word(call, r[19].uw[0]));
+            r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
+            r[6].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[19].uw[0]));
             if (call.callGuest(8, 0x16db50, 0x1a1094)) // CEditArea::GetPartsID
                 return;
         L1a1094:
@@ -4339,7 +4339,7 @@ namespace dc::game
                 goto L1a1254;
             }
             r[4] = r[17];
-            r[5].ud[0] = sx(word(call, call.sp() + 0x70));
+            r[5].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
             r[6].ud[0] = sx(word(call, r[19].uw[0]));
             if (call.callGuest(8, 0x16e8b0, 0x1a1108)) // CEditArea::SetRoadParts
                 return;
@@ -6619,8 +6619,8 @@ namespace dc::game
         if (call.callGuest(8, 0x16d880, 0x1a5b4c)) // CEditArea::GetPos
             return;
     L1a5b4c:
-        r[16].ud[0] = sx(word(call, call.sp() + 0x50));
-        r[17].ud[0] = sx(word(call, call.sp() + 0x58));
+        r[16].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x50));
+        r[17].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x58));
         r[18].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[18].uw[0]));
         r[4] = r[19];
         if (call.callGuest(8, 0x1700f0, 0x1a5b64)) // CEditArea::GetMapNo
@@ -7986,9 +7986,9 @@ namespace dc::game
     L16ecb4:
         r[4] = r[17];
         r[5] = r[16];
-        r[6].ud[0] = sx(word(call, call.sp() + 0x30));
-        r[7].ud[0] = sx(word(call, call.sp() + 0x34));
-        r[8].ud[0] = sx(word(call, call.sp() + 0x38));
+        r[6].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x30));
+        r[7].ud[0] = sx(DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x34));
+        r[8].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x38));
         if (call.callGuest(8, 0x16d920, 0x16ecd0)) // CEditArea::GetPos
             return;
     L16ecd0:
@@ -8359,9 +8359,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x19aa80, 0x1a63a8)) // CMapParts::GetHeight
                     return;
             L1a63a8:
-                r[3].ud[0] = sx(word(call, call.sp() + 0x80) - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
+                r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80) - static_cast<uint32_t>(static_cast<int32_t>(r[16].uw[0]) >> 1));
                 DC_FIELD(IntRect, x, call.ram, r[20].uw[0]) = r[3].uw[0] - r[18].uw[0];
-                r[3].ud[0] = sx(word(call, call.sp() + 0x88) - static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
+                r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x88) - static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 1));
                 DC_FIELD(IntRect, y, call.ram, r[20].uw[0]) = r[3].uw[0] - r[18].uw[0];
                 r[4].ud[0] = sx(r[18].uw[0] << 1);
                 DC_FIELD(IntRect, w, call.ram, r[20].uw[0]) = r[16].uw[0] + r[4].uw[0];
@@ -8600,9 +8600,9 @@ namespace dc::game
                     r[30] = r[21];
                 }
             L1a66e4:
-                r[4].ud[0] = sx(word(call, call.sp() + 0xd0));
+                r[4].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xd0));
                 DC_FIELD(IntRect, x, call.ram, r[23].uw[0]) = r[18].uw[0] + (r[4].uw[0] + word(call, call.sp() + 0xb0));
-                DC_FIELD(IntRect, y, call.ram, r[23].uw[0]) = r[19].uw[0] + (word(call, call.sp() + 0xd8) + r[30].uw[0]);
+                DC_FIELD(IntRect, y, call.ram, r[23].uw[0]) = r[19].uw[0] + (DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xd8) + r[30].uw[0]);
                 r[3].ud[0] = 1;
                 DC_FIELD(IntRect, w, call.ram, r[23].uw[0]) = r[3].uw[0];
                 DC_FIELD(IntRect, h, call.ram, r[23].uw[0]) = r[3].uw[0];
@@ -8729,17 +8729,17 @@ namespace dc::game
                     r[3].ud[0] = 1;
                     if (r[17].ud[0] == r[3].ud[0])
                     {
-                        r[4].ud[0] = sx(word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
+                        r[4].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
                         DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) = r[4].uw[0] - DC_FIELD(IntRect, w, call.ram, r[19].uw[0]);
                         r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x98) - r[4].uw[0]);
+                        r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) - r[4].uw[0]);
                         DC_FIELD(IntRect, y, call.ram, r[19].uw[0]) = r[3].uw[0];
                         goto L1a6988;
                     }
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
+                    r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1));
                     DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) = r[20].uw[0] + r[3].uw[0];
                     r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x98) - r[4].uw[0]);
+                    r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) - r[4].uw[0]);
                     DC_FIELD(IntRect, y, call.ram, r[19].uw[0]) = r[3].uw[0];
                     goto L1a6988;
                 }
@@ -8747,15 +8747,15 @@ namespace dc::game
                 DC_FIELD(IntRect, h, call.ram, r[19].uw[0]) = r[16].uw[0];
                 if (r[17].ud[0] == 0)
                 {
-                    DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) = word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1);
-                    r[4].ud[0] = sx(word(call, call.sp() + 0x98) - static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
+                    DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1);
+                    r[4].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) - static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
                     r[3].ud[0] = sx(r[4].uw[0] - DC_FIELD(IntRect, h, call.ram, r[19].uw[0]));
                     DC_FIELD(IntRect, y, call.ram, r[19].uw[0]) = r[3].uw[0];
                     goto L1a6988;
                 }
-                DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) = word(call, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1);
+                DC_FIELD(IntRect, x, call.ram, r[19].uw[0]) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) - static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 1);
                 r[4].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[21].uw[0]) >> 1));
-                r[3].ud[0] = sx(r[21].uw[0] + (word(call, call.sp() + 0x98) - r[4].uw[0]));
+                r[3].ud[0] = sx(r[21].uw[0] + (DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) - r[4].uw[0]));
                 DC_FIELD(IntRect, y, call.ram, r[19].uw[0]) = r[3].uw[0];
             }
         }

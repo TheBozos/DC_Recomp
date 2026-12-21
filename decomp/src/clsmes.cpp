@@ -3046,12 +3046,12 @@ namespace dc::game
                 if (call.callGuest(8, 0x14c690, 0x14df9c)) // RollPos
                     return;
             L14df9c:
-                f[12] = word(call, call.sp() + 0x68);
+                f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x68);
                 if (call.callGuest(8, 0x1110b0, 0x14dfa8)) // fptosi
                     return;
             L14dfa8:
                 DC_FIELD(ClsMes, tailCorner1X, call.ram, r[16].uw[0]) = r[2].uw[0];
-                f[12] = word(call, call.sp() + 0x6c);
+                f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x6c);
                 if (call.callGuest(8, 0x1110b0, 0x14dfb8)) // fptosi
                     return;
             L14dfb8:

@@ -185,9 +185,9 @@ namespace dc::game
         if (call.callGuest(8, 0x16d880, 0x16fac0)) // CEditArea::GetPos
             return;
     L16fac0:
-        r[18].ud[0] = sx(word(call, call.sp() + 0x80));
+        r[18].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80));
         r[20].ud[0] = sx(call.sp() + 0x88);
-        r[19].ud[0] = sx(word(call, r[20].uw[0]));
+        r[19].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[20].uw[0]));
         r[4] = r[17];
         r[5].ud[0] = sx(call.sp() + 0x80);
         f[12] = word(call, call.sp() + 0x60);
@@ -196,7 +196,7 @@ namespace dc::game
         if (call.callGuest(8, 0x16d880, 0x16fae8)) // CEditArea::GetPos
             return;
     L16fae8:
-        r[3].ud[0] = sx(word(call, call.sp() + 0x80));
+        r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80));
         r[4].ud[0] = sx(word(call, r[20].uw[0]));
         DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[18].uw[0] - 0x1;
         DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[19].uw[0] - 0x1;

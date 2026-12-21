@@ -135,9 +135,9 @@ namespace dc::game
                 r[2].ud[0] = dword(call, r[2].uw[0] + 0x10);
                 sq(call.ram, r[4].uw[0], &r[3]);
                 dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-                word(call, call.sp() + 0x40) = r[5].uw[0];
-                word(call, call.sp() + 0x44) = world().menuWeaponModel;
-                word(call, call.sp() + 0x48) = world().itemMenuTexBlock;
+                DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x40) = r[5].uw[0];
+                DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x44) = world().menuWeaponModel;
+                DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x48) = world().itemMenuTexBlock;
                 word(call, call.sp() + 0x4c) = world().mainMenuTexBlock3;
                 r[2].ud[0] = sx(world().menuTexBlock);
                 word(call, call.sp() + 0x50) = r[2].uw[0];
@@ -585,9 +585,9 @@ namespace dc::game
         r[2].ud[0] = dword(call, r[2].uw[0] + 0x10);
         sq(call.ram, r[4].uw[0], &r[3]);
         dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        word(call, call.sp() + 0x10) = world().battleMenuReadBlock;
-        word(call, call.sp() + 0x14) = world().menuWeaponModel;
-        word(call, call.sp() + 0x18) = world().itemMenuTexBlock;
+        DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x10) = world().battleMenuReadBlock;
+        DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x14) = world().menuWeaponModel;
+        DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x18) = world().itemMenuTexBlock;
         word(call, call.sp() + 0x1c) = w.mainMenuTexBlock3;
         r[2].ud[0] = sx(world().menuTexBlock);
         word(call, call.sp() + 0x20) = r[2].uw[0];
@@ -944,10 +944,10 @@ namespace dc::game
                 f[0] = word(call, r[3].uw[0] + 8);
                 dword(call, r[4].uw[0]) = dword(call, r[3].uw[0]);
                 word(call, r[4].uw[0] + 8) = f[0];
-                word(call, call.sp() + 0x80) = world().menuWeaponModel;
-                word(call, call.sp() + 0x84) = world().itemMenuTexBlock;
+                DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80) = world().menuWeaponModel;
+                DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x84) = world().itemMenuTexBlock;
                 r[2].ud[0] = sx(w.mainMenuTexBlock3);
-                word(call, call.sp() + 0x88) = r[2].uw[0];
+                DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x88) = r[2].uw[0];
                 r[5] = r[16];
                 if (call.callGuest(8, 0x20b070, 0x1f6ee4)) // BattleManualInit
                     return;

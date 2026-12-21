@@ -2254,10 +2254,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             {
                 r[22].ud[0] = sx(call.sp() + 0xb0);
                 word(call, r[22].uw[0]) = word(call, r[19].uw[0]);
-                word(call, call.sp() + 0xb4) = word(call, call.sp() + 0xa4);
-                word(call, call.sp() + 0xb8) = word(call, call.sp() + 0xa8);
+                word(call, call.sp() + 0xb4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xa4);
+                word(call, call.sp() + 0xb8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8);
                 r[23].ud[0] = sx(call.sp() + 0xc0);
-                word(call, r[23].uw[0]) = word(call, call.sp() + 0xa0);
+                word(call, r[23].uw[0]) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0);
                 word(call, call.sp() + 0xc4) = word(call, call.sp() + 0xd4);
                 word(call, call.sp() + 0xc8) = word(call, call.sp() + 0xd8);
                 DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = 0x60;
@@ -2823,10 +2823,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             {
                 r[22].ud[0] = sx(call.sp() + 0xa0);
                 word(call, r[22].uw[0]) = word(call, r[19].uw[0]);
-                word(call, call.sp() + 0xa4) = word(call, call.sp() + 0x94);
-                word(call, call.sp() + 0xa8) = word(call, call.sp() + 0x98);
+                word(call, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x94);
+                word(call, call.sp() + 0xa8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98);
                 r[23].ud[0] = sx(call.sp() + 0xb0);
-                word(call, r[23].uw[0]) = word(call, call.sp() + 0x90);
+                word(call, r[23].uw[0]) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90);
                 word(call, call.sp() + 0xb4) = word(call, call.sp() + 0xc4);
                 word(call, call.sp() + 0xb8) = word(call, call.sp() + 0xc8);
                 r[2].ud[0] = 0x30;
@@ -3397,10 +3397,10 @@ DC_ROUTINE(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", calls, v0)
             {
                 r[20].ud[0] = sx(call.sp() + 0xa0);
                 word(call, r[20].uw[0]) = word(call, r[18].uw[0]);
-                word(call, call.sp() + 0xa4) = word(call, call.sp() + 0x94);
-                word(call, call.sp() + 0xa8) = word(call, call.sp() + 0x98);
+                word(call, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x94);
+                word(call, call.sp() + 0xa8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98);
                 r[22].ud[0] = sx(call.sp() + 0xb0);
-                word(call, r[22].uw[0]) = word(call, call.sp() + 0x90);
+                word(call, r[22].uw[0]) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90);
                 word(call, call.sp() + 0xb4) = word(call, call.sp() + 0xc4);
                 word(call, call.sp() + 0xb8) = word(call, call.sp() + 0xc8);
                 DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = 0;

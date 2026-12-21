@@ -138,12 +138,12 @@ namespace dc::game
                 r[3].ud[0] = sx(DC_FIELD(CHitPointMark, blink, call.ram, r[16].uw[0]));
                 if (r[3].ud[0] == r[4].ud[0])
                 {
-                    word(call, call.sp() + 0x30) = word(call, call.sp() + 0x50);
-                    word(call, call.sp() + 0x34) = word(call, call.sp() + 0x24);
-                    word(call, call.sp() + 0x38) = word(call, call.sp() + 0x28);
-                    word(call, call.sp() + 0x40) = word(call, call.sp() + 0x20);
-                    word(call, call.sp() + 0x44) = word(call, call.sp() + 0x54);
-                    word(call, call.sp() + 0x48) = word(call, call.sp() + 0x58);
+                    DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x30) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x50);
+                    DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x34) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x24);
+                    DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x38) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x28);
+                    DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x40) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x20);
+                    DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x44) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x54);
+                    DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x48) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x58);
                     DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = 0;
                     DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = 0x20;
                     r[2].ud[0] = 0x30;
@@ -751,12 +751,12 @@ namespace dc::game
                     r[5].ud[0] = 1;
                     if (r[2].ud[0] == r[5].ud[0])
                     {
-                        word(call, call.sp() + 0x50) = word(call, call.sp() + 0x70);
-                        word(call, call.sp() + 0x54) = word(call, call.sp() + 0x44);
-                        word(call, call.sp() + 0x58) = word(call, call.sp() + 0x48);
-                        word(call, call.sp() + 0x60) = word(call, call.sp() + 0x40);
-                        word(call, call.sp() + 0x64) = word(call, call.sp() + 0x74);
-                        word(call, call.sp() + 0x68) = word(call, call.sp() + 0x78);
+                        DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x50) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70);
+                        DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x54) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x44);
+                        DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x58) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x48);
+                        DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x60) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x40);
+                        DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x64) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74);
+                        DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x68) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78);
                         r[4].ud[0] = sx(DC_FIELD(CHitMark, kind, call.ram, r[18].uw[0]));
                         r[3].ud[0] = 4;
                         if (r[4].ud[0] != r[3].ud[0])

@@ -2785,15 +2785,15 @@ namespace dc::game
                     r[1].ud[0] = 0x1c70000;
                     mgPickZBuff(call.ram).on = 1u;
                     r[1].ud[0] = 0x1c70000;
-                    mgPickZBuff(call.ram).x = word(call, call.sp() + 0x70);
-                    r[3].ud[0] = sx(word(call, call.sp() + 0x74));
+                    mgPickZBuff(call.ram).x = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70);
+                    r[3].ud[0] = sx(DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74));
                     r[1].ud[0] = 0x1c70000;
                     mgPickZBuff(call.ram).y = r[3].uw[0];
                     r[1].ud[0] = 0x1c70000;
                     r[4].ud[0] = sx(mgPickZBuff(call.ram).depth);
                     if (sd(r[4].ud[0]) >= 0)
                     {
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x78) + 0x64);
+                        r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78) + 0x64);
                         r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
                         if (r[1].ud[0] == 0)
                         {

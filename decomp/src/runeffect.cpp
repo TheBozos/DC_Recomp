@@ -228,13 +228,13 @@ namespace dc::game
                 r[3].ud[0] = 1;
                 if (r[2].ud[0] == r[3].ud[0])
                 {
-                    word(call, call.sp() + 0x90) = word(call, call.sp() + 0x80);
-                    word(call, call.sp() + 0x94) = word(call, call.sp() + 0x74);
-                    word(call, call.sp() + 0x98) = word(call, call.sp() + 0x78);
+                    DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80);
+                    DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x94) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74);
+                    DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78);
                     word(call, call.sp() + 0x9c) = word(call, call.sp() + 0x7c);
-                    word(call, call.sp() + 0xa0) = word(call, call.sp() + 0x70);
-                    word(call, call.sp() + 0xa4) = word(call, call.sp() + 0x84);
-                    word(call, call.sp() + 0xa8) = word(call, call.sp() + 0x88);
+                    DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70);
+                    DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x84);
+                    DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x88);
                     word(call, call.sp() + 0xac) = word(call, call.sp() + 0x8c);
                     r[3].ud[0] = byte(call, r[21].uw[0]);
                     DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xff) = static_cast<uint8_t>(((r[3].uw[0] << 2) + r[3].uw[0]) << 1);

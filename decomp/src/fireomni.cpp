@@ -260,9 +260,9 @@ namespace dc::game
         r[3].ud[0] = 1;
         if (r[2].ud[0] == r[3].ud[0])
         {
-            r[3].ud[0] = sx(word(call, call.sp() + 0x70));
+            r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
             r[16].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0] - 0x6c00) >> 4));
-            r[4].ud[0] = sx(word(call, call.sp() + 0x74));
+            r[4].ud[0] = sx(DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74));
             r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0] - 0x7900) >> 3));
             r[18].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x80) - r[3].uw[0]) >> 4));
             r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x84) - r[4].uw[0]) >> 4));
@@ -324,7 +324,7 @@ namespace dc::game
             if (call.callGuest(8, 0x1312d0, 0x162498)) // CTextureManager::GetTexture
                 return;
         L162498:
-            f[0] = static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x78)) >> 4);
+            f[0] = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78)) >> 4);
             f[12] = bozo::ps2f::fromInt(f[0]);
             r[3].ud[0] = half(call, call.sp() + 0xe8);
             r[5].ud[0] = r[3].ud[0] & 0x3fff;

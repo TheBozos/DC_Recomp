@@ -19185,5 +19185,20 @@ namespace dc::decomp
     static_assert(offsetof(EditInLoadDataFrame, frames) == 0x150);
     // </view EditInLoadDataFrame>
 
+    // <view AnalyzeBarDrawFrame>
+    // AnalyzeBarDraw's stack frame (some of it): the analysis bars' per cents and lengths.
+    struct AnalyzeBarDrawFrame
+    {
+        uint8_t gap000[0x140];
+        uint32_t percents[3]; // + 0x140: the three bars' per cents (float bits: what is placed, what is complete, the requests)
+        uint8_t gap14C[0x4];
+        uint32_t lengths[3]; // + 0x150: the bars' full lengths in pixels (float bits: 144 x the per cent / 100, at most 144)
+        uint8_t gap15C[0x4];
+    };
+    static_assert(sizeof(AnalyzeBarDrawFrame) == 0x160);
+    static_assert(offsetof(AnalyzeBarDrawFrame, percents) == 0x140);
+    static_assert(offsetof(AnalyzeBarDrawFrame, lengths) == 0x150);
+    // </view AnalyzeBarDrawFrame>
+
     // </views>
 }

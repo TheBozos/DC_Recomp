@@ -1118,19 +1118,19 @@ namespace dc::game
                             if (r[2].ud[0] == 0)
                             {
                                 r[3].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                                r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x180) + 0x1);
-                                word(call, r[3].uw[0] + 0x180) = r[2].uw[0];
+                                r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180) + 0x1);
+                                DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180) = r[2].uw[0];
                             }
                             r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, duration, call.ram, r[19].uw[0])));
                             if (sd(r[6].ud[0]) < 0)
                             {
                                 r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                                word(call, r[2].uw[0] + 0x180) = 0;
+                                DC_ELEMENT(CTextureAnime, frames, call.ram, r[2].uw[0] + 0x180) = 0;
                                 goto L16777c;
                             }
                             r[3].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
                             r[7].ud[0] = sx(r[3].uw[0] + 0x180);
-                            r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x180));
+                            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180));
                             r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
                             if (r[1].ud[0] != 0)
                             {

@@ -2584,7 +2584,7 @@ namespace dc::game
             r[6].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
             r[3].ud[0] = 0x43100000;
             f[2] = 0x43100000; // 144.0f
-            f[1] = bozo::fmul(call.ctx, f[2], word(call, r[6].uw[0] + 0x140));
+            f[1] = bozo::fmul(call.ctx, f[2], DC_ELEMENT(AnalyzeBarDrawFrame, percents, call.ram, r[6].uw[0] + 0x140));
             r[2].ud[0] = 0x42c80000;
             f[0] = bozo::fdiv(call.ctx, f[1], 0x42c80000u);
             r[2].ud[0] = sx(r[6].uw[0] + 0x150);
@@ -2620,7 +2620,7 @@ namespace dc::game
             r[21].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
             word(call, r[21].uw[0]) = bozo::fadd(call.ctx, word(call, r[21].uw[0]), f[1]);
             r[2].ud[0] = sx(r[19].uw[0] + call.sp());
-            f[20] = word(call, r[2].uw[0] + 0x150);
+            f[20] = DC_ELEMENT(AnalyzeBarDrawFrame, lengths, call.ram, r[2].uw[0] + 0x150);
             f[0] = word(call, r[21].uw[0]);
             {
                 const bool lt = bozo::ps2f::lt(f[20], f[0]);
@@ -2726,7 +2726,7 @@ namespace dc::game
         percent:
             r[20] = r[2];
             r[3].ud[0] = sx(r[19].uw[0] + call.sp());
-            f[12] = word(call, r[3].uw[0] + 0x140);
+            f[12] = DC_ELEMENT(AnalyzeBarDrawFrame, percents, call.ram, r[3].uw[0] + 0x140);
             f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
             {
                 const bool lt = bozo::ps2f::lt(f[12], f[0]);

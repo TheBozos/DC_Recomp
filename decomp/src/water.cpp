@@ -124,7 +124,7 @@ namespace dc::game
             r[9] = {};
             r[10] = {};
             r[11] = {};
-            r[25].ud[0] = sx(word(call, DC_FIELD(CWater, visualVtable, call.ram, r[18].uw[0]) + 0x1c));
+            r[25].ud[0] = sx(DC_MEMBER(CVisualVu1Vtbl, drawVu1Packet, call.ram, DC_FIELD(CWater, visualVtable, call.ram, r[18].uw[0]) + 0x1c));
             if (call.callGuest(8, r[25].uw[0], 0x161070))
                 return;
         L161070:

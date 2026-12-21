@@ -2198,7 +2198,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
             f[13] = f[12];
             f[14] = f[12];
-            r[25].ud[0] = sx(word(call, DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]) + 0x84));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]) + 0x84));
             if (call.callGuest(8, r[25].uw[0], 0x240a98))
                 return;
         L240a98:
@@ -2206,7 +2206,7 @@ namespace dc::game
             r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
             f[13] = f[12];
             f[14] = f[12];
-            r[25].ud[0] = sx(word(call, DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]) + 0x84));
+            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setScaleXyz, call.ram, DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]) + 0x84));
             if (call.callGuest(8, r[25].uw[0], 0x240ab8))
                 return;
         L240ab8:
@@ -2214,7 +2214,7 @@ namespace dc::game
             if (r[2].ud[0] != 0)
             {
                 r[4].ud[0] = sx(r[16].uw[0] + 0x1250);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]) + 0x8));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CFish, secondModelVtable, call.ram, r[16].uw[0]) + 0x8));
                 if (call.callGuest(8, r[25].uw[0], 0x240ad8))
                     return;
             L240ad8:
@@ -2222,7 +2222,7 @@ namespace dc::game
             else
             {
                 r[4].ud[0] = sx(r[16].uw[0] + 0xa0);
-                r[25].ud[0] = sx(word(call, DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]) + 0x8));
+                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CFish, firstModelVtable, call.ram, r[16].uw[0]) + 0x8));
                 if (call.callGuest(8, r[25].uw[0], 0x240af4))
                     return;
             }

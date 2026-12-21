@@ -871,7 +871,7 @@ namespace dc::game
         r[5].ud[0] = get(w.infoChara);
         r[3].ud[0] = get(w.infoClothCount);
         r[4].ud[0] = sx(r[3].uw[0] << 2);
-        word(call, DC_FIELD(CCharacter, cloths, call.ram, r[5].uw[0]) + r[4].uw[0]) = r[2].uw[0];
+        DC_ELEMENT(CCharacter, clothSlots, call.ram, DC_FIELD(CCharacter, cloths, call.ram, r[5].uw[0]) + r[4].uw[0]) = r[2].uw[0];
         r[3].ud[0] = sx(static_cast<uint32_t>(w.infoClothCount) + 1);
         w.infoClothCount = as(r[3].ud[0]);
     out:

@@ -5192,15 +5192,15 @@ namespace dc::game
         if (r[4].ud[0] == 0) r[2].ud[0] = r[3].ud[0];
         goto L14e128;
     L14e0ec:
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 0xac));
+        r[2].ud[0] = sx(DC_FIELD(ClsMes, pageEnd, call.ram, r[4].uw[0]));
         if (r[2].ud[0] != 0)
         {
             r[2].ud[0] = 5;
         }
         else
         {
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0xb8));
-            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, r[4].uw[0] + 0x20))) ? 1 : 0;
+            r[3].ud[0] = sx(DC_FIELD(ClsMes, entriesDone, call.ram, r[4].uw[0]));
+            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(ClsMes, lineCount, call.ram, r[4].uw[0]))) ? 1 : 0;
             if (r[2].ud[0] == 0)
             {
                 r[2].ud[0] = 3;

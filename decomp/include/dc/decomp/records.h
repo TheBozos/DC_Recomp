@@ -1987,7 +1987,7 @@ namespace dc::decomp
     // 1,690,000 (src/misc.cpp, src/frame.cpp).
     struct CDataAlloc1690000
     {
-        uint8_t blocks[0x19C9900]; // + 0x00: the blocks (16 bytes each)
+        uint8_t gap000[0x19C9900]; // the blocks (16 bytes each; left unnamed: the tools would list each byte)
         uint32_t used; // + 0x19C9900: the blocks handed out so far
     };
     static_assert(sizeof(CDataAlloc1690000) == 0x19C9904);
@@ -2586,7 +2586,8 @@ namespace dc::decomp
         uint32_t wordC6C; // + 0xC6C: used by Initialize, __as
         uint32_t motionState; // + 0xC70: the motion's state set by Step (0 none, 1 changed, 2 playing, 3 in its last stretch); MenuMoveKey tests 3
         uint32_t cloths; // + 0xC74: the cloths (pointer to 4 CCloth pointers, normally its own at +0xC78; drawn and stepped when not 0)
-        uint8_t gapC78[0x20];
+        uint32_t clothSlots[4]; // + 0xC78: the character's own cloth list (CCloth *; InitCloth's, at the info's cloth count; cloths points here)
+        uint8_t gapC88[0x10];
         uint32_t clothWind; // + 0xC98: the wind (CWind pointer, 0x1E2AC90 in the title) the cloth is blown by; copied into each cloth entry's +0x50
         uint32_t lightDim; // + 0xC9C: 1 while the light scale (+0xCF0) runs down to its floor (+0xCFC), 0 while it runs back to 1.0 (the edit map's light kind 2)
         uint32_t tintTarget; // + 0xCA0: the colour the tint (+0xCD0) moves to: 0 or 1 picks the vector at +0xCB0 or +0xCC0 (10 a frame); else the tint fades to 0
@@ -2674,6 +2675,7 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, wordC6C) == 0xC6C);
     static_assert(offsetof(CCharacter, motionState) == 0xC70);
     static_assert(offsetof(CCharacter, cloths) == 0xC74);
+    static_assert(offsetof(CCharacter, clothSlots) == 0xC78);
     static_assert(offsetof(CCharacter, clothWind) == 0xC98);
     static_assert(offsetof(CCharacter, lightDim) == 0xC9C);
     static_assert(offsetof(CCharacter, tintTarget) == 0xCA0);
@@ -10193,6 +10195,20 @@ namespace dc::decomp
     static_assert(offsetof(CRunScript, result) == 0x44);
     // </view CRunScript>
 
+    // <view RsCallData>
+    // RS_CALLDATA: a CRunScript call stack entry (12 bytes from callStackBase): call_func pushes one, ret_func pops it.
+    struct RsCallData
+    {
+        uint32_t returnCode; // + 0x00: where the caller goes on (vmcode_t *: call_func's; ret_func returns it)
+        uint32_t frameBase; // + 0x04: the caller's first stack slot (CRunScript frameBase, put back by ret_func)
+        uint32_t func; // + 0x08: the caller's function (funcdata *: CRunScript curFunc, put back by ret_func)
+    };
+    static_assert(sizeof(RsCallData) == 0xC);
+    static_assert(offsetof(RsCallData, returnCode) == 0x0);
+    static_assert(offsetof(RsCallData, frameBase) == 0x4);
+    static_assert(offsetof(RsCallData, func) == 0x8);
+    // </view RsCallData>
+
     // <view MonsterPartName>
     // A base model's extra part's name (16 chars; MonsterParams' three from + 0x10): a typed view.
     struct MonsterPartName
@@ -17314,6 +17330,18 @@ namespace dc::decomp
     static_assert(sizeof(InitItemModeFrame) == 0x60);
     static_assert(offsetof(InitItemModeFrame, throwList) == 0x40);
     // </view InitItemModeFrame>
+
+    // <view InitCDFileFrame>
+    // InitCDFile's stack frame (some of it): the sceCdlFILE sceCdSearchFile fills for \DATA.DAT;1.
+    struct InitCDFileFrame
+    {
+        uint8_t gap000[0x4B030];
+        uint32_t dataFileLsn; // + 0x4B030: the file's first sector (sceCdlFILE's lsn): kept as world().fileDataSector
+        uint8_t gap4B034[0xC];
+    };
+    static_assert(sizeof(InitCDFileFrame) == 0x4B040);
+    static_assert(offsetof(InitCDFileFrame, dataFileLsn) == 0x4B030);
+    // </view InitCDFileFrame>
 
     // </views>
 }

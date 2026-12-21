@@ -438,7 +438,7 @@ namespace dc::game
                 return;
         }
         r[1].ud[0] = sx(call.sp() + 0x50000);
-        world().fileDataSector = as(word(call, r[1].uw[0] - 0x4fd0));
+        world().fileDataSector = as(DC_MEMBER(InitCDFileFrame, dataFileLsn, call.ram, r[1].uw[0] - 0x4fd0));
         r[2].ud[0] = 0x2a0000;
         r[4].ud[0] = sx(0x299100); // DATA.HD2's path
         r[5].ud[0] = 1;

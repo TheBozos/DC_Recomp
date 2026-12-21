@@ -2184,7 +2184,7 @@ namespace dc::game
             r[5].ud[0] = 1;
             r[7].ud[0] = sx(r[17].uw[0] << 5);
             r[1].ud[0] = sx(((r[6].uw[0] << 1) + (r[7].uw[0] + w.nowMonstorUnit)) + 0x60000u);
-            half(call, r[1].uw[0] + 0x550) = static_cast<uint16_t>(r[5].uw[0]);
+            DC_ELEMENT(MonsterGuard, used, call.ram, r[1].uw[0] + 0x550) = static_cast<uint16_t>(r[5].uw[0]);
             r[4].ud[0] = sx(r[6].uw[0] << 2);
             r[3].ud[0] = sx(r[4].uw[0] + (r[7].uw[0] + w.nowMonstorUnit));
             r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);

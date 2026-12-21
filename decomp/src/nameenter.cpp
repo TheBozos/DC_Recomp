@@ -3602,7 +3602,7 @@ namespace dc::game
                             }
                             r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
                             r[3].ud[0] = sx(r[2].uw[0] << 1);
-                            half(call, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                            DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                             r[1].ud[0] = 0x1db0000;
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
                             r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -3704,7 +3704,7 @@ namespace dc::game
                         }
                         r[4].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
                         r[3].ud[0] = sx(r[2].uw[0] << 1);
-                        half(call, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                        DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                         r[1].ud[0] = 0x1db0000;
                         r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
                         r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -3743,7 +3743,7 @@ namespace dc::game
                     }
                     r[4].ud[0] = sx(r[4].uw[0] + 0xa2);
                     r[3].ud[0] = sx(r[2].uw[0] << 1);
-                    half(call, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                    DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                     r[1].ud[0] = 0x1db0000;
                     r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
                     r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -3800,7 +3800,7 @@ namespace dc::game
                 }
                 r[3].ud[0] = sx(r[4].uw[0] + 0xd6);
                 r[4].ud[0] = sx(r[2].uw[0] << 1);
-                half(call, w.nameEnterName + r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
+                DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[4].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
                 r[1].ud[0] = 0x1db0000;
                 r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
                 r[1].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
@@ -3810,7 +3810,7 @@ namespace dc::game
                     r[1].ud[0] = 0x1db0000;
                     world().nameSelect.length = static_cast<uint16_t>(r[2].uw[0]);
                 }
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, w.nameEnterName + r[4].uw[0])));
+                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[4].uw[0])));
                 r[2].ud[0] = 0x2a0000;
                 r[4].ud[0] = 0x29f690;
                 if (call.callGuest(8, 0x104698, 0x23bc8c)) // printf
@@ -4028,7 +4028,7 @@ namespace dc::game
                         {
                             r[4].ud[0] = 0xe6;
                             r[3].ud[0] = sx(r[3].uw[0] << 1);
-                            half(call, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
+                            DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
                             r[1].ud[0] = 0x1db0000;
                             r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
                             r[2].ud[0] = sx(r[2].uw[0] - 0x1);
@@ -4307,7 +4307,7 @@ namespace dc::game
                                 {
                                 L23c360:
                                     r[3].ud[0] = sx(r[16].uw[0] << 1);
-                                    r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, w.nameEnterName + r[3].uw[0])));
+                                    r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, w.nameEnterName + r[3].uw[0])));
                                     r[2].ud[0] = 0x2a0000;
                                     r[4].ud[0] = 0x29f6b0;
                                     r[5] = r[17];

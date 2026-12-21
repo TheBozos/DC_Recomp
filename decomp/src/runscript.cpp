@@ -694,10 +694,10 @@ namespace dc::game
                 return;
         }
     L23dc00:
-        word(call, DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0])) = r[18].uw[0];
-        word(call, DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]) + 0x8) = DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]);
+        DC_MEMBER(RsCallData, returnCode, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0])) = r[18].uw[0];
+        DC_MEMBER(RsCallData, func, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]) + 0x8) = DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]));
-        word(call, r[2].uw[0] + 0x4) = DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]);
+        DC_FIELD(RsCallData, frameBase, call.ram, r[2].uw[0]) = DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]);
         r[2].ud[0] = sx(DC_FIELD(ScriptFunction, argCount, call.ram, r[16].uw[0]) << 3);
         DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) = DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) - r[2].uw[0];
         r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
@@ -730,9 +730,9 @@ namespace dc::game
     {
         auto &r = call.ctx->r;
         DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) - 0xc;
-        DC_FIELD(CRunScript, frameBase, call.ram, r[4].uw[0]) = word(call, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) + 0x4);
-        DC_FIELD(CRunScript, curFunc, call.ram, r[4].uw[0]) = word(call, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) + 0x8);
-        r[2].ud[0] = sx(word(call, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0])));
+        DC_FIELD(CRunScript, frameBase, call.ram, r[4].uw[0]) = DC_MEMBER(RsCallData, frameBase, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) + 0x4);
+        DC_FIELD(CRunScript, curFunc, call.ram, r[4].uw[0]) = DC_MEMBER(RsCallData, func, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) + 0x8);
+        r[2].ud[0] = sx(DC_MEMBER(RsCallData, returnCode, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0])));
         return;
     }
 

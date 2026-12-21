@@ -961,12 +961,12 @@ namespace dc::game
             {
             L138ef4:
                 r[4].ud[0] = sx(r[16].uw[0] << 2);
-                r[3].ud[0] = sx(word(call, DC_FIELD(CCharacter, cloths, call.ram, r[18].uw[0]) + r[4].uw[0]));
+                r[3].ud[0] = sx(DC_ELEMENT(CCharacter, clothSlots, call.ram, DC_FIELD(CCharacter, cloths, call.ram, r[18].uw[0]) + r[4].uw[0]));
                 if (r[3].ud[0] != 0)
                 {
-                    word(call, r[3].uw[0] + 0x50) = DC_FIELD(CCharacter, clothWind, call.ram, r[18].uw[0]);
+                    DC_FIELD(CCloth, wind, call.ram, r[3].uw[0]) = DC_FIELD(CCharacter, clothWind, call.ram, r[18].uw[0]);
                     f[0] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44);
-                    word(call, word(call, DC_FIELD(CCharacter, cloths, call.ram, r[18].uw[0]) + r[4].uw[0]) + 0x4c) = f[0];
+                    DC_FIELD(CCloth, floorY, call.ram, DC_ELEMENT(CCharacter, clothSlots, call.ram, DC_FIELD(CCharacter, cloths, call.ram, r[18].uw[0]) + r[4].uw[0])) = f[0];
                     r[2].ud[0] = sx(DC_FIELD(CCharacter, cloths, call.ram, r[18].uw[0]) + r[4].uw[0]);
                     r[4].ud[0] = sx(word(call, r[2].uw[0]));
                     r[5] = r[17];
@@ -3255,7 +3255,7 @@ namespace dc::game
         {
         L138f7c:
             r[6].ud[0] = sx(r[7].uw[0] << 2);
-            r[3].ud[0] = sx(word(call, DC_FIELD(CCharacter, cloths, call.ram, r[4].uw[0]) + r[6].uw[0]));
+            r[3].ud[0] = sx(DC_ELEMENT(CCharacter, clothSlots, call.ram, DC_FIELD(CCharacter, cloths, call.ram, r[4].uw[0]) + r[6].uw[0]));
             if (r[3].ud[0] != 0)
             {
                 word(call, r[3].uw[0] + 0x48) = r[5].uw[0];

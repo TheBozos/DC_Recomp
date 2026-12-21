@@ -7499,7 +7499,7 @@ namespace dc::game
                 L220044:
                     goto L22028c;
                 }
-                word(call, r[4].uw[0]) = 0;
+                DC_MEMBER(McAccess, result, call.ram, r[4].uw[0]) = 0;
             }
             if (sd(r[16].ud[0]) < 0)
             {
@@ -7515,7 +7515,7 @@ namespace dc::game
             L220084:
                 goto L22028c;
             }
-            r[3].ud[0] = sx(word(call, r[4].uw[0]));
+            r[3].ud[0] = sx(DC_MEMBER(McAccess, result, call.ram, r[4].uw[0]));
             r[2].ud[0] = 4;
             if (r[3].ud[0] != r[2].ud[0])
             {
@@ -7628,7 +7628,7 @@ namespace dc::game
                         r[1].ud[0] = 0x1db0000;
                         mcAccess(call.ram).wordC4 = 0;
                     }
-                    word(call, r[16].uw[0]) = 0;
+                    DC_MEMBER(McAccess, result, call.ram, r[16].uw[0]) = 0;
                     word(call, r[16].uw[0] + 0x10) = 0;
                     goto L22028c;
                 }

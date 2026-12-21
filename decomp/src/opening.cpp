@@ -5337,7 +5337,7 @@ namespace dc::game
                 if (virt(0x90, 0x1dc5e88))
                     return;
             e88:
-                r[4].ud[0] = sx(word(call, r[16].uw[0] + 0xb0));
+                r[4].ud[0] = sx(DC_FIELD(CMapObject, frames[0], call.ram, r[16].uw[0]));
                 r[2].ud[0] = 0x1de0000;
                 r[5].ud[0] = sx(0x1ddfd88);
                 if (call.callGuest(8, 0x128700, 0x1dc5e9c)) // CFrame::SearchFrame
@@ -16546,9 +16546,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x1262b0, 0x1dbe928)) // LoadMDSFile
                     return;
             L1dbe928:
-                word(call, r[19].uw[0] + 0xd4) = r[2].uw[0];
+                DC_FIELD(CMapObject, shadowFrame, call.ram, r[19].uw[0]) = r[2].uw[0];
                 r[3].ud[0] = 0xffffffffc1a00000ull;
-                word(call, r[19].uw[0] + 0xe0) = r[3].uw[0];
+                DC_FIELD(CMapObject, shadowY, call.ram, r[19].uw[0]) = r[3].uw[0];
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1dbe938:
@@ -17109,9 +17109,9 @@ namespace dc::game
                 if (call.callGuest(8, 0x1262b0, 0x1dbefe8)) // LoadMDSFile
                     return;
             L1dbefe8:
-                word(call, r[19].uw[0] + 0xd4) = r[2].uw[0];
+                DC_FIELD(CMapObject, shadowFrame, call.ram, r[19].uw[0]) = r[2].uw[0];
                 r[3].ud[0] = 0xffffffffc1a00000ull;
-                word(call, r[19].uw[0] + 0xe0) = r[3].uw[0];
+                DC_FIELD(CMapObject, shadowY, call.ram, r[19].uw[0]) = r[3].uw[0];
             }
             r[17].ud[0] = sx(r[17].uw[0] + 0x1);
         L1dbeff8:
@@ -19973,7 +19973,7 @@ namespace dc::game
                             r[2].ud[0] = 0x1dd0000;
                             r[2].ud[0] = 0x1dd6818;
                             r[6].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                            r[4].ud[0] = sx(word(call, r[6].uw[0]));
+                            r[4].ud[0] = sx(DC_MEMBER(Face, blinkState, call.ram, r[6].uw[0]));
                             r[3].ud[0] = 2;
                             if (r[4].ud[0] != r[3].ud[0])
                             {
@@ -19991,7 +19991,7 @@ namespace dc::game
                                 r[2].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));
                                 if (r[2].ud[0] != r[4].ud[0])
                                     goto L1db8b44;
-                                word(call, r[6].uw[0]) = r[3].uw[0];
+                                DC_MEMBER(Face, blinkState, call.ram, r[6].uw[0]) = r[3].uw[0];
                                 goto L1db8b44;
                             }
                             r[2].ud[0] = sx(DC_MEMBER(CScriptActor, eyeCell, call.ram, r[20].uw[0]));

@@ -2272,8 +2272,8 @@ namespace dc::game
                 r[2].ud[0] = sx(0xffffffff);
                 if (r[16].ud[0] == r[2].ud[0])
                 {
-                    r[3].ud[0] = byte(call, r[19].uw[0]);
-                    r[2].ud[0] = byte(call, r[18].uw[0]);
+                    r[3].ud[0] = DC_ELEMENT(DEnterMenu, maxAtla, call.ram, r[19].uw[0]);
+                    r[2].ud[0] = DC_ELEMENT(DEnterMenu, atla, call.ram, r[18].uw[0]);
                     if (r[3].ud[0] != r[2].ud[0])
                     {
                         r[16] = r[17];

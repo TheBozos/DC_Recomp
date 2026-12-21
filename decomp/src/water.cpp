@@ -485,8 +485,8 @@ namespace dc::game
         if (call.callGuest(8, 0x127980, 0x161524)) // CDataAlloc2_1_::Align64
             return;
     L161524:
-        r[3].ud[0] = sx(word(call, r[16].uw[0] + 0x8) << 4);
-        r[2].ud[0] = sx(word(call, r[16].uw[0]) + r[3].uw[0]);
+        r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, used, call.ram, r[16].uw[0]) << 4);
+        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[16].uw[0]) + r[3].uw[0]);
         DC_FIELD(CWater, vuDataA, call.ram, r[19].uw[0]) = r[2].uw[0];
         r[4] = r[19];
         r[5].ud[0] = sx(DC_FIELD(CWater, vuDataA, call.ram, r[19].uw[0]));

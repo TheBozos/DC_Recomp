@@ -488,7 +488,7 @@ if(DC_ENGINE_TESTS)
       COMMAND bozo-recomp ${fixture_dir}/reference.elf ${fixture_dir} --prefix ${kind}_native
         --symbol-prefix ${kind}_native_ --files 1 --no-comments --externals ${fixture_dir}/reference.externals
         --patches ${fixture_dir}/reference.patches
-      DEPENDS bozo-recomp ${dc_gen}/${image}.elf game/${raw_image}.BIN recomp/${image}_native.patches
+      DEPENDS bozo-recomp ${dc_gen}/${image}.elf ${DC_GAME_DIR}/${raw_image}.BIN recomp/${image}_native.patches
               tests/make_overlay_packet_fixture.py tests/overlay_packet_cases.py)
     add_executable(dc-${kind}-packet-tests tests/dc_overlay_packet_tests.cpp ${outputs})
     target_link_libraries(dc-${kind}-packet-tests PRIVATE dc_game bozo_host)
@@ -511,7 +511,7 @@ if(DC_ENGINE_TESTS)
     target_link_options(dc-packet-audit-tests PRIVATE -static)
   endif()
   add_test(NAME dc_native_packet_audit COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_packet_audit.py
-    --root ${CMAKE_SOURCE_DIR} --registry $<TARGET_FILE:dc-packet-audit-tests> --images ${dc_gen})
+    --root ${CMAKE_SOURCE_DIR} --registry $<TARGET_FILE:dc-packet-audit-tests> --images ${dc_gen} --game ${DC_GAME_DIR})
   set(dun_dispatch_dir ${CMAKE_BINARY_DIR}/dun_dispatch_fixture)
   set(dun_dispatch_outputs ${dun_dispatch_dir}/dun_dispatch_000.cpp ${dun_dispatch_dir}/dun_dispatch_table.cpp
       ${dun_dispatch_dir}/dun_dispatch_functions.h ${dun_dispatch_dir}/dispatch_cases.h)

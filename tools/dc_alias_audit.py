@@ -391,7 +391,7 @@ def data_pointer_references(path, regions):
     return found
 
 
-def audit_images(root, images, functions, overrides, replaced_body, image_words, symbols):
+def audit_images(root, images, functions, overrides, replaced_body, image_words, symbols, game=None):
     """Run the bounded flow over compiled owners, preserving source-image identity."""
     from dc_callee_audit import nested_effect_regions, bulk_effect, contextual_writes, overlay_load_contract
     gp = next(pc for name,pc,_,_,_ in symbols if name=='_gp')
@@ -416,7 +416,7 @@ def audit_images(root, images, functions, overrides, replaced_body, image_words,
     result={'gp':gp,'regions':regions,'dun_objects':objects,'images':{},'admitted_packet_alias_accesses':[],
             'limit':'bounded recognized low-word flow only; unknown stores, widenings, callee effects, heap/data aliases and computed transfers prevent complete alias/target-set closure'}
     result['nested_effect_layout']=layout
-    result['overlay_load_contract']=overlay_load_contract((root/'game/DUN.BIN').read_bytes(),regions,resident_word)
+    result['overlay_load_contract']=overlay_load_contract(((game or root/'game')/'DUN.BIN').read_bytes(),regions,resident_word)
     programs={};seed_calls=[];bulk_calls=[]
 
     def interesting_argument(arguments):

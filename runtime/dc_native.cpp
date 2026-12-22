@@ -225,15 +225,14 @@ namespace dc::native
             return {wideDst ? frameLeft() : 1728.0f + dst0, wideDst ? frameLeft() + frameW() : 1728.0f + dst1,
                     wideSrc ? 0.0f : frameU(1728.0f + src0), wideSrc ? 1.0f : frameU(1728.0f + src1)};
         }
-        // The HUD under widescreen: while the game draws its field HUD (g_hudScope > 0, inside the HUD routines hooked
-        // in installWideHud), a piece in the left third of the game's frame moves to the left edge, one in its right
-        // third to the right edge; the middle stays. Menus, dialogue and pictures stay centred.
-        int g_hudScope = 0;
-        uint32_t g_hudRoutine = 0; // the HUD routine whose scope it is (its address)
+        // The HUD under widescreen: a piece of the game's field HUD (known by the code that draws it, hudShift) in the left
+        // third of the game's frame moves to the left edge, one in its right third to the right edge; the middle stays.
+        // Menus, dialogue and pictures stay centred. Known by its caller, not by a hook around the HUD's routine: the
+        // thread may stop inside it (an event due) and run on outside the hook, so the towns' clock, or its hand alone,
+        // jumped to its 4:3 place for a frame now and then.
         // The minimap moves as one piece (its large centred view stays centred): its first piece decides, and the
         // monster symbols drawn on it after (DrawMapSymbol, the key finder's marker) take the same shift.
-        int g_mapScope = 0;
-        bool g_mapDecided = false;
+        bool g_mapDecided = false; // since DrawMiniMap was entered (miniMapHook)
         float g_mapShift = 0.0f;
         uint32_t g_2dCallerSeen = 0; // the 2D routine's caller (set by the 2D hooks)
         float thirdShift(float gameLo, float gameHi)
@@ -246,7 +245,8 @@ namespace dc::native
             if (!g_wideFrame)
                 return 0.0f;
             const uint32_t caller = g_2dCallerSeen;
-            if (g_mapScope > 0)
+            // CDungeonMap::DrawMiniMap (0x1C3180), moved as one piece.
+            if (caller >= 0x001C3180u && caller < 0x001C39C0u)
             {
                 if (!g_mapDecided)
                     g_mapShift = thirdShift(gameLo, gameHi), g_mapDecided = true;
@@ -260,13 +260,17 @@ namespace dc::native
             // draws for it, 0x1B0060..) moves as one piece: the bars grow with the maximum health and durability, the
             // numbers start where they end and the water drops add up, so their last pieces cross into the middle third
             // (a 120 HP "0", the last drops of a long row) and stayed there, away from the rest.
-            if (g_hudScope > 0 && g_hudRoutine == 0x001B04F0u && caller >= 0x001B0060u && caller < 0x001B1100u)
+            if (caller >= 0x001B0060u && caller < 0x001B1100u)
                 return -(frameW() - 640.0f) / 2.0f;
+            // The rest of topStatusInfo (0x1B04F0..0x1B1930): the item slots (middle), the floor and keys (top right), the
+            // attack gauge (bottom left). EdDrawClock (0x17DB60..0x17DD10): the towns' day clock, top right.
+            if ((caller >= 0x001B1100u && caller < 0x001B1930u) || (caller >= 0x0017DB60u && caller < 0x0017DD10u))
+                return thirdShift(gameLo, gameHi);
             // DUN's MainDraw draws the weapon-ready plate itself (beside the attack gauge, bottom left), from four calls:
             // the plate (0x01DB019C, 0x01DB01F0) and, after an attack, the charge's frame and fill in its place
             // (0x01DB0270, 0x01DB02C0). All four move with it: the plate alone moved, so attacking swapped it with a
             // gauge at the 4:3 place, the plate jumping back and forth.
-            if (g_hudScope > 0 || caller == 0x01DB019Cu || caller == 0x01DB01F0u || caller == 0x01DB0270u || caller == 0x01DB02C0u)
+            if (caller == 0x01DB019Cu || caller == 0x01DB01F0u || caller == 0x01DB0270u || caller == 0x01DB02C0u)
                 return thirdShift(gameLo, gameHi);
             return 0.0f;
         }
@@ -2726,35 +2730,13 @@ namespace dc::native
                  static_cast<float>(getRegU32(ctx, 4)), 0u);
             drawScreen(material, vertices);
         }
-        // The field HUD's routines (widescreen moves their side pieces to the edges, see hudShift): each runs inside a
-        // HUD scope. EdDrawClock (0x17DB60) is the towns' day clock, top right.
-        struct HudHook
+        // CDungeonMap::DrawMiniMap (0x1C3180): its first piece decides where the minimap goes (hudShift).
+        constexpr uint32_t kMiniMap = 0x001C3180u;
+        RecompiledFunction g_miniMap = nullptr;
+        void miniMapHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
         {
-            uint32_t address;
-            RecompiledFunction original;
-        };
-        // topStatusInfo (0x1B04F0) is the dungeon's: health and weapon (top left), the item slots (middle), the floor
-        // and keys (top right), the attack gauge (bottom left); its numbers come from ValuePrint inside it.
-        // CDungeonMap::DrawMiniMap (0x1C3180) is the minimap, moved as one piece (g_mapScope).
-        HudHook g_hudHooks[] = {{0x0017DB60u, nullptr}, {0x001B04F0u, nullptr}, {0x001C3180u, nullptr}};
-        void hudHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
-        {
-            const uint32_t pc = ctx->pc;
-            for (const HudHook &hook : g_hudHooks)
-                if (hook.address == pc && hook.original)
-                {
-                    int &scope = pc == 0x001C3180u ? g_mapScope : g_hudScope;
-                    if (pc == 0x001C3180u)
-                        g_mapDecided = false;
-                    const uint32_t outer = g_hudRoutine;
-                    if (pc != 0x001C3180u)
-                        g_hudRoutine = pc;
-                    ++scope;
-                    hook.original(rdram, ctx, runtime);
-                    --scope;
-                    g_hudRoutine = outer;
-                    return;
-                }
+            g_mapDecided = false;
+            g_miniMap(rdram, ctx, runtime);
         }
         // MGClipVertex (0x12EA40: a0 a point; MGClipBox and the models' culling call it): the point through the
         // world-to-screen matrix (0x1C755F0), its clip flags: 0x20 nearer than the near plane (0x1C756E8), 0x10 past the
@@ -2790,6 +2772,30 @@ namespace dc::native
                 flags |= (-112.0f < y ? 8u : 0u) | (y < 112.0f ? 4u : 0u) | (-halfW < x ? 2u : 0u) | (x < halfW ? 1u : 0u);
             }
             setRegU64(ctx, 2, flags);
+        }
+        // CCamera::GetRef (0x1246A0: a0 the camera, a1 the point looked at, out), for one call of CDungeonMap::DrawMap
+        // (0x1C2690, back at 0x1C2708), which skips the map cells a cell (160) from the eye or more whose centre is behind
+        // the point looked at: the party, some way in front of the camera. 4:3 showed a sliver of the hole at most, the
+        // wider frame's sides a wedge of missing ground. Widescreen gives it a point just before the eye, the same way:
+        // the cells behind the eye are skipped, which no part of the frame shows (a cell's corners are 113.2 from its
+        // centre: 45 degrees off the view at least, more than the 16:9 frame's sides are). DrawMap uses the point for that alone.
+        constexpr uint32_t kGetRef = 0x001246A0u, kDrawMapRef = 0x001C2708u;
+        RecompiledFunction g_getRef = nullptr;
+        void getRefHook(uint8_t *rdram, R5900Context *ctx, Runtime *runtime)
+        {
+            const uint32_t camera = getRegU32(ctx, 4), out = getRegU32(ctx, 5);
+            if (!g_wideFrame || getRegU32(ctx, 31) != kDrawMapRef)
+            {
+                g_getRef(rdram, ctx, runtime);
+                return;
+            }
+            for (uint32_t i = 0; i < 4u; ++i)
+            {
+                const float eye = rdf(rdram, camera + 0x260u + 4u * i), ref = rdf(rdram, camera + 0x270u + 4u * i);
+                const float point = i < 3u ? eye + (ref - eye) / 64.0f : ref;
+                std::memcpy(rdram + ((out + 4u * i) & 0x1FFFFFFu), &point, 4u);
+            }
+            ctx->pc = getRegU32(ctx, 31);
         }
         // MGFillBox (0x12FA70: a0 the rectangle, x, y, w, h in 1/16 pixels; a1..a4 the colour): an alpha-blended sprite
         // (PRIM ABE with the game's ALPHA, (Cs - Cd) As + Cd), Z test ALWAYS, Z not written.
@@ -2898,6 +2904,10 @@ namespace dc::native
             Corner c[4] = {given[0], given[1], given[2], given[3]};
             const float gameLo = std::min({c[0].x, c[1].x, c[2].x, c[3].x}) - 1728.0f;
             const float gameHi = std::max({c[0].x, c[1].x, c[2].x, c[3].x}) - 1728.0f;
+            // The menus' help window (MyMenuHelpWinDraw, 0x152930) with no text is parked left of the game's frame (the
+            // load screen's, x -36..-4): the sides of the wider frame showed its empty box. Outside the frame, not drawn.
+            if (g_wideFrame && g_2dCallerSeen >= 0x00152930u && g_2dCallerSeen < 0x00152CB0u && (gameHi <= 0.0f || gameLo >= 640.0f))
+                return;
             const bool whole = g_wideFrame && wholeSpan(gameLo, gameHi);
             auto stretch = [&]() {
                 for (Corner &k : c)
@@ -2940,8 +2950,8 @@ namespace dc::native
                         }
             }
             if (g_dump2D)
-                std::fprintf(stderr, "[dc:dump] caller %08x hud %d sprite %08x \"%.32s\" tex0 %016llx pixels %08x (%.1f %.1f)-(%.1f %.1f) uv (%.0f %.0f)-(%.0f %.0f) rgba %08x alpha %llx flat %d\n",
-                             g_2dCaller, g_hudScope, record, record ? reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)) : "",
+                std::fprintf(stderr, "[dc:dump] caller %08x sprite %08x \"%.32s\" tex0 %016llx pixels %08x (%.1f %.1f)-(%.1f %.1f) uv (%.0f %.0f)-(%.0f %.0f) rgba %08x alpha %llx flat %d\n",
+                             g_2dCaller, record, record ? reinterpret_cast<const char *>(rdram + ((record + 8u) & 0x1FFFFFFu)) : "",
                              record ? static_cast<unsigned long long>(rd64(rdram, record + 0x28u)) : 0ull, record ? rd32(rdram, record + 0x38u) : 0u,
                              c[0].x, c[0].y, c[3].x, c[3].y, c[0].u, c[0].v, c[3].u, c[3].v, c[0].rgba, static_cast<unsigned long long>(g_alpha2D), flat ? 1 : 0);
             bozo::render::Material made;
@@ -5030,9 +5040,10 @@ namespace dc::native
         {
             registry.registerFunction(0x00130000u, &clearScreenHook);
             registry.registerFunction(0x0012EA40u, &clipVertexHook); // culls against the frame's width (widescreen)
-            for (HudHook &hook : g_hudHooks)
-                if ((hook.original = runtime.functions.generated(hook.address)))
-                    registry.registerFunction(hook.address, &hudHook);
+            if ((g_getRef = runtime.functions.generated(kGetRef))) // DrawMap's cells beside the party (widescreen)
+                registry.registerFunction(kGetRef, &getRefHook);
+            if ((g_miniMap = runtime.functions.generated(kMiniMap)))
+                registry.registerFunction(kMiniMap, &miniMapHook);
             registry.registerFunction(0x0012FD30u, &clearZHook);
             registry.registerFunction(0x0012FA70u, &fillBoxHook);
             registry.registerFunction(0x0015BD00u, &sprite2DHook);

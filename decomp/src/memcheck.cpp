@@ -32,7 +32,7 @@ namespace dc::game
         CTextureManager_LoadTextureBlock(TexManager, -1, w.readBuffer);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 0.0f);
         if (sceMcInit())
-            printf(int(0x299590 /* "libmc initialize faild\n" */));
+            printf(0x299590 /* "libmc initialize faild\n" */);
         w.memCheckState = 0;
         w.memCheckWait = 2;
         w.memCheckA = 0;
@@ -45,6 +45,7 @@ namespace dc::game
     DC_FUNCTION(0x142880, "MemCheckLoop__Fv", int, MemCheckLoop, ())
     {
         Frame<0x40> frame;
+        Pointer<uint32_t> values(frame + 0x0);
         World &w = world();
         int vif1Packet;
         uint32_t n = 32;
@@ -84,12 +85,12 @@ namespace dc::game
         default:
             goto L1;
         }
-        *Pointer<uint32_t>(frame + 0 + n) = 0;
-        *Pointer<uint32_t>(frame + 0 + n + 4) = 0;
-        *Pointer<uint32_t>(frame + 0 + n + 8) = 640;
-        *Pointer<uint32_t>(frame + 0 + n + 12) = 448;
+        *Pointer<uint32_t>(values.address + n) = 0;
+        *Pointer<uint32_t>(values.address + n + 4) = 0;
+        *Pointer<uint32_t>(values.address + n + 8) = 640;
+        *Pointer<uint32_t>(values.address + n + 12) = 448;
         vif1Packet = GetVif1Packet();
-        set2DSprite2(vif1Packet, CTextureManager_GetTexture2(TexManager, n2, -1), frame + 0 + n, 0, 0);
+        set2DSprite2(vif1Packet, CTextureManager_GetTexture2(TexManager, n2, -1), values.address + n, 0, 0);
         if (CGamePad_Down(GamePad, 32))
         {
             w.memCheckState = 0;
@@ -172,9 +173,10 @@ namespace dc::game
         self->word11D4 = a1->word11D4;
         self->word11D8 = a1->word11D8;
         self->word11DC = a1->word11DC;
-        int i = int(AddressOf(a1, gap11E0[0]).address);
-        int i2 = int(AddressOf(self, gap11E0[0]).address);
-        int i3 = 32;
+        copyBlock(AddressOf(self, gap11E0[0]), AddressOf(a1, gap11E0[0]), 256, 8);
+        int i = int(AddressOf(a1, gap11E0[256]).address);
+        int i2 = int(AddressOf(self, gap11E0[256]).address);
+        int i3 = 8;
         do
         {
             int n = *Pointer<uint32_t>(i);
@@ -184,20 +186,7 @@ namespace dc::game
             *Pointer<uint32_t>(i2) = n;
             *Pointer<uint32_t>(i2 + 4) = n2;
             i2 += 8;
-        } while (turn(i3 > 0));
-        int i4 = int(AddressOf(a1, gap11E0[256]).address);
-        int i5 = int(AddressOf(self, gap11E0[256]).address);
-        int i6 = 8;
-        do
-        {
-            int n = *Pointer<uint32_t>(i4);
-            int n2 = *Pointer<uint32_t>(i4 + 4);
-            i4 += 8;
-            i6--;
-            *Pointer<uint32_t>(i5) = n;
-            *Pointer<uint32_t>(i5 + 4) = n2;
-            i5 += 8;
-            if (i6 <= 0)
+            if (i3 <= 0)
             {
                 self->word1320 = a1->word1320;
                 return;
@@ -220,160 +209,28 @@ namespace dc::game
         self->texName3 = a1->texName3;
         self->infoCopy = a1->infoCopy;
         self->infoSize = a1->infoSize;
-        int i = int(AddressOf(a1, texAnime).address);
-        int i2 = int(AddressOf(self, texAnime).address);
-        int i3 = 62;
-        do
-        {
-            int n = *Pointer<uint32_t>(i);
-            int n2 = *Pointer<uint32_t>(i + 4);
-            i += 8;
-            i3--;
-            *Pointer<uint32_t>(i2) = n;
-            *Pointer<uint32_t>(i2 + 4) = n2;
-            i2 += 8;
-        } while (turn(i3 > 0));
+        copyBlock(AddressOf(self, texAnime), AddressOf(a1, texAnime), 496, 8);
         self->frameData = a1->frameData;
         self->shadowFrameData = a1->shadowFrameData;
-        int i4 = int(AddressOf(a1, gap2D4[12]).address);
-        int i5 = int(AddressOf(self, gap2D4[12]).address);
-        int i6 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            Quad quad2 = *Pointer<Quad>(i4 + 16);
-            i4 += 32;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            *Pointer<Quad>(i5 + 16) = quad2;
-            i5 += 32;
-        } while (turn(i6 > 0));
-        int i7 = int(AddressOf(a1, gap35C[4]).address);
-        int i8 = int(AddressOf(self, gap35C[4]).address);
-        int i9 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i7);
-            Quad quad2 = *Pointer<Quad>(i7 + 16);
-            i7 += 32;
-            i9--;
-            *Pointer<Quad>(i8) = quad;
-            *Pointer<Quad>(i8 + 16) = quad2;
-            i8 += 32;
-        } while (turn(i9 > 0));
-        int i10 = int(AddressOf(a1, motionKeyStart[0]).address);
-        int i11 = int(AddressOf(self, motionKeyStart[0]).address);
-        int i12 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i10);
-            int n2 = *Pointer<uint32_t>(i10 + 4);
-            i10 += 8;
-            i12--;
-            *Pointer<uint32_t>(i11) = n;
-            *Pointer<uint32_t>(i11 + 4) = n2;
-            i11 += 8;
-        } while (turn(i12 > 0));
-        int i13 = int(AddressOf(a1, motionKeyEnd[0]).address);
-        int i14 = int(AddressOf(self, motionKeyEnd[0]).address);
-        int i15 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i13);
-            int n2 = *Pointer<uint32_t>(i13 + 4);
-            i13 += 8;
-            i15--;
-            *Pointer<uint32_t>(i14) = n;
-            *Pointer<uint32_t>(i14 + 4) = n2;
-            i14 += 8;
-        } while (turn(i15 > 0));
-        int i16 = int(AddressOf(a1, gap420[0]).address);
-        int i17 = int(AddressOf(self, gap420[0]).address);
-        int i18 = 128;
-        do
-        {
-            int n = *Pointer<uint32_t>(i16);
-            int n2 = *Pointer<uint32_t>(i16 + 4);
-            i16 += 8;
-            i18--;
-            *Pointer<uint32_t>(i17) = n;
-            *Pointer<uint32_t>(i17 + 4) = n2;
-            i17 += 8;
-        } while (turn(i18 > 0));
-        int i19 = int(AddressOf(a1, gap420[1024]).address);
-        int i20 = int(AddressOf(self, gap420[1024]).address);
-        int i21 = 128;
-        do
-        {
-            int n = *Pointer<uint32_t>(i19);
-            int n2 = *Pointer<uint32_t>(i19 + 4);
-            i19 += 8;
-            i21--;
-            *Pointer<uint32_t>(i20) = n;
-            *Pointer<uint32_t>(i20 + 4) = n2;
-            i20 += 8;
-        } while (turn(i21 > 0));
-        int i22 = int(AddressOf(a1, motionTypes[0]).address);
-        int i23 = int(AddressOf(self, motionTypes[0]).address);
-        int i24 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i22);
-            int n2 = *Pointer<uint32_t>(i22 + 4);
-            i22 += 8;
-            i24--;
-            *Pointer<uint32_t>(i23) = n;
-            *Pointer<uint32_t>(i23 + 4) = n2;
-            i23 += 8;
-        } while (turn(i24 > 0));
-        int i25 = int(AddressOf(a1, shadowMotionTypes[0]).address);
-        int i26 = int(AddressOf(self, shadowMotionTypes[0]).address);
-        int i27 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i25);
-            int n2 = *Pointer<uint32_t>(i25 + 4);
-            i25 += 8;
-            i27--;
-            *Pointer<uint32_t>(i26) = n;
-            *Pointer<uint32_t>(i26 + 4) = n2;
-            i26 += 8;
-        } while (turn(i27 > 0));
+        copyBlock(AddressOf(self, gap2D4[12]), AddressOf(a1, gap2D4[12]), 128, 32);
+        copyBlock(AddressOf(self, gap35C[4]), AddressOf(a1, gap35C[4]), 128, 32);
+        copyBlock(AddressOf(self, motionKeyStart[0]), AddressOf(a1, motionKeyStart[0]), 32, 8);
+        copyBlock(AddressOf(self, motionKeyEnd[0]), AddressOf(a1, motionKeyEnd[0]), 32, 8);
+        copyBlock(AddressOf(self, gap420[0]), AddressOf(a1, gap420[0]), 1024, 8);
+        copyBlock(AddressOf(self, gap420[1024]), AddressOf(a1, gap420[1024]), 1024, 8);
+        copyBlock(AddressOf(self, motionTypes[0]), AddressOf(a1, motionTypes[0]), 32, 8);
+        copyBlock(AddressOf(self, shadowMotionTypes[0]), AddressOf(a1, shadowMotionTypes[0]), 32, 8);
         self->motionOverride = a1->motionOverride;
         self->motionFlags = a1->motionFlags;
         self->motionNo = a1->motionNo;
         self->wordC6C = a1->wordC6C;
         self->motionState = a1->motionState;
         self->cloths = a1->cloths;
-        int i28 = int(AddressOf(a1, clothSlots[0]).address);
-        int i29 = int(AddressOf(self, clothSlots[0]).address);
-        int i30 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i28);
-            int n2 = *Pointer<uint32_t>(i28 + 4);
-            i28 += 8;
-            i30--;
-            *Pointer<uint32_t>(i29) = n;
-            *Pointer<uint32_t>(i29 + 4) = n2;
-            i29 += 8;
-        } while (turn(i30 > 0));
+        copyBlock(AddressOf(self, clothSlots[0]), AddressOf(a1, clothSlots[0]), 32, 8);
         self->clothWind = a1->clothWind;
         self->lightDim = a1->lightDim;
         self->tintTarget = a1->tintTarget;
-        int i31 = int(AddressOf(a1, tintColors[0]).address);
-        int i32 = int(AddressOf(self, tintColors[0]).address);
-        int i33 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i31);
-            int n2 = *Pointer<uint32_t>(i31 + 4);
-            i31 += 8;
-            i33--;
-            *Pointer<uint32_t>(i32) = n;
-            *Pointer<uint32_t>(i32 + 4) = n2;
-            i32 += 8;
-        } while (turn(i33 > 0));
+        copyBlock(AddressOf(self, tintColors[0]), AddressOf(a1, tintColors[0]), 32, 8);
         Float tint = a1->tint[1];
         Float tint2 = a1->tint[2];
         Float tint3 = a1->tint[3];
@@ -389,62 +246,26 @@ namespace dc::game
         self->wordCF4 = a1->wordCF4;
         self->wordCF8 = a1->wordCF8;
         self->lightScaleMin = a1->lightScaleMin;
-        int i34 = int(AddressOf(a1, pointLights[0]).address);
-        int i35 = int(AddressOf(self, pointLights[0]).address);
-        int i36 = 12;
-        do
-        {
-            int n = *Pointer<uint32_t>(i34);
-            int n2 = *Pointer<uint32_t>(i34 + 4);
-            i34 += 8;
-            i36--;
-            *Pointer<uint32_t>(i35) = n;
-            *Pointer<uint32_t>(i35 + 4) = n2;
-            i35 += 8;
-        } while (turn(i36 > 0));
-        int i37 = int(AddressOf(a1, footSounds[0]).address);
-        int i38 = int(AddressOf(self, footSounds[0]).address);
-        int i39 = 15;
-        do
-        {
-            int n = *Pointer<uint32_t>(i37);
-            int n2 = *Pointer<uint32_t>(i37 + 4);
-            i37 += 8;
-            i39--;
-            *Pointer<uint32_t>(i38) = n;
-            *Pointer<uint32_t>(i38 + 4) = n2;
-            i38 += 8;
-        } while (turn(i39 > 0));
+        copyBlock(AddressOf(self, pointLights[0]), AddressOf(a1, pointLights[0]), 96, 8);
+        copyBlock(AddressOf(self, footSounds[0]), AddressOf(a1, footSounds[0]), 120, 8);
         self->footSoundId = a1->footSoundId;
         self->footSoundOn = a1->footSoundOn;
         self->footSoundWait = a1->footSoundWait;
         self->eventsOn = a1->eventsOn;
-        int i40 = int(AddressOf(a1, events[0]).address);
-        int i41 = int(AddressOf(self, events[0]).address);
-        int i42 = 80;
+        copyBlock(AddressOf(self, events[0]), AddressOf(a1, events[0]), 640, 8);
+        int i = int(AddressOf(a1, slots1068[0]).address);
+        int i2 = int(AddressOf(self, slots1068[0]).address);
+        int i3 = 40;
         do
         {
-            int n = *Pointer<uint32_t>(i40);
-            int n2 = *Pointer<uint32_t>(i40 + 4);
-            i40 += 8;
-            i42--;
-            *Pointer<uint32_t>(i41) = n;
-            *Pointer<uint32_t>(i41 + 4) = n2;
-            i41 += 8;
-        } while (turn(i42 > 0));
-        int i43 = int(AddressOf(a1, slots1068[0]).address);
-        int i44 = int(AddressOf(self, slots1068[0]).address);
-        int i45 = 40;
-        do
-        {
-            int n = *Pointer<uint32_t>(i43);
-            int n2 = *Pointer<uint32_t>(i43 + 4);
-            i43 += 8;
-            i45--;
-            *Pointer<uint32_t>(i44) = n;
-            *Pointer<uint32_t>(i44 + 4) = n2;
-            i44 += 8;
-            if (i45 <= 0)
+            int n = *Pointer<uint32_t>(i);
+            int n2 = *Pointer<uint32_t>(i + 4);
+            i += 8;
+            i3--;
+            *Pointer<uint32_t>(i2) = n;
+            *Pointer<uint32_t>(i2 + 4) = n2;
+            i2 += 8;
+            if (i3 <= 0)
                 return;
         } while (turn(true));
     }

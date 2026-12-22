@@ -142,7 +142,7 @@ namespace dc::game
             n = 1;
         if (n2 == 13)
             return 0;
-        return (n != 0 ^ 1) & 255;
+        return !n;
     }
 
     // keyCtrl(float, float, MOTION_INFO *): a leaf (no calls).
@@ -173,7 +173,8 @@ namespace dc::game
     {
         Frame<0x50> frame;
         Pointer<UnitRotationFrame> unitRotationFrame(frame + 0x0);
-        CFrame_GetRotation(a0, frame + 0x40);
+        Pointer<FVector> vector(frame + 0x40);
+        CFrame_GetRotation(a0, vector);
         Float f2 = a1 - unitRotationFrame->rotation.y;
         Float f3;
         if (f2 <= 0.0f)
@@ -224,15 +225,16 @@ namespace dc::game
     DC_FUNCTION(0x140aa0, "LoadOverlay__Fi", void, LoadOverlay, (int a0))
     {
         Frame<0xb0> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
         int n = binfile[a0];
         if (!*Pointer<uint8_t>(n))
             return;
-        if (!strcmp(n, now_binfile.address))
+        if (!strcmp(n, now_binfile))
             return;
-        strcpy(now_binfile.address, binfile[a0]);
+        strcpy(now_binfile, binfile[a0]);
         int address = overlayLoadAddress().address;
         int i = 0x251b00 /* "cdrom0:\\" */;
-        int i2 = frame + 0x30;
+        int i2 = bytes.address;
         int i3 = 4;
         do
         {
@@ -245,9 +247,9 @@ namespace dc::game
             i2 += 32;
             if (i3 <= 0)
             {
-                strcat(frame + 0x30, binfile[a0]);
-                strcat(frame + 0x30, 0x299218 /* ";1" */);
-                mwLoadOverlay(frame + 0x30, address);
+                strcat(bytes, binfile[a0]);
+                strcat(bytes, 0x299218 /* ";1" */);
+                mwLoadOverlay(bytes.address, address);
                 return;
             }
         } while (turn(true));

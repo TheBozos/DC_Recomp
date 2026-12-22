@@ -42,6 +42,10 @@ namespace dc::game
     DC_FUNCTION(0x153fc0, "init_now_loading__Fi", void, init_now_loading, (int scene))
     {
         Frame<0xfac0> frame;
+        Pointer<int> value(frame + 0x3c);
+        Pointer<uint8_t> bytes(frame + 0x40);
+        Pointer<uint8_t> bytes2(frame + 0xfa40);
+        Pointer<char> text(frame + 0xfa80);
         World &w = world();
         w.loadingEnd = 1;
         if (w.nowLoadingOff)
@@ -49,7 +53,7 @@ namespace dc::game
             w.nowLoadingOff = 0;
             return;
         }
-        int i = frame + 0x40;
+        int i = bytes.address;
         int i2 = i & 63;
         if (i < 0 && i2)
             i2 -= 64;
@@ -57,7 +61,7 @@ namespace dc::game
             i += 64 - i2;
         w.nowLoadingWord = 0;
         int i3 = 0x254030 /* "img" */;
-        int i4 = frame + 0xfa40;
+        int i4 = bytes2.address;
         int i5 = 4;
         uint32_t n = 0x154040;
         for (;;)
@@ -75,32 +79,32 @@ namespace dc::game
                     break;
                 int languageCode = w.languageCode;
                 if (languageCode > 0)
-                    sprintf(int(frame + 0xfa40), int(0x299ba8 /* "img_%d" */), languageCode);
+                    sprintf(bytes2, 0x299ba8 /* "img_%d" */, languageCode);
                 i3 = 0x254070;
-                i4 = frame + 0xfa80;
+                i4 = text.address;
                 i5 = 4;
                 n = 0x154094;
             }
         }
         if (scene < 5)
-            sprintf(int(frame + 0xfa80), int(0x299bb0 /* "%s/mt0%d.tm2" */), int(frame + 0xfa40), int(scene + 1));
+            sprintf(text, 0x299bb0 /* "%s/mt0%d.tm2" */, bytes2, scene + 1);
         else if (scene < 100)
-            sprintf(int(frame + 0xfa80), int(0x299bc0 /* "%s/mt%d.tm2" */), int(frame + 0xfa40), scene);
+            sprintf(text, 0x299bc0 /* "%s/mt%d.tm2" */, bytes2, scene);
         else
-            sprintf(int(frame + 0xfa80), int(0x299bc0 /* "%s/mt%d.tm2" */), int(frame + 0xfa40), int(scene - 99));
+            sprintf(text, 0x299bc0 /* "%s/mt%d.tm2" */, bytes2, scene - 99);
         if (scene == 801)
         {
-            sprintf(int(frame + 0xfa80), int(0x299bd0 /* "%s/title.img" */), int(frame + 0xfa40));
-            if (!LoadFile2(frame + 0xfa80, i, frame + 0x3c, 0))
+            sprintf(text, 0x299bd0 /* "%s/title.img" */, bytes2);
+            if (!LoadFile2(text, i, value, 0))
                 return;
             LoadTexture4(0x299be0 /* "SCElogo" */, i, nl_tex, 6720, 10000);
             LoadTexture4(0x299be8 /* "L5logo" */, i, nl_tex2, 8000, 10100);
         }
         else
         {
-            if (!*Pointer<int8_t>(frame + 0xfa80))
+            if (!text[0])
                 return;
-            if (!LoadFile2(frame + 0xfa80, i, frame + 0x3c, 0))
+            if (!LoadFile2(text, i, value, 0))
                 return;
             LoadTexture3(i, nl_tex, 6720, 8000);
         }
@@ -178,13 +182,15 @@ namespace dc::game
     DC_FUNCTION(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", void, CActionSeq_SyncChara, (Pointer<CActionSeq> self, Pointer<CCharacter> a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
         self->chara = a1;
         if (!a1)
             return;
-        callAt<void>(a1->vtable->getPositionPtr, int(a1.address), int(frame + 0x30));
-        callAt<void>(a1->vtable->getRotationPtr, int(a1.address), int(frame + 0x40));
-        CActionSeq_SetPos(self, frame + 0x30);
-        CActionSeq_SetRot(self, frame + 0x40);
+        callAt<void>(a1->vtable->getPositionPtr, a1, vector);
+        callAt<void>(a1->vtable->getRotationPtr, a1, vector2);
+        CActionSeq_SetPos(self, vector);
+        CActionSeq_SetRot(self, vector2);
     }
 
     // CActionSeq::NextMoveSeq(): it calls CActionSeq::GetNextSeq.
@@ -245,7 +251,7 @@ namespace dc::game
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 2;
-        sceVu0CopyVector(int(AddressOf(nextMoveSeq, params[0]).address), a1);
+        sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
         sceVu0CopyVector(self + 48, a1);
         nextMoveSeq->frames = a2;
     }
@@ -275,33 +281,18 @@ namespace dc::game
     // sceGsSwapDBuff. The vblank interrupt's callback: like VSyncCallBack, not checked (DC_WAITS).
     DC_FUNCTION(0x154320, "VSyncCallBack_Load__Fi", int, VSyncCallBack_Load, (int a0))
     {
-        Frame<0x70> frame;
-        Pointer<IntRect> intRect(frame + 0x10);
-        Pointer<IntRect> intRect2(frame + 0x20);
-        Pointer<IntRect> intRect3(frame + 0x30);
-        Pointer<IntRect> intRect4(frame + 0x40);
-        Pointer<IntRect> intRect5(frame + 0x50);
-        Pointer<IntRect> intRect6(frame + 0x60);
         World &w = world();
         if (w.loadingEnd)
         {
             w.loadingVSyncEnd = 1;
             return 0;
         }
-        w.loadingField = (portSite(0x15434c, {}, 2) & 1 ^ 1) & 255;
+        w.loadingField = !(portSite(0x15434c, {}, 2) & 1);
         if (!w.loadingStartCount)
         {
             if (w.loadingTitleNo != 801)
             {
-                intRect6->x = 0;
-                intRect6->y = 0;
-                intRect6->w = 384;
-                intRect6->h = 128;
-                intRect5->x = 128;
-                intRect5->y = 160;
-                intRect5->w = 384;
-                intRect5->h = 128;
-                set2DSprite3(nlPacket, nl_tex, intRect5, intRect6, fptosi(w.loadingColour) & 255);
+                set2DSprite3(nlPacket, nl_tex, Rect(128, 160, 384, 128), Rect(0, 0, 384, 128), fptosi(w.loadingColour) & 255);
                 if (!w.loadingCount)
                     w.loadingColour += w.loadingColourStep;
                 if (w.loadingColour > 128.0f)
@@ -323,27 +314,11 @@ namespace dc::game
             {
                 if (!w.loadingLogoCount)
                 {
-                    intRect2->x = 0;
-                    intRect2->y = 0;
-                    intRect2->w = 448;
-                    intRect2->h = 64;
-                    intRect->x = 96;
-                    intRect->y = 192;
-                    intRect->w = 448;
-                    intRect->h = 64;
-                    set2DSprite3(nlPacket, nl_tex, intRect, intRect2, fptosi(w.loadingColour) & 255);
+                    set2DSprite3(nlPacket, nl_tex, Rect(96, 192, 448, 64), Rect(0, 0, 448, 64), fptosi(w.loadingColour) & 255);
                 }
                 if (w.loadingLogoCount == 1)
                 {
-                    intRect4->x = 0;
-                    intRect4->y = 0;
-                    intRect4->w = 128;
-                    intRect4->h = 128;
-                    intRect3->x = 256;
-                    intRect3->y = 160;
-                    intRect3->w = 128;
-                    intRect3->h = 128;
-                    set2DSprite3(nlPacket, nl_tex2, intRect3, intRect4, fptosi(w.loadingColour) & 255);
+                    set2DSprite3(nlPacket, nl_tex2, Rect(256, 160, 128, 128), Rect(0, 0, 128, 128), fptosi(w.loadingColour) & 255);
                 }
                 if (!w.loadingCount)
                     w.loadingColour += 2.0f * w.loadingColourStep;
@@ -370,7 +345,7 @@ namespace dc::game
         w.loadingStartCount--;
         if (w.loadingStartCount < 0)
             w.loadingStartCount = 0;
-        *DBuffID = (*DBuffID != 0 ^ 1) & 255;
+        *DBuffID = !*DBuffID;
         w.loadingVSyncEnd = 1;
         return 0;
     }
@@ -388,17 +363,18 @@ namespace dc::game
     DC_FUNCTION(0x154770, "LoadTexture__FPcPUcP8CTextureii", void, LoadTexture4, (int a0, int a1, Pointer<CTexture> a2, int a3, int a4))
     {
         Frame<0xb0> frame;
+        Pointer<uint8_t> bytes(frame + 0x50);
         SetTextureInfo2(a2, a0, a1);
-        sceGsSetDefLoadImage(frame + 0x50, int16_t(a3), int16_t((a2->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a2.address + 42)) << 54) >> 58), 0, 0, a2->width, a2->height);
+        sceGsSetDefLoadImage(bytes, int16_t(a3), int16_t((a2->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a2.address + 42)) << 54) >> 58), 0, 0, a2->width, a2->height);
         FlushCache();
-        sceGsExecLoadImage(frame + 0x50, a2->pixels);
+        sceGsExecLoadImage(bytes, a2->pixels);
         if (!a2->kind)
-            sceGsSetDefLoadImage(frame + 0x50, int16_t(a4), 1, 0, 0, 0, 8, 2);
+            sceGsSetDefLoadImage(bytes, int16_t(a4), 1, 0, 0, 0, 8, 2);
         if (a2->kind == 1)
-            sceGsSetDefLoadImage(frame + 0x50, int16_t(a4), 1, 0, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(bytes, int16_t(a4), 1, 0, 0, 0, 16, 16);
         FlushCache();
         if (a2->kind < 2)
-            sceGsExecLoadImage(frame + 0x50, a2->palette);
+            sceGsExecLoadImage(bytes, a2->palette);
         *Pointer<uint16_t>(int(AddressOf(a2, tex0).address)) = (uint16_t(a2->tex0) & -16384) | (a3 & 16383);
         *Pointer<uint8_t>(a2.address + 44) = (*Pointer<uint8_t>(a2.address + 44) & -5) | 4;
         a2->tex0 = (a2->tex0 & 0xfff8001fffffffffull) | (uint64_t(a4 & 16383) << 37);
@@ -410,17 +386,18 @@ namespace dc::game
     DC_FUNCTION(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", void, LoadTexture3, (int a0, Pointer<CTexture> a1, int a2, int a3))
     {
         Frame<0xb0> frame;
+        Pointer<uint8_t> bytes(frame + 0x50);
         SetTextureInfo(a1, 0x299bf0 /* "maptitle" */, a0);
-        sceGsSetDefLoadImage(frame + 0x50, int16_t(a2), int16_t((a1->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a1.address + 42)) << 54) >> 58), 0, 0, a1->width, a1->height);
+        sceGsSetDefLoadImage(bytes, int16_t(a2), int16_t((a1->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a1.address + 42)) << 54) >> 58), 0, 0, a1->width, a1->height);
         FlushCache();
-        sceGsExecLoadImage(frame + 0x50, a1->pixels);
+        sceGsExecLoadImage(bytes, a1->pixels);
         if (!a1->kind)
-            sceGsSetDefLoadImage(frame + 0x50, int16_t(a3), 1, 0, 0, 0, 8, 2);
+            sceGsSetDefLoadImage(bytes, int16_t(a3), 1, 0, 0, 0, 8, 2);
         if (a1->kind == 1)
-            sceGsSetDefLoadImage(frame + 0x50, int16_t(a3), 1, 0, 0, 0, 16, 16);
+            sceGsSetDefLoadImage(bytes, int16_t(a3), 1, 0, 0, 0, 16, 16);
         FlushCache();
         if (a1->kind < 2)
-            sceGsExecLoadImage(frame + 0x50, a1->palette);
+            sceGsExecLoadImage(bytes, a1->palette);
         *Pointer<uint16_t>(int(AddressOf(a1, tex0).address)) = (uint16_t(a1->tex0) & -16384) | (a2 & 16383);
         *Pointer<uint8_t>(a1.address + 44) = (*Pointer<uint8_t>(a1.address + 44) & -5) | 4;
         a1->tex0 = (a1->tex0 & 0xfff8001fffffffffull) | (uint64_t(a3 & 16383) << 37);

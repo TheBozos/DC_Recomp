@@ -42,22 +42,18 @@ namespace dc::game
     DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (int self, int a1, int a2))
     {
         Frame<0xa0> frame;
+        Pointer<uint32_t> values(frame + 0x60);
         Pointer<IntVector> intVector(frame + 0x80);
-        Pointer<IntRect> intRect(frame + 0x90);
         Quad quad = *Pointer<Quad>(a2 + 16);
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(a2);
-        *Pointer<Quad>(frame + 0x60 + 16) = quad;
-        CEditArea_GetPos(self, intVector, asFloat(*Pointer<uint32_t>(frame + 0x70)), asFloat(*Pointer<uint32_t>(frame + 0x74)), asFloat(*Pointer<uint32_t>(frame + 0x78)));
+        *Pointer<Quad>(values.address) = *Pointer<Quad>(a2);
+        *Pointer<Quad>(values.address + 16) = quad;
+        CEditArea_GetPos(self, intVector, asFloat(values[4]), asFloat(values[5]), asFloat(values[6]));
         int x4 = intVector->x;
         int z = intVector->z;
-        CEditArea_GetPos(self, intVector, asFloat(*Pointer<uint32_t>(frame + 0x60)), asFloat(*Pointer<uint32_t>(frame + 0x64)), asFloat(*Pointer<uint32_t>(frame + 0x68)));
+        CEditArea_GetPos(self, intVector, asFloat(values[0]), asFloat(values[1]), asFloat(values[2]));
         int x5 = intVector->x;
         int z2 = intVector->z;
-        intRect->x = x4 - 1;
-        intRect->y = z - 1;
-        intRect->w = x5 - x4 + 2;
-        intRect->h = z2 - z + 2;
-        return CEditArea_PickUpPoly(self, a1, intRect);
+        return CEditArea_PickUpPoly(self, a1, Rect(x4 - 1, z - 1, x5 - x4 + 2, z2 - z + 2));
     }
 
     // CEditArea::ChainWorkClear(): a leaf (no calls).

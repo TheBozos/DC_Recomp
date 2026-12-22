@@ -22,7 +22,7 @@ namespace dc::game
         World &w = world();
         int stackString2 = GetStackString2(args);
         w.dungeonMap = GetStackInt2(args + 8);
-        strcpy(BtLoadMapFileName.address, stackString2);
+        strcpy(BtLoadMapFileName, stackString2);
         mainDungeonMap().mapNumber = w.dungeonMap;
         return 1;
     }
@@ -51,26 +51,27 @@ namespace dc::game
     DC_FUNCTION(0x1bc100, "_GET_OBJHDL_POS__FP12RS_STACKDATAi", int, _GET_OBJHDL_POS, (int a0, int a1))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x26b2e0);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        copyBytes(vector, 0x26b2e0, 16);
         int n = a0 + 8;
         Pointer<BtObjHandle> objHDL(GetObjHDL(GetStackInt2(a0)));
         if (!objHDL->kind)
         {
             int frame2 = objHDL->frame.address;
             if (frame2)
-                CFrame_GetWorldPosition(frame2, vector, frame + 0x30);
+                CFrame_GetWorldPosition(frame2, vector2, vector);
         }
         if (objHDL->kind == 1)
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(npc->chara.vtable->getPositionPtr, int(npc.address), int(vector.address));
+                callAt<void>(npc->chara.vtable->getPositionPtr, npc, vector2);
         }
         int n2 = n + 8;
-        SetStack4(n, vector->x);
-        SetStack4(n2, vector->y);
-        SetStack4(n2 + 8, vector->z);
+        SetStack4(n, vector2->x);
+        SetStack4(n2, vector2->y);
+        SetStack4(n2 + 8, vector2->z);
         return 1;
     }
 
@@ -80,7 +81,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x30);
         Pointer<FMatrix> matrix(frame + 0x40);
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x26b2f0);
+        copyBytes(vector, 0x26b2f0, 16);
         int n = a0 + 8;
         Pointer<BtObjHandle> objHDL(GetObjHDL(GetStackInt2(a0)));
         if (!objHDL->kind)
@@ -99,7 +100,7 @@ namespace dc::game
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(npc->chara.vtable->getRotationPtr, int(npc.address), int(vector.address));
+                callAt<void>(npc->chara.vtable->getRotationPtr, npc, vector);
         }
         int n2 = n + 8;
         SetStack4(n, vector->x);

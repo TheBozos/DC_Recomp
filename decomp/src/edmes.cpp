@@ -177,6 +177,7 @@ namespace dc::game
     DC_FUNCTION(0x173880, "EdEditBuildHelpMes__Fi", void, EdEditBuildHelpMes, (int show))
     {
         Frame<0x20> frame;
+        Pointer<uint32_t> values(frame + 0x10);
         World &w = world();
         if (show < 0)
             return;
@@ -187,15 +188,15 @@ namespace dc::game
         }
         w.edBuildHelpLeft = 0;
         w.edMoveHelpLeft = 1;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266f90);
-        *Pointer<uint32_t>(frame + 0x10) = GetAtraMsgNo(w.mapNo, show);
+        copyBytes(values, 0x266f90, 16);
+        values[0] = GetAtraMsgNo(w.mapNo, show);
         w.edHelpIconX = 560;
         w.edHelpIconY = 50;
         w.edHelpX = 40;
         w.edHelpY = 380;
         int n;
-        if (frame + 0x10)
-            n = frame + 0x10;
+        if (values.address)
+            n = values.address;
         else
             n = 0;
         EdSetHelpMes(120, 2, -1, n, -1);
@@ -224,15 +225,16 @@ namespace dc::game
     DC_FUNCTION(0x1739b0, "EdFishingWalkHelpMes__Fi", void, EdFishingWalkHelpMes, (int bait))
     {
         Frame<0x20> frame;
+        Pointer<int> values(frame + 0x10);
         World &w = world();
         w.edHelpIconX = 0;
         w.edHelpIconY = 0;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266fa0);
-        *Pointer<uint32_t>(frame + 0x10) = bait + 100;
+        copyBytes(values, 0x266fa0, 16);
+        values[0] = bait + 100;
         int n = 200;
         if (bait >= 0)
             n = 201;
-        EdSetHelpMes(n, 2, 9, frame + 0x10, -1);
+        EdSetHelpMes(n, 2, 9, values, -1);
     }
 
     // void EdFishingLostEsaMes(): the "bait lost" line (0xD2, 0xB4 frames, 8).

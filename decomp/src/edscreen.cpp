@@ -20,8 +20,7 @@ namespace dc::game
 
     namespace
     {
-        constexpr uint32_t kFadeColour = 0x1d3d1c0;               // 128.0f
-        constexpr uint32_t kBoxPos = 0x1d19a80, kBoxRot = 0x1d19a90;
+        constexpr uint32_t kFadeColour = 0x1d3d1c0;
 
     }
 
@@ -151,8 +150,8 @@ namespace dc::game
         w.itemBoxOpening = 1;
         w.itemBoxShut = 0;
         w.itemBoxFrames = 40;
-        sceVu0CopyVector(kBoxPos, pos3);
-        sceVu0CopyVector(kBoxRot, rot4);
+        sceVu0CopyVector(ibox_pos, pos3);
+        sceVu0CopyVector(ibox_rot, rot4);
     }
 
     // void EdStepOpenItemBox(): a frame of the box: the count down (below 0: over); the box posed, its lid (SearchFrame
@@ -189,7 +188,7 @@ namespace dc::game
         {
             int itemBoxFrames = w.itemBoxFrames;
             Float f3;
-            if ((itemBoxFrames < 6 ^ 1) & 255)
+            if (itemBoxFrames >= 6)
                 f3 = 1.5707964f - 1.5707964f * Float(itemBoxFrames - 5) / 5.0f;
             else
                 f3 = 1.5707964f * Float(itemBoxFrames) / 5.0f;
@@ -205,6 +204,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<FVector> vector(frame + 0x10);
+        Pointer<FVector> vector2(frame + 0x20);
         World &w = world();
         if (!w.itemBoxOpening && !w.itemBoxShut)
             return;
@@ -215,14 +215,14 @@ namespace dc::game
             CFrame_SetRotation(w.itemBoxFrame, itemBoxRot().x, itemBoxRot().y, itemBoxRot().z);
         }
         MGGetAmbient(vector);
-        sceVu0CopyVector(frame + 0x20, vector.address);
+        sceVu0CopyVector(vector2, vector);
         int itemBoxFrames = w.itemBoxFrames;
         if (itemBoxFrames < 20)
             vector->w = 128.0f * Float(itemBoxFrames) / 20.0f;
         if (w.itemBoxOpening)
             MGSetAmbient(vector);
         MGDraw(w.itemBoxItem);
-        MGSetAmbient(frame + 0x20);
+        MGSetAmbient(vector2);
     }
 
     // EdSetLightParam(float, int, EDIT_MAP_INFO *, CFrameVu1 *): it calls fptosi, MGSetBGColor, sceVu0CopyVector,
@@ -231,9 +231,26 @@ namespace dc::game
     {
         Frame<0x2f0> frame;
         Pointer<EdSetLightParamFrame> edSetLightParamFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FVector> vector(frame + 0xd0);
-        Pointer<FVector> vector2(frame + 0x2b0);
-        Pointer<FVector> vector3(frame + 0x2c0);
+        Pointer<FVector> vector2(frame + 0xe0);
+        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> vector4(frame + 0x100);
+        Pointer<FVector> vector5(frame + 0x110);
+        Pointer<FVector> vector6(frame + 0x120);
+        Pointer<FMatrix> matrix(frame + 0x130);
+        Pointer<FVector> vector7(frame + 0x140);
+        Pointer<FVector> vector8(frame + 0x150);
+        Pointer<FVector> vector9(frame + 0x160);
+        Pointer<FMatrix> matrix2(frame + 0x170);
+        Pointer<FMatrix> matrix3(frame + 0x1b0);
+        Pointer<FMatrix> matrix4(frame + 0x1f0);
+        Pointer<FMatrix> matrix5(frame + 0x230);
+        Pointer<FMatrix> matrix6(frame + 0x270);
+        Pointer<FVector> vector10(frame + 0x2b0);
+        Pointer<FVector> vector11(frame + 0x2c0);
+        Pointer<FVector> vector12(frame + 0x2d0);
+        Pointer<FVector> vector13(frame + 0x2e0);
         int fptosi2 = fptosi(a0);
         int n = fptosi(a0) + 1;
         if (a2->timeStop)
@@ -247,31 +264,21 @@ namespace dc::game
         if (a1)
         {
             MGSetBGColor2(0.0f, 0.0f, 0.0f, 0.0f);
-            int i = int(AddressOf(a2, fogs[fptosi2]).address);
-            int i2 = frame + 0xb0;
-            int i3 = 5;
-            do
-            {
-                int n2 = *Pointer<uint32_t>(i);
-                i += 4;
-                i3--;
-                *Pointer<uint32_t>(i2) = n2;
-                i2 += 4;
-            } while (turn(i3 > 0));
+            copyBlock(AddressOf(edSetLightParamFrame, fog), AddressOf(a2, fogs[fptosi2]), 20, 4);
             edSetLightParamFrame->fog.farZ *= 10.0f;
             edSetLightParamFrame->fog.nearZ *= 10.0f;
-            editFog = Pointer<EditFog>(frame + 0xb0);
+            editFog = AddressOf(edSetLightParamFrame, fog);
             editFog2 = editFog;
         }
         else
         {
             editFog = AddressOf(a2, fogs[fptosi2]);
             editFog2 = AddressOf(a2, fogs[n]);
-            sceVu0CopyVector(frame + 0xe0, int(AddressOf(a2, bgColors[fptosi2]).address));
-            sceVu0CopyVector(frame + 0xf0, int(AddressOf(a2, bgColors[n]).address));
-            sceVu0ScaleVector(frame + 0xe0, frame + 0xe0, f2);
-            sceVu0ScaleVector(frame + 0xf0, frame + 0xf0, f3);
-            sceVu0AddVector(vector.address, frame + 0xe0, frame + 0xf0);
+            sceVu0CopyVector(vector2, AddressOf(a2, bgColors[fptosi2]));
+            sceVu0CopyVector(vector3, AddressOf(a2, bgColors[n]));
+            sceVu0ScaleVector(vector2, vector2, f2);
+            sceVu0ScaleVector(vector3, vector3, f3);
+            sceVu0AddVector(vector, vector2, vector3);
             MGSetBGColor2(vector->x, vector->y, vector->z, vector->w);
         }
         Float f4 = editFog->nearZ * f2 + editFog2->nearZ * f3;
@@ -345,62 +352,62 @@ namespace dc::game
         int fptoui3 = fptoui(f13);
         MGSetFogParm(f4, f5, fptoui2, fptoui3, fptoui(f17), f18, f19);
         int n2 = a2.address + (fptosi2 << 4);
-        sceVu0CopyVector(frame + 0x110, n2 + 112);
+        sceVu0CopyVector(vector5, n2 + 112);
         int n3 = a2.address + (n << 4);
-        sceVu0CopyVector(frame + 0x120, n3 + 112);
-        sceVu0ScaleVector(frame + 0x110, frame + 0x110, f2);
+        sceVu0CopyVector(vector6, n3 + 112);
+        sceVu0ScaleVector(vector5, vector5, f2);
         Float f20 = f3;
-        sceVu0ScaleVector(frame + 0x120, frame + 0x120, f20);
-        sceVu0AddVector(frame + 0x100, frame + 0x110, frame + 0x120);
-        MGSetAmbient(frame + 0x100);
+        sceVu0ScaleVector(vector6, vector6, f20);
+        sceVu0AddVector(vector4, vector5, vector6);
+        MGSetAmbient(vector4);
         int n4 = a2.address + (fptosi2 << 6);
-        sceVu0CopyMatrix(frame + 0x230, n4 + 1072);
+        sceVu0CopyMatrix(matrix5, n4 + 1072);
         int n5 = a2.address + (n << 6);
-        sceVu0CopyMatrix(frame + 0x270, n5 + 1072);
-        sceVu0TransposeMatrix(frame + 0x170, n4 + 304);
-        sceVu0TransposeMatrix(frame + 0x1b0, n5 + 304);
+        sceVu0CopyMatrix(matrix6, n5 + 1072);
+        sceVu0TransposeMatrix(matrix2, n4 + 304);
+        sceVu0TransposeMatrix(matrix3, n5 + 304);
         for (int i = 0; turn(i < 4); i++)
         {
             int n6 = i << 4;
-            int n7 = n6 + edSetLightParamFrame.address + 560;
+            int n7 = n6 + bytes.address + 560;
             sceVu0ScaleVector(n7, n7, f2);
-            int n8 = n6 + edSetLightParamFrame.address + 624;
+            int n8 = n6 + bytes.address + 624;
             sceVu0ScaleVector(n8, n8, f3);
-            sceVu0AddVector(n6 + edSetLightParamFrame.address + 496, n7, n8);
-            int n9 = n6 + edSetLightParamFrame.address + 368;
+            sceVu0AddVector(n6 + bytes.address + 496, n7, n8);
+            int n9 = n6 + bytes.address + 368;
             sceVu0ScaleVector(n9, n9, f2);
-            int n10 = n6 + edSetLightParamFrame.address + 432;
+            int n10 = n6 + bytes.address + 432;
             f20 = f3;
             sceVu0ScaleVector(n10, n10, f20);
-            sceVu0AddVector(n6 + edSetLightParamFrame.address + 304, n9, n10);
+            sceVu0AddVector(n6 + bytes.address + 304, n9, n10);
         }
-        sceVu0Normalize(frame + 0x130, frame + 0x130);
-        sceVu0Normalize(frame + 0x140, frame + 0x140);
-        sceVu0Normalize(frame + 0x150, frame + 0x150);
-        sceVu0Normalize(frame + 0x160, frame + 0x160);
-        sceVu0TransposeMatrix(frame + 0x130, frame + 0x130);
-        MGSetPLight(frame + 0x130, frame + 0x1f0);
+        sceVu0Normalize(matrix, matrix);
+        sceVu0Normalize(vector7, vector7);
+        sceVu0Normalize(vector8, vector8);
+        sceVu0Normalize(vector9, vector9);
+        sceVu0TransposeMatrix(matrix, matrix);
+        MGSetPLight(matrix, matrix4);
         if (a3)
         {
             Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a3));
             if (visual)
             {
-                Pointer<MdtHeader> mdtHeader(callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), Float(f20), Float(f5), Float(f18), Float(f19)));
+                Pointer<MdtHeader> mdtHeader(callAt<int>(visual->vtable->getMDTDataAddress, visual, Float(f20), Float(f5), Float(f18), Float(f19)));
                 if (mdtHeader && mdtHeader->colourCount)
                 {
                     Pointer<FVector> fVector(mdtHeader.address + mdtHeader->colourOffset);
-                    MGGetBGColor(vector2);
-                    sceVu0CopyVector(frame + 0x2d0, n2 + 2032);
-                    sceVu0CopyVector(frame + 0x2e0, n3 + 2032);
-                    sceVu0ScaleVector(frame + 0x2d0, frame + 0x2d0, f2);
-                    sceVu0ScaleVector(frame + 0x2e0, frame + 0x2e0, f3);
-                    sceVu0AddVector(vector3.address, frame + 0x2d0, frame + 0x2e0);
-                    vector2->x /= 128.0f;
-                    vector2->y /= 128.0f;
-                    vector2->z /= 128.0f;
-                    vector3->x /= 128.0f;
-                    vector3->y /= 128.0f;
-                    vector3->z /= 128.0f;
+                    MGGetBGColor(vector10);
+                    sceVu0CopyVector(vector12, n2 + 2032);
+                    sceVu0CopyVector(vector13, n3 + 2032);
+                    sceVu0ScaleVector(vector12, vector12, f2);
+                    sceVu0ScaleVector(vector13, vector13, f3);
+                    sceVu0AddVector(vector11, vector12, vector13);
+                    vector10->x /= 128.0f;
+                    vector10->y /= 128.0f;
+                    vector10->z /= 128.0f;
+                    vector11->x /= 128.0f;
+                    vector11->y /= 128.0f;
+                    vector11->z /= 128.0f;
                     for (int i = 0; turn(i < 32); i++)
                     {
                         int i2 = i & 3;
@@ -408,16 +415,16 @@ namespace dc::game
                             i2 -= 4;
                         if (i2 < 2)
                         {
-                            fVector[i].x = vector2->x;
-                            fVector[i].y = vector2->y;
-                            fVector[i].z = vector2->z;
+                            fVector[i].x = vector10->x;
+                            fVector[i].y = vector10->y;
+                            fVector[i].z = vector10->z;
                             fVector[i].w = 1.0f;
                         }
                         else
                         {
-                            fVector[i].x = vector3->x;
-                            fVector[i].y = vector3->y;
-                            fVector[i].z = vector3->z;
+                            fVector[i].x = vector11->x;
+                            fVector[i].y = vector11->y;
+                            fVector[i].z = vector11->z;
                             fVector[i].w = 1.0f;
                         }
                     }
@@ -515,10 +522,11 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> vector3(frame + 0x90);
         World &w = world();
-        sceVu0CopyVector(vector.address, a0.address);
-        sceVu0AddVector(a0.address, a0.address, a1);
+        sceVu0CopyVector(vector, a0);
+        sceVu0AddVector(a0, a0, a1);
         int i;
         for (i = 0; turn(i < 8); i++)
         {
@@ -557,11 +565,11 @@ namespace dc::game
                 Float z = vector->z;
                 if (z <= editAreaRect->max.z && x4 >= editAreaRect->min.x && z >= editAreaRect->min.z)
                 {
-                    VectorMin(frame + 0x80, a0, editAreaRect);
-                    VectorMax(frame + 0x80, frame + 0x80, AddressOf(editAreaRect, min));
-                    sceVu0SubVector(vector2.address, frame + 0x80, a0.address);
-                    vector2->y = 0.0f;
-                    Float distVector = DistVector(vector2);
+                    VectorMin(vector2, a0, editAreaRect);
+                    VectorMax(vector2, vector2, AddressOf(editAreaRect, min));
+                    sceVu0SubVector(vector3, vector2, a0);
+                    vector3->y = 0.0f;
+                    Float distVector = DistVector(vector3);
                     if (n < 0)
                     {
                         n = i2;

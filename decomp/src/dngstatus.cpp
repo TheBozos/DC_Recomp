@@ -203,7 +203,7 @@ namespace dc::game
     {
         if (a1 >= 0 || a1 < 51)
             return Pointer<CDngStatusData>(a1 + self)->eventFlags[0];
-        printf(int(0x29bd90 /* "err flag\n" */), a1);
+        printf(0x29bd90 /* "err flag\n" */, a1);
         return 0;
     }
 
@@ -226,14 +226,14 @@ namespace dc::game
         self->chara = 0;
         self->partySize = 1;
         uint64_t chara45 = charaFirstWeapon().chara45;
-        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x26b550);
-        *Pointer<uint64_t>(frame + 0x20 + 16) = chara45;
+        copyBytes(AddressOf(dngStatusInitFrame, firstWeapons[0]), 0x26b550, 16);
+        *Pointer<uint64_t>(int(AddressOf(dngStatusInitFrame, firstWeapons[4]).address)) = chara45;
         uint64_t chara452 = charaStatusInit6().chara45;
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x26b570 /* "F" */);
-        *Pointer<uint64_t>(frame + 0x40 + 16) = chara452;
+        copyBytes(AddressOf(dngStatusInitFrame, startHp[0]), 0x26b570 /* "F" */, 16);
+        *Pointer<uint64_t>(int(AddressOf(dngStatusInitFrame, startHp[4]).address)) = chara452;
         uint64_t chara453 = charaStatusInit4348().chara45;
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x26b590);
-        *Pointer<uint64_t>(frame + 0x60 + 16) = chara453;
+        copyBytes(AddressOf(dngStatusInitFrame, startDefense[0]), 0x26b590, 16);
+        *Pointer<uint64_t>(int(AddressOf(dngStatusInitFrame, startDefense[4]).address)) = chara453;
         for (int i = 0; turn(i < 6); i++)
         {
             int startHp = int16_t(dngStatusInitFrame->startHp[i]);
@@ -432,7 +432,7 @@ namespace dc::game
     // fits).
     DC_FUNCTION(0x1be060, "GetItem__14CDngStatusDataFii", int, CDngStatusData_GetItem, (Pointer<CDngStatusData> self, int a1, int a2))
     {
-        printf(int(0x29bda0 /* "GetITEM No === %d\n" */), a1, a2);
+        printf(0x29bda0 /* "GetITEM No === %d\n" */, a1, a2);
         if (a1 >= 132 && a1 < 257)
         {
             int i = 0;
@@ -508,7 +508,7 @@ namespace dc::game
         }
         if (a1 >= 257)
         {
-            printf(int(0x29bdc0 /* "get weapon!! %d\n" */), a1);
+            printf(0x29bdc0 /* "get weapon!! %d\n" */, a1);
             int n = int8_t(ItemPutListTbl12[a1 * 76 + 750]);
             int i = 0;
             for (;;)
@@ -564,7 +564,7 @@ namespace dc::game
     }
 
     // void CDngStatusData::GetAtraData(int, int, int): a floor's Atla data.
-    DC_FUNCTION(0x1bf950, "GetAtraData__14CDngStatusDataFiii", void, CDngStatusData_GetAtraData, (Pointer<CDngStatusData> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1bf950, "GetAtraData__14CDngStatusDataFiii", void, CDngStatusData_GetAtraData, (Pointer<AtlaKind> self, int a1, int a2, int a3))
     {
         if (a1 >= 6)
             return;
@@ -579,27 +579,27 @@ namespace dc::game
                     if (i2 >= 8)
                         return;
                     loopTurned();
-                    if (self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] == -2)
+                    if (Pointer<CDngStatusData>(self.address)->atlaSlots[a1 * 320 + (a2 * 8 + i2)] == -2)
                         break;
                     i2++;
                 }
-                self->atlaSlots[a1 * 320 + (a2 * 8 + i2)] = -3;
-                self->atlaKinds[a3 + a1 * 100].left--;
-                if (self->atlaKinds[a3 + a1 * 100].left)
+                Pointer<CDngStatusData>(self.address)->atlaSlots[a1 * 320 + (a2 * 8 + i2)] = -3;
+                Member(AtlaKind, left, a3 * 12 + (a1 * 1200 + self.address) + 8320)--;
+                if (Member(AtlaKind, left, a3 * 12 + (a1 * 1200 + self.address) + 8320))
                     return;
-                self->atlaKinds[a3 + a1 * 100].id = -1;
+                Pointer<AtlaKind>(a3 * 12 + (a1 * 1200 + self.address) + 8312)->id = -1;
                 return;
             }
             loopTurned();
-            if (self->atlaSlots[a1 * 320 + (a2 * 8 + i)] == a3)
+            if (Pointer<CDngStatusData>(self.address)->atlaSlots[a1 * 320 + (a2 * 8 + i)] == a3)
                 break;
             i++;
         }
-        self->atlaSlots[a1 * 320 + (a2 * 8 + i)] = -3;
-        self->atlaKinds[a3 + a1 * 100].left--;
-        if (self->atlaKinds[a3 + a1 * 100].left)
+        Pointer<CDngStatusData>(self.address)->atlaSlots[a1 * 320 + (a2 * 8 + i)] = -3;
+        Member(AtlaKind, left, a3 * 12 + (a1 * 1200 + self.address) + 8320)--;
+        if (Member(AtlaKind, left, a3 * 12 + (a1 * 1200 + self.address) + 8320))
             return;
-        self->atlaKinds[a3 + a1 * 100].id = -1;
+        Pointer<AtlaKind>(a3 * 12 + (a1 * 1200 + self.address) + 8312)->id = -1;
     }
 
     // void CUserStatus::Init(): a character's status set up, its event flags cleared.
@@ -834,7 +834,7 @@ namespace dc::game
     // AtraChipGet).
     DC_FUNCTION(0x1b7470, "getAtraToSaveData__FiiP9CSaveDataii", void, getAtraToSaveData, (int a0, int a1, int a2, int a3, int a4))
     {
-        printf(int(0x29bc70 /* "GET ATRA [%d] !!\n" */), a0, a2, a3, a4);
+        printf(0x29bc70 /* "GET ATRA [%d] !!\n" */, a0, a2, a3, a4);
         if (a0 < 40)
             CSaveData_AtraPartsGet(a2, a3, a0);
         else
@@ -951,7 +951,7 @@ namespace dc::game
         {
             if (i3 >= 8)
             {
-                memcpy(a2, frame + 0x670, 32);
+                memcpy(a2, AddressOf(btAtraFloorCyoiceFrame, picks[0]), 32);
                 return i;
             }
             loopTurned();
@@ -987,11 +987,12 @@ namespace dc::game
     // setCollisionData(CDungeonMap *, CCPoly *, float *, float, float): it calls sceVu0CopyVector, fptosi,
     // CFrame::SetRotation, CFrame::SetPosition, CFrame::PickUpNearPoly, CDungeonMap::CreateCollision,
     // CDranMapField::AddCollision.
-    DC_FUNCTION(0x1c0fc0, "setCollisionData__FP11CDungeonMapP6CCPolyPfff", int, setCollisionData, (Pointer<DngMap> a0, int a1, Pointer<FVector> a2, Float a3, Float a4))
+    DC_FUNCTION(0x1c0fc0, "setCollisionData__FP11CDungeonMapP6CCPolyPfff", int, setCollisionData, (Pointer<CDungeonParts> a0, int a1, Pointer<FVector> a2, Float a3, Float a4))
     {
         Frame<0x110> frame;
         Pointer<SetCollisionDataFrame> setCollisionDataFrame(frame + 0x0);
         Pointer<BoxCorners> boxCorners(frame + 0x90);
+        Pointer<FVector> vector(frame + 0x100);
         int i = 0;
         boxCorners->maxX = a2->x + a3;
         Float f2 = a3 * a4;
@@ -1000,86 +1001,75 @@ namespace dc::game
         boxCorners->minX = a2->x - a3;
         boxCorners->minY = a2->y - f2;
         boxCorners->minZ = a2->z - a3;
-        int i2 = 0x279e60;
-        int i3 = frame + 0xb0;
-        int i4 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i2);
-            i2 += 16;
-            i4--;
-            *Pointer<Quad>(i3) = quad;
-            i3 += 16;
-        } while (turn(i4 > 0));
-        *Pointer<uint64_t>(i3) = *Pointer<uint64_t>(i2);
-        if (a0->mapNumber != 1)
+        copyBlock(AddressOf(setCollisionDataFrame, steps[0]), 0x279e60, 72, 16);
+        if (Pointer<DngMap>(a0.address)->mapNumber != 1)
         {
             int mainFrame;
             int mainTurns;
-            for (int i5 = 0; turn(a0->parts[i5].subFrames[0]); i5++)
+            for (int i2 = 0; turn(a0->subFrames[i2 * 116 + 292]); i2++)
             {
-                if (i5 == -1)
+                if (i2 == -1)
                     mainFrame = 0;
                 else
-                    mainFrame = a0->parts[i5].mainFrame.address;
+                    mainFrame = Member(CDungeonParts, mainFrame, i2 * 464 + a0.address + 1180).address;
                 if (mainFrame)
                 {
-                    sceVu0CopyVector(frame + 0x100, int(AddressOf(a0, parts[i5].subOffsets[0]).address));
-                    int fptosi2 = fptosi(a0->parts[i5].subTurns[0]);
-                    if (i5 == -1)
+                    sceVu0CopyVector(vector, a0.address + i2 * 464 + 1440);
+                    int fptosi2 = fptosi(a0->subTurns[i2 * 116 + 292]);
+                    if (i2 == -1)
                         mainTurns = 0;
                     else
-                        mainTurns = a0->parts[i5].mainTurns;
-                    int i6 = fptosi2 + mainTurns;
-                    if (i6 >= 4)
-                        i6 -= 3;
-                    if (i6 == 3)
-                        i6 = -1;
-                    CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(i6)) / 180.0f, 0.0f);
-                    CFrame_SetPosition(mainFrame, frame + 0x100);
+                        mainTurns = Member(CDungeonParts, mainTurns, i2 * 464 + a0.address + 1184);
+                    int i3 = fptosi2 + mainTurns;
+                    if (i3 >= 4)
+                        i3 -= 3;
+                    if (i3 == 3)
+                        i3 = -1;
+                    CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(i3)) / 180.0f, 0.0f);
+                    CFrame_SetPosition(mainFrame, vector);
                     i += CFrame_PickUpNearPoly(mainFrame, a1 + i * 80, boxCorners);
                 }
             }
-            int i5 = 0;
+            int i2 = 0;
             for (;;)
             {
-                if (i5 >= 24)
+                if (i2 >= 24)
                 {
                     int createCollision = CDungeonMap_CreateCollision(a0, a1, boxCorners, i);
                     return CDranMapField_AddCollision(world().nowDranMapField, a1, createCollision, boxCorners);
                 }
                 loopTurned();
-                if (a0->treasureBoxes[i5].used)
+                if (Pointer<DngTreasureBox>(i2 * 64 + a0.address + 46688)->used)
                 {
-                    int treasureBoxCollision = a0->treasureBoxCollision;
-                    CFrame_SetPosition(treasureBoxCollision, AddressOf(a0, treasureBoxes[i5].posX));
+                    int treasureBoxCollision = Pointer<DngMap>(a0.address)->treasureBoxCollision;
+                    CFrame_SetPosition(treasureBoxCollision, i2 * 64 + a0.address + 46704);
                     i += CFrame_PickUpNearPoly(treasureBoxCollision, a1 + i * 80, boxCorners);
                 }
-                i5++;
+                i2++;
             }
         }
         int mainFrame;
         int mainTurns;
-        for (int i5 = 0; turn(i5 < 9); i5++)
+        for (int i2 = 0; turn(i2 < 9); i2++)
         {
             int fptosi2 = fptosi(a2->x / 160.0f);
             int fptosi3 = fptosi(a2->z / 160.0f);
-            int n = fptosi2 + setCollisionDataFrame->steps[i5].dx;
-            int n2 = fptosi3 + setCollisionDataFrame->steps[i5].dz;
+            int n = fptosi2 + setCollisionDataFrame->steps[i2].dx;
+            int n2 = fptosi3 + setCollisionDataFrame->steps[i2].dz;
             if (n >= 0 && n < 20 && n2 >= 0 && n2 < 20)
             {
-                int part = a0->cells[n + n2 * 20].part;
+                int part = Pointer<DngCell>(((n + n2 * 20) << 4) + a0.address + 40016)->part;
                 if (part == -1)
                     mainFrame = 0;
                 else
-                    mainFrame = a0->parts[part].mainFrame.address;
+                    mainFrame = Member(CDungeonParts, mainFrame, part * 464 + a0.address + 1180).address;
                 if (mainFrame)
                 {
-                    Float f3 = Float(a0->cells[n + n2 * 20].word04);
+                    Float f3 = Float(Member(DngCell, word04, ((n + n2 * 20) << 4) + a0.address + 40020));
                     if (part == -1)
                         mainTurns = 0;
                     else
-                        mainTurns = a0->parts[part].mainTurns;
+                        mainTurns = Member(CDungeonParts, mainTurns, part * 464 + a0.address + 1184);
                     Float f4 = f3 + Float(mainTurns);
                     if (f4 > 3.0f)
                         f4 -= 3.0f;
@@ -1091,12 +1081,12 @@ namespace dc::game
                 }
             }
         }
-        for (int i5 = 0; turn(i5 < 24); i5++)
+        for (int i2 = 0; turn(i2 < 24); i2++)
         {
-            if (a0->treasureBoxes[i5].used)
+            if (Pointer<DngTreasureBox>(i2 * 64 + a0.address + 46688)->used)
             {
-                int treasureBoxCollision = a0->treasureBoxCollision;
-                CFrame_SetPosition(treasureBoxCollision, AddressOf(a0, treasureBoxes[i5].posX));
+                int treasureBoxCollision = Pointer<DngMap>(a0.address)->treasureBoxCollision;
+                CFrame_SetPosition(treasureBoxCollision, i2 * 64 + a0.address + 46704);
                 i += CFrame_PickUpNearPoly(treasureBoxCollision, a1 + i * 80, boxCorners);
             }
         }
@@ -1134,8 +1124,8 @@ namespace dc::game
     // NameExchg(char *, int): it calls strcpy, strcat.
     DC_FUNCTION(0x1b5740, "NameExchg__FPci", int, NameExchg, (int a0, int a1))
     {
-        strcpy(nameblock.address, *Pointer<uint32_t>(a1 * 8 + 0x2a1fbc));
-        strcat(nameblock.address, a0);
+        strcpy(nameblock, *Pointer<uint32_t>(a1 * 8 + 0x2a1fbc));
+        strcat(nameblock, a0);
         return nameblock.address;
     }
 
@@ -1229,10 +1219,12 @@ namespace dc::game
     DC_FUNCTION(0x1b6e80, "setCameraPassData__FP9CFrameVu1P7CCameraPcPc", void, setCameraPassData, (int a0, int a1, int a2, int a3))
     {
         Frame<0x90> frame;
-        CFrame_GetLWMatrix(CFrame_SearchFrame(a0, a3), frame + 0x50);
-        CCamera_SetRef(a1, frame + 0x80);
-        CFrame_GetLWMatrix(CFrame_SearchFrame(a0, a2), frame + 0x50);
-        CCamera_SetPos(a1, frame + 0x80);
+        Pointer<FMatrix> matrix(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x80);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(a0, a3), matrix);
+        CCamera_SetRef(a1, vector);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(a0, a2), matrix);
+        CCamera_SetPos(a1, vector);
     }
 
     // getFramePos(CFrameVu1 *, char *, float *): it calls CFrame::SearchFrame, CFrame::GetWorldPosition.
@@ -1253,12 +1245,13 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<MakeWeaponNameFrame> makeWeaponNameFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x80);
         uint64_t chara45 = weaponNamePrefix().chara45;
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x26b1f0);
-        *Pointer<uint64_t>(frame + 0x40 + 16) = chara45;
+        copyBytes(AddressOf(makeWeaponNameFrame, namePrefixes[0]), 0x26b1f0, 16);
+        *Pointer<uint64_t>(int(AddressOf(makeWeaponNameFrame, namePrefixes[4]).address)) = chara45;
         uint64_t chara452 = weaponNameFirst().chara45;
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x26b210);
-        *Pointer<uint64_t>(frame + 0x60 + 16) = chara452;
+        copyBytes(AddressOf(makeWeaponNameFrame, firstWeapons[0]), 0x26b210, 16);
+        *Pointer<uint64_t>(int(AddressOf(makeWeaponNameFrame, firstWeapons[4]).address)) = chara452;
         int n = 0;
         if (a1 >= 257)
         {
@@ -1277,10 +1270,10 @@ namespace dc::game
         strcat(a0, makeWeaponNameFrame->namePrefixes[n]);
         int n2 = a1 - makeWeaponNameFrame->firstWeapons[n];
         if (n2 < 10)
-            sprintf(int(frame + 0x80), int(0x29bbf8 /* "0%d" */), n2);
+            sprintf(bytes, 0x29bbf8 /* "0%d" */, n2);
         else
-            sprintf(int(frame + 0x80), int(0x29bc00 /* "%2d" */), n2);
-        strcat(a0, frame + 0x80);
+            sprintf(bytes, 0x29bc00 /* "%2d" */, n2);
+        strcat(a0, bytes);
     }
 
     // BtGetItemNamePath(char *, char *, int): it calls TransWepNo, makeWeaponName, strcpy, strcat, printf.
@@ -1299,8 +1292,8 @@ namespace dc::game
         strcpy(a1, a0);
         strcat(a0, 0x29bb38 /* ".mds" */);
         strcat(a1, 0x29bc28 /* ".img" */);
-        printf(int(0x29bc30 /* "mds = %s\n" */), a0);
-        printf(int(0x29bc40 /* "img = %s\n" */), a1);
+        printf(0x29bc30 /* "mds = %s\n" */, a0);
+        printf(0x29bc40 /* "img = %s\n" */, a1);
     }
 
     // BtGetWeaponNamePath2(char *, char *, int, int): it calls strcpy, sprintf, strcat.
@@ -1308,22 +1301,23 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<BtGetWeaponNamePath2Frame> btGetWeaponNamePath2Frame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x70);
         uint64_t chara45 = weaponPathPrefix().chara45;
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x26b230);
-        *Pointer<uint64_t>(frame + 0x50 + 16) = chara45;
+        copyBytes(AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[0]), 0x26b230, 16);
+        *Pointer<uint64_t>(int(AddressOf(btGetWeaponNamePath2Frame, pathPrefixes[4]).address)) = chara45;
         int pathPrefixes = btGetWeaponNamePath2Frame->pathPrefixes[a2];
-        strcpy(nameWepBuff_mds.address, pathPrefixes);
-        strcpy(nameWepBuff_img.address, pathPrefixes);
+        strcpy(nameWepBuff_mds, pathPrefixes);
+        strcpy(nameWepBuff_img, pathPrefixes);
         if (a3 < 10)
-            sprintf(int(frame + 0x70), int(0x29bbf8 /* "0%d" */), a3);
+            sprintf(bytes, 0x29bbf8 /* "0%d" */, a3);
         else
-            sprintf(int(frame + 0x70), int(0x29bc00 /* "%2d" */), a3);
-        strcat(nameWepBuff_mds.address, frame + 0x70);
-        strcat(nameWepBuff_mds.address, 0x29bc50 /* ".chr" */);
-        strcat(nameWepBuff_img.address, frame + 0x70);
-        strcat(nameWepBuff_img.address, 0x29bc58 /* ".cfg" */);
-        strcpy(a0, nameWepBuff_mds.address);
-        return strcpy(a1, nameWepBuff_img.address);
+            sprintf(bytes, 0x29bc00 /* "%2d" */, a3);
+        strcat(nameWepBuff_mds, bytes);
+        strcat(nameWepBuff_mds, 0x29bc50 /* ".chr" */);
+        strcat(nameWepBuff_img, bytes);
+        strcat(nameWepBuff_img, 0x29bc58 /* ".cfg" */);
+        strcpy(a0, nameWepBuff_mds);
+        return strcpy(a1, nameWepBuff_img);
     }
 
     // BtGetWeaponNamePath3(char *, char *, int): it calls GetWeaponData, printf, BtGetWeaponNamePath2.
@@ -1336,7 +1330,7 @@ namespace dc::game
             return;
         int owner = weaponData->owner;
         int n = a2 - defWeapon_2[owner];
-        printf(int(0x29bc60 /* "offset %d\n" */), n, a2);
+        printf(0x29bc60 /* "offset %d\n" */, n, a2);
         BtGetWeaponNamePath2(a0, a1, owner, n);
     }
 
@@ -1356,27 +1350,27 @@ namespace dc::game
     }
 
     // CCollisionData::CheckHitUser(float *, int, float): it calls sceVu0CopyVector, DistVector.
-    DC_FUNCTION(0x1b5920, "CheckHitUser__14CCollisionDataFPfif", int, CCollisionData_CheckHitUser, (Pointer<CCollisionData> self, int a1, int a2, Float a3))
+    DC_FUNCTION(0x1b5920, "CheckHitUser__14CCollisionDataFPfif", int, CCollisionData_CheckHitUser, (Pointer<CollisionEntry> self, int a1, int a2, Float a3))
     {
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> vector2(frame + 0x70);
-        sceVu0CopyVector(vector.address, a1);
+        sceVu0CopyVector(vector, a1);
         vector->y = 0.0f;
         Float f2 = asFloat(*Pointer<uint32_t>(a1 + 4));
         Float f3 = f2 + a3;
         for (int i = 0; turn(i < 96); i++)
         {
-            if (self->used[i] && a2 & self->entries[i].targetMask && self->entries[i].hitTimer == self->entries[i].hitInterval)
+            if (Pointer<CCollisionData>(self.address)->used[i] && a2 & self[i].targetMask && self[i].hitTimer == self[i].hitInterval)
             {
-                sceVu0CopyVector(vector2.address, int(AddressOf(self, entries[i]).address));
+                sceVu0CopyVector(vector2, i * 160 + self.address);
                 vector2->y = 0.0f;
                 Float distVector2 = DistVector2(vector, vector2);
-                Float radius = self->entries[i].radius;
+                Float radius = self[i].radius;
                 if (distVector2 <= radius)
                 {
                     int n = 1;
-                    Float posY = self->entries[i].posY;
+                    Float posY = self[i].posY;
                     Float f4 = posY + radius;
                     Float f5 = posY - radius;
                     if (f4 >= f3 && f5 < f3)
@@ -1400,10 +1394,11 @@ namespace dc::game
     DC_FUNCTION(0x1b6e00, "LoadCollisionFilePack__FPUiPcP14CDataAlloc2<1>", int, LoadCollisionFilePack, (int a0, int a1, int a2))
     {
         Frame<0x50> frame;
-        int packFile2 = GetPackFile2(a0, a1, frame + 0x4c);
+        Pointer<int> value(frame + 0x4c);
+        int packFile2 = GetPackFile2(a0, a1, value);
         if (!packFile2)
         {
-            printf(int(0x29bb90 /* "Model NotFound!!%s\n" */), a1);
+            printf(0x29bb90 /* "Model NotFound!!%s\n" */, a1);
             game_exit2(-1);
         }
         return LoadCollisionFile2(packFile2, a2);

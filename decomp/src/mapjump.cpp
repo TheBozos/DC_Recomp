@@ -22,11 +22,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kMapName = 0x1d565c0, kMapAlloc = 0x1f06650, kMesAlloc = 0x1f066b0;
-    }
-
     // void BtMapJumpCashClear().
     DC_FUNCTION(0x1b20c0, "BtMapJumpCashClear__Fv", void, BtMapJumpCashClear, ())
     {
@@ -42,6 +37,12 @@ namespace dc::game
     DC_FUNCTION(0x1b20e0, "BtMapJumpLoad__FPc", void, BtMapJumpLoad, (int name2))
     {
         Frame<0x180> frame;
+        Pointer<char> text(frame + 0x50);
+        Pointer<char> text2(frame + 0x90);
+        Pointer<char> text3(frame + 0xd0);
+        Pointer<FrameAttributes> frameAttributes(frame + 0x110);
+        Pointer<int> value(frame + 0x178);
+        Pointer<int> value2(frame + 0x17c);
         World &w = world();
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int dungeon = dunStatus->dungeon;
@@ -62,13 +63,13 @@ namespace dc::game
             btSteebMesBuffer().used = 0;
             int n = btSteebMesBuffer().base + (btSteebMesBuffer().used << 4);
             if (dunStatus->dungeon == 6)
-                sprintf(int(frame + 0xd0), int(0x29b560 /* "dun/message/ww_mes/steve07_%d_%d.mes" */), int(dungeon - 5), int(w.languageCode));
+                sprintf(text3, 0x29b560 /* "dun/message/ww_mes/steve07_%d_%d.mes" */, dungeon - 5, w.languageCode);
             else
-                sprintf(int(frame + 0xd0), int(0x29b590 /* "dun/message/ww_mes/steve0%d_%d.mes" */), int(dungeon + 1), int(w.languageCode));
-            LoadFile(frame + 0xd0, n, frame + 0x178);
+                sprintf(text3, 0x29b590 /* "dun/message/ww_mes/steve0%d_%d.mes" */, dungeon + 1, w.languageCode);
+            LoadFile(text3, n, value);
             wait_now_loading_vsync();
             ClsMes_SetBuff(DngMesStb, n);
-            CDataAlloc2_1_Alloc(BtSteebMesBuffer, (((int(*Pointer<uint32_t>(frame + 0x178)) >> 6) + 1) << 6) >> 4);
+            CDataAlloc2_1_Alloc(BtSteebMesBuffer, (((*value >> 6) + 1) << 6) >> 4);
             CDataAlloc2_1_Align64(BtSteebMesBuffer);
             w.mapJumpMessages = dungeon;
         }
@@ -76,16 +77,16 @@ namespace dc::game
         CMonstorUnit_CleanViewMonstor(MainMonstorUnit, 0);
         w.nowDngMap = MainDungeonMap;
         w.dunEventMan = DngEventMan.address;
-        if (!strcmp(kMapName, name2) && w.mapJumpLoaded)
+        if (!strcmp(BtCfgCash, name2) && w.mapJumpLoaded)
             return;
-        strcpy(kMapName, name2);
+        strcpy(BtCfgCash, name2);
         mapModelBuffer().used = 0;
         int readBuffer = w.readBuffer;
         w.readBuffer = w.dunDataBuffer;
         Pointer<DranMapField> nowDranMapField = w.nowDranMapField;
         for (int i = 0; turn(i < 12); i++)
         {
-            callAt<void>(nowDranMapField->models[i].vtable->initialize, int(AddressOf(nowDranMapField, models[i]).address));
+            callAt<void>(nowDranMapField->models[i].vtable->initialize, AddressOf(nowDranMapField, models[i]));
             nowDranMapField->colFrames[i] = nullptr;
             nowDranMapField->pieceStates[i] = 3;
         }
@@ -94,7 +95,7 @@ namespace dc::game
         CDungeonMap_initSubmap(MainDungeonMap, MapModelBuffer);
         for (int i = 0; turn(i < 64); i++)
         {
-            *Pointer<uint8_t>(AddressOf(DngEventMan, events[i]).address) = 0;
+            DngEventMan->events[i].name[0] = 0;
             DngEventMan->events[i].word20 = -1;
             DngEventMan->events[i].partsId = -1;
             DngEventMan->events[i].active = 0;
@@ -108,45 +109,45 @@ namespace dc::game
             DngEventMan->slots[i].word30 = 0;
             DngEventMan->slots[i].word3C = -1;
         }
-        strcpy(frame + 0x50, 0x29b5b8 /* "dun/mpd_pack/" */);
-        strcat(frame + 0x50, name2);
-        strcat(frame + 0x50, 0x29b5c8 /* ".mpd" */);
-        strcpy(frame + 0x90, 0x29b5d0 /* "dun/" */);
-        strcat(frame + 0x90, name2);
-        strcat(frame + 0x90, 0x29b5d8 /* ".cfg" */);
-        TEIGIAnalyz(frame + 0x90);
-        *Pointer<uint32_t>(frame + 0x17c) = 0;
-        LoadFile(frame + 0x50, w.readBuffer, frame + 0x17c);
+        strcpy(text, 0x29b5b8 /* "dun/mpd_pack/" */);
+        strcat(text, name2);
+        strcat(text, 0x29b5c8 /* ".mpd" */);
+        strcpy(text2, 0x29b5d0 /* "dun/" */);
+        strcat(text2, name2);
+        strcat(text2, 0x29b5d8 /* ".cfg" */);
+        TEIGIAnalyz(text2);
+        *value2 = 0;
+        LoadFile(text, w.readBuffer, value2);
         wait_now_loading_vsync();
-        int n = *Pointer<uint32_t>(frame + 0x17c);
-        if (n >= 6400000)
+        int n = *value2;
+        if (n >= (GlobalDataBuffer + (GlobalDataBuffer + 0xc4700).address).address)
         {
-            printf(int(0x29b5e0 /* "MAPDATA BUFFER OVER!! %d\n" */), n);
+            printf(0x29b5e0 /* "MAPDATA BUFFER OVER!! %d\n" */, n);
             game_exit2(1);
         }
         TEIGIImgLoad(w.readBuffer, MapModelBuffer);
         TEIGIMdsLoad(w.readBuffer, 0);
-        CFrameAttr_construct(frame + 0x110);
-        *Pointer<uint8_t>(frame + 0x11c) = 1;
-        *Pointer<uint32_t>(frame + 0x114) = 0x42c80000;
-        *Pointer<uint8_t>(frame + 0x118) = 0;
-        *Pointer<uint8_t>(frame + 0x11b) = 0;
+        CFrameAttr_construct(frameAttributes);
+        frameAttributes->renderByte = 1;
+        frameAttributes->attrFloat = 100.0f;
+        frameAttributes->scissor = 0;
+        frameAttributes->renderBit = 0;
         int loadMDSFilePack = LoadMDSFilePack(w.readBuffer, 0x29b600 /* "ibox_0.mds" */, MapModelBuffer);
         w.nowDngMap->treasureBoxModel0 = loadMDSFilePack;
         int loadMDSFilePack2 = LoadMDSFilePack(w.readBuffer, 0x29b610 /* "ibox_t.mds" */, MapModelBuffer);
         w.nowDngMap->treasureBoxTop0 = loadMDSFilePack2;
         int loadCollisionFilePack = LoadCollisionFilePack(w.readBuffer, 0x29b620 /* "ibox_a.mds" */, MapModelBuffer);
         w.nowDngMap->treasureBoxCollision = loadCollisionFilePack;
-        CFrame_SetAttr(w.nowDngMap->treasureBoxModel0, frame + 0x110, 1, 0);
-        CFrame_SetAttr(w.nowDngMap->treasureBoxTop0, frame + 0x110, 1, 0);
+        CFrame_SetAttr(w.nowDngMap->treasureBoxModel0, frameAttributes, 1, 0);
+        CFrame_SetAttr(w.nowDngMap->treasureBoxTop0, frameAttributes, 1, 0);
         int loadMDSFilePack3 = LoadMDSFilePack(w.readBuffer, 0x29b630 /* "iboxs_0.mds" */, MapModelBuffer);
         w.nowDngMap->treasureBoxModel1 = loadMDSFilePack3;
         int loadMDSFilePack4 = LoadMDSFilePack(w.readBuffer, 0x29b640 /* "iboxs_t.mds" */, MapModelBuffer);
         w.nowDngMap->treasureBoxTop1 = loadMDSFilePack4;
         int loadCollisionFilePack2 = LoadCollisionFilePack(w.readBuffer, 0x29b650 /* "iboxs_a.mds" */, MapModelBuffer);
         w.nowDngMap->treasureBoxCollision1 = loadCollisionFilePack2;
-        CFrame_SetAttr(w.nowDngMap->treasureBoxModel1, frame + 0x110, 1, 0);
-        CFrame_SetAttr(w.nowDngMap->treasureBoxTop1, frame + 0x110, 1, 0);
+        CFrame_SetAttr(w.nowDngMap->treasureBoxModel1, frameAttributes, 1, 0);
+        CFrame_SetAttr(w.nowDngMap->treasureBoxTop1, frameAttributes, 1, 0);
         CMotionModel_LoadPack(g_itemOpenSmall, w.readBuffer, 0x29b660 /* "dun/etc/itemget_s/d01i02m" */, MapModelBuffer, MapModelBuffer, itemOpenSmall_info, 0);
         CMotionModel_LoadPack(g_itemOpenBig, w.readBuffer, 0x29b680 /* "dun/etc/itemget_b/d01i01m" */, MapModelBuffer, MapModelBuffer, itemOpenBig_info, 0);
         int used = mapModelBuffer().used;
@@ -154,11 +155,11 @@ namespace dc::game
         monstorModelBuffer().size = 688000 - used;
         monstorModelBuffer().used = 0;
         w.readBuffer = readBuffer;
-        printf(int(0x29b6a0 /* "TotalMem = %d\n" */), 688000);
-        int n2 = MapModelBuffer->used;
-        printf(int(0x29b6b0 /* "MapVisualData   [%x]  %d/%d\n" */), int(MapModelBuffer->base + (n2 << 4)), n2, int(MapModelBuffer->size));
-        int n3 = MonstorModelBuffer->used;
-        printf(int(0x29b6d0 /* "MonstorData     [%x]  %d/%d\n" */), int(MonstorModelBuffer->base + (n3 << 4)), n3, int(MonstorModelBuffer->size));
+        printf(0x29b6a0 /* "TotalMem = %d\n" */, 688000);
+        int used2 = MapModelBuffer->used;
+        printf(0x29b6b0 /* "MapVisualData   [%x]  %d/%d\n" */, MapModelBuffer->base + (used2 << 4), used2, MapModelBuffer->size);
+        int used3 = MonstorModelBuffer->used;
+        printf(0x29b6d0 /* "MonstorData     [%x]  %d/%d\n" */, MonstorModelBuffer->base + (used3 << 4), used3, MonstorModelBuffer->size);
         w.mapJumpLoaded = 1;
     }
     DC_WAITS(0x1b20e0);
@@ -167,38 +168,40 @@ namespace dc::game
     DC_FUNCTION(0x184eb0, "EdMapJump__FiPc", void, EdMapJump, (int a0, int a1))
     {
         Frame<0xa0> frame;
+        Pointer<uint32_t> values(frame + 0x30);
+        Pointer<char> text(frame + 0x50);
         Pointer<FileSize> fileSize(frame + 0x9c);
         if (!a1)
             return;
         if (!*Pointer<uint8_t>(a1))
             return;
         Float word10 = asFloat(edMapJumpInit().word10);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x269950);
-        *Pointer<uint32_t>(frame + 0x30 + 16) = word10.bits;
+        copyBytes(values, 0x269950, 16);
+        values[4] = word10.bits;
         StartReadBG();
         int readBuffer = world().readBuffer;
-        sprintf(int(frame + 0x50), int(0x29b070 /* "%s.scn" */), a1);
-        if (!LoadFileBG(frame + 0x50, readBuffer, fileSize))
+        sprintf(text, 0x29b070 /* "%s.scn" */, a1);
+        if (!LoadFileBG(text, readBuffer, fileSize))
         {
             *Pointer<uint8_t>(strlen(a1) + a1 - 1) = 0;
-            sprintf(int(frame + 0x50), int(0x29b070 /* "%s.scn" */), a1);
-            if (!LoadFileBG(frame + 0x50, readBuffer, fileSize))
+            sprintf(text, 0x29b070 /* "%s.scn" */, a1);
+            if (!LoadFileBG(text, readBuffer, fileSize))
                 return;
         }
         int n = readBuffer + (((((fileSize->size >> 6) + 1) << 6) >> 4) << 4);
-        sprintf(int(frame + 0x50), int(0x29b078 /* "%s.cfg" */), a1);
-        LoadFileBG(frame + 0x50, n, fileSize);
+        sprintf(text, 0x29b078 /* "%s.cfg" */, a1);
+        LoadFileBG(text, n, fileSize);
         int n2 = edNPCBuffer().base + (edNPCBuffer().used << 4);
-        sprintf(int(frame + 0x50), int(0x29b080 /* "%s.pak" */), a1);
-        if (!LoadFileBG(frame + 0x50, n2, fileSize))
+        sprintf(text, 0x29b080 /* "%s.pak" */, a1);
+        if (!LoadFileBG(text, n2, fileSize))
         {
-            sprintf(int(frame + 0x50), int(0x29b088 /* "%s.img" */), a1);
-            if (!LoadFileBG(frame + 0x50, n2, fileSize))
+            sprintf(text, 0x29b088 /* "%s.img" */, a1);
+            if (!LoadFileBG(text, n2, fileSize))
                 return;
         }
         if (fileSize->size < 0x200001)
             return;
-        printf(int(0x29b090 /* "img size over!!!\n" */));
+        printf(0x29b090 /* "img size over!!!\n" */);
         do
         {
         } while (turn(true));
@@ -209,6 +212,10 @@ namespace dc::game
     DC_FUNCTION(0x184cb0, "EdSearchEvent__FP14ED_EVENT_PARAMPcif", int, EdSearchEvent, (Pointer<EdEventParam> a0, int a1, int a2, Float a3))
     {
         Frame<0xc0> frame;
+        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0xa0);
+        Pointer<FVector> vector4(frame + 0xb0);
         World &w = world();
         int word0C = w.edExchangeInfo.word0C;
         int i = int(AddressOf(w.editMapList, eventPoints[0]).address);
@@ -223,32 +230,32 @@ namespace dc::game
             i2++;
             i += 144;
         }
-        sceVu0CopyVector(frame + 0x80, i + 80);
-        sceVu0CopyVector(frame + 0xa0, i + 128);
-        sceVu0CopyVector(frame + 0x90, i + 112);
-        sceVu0CopyVector(frame + 0xb0, i + 112);
+        sceVu0CopyVector(vector, i + 80);
+        sceVu0CopyVector(vector3, i + 128);
+        sceVu0CopyVector(vector2, i + 112);
+        sceVu0CopyVector(vector4, i + 112);
         int n = *Pointer<uint32_t>(i + 20);
         int n2 = *Pointer<uint32_t>(i + 12);
         if (n2 >= 0)
         {
             int partsObject = CEditGround_GetPartsObject(word0C, n2);
             if (partsObject)
-                GetPosRot(partsObject, frame + 0x80, frame + 0x90);
+                GetPosRot(partsObject, vector, vector2);
             if (partsObject)
-                GetPosRot(partsObject, frame + 0xa0, frame + 0xb0);
+                GetPosRot(partsObject, vector3, vector4);
         }
         else
         {
             if (n)
-                GetPosRot(n, frame + 0x80, frame + 0x90);
+                GetPosRot(n, vector, vector2);
             if (n)
-                GetPosRot(n, frame + 0xa0, frame + 0xb0);
+                GetPosRot(n, vector3, vector4);
         }
         a0->kind = *Pointer<uint32_t>(i + 16);
         a0->partsObject = *Pointer<uint32_t>(i + 12);
-        sceVu0CopyVector(int(AddressOf(a0, gap008[8]).address), frame + 0x80);
-        sceVu0CopyVector(int(AddressOf(a0, gap008[24]).address), frame + 0xa0);
-        sceVu0CopyVector(int(AddressOf(a0, gap008[40]).address), frame + 0x90);
+        sceVu0CopyVector(AddressOf(a0, gap008[8]), vector);
+        sceVu0CopyVector(AddressOf(a0, gap008[24]), vector3);
+        sceVu0CopyVector(AddressOf(a0, gap008[40]), vector2);
         a0->point = Pointer<EdEventPoint>(i);
         return 1;
     }
@@ -258,8 +265,7 @@ namespace dc::game
     {
         Frame<0x510> frame;
         Pointer<EdPartsObjectOnOffFrame> edPartsObjectOnOffFrame(frame + 0x0);
-        *Pointer<uint64_t>(frame + 0x500) = *Pointer<uint64_t>(0x2a1f80);
-        *Pointer<uint64_t>(frame + 0x508) = *Pointer<uint64_t>(0x2a1f88);
+        copyBytes(AddressOf(edPartsObjectOnOffFrame, onOffValues[0]), 0x2a1f80, 16);
         for (int i = 0; turn(i < 6); i++)
         {
             int tipId = Pointer<EditPartPiece>(i * 32 + a1 + 36)->tipId;
@@ -268,30 +274,30 @@ namespace dc::game
                 int n = Member(EditPartPiece, got, uint32_t(i * 32 + a1 + 44)) != 0;
                 for (int i2 = 0; turn(i2 < 32); i2++)
                 {
-                    *Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152) = (i2 << 5) + edPartsObjectOnOffFrame.address + 128;
-                    *Pointer<uint8_t>(*Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152)) = 0;
+                    edPartsObjectOnOffFrame->names[i2] = int(AddressOf(edPartsObjectOnOffFrame, nameBuffers[i2 * 32]).address);
+                    *Pointer<uint8_t>(edPartsObjectOnOffFrame->names[i2]) = 0;
                 }
-                GetElementObjName(a1, frame + 0x480, i, a2);
+                GetElementObjName(a1, AddressOf(edPartsObjectOnOffFrame, names[0]), i, a2);
                 int i2 = 0;
                 for (;;)
                 {
-                    int n2 = *Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152);
-                    int n3 = int8_t(*Pointer<uint8_t>(n2));
-                    if (!n3)
+                    int names = edPartsObjectOnOffFrame->names[i2];
+                    int n2 = int8_t(*Pointer<uint8_t>(names));
+                    if (!n2)
                         break;
                     loopTurned();
-                    if (int8_t(n3) == 42)
+                    if (int8_t(n2) == 42)
                     {
                         if (n)
-                            callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), int(n2 + 1), int(edPartsObjectOnOffFrame->onOffValues[1]));
+                            callAt<void>(a0->vtable->frameObjectOnOff, a0, names + 1, edPartsObjectOnOffFrame->onOffValues[1]);
                         else
-                            callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), int(n2 + 1), 0);
+                            callAt<void>(a0->vtable->frameObjectOnOff, a0, names + 1, 0);
                     }
-                    int n4 = *Pointer<uint32_t>(i2 * 4 + edPartsObjectOnOffFrame.address + 1152);
-                    if (int8_t(*Pointer<uint8_t>(n4)) == 45)
-                        callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), int(n4 + 1), int(edPartsObjectOnOffFrame->onOffValues[(n != 0 ^ 1) & 255]));
+                    int names2 = edPartsObjectOnOffFrame->names[i2];
+                    if (int8_t(*Pointer<uint8_t>(names2)) == 45)
+                        callAt<void>(a0->vtable->frameObjectOnOff, a0, names2 + 1, edPartsObjectOnOffFrame->onOffValues[!n]);
                     else
-                        callAt<void>(a0->vtable->frameObjectOnOff, int(a0.address), n4, int(edPartsObjectOnOffFrame->onOffValues[n]));
+                        callAt<void>(a0->vtable->frameObjectOnOff, a0, names2, edPartsObjectOnOffFrame->onOffValues[n]);
                     i2++;
                 }
             }
@@ -334,9 +340,9 @@ namespace dc::game
             {
                 int rand2 = rand();
                 int rand3 = rand();
-                int n = ((rand2 % i) << 2) + edCreateVillagerTableFrame.address + 96;
+                int n = int(AddressOf(edCreateVillagerTableFrame, people[rand2 % i]).address);
                 int people = Element(EdCreateVillagerTableFrame, people, uint32_t(n));
-                int n2 = ((rand3 % i) << 2) + edCreateVillagerTableFrame.address + 96;
+                int n2 = int(AddressOf(edCreateVillagerTableFrame, people[rand3 % i]).address);
                 Element(EdCreateVillagerTableFrame, people, uint32_t(n)) = Element(EdCreateVillagerTableFrame, people, uint32_t(n2));
                 Element(EdCreateVillagerTableFrame, people, uint32_t(n2)) = people;
             }
@@ -416,27 +422,18 @@ namespace dc::game
         Pointer<IntVector> intVector2(frame + 0x80);
         Pointer<IntVector> intVector3(frame + 0x90);
         Pointer<IntVector> intVector4(frame + 0xa0);
-        Pointer<IntRect> intRect(frame + 0xb0);
         *Pointer<uint32_t>(a0 + 12) = 0x3f800000;
         if (MGRotTransPers3DSprite(intVector, intVector4, a0, a2, a2 / 2.0f, 0) != 1)
             return;
-        intVector2->x = intVector4->x;
-        intVector2->y = intVector->y;
-        intVector2->z = intVector->z;
-        intVector3->x = intVector->x;
-        intVector3->y = intVector4->y;
-        intVector3->z = intVector4->z;
-        intRect->x = a3;
-        intRect->y = a4;
-        intRect->w = a5;
-        intRect->h = a6;
-        set3DSprite2(0, a1, intRect, intVector, intVector2, intVector3, intVector4, a7 & 255);
+        *intVector2 = {intVector4->x, intVector->y, intVector->z};
+        *intVector3 = {intVector->x, intVector4->y, intVector4->z};
+        set3DSprite2(0, a1, Rect(a3, a4, a5, a6), intVector, intVector2, intVector3, intVector4, a7 & 255);
     }
 
     // CHealEffect::Set(float *): it calls sceVu0CopyVector, rand.
     DC_FUNCTION(0x1b2900, "Set__11CHealEffectFPf", void, CHealEffect_Set, (Pointer<CHealEffect> self, int a1))
     {
-        sceVu0CopyVector(self.address, a1);
+        sceVu0CopyVector(self, a1);
         self->active = 1;
         for (int i = 0; turn(i < 32); i++)
         {

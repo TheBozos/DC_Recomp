@@ -47,23 +47,23 @@ namespace dc::game
     // void MGSetAmbient(float *color): the scene's ambient colour (0x01C756B0), as sceVu0CopyVector.
     DC_FUNCTION(0x12dd00, "MGSetAmbient__FPf", void, MGSetAmbient, (int color2))
     {
-        sceVu0CopyVector(0x1c756b0, color2);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, ambientR), color2);
     }
 
     // void MGSetPLight(float light[4][4], float color[4][4]): the parallel lights' directions (0x01C75630) and colours
     // (0x01C75670), as sceVu0CopyMatrix; the colour rows' w and the fourth colour cleared.
     DC_FUNCTION(0x12dc20, "MGSetPLight__FPA4_fPA4_f", void, MGSetPLight, (int light2, int color2))
     {
-        sceVu0CopyMatrix(0x1c75630, light2);
-        sceVu0CopyMatrix(0x1c75670, color2);
-        *Pointer<uint32_t>(0x1c7567c) = 0;
-        *Pointer<uint32_t>(0x1c7568c) = 0;
-        *Pointer<uint32_t>(0x1c7569c) = 0;
-        *Pointer<uint32_t>(0x1c756ac) = 0;
-        *Pointer<uint32_t>(0x1c75660) = 0;
-        *Pointer<uint32_t>(0x1c75664) = 0;
-        *Pointer<uint32_t>(0x1c75668) = 0;
-        *Pointer<uint32_t>(0x1c7566c) = 0;
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, lightDir00), light2);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, light0ColorR), color2);
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap15C[0]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap15C[16]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap15C[32]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap15C[48]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap134[12]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap134[16]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap134[20]).address) = 0;
+        *Pointer<uint32_t>(AddressOf(g_mgRenderInfo, gap134[24]).address) = 0;
     }
 
     // void CHitPointMark::Step(): while shown (+ 0x18), blink (+ 0x14 toggled every fourth frame) and count down
@@ -85,15 +85,15 @@ namespace dc::game
     // void MGGetAmbient(float *color): the scene's ambient colour copied out (sceVu0CopyVector).
     DC_FUNCTION(0x12dd30, "MGGetAmbient__FPf", void, MGGetAmbient, (int color2))
     {
-        sceVu0CopyVector(color2, 0x1c756b0);
+        sceVu0CopyVector(color2, AddressOf(g_mgRenderInfo, ambientR));
     }
 
     // void MGGetPLight(float light[4][4], float color[4][4]): the parallel lights' directions and colours copied out
     // (sceVu0CopyMatrix each); s0 the colours' destination.
     DC_FUNCTION(0x12dcb0, "MGGetPLight__FPA4_fPA4_f", void, MGGetPLight, (int light2, int color2))
     {
-        sceVu0CopyMatrix(light2, 0x1c75630);
-        sceVu0CopyMatrix(color2, 0x1c75670);
+        sceVu0CopyMatrix(light2, AddressOf(g_mgRenderInfo, lightDir00));
+        sceVu0CopyMatrix(color2, AddressOf(g_mgRenderInfo, light0ColorR));
     }
 
     namespace
@@ -185,7 +185,7 @@ namespace dc::game
             self->roomsSeen[i] = 0;
         for (int i = 0; turn(i < 4); i++)
         {
-            callAt<void>(self->npcs[i].chara.vtable->initialize, int(AddressOf(self, npcs[i]).address));
+            callAt<void>(self->npcs[i].chara.vtable->initialize, AddressOf(self, npcs[i]));
             self->npcs[i].setUp = 0;
             self->npcs[i].drawCount = 0;
         }
@@ -223,7 +223,7 @@ namespace dc::game
     {
         if (!a1)
         {
-            printf(int(0x29bf90 /* "******** event NULL !!\n" */), int(a1.address));
+            printf(0x29bf90 /* "******** event NULL !!\n" */, a1);
             do
             {
             } while (turn(true));
@@ -302,18 +302,20 @@ namespace dc::game
     DC_FUNCTION(0x1838f0, "GetPosRot__FP10CMapObjectPfPf", int, GetPosRot, (Pointer<CMapObject> a0, int a1, Pointer<FVector> a2))
     {
         Frame<0x60> frame;
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
         if (!a0)
             return 0;
         int frames = a0->frames[0].address;
         if (!frames)
             return 0;
-        sceVu0CopyVector(frame + 0x40, int(AddressOf(a0, position).address));
-        CFrame_SetPosition(frames, frame + 0x40);
+        sceVu0CopyVector(vector, AddressOf(a0, position));
+        CFrame_SetPosition(frames, vector);
         *Pointer<uint32_t>(a1 + 12) = 0x3f800000;
         CFrame_GetWorldPosition(frames, a1, a1);
-        CFrame_GetRotation(frames, frame + 0x50);
+        CFrame_GetRotation(frames, vector2);
         a2->x = 0.0f;
-        a2->y = asFloat(*Pointer<uint32_t>(frame + 0x54)) + a2->y;
+        a2->y = vector2->y + a2->y;
         a2->z = 0.0f;
         Float y4 = a2->y;
         if (y4 > 3.141592f)
@@ -342,7 +344,7 @@ namespace dc::game
         Pointer<EdEventPoint> newEventPoint(GetNewEventPoint(a2, a3));
         if (!newEventPoint)
         {
-            printf(int(0x29b040 /* "event over!!\n" */), a3);
+            printf(0x29b040 /* "event over!!\n" */, a3);
             return 0;
         }
         newEventPoint->used = 1;
@@ -356,8 +358,8 @@ namespace dc::game
             newEventPoint->object = a0.address;
             newEventPoint->partsNo = -1;
         }
-        sceVu0CopyVector(int(AddressOf(newEventPoint, point).address), int(AddressOf(a1, point).address));
-        sceVu0CopyVector(int(AddressOf(newEventPoint, turn).address), int(AddressOf(a1, dir).address));
+        sceVu0CopyVector(AddressOf(newEventPoint, point), AddressOf(a1, point));
+        sceVu0CopyVector(AddressOf(newEventPoint, turn), AddressOf(a1, dir));
         newEventPoint->hourFrom = ConvertTime(a1->hourFrom);
         newEventPoint->hourTo = ConvertTime(a1->hourTo);
         newEventPoint->mapFlag = a1->mapFlag;
@@ -374,6 +376,8 @@ namespace dc::game
     DC_FUNCTION(0x183d50, "EdInitEventPoint__FP9CMapPartsPsP16EPARTS_FUNC_DATAiP14ED_EVENT_POINTi", int, EdInitEventPoint, (Pointer<CMapParts> a0, int a1, Pointer<EditPartFunction> a2, int a3, Pointer<EdEventPoint> a4, int a5))
     {
         Frame<0x130> frame;
+        Pointer<FVector> vector(frame + 0xe0);
+        Pointer<FMatrix> matrix(frame + 0xf0);
         for (int i = 0; turn(i < 8 && a1); i++)
         {
             int n = int16_t(*Pointer<uint16_t>(a1 + i * 2));
@@ -400,8 +404,8 @@ namespace dc::game
                     {
                         if (kind == 2)
                         {
-                            sceVu0CopyVector(a4.address + n * 144 + 80, int(AddressOf(editPartFunction, point).address));
-                            sceVu0CopyVector(a4.address + n * 144 + 112, int(AddressOf(editPartFunction, dir).address));
+                            sceVu0CopyVector(a4.address + n * 144 + 80, AddressOf(editPartFunction, point));
+                            sceVu0CopyVector(a4.address + n * 144 + 112, AddressOf(editPartFunction, dir));
                             a4[n].size.z = 10.0f;
                             a4[n].size.y = 10.0f;
                             a4[n].size.x = 10.0f;
@@ -411,16 +415,16 @@ namespace dc::game
                             a4[n].mapFlag = editPartFunction->mapFlag;
                             if (!n2)
                             {
-                                *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x269930);
-                                sceVu0UnitMatrix(frame + 0xf0);
-                                sceVu0RotMatrixY(frame + 0xf0, frame + 0xf0, a4[n].turn.y);
-                                sceVu0ApplyMatrix(frame + 0xe0, frame + 0xf0, frame + 0xe0);
-                                sceVu0AddVector(a4.address + n * 144 + 128, frame + 0xe0, a4.address + n * 144 + 80);
+                                copyBytes(vector, 0x269930, 16);
+                                sceVu0UnitMatrix(matrix);
+                                sceVu0RotMatrixY(matrix, matrix, a4[n].turn.y);
+                                sceVu0ApplyMatrix(vector, matrix, vector);
+                                sceVu0AddVector(a4.address + n * 144 + 128, vector, a4.address + n * 144 + 80);
                             }
                         }
                         if (editPartFunction->kind == 16)
                         {
-                            sceVu0CopyVector(a4.address + n * 144 + 128, int(AddressOf(editPartFunction, point).address));
+                            sceVu0CopyVector(a4.address + n * 144 + 128, AddressOf(editPartFunction, point));
                             n2 = 1;
                         }
                         if (editPartFunction->kind == 10)
@@ -458,7 +462,7 @@ namespace dc::game
                     {
                         if (a2[i2].kind == 19 && a2[i2].id == editPartFunction->id)
                         {
-                            sceVu0CopyVector(int(AddressOf(newEventPoint2, gap080[0]).address), a2.address + i2 * 192 + 64);
+                            sceVu0CopyVector(AddressOf(newEventPoint2, gap080[0]), a2.address + i2 * 192 + 64);
                             newEventPoint2->side = fptosi(a2[i2].params.y);
                             break;
                         }
@@ -491,7 +495,7 @@ namespace dc::game
                     if (newEventPoint2)
                     {
                         newEventPoint2->kind = 3;
-                        sceVu0CopyVector(int(AddressOf(newEventPoint2, size).address), int(AddressOf(editPartFunction, low).address));
+                        sceVu0CopyVector(AddressOf(newEventPoint2, size), AddressOf(editPartFunction, low));
                         newEventPoint2->side = fptosi(editPartFunction->params.x);
                         newEventPoint2->value20 = fptosi(editPartFunction->params.y);
                     }
@@ -512,7 +516,7 @@ namespace dc::game
                     {
                         if (a2[i2].kind == 20 && a2[i2].id == editPartFunction->id)
                         {
-                            sceVu0CopyVector(int(AddressOf(newEventPoint2, gap080[0]).address), a2.address + i2 * 192 + 64);
+                            sceVu0CopyVector(AddressOf(newEventPoint2, gap080[0]), a2.address + i2 * 192 + 64);
                             newEventPoint2->value20 = fptosi(a2[i2].params.y);
                             break;
                         }
@@ -534,45 +538,37 @@ namespace dc::game
     {
         Frame<0x310> frame;
         Pointer<EdSetVillagerNextPosFrame> edSetVillagerNextPosFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<ArgSpills> argSpills(frame + 0xd8);
         Pointer<FVector> vector(frame + 0xf0);
         Pointer<FVector> vector2(frame + 0x2d0);
         Pointer<BoxCorners> boxCorners(frame + 0x2e0);
+        Pointer<FVector> vector3(frame + 0x300);
         argSpills->r5 = a1;
         if (CNPCharacter_CheckSeq(a0))
             return;
-        int i = 0x2699f0;
-        int i2 = frame + 0x270;
-        int i3 = 4;
-        do
+        copyBlock(AddressOf(edSetVillagerNextPosFrame, dirs[0]), 0x2699f0, 64, 16);
+        callAt<void>(a0->vtable->getPositionPtr, a0, vector, a2);
+        callAt<void>(a0->vtable->getRotationPtr, a0, frame + 0xe0);
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        callAt<void>(a0->vtable->getPositionPtr, int(a0.address), int(vector.address), a2);
-        callAt<void>(a0->vtable->getRotationPtr, int(a0.address), int(frame + 0xe0));
-        int i4 = 0;
-        for (int i5 = 0; turn(i5 < 10); i5++)
-        {
-            if (a0.address != (EdVillager + i5).address)
+            if (a0.address != (EdVillager + i2).address)
             {
-                int n = EdVillager[i5].on != 0;
+                int n = EdVillager[i2].on != 0;
                 if (n)
-                    n = EdVillager[i5].homeReady != 0;
-                if (n & 255 && EdVillager[i5].talkVariants)
+                    n = EdVillager[i2].homeReady != 0;
+                if (n & 255 && EdVillager[i2].talkVariants)
                 {
-                    int n2 = i4 << 4;
-                    int n3 = n2 + edSetVillagerNextPosFrame.address + 256;
-                    callAt<void>(EdVillager[i5].vtable->getPositionPtr, int((EdVillager + i5).address), n3);
-                    int n4 = n2 + edSetVillagerNextPosFrame.address + 416;
-                    sceVu0SubVector(n4, n3, vector.address);
+                    int n2 = i << 4;
+                    int n3 = n2 + bytes.address + 256;
+                    callAt<void>(EdVillager[i2].vtable->getPositionPtr, EdVillager + i2, n3);
+                    int n4 = n2 + bytes.address + 416;
+                    sceVu0SubVector(n4, n3, vector);
                     Float distVector = DistVector(n4);
-                    edSetVillagerNextPosFrame->distances[i4] = distVector;
+                    edSetVillagerNextPosFrame->distances[i] = distVector;
                     if (distVector <= 210.0f)
-                        i4++;
+                        i++;
                 }
             }
         }
@@ -591,19 +587,19 @@ namespace dc::game
         edSetVillagerNextPosFrame->weights[4] = 15;
         int weights = edSetVillagerNextPosFrame->weights[4];
         edSetVillagerNextPosFrame->partsHere = Pointer<CMapParts>(CEditGround_GetParts(a2, vector->x, vector->y, vector->z));
-        for (int i5 = 0; turn(i5 < 4); i5++)
+        for (int i2 = 0; turn(i2 < 4); i2++)
         {
-            int i6 = i5 + n;
-            if (i6 >= 4)
-                i6 -= 4;
-            edSetVillagerNextPosFrame->dirAddr = (i6 << 4) + edSetVillagerNextPosFrame.address + 624;
-            sceVu0AddVector(vector2.address, vector.address, edSetVillagerNextPosFrame->dirAddr);
-            int weights2 = edSetVillagerNextPosFrame->weights[i5];
-            edSetVillagerNextPosFrame->weights[i5] = 0;
+            int i3 = i2 + n;
+            if (i3 >= 4)
+                i3 -= 4;
+            edSetVillagerNextPosFrame->dirAddr = int(AddressOf(edSetVillagerNextPosFrame, dirs[i3]).address);
+            sceVu0AddVector(vector2, vector, edSetVillagerNextPosFrame->dirAddr);
+            int weights2 = edSetVillagerNextPosFrame->weights[i2];
+            edSetVillagerNextPosFrame->weights[i2] = 0;
             edSetVillagerNextPosFrame->facing = 0;
-            for (int i7 = 0; turn(i7 < i4); i7++)
+            for (int i4 = 0; turn(i4 < i); i4++)
             {
-                if (Float(fptosi(sceVu0InnerProduct((i7 << 4) + edSetVillagerNextPosFrame.address + 416, edSetVillagerNextPosFrame->dirAddr))) > 0.0f)
+                if (Float(fptosi(sceVu0InnerProduct(AddressOf(edSetVillagerNextPosFrame, offsets[i4]), edSetVillagerNextPosFrame->dirAddr))) > 0.0f)
                 {
                     edSetVillagerNextPosFrame->facing = 1;
                     break;
@@ -629,7 +625,7 @@ namespace dc::game
                             if (weights2 <= 0)
                                 weights2 = 1;
                             weights += weights2;
-                            edSetVillagerNextPosFrame->weights[i5] = weights2;
+                            edSetVillagerNextPosFrame->weights[i2] = weights2;
                         }
                         if (parts2)
                         {
@@ -641,7 +637,7 @@ namespace dc::game
                                     goto L1;
                             }
                             weights += weights2;
-                            edSetVillagerNextPosFrame->weights[i5] = weights2;
+                            edSetVillagerNextPosFrame->weights[i2] = weights2;
                         }
                     }
                 }
@@ -649,36 +645,36 @@ namespace dc::game
         L1:
             ;
         }
-        for (int i5 = 0; turn(i5 < 5); i5++)
+        for (int i2 = 0; turn(i2 < 5); i2++)
         {
-            int weights2 = edSetVillagerNextPosFrame->weights[i5];
+            int weights2 = edSetVillagerNextPosFrame->weights[i2];
             int n2 = weights2 * 5;
-            edSetVillagerNextPosFrame->weights[i5] = n2 * 20 / weights;
+            edSetVillagerNextPosFrame->weights[i2] = n2 * 20 / weights;
         }
-        for (int i5 = 1; turn(i5 < 5); i5++)
-            edSetVillagerNextPosFrame->weights[i5] += Element(EdSetVillagerNextPosFrame, weights, i5 * 4 + edSetVillagerNextPosFrame.address + 684);
-        for (int i5 = 0; turn(i5 < 5); i5++)
+        for (int i2 = 1; turn(i2 < 5); i2++)
+            edSetVillagerNextPosFrame->weights[i2] += Element(EdSetVillagerNextPosFrame, weights, i2 * 4 + bytes.address + 684);
+        for (int i2 = 0; turn(i2 < 5); i2++)
         {
-            if (!edSetVillagerNextPosFrame->weights[i5])
-                edSetVillagerNextPosFrame->weights[i5] = -1;
+            if (!edSetVillagerNextPosFrame->weights[i2])
+                edSetVillagerNextPosFrame->weights[i2] = -1;
         }
         int n2 = rand() % 100;
-        int i5;
-        for (i5 = 0; turn(i5 < 4); i5++)
+        int i2;
+        for (i2 = 0; turn(i2 < 4); i2++)
         {
-            if (n2 < edSetVillagerNextPosFrame->weights[i5])
+            if (n2 < edSetVillagerNextPosFrame->weights[i2])
                 break;
         }
-        if (i5 >= 4)
+        if (i2 >= 4)
         {
             CNPCharacter_SetWait(a0, 60);
             return;
         }
-        int i6 = i5 + n;
-        if (i6 >= 4)
-            i6 -= 4;
-        sceVu0AddVector(frame + 0x300, vector.address, (i6 << 4) + edSetVillagerNextPosFrame.address + 624);
-        CNPCharacter_SetSeq(a0, frame + 0x300, Pointer<VillagerInfo>(argSpills->r5)->walkSpeed);
+        int i3 = i2 + n;
+        if (i3 >= 4)
+            i3 -= 4;
+        sceVu0AddVector(vector3, vector, AddressOf(edSetVillagerNextPosFrame, dirs[i3]));
+        CNPCharacter_SetSeq(a0, vector3, Pointer<VillagerInfo>(argSpills->r5)->walkSpeed);
     }
 
     // EdGetTime(float): it calls fptosi, EdCheckTime.
@@ -731,7 +727,7 @@ namespace dc::game
             self->roomsSeen[i] = 0;
         for (int i = 0; turn(i < 4); i++)
         {
-            callAt<void>(self->npcs[i].chara.vtable->initialize, int(AddressOf(self, npcs[i]).address));
+            callAt<void>(self->npcs[i].chara.vtable->initialize, AddressOf(self, npcs[i]));
             self->npcs[i].setUp = 0;
             self->npcs[i].drawCount = 0;
         }
@@ -787,7 +783,7 @@ namespace dc::game
         mgRenderInfo().farVec2Y = 4095.9f;
         mgRenderInfo().farVec2Z = 0;
         mgRenderInfo().farVec2W = mgRenderInfo().farDist;
-        sceVu0UnitMatrix(matrix.address);
+        sceVu0UnitMatrix(matrix);
         Float nearDist = mgRenderInfo().nearDist;
         Float farDist = mgRenderInfo().farDist;
         Float projScaleX = mgRenderInfo().projScaleX;
@@ -800,8 +796,8 @@ namespace dc::game
         matrix->m32 = -2.0f * (farDist * nearDist) / f5;
         matrix->m23 = 1.0f;
         matrix->m33 = 0.0f;
-        sceVu0CopyMatrix(0x1c75750, matrix.address);
-        sceVu0UnitMatrix(0x1c75790);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap230[0]), matrix);
+        sceVu0UnitMatrix(AddressOf(g_mgRenderInfo, screen00));
         Float f6 = f3 * (projScaleX * 1.0f) / nearDist;
         mgRenderInfo().screen00 = f6;
         mgRenderInfo().screen11 = f6;
@@ -810,7 +806,7 @@ namespace dc::game
         mgRenderInfo().screen30 = 2048.0f;
         mgRenderInfo().screen31 = 2048.0f;
         mgRenderInfo().screen33 = 1.0f;
-        return 0x1c70000;
+        return (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + 0x1c1b00).address).address).address).address).address).address).address).address).address).address;
     }
 
     // MGSetProjection(float): it calls MGSetRenderInfo.
@@ -834,16 +830,16 @@ namespace dc::game
         Pointer<FMatrix> matrix2(frame + 0xa0);
         Pointer<FVector> vector(frame + 0xe0);
         Pointer<FVector> vector2(frame + 0xf0);
-        sceVu0CopyMatrix(0x1c755b0, a0);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap004[140]), a0);
         mgRenderInfo().eyeX.bits = *Pointer<uint32_t>(a0 + 48);
         mgRenderInfo().eyeY.bits = *Pointer<uint32_t>(a0 + 52);
         mgRenderInfo().eyeZ.bits = *Pointer<uint32_t>(a0 + 56);
         mgRenderInfo().eyeW = 0;
-        sceVu0UnitMatrix(matrix.address);
+        sceVu0UnitMatrix(matrix);
         matrix->m00 = a1;
         matrix->m11 = a2;
         MulMatrix(AddressOf(g_mgRenderInfo, gap004[12]), matrix, a0);
-        sceVu0UnitMatrix(matrix2.address);
+        sceVu0UnitMatrix(matrix2);
         Float projScaleX = mgRenderInfo().projScaleX;
         matrix2->m11 = projScaleX;
         matrix2->m00 = projScaleX;
@@ -854,23 +850,20 @@ namespace dc::game
         matrix2->m23 = 1.0f;
         matrix2->m32 = mgRenderInfo().depthScale;
         MulMatrix(AddressOf(g_mgRenderInfo, gap0BC[20]), matrix2, AddressOf(g_mgRenderInfo, gap004[12]));
-        sceVu0CopyMatrix(0x1c75570, matrix2.address);
+        sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap004[76]), matrix2);
         vector->x = -mgRenderInfo().viewMat02;
         vector->y = -mgRenderInfo().viewMat12;
         vector->z = -mgRenderInfo().viewMat22;
         vector->w = 0.0f;
-        vector2->x = vector->x;
-        vector2->y = 0.0f;
-        vector2->z = vector->z;
-        vector2->w = 0.0f;
-        sceVu0Normalize(vector2.address, vector2.address);
+        *vector2 = {vector->x, 0.0f, vector->z, 0.0f};
+        sceVu0Normalize(vector2, vector2);
         mgRenderInfo().cameraYaw = atan2f(vector2->x, vector2->z);
         Float x4 = vector->x;
         Float z = vector->z;
         Float sqrtf2 = sqrtf(x4 * x4 + z * z);
         mgRenderInfo().cameraPitch = -atan2f(vector->y, sqrtf2);
         vector->w = 0.0f;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
     }
 
     // MGSetViewMatrix(float (*)[4]): it calls MGSetViewMatrix_sub.
@@ -883,7 +876,7 @@ namespace dc::game
     DC_FUNCTION(0x12dfa0, "MGSetViewMatrix__FPA4_fPf", void, MGSetViewMatrix2, (int a0, Pointer<FVector> a1))
     {
         MGSetViewMatrix(a0);
-        sceVu0CopyVector(0x1c75710, a1.address);
+        sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap1F0[0]), a1);
         mgRenderInfo().eyeX = a1->x;
         mgRenderInfo().eyeY = a1->y;
         mgRenderInfo().eyeZ = a1->z;
@@ -943,7 +936,7 @@ namespace dc::game
     // MGGetBGColor(float *): it calls sceVu0CopyVector.
     DC_FUNCTION(0x12e240, "MGGetBGColor__FPf", void, MGGetBGColor, (int a0))
     {
-        sceVu0CopyVector(a0, g_mgBackColor.address);
+        sceVu0CopyVector(a0, g_mgBackColor);
     }
 
     // MGScisioringForce(int): a leaf (no calls).
@@ -958,7 +951,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x70);
         int n = 1;
-        sceVu0ApplyMatrix(vector.address, 0x1c75530, a1);
+        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, gap004[12]), a1);
         if (vector->z < 1.0f)
         {
             n = 0;
@@ -1007,7 +1000,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x70);
         int n = 1;
-        sceVu0ApplyMatrix(vector.address, 0x1c75530, a1);
+        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, gap004[12]), a1);
         if (vector->z < 1.0f)
         {
             n = 0;
@@ -1061,20 +1054,22 @@ namespace dc::game
     DC_FUNCTION(0x12e740, "MGRotTransPers3DSprite__FPiPiPfffi", int, MGRotTransPers3DSprite, (int a0, int a1, int a2, Float a3, Float a4, int a5))
     {
         Frame<0x20> frame;
+        Pointer<uint32_t> values(frame + 0x0);
+        Pointer<uint32_t> values2(frame + 0x10);
         R5900Context *ctx = g_machine.ctx;
         auto &vf = ctx->vu0_vf;
         auto &acc = ctx->vu0_acc;
-        *Pointer<uint32_t>(frame + 0) = (0.5f * a3 * mgRenderInfo().projScaleX).bits;
-        *Pointer<uint32_t>(frame + 0x4) = (0.5f * a4 * mgRenderInfo().projScaleY).bits;
+        values[0] = (0.5f * a3 * mgRenderInfo().projScaleX).bits;
+        values[1] = (0.5f * a4 * mgRenderInfo().projScaleY).bits;
         int n;
         if (!a5)
         {
-            loadVector(vf[1], 0x1c755f0);
-            loadVector(vf[2], 0x1c75600);
-            loadVector(vf[3], 0x1c75610);
-            loadVector(vf[4], 0x1c75620);
+            loadVector(vf[1], AddressOf(g_mgRenderInfo, gap0BC[20]).address);
+            loadVector(vf[2], AddressOf(g_mgRenderInfo, gap0BC[36]).address);
+            loadVector(vf[3], AddressOf(g_mgRenderInfo, gap0BC[52]).address);
+            loadVector(vf[4], AddressOf(g_mgRenderInfo, gap0BC[68]).address);
             loadVector(vf[5], uint32_t(a2));
-            loadVector(vf[6], frame + 0);
+            loadVector(vf[6], values.address);
             vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
             vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
             vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
@@ -1101,22 +1096,22 @@ namespace dc::game
             vu0::ftoi(vf[12], vf[12], 2, 0);
             storeVector(vf[11], uint32_t(a0));
             storeVector(vf[12], uint32_t(a1));
-            n = (n2 != 0 ^ 1) & 255;
+            n = !n2;
         }
         else
         {
-            *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x250b60);
-            *Pointer<uint32_t>(frame + 0x10) = mgRenderInfo().fogOffset.bits;
-            *Pointer<uint32_t>(frame + 0x14) = mgRenderInfo().fogMax.bits;
-            *Pointer<uint32_t>(frame + 0x18) = mgRenderInfo().fogMin.bits;
-            *Pointer<uint32_t>(frame + 0x1c) = mgRenderInfo().fogScale.bits;
-            loadVector(vf[1], 0x1c755f0);
-            loadVector(vf[2], 0x1c75600);
-            loadVector(vf[3], 0x1c75610);
-            loadVector(vf[4], 0x1c75620);
+            copyBytes(values2, 0x250b60, 16);
+            values2[0] = mgRenderInfo().fogOffset.bits;
+            values2[1] = mgRenderInfo().fogMax.bits;
+            values2[2] = mgRenderInfo().fogMin.bits;
+            values2[3] = mgRenderInfo().fogScale.bits;
+            loadVector(vf[1], AddressOf(g_mgRenderInfo, gap0BC[20]).address);
+            loadVector(vf[2], AddressOf(g_mgRenderInfo, gap0BC[36]).address);
+            loadVector(vf[3], AddressOf(g_mgRenderInfo, gap0BC[52]).address);
+            loadVector(vf[4], AddressOf(g_mgRenderInfo, gap0BC[68]).address);
             loadVector(vf[5], uint32_t(a2));
-            loadVector(vf[6], frame + 0);
-            loadVector(vf[7], frame + 0x10);
+            loadVector(vf[6], values.address);
+            loadVector(vf[7], values2.address);
             vu0::mul(ctx, acc, vf[1], vu0::bc(vf[5], 0), 15);
             vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[5], 1), 15);
             vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[5], 2), 15);
@@ -1149,7 +1144,7 @@ namespace dc::game
             vu0::ftoi(vf[12], vf[31], 1, 0);
             storeVector(vf[11], uint32_t(a0));
             storeVector(vf[12], uint32_t(a1));
-            n = (n2 != 0 ^ 1) & 255;
+            n = !n2;
         }
         if (!n)
             return 0;
@@ -1165,14 +1160,14 @@ namespace dc::game
         *Pointer<uint32_t>(a0) = 0x437f0000;
         loadVector(vf[20], uint32_t(a0));
         loadVector(vf[10], uint32_t(a1));
-        loadVector(vf[1], 0x1c75630);
-        loadVector(vf[2], 0x1c75640);
-        loadVector(vf[3], 0x1c75650);
-        loadVector(vf[5], 0x1c75670);
-        loadVector(vf[6], 0x1c75680);
-        loadVector(vf[7], 0x1c75690);
-        loadVector(vf[8], 0x1c756a0);
-        loadVector(vf[9], 0x1c756b0);
+        loadVector(vf[1], AddressOf(g_mgRenderInfo, lightDir00).address);
+        loadVector(vf[2], AddressOf(g_mgRenderInfo, lightDir10).address);
+        loadVector(vf[3], AddressOf(g_mgRenderInfo, lightDir20).address);
+        loadVector(vf[5], AddressOf(g_mgRenderInfo, light0ColorR).address);
+        loadVector(vf[6], AddressOf(g_mgRenderInfo, gap15C[4]).address);
+        loadVector(vf[7], AddressOf(g_mgRenderInfo, gap15C[20]).address);
+        loadVector(vf[8], AddressOf(g_mgRenderInfo, gap15C[36]).address);
+        loadVector(vf[9], AddressOf(g_mgRenderInfo, ambientR).address);
         vu0::mul(ctx, acc, vf[1], vu0::bc(vf[10], 0), 15);
         vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[10], 1), 15);
         vu0::madd(ctx, vf[11], acc, vf[3], vu0::bc(vf[10], 2), 15);
@@ -1198,10 +1193,10 @@ namespace dc::game
         for (int i = 0; turn(i < 8); i++)
         {
             mGClipBoxFrame->corners[i].w = 1.0f;
-            Pointer<FVector>(i * 16 + mGClipBoxFrame.address + 48)->x = mGClipBoxFrame->ends[i & 1]->x;
+            Pointer<FVector>(int(AddressOf(mGClipBoxFrame, corners[i]).address))->x = mGClipBoxFrame->ends[i & 1]->x;
             mGClipBoxFrame->corners[i].y = mGClipBoxFrame->ends[(i & 2) != 0]->y;
             mGClipBoxFrame->corners[i].z = mGClipBoxFrame->ends[(i & 4) != 0]->z;
-            int mGClipVertex = MGClipVertex(i * 16 + mGClipBoxFrame.address + 48);
+            int mGClipVertex = MGClipVertex(AddressOf(mGClipBoxFrame, corners[i]));
             if (!mGClipVertex)
                 return 0;
             n = n & mGClipVertex;
@@ -1363,21 +1358,16 @@ namespace dc::game
     DC_FUNCTION(0x12d9a0, "MGSetWindowRect__Fv", void, MGSetWindowRect, ())
     {
         Frame<0x30> frame;
+        Pointer<uint64_t> value(frame + 0x28);
         mgWindowRect().x = 0;
         mgWindowRect().y = 0;
         mgWindowRect().width = 640;
         mgWindowRect().height = 224;
-        int x4 = mgWindowRect().x;
-        *Pointer<uint16_t>(frame + 0x28) = (*Pointer<uint16_t>(frame + 0x28) & -2048) | ((x4 >> 1) & 2047);
-        *Pointer<uint16_t>(frame + 0x2a) = (*Pointer<uint16_t>(frame + 0x2a) & -2048) | ((x4 + mgWindowRect().width) & 2047);
-        int y4 = mgWindowRect().y;
-        *Pointer<uint16_t>(frame + 0x2c) = (*Pointer<uint16_t>(frame + 0x2c) & -2048) | (y4 & 2047);
-        *Pointer<uint16_t>(frame + 0x2e) = (*Pointer<uint16_t>(frame + 0x2e) & -2048) | ((y4 + mgWindowRect().height) & 2047);
         int vif1Packet = GetVif1Packet();
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(vif1Packet, 64, *Pointer<uint64_t>(frame + 0x28));
+        sceVif1PkAddGsAD(vif1Packet, 64, *value);
         sceVif1PkCloseGifTag(vif1Packet);
         sceVif1PkCloseDirectCode(vif1Packet);
     }
@@ -1388,15 +1378,10 @@ namespace dc::game
     DC_FUNCTION(0x12dae0, "MGSetWindowRect__F8CRect<i>", void, MGSetWindowRect2, (int a0))
     {
         Frame<0x50> frame;
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(a0);
-        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(frame + 0x30);
-        *g_mgWindowRect.as<Quad>() = *Pointer<Quad>(frame + 0x30);
-        int x4 = mgWindowRect().x;
-        *Pointer<uint16_t>(frame + 0x48) = (*Pointer<uint16_t>(frame + 0x48) & -2048) | ((x4 >> 1) & 2047);
-        *Pointer<uint16_t>(frame + 0x4a) = (*Pointer<uint16_t>(frame + 0x4a) & -2048) | ((x4 + mgWindowRect().width) & 2047);
-        int y4 = mgWindowRect().y;
-        *Pointer<uint16_t>(frame + 0x4c) = (*Pointer<uint16_t>(frame + 0x4c) & -2048) | (y4 & 2047);
-        *Pointer<uint16_t>(frame + 0x4e) = (*Pointer<uint16_t>(frame + 0x4e) & -2048) | ((y4 + mgWindowRect().height) & 2047);
+        Pointer<Quad> values(frame + 0x20);
+        values[1] = *Pointer<Quad>(a0);
+        values[0] = values[1];
+        *g_mgWindowRect.as<Quad>() = values[1];
         int vif1Packet = GetVif1Packet();
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
@@ -1420,7 +1405,7 @@ namespace dc::game
         Frame<0x30> frame;
         Pointer<FVector> vector(frame + 0x20);
         int n = 0;
-        sceVu0ApplyMatrix(vector.address, 0x1c755f0, a0);
+        sceVu0ApplyMatrix(vector, AddressOf(g_mgRenderInfo, gap0BC[20]), a0);
         if (0.0f == vector->w)
             vector->w = 1.0f;
         Float f2 = 1.0f / vector->w;
@@ -1433,7 +1418,7 @@ namespace dc::game
             n = n | 16;
         if (w <= 0.0f)
         {
-            Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x24)) - mgRenderInfo().screenCenterY;
+            Float f3 = vector->y - mgRenderInfo().screenCenterY;
             if (f3 > -112.0f)
                 n = n | 8;
             if (f3 < 112.0f)
@@ -1465,7 +1450,7 @@ namespace dc::game
         if (!a0)
             return;
         sceVif1PkTerminate(*g_Vif1Packet);
-        int n = callAt<int>(a0->vtable->drawVu1, int(a0.address), int(*Pointer<uint32_t>(*g_Vif1Packet)), int(g_mgRenderInfo.address));
+        int n = callAt<int>(a0->vtable->drawVu1, a0, *Pointer<uint32_t>(*g_Vif1Packet), g_mgRenderInfo);
         sceVif1PkReserve(*g_Vif1Packet, n);
     }
     DC_REPLACED(0x12ed80);
@@ -1543,9 +1528,9 @@ namespace dc::game
     {
         int n;
         if (*DBuffID)
-            n = 0x1c75420;
+            n = AddressOf(g_mgDBuff, gap104[76]).address;
         else
-            n = 0x1c75330;
+            n = AddressOf(g_mgDBuff, gap000[96]).address;
         a0->value = (uint64_t(*Pointer<uint8_t>(n + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(n + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(n) & 511) << 5)) | 0x228000000;
     }
     DC_REPLACED(0x12f130);
@@ -1555,9 +1540,9 @@ namespace dc::game
     {
         int n;
         if (*DBuffID)
-            n = 0x1c75330;
+            n = AddressOf(g_mgDBuff, gap000[96]).address;
         else
-            n = 0x1c75420;
+            n = AddressOf(g_mgDBuff, gap104[76]).address;
         a0->value = (uint64_t(*Pointer<uint8_t>(n + 3) & 63) << 20) | ((uint64_t(*Pointer<uint8_t>(n + 2) & 63) << 14) | uint64_t((*Pointer<uint16_t>(n) & 511) << 5)) | 0x228000000;
     }
     DC_REPLACED(0x12f1a0);
@@ -1592,40 +1577,42 @@ namespace dc::game
     DC_FUNCTION(0x12f430, "MGStretchMoveImage__FP9sceGsTex0RC8CRect<i>P9sceGsTex0RC8CRect<i>", void, MGStretchMoveImage, (Pointer<GsTex0Reg> a0, Pointer<IntRect> a1, Pointer<GsTex0Reg> a2, Pointer<IntRect> a3))
     {
         Frame<0x90> frame;
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x60);
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
         Pointer<GsTexaFields> gsTexaFields(frame + 0x70);
         Pointer<GsTex1Fields> gsTex1Fields(frame + 0x78);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x80);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x88);
+        Pointer<uint64_t> values(frame + 0x88);
         int vif1Packet = GetVif1Packet();
-        MGGetFBuffTex(frame + 0x60);
+        MGGetFBuffTex(gsTex0Reg);
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
-        *Pointer<uint64_t>(gsTestFields.address) = *mgPixelTest;
+        copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         gsTestFields->alphaFail &= -65;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        *Pointer<uint64_t>(gsTexaFields.address) = *mgTexa;
+        copyBytes(gsTexaFields, mgTexa, 8);
         gsTexaFields->mode = (gsTexaFields->mode & -129) | 128;
         gsTexaFields->alpha0 = 128;
-        *Pointer<uint64_t>(gsTex1Fields.address) = *mgTEX1Env.as<uint64_t>();
+        copyBytes(gsTex1Fields, mgTEX1Env, 8);
         gsTex1Fields->filter = (gsTex1Fields->filter & -449) | 64;
-        *Pointer<uint64_t>(gsAlphaFields.address) = *mgAlpha;
+        copyBytes(gsAlphaFields, mgAlpha, 8);
         gsAlphaFields->blend = (gsAlphaFields->blend & -4) | 2;
         gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
         gsAlphaFields->blend = (gsAlphaFields->blend & -49) | 32;
         gsAlphaFields->blend &= -193;
-        *Pointer<uint64_t>(gsZbufFields.address) = *mgZBuffer;
+        copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(*g_Vif1Packet, 63, 0);
-        sceVif1PkAddGsAD(vif1Packet, 71, *Pointer<uint64_t>(gsTestFields.address));
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 6, a0->value);
-        sceVif1PkAddGsAD(vif1Packet, 20, *Pointer<uint64_t>(gsTex1Fields.address));
-        sceVif1PkAddGsAD(vif1Packet, 59, *Pointer<uint64_t>(gsTexaFields.address));
-        sceVif1PkAddGsAD(vif1Packet, 66, *Pointer<uint64_t>(gsAlphaFields.address));
-        sceVif1PkAddGsAD(vif1Packet, 78, *Pointer<uint64_t>(gsZbufFields.address));
+        sceVif1PkAddGsAD(vif1Packet, 20, *gsTex1Fields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 59, *gsTexaFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
         if (!*init_10)
         {
             *dyy = -10;
@@ -1651,7 +1638,7 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(a1->x + a1->w) | (uint64_t(a1->y + a1->h) << 16));
         sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(int(*dx + (a3->x + 27648 + a3->w))) | (uint64_t(n + (a3->y + a3->h + 30976)) << 16));
         sceVif1PkAddGsAD(*g_Vif1Packet, 63, 0);
-        sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0x62)) << 54) >> 58) << 24) | (uint64_t((*Pointer<uint16_t>(frame + 0x60) & 16383) >> 5) | (((*Pointer<uint64_t>(frame + 0x60) << 44) >> 58) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0x62)) << 54) >> 58) << 24) | (uint64_t((*gsTex0Reg.as<uint16_t>() & 16383) >> 5) | (((gsTex0Reg->value << 44) >> 58) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
         sceVif1PkAddGsAD(vif1Packet, 66, *mgAlpha);

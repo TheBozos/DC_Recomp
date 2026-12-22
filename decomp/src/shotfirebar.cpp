@@ -66,27 +66,28 @@ namespace dc::game
     }
 
     // void CSHOT::step(): the shots stepped (12).
-    DC_FUNCTION(0x1abd10, "step__5CSHOTFv", void, CSHOT_step, (Pointer<CShot> self))
+    DC_FUNCTION(0x1abd10, "step__5CSHOTFv", void, CSHOT_step, (Pointer<FVector> self))
     {
         Frame<0x80> frame;
+        Pointer<FVector> vector(frame + 0x70);
         World &w = world();
         for (int i = 0; turn(i < 12); i++)
         {
-            if (self->active[i])
+            if (Pointer<CShot>(self.address)->active[i])
             {
-                if (!self->stopped[i])
+                if (!Pointer<CShot>(self.address)->stopped[i])
                 {
                     int n = self.address + i * 16;
                     int n2 = n + 64;
-                    if (!checkCollision(frame + 0x70, n2, n + 448, 2, 2.0f))
+                    if (!checkCollision(vector, n2, n + 448, 2, 2.0f))
                     {
-                        self->pos[i].x += self->vel[i].x;
-                        self->pos[i].y += self->vel[i].y;
-                        self->pos[i].z += self->vel[i].z;
+                        Pointer<FVector>(i * 16 + self.address + 64)->x += Pointer<FVector>(i * 16 + self.address + 448)->x;
+                        Member(FVector, y, i * 16 + self.address + 68) += Member(FVector, y, i * 16 + self.address + 452);
+                        Member(FVector, z, i * 16 + self.address + 72) += Member(FVector, z, i * 16 + self.address + 456);
                     }
                     else
                     {
-                        CCollisionData_Set(w.dunCollision, n2, self->power[i], 1, 3.0f, 0.0f, 2, 2, 0, 0);
+                        CCollisionData_Set(w.dunCollision, n2, Pointer<CShot>(self.address)->power[i], 1, 3.0f, 0.0f, 2, 2, 0, 0);
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         dunCollision->entries[dunCollision->lastSet].tagKind = 1;
                         dunCollision->entries[dunCollision->lastSet].tagId = 0;
@@ -97,12 +98,12 @@ namespace dc::game
                         dunCollision3->entries[dunCollision3->lastSet].word6C = w.nowWeaponHave->statusFlags;
                         Pointer<CCollisionData> dunCollision4 = w.dunCollision;
                         dunCollision4->entries[dunCollision4->lastSet].word64 = AddressOf(w.nowWeaponHave, vsValues[0]).address;
-                        self->active[i] = 0;
+                        Pointer<CShot>(self.address)->active[i] = 0;
                     }
                 }
-                self->life[i]--;
-                if (self->life[i] <= 0)
-                    self->active[i] = 0;
+                Pointer<CShot>(self.address)->life[i]--;
+                if (Pointer<CShot>(self.address)->life[i] <= 0)
+                    Pointer<CShot>(self.address)->active[i] = 0;
             }
         }
     }
@@ -112,9 +113,12 @@ namespace dc::game
     DC_FUNCTION(0x1ac180, "Step__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_Step, (Pointer<CShotEffect> self))
     {
         Frame<0x170> frame;
-        Pointer<FVector> vector(frame + 0x120);
-        Pointer<FVector> vector2(frame + 0x130);
-        Pointer<FVector> vector3(frame + 0x140);
+        Pointer<FVector> vector(frame + 0x110);
+        Pointer<FVector> vector2(frame + 0x120);
+        Pointer<FVector> vector3(frame + 0x130);
+        Pointer<FVector> vector4(frame + 0x140);
+        Pointer<FVector> vector5(frame + 0x150);
+        Pointer<FVector> vector6(frame + 0x160);
         World &w = world();
         for (int i = 0; turn(i < 8); i++)
         {
@@ -150,14 +154,14 @@ namespace dc::game
                         self->charas[i].motionFlags = 4;
                         self->charas[i].motionOverride = -1.0f;
                     }
-                    callAt<void>(self->charas[i].vtable->getPositionPtr, int(AddressOf(self, charas[i]).address), int(vector.address), int(-1), steps);
-                    callAt<void>(self->charas[i].vtable->getPositionPtr, int(AddressOf(self, charas[i]).address), int(frame + 0x110));
+                    callAt<void>(self->charas[i].vtable->getPositionPtr, AddressOf(self, charas[i]), vector2, -1, steps);
+                    callAt<void>(self->charas[i].vtable->getPositionPtr, AddressOf(self, charas[i]), vector);
                     uint32_t checkCollision2 = 0;
                     int steps2 = self->steps[i];
                     if (steps2 < 2)
                     {
                         Pointer<BtShotEffect> shotData = self->shotData;
-                        checkCollision2 = checkCollision(frame + 0x110, vector, AddressOf(self, partVecs[i]), shotData->targetMask, shotData->radii[steps2]);
+                        checkCollision2 = checkCollision(vector, vector2, AddressOf(self, partVecs[i]), shotData->targetMask, shotData->radii[steps2]);
                     }
                     int lifeTimes = self->lifeTimes[i];
                     if (lifeTimes > 0)
@@ -166,12 +170,12 @@ namespace dc::game
                     Float radii = shotData->radii[self->steps[i]];
                     if (radii > 0.0f && self->lifeTimes[i])
                     {
-                        int n = self->waitMarks[i];
-                        if (n > 0)
-                            self->waitMarks[i] = n - 1;
+                        int waitMarks = self->waitMarks[i];
+                        if (waitMarks > 0)
+                            self->waitMarks[i] = waitMarks - 1;
                         else
                         {
-                            int set = CCollisionData_Set(w.dunCollision, frame + 0x110, self->damages[i], 2, radii, 1.0f, shotData->targetMask, shotData->hitKind, shotData->attribute, 0);
+                            int set = CCollisionData_Set(w.dunCollision, vector, self->damages[i], 2, radii, 1.0f, shotData->targetMask, shotData->hitKind, shotData->attribute, 0);
                             if (set != -1)
                             {
                                 int setArg2 = self->setArg2[i];
@@ -191,23 +195,20 @@ namespace dc::game
                                     self->partVecs[i].w = 1.0f;
                                     if (self->shotData->speeds[self->steps[i]] <= 0.0f)
                                     {
-                                        sceVu0CopyVector(vector2.address, 0x1ea1d30);
-                                        vector3->x = vector2->x - vector->x;
-                                        vector3->y = 0.0f;
-                                        vector3->z = vector2->z - vector->z;
-                                        vector3->w = 1.0f;
-                                        sceVu0Normalize(vector3.address, vector3.address);
+                                        sceVu0CopyVector(vector3, AddressOf(CharaMain, posX));
+                                        *vector4 = {vector3->x - vector2->x, 0.0f, vector3->z - vector2->z, 1.0f};
+                                        sceVu0Normalize(vector4, vector4);
                                         uint32_t dunCollision6 = w.dunCollision.address;
-                                        sceVu0Normalize(frame + 0x150, vector3.address);
+                                        sceVu0Normalize(vector5, vector4);
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, frame + 0x150, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, vector5, 1.0f);
                                     }
                                     else
                                     {
                                         uint32_t dunCollision6 = w.dunCollision.address;
-                                        sceVu0Normalize(frame + 0x160, int(AddressOf(self, partVecs[i]).address));
+                                        sceVu0Normalize(vector6, AddressOf(self, partVecs[i]));
                                         radii = 1.0f;
-                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, frame + 0x160, 1.0f);
+                                        sceVu0ScaleVectorXYZ(dunCollision6 + set * 160 + 32, vector6, 1.0f);
                                     }
                                 }
                                 self->waitMarks[i] = uint8_t(Pointer<CShotEffect>(i + self.address)->waits[0]);
@@ -227,7 +228,7 @@ namespace dc::game
                                 Pointer<BtShotEffect> shotData2 = self->shotData;
                                 if (shotData2->endAction != 100)
                                     goto L1;
-                                SetBombEffect(frame + 0x110, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
+                                SetBombEffect(vector, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
                                 goto L1;
                             }
                             if (motions != -1)
@@ -247,10 +248,10 @@ namespace dc::game
                     }
                     else
                     {
-                        vector->x += self->partVecs[i].x;
-                        vector->y += self->partVecs[i].y;
-                        vector->z += self->partVecs[i].z;
-                        callAt<void>(self->charas[i].vtable->setPositionPtr, int(AddressOf(self, charas[i]).address), int(vector.address), Float(radii));
+                        vector2->x += self->partVecs[i].x;
+                        vector2->y += self->partVecs[i].y;
+                        vector2->z += self->partVecs[i].z;
+                        callAt<void>(self->charas[i].vtable->setPositionPtr, AddressOf(self, charas[i]), vector2, Float(radii));
                         if (self->steps[i] == 1)
                         {
                             int recWord38 = self->recWord38[i];
@@ -268,7 +269,7 @@ namespace dc::game
                                         Pointer<BtShotEffect> shotData2 = self->shotData;
                                         if (shotData2->endAction != 100)
                                             goto L1;
-                                        SetBombEffect(frame + 0x110, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
+                                        SetBombEffect(vector, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
                                         goto L1;
                                     }
                                     if (steps3 != -1)
@@ -297,7 +298,7 @@ namespace dc::game
                             self->partOn[i] = 0;
                             Pointer<BtShotEffect> shotData2 = self->shotData;
                             if (shotData2->endAction == 100)
-                                SetBombEffect(frame + 0x110, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
+                                SetBombEffect(vector, shotData2->targetMask, shotData2->bombDamage, shotData2->bombScale);
                         }
                     }
                 }
@@ -308,27 +309,27 @@ namespace dc::game
     }
 
     // void CSHOT_MACHINGUN::Step(): the machine gun's shots stepped.
-    DC_FUNCTION(0x1ae750, "Step__15CSHOT_MACHINGUNFv", void, CSHOT_MACHINGUN_Step, (Pointer<CShotMachinegun> self))
+    DC_FUNCTION(0x1ae750, "Step__15CSHOT_MACHINGUNFv", void, CSHOT_MACHINGUN_Step, (Pointer<FVector> self))
     {
         World &w = world();
         for (int i = 0; turn(i < 16); i++)
         {
-            if (self->age[i] > 0)
+            if (Pointer<CShotMachinegun>(self.address)->age[i] > 0)
             {
-                self->age[i]++;
-                if (self->age[i] >= 240)
-                    self->age[i] = 0;
+                Pointer<CShotMachinegun>(self.address)->age[i]++;
+                if (Pointer<CShotMachinegun>(self.address)->age[i] >= 240)
+                    Pointer<CShotMachinegun>(self.address)->age[i] = 0;
                 else
                 {
-                    int checkCollision2 = checkCollision(AddressOf(self, pos[i]), AddressOf(self, pos[i]), AddressOf(self, vel[i]), 2, 2.0f);
+                    int checkCollision2 = checkCollision(self.address + i * 16, self.address + i * 16, self.address + i * 16 + 256, 2, 2.0f);
                     if (checkCollision2 == 1)
                     {
-                        CHIT_MACHINGUN_EFFECT_Set(OzumondShotEffect, AddressOf(self, pos[i]));
-                        self->age[i] = 0;
+                        CHIT_MACHINGUN_EFFECT_Set(OzumondShotEffect, self.address + i * 16);
+                        Pointer<CShotMachinegun>(self.address)->age[i] = 0;
                     }
                     if (checkCollision2 == 3)
                     {
-                        CCollisionData_Set(w.dunCollision, AddressOf(self, pos[i]), self->power[i], 2, 4.0f, 1.0f, 2, 2, 0, 0);
+                        CCollisionData_Set(w.dunCollision, self.address + i * 16, Pointer<CShotMachinegun>(self.address)->power[i], 2, 4.0f, 1.0f, 2, 2, 0, 0);
                         Pointer<CCollisionData> dunCollision = w.dunCollision;
                         int weaponElementAttr = GetWeaponElementAttr(w.nowWeaponHave->element);
                         dunCollision->entries[dunCollision->lastSet].attribute = weaponElementAttr;
@@ -339,11 +340,11 @@ namespace dc::game
                         Pointer<CCollisionData> dunCollision4 = w.dunCollision;
                         dunCollision4->entries[dunCollision4->lastSet].tagKind = 5;
                         dunCollision4->entries[dunCollision4->lastSet].tagId = 6;
-                        self->age[i] = 0;
+                        Pointer<CShotMachinegun>(self.address)->age[i] = 0;
                     }
-                    self->pos[i].x += self->vel[i].x;
-                    self->pos[i].y += self->vel[i].y;
-                    self->pos[i].z += self->vel[i].z;
+                    self[i].x += Pointer<FVector>(i * 16 + self.address + 256)->x;
+                    self[i].y += Member(FVector, y, i * 16 + self.address + 260);
+                    self[i].z += Member(FVector, z, i * 16 + self.address + 264);
                 }
             }
         }
@@ -356,25 +357,26 @@ namespace dc::game
         Pointer<ShotCheckCollisionFrame> shotCheckCollisionFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0xc0);
         Pointer<FVector> vector2(frame + 0xd0);
+        Pointer<uint32_t> values(frame + 0xe0);
         World &w = world();
         w.workBuffer->used = 0;
         Pointer<CollisionPoly> n1_Alloc(CDataAlloc2_1_Alloc(w.workBuffer, 1280));
         int setCollisionData2 = setCollisionData(w.nowDngMap, n1_Alloc, a1, 20.0f, 1.5f);
         if (setCollisionData2 >= 256)
-            printf(int(0x29b4c0 /* "err %d\n" */), setCollisionData2);
+            printf(0x29b4c0 /* "err %d\n" */, setCollisionData2);
         vector->x = a1->x + asFloat(*Pointer<uint32_t>(a2));
         vector->y = a1->y + asFloat(*Pointer<uint32_t>(a2 + 4));
         vector->z = a1->z + asFloat(*Pointer<uint32_t>(a2 + 8));
         if (a3 != 2)
         {
-            sceVu0CopyVector(vector2.address, 0x1ea1d30);
+            sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
             uint64_t heights45 = charaHitHeights().heights45;
-            *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x26afe0);
-            *Pointer<uint64_t>(frame + 0xe0 + 16) = heights45;
-            vector2->y += asFloat(*Pointer<uint32_t>((w.dunStatus->chara << 2) + shotCheckCollisionFrame.address + 224));
+            copyBytes(values, 0x26afe0, 16);
+            *Pointer<uint64_t>(values.address + 16) = heights45;
+            vector2->y += asFloat(values[w.dunStatus->chara]);
             if (DistVector2(vector2, vector) <= 6.0f + a4)
             {
-                sceVu0CopyVector(a0, vector2.address);
+                sceVu0CopyVector(a0, vector2);
                 return 2;
             }
         }
@@ -414,7 +416,7 @@ namespace dc::game
         int hit = CheckHit(n1_Alloc, setCollisionData2, a1, vector, a0, 1, 4);
         if (hit < 0)
         {
-            sceVu0CopyVector(a0, a1.address);
+            sceVu0CopyVector(a0, a1);
             return 0;
         }
         int attr40 = int16_t(uint16_t(n1_Alloc[hit].attr40));
@@ -455,22 +457,13 @@ namespace dc::game
         Pointer<IntVector> intVector2(frame + 0xa0);
         Pointer<IntVector> intVector3(frame + 0xb0);
         Pointer<IntVector> intVector4(frame + 0xc0);
-        Pointer<IntRect> intRect(frame + 0xd0);
         int texture2 = CTextureManager_GetTexture2(TexManager, a1, -1);
         *Pointer<uint32_t>(a0 + 12) = 0x3f800000;
         if (MGRotTransPers3DSprite(intVector, intVector4, a0, a2, a2 / 2.0f, 0) != 1)
             return;
-        intVector2->x = intVector4->x;
-        intVector2->y = intVector->y;
-        intVector2->z = intVector->z;
-        intVector3->x = intVector->x;
-        intVector3->y = intVector4->y;
-        intVector3->z = intVector4->z;
-        intRect->x = a3;
-        intRect->y = a4;
-        intRect->w = a5;
-        intRect->h = a6;
-        set3DSprite2(0, texture2, intRect, intVector, intVector2, intVector3, intVector4, a7);
+        *intVector2 = {intVector4->x, intVector->y, intVector->z};
+        *intVector3 = {intVector->x, intVector4->y, intVector4->z};
+        set3DSprite2(0, texture2, Rect(a3, a4, a5, a6), intVector, intVector2, intVector3, intVector4, a7);
     }
 
     // CSHOT_EFFECT::EndEffect(): a leaf (no calls).
@@ -484,10 +477,10 @@ namespace dc::game
                 if (steps == 1 || !steps)
                 {
                     self->steps[i] = 2;
-                    int n = self->shotData->motions[self->steps[i]];
-                    if (n != -1)
+                    int motions = self->shotData->motions[self->steps[i]];
+                    if (motions != -1)
                     {
-                        self->charas[i].motionFrame = Float(self->charas[i].keyData->motions[n].startFrame);
+                        self->charas[i].motionFrame = Float(self->charas[i].keyData->motions[motions].startFrame);
                         self->charas[i].motionNo = self->shotData->motions[self->steps[i]];
                         self->charas[i].motionFlags = 6;
                         self->charas[i].motionOverride = -1.0f;
@@ -524,13 +517,14 @@ namespace dc::game
     DC_FUNCTION(0x1add60, "Set__12CSHOT_EFFECTFPfPfiiiP6CFramei", int, CSHOT_EFFECT_Set, (Pointer<CShotEffect> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
         Frame<0xf0> frame;
+        Pointer<FMatrix> matrix(frame + 0xb0);
         uint32_t n = a4;
         uint32_t n2 = a5;
         int n3 = -1;
         self->lastPart = -1;
         Pointer<BtShotEffect> shotData = self->shotData;
         if (!shotData)
-            return printf(int(0x29b500 /* "******** shot err ***********\n" */), int(shotData.address), a2, a3, a4, a5, a6, a7);
+            return printf(0x29b500 /* "******** shot err ***********\n" */, shotData, a2, a3, a4, a5, a6, a7);
         for (int i = 0; turn(i < self->partCount); i++)
         {
             if (!self->partOn[i])
@@ -558,16 +552,16 @@ namespace dc::game
             {
                 if (self->shotData->faceShot)
                 {
-                    LookAtMatrixZ(frame + 0xb0, n5);
-                    CFrame_SetTransMatrix(self->charas[n3].rootFrame, frame + 0xb0);
+                    LookAtMatrixZ(matrix, n5);
+                    CFrame_SetTransMatrix(self->charas[n3].rootFrame, matrix);
                 }
                 CFrame_DeleteReference(self->charas[n3].rootFrame);
             }
             else
             {
                 CFrame_SetReference(self->charas[n3].rootFrame, a6);
-                callAt<void>(self->charas[n3].vtable->setPositionXyz, int(AddressOf(self, charas[n3]).address), a6, a1, a3, a4, a5, a6, a7, Float(0.0f), Float(0.0f), Float(0.0f));
-                callAt<void>(self->charas[n3].vtable->setRotationXyz, int(AddressOf(self, charas[n3]).address), Float(0.0f), Float(-1.5707964f), Float(0.0f));
+                callAt<void>(self->charas[n3].vtable->setPositionXyz, AddressOf(self, charas[n3]), a6, a1, a3, a4, a5, a6, a7, Float(0.0f), Float(0.0f), Float(0.0f));
+                callAt<void>(self->charas[n3].vtable->setRotationXyz, AddressOf(self, charas[n3]), Float(0.0f), Float(-1.5707964f), Float(0.0f));
             }
             sceVu0ScaleVectorXYZ(n5, n5, self->shotData->speeds[self->steps[n3]]);
         }
@@ -586,7 +580,7 @@ namespace dc::game
             self->charas[n3].motionFrame = Float(self->charas[n3].keyData->motions[self->shotData->motions[1]].startFrame);
         }
         if (!a6)
-            callAt<void>(self->charas[n3].vtable->setPositionPtr, int(AddressOf(self, charas[n3]).address), a1);
+            callAt<void>(self->charas[n3].vtable->setPositionPtr, AddressOf(self, charas[n3]), a1);
         self->damages[n3] = self->shotData->damage;
         self->recWord38[n3] = self->shotData->word38;
         self->partOn[n3] = 1;
@@ -804,8 +798,8 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<FVector> vector(frame + 0x70);
         a2->w = 1.0f;
-        sceVu0Normalize(a2.address, a2.address);
-        sceVu0ScaleVectorXYZ(vector.address, a2.address, 2.0f);
+        sceVu0Normalize(a2, a2);
+        sceVu0ScaleVectorXYZ(vector, a2, 2.0f);
         int i = 0;
         for (;;)
         {
@@ -816,7 +810,7 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            sceVu0CopyVector(int(AddressOf(self, pos[i + self->firstFlame]).address), a1.address);
+            sceVu0CopyVector(AddressOf(self, pos[i + self->firstFlame]), a1);
             Float f2 = Float(i);
             self->pos[i + self->firstFlame].x = a1->x + vector->x * f2;
             self->pos[i + self->firstFlame].y = a1->y + vector->y * f2;
@@ -837,8 +831,8 @@ namespace dc::game
         Frame<0x70> frame;
         Pointer<FVector> vector(frame + 0x60);
         a2->w = 1.0f;
-        sceVu0Normalize(a2.address, a2.address);
-        sceVu0ScaleVectorXYZ(vector.address, a2.address, 2.0f);
+        sceVu0Normalize(a2, a2);
+        sceVu0ScaleVectorXYZ(vector, a2, 2.0f);
         for (int i = 0; turn(i < 24); i++)
         {
             Float f2 = Float(i);
@@ -872,15 +866,16 @@ namespace dc::game
     DC_FUNCTION(0x1acc70, "Entry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", int, CSHOT_EFFECT_Entry, (Pointer<CShotEffect> self, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0xd0> frame;
+        Pointer<char> text(frame + 0x90);
         if (self->shotData)
             return 0;
-        sprintf(int(frame + 0x90), int(0x29b4e0 /* "dun/effect/%s.chr" */), a1, a3, a4, a5);
-        LoadFile(frame + 0x90, a2, 0);
+        sprintf(text, 0x29b4e0 /* "dun/effect/%s.chr" */, a1, a3, a4, a5);
+        LoadFile(text, a2, 0);
         wait_now_loading_vsync();
         self->textureGroup = a3;
-        sprintf(int(frame + 0x90), int(0x29b4f8 /* "%s.cfg" */), a1);
-        callAt<void>(self->chara.vtable->initialize, int(AddressOf(self, chara).address));
-        callAt<void>(self->chara.vtable->loadPackData3, int(AddressOf(self, chara).address), a2, int(frame + 0x90), a4, int(self->textureGroup), a4, 1, 16);
+        sprintf(text, 0x29b4f8 /* "%s.cfg" */, a1);
+        callAt<void>(self->chara.vtable->initialize, AddressOf(self, chara));
+        callAt<void>(self->chara.vtable->loadPackData3, AddressOf(self, chara), a2, text, a4, self->textureGroup, a4, 1, 16);
         self->partCount = a5;
         for (int i = 0; turn(i < a5); i++)
         {
@@ -899,160 +894,28 @@ namespace dc::game
             self->charas[i].texName3 = texName3.bits;
             self->charas[i].infoCopy = self->chara.infoCopy;
             self->charas[i].infoSize = self->chara.infoSize;
-            int i2 = int(AddressOf(self, chara.texAnime).address);
-            int i3 = int(AddressOf(self, charas[i].texAnime).address);
-            int i4 = 62;
-            do
-            {
-                int n = *Pointer<uint32_t>(i2);
-                int n2 = *Pointer<uint32_t>(i2 + 4);
-                i2 += 8;
-                i4--;
-                *Pointer<uint32_t>(i3) = n;
-                *Pointer<uint32_t>(i3 + 4) = n2;
-                i3 += 8;
-            } while (turn(i4 > 0));
+            copyBlock(AddressOf(self, charas[i].texAnime), AddressOf(self, chara.texAnime), 496, 8);
             self->charas[i].frameData = self->chara.frameData;
             self->charas[i].shadowFrameData = self->chara.shadowFrameData;
-            int i5 = int(AddressOf(self, chara.gap2D4[12]).address);
-            int i6 = int(AddressOf(self, charas[i].gap2D4[12]).address);
-            int i7 = 4;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i5);
-                Quad quad2 = *Pointer<Quad>(i5 + 16);
-                i5 += 32;
-                i7--;
-                *Pointer<Quad>(i6) = quad;
-                *Pointer<Quad>(i6 + 16) = quad2;
-                i6 += 32;
-            } while (turn(i7 > 0));
-            int i8 = int(AddressOf(self, chara.gap35C[4]).address);
-            int i9 = int(AddressOf(self, charas[i].gap35C[4]).address);
-            int i10 = 4;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i8);
-                Quad quad2 = *Pointer<Quad>(i8 + 16);
-                i8 += 32;
-                i10--;
-                *Pointer<Quad>(i9) = quad;
-                *Pointer<Quad>(i9 + 16) = quad2;
-                i9 += 32;
-            } while (turn(i10 > 0));
-            int i11 = int(AddressOf(self, chara.motionKeyStart[0]).address);
-            int i12 = int(AddressOf(self, charas[i].motionKeyStart[0]).address);
-            int i13 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i11);
-                int n2 = *Pointer<uint32_t>(i11 + 4);
-                i11 += 8;
-                i13--;
-                *Pointer<uint32_t>(i12) = n;
-                *Pointer<uint32_t>(i12 + 4) = n2;
-                i12 += 8;
-            } while (turn(i13 > 0));
-            int i14 = int(AddressOf(self, chara.motionKeyEnd[0]).address);
-            int i15 = int(AddressOf(self, charas[i].motionKeyEnd[0]).address);
-            int i16 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i14);
-                int n2 = *Pointer<uint32_t>(i14 + 4);
-                i14 += 8;
-                i16--;
-                *Pointer<uint32_t>(i15) = n;
-                *Pointer<uint32_t>(i15 + 4) = n2;
-                i15 += 8;
-            } while (turn(i16 > 0));
-            int i17 = int(AddressOf(self, chara.gap420[0]).address);
-            int i18 = int(AddressOf(self, charas[i].gap420[0]).address);
-            int i19 = 128;
-            do
-            {
-                int n = *Pointer<uint32_t>(i17);
-                int n2 = *Pointer<uint32_t>(i17 + 4);
-                i17 += 8;
-                i19--;
-                *Pointer<uint32_t>(i18) = n;
-                *Pointer<uint32_t>(i18 + 4) = n2;
-                i18 += 8;
-            } while (turn(i19 > 0));
-            int i20 = int(AddressOf(self, chara.gap420[1024]).address);
-            int i21 = int(AddressOf(self, charas[i].gap420[1024]).address);
-            int i22 = 128;
-            do
-            {
-                int n = *Pointer<uint32_t>(i20);
-                int n2 = *Pointer<uint32_t>(i20 + 4);
-                i20 += 8;
-                i22--;
-                *Pointer<uint32_t>(i21) = n;
-                *Pointer<uint32_t>(i21 + 4) = n2;
-                i21 += 8;
-            } while (turn(i22 > 0));
-            int i23 = int(AddressOf(self, chara.motionTypes[0]).address);
-            int i24 = 4;
-            int i25 = int(AddressOf(self, charas[i].motionTypes[0]).address);
-            do
-            {
-                int n = *Pointer<uint32_t>(i23);
-                int n2 = *Pointer<uint32_t>(i23 + 4);
-                i23 += 8;
-                i24--;
-                *Pointer<uint32_t>(i25) = n;
-                *Pointer<uint32_t>(i25 + 4) = n2;
-                i25 += 8;
-            } while (turn(i24 > 0));
-            int i26 = int(AddressOf(self, chara.shadowMotionTypes[0]).address);
-            int i27 = int(AddressOf(self, charas[i].shadowMotionTypes[0]).address);
-            int i28 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i26);
-                int n2 = *Pointer<uint32_t>(i26 + 4);
-                i26 += 8;
-                i28--;
-                *Pointer<uint32_t>(i27) = n;
-                *Pointer<uint32_t>(i27 + 4) = n2;
-                i27 += 8;
-            } while (turn(i28 > 0));
+            copyBlock(AddressOf(self, charas[i].gap2D4[12]), AddressOf(self, chara.gap2D4[12]), 128, 32);
+            copyBlock(AddressOf(self, charas[i].gap35C[4]), AddressOf(self, chara.gap35C[4]), 128, 32);
+            copyBlock(AddressOf(self, charas[i].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].gap420[0]), AddressOf(self, chara.gap420[0]), 1024, 8);
+            copyBlock(AddressOf(self, charas[i].gap420[1024]), AddressOf(self, chara.gap420[1024]), 1024, 8);
+            copyBlock(AddressOf(self, charas[i].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
             self->charas[i].motionOverride = self->chara.motionOverride;
             self->charas[i].motionFlags = self->chara.motionFlags;
             self->charas[i].motionNo = self->chara.motionNo;
             self->charas[i].wordC6C = self->chara.wordC6C;
             self->charas[i].motionState = self->chara.motionState;
             self->charas[i].cloths = self->chara.cloths;
-            int i29 = int(AddressOf(self, chara.clothSlots[0]).address);
-            int i30 = int(AddressOf(self, charas[i].clothSlots[0]).address);
-            int i31 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i29);
-                int n2 = *Pointer<uint32_t>(i29 + 4);
-                i29 += 8;
-                i31--;
-                *Pointer<uint32_t>(i30) = n;
-                *Pointer<uint32_t>(i30 + 4) = n2;
-                i30 += 8;
-            } while (turn(i31 > 0));
+            copyBlock(AddressOf(self, charas[i].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
             self->charas[i].clothWind = self->chara.clothWind;
             self->charas[i].lightDim = self->chara.lightDim;
             self->charas[i].tintTarget = self->chara.tintTarget;
-            int i32 = int(AddressOf(self, chara.tintColors[0]).address);
-            int i33 = int(AddressOf(self, charas[i].tintColors[0]).address);
-            int i34 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i32);
-                int n2 = *Pointer<uint32_t>(i32 + 4);
-                i32 += 8;
-                i34--;
-                *Pointer<uint32_t>(i33) = n;
-                *Pointer<uint32_t>(i33 + 4) = n2;
-                i33 += 8;
-            } while (turn(i34 > 0));
+            copyBlock(AddressOf(self, charas[i].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
             Float tint = self->chara.tint[1];
             Float tint2 = self->chara.tint[2];
             Float tint3 = self->chara.tint[3];
@@ -1074,62 +937,14 @@ namespace dc::game
             self->charas[i].wordCF4 = wordCF4.bits;
             self->charas[i].wordCF8 = wordCF8.bits;
             self->charas[i].lightScaleMin = lightScaleMin;
-            int i35 = int(AddressOf(self, chara.pointLights[0]).address);
-            int i36 = int(AddressOf(self, charas[i].pointLights[0]).address);
-            int i37 = 12;
-            do
-            {
-                int n = *Pointer<uint32_t>(i35);
-                int n2 = *Pointer<uint32_t>(i35 + 4);
-                i35 += 8;
-                i37--;
-                *Pointer<uint32_t>(i36) = n;
-                *Pointer<uint32_t>(i36 + 4) = n2;
-                i36 += 8;
-            } while (turn(i37 > 0));
-            int i38 = int(AddressOf(self, chara.footSounds[0]).address);
-            int i39 = int(AddressOf(self, charas[i].footSounds[0]).address);
-            int i40 = 15;
-            do
-            {
-                int n = *Pointer<uint32_t>(i38);
-                int n2 = *Pointer<uint32_t>(i38 + 4);
-                i38 += 8;
-                i40--;
-                *Pointer<uint32_t>(i39) = n;
-                *Pointer<uint32_t>(i39 + 4) = n2;
-                i39 += 8;
-            } while (turn(i40 > 0));
+            copyBlock(AddressOf(self, charas[i].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
+            copyBlock(AddressOf(self, charas[i].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
             self->charas[i].footSoundId = self->chara.footSoundId;
             self->charas[i].footSoundOn = self->chara.footSoundOn;
             self->charas[i].footSoundWait = self->chara.footSoundWait;
             self->charas[i].eventsOn = self->chara.eventsOn;
-            int i41 = int(AddressOf(self, chara.events[0]).address);
-            int i42 = int(AddressOf(self, charas[i].events[0]).address);
-            int i43 = 80;
-            do
-            {
-                int n = *Pointer<uint32_t>(i41);
-                int n2 = *Pointer<uint32_t>(i41 + 4);
-                i41 += 8;
-                i43--;
-                *Pointer<uint32_t>(i42) = n;
-                *Pointer<uint32_t>(i42 + 4) = n2;
-                i42 += 8;
-            } while (turn(i43 > 0));
-            int i44 = int(AddressOf(self, chara.slots1068[0]).address);
-            int i45 = int(AddressOf(self, charas[i].slots1068[0]).address);
-            int i46 = 40;
-            do
-            {
-                int n = *Pointer<uint32_t>(i44);
-                int n2 = *Pointer<uint32_t>(i44 + 4);
-                i44 += 8;
-                i46--;
-                *Pointer<uint32_t>(i45) = n;
-                *Pointer<uint32_t>(i45 + 4) = n2;
-                i45 += 8;
-            } while (turn(i46 > 0));
+            copyBlock(AddressOf(self, charas[i].events[0]), AddressOf(self, chara.events[0]), 640, 8);
+            copyBlock(AddressOf(self, charas[i].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
             self->charas[i].motionTypes[0] = AddressOf(self, charas[i].gap2D4[12]).as<MotionSlot>();
             self->charas[i].rootFrame = Pointer<CFrame>(CopyFrameVu1(self->chara.rootFrame, a4));
         }
@@ -1145,12 +960,13 @@ namespace dc::game
     DC_FUNCTION(0x1ad260, "Entry2__12CSHOT_EFFECTFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", int, CSHOT_EFFECT_Entry2, (Pointer<CShotEffect> self, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0xd0> frame;
+        Pointer<uint8_t> bytes(frame + 0x90);
         if (self->shotData)
             return 0;
-        sprintf(int(frame + 0x90), int(0x29b4f8 /* "%s.cfg" */), a1, a3, a4, a5);
+        sprintf(bytes, 0x29b4f8 /* "%s.cfg" */, a1, a3, a4, a5);
         self->textureGroup = a3;
-        callAt<void>(self->chara.vtable->initialize, int(AddressOf(self, chara).address));
-        callAt<void>(self->chara.vtable->loadPackData3, int(AddressOf(self, chara).address), a2, int(frame + 0x90), a4, a3, a4, 1, 16);
+        callAt<void>(self->chara.vtable->initialize, AddressOf(self, chara));
+        callAt<void>(self->chara.vtable->loadPackData3, AddressOf(self, chara), a2, bytes, a4, a3, a4, 1, 16);
         self->partCount = a5;
         for (int i = 0; turn(i < a5); i++)
         {
@@ -1169,160 +985,28 @@ namespace dc::game
             self->charas[i].texName3 = texName3.bits;
             self->charas[i].infoCopy = self->chara.infoCopy;
             self->charas[i].infoSize = self->chara.infoSize;
-            int i2 = int(AddressOf(self, chara.texAnime).address);
-            int i3 = int(AddressOf(self, charas[i].texAnime).address);
-            int i4 = 62;
-            do
-            {
-                int n = *Pointer<uint32_t>(i2);
-                int n2 = *Pointer<uint32_t>(i2 + 4);
-                i2 += 8;
-                i4--;
-                *Pointer<uint32_t>(i3) = n;
-                *Pointer<uint32_t>(i3 + 4) = n2;
-                i3 += 8;
-            } while (turn(i4 > 0));
+            copyBlock(AddressOf(self, charas[i].texAnime), AddressOf(self, chara.texAnime), 496, 8);
             self->charas[i].frameData = self->chara.frameData;
             self->charas[i].shadowFrameData = self->chara.shadowFrameData;
-            int i5 = int(AddressOf(self, chara.gap2D4[12]).address);
-            int i6 = int(AddressOf(self, charas[i].gap2D4[12]).address);
-            int i7 = 4;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i5);
-                Quad quad2 = *Pointer<Quad>(i5 + 16);
-                i5 += 32;
-                i7--;
-                *Pointer<Quad>(i6) = quad;
-                *Pointer<Quad>(i6 + 16) = quad2;
-                i6 += 32;
-            } while (turn(i7 > 0));
-            int i8 = int(AddressOf(self, chara.gap35C[4]).address);
-            int i9 = int(AddressOf(self, charas[i].gap35C[4]).address);
-            int i10 = 4;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i8);
-                Quad quad2 = *Pointer<Quad>(i8 + 16);
-                i8 += 32;
-                i10--;
-                *Pointer<Quad>(i9) = quad;
-                *Pointer<Quad>(i9 + 16) = quad2;
-                i9 += 32;
-            } while (turn(i10 > 0));
-            int i11 = int(AddressOf(self, chara.motionKeyStart[0]).address);
-            int i12 = int(AddressOf(self, charas[i].motionKeyStart[0]).address);
-            int i13 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i11);
-                int n2 = *Pointer<uint32_t>(i11 + 4);
-                i11 += 8;
-                i13--;
-                *Pointer<uint32_t>(i12) = n;
-                *Pointer<uint32_t>(i12 + 4) = n2;
-                i12 += 8;
-            } while (turn(i13 > 0));
-            int i14 = int(AddressOf(self, chara.motionKeyEnd[0]).address);
-            int i15 = int(AddressOf(self, charas[i].motionKeyEnd[0]).address);
-            int i16 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i14);
-                int n2 = *Pointer<uint32_t>(i14 + 4);
-                i14 += 8;
-                i16--;
-                *Pointer<uint32_t>(i15) = n;
-                *Pointer<uint32_t>(i15 + 4) = n2;
-                i15 += 8;
-            } while (turn(i16 > 0));
-            int i17 = int(AddressOf(self, chara.gap420[0]).address);
-            int i18 = int(AddressOf(self, charas[i].gap420[0]).address);
-            int i19 = 128;
-            do
-            {
-                int n = *Pointer<uint32_t>(i17);
-                int n2 = *Pointer<uint32_t>(i17 + 4);
-                i17 += 8;
-                i19--;
-                *Pointer<uint32_t>(i18) = n;
-                *Pointer<uint32_t>(i18 + 4) = n2;
-                i18 += 8;
-            } while (turn(i19 > 0));
-            int i20 = int(AddressOf(self, chara.gap420[1024]).address);
-            int i21 = int(AddressOf(self, charas[i].gap420[1024]).address);
-            int i22 = 128;
-            do
-            {
-                int n = *Pointer<uint32_t>(i20);
-                int n2 = *Pointer<uint32_t>(i20 + 4);
-                i20 += 8;
-                i22--;
-                *Pointer<uint32_t>(i21) = n;
-                *Pointer<uint32_t>(i21 + 4) = n2;
-                i21 += 8;
-            } while (turn(i22 > 0));
-            int i23 = int(AddressOf(self, chara.motionTypes[0]).address);
-            int i24 = 4;
-            int i25 = int(AddressOf(self, charas[i].motionTypes[0]).address);
-            do
-            {
-                int n = *Pointer<uint32_t>(i23);
-                int n2 = *Pointer<uint32_t>(i23 + 4);
-                i23 += 8;
-                i24--;
-                *Pointer<uint32_t>(i25) = n;
-                *Pointer<uint32_t>(i25 + 4) = n2;
-                i25 += 8;
-            } while (turn(i24 > 0));
-            int i26 = int(AddressOf(self, chara.shadowMotionTypes[0]).address);
-            int i27 = int(AddressOf(self, charas[i].shadowMotionTypes[0]).address);
-            int i28 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i26);
-                int n2 = *Pointer<uint32_t>(i26 + 4);
-                i26 += 8;
-                i28--;
-                *Pointer<uint32_t>(i27) = n;
-                *Pointer<uint32_t>(i27 + 4) = n2;
-                i27 += 8;
-            } while (turn(i28 > 0));
+            copyBlock(AddressOf(self, charas[i].gap2D4[12]), AddressOf(self, chara.gap2D4[12]), 128, 32);
+            copyBlock(AddressOf(self, charas[i].gap35C[4]), AddressOf(self, chara.gap35C[4]), 128, 32);
+            copyBlock(AddressOf(self, charas[i].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].gap420[0]), AddressOf(self, chara.gap420[0]), 1024, 8);
+            copyBlock(AddressOf(self, charas[i].gap420[1024]), AddressOf(self, chara.gap420[1024]), 1024, 8);
+            copyBlock(AddressOf(self, charas[i].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
             self->charas[i].motionOverride = self->chara.motionOverride;
             self->charas[i].motionFlags = self->chara.motionFlags;
             self->charas[i].motionNo = self->chara.motionNo;
             self->charas[i].wordC6C = self->chara.wordC6C;
             self->charas[i].motionState = self->chara.motionState;
             self->charas[i].cloths = self->chara.cloths;
-            int i29 = int(AddressOf(self, chara.clothSlots[0]).address);
-            int i30 = int(AddressOf(self, charas[i].clothSlots[0]).address);
-            int i31 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i29);
-                int n2 = *Pointer<uint32_t>(i29 + 4);
-                i29 += 8;
-                i31--;
-                *Pointer<uint32_t>(i30) = n;
-                *Pointer<uint32_t>(i30 + 4) = n2;
-                i30 += 8;
-            } while (turn(i31 > 0));
+            copyBlock(AddressOf(self, charas[i].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
             self->charas[i].clothWind = self->chara.clothWind;
             self->charas[i].lightDim = self->chara.lightDim;
             self->charas[i].tintTarget = self->chara.tintTarget;
-            int i32 = int(AddressOf(self, chara.tintColors[0]).address);
-            int i33 = int(AddressOf(self, charas[i].tintColors[0]).address);
-            int i34 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i32);
-                int n2 = *Pointer<uint32_t>(i32 + 4);
-                i32 += 8;
-                i34--;
-                *Pointer<uint32_t>(i33) = n;
-                *Pointer<uint32_t>(i33 + 4) = n2;
-                i33 += 8;
-            } while (turn(i34 > 0));
+            copyBlock(AddressOf(self, charas[i].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
             Float tint = self->chara.tint[1];
             Float tint2 = self->chara.tint[2];
             Float tint3 = self->chara.tint[3];
@@ -1344,62 +1028,14 @@ namespace dc::game
             self->charas[i].wordCF4 = wordCF4.bits;
             self->charas[i].wordCF8 = wordCF8.bits;
             self->charas[i].lightScaleMin = lightScaleMin;
-            int i35 = int(AddressOf(self, chara.pointLights[0]).address);
-            int i36 = int(AddressOf(self, charas[i].pointLights[0]).address);
-            int i37 = 12;
-            do
-            {
-                int n = *Pointer<uint32_t>(i35);
-                int n2 = *Pointer<uint32_t>(i35 + 4);
-                i35 += 8;
-                i37--;
-                *Pointer<uint32_t>(i36) = n;
-                *Pointer<uint32_t>(i36 + 4) = n2;
-                i36 += 8;
-            } while (turn(i37 > 0));
-            int i38 = int(AddressOf(self, chara.footSounds[0]).address);
-            int i39 = int(AddressOf(self, charas[i].footSounds[0]).address);
-            int i40 = 15;
-            do
-            {
-                int n = *Pointer<uint32_t>(i38);
-                int n2 = *Pointer<uint32_t>(i38 + 4);
-                i38 += 8;
-                i40--;
-                *Pointer<uint32_t>(i39) = n;
-                *Pointer<uint32_t>(i39 + 4) = n2;
-                i39 += 8;
-            } while (turn(i40 > 0));
+            copyBlock(AddressOf(self, charas[i].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
+            copyBlock(AddressOf(self, charas[i].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
             self->charas[i].footSoundId = self->chara.footSoundId;
             self->charas[i].footSoundOn = self->chara.footSoundOn;
             self->charas[i].footSoundWait = self->chara.footSoundWait;
             self->charas[i].eventsOn = self->chara.eventsOn;
-            int i41 = int(AddressOf(self, chara.events[0]).address);
-            int i42 = int(AddressOf(self, charas[i].events[0]).address);
-            int i43 = 80;
-            do
-            {
-                int n = *Pointer<uint32_t>(i41);
-                int n2 = *Pointer<uint32_t>(i41 + 4);
-                i41 += 8;
-                i43--;
-                *Pointer<uint32_t>(i42) = n;
-                *Pointer<uint32_t>(i42 + 4) = n2;
-                i42 += 8;
-            } while (turn(i43 > 0));
-            int i44 = int(AddressOf(self, chara.slots1068[0]).address);
-            int i45 = int(AddressOf(self, charas[i].slots1068[0]).address);
-            int i46 = 40;
-            do
-            {
-                int n = *Pointer<uint32_t>(i44);
-                int n2 = *Pointer<uint32_t>(i44 + 4);
-                i44 += 8;
-                i46--;
-                *Pointer<uint32_t>(i45) = n;
-                *Pointer<uint32_t>(i45 + 4) = n2;
-                i45 += 8;
-            } while (turn(i46 > 0));
+            copyBlock(AddressOf(self, charas[i].events[0]), AddressOf(self, chara.events[0]), 640, 8);
+            copyBlock(AddressOf(self, charas[i].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
             self->charas[i].motionTypes[0] = AddressOf(self, charas[i].gap2D4[12]).as<MotionSlot>();
             self->charas[i].rootFrame = Pointer<CFrame>(CopyFrameVu1(self->chara.rootFrame, a4));
         }
@@ -1436,160 +1072,28 @@ namespace dc::game
             self->charas[i].texName3 = texName3.bits;
             self->charas[i].infoCopy = self->chara.infoCopy;
             self->charas[i].infoSize = self->chara.infoSize;
-            int i2 = int(AddressOf(self, chara.texAnime).address);
-            int i3 = int(AddressOf(self, charas[i].texAnime).address);
-            int i4 = 62;
-            do
-            {
-                int n = *Pointer<uint32_t>(i2);
-                int n2 = *Pointer<uint32_t>(i2 + 4);
-                i2 += 8;
-                i4--;
-                *Pointer<uint32_t>(i3) = n;
-                *Pointer<uint32_t>(i3 + 4) = n2;
-                i3 += 8;
-            } while (turn(i4 > 0));
+            copyBlock(AddressOf(self, charas[i].texAnime), AddressOf(self, chara.texAnime), 496, 8);
             self->charas[i].frameData = self->chara.frameData;
             self->charas[i].shadowFrameData = self->chara.shadowFrameData;
-            int i5 = int(AddressOf(self, chara.gap2D4[12]).address);
-            int i6 = int(AddressOf(self, charas[i].gap2D4[12]).address);
-            int i7 = 4;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i5);
-                Quad quad2 = *Pointer<Quad>(i5 + 16);
-                i5 += 32;
-                i7--;
-                *Pointer<Quad>(i6) = quad;
-                *Pointer<Quad>(i6 + 16) = quad2;
-                i6 += 32;
-            } while (turn(i7 > 0));
-            int i8 = int(AddressOf(self, chara.gap35C[4]).address);
-            int i9 = int(AddressOf(self, charas[i].gap35C[4]).address);
-            int i10 = 4;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i8);
-                Quad quad2 = *Pointer<Quad>(i8 + 16);
-                i8 += 32;
-                i10--;
-                *Pointer<Quad>(i9) = quad;
-                *Pointer<Quad>(i9 + 16) = quad2;
-                i9 += 32;
-            } while (turn(i10 > 0));
-            int i11 = int(AddressOf(self, chara.motionKeyStart[0]).address);
-            int i12 = int(AddressOf(self, charas[i].motionKeyStart[0]).address);
-            int i13 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i11);
-                int n2 = *Pointer<uint32_t>(i11 + 4);
-                i11 += 8;
-                i13--;
-                *Pointer<uint32_t>(i12) = n;
-                *Pointer<uint32_t>(i12 + 4) = n2;
-                i12 += 8;
-            } while (turn(i13 > 0));
-            int i14 = int(AddressOf(self, chara.motionKeyEnd[0]).address);
-            int i15 = int(AddressOf(self, charas[i].motionKeyEnd[0]).address);
-            int i16 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i14);
-                int n2 = *Pointer<uint32_t>(i14 + 4);
-                i14 += 8;
-                i16--;
-                *Pointer<uint32_t>(i15) = n;
-                *Pointer<uint32_t>(i15 + 4) = n2;
-                i15 += 8;
-            } while (turn(i16 > 0));
-            int i17 = int(AddressOf(self, chara.gap420[0]).address);
-            int i18 = int(AddressOf(self, charas[i].gap420[0]).address);
-            int i19 = 128;
-            do
-            {
-                int n = *Pointer<uint32_t>(i17);
-                int n2 = *Pointer<uint32_t>(i17 + 4);
-                i17 += 8;
-                i19--;
-                *Pointer<uint32_t>(i18) = n;
-                *Pointer<uint32_t>(i18 + 4) = n2;
-                i18 += 8;
-            } while (turn(i19 > 0));
-            int i20 = int(AddressOf(self, chara.gap420[1024]).address);
-            int i21 = int(AddressOf(self, charas[i].gap420[1024]).address);
-            int i22 = 128;
-            do
-            {
-                int n = *Pointer<uint32_t>(i20);
-                int n2 = *Pointer<uint32_t>(i20 + 4);
-                i20 += 8;
-                i22--;
-                *Pointer<uint32_t>(i21) = n;
-                *Pointer<uint32_t>(i21 + 4) = n2;
-                i21 += 8;
-            } while (turn(i22 > 0));
-            int i23 = int(AddressOf(self, chara.motionTypes[0]).address);
-            int i24 = 4;
-            int i25 = int(AddressOf(self, charas[i].motionTypes[0]).address);
-            do
-            {
-                int n = *Pointer<uint32_t>(i23);
-                int n2 = *Pointer<uint32_t>(i23 + 4);
-                i23 += 8;
-                i24--;
-                *Pointer<uint32_t>(i25) = n;
-                *Pointer<uint32_t>(i25 + 4) = n2;
-                i25 += 8;
-            } while (turn(i24 > 0));
-            int i26 = int(AddressOf(self, chara.shadowMotionTypes[0]).address);
-            int i27 = int(AddressOf(self, charas[i].shadowMotionTypes[0]).address);
-            int i28 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i26);
-                int n2 = *Pointer<uint32_t>(i26 + 4);
-                i26 += 8;
-                i28--;
-                *Pointer<uint32_t>(i27) = n;
-                *Pointer<uint32_t>(i27 + 4) = n2;
-                i27 += 8;
-            } while (turn(i28 > 0));
+            copyBlock(AddressOf(self, charas[i].gap2D4[12]), AddressOf(self, chara.gap2D4[12]), 128, 32);
+            copyBlock(AddressOf(self, charas[i].gap35C[4]), AddressOf(self, chara.gap35C[4]), 128, 32);
+            copyBlock(AddressOf(self, charas[i].motionKeyStart[0]), AddressOf(self, chara.motionKeyStart[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].motionKeyEnd[0]), AddressOf(self, chara.motionKeyEnd[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].gap420[0]), AddressOf(self, chara.gap420[0]), 1024, 8);
+            copyBlock(AddressOf(self, charas[i].gap420[1024]), AddressOf(self, chara.gap420[1024]), 1024, 8);
+            copyBlock(AddressOf(self, charas[i].motionTypes[0]), AddressOf(self, chara.motionTypes[0]), 32, 8);
+            copyBlock(AddressOf(self, charas[i].shadowMotionTypes[0]), AddressOf(self, chara.shadowMotionTypes[0]), 32, 8);
             self->charas[i].motionOverride = self->chara.motionOverride;
             self->charas[i].motionFlags = self->chara.motionFlags;
             self->charas[i].motionNo = self->chara.motionNo;
             self->charas[i].wordC6C = self->chara.wordC6C;
             self->charas[i].motionState = self->chara.motionState;
             self->charas[i].cloths = self->chara.cloths;
-            int i29 = int(AddressOf(self, chara.clothSlots[0]).address);
-            int i30 = int(AddressOf(self, charas[i].clothSlots[0]).address);
-            int i31 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i29);
-                int n2 = *Pointer<uint32_t>(i29 + 4);
-                i29 += 8;
-                i31--;
-                *Pointer<uint32_t>(i30) = n;
-                *Pointer<uint32_t>(i30 + 4) = n2;
-                i30 += 8;
-            } while (turn(i31 > 0));
+            copyBlock(AddressOf(self, charas[i].clothSlots[0]), AddressOf(self, chara.clothSlots[0]), 32, 8);
             self->charas[i].clothWind = self->chara.clothWind;
             self->charas[i].lightDim = self->chara.lightDim;
             self->charas[i].tintTarget = self->chara.tintTarget;
-            int i32 = int(AddressOf(self, chara.tintColors[0]).address);
-            int i33 = int(AddressOf(self, charas[i].tintColors[0]).address);
-            int i34 = 4;
-            do
-            {
-                int n = *Pointer<uint32_t>(i32);
-                int n2 = *Pointer<uint32_t>(i32 + 4);
-                i32 += 8;
-                i34--;
-                *Pointer<uint32_t>(i33) = n;
-                *Pointer<uint32_t>(i33 + 4) = n2;
-                i33 += 8;
-            } while (turn(i34 > 0));
+            copyBlock(AddressOf(self, charas[i].tintColors[0]), AddressOf(self, chara.tintColors[0]), 32, 8);
             Float tint = self->chara.tint[1];
             Float tint2 = self->chara.tint[2];
             Float tint3 = self->chara.tint[3];
@@ -1611,62 +1115,14 @@ namespace dc::game
             self->charas[i].wordCF4 = wordCF4.bits;
             self->charas[i].wordCF8 = wordCF8.bits;
             self->charas[i].lightScaleMin = lightScaleMin;
-            int i35 = int(AddressOf(self, chara.pointLights[0]).address);
-            int i36 = int(AddressOf(self, charas[i].pointLights[0]).address);
-            int i37 = 12;
-            do
-            {
-                int n = *Pointer<uint32_t>(i35);
-                int n2 = *Pointer<uint32_t>(i35 + 4);
-                i35 += 8;
-                i37--;
-                *Pointer<uint32_t>(i36) = n;
-                *Pointer<uint32_t>(i36 + 4) = n2;
-                i36 += 8;
-            } while (turn(i37 > 0));
-            int i38 = int(AddressOf(self, chara.footSounds[0]).address);
-            int i39 = int(AddressOf(self, charas[i].footSounds[0]).address);
-            int i40 = 15;
-            do
-            {
-                int n = *Pointer<uint32_t>(i38);
-                int n2 = *Pointer<uint32_t>(i38 + 4);
-                i38 += 8;
-                i40--;
-                *Pointer<uint32_t>(i39) = n;
-                *Pointer<uint32_t>(i39 + 4) = n2;
-                i39 += 8;
-            } while (turn(i40 > 0));
+            copyBlock(AddressOf(self, charas[i].pointLights[0]), AddressOf(self, chara.pointLights[0]), 96, 8);
+            copyBlock(AddressOf(self, charas[i].footSounds[0]), AddressOf(self, chara.footSounds[0]), 120, 8);
             self->charas[i].footSoundId = self->chara.footSoundId;
             self->charas[i].footSoundOn = self->chara.footSoundOn;
             self->charas[i].footSoundWait = self->chara.footSoundWait;
             self->charas[i].eventsOn = self->chara.eventsOn;
-            int i41 = int(AddressOf(self, chara.events[0]).address);
-            int i42 = int(AddressOf(self, charas[i].events[0]).address);
-            int i43 = 80;
-            do
-            {
-                int n = *Pointer<uint32_t>(i41);
-                int n2 = *Pointer<uint32_t>(i41 + 4);
-                i41 += 8;
-                i43--;
-                *Pointer<uint32_t>(i42) = n;
-                *Pointer<uint32_t>(i42 + 4) = n2;
-                i42 += 8;
-            } while (turn(i43 > 0));
-            int i44 = int(AddressOf(self, chara.slots1068[0]).address);
-            int i45 = int(AddressOf(self, charas[i].slots1068[0]).address);
-            int i46 = 40;
-            do
-            {
-                int n = *Pointer<uint32_t>(i44);
-                int n2 = *Pointer<uint32_t>(i44 + 4);
-                i44 += 8;
-                i46--;
-                *Pointer<uint32_t>(i45) = n;
-                *Pointer<uint32_t>(i45 + 4) = n2;
-                i45 += 8;
-            } while (turn(i46 > 0));
+            copyBlock(AddressOf(self, charas[i].events[0]), AddressOf(self, chara.events[0]), 640, 8);
+            copyBlock(AddressOf(self, charas[i].slots1068[0]), AddressOf(self, chara.slots1068[0]), 320, 8);
             self->charas[i].motionTypes[0] = AddressOf(self, charas[i].gap2D4[12]).as<MotionSlot>();
             self->charas[i].rootFrame = Pointer<CFrame>(CopyFrameVu1(self->chara.rootFrame, a2));
             i++;

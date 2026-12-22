@@ -25,35 +25,25 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<SaveMenuTextureEnterFrame> saveMenuTextureEnterFrame(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x50);
         World &w = world();
         ReadBG();
         if (ReadBGSync())
             return 0;
-        int i = 0x293fe0;
-        int i2 = frame + 0x50;
-        int i3 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        copyBlock(values, 0x293fe0, 36, 16);
         int textureId = w.saveMenu.textureId;
-        *Pointer<uint32_t>(frame + 0x54) = textureId;
-        *Pointer<uint32_t>(frame + 0x60) = textureId;
+        values[1] = textureId;
+        values[4] = textureId;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
         int packFile2 = GetPackFile2(readBGFile->data, 0x29ece0 /* "saveimg.img" */, 0);
-        *Pointer<uint32_t>(frame + 0x5c) = packFile2;
+        values[3] = packFile2;
         CTextureManager_DeleteTextureBlock(TexManager, w.saveMenu.textureId);
         CTextureManager_CleanUpTextureList(TexManager);
-        CTextureManager_LoadTextureBlockEX(TexManager, -1, frame + 0x50);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
         w.saveTexture = CTextureManager_GetTexture2(TexManager, 0x29ecf0 /* "save" */, -1);
-        *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x294010);
-        for (int i4 = 0; turn(i4 < 4); i4++)
-            SaveMenuMojiTextbl[i4] = CTextureManager_GetTexture2(TexManager, saveMenuTextureEnterFrame->slotTexNames[i4], -1);
+        copyBytes(AddressOf(saveMenuTextureEnterFrame, slotTexNames[0]), 0x294010, 16);
+        for (int i = 0; turn(i < 4); i++)
+            SaveMenuMojiTextbl[i] = CTextureManager_GetTexture2(TexManager, saveMenuTextureEnterFrame->slotTexNames[i], -1);
         int mode2 = w.saveMenu.mode;
         if (!mode2 || mode2 == 2)
             InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29eb18 /* "allmenu.mes" */, 0));
@@ -62,31 +52,20 @@ namespace dc::game
         CommonMenuMes2->numberSigned = 0;
         CommonMenuMes2->cursorOnly = 1;
         int n = packFile2 + readBGFile->size;
-        int i4 = 0x294020;
-        int i5 = frame + 0x90;
-        int i6 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
-        *Pointer<uint32_t>(i5) = *Pointer<uint32_t>(i4);
-        int i7 = 0;
+        copyBlock(AddressOf(saveMenuTextureEnterFrame, parts[0]), 0x294020, 36, 16);
+        int i = 0;
         for (;;)
         {
-            if (i7 >= 3)
+            if (i >= 3)
             {
                 CMemoryCardAccess_SetBuff(g_McAccess, n);
-                CMemoryCardAccess_SetIconData(g_McAccess, frame + 0x90);
+                CMemoryCardAccess_SetIconData(g_McAccess, AddressOf(saveMenuTextureEnterFrame, parts[0]));
                 CMemoryCardAccess_MakeMcIconSysInfo(g_McAccess);
                 return 1;
             }
             loopTurned();
-            saveMenuTextureEnterFrame->parts[i7].file = GetPackFile2(readBGFile->data, Pointer<PackFileRequest>(i7 * 12 + saveMenuTextureEnterFrame.address + 144)->name, i7 * 12 + saveMenuTextureEnterFrame.address + 152);
-            i7++;
+            saveMenuTextureEnterFrame->parts[i].file = GetPackFile2(readBGFile->data, Pointer<PackFileRequest>(int(AddressOf(saveMenuTextureEnterFrame, parts[i]).address))->name, AddressOf(saveMenuTextureEnterFrame, parts[i].size));
+            i++;
         }
     }
 
@@ -96,6 +75,12 @@ namespace dc::game
     DC_FUNCTION(0x223460, "DrawNewFileTemplete__Fiii", void, DrawNewFileTemplete, (int x4, int y4, int alpha))
     {
         Frame<0x190> frame;
+        Pointer<IntRect> intRect(frame + 0x160);
+        Pointer<IntRect> intRect2(frame + 0x170);
+        Pointer<int> value(frame + 0x180);
+        Pointer<int> value2(frame + 0x184);
+        Pointer<SpriteRgba> spriteRgba(frame + 0x188);
+        Pointer<SpriteRgba> spriteRgba2(frame + 0x18c);
         World &w = world();
         int i = y4;
         int i2 = y4 & 1;
@@ -103,104 +88,34 @@ namespace dc::game
             i2 -= 2;
         if (i2)
             i++;
-        *Pointer<uint32_t>(frame + 0x188) = *Pointer<uint32_t>(0x2a2168);
-        *Pointer<uint8_t>(frame + 0x18b) = alpha;
-        *Pointer<uint32_t>(frame + 0x18c) = *Pointer<uint32_t>(0x2a216c);
-        *Pointer<uint8_t>(frame + 0x18f) = alpha;
-        GetSaveBoardAlphaInfo(i, 16, frame + 0x180, frame + 0x184, 128);
-        *Pointer<uint8_t>(frame + 0x18b) = *Pointer<uint8_t>(frame + 0x180);
-        *Pointer<uint8_t>(frame + 0x18f) = *Pointer<uint8_t>(frame + 0x184);
-        *Pointer<uint32_t>(frame + 0x70) = 288;
-        *Pointer<uint32_t>(frame + 0x74) = 136;
-        *Pointer<uint32_t>(frame + 0x78) = 16;
-        *Pointer<uint32_t>(frame + 0x7c) = 16;
-        *Pointer<uint32_t>(frame + 0x60) = x4;
-        *Pointer<uint32_t>(frame + 0x64) = i;
-        *Pointer<uint32_t>(frame + 0x68) = 16;
-        *Pointer<uint32_t>(frame + 0x6c) = 15;
-        set2DSprite7(0, w.saveTexture, frame + 0x60, frame + 0x70, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        *Pointer<uint32_t>(frame + 0x90) = 320;
-        *Pointer<uint32_t>(frame + 0x94) = 136;
-        *Pointer<uint32_t>(frame + 0x98) = 16;
-        *Pointer<uint32_t>(frame + 0x9c) = 16;
-        *Pointer<uint32_t>(frame + 0x80) = x4 + 368;
-        *Pointer<uint32_t>(frame + 0x84) = i;
-        *Pointer<uint32_t>(frame + 0x88) = 16;
-        *Pointer<uint32_t>(frame + 0x8c) = 15;
-        set2DSprite7(0, w.saveTexture, frame + 0x80, frame + 0x90, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        *Pointer<uint32_t>(frame + 0xb0) = 304;
-        *Pointer<uint32_t>(frame + 0xb4) = 136;
-        *Pointer<uint32_t>(frame + 0xb8) = 16;
-        *Pointer<uint32_t>(frame + 0xbc) = 16;
-        *Pointer<uint32_t>(frame + 0xa0) = x4 + 16;
-        *Pointer<uint32_t>(frame + 0xa4) = i;
-        *Pointer<uint32_t>(frame + 0xa8) = 352;
-        *Pointer<uint32_t>(frame + 0xac) = 15;
-        set2DSprite7(0, w.saveTexture, frame + 0xa0, frame + 0xb0, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        GetSaveBoardAlphaInfo(i + 120, 16, frame + 0x180, frame + 0x184, 128);
-        *Pointer<uint8_t>(frame + 0x18b) = *Pointer<uint8_t>(frame + 0x180);
-        *Pointer<uint8_t>(frame + 0x18f) = *Pointer<uint8_t>(frame + 0x184);
-        *Pointer<uint32_t>(frame + 0xd0) = 288;
-        *Pointer<uint32_t>(frame + 0xd4) = 168;
-        *Pointer<uint32_t>(frame + 0xd8) = 16;
-        *Pointer<uint32_t>(frame + 0xdc) = 16;
-        *Pointer<uint32_t>(frame + 0xc0) = x4;
-        *Pointer<uint32_t>(frame + 0xc4) = i + 120;
-        *Pointer<uint32_t>(frame + 0xc8) = 16;
-        *Pointer<uint32_t>(frame + 0xcc) = 15;
-        set2DSprite7(0, w.saveTexture, frame + 0xc0, frame + 0xd0, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        *Pointer<uint32_t>(frame + 0xf0) = 320;
-        *Pointer<uint32_t>(frame + 0xf4) = 168;
-        *Pointer<uint32_t>(frame + 0xf8) = 16;
-        *Pointer<uint32_t>(frame + 0xfc) = 16;
-        *Pointer<uint32_t>(frame + 0xe0) = x4 + 368;
-        *Pointer<uint32_t>(frame + 0xe4) = i + 120;
-        *Pointer<uint32_t>(frame + 0xe8) = 16;
-        *Pointer<uint32_t>(frame + 0xec) = 15;
-        set2DSprite7(0, w.saveTexture, frame + 0xe0, frame + 0xf0, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        *Pointer<uint32_t>(frame + 0x110) = 304;
-        *Pointer<uint32_t>(frame + 0x114) = 168;
-        *Pointer<uint32_t>(frame + 0x118) = 16;
-        *Pointer<uint32_t>(frame + 0x11c) = 16;
-        *Pointer<uint32_t>(frame + 0x100) = x4 + 16;
-        *Pointer<uint32_t>(frame + 0x104) = i + 120;
-        *Pointer<uint32_t>(frame + 0x108) = 352;
-        *Pointer<uint32_t>(frame + 0x10c) = 15;
-        set2DSprite7(0, w.saveTexture, frame + 0x100, frame + 0x110, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        GetSaveBoardAlphaInfo(i + 16, 104, frame + 0x180, frame + 0x184, 128);
-        *Pointer<uint8_t>(frame + 0x18b) = *Pointer<uint8_t>(frame + 0x180);
-        *Pointer<uint8_t>(frame + 0x18f) = *Pointer<uint8_t>(frame + 0x184);
-        *Pointer<uint32_t>(frame + 0x130) = 288;
-        *Pointer<uint32_t>(frame + 0x134) = 152;
-        *Pointer<uint32_t>(frame + 0x138) = 16;
-        *Pointer<uint32_t>(frame + 0x13c) = 16;
-        *Pointer<uint32_t>(frame + 0x120) = x4;
-        *Pointer<uint32_t>(frame + 0x124) = i + 15;
-        *Pointer<uint32_t>(frame + 0x128) = 16;
-        *Pointer<uint32_t>(frame + 0x12c) = 105;
-        set2DSprite7(0, w.saveTexture, frame + 0x120, frame + 0x130, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        *Pointer<uint32_t>(frame + 0x150) = 320;
-        *Pointer<uint32_t>(frame + 0x154) = 152;
-        *Pointer<uint32_t>(frame + 0x158) = 16;
-        *Pointer<uint32_t>(frame + 0x15c) = 16;
-        *Pointer<uint32_t>(frame + 0x140) = x4 + 368;
-        *Pointer<uint32_t>(frame + 0x144) = i + 15;
-        *Pointer<uint32_t>(frame + 0x148) = 16;
-        *Pointer<uint32_t>(frame + 0x14c) = 105;
-        set2DSprite7(0, w.saveTexture, frame + 0x140, frame + 0x150, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
-        GetSaveBoardAlphaInfo(i + 53, 30, frame + 0x180, frame + 0x184, 128);
-        *Pointer<uint8_t>(frame + 0x18b) = *Pointer<uint8_t>(frame + 0x180);
-        *Pointer<uint8_t>(frame + 0x18f) = *Pointer<uint8_t>(frame + 0x184);
-        *Pointer<uint32_t>(frame + 0x170) = 268;
-        *Pointer<uint32_t>(frame + 0x174) = 184;
-        *Pointer<uint32_t>(frame + 0x178) = 116;
-        *Pointer<uint32_t>(frame + 0x17c) = 30;
-        *Pointer<uint32_t>(frame + 0x160) = x4 + 134;
-        *Pointer<uint32_t>(frame + 0x164) = i + 53;
-        *Pointer<uint32_t>(frame + 0x168) = 116;
-        *Pointer<uint32_t>(frame + 0x16c) = 30;
+        *spriteRgba = *Pointer<SpriteRgba>(0x2a2168);
+        spriteRgba->alpha = alpha;
+        *spriteRgba2 = *Pointer<SpriteRgba>(0x2a216c);
+        spriteRgba2->alpha = alpha;
+        GetSaveBoardAlphaInfo(i, 16, value, value2, 128);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        set2DSprite7(0, w.saveTexture, Rect(x4, i, 16, 15), Rect(288, 136, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        set2DSprite7(0, w.saveTexture, Rect(x4 + 368, i, 16, 15), Rect(320, 136, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        set2DSprite7(0, w.saveTexture, Rect(x4 + 16, i, 352, 15), Rect(304, 136, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        GetSaveBoardAlphaInfo(i + 120, 16, value, value2, 128);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        set2DSprite7(0, w.saveTexture, Rect(x4, i + 120, 16, 15), Rect(288, 168, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        set2DSprite7(0, w.saveTexture, Rect(x4 + 368, i + 120, 16, 15), Rect(320, 168, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        set2DSprite7(0, w.saveTexture, Rect(x4 + 16, i + 120, 352, 15), Rect(304, 168, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        GetSaveBoardAlphaInfo(i + 16, 104, value, value2, 128);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        set2DSprite7(0, w.saveTexture, Rect(x4, i + 15, 16, 105), Rect(288, 152, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        set2DSprite7(0, w.saveTexture, Rect(x4 + 368, i + 15, 16, 105), Rect(320, 152, 16, 16), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
+        GetSaveBoardAlphaInfo(i + 53, 30, value, value2, 128);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        *intRect2 = {268, 184, 116, 30};
+        *intRect = {x4 + 134, i + 53, 116, 30};
         int vif1Packet = GetVif1Packet();
-        set2DSprite7(vif1Packet, w.saveTexture, frame + 0x160, frame + 0x170, frame + 0x188, frame + 0x188, frame + 0x18c, frame + 0x18c, 1);
+        set2DSprite7(vif1Packet, w.saveTexture, intRect, intRect2, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2, 1);
     }
 
     // void DrawSaveBoard(SAVEDATA_INFO *info, CTexture **textures, int x, int y, int unused, int alpha): a saved game's
@@ -210,175 +125,127 @@ namespace dc::game
     DC_FUNCTION(0x222aa0, "DrawSaveBoard__FP13SAVEDATA_INFOPP8CTextureiiii", void, DrawSaveBoard, (Pointer<McFileInfo> info, int textures, int x4, int y4, int unused, int alpha))
     {
         Frame<0x360> frame;
+        Pointer<uint32_t> values(frame + 0xb0);
+        Pointer<uint32_t> values2(frame + 0x170);
+        Pointer<uint32_t> values3(frame + 0x180);
+        Pointer<IntRect> intRect(frame + 0x190);
+        Pointer<int16_t> values4(frame + 0x1a0);
+        Pointer<uint32_t> values5(frame + 0x328);
+        Pointer<SpriteRgba> spriteRgba(frame + 0x338);
+        Pointer<SpriteRgba> spriteRgba2(frame + 0x33c);
+        Pointer<int> value(frame + 0x340);
+        Pointer<int> value2(frame + 0x344);
+        Pointer<int> value3(frame + 0x348);
+        Pointer<int> value4(frame + 0x34c);
+        Pointer<int> value5(frame + 0x350);
+        Pointer<int> value6(frame + 0x354);
+        Pointer<int> value7(frame + 0x358);
+        Pointer<int> value8(frame + 0x35c);
         World &w = world();
-        *Pointer<uint32_t>(frame + 0x16c) = textures;
+        values[47] = textures;
         if (!info)
             return;
-        *Pointer<uint32_t>(frame + 0x338) = *Pointer<uint32_t>(0x2a2160);
-        *Pointer<uint8_t>(frame + 0x33b) = alpha;
-        *Pointer<uint32_t>(frame + 0x33c) = *Pointer<uint32_t>(0x2a2164);
-        *Pointer<uint8_t>(frame + 0x33f) = alpha;
-        GetSaveBoardAlphaInfo(y4, 136, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
-        *Pointer<uint32_t>(frame + 0x230) = 0;
-        *Pointer<uint32_t>(frame + 0x234) = 0;
-        *Pointer<uint32_t>(frame + 0x238) = 384;
-        *Pointer<uint32_t>(frame + 0x23c) = 136;
-        *Pointer<uint32_t>(frame + 0x220) = x4;
-        *Pointer<uint32_t>(frame + 0x224) = y4;
-        *Pointer<uint32_t>(frame + 0x228) = 384;
-        *Pointer<uint32_t>(frame + 0x22c) = 135;
-        DrawMenu2DSprite3(w.saveTexture, frame + 0x220, frame + 0x230, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
+        *spriteRgba = *Pointer<SpriteRgba>(0x2a2160);
+        spriteRgba->alpha = alpha;
+        *spriteRgba2 = *Pointer<SpriteRgba>(0x2a2164);
+        spriteRgba2->alpha = alpha;
+        GetSaveBoardAlphaInfo(y4, 136, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        DrawMenu2DSprite3(w.saveTexture, Rect(x4, y4, 384, 135), Rect(0, 0, 384, 136), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         int i = x4 + 84;
         int n = y4 + 8;
-        *Pointer<Quad>(frame + 0x170) = *Pointer<Quad>(0x294050);
-        GetSaveBoardAlphaInfo(y4, 16, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
+        copyBytes(values2, 0x294050, 16);
+        GetSaveBoardAlphaInfo(y4, 16, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
         if (info)
         {
-            *Pointer<uint32_t>(frame + 0xc0) = info->number;
-            *Pointer<uint32_t>(frame + 0xb0) = GetNumberKeta(*Pointer<uint32_t>(frame + 0xc0));
-            while (turn(int(*Pointer<uint32_t>(frame + 0xb0)) > 0))
+            values[4] = info->number;
+            values[0] = GetNumberKeta(values[4]);
+            while (turn(int(values[0]) > 0))
             {
-                *Pointer<uint32_t>(frame + 0x348) = n;
-                int n2 = *Pointer<uint32_t>(frame + 0x178);
+                *value3 = n;
+                int n2 = values2[2];
                 i -= n2 - 1;
-                *Pointer<uint32_t>(frame + 0x120) = *Pointer<uint32_t>(frame + 0x170) + n2 * (int(*Pointer<uint32_t>(frame + 0xc0)) % 10);
-                *Pointer<uint32_t>(frame + 0x34c) = *Pointer<uint32_t>(frame + 0x174);
-                *Pointer<uint32_t>(frame + 0x350) = *Pointer<uint32_t>(frame + 0x17c);
-                MenuTextureClip(frame + 0x348, frame + 0x34c, frame + 0x350, 0, 448);
-                int n3 = *Pointer<uint32_t>(frame + 0x350);
-                *Pointer<uint32_t>(frame + 0x250) = *Pointer<uint32_t>(frame + 0x120);
-                *Pointer<uint32_t>(frame + 0x254) = *Pointer<uint32_t>(frame + 0x34c);
-                *Pointer<uint32_t>(frame + 0x258) = n2;
-                *Pointer<uint32_t>(frame + 0x25c) = n3;
-                *Pointer<uint32_t>(frame + 0x240) = i;
-                *Pointer<uint32_t>(frame + 0x244) = *Pointer<uint32_t>(frame + 0x348);
-                *Pointer<uint32_t>(frame + 0x248) = n2;
-                *Pointer<uint32_t>(frame + 0x24c) = n3 - 1;
-                DrawMenu2DSprite3(w.saveTexture, frame + 0x240, frame + 0x250, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
-                *Pointer<uint32_t>(frame + 0xc0) = int(*Pointer<uint32_t>(frame + 0xc0)) / 10;
-                --*Pointer<uint32_t>(frame + 0xb0);
+                values[28] = values2[0] + n2 * (int(values[4]) % 10);
+                *value4 = values2[1];
+                *value5 = values2[3];
+                MenuTextureClip(value3, value4, value5, 0, 448);
+                int n3 = *value5;
+                DrawMenu2DSprite3(w.saveTexture, Rect(i, *value3, n2, n3 - 1), Rect(values[28], *value4, n2, n3), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+                values[4] = int(values[4]) / 10;
+                values[0]--;
             }
         }
         int n2 = y4 + 28;
-        GetSaveBoardAlphaInfo(y4, 22, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
+        GetSaveBoardAlphaInfo(y4, 22, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
         int n3 = x4 + 34;
         int n4 = int(AddressOf(info, charaName[0]).address);
         if (n4)
-            DrawSaveBoardCharaName2(n3, n2, n4, *Pointer<uint32_t>(frame + 0x16c), *Pointer<uint32_t>(frame + 0x338), *Pointer<uint32_t>(frame + 0x33c));
-        *Pointer<Quad>(frame + 0x180) = *Pointer<Quad>(0x294060);
-        *Pointer<uint32_t>(frame + 0xd0) = x4 + 146;
-        int i2 = *Pointer<uint32_t>(frame + 0xd0) + 10;
+            DrawSaveBoardCharaName2(n3, n2, n4, values[47], *spriteRgba.as<uint32_t>(), *spriteRgba2.as<uint32_t>());
+        copyBytes(values3, 0x294060, 16);
+        values[8] = x4 + 146;
+        int i2 = values[8] + 10;
         int n5 = y4 + 54;
-        GetSaveBoardAlphaInfo(n5, 18, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
+        GetSaveBoardAlphaInfo(n5, 18, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
         int fptosi2 = fptosi(info->playTime);
         // Seconds (the frames / 60, at most 0x14996C4 frames: 99:59:59 + ...), then hours, minutes, seconds.
-        if (fptosi2 >= 0x1499700)
-            fptosi2 = 0x14996c4;
+        if (fptosi2 >= (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + 0x1ec380).address).address).address).address).address).address).address)
+            fptosi2 = (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + (GlobalDataBuffer + 0x1ec344).address).address).address).address).address).address).address;
         int n6 = fptosi2 / 60;
         int n7 = n6 / 3600;
-        *Pointer<uint32_t>(frame + 0x328) = n7;
-        *Pointer<uint32_t>(frame + 0x32c) = (n6 / 60 - n7 * 60) % 60;
-        *Pointer<uint32_t>(frame + 0x330) = n6 % 60;
-        *Pointer<uint32_t>(frame + 0xe0) = 2;
-        while (turn(int(*Pointer<uint32_t>(frame + 0xe0)) >= 0))
+        values5[0] = n7;
+        values5[1] = (n6 / 60 - n7 * 60) % 60;
+        values5[2] = n6 % 60;
+        values[12] = 2;
+        while (turn(int(values[12]) >= 0))
         {
-            *Pointer<uint32_t>(frame + 0xf0) = *Pointer<uint32_t>((*Pointer<uint32_t>(frame + 0xe0) << 2) + (frame + 0) + 808);
-            *Pointer<uint32_t>(frame + 0x140) = *Pointer<uint32_t>(frame + 0x18c);
-            int n8 = *Pointer<uint32_t>(frame + 0x188);
-            *Pointer<uint32_t>(frame + 0x130) = *Pointer<uint32_t>(frame + 0x184);
-            *Pointer<uint32_t>(frame + 0x270) = *Pointer<uint32_t>(frame + 0x180) + n8 * (int(*Pointer<uint32_t>(frame + 0xf0)) / 10);
-            *Pointer<uint32_t>(frame + 0x274) = *Pointer<uint32_t>(frame + 0x130);
-            *Pointer<uint32_t>(frame + 0x278) = n8;
-            *Pointer<uint32_t>(frame + 0x27c) = *Pointer<uint32_t>(frame + 0x140);
-            *Pointer<uint32_t>(frame + 0x260) = i2;
-            *Pointer<uint32_t>(frame + 0x264) = n5;
-            *Pointer<uint32_t>(frame + 0x268) = n8;
-            *Pointer<uint32_t>(frame + 0x26c) = *Pointer<uint32_t>(frame + 0x140);
-            DrawMenu2DSprite3(w.saveTexture, frame + 0x260, frame + 0x270, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
-            *Pointer<uint32_t>(frame + 0x290) = *Pointer<uint32_t>(frame + 0x180) + n8 * (int(*Pointer<uint32_t>(frame + 0xf0)) % 10);
-            *Pointer<uint32_t>(frame + 0x294) = *Pointer<uint32_t>(frame + 0x130);
-            *Pointer<uint32_t>(frame + 0x298) = n8;
-            *Pointer<uint32_t>(frame + 0x29c) = *Pointer<uint32_t>(frame + 0x140);
-            *Pointer<uint32_t>(frame + 0x280) = i2 + n8;
-            *Pointer<uint32_t>(frame + 0x284) = n5;
-            *Pointer<uint32_t>(frame + 0x288) = n8;
-            *Pointer<uint32_t>(frame + 0x28c) = *Pointer<uint32_t>(frame + 0x140);
-            DrawMenu2DSprite3(w.saveTexture, frame + 0x280, frame + 0x290, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
+            values[16] = values5[values[12]];
+            values[36] = values3[3];
+            int n8 = values3[2];
+            values[32] = values3[1];
+            DrawMenu2DSprite3(w.saveTexture, Rect(i2, n5, n8, values[36]), Rect(values3[0] + n8 * (int(values[16]) / 10), values[32], n8, values[36]), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            DrawMenu2DSprite3(w.saveTexture, Rect(i2 + n8, n5, n8, values[36]), Rect(values3[0] + n8 * (int(values[16]) % 10), values[32], n8, values[36]), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             i2 -= 30;
-            --*Pointer<uint32_t>(frame + 0xe0);
+            values[12]--;
         }
-        *Pointer<uint32_t>(frame + 0x190) = 256;
-        *Pointer<uint32_t>(frame + 0x194) = 184;
-        *Pointer<uint32_t>(frame + 0x198) = 12;
-        *Pointer<uint32_t>(frame + 0x19c) = 18;
-        GetSaveBoardAlphaInfo(n5, 18, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
-        int n8 = *Pointer<uint32_t>(frame + 0xd0) + 2;
-        *Pointer<uint32_t>(frame + 0x2a0) = n8;
-        *Pointer<uint32_t>(frame + 0x2a4) = n5;
-        *Pointer<uint32_t>(frame + 0x2a8) = 12;
-        *Pointer<uint32_t>(frame + 0x2ac) = 18;
-        DrawMenu2DSprite3(w.saveTexture, frame + 0x2a0, frame + 0x190, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
-        *Pointer<uint32_t>(frame + 0x2b0) = n8 - 30;
-        *Pointer<uint32_t>(frame + 0x2b4) = n5;
-        *Pointer<uint32_t>(frame + 0x2b8) = 12;
-        *Pointer<uint32_t>(frame + 0x2bc) = 18;
-        DrawMenu2DSprite3(w.saveTexture, frame + 0x2b0, frame + 0x190, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
+        *intRect = {256, 184, 12, 18};
+        GetSaveBoardAlphaInfo(n5, 18, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        int n8 = values[8] + 2;
+        DrawMenu2DSprite3(w.saveTexture, Rect(n8, n5, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+        DrawMenu2DSprite3(w.saveTexture, Rect(n8 - 30, n5, 12, 18), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         int i3 = x4 + 136;
         int n9 = y4 + 82;
-        GetSaveBoardAlphaInfo(n9, 18, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
-        *Pointer<uint32_t>(frame + 0x110) = info->questSum;
-        *Pointer<uint32_t>(frame + 0x100) = GetNumberKeta(*Pointer<uint32_t>(frame + 0x110));
-        while (turn(int(*Pointer<uint32_t>(frame + 0x100)) > 0))
+        GetSaveBoardAlphaInfo(n9, 18, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        values[24] = info->questSum;
+        values[20] = GetNumberKeta(values[24]);
+        while (turn(int(values[20]) > 0))
         {
-            *Pointer<uint32_t>(frame + 0x354) = n9;
-            int n10 = *Pointer<uint32_t>(frame + 0x178);
+            *value6 = n9;
+            int n10 = values2[2];
             i3 -= n10 - 1;
-            *Pointer<uint32_t>(frame + 0x150) = *Pointer<uint32_t>(frame + 0x170) + n10 * (int(*Pointer<uint32_t>(frame + 0x110)) % 10);
-            *Pointer<uint32_t>(frame + 0x358) = *Pointer<uint32_t>(frame + 0x174);
-            *Pointer<uint32_t>(frame + 0x35c) = *Pointer<uint32_t>(frame + 0x17c);
-            MenuTextureClip(frame + 0x354, frame + 0x358, frame + 0x35c, 0, 448);
-            int n11 = *Pointer<uint32_t>(frame + 0x35c);
-            *Pointer<uint32_t>(frame + 0x2d0) = *Pointer<uint32_t>(frame + 0x150);
-            *Pointer<uint32_t>(frame + 0x2d4) = *Pointer<uint32_t>(frame + 0x358);
-            *Pointer<uint32_t>(frame + 0x2d8) = n10;
-            *Pointer<uint32_t>(frame + 0x2dc) = n11;
-            *Pointer<uint32_t>(frame + 0x2c0) = i3;
-            *Pointer<uint32_t>(frame + 0x2c4) = *Pointer<uint32_t>(frame + 0x354);
-            *Pointer<uint32_t>(frame + 0x2c8) = n10;
-            *Pointer<uint32_t>(frame + 0x2cc) = n11 - 1;
-            DrawMenu2DSprite3(w.saveTexture, frame + 0x2c0, frame + 0x2d0, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
-            *Pointer<uint32_t>(frame + 0x110) = int(*Pointer<uint32_t>(frame + 0x110)) / 10;
-            --*Pointer<uint32_t>(frame + 0x100);
+            values[40] = values2[0] + n10 * (int(values[24]) % 10);
+            *value7 = values2[1];
+            *value8 = values2[3];
+            MenuTextureClip(value6, value7, value8, 0, 448);
+            int n11 = *value8;
+            DrawMenu2DSprite3(w.saveTexture, Rect(i3, *value6, n10, n11 - 1), Rect(values[40], *value7, n10, n11), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            values[24] = int(values[24]) / 10;
+            values[20]--;
         }
         // The dungeon's map icon: its cell from the 0x294070 table (one of 15 halves by the saved dungeon).
         int mapNo = info->mapNo;
-        int i4 = 0x294070;
-        int i5 = frame + 0x1a0;
-        int i6 = 7;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
-        Float f2 = asFloat(*Pointer<uint32_t>(i4 + 8));
-        *Pointer<uint64_t>(i5) = *Pointer<uint64_t>(i4);
-        *Pointer<uint32_t>(i5 + 8) = f2.bits;
-        int n10 = *Pointer<int16_t>(mapNo * 2 + (frame + 0) + 416);
+        copyBlock(values4, 0x294070, 124, 16);
+        int n10 = int16_t(values4[mapNo]);
         int n11;
         int n12;
         if (n10 < 14)
@@ -390,52 +257,36 @@ namespace dc::game
         }
         else
         {
-            *Pointer<uint16_t>(mapNo * 2 + (frame + 0) + 416) = n10 - 14;
-            int n13 = *Pointer<int16_t>(mapNo * 2 + (frame + 0) + 416);
+            values4[mapNo] = n10 - 14;
+            int n13 = int16_t(values4[mapNo]);
             int n14 = n13 / 7;
             n11 = n14 * 136;
             int n15 = n13 % 7;
             n12 = n15 * 20 + 324;
         }
         int n13 = y4 + 99;
-        GetSaveBoardAlphaInfo(n13, 20, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
-        *Pointer<uint32_t>(frame + 0x2f0) = n11;
-        *Pointer<uint32_t>(frame + 0x2f4) = n12;
-        *Pointer<uint32_t>(frame + 0x2f8) = 136;
-        *Pointer<uint32_t>(frame + 0x2fc) = 20;
-        *Pointer<uint32_t>(frame + 0x2e0) = x4 + 35;
-        *Pointer<uint32_t>(frame + 0x2e4) = n13;
-        *Pointer<uint32_t>(frame + 0x2e8) = 136;
-        *Pointer<uint32_t>(frame + 0x2ec) = 21;
-        DrawMenu2DSprite3(w.saveTexture, frame + 0x2e0, frame + 0x2f0, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
+        GetSaveBoardAlphaInfo(n13, 20, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
+        DrawMenu2DSprite3(w.saveTexture, Rect(x4 + 35, n13, 136, 21), Rect(n11, n12, 136, 20), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
         int n14 = x4 + 207;
-        int i7 = n14;
-        int i8 = y4 + 26;
-        GetSaveBoardAlphaInfo(i8, 48, frame + 0x340, frame + 0x344, alpha);
-        *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-        *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
+        int i4 = n14;
+        int i5 = y4 + 26;
+        GetSaveBoardAlphaInfo(i5, 48, value, value2, alpha);
+        spriteRgba->alpha = uint8_t(*value);
+        spriteRgba2->alpha = uint8_t(*value2);
         // The item boxes: info's count (a byte), three a row.
-        for (int i9 = 0; turn(i9 < info->partySize); i9++)
+        for (int i6 = 0; turn(i6 < info->partySize); i6++)
         {
-            *Pointer<uint32_t>(frame + 0x310) = i9 * 48;
-            *Pointer<uint32_t>(frame + 0x314) = 136;
-            *Pointer<uint32_t>(frame + 0x318) = 48;
-            *Pointer<uint32_t>(frame + 0x31c) = 48;
-            *Pointer<uint32_t>(frame + 0x300) = i7;
-            *Pointer<uint32_t>(frame + 0x304) = i8;
-            *Pointer<uint32_t>(frame + 0x308) = 48;
-            *Pointer<uint32_t>(frame + 0x30c) = 49;
-            DrawMenu2DSprite3(w.saveTexture, frame + 0x300, frame + 0x310, frame + 0x338, frame + 0x338, frame + 0x33c, frame + 0x33c);
-            i7 += 56;
-            if (i9 == 2)
+            DrawMenu2DSprite3(w.saveTexture, Rect(i4, i5, 48, 49), Rect(i6 * 48, 136, 48, 48), spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
+            i4 += 56;
+            if (i6 == 2)
             {
-                i7 = n14;
-                i8 += 52;
-                GetSaveBoardAlphaInfo(i8, 48, frame + 0x340, frame + 0x344, alpha);
-                *Pointer<uint8_t>(frame + 0x33b) = *Pointer<uint8_t>(frame + 0x340);
-                *Pointer<uint8_t>(frame + 0x33f) = *Pointer<uint8_t>(frame + 0x344);
+                i4 = n14;
+                i5 += 52;
+                GetSaveBoardAlphaInfo(i5, 48, value, value2, alpha);
+                spriteRgba->alpha = uint8_t(*value);
+                spriteRgba2->alpha = uint8_t(*value2);
             }
         }
     }
@@ -447,6 +298,9 @@ namespace dc::game
     DC_FUNCTION(0x2203d0, "DrawMenuSave__FPc", void, DrawMenuSave, (int a0))
     {
         Frame<0x100> frame;
+        Pointer<uint32_t> values(frame + 0x70);
+        Pointer<IntRect> intRect(frame + 0x80);
+        Pointer<Float> values2(frame + 0xf8);
         World &w = world();
         if (!w.saveMenu.on)
             return;
@@ -520,14 +374,14 @@ namespace dc::game
                 }
             }
         }
-        *Pointer<uint64_t>(frame + 0xf8) = *Pointer<uint64_t>(0x2a2158);
+        copyBytes(values2, 0x2a2158, 8);
         CommonMenuMes2->anchorMode = -1;
         int funcNo = CMemoryCardAccess_GetFuncNo(g_McAccess);
         // The message window's place: by the card's function (7: formatting), else, while saving (1), by the step.
         if (funcNo == 7)
         {
-            *Pointer<uint32_t>(frame + 0xf8) = 0x43580000;
-            *Pointer<uint32_t>(frame + 0xfc) = 0x43340000;
+            values2[0] = 216.0f;
+            values2[1] = 180.0f;
             CommonMenuMes2->anchorMode = 5;
         }
         else if (funcNo == 1)
@@ -535,8 +389,8 @@ namespace dc::game
             switch (uint64_t(w.saveMenu.step))
             {
             case 14:
-                *Pointer<uint32_t>(frame + 0xf8) = 0x43660000;
-                *Pointer<uint32_t>(frame + 0xfc) = 0x430c0000;
+                values2[0] = 230.0f;
+                values2[1] = 140.0f;
                 CommonMenuMes2->anchorMode = 5;
                 break;
             case 22:
@@ -547,38 +401,38 @@ namespace dc::game
                 goto L1;
             case 12:
             case 9:
-                *Pointer<uint32_t>(frame + 0xf8) = 0x43760000;
-                *Pointer<uint32_t>(frame + 0xfc) = 0x431c0000;
+                values2[0] = 246.0f;
+                values2[1] = 156.0f;
                 CommonMenuMes2->anchorMode = 5;
                 goto L2;
             case 17:
             case 3:
             case 16:
             case 15:
-                *Pointer<uint32_t>(frame + 0xf8) = 0x43380000;
-                *Pointer<uint32_t>(frame + 0xfc) = 0x43180000;
+                values2[0] = 184.0f;
+                values2[1] = 152.0f;
                 CommonMenuMes2->anchorMode = 5;
                 goto L2;
             case 2:
-                *Pointer<uint32_t>(frame + 0xf8) = 0x43700000;
-                *Pointer<uint32_t>(frame + 0xfc) = 0x431a0000;
+                values2[0] = 240.0f;
+                values2[1] = 154.0f;
                 CommonMenuMes2->anchorMode = 5;
                 goto L2;
             default:
                 goto L2;
             }
-            *Pointer<uint32_t>(frame + 0xf8) = 0x43440000;
-            *Pointer<uint32_t>(frame + 0xfc) = 0x430c0000;
+            values2[0] = 196.0f;
+            values2[1] = 140.0f;
             CommonMenuMes2->anchorMode = 5;
         L1:
-            *Pointer<uint32_t>(frame + 0xf8) = 0x43440000;
-            *Pointer<uint32_t>(frame + 0xfc) = 0x430c0000;
+            values2[0] = 196.0f;
+            values2[1] = 140.0f;
             CommonMenuMes2->anchorMode = 5;
         }
         else
         {
-            *Pointer<uint32_t>(frame + 0xf8) = 0x43380000;
-            *Pointer<uint32_t>(frame + 0xfc) = 0x43180000;
+            values2[0] = 184.0f;
+            values2[1] = 152.0f;
             CommonMenuMes2->anchorMode = 5;
         }
     L2:
@@ -588,8 +442,8 @@ namespace dc::game
             CommonMenuMes2->alpha = 128;
         if (CommonMenuMes2->alpha < 0)
             CommonMenuMes2->alpha = 0;
-        int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(frame + 0xf8)));
-        DrawMenuClsMes(CommonMenuMes2, fptosi2, fptosi(asFloat(*Pointer<uint32_t>(frame + 0xfc))));
+        int fptosi2 = fptosi(values2[0]);
+        DrawMenuClsMes(CommonMenuMes2, fptosi2, fptosi(values2[1]));
         // the chosen slot + 2 as the message's cursor at steps 2 and 3.
         int n4 = -1;
         int n5 = -1;
@@ -612,25 +466,14 @@ namespace dc::game
                 w.saveBlink = 0;
                 w.saveBlinkStarted = 1;
             }
-            *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x293fd0);
+            copyBytes(values, 0x293fd0, 16);
             Float f4 = Float(n4) + 7.0f * cosf(0.08055366f * Float(w.saveBlink));
             Float f5 = Float(n5) + 5.0f * sinf(0.116355285f * Float(w.saveBlink));
-            *Pointer<uint32_t>(frame + 0x80) = 352;
-            *Pointer<uint32_t>(frame + 0x84) = 214;
-            *Pointer<uint32_t>(frame + 0x88) = 32;
-            *Pointer<uint32_t>(frame + 0x8c) = 32;
-            int n6 = *Pointer<uint32_t>(frame + 0x7c);
-            int n7 = *Pointer<uint32_t>(frame + 0x78);
-            *Pointer<uint32_t>(frame + 0x90) = fptosi(5.0f + f4);
-            *Pointer<uint32_t>(frame + 0x94) = fptosi(3.0f + f5);
-            *Pointer<uint32_t>(frame + 0x98) = n7;
-            *Pointer<uint32_t>(frame + 0x9c) = n6;
-            DrawMenu2DSprite2(w.saveTexture, frame + 0x90, frame + 0x80, 0, 0, 0, n);
-            *Pointer<uint32_t>(frame + 0xa0) = fptosi(f4);
-            *Pointer<uint32_t>(frame + 0xa4) = fptosi(f5);
-            *Pointer<uint32_t>(frame + 0xa8) = n7;
-            *Pointer<uint32_t>(frame + 0xac) = n6;
-            DrawMenu2DSprite(w.saveTexture, frame + 0xa0, frame + 0x80, n);
+            *intRect = {352, 214, 32, 32};
+            int n6 = values[3];
+            int n7 = values[2];
+            DrawMenu2DSprite2(w.saveTexture, Rect(fptosi(5.0f + f4), fptosi(3.0f + f5), n7, n6), intRect, 0, 0, 0, n);
+            DrawMenu2DSprite(w.saveTexture, Rect(fptosi(f4), fptosi(f5), n7, n6), intRect, n);
             w.saveBlink++;
             if (Float(w.saveBlink) >= Float(105299))
                 w.saveBlink = 0;
@@ -648,24 +491,8 @@ namespace dc::game
         }
         if (mode2)
             return;
-        *Pointer<uint32_t>(frame + 0xc0) = 272;
-        *Pointer<uint32_t>(frame + 0xc4) = 216;
-        *Pointer<uint32_t>(frame + 0xc8) = 58;
-        *Pointer<uint32_t>(frame + 0xcc) = 40;
-        *Pointer<uint32_t>(frame + 0xb0) = 70;
-        *Pointer<uint32_t>(frame + 0xb4) = 50;
-        *Pointer<uint32_t>(frame + 0xb8) = 58;
-        *Pointer<uint32_t>(frame + 0xbc) = 39;
-        DrawMenu2DSprite(w.saveTexture, frame + 0xb0, frame + 0xc0, n);
-        *Pointer<uint32_t>(frame + 0xe0) = 272;
-        *Pointer<uint32_t>(frame + 0xe4) = 256;
-        *Pointer<uint32_t>(frame + 0xe8) = 74;
-        *Pointer<uint32_t>(frame + 0xec) = 30;
-        *Pointer<uint32_t>(frame + 0xd0) = 134;
-        *Pointer<uint32_t>(frame + 0xd4) = 55;
-        *Pointer<uint32_t>(frame + 0xd8) = 74;
-        *Pointer<uint32_t>(frame + 0xdc) = 30;
-        DrawMenu2DSprite(w.saveTexture, frame + 0xd0, frame + 0xe0, n);
+        DrawMenu2DSprite(w.saveTexture, Rect(70, 50, 58, 39), Rect(272, 216, 58, 40), n);
+        DrawMenu2DSprite(w.saveTexture, Rect(134, 55, 74, 30), Rect(272, 256, 74, 30), n);
     }
 
     // void InitMenuSave(int, int, void *): the save screen's set-up: its buffer aligned (MenuCalcBufAlignment), its
@@ -712,10 +539,10 @@ namespace dc::game
         }
         else
         {
-            Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr))->config14 = uint32_t(mode2 ^ 2) < 1;
+            Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr))->config14 = mode2 == 2;
             Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
-            printf(int(0x29eb40 /* "SaveData clear flag = %d\n" */), int(configData->config14));
-            w.saveMenuConfigRead = uint32_t(w.saveMenu.mode ^ 2) < 1;
+            printf(0x29eb40 /* "SaveData clear flag = %d\n" */, configData->config14);
+            w.saveMenuConfigRead = w.saveMenu.mode == 2;
             w.saveMenu.mode = 2;
             CGamePad_SetAutoRepeat(GamePad, 40960, 30, 5);
             CGamePad_MenuModeOn(GamePad, 120);

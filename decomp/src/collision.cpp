@@ -68,9 +68,10 @@ namespace dc::game
     DC_FUNCTION(0x123180, "ReflectionPlane__FPfPfPfPf", int, ReflectionPlane, (int a0, int a1, int a2, int a3))
     {
         Frame<0x70> frame;
-        sceVu0ScaleVector(frame + 0x60, a0, -(2.0f * DistPlanePoint(a0, a1, a2)));
+        Pointer<FVector> vector(frame + 0x60);
+        sceVu0ScaleVector(vector, a0, -(2.0f * DistPlanePoint(a0, a1, a2)));
         sceVu0SubVector(a3, a1, a2);
-        sceVu0SubVector(a3, a3, frame + 0x60);
+        sceVu0SubVector(a3, a3, vector);
         return 0x40000000;
     }
 }

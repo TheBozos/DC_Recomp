@@ -8,6 +8,10 @@ namespace dc::game::data
 {
     using namespace decomp;
 
+    // An object made for a call alone, handed over by its address: set2DSprite(packet, texture, Rect(0, 0, 62, 35), ...).
+    using Rect = Temporary<IntRect>;
+    using Vector = Temporary<FVector>;
+
     inline constexpr Pointer<uint8_t> tga_head{0x250b40};
     inline constexpr Pointer<uint32_t> block_table8{0x250ba0};
     inline constexpr Pointer<uint32_t> block_table32{0x250c20};
@@ -250,6 +254,7 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> autoDemo{0x2a3478};
     inline constexpr Pointer<uint32_t> cameraAutoOld{0x2a34b0};
     inline constexpr Pointer<uint32_t> miniItemSelNo{0x2a3558};
+    inline constexpr Pointer<uint8_t> g_currentDir{0x2a8c00};
     inline constexpr Pointer<uint32_t> SinTable{0x2aa010};
     inline constexpr Pointer<CDataAlloc2> VisualData{0x2ab010};
     inline constexpr Pointer<CDataAlloc2> MotionData{0x2ab020};
@@ -337,8 +342,10 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> thd_color{0x1d199c0};
     inline constexpr Pointer<UseItemList> use_item_list{0x1d19a00};
     inline constexpr Pointer<FVector> ibox_pos{0x1d19a80};
+    inline constexpr Pointer<FVector> ibox_rot{0x1d19a90};
     inline constexpr Pointer<CTexture> frame_image_tex{0x1d19aa0};
     inline constexpr Pointer<CurrentDir> g_CurrentDir_2{0x1d19af0};
+    inline constexpr Pointer<MapJumpName> mapjump_name{0x1d19b30};
     inline constexpr Pointer<EditPartsInfo> g_EditPartsInfo{0x1d19bf0};
     inline constexpr Pointer<uint8_t> EditElementInfo{0x1d1b220};
     inline constexpr Pointer<CDataAlloc2> EdInteriorBuffer{0x1d1b340};
@@ -408,6 +415,8 @@ namespace dc::game::data
     inline constexpr Pointer<CurrentDir> g_CurrentDir_3{0x1d3eea0};
     inline constexpr Pointer<FVector> world_pos{0x1d3eee0};
     inline constexpr Pointer<FVector> world_rot{0x1d3eef0};
+    inline constexpr Pointer<uint8_t> world_local{0x1d3ef00};
+    inline constexpr Pointer<uint8_t> local_world{0x1d3ef40};
     inline constexpr Pointer<SyncCameraRefOffset> sync_camera_ref_offset{0x1d3ef80};
     inline constexpr Pointer<uint32_t> work_flag{0x1d3ef90};
     inline constexpr Pointer<uint32_t> asq_table{0x1d3f010};

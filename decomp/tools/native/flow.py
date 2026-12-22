@@ -202,6 +202,7 @@ class Webs:
 
     def __init__(self, g, sig_of, own, L):
         self.g, self.sig_of, self.own, self.L = g, sig_of, own, L
+        self.handed = None  # what of the frame goes to others, once known (native.py)
 
     def slots(self):
         """The frame's words no address of which leaves the routine become variables; an escape keeps the rest."""
@@ -237,9 +238,10 @@ class Webs:
         self.escapes = esc
         low = min(esc) if esc else 1 << 30
         good = {}
+        apart = lambda o, n: o < low or self.handed is not None and not any(o + n > a and (z is None or o < a + z) for a, z in self.handed)
         for o, ts in acc.items():
             sz = {SIZE[t] for t in ts}
-            if len(sz) == 1 and o < low and 0 <= o < self.L.frame:
+            if len(sz) == 1 and 0 <= o < self.L.frame and apart(o, max(sz)):
                 n = sz.pop()
                 if not any(o != p and o < p + max(SIZE[t] for t in us) and p < o + n for p, us in acc.items()):
                     good[o] = n
@@ -311,6 +313,7 @@ class Webs:
                             continue
                     out.append(remap(s, fix))
                 b.s, b.t = out, tremap(b.t, fix)
+        self.late = {('s', o, t) for o in good if o >= low for t in ('u8', 'u16', 'u32', 'u64', 'q')}
         self.memframe = bool(esc) or len(good) < len(acc)
 
     def sread(self, o, n, t):
@@ -757,6 +760,8 @@ class Webs:
             if u.get(w):
                 l = self.info.get(w)
                 own = any(e is not None for e in d.get(w, []))
+                if l in self.late:
+                    raise Unsupported('a word of the frame read before it is set')
                 if own and l and (l[0] == 's' or keeps(l) or self.left.get(w) == {'entry'} and not argument(l)):  # (a frame starts from 0)
                     self.maybe.add(w)  # set on some of the ways here only, in the original too
                     continue
@@ -1039,6 +1044,36 @@ class Webs:
             p, q = a[2][2][2], b[2][2][2]
             return p < q + SIZE.get(b[1], 64) and q < p + SIZE.get(a[1], 64)
         return True
+
+    def booleans(self):
+        """The original's ways to write a comparison: (x < y) ^ 1, (x ^ 5) < 1 unsigned, 0 < x unsigned."""
+        def bare(e):
+            while e[0] == 'cv' and SIZE.get(e[1], 16) <= 4 and (e[2][1] == 'b' or SIZE.get(e[1]) == SIZE.get(e[2][1])):
+                e = e[2]
+            return e
+
+        def f(e):
+            e = subs(e, f)
+            if e[0] in ('^', '&') and e[3][0] == 'k' and len(e[3]) == 3:
+                x = bare(e[2])
+                if x[1] == 'b' and e[0] == '&' and e[3][2] & 1:
+                    return conv(x, e[1])
+                if x[1] == 'b' and x[0] == 'cmp' and e[0] == '^' and e[3][2] == 1:
+                    return conv(negate(x), e[1])
+            if e[0] == 'cmp' and e[2] in ('<', '>=') and e[4][0] == 'k' and e[4][2] == 1 and e[4][1] == 'u32' and len(e[4]) == 3:
+                x, op = bare(e[3]), '==' if e[2] == '<' else '!='
+                if x[0] == '^':
+                    a, b = x[2], x[3]
+                    if b[0] == 'k' and SIZE.get(a[1]) == 4 and b[1] != a[1]:
+                        b = ('k', a[1], wrap(b[2], a[1])) + b[3:]
+                    if a[1] == b[1]:
+                        return ('cmp', 'b', op, a, b)
+                if x[1] in ('i32', 'u32'):
+                    return ('cmp', 'b', op, x, ('k', x[1], 0))
+            return e
+        for b in self.g.b.values():
+            b.s = [remap(s, f) for s in b.s]
+            b.t = tremap(b.t, f)
 
     def conditions(self):
         """Branches that only choose between the same two places become one: a || b, a && b."""

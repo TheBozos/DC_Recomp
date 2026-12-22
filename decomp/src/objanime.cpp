@@ -45,8 +45,9 @@ namespace dc::game
     DC_FUNCTION(0x1661e0, "ObjAnimePlay__FP13OBJ_ANIME_SEQ", void, ObjAnimePlay, (Pointer<ObjAnimeSeq> seq))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
         if (!world().objAnimeStopped)
         {
             int type = seq->type;
@@ -57,7 +58,7 @@ namespace dc::game
                     int frames = seq->frames[0].address;
                     if (frames)
                     {
-                        sceVu0CopyVector(frames + 208, int(AddressOf(seq, value[0]).address));
+                        sceVu0CopyVector(frames + 208, AddressOf(seq, value[0]));
                         *Pointer<uint8_t>(frames + 196) = 1;
                     }
                 }
@@ -92,25 +93,25 @@ namespace dc::game
                 int frames = seq->frames[0].address;
                 if (frames)
                 {
-                    sceVu0CopyVector(frame + 0x60, frames + 544);
+                    sceVu0CopyVector(vector, frames + 544);
                     Pointer<CFrame> frames2 = seq->frames[0];
-                    vector->x = frames2->scaleX;
-                    vector->y = frames2->scaleY;
-                    vector->z = frames2->scaleZ;
-                    CFrame_GetRotation(seq->frames[0], vector2);
+                    vector2->x = frames2->scaleX;
+                    vector2->y = frames2->scaleY;
+                    vector2->z = frames2->scaleZ;
+                    CFrame_GetRotation(seq->frames[0], vector3);
                     for (int i = 1; turn(i < 10); i++)
                     {
                         int frames3 = seq->frames[i].address;
                         if (frames3)
                         {
                             CFrame_SetRotType(frames3, 2);
-                            CFrame_SetRotation(seq->frames[i], vector2->x, vector2->y, vector2->z);
-                            CFrame_SetPosition(seq->frames[i], frame + 0x60);
-                            CFrame_SetScale(seq->frames[i], vector);
+                            CFrame_SetRotation(seq->frames[i], vector3->x, vector3->y, vector3->z);
+                            CFrame_SetPosition(seq->frames[i], vector);
+                            CFrame_SetScale(seq->frames[i], vector2);
                             if (seq->type == 3)
                             {
                                 int n = int(AddressOf(seq->frames[i], attr).address);
-                                sceVu0CopyVector(n + 32, int(AddressOf(seq, value[0]).address));
+                                sceVu0CopyVector(n + 32, AddressOf(seq, value[0]));
                                 *Pointer<uint8_t>(n + 20) = 1;
                             }
                         }
@@ -125,13 +126,13 @@ namespace dc::game
                     case 0:
                     {
                         int n = int(AddressOf(seq, value[0]).address);
-                        sceVu0AddVector(n, n, int(AddressOf(seq, speed[0]).address));
+                        sceVu0AddVector(n, n, AddressOf(seq, speed[0]));
                         break;
                     }
                     case 1:
                     {
                         int n = int(AddressOf(seq, value[0]).address);
-                        sceVu0AddVector(n, n, int(AddressOf(seq, speed[0]).address));
+                        sceVu0AddVector(n, n, AddressOf(seq, speed[0]));
                         if (end_check(seq->value[0], seq->end[0], seq->speed[0]))
                             seq->value[0] = seq->start[0];
                         if (end_check(seq->value[1], seq->end[1], seq->speed[1]))
@@ -143,7 +144,7 @@ namespace dc::game
                     case 2:
                     {
                         int n = int(AddressOf(seq, value[0]).address);
-                        sceVu0AddVector(n, n, int(AddressOf(seq, speed[0]).address));
+                        sceVu0AddVector(n, n, AddressOf(seq, speed[0]));
                         for (int i = 0; turn(i < 3); i++)
                         {
                             if (end_check(seq->value[i], seq->end[i], seq->speed[i]))
@@ -160,7 +161,7 @@ namespace dc::game
                     case 3:
                     {
                         int n = int(AddressOf(seq, value[0]).address);
-                        sceVu0AddVector(n, n, int(AddressOf(seq, speed[0]).address));
+                        sceVu0AddVector(n, n, AddressOf(seq, speed[0]));
                         for (int i = 0; turn(i < 3); i++)
                         {
                             if (end_check(seq->value[i], seq->end[i], seq->speed[i]))
@@ -264,7 +265,7 @@ namespace dc::game
             a1->frames[i] = Pointer<CFrame>(a0);
         if (!a1->frames[0])
             return 0;
-        sceVu0CopyVector(int(AddressOf(a1, value[0]).address), int(AddressOf(a1, start[0]).address));
+        sceVu0CopyVector(AddressOf(a1, value[0]), AddressOf(a1, start[0]));
         return 1;
     }
 
@@ -280,7 +281,7 @@ namespace dc::game
         {
             if (i >= 4)
             {
-                sceVu0CopyVector(int(AddressOf(a1, value[0]).address), int(AddressOf(a1, start[0]).address));
+                sceVu0CopyVector(AddressOf(a1, value[0]), AddressOf(a1, start[0]));
                 return;
             }
             loopTurned();
@@ -313,7 +314,7 @@ namespace dc::game
         {
             if (i2 >= n)
             {
-                sceVu0CopyVector(int(AddressOf(a2, value[0]).address), int(AddressOf(a2, start[0]).address));
+                sceVu0CopyVector(AddressOf(a2, value[0]), AddressOf(a2, start[0]));
                 return;
             }
             loopTurned();
@@ -336,24 +337,25 @@ namespace dc::game
     DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int a0, int a1, Pointer<EditPartFunction> a2, Pointer<ObjAnimeSeq> a3))
     {
         Frame<0x70> frame;
+        Pointer<FVector> vector(frame + 0x60);
         if (a2->kind != 6)
             return 0;
         a3->type = fptosi(a2->point.x);
         a3->mode = fptosi(a2->point.y);
-        strcpy(a3.address, int(AddressOf(a2, frameName).address));
-        sceVu0CopyVector(int(AddressOf(a3, start[0]).address), int(AddressOf(a2, dir).address));
+        strcpy(a3, AddressOf(a2, frameName));
+        sceVu0CopyVector(AddressOf(a3, start[0]), AddressOf(a2, dir));
         int fptosi2 = fptosi(a2->point.z);
         if (fptosi2 > 0)
         {
-            sceVu0SubVector(frame + 0x60, int(AddressOf(a2, params).address), int(AddressOf(a2, dir).address));
-            sceVu0ScaleVector(int(AddressOf(a3, speed[0]).address), frame + 0x60, 1.0f / Float(fptosi2));
+            sceVu0SubVector(vector, AddressOf(a2, params), AddressOf(a2, dir));
+            sceVu0ScaleVector(AddressOf(a3, speed[0]), vector, 1.0f / Float(fptosi2));
         }
         else
-            sceVu0CopyVector(int(AddressOf(a3, speed[0]).address), int(AddressOf(a2, low).address));
-        sceVu0CopyVector(int(AddressOf(a3, end[0]).address), int(AddressOf(a2, params).address));
+            sceVu0CopyVector(AddressOf(a3, speed[0]), AddressOf(a2, low));
+        sceVu0CopyVector(AddressOf(a3, end[0]), AddressOf(a2, params));
         InitObjAnime3(a0, a1, a3);
         if (fptosi2 > 0)
-            sceVu0CopyVector(int(AddressOf(a3, value[0]).address), int(AddressOf(a2, low).address));
+            sceVu0CopyVector(AddressOf(a3, value[0]), AddressOf(a2, low));
         a3->word88 = a2->mapFlag;
         return 1;
     }

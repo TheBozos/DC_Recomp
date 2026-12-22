@@ -234,10 +234,10 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(int(0x299750 /* "AllocIopHeap Err\n" */));
+            printf(0x299750 /* "AllocIopHeap Err\n" */);
             return;
         }
-        printf(int(0x299790 /* "AllocIopHeap %d \n" */), sceSifAllocIopHeap2);
+        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, a1, a2);
         midi_state->bankAIop[midiState().bankACount] = sceSifAllocIopHeap2;
     }
@@ -249,10 +249,10 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(int(0x299750 /* "AllocIopHeap Err\n" */));
+            printf(0x299750 /* "AllocIopHeap Err\n" */);
             return;
         }
-        printf(int(0x299790 /* "AllocIopHeap %d \n" */), sceSifAllocIopHeap2);
+        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, a1, a2);
         midi_state->bankEIop[midiState().bankECount] = sceSifAllocIopHeap2;
     }
@@ -264,10 +264,10 @@ namespace dc::game
         int sceSifAllocIopHeap2 = sceSifAllocIopHeap(64000);
         if (!sceSifAllocIopHeap2)
         {
-            printf(int(0x299750 /* "AllocIopHeap Err\n" */));
+            printf(0x299750 /* "AllocIopHeap Err\n" */);
             return;
         }
-        printf(int(0x299790 /* "AllocIopHeap %d \n" */), sceSifAllocIopHeap2);
+        printf(0x299790 /* "AllocIopHeap %d \n" */, sceSifAllocIopHeap2);
         ezTransToIOP(sceSifAllocIopHeap2, a1, a2);
         midi_state->bankIIop[midiState().bankICount] = sceSifAllocIopHeap2;
     }
@@ -279,8 +279,9 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<FVector> vector(frame + 0x80);
-        Pointer<FVector> vector2(frame + 0xa0);
-        Pointer<FVector> vector3(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0xa0);
+        Pointer<FVector> vector4(frame + 0xb0);
         Pointer<MotionKeyList> next = a2;
         int key = a1->key;
         Pointer<MotionKey> keys(nullptr);
@@ -398,7 +399,7 @@ namespace dc::game
                 else if (kind == 41)
                 {
                     Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0.address + frame3 * 624));
-                    int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
+                    int n3 = callAt<int>(visual->vtable->getMDTDataAddress, visual, frame2, nextKey, keys, key);
                     int keys2 = next->keys;
                     int parentFrame = next->parentFrame;
                     sceVu0InterVectorXYZ(n3 + *Pointer<uint32_t>(n3 + 56) + parentFrame * 96, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
@@ -407,7 +408,7 @@ namespace dc::game
                 else if (kind == 40)
                 {
                     Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0.address + frame3 * 624));
-                    int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
+                    int n3 = callAt<int>(visual->vtable->getMDTDataAddress, visual, frame2, nextKey, keys, key);
                     int n4 = next->keys + 16;
                     *Pointer<uint32_t>(next->parentFrame * 96 + (n3 + *Pointer<uint32_t>(n3 + 56)) + 12) = (1.0f - ((1.0f - blend) * Member(MotionKey, value[0], uint32_t(n4 + n * 32)) + blend * Member(MotionKey, value[0], uint32_t(n4 + n2 * 32)))).bits;
                     a0[frame3].frame.attr.visualDirty = 2;
@@ -417,7 +418,7 @@ namespace dc::game
                     if (a1->camera)
                     {
                         int keys2 = next->keys;
-                        sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                        sceVu0InterVectorXYZ(vector, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
                         CFrame_GetWorldPosition(a0, vector, vector);
                         CCamera_SetRef3(a1->camera, 0, vector->x, vector->y, vector->z);
                     }
@@ -427,7 +428,7 @@ namespace dc::game
                     if (kind == 12)
                     {
                         Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0.address + frame3 * 624));
-                        int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), frame2, nextKey, int(keys.address), key);
+                        int n3 = callAt<int>(visual->vtable->getMDTDataAddress, visual, frame2, nextKey, keys, key);
                         int n4 = n3 + *Pointer<uint32_t>(n3 + 16);
                         a0[frame3].frame.attr.visualDirty = 1;
                         int frame4 = next->frame;
@@ -437,8 +438,8 @@ namespace dc::game
                             {
                                 int n5 = next->parentFrame - 1;
                                 int keys2 = next->keys;
-                                sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
-                                sceVu0CopyVectorXYZ(n4 + (n5 << 4), vector.address);
+                                sceVu0InterVectorXYZ(vector, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                                sceVu0CopyVectorXYZ(n4 + (n5 << 4), vector);
                                 next = next->next;
                                 if (!next)
                                     return 0;
@@ -475,21 +476,21 @@ namespace dc::game
                         {
                             if (!kind)
                             {
-                                sceVu0CopyVector(vector2.address, next->keys + (n << 5) + 16);
-                                sceVu0CopyVector(vector3.address, next->keys + (n2 << 5) + 16);
+                                sceVu0CopyVector(vector3, next->keys + (n << 5) + 16);
+                                sceVu0CopyVector(vector4, next->keys + (n2 << 5) + 16);
                                 if (blend > 0.0001f && blend < 0.9999f)
                                 {
-                                    QuatSlerp(vector2, vector3, blend, frame + 0x90);
-                                    CFrame_SetTransMatrix2(a0.address + frame3 * 624, frame + 0x90);
+                                    QuatSlerp(vector3, vector4, blend, vector2);
+                                    CFrame_SetTransMatrix2(a0.address + frame3 * 624, vector2);
                                 }
                                 else
                                 {
-                                    vector2->x = -vector2->x;
                                     vector3->x = -vector3->x;
+                                    vector4->x = -vector4->x;
                                     if (blend <= 0.0001f)
-                                        CFrame_SetTransMatrix2(a0.address + frame3 * 624, vector2);
-                                    if (blend >= 0.9999f)
                                         CFrame_SetTransMatrix2(a0.address + frame3 * 624, vector3);
+                                    if (blend >= 0.9999f)
+                                        CFrame_SetTransMatrix2(a0.address + frame3 * 624, vector4);
                                 }
                             }
                         }
@@ -498,14 +499,14 @@ namespace dc::game
                             if (blend > 0.0001f && blend < 0.9999f)
                             {
                                 int keys2 = next->keys;
-                                sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                                sceVu0InterVectorXYZ(vector, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
                             }
                             else
                             {
                                 if (blend <= 0.0001f)
-                                    sceVu0CopyVectorXYZ(vector.address, next->keys + (n << 5) + 16);
+                                    sceVu0CopyVectorXYZ(vector, next->keys + (n << 5) + 16);
                                 if (blend >= 0.9999f)
-                                    sceVu0CopyVectorXYZ(vector.address, next->keys + (n2 << 5) + 16);
+                                    sceVu0CopyVectorXYZ(vector, next->keys + (n2 << 5) + 16);
                             }
                             CFrame_SetScale2(a0.address + frame3 * 624, vector->x, vector->y, vector->z);
                         }
@@ -515,14 +516,14 @@ namespace dc::game
                         if (blend > 0.0001f && blend < 0.9999f)
                         {
                             int keys2 = next->keys;
-                            sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                            sceVu0InterVectorXYZ(vector, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
                         }
                         else
                         {
                             if (blend <= 0.0001f)
-                                sceVu0CopyVectorXYZ(vector.address, next->keys + (n << 5) + 16);
+                                sceVu0CopyVectorXYZ(vector, next->keys + (n << 5) + 16);
                             if (blend >= 0.9999f)
-                                sceVu0CopyVectorXYZ(vector.address, next->keys + (n2 << 5) + 16);
+                                sceVu0CopyVectorXYZ(vector, next->keys + (n2 << 5) + 16);
                         }
                         a0[frame3].frame.motionPosX = vector->x;
                         a0[frame3].frame.motionPosY = vector->y;
@@ -533,7 +534,7 @@ namespace dc::game
                 else if (a1->camera)
                 {
                     int keys2 = next->keys;
-                    sceVu0InterVectorXYZ(vector.address, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
+                    sceVu0InterVectorXYZ(vector, keys2 + (n2 << 5) + 16, keys2 + (n << 5) + 16, blend);
                     CFrame_GetWorldPosition(a0, vector, vector);
                     CCamera_SetPos2(a1->camera, 0, vector->x, vector->y, vector->z);
                 }
@@ -546,7 +547,7 @@ namespace dc::game
     DC_FUNCTION(0x147970, "ezMidiInit__Fv", int, ezMidiInit, ())
     {
         portSite(0x14797c, {}, 2);
-        while (portSite(0x147998, {{4, uint32_t(gCd_2.address)}, {5, uint32_t(0x12346)}}, 2) >= 0)
+        while (portSite(0x147998, {{4, gCd_2}, {5, 0x12346}}, 2) >= 0)
         {
             int i = 10000;
             int n;
@@ -559,7 +560,7 @@ namespace dc::game
                 return 1;
             loopTurned();
         }
-        printf(int(0x299a20 /* "error: sceSifBindRpc \n" */), int(0x12346), 0);
+        printf(0x299a20 /* "error: sceSifBindRpc \n" */, 0x12346, 0);
         do
         {
         } while (turn(true));
@@ -576,11 +577,11 @@ namespace dc::game
             n = 64;
         if (a0 & 4096)
         {
-            portSite(0x147a70, {{4, uint32_t(gCd_2.address)}, {5, uint32_t(a0)}, {6, 0}, {7, uint32_t(a1)}, {8, 64}, {9, uint32_t(sbuff_2.address)}, {10, uint32_t(n)}}, 2);
+            portSite(0x147a70, {{4, gCd_2}, {5, a0}, {6, 0}, {7, a1}, {8, 64}, {9, sbuff_2}, {10, n}}, 2);
             return ezMidiBuffer().value;
         }
         ezMidiBuffer().value = a1;
-        portSite(0x147ab4, {{4, uint32_t(gCd_2.address)}, {5, uint32_t(a0)}, {6, 0}, {7, uint32_t(sbuff_2.address)}, {8, 16}, {9, uint32_t(sbuff_2.address)}, {10, uint32_t(n)}}, 2);
+        portSite(0x147ab4, {{4, gCd_2}, {5, a0}, {6, 0}, {7, sbuff_2}, {8, 16}, {9, sbuff_2}, {10, n}}, 2);
         return ezMidiBuffer().value;
     }
 
@@ -592,7 +593,7 @@ namespace dc::game
         ezTransData().size = a2;
         ezTransData().mode = 0;
         portSite(0x147b10);
-        if (!portSite(0x147b24, {{4, uint32_t(transData.address)}, {5, 1}}, 2))
+        if (!portSite(0x147b24, {{4, transData}, {5, 1}}, 2))
             return -1;
         do
         {

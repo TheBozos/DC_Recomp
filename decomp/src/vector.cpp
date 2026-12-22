@@ -59,6 +59,23 @@ namespace dc::game
     {
         Frame<0x220> frame;
         Pointer<PickUpNearPolyFrame> pickUpNearPolyFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FMatrix> matrix2(frame + 0xe0);
+        Pointer<FVector> vector(frame + 0xf0);
+        Pointer<FVector> vector2(frame + 0x100);
+        Pointer<FVector> vector3(frame + 0x110);
+        Pointer<FVector> vector4(frame + 0x120);
+        Pointer<FVector> vector5(frame + 0x130);
+        Pointer<FVector> vector6(frame + 0x140);
+        Pointer<FVector> vector7(frame + 0x150);
+        Pointer<FVector> vector8(frame + 0x160);
+        Pointer<FVector> vector9(frame + 0x170);
+        Pointer<FVector> vector10(frame + 0x180);
+        Pointer<FVector> vector11(frame + 0x190);
+        Pointer<FMatrix> matrix3(frame + 0x1c0);
+        Pointer<FVector> vector12(frame + 0x200);
+        Pointer<FVector> vector13(frame + 0x210);
         int i = a1;
         int i2 = 0;
         int collisionFlags = self->collisionFlags;
@@ -69,25 +86,25 @@ namespace dc::game
         {
             if (self->collision && collisionFlags & 1)
             {
-                CFrame_GetLWMatrix(self, frame + 0x1c0);
+                CFrame_GetLWMatrix(self, matrix3);
                 int inverseMatrix = CFrame_GetInverseMatrix(self);
                 *Pointer<Quad>(frame + 0x1a0) = *Pointer<Quad>(a2 + 16);
                 *Pointer<Quad>(frame + 0x1b0) = *Pointer<Quad>(a2);
                 for (int i3 = 0; turn(i3 < 8); i3++)
                 {
                     pickUpNearPolyFrame->corners[i3].w = 1.0f;
-                    pickUpNearPolyFrame->corners[i3].x = Pointer<PickUpNearPolyFrame>(((i3 & 1) << 4) + pickUpNearPolyFrame.address)->box.maxX;
-                    pickUpNearPolyFrame->corners[i3].y = Pointer<PickUpNearPolyFrame>((((i3 & 2) != 0) << 4) + pickUpNearPolyFrame.address)->box.maxY;
-                    pickUpNearPolyFrame->corners[i3].z = Pointer<PickUpNearPolyFrame>((((i3 & 4) != 0) << 4) + pickUpNearPolyFrame.address)->box.maxZ;
+                    pickUpNearPolyFrame->corners[i3].x = Pointer<PickUpNearPolyFrame>(((i3 & 1) << 4) + bytes.address)->box.maxX;
+                    pickUpNearPolyFrame->corners[i3].y = Pointer<PickUpNearPolyFrame>((((i3 & 2) != 0) << 4) + bytes.address)->box.maxY;
+                    pickUpNearPolyFrame->corners[i3].z = Pointer<PickUpNearPolyFrame>((((i3 & 4) != 0) << 4) + bytes.address)->box.maxZ;
                 }
-                ApplyMatrixN(frame + 0xe0, inverseMatrix, frame + 0x60, 8);
-                VectorMaxMin3(frame + 0x160, frame + 0x170, frame + 0xe0, frame + 0xf0, frame + 0x100, frame + 0x110);
-                VectorMaxMin3(frame + 0x180, frame + 0x190, frame + 0x120, frame + 0x130, frame + 0x140, frame + 0x150);
-                VectorMaxMin3(frame + 0x200, frame + 0x210, frame + 0x160, frame + 0x180, frame + 0x170, frame + 0x190);
+                ApplyMatrixN(matrix2, inverseMatrix, matrix, 8);
+                VectorMaxMin3(vector8, vector9, matrix2, vector, vector2, vector3);
+                VectorMaxMin3(vector10, vector11, vector4, vector5, vector6, vector7);
+                VectorMaxMin3(vector12, vector13, vector8, vector10, vector9, vector11);
                 Pointer<CCollision> collision = self->collision;
-                i2 = callAt<int>(*Pointer<uint32_t>(collision->vtable + 28), int(collision.address), a1, int(frame + 0x200), int(frame + 0x180), int(frame + 0x170), int(frame + 0x190));
+                i2 = callAt<int>(*Pointer<uint32_t>(collision->vtable + 28), collision, a1, vector12, vector10, vector9, vector11);
                 i = a1;
-                pre_trance_normal(frame + 0x1c0);
+                pre_trance_normal(matrix3);
                 int i3 = 0;
                 while (turn(i3 < i2))
                 {

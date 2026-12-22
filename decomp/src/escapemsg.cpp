@@ -26,9 +26,14 @@ namespace dc::game
     DC_FUNCTION(0x20ef90, "DngEscapeMsgInit__FP6ClsMesP6ClsMesi", void, DngEscapeMsgInit, (int name2, int question, int message))
     {
         Frame<0x110> frame;
+        Pointer<char> text(frame + 0x60);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0xa0);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0xac);
         Pointer<MesWinSize> mesWinSize(frame + 0xd0);
+        Pointer<char> text2(frame + 0xe8);
+        Pointer<uint8_t> bytes(frame + 0xf0);
+        Pointer<uint32_t> values(frame + 0xf8);
+        Pointer<int> value(frame + 0x10c);
         World &w = world();
         if (!name2)
             return;
@@ -38,23 +43,12 @@ namespace dc::game
         if (!dunStatus)
             return;
         int n = dunStatus->dungeon + 1;
-        strcpy(frame + 0x60, GetMenuTextureDir());
-        strcat(frame + 0x60, 0x29e1b8 /* "d0%do.img" */);
-        sprintf(int(frame + 0x60), int(frame + 0x60), n);
-        LoadFile(frame + 0x60, w.readBuffer, frame + 0x10c);
+        strcpy(text, GetMenuTextureDir());
+        strcat(text, 0x29e1b8 /* "d0%do.img" */);
+        sprintf(text, text, n);
+        LoadFile(text, w.readBuffer, value);
         int readBuffer = w.readBuffer;
-        int i = 0x293c20;
-        int i2 = textureFileEntry.address;
-        int i3 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        copyBlock(textureFileEntry, 0x293c20, 36, 16);
         textureFileEntry->slot = 23;
         textureFileEntry2->name = readBuffer;
         textureFileEntry2->slot = 23;
@@ -63,26 +57,26 @@ namespace dc::game
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         CGamePad_MenuModeOn(GamePad, 120);
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
-        *Pointer<uint64_t>(frame + 0xe8) = *Pointer<uint64_t>(0x2a20e8 /* "d0%do" */);
-        sprintf(int(frame + 0xe8), int(frame + 0xe8), n, 5);
-        w.escapeTexture = CTextureManager_GetTexture2(TexManager, frame + 0xe8, -1);
+        copyBytes(text2, 0x2a20e8 /* "d0%do" */, 8);
+        sprintf(text2, text2, n, 5);
+        w.escapeTexture = CTextureManager_GetTexture2(TexManager, text2, -1);
         w.monsterNameMes = Pointer<ClsMes>(name2);
         w.escapeMes = Pointer<ClsMes>(question);
         int menuLangFlag = GetMenuLangFlag();
         int n2 = int16_t(*Pointer<uint16_t>(0x2a20f4));
         int n3 = *Pointer<uint8_t>(0x2a20f6);
-        *Pointer<uint32_t>(frame + 0xf0) = *Pointer<uint32_t>(0x2a20f0);
-        *Pointer<uint16_t>(frame + 0xf0 + 4) = n2;
-        *Pointer<uint8_t>(frame + 0xf0 + 6) = n3;
-        w.monsterNameMes->x = *Pointer<uint8_t>(menuLangFlag + (frame + 0) + 240);
+        *Pointer<uint32_t>(bytes.address) = *Pointer<uint32_t>(0x2a20f0);
+        *Pointer<uint16_t>(bytes.address + 4) = n2;
+        bytes[6] = n3;
+        w.monsterNameMes->x = bytes[menuLangFlag];
         w.monsterNameMes->y = 140;
         w.monsterNameMes->mesId = -1;
         ClsMes_MakeMesWin(w.monsterNameMes, message + 20);
         Float f2 = asFloat(*Pointer<uint32_t>(0x293c50));
         int n4 = int16_t(*Pointer<uint16_t>(0x293c54));
-        *Pointer<uint64_t>(frame + 0xf8) = *Pointer<uint64_t>(0x293c48);
-        *Pointer<uint32_t>(frame + 0xf8 + 8) = f2.bits;
-        *Pointer<uint16_t>(frame + 0xf8 + 12) = n4;
+        copyBytes(values, 0x293c48, 8);
+        values[2] = f2.bits;
+        *Pointer<uint16_t>(values.address + 12) = n4;
         w.escapeMes->mesId = -1;
         ClsMes_MakeMesWin(w.escapeMes, 12);
         Pointer<ClsMes> escapeMes = w.escapeMes;

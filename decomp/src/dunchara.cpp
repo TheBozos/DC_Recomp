@@ -44,13 +44,13 @@ namespace dc::game
             wEffectModelBuffer().used = 0;
         }
         if (!CSHOT_EFFECT_Entry2(CharaMainEffect, effect, pack, 16, WEffectModelBuffer, 6))
-            printf(int(0x1dc3130 /* "effect entry err!!\n" */));
+            printf(0x1dc3130 /* "effect entry err!!\n" */);
         else
-            printf(int(0x1dc3150 /* "set eff sucsess !\n" */));
+            printf(0x1dc3150 /* "set eff sucsess !\n" */);
         if (w.dunStatus->chara == 5)
-            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[9], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
+            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[0], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
         if (w.dunStatus->chara == 3)
-            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[3], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
+            CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[0], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
         w.dunShotEffect = kShotA;
     }
 
@@ -66,6 +66,13 @@ namespace dc::game
     {
         Frame<0x1e0> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x80);
+        Pointer<FVector> vector(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0xf0);
+        Pointer<FrameAttributes> frameAttributes2(frame + 0x100);
+        Pointer<FrameAttributes> frameAttributes3(frame + 0x160);
+        Pointer<uint32_t> values(frame + 0x1c0);
+        Pointer<int> value(frame + 0x1d8);
+        Pointer<int> value2(frame + 0x1dc);
         World &w = world();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->renderByte = 1;
@@ -73,8 +80,8 @@ namespace dc::game
         frameAttributes->renderBit = 0;
         if (!keep)
         {
-            sceVu0CopyVector(frame + 0xe0, w.dunMainChara + 544);
-            CFrame_GetRotation(w.dunMainChara, frame + 0xf0);
+            sceVu0CopyVector(vector, w.dunMainChara + 544);
+            CFrame_GetRotation(w.dunMainChara, vector2);
         }
         CTextureManager_DeleteTextureBlock(TexManager, 17);
         CTextureManager_DeleteTextureBlock(TexManager, 29);
@@ -91,55 +98,55 @@ namespace dc::game
         CCharacter_Initialize(CharaHand);
         if (chara2 == 1)
         {
-            CFrameAttr_construct(frame + 0x100);
-            *Pointer<uint8_t>(frame + 0x108) = 1;
-            *Pointer<uint8_t>(frame + 0x109) = 0;
+            CFrameAttr_construct(frameAttributes2);
+            frameAttributes2->scissor = 1;
+            frameAttributes2->byte09 = 0;
             CCharacter_LoadPackData2(CharaHand, pack, 0x1dc3178 /* "hand_up.cfg" */, CharaModelBuffer, CharaModelBuffer, 0);
-            CFrame_SetAttr(charaHand().rootFrame, frame + 0x100, 1, 0);
+            CFrame_SetAttr(charaHand().rootFrame, frameAttributes2, 1, 0);
         }
         if (chara2 == 3)
         {
-            CFrameAttr_construct(frame + 0x160);
-            *Pointer<uint8_t>(frame + 0x168) = 1;
-            *Pointer<uint8_t>(frame + 0x169) = 0;
+            CFrameAttr_construct(frameAttributes3);
+            frameAttributes3->scissor = 1;
+            frameAttributes3->byte09 = 0;
             CCharacter_LoadPackData2(CharaHand, pack, 0x1dc3178 /* "hand_up.cfg" */, CharaModelBuffer, CharaModelBuffer, 0);
-            CFrame_SetAttr(charaHand().rootFrame, frame + 0x160, 1, 0);
+            CFrame_SetAttr(charaHand().rootFrame, frameAttributes3, 1, 0);
         }
         CFrame_SetAttr(charaMain().rootFrame, frameAttributes, 1, 4);
         if (!keep)
         {
-            CFrame_SetPosition(charaMain().rootFrame, frame + 0xe0);
-            CFrame_SetRotation(charaMain().rootFrame, asFloat(*Pointer<uint32_t>(frame + 0xf0)), asFloat(*Pointer<uint32_t>(frame + 0xf4)), asFloat(*Pointer<uint32_t>(frame + 0xf8)));
-            CCharacter_SetPosition(CharaMain, frame + 0xe0);
-            CCharacter_SetRotation3(CharaMain, asFloat(*Pointer<uint32_t>(frame + 0xf0)), asFloat(*Pointer<uint32_t>(frame + 0xf4)), asFloat(*Pointer<uint32_t>(frame + 0xf8)));
+            CFrame_SetPosition(charaMain().rootFrame, vector);
+            CFrame_SetRotation(charaMain().rootFrame, vector2->x, vector2->y, vector2->z);
+            CCharacter_SetPosition(CharaMain, vector);
+            CCharacter_SetRotation3(CharaMain, vector2->x, vector2->y, vector2->z);
         }
         w.dunMainChara = charaMain().rootFrame.address;
         if (chara2 == 5)
         {
             uint64_t n = *Pointer<uint64_t>(0x1dc2830 /* "F" */);
-            *Pointer<Quad>(frame + 0x1c0) = *Pointer<Quad>(0x1dc2820);
-            *Pointer<uint64_t>(frame + 0x1c0 + 16) = n;
-            int packFile2 = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, frame + 0x1d8);
+            *Pointer<Quad>(values.address) = *Pointer<Quad>(0x1dc2820);
+            *Pointer<uint64_t>(values.address + 16) = n;
+            int packFile2 = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, value);
             int n2 = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(n2, packFile2, *Pointer<uint32_t>(frame + 0x1d8));
-            *Pointer<uint32_t>(frame + 0x1d8) = (((int(*Pointer<uint32_t>(frame + 0x1d8)) >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *Pointer<uint32_t>(frame + 0x1d8));
-            *Pointer<uint32_t>(frame + 0x1c0) = n2;
+            memcpy(n2, packFile2, *value);
+            *value = (((*value >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *value);
+            values[0] = n2;
             CTextureManager_DeleteTextureBlock(TexManager, 70);
-            CTextureManager_LoadTextureBlockEX(TexManager, 70, frame + 0x1c0);
-            int packFile22 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, frame + 0x1d8);
+            CTextureManager_LoadTextureBlockEX(TexManager, 70, values);
+            int packFile22 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, value);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(w.dunCharaShotData, packFile22, *Pointer<uint32_t>(frame + 0x1d8));
-            *Pointer<uint32_t>(frame + 0x1d8) = (((int(*Pointer<uint32_t>(frame + 0x1d8)) >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *Pointer<uint32_t>(frame + 0x1d8));
+            memcpy(w.dunCharaShotData, packFile22, *value);
+            *value = (((*value >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *value);
         }
         if (chara2 == 3)
         {
-            int packFile2 = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, frame + 0x1dc);
+            int packFile2 = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, value2);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(w.dunCharaShotData, packFile2, *Pointer<uint32_t>(frame + 0x1dc));
-            *Pointer<uint32_t>(frame + 0x1dc) = (((int(*Pointer<uint32_t>(frame + 0x1dc)) >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *Pointer<uint32_t>(frame + 0x1dc));
+            memcpy(w.dunCharaShotData, packFile2, *value2);
+            *value2 = (((*value2 >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *value2);
         }
         int used = charaModelBuffer().used;
         weaponModelBuffer().base = charaModelBuffer().base + (used << 4);

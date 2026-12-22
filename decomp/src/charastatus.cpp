@@ -29,69 +29,61 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<IntRect> intRect2(frame + 0x80);
+        Pointer<int16_t> values(frame + 0x90);
+        Pointer<uint8_t> bytes(frame + 0x9c);
         World &w = world();
         int n = *Pointer<uint8_t>(0x2a20b2);
-        *Pointer<uint16_t>(frame + 0x9c) = *Pointer<int16_t>(0x2a20b0);
-        *Pointer<uint8_t>(frame + 0x9e) = n;
+        *Pointer<uint16_t>(bytes.address) = *Pointer<int16_t>(0x2a20b0);
+        bytes[2] = n;
         Pointer<UseItemData> itemData(GetItemData(item));
         if (!itemData)
             return;
         int type = itemData->type;
         if (type == 2)
         {
-            *Pointer<uint8_t>(frame + 0x9d) = 1;
+            bytes[1] = 1;
             if (!w.menuMode && item >= 166 && item < 171 && item != 168)
-                *Pointer<uint8_t>(frame + 0x9c) = 1;
+                bytes[0] = 1;
         }
         else if (type == 3)
         {
             if (uint32_t(item - 177) < 2)
-                *Pointer<uint8_t>(frame + 0x9e) = 1;
+                bytes[2] = 1;
             if (item == 176)
             {
-                *Pointer<uint8_t>(frame + 0x9d) = 1;
+                bytes[1] = 1;
                 if (Float(w.menuUserStatus->hp[itemMenuMode().chara]) <= 0.0f)
-                    *Pointer<uint8_t>(frame + 0x9c) = 1;
+                    bytes[0] = 1;
             }
         }
         else if (type == 1)
         {
-            *Pointer<uint8_t>(frame + 0x9c) = 1;
+            bytes[0] = 1;
             if (item >= 145 && item < 156)
-                *Pointer<uint8_t>(frame + 0x9d) = 1;
+                bytes[1] = 1;
             if (item == 170)
-                *Pointer<uint8_t>(frame + 0x9d) = 1;
+                bytes[1] = 1;
         }
         else if (item == 235)
-            *Pointer<uint8_t>(frame + 0x9d) = 1;
+            bytes[1] = 1;
         if (!w.itemNaviStarted)
         {
             w.itemNaviFrame = 0;
             w.itemNaviStarted = 1;
         }
-        Float f2 = asFloat(*Pointer<uint32_t>(0x293598 /* "d" */));
-        *Pointer<uint64_t>(frame + 0x90) = *Pointer<uint64_t>(0x293590);
-        *Pointer<uint32_t>(frame + 0x90 + 8) = f2.bits;
+        copyBytes(values, 0x293590, 12);
         w.itemNaviFrame++;
         for (int i = 0; turn(i < 3); i++)
         {
-            if (*Pointer<int8_t>(i + (frame + 0) + 156) && w.itemNaviFrame % 60 < 30)
+            if (bytes[i] && w.itemNaviFrame % 60 < 30)
             {
                 int n2 = *Pointer<int16_t>(i * 4 + (frame + 0) + 144);
                 int i2 = *Pointer<int16_t>(i * 4 + (frame + 0) + 146);
-                intRect->x = 216;
-                intRect->y = 0;
-                intRect->w = 40;
-                intRect->h = 20;
+                *intRect = {216, 0, 40, 20};
                 int i3 = 0;
                 while (turn(i3 < 2))
                 {
-                    intRect2->x = n2;
-                    intRect2->y = i2;
-                    intRect2->w = intRect->w;
-                    intRect2->h = intRect->h;
-                    DrawMenu2DSprite(w.btStatus2Texture, intRect2, intRect, 128);
+                    DrawMenu2DSprite(w.btStatus2Texture, Rect(n2, i2, intRect->w, intRect->h), intRect, 128);
                     i3++;
                     i2 -= 20;
                     intRect->x -= 40;
@@ -109,9 +101,6 @@ namespace dc::game
     // icon % 3) drawn 68 x 36 at (x, y + 4 sin(phase)), 35 high, with the alpha, from btStatus2Texture.
     DC_FUNCTION(0x207bc0, "CharaStatusMsgDraw__Fiiiii", void, CharaStatusMsgDraw, (int x4, int y4, int chara2, int scaled, int alpha))
     {
-        Frame<0x80> frame;
-        Pointer<IntRect> intRect(frame + 0x60);
-        Pointer<IntRect> intRect2(frame + 0x70);
         World &w = world();
         if (!w.charaStatusStarted)
         {
@@ -140,15 +129,7 @@ namespace dc::game
         {
             int n2 = n / 3;
             int n3 = n % 3;
-            intRect2->x = n2 * 68 + 120;
-            intRect2->y = n3 * 36 + 20;
-            intRect2->w = 68;
-            intRect2->h = 36;
-            intRect->x = x4;
-            intRect->y = fptosi2;
-            intRect->w = 68;
-            intRect->h = 35;
-            DrawMenu2DSprite(w.btStatus2Texture, intRect, intRect2, alpha);
+            DrawMenu2DSprite(w.btStatus2Texture, Rect(x4, fptosi2, 68, 35), Rect(n2 * 68 + 120, n3 * 36 + 20, 68, 36), alpha);
         }
         Float f2;
         if (scaled)

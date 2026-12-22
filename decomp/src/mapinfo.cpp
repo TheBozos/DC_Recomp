@@ -22,22 +22,18 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kTags = 0x26a7f0, kHandlers = 0x26add0, kPartsPrefix = 0x1d54950;
-
-    }
-
     // void LoadInfo(char *script, int size): the interpreter at sp + 0x30 made and handed the script and the tags; the
     // parts' name prefix (0x1D54950) emptied, the counters and the DEBUG flag 0. Each tag's handler is called with
     // the arguments at sp + 0x454 until none is left; two counters are then kept (interiorObjAnimes, mapEffectCount).
     DC_FUNCTION(0x19fb70, "LoadInfo__FPci", void, LoadInfo, (int script, int size))
     {
         Frame<0x8c0> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
+        Pointer<uint8_t> bytes2(frame + 0x454);
         World &w = world();
-        CScriptInterpreter_construct(frame + 0x30);
-        CScriptInterpreter_SetScript(frame + 0x30, script, size);
-        CScriptInterpreter_SetTAG(frame + 0x30, Command_6, 15);
+        CScriptInterpreter_construct(bytes);
+        CScriptInterpreter_SetScript(bytes, script, size);
+        CScriptInterpreter_SetTAG(bytes, Command_6, 15);
         *g_CurrentDir_4 = 0;
         w.mapInfoA = 0;
         w.mapInfoB = 0;
@@ -48,14 +44,14 @@ namespace dc::game
         w.mapInfoDebug = 0;
         do
         {
-            int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x30);
+            int nextTAG = CScriptInterpreter_GetNextTAG(bytes);
             if (nextTAG < 0)
             {
                 w.interiorObjAnimes = w.mapInfoB;
                 w.mapEffectCount = w.mapInfoC;
                 return;
             }
-            callAt<void>(CommandExe_5[nextTAG], int(frame + 0x454));
+            callAt<void>(CommandExe_5[nextTAG], bytes2);
         } while (turn(true));
     }
 
@@ -76,7 +72,7 @@ namespace dc::game
         int n = mapInfoMotionParts * 5;
         int n2 = int(AddressOf(w.interiorInfo, gap1D30[n * 20 + 8192]).address);
         w.mapInfoMotionParts = mapInfoMotionParts + 1;
-        strcpy(n2, kPartsPrefix);
+        strcpy(n2, g_CurrentDir_4);
         strcat(n2, args->args[0]);
         uint32_t n3 = 0;
         for (;;)
@@ -157,15 +153,19 @@ namespace dc::game
     DC_FUNCTION(0x19e520, "SetCameraPos__FP6CFrameP7CCameraP10CCharacter", void, SetCameraPos, (int cframe, int camera2, Pointer<CCharacter> who))
     {
         Frame<0x1860> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FMatrix> matrix(frame + 0x1810);
+        Pointer<FVector> vector3(frame + 0x1850);
         World &w = world();
         static constexpr uint32_t kFrames[] = {240, 0x3e0, 0x6d0, 0x9c0, 0xcb0, 0xfa0, 0x1290, 0x1580};
         uint32_t n = 0;
         Pointer<EditPartFunction> mapRecords = w.mapRecords;
-        callAt<void>(who->vtable->getPositionPtr, int(who.address), int(vector.address), int(who.address));
+        callAt<void>(who->vtable->getPositionPtr, who, vector, who);
         while (n < 8)
         {
-            CFrame_construct(frame + 0 + kFrames[int(n)]);
+            CFrame_construct(bytes.address + kFrames[int(n)]);
             n++;
         }
         int i = 0;
@@ -174,19 +174,19 @@ namespace dc::game
         {
             if (mapRecords->kind == 7)
             {
-                Pointer<CameraBox>(i * 752 + (frame + 0) + 144)->id = mapRecords->id;
+                Pointer<CameraBox>(i * 752 + bytes.address + 144)->id = mapRecords->id;
                 int frame2 = mapRecords->frame;
-                sceVu0CopyVector(i * 752 + (frame + 0) + 864, int(AddressOf(mapRecords, low).address));
-                sceVu0CopyVector(i * 752 + (frame + 0) + 848, int(AddressOf(mapRecords, params).address));
-                sceVu0UnitMatrix(frame + 0x1810);
+                sceVu0CopyVector(i * 752 + bytes.address + 864, AddressOf(mapRecords, low));
+                sceVu0CopyVector(i * 752 + bytes.address + 848, AddressOf(mapRecords, params));
+                sceVu0UnitMatrix(matrix);
                 if (frame2)
                 {
                     int frame3 = CFrame_SearchFrame(frame2, AddressOf(mapRecords, frameName));
                     if (frame3)
-                        CFrame_GetLWMatrix(frame3, frame + 0x1810);
+                        CFrame_GetLWMatrix(frame3, matrix);
                 }
-                sceVu0MulMatrix(frame + 0x1810, frame + 0x1810, int(AddressOf(mapRecords, matrix[0]).address));
-                CFrame_SetTransMatrix(i * 752 + (frame + 0) + 240, frame + 0x1810);
+                sceVu0MulMatrix(matrix, matrix, AddressOf(mapRecords, matrix[0]));
+                CFrame_SetTransMatrix(i * 752 + bytes.address + 240, matrix);
                 i++;
                 if (i >= 8)
                     break;
@@ -204,23 +204,23 @@ namespace dc::game
         }
         for (int i3 = 0; turn(i3 < i); i3++)
         {
-            if (!Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->id)
-                n2 = i3 * 752 + (frame + 0) + 144;
+            if (!Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->id)
+                n2 = i3 * 752 + bytes.address + 144;
             else
             {
-                int inverseMatrix = CFrame_GetInverseMatrix(i3 * 752 + (frame + 0) + 240);
-                *Pointer<uint32_t>(frame + 0x7c) = 0x3f800000;
-                sceVu0ApplyMatrix(frame + 0x80, inverseMatrix, vector.address);
-                Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x80));
-                if (f2 >= Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->boxMin.x)
+                int inverseMatrix = CFrame_GetInverseMatrix(i3 * 752 + bytes.address + 240);
+                vector->w = 1.0f;
+                sceVu0ApplyMatrix(vector2, inverseMatrix, vector);
+                Float x4 = vector2->x;
+                if (x4 >= Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->boxMin.x)
                 {
-                    Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x84));
-                    if (f3 >= Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->boxMin.y)
+                    Float y4 = vector2->y;
+                    if (y4 >= Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->boxMin.y)
                     {
-                        Float f4 = asFloat(*Pointer<uint32_t>(frame + 0x88));
-                        if (f4 >= Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->boxMin.z && f2 <= Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->boxMax.x && f3 <= Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->boxMax.y && f4 <= Pointer<CameraBox>(i3 * 752 + (frame + 0) + 144)->boxMax.z)
+                        Float z = vector2->z;
+                        if (z >= Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->boxMin.z && x4 <= Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->boxMax.x && y4 <= Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->boxMax.y && z <= Pointer<CameraBox>(i3 * 752 + bytes.address + 144)->boxMax.z)
                         {
-                            n2 = i3 * 752 + (frame + 0) + 144;
+                            n2 = i3 * 752 + bytes.address + 144;
                             break;
                         }
                     }
@@ -246,13 +246,13 @@ namespace dc::game
             w.interiorMapWord--;
         if (!interiorCameraFrame)
             return;
-        *Pointer<Quad>(frame + 0x1850) = *Pointer<Quad>(0x26a6a0);
-        CFrame_GetWorldPosition(interiorCameraFrame + 96, frame + 0x1850, frame + 0x1850);
+        copyBytes(vector3, 0x26a6a0, 16);
+        CFrame_GetWorldPosition(interiorCameraFrame + 96, vector3, vector3);
         vector->y += 17.0f;
-        CCamera_SetPos(camera2, frame + 0x1850);
+        CCamera_SetPos(camera2, vector3);
         CCamera_SetRef(camera2, vector);
-        CCamera_SetNextPos(camera2, 0, asFloat(*Pointer<uint32_t>(frame + 0x1850)), asFloat(*Pointer<uint32_t>(frame + 0x1854)), asFloat(*Pointer<uint32_t>(frame + 0x1858)));
-        CCamera_SetNextRef(camera2, 0, asFloat(*Pointer<uint32_t>(vector.address)), vector->y, asFloat(*Pointer<uint32_t>(frame + 0x78)));
+        CCamera_SetNextPos(camera2, 0, vector3->x, vector3->y, vector3->z);
+        CCamera_SetNextRef(camera2, 0, vector->x, vector->y, vector->z);
     }
 
     // CMapPartsInfo *SearchMapJump(float *pos, float *dir): the map's first jump record (kind 2; world.h:
@@ -262,6 +262,7 @@ namespace dc::game
     DC_FUNCTION(0x19e1f0, "SearchMapJump__FPfPf", int, SearchMapJump, (int pos3, int dir2))
     {
         Frame<0x60> frame;
+        Pointer<FVector> vector(frame + 0x50);
         World &w = world();
         Pointer<EditPartFunction> mapRecords = w.mapRecords;
         int i = 0;
@@ -270,9 +271,9 @@ namespace dc::game
             if (mapRecords->kind == 2)
             {
                 mapRecords->point.w = 1.0f;
-                CFrame_GetWorldPosition(mapRecords->frame, frame + 0x50, AddressOf(mapRecords, point));
+                CFrame_GetWorldPosition(mapRecords->frame, vector, AddressOf(mapRecords, point));
                 w.edDoorObjects = mapRecords->id;
-                if (DistVector2(pos3, frame + 0x50) < 10.0f && !AngleCmp(asFloat(*Pointer<uint32_t>(dir2 + 4)), mapRecords->dir.y, 0.87f))
+                if (DistVector2(pos3, vector) < 10.0f && !AngleCmp(asFloat(*Pointer<uint32_t>(dir2 + 4)), mapRecords->dir.y, 0.87f))
                     return mapRecords.address;
             }
             i++;
@@ -299,12 +300,12 @@ namespace dc::game
             i++;
             mapRecords = Pointer<EditPartFunction>(mapRecords.address + 192);
         }
-        callAt<void>(chara2->vtable->setPositionXyz, int(chara2.address), i, Float(mapRecords->point.x), Float(mapRecords->point.y), Float(mapRecords->point.z));
+        callAt<void>(chara2->vtable->setPositionXyz, chara2, i, Float(mapRecords->point.x), Float(mapRecords->point.y), Float(mapRecords->point.z));
         int fptodp2 = fptodp(mapRecords->point.x);
         int fptodp3 = fptodp(mapRecords->point.y);
-        printf(int(0x29b320 /* "%f %f %f\n" */), fptodp2, fptodp3, int(fptodp(mapRecords->point.z)));
+        printf(0x29b320 /* "%f %f %f\n" */, fptodp2, fptodp3, fptodp(mapRecords->point.z));
         Float angleLimit = AngleLimit(3.141592f + mapRecords->dir.y);
-        callAt<void>(chara2->vtable->setRotationXyz, int(chara2.address), Float(0.0f), Float(angleLimit), Float(0.0f));
+        callAt<void>(chara2->vtable->setRotationXyz, chara2, Float(0.0f), Float(angleLimit), Float(0.0f));
     }
 
     // int GetDoorPos(int door, float *pos, float *dir, int *motion, int *kind): the map's door record (kind 10, or 11)
@@ -326,10 +327,10 @@ namespace dc::game
             i++;
             mapRecords = Pointer<EditPartFunction>(mapRecords.address + 192);
         }
-        sceVu0CopyVector(pos3, int(AddressOf(mapRecords, point).address));
-        sceVu0CopyVector(dir2, int(AddressOf(mapRecords, dir).address));
+        sceVu0CopyVector(pos3, AddressOf(mapRecords, point));
+        sceVu0CopyVector(dir2, AddressOf(mapRecords, dir));
         *Pointer<uint32_t>(motion2) = fptosi(mapRecords->params.x);
-        *Pointer<uint32_t>(kind) = EdGetDoorMotion(*Pointer<uint32_t>(motion2), (mapRecords->kind ^ 10) < 1);
+        *Pointer<uint32_t>(kind) = EdGetDoorMotion(*Pointer<uint32_t>(motion2), mapRecords->kind == 10);
     }
 
     // void CommandAMBIENT(void **): the inside view's own AMBIENT tag: the ambient light.
@@ -353,7 +354,7 @@ namespace dc::game
         vector->y.bits = *Pointer<uint32_t>(a0->args[1]);
         vector->z.bits = *Pointer<uint32_t>(a0->args[2]);
         vector->w = 0.0f;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         w.interiorInfo->lights.dirX[n - 1] = vector->x;
         w.interiorInfo->lights.dirY[n - 1] = vector->y;
         w.interiorInfo->lights.dirZ[n - 1] = vector->z;
@@ -400,18 +401,7 @@ namespace dc::game
         Pointer<LoadPTSFrame> loadPTSFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0x60);
         Pointer<PtsInfo> ptsInfo(a1.address + a1->infoOffset);
-        int i = 0x26a7b0;
-        int i2 = frame + 0x30;
-        int i3 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
+        copyBlock(AddressOf(loadPTSFrame, lods[0]), 0x26a7b0, 40, 16);
         if (a1->lodSizes[0] <= 0)
             return;
         loadPTSFrame->lods[0] = a1.address + a1->lodOffsets[0];
@@ -440,12 +430,12 @@ namespace dc::game
             a0->collisionFrame2 = Pointer<CFrame>(LoadCollisionFile2(collision2, EdNPCBuffer));
         else
             a0->collisionFrame2 = nullptr;
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x26a7e0);
+        copyBytes(vector, 0x26a7e0, 16);
         vector->x = ptsInfo->positionX;
         vector->y.bits = ptsInfo->positionY;
         vector->z.bits = ptsInfo->positionZ;
-        callAt<void>(a0->vtable->setPositionPtr, int(a0.address), int(vector.address));
-        callAt<void>(a0->vtable->setRotationXyz, int(a0.address), Float(ptsInfo->rotationX), Float(ptsInfo->rotationY), Float(ptsInfo->rotationZ));
+        callAt<void>(a0->vtable->setPositionPtr, a0, vector);
+        callAt<void>(a0->vtable->setRotationXyz, a0, Float(ptsInfo->rotationX), Float(ptsInfo->rotationY), Float(ptsInfo->rotationZ));
     }
 
     // GetFuncPoint(int, unsigned int *, EPARTS_FUNC_DATA *): a leaf (no calls).
@@ -460,19 +450,7 @@ namespace dc::game
             if (i2 >= functionCount)
                 return functionCount;
             loopTurned();
-            int i3 = 24;
-            int i4 = i;
-            int i5 = a2.address;
-            do
-            {
-                int n = *Pointer<uint32_t>(i4);
-                int n2 = *Pointer<uint32_t>(i4 + 4);
-                i4 += 8;
-                i3--;
-                *Pointer<uint32_t>(i5) = n;
-                *Pointer<uint32_t>(i5 + 4) = n2;
-                i5 += 8;
-            } while (turn(i3 > 0));
+            copyBlock(a2, i, 192, 8);
             i += 192;
             a2->frame = a0;
             i2++;
@@ -484,8 +462,6 @@ namespace dc::game
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, fptosi, CTextureManager::GetTexture and others.
     DC_FUNCTION(0x19f9b0, "setTexAnim__Fv", void, setTexAnim, ())
     {
-        Frame<0x30> frame;
-        Pointer<IntRect> intRect(frame + 0x20);
         World &w = world();
         Float setTexAnimTime = w.setTexAnimTime;
         if (setTexAnimTime < 7.0f)
@@ -499,11 +475,7 @@ namespace dc::game
             return;
         if (!texture22)
             return;
-        intRect->x = 0;
-        intRect->y = w.setTexAnimCount << 6;
-        intRect->w = 64;
-        intRect->h = 64;
-        MGMoveImage(texture2 + 40, intRect, texture22 + 40, 0, 0, 0);
+        MGMoveImage(texture2 + 40, Rect(0, w.setTexAnimCount << 6, 64, 64), texture22 + 40, 0, 0, 0);
     }
 
     // CommandPEOPLE(void **): a leaf (no calls).
@@ -515,8 +487,8 @@ namespace dc::game
     DC_FUNCTION(0x19fed0, "CommandCD__FPPv", int, CommandCD2, (Pointer<InfoArgs> a0))
     {
         GetEditDataDir(g_CurrentDir_4);
-        strcat(g_CurrentDir_4.address, 0x29b420 /* "in/" */);
-        return strcat(g_CurrentDir_4.address, a0->args[0]);
+        strcat(g_CurrentDir_4, 0x29b420 /* "in/" */);
+        return strcat(g_CurrentDir_4, a0->args[0]);
     }
 
     // CommandOBJ_ANIME(void **): a leaf (no calls).
@@ -535,7 +507,8 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<FVector> vector(frame + 0x10);
         Pointer<FVector> vector2(frame + 0x20);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x26ae10);
+        Pointer<FVector> vector3(frame + 0x30);
+        copyBytes(vector3, 0x26ae10, 16);
         vector->x.bits = *Pointer<uint32_t>(a0->args[1]);
         vector->y.bits = *Pointer<uint32_t>(a0->args[2]);
         vector->z.bits = *Pointer<uint32_t>(a0->args[3]);
@@ -543,7 +516,7 @@ namespace dc::game
         vector2->x.bits = *Pointer<uint32_t>(a0->args[4]);
         vector2->y.bits = *Pointer<uint32_t>(a0->args[4]);
         vector2->z.bits = *Pointer<uint32_t>(a0->args[4]);
-        SetEffect(1, a0->args[0], vector, vector2, frame + 0x30);
+        SetEffect(1, a0->args[0], vector, vector2, vector3);
     }
 
     // CommandFLAME(void **): it calls SetEffect.
@@ -552,7 +525,8 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<FVector> vector(frame + 0x10);
         Pointer<FVector> vector2(frame + 0x20);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x26ae20);
+        Pointer<FVector> vector3(frame + 0x30);
+        copyBytes(vector3, 0x26ae20, 16);
         vector->x.bits = *Pointer<uint32_t>(a0->args[1]);
         vector->y.bits = *Pointer<uint32_t>(a0->args[2]);
         vector->z.bits = *Pointer<uint32_t>(a0->args[3]);
@@ -560,7 +534,7 @@ namespace dc::game
         vector2->x.bits = *Pointer<uint32_t>(a0->args[4]);
         vector2->y.bits = *Pointer<uint32_t>(a0->args[4]);
         vector2->z.bits = *Pointer<uint32_t>(a0->args[4]);
-        SetEffect(2, a0->args[0], vector, vector2, frame + 0x30);
+        SetEffect(2, a0->args[0], vector, vector2, vector3);
     }
 
     // CommandBRIGHT(void **): it calls SetEffect.
@@ -569,7 +543,8 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<FVector> vector(frame + 0x10);
         Pointer<FVector> vector2(frame + 0x20);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x26ae30);
+        Pointer<FVector> vector3(frame + 0x30);
+        copyBytes(vector3, 0x26ae30, 16);
         vector->x.bits = *Pointer<uint32_t>(a0->args[1]);
         vector->y.bits = *Pointer<uint32_t>(a0->args[2]);
         vector->z.bits = *Pointer<uint32_t>(a0->args[3]);
@@ -577,7 +552,7 @@ namespace dc::game
         vector2->x.bits = *Pointer<uint32_t>(a0->args[4]);
         vector2->y.bits = *Pointer<uint32_t>(a0->args[4]);
         vector2->z.bits = *Pointer<uint32_t>(a0->args[4]);
-        SetEffect(3, a0->args[0], vector, vector2, frame + 0x30);
+        SetEffect(3, a0->args[0], vector, vector2, vector3);
     }
 
     // CEditGround::SetMapParts(int, float, float, float, int): it calls CEditGround::CheckEffect,
@@ -675,11 +650,11 @@ namespace dc::game
                                         Float f2 = a2 - Float((int(width) >> 1) - i) * CEditArea_GetUnitSize(areas);
                                         Float f3 = a4 - Float((int(height) >> 1) - i2) * CEditArea_GetUnitSize(areas);
                                         if (CEditArea_SearchPartsExtra(areas, f2, a3, f3) == 1)
-                                            CEditGround_DeleteMapParts(self, frame + 0xf8, frame + 0xfc, f2, a3, f3);
+                                            CEditGround_DeleteMapParts(self, AddressOf(setMapPartsFrame, deletedA), AddressOf(setMapPartsFrame, deletedB), f2, a3, f3);
                                     }
                                 }
                             }
-                            memcpy(mapParts2.address, mapParts.address, 672);
+                            memcpy(mapParts2, mapParts, 672);
                             CMapParts_SetRotY(mapParts2, rotY);
                             CEditArea_GetGrid(self->areas[int(areaCode)], vector3, a2, a3, a4);
                             int width = CMapParts_GetWidth(mapParts);
@@ -702,11 +677,11 @@ namespace dc::game
                             }
                             vector3->y = CEditArea_GetAlt2(self->areas[int(areaCode)], vector3->x, vector3->y, vector3->z);
                             mapParts2->unitSize = CEditArea_GetUnitSize(self->areas[int(areaCode)]);
-                            *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x26ae40);
+                            copyBytes(AddressOf(setMapPartsFrame, position), 0x26ae40, 16);
                             setMapPartsFrame->position.x = vector3->x;
                             setMapPartsFrame->position.y = vector3->y;
                             setMapPartsFrame->position.z = vector3->z;
-                            callAt<void>(mapParts2->vtable->setPositionPtr, int(mapParts2.address), int(frame + 0xe0));
+                            callAt<void>(mapParts2->vtable->setPositionPtr, mapParts2, frame + 0xe0);
                             CMapParts_SetRotY(mapParts2, rotY);
                             mapParts2->areaNo = areaCode;
                             CEditArea_SetMapParts(self->areas[int(areaCode)], partsID, AddressOf(self, parts[0]), a2, a3, a4, rotY);
@@ -745,6 +720,8 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<IntVector> intVector(frame + 0x70);
         Pointer<FVector3> vector3(frame + 0x80);
+        Pointer<int> value(frame + 0x98);
+        Pointer<int> value2(frame + 0x9c);
         int areaCode = CEditGround_GetAreaCode(self, a1, a2, a3);
         if (areaCode >= 0)
         {
@@ -761,7 +738,7 @@ namespace dc::game
                     if (partsKind == 3 || partsKind == 5)
                     {
                         CEditArea_GetPos2(areas, vector3, intVector->x, intVector->y, intVector->z);
-                        CEditGround_DeleteMapParts(self, frame + 0x98, frame + 0x9c, 1.0f + vector3->x, vector3->y, 1.0f + vector3->z);
+                        CEditGround_DeleteMapParts(self, value, value2, 1.0f + vector3->x, vector3->y, 1.0f + vector3->z);
                     }
                     int setRiverParts = CEditArea_SetRiverParts(areas, intVector->x, intVector->z);
                     if (setRiverParts >= 0)

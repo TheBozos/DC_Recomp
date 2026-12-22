@@ -30,6 +30,7 @@ namespace dc::game
     DC_FUNCTION(0x232fe0, "EastKingEventKey__Fv", int, EastKingEventKey, ())
     {
         Frame<0x30> frame;
+        Pointer<int> value(frame + 0x2c);
         World &w = world();
         int n = 0;
         ReadBG();
@@ -84,7 +85,7 @@ namespace dc::game
             if (w.eastKing.frames == 58)
             {
                 StartReadBG();
-                SndBgmLoadBG(w.eastKingPrevBgm, w.eastKingBgmBuffer, frame + 0x2c);
+                SndBgmLoadBG(w.eastKingPrevBgm, w.eastKingBgmBuffer, value);
             }
             w.eastKing.frames++;
             if (w.eastKing.frames >= 65 && !SndBgmSyncBG())
@@ -116,19 +117,21 @@ namespace dc::game
     DC_FUNCTION(0x232e30, "InitEastKingEvent__FiPiP1", void, InitEastKingEvent, (int which, int record, int buffer2))
     {
         Frame<0x90> frame;
+        Pointer<char> text(frame + 0x40);
+        Pointer<int> value(frame + 0x8c);
         World &w = world();
-        GetPathReadDifferntLang(frame + 0x40);
-        strcat(frame + 0x40, 0x29f298 /* "eastk/st%d.pak" */);
-        sprintf(int(frame + 0x40), int(frame + 0x40), int(which + 1));
+        GetPathReadDifferntLang(text);
+        strcat(text, 0x29f298 /* "eastk/st%d.pak" */);
+        sprintf(text, text, which + 1);
         w.eastKing.buffer = buffer2;
         w.eastKing.buffer = MenuCalcBufAlignment(w.eastKing.buffer);
         StartReadBG();
-        LoadFileBG(frame + 0x40, w.eastKing.buffer, frame + 0x8c);
+        LoadFileBG(text, w.eastKing.buffer, value);
         ReadBG();
-        w.eastKingBgmBuffer = w.eastKing.buffer + ((int(*Pointer<uint32_t>(frame + 0x8c)) >> 4) << 4) + 256;
+        w.eastKingBgmBuffer = w.eastKing.buffer + ((*value >> 4) << 4) + 256;
         w.eastKingBgmBuffer = MenuCalcBufAlignment(w.eastKingBgmBuffer);
         w.eastKingPrevBgm = SndGetBgmNo();
-        SndBgmLoadBG(22, w.eastKingBgmBuffer, frame + 0x8c);
+        SndBgmLoadBG(22, w.eastKingBgmBuffer, value);
         w.eastKing.ready = 0;
         w.eastKing.argument = *Pointer<uint32_t>(record);
         w.eastKing.which = which;

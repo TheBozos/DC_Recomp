@@ -147,9 +147,9 @@ namespace dc::game
             a2->kind = 7;
         a2->mapFlag = a1->mapFlag;
         if (a1->frameName)
-            strcpy(a2.address, int(AddressOf(a1, frameName).address));
+            strcpy(a2, AddressOf(a1, frameName));
         else
-            strcpy(a2.address, a0 + 280);
+            strcpy(a2, a0 + 280);
         a2->hourFrom = ConvertTime(a1->hourFrom);
         a2->hourTo = ConvertTime(a1->hourTo);
         int i = 0;

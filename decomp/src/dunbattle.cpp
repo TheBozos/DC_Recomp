@@ -26,9 +26,13 @@ namespace dc::game
     {
         Frame<0x170> frame;
         Pointer<BtCheckDamageProcFrame> btCheckDamageProcFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> vector(frame + 0xa0);
+        Pointer<FVector> vector2(frame + 0xb0);
+        Pointer<FVector> vector3(frame + 0xc0);
+        Pointer<FVector> vector4(frame + 0xd0);
+        Pointer<FVector> vector5(frame + 0xe0);
+        Pointer<FVector> vector6(frame + 0xf0);
+        Pointer<FVector> vector7(frame + 0x100);
         World &w = world();
         int n = 0;
         int n2 = 0;
@@ -49,11 +53,11 @@ namespace dc::game
         }
         if (!btActStatus().hitRecover && !btActStatus().attackGuard)
         {
-            sceVu0CopyVector(frame + 0xa0, 0x1ea1d30);
+            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
             uint64_t heights45 = dunCharaHitHeights().heights45;
             *Pointer<Quad>(frame + 0x110) = *Pointer<Quad>(0x1dc1b40);
-            *Pointer<uint64_t>(frame + 0x110 + 16) = heights45;
-            int hitUser = CCollisionData_CheckHitUser.from(0x1dbb0e0)(w.dunCollision, frame + 0xa0, 1, btCheckDamageProcFrame->heights[w.dunStatus->chara]);
+            *Pointer<uint64_t>(int(AddressOf(btCheckDamageProcFrame, heights[4]).address)) = heights45;
+            int hitUser = CCollisionData_CheckHitUser.from(0x1dbb0e0)(w.dunCollision, vector, 1, btCheckDamageProcFrame->heights[w.dunStatus->chara]);
             if (hitUser != -1)
             {
                 n = 1;
@@ -89,30 +93,30 @@ namespace dc::game
                 int n3 = word34 - defense;
                 if (n3 <= 0)
                     n3 = 0;
-                int n4 = w.dunCollision->entries[hitUser].tagKind;
-                int n5 = -1;
-                if (n4 != -1)
+                int tagKind = w.dunCollision->entries[hitUser].tagKind;
+                int n4 = -1;
+                if (tagKind != -1)
                 {
-                    n5 = (n4 - 200) / 5;
+                    n4 = (tagKind - 200) / 5;
                     int nowMonstorUnit = w.nowMonstorUnit.address;
-                    if (n5 >= 0 && n5 < 16)
-                        Member(MonsterSlot, hitDmgVol, uint32_t(n5 * 400 + nowMonstorUnit + 0x1e490)) = n3;
-                    Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[n5]);
-                    callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector.address));
+                    if (n4 >= 0 && n4 < 16)
+                        Member(MonsterSlot, hitDmgVol, uint32_t(n4 * 400 + nowMonstorUnit + 0x1e490)) = n3;
+                    Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[n4]);
+                    callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector2);
                 }
                 int fptosi2 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
-                if (collisionEntry->attribute & 0x40000 && fptosi2 < 20 && n5 != -1)
+                if (collisionEntry->attribute & 0x40000 && fptosi2 < 20 && n4 != -1)
                 {
                     Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
                     int money = dunStatus2->money;
                     if (money >= 11)
                     {
-                        int n6 = money / 5;
-                        dunStatus2->money -= n6;
+                        int n5 = money / 5;
+                        dunStatus2->money -= n5;
                         SndSePlay(223, -1, 0);
-                        int n7 = n5 * 5;
-                        int n8 = n7 * 80 + w.nowMonstorUnit.address;
-                        Member(MonsterSlot, dropItem, uint32_t(n8 + 0x1e40c)) += n6;
+                        int n6 = n4 * 5;
+                        int n7 = n6 * 80 + w.nowMonstorUnit.address;
+                        Member(MonsterSlot, dropItem, uint32_t(n7 + 0x1e40c)) += n5;
                         dngMessMan().messageId = 181;
                         dngMessMan().framesLeft = 180;
                         dngMessMan().altWindow = 0;
@@ -129,10 +133,10 @@ namespace dc::game
                         BtSetStatusErr(4);
                     else
                     {
-                        int n6 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
-                        int n7 = Element(CDngStatusData, activeItemUses, uint32_t(n6)) - 1;
-                        Element(CDngStatusData, activeItemUses, uint32_t(n6)) = n7;
-                        if (n7 <= 0)
+                        int n5 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
+                        int n6 = Element(CDngStatusData, activeItemUses, uint32_t(n5)) - 1;
+                        Element(CDngStatusData, activeItemUses, uint32_t(n5)) = n6;
+                        if (n6 <= 0)
                         {
                             DelActiveItem(actItemSlot + 1);
                             dngMessMan().messageId = 183;
@@ -157,10 +161,10 @@ namespace dc::game
                         }
                         else
                         {
-                            int n6 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
-                            int n7 = Element(CDngStatusData, activeItemUses, uint32_t(n6)) - 1;
-                            Element(CDngStatusData, activeItemUses, uint32_t(n6)) = n7;
-                            if (n7 <= 0)
+                            int n5 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
+                            int n6 = Element(CDngStatusData, activeItemUses, uint32_t(n5)) - 1;
+                            Element(CDngStatusData, activeItemUses, uint32_t(n5)) = n6;
+                            if (n6 <= 0)
                             {
                                 DelActiveItem(actItemSlot + 1);
                                 dngMessMan().messageId = 183;
@@ -186,10 +190,10 @@ namespace dc::game
                         }
                         else
                         {
-                            int n6 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
-                            int n7 = Element(CDngStatusData, activeItemUses, uint32_t(n6)) - 1;
-                            Element(CDngStatusData, activeItemUses, uint32_t(n6)) = n7;
-                            if (n7 <= 0)
+                            int n5 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
+                            int n6 = Element(CDngStatusData, activeItemUses, uint32_t(n5)) - 1;
+                            Element(CDngStatusData, activeItemUses, uint32_t(n5)) = n6;
+                            if (n6 <= 0)
                             {
                                 DelActiveItem(actItemSlot + 1);
                                 dngMessMan().messageId = 183;
@@ -215,10 +219,10 @@ namespace dc::game
                         }
                         else
                         {
-                            int n6 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
-                            int n7 = Element(CDngStatusData, activeItemUses, uint32_t(n6)) - 1;
-                            Element(CDngStatusData, activeItemUses, uint32_t(n6)) = n7;
-                            if (n7 <= 0)
+                            int n5 = int(AddressOf(w.dunStatus, activeItemUses[actItemSlot]).address);
+                            int n6 = Element(CDngStatusData, activeItemUses, uint32_t(n5)) - 1;
+                            Element(CDngStatusData, activeItemUses, uint32_t(n5)) = n6;
+                            if (n6 <= 0)
                             {
                                 DelActiveItem(actItemSlot + 1);
                                 dngMessMan().messageId = 183;
@@ -237,16 +241,16 @@ namespace dc::game
                 Pointer<CollisionEntry> collisionEntry2 = AddressOf(w.dunCollision, entries[hitUser]);
                 if (collisionEntry2->word4C == 3)
                 {
-                    sceVu0CopyVector(frame + 0xc0, collisionEntry2.address);
+                    sceVu0CopyVector(vector3, collisionEntry2);
                     CGamePad_SetVibration(GamePad, 1, 230, 22);
                     if (btActStatus().attackKind == 9)
                     {
-                        sceVu0CopyVector(g_blowVelo.address, int(AddressOf(w.dunCollision, entries[hitUser].vec20[0]).address));
+                        sceVu0CopyVector(g_blowVelo, AddressOf(w.dunCollision, entries[hitUser].vec20[0]));
                         velo().velX = blowVelo().x / 10.0f;
                         velo().velZ = blowVelo().z / 10.0f;
-                        Pointer<CCollisionData> dunCollision = w.dunCollision;
-                        if (dunCollision->entries[hitUser].targetMask != 3)
-                            dunCollision->used[hitUser] = 0;
+                        Pointer<CollisionEntry> dunCollision = w.dunCollision.as<CollisionEntry>();
+                        if (dunCollision[hitUser].targetMask != 3)
+                            Pointer<CCollisionData>(dunCollision.address)->used[hitUser] = 0;
                         if (w.btDamageSoundWait <= 0)
                         {
                             SndSePlay(162, -1, 0);
@@ -261,17 +265,17 @@ namespace dc::game
                         setUnitAmbientAnime(160.0f, 1.0f, 255.0f, 0.0f, 0.0f);
                         Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
                         CUserStatus_AddNowLife(dunStatus2, dunStatus2->chara, int16_t(0 - n3), 10.0f);
-                        *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x1dc2840);
+                        *vector4 = *Pointer<FVector>(0x1dc2840);
                         uint64_t heights452 = dunCharaHitHeights().heights45;
                         *Pointer<Quad>(frame + 0x130) = *Pointer<Quad>(0x1dc1b40);
-                        *Pointer<uint64_t>(frame + 0x130 + 16) = heights452;
+                        *Pointer<uint64_t>(int(AddressOf(btCheckDamageProcFrame, blowHeights[4]).address)) = heights452;
                         btCheckDamageProcFrame->blowPos.y.bits = btCheckDamageProcFrame->blowHeights[w.dunStatus->chara];
-                        HitValueEntry(w.dunHitValues, frame + 0xd0, n3, 2, charaMain().rootFrame);
-                        sceVu0CopyVector(g_blowVelo.address, int(AddressOf(w.dunCollision, entries[hitUser].vec20[0]).address));
+                        HitValueEntry(w.dunHitValues, vector4, n3, 2, charaMain().rootFrame);
+                        sceVu0CopyVector(g_blowVelo, AddressOf(w.dunCollision, entries[hitUser].vec20[0]));
                         unitBlowActionRot(g_blowVelo);
-                        Pointer<CCollisionData> dunCollision = w.dunCollision;
-                        if (dunCollision->entries[hitUser].targetMask != 3)
-                            dunCollision->used[hitUser] = 0;
+                        Pointer<CollisionEntry> dunCollision = w.dunCollision.as<CollisionEntry>();
+                        if (dunCollision[hitUser].targetMask != 3)
+                            Pointer<CCollisionData>(dunCollision.address)->used[hitUser] = 0;
                         Pointer<CDngStatusData> dunStatus3 = w.dunStatus;
                         if (n3 < dunStatus3->hp[dunStatus3->chara])
                         {
@@ -294,32 +298,32 @@ namespace dc::game
                 int word4C = Pointer<CollisionEntry>(hitUser * 160 + dunCollision)->word4C;
                 if (word4C == 2 || word4C == 4)
                 {
-                    sceVu0CopyVector(vector2.address, dunCollision + hitUser * 160);
+                    sceVu0CopyVector(vector5, dunCollision + hitUser * 160);
                     CGamePad_SetVibration(GamePad, 1, 220, 12);
                     if (n2)
                     {
-                        sceVu0CopyVector(vector3.address, 0x1ea1d30);
-                        if (n5 != -1)
+                        sceVu0CopyVector(vector6, AddressOf(CharaMain, posX));
+                        if (n4 != -1)
                         {
-                            vector3->x -= vector->x;
-                            vector3->y = 0.0f;
-                            vector3->z -= vector->z;
+                            vector6->x -= vector2->x;
+                            vector6->y = 0.0f;
+                            vector6->z -= vector2->z;
                         }
                         else
                         {
-                            vector3->x -= vector2->x;
-                            vector3->y = 0.0f;
-                            vector3->z -= vector2->z;
+                            vector6->x -= vector5->x;
+                            vector6->y = 0.0f;
+                            vector6->z -= vector5->z;
                         }
-                        sceVu0CopyVector(MyHitPointMark.address, vector2.address);
+                        sceVu0CopyVector(MyHitPointMark, vector5);
                         myHitPointMark().shown = 1;
                         myHitPointMark().blink = 0;
                         myHitPointMark().timer = 16;
-                        velo().velX = vector3->x / 2.0f;
-                        velo().velZ = vector3->z / 2.0f;
-                        Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                        if (dunCollision2->entries[hitUser].targetMask != 3)
-                            dunCollision2->used[hitUser] = 0;
+                        velo().velX = vector6->x / 2.0f;
+                        velo().velZ = vector6->z / 2.0f;
+                        Pointer<CollisionEntry> dunCollision2 = w.dunCollision.as<CollisionEntry>();
+                        if (dunCollision2[hitUser].targetMask != 3)
+                            Pointer<CCollisionData>(dunCollision2.address)->used[hitUser] = 0;
                         if (w.btDamageSoundWait <= 0)
                         {
                             SndSePlay(162, -1, 0);
@@ -334,22 +338,22 @@ namespace dc::game
                         setUnitAmbientAnime(80.0f, 1.0f, 255.0f, 0.0f, 0.0f);
                         Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
                         CUserStatus_AddNowLife(dunStatus2, dunStatus2->chara, int16_t(0 - n3), 10.0f);
-                        Pointer<CCollisionData> dunCollision2 = w.dunCollision;
-                        if (dunCollision2->entries[hitUser].targetMask != 3)
-                            dunCollision2->used[hitUser] = 0;
-                        *Pointer<Quad>(frame + 0x100) = *Pointer<Quad>(0x1dc2850);
+                        Pointer<CollisionEntry> dunCollision2 = w.dunCollision.as<CollisionEntry>();
+                        if (dunCollision2[hitUser].targetMask != 3)
+                            Pointer<CCollisionData>(dunCollision2.address)->used[hitUser] = 0;
+                        *vector7 = *Pointer<FVector>(0x1dc2850);
                         uint64_t heights452 = dunCharaHitHeights().heights45;
                         *Pointer<Quad>(frame + 0x150) = *Pointer<Quad>(0x1dc1b40);
-                        *Pointer<uint64_t>(frame + 0x150 + 16) = heights452;
+                        *Pointer<uint64_t>(int(AddressOf(btCheckDamageProcFrame, trapHeights[4]).address)) = heights452;
                         btCheckDamageProcFrame->trapPos.y.bits = btCheckDamageProcFrame->trapHeights[w.dunStatus->chara];
-                        HitValueEntry(w.dunHitValues, frame + 0x100, n3, 2, charaMain().rootFrame);
+                        HitValueEntry(w.dunHitValues, vector7, n3, 2, charaMain().rootFrame);
                         if (!w.btDamageEffectSlotSet)
                         {
                             w.btDamageEffectSlot = 0;
                             w.btDamageEffectSlotSet = 1;
                         }
                         Pointer<CHitPointMark> hitPointMark = AddressOf(MyHitPointMark, gap000[w.btDamageEffectSlot * 32]).as<CHitPointMark>();
-                        sceVu0CopyVector(hitPointMark.address, vector2.address);
+                        sceVu0CopyVector(hitPointMark, vector5);
                         hitPointMark->shown = 1;
                         hitPointMark->blink = 0;
                         hitPointMark->timer = 16;
@@ -402,8 +406,9 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<MotionDriveFrame> motionDriveFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x70);
         World &w = world();
         int chara2 = w.dunStatus->chara;
         if (!w.dunAllDraw)
@@ -412,10 +417,10 @@ namespace dc::game
             CMonstorUnit_Step(w.nowMonstorUnit, w.dunPaused | w.dunHudFlag3);
         if (btActStatus().charaOn && edEventInfo().npcDraw)
         {
-            sceVu0CopyVector(frame + 0x50, w.dunMainChara + 544);
-            CFrame_GetRotation(w.dunMainChara, vector);
-            CCharacter_SetPosition(CharaMain, frame + 0x50);
-            CCharacter_SetRotation3(CharaMain, vector->x, vector->y, vector->z);
+            sceVu0CopyVector(vector, w.dunMainChara + 544);
+            CFrame_GetRotation(w.dunMainChara, vector2);
+            CCharacter_SetPosition(CharaMain, vector);
+            CCharacter_SetRotation3(CharaMain, vector2->x, vector2->y, vector2->z);
             int n = 0;
             if (w.dunBattleTold)
             {
@@ -482,7 +487,7 @@ namespace dc::game
             if (w.dunTarget && w.dunStatus->chara == 1 && !w.dunWeaponFlag)
             {
                 charaMain().heldFrame = CFrame_SearchFrame(w.dunMainChara, 0x1dc30b0 /* "jnt2_1" */);
-                sceVu0CopyVector(0x1ea2040, 0x1dc4500);
+                sceVu0CopyVector(AddressOf(CharaMain, gap31C[4]), AddressOf(g_BtActStatus, tipX));
                 charaMain().frameHeld = 1;
                 charaMain().heldMode = 2;
             }
@@ -492,19 +497,19 @@ namespace dc::game
             if (chara2 == 1)
             {
                 Pointer<CCharacter> dunPlayerChara = w.dunPlayerChara;
-                callAt<void>(dunPlayerChara->vtable->step, int(dunPlayerChara.address));
+                callAt<void>(dunPlayerChara->vtable->step, dunPlayerChara);
             }
             if (btActStatus().shadowOn)
                 CCharacter_ShadowStep(CharaMain);
         }
         if ((w.dunWeaponFlag && w.dunStatus->chara == 1) || w.dunStatus->chara == 3)
         {
-            sceVu0CopyVector(vector2.address, w.dunMainChara + 544);
+            sceVu0CopyVector(vector3, w.dunMainChara + 544);
             uint64_t heights45 = dunCharaHitHeights().heights45;
             *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x1dc1b40);
-            *Pointer<uint64_t>(frame + 0x80 + 16) = heights45;
-            vector2->y += motionDriveFrame->heights[w.dunStatus->chara] - 3.0f;
-            Pointer<CCharacter> motion2(vector2.address);
+            *Pointer<uint64_t>(int(AddressOf(motionDriveFrame, heights[4]).address)) = heights45;
+            vector3->y += motionDriveFrame->heights[w.dunStatus->chara] - 3.0f;
+            Pointer<CCharacter> motion2 = AddressOf(vector3, x).as<CCharacter>();
             CCharacter_SetPosition(CharaHand, motion2);
             int n = 0;
             if (w.dunBattleTold)
@@ -548,7 +553,7 @@ namespace dc::game
             if (chara2 == 1)
             {
                 Pointer<CCharacter> dunPlayerChara = w.dunPlayerChara;
-                callAt<void>(dunPlayerChara->vtable->step, int(dunPlayerChara.address), int(motion2.address));
+                callAt<void>(dunPlayerChara->vtable->step, dunPlayerChara, motion2);
             }
             CCharacter_Step(CharaHand);
         }
@@ -574,25 +579,25 @@ namespace dc::game
         {
             Pointer<CDngStatusData> dunStatus = w.dunStatus;
             int chara3 = dunStatus->chara;
-            int n = dunStatus->weaponSlots[chara3];
-            if (dunStatus->charaWeapons[chara3].weapons[n].whp <= 10.0f)
+            int weaponSlots = dunStatus->weaponSlots[chara3];
+            if (dunStatus->charaWeapons[chara3].weapons[weaponSlots].whp <= 10.0f)
             {
-                int n2 = int8_t(chara3);
-                if (dunStatus->charaWeapons[n2].weapons[dunStatus->weaponSlots[n2]].weaponId != defWeapon_6[n2])
+                int n = int8_t(chara3);
+                if (dunStatus->charaWeapons[n].weapons[dunStatus->weaponSlots[n]].weaponId != defWeapon_6[n])
                 {
                     if (!w.motionSoundWaitSet)
                     {
                         w.motionSoundWait = 0;
                         w.motionSoundWaitSet = 1;
                     }
-                    int fptosi2 = fptosi(dunStatus->charaWeapons[chara3].weapons[n].whp);
-                    int n3 = fptosi2 * 10;
-                    if (n3 < 11)
-                        n3 = 10;
+                    int fptosi2 = fptosi(dunStatus->charaWeapons[chara3].weapons[weaponSlots].whp);
+                    int n2 = fptosi2 * 10;
+                    if (n2 < 11)
+                        n2 = 10;
                     int motionSoundWait = w.motionSoundWait;
                     if (motionSoundWait <= 0)
                     {
-                        w.motionSoundWait = n3;
+                        w.motionSoundWait = n2;
                         SndSePlay(22, -1, 0);
                     }
                     else
@@ -605,7 +610,7 @@ namespace dc::game
         if (!btActStatus().word6C)
         {
             Pointer<decomp::CCamera> dunCamera = w.dunCamera;
-            callAt<void>(dunCamera->vtable->step, int(dunCamera.address), 1);
+            callAt<void>(dunCamera->vtable->step, dunCamera, 1);
         }
         if (w.btWaterSplashed)
         {
@@ -639,28 +644,28 @@ namespace dc::game
             dngMessMan().holdFrames = holdFrames - 1;
         else
             dngMessMan().holdFrames = 0;
-        Pointer<CCollisionData> dunCollision = w.dunCollision;
+        Pointer<CollisionEntry> dunCollision = w.dunCollision.as<CollisionEntry>();
         for (int i = 0; turn(i < 96); i++)
         {
-            if (dunCollision->used[i])
+            if (Pointer<CCollisionData>(dunCollision.address)->used[i])
             {
-                if (dunCollision->entries[i].hitTimer > 0)
-                    dunCollision->entries[i].hitTimer--;
+                if (dunCollision[i].hitTimer > 0)
+                    dunCollision[i].hitTimer--;
                 else
-                    dunCollision->entries[i].hitTimer = dunCollision->entries[i].hitInterval;
-                dunCollision->entries[i].life--;
-                if (dunCollision->entries[i].life <= 0)
+                    dunCollision[i].hitTimer = dunCollision[i].hitInterval;
+                dunCollision[i].life--;
+                if (dunCollision[i].life <= 0)
                 {
-                    dunCollision->used[i] = 0;
-                    dunCollision->entries[i].vecScale = 0.0f;
+                    Pointer<CCollisionData>(dunCollision.address)->used[i] = 0;
+                    dunCollision[i].vecScale = 0.0f;
                 }
                 else
                 {
-                    dunCollision->entries[i].radius += dunCollision->entries[i].radiusGrowth;
-                    Float vecScale = dunCollision->entries[i].vecScale;
+                    dunCollision[i].radius += dunCollision[i].radiusGrowth;
+                    Float vecScale = dunCollision[i].vecScale;
                     if (0.0f != vecScale)
                     {
-                        int n = int(AddressOf(dunCollision, entries[i].vec10[0]).address);
+                        int n = i * 160 + dunCollision.address + 16;
                         sceVu0ScaleVectorXYZ(n, n, vecScale);
                     }
                 }
@@ -873,6 +878,10 @@ namespace dc::game
         Frame<0xe0> frame;
         Pointer<FVector> vector(frame + 0x80);
         Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0xa0);
+        Pointer<FVector> vector4(frame + 0xb0);
+        Pointer<FVector> vector5(frame + 0xc0);
+        Pointer<FVector> vector6(frame + 0xd0);
         World &w = world();
         Float motionFrame = c->motionFrame;
         int attack = w.nowWeaponHave->attack;
@@ -901,11 +910,11 @@ namespace dc::game
                 {
                     SndSePlay(401, -1, 0);
                     SndSePlay(421, -1, 0);
-                    *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x1dc28c0);
+                    *vector3 = *Pointer<FVector>(0x1dc28c0);
                     int frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc3398 /* "eff30" */);
                     if (frame2)
                     {
-                        CFrame_GetWorldPosition(frame2, vector, frame + 0xa0);
+                        CFrame_GetWorldPosition(frame2, vector, vector3);
                         if (!w.dunTarget)
                         {
                             Pointer<FVector> rotation(CObject_GetRotation(CharaMain));
@@ -916,7 +925,7 @@ namespace dc::game
                             vector2->x = btActStatus().tipX - vector->x;
                             vector2->y = btActStatus().tipY - vector->y;
                             vector2->z = btActStatus().tipZ - vector->z;
-                            sceVu0Normalize(vector2.address, vector2.address);
+                            sceVu0Normalize(vector2, vector2);
                             vector2->x *= 5.0f;
                             vector2->y *= 5.0f;
                             vector2->z *= 5.0f;
@@ -927,8 +936,8 @@ namespace dc::game
                             if (!dunShots->active[i])
                             {
                                 int n = dunShots.address + (i << 4);
-                                sceVu0CopyVector(n + 64, vector.address);
-                                sceVu0CopyVector(n + 448, vector2.address);
+                                sceVu0CopyVector(n + 64, vector);
+                                sceVu0CopyVector(n + 448, vector2);
                                 dunShots->life[i] = 120;
                                 dunShots->power[i] = attack;
                                 dunShots->scale[i] = 1.0f;
@@ -947,20 +956,20 @@ namespace dc::game
             {
                 SndSePlay(401, -1, 0);
                 SndSePlay(421, -1, 0);
-                *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x1dc28d0);
+                *vector6 = *Pointer<FVector>(0x1dc28d0);
                 int frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc3398 /* "eff30" */);
                 if (frame2)
                 {
-                    CFrame_GetWorldPosition(frame2, frame + 0xb0, frame + 0xd0);
-                    setShotVector(frame + 0xc0, 3.5f, w.dunEyeYaw, w.dunEyePitch);
+                    CFrame_GetWorldPosition(frame2, vector4, vector6);
+                    setShotVector(vector5, 3.5f, w.dunEyeYaw, w.dunEyePitch);
                     Pointer<CShot> dunShots = w.dunShots;
                     for (int i = 0; turn(i < 12); i++)
                     {
                         if (!dunShots->active[i])
                         {
                             int n = dunShots.address + (i << 4);
-                            sceVu0CopyVector(n + 64, frame + 0xb0);
-                            sceVu0CopyVector(n + 448, frame + 0xc0);
+                            sceVu0CopyVector(n + 64, vector4);
+                            sceVu0CopyVector(n + 448, vector5);
                             dunShots->life[i] = 120;
                             dunShots->power[i] = attack;
                             dunShots->scale[i] = 1.0f;
@@ -1006,7 +1015,7 @@ namespace dc::game
             return;
         uint64_t chara4And5 = drinkFrame().chara4And5;
         *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x1dc28a0);
-        *Pointer<uint64_t>(frame + 0x20 + 16) = chara4And5;
+        *Pointer<uint64_t>(int(AddressOf(battleActionDrinkFrame, drinkFrames[4]).address)) = chara4And5;
         btActStatus().motion = 28;
         Float drinkFrames = battleActionDrinkFrame->drinkFrames[w.dunStatus->chara];
         Float motionFrame = charaMain().motionFrame;
@@ -1057,6 +1066,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbcf80, "BattleActionShotRuby__FP10CCharacterifi", void, BattleActionShotRuby, (Pointer<CCharacter> a0, int a1, Float a2, int a3))
     {
         Frame<0x70> frame;
+        Pointer<FVector> vector(frame + 0x60);
         World &w = world();
         Pointer<WeaponHave> nowWeaponHave = w.nowWeaponHave;
         int element = nowWeaponHave->element;
@@ -1076,8 +1086,8 @@ namespace dc::game
         }
         if (a1)
         {
-            *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x1dc28e0);
-            CFrame_GetWorldPosition(CFrame_SearchFrame(a0->rootFrame, 0x1dc30e0 /* "weapon" */), ruby_effect_pos, frame + 0x60);
+            *vector = *Pointer<FVector>(0x1dc28e0);
+            CFrame_GetWorldPosition(CFrame_SearchFrame(a0->rootFrame, 0x1dc30e0 /* "weapon" */), ruby_effect_pos, vector);
             setShotVector(ruby_effect_vec, 3.5f, w.dunEyeYaw, w.dunEyePitch);
             rubyEffectVec().destX += rubyEffectPos().x;
             rubyEffectVec().destY += rubyEffectPos().y;
@@ -1101,7 +1111,7 @@ namespace dc::game
         }
         else
         {
-            sceVu0CopyVector(ruby_effect_vec.address, 0x1dc4500);
+            sceVu0CopyVector(ruby_effect_vec, AddressOf(g_BtActStatus, tipX));
             eFFECT_Set = CSHOT_EFFECT_Set(w.dunShotEffect, ruby_effect_pos, ruby_effect_vec, 3, element, 0, 0, 1);
         }
         if (eFFECT_Set == -1)
@@ -1118,8 +1128,12 @@ namespace dc::game
         Pointer<BattleActionThlowFrame> battleActionThlowFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0x40);
         Pointer<FVector> vector2(frame + 0x50);
-        Pointer<FVector> vector3(frame + 0xb0);
-        Pointer<FVector> vector4(frame + 0xc0);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> vector4(frame + 0x90);
+        Pointer<FVector> vector5(frame + 0xa0);
+        Pointer<FVector> vector6(frame + 0xb0);
+        Pointer<FVector> vector7(frame + 0xc0);
+        Pointer<FVector> vector8(frame + 0xd0);
         World &w = world();
         Float angle2 = CCameraFollow_GetAngle(w.dunCamera);
         if (btActStatus().attackRunning == 2)
@@ -1130,7 +1144,7 @@ namespace dc::game
                 {
                     Float lXf = CGamePad_GetLXf(GamePad);
                     Float lYf = CGamePad_GetLYf(GamePad);
-                    sceVu0CopyVector(vector.address, 0x1ea1d30);
+                    sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
                     uint64_t cos2 = cos(fptodp(angle2));
                     uint64_t dpmul2 = dpmul(fptodp(lXf), cos2);
                     uint64_t dpadd2 = dpadd(fptodp(bombInfo().targetX), dpmul2);
@@ -1143,7 +1157,7 @@ namespace dc::game
                     vector2->w = 1.0f;
                     Float distVector2 = DistVector2(vector2, vector);
                     if (distVector2 >= 30.0f && distVector2 <= 120.0f)
-                        sceVu0CopyVector(g_BombInfo.address, vector2.address);
+                        sceVu0CopyVector(g_BombInfo, vector2);
                     Float atan2f2 = atan2f(vector2->x - vector->x, vector2->z - vector->z);
                     Float unitRotation2 = unitRotation(w.dunMainChara, atan2f2);
                     CFrame_SetRotation(w.dunMainChara, 0.0f, unitRotation2, 0.0f);
@@ -1160,7 +1174,7 @@ namespace dc::game
             {
                 uint64_t chara4And5 = throwReleaseFrame().chara4And5;
                 *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x1dc2860);
-                *Pointer<uint64_t>(frame + 0x60 + 16) = chara4And5;
+                *Pointer<uint64_t>(int(AddressOf(battleActionThlowFrame, releaseFrames[4]).address)) = chara4And5;
                 Float motionFrame = charaMain().motionFrame;
                 if (motionFrame >= battleActionThlowFrame->releaseFrames[w.dunStatus->chara] && motionFrame <= Float(charaMain().keyData->motions[27].endFrame))
                 {
@@ -1180,13 +1194,13 @@ namespace dc::game
                         if (modelHandle != -1)
                             CMainItemModel_DeleteModel(activeItem().modelMan, modelHandle);
                         activeItem().modelHandle = -1;
-                        *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x1dc2880);
-                        CFrame_GetWorldPosition(CFrame_SearchFrame(charaMain().rootFrame, 0x1dc3390 /* "item" */), frame + 0x90, frame + 0xa0);
-                        DistVector2(frame + 0x90, g_BombInfo);
-                        ParabolicInitialVector(frame + 0x80, frame + 0x90, g_BombInfo, 0.12f, 20.0f);
-                        sceVu0ScaleVectorXYZ(frame + 0x80, frame + 0x80, 0.8f);
+                        *vector5 = *Pointer<FVector>(0x1dc2880);
+                        CFrame_GetWorldPosition(CFrame_SearchFrame(charaMain().rootFrame, 0x1dc3390 /* "item" */), vector4, vector5);
+                        DistVector2(vector4, g_BombInfo);
+                        ParabolicInitialVector(vector3, vector4, g_BombInfo, 0.12f, 20.0f);
+                        sceVu0ScaleVectorXYZ(vector3, vector3, 0.8f);
                         if (activeItem().modelHandle == -1)
-                            CMainItemModel_SetThrowModel(activeItem().modelMan, g_activeItem->slotModels[int(activeItem().selectedSlot)], frame + 0x90, frame + 0x80);
+                            CMainItemModel_SetThrowModel(activeItem().modelMan, g_activeItem->slotModels[int(activeItem().selectedSlot)], vector4, vector3);
                         bombInfo().throwStep++;
                     }
                     else
@@ -1195,19 +1209,19 @@ namespace dc::game
                         if (modelHandle != -1)
                             CMainItemModel_DeleteModel(activeItem().modelMan, modelHandle);
                         activeItem().modelHandle = -1;
-                        *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x1dc2890);
+                        *vector8 = *Pointer<FVector>(0x1dc2890);
                         int frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc3390 /* "item" */);
                         if (frame2)
-                            CFrame_GetWorldPosition(frame2, vector4, frame + 0xd0);
-                        vector3->x = btActStatus().tipX - vector4->x;
-                        vector3->y = 5.0f + (btActStatus().tipY - vector4->y);
-                        vector3->z = btActStatus().tipZ - vector4->z;
-                        sceVu0Normalize(vector3.address, vector3.address);
-                        vector3->x *= 4.5f;
-                        vector3->y *= 4.5f;
-                        vector3->z *= 4.5f;
+                            CFrame_GetWorldPosition(frame2, vector7, vector8);
+                        vector6->x = btActStatus().tipX - vector7->x;
+                        vector6->y = 5.0f + (btActStatus().tipY - vector7->y);
+                        vector6->z = btActStatus().tipZ - vector7->z;
+                        sceVu0Normalize(vector6, vector6);
+                        vector6->x *= 4.5f;
+                        vector6->y *= 4.5f;
+                        vector6->z *= 4.5f;
                         if (activeItem().modelHandle == -1)
-                            CMainItemModel_SetThrowModel(activeItem().modelMan, g_activeItem->slotModels[int(activeItem().selectedSlot)], vector4, vector3);
+                            CMainItemModel_SetThrowModel(activeItem().modelMan, g_activeItem->slotModels[int(activeItem().selectedSlot)], vector7, vector6);
                         bombInfo().throwStep++;
                     }
                 }
@@ -1237,6 +1251,10 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbd350, "BattleActionPlay_Ruby__FP10CCharacteri", void, BattleActionPlay_Ruby, (Pointer<CCharacter> a0, int a1))
     {
         Frame<0x90> frame;
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> vector4(frame + 0x80);
         World &w = world();
         Float motionFrame = a0->motionFrame;
         int element = w.nowWeaponHave->element;
@@ -1254,7 +1272,7 @@ namespace dc::game
                     btActStatus().attackKind = 14;
                     btActStatus().attackScale = 0.0f;
                     int frame2 = CFrame_SearchFrame(a0->rootFrame, 0x1dc3390 /* "item" */);
-                    w.dunRubyShot = CSHOT_EFFECT_Set(w.dunShotEffect, frame + 0x50, frame + 0x60, 3, element, 0, frame2, 0);
+                    w.dunRubyShot = CSHOT_EFFECT_Set(w.dunShotEffect, vector, vector2, 3, element, 0, frame2, 0);
                     CSHOT_EFFECT_SetLoop(w.dunShotEffect, 1);
                 }
                 if (motionFrame >= 128.0f && motionFrame < 128.3f)
@@ -1274,7 +1292,7 @@ namespace dc::game
                     btActStatus().attackKind = 14;
                     btActStatus().attackScale = 0.0f;
                     int frame2 = CFrame_SearchFrame(a0->rootFrame, 0x1dc3390 /* "item" */);
-                    w.dunRubyShot = CSHOT_EFFECT_Set(w.dunShotEffect, frame + 0x70, frame + 0x80, 3, element, 0, frame2, 0);
+                    w.dunRubyShot = CSHOT_EFFECT_Set(w.dunShotEffect, vector3, vector4, 3, element, 0, frame2, 0);
                     CSHOT_EFFECT_SetLoop(w.dunShotEffect, 1);
                 }
                 if (motionFrame >= 128.0f && motionFrame < 128.3f)
@@ -1391,13 +1409,15 @@ namespace dc::game
     {
         Frame<0x120> frame;
         Pointer<LoadWeapon2Frame> loadWeapon2Frame(frame + 0x0);
+        Pointer<char> text(frame + 0xa0);
+        Pointer<char> text2(frame + 0xe0);
         World &w = world();
         uint64_t dword10 = loadWeapon2Table().dword10;
         *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x1dc27b0);
-        *Pointer<uint64_t>(frame + 0x60 + 16) = dword10;
+        *Pointer<uint64_t>(int(AddressOf(loadWeapon2Frame, table[4]).address)) = dword10;
         uint64_t chara4And5 = dunCharaFirstWeapon().chara4And5;
         *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x1dc27d0);
-        *Pointer<uint64_t>(frame + 0x80 + 16) = chara4And5;
+        *Pointer<uint64_t>(int(AddressOf(loadWeapon2Frame, firstWeapons[4]).address)) = chara4And5;
         if (a4)
         {
             CTextureManager_DeleteTextureBlock(TexManager, 29);
@@ -1407,17 +1427,17 @@ namespace dc::game
             weaponModelBuffer().used = 0;
             wEffectModelBuffer().used = 0;
         }
-        BtGetWeaponNamePath2(frame + 0xa0, frame + 0xe0, a3, 0);
+        BtGetWeaponNamePath2(text, text2, a3, 0);
         CCharacter_Initialize(CrashWeapon);
-        CCharacter_LoadPackData3(CrashWeapon, a0, frame + 0xe0, WeaponModelBuffer, 29, WeaponModelBuffer, 1, 0);
-        BtGetWeaponNamePath2(frame + 0xa0, frame + 0xe0, a3, 1);
+        CCharacter_LoadPackData3(CrashWeapon, a0, text2, WeaponModelBuffer, 29, WeaponModelBuffer, 1, 0);
+        BtGetWeaponNamePath2(text, text2, a3, 1);
         CCharacter_Initialize(DefaultWeapon);
-        CCharacter_LoadPackData3(DefaultWeapon, a1, frame + 0xe0, WeaponModelBuffer, 29, WeaponModelBuffer, 1, 0);
+        CCharacter_LoadPackData3(DefaultWeapon, a1, text2, WeaponModelBuffer, 29, WeaponModelBuffer, 1, 0);
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int chara2 = dunStatus->chara;
-        BtGetWeaponNamePath2(frame + 0xa0, frame + 0xe0, a3, dunStatus->charaWeapons[chara2].weapons[Pointer<CDngStatusData>(chara2 + dunStatus.address)->weaponSlots[0]].weaponId - loadWeapon2Frame->firstWeapons[a3]);
+        BtGetWeaponNamePath2(text, text2, a3, dunStatus->charaWeapons[chara2].weapons[Pointer<CDngStatusData>(chara2 + dunStatus.address)->weaponSlots[0]].weaponId - loadWeapon2Frame->firstWeapons[a3]);
         CCharacter_Initialize(MainWeapon);
-        CCharacter_LoadPackData3(MainWeapon, a2, frame + 0xe0, WeaponModelBuffer, 29, WeaponModelBuffer, 1, 0);
+        CCharacter_LoadPackData3(MainWeapon, a2, text2, WeaponModelBuffer, 29, WeaponModelBuffer, 1, 0);
         EquipWeaponFrame(MainWeapon, a3, w.dunWeaponFlag);
         int used = weaponModelBuffer().used;
         wEffectModelBuffer().base = weaponModelBuffer().base + (used << 4);
@@ -1435,34 +1455,37 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1db9b30, "SwordDmgCheck1__Ffi", void, SwordDmgCheck1, (Float a0, int a1))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
+        Pointer<FVector> vector3(frame + 0x60);
+        Pointer<FVector> vector4(frame + 0x70);
         World &w = world();
-        Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        int chara2 = dunStatus->chara;
+        Pointer<WeaponHave> dunStatus = w.dunStatus.as<WeaponHave>();
+        int chara2 = Pointer<CDngStatusData>(dunStatus.address)->chara;
         int weaponSlots = Pointer<CDngStatusData>(chara2 + dunStatus.address)->weaponSlots[0];
-        Float whp = dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp;
-        uint64_t litodp2 = litodp(dunStatus->charaWeapons[chara2].weapons[weaponSlots].maxWhp);
+        Float whp = Member(WeaponHave, whp, dunStatus.address + chara2 * 2728 + weaponSlots * 248 + 17692);
+        uint64_t litodp2 = litodp(Member(WeaponHave, maxWhp, dunStatus.address + chara2 * 2728 + weaponSlots * 248 + 17688));
         Float dptofp2 = dptofp(dpmul(0x3fc999999999999a, litodp2));
         int battleSubWeaponDmg = BattleSubWeaponDmg.from(0x1db9bc4)(a0, a1);
-        if (dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId == 272 && dunStatus->charaWeapons[chara2].weapons[weaponSlots].whp <= dptofp2 && whp >= dptofp2)
+        if (Pointer<WeaponHave>(dunStatus.address + chara2 * 2728 + weaponSlots * 248 + 17676)->weaponId == 272 && Pointer<WeaponHave>(dunStatus.address + chara2 * 2728 + weaponSlots * 248 + 17676)->whp <= dptofp2 && whp >= dptofp2)
         {
             SetWeaponAttachStatus(w.nowWeaponHave);
             dngMessMan().messageId = 184;
             dngMessMan().framesLeft = 240;
             dngMessMan().altWindow = 0;
             SndSePlay(111, -1, 0);
-            MenuWeaponSpSet(w.dunPlayerChara, AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlots]));
+            MenuWeaponSpSet(w.dunPlayerChara, dunStatus.address + chara2 * 2728 + weaponSlots * 248 + 17676);
         }
         if (battleSubWeaponDmg)
         {
-            *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x1dc27f0);
-            *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x1dc2800);
-            sceVu0CopyVector(vector.address, 0x1ea1d30);
+            *vector = *Pointer<FVector>(0x1dc27f0);
+            *vector2 = *Pointer<FVector>(0x1dc2800);
+            sceVu0CopyVector(vector4, AddressOf(CharaMain, posX));
             int frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0 /* "weapon" */);
             if (frame2)
             {
-                CFrame_GetWorldPosition(frame2, frame + 0x60, frame + 0x50);
-                CHitMark_Set(WeaponCrashEffect, frame + 0x60, frame + 0x40, 4, 1.5f, 0.01f, 0.01f, 0.3f, 32, vector->y);
+                CFrame_GetWorldPosition(frame2, vector3, vector2);
+                CHitMark_Set(WeaponCrashEffect, vector3, vector, 4, 1.5f, 0.01f, 0.01f, 0.3f, 32, vector4->y);
             }
             if (battleSubWeaponDmg == 1)
             {
@@ -1532,17 +1555,17 @@ namespace dc::game
             frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0 /* "weapon" */);
         if (!frame2)
         {
-            printf(int(0x1dc30f0 /* "no weapon frame !!\n" */));
+            printf(0x1dc30f0 /* "no weapon frame !!\n" */);
             return;
         }
         Pointer<CCharacter> dunPlayerChara = w.dunPlayerChara;
-        callAt<void>(dunPlayerChara->vtable->setPositionXyz, int(dunPlayerChara.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        callAt<void>(dunPlayerChara->vtable->setPositionXyz, dunPlayerChara, Float(0.0f), Float(0.0f), Float(0.0f));
         Pointer<CCharacter> dunPlayerChara2 = w.dunPlayerChara;
-        callAt<void>(dunPlayerChara2->vtable->setRotationXyz, int(dunPlayerChara2.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        callAt<void>(dunPlayerChara2->vtable->setRotationXyz, dunPlayerChara2, Float(0.0f), Float(0.0f), Float(0.0f));
         int n = frame2;
         CFrame_SetReference(w.dunPlayerChara->rootFrame, n);
         Pointer<CCharacter> dunPlayerChara3 = w.dunPlayerChara;
-        callAt<void>(dunPlayerChara3->vtable->step, int(dunPlayerChara3.address), n);
+        callAt<void>(dunPlayerChara3->vtable->step, dunPlayerChara3, n);
         for (int i = 0; turn(i < 32); i++)
             g_CWeaponFx->words490[i] = 0;
         weaponFx().colorR2 = 64;
@@ -1611,10 +1634,6 @@ namespace dc::game
     // void DrawTargetLife(): the target's life bar drawn (if the config shows it).
     DC_OVERLAY_FUNCTION(dun, 0x1dbfd10, "DrawTargetLife__Fv", void, DrawTargetLife, ())
     {
-        Frame<0x60> frame;
-        Pointer<IntRect> intRect(frame + 0x30);
-        Pointer<IntRect> intRect2(frame + 0x40);
-        Pointer<IntRect> intRect3(frame + 0x50);
         World &w = world();
         if (!enemyLifeGage().targetSet)
             return;
@@ -1635,23 +1654,11 @@ namespace dc::game
             return;
         if (gaugeY < 0)
             return;
-        intRect->x = n - 1;
-        intRect->y = gaugeY - 1;
-        intRect->w = 66;
-        intRect->h = 6;
-        set2DSpriteC4(0, intRect, ELifeB1, ELifeB2, ELifeB1, ELifeB2);
+        set2DSpriteC4(0, Rect(n - 1, gaugeY - 1, 66, 6), ELifeB1, ELifeB2, ELifeB1, ELifeB2);
         int gaugeY2 = enemyLifeGage().gaugeY;
-        intRect2->x = n;
-        intRect2->y = gaugeY2;
-        intRect2->w = 64;
-        intRect2->h = 4;
-        set2DSpriteC4(0, intRect2, ELifeN1, ELifeN1, ELifeN1, ELifeN1);
+        set2DSpriteC4(0, Rect(n, gaugeY2, 64, 4), ELifeN1, ELifeN1, ELifeN1, ELifeN1);
         int gaugeY3 = enemyLifeGage().gaugeY;
-        intRect3->x = n;
-        intRect3->y = gaugeY3;
-        intRect3->w = fptosi2;
-        intRect3->h = 4;
-        set2DSpriteC4(0, intRect3, ELife1, ELife2, ELife1, ELife2);
+        set2DSpriteC4(0, Rect(n, gaugeY3, fptosi2, 4), ELife1, ELife2, ELife1, ELife2);
     }
 
     // EquipReAttach(CCharacter *, int): it calls CFrame::SearchFrame, CFrame::SetReference.
@@ -1662,8 +1669,8 @@ namespace dc::game
             frame2 = CFrame_SearchFrame(charaHand().rootFrame, 0x1dc30d8 /* "pati1" */);
         else
             frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x1dc30e0 /* "weapon" */);
-        callAt<void>(a0->vtable->setPositionXyz, int(a0.address), Float(0.0f), Float(0.0f), Float(0.0f));
-        callAt<void>(a0->vtable->setRotationXyz, int(a0.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        callAt<void>(a0->vtable->setPositionXyz, a0, Float(0.0f), Float(0.0f), Float(0.0f));
+        callAt<void>(a0->vtable->setRotationXyz, a0, Float(0.0f), Float(0.0f), Float(0.0f));
         CFrame_SetReference(a0->rootFrame, frame2);
     }
 }

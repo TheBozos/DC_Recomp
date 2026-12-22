@@ -59,6 +59,8 @@ namespace dc::game
     DC_FUNCTION(0x1256c0, "PickUpNearPoly__13CCollisionMDTFP6CCPolyRC7CBoxVu0", int, CCollisionMDT_PickUpNearPoly2, (Pointer<CCollisionMDT> self, int a1, Pointer<BoxCorners> a2))
     {
         Frame<0x20> frame;
+        Pointer<uint32_t> values(frame + 0x0);
+        Pointer<uint32_t> values2(frame + 0x10);
         R5900Context *ctx = g_machine.ctx;
         if (a2->minX > self->bbox.maxX)
             return 0;
@@ -74,14 +76,14 @@ namespace dc::game
         if (a2->maxZ < self->bbox.minZ)
             return 0;
         int i = 0;
-        *Pointer<uint32_t>(frame + 0) = maxX.bits;
-        *Pointer<uint32_t>(frame + 0x4) = a2->maxY.bits;
-        *Pointer<uint32_t>(frame + 0x8) = a2->maxZ.bits;
-        *Pointer<uint32_t>(frame + 0x10) = a2->minX.bits;
-        *Pointer<uint32_t>(frame + 0x14) = a2->minY.bits;
-        *Pointer<uint32_t>(frame + 0x18) = a2->minZ.bits;
-        loadVector(ctx->vu0_vf[10], frame + 0);
-        loadVector(ctx->vu0_vf[11], frame + 0x10);
+        values[0] = maxX.bits;
+        values[1] = a2->maxY.bits;
+        values[2] = a2->maxZ.bits;
+        values2[0] = a2->minX.bits;
+        values2[1] = a2->minY.bits;
+        values2[2] = a2->minZ.bits;
+        loadVector(ctx->vu0_vf[10], values.address);
+        loadVector(ctx->vu0_vf[11], values2.address);
         int polyList = self->polyList;
         int i2 = 0;
         while (turn(i2 < self->polyCount))
@@ -144,10 +146,9 @@ namespace dc::game
         Pointer<FVector> vector3(frame + 0xc0);
         Pointer<FVector> vector4(frame + 0xd0);
         Pointer<FVector> vector5(frame + 0xe0);
-        Pointer<FVector> vector6(frame + 0xf0);
-        Pointer<FVector> vector7(frame + 0x100);
-        Pointer<FVector> vector8(frame + 0x110);
-        Pointer<FVector> vector9(frame + 0x120);
+        Pointer<FVector> vector6(frame + 0x100);
+        Pointer<FVector> vector7(frame + 0x110);
+        Pointer<FVector> vector8(frame + 0x120);
         int n = 0;
         Pointer<MdtHeader> mdtData = self->mdtData;
         int n2 = mdtData.address + mdtData->vertexOffset;
@@ -156,26 +157,26 @@ namespace dc::game
         Float f2 = 0;
         for (int i2 = 0; turn(uint32_t(i2) < *Pointer<uint32_t>(n3 + 4)); i2++)
         {
-            *Pointer<Quad>(vector.address) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i) << 4));
-            *Pointer<Quad>(vector2.address) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i + 4) << 4));
-            *Pointer<Quad>(vector3.address) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i + 8) << 4));
+            *vector = *Pointer<FVector>(n2 + (*Pointer<uint32_t>(i) << 4));
+            *vector2 = *Pointer<FVector>(n2 + (*Pointer<uint32_t>(i + 4) << 4));
+            *vector3 = *Pointer<FVector>(n2 + (*Pointer<uint32_t>(i + 8) << 4));
             i += 20;
-            vu_maxmin3(vector8, vector9, vector, vector2, vector3);
+            vu_maxmin3(vector7, vector8, vector, vector2, vector3);
             Float x4 = a1->x;
-            Float x5 = vector9->x;
+            Float x5 = vector8->x;
             if (x4 >= x5 || a2->x >= x5)
             {
-                Float x6 = vector8->x;
+                Float x6 = vector7->x;
                 if (x4 <= x6 || a2->x <= x6)
                 {
                     Float y4 = a1->y;
-                    if ((y4 >= vector9->y || a2->y >= x5) && (y4 <= vector8->y || a2->y <= x6))
+                    if ((y4 >= vector8->y || a2->y >= x5) && (y4 <= vector7->y || a2->y <= x6))
                     {
                         Float z = a1->z;
-                        Float z2 = vector9->z;
+                        Float z2 = vector8->z;
                         if (z >= z2 || a2->z >= z2)
                         {
-                            Float z3 = vector8->z;
+                            Float z3 = vector7->z;
                             if (z <= z3 || a2->z <= z3)
                             {
                                 Float x7 = vector->x;
@@ -185,17 +186,13 @@ namespace dc::game
                                 Float z4 = vector->z;
                                 vector5->z = vector2->z - z4;
                                 vector5->w = 0.0f;
-                                vector6->x = vector3->x - x7;
-                                vector6->y = vector3->y - y5;
-                                vector6->z = vector3->z - z4;
+                                sceVu0OuterProduct(vector6, vector5, Vector(vector3->x - x7, vector3->y - y5, vector3->z - z4, 0.0f));
                                 vector6->w = 0.0f;
-                                sceVu0OuterProduct(vector7.address, vector5.address, vector6.address);
-                                vector7->w = 0.0f;
-                                Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector7.address, vector.address);
-                                Float sceVu0InnerProduct3 = sceVu0InnerProduct(vector7.address, a1.address);
-                                Float sceVu0InnerProduct4 = sceVu0InnerProduct(vector7.address, a2.address);
+                                Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector6, vector);
+                                Float sceVu0InnerProduct3 = sceVu0InnerProduct(vector6, a1);
+                                Float sceVu0InnerProduct4 = sceVu0InnerProduct(vector6, a2);
                                 Float f3 = sceVu0InnerProduct2 - sceVu0InnerProduct3;
-                                if ((f3 <= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 <= 0.0f) && (f3 >= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 >= 0.0f) && IntersectionPoint_line_poly3(a1, a2, vector, vector2, vector3, vector7, vector4))
+                                if ((f3 <= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 <= 0.0f) && (f3 >= 0.0f || sceVu0InnerProduct2 - sceVu0InnerProduct4 >= 0.0f) && IntersectionPoint_line_poly3(a1, a2, vector, vector2, vector3, vector6, vector4))
                                 {
                                     Float f4 = vector4->x - a1->x;
                                     Float f5 = vector4->y - a1->y;
@@ -204,7 +201,7 @@ namespace dc::game
                                     if (!n)
                                     {
                                         f2 = f7;
-                                        sceVu0CopyVector(a3, vector4.address);
+                                        sceVu0CopyVector(a3, vector4);
                                         n = 1;
                                     }
                                     else
@@ -212,7 +209,7 @@ namespace dc::game
                                         if (f7 < f2)
                                         {
                                             f2 = f7;
-                                            sceVu0CopyVector(a3, vector4.address);
+                                            sceVu0CopyVector(a3, vector4);
                                         }
                                         n = 1;
                                     }

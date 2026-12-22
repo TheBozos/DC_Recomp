@@ -65,28 +65,28 @@ namespace dc::game
                 buffer2 = 0;
                 if (CSaveData_VisitMap(w.saveDataPtr, arg, 0) > 0)
                 {
-                    printf(int(0x29db78 /* "clear!!!!\n" */), arg, 0);
-                    if (!CSaveData_VisitMap(w.saveDataPtr, menuGrobalMapNoTbl().mapNos[15] > 0 ^ 1, 0))
+                    printf(0x29db78 /* "clear!!!!\n" */, arg, 0);
+                    if (!CSaveData_VisitMap(w.saveDataPtr, menuGrobalMapNoTbl().mapNos[15] <= 0, 0))
                         goto L2;
                     int mapNos = menuGrobalMapNoTbl().mapNos[15];
                     CSaveData_VisitMap(w.saveDataPtr, mapNos, 1);
-                    printf(int(0x29db90 /* "demon shaft On!!!!!\n" */), mapNos, 1);
+                    printf(0x29db90 /* "demon shaft On!!!!!\n" */, mapNos, 1);
                     goto L2;
                 }
             }
             configData = Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr));
             if (!configData->config14)
-                printf(int(0x29dba8 /* "not clear \n" */), arg, buffer2);
+                printf(0x29dba8 /* "not clear \n" */, arg, buffer2);
             if (CSaveData_QuestDungeon(w.saveDataPtr, 5, 0) <= 0)
-                printf(int(0x29dbc0 /* "not toki no kairou\n" */), 5, 0);
+                printf(0x29dbc0 /* "not toki no kairou\n" */, 5, 0);
         L2:
-            printf(int(0x29dbd8 /* "MapNo = %d\n" */), int(w.mapNo));
+            printf(0x29dbd8 /* "MapNo = %d\n" */, w.mapNo);
             w.mapEscape = -1;
             w.menuMove.map = MapNoTransFunc(w.mapNo);
             w.menuMove.mapHalf = w.menuMove.map;
             w.menuMove.loadedMap = IsLoadMapNo();
-            printf(int(0x29dbf0 /* "Now select map = %d\n" */), int(w.menuMove.map));
-            printf(int(0x29dc10 /* "Now Load MapNo = %d\n" */), int(w.menuMove.loadedMap));
+            printf(0x29dbf0 /* "Now select map = %d\n" */, w.menuMove.map);
+            printf(0x29dc10 /* "Now Load MapNo = %d\n" */, w.menuMove.loadedMap);
             w.worldMapEntry = TownOrDngPos + w.menuMove.map;
             w.menuMove.argument = n;
             int menuCalcBufAlignment = MenuCalcBufAlignment(n2);
@@ -153,36 +153,28 @@ namespace dc::game
     DC_FUNCTION(0x20ac70, "IsLoadMapNo__Fv", int, IsLoadMapNo, ())
     {
         Frame<0x90> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x30);
         World &w = world();
         int n = -1;
-        int i = 0x2938a0;
-        int i2 = frame + 0x30;
-        int i3 = 5;
-        do
+        copyBlock(values, 0x2938a0, 80, 16);
+        for (int i = 0; turn(i < 80); i++)
         {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        for (int i4 = 0; turn(i4 < 80); i4++)
-        {
-            if (CSaveData_VisitMap(w.menuSaveData, i4, 0))
+            if (CSaveData_VisitMap(w.menuSaveData, i, 0))
             {
-                int townMaps = Pointer<IsLoadMapNoFrame>(i4 + (frame + 0))->townMaps[0];
+                int townMaps = Pointer<IsLoadMapNoFrame>(i + bytes.address)->townMaps[0];
                 if (n < townMaps)
                     n = townMaps;
             }
         }
         int n2 = int16_t(*Pointer<uint16_t>(0x2a20cc));
-        *Pointer<uint32_t>(frame + 0x88) = *Pointer<uint32_t>(0x2a20c8);
+        values[22] = *Pointer<uint32_t>(0x2a20c8);
         *Pointer<uint16_t>(frame + 0x88 + 4) = n2;
-        for (int i4 = 1; turn(i4 < 6); i4++)
+        for (int i = 1; turn(i < 6); i++)
         {
-            if (CSaveData_QuestDungeon(w.menuSaveData, i4, 0))
+            if (CSaveData_QuestDungeon(w.menuSaveData, i, 0))
             {
-                int dungeonMaps = Element(IsLoadMapNoFrame, dungeonMaps, i4 + (frame + 0) + 135);
+                int dungeonMaps = Element(IsLoadMapNoFrame, dungeonMaps, i + bytes.address + 135);
                 if (n < dungeonMaps)
                     n = dungeonMaps;
             }
@@ -196,6 +188,8 @@ namespace dc::game
         Frame<0xd0> frame;
         Pointer<MenuMoveKeyFrame> menuMoveKeyFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<uint16_t> values(frame + 0xc8);
         World &w = world();
         int n = 1;
         int n2 = 0;
@@ -284,9 +278,9 @@ namespace dc::game
                                 {
                                     int escapeDungeonMode = EscapeDungeonMode();
                                     int n4 = int16_t(*Pointer<uint16_t>(0x2a20bc));
-                                    *Pointer<uint32_t>(frame + 0xc8) = *Pointer<uint32_t>(0x2a20b8);
-                                    *Pointer<uint16_t>(frame + 0xc8 + 4) = n4;
-                                    mesId = int16_t(*Pointer<uint16_t>(escapeDungeonMode * 2 + menuMoveKeyFrame.address + 200));
+                                    *Pointer<uint32_t>(values.address) = *Pointer<uint32_t>(0x2a20b8);
+                                    values[2] = n4;
+                                    mesId = int16_t(values[escapeDungeonMode]);
                                 }
                             }
                             else
@@ -314,8 +308,8 @@ namespace dc::game
                         {
                             ComMenuSePlay(1);
                             w.menuMove.step = 3;
-                            *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x293700);
-                            CFrame_GetWorldPosition(w.worldMapFrame, vector, frame + 0x70);
+                            copyBytes(vector2, 0x293700, 16);
+                            CFrame_GetWorldPosition(w.worldMapFrame, vector, vector2);
                             mapMoveStep().x = -vector->x / 15.0f;
                             mapMoveStep().y = -vector->y / 15.0f;
                             mapMoveStep().z = 2.4f;
@@ -493,17 +487,7 @@ namespace dc::game
                 break;
             }
         }
-        int i = 0x293710;
-        int i2 = frame + 0x80;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
+        copyBlock(AddressOf(menuMoveKeyFrame, mapNumbers[0]), 0x293710, 64, 16);
         int n4 = menuMoveKeyFrame->mapNumbers[w.menuMove.map] + 10;
         if (mesId == 312 && commonMenuMes3().textVars[0] != n4)
         {
@@ -533,8 +517,6 @@ namespace dc::game
         Pointer<DrawMenuMoveFrame> drawMenuMoveFrame(frame + 0x0);
         Pointer<MesWinSize> mesWinSize(frame + 0x80);
         Pointer<IntRect> intRect(frame + 0xd0);
-        Pointer<IntRect> intRect2(frame + 0xe0);
-        Pointer<IntRect> intRect3(frame + 0xf0);
         World &w = world();
         if (w.menuMove.mode == 5)
         {
@@ -632,20 +614,7 @@ namespace dc::game
             else
             {
                 int mapNoTransFunc = MapNoTransFunc(w.mapNo);
-                int i = 0x293750;
-                int i2 = frame + 0x90;
-                int i3 = 3;
-                do
-                {
-                    Quad quad = *Pointer<Quad>(i);
-                    i += 16;
-                    i3--;
-                    *Pointer<Quad>(i2) = quad;
-                    i2 += 16;
-                } while (turn(i3 > 0));
-                Float f3 = asFloat(*Pointer<uint32_t>(i + 8));
-                *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-                *Pointer<uint32_t>(i2 + 8) = f3.bits;
+                copyBlock(AddressOf(drawMenuMoveFrame, placeXY[0]), 0x293750, 60, 16);
                 x4 = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2];
                 y4 = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2 + 1];
                 w.sysCur.x = Float(x4);
@@ -710,10 +679,7 @@ namespace dc::game
                 {
                     MenuTextureReload(w.menuMove.argument);
                     DrawMapCheck(128);
-                    intRect->x = 224;
-                    intRect->y = 0;
-                    intRect->w = 32;
-                    intRect->h = 32;
+                    *intRect = {224, 0, 32, 32};
                     DrawObjectVibe(fptosi2 + 2, fptosi3 + 2, w.worldMapTexture, intRect, 10, 80);
                     DrawObjectVibe(fptosi2, fptosi3, w.worldMapTexture, intRect, 128, 128);
                     commonMenuMes3().fitToText = 0;
@@ -753,7 +719,7 @@ namespace dc::game
         }
         if (w.menuMove.step == 4)
         {
-            GetMainMenuRightHelpWinLangOffset(frame + 0x108, frame + 0x10c, frame + 0x110, frame + 0x114);
+            GetMainMenuRightHelpWinLangOffset(AddressOf(drawMenuMoveFrame, helpX), AddressOf(drawMenuMoveFrame, helpY), AddressOf(drawMenuMoveFrame, helpW), AddressOf(drawMenuMoveFrame, helpH));
             if (GetMenuLangFlag() > 0)
             {
                 drawMenuMoveFrame->helpX -= 12.0f;
@@ -762,7 +728,7 @@ namespace dc::game
             int fptosi4 = fptosi(drawMenuMoveFrame->helpX);
             int fptosi5 = fptosi(drawMenuMoveFrame->helpY);
             MenuHelpWinDraw(fptosi4, fptosi5, drawMenuMoveFrame->helpW, drawMenuMoveFrame->helpH, 128);
-            GetMainMenuRightHelpMsgLangOffset(frame + 0x118, frame + 0x11c);
+            GetMainMenuRightHelpMsgLangOffset(AddressOf(drawMenuMoveFrame, msgX), AddressOf(drawMenuMoveFrame, msgY));
             commonMenuMes2().x = fptosi(drawMenuMoveFrame->helpX + Float(drawMenuMoveFrame->msgX));
             commonMenuMes2().y = fptosi(drawMenuMoveFrame->helpY + Float(drawMenuMoveFrame->msgY));
             ClsMes_Step(CommonMenuMes2);
@@ -774,15 +740,7 @@ namespace dc::game
             int n5 = 216;
             if (GetMenuLangFlag() > 0)
                 n5 = 222;
-            intRect3->x = 0;
-            intRect3->y = 0;
-            intRect3->w = n5;
-            intRect3->h = 40;
-            intRect2->x = 60;
-            intRect2->y = 40;
-            intRect2->w = n5;
-            intRect2->h = 40;
-            DrawMenu2DSprite(w.worldMapTexture, intRect2, intRect3, 128);
+            DrawMenu2DSprite(w.worldMapTexture, Rect(60, 40, n5, 40), Rect(0, 0, n5, 40), 128);
         }
         if (w.menuMove.step == 7 && GetInteriorOutFlag())
         {
@@ -803,48 +761,35 @@ namespace dc::game
     DC_FUNCTION(0x20a040, "LoadWorldMap__Fv", int, LoadWorldMap, ())
     {
         Frame<0x100> frame;
+        Pointer<uint32_t> values(frame + 0x30);
+        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<char> text(frame + 0x70);
+        Pointer<char> text2(frame + 0x90);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0xb0);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0xbc);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0xc8);
         Pointer<TextureFileEntry> textureFileEntry4(frame + 0xd4);
+        Pointer<int> values2(frame + 0xf8);
         World &w = world();
         if (ReadBGSync())
             return 0;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
-        Quad quad = *Pointer<Quad>(0x2937f0);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x2937e0 /* "w_map_1%d.img" */);
-        *Pointer<Quad>(frame + 0x30 + 16) = quad;
-        Quad quad2 = *Pointer<Quad>(0x293810);
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x293800 /* "w_map1%d.cfg" */);
-        *Pointer<Quad>(frame + 0x50 + 16) = quad2;
-        sprintf(int(frame + 0x70), int(frame + 0x30), int(w.menuMove.loadedMap + 1));
-        sprintf(int(frame + 0x90), int(frame + 0x50), int(w.menuMove.loadedMap + 1));
-        int i = 0x293820;
-        int i2 = textureFileEntry.address;
-        int i3 = 3;
-        do
-        {
-            Quad quad3 = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad3;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        Float f2 = asFloat(*Pointer<uint32_t>(i + 8));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        *Pointer<uint32_t>(i2 + 8) = f2.bits;
+        copyBytes(values, 0x2937e0 /* "w_map_1%d.img" */, 64);
+        sprintf(text, values, w.menuMove.loadedMap + 1);
+        sprintf(text2, bytes, w.menuMove.loadedMap + 1);
+        copyBlock(textureFileEntry, 0x293820, 60, 16);
         int argument = w.menuMove.argument;
         textureFileEntry->slot = argument;
         textureFileEntry2->slot = argument;
         textureFileEntry3->slot = argument;
         textureFileEntry4->slot = argument;
         textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29dd30 /* "w_map_02.img" */, 0);
-        textureFileEntry3->name = GetPackFile2(readBGFile->data, frame + 0x70, 0);
+        textureFileEntry3->name = GetPackFile2(readBGFile->data, text, 0);
         textureFileEntry4->name = GetPackFile2(readBGFile->data, 0x29dd40 /* "menumove.img" */, 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
-        *Pointer<uint64_t>(frame + 0xf8) = *Pointer<uint64_t>(0x2a20c0);
-        *Pointer<uint32_t>(frame + 0xf8) = w.menuMove.argument;
-        MenuTextureDelete(frame + 0xf8);
+        copyBytes(values2, 0x2a20c0, 8);
+        values2[0] = w.menuMove.argument;
+        MenuTextureDelete(values2);
         CTextureManager_CleanUpTextureList(TexManager);
         BtlMenuTexBlockEnter();
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
@@ -856,7 +801,7 @@ namespace dc::game
         menuExCashBuffer().base = n;
         menuExCashBuffer().size = 53120;
         menuExCashBuffer().used = 0;
-        CCharacter_LoadPackData2(MenuCharaFrame, readBGFile->data, frame + 0x90, MenuExCashBuffer, MenuExCashBuffer, 0);
+        CCharacter_LoadPackData2(MenuCharaFrame, readBGFile->data, text2, MenuExCashBuffer, MenuExCashBuffer, 0);
         mapMovePos().z = 0.0f;
         mapMovePos().y = 0.0f;
         mapMovePos().x = 0.0f;
@@ -875,8 +820,7 @@ namespace dc::game
         Frame<0x30> frame;
         Pointer<IntPoint> intPoint(frame + 0x28);
         World &w = world();
-        intPoint->x = fptosi(w.sysCur.x);
-        intPoint->y = fptosi(w.sysCur.y);
+        *intPoint = {fptosi(w.sysCur.x), fptosi(w.sysCur.y)};
         int n = 0;
         if (CGamePad_Down(GamePad, 4096))
             n = 1;
@@ -906,37 +850,21 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<IntRect> intRect2(frame + 0x80);
         World &w = world();
-        int i = 0x293860;
-        int i2 = frame + 0x30;
-        int i3 = 4;
-        do
+        copyBlock(AddressOf(drawMapCheckFrame, markOffsets[0]), 0x293860, 64, 16);
+        *intRect = {0, 0, 16, 15};
+        *intRect2 = {0, 104, 21, 21};
+        for (int i = 0; turn(i < 16); i++)
         {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        intRect->x = 0;
-        intRect->y = 0;
-        intRect->w = 16;
-        intRect->h = 15;
-        intRect2->x = 0;
-        intRect2->y = 104;
-        intRect2->w = 21;
-        intRect2->h = 21;
-        for (int i4 = 0; turn(i4 < 16); i4++)
-        {
-            if ((TownOrDngPos + i4).address && TownOrDngPos[i4].open > 0)
+            if ((TownOrDngPos + i).address && TownOrDngPos[i].open > 0)
             {
-                int frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + i4);
+                int frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + i);
                 if (frame2)
                 {
-                    Get3DPosTo2DPos(frame2, frame + 0x98);
-                    intRect->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[i4].x;
-                    intRect->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[i4].y;
+                    Get3DPosTo2DPos(frame2, AddressOf(drawMapCheckFrame, screenPos));
+                    intRect->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[i].x;
+                    intRect->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[i].y;
                     intRect2->x = 0;
-                    if (w.menuMove.mapHalf == i4)
+                    if (w.menuMove.mapHalf == i)
                         intRect2->x += 20;
                     DrawMenu2DSprite(w.worldMapTexture, intRect, intRect2, 128);
                 }
@@ -950,13 +878,14 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<GetTownOrDngPosFrame> getTownOrDngPosFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
         MenuWorldTrans(MenuCamera);
         CCharacter_SetScale2(MenuCharaFrame, 2.2f, 2.2f, 2.2f);
         CCharacter_SetPosition(MenuCharaFrame, mapo);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x2936e0);
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x2936f0);
-        CCamera_SetRef(MenuCamera, frame + 0x30);
-        CCamera_SetPos(MenuCamera, frame + 0x40);
+        copyBytes(vector, 0x2936e0, 32);
+        CCamera_SetRef(MenuCamera, vector);
+        CCamera_SetPos(MenuCamera, vector2);
         for (int i = 0; turn(i < 16); i++)
         {
             if ((TownOrDngPos + i).address)
@@ -967,10 +896,10 @@ namespace dc::game
                     TownOrDngPos[i].open = 1;
                 int frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + i);
                 if (!frame2)
-                    printf(int(0x29dc30 /* "%d is NULL nothing\n" */), i);
+                    printf(0x29dc30 /* "%d is NULL nothing\n" */, i);
                 else
                 {
-                    Get3DPosTo2DPos(frame2, frame + 0x58);
+                    Get3DPosTo2DPos(frame2, AddressOf(getTownOrDngPosFrame, screen[0]));
                     TownOrDngPos[i].x = getTownOrDngPosFrame->screen[0] - 4;
                     TownOrDngPos[i].y = getTownOrDngPosFrame->screen[1] - 42;
                 }
@@ -982,18 +911,21 @@ namespace dc::game
     DC_FUNCTION(0x209f80, "StartLoadWorldMap__FiP1", void, StartLoadWorldMap, (int a0, int a1))
     {
         Frame<0x90> frame;
+        Pointer<char> text(frame + 0x30);
+        Pointer<uint32_t> values(frame + 0x70);
+        Pointer<uint8_t> bytes(frame + 0x8c);
         if (a0 < 0)
             return;
         if (a0 >= 6)
             return;
-        GetPathReadDifferntLang(frame + 0x30);
-        strcat(frame + 0x30, 0x29dd00 /* "map/" */);
+        GetPathReadDifferntLang(text);
+        strcat(text, 0x29dd00 /* "map/" */);
         uint64_t pack45 = worldMapPacks().pack45;
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x2937c0);
-        *Pointer<uint64_t>(frame + 0x70 + 16) = pack45;
-        strcat(frame + 0x30, *Pointer<uint32_t>(a0 * 4 + (frame + 0) + 112));
+        copyBytes(values, 0x2937c0, 16);
+        *Pointer<uint64_t>(values.address + 16) = pack45;
+        strcat(text, values[a0]);
         StartReadBG();
-        LoadFileBG(frame + 0x30, a1, frame + 0x8c);
+        LoadFileBG(text, a1, bytes);
     }
 
     // LocalDrawWorldMap(): it calls CCharacter::SetScale, CCharacter::SetPosition, CCharacter::Step, CCharacter::Draw.
@@ -1016,15 +948,17 @@ namespace dc::game
     DC_FUNCTION(0x20a430, "MenuDataSwap__FP16MAP_JUMP_COMPAREP16MAP_JUMP_COMPARE", void, MenuDataSwap, (int a0, int a1))
     {
         Frame<0x50> frame;
-        memcpy(frame + 0x30, a0, 20);
+        Pointer<uint8_t> bytes(frame + 0x30);
+        memcpy(bytes, a0, 20);
         memcpy(a0, a1, 20);
-        memcpy(a1, frame + 0x30, 20);
+        memcpy(a1, bytes, 20);
     }
 
     // GetNearWorldPos(int, int *): a leaf (no calls).
     DC_FUNCTION(0x20a4a0, "GetNearWorldPos__FiPi", int, GetNearWorldPos, (int a0, int a1))
     {
         Frame<0x1d0> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
         World &w = world();
         if (!a0)
             return -1;
@@ -1050,25 +984,25 @@ namespace dc::game
             f3 /= dptofp2;
         for (int i = 0; turn(i < 16); i++)
         {
-            Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->place = i;
+            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->place = i;
             if (TownOrDngPos[i].open > 0 && i != w.menuMove.map)
-                Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->usable = 1;
+                Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->usable = 1;
             else
-                Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->usable = 0;
-            Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->dx = TownOrDngPos[i].x - worldMapPlace->x;
-            Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->dy = TownOrDngPos[i].y - worldMapPlace->y;
-            int dx2 = Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->dx;
-            int dy = Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->dy;
-            Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->distance2 = dx2 * dx2 + dy * dy;
-            Float dptofp3 = dptofp(sqrt(litodp(Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->distance2)));
-            Float f4 = Float(Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->dx);
-            Float f5 = Float(Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->dy);
+                Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->usable = 0;
+            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dx = TownOrDngPos[i].x - worldMapPlace->x;
+            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dy = TownOrDngPos[i].y - worldMapPlace->y;
+            int dx2 = Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dx;
+            int dy = Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dy;
+            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->distance2 = dx2 * dx2 + dy * dy;
+            Float dptofp3 = dptofp(sqrt(litodp(Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->distance2)));
+            Float f4 = Float(Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dx);
+            Float f5 = Float(Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dy);
             if (0.0f != dptofp3)
             {
                 f4 /= dptofp3;
                 f5 /= dptofp3;
             }
-            Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->score = f4 * f2 + f5 * f3;
+            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->score = f4 * f2 + f5 * f3;
         }
         int i = 0;
         while (turn(i < 16))
@@ -1076,9 +1010,9 @@ namespace dc::game
             int n5 = 0;
             for (int i2 = i + 1; turn(i2 < 16); i2++)
             {
-                if (Pointer<MapJumpCompare>(i * 20 + (frame + 0) + 144)->score < Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->score)
+                if (Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->score < Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->score)
                 {
-                    MenuDataSwap(i * 20 + (frame + 0) + 144, i2 * 20 + (frame + 0) + 144);
+                    MenuDataSwap(i * 20 + bytes.address + 144, i2 * 20 + bytes.address + 144);
                     n5 = 1;
                     break;
                 }
@@ -1090,12 +1024,12 @@ namespace dc::game
         int n5 = 600000;
         for (int i2 = 0; turn(i2 < 16); i2++)
         {
-            if (Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->usable > 0 && (!n || Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->dy < 0) && (!n2 || Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->dy > 0) && (!n3 || Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->dx > 0) && (!n4 || Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->dx < 0))
+            if (Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->usable > 0 && (!n || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dy < 0) && (!n2 || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dy > 0) && (!n3 || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dx > 0) && (!n4 || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dx < 0))
             {
-                int distance2 = Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->distance2;
+                int distance2 = Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->distance2;
                 if (distance2 < n5)
                 {
-                    place = Pointer<MapJumpCompare>(i2 * 20 + (frame + 0) + 144)->place;
+                    place = Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->place;
                     n5 = distance2;
                 }
             }

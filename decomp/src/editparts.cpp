@@ -295,47 +295,48 @@ namespace dc::game
     }
 
     // void CEditPartsInfo::Initialize(int): a village's info set up from its Atla parts data.
-    DC_FUNCTION(0x19a570, "Initialize__14CEditPartsInfoFi", void, CEditPartsInfo_Initialize, (Pointer<EditPartsInfo> self, int a1))
+    DC_FUNCTION(0x19a570, "Initialize__14CEditPartsInfoFi", void, CEditPartsInfo_Initialize, (Pointer<EditPartRecord> self, int a1))
     {
         Frame<0x100> frame;
-        memset(frame + 0x40, 0, 188);
+        Pointer<uint8_t> bytes(frame + 0x40);
+        memset(bytes, 0, 188);
         for (int i = 0; turn(i < 6); i++)
             *Pointer<uint32_t>(i * 28 + (frame + 0) + 88) = -1;
-        self->word1624 = 0;
+        Pointer<EditPartsInfo>(self.address)->word1624 = 0;
         Pointer<AtlaPartsData> editAtraPartsData;
         for (int i = 0; turn(i < 24); i++)
         {
             if (a1 >= 0 && a1 < 6)
                 editAtraPartsData = Pointer<AtlaPartsData>(GetEditAtraPartsData(a1, i));
             else
-                editAtraPartsData = Pointer<AtlaPartsData>(frame + 0x40);
-            self->records[i].partNo = i;
-            self->records[i].inUse = 0;
-            self->records[i].flags = 0;
-            self->records[i].totalCount = editAtraPartsData->count;
-            self->records[i].placedCount = 0;
-            self->records[i].icon = editAtraPartsData->icon;
-            self->records[i].atla14 = editAtraPartsData->value10;
+                editAtraPartsData = Pointer<AtlaPartsData>(bytes.address);
+            Pointer<EditPartRecord>(i * 232 + self.address + 100)->partNo = i;
+            Member(EditPartRecord, inUse, i * 232 + self.address + 108) = 0;
+            Member(EditPartRecord, flags, i * 232 + self.address + 104) = 0;
+            Member(EditPartRecord, totalCount, int(AddressOf(self, pieces[2].names[i * 58 + 3]).address)) = editAtraPartsData->count;
+            Member(EditPartRecord, placedCount, i * 232 + self.address + 112) = 0;
+            Member(EditPartRecord, icon, int(AddressOf(self, pieces[2].names[i * 58 + 1]).address)) = editAtraPartsData->icon;
+            Member(EditPartRecord, atla14, int(AddressOf(self, pieces[2].names[i * 58 + 2]).address)) = editAtraPartsData->value10;
             for (int i2 = 0; turn(i2 < 6); i2++)
             {
-                self->records[i].pieces[i2].tipId = editAtraPartsData->pieces[i2].tipId;
-                self->records[i].pieces[i2].word04 = editAtraPartsData->pieces[i2].word04;
-                self->records[i].pieces[i2].got = 0;
-                self->records[i].pieces[i2].names[0] = 0;
+                Pointer<EditPartsInfo>(self.address)->records[i].pieces[i2].tipId = editAtraPartsData->pieces[i2].tipId;
+                Pointer<EditPartsInfo>(self.address)->records[i].pieces[i2].word04 = editAtraPartsData->pieces[i2].word04;
+                Pointer<EditPartsInfo>(self.address)->records[i].pieces[i2].got = 0;
+                self->pieces[i2 + 3].names[i * 58 + 1] = 0;
                 for (int i3 = 0; turn(i3 < 4); i3++)
                 {
-                    self->records[i].pieces[i2].names[i3] = 0;
+                    self->pieces[i2 + 3].names[i * 58 + i3 + 1] = 0;
                     int names = editAtraPartsData->pieces[i2].names[i3];
                     if (names && *Pointer<uint8_t>(names))
-                        self->records[i].pieces[i2].names[i3] = names;
+                        self->pieces[i2 + 3].names[i * 58 + i3 + 1] = names;
                 }
-                self->records[i].pieces[i2].person = editAtraPartsData->pieces[i2].person;
+                Pointer<EditPartsInfo>(self.address)->records[i].pieces[i2].person = editAtraPartsData->pieces[i2].person;
             }
         }
     }
 
     // void CEditPartsInfo::Load(int, CSaveData *, int): a village's info loaded from the save data.
-    DC_FUNCTION(0x19a3f0, "Load__14CEditPartsInfoFiP9CSaveDatai", void, CEditPartsInfo_Load, (Pointer<EditPartsInfo> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x19a3f0, "Load__14CEditPartsInfoFiP9CSaveDatai", void, CEditPartsInfo_Load, (Pointer<EditPartRecord> self, int a1, int a2, int a3))
     {
         if (a1 < 0)
             return;
@@ -346,47 +347,47 @@ namespace dc::game
         if (!grdData)
             return;
         if (a3)
-            self->goalCount = grdData->goalCount;
+            Pointer<EditPartsInfo>(self.address)->goalCount = grdData->goalCount;
         for (int i = 0; turn(i < 24); i++)
         {
             Pointer<SavePartInfo> editPartsInfo2(CSaveData_GetEditPartsInfo(a2, a1, i));
             if (editPartsInfo2)
             {
-                self->records[i].inUse = editPartsInfo2->inUse;
-                self->records[i].flags = editPartsInfo2->flags;
+                Member(EditPartRecord, inUse, i * 232 + self.address + 108) = editPartsInfo2->inUse;
+                Member(EditPartRecord, flags, i * 232 + self.address + 104) = editPartsInfo2->flags;
                 if (a3)
                 {
-                    self->records[i].placedCount = editPartsInfo2->placedCount;
-                    self->requests[i] = grdData->requests[i];
+                    Member(EditPartRecord, placedCount, i * 232 + self.address + 112) = editPartsInfo2->placedCount;
+                    Pointer<EditPartsInfo>(self.address)->requests[i] = grdData->requests[i];
                 }
                 int totalCount = editPartsInfo2->totalCount;
                 if (totalCount > 0)
-                    self->records[i].totalCount = totalCount;
+                    Member(EditPartRecord, totalCount, int(AddressOf(self, pieces[2].names[i * 58 + 3]).address)) = totalCount;
                 for (int i2 = 0; turn(i2 < 6); i2++)
-                    self->records[i].pieces[i2].got = editPartsInfo2->piecesGot[i2];
+                    Member(EditPartPiece, got, i2 * 32 + (i * 232 + self.address) + 144) = editPartsInfo2->piecesGot[i2];
             }
         }
     }
 
     // void CEditPartsInfo::Save(int, CSaveData *): a village's info saved to the save data.
-    DC_FUNCTION(0x19a2c0, "Save__14CEditPartsInfoFiP9CSaveData", void, CEditPartsInfo_Save, (Pointer<EditPartsInfo> self, int a1, int a2))
+    DC_FUNCTION(0x19a2c0, "Save__14CEditPartsInfoFiP9CSaveData", void, CEditPartsInfo_Save, (Pointer<EditPartRecord> self, int a1, int a2))
     {
         Pointer<SaveGround> grdData(CSaveData_GetGrdData(a2, a1));
         if (!grdData)
             return;
-        grdData->goalCount = self->goalCount;
+        grdData->goalCount = Pointer<EditPartsInfo>(self.address)->goalCount;
         for (int i = 0; turn(i < 24); i++)
         {
-            grdData->requests[i] = self->requests[i];
+            grdData->requests[i] = Pointer<EditPartsInfo>(self.address)->requests[i];
             Pointer<SavePartInfo> editPartsInfo2(CSaveData_GetEditPartsInfo(a2, a1, i));
             if (editPartsInfo2)
             {
-                editPartsInfo2->inUse = self->records[i].inUse;
-                editPartsInfo2->flags = self->records[i].flags;
-                editPartsInfo2->placedCount = self->records[i].placedCount;
-                editPartsInfo2->totalCount = self->records[i].totalCount;
+                editPartsInfo2->inUse = Member(EditPartRecord, inUse, i * 232 + self.address + 108);
+                editPartsInfo2->flags = Member(EditPartRecord, flags, i * 232 + self.address + 104);
+                editPartsInfo2->placedCount = Member(EditPartRecord, placedCount, i * 232 + self.address + 112);
+                editPartsInfo2->totalCount = Member(EditPartRecord, totalCount, int(AddressOf(self, pieces[2].names[i * 58 + 3]).address));
                 for (int i2 = 0; turn(i2 < 6); i2++)
-                    editPartsInfo2->piecesGot[i2] = *Pointer<uint16_t>(int(AddressOf(self, records[i].pieces[i2].got).address));
+                    editPartsInfo2->piecesGot[i2] = *Pointer<uint16_t>(i2 * 32 + (i * 232 + self.address) + 144);
             }
         }
     }
@@ -402,8 +403,6 @@ namespace dc::game
         Pointer<IntRect> intRect3(frame + 0x50);
         Pointer<IntRect> intRect4(frame + 0x60);
         Pointer<IntRect> intRect5(frame + 0x470);
-        Pointer<IntRect> intRect6(frame + 0x480);
-        Pointer<IntRect> intRect7(frame + 0x490);
         self->partsInfo->goalCount = 8;
         if (!self->areas[0])
             return;
@@ -412,20 +411,12 @@ namespace dc::game
             self->partsInfo->requests[0] = 1;
         if (a1->parts[64])
         {
-            intRect6->x = 10;
-            intRect6->y = 0;
-            intRect6->w = 4;
-            intRect6->h = 5;
-            if (CEditGround_CheckPartsRect(self, 1, 0, intRect6))
+            if (CEditGround_CheckPartsRect(self, 1, 0, Rect(10, 0, 4, 5)))
                 self->partsInfo->requests[1] = 1;
         }
         if (a1->parts[128])
         {
-            intRect7->x = 2;
-            intRect7->y = 8;
-            intRect7->w = 9;
-            intRect7->h = 4;
-            if (!CEditGround_CheckPartsRect(self, 2, 0, intRect7))
+            if (!CEditGround_CheckPartsRect(self, 2, 0, Rect(2, 8, 9, 4)))
                 self->partsInfo->requests[2] = 1;
         }
         if (a1->parts[192])
@@ -475,7 +466,7 @@ namespace dc::game
         intRect5->y = 0;
         intRect5->x = 0;
         CEditGround_GetRectParts(self, intRect5, a1->parts[448], 4);
-        int partsRect = CEditArea_GetPartsRect(self->areas[0], intRect5, frame + 0x70, 256);
+        int partsRect = CEditArea_GetPartsRect(self->areas[0], intRect5, AddressOf(nornRequestFrame, parts[0]), 256);
         int i = 0;
         for (int i2 = 0; turn(i2 < partsRect); i2++)
         {
@@ -497,12 +488,16 @@ namespace dc::game
         Pointer<LoadPTSPartsFrame> loadPTSPartsFrame(frame + 0x0);
         Pointer<ArgSpills> argSpills(frame + 0x94);
         Pointer<ArgSpills> argSpills2(frame + 0x9c);
+        Pointer<FVector> vector(frame + 0x110);
+        Pointer<FVector> vector2(frame + 0x120);
+        Pointer<FVector> vector3(frame + 0x130);
+        Pointer<FVector> vector4(frame + 0x140);
         World &w = world();
         argSpills2->r8 = a4;
         argSpills->r9 = a5;
         Pointer<PtsInfo> ptsInfo(a1.address + a1->infoOffset);
         Pointer<PtsInfo> n1_Alloc(CDataAlloc2_1_Alloc(EPartsInfoBuff, (ptsInfo->size >> 4) + 1));
-        memcpy(n1_Alloc.address, ptsInfo.address, ptsInfo->size);
+        memcpy(n1_Alloc, ptsInfo, ptsInfo->size);
         n1_Alloc->table3C = n1_Alloc.address + ptsInfo->table3C;
         for (int i = 0; turn(i < 6); i++)
         {
@@ -528,18 +523,7 @@ namespace dc::game
             CopyCMapParts(a0, a7, DataBuffer_2);
         else
         {
-            int i2 = 0x2698f0;
-            int i3 = frame + 0xb0;
-            int i4 = 2;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i2);
-                i2 += 16;
-                i4--;
-                *Pointer<Quad>(i3) = quad;
-                i3 += 16;
-            } while (turn(i4 > 0));
-            *Pointer<uint32_t>(i3) = *Pointer<uint32_t>(i2);
+            copyBlock(AddressOf(argSpills2, r9), 0x2698f0, 36, 16);
             if (a1->lodSizes[0] <= 0)
                 return n1_Alloc.address;
             loadPTSPartsFrame->lods[0] = a1.address + a1->lodOffsets[0];
@@ -559,7 +543,7 @@ namespace dc::game
                 loadPTSPartsFrame->sub = a1.address + a1->subOffset;
             if (a1->collision2Size > 0)
                 loadPTSPartsFrame->collision2 = a1.address + a1->collision2Offset;
-            LoadMapObject2(a0, frame + 0xb0, DataBuffer_2);
+            LoadMapObject2(a0, AddressOf(argSpills2, r9), DataBuffer_2);
         }
         for (int i2 = 0; turn(i2 < 9); i2++)
             loadPTSPartsFrame->frames[i2] = 0;
@@ -583,12 +567,12 @@ namespace dc::game
         int frames = loadPTSPartsFrame->frames[0];
         if (!frames)
             return 0;
-        CFrame_GetBoundBox(frames, frame + 0x110, 1);
+        CFrame_GetBoundBox(frames, vector, 1);
         int collisionFrame = CMapObject_GetCollisionFrame(a0);
         if (collisionFrame)
         {
-            CFrame_GetBoundBox(collisionFrame, frame + 0x130, 1);
-            VectorMaxMin3(frame + 0x110, frame + 0x120, frame + 0x110, frame + 0x120, frame + 0x130, frame + 0x140);
+            CFrame_GetBoundBox(collisionFrame, vector3, 1);
+            VectorMaxMin3(vector, vector2, vector, vector2, vector3, vector4);
         }
         int collisionFrame23 = a0->collisionFrame2.address;
         int collisionFrame24;
@@ -602,15 +586,15 @@ namespace dc::game
         }
         if (collisionFrame24)
         {
-            CFrame_GetBoundBox(collisionFrame24, frame + 0x130, 1);
-            VectorMaxMin3(frame + 0x110, frame + 0x120, frame + 0x110, frame + 0x120, frame + 0x130, frame + 0x140);
+            CFrame_GetBoundBox(collisionFrame24, vector3, 1);
+            VectorMaxMin3(vector, vector2, vector, vector2, vector3, vector4);
         }
-        memcpy(int(AddressOf(a0, bboxMaxX).address), frame + 0x110, 32);
+        memcpy(AddressOf(a0, bboxMaxX), vector, 32);
         for (int i2 = 0; turn(i2 < 8); i2++)
         {
             int objAnimes = a2->objAnimes[i2];
             if (objAnimes > 0)
-                InitObjAnime2(frame + 0xe0, a3 + objAnimes * 144);
+                InitObjAnime2(AddressOf(loadPTSPartsFrame, frames[0]), a3 + objAnimes * 144);
         }
         int edInitEventPoint = EdInitEventPoint(a0, AddressOf(a2, eventPoints[0]), n1_Alloc->functions, n1_Alloc->functionCount, a6, 256);
         Pointer<EditMapInfo> editMapList = w.editMapList;
@@ -623,11 +607,11 @@ namespace dc::game
             if (mapFlag > 0 && !CSaveData_GetMapInitFlag(w.saveDataPtr, w.mapNo, mapFlag))
             {
                 CSaveData_SetMapInitFlag(w.saveDataPtr, w.mapNo, functions2->mapFlag, 1);
-                CSaveData_SetMapFlag(w.saveDataPtr, w.mapNo, functions2->mapFlag, (uint8_t(functions2->startState) != 0 ^ 1) & 255);
+                CSaveData_SetMapFlag(w.saveDataPtr, w.mapNo, functions2->mapFlag, !functions2->startState);
             }
             EnterPartsEffect(a0, functions2, argSpills2->r8, 64);
             int objAnimeCount = w.editMapList->objAnimeCount;
-            if (objAnimeCount < 128 && InitObjAnime4(frame + 0xe0, 9, functions2, a3 + objAnimeCount * 144))
+            if (objAnimeCount < 128 && InitObjAnime4(AddressOf(loadPTSPartsFrame, frames[0]), 9, functions2, a3 + objAnimeCount * 144))
             {
                 Pointer<EditMapInfo> editMapList2 = w.editMapList;
                 editMapList2->objAnimeCount++;
@@ -640,7 +624,7 @@ namespace dc::game
                 int n = argSpills->r9 + (objTimerCount << 5);
                 if (w.editMapList->objTimerCount >= 129)
                     goto L1;
-                strcpy(n, int(AddressOf(functions2, frameName).address));
+                strcpy(n, AddressOf(functions2, frameName));
                 *Pointer<uint32_t>(n + 24) = ConvertTime(functions2->hourFrom).bits;
                 *Pointer<uint32_t>(n + 28) = ConvertTime(functions2->hourTo).bits;
                 *Pointer<uint32_t>(n + 16) = a0.address;
@@ -657,12 +641,12 @@ namespace dc::game
             i2++;
             functions2 = Pointer<EditPartFunction>(functions2.address + 192);
         }
-        *Pointer<Quad>(frame + 0x150) = *Pointer<Quad>(0x269920);
+        copyBytes(AddressOf(loadPTSPartsFrame, position), 0x269920, 16);
         loadPTSPartsFrame->position.x = ptsInfo->positionX;
         loadPTSPartsFrame->position.y.bits = ptsInfo->positionY;
         loadPTSPartsFrame->position.z.bits = ptsInfo->positionZ;
-        callAt<void>(a0->vtable->setPositionPtr, int(a0.address), int(frame + 0x150));
-        callAt<void>(a0->vtable->setRotationXyz, int(a0.address), Float(ptsInfo->rotationX), Float(ptsInfo->rotationY), Float(ptsInfo->rotationZ));
+        callAt<void>(a0->vtable->setPositionPtr, a0, frame + 0x150);
+        callAt<void>(a0->vtable->setRotationXyz, a0, Float(ptsInfo->rotationX), Float(ptsInfo->rotationY), Float(ptsInfo->rotationZ));
         return n1_Alloc.address;
     }
 
@@ -673,24 +657,28 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<LoadPTSInfoFrame> loadPTSInfoFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> vector4(frame + 0x90);
         if (!a1)
             return;
         if (!a1->names[0].first)
             return;
         for (int i = 0; turn(i < 9); i++)
             loadPTSInfoFrame->names[i] = int(AddressOf(a1, names[i]).address);
-        LoadMapObject(a0, frame + 0x20);
+        LoadMapObject(a0, AddressOf(loadPTSInfoFrame, names[0]));
         for (int i = 0; turn(i < 4); i++)
             loadPTSInfoFrame->frames[i] = a0->frames[i].as<CFrame>();
         int frames = loadPTSInfoFrame->frames[0].address;
         if (!frames)
             return;
-        CFrame_GetBoundBox(frames, frame + 0x60, 1);
+        CFrame_GetBoundBox(frames, vector, 1);
         int collisionFrame = CMapObject_GetCollisionFrame(a0);
         if (collisionFrame)
         {
-            CFrame_GetBoundBox(collisionFrame, frame + 0x80, 1);
-            VectorMaxMin3(frame + 0x60, frame + 0x70, frame + 0x60, frame + 0x70, frame + 0x80, frame + 0x90);
+            CFrame_GetBoundBox(collisionFrame, vector3, 1);
+            VectorMaxMin3(vector, vector2, vector, vector2, vector3, vector4);
         }
         int collisionFrame2 = a0->collisionFrame2.address;
         int collisionFrame22;
@@ -704,11 +692,11 @@ namespace dc::game
         }
         if (collisionFrame22)
         {
-            CFrame_GetBoundBox(collisionFrame22, frame + 0x80, 1);
-            VectorMaxMin3(frame + 0x60, frame + 0x70, frame + 0x60, frame + 0x70, frame + 0x80, frame + 0x90);
+            CFrame_GetBoundBox(collisionFrame22, vector3, 1);
+            VectorMaxMin3(vector, vector2, vector, vector2, vector3, vector4);
         }
-        Quad quad = *Pointer<Quad>(frame + 0x60 + 16);
-        *Pointer<Quad>(int(AddressOf(a0, bboxMaxX).address)) = *Pointer<Quad>(frame + 0x60);
+        Quad quad = *Pointer<Quad>(int(AddressOf(vector2, x).address));
+        *Pointer<Quad>(int(AddressOf(a0, bboxMaxX).address)) = *vector.as<Quad>();
         *Pointer<Quad>(int(AddressOf(a0, bboxMinX).address)) = quad;
     }
 
@@ -727,7 +715,7 @@ namespace dc::game
     {
         if (!a0)
             return;
-        memset(a0.address, 0, 136);
+        memset(a0, 0, 136);
         a0->alpha = 128;
         a0->blue = 128;
         a0->green = 128;
@@ -749,17 +737,17 @@ namespace dc::game
     {
         if (a1->kind == 4)
         {
-            sceVu0CopyVector(int(AddressOf(a0, gap3C0[16]).address), int(AddressOf(a1, gap008[8]).address));
-            sceVu0CopyVector(int(AddressOf(a0, gap3C0[0]).address), int(AddressOf(a1, gap008[24]).address));
+            sceVu0CopyVector(AddressOf(a0, gap3C0[16]), AddressOf(a1, gap008[8]));
+            sceVu0CopyVector(AddressOf(a0, gap3C0[0]), AddressOf(a1, gap008[24]));
             a0->iArgs[0] = 0;
         }
         else
         {
-            sceVu0CopyVector(int(AddressOf(a0, gap3C0[0]).address), int(AddressOf(a1, gap008[8]).address));
-            sceVu0CopyVector(int(AddressOf(a0, gap3C0[16]).address), int(AddressOf(a1, gap008[24]).address));
+            sceVu0CopyVector(AddressOf(a0, gap3C0[0]), AddressOf(a1, gap008[8]));
+            sceVu0CopyVector(AddressOf(a0, gap3C0[16]), AddressOf(a1, gap008[24]));
             a0->iArgs[0] = 1;
         }
-        sceVu0CopyVector(int(AddressOf(a0, gap3C0[32]).address), int(AddressOf(a1, gap008[40]).address));
+        sceVu0CopyVector(AddressOf(a0, gap3C0[32]), AddressOf(a1, gap008[40]));
         a0->fArgs[0] = fptosi(a1->point->size.w);
         a0->iArgs[1] = a1->point->side;
         a0->iArgs[2] = a1->point->value20;
@@ -768,9 +756,9 @@ namespace dc::game
     // EdInitGotoInterior(ED_EVENT_INFO *, ED_EVENT_PARAM *): it calls sceVu0CopyVector.
     DC_FUNCTION(0x16d7f0, "EdInitGotoInterior__FP13ED_EVENT_INFOP14ED_EVENT_PARAM", int, EdInitGotoInterior, (int a0, Pointer<EdEventParam> a1))
     {
-        sceVu0CopyVector(a0 + 960, int(AddressOf(a1, gap008[8]).address));
-        sceVu0CopyVector(a0 + 976, int(AddressOf(a1, gap008[40]).address));
-        sceVu0CopyVector(a0 + 992, int(AddressOf(a1, gap008[24]).address));
+        sceVu0CopyVector(a0 + 960, AddressOf(a1, gap008[8]));
+        sceVu0CopyVector(a0 + 976, AddressOf(a1, gap008[40]));
+        sceVu0CopyVector(a0 + 992, AddressOf(a1, gap008[24]));
         return a1->point->value24;
     }
 
@@ -993,6 +981,7 @@ namespace dc::game
         Frame<0xd0> frame;
         Pointer<DeleteMapPartsFrame> deleteMapPartsFrame(frame + 0x0);
         Pointer<IntVector> intVector(frame + 0xb0);
+        Pointer<FVector> vector(frame + 0xc0);
         CEditArea_GetPos(self, intVector, a3, a4, a5);
         if (a1 < 0)
             return;
@@ -1022,9 +1011,9 @@ namespace dc::game
                         CEditArea_AddAlt(self, n3, n4, 0 - infoData);
                         if (partsID >= 0)
                         {
-                            CMapParts_GetPosition(a2.address + partsID * 672, frame + 0xc0);
+                            CMapParts_GetPosition(a2.address + partsID * 672, vector);
                             deleteMapPartsFrame->pos.y = CEditArea_GetAlt(self, n3, n4);
-                            callAt<void>(a2[partsID].vtable->setPositionPtr, int(a2.address + partsID * 672), int(frame + 0xc0), n4);
+                            callAt<void>(a2[partsID].vtable->setPositionPtr, a2.address + partsID * 672, vector, n4);
                         }
                     }
                     else
@@ -1055,41 +1044,41 @@ namespace dc::game
         int partsExtra2 = CEditArea_GetPartsExtra(self, a1 + 1, a2);
         int partsExtra3 = CEditArea_GetPartsExtra(self, a1, a2 + 1);
         int partsExtra4 = CEditArea_GetPartsExtra(self, a1 - 1, a2);
-        setRiverPartsFrame->linked[0] = uint32_t(partsExtra ^ 2) < 1;
-        setRiverPartsFrame->linked[1] = uint32_t(partsExtra2 ^ 2) < 1;
-        setRiverPartsFrame->linked[2] = uint32_t(partsExtra3 ^ 2) < 1;
-        setRiverPartsFrame->linked[3] = uint32_t(partsExtra4 ^ 2) < 1;
+        setRiverPartsFrame->linked[0] = partsExtra == 2;
+        setRiverPartsFrame->linked[1] = partsExtra2 == 2;
+        setRiverPartsFrame->linked[2] = partsExtra3 == 2;
+        setRiverPartsFrame->linked[3] = partsExtra4 == 2;
         int n = setRiverPartsFrame->linked[0] != 0;
         if (!n)
-            n = uint32_t(partsExtra ^ 3) < 1;
+            n = partsExtra == 3;
         setRiverPartsFrame->linked[0] = n & 255;
         int n2 = setRiverPartsFrame->linked[1] != 0;
         if (!n2)
-            n2 = uint32_t(partsExtra2 ^ 3) < 1;
+            n2 = partsExtra2 == 3;
         setRiverPartsFrame->linked[1] = n2 & 255;
         int n3 = setRiverPartsFrame->linked[2] != 0;
         if (!n3)
-            n3 = uint32_t(partsExtra3 ^ 3) < 1;
+            n3 = partsExtra3 == 3;
         setRiverPartsFrame->linked[2] = n3 & 255;
         int n4 = setRiverPartsFrame->linked[3] != 0;
         if (!n4)
-            n4 = uint32_t(partsExtra4 ^ 3) < 1;
+            n4 = partsExtra4 == 3;
         setRiverPartsFrame->linked[3] = n4 & 255;
         int n5 = setRiverPartsFrame->linked[0] != 0;
         if (!n5)
-            n5 = uint32_t(partsExtra ^ 5) < 1;
+            n5 = partsExtra == 5;
         setRiverPartsFrame->linked[0] = n5 & 255;
         int n6 = setRiverPartsFrame->linked[1] != 0;
         if (!n6)
-            n6 = uint32_t(partsExtra2 ^ 5) < 1;
+            n6 = partsExtra2 == 5;
         setRiverPartsFrame->linked[1] = n6 & 255;
         int n7 = setRiverPartsFrame->linked[2] != 0;
         if (!n7)
-            n7 = uint32_t(partsExtra3 ^ 5) < 1;
+            n7 = partsExtra3 == 5;
         setRiverPartsFrame->linked[2] = n7 & 255;
         int n8 = setRiverPartsFrame->linked[3] != 0;
         if (!n8)
-            n8 = uint32_t(partsExtra4 ^ 5) < 1;
+            n8 = partsExtra4 == 5;
         setRiverPartsFrame->linked[3] = n8 & 255;
         int i = 0;
         for (int i2 = 0; turn(i2 < 4); i2++)
@@ -1167,10 +1156,10 @@ namespace dc::game
             return -1;
         if (CEditArea_GetPartsExtra(self, a1, a2) != 1)
             return -1;
-        setRoadPartsFrame->linked[0] = uint32_t(CEditArea_GetPartsExtra(self, a1, a2 - 1) ^ 1) < 1;
-        setRoadPartsFrame->linked[1] = uint32_t(CEditArea_GetPartsExtra(self, a1 + 1, a2) ^ 1) < 1;
-        setRoadPartsFrame->linked[2] = uint32_t(CEditArea_GetPartsExtra(self, a1, a2 + 1) ^ 1) < 1;
-        setRoadPartsFrame->linked[3] = uint32_t(CEditArea_GetPartsExtra(self, a1 - 1, a2) ^ 1) < 1;
+        setRoadPartsFrame->linked[0] = CEditArea_GetPartsExtra(self, a1, a2 - 1) == 1;
+        setRoadPartsFrame->linked[1] = CEditArea_GetPartsExtra(self, a1 + 1, a2) == 1;
+        setRoadPartsFrame->linked[2] = CEditArea_GetPartsExtra(self, a1, a2 + 1) == 1;
+        setRoadPartsFrame->linked[3] = CEditArea_GetPartsExtra(self, a1 - 1, a2) == 1;
         int i = 0;
         for (int i2 = 0; turn(i2 < 4); i2++)
             i += setRoadPartsFrame->linked[i2];
@@ -1263,7 +1252,7 @@ namespace dc::game
         Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(gridFrame));
         if (!visual)
             return;
-        Pointer<MdtHeader> mdtHeader(callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address)));
+        Pointer<MdtHeader> mdtHeader(callAt<int>(visual->vtable->getMDTDataAddress, visual));
         if (!mdtHeader)
             return;
         Pointer<FVector> fVector(mdtHeader.address + mdtHeader->vertexOffset);
@@ -1447,7 +1436,6 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<IntVector> intVector(frame + 0x40);
-        Pointer<IntRect> intRect(frame + 0x50);
         int pickUpPoly;
         if (!CEditArea_CheckArea(self, a2, a3, a4))
             pickUpPoly = 0;
@@ -1455,11 +1443,7 @@ namespace dc::game
         {
             CEditArea_GetPos(self, intVector, a2, a3, a4);
             int n = intVector->z - 1;
-            intRect->x = intVector->x - 1;
-            intRect->y = n;
-            intRect->w = 2;
-            intRect->h = 2;
-            pickUpPoly = CEditArea_PickUpPoly(self, a1, intRect);
+            pickUpPoly = CEditArea_PickUpPoly(self, a1, Rect(intVector->x - 1, n, 2, 2));
         }
         return pickUpPoly;
     }
@@ -1511,31 +1495,32 @@ namespace dc::game
     // CEditGround::DeleteMapParts(int *, int *, float, float, float): it calls CEditGround::GetAreaCode,
     // CEditArea::SearchPartsID, CheckDelete, CMapParts::GetRotY, CMapParts::GetPosition, memcpy, CMapParts::SetRotY,
     // CEditArea::SetMapParts and others.
-    DC_FUNCTION(0x1a1290, "DeleteMapParts__11CEditGroundFPiPifff", int, CEditGround_DeleteMapParts, (Pointer<CEditGround> self, int a1, int a2, Float a3, Float a4, Float a5))
+    DC_FUNCTION(0x1a1290, "DeleteMapParts__11CEditGroundFPiPifff", int, CEditGround_DeleteMapParts, (Pointer<CMapParts> self, int a1, int a2, Float a3, Float a4, Float a5))
     {
         Frame<0xd0> frame;
-        Pointer<FVector> vector(frame + 0xc0);
+        Pointer<FVector> vector(frame + 0xb0);
+        Pointer<FVector> vector2(frame + 0xc0);
         int areaCode = CEditGround_GetAreaCode(self, a3, a4, a5);
         int n;
         if (areaCode < 0)
             n = -1;
         else
         {
-            int areas = self->areas[areaCode].address;
+            int areas = Pointer<CEditGround>(self.address)->areas[areaCode].address;
             int partsID = CEditArea_SearchPartsID(areas, a3, a4, a5);
             if (partsID < 0)
                 n = -1;
-            else if (CheckDelete(areas, AddressOf(self, parts[partsID]), a3, a4, a5))
+            else if (CheckDelete(areas, self.address + partsID * 672 + 48, a3, a4, a5))
                 n = -1;
             else
             {
-                int partsKind = self->parts[partsID].partsKind;
+                int partsKind = Pointer<CMapParts>(self.address + partsID * 672 + 48)->partsKind;
                 if (partsKind != 3 && partsKind != 5)
                 {
-                    int partsInfo = self->partsInfo.address;
+                    int partsInfo = Pointer<CEditGround>(self.address)->partsInfo.address;
                     if (partsInfo)
                     {
-                        Pointer<EditPartRecord> partsInfo2(CEditPartsInfo_GetPartsInfo(partsInfo, self->parts[partsID].partsNo));
+                        Pointer<EditPartRecord> partsInfo2(CEditPartsInfo_GetPartsInfo(partsInfo, Member(CMapParts, partsNo, partsID * 672 + self.address + 288)));
                         if (partsInfo2)
                         {
                             partsInfo2->placedCount--;
@@ -1543,39 +1528,39 @@ namespace dc::game
                                 partsInfo2->placedCount = 0;
                         }
                     }
-                    CMapParts_GetPosition(AddressOf(self, parts[partsID]), vector);
-                    CEditArea_DeleteMapParts(areas, partsID, AddressOf(self, parts[0]), 1.0f + vector->x, vector->y, 1.0f + vector->z);
-                    if (self->parts[partsID].partsKind == 2)
+                    CMapParts_GetPosition(self.address + partsID * 672 + 48, vector2);
+                    CEditArea_DeleteMapParts(areas, partsID, AddressOf(self, acceleration), 1.0f + vector2->x, vector2->y, 1.0f + vector2->z);
+                    if (Member(CMapParts, partsKind, partsID * 672 + self.address + 328) == 2)
                     {
-                        CEditGround_SetRiverParts(self, vector->x, vector->y, vector->z, 1, 0);
-                        CEditGround_SetRiverParts(self, vector->x, vector->y, vector->z, 0, 1);
-                        CEditGround_SetRiverParts(self, vector->x, vector->y, vector->z, -1, 0);
-                        CEditGround_SetRiverParts(self, vector->x, vector->y, vector->z, 0, -1);
+                        CEditGround_SetRiverParts(self, vector2->x, vector2->y, vector2->z, 1, 0);
+                        CEditGround_SetRiverParts(self, vector2->x, vector2->y, vector2->z, 0, 1);
+                        CEditGround_SetRiverParts(self, vector2->x, vector2->y, vector2->z, -1, 0);
+                        CEditGround_SetRiverParts(self, vector2->x, vector2->y, vector2->z, 0, -1);
                     }
-                    if (self->parts[partsID].partsKind == 1)
+                    if (Member(CMapParts, partsKind, partsID * 672 + self.address + 328) == 1)
                     {
-                        CEditGround_SetRoadParts(self, vector->x, vector->y, vector->z, 1, 0);
-                        CEditGround_SetRoadParts(self, vector->x, vector->y, vector->z, 0, 1);
-                        CEditGround_SetRoadParts(self, vector->x, vector->y, vector->z, -1, 0);
-                        CEditGround_SetRoadParts(self, vector->x, vector->y, vector->z, 0, -1);
+                        CEditGround_SetRoadParts(self, vector2->x, vector2->y, vector2->z, 1, 0);
+                        CEditGround_SetRoadParts(self, vector2->x, vector2->y, vector2->z, 0, 1);
+                        CEditGround_SetRoadParts(self, vector2->x, vector2->y, vector2->z, -1, 0);
+                        CEditGround_SetRoadParts(self, vector2->x, vector2->y, vector2->z, 0, -1);
                     }
-                    *Pointer<uint32_t>(a1) = self->parts[partsID].partsNo;
-                    *Pointer<uint32_t>(a2) = self->parts[partsID].turns;
-                    CMapParts_Initialize(AddressOf(self, parts[partsID]));
-                    self->parts[partsID].index = -1;
+                    *Pointer<uint32_t>(a1) = Member(CMapParts, partsNo, partsID * 672 + self.address + 288);
+                    *Pointer<uint32_t>(a2) = Member(CMapParts, turns, int(AddressOf(self, gap124[partsID * 672 + 4]).address));
+                    CMapParts_Initialize(self.address + partsID * 672 + 48);
+                    Member(CMapParts, index, partsID * 672 + self.address + 280) = -1;
                     n = partsID;
                 }
                 else
                 {
-                    int rotY = CMapParts_GetRotY(AddressOf(self, parts[partsID]));
-                    CMapParts_GetPosition(AddressOf(self, parts[partsID]), frame + 0xb0);
-                    int partsNo = self->parts[partsID].partsNo;
+                    int rotY = CMapParts_GetRotY(self.address + partsID * 672 + 48);
+                    CMapParts_GetPosition(self.address + partsID * 672 + 48, vector);
+                    int partsNo = Pointer<CMapParts>(self.address + partsID * 672 + 48)->partsNo;
                     *Pointer<uint32_t>(a1) = partsNo;
-                    memcpy(int(AddressOf(self, parts[partsID]).address), self->riverParts + 672, 672);
-                    callAt<void>(self->parts[partsID].vtable->setPositionPtr, int(AddressOf(self, parts[partsID]).address), int(frame + 0xb0));
-                    CMapParts_SetRotY(AddressOf(self, parts[partsID]), rotY);
-                    CEditArea_SetMapParts(areas, partsID, AddressOf(self, parts[0]), a3, a4, a5, rotY);
-                    int partsInfo = self->partsInfo.address;
+                    memcpy(self.address + partsID * 672 + 48, Pointer<CEditGround>(self.address)->riverParts + 672, 672);
+                    callAt<void>(Pointer<CMapParts>(self.address + partsID * 672 + 48)->vtable->setPositionPtr, self.address + partsID * 672 + 48, vector);
+                    CMapParts_SetRotY(self.address + partsID * 672 + 48, rotY);
+                    CEditArea_SetMapParts(areas, partsID, AddressOf(self, acceleration), a3, a4, a5, rotY);
+                    int partsInfo = Pointer<CEditGround>(self.address)->partsInfo.address;
                     if (partsInfo)
                     {
                         Pointer<EditPartRecord> partsInfo2(CEditPartsInfo_GetPartsInfo(partsInfo, partsNo));
@@ -1649,6 +1634,7 @@ namespace dc::game
     DC_FUNCTION(0x1a19e0, "SetBuildEffect__11CEditGroundFi", void, CEditGround_SetBuildEffect, (Pointer<CEditGround> self, int a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x40);
         if (a1 < 0)
             return;
         if (a1 >= 128)
@@ -1657,11 +1643,11 @@ namespace dc::game
             return;
         self->effectPart = a1;
         self->effectTime = 15;
-        CMapParts_GetPosition(AddressOf(self, parts[a1]), frame + 0x40);
-        self->effectTo.bits = *Pointer<uint32_t>(frame + 0x44);
-        *Pointer<uint32_t>(frame + 0x44) = (asFloat(*Pointer<uint32_t>(frame + 0x44)) + 50.0f).bits;
-        callAt<void>(self->parts[a1].vtable->setPositionPtr, int(AddressOf(self, parts[a1]).address), int(frame + 0x40));
-        self->effectFrom.bits = *Pointer<uint32_t>(frame + 0x44);
+        CMapParts_GetPosition(AddressOf(self, parts[a1]), vector);
+        self->effectTo = vector->y;
+        vector->y += 50.0f;
+        callAt<void>(self->parts[a1].vtable->setPositionPtr, AddressOf(self, parts[a1]), vector);
+        self->effectFrom = vector->y;
         self->effectStep = (self->effectTo - self->effectFrom) / Float(self->effectTime);
     }
 
@@ -1669,13 +1655,14 @@ namespace dc::game
     DC_FUNCTION(0x1a1b20, "EffectTask__11CEditGroundFv", void, CEditGround_EffectTask, (Pointer<CEditGround> self))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = 1;
         int effectPart = self->effectPart;
         if (effectPart >= 0 && effectPart < 128)
             n = 0;
         int n2 = (n & 255) != 0;
         if (!n2)
-            n2 = self->effectTime > 0 ^ 1;
+            n2 = self->effectTime <= 0;
         int n3 = (n2 & 255) != 0;
         if (!n3)
             n3 = self->parts[effectPart].index < 0;
@@ -1688,15 +1675,15 @@ namespace dc::game
         self->effectTime--;
         int effectPart2 = self->effectPart;
         int n4 = effectPart2 * 7;
-        CMapParts_GetPosition(self.address + n4 * 96 + 48, frame + 0x30);
-        *Pointer<uint32_t>(frame + 0x34) = (asFloat(*Pointer<uint32_t>(frame + 0x34)) + self->effectStep).bits;
+        CMapParts_GetPosition(self.address + n4 * 96 + 48, vector);
+        vector->y += self->effectStep;
         int effectPart3 = self->effectPart;
-        callAt<void>(self->parts[effectPart3].vtable->setPositionPtr, int(AddressOf(self, parts[effectPart3]).address), int(frame + 0x30));
+        callAt<void>(self->parts[effectPart3].vtable->setPositionPtr, AddressOf(self, parts[effectPart3]), vector);
         if (self->effectTime > 0)
             return;
-        *Pointer<uint32_t>(frame + 0x34) = self->effectTo.bits;
+        vector->y = self->effectTo;
         int effectPart4 = self->effectPart;
-        callAt<void>(self->parts[effectPart4].vtable->setPositionPtr, int(AddressOf(self, parts[effectPart4]).address), int(frame + 0x30));
+        callAt<void>(self->parts[effectPart4].vtable->setPositionPtr, AddressOf(self, parts[effectPart4]), vector);
     }
 
     // CEditGround::SetFocusParts(float, float, float): it calls CEditGround::GetAreaCode, CEditArea::SearchPartsID,
@@ -1724,33 +1711,37 @@ namespace dc::game
     {
         Frame<0x170> frame;
         Pointer<EditAreaClipFrame> editAreaClipFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xa0);
-        Pointer<FVector> vector2(frame + 0xb0);
-        Pointer<FVector> vector3(frame + 0xc0);
-        Pointer<FVector> vector4(frame + 0xe0);
-        Pointer<FVector> vector5(frame + 0xf0);
-        Pointer<FVector> vector6(frame + 0x130);
-        Pointer<FVector> vector7(frame + 0x140);
-        Pointer<FVector> vector8(frame + 0x150);
-        Pointer<FVector> vector9(frame + 0x160);
-        *Pointer<Quad>(vector2.address) = *Pointer<Quad>(0x26ae50);
+        Pointer<FVector> vector(frame + 0x90);
+        Pointer<FVector> vector2(frame + 0xa0);
+        Pointer<FVector> vector3(frame + 0xb0);
+        Pointer<FVector> vector4(frame + 0xc0);
+        Pointer<FVector> vector5(frame + 0xd0);
+        Pointer<FVector> vector6(frame + 0xe0);
+        Pointer<FVector> vector7(frame + 0xf0);
+        Pointer<FVector> vector8(frame + 0x110);
+        Pointer<FVector> vector9(frame + 0x120);
+        Pointer<FVector> vector10(frame + 0x130);
+        Pointer<FVector> vector11(frame + 0x140);
+        Pointer<FVector> vector12(frame + 0x150);
+        Pointer<FVector> vector13(frame + 0x160);
+        copyBytes(vector3, 0x26ae50, 16);
         if (!a1)
         {
-            sceVu0CopyVector(vector2.address, vector3.address);
-            sceVu0CopyVector(frame + 0xd0, vector3.address);
+            sceVu0CopyVector(vector3, vector4);
+            sceVu0CopyVector(vector5, vector4);
         }
         else
         {
-            CCamera_GetPos(a1, vector2);
-            CCamera_GetRef(a1, vector3);
-            sceVu0SubVector(frame + 0xd0, vector3.address, vector2.address);
-            if (CEditGround_GetAreaCode(self, vector2->x, vector2->y, vector2->z) < 0)
+            CCamera_GetPos(a1, vector3);
+            CCamera_GetRef(a1, vector4);
+            sceVu0SubVector(vector5, vector4, vector3);
+            if (CEditGround_GetAreaCode(self, vector3->x, vector3->y, vector3->z) < 0)
             {
-                sceVu0SubVector(vector4.address, vector3.address, vector2.address);
-                vector4->y = 0.0f;
-                sceVu0Normalize(vector4.address, vector4.address);
-                sceVu0ScaleVector(vector4.address, vector4.address, 500.0f);
-                sceVu0AddVector(vector3.address, vector2.address, vector4.address);
+                sceVu0SubVector(vector6, vector4, vector3);
+                vector6->y = 0.0f;
+                sceVu0Normalize(vector6, vector6);
+                sceVu0ScaleVector(vector6, vector6, 500.0f);
+                sceVu0AddVector(vector4, vector3, vector6);
             }
         }
         Float f2 = 0.0f;
@@ -1759,11 +1750,11 @@ namespace dc::game
             int areas = self->areas[i].address;
             if (!areas)
                 break;
-            CEditArea_GetOffset(areas, vector);
+            CEditArea_GetOffset(areas, vector2);
             Float f3 = 2.0f * CEditArea_GetUnitAlt(areas);
-            vector->y -= f3;
-            vector->w = 1.0f;
-            sceVu0CopyVector(frame + 0x90, vector.address);
+            vector2->y -= f3;
+            vector2->w = 1.0f;
+            sceVu0CopyVector(vector, vector2);
             Float unitSize = CEditArea_GetUnitSize(areas);
             Float f4 = unitSize * Float(CEditArea_GetWidth(areas));
             editAreaClipFrame->box[0].x += f4;
@@ -1774,58 +1765,58 @@ namespace dc::game
             editAreaClipFrame->box[0].z += f6;
             editAreaClipFrame->areaDepths[i] = -1.0f;
             editAreaClipFrame->areaDots[i] = -1.0f;
-            if (MGClipBox(frame + 0x90))
+            if (MGClipBox(vector))
                 self->areaShown[i] = 0;
             else
             {
                 self->areaShown[i] = 1;
-                sceVu0AddVector(frame + 0x120, frame + 0x90, vector.address);
-                sceVu0ScaleVector(frame + 0x120, frame + 0x120, 0.5f);
-                sceVu0SubVector(frame + 0x110, frame + 0x120, vector2.address);
-                Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x110, frame + 0xd0);
+                sceVu0AddVector(vector9, vector, vector2);
+                sceVu0ScaleVector(vector9, vector9, 0.5f);
+                sceVu0SubVector(vector8, vector9, vector3);
+                Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector8, vector5);
                 editAreaClipFrame->areaDots[i] = sceVu0InnerProduct2;
                 if (sceVu0InnerProduct2 > 0.0f)
                     f2 += 1.0f;
-                sceVu0CopyVector(vector8.address, frame + 0x90);
-                vector8->y = 0.0f;
-                sceVu0CopyVector(vector9.address, vector.address);
-                vector9->y = 0.0f;
+                sceVu0CopyVector(vector12, vector);
+                vector12->y = 0.0f;
+                sceVu0CopyVector(vector13, vector2);
+                vector13->y = 0.0f;
                 Float x4 = editAreaClipFrame->box[0].x;
-                vector6->x = x4;
-                vector6->y = 0.0f;
-                Float z = vector->z;
-                vector6->z = z;
-                Float x5 = vector->x;
-                vector7->x = x5;
-                vector7->y = 0.0f;
+                vector10->x = x4;
+                vector10->y = 0.0f;
+                Float z = vector2->z;
+                vector10->z = z;
+                Float x5 = vector2->x;
+                vector11->x = x5;
+                vector11->y = 0.0f;
                 Float z2 = editAreaClipFrame->box[0].z;
-                vector7->z = z2;
+                vector11->z = z2;
                 int n = 0;
                 int n2 = 0;
-                Float x6 = vector3->x;
+                Float x6 = vector4->x;
                 if (x6 < x5)
                     n = -1;
                 if (x6 > x4)
                     n = 1;
-                Float z3 = vector3->z;
+                Float z3 = vector4->z;
                 if (z3 < z)
                     n2 = -1;
                 if (z3 > z2)
                     n2 = 1;
                 if (n < 0 && n2 < 0)
-                    editAreaClipFrame->areaDepths[i] = DistVector2(vector3, vector9);
+                    editAreaClipFrame->areaDepths[i] = DistVector2(vector4, vector13);
                 else if (!n && n2 < 0)
                 {
-                    Float f7 = z3 - vector9->z;
+                    Float f7 = z3 - vector13->z;
                     if (f7 < 0.0f)
                         f7 = -f7;
                     editAreaClipFrame->areaDepths[i] = f7;
                 }
                 else if (n > 0 && n2 < 0)
-                    editAreaClipFrame->areaDepths[i] = DistVector2(vector3, vector6);
+                    editAreaClipFrame->areaDepths[i] = DistVector2(vector4, vector10);
                 else if (n < 0 && !n2)
                 {
-                    Float f7 = x6 - vector9->x;
+                    Float f7 = x6 - vector13->x;
                     if (f7 < 0.0f)
                         f7 = -f7;
                     editAreaClipFrame->areaDepths[i] = f7;
@@ -1834,22 +1825,22 @@ namespace dc::game
                     editAreaClipFrame->areaDepths[i] = 0.0f;
                 else if (n > 0 && !n2)
                 {
-                    Float f7 = x6 - vector8->x;
+                    Float f7 = x6 - vector12->x;
                     if (f7 < 0.0f)
                         f7 = -f7;
                     editAreaClipFrame->areaDepths[i] = f7;
                 }
                 else if (n < 0 && n2 > 0)
-                    editAreaClipFrame->areaDepths[i] = DistVector2(vector3, vector7);
+                    editAreaClipFrame->areaDepths[i] = DistVector2(vector4, vector11);
                 else if (!n && n2 > 0)
                 {
-                    Float f7 = z3 - vector8->z;
+                    Float f7 = z3 - vector12->z;
                     if (f7 < 0.0f)
                         f7 = -f7;
                     editAreaClipFrame->areaDepths[i] = f7;
                 }
                 else if (n > 0 && n2 > 0)
-                    editAreaClipFrame->areaDepths[i] = DistVector2(vector3, vector8);
+                    editAreaClipFrame->areaDepths[i] = DistVector2(vector4, vector12);
                 if (a2 > 0.0f && editAreaClipFrame->areaDepths[i] > a2)
                     self->areaShown[i] = 0;
             }
@@ -1887,7 +1878,7 @@ namespace dc::game
             {
                 if (town == 1)
                 {
-                    if (editAreaClipFrame->areaDepths[0] <= vector5->z)
+                    if (editAreaClipFrame->areaDepths[0] <= vector7->z)
                     {
                         if (self->areaShown[0])
                         {
@@ -1907,9 +1898,9 @@ namespace dc::game
                         Float clipDist = self->clipDist;
                         if (clipDist < 0.0f || clipDist >= 1200.0f)
                         {
-                            self->clipX = vector2->x;
-                            self->clipY = vector2->y;
-                            self->clipZ = vector2->z;
+                            self->clipX = vector3->x;
+                            self->clipY = vector3->y;
+                            self->clipZ = vector3->z;
                             self->clipDist = 1200.0f;
                         }
                     }
@@ -1944,6 +1935,7 @@ namespace dc::game
         Pointer<ArgSpills> argSpills2(frame + 0xc0);
         Pointer<ArgSpills> argSpills3(frame + 0xc8);
         Pointer<ArgSpills> argSpills4(frame + 0xdc);
+        Pointer<FVector> vector(frame + 0x20f0);
         Pointer<FVector3> vector3(frame + 0x2100);
         Pointer<FVector3> vector32(frame + 0x2110);
         argSpills4->r5 = a1;
@@ -1979,14 +1971,14 @@ namespace dc::game
                         int r8 = argSpills->r8;
                         if (asFloat(*Pointer<uint32_t>(r8 + 12)) > 0.0f)
                         {
-                            Float distVector2 = DistVector2(r8, frame + 0x20f0);
+                            Float distVector2 = DistVector2(r8, vector);
                             if (distVector2 > asFloat(*Pointer<uint32_t>(argSpills->r8 + 12)))
                                 n = 1;
                         }
                         for (int i7 = 0; turn(i7 < argSpills2->r7); i7++)
                         {
                             getRandomPlanePosFrame->pointOffset = i7 << 4;
-                            Float distVector2 = DistVector2(argSpills3->r6 + getRandomPlanePosFrame->pointOffset, frame + 0x20f0);
+                            Float distVector2 = DistVector2(argSpills3->r6 + getRandomPlanePosFrame->pointOffset, vector);
                             if (distVector2 < asFloat(*Pointer<uint32_t>(getRandomPlanePosFrame->pointOffset + argSpills3->r6 + 12)))
                             {
                                 n = 1;
@@ -2202,12 +2194,12 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0xb0);
         int n = a2 << 1;
         int n2 = a3 << 1;
-        sceVu0CopyVector(vector2.address, a1);
+        sceVu0CopyVector(vector2, a1);
         vector2->x -= 0.5f * (self->unitSize * Float(a2));
         vector2->z -= 0.5f * (self->unitSize * Float(a3));
         vector2->x += 0.25f * self->unitSize;
         vector2->z += 0.25f * self->unitSize;
-        sceVu0CopyVector(vector.address, vector2.address);
+        sceVu0CopyVector(vector, vector2);
         for (int i = 0; turn(i < n); i++)
         {
             vector->z = vector2->z;
@@ -2269,7 +2261,8 @@ namespace dc::game
     {
         Frame<0x1890> frame;
         Pointer<RequestCheckFrame> requestCheckFrame(frame + 0x0);
-        memset(frame + 0x30, 0, 6144);
+        Pointer<uint8_t> bytes(frame + 0x0);
+        memset(AddressOf(requestCheckFrame, partsByNo[0]), 0, 6144);
         Pointer<CMapParts> mapParts = AddressOf(self, parts[0]);
         for (int i = 0; turn(i < 24); i++)
         {
@@ -2285,7 +2278,7 @@ namespace dc::game
                 int partsNo = mapParts->partsNo;
                 if (partsNo >= 0 && partsNo < 24)
                 {
-                    requestCheckFrame2 = Pointer<RequestCheckFrame>((partsNo << 8) + requestCheckFrame.address);
+                    requestCheckFrame2 = Pointer<RequestCheckFrame>((partsNo << 8) + bytes.address);
                     int counts = requestCheckFrame->counts[partsNo];
                     requestCheckFrame->counts[partsNo] = counts + 1;
                     requestCheckFrame2->partsByNo[counts] = mapParts;
@@ -2304,19 +2297,19 @@ namespace dc::game
                     if (town != 1)
                     {
                         if (!town)
-                            CEditGround_NornRequest(self, frame + 0x30, requestCheckFrame2);
+                            CEditGround_NornRequest(self, AddressOf(requestCheckFrame, partsByNo[0]), requestCheckFrame2);
                     }
                     else
-                        CEditGround_MatatagiRequest(self, frame + 0x30, requestCheckFrame2);
+                        CEditGround_MatatagiRequest(self, AddressOf(requestCheckFrame, partsByNo[0]), requestCheckFrame2);
                 }
                 else
-                    CEditGround_QueensRequest(self, frame + 0x30, requestCheckFrame2);
+                    CEditGround_QueensRequest(self, AddressOf(requestCheckFrame, partsByNo[0]), requestCheckFrame2);
             }
             else
-                CEditGround_MuskaRequest(self, frame + 0x30, requestCheckFrame2);
+                CEditGround_MuskaRequest(self, AddressOf(requestCheckFrame, partsByNo[0]), requestCheckFrame2);
         }
         else
-            CEditGround_YellowRequest(self, frame + 0x30, requestCheckFrame2);
+            CEditGround_YellowRequest(self, AddressOf(requestCheckFrame, partsByNo[0]), requestCheckFrame2);
         for (int i2 = 0; turn(i2 < 24); i2++)
         {
             if (!CEditPartsInfo_CheckComplete(self->partsInfo, i2))
@@ -2338,9 +2331,6 @@ namespace dc::game
         Pointer<IntRect> intRect4(frame + 0x480);
         Pointer<FVector> vector2(frame + 0x490);
         Pointer<IntRect> intRect5(frame + 0x8a0);
-        Pointer<IntRect> intRect6(frame + 0x8b0);
-        Pointer<IntRect> intRect7(frame + 0x8c0);
-        Pointer<IntRect> intRect8(frame + 0x8d0);
         self->partsInfo->goalCount = 10;
         int areas = self->areas[0].address;
         if (!areas)
@@ -2358,17 +2348,9 @@ namespace dc::game
             self->partsInfo->requests[16] = 1;
         if (a1->parts[0])
         {
-            intRect6->x = 0;
-            intRect6->y = 0;
-            intRect6->w = 4;
-            intRect6->h = 1;
-            if (CEditGround_CheckPartsRect(self, 0, 0, intRect6))
+            if (CEditGround_CheckPartsRect(self, 0, 0, Rect(0, 0, 4, 1)))
                 self->partsInfo->requests[0] = 1;
-            intRect7->x = 0;
-            intRect7->y = 5;
-            intRect7->w = 1;
-            intRect7->h = 1;
-            if (CEditGround_CheckPartsRect(self, 0, 1, intRect7))
+            if (CEditGround_CheckPartsRect(self, 0, 1, Rect(0, 5, 1, 1)))
                 self->partsInfo->requests[0] = 1;
         }
         if (a1->parts[64])
@@ -2378,7 +2360,7 @@ namespace dc::game
             intRect->y = 0;
             intRect->x = 0;
             CEditGround_GetRectParts(self, intRect, a1->parts[64], 1);
-            int partsRect = CEditArea_GetPartsRect(self->areas[a1->parts[64]->areaNo], intRect, frame + 0x40, 256);
+            int partsRect = CEditArea_GetPartsRect(self->areas[a1->parts[64]->areaNo], intRect, AddressOf(matatagiRequestFrame, parts[0]), 256);
             int i = 0;
             for (int i2 = 0; turn(i2 < partsRect); i2++)
             {
@@ -2418,11 +2400,7 @@ namespace dc::game
         }
         if (a1->parts[256])
         {
-            intRect8->x = 0;
-            intRect8->y = 5;
-            intRect8->w = 7;
-            intRect8->h = 3;
-            if (CEditGround_CheckPartsRect(self, 4, 2, intRect8))
+            if (CEditGround_CheckPartsRect(self, 4, 2, Rect(0, 5, 7, 3)))
                 self->partsInfo->requests[4] = 1;
         }
         int parts2 = a1->parts[320].address;
@@ -2456,7 +2434,7 @@ namespace dc::game
         intRect5->y = 0;
         intRect5->x = 0;
         CEditGround_GetRectParts(self, intRect5, a1->parts[896], 1);
-        int partsRect = CEditArea_GetPartsRect(self->areas[a1->parts[896]->areaNo], intRect5, frame + 0x4a0, 256);
+        int partsRect = CEditArea_GetPartsRect(self->areas[a1->parts[896]->areaNo], intRect5, AddressOf(matatagiRequestFrame, parts2[0]), 256);
         int i = 0;
         for (int i2 = 0; turn(i2 < partsRect); i2++)
         {
@@ -2490,8 +2468,6 @@ namespace dc::game
         Pointer<IntRect> intRect4(frame + 0x60);
         Pointer<IntRect> intRect5(frame + 0x70);
         Pointer<IntRect> intRect6(frame + 0x80);
-        Pointer<IntRect> intRect7(frame + 0x90);
-        Pointer<IntRect> intRect8(frame + 0xa0);
         self->partsInfo->goalCount = 10;
         if (!self->areas[0])
             return;
@@ -2501,17 +2477,9 @@ namespace dc::game
             return;
         if (a1->parts[0])
         {
-            intRect7->x = 0;
-            intRect7->y = 0;
-            intRect7->w = 1;
-            intRect7->h = 7;
-            if (CEditGround_CheckPartsRect(self, 0, 1, intRect7))
+            if (CEditGround_CheckPartsRect(self, 0, 1, Rect(0, 0, 1, 7)))
                 self->partsInfo->requests[0] = 1;
-            intRect8->x = 0;
-            intRect8->y = 0;
-            intRect8->w = 1;
-            intRect8->h = 8;
-            if (CEditGround_CheckPartsRect(self, 0, 2, intRect8))
+            if (CEditGround_CheckPartsRect(self, 0, 2, Rect(0, 0, 1, 8)))
                 self->partsInfo->requests[0] = 1;
         }
         if (a1->parts[64] && a1->parts[640])
@@ -2605,7 +2573,7 @@ namespace dc::game
             i -= 4;
         if (i < -1)
             i += 4;
-        return uint32_t(i ^ rotY) < 1;
+        return i == rotY;
     }
 
     // CEditArea::GetGrid(CVector3<f> *, float, float, float): it calls CEditArea::GetPos.
@@ -2625,9 +2593,10 @@ namespace dc::game
         Pointer<PickUpPolyFrame> pickUpPolyFrame(frame + 0x0);
         Pointer<FVector3> vector3(frame + 0xb0);
         Pointer<FVector> vector(frame + 0xc0);
-        Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<FVector> vector4(frame + 0xf0);
-        Pointer<FVector> vector5(frame + 0x100);
+        Pointer<FVector> vector2(frame + 0xd0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> vector5(frame + 0xf0);
+        Pointer<FVector> vector6(frame + 0x100);
         Pointer<CollisionPoly> collisionPoly(a1);
         *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(a2);
         int i = 0;
@@ -2639,31 +2608,25 @@ namespace dc::game
                 if (x4 >= 0 && x4 < self->width && i2 >= 0 && i2 < self->height && CEditArea_GetCode(self, x4, i2) != 129)
                 {
                     CEditArea_GetPos2(self, vector3, x4, 0, i2);
-                    memset(frame + 0x110, 0, 16);
+                    memset(AddressOf(pickUpPolyFrame, attr40), 0, 16);
                     *Pointer<uint16_t>(frame + 0x112) = sound[self->mapNo * 2];
-                    vector->x = vector3->x - 0.01f * self->unitSize;
-                    vector->y = vector3->y;
-                    vector->z = vector3->z - 0.01f * self->unitSize;
-                    vector->w = 1.0f;
-                    sceVu0CopyVector(frame + 0xd0, vector.address);
-                    sceVu0CopyVector(vector2.address, vector.address);
-                    sceVu0CopyVector(vector4.address, vector.address);
+                    *vector = {vector3->x - 0.01f * self->unitSize, vector3->y, vector3->z - 0.01f * self->unitSize, 1.0f};
+                    sceVu0CopyVector(vector2, vector);
+                    sceVu0CopyVector(vector4, vector);
+                    sceVu0CopyVector(vector5, vector);
                     Float unitSize = self->unitSize;
-                    *Pointer<uint32_t>(frame + 0xd0) = (0.02f * unitSize + (vector->x + unitSize)).bits;
+                    vector2->x = 0.02f * unitSize + (vector->x + unitSize);
                     Float unitSize2 = self->unitSize;
-                    vector2->z = 0.02f * unitSize2 + (vector->z + unitSize2);
+                    vector4->z = 0.02f * unitSize2 + (vector->z + unitSize2);
                     Float unitSize3 = self->unitSize;
-                    vector4->x = 0.02f * unitSize3 + (vector->x + unitSize3);
+                    vector5->x = 0.02f * unitSize3 + (vector->x + unitSize3);
                     Float unitSize4 = self->unitSize;
-                    vector4->z = 0.02f * unitSize4 + (vector->z + unitSize4);
-                    vector5->x = 0.0f;
-                    vector5->y = 1.0f;
-                    vector5->z = 0.0f;
-                    vector5->w = 0.0f;
-                    sceVu0CopyVector(collisionPoly.address, vector.address);
-                    sceVu0CopyVector(int(AddressOf(collisionPoly, vertices[1]).address), frame + 0xd0);
-                    sceVu0CopyVector(int(AddressOf(collisionPoly, vertices[2]).address), vector2.address);
-                    sceVu0CopyVector(int(AddressOf(collisionPoly, normal).address), vector5.address);
+                    vector5->z = 0.02f * unitSize4 + (vector->z + unitSize4);
+                    *vector6 = {0.0f, 1.0f, 0.0f, 0.0f};
+                    sceVu0CopyVector(collisionPoly, vector);
+                    sceVu0CopyVector(AddressOf(collisionPoly, vertices[1]), vector2);
+                    sceVu0CopyVector(AddressOf(collisionPoly, vertices[2]), vector4);
+                    sceVu0CopyVector(AddressOf(collisionPoly, normal), vector6);
                     Float attr44 = asFloat(pickUpPolyFrame->attr44);
                     Float word48 = asFloat(pickUpPolyFrame->word48);
                     Float word4C = asFloat(pickUpPolyFrame->word4C);
@@ -2671,10 +2634,10 @@ namespace dc::game
                     collisionPoly->attr44 = attr44.bits;
                     collisionPoly->word48 = word48.bits;
                     collisionPoly->word4C = word4C.bits;
-                    sceVu0CopyVector(collisionPoly.address + 80, vector2.address);
-                    sceVu0CopyVector(collisionPoly.address + 96, frame + 0xd0);
-                    sceVu0CopyVector(collisionPoly.address + 112, vector4.address);
-                    sceVu0CopyVector(collisionPoly.address + 128, vector5.address);
+                    sceVu0CopyVector(collisionPoly.address + 80, vector4);
+                    sceVu0CopyVector(collisionPoly.address + 96, vector2);
+                    sceVu0CopyVector(collisionPoly.address + 112, vector5);
+                    sceVu0CopyVector(collisionPoly.address + 128, vector6);
                     Float attr442 = asFloat(pickUpPolyFrame->attr44);
                     Float word482 = asFloat(pickUpPolyFrame->word48);
                     Float word4C2 = asFloat(pickUpPolyFrame->word4C);
@@ -2700,7 +2663,7 @@ namespace dc::game
         int areas = self->areas[a2].address;
         if (!areas)
             return 0;
-        int partsRect = CEditArea_GetPartsRect(areas, a3, frame + 0x30, 256);
+        int partsRect = CEditArea_GetPartsRect(areas, a3, AddressOf(checkPartsRectFrame, parts[0]), 256);
         for (int i = 0; turn(i < partsRect); i++)
         {
             if (self->parts[checkPartsRectFrame->parts[i]].partsNo == a1)
@@ -2716,11 +2679,12 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x70);
         Pointer<IntVector> intVector(frame + 0x80);
-        *Pointer<uint32_t>(frame + 0x90) = 0;
-        *Pointer<uint32_t>(frame + 0x94) = 0;
-        *Pointer<uint32_t>(frame + 0x98) = 0;
-        *Pointer<uint32_t>(frame + 0x9c) = 0;
-        *Pointer<Quad>(a1.address) = *Pointer<Quad>(frame + 0x90);
+        Pointer<uint32_t> values(frame + 0x90);
+        values[0] = 0;
+        values[1] = 0;
+        values[2] = 0;
+        values[3] = 0;
+        *Pointer<Quad>(a1.address) = *Pointer<Quad>(values.address);
         if (!a2)
             return;
         CMapParts_GetPosition(a2, vector);
@@ -2870,11 +2834,12 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<FVector> vector(frame + 0x80);
         Pointer<IntVector> intVector(frame + 0x90);
-        *Pointer<uint32_t>(frame + 0xa0) = 0;
-        *Pointer<uint32_t>(frame + 0xa4) = 0;
-        *Pointer<uint32_t>(frame + 0xa8) = 0;
-        *Pointer<uint32_t>(frame + 0xac) = 0;
-        *Pointer<Quad>(a1.address) = *Pointer<Quad>(frame + 0xa0);
+        Pointer<uint32_t> values(frame + 0xa0);
+        values[0] = 0;
+        values[1] = 0;
+        values[2] = 0;
+        values[3] = 0;
+        *Pointer<Quad>(a1.address) = *Pointer<Quad>(values.address);
         if (!a2)
             return;
         CMapParts_GetPosition(a2, vector);
@@ -2937,9 +2902,9 @@ namespace dc::game
     // CEditGround::CEditGround(): it calls __construct_array, CEditGround::Initialize.
     DC_FUNCTION(0x1a59f0, "__ct__11CEditGroundFv", int, CEditGround_construct, (Pointer<CEditGround> self))
     {
-        game_construct_array(int(AddressOf(self, parts[0]).address), 0x19a960, 0, 672, 128);
-        game_construct_array(int(AddressOf(self, waters[0]).address), 0x1a5ae0, 0, 944, 4);
-        game_construct_array(int(AddressOf(self, moreParts[0]).address), 0x19a960, 0, 672, 64);
+        game_construct_array(AddressOf(self, parts[0]), 0x19a960, 0, 672, 128);
+        game_construct_array(AddressOf(self, waters[0]), 0x1a5ae0, 0, 944, 4);
+        game_construct_array(AddressOf(self, moreParts[0]), 0x19a960, 0, 672, 64);
         self->groundModelState = 0;
         self->peoplePoints[0] = nullptr;
         self->groundModel1 = 0;

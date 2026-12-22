@@ -183,24 +183,27 @@ namespace dc::game
     DC_FUNCTION(0x15a4f0, "SndSoundLoad__Fi", void, SndSoundLoad, (int a0))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2(frame + 0xa0);
         World &w = world();
         if (w.sndSetNo == a0)
             return;
-        GetSoundFile(a0, frame + 0x20, frame + 0xa0);
-        if (!LoadFile2(frame + 0x20, w.sndReadBuffer, 0, 0))
+        GetSoundFile(a0, text, text2);
+        if (!LoadFile2(text, w.sndReadBuffer, 0, 0))
             return;
-        SetSoundFile(a0, w.sndReadBuffer, frame + 0xa0);
+        SetSoundFile(a0, w.sndReadBuffer, text2);
     }
     DC_FUNCTION(0x15a580, "SndSoundLoadBG__FiPUiPi", int, SndSoundLoadBG, (int a0, int a1, int a2))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x40);
         World &w = world();
         if (a2)
             *Pointer<uint32_t>(a2) = 0;
         if (w.sndSetNo == a0)
             return 0;
-        GetSoundFile(a0, frame + 0x40, snd_cfg_file);
-        if (!LoadFileBG(frame + 0x40, a1, a2))
+        GetSoundFile(a0, text, snd_cfg_file);
+        if (!LoadFileBG(text, a1, a2))
             return 0;
         w.sndSetBgNo = a0;
         w.sndSetBgTo = a1;
@@ -329,25 +332,28 @@ namespace dc::game
     DC_FUNCTION(0x15b3f0, "SndVoiceLoad__Fi", int, SndVoiceLoad, (int a0))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2(frame + 0xa0);
         World &w = world();
         if (w.sndVoiceNo == a0)
             return 0;
-        GetVoiceFile(a0, frame + 0x20, frame + 0xa0);
-        if (!LoadFile2(frame + 0x20, w.sndReadBuffer, 0, 0))
+        GetVoiceFile(a0, text, text2);
+        if (!LoadFile2(text, w.sndReadBuffer, 0, 0))
             return 0;
-        SetVoiceFile(a0, w.sndReadBuffer, frame + 0xa0);
+        SetVoiceFile(a0, w.sndReadBuffer, text2);
         return 1;
     }
     DC_FUNCTION(0x15b480, "SndVoiceLoadBG__FiPUiPi", int, SndVoiceLoadBG, (int a0, int a1, int a2))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x40);
         World &w = world();
         if (a2)
             *Pointer<uint32_t>(a2) = 0;
         if (w.sndVoiceNo == a0)
             return 0;
-        GetVoiceFile(a0, frame + 0x40, voice_cfg_file);
-        if (!LoadFileBG(frame + 0x40, a1, a2))
+        GetVoiceFile(a0, text, voice_cfg_file);
+        if (!LoadFileBG(text, a1, a2))
             return 0;
         w.sndVoiceBgNo = a0;
         w.sndVoiceBgTo = a1;
@@ -375,23 +381,26 @@ namespace dc::game
     DC_FUNCTION(0x15b6d0, "SndSPSeLoad__Fi", void, SndSPSeLoad, (int a0))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2(frame + 0xa0);
         World &w = world();
         if (w.sndSPSeNo == a0)
             return;
-        GetSPSeFile(a0, frame + 0x20, frame + 0xa0);
-        if (!LoadFile2(frame + 0x20, w.sndReadBuffer, 0, 0))
+        GetSPSeFile(a0, text, text2);
+        if (!LoadFile2(text, w.sndReadBuffer, 0, 0))
             return;
-        SetSPSeFile(a0, w.sndReadBuffer, frame + 0xa0);
+        SetSPSeFile(a0, w.sndReadBuffer, text2);
     }
     // The SP SE's background read does not check the loaded set.
     DC_FUNCTION(0x15b760, "SndSPSeLoadBG__FiPUiPi", void, SndSPSeLoadBG, (int a0, int a1, int a2))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x40);
         World &w = world();
         if (a2)
             *Pointer<uint32_t>(a2) = 0;
-        GetSPSeFile(a0, frame + 0x40, sp_cfg_file);
-        if (!LoadFileBG(frame + 0x40, a1, a2))
+        GetSPSeFile(a0, text, sp_cfg_file);
+        if (!LoadFileBG(text, a1, a2))
             return;
         w.sndSPSeBgNo = a0;
         w.sndSPSeBgTo = a1;
@@ -415,6 +424,8 @@ namespace dc::game
     DC_FUNCTION(0x15bab0, "LoadSoundInfo__FP8SND_INFOPci", void, LoadSoundInfo, (int info, int text, int size))
     {
         Frame<0x8e0> frame;
+        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<uint8_t> bytes2(frame + 0x474);
         World &w = world();
         int i = info;
         memset(info, 0, 16);
@@ -425,15 +436,15 @@ namespace dc::game
         }
         w.sndInfoCount = 0;
         w.sndInfo = info;
-        CScriptInterpreter_construct(frame + 0x50);
-        CScriptInterpreter_SetScript(frame + 0x50, text, size);
-        CScriptInterpreter_SetTAG(frame + 0x50, Command_3, 2);
+        CScriptInterpreter_construct(bytes);
+        CScriptInterpreter_SetScript(bytes, text, size);
+        CScriptInterpreter_SetTAG(bytes, Command_3, 2);
         do
         {
-            int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x50);
+            int nextTAG = CScriptInterpreter_GetNextTAG(bytes);
             if (nextTAG < 0)
                 return;
-            callAt<void>(CommandExe_6[nextTAG], int(frame + 0x474));
+            callAt<void>(CommandExe_6[nextTAG], bytes2);
         } while (turn(true));
     }
 
@@ -599,9 +610,10 @@ namespace dc::game
     DC_FUNCTION(0x15a240, "GetSoundFile__FiPcPc", int, GetSoundFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299fb0 /* "snd%d" */), a0);
-        sprintf(a1, int(0x299fc0 /* "sound/set/%s.snd" */), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
+        Pointer<uint8_t> bytes(frame + 0x30);
+        sprintf(bytes, 0x299fb0 /* "snd%d" */, a0);
+        sprintf(a1, 0x299fc0 /* "sound/set/%s.snd" */, bytes);
+        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
     }
 
     // SndStopAllSe(): it calls CSound::Stop, SndAmbientInit, CSound::StopVoice.
@@ -641,7 +653,7 @@ namespace dc::game
             a2 = 20.0f;
         if (a3 < 0.0f)
             a3 = 500.0f;
-        SndGetVolPan(frame + 0x28, frame + 0x2c, a1, a2, a3);
+        SndGetVolPan(AddressOf(sndSePlayAtFrame, volume), AddressOf(sndSePlayAtFrame, pan), a1, a2, a3);
         SndSePlay2(a0, sndSePlayAtFrame->volume, sndSePlayAtFrame->pan, 0);
     }
 
@@ -703,7 +715,7 @@ namespace dc::game
     {
         Frame<0x30> frame;
         Pointer<SndPlayFootSoundFrame> sndPlayFootSoundFrame(frame + 0x0);
-        SndGetVolPan(frame + 0x28, frame + 0x2c, a2, 50.0f, 300.0f);
+        SndGetVolPan(AddressOf(sndPlayFootSoundFrame, volume), AddressOf(sndPlayFootSoundFrame, pan), a2, 50.0f, 300.0f);
         SndSePlay2((a1 > 0) + ((a0 << 2) + 500), sndPlayFootSoundFrame->volume, sndPlayFootSoundFrame->pan, 0);
     }
 
@@ -722,16 +734,16 @@ namespace dc::game
             f2 = 1.0f;
         *Pointer<uint32_t>(a0) = f2.bits;
         *Pointer<uint32_t>(a1) = 0;
-        sceVu0CopyVector(vector.address, camera_dir.address);
+        sceVu0CopyVector(vector, camera_dir);
         vector->y = 0.0f;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         vector2->x = vector->z;
         vector2->y = 0.0f;
         vector2->z = -vector->x;
-        sceVu0SubVector(vector.address, a2, camera_pos.address);
+        sceVu0SubVector(vector, a2, camera_pos);
         vector->y = 0.0f;
-        sceVu0Normalize(vector.address, vector.address);
-        Float f3 = -sceVu0InnerProduct(vector.address, vector2.address);
+        sceVu0Normalize(vector, vector);
+        Float f3 = -sceVu0InnerProduct(vector, vector2);
         int n = 1;
         if (f3 < 0.0f)
             n = -1;
@@ -791,12 +803,13 @@ namespace dc::game
     DC_FUNCTION(0x15af20, "SndSeSeqPlayStop__Fiii", void, SndSeSeqPlayStop, (int a0, int a1, int a2))
     {
         Frame<0x20> frame;
-        int seSeq = GetSeSeq(frame + 0x1c, a0, a2);
+        Pointer<int> value(frame + 0x1c);
+        int seSeq = GetSeSeq(value, a0, a2);
         if (!seSeq)
             return;
         *Pointer<uint16_t>(seSeq) = a0;
         *Pointer<uint16_t>(seSeq + 2) = a1;
-        if (*Pointer<uint32_t>(frame + 0x1c))
+        if (*value)
             *Pointer<uint16_t>(seSeq + 4) = 1;
         else
             *Pointer<uint16_t>(seSeq + 4) = 0;
@@ -842,9 +855,10 @@ namespace dc::game
     DC_FUNCTION(0x15b310, "GetVoiceFile__FiPcPc", int, GetVoiceFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299fd8 /* "voice%d" */), a0);
-        sprintf(a1, int(0x299fe0 /* "sound/voice/%s.snd" */), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
+        Pointer<uint8_t> bytes(frame + 0x30);
+        sprintf(bytes, 0x299fd8 /* "voice%d" */, a0);
+        sprintf(a1, 0x299fe0 /* "sound/voice/%s.snd" */, bytes);
+        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
     }
 
     // GetSPInfo(int): a leaf (no calls).
@@ -859,9 +873,10 @@ namespace dc::game
     DC_FUNCTION(0x15b5f0, "GetSPSeFile__FiPcPc", int, GetSPSeFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299ff8 /* "sp%d" */), a0);
-        sprintf(a1, int(0x29a000 /* "sound/special/%s.snd" */), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
+        Pointer<uint8_t> bytes(frame + 0x30);
+        sprintf(bytes, 0x299ff8 /* "sp%d" */, a0);
+        sprintf(a1, 0x29a000 /* "sound/special/%s.snd" */, bytes);
+        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
     }
 
     // SndSPSePlay(int, int): it calls GetSPInfo, CSound::SE_Play.
@@ -876,7 +891,7 @@ namespace dc::game
             n = 64;
         if (n < 0)
             return CSound_SE_Play(CSnd, 12, seNo, 0);
-        return CSound_SE_Play3(CSnd, 12, int8_t(*Pointer<uint8_t>(sPInfo.address)), int8_t(*Pointer<uint8_t>(int(AddressOf(sPInfo, note).address))), n, 0);
+        return CSound_SE_Play3(CSnd, 12, int8_t(uint8_t(sPInfo->program)), int8_t(uint8_t(sPInfo->note)), n, 0);
     }
 
     // SndSPSeStop(int): it calls GetSPInfo, CSound::SE_Stop.

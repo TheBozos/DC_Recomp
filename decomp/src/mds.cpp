@@ -39,17 +39,20 @@ namespace dc::game
     DC_FUNCTION(0x1262b0, "LoadMDSFile__FPUiP14CDataAlloc2<1>iPPcPPc", int, LoadMDSFile2, (Pointer<MdsHeader> file, int alloc, int attr, int shadowed, int lit))
     {
         Frame<0x100> frame;
+        Pointer<uint32_t> values(frame + 0xa4);
+        Pointer<FMatrix> matrix(frame + 0xb0);
+        Pointer<uint32_t> values2(frame + 0xf8);
         World &w = world();
         int n = attr;
-        *Pointer<uint32_t>(frame + 0xac) = shadowed;
-        *Pointer<uint32_t>(frame + 0xa8) = lit;
+        values[2] = shadowed;
+        values[1] = lit;
         if (!file)
             return 0;
         int i = file.address & 15;
         if (int(file.address) < 0 && i)
             i -= 16;
         if (i)
-            printf(int(0x298d90 /* "address error!! %d \n" */), int(file.address), attr, shadowed, lit);
+            printf(0x298d90 /* "address error!! %d \n" */, file, attr, shadowed, lit);
         FlushCache();
         if (!w.mdsStarted)
         {
@@ -75,9 +78,9 @@ namespace dc::game
             loopTurned();
             Pointer<MdsFrameEntry> mdsFrameEntry(i2);
             i2 += 112;
-            if (memcmp(int(AddressOf(mdsFrameEntry, name[0]).address), 0x298da8 /* "func_" */, 5))
+            if (memcmp(AddressOf(mdsFrameEntry, name[0]), 0x298da8 /* "func_" */, 5))
             {
-                callAt<void>(Pointer<CFrame>(game_construct_new_array2.address + i3 * 624)->vtable->initialize, int(game_construct_new_array2.address + i3 * 624));
+                callAt<void>(Pointer<CFrame>(game_construct_new_array2.address + i3 * 624)->vtable->initialize, game_construct_new_array2.address + i3 * 624);
                 CFrame_SetScale2(game_construct_new_array2.address + i3 * 624, 1.0f, 1.0f, 1.0f);
                 CFrame_SetRotation(game_construct_new_array2.address + i3 * 624, 0.0f, 0.0f, 0.0f);
                 CFrame_SetPosition2(game_construct_new_array2.address + i3 * 624, 0.0f, 0.0f, 0.0f);
@@ -86,8 +89,8 @@ namespace dc::game
                     for (int i5 = 0; turn(i5 < 4); i5++)
                         *Pointer<uint32_t>(i4 * 4 + (i5 * 16 + (frame + 0)) + 176) = mdsFrameEntry->matrix[i5 * 4 + i4].bits;
                 }
-                strcpy(game_construct_new_array2.address + i3 * 624 + 280, int(AddressOf(mdsFrameEntry, name[0]).address));
-                CFrame_SetTransMatrix(game_construct_new_array2.address + i3 * 624, frame + 0xb0);
+                strcpy(game_construct_new_array2.address + i3 * 624 + 280, AddressOf(mdsFrameEntry, name[0]));
+                CFrame_SetTransMatrix(game_construct_new_array2.address + i3 * 624, matrix);
                 SetFrameAttr(game_construct_new_array2.address + i3 * 624, 0);
                 int parent = mdsFrameEntry->parent;
                 if (parent < 0)
@@ -98,16 +101,16 @@ namespace dc::game
                 if (model)
                 {
                     CreateBBox(game_construct_new_array2.address + i3 * 624 + 16, file.address + model + Pointer<MdtHeader>(file.address + model)->vertexOffset, Pointer<MdtHeader>(file.address + model)->vertexCount);
-                    *Pointer<uint32_t>(frame + 0xf8) = game_construct_new_array2.address + i3 * 624 + 32;
-                    *Pointer<uint32_t>(frame + 0xfc) = game_construct_new_array2.address + i3 * 624 + 16;
+                    values2[0] = game_construct_new_array2.address + i3 * 624 + 32;
+                    values2[1] = game_construct_new_array2.address + i3 * 624 + 16;
                     for (int i4 = 0; turn(i4 < 8); i4++)
                     {
                         game_construct_new_array2->boxCorners[i3 * 39 + i4].w = 1.0f;
                         for (uint32_t n2 = 0; n2 < 3; n2++)
-                            *Pointer<uint32_t>(i4 * 16 + (game_construct_new_array2.address + i3 * 624) + 48 + n2 * 4) = *Pointer<uint32_t>(*Pointer<uint32_t>((((uint64_t(i4) & (1 << n2)) != 0) << 2) + (frame + 0) + 248) + n2 * 4);
+                            *Pointer<uint32_t>(i4 * 16 + (game_construct_new_array2.address + i3 * 624) + 48 + n2 * 4) = *Pointer<uint32_t>(values2[(uint64_t(i4) & (1 << n2)) != 0] + n2 * 4);
                     }
-                    *Pointer<uint32_t>(frame + 0xa4) = n;
-                    int i4 = *Pointer<uint32_t>(frame + 0xac);
+                    values[0] = n;
+                    int i4 = values[2];
                     if (i4)
                     {
                         for (;;)
@@ -124,7 +127,7 @@ namespace dc::game
                             i4 += 4;
                         }
                     }
-                    int i5 = *Pointer<uint32_t>(frame + 0xa8);
+                    int i5 = values[1];
                     if (i5)
                     {
                         for (;;)
@@ -142,7 +145,7 @@ namespace dc::game
                         }
                     }
                     CFrameVu1_SetVisual(game_construct_new_array2.address + i3 * 624, CreateVisual(file.address + mdsFrameEntry->model, alloc, n));
-                    n = *Pointer<uint32_t>(frame + 0xa4);
+                    n = values[0];
                 }
             }
             i3++;
@@ -196,7 +199,7 @@ namespace dc::game
                 operator_new3 = CVisualVu1_construct(operator_new3);
             operator_new2 = Pointer<CVisualVu1>(operator_new3);
         }
-        callAt<void>(operator_new2->vtable->initialize, int(operator_new2.address));
+        callAt<void>(operator_new2->vtable->initialize, operator_new2);
         CDataAlloc2_1_Align64(alloc);
         int n2 = attr & 8;
         if (n2)
@@ -218,7 +221,7 @@ namespace dc::game
             int n1_Alloc = CDataAlloc2_1_Alloc(alloc, (*Pointer<uint32_t>(model + 8) >> 4) + 1);
             memcpy(n1_Alloc, model, *Pointer<uint32_t>(model + 8));
             if (n)
-                callAt<void>(operator_new2->vtable->setMDTDataAddress, int(operator_new2.address), n1_Alloc);
+                callAt<void>(operator_new2->vtable->setMDTDataAddress, operator_new2, n1_Alloc);
             int n3 = attr & 16;
             if (n3)
                 Pointer<CVisualMDTVu1>(operator_new2.address)->allocEachDraw = 1;
@@ -250,6 +253,13 @@ namespace dc::game
     DC_FUNCTION(0x126b30, "ArrangeShadowMDT__FPUi", void, ArrangeShadowMDT, (Pointer<MdtHeader> a0))
     {
         Frame<0x70c0> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint8_t> bytes2(frame + 0x92);
+        Pointer<uint8_t> bytes3(frame + 0x94);
+        Pointer<uint8_t> bytes4(frame + 0x98);
+        Pointer<FVector> vector(frame + 0x7090);
+        Pointer<FVector> vector2(frame + 0x70a0);
+        Pointer<FVector> vector3(frame + 0x70b0);
         int n = a0.address + a0->polygonOffset;
         int n2 = a0.address + a0->vertexOffset;
         int n3 = *Pointer<uint32_t>(n + 8);
@@ -261,36 +271,36 @@ namespace dc::game
             i += 12;
             for (int i4 = 0; turn(i4 < n4 / 3); i4++)
             {
-                sceVu0SubVector(frame + 0x7090, n2 + (*Pointer<uint32_t>(i + 12) << 4), n2 + (*Pointer<uint32_t>(i) << 4));
-                sceVu0SubVector(frame + 0x70a0, n2 + (*Pointer<uint32_t>(i + 24) << 4), n2 + (*Pointer<uint32_t>(i) << 4));
-                sceVu0OuterProduct(frame + 0x70b0, frame + 0x7090, frame + 0x70a0);
-                int n5 = (i2 << 4) + (frame + 0) + 12432;
-                sceVu0Normalize(n5, frame + 0x70b0);
-                sceVu0CopyVector(((i2 + 1) << 4) + (frame + 0) + 12432, n5);
-                sceVu0CopyVector(((i2 + 2) << 4) + (frame + 0) + 12432, n5);
-                Pointer<ShadowEdge>(i2 * 12 + (frame + 0) + 144)->from = *Pointer<uint16_t>(i);
-                Member(ShadowEdge, to, frame + 0x92 + i2 * 12) = *Pointer<uint16_t>(i + 12);
-                Member(ShadowEdge, matched, frame + 0x94 + i2 * 12) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + i2 * 12) = i + 8;
+                sceVu0SubVector(vector, n2 + (*Pointer<uint32_t>(i + 12) << 4), n2 + (*Pointer<uint32_t>(i) << 4));
+                sceVu0SubVector(vector2, n2 + (*Pointer<uint32_t>(i + 24) << 4), n2 + (*Pointer<uint32_t>(i) << 4));
+                sceVu0OuterProduct(vector3, vector, vector2);
+                int n5 = (i2 << 4) + bytes.address + 12432;
+                sceVu0Normalize(n5, vector3);
+                sceVu0CopyVector(((i2 + 1) << 4) + bytes.address + 12432, n5);
+                sceVu0CopyVector(((i2 + 2) << 4) + bytes.address + 12432, n5);
+                Pointer<ShadowEdge>(i2 * 12 + bytes.address + 144)->from = *Pointer<uint16_t>(i);
+                Member(ShadowEdge, to, bytes2.address + i2 * 12) = *Pointer<uint16_t>(i + 12);
+                Member(ShadowEdge, matched, bytes3.address + i2 * 12) = 0;
+                Member(ShadowEdge, flagAddr, bytes4.address + i2 * 12) = i + 8;
                 *Pointer<uint32_t>(i + 8) = 0;
                 int n6 = (i2 + 1) * 12;
-                Pointer<ShadowEdge>(n6 + (frame + 0) + 144)->from = *Pointer<uint16_t>(i + 12);
-                Member(ShadowEdge, to, frame + 0x92 + n6) = *Pointer<uint16_t>(i + 24);
-                Member(ShadowEdge, matched, frame + 0x94 + n6) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + n6) = i + 20;
+                Pointer<ShadowEdge>(n6 + bytes.address + 144)->from = *Pointer<uint16_t>(i + 12);
+                Member(ShadowEdge, to, bytes2.address + n6) = *Pointer<uint16_t>(i + 24);
+                Member(ShadowEdge, matched, bytes3.address + n6) = 0;
+                Member(ShadowEdge, flagAddr, bytes4.address + n6) = i + 20;
                 *Pointer<uint32_t>(i + 20) = 0;
                 int n7 = int16_t(*Pointer<uint16_t>(i + 24));
                 int n8 = (i2 + 2) * 12;
-                Pointer<ShadowEdge>(n8 + (frame + 0) + 144)->from = n7;
+                Pointer<ShadowEdge>(n8 + bytes.address + 144)->from = n7;
                 int n9 = int16_t(*Pointer<uint16_t>(i));
-                Member(ShadowEdge, to, frame + 0x92 + n8) = n9;
-                Member(ShadowEdge, matched, frame + 0x94 + n8) = 0;
-                Member(ShadowEdge, flagAddr, frame + 0x98 + n8) = i + 32;
+                Member(ShadowEdge, to, bytes2.address + n8) = n9;
+                Member(ShadowEdge, matched, bytes3.address + n8) = 0;
+                Member(ShadowEdge, flagAddr, bytes4.address + n8) = i + 32;
                 *Pointer<uint32_t>(i + 32) = 0;
                 i2 += 3;
                 if (i2 >= 1021)
                 {
-                    printf(int(0x298db0 /* "shadow initialize failed\n" */), int(frame + 0x98), n9, n8, n7, n6);
+                    printf(0x298db0 /* "shadow initialize failed\n" */, bytes4, n9, n8, n7, n6);
                     do
                     {
                     } while (turn(true));
@@ -300,16 +310,16 @@ namespace dc::game
         }
         for (int i3 = 0; turn(i3 < i2 - 1); i3++)
         {
-            if (!Member(ShadowEdge, matched, frame + 0x94 + i3 * 12))
+            if (!Member(ShadowEdge, matched, bytes3.address + i3 * 12))
             {
                 for (int i4 = i3 + 1; turn(i4 < i2); i4++)
                 {
-                    if (!Member(ShadowEdge, matched, frame + 0x94 + i4 * 12) && Pointer<ShadowEdge>(i3 * 12 + (frame + 0) + 144)->from == Member(ShadowEdge, to, frame + 0x92 + i4 * 12) && Member(ShadowEdge, to, frame + 0x92 + i3 * 12) == Pointer<ShadowEdge>(i4 * 12 + (frame + 0) + 144)->from && DistVector2((i3 << 4) + (frame + 0) + 12432, (i4 << 4) + (frame + 0) + 12432) < 0.0008f)
+                    if (!Member(ShadowEdge, matched, bytes3.address + i4 * 12) && Pointer<ShadowEdge>(i3 * 12 + bytes.address + 144)->from == Member(ShadowEdge, to, bytes2.address + i4 * 12) && Member(ShadowEdge, to, bytes2.address + i3 * 12) == Pointer<ShadowEdge>(i4 * 12 + bytes.address + 144)->from && DistVector2((i3 << 4) + bytes.address + 12432, (i4 << 4) + bytes.address + 12432) < 0.0008f)
                     {
-                        Member(ShadowEdge, matched, frame + 0x94 + i3 * 12) = 1;
-                        *Pointer<uint32_t>(Member(ShadowEdge, flagAddr, frame + 0x98 + i3 * 12)) = 1;
-                        Member(ShadowEdge, matched, frame + 0x94 + i4 * 12) = 1;
-                        *Pointer<uint32_t>(Member(ShadowEdge, flagAddr, frame + 0x98 + i4 * 12)) = 1;
+                        Member(ShadowEdge, matched, bytes3.address + i3 * 12) = 1;
+                        *Pointer<uint32_t>(Member(ShadowEdge, flagAddr, bytes4.address + i3 * 12)) = 1;
+                        Member(ShadowEdge, matched, bytes3.address + i4 * 12) = 1;
+                        *Pointer<uint32_t>(Member(ShadowEdge, flagAddr, bytes4.address + i4 * 12)) = 1;
                         break;
                     }
                 }
@@ -337,6 +347,8 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<LoadCollisionFileFrame> loadCollisionFileFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<FMatrix> matrix(frame + 0x80);
         int i = a0.address + 16;
         int frameCount = a0->frameCount;
         if (!frameCount)
@@ -348,14 +360,14 @@ namespace dc::game
         {
             Pointer<MdsFrameEntry> mdsFrameEntry(i);
             i += 112;
-            callAt<void>(Pointer<CFrame>(game_construct_new_array2.address + i2 * 624)->vtable->initialize, int(game_construct_new_array2.address + i2 * 624));
+            callAt<void>(Pointer<CFrame>(game_construct_new_array2.address + i2 * 624)->vtable->initialize, game_construct_new_array2.address + i2 * 624);
             for (int i3 = 0; turn(i3 < 4); i3++)
             {
                 for (int i4 = 0; turn(i4 < 4); i4++)
-                    *Pointer<uint32_t>(i3 * 4 + (i4 * 16 + loadCollisionFileFrame.address) + 128) = mdsFrameEntry->matrix[i4 * 4 + i3].bits;
+                    *Pointer<uint32_t>(i3 * 4 + (i4 * 16 + bytes.address) + 128) = mdsFrameEntry->matrix[i4 * 4 + i3].bits;
             }
-            strcpy(game_construct_new_array2.address + i2 * 624 + 280, int(AddressOf(mdsFrameEntry, name[0]).address));
-            CFrame_SetTransMatrix(game_construct_new_array2.address + i2 * 624, frame + 0x80);
+            strcpy(game_construct_new_array2.address + i2 * 624 + 280, AddressOf(mdsFrameEntry, name[0]));
+            CFrame_SetTransMatrix(game_construct_new_array2.address + i2 * 624, matrix);
             int parent = mdsFrameEntry->parent;
             if (parent < 0)
                 CFrame_SetParent(game_construct_new_array2.address + i2 * 624, 0);

@@ -31,157 +31,87 @@ namespace dc::game
     {
         Frame<0x1d0> frame;
         Pointer<OptionMenuDrawFrame> optionMenuDrawFrame(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x0);
+        Pointer<IntRect> intRect(frame + 0x110);
+        Pointer<IntRect> intRect2(frame + 0x120);
         World &w = world();
-        *Pointer<uint32_t>(frame + 0xac) = y4;
-        *Pointer<uint32_t>(frame + 0xa8) = helpX;
-        *Pointer<uint32_t>(frame + 0xa4) = helpY;
-        int i = 0x293ec0 /* "\n" */;
-        int i2 = frame + 0xb0;
-        int i3 = 3;
-        do
+        values[43] = y4;
+        values[42] = helpX;
+        values[41] = helpY;
+        copyBlock(AddressOf(optionMenuDrawFrame, rowNames[0]), 0x293ec0 /* "\n" */, 48, 16);
+        copyBlock(AddressOf(optionMenuDrawFrame, rowKinds[0]), 0x293ef0, 48, 16);
+        int i = x4;
+        int i2 = values[43];
+        for (int i3 = 0; turn(i3 < 12); i3++)
         {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        int i4 = 0x293ef0;
-        int i5 = frame + 0xe0;
-        int i6 = 3;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
-        int i7 = x4;
-        int i8 = *Pointer<uint32_t>(frame + 0xac);
-        for (int i9 = 0; turn(i9 < 12); i9++)
-        {
-            *Pointer<uint32_t>(frame + 0x110) = 0;
-            *Pointer<uint32_t>(frame + 0x114) = 0;
-            *Pointer<uint32_t>(frame + 0x118) = 210;
-            *Pointer<uint32_t>(frame + 0x11c) = 24;
-            *Pointer<uint32_t>(frame + 0x120) = 0;
-            *Pointer<uint32_t>(frame + 0x124) = 0;
-            *Pointer<uint32_t>(frame + 0x128) = 210;
-            *Pointer<uint32_t>(frame + 0x12c) = 24;
-            int n = *Pointer<uint32_t>(i9 * 4 + optionMenuDrawFrame.address + 176);
-            if (n < 7)
+            *intRect = {0, 0, 210, 24};
+            *intRect2 = {0, 0, 210, 24};
+            int rowNames = optionMenuDrawFrame->rowNames[i3];
+            if (rowNames < 7)
             {
-                *Pointer<uint32_t>(frame + 0x120) = 0;
-                *Pointer<uint32_t>(frame + 0x124) = n * 24;
+                intRect2->x = 0;
+                intRect2->y = rowNames * 24;
             }
             else
             {
-                *Pointer<uint32_t>(frame + 0x120) = *Pointer<uint32_t>(frame + 0x128);
-                int n2 = n - 7;
-                *Pointer<uint32_t>(frame + 0x124) = n2 * 24;
+                intRect2->x = intRect2->w;
+                int n = rowNames - 7;
+                intRect2->y = n * 24;
             }
-            *Pointer<uint32_t>(frame + 0x110) = i7;
-            *Pointer<uint32_t>(frame + 0x114) = i8 + 1;
-            DrawMenu2DSprite(w.optionTexture, frame + 0x110, frame + 0x120, alpha);
-            int rowKinds = optionMenuDrawFrame->rowKinds[i9];
+            intRect->x = i;
+            intRect->y = i2 + 1;
+            DrawMenu2DSprite(w.optionTexture, intRect, intRect2, alpha);
+            int rowKinds = optionMenuDrawFrame->rowKinds[i3];
             if (rowKinds != 3)
             {
                 if (rowKinds == 2 || rowKinds == 1 || !rowKinds)
                 {
                     // Two choices: the chosen one (its value * 0x40 as the texture's x: 0 or 0x40) and the other.
-                    int n2 = *Pointer<uint32_t>(i9 * 4 + 0x1da8a64) << 6;
-                    *Pointer<uint32_t>(frame + 0x140) = n2;
-                    *Pointer<uint32_t>(frame + 0x144) = rowKinds * 48 + 177;
-                    *Pointer<uint32_t>(frame + 0x148) = 64;
-                    *Pointer<uint32_t>(frame + 0x14c) = 24;
-                    *Pointer<uint32_t>(frame + 0x130) = i7 + 238;
-                    *Pointer<uint32_t>(frame + 0x134) = i8 + 1;
-                    *Pointer<uint32_t>(frame + 0x138) = 64;
-                    *Pointer<uint32_t>(frame + 0x13c) = 23;
-                    DrawMenu2DSprite(w.optionTexture, frame + 0x130, frame + 0x140, alpha);
-                    int n3 = 64;
-                    if (n2 >= 64)
-                        n3 = 0;
-                    int n4 = (rowKinds << 1) + 1;
-                    *Pointer<uint32_t>(frame + 0x160) = n3;
-                    *Pointer<uint32_t>(frame + 0x164) = n4 * 24 + 177;
-                    *Pointer<uint32_t>(frame + 0x168) = 64;
-                    *Pointer<uint32_t>(frame + 0x16c) = 24;
-                    *Pointer<uint32_t>(frame + 0x150) = i7 + 310;
-                    *Pointer<uint32_t>(frame + 0x154) = i8 + 1;
-                    *Pointer<uint32_t>(frame + 0x158) = 64;
-                    *Pointer<uint32_t>(frame + 0x15c) = 23;
-                    DrawMenu2DSprite(w.optionTexture, frame + 0x150, frame + 0x160, alpha);
+                    int n = *Pointer<uint32_t>(i3 * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) << 6;
+                    DrawMenu2DSprite(w.optionTexture, Rect(i + 238, i2 + 1, 64, 23), Rect(n, rowKinds * 48 + 177, 64, 24), alpha);
+                    int n2 = 64;
+                    if (n >= 64)
+                        n2 = 0;
+                    int n3 = (rowKinds << 1) + 1;
+                    DrawMenu2DSprite(w.optionTexture, Rect(i + 310, i2 + 1, 64, 23), Rect(n2, n3 * 24 + 177, 64, 24), alpha);
                 }
             }
             else
             {
-                int i10 = 176;
-                int i11 = i7 + 238;
-                int n2 = *Pointer<uint32_t>(i9 * 4 + 0x1da8a64);
-                for (int i12 = 0; turn(i12 < 3); i12++)
+                int i4 = 176;
+                int i5 = i + 238;
+                int n = *Pointer<uint32_t>(i3 * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address);
+                for (int i6 = 0; turn(i6 < 3); i6++)
                 {
-                    int n3 = 160;
-                    if (i12 == n2)
-                        n3 = 128;
-                    *Pointer<uint32_t>(frame + 0x180) = n3;
-                    *Pointer<uint32_t>(frame + 0x184) = i10 + 1;
-                    *Pointer<uint32_t>(frame + 0x188) = 32;
-                    *Pointer<uint32_t>(frame + 0x18c) = 24;
-                    *Pointer<uint32_t>(frame + 0x170) = i11;
-                    *Pointer<uint32_t>(frame + 0x174) = i8 + 1;
-                    *Pointer<uint32_t>(frame + 0x178) = 32;
-                    *Pointer<uint32_t>(frame + 0x17c) = 23;
-                    DrawMenu2DSprite(w.optionTexture, frame + 0x170, frame + 0x180, alpha);
-                    i10 += 24;
-                    i11 += 36;
+                    int n2 = 160;
+                    if (i6 == n)
+                        n2 = 128;
+                    DrawMenu2DSprite(w.optionTexture, Rect(i5, i2 + 1, 32, 23), Rect(n2, i4 + 1, 32, 24), alpha);
+                    i4 += 24;
+                    i5 += 36;
                 }
-                int n3 = 0;
-                if (n2 != 3)
-                    n3 = 64;
-                *Pointer<uint32_t>(frame + 0x1a0) = n3;
-                *Pointer<uint32_t>(frame + 0x1a4) = 199;
-                *Pointer<uint32_t>(frame + 0x1a8) = 64;
-                *Pointer<uint32_t>(frame + 0x1ac) = 24;
-                *Pointer<uint32_t>(frame + 0x190) = i11;
-                *Pointer<uint32_t>(frame + 0x194) = i8 + 1;
-                *Pointer<uint32_t>(frame + 0x198) = 64;
-                *Pointer<uint32_t>(frame + 0x19c) = 23;
-                DrawMenu2DSprite(w.optionTexture, frame + 0x190, frame + 0x1a0, alpha);
+                int n2 = 0;
+                if (n != 3)
+                    n2 = 64;
+                DrawMenu2DSprite(w.optionTexture, Rect(i5, i2 + 1, 64, 23), Rect(n2, 199, 64, 24), alpha);
             }
-            i8 += 30;
-            if (i9 == 5)
+            i2 += 30;
+            if (i3 == 5)
             {
-                i7 += 560;
-                i8 = *Pointer<uint32_t>(frame + 0xac);
+                i += 560;
+                i2 = values[43];
             }
         }
-        *Pointer<uint32_t>(frame + 0x1c0) = 452;
-        *Pointer<uint32_t>(frame + 0x1c4) = 226;
-        *Pointer<uint32_t>(frame + 0x1c8) = 60;
-        *Pointer<uint32_t>(frame + 0x1cc) = 29;
-        *Pointer<uint32_t>(frame + 0x1b0) = *Pointer<uint32_t>(frame + 0xa8);
-        *Pointer<uint32_t>(frame + 0x1b4) = *Pointer<uint32_t>(frame + 0xa4);
-        *Pointer<uint32_t>(frame + 0x1b8) = 60;
-        *Pointer<uint32_t>(frame + 0x1bc) = 29;
-        DrawMenu2DSprite(w.optionTexture, frame + 0x1b0, frame + 0x1c0, alpha);
+        DrawMenu2DSprite(w.optionTexture, Rect(values[42], values[41], 60, 29), Rect(452, 226, 60, 29), alpha);
     }
 
     // void DrawOptionLRCur(int which, int alpha): the left or right arrow (0x2A2150's pair of x), at 0xB4.
     DC_FUNCTION(0x21e450, "DrawOptionLRCur__Fii", void, DrawOptionLRCur, (int which, int alpha))
     {
         Frame<0x40> frame;
-        *Pointer<uint64_t>(frame + 0x38) = *Pointer<uint64_t>(0x2a2150);
-        *Pointer<uint32_t>(frame + 0x20) = 416;
-        *Pointer<uint32_t>(frame + 0x24) = (which << 5) + 256;
-        *Pointer<uint32_t>(frame + 0x28) = 96;
-        *Pointer<uint32_t>(frame + 0x2c) = 32;
-        *Pointer<uint32_t>(frame + 0x10) = *Pointer<uint32_t>(which * 4 + (frame + 0) + 56);
-        *Pointer<uint32_t>(frame + 0x14) = 180;
-        *Pointer<uint32_t>(frame + 0x18) = 96;
-        *Pointer<uint32_t>(frame + 0x1c) = 32;
-        DrawMenu2DSprite(world().optionTexture, frame + 0x10, frame + 0x20, alpha);
+        Pointer<uint32_t> values(frame + 0x38);
+        copyBytes(values, 0x2a2150, 8);
+        DrawMenu2DSprite(world().optionTexture, Rect(values[which], 180, 96, 32), Rect(416, (which << 5) + 256, 96, 32), alpha);
     }
 
     // int MenuOptionKey(): by mode: 1, the options' screen loaded once (its texture block, the options' texture,
@@ -193,8 +123,9 @@ namespace dc::game
     DC_FUNCTION(0x21e9b0, "MenuOptionKey__Fv", int, MenuOptionKey, ())
     {
         Frame<0x70> frame;
-        int n = g_OptionMenu->mode;
-        if (n == 2)
+        Pointer<uint32_t> values(frame + 0x40);
+        int mode2 = g_OptionMenu->mode;
+        if (mode2 == 2)
         {
             if (int(g_OptionMenu->timer) < 25)
                 return 0;
@@ -202,43 +133,32 @@ namespace dc::game
             CommonMenuMes2->mesId = -1;
             return 1;
         }
-        if (n == 1)
+        if (mode2 == 1)
         {
-            if (!*Pointer<int16_t>(0x1da8ac4))
+            if (!g_OptionMenu->loaded)
             {
                 ReadBG();
                 if (!ReadBGSync())
                 {
-                    int i = 0x293f20;
-                    int i2 = frame + 0x40;
-                    int i3 = 2;
-                    do
-                    {
-                        Quad quad = *Pointer<Quad>(i);
-                        i += 16;
-                        i3--;
-                        *Pointer<Quad>(i2) = quad;
-                        i2 += 16;
-                    } while (turn(i3 > 0));
-                    *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
-                    int n2 = *Pointer<int16_t>(0x1da8ac6);
-                    *Pointer<uint32_t>(frame + 0x44) = n2;
-                    *Pointer<uint32_t>(frame + 0x50) = n2;
+                    copyBlock(values, 0x293f20, 36, 16);
+                    int textureBlock = int16_t(g_OptionMenu->textureBlock);
+                    values[1] = textureBlock;
+                    values[4] = textureBlock;
                     Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
-                    *Pointer<uint32_t>(frame + 0x4c) = GetPackFile2(readBGFile->data, 0x29eb00 /* "option.img" */, 0);
-                    CTextureManager_DeleteTextureBlock(TexManager, *Pointer<int16_t>(0x1da8ac6));
+                    values[3] = GetPackFile2(readBGFile->data, 0x29eb00 /* "option.img" */, 0);
+                    CTextureManager_DeleteTextureBlock(TexManager, int16_t(g_OptionMenu->textureBlock));
                     CTextureManager_CleanUpTextureList(TexManager);
-                    CTextureManager_LoadTextureBlockEX(TexManager, -1, frame + 0x40);
+                    CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
                     world().optionTexture = CTextureManager_GetTexture2(TexManager, 0x29eb10 /* "option2" */, -1);
                     if (!g_OptionMenu->helpOff)
                     {
                         InitMenuMesSet(0, GetPackFile2(readBGFile->data, 0x29eb18 /* "allmenu.mes" */, 0));
                         ClsMes_MakeMesWin(CommonMenuMes2, 350);
                     }
-                    *Pointer<int16_t>(0x1da8ac4) = 1;
+                    g_OptionMenu->loaded = 1;
                 }
             }
-            if (!*Pointer<int16_t>(0x1da8ac4))
+            if (!g_OptionMenu->loaded)
                 return 0;
             if (int(g_OptionMenu->timer) < 13)
                 return 0;
@@ -246,22 +166,22 @@ namespace dc::game
             g_OptionMenu->timer = 0;
             return 0;
         }
-        int n2 = g_OptionMenu->cursor;
-        int n3 = *Pointer<uint32_t>(0x1da8a44);
+        int cursor = g_OptionMenu->cursor;
+        int n = *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address);
         // L1/L2/R1/R2: to the other column (rows 1..6 and 7..12).
         if (CGamePad_Down(GamePad, 15))
             g_OptionMenu->cursor += g_OptionMenu->cursor / 10 - 1 < 6 ? 60 : -60;
-        int n4 = *Pointer<uint32_t>(0x1da8a44);
-        if (n4 == 1)
+        int n2 = *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address);
+        if (n2 == 1)
         {
             if (CGamePad_Down(GamePad, 16384))
             {
-                *Pointer<uint32_t>(0x1da8a44) = 0;
+                *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) = 0;
                 g_OptionMenu->cursor = g_OptionMenu->cursor / 10 - 1 < 6 ? 10 : 60;
             }
             if (CGamePad_Down(GamePad, 4096))
             {
-                *Pointer<uint32_t>(0x1da8a44) = 0;
+                *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) = 0;
                 g_OptionMenu->cursor = g_OptionMenu->cursor / 10 - 1 < 6 ? 60 : 120;
             }
             if (CGamePad_Down(GamePad, 64))
@@ -275,34 +195,34 @@ namespace dc::game
             else if (CGamePad_Down(GamePad, 16))
                 PrevOptionSetFunc();
         }
-        else if (!n4)
+        else if (!n2)
         {
             if (CGamePad_Down(GamePad, 16384))
             {
-                int n5 = g_OptionMenu->cursor / 10 - 1;
-                if (n5 != 11 && n5 != 5)
+                int n3 = g_OptionMenu->cursor / 10 - 1;
+                if (n3 != 11 && n3 != 5)
                     g_OptionMenu->cursor += 10;
                 else
-                    *Pointer<uint32_t>(0x1da8a44) = 1;
+                    *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) = 1;
             }
             if (CGamePad_Down(GamePad, 4096))
             {
-                int n5 = g_OptionMenu->cursor / 10 - 1;
-                if (n5 != 6 && n5)
+                int n3 = g_OptionMenu->cursor / 10 - 1;
+                if (n3 != 6 && n3)
                     g_OptionMenu->cursor -= 10;
                 else
-                    *Pointer<uint32_t>(0x1da8a44) = 1;
+                    *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) = 1;
             }
             if (CGamePad_Down(GamePad, 8192))
             {
                 g_OptionMenu->cursor++;
-                int n5 = g_OptionMenu->cursor;
-                if (n5 / 10 - 1 == 6)
+                int cursor2 = g_OptionMenu->cursor;
+                if (cursor2 / 10 - 1 == 6)
                 {
-                    if (n5 % 10 == 4)
+                    if (cursor2 % 10 == 4)
                         g_OptionMenu->cursor -= 64;
                 }
-                else if (n5 % 10 == 2)
+                else if (cursor2 % 10 == 2)
                 {
                     g_OptionMenu->cursor -= 2;
                     g_OptionMenu->cursor += 60;
@@ -312,33 +232,33 @@ namespace dc::game
             }
             if (CGamePad_Down(GamePad, 32768))
             {
-                int n5 = g_OptionMenu->cursor;
-                if (n5 % 10)
-                    g_OptionMenu->cursor = n5 - 1;
+                int cursor2 = g_OptionMenu->cursor;
+                if (cursor2 % 10)
+                    g_OptionMenu->cursor = cursor2 - 1;
                 else
                 {
-                    int n6 = n5 / 10 - 1;
-                    if (!n6)
+                    int n3 = cursor2 / 10 - 1;
+                    if (!n3)
                         g_OptionMenu->cursor = 73;
                     else
                     {
-                        g_OptionMenu->cursor += n6 < 6 ? 60 : -60;
+                        g_OptionMenu->cursor += n3 < 6 ? 60 : -60;
                         g_OptionMenu->cursor++;
                     }
                 }
             }
             // A choice past the row's (the choices of row 7's second column: 0..1 only... as the original keeps it).
-            int n5 = g_OptionMenu->cursor;
-            if (n5 / 10 - 1 != 6 && n5 % 10 >= 2)
+            int cursor2 = g_OptionMenu->cursor;
+            if (cursor2 / 10 - 1 != 6 && cursor2 % 10 >= 2)
                 g_OptionMenu->cursor--;
             if (CGamePad_Down(GamePad, 64))
             {
                 ComMenuSePlay(1);
-                int n6 = g_OptionMenu->cursor;
-                *Pointer<uint32_t>(((n6 / 10) << 2) + kValues) = n6 % 10;
+                int cursor3 = g_OptionMenu->cursor;
+                *Pointer<uint32_t>(((cursor3 / 10) << 2) + kValues) = cursor3 % 10;
             }
         }
-        if (n2 != g_OptionMenu->cursor || n3 != *Pointer<uint32_t>(0x1da8a44))
+        if (cursor != g_OptionMenu->cursor || n != *Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address))
             ComMenuSePlay(0);
         if (CGamePad_Down(GamePad, 32))
         {
@@ -346,12 +266,12 @@ namespace dc::game
             g_OptionMenu->timer = 0;
             ComMenuSePlay(2);
         }
-        int n5 = g_OptionMenu->cursor / 10 + 349;
-        if (*Pointer<uint32_t>(0x1da8a44) == 1)
-            n5 = 369;
-        if (CommonMenuMes2->mesId == n5)
+        int n3 = g_OptionMenu->cursor / 10 + 349;
+        if (*Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) == 1)
+            n3 = 369;
+        if (CommonMenuMes2->mesId == n3)
             return 0;
-        ClsMes_MakeMesWin(CommonMenuMes2, n5);
+        ClsMes_MakeMesWin(CommonMenuMes2, n3);
         return 0;
     }
 
@@ -362,24 +282,33 @@ namespace dc::game
     DC_FUNCTION(0x21f2b0, "DrawMenuOption__Fv", void, DrawMenuOption, ())
     {
         Frame<0x1b0> frame;
+        Pointer<uint32_t> values(frame + 0xb0);
+        Pointer<IntRect> intRect(frame + 0xc0);
+        Pointer<IntRect> intRect2(frame + 0x150);
+        Pointer<Float> value(frame + 0x198);
+        Pointer<Float> value2(frame + 0x19c);
+        Pointer<Float> value3(frame + 0x1a0);
+        Pointer<Float> value4(frame + 0x1a4);
+        Pointer<int> value5(frame + 0x1a8);
+        Pointer<int> value6(frame + 0x1ac);
         World &w = world();
         setbilinear(0);
-        if (!*Pointer<int16_t>(0x1da8ac4))
+        if (!g_OptionMenu->loaded)
             return;
-        MenuTextureReload(*Pointer<int16_t>(0x1da8ac6));
+        MenuTextureReload(int16_t(g_OptionMenu->textureBlock));
         int n = 128;
-        int n2 = g_OptionMenu->mode;
-        if (n2)
+        int mode2 = g_OptionMenu->mode;
+        if (mode2)
         {
-            if (n2 == 2)
+            if (mode2 == 2)
             {
-                int n3 = g_OptionMenu->timer;
-                n = 128 - n3 * 7;
+                int timer = g_OptionMenu->timer;
+                n = 128 - timer * 7;
             }
-            else if (n2 == 1)
+            else if (mode2 == 1)
             {
-                int n3 = g_OptionMenu->timer;
-                n = n3 * 7;
+                int timer = g_OptionMenu->timer;
+                n = timer * 7;
             }
         }
         if (n >= 128)
@@ -387,61 +316,61 @@ namespace dc::game
         if (n <= 0)
             n = 0;
         // 0..5, -0x1A8 for the second column.
-        int n3 = g_OptionMenu->cursor;
-        int n4 = n3 / 10 - 1;
-        int n5 = n3 % 10;
-        Float f2 = g_OptionMenu->tableX;
-        Float f3 = f2 + (Float(n4 < 6 ? 136 : -424) - f2) / 4.0f;
-        g_OptionMenu->tableX = f3;
-        int fptosi2 = fptosi(f3);
+        int cursor = g_OptionMenu->cursor;
+        int n2 = cursor / 10 - 1;
+        int n3 = cursor % 10;
+        Float tableX = g_OptionMenu->tableX;
+        Float f2 = tableX + (Float(n2 < 6 ? 136 : -424) - tableX) / 4.0f;
+        g_OptionMenu->tableX = f2;
+        int fptosi2 = fptosi(f2);
         OptionMenuDraw(fptosi2, 90, 430, 290, n);
-        int n6 = 1;
+        int n4 = 1;
         if (fptosi2 < -144)
-            n6 = 0;
-        DrawOptionLRCur(n6, n);
-        int n7;
-        int n8;
-        if (*Pointer<uint32_t>(0x1da8a44) == 1)
+            n4 = 0;
+        DrawOptionLRCur(n4, n);
+        int n5;
+        int n6;
+        if (*Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) == 1)
         {
-            n7 = 402;
-            n8 = 294;
+            n5 = 402;
+            n6 = 294;
         }
         else
         {
-            int n9 = n5 * 9;
-            n7 = (n9 << 3) - n5 + 348;
-            if (n4 == 6)
+            int n7 = n3 * 9;
+            n5 = (n7 << 3) - n3 + 348;
+            if (n2 == 6)
             {
-                if (n5 == 3)
-                    n7 = 456;
+                if (n3 == 3)
+                    n5 = 456;
                 else
-                    n7 = (n9 << 2) + 348;
+                    n5 = (n7 << 2) + 348;
             }
-            int n10;
-            if (n4 < 6)
-                n10 = n4 * 15;
+            int n8;
+            if (n2 < 6)
+                n8 = n2 * 15;
             else
             {
-                int n11 = n4 - 6;
-                n10 = n11 * 15;
+                int n9 = n2 - 6;
+                n8 = n9 * 15;
             }
-            n8 = (n10 << 1) + 90;
+            n6 = (n8 << 1) + 90;
         }
-        Float f4 = g_OptionMenu->cursorX;
-        g_OptionMenu->cursorX = f4 + (Float(n7) - f4) / 4.0f;
-        Float f5 = g_OptionMenu->cursorY;
-        g_OptionMenu->cursorY = f5 + (Float(n8) - f5) / 4.0f;
-        int n9;
-        if (*Pointer<uint32_t>(0x1da8a44) == 1)
-            n9 = 64;
+        Float cursorX = g_OptionMenu->cursorX;
+        g_OptionMenu->cursorX = cursorX + (Float(n5) - cursorX) / 4.0f;
+        Float cursorY = g_OptionMenu->cursorY;
+        g_OptionMenu->cursorY = cursorY + (Float(n6) - cursorY) / 4.0f;
+        int n7;
+        if (*Pointer<uint32_t>(AddressOf(g_OptionMenu, gap004[0]).address) == 1)
+            n7 = 64;
         else
         {
-            n9 = 60;
-            if (n4 == 6 && n5 != 3)
-                n9 = 36;
+            n7 = 60;
+            if (n2 == 6 && n3 != 3)
+                n7 = 36;
         }
-        int n10 = g_OptionMenu->mode;
-        if (n10 != 2 && n10 != 1)
+        int mode3 = g_OptionMenu->mode;
+        if (mode3 != 2 && mode3 != 1)
         {
             if (!w.optionBlinkStarted)
             {
@@ -453,53 +382,21 @@ namespace dc::game
                 w.optionSpin = 0;
                 w.optionSpinStarted = 1;
             }
-            Float f6 = 0.2f * Float(w.optionBlink);
-            int fptosi3 = fptosi(Float(n7 + 20) + f6);
-            int fptosi4 = fptosi(Float(n8 - 9) + f6);
-            int fptosi5 = fptosi(Float(n7 + 20 + n9) - f6);
-            int fptosi6 = fptosi(Float(n8 + 17) - f6);
-            *Pointer<Quad>(frame + 0xb0) = *Pointer<Quad>(0x293f50);
-            int n11 = *Pointer<uint32_t>(frame + 0xbc);
-            int n12 = *Pointer<uint32_t>(frame + 0xb8);
-            int n13 = *Pointer<uint32_t>(frame + 0xb4);
-            *Pointer<uint32_t>(frame + 0xe0) = *Pointer<uint32_t>(frame + 0xb0);
-            *Pointer<uint32_t>(frame + 0xe4) = n13;
-            *Pointer<uint32_t>(frame + 0xe8) = n12;
-            *Pointer<uint32_t>(frame + 0xec) = n11;
-            *Pointer<uint32_t>(frame + 0xd0) = fptosi3;
-            *Pointer<uint32_t>(frame + 0xd4) = fptosi4;
-            *Pointer<uint32_t>(frame + 0xd8) = n12;
-            *Pointer<uint32_t>(frame + 0xdc) = n11;
-            DrawMenu2DSprite(w.optionTexture, frame + 0xd0, frame + 0xe0, n);
-            int n14 = *Pointer<uint32_t>(frame + 0xb0) + n12;
-            *Pointer<uint32_t>(frame + 0x100) = n14;
-            *Pointer<uint32_t>(frame + 0x104) = n13;
-            *Pointer<uint32_t>(frame + 0x108) = n12;
-            *Pointer<uint32_t>(frame + 0x10c) = n11;
-            *Pointer<uint32_t>(frame + 0xf0) = fptosi5;
-            *Pointer<uint32_t>(frame + 0xf4) = fptosi4;
-            *Pointer<uint32_t>(frame + 0xf8) = n12;
-            *Pointer<uint32_t>(frame + 0xfc) = n11;
-            DrawMenu2DSprite(w.optionTexture, frame + 0xf0, frame + 0x100, n);
-            int n15 = n13 + n11;
-            *Pointer<uint32_t>(frame + 0x120) = *Pointer<uint32_t>(frame + 0xb0);
-            *Pointer<uint32_t>(frame + 0x124) = n15;
-            *Pointer<uint32_t>(frame + 0x128) = n12;
-            *Pointer<uint32_t>(frame + 0x12c) = n11;
-            *Pointer<uint32_t>(frame + 0x110) = fptosi3;
-            *Pointer<uint32_t>(frame + 0x114) = fptosi6;
-            *Pointer<uint32_t>(frame + 0x118) = n12;
-            *Pointer<uint32_t>(frame + 0x11c) = n11;
-            DrawMenu2DSprite(w.optionTexture, frame + 0x110, frame + 0x120, n);
-            *Pointer<uint32_t>(frame + 0x140) = n14;
-            *Pointer<uint32_t>(frame + 0x144) = n15;
-            *Pointer<uint32_t>(frame + 0x148) = n12;
-            *Pointer<uint32_t>(frame + 0x14c) = n11;
-            *Pointer<uint32_t>(frame + 0x130) = fptosi5;
-            *Pointer<uint32_t>(frame + 0x134) = fptosi6;
-            *Pointer<uint32_t>(frame + 0x138) = n12;
-            *Pointer<uint32_t>(frame + 0x13c) = n11;
-            DrawMenu2DSprite(w.optionTexture, frame + 0x130, frame + 0x140, n);
+            Float f3 = 0.2f * Float(w.optionBlink);
+            int fptosi3 = fptosi(Float(n5 + 20) + f3);
+            int fptosi4 = fptosi(Float(n6 - 9) + f3);
+            int fptosi5 = fptosi(Float(n5 + 20 + n7) - f3);
+            int fptosi6 = fptosi(Float(n6 + 17) - f3);
+            copyBytes(values, 0x293f50, 16);
+            int n8 = values[3];
+            int n9 = values[2];
+            int n10 = values[1];
+            DrawMenu2DSprite(w.optionTexture, Rect(fptosi3, fptosi4, n9, n8), Rect(values[0], n10, n9, n8), n);
+            int n11 = values[0] + n9;
+            DrawMenu2DSprite(w.optionTexture, Rect(fptosi5, fptosi4, n9, n8), Rect(n11, n10, n9, n8), n);
+            int n12 = n10 + n8;
+            DrawMenu2DSprite(w.optionTexture, Rect(fptosi3, fptosi6, n9, n8), Rect(values[0], n12, n9, n8), n);
+            DrawMenu2DSprite(w.optionTexture, Rect(fptosi5, fptosi6, n9, n8), Rect(n11, n12, n9, n8), n);
             w.optionBlink++;
             int optionBlink = w.optionBlink;
             if (optionBlink < 0)
@@ -507,26 +404,16 @@ namespace dc::game
             else if (optionBlink >= 30)
                 w.optionBlink = 0;
             // The mark, circling the cursor (7 by 5) with the spin counter.
-            Float f7 = 7.0f * cosf(0.08055366f * Float(w.optionSpin));
-            Float f8 = g_OptionMenu->cursorX + f7;
-            Float f9 = 5.0f * sinf(0.116355285f * Float(w.optionSpin));
-            Float f10 = g_OptionMenu->cursorY + f9;
-            *Pointer<uint32_t>(frame + 0xc0) = 210;
-            *Pointer<uint32_t>(frame + 0xc4) = 248;
-            *Pointer<uint32_t>(frame + 0xc8) = 32;
-            *Pointer<uint32_t>(frame + 0xcc) = 32;
-            *Pointer<uint32_t>(frame + 0x150) = fptosi(5.0f + f8);
-            *Pointer<uint32_t>(frame + 0x154) = fptosi(3.0f + f10);
-            *Pointer<uint32_t>(frame + 0x158) = 32;
-            *Pointer<uint32_t>(frame + 0x15c) = 32;
+            Float f4 = 7.0f * cosf(0.08055366f * Float(w.optionSpin));
+            Float f5 = g_OptionMenu->cursorX + f4;
+            Float f6 = 5.0f * sinf(0.116355285f * Float(w.optionSpin));
+            Float f7 = g_OptionMenu->cursorY + f6;
+            *intRect = {210, 248, 32, 32};
+            *intRect2 = {fptosi(5.0f + f5), fptosi(3.0f + f7), 32, 32};
             // Its shadow, black at alpha * 100 / 128.
-            int n16 = n * 5;
-            DrawMenu2DSprite2(w.optionTexture, frame + 0x150, frame + 0xc0, 0, 0, 0, (n16 * 20) >> 7);
-            *Pointer<uint32_t>(frame + 0x160) = fptosi(f8);
-            *Pointer<uint32_t>(frame + 0x164) = fptosi(f10);
-            *Pointer<uint32_t>(frame + 0x168) = 32;
-            *Pointer<uint32_t>(frame + 0x16c) = 32;
-            DrawMenu2DSprite(w.optionTexture, frame + 0x160, frame + 0xc0, n);
+            int n13 = n * 5;
+            DrawMenu2DSprite2(w.optionTexture, intRect2, intRect, 0, 0, 0, (n13 * 20) >> 7);
+            DrawMenu2DSprite(w.optionTexture, Rect(fptosi(f5), fptosi(f7), 32, 32), intRect, n);
             w.optionSpin++;
             int optionSpin = w.optionSpin;
             if (optionSpin >= 0x107ac1 || optionSpin < 0)
@@ -538,24 +425,16 @@ namespace dc::game
             g_OptionMenu->timer = 0;
         if (!g_OptionMenu->helpOff)
         {
-            *Pointer<uint32_t>(frame + 0x180) = 179;
-            *Pointer<uint32_t>(frame + 0x184) = 280;
-            *Pointer<uint32_t>(frame + 0x188) = 170;
-            *Pointer<uint32_t>(frame + 0x18c) = 40;
-            *Pointer<uint32_t>(frame + 0x170) = 80;
-            *Pointer<uint32_t>(frame + 0x174) = 40;
-            *Pointer<uint32_t>(frame + 0x178) = 170;
-            *Pointer<uint32_t>(frame + 0x17c) = 40;
-            DrawMenu2DSprite(w.optionTexture, frame + 0x170, frame + 0x180, n);
-            GetMainMenuRightHelpWinLangOffset(frame + 0x198, frame + 0x19c, frame + 0x1a0, frame + 0x1a4);
-            int fptosi3 = fptosi(asFloat(*Pointer<uint32_t>(frame + 0x198)));
-            int fptosi4 = fptosi(asFloat(*Pointer<uint32_t>(frame + 0x19c)));
-            MenuHelpWinDraw(fptosi3, fptosi4, asFloat(*Pointer<uint32_t>(frame + 0x1a0)), asFloat(*Pointer<uint32_t>(frame + 0x1a4)), n);
-            GetMainMenuRightHelpMsgLangOffset(frame + 0x1a8, frame + 0x1ac);
+            DrawMenu2DSprite(w.optionTexture, Rect(80, 40, 170, 40), Rect(179, 280, 170, 40), n);
+            GetMainMenuRightHelpWinLangOffset(value, value2, value3, value4);
+            int fptosi3 = fptosi(*value);
+            int fptosi4 = fptosi(*value2);
+            MenuHelpWinDraw(fptosi3, fptosi4, *value3, *value4, n);
+            GetMainMenuRightHelpMsgLangOffset(value5, value6);
             CommonMenuMes2->alpha = n;
             MenuTextureReload(CommonMenuMes2->fontTexture);
-            int fptosi5 = fptosi(asFloat(*Pointer<uint32_t>(frame + 0x198)) + Float(int(*Pointer<uint32_t>(frame + 0x1a8))));
-            DrawMenuClsMes(CommonMenuMes2, fptosi5, fptosi(asFloat(*Pointer<uint32_t>(frame + 0x19c)) + Float(int(*Pointer<uint32_t>(frame + 0x1ac)))));
+            int fptosi5 = fptosi(*value + Float(*value5));
+            DrawMenuClsMes(CommonMenuMes2, fptosi5, fptosi(*value2 + Float(*value6)));
         }
         setbilinear(1);
     }
@@ -652,7 +531,7 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            *Pointer<uint32_t>(i * 4 + 0x1da8a64) = 0;
+            *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) = 0;
             i++;
         }
     }
@@ -661,6 +540,6 @@ namespace dc::game
     DC_FUNCTION(0x21e960, "PrevOptionSetFunc__Fv", void, PrevOptionSetFunc, ())
     {
         for (int i = 0; turn(i < 12); i++)
-            *Pointer<uint32_t>(i * 4 + 0x1da8a64) = g_OptionMenu->backup[i];
+            *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address) = g_OptionMenu->backup[i];
     }
 }

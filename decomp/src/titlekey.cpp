@@ -76,14 +76,16 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dc6c70, "EffectSeireiKing__Ff", void, EffectSeireiKing, (Float alpha))
     {
         Frame<0x70> frame;
+        Pointer<FMatrix> matrix(frame + 0x20);
+        Pointer<FVector> vector(frame + 0x60);
         World &w = world();
         int frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
         if (!frame2)
             return;
-        CFrame_GetLWMatrix(frame2, frame + 0x20);
+        CFrame_GetLWMatrix(frame2, matrix);
         CTextureManager_ReloadTexture(TexManager, 0, 4);
         for (uint32_t n = 0; n < 3; n++)
-            *Pointer<uint32_t>(frame + 0x60 + 4 * n) = *Pointer<uint32_t>(frame + 0x50 + 4 * n);
+            *Pointer<uint32_t>(vector.address + 4 * n) = *Pointer<uint32_t>(frame + 0x50 + 4 * n);
         if (!w.opPause)
         {
             if (!w.seireiKingStarted)
@@ -97,7 +99,7 @@ namespace dc::game
             if (!w.seireiKingFrames)
                 CSeireiKing_Step(g_SeireiKing);
         }
-        CSeireiKing_Draw(g_SeireiKing, frame + 0x60, alpha, 2);
+        CSeireiKing_Draw(g_SeireiKing, vector, alpha, 2);
     }
     // void PauseProcess(): the title demo's pause, while no fade runs (CDispFade at 0x1E0E5B0 at rate 0) and the
     // demo is not ending (world.h: opEnding). A frame after a resume (the state set) the pause ends (it and opPause

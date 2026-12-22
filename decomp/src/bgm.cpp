@@ -46,13 +46,13 @@ namespace dc::game
             i2++;
         }
         *Pointer<uint8_t>(i2) = 0;
-        strcat(frame + 0x40, 0x299f80 /* ".cfg" */);
-        int packFile2 = GetPackFile2(data, frame + 0x40, frame + 0x9c);
+        strcat(AddressOf(setBGMFileFrame, infoName[0]), 0x299f80 /* ".cfg" */);
+        int packFile2 = GetPackFile2(data, AddressOf(setBGMFileFrame, infoName[0]), AddressOf(setBGMFileFrame, infoSize));
         if (!packFile2)
             return;
-        LoadSoundInfo(frame + 0x80, packFile2, setBGMFileFrame->infoSize);
+        LoadSoundInfo(AddressOf(setBGMFileFrame, info), packFile2, setBGMFileFrame->infoSize);
         CSound_SetReverb(CSnd, 0, setBGMFileFrame->info.reverbMode, setBGMFileFrame->info.reverbDepth);
-        printf(int(0x299f90 /* "core 0 rev = %d %d\n" */), int(setBGMFileFrame->info.reverbMode), int(setBGMFileFrame->info.reverbDepth));
+        printf(0x299f90 /* "core 0 rev = %d %d\n" */, setBGMFileFrame->info.reverbMode, setBGMFileFrame->info.reverbDepth);
     }
 
     // int SndBgmInit(): no tune, nothing playing, volume and fade cleared. 1.
@@ -73,13 +73,15 @@ namespace dc::game
     DC_FUNCTION(0x159960, "SndBgmLoad__Fi", void, SndBgmLoad, (int no2))
     {
         Frame<0xb0> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2(frame + 0xa0);
         World &w = world();
         if (w.bgmNo == no2)
             return;
-        GetBGMFile(no2, frame + 0x20, frame + 0xa0);
-        if (!LoadFile2(frame + 0x20, w.sndReadBuffer, 0, 0))
+        GetBGMFile(no2, text, text2);
+        if (!LoadFile2(text, w.sndReadBuffer, 0, 0))
             return;
-        SetBGMFile(no2, w.sndReadBuffer, frame + 0xa0);
+        SetBGMFile(no2, w.sndReadBuffer, text2);
     }
 
     // int SndBgmLoadBG(int no, unsigned *to, int *done): the tune's file read in the background (LoadFileBG) unless
@@ -88,14 +90,15 @@ namespace dc::game
     DC_FUNCTION(0x1599f0, "SndBgmLoadBG__FiPUiPi", int, SndBgmLoadBG, (int no2, int to, int done))
     {
         Frame<0xc0> frame;
+        Pointer<char> text(frame + 0x40);
         World &w = world();
         if (done)
             *Pointer<uint32_t>(done) = 0;
         if (w.bgmNo == no2)
             return 0;
-        GetBGMFile(no2, frame + 0x40, bgm_cfg_file);
-        printf(int(0x299fa8 /* "%d\n" */), no2);
-        if (!LoadFileBG(frame + 0x40, to, done))
+        GetBGMFile(no2, text, bgm_cfg_file);
+        printf(0x299fa8 /* "%d\n" */, no2);
+        if (!LoadFileBG(text, to, done))
             return 0;
         w.bgmBgNo = no2;
         w.bgmBgTo = to;
@@ -323,17 +326,18 @@ namespace dc::game
     // SndSetCamera(float *, float *): it calls sceVu0CopyVector.
     DC_FUNCTION(0x159740, "SndSetCamera__FPfPf", void, SndSetCamera2, (int a0, int a1))
     {
-        sceVu0CopyVector(camera_pos.address, a0);
-        sceVu0CopyVector(camera_dir.address, a1);
+        sceVu0CopyVector(camera_pos, a0);
+        sceVu0CopyVector(camera_dir, a1);
     }
 
     // GetBGMFile(int, char *, char *): it calls sprintf.
     DC_FUNCTION(0x159790, "GetBGMFile__FiPcPc", int, GetBGMFile, (int a0, int a1, int a2))
     {
         Frame<0x40> frame;
-        sprintf(int(frame + 0x30), int(0x299f50 /* "bgm%d" */), a0);
-        sprintf(a1, int(0x299f60 /* "sound/bgm/%s.snd" */), int(frame + 0x30));
-        return sprintf(a2, int(0x299f78 /* "%s.txt" */), int(frame + 0x30));
+        Pointer<uint8_t> bytes(frame + 0x30);
+        sprintf(bytes, 0x299f50 /* "bgm%d" */, a0);
+        sprintf(a1, 0x299f60 /* "sound/bgm/%s.snd" */, bytes);
+        return sprintf(a2, 0x299f78 /* "%s.txt" */, bytes);
     }
 
     // SndBgmFadeOutStop(): it calls SndGetBgmVol, sceGsSyncV, fptosi, SndSetBgmVol, SndStep, SndBgmStop.
@@ -601,11 +605,13 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<IntVector> intVector(frame + 0x90);
+        Pointer<int> values(frame + 0xa0);
+        Pointer<int> values2(frame + 0xb0);
+        Pointer<int> values3(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<IntRect> intRect(frame + 0xf0);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
-        sceVu0CopyVector(vector.address, self->anchor);
+        sceVu0CopyVector(vector, self->anchor);
         vector2->w = 1.0f;
         for (int i = 0; turn(i < 32); i++)
         {
@@ -616,19 +622,15 @@ namespace dc::game
                 vector2->x = vector->x + self->offsets[i].x;
                 vector2->y = vector->y + self->offsets[i].y;
                 vector2->z = vector->z + self->offsets[i].z;
-                if (MGRotTransPers3DSprite(intVector, frame + 0xc0, vector2, f2, f2 / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, values3, vector2, f2, f2 / 2.0f, 0) == 1)
                 {
-                    *Pointer<uint32_t>(frame + 0xa0) = *Pointer<uint32_t>(frame + 0xc0);
-                    *Pointer<uint32_t>(frame + 0xa4) = intVector->y;
-                    *Pointer<uint32_t>(frame + 0xa8) = intVector->z;
-                    *Pointer<uint32_t>(frame + 0xb0) = intVector->x;
-                    *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
-                    *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    intRect->x = 208;
-                    intRect->y = cells;
-                    intRect->w = 48;
-                    intRect->h = 48;
-                    set3DSprite2(0, texture2, intRect, intVector, frame + 0xa0, frame + 0xb0, frame + 0xc0, fptoui(self->alphas[i]));
+                    values[0] = values3[0];
+                    values[1] = intVector->y;
+                    values[2] = intVector->z;
+                    values2[0] = intVector->x;
+                    values2[1] = values3[1];
+                    values2[2] = values3[2];
+                    set3DSprite2(0, texture2, Rect(208, cells, 48, 48), intVector, values, values2, values3, fptoui(self->alphas[i]));
                 }
             }
         }
@@ -754,11 +756,13 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<IntVector> intVector(frame + 0x90);
+        Pointer<int> values(frame + 0xa0);
+        Pointer<int> values2(frame + 0xb0);
+        Pointer<int> values3(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<IntRect> intRect(frame + 0xf0);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
-        sceVu0CopyVector(vector.address, self->anchor);
+        sceVu0CopyVector(vector, self->anchor);
         vector2->w = 1.0f;
         for (int i = 0; turn(i < 32); i++)
         {
@@ -769,19 +773,15 @@ namespace dc::game
                 vector2->x = vector->x + self->offsets[i].x;
                 vector2->y = vector->y + self->offsets[i].y;
                 vector2->z = vector->z + self->offsets[i].z;
-                if (MGRotTransPers3DSprite(intVector, frame + 0xc0, vector2, f2, f2 / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, values3, vector2, f2, f2 / 2.0f, 0) == 1)
                 {
-                    *Pointer<uint32_t>(frame + 0xa0) = *Pointer<uint32_t>(frame + 0xc0);
-                    *Pointer<uint32_t>(frame + 0xa4) = intVector->y;
-                    *Pointer<uint32_t>(frame + 0xa8) = intVector->z;
-                    *Pointer<uint32_t>(frame + 0xb0) = intVector->x;
-                    *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
-                    *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    intRect->x = 160;
-                    intRect->y = cells;
-                    intRect->w = 48;
-                    intRect->h = 48;
-                    set3DSprite2(0, texture2, intRect, intVector, frame + 0xa0, frame + 0xb0, frame + 0xc0, fptoui(self->alphas[i]));
+                    values[0] = values3[0];
+                    values[1] = intVector->y;
+                    values[2] = intVector->z;
+                    values2[0] = intVector->x;
+                    values2[1] = values3[1];
+                    values2[2] = values3[2];
+                    set3DSprite2(0, texture2, Rect(160, cells, 48, 48), intVector, values, values2, values3, fptoui(self->alphas[i]));
                 }
             }
         }
@@ -819,7 +819,7 @@ namespace dc::game
             self->offsets[i].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
             self->offsets[i].w = 1.0f;
             int n = int(AddressOf(self, velocities[i]).address);
-            sceVu0CopyVector(n, int(AddressOf(self, offsets[i]).address));
+            sceVu0CopyVector(n, AddressOf(self, offsets[i]));
             sceVu0Normalize(n, n);
             sceVu0ScaleVector(n, n, 0.3f * Float(rand()) / 2.1474836e+09f);
             self->angles[i] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;
@@ -899,7 +899,7 @@ namespace dc::game
                 self->offsets[i2].z = 2.0f * (spread3 * Float(rand())) / 2.1474836e+09f - spread3;
                 self->offsets[i2].w = 1.0f;
                 int n = int(AddressOf(self, velocities[i2]).address);
-                sceVu0CopyVector(n, int(AddressOf(self, offsets[i2]).address));
+                sceVu0CopyVector(n, AddressOf(self, offsets[i2]));
                 sceVu0Normalize(n, n);
                 sceVu0ScaleVector(n, n, 0.3f * Float(rand()) / 2.1474836e+09f);
                 self->angles[i2] = 2.0f * (3.141592f * Float(rand())) / 2.1474836e+09f - 3.141592f;

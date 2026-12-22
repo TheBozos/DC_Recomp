@@ -265,7 +265,7 @@ namespace dc::game
         stackArgs->arg10 = vifTagHi;
         sceVif1PkCnt(a0, 0);
         sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *Pointer<Quad>(stackArgs.address));
+        sceVif1PkOpenGifTag(a0, *stackArgs.as<Quad>());
         sceVif1PkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
         sceVif1PkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
         sceVif1PkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
@@ -483,7 +483,7 @@ namespace dc::game
         stackArgs->arg9 = loadImageTags().gifTagLo;
         stackArgs->arg10 = gifTagHi;
         sceGifPkCnt(a0, 0, 0, 0);
-        sceGifPkOpenGifTag(a0, *Pointer<Quad>(stackArgs.address));
+        sceGifPkOpenGifTag(a0, *stackArgs.as<Quad>());
         sceGifPkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
         sceGifPkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
         sceGifPkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));

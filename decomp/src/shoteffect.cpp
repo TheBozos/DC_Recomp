@@ -27,10 +27,10 @@ namespace dc::game
         {
             if (self->partOn[i])
             {
-                callAt<void>(self->charas[i].vtable->step, int(AddressOf(self, charas[i]).address));
+                callAt<void>(self->charas[i].vtable->step, AddressOf(self, charas[i]));
                 if (self->randomRates[i] >= 0.0f)
                 {
-                    callAt<void>(self->charas[i].vtable->getPositionPtr, int(AddressOf(self, charas[i]).address), int(vector.address));
+                    callAt<void>(self->charas[i].vtable->getPositionPtr, AddressOf(self, charas[i]), vector);
                     Float randomRates = self->randomRates[i];
                     Float f2 = 2.0f * (randomRates * Float(rand())) / 2.1474836e+09f;
                     vector2->x = vector->x + f2 - randomRates;
@@ -41,11 +41,11 @@ namespace dc::game
                     Float f4 = 2.0f * (randomRates3 * Float(rand())) / 2.1474836e+09f;
                     vector2->z = vector->z + f4 - randomRates3;
                     vector2->w = 1.0f;
-                    callAt<void>(self->charas[i].vtable->setPositionPtr, int(AddressOf(self, charas[i]).address), int(vector2.address));
+                    callAt<void>(self->charas[i].vtable->setPositionPtr, AddressOf(self, charas[i]), vector2);
                 }
-                callAt<void>(self->charas[i].vtable->draw, int(AddressOf(self, charas[i]).address));
+                callAt<void>(self->charas[i].vtable->draw, AddressOf(self, charas[i]));
                 if (self->randomRates[i] >= 0.0f)
-                    callAt<void>(self->charas[i].vtable->setPositionPtr, int(AddressOf(self, charas[i]).address), int(vector.address));
+                    callAt<void>(self->charas[i].vtable->setPositionPtr, AddressOf(self, charas[i]), vector);
             }
         }
     }

@@ -29,6 +29,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db6710, "DrawCloud__Fv", void, DrawCloud, ())
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         World &w = world();
         if (!w.titleCloudStarted)
         {
@@ -59,11 +60,11 @@ namespace dc::game
             CCharacter_SetPosition3(Cloud, 0.0f, 30.0f, -10.0f);
             CCharacter_SetRotation3(Cloud, 0.0f, 3.1415927f, 0.0f);
         }
-        MGGetAmbient(frame + 0x20);
+        MGGetAmbient(vector);
         MGSetAmbient(ambient_2);
         CCharacter_Draw(Cloud);
         SmokeProcess();
-        MGSetAmbient(frame + 0x20);
+        MGSetAmbient(vector);
         if (w.opPause)
             return;
         Float titleCloudSize2 = w.titleCloudSize;

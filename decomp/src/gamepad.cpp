@@ -122,6 +122,7 @@ namespace dc::game
     DC_FUNCTION(0x12a830, "pad_button_read__FP10PAD_STATUSii", int, pad_button_read, (int status, int port, int slot))
     {
         Frame<0x50> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
         World &w = world();
         if (!w.padLastStarted)
         {
@@ -129,18 +130,18 @@ namespace dc::game
             w.padLastStarted = 1;
         }
         int n = 0;
-        if (!scePadRead(port, slot, frame + 0x30))
+        if (!scePadRead(port, slot, bytes))
             return 0;
-        if (!*Pointer<uint8_t>(frame + 0x30))
+        if (!bytes[0])
         {
-            int n2 = ((*Pointer<uint8_t>(frame + 0x32) << 8) | *Pointer<uint8_t>(frame + 0x33)) ^ 65535;
+            int n2 = ((bytes[2] << 8) | bytes[3]) ^ 65535;
             *Pointer<uint32_t>(status) = n2 & 65535;
-            *Pointer<uint32_t>(status + 16) = *Pointer<uint8_t>(frame + 0x34);
-            *Pointer<uint32_t>(status + 12) = *Pointer<uint8_t>(frame + 0x35);
-            *Pointer<uint32_t>(status + 8) = *Pointer<uint8_t>(frame + 0x36);
-            *Pointer<uint32_t>(status + 4) = *Pointer<uint8_t>(frame + 0x37);
+            *Pointer<uint32_t>(status + 16) = bytes[4];
+            *Pointer<uint32_t>(status + 12) = bytes[5];
+            *Pointer<uint32_t>(status + 8) = bytes[6];
+            *Pointer<uint32_t>(status + 4) = bytes[7];
             w.padLastButtons = n2;
-            n = *Pointer<uint8_t>(frame + 0x31) >> 4;
+            n = bytes[1] >> 4;
         }
         return n;
     }
@@ -155,84 +156,64 @@ namespace dc::game
             w.padRepeatCount = 0;
             w.padCountSet = 1;
         }
-        int i = int(AddressOf(self, pads[0]).address);
-        int i2 = int(AddressOf(self, padsBefore[0]).address);
-        int i3 = 19;
-        do
-        {
-            int n = *Pointer<uint32_t>(i);
-            i += 4;
-            i3--;
-            *Pointer<uint32_t>(i2) = n;
-            i2 += 4;
-        } while (turn(i3 > 0));
+        copyBlock(AddressOf(self, padsBefore[0]), AddressOf(self, pads[0]), 76, 4);
         read_pad(AddressOf(self, pads[0]), 0, 0);
-        int i4 = int(AddressOf(self, pads[1]).address);
-        int i5 = int(AddressOf(self, padsBefore[1]).address);
-        int i6 = 19;
-        do
-        {
-            int n = *Pointer<uint32_t>(i4);
-            i4 += 4;
-            i6--;
-            *Pointer<uint32_t>(i5) = n;
-            i5 += 4;
-        } while (turn(i6 > 0));
+        copyBlock(AddressOf(self, padsBefore[1]), AddressOf(self, pads[1]), 76, 4);
         read_pad(AddressOf(self, pads[1]), 1, 0);
-        for (int i7 = 0; turn(i7 < 2); i7++)
+        for (int i = 0; turn(i < 2); i++)
         {
-            int menuMode = Pointer<decomp::CGamePad>(i7 * 4 + self.address)->menuMode;
+            int menuMode = Pointer<decomp::CGamePad>(i * 4 + self.address)->menuMode;
             if (menuMode < 0)
                 menuMode = 0;
             if (menuMode > 0)
             {
                 if (menuMode < CGamePad_GetLX(self))
-                    self->pads[i7].buttons |= 8192;
+                    self->pads[i].buttons |= 8192;
                 int lX = CGamePad_GetLX(self);
                 int n = 0 - menuMode;
                 if (lX < n)
-                    self->pads[i7].buttons |= 32768;
+                    self->pads[i].buttons |= 32768;
                 if (menuMode < CGamePad_GetLY(self))
-                    self->pads[i7].buttons |= 16384;
+                    self->pads[i].buttons |= 16384;
                 if (CGamePad_GetLY(self) < n)
-                    self->pads[i7].buttons |= 4096;
+                    self->pads[i].buttons |= 4096;
             }
         }
         int n = 1;
-        int i7 = 0;
-        while (turn(i7 < 32))
+        int i = 0;
+        while (turn(i < 32))
         {
             int mask = self->repeats[0].mask;
             if (mask & n)
             {
                 if (!(n & (self->pads[0].buttons & mask)))
                 {
-                    self->repeats[0].counts[i7] = 0;
+                    self->repeats[0].counts[i] = 0;
                     self->repeats[0].repeating &= ~n;
                 }
                 else
                 {
-                    self->repeats[0].counts[i7]++;
-                    if (self->repeats[0].counts[i7] >= self->repeats[0].delays[i7])
+                    self->repeats[0].counts[i]++;
+                    if (self->repeats[0].counts[i] >= self->repeats[0].delays[i])
                         self->repeats[0].repeating |= n;
                 }
-                if (self->repeats[0].counts[i7] < self->repeats[0].intervals[i7] ^ 1 && self->repeats[0].repeating & n)
+                if (self->repeats[0].counts[i] >= self->repeats[0].intervals[i] && self->repeats[0].repeating & n)
                 {
                     self->pads[0].buttons &= ~n;
-                    self->repeats[0].counts[i7] = 0;
+                    self->repeats[0].counts[i] = 0;
                 }
             }
-            i7++;
+            i++;
             n = n << 1;
         }
-        for (int i8 = 0; turn(i8 < 2); i8++)
+        for (int i2 = 0; turn(i2 < 2); i2++)
         {
-            int buttons = self->pads[i8].buttons;
+            int buttons = self->pads[i2].buttons;
             if (buttons & 4096 && buttons & 16384)
-                self->pads[i8].buttons &= -20481;
-            int buttons2 = self->pads[i8].buttons;
+                self->pads[i2].buttons &= -20481;
+            int buttons2 = self->pads[i2].buttons;
             if (buttons2 & 8192 && buttons2 & 32768)
-                self->pads[i8].buttons = buttons2 & -40961;
+                self->pads[i2].buttons = buttons2 & -40961;
         }
         self->keyLock2 = 1;
         self->pads[1].buttons = 0;
@@ -248,7 +229,7 @@ namespace dc::game
             self->pads[1].leftX = 128;
             self->pads[1].leftY = 128;
         }
-        w.padRepeatCount = (w.padRepeatCount != 0 ^ 1) & 255;
+        w.padRepeatCount = !w.padRepeatCount;
     }
 
     // CGamePad::Init(): it calls sceGsSyncV, printf.
@@ -632,12 +613,12 @@ namespace dc::game
         mgUnitVector().y = 1.0f;
         mgUnitVector().z = 1.0f;
         mgUnitVector().w = 1.0f;
-        sceVu0CopyVector(g_mgZeroVector2.address, g_mgZeroVector.address);
-        sceVu0CopyVector(g_mgUnitVector2.address, g_mgUnitVector.address);
+        sceVu0CopyVector(g_mgZeroVector2, g_mgZeroVector);
+        sceVu0CopyVector(g_mgUnitVector2, g_mgUnitVector);
         mgZeroVector2().w = 1.0f;
         mgUnitVector2().w = 0.0f;
-        sceVu0UnitMatrix(mgUnitMatrix.address);
-        sceVu0UnitMatrix(g_mgZeroMatrix.address);
+        sceVu0UnitMatrix(mgUnitMatrix);
+        sceVu0UnitMatrix(g_mgZeroMatrix);
         mgZeroMatrix().m00 = 0.0f;
         mgZeroMatrix().m11 = 0.0f;
         mgZeroMatrix().m22 = 0.0f;
@@ -675,7 +656,7 @@ namespace dc::game
         World &w = world();
         iFlushCache();
         w.vsyncCallbackActive = 1;
-        *VSyncField = (portSite(0x12c19c, {}, 2) & 1 ^ 1) & 255;
+        *VSyncField = !(portSite(0x12c19c, {}, 2) & 1);
         int vsyncCallback = w.vsyncCallback;
         if (vsyncCallback)
             callAt<void>(uint32_t(vsyncCallback), a0);
@@ -855,25 +836,28 @@ namespace dc::game
     DC_FUNCTION(0x12ba20, "DrawTable__12CSpriteTableFv", void, CSpriteTable_DrawTable, (Pointer<CSpriteTable> self))
     {
         Frame<0xe0> frame;
+        Pointer<uint64_t> values(frame + 0xc0);
         Pointer<GsTestFields> gsTestFields(frame + 0xc8);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xd0);
+        Pointer<uint64_t> values2(frame + 0xd0);
+        Pointer<Float> value(frame + 0xdc);
         int i = 0;
         int vif1Packet = GetVif1Packet();
-        *Pointer<uint64_t>(frame + 0xc0) = *mgAlpha;
-        *Pointer<uint64_t>(gsTestFields.address) = *mgPixelTest;
+        copyBytes(values, mgAlpha, 8);
+        copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         gsTestFields->alphaFail &= -65;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        *Pointer<uint64_t>(gsZbufFields.address) = *mgZBuffer;
+        copyBytes(values2, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
-        sceVif1PkAddGsAD(vif1Packet, 66, *Pointer<uint64_t>(frame + 0xc0));
-        sceVif1PkAddGsAD(vif1Packet, 71, *Pointer<uint64_t>(gsTestFields.address));
-        sceVif1PkAddGsAD(vif1Packet, 78, *Pointer<uint64_t>(gsZbufFields.address));
+        sceVif1PkAddGsAD(vif1Packet, 66, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 78, values2[0]);
         sceVif1PkAddGsAD(vif1Packet, 20, 1);
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
         int i2 = 0;
@@ -882,8 +866,8 @@ namespace dc::game
             Pointer<SpriteTableEntry> heads = self->heads[i3];
             while (turn(heads.address != self->tails[i3].address))
             {
-                *Pointer<uint32_t>(frame + 0xdc) = 0x3f800000;
-                sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(*Pointer<uint32_t>(frame + 0xdc)) << 32) | ((uint64_t(int16_t(heads->alpha)) << 24) | ((uint64_t(int16_t(heads->blue)) << 16) | (uint64_t(int16_t(heads->red)) | (uint64_t(int16_t(heads->green)) << 8)))));
+                *value = 1.0f;
+                sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(int16_t(heads->alpha)) << 24) | ((uint64_t(int16_t(heads->blue)) << 16) | (uint64_t(int16_t(heads->red)) | (uint64_t(int16_t(heads->green)) << 8)))));
                 sceVif1PkAddGsAD(vif1Packet, 6, heads->tex0);
                 int x4 = heads->x;
                 int y4 = heads->y;
@@ -944,6 +928,8 @@ namespace dc::game
     DC_FUNCTION(0x12c800, "StoreImage__Fv", void, StoreImage, ())
     {
         Frame<0x140> frame;
+        Pointer<uint8_t> bytes(frame + 0x40);
+        Pointer<uint8_t> bytes2(frame + 0xc0);
         if (!*init_4)
         {
             *image_num = 0;
@@ -951,7 +937,7 @@ namespace dc::game
         }
         *movie_count = 1;
         int n = *DBuffID;
-        printf(int(0x298e08 /* "%d %d %d\n" */), int(*image_num), n, int(*VSyncField));
+        printf(0x298e08 /* "%d %d %d\n" */, *image_num, n, *VSyncField);
         int n2 = *movie_count;
         int i = n2 & 1;
         if (n2 < 0 && i)
@@ -959,11 +945,11 @@ namespace dc::game
         int sceOpen2 = 0;
         if (i)
         {
-            strcpy(frame + 0xc0, 0x298e20 /* "host0:y:/ps2/capture/" */);
+            strcpy(bytes2, 0x298e20 /* "host0:y:/ps2/capture/" */);
             int n3 = *image_num;
             *image_num = n3 + 1;
-            sprintf(int(frame + 0x40), int(0x298e38 /* "%si%5d.tga" */), int(frame + 0xc0), n3);
-            int i2 = frame + 0x40;
+            sprintf(bytes, 0x298e38 /* "%si%5d.tga" */, bytes2, n3);
+            int i2 = bytes.address;
             for (;;)
             {
                 int n4 = int8_t(*Pointer<uint8_t>(i2));
@@ -974,54 +960,54 @@ namespace dc::game
                     *Pointer<uint8_t>(i2) = 48;
                 i2++;
             }
-            sceOpen2 = sceOpen(int(frame + 0x40), 1538);
+            sceOpen2 = sceOpen(bytes, 1538);
         }
-        sceGsSetHalfOffset(0x1c75330, 2048, 2048, 0);
-        sceGsSetHalfOffset(0x1c75420, 2048, 2048, 0);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap000[96]), 2048, 2048, 0);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap104[76]), 2048, 2048, 0);
         FlushCache();
-        sceGsSwapDBuff(g_mgDBuff.address, *DBuffID);
+        sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
         sceGsSyncPath(0);
         int n3 = *DmaCH1;
         *Pointer<uint8_t>(n3) = (*Pointer<uint8_t>(n3) & -65) | 64;
         sceDmaSend(*DmaCH1, *(vifpacket + (n * 32 + 4)).as<uint32_t>());
         sceGsSyncPath(0);
-        int n4 = (*DBuffID != 0 ^ 1) & 255;
+        int n4 = !*DBuffID;
         int n5 = n4 * 7;
-        sceGsSetDefStoreImage(gs_simage.address, int16_t(n5 * 320), 10, 0, 0, 0, 640, 224);
+        sceGsSetDefStoreImage(gs_simage, int16_t(n5 * 320), 10, 0, 0, 0, 640, 224);
         FlushCache();
         int n6 = *movie_count;
         int i2 = n6 & 1;
         if (n6 < 0 && i2)
             i2 -= 2;
         if (i2)
-            sceGsExecStoreImage(gs_simage.address, 0x2100000);
+            sceGsExecStoreImage(gs_simage, 0x2100000);
         else
-            sceGsExecStoreImage(gs_simage.address, 0x2300000);
+            sceGsExecStoreImage(gs_simage, 0x2300000);
         sceGsSyncPath(0);
-        sceGsSetHalfOffset(0x1c75330, 2048, 2048, 1);
-        sceGsSetHalfOffset(0x1c75420, 2048, 2048, 1);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap000[96]), 2048, 2048, 1);
+        sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap104[76]), 2048, 2048, 1);
         FlushCache();
         sceGsSyncPath(0);
-        sceGsSwapDBuff(g_mgDBuff.address, *DBuffID);
+        sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
         sceGsSyncPath(0);
         int n7 = *DmaCH1;
         *Pointer<uint8_t>(n7) = (*Pointer<uint8_t>(n7) & -65) | 64;
         sceDmaSend(*DmaCH1, *(vifpacket + (n * 32 + 4)).as<uint32_t>());
         sceGsSyncPath(0);
-        int n8 = (*DBuffID != 0 ^ 1) & 255;
+        int n8 = !*DBuffID;
         int n9 = n8 * 7;
-        sceGsSetDefStoreImage(gs_simage.address, int16_t(n9 * 320), 10, 0, 0, 0, 640, 224);
+        sceGsSetDefStoreImage(gs_simage, int16_t(n9 * 320), 10, 0, 0, 0, 640, 224);
         FlushCache();
         int n10 = *movie_count;
         int i3 = n10 & 1;
         if (n10 < 0 && i3)
             i3 -= 2;
         if (i3)
-            sceGsExecStoreImage(gs_simage.address, 0x2200000);
+            sceGsExecStoreImage(gs_simage, 0x2200000);
         else
-            sceGsExecStoreImage(gs_simage.address, 0x2400000);
+            sceGsExecStoreImage(gs_simage, 0x2400000);
         sceGsSyncPath(0);
         int n11 = *movie_count;
         int i4 = n11 & 1;
@@ -1100,12 +1086,12 @@ namespace dc::game
         mgUnitVector().y = 1.0f;
         mgUnitVector().z = 1.0f;
         mgUnitVector().w = 1.0f;
-        sceVu0CopyVector(g_mgZeroVector2.address, g_mgZeroVector.address);
-        sceVu0CopyVector(g_mgUnitVector2.address, g_mgUnitVector.address);
+        sceVu0CopyVector(g_mgZeroVector2, g_mgZeroVector);
+        sceVu0CopyVector(g_mgUnitVector2, g_mgUnitVector);
         mgZeroVector2().w = 1.0f;
         mgUnitVector2().w = 0.0f;
-        sceVu0UnitMatrix(mgUnitMatrix.address);
-        sceVu0UnitMatrix(g_mgZeroMatrix.address);
+        sceVu0UnitMatrix(mgUnitMatrix);
+        sceVu0UnitMatrix(g_mgZeroMatrix);
         mgZeroMatrix().m00 = 0.0f;
         mgZeroMatrix().m11 = 0.0f;
         mgZeroMatrix().m22 = 0.0f;

@@ -148,7 +148,7 @@ namespace dc::game
             {
                 if (ext_func_info[i * 2 + 1] == ext_func_info[i2 * 2 + 1])
                 {
-                    printf(int(0x29b140 /* "same ext_func_no!!!\n" */), i2, int(i * 8), n2);
+                    printf(0x29b140 /* "same ext_func_no!!!\n" */, i2, i * 8, n2);
                     do
                     {
                     } while (turn(true));
@@ -158,7 +158,7 @@ namespace dc::game
             if (n3 >= 0 && n3 < 1500)
                 ext_func[n3] = n2;
             else
-                printf(int(0x29b160 /* "ext func over!!" */), i2, int(i * 8), n2);
+                printf(0x29b160 /* "ext func over!!" */, i2, i * 8, n2);
             i++;
         } while (turn(true));
     }
@@ -205,7 +205,7 @@ namespace dc::game
         {
             int n = i * 5280;
             Pointer<CCharacter> character2(edEventInfo().villagers + n);
-            callAt<void>(character2->vtable->initialize, int(character2.address));
+            callAt<void>(character2->vtable->initialize, character2);
             CCharacter_InitializeTexAnime(edEventInfo().villagers + n, anime_data, 320);
             CTextureManager_DeleteTextureBlock(TexManager, edEventInfo().charaBlockBase + i);
         }
@@ -300,7 +300,7 @@ namespace dc::game
         CSpriteTable_ClearPointer(SpriteTableBack);
         for (int i = 45; turn(i < 50); i++)
             CTextureManager_DeleteTextureBlock(TexManager, i);
-        memset(ObjHandle.address, 0, 1792);
+        memset(ObjHandle, 0, 1792);
         w.edEventDebugCamera = 0;
         w.edEventPaused = 0;
         for (int i = 0; turn(i <= 0); i++)
@@ -445,7 +445,7 @@ namespace dc::game
         }
         gotoUseItemScriptFrame->items[i] = -1;
         EdUseItemInit();
-        EdSetUseItem(frame + 0x40);
+        EdSetUseItem(AddressOf(gotoUseItemScriptFrame, items[0]));
         w.edScriptMenu = 5;
         return 1;
     }
@@ -455,12 +455,13 @@ namespace dc::game
     DC_FUNCTION(0x18c1c0, "_GOTO_CHANGE_ESA__FP12RS_STACKDATAi", int, _GOTO_CHANGE_ESA, (Pointer<ScriptStackData> args, int count))
     {
         Frame<0x90> frame;
+        Pointer<int> value(frame + 0x10);
         World &w = world();
         if (args->type != 3)
             return 0;
         w.edUseItemRecord = Pointer<ScriptStackData>(args->value);
         int i = 0x269ae0;
-        int i2 = frame + 0x10;
+        int i2 = value.address;
         int i3 = 4;
         do
         {
@@ -474,7 +475,7 @@ namespace dc::game
             if (i3 <= 0)
             {
                 EdUseItemInit();
-                EdSetUseItem(frame + 0x10);
+                EdSetUseItem(value);
                 w.edScriptMenu = 9;
                 return 1;
             }
@@ -524,7 +525,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         {
             CCamera_SetPos(camera2, vector);
             CCamera_SetRef(camera2, vector2);
-            callAt<void>(camera2->vtable->step, int(camera2.address), int(-1));
+            callAt<void>(camera2->vtable->step, camera2, -1);
         }
         return 1;
     }
@@ -566,6 +567,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Frame<0x80> frame;
         Pointer<SetFollowCameraFrame> setFollowCameraFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
         World &w = world();
         Pointer<decomp::CCamera> camera2 = edEventInfo().camera;
         if (!camera2)
@@ -587,7 +589,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
                 w.edFollowChara = Pointer<CCharacter>(GetNPC(stackInt));
             Pointer<CCharacter> edFollowChara = w.edFollowChara;
             if (edFollowChara)
-                callAt<void>(edFollowChara->vtable->getPositionPtr, int(edFollowChara.address), int(vector.address));
+                callAt<void>(edFollowChara->vtable->getPositionPtr, edFollowChara, vector);
         }
         for (int i = 0; turn(i < 4); i++)
         {
@@ -596,19 +598,19 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             setFollowCameraFrame->args[i] = GetStackFloat(n2);
         }
         setFollowCameraFrame->rot.y = setFollowCameraFrame->args[2];
-        GetWorldRot(frame + 0x70, frame + 0x70);
+        GetWorldRot(vector2, vector2);
         CCameraFollow_FollowOn(camera2);
         Float y4 = vector->y;
         Float z = vector->z;
         CCameraFollow_SetFollow(camera2, vector->x, y4, z);
         CCameraFollow_SetHeight(camera2, setFollowCameraFrame->args[0]);
         CCameraFollow_SetDistance(camera2, setFollowCameraFrame->args[1]);
-        CCameraFollow_SetAngle(camera2, asFloat(*Pointer<uint32_t>(frame + 0x74)));
-        CCameraFollow_SetAngleSoon(camera2, asFloat(*Pointer<uint32_t>(frame + 0x74)));
+        CCameraFollow_SetAngle(camera2, vector2->y);
+        CCameraFollow_SetAngleSoon(camera2, vector2->y);
         Float args = setFollowCameraFrame->args[3];
         CCamera_SetSpeed(camera2, args);
         if (args <= 1.0f)
-            callAt<void>(camera2->vtable->step, int(camera2.address), int(-1), Float(args), Float(y4), Float(z));
+            callAt<void>(camera2->vtable->step, camera2, -1, Float(args), Float(y4), Float(z));
         CCameraFollow_FollowOn(camera2);
         return 1;
     }
@@ -625,7 +627,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> edFollowChara = w.edFollowChara;
         if (edFollowChara)
         {
-            callAt<void>(edFollowChara->vtable->getPositionPtr, int(edFollowChara.address), int(vector.address));
+            callAt<void>(edFollowChara->vtable->getPositionPtr, edFollowChara, vector);
             CCameraFollow_SetFollow(camera2, vector->x, vector->y + 0.8f * w.edFollowChara->shopTalkScale, vector->z);
         }
         return 1;
@@ -691,13 +693,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Frame<0x130> frame;
         Pointer<LoadItemFileScriptFrame> loadItemFileScriptFrame(frame + 0x0);
         Pointer<FileSize> fileSize(frame + 0x12c);
-        EdGetItemFile(GetStackInt(a0), frame + 0x20, frame + 0xa0);
+        EdGetItemFile(GetStackInt(a0), AddressOf(loadItemFileScriptFrame, mdsPath[0]), AddressOf(loadItemFileScriptFrame, imgPath[0]));
         if (!loadItemFileScriptFrame->mdsPath[0] || !loadItemFileScriptFrame->imgPath[0])
             return 0;
         StartReadBG();
         int readBuffer = world().readBuffer;
-        LoadFileBG(frame + 0xa0, readBuffer, fileSize);
-        LoadFileBG(frame + 0x20, readBuffer + (((((fileSize->size >> 6) + 1) << 6) >> 4) << 4), fileSize);
+        LoadFileBG(AddressOf(loadItemFileScriptFrame, imgPath[0]), readBuffer, fileSize);
+        LoadFileBG(AddressOf(loadItemFileScriptFrame, mdsPath[0]), readBuffer + (((((fileSize->size >> 6) + 1) << 6) >> 4) << 4), fileSize);
         return 1;
     }
 
@@ -803,7 +805,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int stackString = GetStackString(a0);
         if (!stackString)
             return 0;
-        strcpy(g_CurrentDir_3.address, stackString);
+        strcpy(g_CurrentDir_3, stackString);
         return 1;
     }
 
@@ -812,7 +814,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18cd60, "_LOAD_IN_VILLAGER__FP12RS_STACKDATAi", int, _LOAD_IN_VILLAGER, (int a0, int a1))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
         int n = a0 + 8;
         int stackInt = GetStackInt(a0);
         Pointer<CNPCharacter> nPC(GetNPC(stackInt));
@@ -833,7 +836,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         else
         {
-            memcpy((EdVillagerInfo + stackInt * 144).address, villagerInfo, 144);
+            memcpy(EdVillagerInfo + stackInt * 144, villagerInfo, 144);
             nPC->partsNo = *Pointer<uint32_t>(villagerInfo + 72);
             nPC->talkInfo = *Pointer<uint32_t>(villagerInfo + 68);
         }
@@ -842,18 +845,17 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         nPC->homeReady = 1;
         nPC->talkVariants = 1;
         nPC->fade = 128.0f;
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x269b60);
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x269b70);
+        copyBytes(vector, 0x269b60, 32);
         if (a1 >= 4)
         {
-            GetPosition(n3, frame + 0x60);
-            vector->y = GetStackFloat(n3 + 24);
-            vector->z = 0.0f;
-            vector->x = 0.0f;
-            GetWorldRot(vector, vector);
+            GetPosition(n3, vector);
+            vector2->y = GetStackFloat(n3 + 24);
+            vector2->z = 0.0f;
+            vector2->x = 0.0f;
+            GetWorldRot(vector2, vector2);
         }
-        callAt<void>(nPC->vtable->setPositionPtr, int(nPC.address), int(frame + 0x60));
-        callAt<void>(nPC->vtable->setRotationPtr, int(nPC.address), int(vector.address));
+        callAt<void>(nPC->vtable->setPositionPtr, nPC, vector);
+        callAt<void>(nPC->vtable->setRotationPtr, nPC, vector2);
         nPC->motionNo = 0;
         nPC->motionFlags = 0;
         nPC->motionOverride = -1.0f;
@@ -865,7 +867,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18cf60, "_LOAD_OUT_VILLAGER__FP12RS_STACKDATAi", int, _LOAD_OUT_VILLAGER, (int a0, int a1))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
         int n = a0 + 8;
         int stackInt = GetStackInt(a0);
         Pointer<CNPCharacter> nPC(GetNPC(stackInt));
@@ -888,18 +891,17 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         nPC->homeReady = 1;
         nPC->talkVariants = 0;
         nPC->fade = 128.0f;
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x269b80);
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x269b90);
+        copyBytes(vector, 0x269b80, 32);
         if (a1 >= 4)
         {
-            GetPosition(n3, frame + 0x60);
-            vector->y = GetStackFloat(n3 + 24);
-            vector->z = 0.0f;
-            vector->x = 0.0f;
-            GetWorldRot(vector, vector);
+            GetPosition(n3, vector);
+            vector2->y = GetStackFloat(n3 + 24);
+            vector2->z = 0.0f;
+            vector2->x = 0.0f;
+            GetWorldRot(vector2, vector2);
         }
-        callAt<void>(nPC->vtable->setPositionPtr, int(nPC.address), int(frame + 0x60));
-        callAt<void>(nPC->vtable->setRotationPtr, int(nPC.address), int(vector.address));
+        callAt<void>(nPC->vtable->setPositionPtr, nPC, vector);
+        callAt<void>(nPC->vtable->setRotationPtr, nPC, vector2);
         nPC->motionNo = 0;
         nPC->motionFlags = 0;
         nPC->motionOverride = -1.0f;
@@ -969,7 +971,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 0;
         int textureGroup = nPC->textureGroup;
         CTextureManager_DeleteTextureBlock(TexManager, textureGroup);
-        callAt<void>(nPC->vtable->initialize, int(nPC.address), textureGroup);
+        callAt<void>(nPC->vtable->initialize, nPC, textureGroup);
         g_EdEventInfo->npcDrawOf[stackInt] = 0;
         g_EdEventInfo->npcDrawShadowOf[stackInt] = 0;
         return 1;
@@ -985,7 +987,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             n = n2 + 8;
             Pointer<CNPCharacter> nPC(GetNPC(GetStackInt(n2)));
             if (nPC)
-                callAt<void>(nPC->vtable->initialize, int(nPC.address));
+                callAt<void>(nPC->vtable->initialize, nPC);
         }
         return 1;
     }
@@ -1027,7 +1029,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             return 0;
         int _buffer = get_buffer();
         int _buffer2 = get_buffer();
-        callAt<void>(scene->vtable->loadPackData, int(scene.address), _pack_file, stackString, _buffer, _buffer2);
+        callAt<void>(scene->vtable->loadPackData, scene, _pack_file, stackString, _buffer, _buffer2);
         scene->motionCamera = DmmyCamera.as<decomp::CCamera>();
         if (a1 >= 3)
             scene->motionOverride = GetStackFloat(n2);
@@ -1112,12 +1114,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18d930, "_SET_SCENE_POS__FP12RS_STACKDATAi", int, _SET_SCENE_POS, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         Pointer<CCharacter> scene(GetScene(GetStackInt(a0)));
         if (!scene)
             return 0;
-        GetPosition(n, frame + 0x30);
-        callAt<void>(scene->vtable->setPositionPtr, int(scene.address), int(frame + 0x30));
+        GetPosition(n, vector);
+        callAt<void>(scene->vtable->setPositionPtr, scene, vector);
         return 1;
     }
 
@@ -1125,12 +1128,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18d9c0, "_SET_SCENE_ROT__FP12RS_STACKDATAi", int, _SET_SCENE_ROT, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         Pointer<CCharacter> scene(GetScene(GetStackInt(a0)));
         if (!scene)
             return 0;
-        GetRotation(n, frame + 0x30);
-        callAt<void>(scene->vtable->setRotationPtr, int(scene.address), int(frame + 0x30));
+        GetRotation(n, vector);
+        callAt<void>(scene->vtable->setRotationPtr, scene, vector);
         return 1;
     }
 
@@ -1257,11 +1261,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18dfb0, "_GET_CHARA_POS__FP12RS_STACKDATAi", int, _GET_CHARA_POS, (int a0, int a1))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         if (a1 < 3)
             return 0;
         Pointer<CCharacter> player = edEventInfo().player;
-        callAt<void>(player->vtable->getPositionPtr, int(player.address), int(frame + 0x20));
-        SetPosition(a0, frame + 0x20);
+        callAt<void>(player->vtable->getPositionPtr, player, vector);
+        SetPosition(a0, vector);
         return 1;
     }
 
@@ -1272,7 +1277,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<GetCharaTalkPosScriptFrame> getCharaTalkPosScriptFrame(frame + 0x0);
         if (a1 < 2)
             return 0;
-        GetScrPosFromChar(edEventInfo().player, frame + 0x28);
+        GetScrPosFromChar(edEventInfo().player, AddressOf(getCharaTalkPosScriptFrame, screenPos));
         SetStack(a0, getCharaTalkPosScriptFrame->screenPos.x);
         SetStack(a0 + 8, getCharaTalkPosScriptFrame->screenPos.y);
         return 1;
@@ -1282,9 +1287,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18e0a0, "_SET_CHARA_POS__FP12RS_STACKDATAi", int, _SET_CHARA_POS, (int a0, int a1))
     {
         Frame<0x20> frame;
-        GetPosition(a0, frame + 0x10);
+        Pointer<FVector> vector(frame + 0x10);
+        GetPosition(a0, vector);
         Pointer<CCharacter> player = edEventInfo().player;
-        callAt<void>(player->vtable->setPositionPtr, int(player.address), int(frame + 0x10));
+        callAt<void>(player->vtable->setPositionPtr, player, vector);
         return 1;
     }
 
@@ -1307,7 +1313,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             GetWorldRot(vector, vector);
         }
         Pointer<CCharacter> player = edEventInfo().player;
-        callAt<void>(player->vtable->setRotationPtr, int(player.address), int(vector.address));
+        callAt<void>(player->vtable->setRotationPtr, player, vector);
         return 1;
     }
 
@@ -1315,11 +1321,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18e190, "_GET_CHARA_ROT__FP12RS_STACKDATAi", int, _GET_CHARA_ROT, (int a0, int a1))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         if (a1 < 3)
             return 0;
         Pointer<CCharacter> player = edEventInfo().player;
-        callAt<void>(player->vtable->getRotationPtr, int(player.address), int(frame + 0x20));
-        SetRotation(a0, frame + 0x20);
+        callAt<void>(player->vtable->getRotationPtr, player, vector);
+        SetRotation(a0, vector);
         return 1;
     }
 
@@ -1327,9 +1334,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18e200, "_TURN_CHARA__FP12RS_STACKDATAi", int, _TURN_CHARA, (int a0, int a1))
     {
         Frame<0x30> frame;
-        GetPosition(a0, frame + 0x20);
+        Pointer<FVector> vector(frame + 0x20);
+        GetPosition(a0, vector);
         Float stackFloat = GetStackFloat(a0 + 24);
-        turn_chara(edEventInfo().player, frame + 0x20, stackFloat);
+        turn_chara(edEventInfo().player, vector, stackFloat);
         return 1;
     }
 
@@ -1347,7 +1355,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (stackInt < 0 || stackInt >= edEventInfo().villagerCount)
             return 0;
         int n2 = stackInt * 33;
-        GetScrPosFromChar(edEventInfo().villagers + n2 * 160, frame + 0x38);
+        GetScrPosFromChar(edEventInfo().villagers + n2 * 160, AddressOf(getNpcTalkPosScriptFrame, screenPos));
         SetStack(n, getNpcTalkPosScriptFrame->screenPos.x);
         SetStack(n + 8, getNpcTalkPosScriptFrame->screenPos.y);
         return 1;
@@ -1364,7 +1372,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
         if (!chara2)
             return 0;
-        callAt<void>(chara2->vtable->getPositionPtr, int(chara2.address), int(vector.address));
+        callAt<void>(chara2->vtable->getPositionPtr, chara2, vector);
         Pointer<CFrame> rootFrame = chara2->rootFrame;
         if (!rootFrame || !rootFrame->parent)
         {
@@ -1391,7 +1399,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (!rootFrame || !rootFrame->parent)
         {
             GetPosition(n, vector);
-            callAt<void>(chara2->vtable->setPositionPtr, int(chara2.address), int(vector.address));
+            callAt<void>(chara2->vtable->setPositionPtr, chara2, vector);
             return 1;
         }
         int n2 = n + 8;
@@ -1399,7 +1407,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         vector->y = GetStackFloat(n2);
         vector->z = GetStackFloat(n2 + 8);
         vector->w = 1.0f;
-        callAt<void>(chara2->vtable->setPositionPtr, int(chara2.address), int(vector.address));
+        callAt<void>(chara2->vtable->setPositionPtr, chara2, vector);
         return 1;
     }
 
@@ -1442,7 +1450,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             if (!parent)
                 GetWorldRot(vector, vector);
         }
-        callAt<void>(chara2->vtable->setRotationPtr, int(chara2.address), int(vector.address));
+        callAt<void>(chara2->vtable->setRotationPtr, chara2, vector);
         return 1;
     }
 
@@ -1457,7 +1465,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
         if (!chara2)
             return 0;
-        callAt<void>(chara2->vtable->getRotationPtr, int(chara2.address), int(vector.address));
+        callAt<void>(chara2->vtable->getRotationPtr, chara2, vector);
         Pointer<CFrame> rootFrame = chara2->rootFrame;
         if (!rootFrame || !rootFrame->parent)
         {
@@ -1481,12 +1489,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int n2 = n + 8;
         Float stackFloat = GetStackFloat(n);
         if (a1 == 2)
-            callAt<void>(chara2->vtable->setScaleXyz, int(chara2.address), Float(stackFloat), Float(stackFloat), Float(stackFloat));
+            callAt<void>(chara2->vtable->setScaleXyz, chara2, Float(stackFloat), Float(stackFloat), Float(stackFloat));
         else
         {
             Float stackFloat2 = GetStackFloat(n2);
             Float stackFloat3 = GetStackFloat(n2 + 8);
-            callAt<void>(chara2->vtable->setScaleXyz, int(chara2.address), Float(stackFloat), Float(stackFloat2), Float(stackFloat3));
+            callAt<void>(chara2->vtable->setScaleXyz, chara2, Float(stackFloat), Float(stackFloat2), Float(stackFloat3));
         }
         return 1;
     }
@@ -1500,7 +1508,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
         if (!chara2)
             return 0;
-        callAt<void>(chara2->vtable->getScale, int(chara2.address), int(vector.address));
+        callAt<void>(chara2->vtable->getScale, chara2, vector);
         int n2 = n + 8;
         SetStack2(n, vector->x);
         SetStack2(n2, vector->y);
@@ -1512,8 +1520,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x18e920, "_NPC_POS_INIT__FP12RS_STACKDATAi", int, _NPC_POS_INIT, (int a0, int a1))
     {
         Frame<0x60> frame;
+        Pointer<uint32_t> values(frame + 0x50);
         int n = a0;
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x269ba0);
+        copyBytes(values, 0x269ba0, 16);
         for (int i = 0; turn(i < a1); i++)
         {
             int n2 = n;
@@ -1521,8 +1530,8 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             Pointer<CCharacter> chara2(GetChara(GetStackInt(n2)));
             if (chara2)
             {
-                callAt<void>(chara2->vtable->setPositionPtr, int(chara2.address), int(frame + 0x50));
-                callAt<void>(chara2->vtable->setRotationPtr, int(chara2.address), int(frame + 0x50));
+                callAt<void>(chara2->vtable->setPositionPtr, chara2, values);
+                callAt<void>(chara2->vtable->setRotationPtr, chara2, values);
             }
         }
         return 1;
@@ -1537,7 +1546,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int mes = GetMes(GetStackInt(a0));
         if (!mes)
             return 0;
-        SetStack(n, uint32_t(ClsMes_State(mes) ^ 3) < 1);
+        SetStack(n, ClsMes_State(mes) == 3);
         return 1;
     }
 
@@ -1550,7 +1559,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int mes = GetMes(GetStackInt(a0));
         if (!mes)
             return 0;
-        SetStack(n, uint32_t(ClsMes_State(mes) ^ 5) < 1);
+        SetStack(n, ClsMes_State(mes) == 5);
         return 1;
     }
 
@@ -1563,7 +1572,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int mes = GetMes(GetStackInt(a0));
         if (!mes)
             return 0;
-        SetStack(n, uint32_t(ClsMes_State(mes)) < 1);
+        SetStack(n, !ClsMes_State(mes));
         return 1;
     }
 
@@ -1640,7 +1649,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (a1 < 4)
             return 0;
         CMapParts_GetPosition(partsObject, vector);
-        callAt<void>(partsObject->vtable->getRotationPtr, int(partsObject.address), int(vector2.address));
+        callAt<void>(partsObject->vtable->getRotationPtr, partsObject, vector2);
         int n2 = n + 8;
         SetStack2(n, vector->x);
         int n3 = n2 + 8;
@@ -1805,7 +1814,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         Pointer<ObjectHandle> objHandle(GetObjHandle(GetStackInt(a0)));
         if (!objHandle)
             return 0;
-        memset(objHandle.address, 0, 56);
+        memset(objHandle, 0, 56);
         if (n >= 13)
             n = 12;
         for (int i = 0; turn(i < n - 1); i++)
@@ -2022,43 +2031,48 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1915b0, "_SET_TALK_CAMERA__FP12RS_STACKDATAi", int, _SET_TALK_CAMERA, (int a0, int a1))
     {
         Frame<0x130> frame;
-        Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
-        Pointer<FVector> vector3(frame + 0x90);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> vector4(frame + 0x80);
+        Pointer<FVector> vector5(frame + 0x90);
+        Pointer<FMatrix> matrix(frame + 0xa0);
+        Pointer<FMatrix> matrix2(frame + 0xe0);
+        Pointer<FVector> vector6(frame + 0x120);
         int stackInt = GetStackInt(a0);
         Pointer<CCharacter> player = edEventInfo().player;
-        callAt<void>(player->vtable->getPositionPtr, int(player.address), int(frame + 0x50));
+        callAt<void>(player->vtable->getPositionPtr, player, vector);
         int talkNpc = edEventInfo().talkNpc;
         int n = talkNpc * 33;
         Pointer<CNPCharacter> nPCharacter(edEventInfo().villagers + n * 160);
-        callAt<void>(nPCharacter->vtable->getPositionPtr, int(nPCharacter.address), int(frame + 0x60));
+        callAt<void>(nPCharacter->vtable->getPositionPtr, nPCharacter, vector2);
         if (!*Pointer<uint32_t>(edEventInfo().talkNpc * 5280 + edEventInfo().villagers + 5244))
             stackInt = 0;
-        sceVu0SubVector(vector.address, frame + 0x60, frame + 0x50);
-        Float atan2f2 = atan2f(vector->x, vector->z);
-        sceVu0AddVector(vector2.address, frame + 0x50, frame + 0x60);
-        sceVu0ScaleVector(vector2.address, vector2.address, 0.5f);
-        vector2->y += 15.0f;
+        sceVu0SubVector(vector3, vector2, vector);
+        Float atan2f2 = atan2f(vector3->x, vector3->z);
+        sceVu0AddVector(vector4, vector, vector2);
+        sceVu0ScaleVector(vector4, vector4, 0.5f);
+        vector4->y += 15.0f;
         int camera2 = edEventInfo().camera.address;
         if (camera2)
         {
             CCameraFollow_FollowOff(camera2);
-            CCamera_SetNextRef(camera2, 0, vector2->x, vector2->y, vector2->z);
-            CCamera_SetRef(camera2, vector2);
+            CCamera_SetNextRef(camera2, 0, vector4->x, vector4->y, vector4->z);
+            CCamera_SetRef(camera2, vector4);
         }
-        sceVu0UnitMatrix(frame + 0xa0);
-        sceVu0RotMatrixY(frame + 0xa0, frame + 0xa0, atan2f2);
-        sceVu0ApplyMatrix(vector3.address, frame + 0xa0, (vv + stackInt * 16).address);
-        sceVu0AddVector(vector3.address, vector2.address, vector3.address);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixY(matrix, matrix, atan2f2);
+        sceVu0ApplyMatrix(vector5, matrix, vv + stackInt * 16);
+        sceVu0AddVector(vector5, vector4, vector5);
         if (camera2)
-            CCamera_SetPos(camera2, vector3);
+            CCamera_SetPos(camera2, vector5);
         if (camera2)
-            CCamera_SetNextPos(camera2, 0, vector3->x, vector3->y, vector3->z);
+            CCamera_SetNextPos(camera2, 0, vector5->x, vector5->y, vector5->z);
         if (!camera2)
             return 1;
-        CCamera_GetCameraMatrix(camera2, frame + 0xe0);
-        CCamera_GetPos(camera2, frame + 0x120);
-        MGSetViewMatrix2(frame + 0xe0, frame + 0x120);
+        CCamera_GetCameraMatrix(camera2, matrix2);
+        CCamera_GetPos(camera2, vector6);
+        MGSetViewMatrix2(matrix2, vector6);
         return 1;
     }
 
@@ -2120,13 +2134,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x191c10, "_GET_CAMERA_POS__FP12RS_STACKDATAi", int, _GET_CAMERA_POS, (int a0, int a1))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         if (a1 < 3)
             return 0;
         int camera2 = edEventInfo().camera.address;
         if (!camera2)
             return 0;
-        CCamera_GetPos(camera2, frame + 0x20);
-        SetPosition(a0, frame + 0x20);
+        CCamera_GetPos(camera2, vector);
+        SetPosition(a0, vector);
         return 1;
     }
 
@@ -2134,13 +2149,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x191d20, "_GET_CAMERA_REF__FP12RS_STACKDATAi", int, _GET_CAMERA_REF, (int a0, int a1))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         if (a1 < 3)
             return 0;
         int camera2 = edEventInfo().camera.address;
         if (!camera2)
             return 0;
-        CCamera_GetRef(camera2, frame + 0x20);
-        SetPosition(a0, frame + 0x20);
+        CCamera_GetRef(camera2, vector);
+        SetPosition(a0, vector);
         return 1;
     }
 
@@ -2202,8 +2218,11 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         Frame<0xc0> frame;
         Pointer<FVector> vector(frame + 0x40);
-        Pointer<FVector> vector2(frame + 0xa0);
-        Pointer<FVector> vector3(frame + 0xb0);
+        Pointer<uint32_t> values(frame + 0x50);
+        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0xa0);
+        Pointer<FVector> vector4(frame + 0xb0);
         int camera2 = edEventInfo().camera.address;
         if (!camera2)
             return 0;
@@ -2214,21 +2233,21 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             stackFloat = 10.0f;
         CCameraFollow_FollowOff(camera2);
         Pointer<CCharacter> chara2(GetChara(-1));
-        callAt<void>(chara2->vtable->getPositionPtr, int(chara2.address), int(vector.address));
+        callAt<void>(chara2->vtable->getPositionPtr, chara2, vector);
         vector->w = 1.0f;
-        callAt<void>(chara2->vtable->getRotationPtr, int(chara2.address), int(frame + 0x50));
-        sceVu0UnitMatrix(frame + 0x60);
-        sceVu0RotMatrixY(frame + 0x60, frame + 0x60, asFloat(*Pointer<uint32_t>(frame + 0x54)));
-        sceVu0CopyVector(frame + 0x90, vector.address);
-        *Pointer<Quad>(vector2.address) = *Pointer<Quad>(0x269bf0);
-        vector2->z = stackFloat;
-        *Pointer<Quad>(vector3.address) = *Pointer<Quad>(0x269c00);
-        sceVu0ApplyMatrix(vector2.address, frame + 0x60, vector2.address);
-        sceVu0ApplyMatrix(vector3.address, frame + 0x60, vector3.address);
-        CCamera_SetPos(camera2, vector2);
-        CCamera_SetNextPos(camera2, 0, vector2->x, vector2->y, vector2->z);
-        CCamera_SetRef(camera2, vector3);
-        CCamera_SetNextRef(camera2, 0, vector3->x, vector3->y, vector3->z);
+        callAt<void>(chara2->vtable->getRotationPtr, chara2, values);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixY(matrix, matrix, asFloat(values[1]));
+        sceVu0CopyVector(vector2, vector);
+        copyBytes(vector3, 0x269bf0, 16);
+        vector3->z = stackFloat;
+        copyBytes(vector4, 0x269c00, 16);
+        sceVu0ApplyMatrix(vector3, matrix, vector3);
+        sceVu0ApplyMatrix(vector4, matrix, vector4);
+        CCamera_SetPos(camera2, vector3);
+        CCamera_SetNextPos(camera2, 0, vector3->x, vector3->y, vector3->z);
+        CCamera_SetRef(camera2, vector4);
+        CCamera_SetNextRef(camera2, 0, vector4->x, vector4->y, vector4->z);
         return 1;
     }
 
@@ -2237,9 +2256,12 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1923d0, "_SET_CAMERA_ANGLE__FP12RS_STACKDATAi", int, _SET_CAMERA_ANGLE, (int a0, int a1))
     {
         Frame<0x110> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
-        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> vector4(frame + 0x80);
+        Pointer<FMatrix> matrix(frame + 0x90);
+        Pointer<FMatrix> matrix2(frame + 0xd0);
         int camera2 = GetCamera();
         int n;
         if (!camera2)
@@ -2248,27 +2270,27 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         {
             int n2 = a0 + 8;
             Float localRotY = GetLocalRotY(AngleLimit(GetStackFloat(a0)));
-            CCamera_GetPos(camera2, frame + 0x50);
-            CCamera_GetRef(camera2, vector);
-            sceVu0SubVector(vector2.address, vector.address, frame + 0x50);
+            CCamera_GetPos(camera2, vector);
+            CCamera_GetRef(camera2, vector2);
+            sceVu0SubVector(vector3, vector2, vector);
             if (a1 == 1)
-                vector2->y = 0.0f;
-            Float distVector = DistVector(vector2);
+                vector3->y = 0.0f;
+            Float distVector = DistVector(vector3);
             Float angleLimit = 0.0f;
             if (a1 == 2)
                 angleLimit = AngleLimit(GetStackFloat(n2));
-            *Pointer<Quad>(vector3.address) = *Pointer<Quad>(0x269c10);
-            vector3->z = distVector;
-            sceVu0UnitMatrix(frame + 0x90);
-            sceVu0RotMatrixX(frame + 0xd0, frame + 0x90, angleLimit);
-            sceVu0RotMatrixY(frame + 0xd0, frame + 0xd0, localRotY);
-            sceVu0ApplyMatrix(vector3.address, frame + 0xd0, vector3.address);
-            sceVu0AddVector(vector3.address, vector3.address, frame + 0x50);
-            vector->x = vector3->x;
-            vector->z = vector3->z;
+            copyBytes(vector4, 0x269c10, 16);
+            vector4->z = distVector;
+            sceVu0UnitMatrix(matrix);
+            sceVu0RotMatrixX(matrix2, matrix, angleLimit);
+            sceVu0RotMatrixY(matrix2, matrix2, localRotY);
+            sceVu0ApplyMatrix(vector4, matrix2, vector4);
+            sceVu0AddVector(vector4, vector4, vector);
+            vector2->x = vector4->x;
+            vector2->z = vector4->z;
             if (a1 == 2)
-                vector->y = vector3->y;
-            CCamera_SetRef(camera2, vector);
+                vector2->y = vector4->y;
+            CCamera_SetRef(camera2, vector2);
             n = 1;
         }
         return n;
@@ -2279,23 +2301,22 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1925a0, "_GET_CAMERA_ANGLE__FP12RS_STACKDATAi", int, _GET_CAMERA_ANGLE, (int a0, int a1))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> vector4(frame + 0x80);
         int n = a0;
         int camera2 = GetCamera();
         if (!camera2)
             return 0;
-        CCamera_GetPos(camera2, frame + 0x50);
-        CCamera_GetRef(camera2, frame + 0x60);
-        sceVu0SubVector(vector.address, frame + 0x60, frame + 0x50);
-        vector2->x = vector->x;
-        vector2->y = 0.0f;
-        vector2->z = vector->z;
-        vector2->w = 0.0f;
-        Float distVector = DistVector(vector2);
-        sceVu0Normalize(vector2.address, vector2.address);
-        Float atan2f2 = atan2f(vector2->x, vector2->z);
-        Float f2 = -atan2f(vector->y, distVector);
+        CCamera_GetPos(camera2, vector);
+        CCamera_GetRef(camera2, vector2);
+        sceVu0SubVector(vector3, vector2, vector);
+        *vector4 = {vector3->x, 0.0f, vector3->z, 0.0f};
+        Float distVector = DistVector(vector4);
+        sceVu0Normalize(vector4, vector4);
+        Float atan2f2 = atan2f(vector4->x, vector4->z);
+        Float f2 = -atan2f(vector3->y, distVector);
         if (a1 > 0)
         {
             Float localRotY = GetLocalRotY(atan2f2);
@@ -2314,25 +2335,28 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         Frame<0x100> frame;
         Pointer<FVector> vector(frame + 0x40);
-        Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> vector2(frame + 0x50);
+        Pointer<FVector> vector3(frame + 0x60);
+        Pointer<FVector> vector4(frame + 0x70);
+        Pointer<FMatrix> matrix(frame + 0x80);
+        Pointer<FMatrix> matrix2(frame + 0xc0);
         int camera2 = GetCamera();
         if (!camera2)
             return 0;
         Float worldRotY = GetWorldRotY(AngleLimit(GetStackFloat(a0)));
         CCamera_GetPos(camera2, vector);
-        CCamera_GetRef(camera2, frame + 0x50);
-        sceVu0SubVector(vector2.address, frame + 0x50, vector.address);
-        vector2->y = 0.0f;
-        Float distVector = DistVector(vector2);
-        *Pointer<Quad>(vector3.address) = *Pointer<Quad>(0x269c20);
-        vector3->z = distVector;
-        sceVu0UnitMatrix(frame + 0x80);
-        sceVu0RotMatrixY(frame + 0xc0, frame + 0x80, worldRotY);
-        sceVu0ApplyMatrix(vector3.address, frame + 0xc0, vector3.address);
-        sceVu0AddVector(vector3.address, vector3.address, frame + 0x50);
-        vector->x = vector3->x;
-        vector->z = vector3->z;
+        CCamera_GetRef(camera2, vector2);
+        sceVu0SubVector(vector3, vector2, vector);
+        vector3->y = 0.0f;
+        Float distVector = DistVector(vector3);
+        copyBytes(vector4, 0x269c20, 16);
+        vector4->z = distVector;
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixY(matrix2, matrix, worldRotY);
+        sceVu0ApplyMatrix(vector4, matrix2, vector4);
+        sceVu0AddVector(vector4, vector4, vector2);
+        vector->x = vector4->x;
+        vector->z = vector4->z;
         CCamera_SetPos(camera2, vector);
         return 1;
     }
@@ -2342,14 +2366,16 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x192840, "_GET_CAMERA_ROTATE__FP12RS_STACKDATAi", int, _GET_CAMERA_ROTATE, (int a0, int a1))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> vector3(frame + 0x50);
         int camera2 = GetCamera();
         if (!camera2)
             return 0;
-        CCamera_GetPos(camera2, frame + 0x30);
-        CCamera_GetRef(camera2, frame + 0x40);
-        sceVu0SubVector(vector.address, frame + 0x30, frame + 0x40);
-        SetStack2(a0, GetLocalRotY(atan2f(vector->x, vector->z)));
+        CCamera_GetPos(camera2, vector);
+        CCamera_GetRef(camera2, vector2);
+        sceVu0SubVector(vector3, vector, vector2);
+        SetStack2(a0, GetLocalRotY(atan2f(vector3->x, vector3->z)));
         return 1;
     }
 
@@ -2498,7 +2524,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1930e0, "_DRAW_BACK__FP12RS_STACKDATAi", int, _DRAW_BACK, (int a0, int a1))
     {
         int n = a0 + 8;
-        edEventInfo().drawBack = (GetStackInt(a0) != 0 ^ 1) & 255;
+        edEventInfo().drawBack = !GetStackInt(a0);
         Float stackFloat = -1.0f;
         if (a1 >= 2)
         {
@@ -2523,7 +2549,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     // _DRAW_SHADOW(RS_STACKDATA *, int): it calls GetStackInt.
     DC_FUNCTION(0x1931b0, "_DRAW_SHADOW__FP12RS_STACKDATAi", int, _DRAW_SHADOW, (int a0, int a1))
     {
-        edEventInfo().drawShadow = (GetStackInt(a0) != 0 ^ 1) & 255;
+        edEventInfo().drawShadow = !GetStackInt(a0);
         return 1;
     }
 
@@ -2531,13 +2557,14 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1931f0, "_SET_CLIP_POINT__FP12RS_STACKDATAi", int, _SET_CLIP_POINT, (int a0, int a1))
     {
         Frame<0x40> frame;
-        GetPosition(a0, frame + 0x30);
+        Pointer<FVector> vector(frame + 0x30);
+        GetPosition(a0, vector);
         int n = a0 + 24;
         if (!edEventInfo().ground)
             return 1;
         Float stackFloat = GetStackFloat(n);
         Pointer<CEditGround> ground = edEventInfo().ground;
-        sceVu0CopyVector(int(AddressOf(ground, clipX).address), frame + 0x30);
+        sceVu0CopyVector(AddressOf(ground, clipX), vector);
         ground->clipDist = stackFloat;
         return 1;
     }
@@ -2547,7 +2574,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         if (!edEventInfo().ground)
             return 1;
-        int n = (GetStackInt(a0) != 0 ^ 1) & 255;
+        int n = !GetStackInt(a0);
         edEventInfo().ground->waterOff = n;
         return 1;
     }
@@ -2615,7 +2642,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int n4 = n3 + 8;
         vector->z = GetStackFloat(n3);
         vector->w = 0.0f;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         Element(EdEventLights, lightXs, uint32_t(AddressOf(g_EdEventInfo, gap324[stackInt * 4 + 12]).address)) = vector->x;
         Element(EdEventLights, lightYs, uint32_t(AddressOf(g_EdEventInfo, gap324[stackInt * 4 + 28]).address)) = vector->y;
         Element(EdEventLights, lightZs, uint32_t(AddressOf(g_EdEventInfo, gap324[stackInt * 4 + 44]).address)) = vector->z;
@@ -2668,9 +2695,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (stackInt < 0 || stackInt >= 2)
             return 0;
         int n = stackInt << 6;
-        sceVu0CopyMatrix((save_l + n).address, 0x1d3d500);
-        sceVu0CopyMatrix((save_c + n).address, 0x1d3d540);
-        sceVu0CopyVector((save_a + stackInt * 16).address, 0x1d3d580);
+        sceVu0CopyMatrix(save_l + n, AddressOf(g_EdEventInfo, gap324[12]));
+        sceVu0CopyMatrix(save_c + n, AddressOf(g_EdEventInfo, gap324[76]));
+        sceVu0CopyVector(save_a + stackInt * 16, AddressOf(g_EdEventInfo, ambientR));
         return 1;
     }
 
@@ -2688,9 +2715,9 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         if (stackInt >= 2)
             return 0;
         int n = stackInt << 6;
-        sceVu0CopyMatrix(0x1d3d500, (save_l + n).address);
-        sceVu0CopyMatrix(0x1d3d540, (save_c + n).address);
-        sceVu0CopyVector(0x1d3d580, (save_a + stackInt * 16).address);
+        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, gap324[12]), save_l + n);
+        sceVu0CopyMatrix(AddressOf(g_EdEventInfo, gap324[76]), save_c + n);
+        sceVu0CopyVector(AddressOf(g_EdEventInfo, ambientR), save_a + stackInt * 16);
         return 1;
     }
 
@@ -2924,12 +2951,13 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x1941d0, "_ASQ_SET_POS__FP12RS_STACKDATAi", int, _ASQ_SET_POS, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         int actSeq = GetActSeq(GetStackInt(a0));
         if (!actSeq)
             return 0;
-        GetPosition(n, frame + 0x30);
-        CActionSeq_SetPos(actSeq, frame + 0x30);
+        GetPosition(n, vector);
+        CActionSeq_SetPos(actSeq, vector);
         return 1;
     }
 
@@ -3053,6 +3081,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x196090, "_PLAY_SE__FP12RS_STACKDATAi", int, _PLAY_SE, (int a0, int a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x40);
         int n = a0 + 8;
         int stackInt = GetStackInt(a0);
         if (a1 < 4)
@@ -3063,7 +3092,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             SndSePlay(stackInt, stackInt2, 0);
             return 1;
         }
-        GetPosition(n, frame + 0x40);
+        GetPosition(n, vector);
         int n2 = n + 24;
         Float stackFloat = -1.0f;
         Float stackFloat2 = -1.0f;
@@ -3075,7 +3104,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         if (a1 >= 6)
             stackFloat2 = GetStackFloat(n2);
-        SndSePlay3(stackInt, frame + 0x40, stackFloat, stackFloat2);
+        SndSePlay3(stackInt, vector, stackFloat, stackFloat2);
         return 1;
     }
 
@@ -3119,9 +3148,10 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         Frame<0x60> frame;
         Pointer<SetSpecialSeVolScriptFrame> setSpecialSeVolScriptFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x40);
         int n = a0 + 8;
         int stackInt = GetStackInt(a0);
-        GetPosition(n, frame + 0x40);
+        GetPosition(n, vector);
         int n2 = n + 24;
         Float stackFloat = 10.0f;
         Float stackFloat2 = 500.0f;
@@ -3133,7 +3163,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         }
         if (a1 >= 6)
             stackFloat2 = GetStackFloat(n2);
-        SndGetVolPan(frame + 0x58, frame + 0x5c, frame + 0x40, stackFloat, stackFloat2);
+        SndGetVolPan(AddressOf(setSpecialSeVolScriptFrame, volume), AddressOf(setSpecialSeVolScriptFrame, pan), vector, stackFloat, stackFloat2);
         SndSetSPSeVolf(stackInt, setSpecialSeVolScriptFrame->volume);
         SndSetSPSePanf(stackInt, setSpecialSeVolScriptFrame->pan);
         return 1;
@@ -3209,7 +3239,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
             if (i >= a1 - 1)
             {
                 ebSetMotionScriptFrame->motions[i] = -1;
-                EBSetMotion(chara2, frame + 0x50);
+                EBSetMotion(chara2, AddressOf(ebSetMotionScriptFrame, motions[0]));
                 return 1;
             }
             loopTurned();
@@ -3297,6 +3327,7 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     {
         Frame<0x14050> frame;
         Pointer<BoxCorners> boxCorners(frame + 0x30);
+        Pointer<uint8_t> bytes(frame + 0x50);
         int n = a0 + 8;
         int stackInt = GetStackInt(a0);
         FishingInit();
@@ -3319,17 +3350,17 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
         int ground = edEventInfo().ground.address;
         if (ground)
         {
-            pickUpPoly = CEditGround_PickUpPoly(ground, frame + 0x50, boxCorners, 0);
-            printf(int(0x29b100 /* "poly_num = %d\n" */), pickUpPoly);
+            pickUpPoly = CEditGround_PickUpPoly(ground, bytes, boxCorners, 0);
+            printf(0x29b100 /* "poly_num = %d\n" */, pickUpPoly);
             if (pickUpPoly >= 1025)
             {
-                printf(int(0x29b110 /* "CPOLY OVER *****************\n" */));
+                printf(0x29b110 /* "CPOLY OVER *****************\n" */);
                 do
                 {
                 } while (turn(true));
             }
         }
-        FishingSetCPoly(frame + 0x50, pickUpPoly);
+        FishingSetCPoly(bytes, pickUpPoly);
         return 1;
     }
 
@@ -3338,17 +3369,19 @@ DC_FUNCTION(0x18bec0, "_NAME_REGISTRY__FP12RS_STACKDATAi", int, _NAME_REGISTRY, 
     DC_FUNCTION(0x196b30, "_GOTO_FISHING__FP12RS_STACKDATAi", int, _GOTO_FISHING, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> vector2(frame + 0x30);
         Pointer<CCharacter> chara2(GetChara(-1));
         if (!chara2)
             return 0;
-        callAt<void>(chara2->vtable->getPositionPtr, int(chara2.address), int(frame + 0x20));
+        callAt<void>(chara2->vtable->getPositionPtr, chara2, vector);
         if (chara2->rootFrame)
         {
-            *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x269c40);
+            copyBytes(vector2, 0x269c40, 16);
             int frame2 = CFrame_SearchFrame(chara2->rootFrame, 0x29b130 /* "sao" */);
             if (frame2)
-                CFrame_GetWorldPosition(frame2, frame + 0x20, frame + 0x30);
-            FishLineInit(frame + 0x20);
+                CFrame_GetWorldPosition(frame2, vector, vector2);
+            FishLineInit(vector);
         }
         edEventInfo().result = 11;
         return 1;

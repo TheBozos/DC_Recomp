@@ -24,7 +24,6 @@ namespace dc::game
     // void DrawShopIcon(int x, int y, int second, int alpha): the shop's icon (40 high; the second one lower, wider).
     DC_FUNCTION(0x1e77d0, "DrawShopIcon__Fiiii", void, DrawShopIcon, (int x4, int y4, int second, int alpha))
     {
-        Frame<0x30> frame;
         int n = 80;
         int n2 = 162;
         if (second)
@@ -32,15 +31,7 @@ namespace dc::game
             n = 120;
             n2 = 200;
         }
-        *Pointer<uint32_t>(frame + 0x20) = 20;
-        *Pointer<uint32_t>(frame + 0x24) = n;
-        *Pointer<uint32_t>(frame + 0x28) = n2;
-        *Pointer<uint32_t>(frame + 0x2c) = 40;
-        *Pointer<uint32_t>(frame + 0x10) = x4;
-        *Pointer<uint32_t>(frame + 0x14) = y4;
-        *Pointer<uint32_t>(frame + 0x18) = n2;
-        *Pointer<uint32_t>(frame + 0x1c) = 40;
-        DrawMenu2DSprite(world().shopTexture, frame + 0x10, frame + 0x20, alpha);
+        DrawMenu2DSprite(world().shopTexture, Rect(x4, y4, n2, 40), Rect(20, n, n2, 40), alpha);
     }
 
     // void DrawMoneyCheckBoard2(int x, int y, int alpha): the money board, the buys' less the sells' total
@@ -49,54 +40,38 @@ namespace dc::game
     DC_FUNCTION(0x1ec640, "DrawMoneyCheckBoard2__Fiii", void, DrawMoneyCheckBoard2, (int x4, int y4, int alpha))
     {
         Frame<0xc0> frame;
+        Pointer<ScreenRect> screenRect(frame + 0x70);
         World &w = world();
-        *Pointer<uint32_t>(frame + 0x90) = 208;
-        *Pointer<uint32_t>(frame + 0x94) = 192;
-        *Pointer<uint32_t>(frame + 0x98) = 96;
-        *Pointer<uint32_t>(frame + 0x9c) = 28;
-        *Pointer<uint32_t>(frame + 0x80) = x4;
-        *Pointer<uint32_t>(frame + 0x84) = y4 + 1;
-        *Pointer<uint32_t>(frame + 0x88) = 96;
-        *Pointer<uint32_t>(frame + 0x8c) = 27;
-        DrawMenu2DSprite(w.shopTexture, frame + 0x80, frame + 0x90, alpha);
+        DrawMenu2DSprite(w.shopTexture, Rect(x4, y4 + 1, 96, 27), Rect(208, 192, 96, 28), alpha);
         int buyMoneyCheck2 = BuyMoneyCheck2();
         int n = SellMoneyCheck2() - buyMoneyCheck2;
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x292820);
+        copyBytes(screenRect, 0x292820, 16);
         int n2 = 0;
         int n3 = 0;
         if (n < 0)
         {
-            *Pointer<uint32_t>(frame + 0x74) += 12;
+            screenRect->y += 12;
             n2 = 132;
             n3 = 232;
         }
         if (n > 0)
         {
-            *Pointer<uint32_t>(frame + 0x74) += 24;
+            screenRect->y += 24;
             n2 = 120;
             n3 = 244;
         }
         int n4 = y4 + 7;
         int abs2 = abs(n);
-        int drawMenuNumber = DrawMenuNumber(abs2, x4 + 84, n4, w.shopTexture, frame + 0x70, 1, alpha);
+        int drawMenuNumber = DrawMenuNumber(abs2, x4 + 84, n4, w.shopTexture, screenRect, 1, alpha);
         if (!n)
             return;
-        *Pointer<uint32_t>(frame + 0xb0) = n2;
-        *Pointer<uint32_t>(frame + 0xb4) = n3;
-        *Pointer<uint32_t>(frame + 0xb8) = 12;
-        *Pointer<uint32_t>(frame + 0xbc) = 12;
-        *Pointer<uint32_t>(frame + 0xa0) = drawMenuNumber - 12;
-        *Pointer<uint32_t>(frame + 0xa4) = n4;
-        *Pointer<uint32_t>(frame + 0xa8) = 12;
-        *Pointer<uint32_t>(frame + 0xac) = 12;
-        DrawMenu2DSprite(w.shopTexture, frame + 0xa0, frame + 0xb0, alpha);
+        DrawMenu2DSprite(w.shopTexture, Rect(drawMenuNumber - 12, n4, 12, 12), Rect(n2, n3, 12, 12), alpha);
     }
 
     // void DrawCheckButton(int x, int y, int alpha): the check button; lit (u 400) while 0x1D90250 is 26, which ends
     // once 0x1D90254 reaches 9.
     DC_FUNCTION(0x1ec7d0, "DrawCheckButton__Fiii", void, DrawCheckButton, (int x4, int y4, int alpha))
     {
-        Frame<0x30> frame;
         int n = 304;
         if (shopMenu().phase == 26)
         {
@@ -104,15 +79,7 @@ namespace dc::game
             if (shopMenu().phaseFrames >= 9)
                 shopMenu().phase = 0;
         }
-        *Pointer<uint32_t>(frame + 0x20) = n;
-        *Pointer<uint32_t>(frame + 0x24) = 144;
-        *Pointer<uint32_t>(frame + 0x28) = 96;
-        *Pointer<uint32_t>(frame + 0x2c) = 32;
-        *Pointer<uint32_t>(frame + 0x10) = x4;
-        *Pointer<uint32_t>(frame + 0x14) = y4;
-        *Pointer<uint32_t>(frame + 0x18) = 96;
-        *Pointer<uint32_t>(frame + 0x1c) = 32;
-        DrawMenu2DSprite(world().shopTexture, frame + 0x10, frame + 0x20, alpha);
+        DrawMenu2DSprite(world().shopTexture, Rect(x4, y4, 96, 32), Rect(n, 144, 96, 32), alpha);
     }
 
     // void DrawSmallSellTicket(int sold, int x, int y, int top, int bottom, int alpha): a row's small ticket (v 176,
@@ -120,28 +87,23 @@ namespace dc::game
     DC_FUNCTION(0x1ec870, "DrawSmallSellTicket__Fiiiiii", void, DrawSmallSellTicket, (int sold, int x4, int y4, int top2, int bottom, int alpha))
     {
         Frame<0x60> frame;
+        Pointer<int> value(frame + 0x54);
+        Pointer<int> value2(frame + 0x58);
+        Pointer<int> value3(frame + 0x5c);
         int n = x4 + 22;
-        *Pointer<uint32_t>(frame + 0x54) = y4 + 24;
-        *Pointer<uint32_t>(frame + 0x58) = 176;
-        *Pointer<uint32_t>(frame + 0x5c) = 12;
+        *value = y4 + 24;
+        *value2 = 176;
+        *value3 = 12;
         if (sold)
-            *Pointer<uint32_t>(frame + 0x58) = 188;
-        int n2 = *Pointer<uint32_t>(frame + 0x54);
+            *value2 = 188;
+        int n2 = *value;
         if (top2 >= n2 + 12)
             return;
         if (n2 >= bottom)
             return;
-        MenuTextureClip(frame + 0x54, frame + 0x58, frame + 0x5c, top2, bottom);
-        int n3 = *Pointer<uint32_t>(frame + 0x5c);
-        *Pointer<uint32_t>(frame + 0x40) = 304;
-        *Pointer<uint32_t>(frame + 0x44) = *Pointer<uint32_t>(frame + 0x58);
-        *Pointer<uint32_t>(frame + 0x48) = 16;
-        *Pointer<uint32_t>(frame + 0x4c) = n3;
-        *Pointer<uint32_t>(frame + 0x30) = n;
-        *Pointer<uint32_t>(frame + 0x34) = *Pointer<uint32_t>(frame + 0x54);
-        *Pointer<uint32_t>(frame + 0x38) = 16;
-        *Pointer<uint32_t>(frame + 0x3c) = n3;
-        DrawMenu2DSprite(world().shopTexture, frame + 0x30, frame + 0x40, alpha);
+        MenuTextureClip(value, value2, value3, top2, bottom);
+        int n3 = *value3;
+        DrawMenu2DSprite(world().shopTexture, Rect(n, *value, 16, n3), Rect(304, *value2, 16, n3), alpha);
     }
 
     // void DrawBigSellTicket(int sold, int number, int x, int y, int alpha): the big ticket (u 416, 460 sold, with
@@ -149,26 +111,19 @@ namespace dc::game
     DC_FUNCTION(0x1ec950, "DrawBigSellTicket__Fiiiii", void, DrawBigSellTicket, (int sold, int number, int x4, int y4, int alpha))
     {
         Frame<0x80> frame;
+        Pointer<ScreenRect> screenRect(frame + 0x50);
         World &w = world();
         int n = x4 + 18;
         int n2 = y4 + 20;
         int n3 = 416;
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x292830);
+        copyBytes(screenRect, 0x292830, 16);
         if (sold)
         {
             n3 = 460;
-            *Pointer<uint32_t>(frame + 0x54) += 12;
+            screenRect->y += 12;
         }
-        *Pointer<uint32_t>(frame + 0x70) = n3;
-        *Pointer<uint32_t>(frame + 0x74) = 176;
-        *Pointer<uint32_t>(frame + 0x78) = 44;
-        *Pointer<uint32_t>(frame + 0x7c) = 32;
-        *Pointer<uint32_t>(frame + 0x60) = n;
-        *Pointer<uint32_t>(frame + 0x64) = n2;
-        *Pointer<uint32_t>(frame + 0x68) = 44;
-        *Pointer<uint32_t>(frame + 0x6c) = 32;
-        DrawMenu2DSprite(w.shopTexture, frame + 0x60, frame + 0x70, alpha);
-        DrawMenuNumber(number, n + 36, n2 + 14, w.shopTexture, frame + 0x50, 0, alpha);
+        DrawMenu2DSprite(w.shopTexture, Rect(n, n2, 44, 32), Rect(n3, 176, 44, 32), alpha);
+        DrawMenuNumber(number, n + 36, n2 + 14, w.shopTexture, screenRect, 0, alpha);
     }
 
     // void ChargeShopMaxDraw(int number, int x, int y, int alpha): the charge shop's count box: the number given and
@@ -177,18 +132,11 @@ namespace dc::game
     DC_FUNCTION(0x1ead50, "ChargeShopMaxDraw__Fiiii", void, ChargeShopMaxDraw, (int number, int x4, int y4, int alpha))
     {
         Frame<0x80> frame;
+        Pointer<ScreenRect> screenRect(frame + 0x50);
         World &w = world();
-        *Pointer<uint32_t>(frame + 0x70) = 256;
-        *Pointer<uint32_t>(frame + 0x74) = 144;
-        *Pointer<uint32_t>(frame + 0x78) = 48;
-        *Pointer<uint32_t>(frame + 0x7c) = 48;
-        *Pointer<uint32_t>(frame + 0x60) = x4 + 210;
-        *Pointer<uint32_t>(frame + 0x64) = y4 - 39;
-        *Pointer<uint32_t>(frame + 0x68) = 48;
-        *Pointer<uint32_t>(frame + 0x6c) = 47;
-        DrawMenu2DSprite(w.shopTexture, frame + 0x60, frame + 0x70, alpha);
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x292790);
-        DrawMenuNumber(number, x4 + 247, y4 - 14, w.shopTexture, frame + 0x50, 1, alpha);
+        DrawMenu2DSprite(w.shopTexture, Rect(x4 + 210, y4 - 39, 48, 47), Rect(256, 144, 48, 48), alpha);
+        copyBytes(screenRect, 0x292790, 16);
+        DrawMenuNumber(number, x4 + 247, y4 - 14, w.shopTexture, screenRect, 1, alpha);
         int n = x4 + 242;
         int n2 = y4 - 34;
         int i = 0;
@@ -220,7 +168,7 @@ namespace dc::game
                     i++;
             }
         }
-        DrawMenuNumber(i, n, n2, w.shopTexture, frame + 0x50, 1, alpha);
+        DrawMenuNumber(i, n, n2, w.shopTexture, screenRect, 1, alpha);
     }
 
     // void ChargeShopBoardDraw(int x, int y, int alpha): the charge shop's board: the scroll eased, the board, the
@@ -232,6 +180,7 @@ namespace dc::game
     {
         Frame<0x210> frame;
         Pointer<ChargeShopBoardFrame> chargeShopBoardFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         World &w = world();
         int n = y4 + 9;
         int n2 = y4 + 169;
@@ -249,14 +198,14 @@ namespace dc::game
             for (i = 0; turn(i < 30); i++)
             {
                 int shopBag = w.shopBag.address;
-                *Pointer<uint16_t>(i * 2 + chargeShopBoardFrame.address + 160) = uint16_t(Pointer<AttachList>(i * 32 + shopBag + 7680)->itemId);
-                int n4 = int16_t(*Pointer<uint16_t>(i * 2 + chargeShopBoardFrame.address + 160));
-                if (n4 >= 91 && n4 < 95)
-                    Pointer<ChargeShopBoardFrame>(i + chargeShopBoardFrame.address)->kinds[0] = *Pointer<uint8_t>(n4 * 2 + (i * 32 + shopBag) + 7506);
-                else if (n4 == 90)
-                    Pointer<ChargeShopBoardFrame>(i + chargeShopBoardFrame.address)->kinds[0] = uint16_t(Member(AttachList, weaponId, uint32_t(i * 32 + shopBag + 7682)));
+                chargeShopBoardFrame->numbers[i] = uint16_t(Pointer<AttachList>(i * 32 + shopBag + 7680)->itemId);
+                int numbers = chargeShopBoardFrame->numbers[i];
+                if (numbers >= 91 && numbers < 95)
+                    Pointer<ChargeShopBoardFrame>(i + bytes.address)->kinds[0] = *Pointer<uint8_t>(numbers * 2 + (i * 32 + shopBag) + 7506);
+                else if (numbers == 90)
+                    Pointer<ChargeShopBoardFrame>(i + bytes.address)->kinds[0] = uint16_t(Member(AttachList, weaponId, uint32_t(i * 32 + shopBag + 7682)));
                 else
-                    Pointer<ChargeShopBoardFrame>(i + chargeShopBoardFrame.address)->kinds[0] = 0;
+                    Pointer<ChargeShopBoardFrame>(i + bytes.address)->kinds[0] = 0;
             }
         }
         else if (bagTab)
@@ -266,7 +215,7 @@ namespace dc::game
                 for (i = 0; turn(i < 30); i++)
                 {
                     chargeShopBoardFrame->numbers[i] = uint16_t(w.shopBag->weapons[i].weaponId);
-                    Pointer<ChargeShopBoardFrame>(i + chargeShopBoardFrame.address)->kinds[0] = 0;
+                    Pointer<ChargeShopBoardFrame>(i + bytes.address)->kinds[0] = 0;
                 }
             }
         }
@@ -275,16 +224,16 @@ namespace dc::game
             for (i = 0; turn(i < 60); i++)
             {
                 chargeShopBoardFrame->numbers[i] = uint16_t(w.shopBag->items[i]);
-                Pointer<ChargeShopBoardFrame>(i + chargeShopBoardFrame.address)->kinds[0] = 0;
+                Pointer<ChargeShopBoardFrame>(i + bytes.address)->kinds[0] = 0;
             }
         }
         while (turn(i < 60))
         {
             chargeShopBoardFrame->numbers[i] = -1;
-            Pointer<ChargeShopBoardFrame>(i + chargeShopBoardFrame.address)->kinds[0] = 0;
+            Pointer<ChargeShopBoardFrame>(i + bytes.address)->kinds[0] = 0;
             i++;
         }
-        ShopIconDraw(frame + 0xa0, frame + 0x190, 128, n3 + 4, fptosi2 + 6, n, n2, 128);
+        ShopIconDraw(AddressOf(chargeShopBoardFrame, numbers[0]), AddressOf(chargeShopBoardFrame, kinds[0]), 128, n3 + 4, fptosi2 + 6, n, n2, 128);
         int n4 = 0;
         if (bagTab == 2)
             n4 = 1;
@@ -305,6 +254,8 @@ namespace dc::game
     DC_FUNCTION(0x1ec370, "DrawItemShopBoard2__Fiii", void, DrawItemShopBoard2, (int x4, int y4, int alpha))
     {
         Frame<0xd0> frame;
+        Pointer<IntRect> intRect(frame + 0xb0);
+        Pointer<IntRect> intRect2(frame + 0xc0);
         World &w = world();
         uint32_t n = y4 + 9;
         int n2 = y4 + 169;
@@ -335,19 +286,13 @@ namespace dc::game
             }
         }
         DrawSellTicket_2(n3 + 2, fptosi2 + 6, n, n2, 128);
-        *Pointer<uint32_t>(frame + 0xb0) = x4;
-        *Pointer<uint32_t>(frame + 0xb4) = y4 - 19;
-        *Pointer<uint32_t>(frame + 0xb8) = 128;
-        *Pointer<uint32_t>(frame + 0xbc) = 20;
-        *Pointer<uint32_t>(frame + 0xc0) = 256;
-        *Pointer<uint32_t>(frame + 0xc4) = 124;
-        *Pointer<uint32_t>(frame + 0xc8) = 128;
-        *Pointer<uint32_t>(frame + 0xcc) = 20;
-        DrawMenu2DSprite(w.shopTexture, frame + 0xb0, frame + 0xc0, alpha);
-        *Pointer<uint32_t>(frame + 0xb0) += 128;
-        *Pointer<uint32_t>(frame + 0xc0) += 128;
-        *Pointer<uint32_t>(frame + 0xc4) = 28;
-        DrawMenu2DSprite(w.shopTexture, frame + 0xb0, frame + 0xc0, alpha);
+        *intRect = {x4, y4 - 19, 128, 20};
+        *intRect2 = {256, 124, 128, 20};
+        DrawMenu2DSprite(w.shopTexture, intRect, intRect2, alpha);
+        intRect->x += 128;
+        intRect2->x += 128;
+        intRect2->y = 28;
+        DrawMenu2DSprite(w.shopTexture, intRect, intRect2, alpha);
         PersonalBoardDrawWaku(x4, y4, w.shopTexture, 128);
         PersonalBoardScrlBarDraw(30, x4, y4, AddressOf(g_ShopMenu, scrollBarPos), shopMenu().goodsFirstRow, w.shopTexture, 128);
         DrawCheckButton(x4 + 168, y4 + 170, 128);
@@ -357,6 +302,12 @@ namespace dc::game
     DC_FUNCTION(0x1ea7a0, "DrawChargeShop__Fv", void, DrawChargeShop, ())
     {
         Frame<0x70> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x1c);
+        Pointer<uint32_t> values2(frame + 0x40);
+        Pointer<uint32_t> values3(frame + 0x60);
+        Pointer<int> value(frame + 0x68);
+        Pointer<int> value2(frame + 0x6c);
         World &w = world();
         setbilinear(0);
         MenuWorldTrans(MenuCamera);
@@ -437,8 +388,8 @@ namespace dc::game
                 commonMenuMes1().fitToText = 0;
             else
             {
-                *Pointer<uint64_t>(frame + 0x60) = *Pointer<uint64_t>(0x2a1ff8);
-                int n2 = *Pointer<uint32_t>(phase3 * 4 + (frame + 0) + 28);
+                copyBytes(values3, 0x2a1ff8, 8);
+                int n2 = values[phase3];
                 if (commonMenuMes1().mesId != n2)
                     ClsMes_MakeMesWin(CommonMenuMes1, n2);
                 commonMenuMes1().x = 330;
@@ -452,9 +403,9 @@ namespace dc::game
             int fptosi2 = fptosi(asFloat(*ShopHelpWinPos));
             int fptosi3 = fptosi(asFloat(ShopHelpWinPos[1]));
             MenuHelpWinDraw(fptosi2, fptosi3, asFloat(*ShopHelpWinW), asFloat(*ShopHelpWinH), 128);
-            GetMainMenuRightHelpMsgLangOffset(frame + 0x68, frame + 0x6c);
-            commonMenuMes2().x = fptosi(asFloat(*ShopHelpWinPos) + Float(int(*Pointer<uint32_t>(frame + 0x68))));
-            commonMenuMes2().y = fptosi(asFloat(ShopHelpWinPos[1]) + Float(int(*Pointer<uint32_t>(frame + 0x6c))));
+            GetMainMenuRightHelpMsgLangOffset(value, value2);
+            commonMenuMes2().x = fptosi(asFloat(*ShopHelpWinPos) + Float(*value));
+            commonMenuMes2().y = fptosi(asFloat(ShopHelpWinPos[1]) + Float(*value2));
         }
         if (shopMenu().keeperState == 2)
             ShopPersonDraw(shopMenu().shopId);
@@ -468,10 +419,10 @@ namespace dc::game
                 int n2 = 1305;
                 uint64_t lang4And5X = chargeShopMesX().lang4And5X;
                 Float lang6X = asFloat(chargeShopMesX().lang6X);
-                *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x292770);
-                *Pointer<uint64_t>(frame + 0x40 + 16) = lang4And5X;
-                *Pointer<uint32_t>(frame + 0x40 + 24) = lang6X.bits;
-                int n3 = (shopMenu().language << 2) + (frame + 0);
+                copyBytes(values2, 0x292770, 16);
+                *Pointer<uint64_t>(values2.address + 16) = lang4And5X;
+                values2[6] = lang6X.bits;
+                int n3 = (shopMenu().language << 2) + bytes.address;
                 atoraNameMes().x = int16_t(*Pointer<uint16_t>(n3 + 64));
                 if (shopMenu().focus == 1)
                 {
@@ -535,19 +486,20 @@ namespace dc::game
     DC_FUNCTION(0x1ecd10, "DrawSellTicket22__Fiiiii", void, DrawSellTicket22, (int a0, int a1, int a2, int a3, int a4))
     {
         Frame<0xa0> frame;
+        Pointer<uint32_t> values(frame + 0x90);
         World &w = world();
         int bagTab = shopMenu().bagTab;
         Float word08 = asFloat(sellTicketTable().word08);
-        *Pointer<uint64_t>(frame + 0x90) = *Pointer<uint64_t>(0x292840 /* "d" */);
-        *Pointer<uint32_t>(frame + 0x90 + 8) = word08.bits;
-        Pointer<CDngStatusData> shopParty = w.shopParty;
+        copyBytes(values, 0x292840 /* "d" */, 8);
+        values[2] = word08.bits;
+        Pointer<AttachList> shopParty = w.shopParty.as<AttachList>();
         if (bagTab == 2)
         {
             for (int i = 0; turn(i < 40); i++)
             {
                 if (*Pointer<uint32_t>(w.shopAttachFlags + i * 4) == 1)
                 {
-                    int itemId = shopParty->attachStock[i].itemId;
+                    int itemId = Pointer<AttachList>(shopParty.address + 34044 + i * 32)->itemId;
                     if (itemId >= 81)
                         DrawLocalTicket(a0, a1, a2, a3, i, itemId, 128);
                 }
@@ -562,7 +514,7 @@ namespace dc::game
             {
                 if (*Pointer<uint32_t>(w.shopItemFlags + i * 4) == 1)
                 {
-                    int items = shopParty->items[i];
+                    int items = Pointer<CDngStatusData>(shopParty.address)->items[i];
                     if (items >= 132)
                         DrawLocalTicket(a0, a1, a2, a3, i, items, a4);
                 }

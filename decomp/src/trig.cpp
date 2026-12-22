@@ -71,10 +71,10 @@ namespace dc::game
         Pointer<FMatrix> matrix2(frame + 0x80);
         Pointer<FVector> vector(frame + 0xc0);
         Pointer<FVector> vector2(frame + 0xd0);
-        sceVu0UnitMatrix(matrix2.address);
-        sceVu0CopyMatrix(matrix.address, matrix2.address);
-        sceVu0Normalize(vector.address, a1);
-        sceVu0CopyVector(vector2.address, vector.address);
+        sceVu0UnitMatrix(matrix2);
+        sceVu0CopyMatrix(matrix, matrix2);
+        sceVu0Normalize(vector, a1);
+        sceVu0CopyVector(vector2, vector);
         vector2->y = 0.0f;
         Float distVector = DistVector(vector2);
         DistVector(vector2);
@@ -212,11 +212,8 @@ namespace dc::game
             }
         }
         CCamera_GetDir(self, vector);
-        vector2->x = vector->x;
-        vector2->y = 0.0f;
-        vector2->z = vector->z;
-        vector2->w = 0.0f;
-        sceVu0Normalize(vector2.address, vector2.address);
+        *vector2 = {vector->x, 0.0f, vector->z, 0.0f};
+        sceVu0Normalize(vector2, vector2);
         self->angleH = atan2f(-vector2->x, -vector2->z);
         Float x4 = vector->x;
         Float z = vector->z;

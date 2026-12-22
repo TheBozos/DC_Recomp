@@ -114,18 +114,18 @@ namespace dc::game
         int value = args->value;
         if (value < 0 || value >= self->extCount)
         {
-            printf(int(0x29f840 /* "not found ext %d\n" */), value, count2);
+            printf(0x29f840 /* "not found ext %d\n" */, value, count2);
             return;
         }
         int n = *Pointer<uint32_t>(self->extTable + value * 4);
         if (!n)
         {
-            printf(int(0x29f840 /* "not found ext %d\n" */), value, count2);
+            printf(0x29f840 /* "not found ext %d\n" */, value, count2);
             return;
         }
-        if (callAt<int>(uint32_t(n), int(args.address + 8), int(count2 - 1), count2))
+        if (callAt<int>(uint32_t(n), args.address + 8, count2 - 1, count2))
             return;
-        printf(int(0x29f860 /* "illegal function call ext %d\n" */), int(args->value));
+        printf(0x29f860 /* "illegal function call ext %d\n" */, args->value);
     }
 
     // GetStackInt(RS_STACKDATA *): it calls fptosi.
@@ -159,11 +159,11 @@ namespace dc::game
         {
             int type = scriptStackData->type;
             if (!type)
-                printf(int(0x29f7f0 /* "%d" */), int(scriptStackData->value));
+                printf(0x29f7f0 /* "%d" */, scriptStackData->value);
             else if (type == 2)
-                printf(int(0x29f7f8 /* "%s" */), int(scriptStackData->value));
+                printf(0x29f7f8 /* "%s" */, scriptStackData->value);
             else if (type == 1)
-                printf(int(0x29f800 /* "%f" */), int(fptodp(asFloat(scriptStackData->value))));
+                printf(0x29f800 /* "%f" */, fptodp(asFloat(scriptStackData->value)));
             fflush(impurePtr().reent->stdoutFile);
             i++;
             scriptStackData = Pointer<ScriptStackData>(scriptStackData.address + 8);
@@ -208,7 +208,7 @@ namespace dc::game
     // runerror(const char *): it calls fprintf, exit.
     DC_FUNCTION(0x23d6c0, "runerror__FPCc", int, runerror, (int a0))
     {
-        fprintf(int(impurePtr().reent->stderrFile), int(0x29f770 /* "RUNTIME ERROR: %s\n" */), a0);
+        fprintf(impurePtr().reent->stderrFile, 0x29f770 /* "RUNTIME ERROR: %s\n" */, a0);
         return game_exit2(-1);
     }
 
@@ -223,11 +223,11 @@ namespace dc::game
     {
         Frame<0x20> frame;
         Pointer<ScriptStackData> scriptStackData(frame + 0x18);
-        Pointer<ScriptStackValue>(scriptStackData.address)->packed = a0;
+        scriptStackData.as<ScriptStackValue>()->packed = a0;
         int value = scriptStackData->value;
         if (!scriptStackData->type)
             return value;
-        fprintf(int(impurePtr().reent->stderrFile), int(0x29f7a0 /* "RUNTIME ERROR: %s: operand is not integer\n" */), int(a1->name));
+        fprintf(impurePtr().reent->stderrFile, 0x29f7a0 /* "RUNTIME ERROR: %s: operand is not integer\n" */, a1->name);
         game_exit2(-1);
         return 0;
     }
@@ -259,7 +259,7 @@ namespace dc::game
     {
         if (self->callStackTop.address >= self->callStackLimit)
         {
-            printf(int(0x29f810), int(a1.address), a2);
+            printf(0x29f810, a1, a2);
             game_exit2(-2);
         }
         self->callStackTop->returnCode = a2;
@@ -344,7 +344,7 @@ namespace dc::game
         Pointer<ScriptFunction> curFunc = self->curFunc;
         if (!curFunc)
         {
-            printf(int(0x29f880 /* "not found program %d\n" */), a1);
+            printf(0x29f880 /* "not found program %d\n" */, a1);
             return -1;
         }
         self->frameBase = Pointer<ScriptStackData>(self->stackTop.address - (curFunc->argCount << 3));
@@ -549,7 +549,7 @@ namespace dc::game
                     Pointer<ScriptStackData> value3(scriptStackData4->value);
                     value3->type = scriptStackData->type;
                     value3->value = scriptStackData->value;
-                    CRunScript_push(self, Pointer<ScriptStackValue>(scriptStackData.address)->packed);
+                    CRunScript_push(self, scriptStackData.as<ScriptStackValue>()->packed);
                     break;
                 }
                 case 6:
@@ -567,7 +567,7 @@ namespace dc::game
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) + Float(scriptStackData2->value));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29f8e0), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29f8e0, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -587,7 +587,7 @@ namespace dc::game
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) - Float(scriptStackData2->value));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29f920), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29f920, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -607,7 +607,7 @@ namespace dc::game
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) * Float(scriptStackData2->value));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29f960 /* "RUNTIME ERROR _MUL: %s: operand is not number\n" */), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29f960 /* "RUNTIME ERROR _MUL: %s: operand is not number\n" */, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -629,7 +629,7 @@ namespace dc::game
                         CRunScript_push_float(self, asFloat(scriptStackData3->value) / Float(scriptStackData2->value));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29f990), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29f990, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -654,7 +654,7 @@ namespace dc::game
                         CRunScript_push_float(self, -asFloat(scriptStackData2->value));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29f9d0), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29f9d0, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -669,7 +669,7 @@ namespace dc::game
                         CRunScript_push_float(self, asFloat(scriptStackData2->value));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29fac0), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29fac0, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -684,7 +684,7 @@ namespace dc::game
                         CRunScript_push_int(self, fptosi(asFloat(scriptStackData2->value)));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29fb00), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29fb00, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -705,7 +705,7 @@ namespace dc::game
                             switch (n)
                             {
                             case 0:
-                                CRunScript_push_int(self, uint32_t(value3 ^ value4) < 1);
+                                CRunScript_push_int(self, value3 == value4);
                                 break;
                             case 1:
                                 CRunScript_push_int(self, (value3 ^ value4) != 0);
@@ -714,13 +714,13 @@ namespace dc::game
                                 CRunScript_push_int(self, value4 < value3);
                                 break;
                             case 3:
-                                CRunScript_push_int(self, value3 < value4 ^ 1);
+                                CRunScript_push_int(self, value3 >= value4);
                                 break;
                             case 4:
                                 CRunScript_push_int(self, value3 < value4);
                                 break;
                             default:
-                                CRunScript_push_int(self, value4 < value3 ^ 1);
+                                CRunScript_push_int(self, value4 >= value3);
                                 break;
                             }
                         }
@@ -744,7 +744,7 @@ namespace dc::game
                         }
                         else
                         {
-                            fprintf(int(impurePtr().reent->stderrFile), int(0x29f8a0), int(self->curFunc->name));
+                            fprintf(impurePtr().reent->stderrFile, 0x29f8a0, self->curFunc->name);
                             game_exit2(-1);
                         }
                         int n = self->pc->operand - 40;
@@ -811,14 +811,14 @@ namespace dc::game
                     if (self->callStackTop.address == self->callStackBase)
                     {
                         self->result = scriptStackData->value;
-                        CRunScript_push(self, Pointer<ScriptStackValue>(scriptStackData.address)->packed);
+                        CRunScript_push(self, scriptStackData.as<ScriptStackValue>()->packed);
                         self->pc = nullptr;
                         self->finished = 1;
                         return;
                     }
                     self->stackTop = self->frameBase;
                     self->pc = Pointer<ScriptInstruction>(CRunScript_ret_func(self));
-                    CRunScript_push(self, Pointer<ScriptStackValue>(scriptStackData.address)->packed);
+                    CRunScript_push(self, scriptStackData.as<ScriptStackValue>()->packed);
                     break;
                 case 16:
                     if (!self->skipping)
@@ -895,10 +895,10 @@ namespace dc::game
                 case 26:
                     CRunScript_pop(scriptStackData2, self);
                     if (!scriptStackData2->type)
-                        CRunScript_push_int(self, (scriptStackData2->value != 0 ^ 1) & 255);
+                        CRunScript_push_int(self, !scriptStackData2->value);
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29fa90), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29fa90, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -924,7 +924,7 @@ namespace dc::game
                         CRunScript_push_float(self, sinf(asFloat(scriptStackData2->value)));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29fa10), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29fa10, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;
@@ -939,7 +939,7 @@ namespace dc::game
                         CRunScript_push_float(self, cosf(asFloat(scriptStackData2->value)));
                     else
                     {
-                        fprintf(int(impurePtr().reent->stderrFile), int(0x29fa50), int(self->curFunc->name));
+                        fprintf(impurePtr().reent->stderrFile, 0x29fa50, self->curFunc->name);
                         game_exit2(-1);
                     }
                     break;

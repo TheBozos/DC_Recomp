@@ -34,6 +34,7 @@ namespace dc::game
     DC_FUNCTION(0x170270, "EdDDrawFont__Fv", void, EdDDrawFont, ())
     {
         Frame<0x80> frame;
+        Pointer<char> text(frame + 0x10);
         World &w = world();
         if (!w.edDebugStarted)
         {
@@ -44,8 +45,8 @@ namespace dc::game
             return;
         int edDebugFrame = w.edDebugFrame;
         w.edDebugFrame = edDebugFrame + 1;
-        sprintf(int(frame + 0x10), int(0x29a268 /* "%d\n" */), edDebugFrame);
-        EdDPrint(frame + 0x10);
+        sprintf(text, 0x29a268 /* "%d\n" */, edDebugFrame);
+        EdDPrint(text);
         if (!w.edDebugOn)
         {
             w.edDebugFont->textLen = 0;
@@ -74,7 +75,7 @@ namespace dc::game
             return;
         if (!w.edDebugFont)
             return;
-        int sceOpen2 = sceOpen(int(0x29a270 /* "host0:debug.txt" */), 1538);
+        int sceOpen2 = sceOpen(0x29a270 /* "host0:debug.txt" */, 1538);
         if (sceOpen2 < 0)
             return;
         Pointer<CDebugFont> edDebugFont = w.edDebugFont;
@@ -97,6 +98,7 @@ namespace dc::game
     DC_FUNCTION(0x170450, "EdDPrintVector__FPcPf", void, EdDPrintVector, (int name2, int v))
     {
         Frame<0xd0> frame;
+        Pointer<char> text(frame + 0x50);
         World &w = world();
         if (!w.edDebugOn)
             return;
@@ -104,8 +106,8 @@ namespace dc::game
             return;
         int fptodp2 = fptodp(asFloat(*Pointer<uint32_t>(v)));
         int fptodp3 = fptodp(asFloat(*Pointer<uint32_t>(v + 4)));
-        sprintf(int(frame + 0x50), int(0x29a280 /* "%s %7.2f,%7.2f,%7.2f\n" */), name2, fptodp2, fptodp3, int(fptodp(asFloat(*Pointer<uint32_t>(v + 8)))));
-        AddStr(w.edDebugFont, frame + 0x50);
+        sprintf(text, 0x29a280 /* "%s %7.2f,%7.2f,%7.2f\n" */, name2, fptodp2, fptodp3, fptodp(asFloat(*Pointer<uint32_t>(v + 8))));
+        AddStr(w.edDebugFont, text);
     }
 
     // void EdDPrint(char *s): with the debug print on and a font, s added.
@@ -127,10 +129,14 @@ namespace dc::game
     DC_FUNCTION(0x170550, "EdDMoveCamera__FPfPf", void, EdDMoveCamera, (int eye, int ref))
     {
         Frame<0x2f0> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<CFrame> frame2(frame + 0x80);
+        Pointer<uint32_t> values(frame + 0x2e8);
         if (world().edDebugOn)
         {
-            sceVu0SubVector(vector.address, ref, eye);
+            sceVu0SubVector(vector, ref, eye);
             Float x4 = vector->x;
             Float z = vector->z;
             Float sqrtf2 = sqrtf(x4 * x4 + z * z);
@@ -143,15 +149,15 @@ namespace dc::game
             Float f3 = -CGamePad_GetRYf(GamePad);
             Float f4 = -CGamePad_GetLYf(GamePad);
             Float f5 = f2 * cosf(atan2f2);
-            *Pointer<uint32_t>(frame + 0x70) = (f5 + f4 * sinf(atan2f2)).bits;
-            *Pointer<uint32_t>(frame + 0x74) = f3.bits;
+            vector2->x = f5 + f4 * sinf(atan2f2);
+            vector2->y = f3;
             Float f6 = f4 * cosf(atan2f2);
-            *Pointer<uint32_t>(frame + 0x78) = (f6 - f2 * sinf(atan2f2)).bits;
+            vector2->z = f6 - f2 * sinf(atan2f2);
             if (CGamePad_On(GamePad, 64))
-                sceVu0ScaleVector(frame + 0x70, frame + 0x70, 3.0f);
-            sceVu0AddVector(eye, eye, frame + 0x70);
+                sceVu0ScaleVector(vector2, vector2, 3.0f);
+            sceVu0AddVector(eye, eye, vector2);
             if (CGamePad_On(GamePad, 128) && !CGamePad_On(GamePad, 12))
-                sceVu0AddVector(ref, ref, frame + 0x70);
+                sceVu0AddVector(ref, ref, vector2);
             Float mGGetProjection = MGGetProjection();
             if (CGamePad_On(GamePad, 8192))
                 mGGetProjection += 1.0f;
@@ -162,22 +168,22 @@ namespace dc::game
             if (mGGetProjection > 2000.0f)
                 mGGetProjection = 2000.0f;
             MGSetProjection(mGGetProjection);
-            CFrame_construct(frame + 0x80);
-            int n = frame + 0x2e8;
+            CFrame_construct(AddressOf(frame2, collisionFlags));
+            int n = values.address;
             *Pointer<uint64_t>(n) = moveCameraSigns().signs;
             for (int i = 0; turn(i < 8); i++)
             {
                 for (uint32_t n2 = 0; n2 < 3; n2++)
                 {
-                    Float f7 = asFloat(*Pointer<uint32_t>((((uint64_t(i) & (1 << n2)) != 0) << 2) + (frame + 0) + 744));
+                    Float f7 = asFloat(values[(uint64_t(i) & (1 << n2)) != 0]);
                     if (!n2)
-                        n = (i << 4) + (frame + 0);
+                        n = (i << 4) + bytes.address;
                     *Pointer<uint32_t>(n + 176 + n2 * 4) = f7.bits;
                 }
                 *Pointer<uint32_t>(n + 188) = 0x3f800000;
             }
-            CFrame_SetPosition(frame + 0x80, ref);
-            DrawBound(frame + 0x80);
+            CFrame_SetPosition(AddressOf(frame2, collisionFlags), ref);
+            DrawBound(AddressOf(frame2, collisionFlags));
         }
     }
 
@@ -186,10 +192,14 @@ namespace dc::game
     DC_FUNCTION(0x1708d0, "EdDMoveCameraRef__FPfPf", void, EdDMoveCameraRef, (int eye, int ref))
     {
         Frame<0x2f0> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<CFrame> frame2(frame + 0x80);
+        Pointer<uint32_t> values(frame + 0x2e8);
         if (world().edDebugOn)
         {
-            sceVu0SubVector(vector.address, ref, eye);
+            sceVu0SubVector(vector, ref, eye);
             Float x4 = vector->x;
             Float z = vector->z;
             Float sqrtf2 = sqrtf(x4 * x4 + z * z);
@@ -202,29 +212,29 @@ namespace dc::game
             Float rYf = CGamePad_GetRYf(GamePad);
             Float f3 = -CGamePad_GetLYf(GamePad);
             Float f4 = f2 * cosf(atan2f2);
-            *Pointer<uint32_t>(frame + 0x70) = (f4 + f3 * sinf(atan2f2)).bits;
-            *Pointer<uint32_t>(frame + 0x74) = rYf.bits;
+            vector2->x = f4 + f3 * sinf(atan2f2);
+            vector2->y = rYf;
             Float f5 = f3 * cosf(atan2f2);
-            *Pointer<uint32_t>(frame + 0x78) = (f5 - f2 * sinf(atan2f2)).bits;
-            sceVu0AddVector(ref, ref, frame + 0x70);
+            vector2->z = f5 - f2 * sinf(atan2f2);
+            sceVu0AddVector(ref, ref, vector2);
             if (CGamePad_On(GamePad, 128) && !CGamePad_On(GamePad, 12))
-                sceVu0AddVector(eye, eye, frame + 0x70);
-            CFrame_construct(frame + 0x80);
-            int n = frame + 0x2e8;
+                sceVu0AddVector(eye, eye, vector2);
+            CFrame_construct(AddressOf(frame2, collisionFlags));
+            int n = values.address;
             *Pointer<uint64_t>(n) = moveCameraRefSigns().signs;
             for (int i = 0; turn(i < 8); i++)
             {
                 for (uint32_t n2 = 0; n2 < 3; n2++)
                 {
-                    Float f6 = asFloat(*Pointer<uint32_t>((((uint64_t(i) & (1 << n2)) != 0) << 2) + (frame + 0) + 744));
+                    Float f6 = asFloat(values[(uint64_t(i) & (1 << n2)) != 0]);
                     if (!n2)
-                        n = (i << 4) + (frame + 0);
+                        n = (i << 4) + bytes.address;
                     *Pointer<uint32_t>(n + 176 + n2 * 4) = f6.bits;
                 }
                 *Pointer<uint32_t>(n + 188) = 0x3f800000;
             }
-            CFrame_SetPosition(frame + 0x80, ref);
-            DrawBound(frame + 0x80);
+            CFrame_SetPosition(AddressOf(frame2, collisionFlags), ref);
+            DrawBound(AddressOf(frame2, collisionFlags));
         }
     }
 
@@ -349,49 +359,52 @@ namespace dc::game
     {
         Frame<0x330> frame;
         Pointer<EdDMoveCharaFrame> edDMoveCharaFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x80);
-        Pointer<FVector> vector2(frame + 0x90);
-        Pointer<FVector> vector3(frame + 0xa0);
-        Pointer<FVector> vector4(frame + 0xb0);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> vector4(frame + 0x90);
+        Pointer<FVector> vector5(frame + 0xa0);
+        Pointer<FVector> vector6(frame + 0xb0);
+        Pointer<CFrame> frame2(frame + 0xc0);
         if (a0)
         {
-            callAt<void>(a0->vtable->getPositionPtr, int(a0.address), int(frame + 0x60));
-            callAt<void>(a0->vtable->getRotationPtr, int(a0.address), int(vector2.address));
-            CCamera_GetPos(a1, frame + 0x70);
-            CCamera_GetRef(a1, vector);
-            sceVu0SubVector(vector3.address, vector.address, frame + 0x70);
-            Float atan2f2 = atan2f(vector3->x, vector3->z);
+            callAt<void>(a0->vtable->getPositionPtr, a0, vector);
+            callAt<void>(a0->vtable->getRotationPtr, a0, vector4);
+            CCamera_GetPos(a1, vector2);
+            CCamera_GetRef(a1, vector3);
+            sceVu0SubVector(vector5, vector3, vector2);
+            Float atan2f2 = atan2f(vector5->x, vector5->z);
             Float f2 = 0.5f;
             Float f3 = -CGamePad_GetLXf(GamePad);
             Float f4 = -CGamePad_GetRYf(GamePad);
             Float f5 = -CGamePad_GetLYf(GamePad);
             if (CGamePad_On(GamePad, 8))
-                vector2->y += -0.06f;
+                vector4->y += -0.06f;
             if (CGamePad_On(GamePad, 4))
-                vector2->y += 0.06f;
-            Float y4 = vector2->y;
+                vector4->y += 0.06f;
+            Float y4 = vector4->y;
             if (y4 > 3.141592f)
-                vector2->y = y4 - 6.283184f;
-            Float y5 = vector2->y;
+                vector4->y = y4 - 6.283184f;
+            Float y5 = vector4->y;
             if (y5 < -3.141592f)
-                vector2->y = y5 + 6.283184f;
+                vector4->y = y5 + 6.283184f;
             Float f6 = f3 * cosf(atan2f2);
-            vector4->x = f6 + f5 * sinf(atan2f2);
-            vector4->y = f4;
+            vector6->x = f6 + f5 * sinf(atan2f2);
+            vector6->y = f4;
             Float f7 = f5 * cosf(atan2f2);
-            vector4->z = f7 - f3 * sinf(atan2f2);
+            vector6->z = f7 - f3 * sinf(atan2f2);
             if (CGamePad_On(GamePad, 128))
                 f2 = 1.0f;
             Float f8 = f2;
-            sceVu0ScaleVector(vector4.address, vector4.address, f8);
-            sceVu0AddVector(frame + 0x60, frame + 0x60, vector4.address);
-            callAt<void>(a0->vtable->setPositionPtr, int(a0.address), int(frame + 0x60), int(vector4.address), Float(f8));
-            callAt<void>(a0->vtable->setRotationPtr, int(a0.address), int(vector2.address));
+            sceVu0ScaleVector(vector6, vector6, f8);
+            sceVu0AddVector(vector, vector, vector6);
+            callAt<void>(a0->vtable->setPositionPtr, a0, vector, vector6, Float(f8));
+            callAt<void>(a0->vtable->setRotationPtr, a0, vector4);
             if (CGamePad_Down(GamePad, 16))
             {
-                sceVu0CopyVector(vector.address, frame + 0x60);
-                vector->y += 0.7f * a0->shopTalkScale;
-                CCamera_SetRef(a1, vector);
+                sceVu0CopyVector(vector3, vector);
+                vector3->y += 0.7f * a0->shopTalkScale;
+                CCamera_SetRef(a1, vector3);
             }
             Float ambientAddR = a0->ambientAddR;
             if (CGamePad_On(GamePad, 2))
@@ -404,9 +417,8 @@ namespace dc::game
                 a0->ambientAddG = ambientAddR;
                 a0->ambientAddB = ambientAddR;
             }
-            CFrame_construct(frame + 0xc0);
-            *Pointer<uint64_t>(frame + 0x320) = *Pointer<uint64_t>(0x2a1f38);
-            *Pointer<uint64_t>(frame + 0x328) = *Pointer<uint64_t>(0x2a1f40);
+            CFrame_construct(AddressOf(frame2, collisionFlags));
+            copyBytes(AddressOf(edDMoveCharaFrame, xzRange[0]), 0x2a1f38, 16);
             for (int i = 0; turn(i < 8); i++)
             {
                 edDMoveCharaFrame->corners[i].x = edDMoveCharaFrame->xzRange[i & 1];
@@ -414,9 +426,9 @@ namespace dc::game
                 edDMoveCharaFrame->corners[i].z = edDMoveCharaFrame->xzRange[(i & 4) != 0];
                 edDMoveCharaFrame->corners[i].w = 1.0f;
             }
-            CFrame_SetPosition(frame + 0xc0, frame + 0x60);
-            CFrame_SetRotation(frame + 0xc0, vector2->x, vector2->y, vector2->z);
-            DrawBound(frame + 0xc0);
+            CFrame_SetPosition(AddressOf(frame2, collisionFlags), vector);
+            CFrame_SetRotation(AddressOf(frame2, collisionFlags), vector4->x, vector4->y, vector4->z);
+            DrawBound(AddressOf(frame2, collisionFlags));
         }
     }
 
@@ -424,30 +436,41 @@ namespace dc::game
     DC_FUNCTION(0x170fa0, "DrawBound__FP6CFrame", void, DrawBound, (int a0))
     {
         Frame<0x1c0> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<int> value(frame + 0x80);
+        Pointer<int> value2(frame + 0x90);
+        Pointer<int> value3(frame + 0xa0);
+        Pointer<int> value4(frame + 0xb0);
+        Pointer<int> value5(frame + 0xc0);
+        Pointer<int> value6(frame + 0xd0);
+        Pointer<int> value7(frame + 0xe0);
+        Pointer<int> value8(frame + 0xf0);
+        Pointer<FMatrix> matrix(frame + 0x100);
+        Pointer<FMatrix> matrix2(frame + 0x180);
         if (!a0)
             return;
-        CFrame_GetLWMatrix(a0, frame + 0x180);
+        CFrame_GetLWMatrix(a0, matrix2);
         int n = 1;
-        ApplyMatrixN(frame + 0x100, frame + 0x180, a0 + 48, 8);
+        ApplyMatrixN(matrix, matrix2, a0 + 48, 8);
         for (int i = 0; turn(i < 8); i++)
         {
-            int n2 = (i << 4) + (frame + 0);
+            int n2 = (i << 4) + bytes.address;
             n = n & MGRotTransPers(n2 + 128, n2 + 256, 0);
         }
         if (!n)
             return;
-        DrawLine(frame + 0x80, frame + 0x90, 128, 64, 64, 80);
-        DrawLine(frame + 0x90, frame + 0xd0, 128, 64, 64, 80);
-        DrawLine(frame + 0xd0, frame + 0xc0, 128, 64, 64, 80);
-        DrawLine(frame + 0xc0, frame + 0x80, 128, 64, 64, 80);
-        DrawLine(frame + 0xa0, frame + 0xb0, 128, 64, 64, 80);
-        DrawLine(frame + 0xb0, frame + 0xf0, 128, 64, 64, 80);
-        DrawLine(frame + 0xf0, frame + 0xe0, 128, 64, 64, 80);
-        DrawLine(frame + 0xe0, frame + 0xa0, 128, 64, 64, 80);
-        DrawLine(frame + 0x80, frame + 0xa0, 128, 64, 64, 80);
-        DrawLine(frame + 0xc0, frame + 0xe0, 128, 64, 64, 80);
-        DrawLine(frame + 0xd0, frame + 0xf0, 128, 64, 64, 80);
-        DrawLine(frame + 0x90, frame + 0xb0, 128, 64, 64, 80);
+        DrawLine(value, value2, 128, 64, 64, 80);
+        DrawLine(value2, value6, 128, 64, 64, 80);
+        DrawLine(value6, value5, 128, 64, 64, 80);
+        DrawLine(value5, value, 128, 64, 64, 80);
+        DrawLine(value3, value4, 128, 64, 64, 80);
+        DrawLine(value4, value8, 128, 64, 64, 80);
+        DrawLine(value8, value7, 128, 64, 64, 80);
+        DrawLine(value7, value3, 128, 64, 64, 80);
+        DrawLine(value, value3, 128, 64, 64, 80);
+        DrawLine(value5, value7, 128, 64, 64, 80);
+        DrawLine(value6, value8, 128, 64, 64, 80);
+        DrawLine(value2, value4, 128, 64, 64, 80);
     }
 
     // EdSetBgmVol(float): it calls EdCheckTime, SndGetDefaultBgmVol, fptosi, SndBgmCheck, SndSetBgmVol, SndBgmStop,
@@ -507,22 +530,23 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x88);
-        *Pointer<uint32_t>(frame + 0x9c) = 0x3f800000;
+        Pointer<Float> values(frame + 0x90);
+        values[3] = 1.0f;
         int vif1Packet = GetVif1Packet();
-        *Pointer<uint64_t>(gsTestFields.address) = *mgPixelTest;
+        copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
-        *Pointer<uint16_t>(gsTestFields.address) &= -4081;
+        *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        *Pointer<uint64_t>(frame + 0x90) = *mgZBuffer;
+        copyBytes(values, mgZBuffer, 8);
         sceVif1PkCnt(vif1Packet, 0);
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(vif1Packet, 71, *Pointer<uint64_t>(gsTestFields.address));
-        sceVif1PkAddGsAD(vif1Packet, 78, *Pointer<uint64_t>(frame + 0x90));
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 78, *Pointer<uint64_t>(values.address));
         sceVif1PkAddGsAD(vif1Packet, 0, 321);
-        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(*Pointer<uint32_t>(frame + 0x9c)) << 32) | ((uint64_t(a5 & 255) << 24) | ((uint64_t(a4 & 255) << 16) | (uint64_t(a2 & 255) | (uint64_t(a3 & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(values[3].bits) << 32) | ((uint64_t(a5 & 255) << 24) | ((uint64_t(a4 & 255) << 16) | (uint64_t(a2 & 255) | (uint64_t(a3 & 255) << 8)))));
         sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a0->z) << 32) | (uint64_t(a0->x) | (uint64_t(a0->y) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a1->z) << 32) | (uint64_t(a1->x) | (uint64_t(a1->y) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);

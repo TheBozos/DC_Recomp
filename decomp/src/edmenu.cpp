@@ -53,6 +53,7 @@ namespace dc::game
     DC_FUNCTION(0x172d30, "EdInitModeFinish__FP7CCameraP8CTexture", int, EdInitModeFinish, (int camera, int texture))
     {
         Frame<0x30> frame;
+        Pointer<int> values(frame + 0x10);
         World &w = world();
         bool c = false;
         int n = w.edMenuFrames + 1;
@@ -64,9 +65,7 @@ namespace dc::game
         if (texture)
             EdSaveFrameImage(texture);
         CGamePad_MenuModeOn(GamePad, 120);
-        Float f2 = asFloat(*Pointer<uint32_t>(0x266f80));
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266f70);
-        *Pointer<uint32_t>(frame + 0x10 + 16) = f2.bits;
+        copyBytes(values, 0x266f70, 20);
         int edMenuKind = w.edMenuKind;
         if (uint32_t(edMenuKind) < 11)
         {
@@ -75,14 +74,14 @@ namespace dc::game
             switch (edMenuKind)
             {
             case 1:
-                EditMenuInit(frame + 0x10, uint32_t(w.editMenuStatus.mode) < 1);
+                EditMenuInit(values, !w.editMenuStatus.mode);
                 return 6;
             case 2:
-                BattleMenuInit(frame + 0x10, 1);
+                BattleMenuInit(values, 1);
                 return 8;
             case 3:
             case 4:
-                ShopNoInput(frame + 0x10, w.edMenuShop, 1);
+                ShopNoInput(values, w.edMenuShop, 1);
                 return 8;
             case 5:
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
@@ -94,14 +93,14 @@ namespace dc::game
                 InitMenuMove(5, 16, w.readBuffer);
                 return 8;
             case 8:
-                InitFishingExchange(0, frame + 0x10, 0);
+                InitFishingExchange(0, values, 0);
                 return 8;
             case 9:
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
                 c = true;
                 break;
             default:
-                InitFishRecordView(0, frame + 0x10, 0);
+                InitFishRecordView(0, values, 0);
                 return 8;
             }
             // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
@@ -123,7 +122,7 @@ namespace dc::game
         {
         case 2:
         {
-            int n = (BattleMenuCursor() != 0 ^ 1) & 255;
+            int n = !BattleMenuCursor();
             BattleMenuDraw();
             if (!n)
                 return n;
@@ -146,7 +145,7 @@ namespace dc::game
         }
         case 7:
         {
-            int n = (MenuMoveKey() != 0 ^ 1) & 255;
+            int n = !MenuMoveKey();
             DrawMenuMove();
             return n;
         }

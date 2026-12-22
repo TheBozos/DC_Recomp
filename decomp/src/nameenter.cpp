@@ -57,26 +57,23 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<IntRect> intRect(frame + 0x60);
         Pointer<IntRect> intRect2(frame + 0x70);
+        Pointer<uint32_t> values(frame + 0x88);
+        Pointer<int> value(frame + 0x98);
+        Pointer<int> value2(frame + 0x9c);
         World &w = world();
         int i = a1;
         Float texture2 = asFloat(nameTextureInit().texture2);
-        *Pointer<uint64_t>(frame + 0x88) = *Pointer<uint64_t>(0x2959c0);
-        *Pointer<uint32_t>(frame + 0x88 + 8) = texture2.bits;
-        *Pointer<uint32_t>(frame + 0x88) = w.nameTexture3;
-        *Pointer<uint32_t>(frame + 0x8c) = w.nameTexture2;
-        *Pointer<uint32_t>(frame + 0x90) = w.nameTexture1;
+        copyBytes(values, 0x2959c0, 8);
+        values[2] = texture2.bits;
+        values[0] = w.nameTexture3;
+        values[1] = w.nameTexture2;
+        values[2] = w.nameTexture1;
         for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            int nameTextureInfo = GetNameTextureInfo(frame + 0x88, w.nameEnterName->text[i2], frame + 0x98, frame + 0x9c);
-            int n = *Pointer<uint32_t>(frame + 0x9c);
-            intRect2->x = *Pointer<uint32_t>(frame + 0x98);
-            intRect2->y = n;
-            intRect2->w = 22;
-            intRect2->h = 22;
-            intRect->x = i;
-            intRect->y = a2;
-            intRect->w = 22;
-            intRect->h = 22;
+            int nameTextureInfo = GetNameTextureInfo(values, w.nameEnterName->text[i2], value, value2);
+            int n = *value2;
+            *intRect2 = {*value, n, 22, 22};
+            *intRect = {i, a2, 22, 22};
             int n2 = a3 & 255;
             DrawMenu2DSprite2(nameTextureInfo, intRect, intRect2, n2, n2, n2, a4);
             i += 22;
@@ -96,7 +93,7 @@ namespace dc::game
         drawNameRegiWakuFrame->box[1] = fptosi(Float(a1) + f2);
         drawNameRegiWakuFrame->box[2] = fptosi(Float(a0 + a2) - f2);
         drawNameRegiWakuFrame->box[3] = fptosi(Float(a1 + a2) - f2);
-        *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x2959d0);
+        copyBytes(AddressOf(drawNameRegiWakuFrame, corners[0]), 0x2959d0, 16);
         int box = int16_t(uint16_t(drawNameRegiWakuFrame->box[0]));
         drawNameRegiWakuFrame->corners[0] = box;
         int box2 = int16_t(uint16_t(drawNameRegiWakuFrame->box[1]));
@@ -109,19 +106,13 @@ namespace dc::game
         drawNameRegiWakuFrame->corners[5] = box4;
         drawNameRegiWakuFrame->corners[6] = box3;
         drawNameRegiWakuFrame->corners[7] = box4;
-        *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x2959e0);
+        copyBytes(AddressOf(drawNameRegiWakuFrame, texCorners[0]), 0x2959e0, 16);
         for (int i = 0; turn(i < 4); i++)
         {
             int texCorners = drawNameRegiWakuFrame->texCorners[i * 2 + 1];
-            intRect2->x = drawNameRegiWakuFrame->texCorners[i * 2];
-            intRect2->y = texCorners;
-            intRect2->w = 16;
-            intRect2->h = 16;
+            *intRect2 = {drawNameRegiWakuFrame->texCorners[i * 2], texCorners, 16, 16};
             int corners = drawNameRegiWakuFrame->corners[i * 2 + 1];
-            intRect->x = drawNameRegiWakuFrame->corners[i * 2];
-            intRect->y = corners;
-            intRect->w = 12;
-            intRect->h = 12;
+            *intRect = {drawNameRegiWakuFrame->corners[i * 2], corners, 12, 12};
             int n = a3 & 255;
             DrawMenu2DSprite2(w.nameTexture0, intRect, intRect2, n, n, n, a4);
         }
@@ -131,20 +122,19 @@ namespace dc::game
     DC_FUNCTION(0x238a70, "DrawCharaNameUp__Fiiii", void, DrawCharaNameUp, (int a0, int a1, int a2, int a3))
     {
         Frame<0x190> frame;
+        Pointer<uint32_t> values(frame + 0x90);
         Pointer<IntRect> intRect(frame + 0xb0);
         Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0xd0);
-        Pointer<IntRect> intRect4(frame + 0xe0);
-        Pointer<IntRect> intRect5(frame + 0xf0);
-        Pointer<IntRect> intRect6(frame + 0x100);
-        Pointer<IntRect> intRect7(frame + 0x110);
-        Pointer<IntRect> intRect8(frame + 0x120);
-        Pointer<IntRect> intRect9(frame + 0x130);
-        Pointer<IntRect> intRect10(frame + 0x140);
-        Pointer<IntRect> intRect11(frame + 0x150);
-        Pointer<IntRect> intRect12(frame + 0x160);
-        Pointer<IntRect> intRect13(frame + 0x170);
-        Pointer<IntRect> intRect14(frame + 0x180);
+        Pointer<IntRect> intRect3(frame + 0xf0);
+        Pointer<IntRect> intRect4(frame + 0x100);
+        Pointer<IntRect> intRect5(frame + 0x110);
+        Pointer<IntRect> intRect6(frame + 0x120);
+        Pointer<IntRect> intRect7(frame + 0x130);
+        Pointer<IntRect> intRect8(frame + 0x140);
+        Pointer<IntRect> intRect9(frame + 0x150);
+        Pointer<IntRect> intRect10(frame + 0x160);
+        Pointer<IntRect> intRect11(frame + 0x170);
+        Pointer<IntRect> intRect12(frame + 0x180);
         World &w = world();
         int chara2 = w.nameSelect.chara;
         int n = a0 - 2;
@@ -156,54 +146,28 @@ namespace dc::game
             n3 = 106;
             n4 = (chara2 - 3) * 106;
         }
-        intRect4->x = n3;
-        intRect4->y = n4;
-        intRect4->w = 106;
-        intRect4->h = 106;
-        intRect3->x = n;
-        intRect3->y = n2;
-        intRect3->w = 88;
-        intRect3->h = 88;
-        DrawMenu2DSprite(w.nameEnterChara, intRect3, intRect4, a3);
+        DrawMenu2DSprite(w.nameEnterChara, Rect(n, n2, 88, 88), Rect(n3, n4, 106, 106), a3);
         DrawMenuHelpWindow(CTextureManager_GetTexture2(TexManager, 0x29f5e0 /* "window" */, -1), -1, n + 102, n2 + 16, 8.6f, 1.0f, a3);
-        intRect6->x = 0;
-        intRect6->y = 256;
-        intRect6->w = 26;
-        intRect6->h = 24;
-        intRect5->x = n + 97;
-        intRect5->y = n2 + 16;
-        intRect5->w = 26;
-        intRect5->h = 23;
+        *intRect4 = {0, 256, 26, 24};
+        *intRect3 = {n + 97, n2 + 16, 26, 23};
         int n5 = a2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, intRect5, intRect6, n5, n5, n5, a3);
-        intRect8->x = 26;
-        intRect8->y = 256;
-        intRect8->w = 172;
-        intRect8->h = 24;
-        intRect7->x = n + 123;
-        intRect7->y = n2 + 16;
-        intRect7->w = 210;
-        intRect7->h = 23;
+        DrawMenu2DSprite2(w.nameTexture0, intRect3, intRect4, n5, n5, n5, a3);
+        *intRect6 = {26, 256, 172, 24};
+        *intRect5 = {n + 123, n2 + 16, 210, 23};
         int n6 = a2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, intRect7, intRect8, n6, n6, n6, a3);
-        intRect10->x = 198;
-        intRect10->y = 256;
-        intRect10->w = 26;
-        intRect10->h = 24;
-        intRect9->x = n + 333;
-        intRect9->y = n2 + 16;
-        intRect9->w = 26;
-        intRect9->h = 23;
+        DrawMenu2DSprite2(w.nameTexture0, intRect5, intRect6, n6, n6, n6, a3);
+        *intRect8 = {198, 256, 26, 24};
+        *intRect7 = {n + 333, n2 + 16, 26, 23};
         int n7 = a2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, intRect9, intRect10, n7, n7, n7, a3);
+        DrawMenu2DSprite2(w.nameTexture0, intRect7, intRect8, n7, n7, n7, a3);
         MenuTextureReload(atoraNameMes().fontTexture);
         int mesLen_system = ClsMes_GetMesLen_system(AtoraNameMes, chara2 - 1220);
         uint64_t widths45 = nameCharWidths().widths45;
         Float width6 = nameCharWidths().width6;
-        *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(2710000);
-        *Pointer<uint64_t>(frame + 0x90 + 16) = widths45;
-        *Pointer<uint32_t>(frame + 0x90 + 24) = width6.bits;
-        atoraNameMes().lines[0].x = fptosi(290.0f - asFloat(*Pointer<uint32_t>((w.nameSelect.lang << 2) + (frame + 0) + 144)) * (Float(mesLen_system) / 2.0f));
+        copyBytes(values, 2710000, 16);
+        *Pointer<uint64_t>(values.address + 16) = widths45;
+        values[6] = width6.bits;
+        atoraNameMes().lines[0].x = fptosi(290.0f - asFloat(values[w.nameSelect.lang]) * (Float(mesLen_system) / 2.0f));
         atoraNameMes().lines[0].y = 82;
         atoraNameMes().alpha = a3;
         ClsMes_Step(AtoraNameMes);
@@ -211,14 +175,8 @@ namespace dc::game
         MenuTextureReload(w.nameSelect.textureBlock);
         if (w.nameSelect.focus < 6)
         {
-            intRect->x = n + 89;
-            intRect->y = n2 + 25;
-            intRect->w = 24;
-            intRect->h = 24;
-            intRect2->x = 24;
-            intRect2->y = 472;
-            intRect2->w = 24;
-            intRect2->h = 24;
+            *intRect = {n + 89, n2 + 25, 24, 24};
+            *intRect2 = {24, 472, 24, 24};
             DrawMenu2DSprite(w.nameTexture0, intRect, intRect2, a3);
             intRect2->x += 25;
             intRect->x = n + 331;
@@ -242,16 +200,10 @@ namespace dc::game
             int n9 = a2;
             if (w.nameSelect.focus == 7 && i3 >= i2)
                 n9 = 56;
-            intRect12->x = 470;
-            intRect12->y = 328;
-            intRect12->w = 18;
-            intRect12->h = 2;
-            intRect11->x = i;
-            intRect11->y = n8;
-            intRect11->w = 18;
-            intRect11->h = 2;
+            *intRect10 = {470, 328, 18, 2};
+            *intRect9 = {i, n8, 18, 2};
             int n10 = n9 & 255;
-            DrawMenu2DSprite2(w.nameTexture0, intRect11, intRect12, n10, n10, n10, a3);
+            DrawMenu2DSprite2(w.nameTexture0, intRect9, intRect10, n10, n10, n10, a3);
             i += 22;
         }
         int length = w.nameSelect.length;
@@ -271,16 +223,10 @@ namespace dc::game
         if (w.nameSelect.focus >= 6)
             n11 = 0;
         int fptosi2 = fptosi(Float(n10 - 20) + 4.0f * sinf(0.20943952f * Float(n11 % 31)));
-        intRect14->x = 488;
-        intRect14->y = 328;
-        intRect14->w = 24;
-        intRect14->h = 24;
-        intRect13->x = n9 + 20;
-        intRect13->y = fptosi2;
-        intRect13->w = 24;
-        intRect13->h = 24;
+        *intRect12 = {488, 328, 24, 24};
+        *intRect11 = {n9 + 20, fptosi2, 24, 24};
         int n12 = a2 & 255;
-        DrawMenu2DSprite2(w.nameTexture0, intRect13, intRect14, n12, n12, n12, a3);
+        DrawMenu2DSprite2(w.nameTexture0, intRect11, intRect12, n12, n12, n12, a3);
     }
 
     // void DrawNameTemplete(int, int, int, int): the letters' table drawn.
@@ -288,6 +234,7 @@ namespace dc::game
     {
         Frame<0x210> frame;
         Pointer<DrawNameTempleteFrame> drawNameTempleteFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<IntRect> intRect(frame + 0x120);
         Pointer<IntRect> intRect2(frame + 0x130);
         Pointer<IntRect> intRect3(frame + 0x140);
@@ -296,285 +243,213 @@ namespace dc::game
         Pointer<IntRect> intRect6(frame + 0x170);
         Pointer<IntRect> intRect7(frame + 0x180);
         Pointer<IntRect> intRect8(frame + 0x190);
-        Pointer<IntRect> intRect9(frame + 0x1a0);
-        Pointer<IntRect> intRect10(frame + 0x1b0);
-        Pointer<IntRect> intRect11(frame + 0x1c0);
-        Pointer<IntRect> intRect12(frame + 0x1d0);
-        Pointer<IntRect> intRect13(frame + 0x1e0);
-        Pointer<IntRect> intRect14(frame + 0x1f0);
+        Pointer<IntRect> intRect9(frame + 0x1b0);
+        Pointer<IntRect> intRect10(frame + 0x1d0);
+        Pointer<IntRect> intRect11(frame + 0x1e0);
+        Pointer<IntRect> intRect12(frame + 0x1f0);
         World &w = world();
         int table = w.nameSelect.table;
         int lastCursor = w.nameSelect.lastCursor;
-        *Pointer<uint64_t>(frame + 0x208) = *Pointer<uint64_t>(0x2a2200 /* "Y" */);
-        intRect4->x = 0;
-        intRect4->y = 0;
-        intRect4->w = 512;
-        intRect4->h = 256;
-        intRect3->x = a0;
-        intRect3->y = a1;
-        intRect3->w = 512;
-        intRect3->h = 256;
+        copyBytes(AddressOf(drawNameTempleteFrame, counts[0]), 0x2a2200 /* "Y" */, 8);
+        *intRect4 = {0, 0, 512, 256};
+        *intRect3 = {a0, a1, 512, 256};
         int n = a2 & 255;
         DrawMenu2DSprite2(w.nameTexture0, intRect3, intRect4, n, n, n, a3);
         int lang = w.nameSelect.lang;
         if (lang > 0)
             lang = 1;
-        int i = 0x295a10;
-        int i2 = frame + 0xc0;
-        int i3 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        Float f2 = asFloat(*Pointer<uint32_t>(i + 8));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        *Pointer<uint32_t>(i2 + 8) = f2.bits;
-        int i4 = 0x295a40 /* "N" */;
-        int i5 = frame + 0xf0;
-        int i6 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
-        Float f3 = asFloat(*Pointer<uint32_t>(i4 + 8));
-        *Pointer<uint64_t>(i5) = *Pointer<uint64_t>(i4);
-        *Pointer<uint32_t>(i5 + 8) = f3.bits;
+        copyBlock(AddressOf(drawNameTempleteFrame, columnX[0]), 0x295a10, 44, 16);
+        copyBlock(AddressOf(drawNameTempleteFrame, columnW[0]), 0x295a40 /* "N" */, 44, 16);
         int n2 = 24;
         if (w.nameSelect.state == 6)
         {
             int n3 = a0 + drawNameTempleteFrame->columnX[lang * 11 + lastCursor];
             int n4 = lastCursor / 6;
             int n5 = n4 * 9;
-            int i7 = a1 + 6 + n5 * 3;
-            int i8 = 0;
-            int i9;
+            int i = a1 + 6 + n5 * 3;
+            int i2 = 0;
+            int i3;
             int n6;
             if (lastCursor < 6)
             {
-                i9 = 0;
+                i3 = 0;
                 n6 = 328;
             }
             else
             {
-                i9 = 6;
+                i3 = 6;
                 n6 = 352;
             }
-            while (turn(i9 < lastCursor))
+            while (turn(i3 < lastCursor))
             {
-                i8 += drawNameTempleteFrame->columnW[lang * 11 + i9];
-                i9++;
+                i2 += drawNameTempleteFrame->columnW[lang * 11 + i3];
+                i3++;
             }
             if (lastCursor == 5)
             {
-                i7 += 4;
+                i += 4;
                 n2 = 40;
             }
             int columnW = drawNameTempleteFrame->columnW[lang * 11 + lastCursor];
-            intRect6->x = i8;
-            intRect6->y = n6;
-            intRect6->w = columnW;
-            intRect6->h = n2;
-            intRect5->x = n3;
-            intRect5->y = i7;
-            intRect5->w = columnW;
-            intRect5->h = n2;
+            *intRect6 = {i2, n6, columnW, n2};
+            *intRect5 = {n3, i, columnW, n2};
             int n7 = a2 & 255;
             DrawMenu2DSprite2(w.nameTexture0, intRect5, intRect6, n7, n7, n7, a3);
         }
         drawNameTempleteFrame->tableOffset = table << 1;
-        int n3 = a0 + Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + drawNameTempleteFrame.address)->columnX[lang * 11];
+        int n3 = a0 + Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnX[lang * 11];
         int n4 = a1 + 6;
-        int i7 = 0;
-        int i8 = 0;
-        while (turn(i7 < table))
+        int i = 0;
+        int i2 = 0;
+        while (turn(i < table))
         {
-            i8 += drawNameTempleteFrame->columnW[lang * 11 + i7];
-            i7++;
+            i2 += drawNameTempleteFrame->columnW[lang * 11 + i];
+            i++;
         }
-        int columnW = Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + drawNameTempleteFrame.address)->columnW[lang * 11];
-        intRect8->x = i8;
-        intRect8->y = 328;
-        intRect8->w = columnW;
-        intRect8->h = 24;
-        intRect7->x = n3;
-        intRect7->y = n4;
-        intRect7->w = columnW;
-        intRect7->h = 24;
+        int columnW = Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->columnW[lang * 11];
+        *intRect8 = {i2, 328, columnW, 24};
+        *intRect7 = {n3, n4, columnW, 24};
         int n5 = a2 & 255;
         DrawMenu2DSprite2(w.nameTexture0, intRect7, intRect8, n5, n5, n5, a3);
         int n6 = a0 + 56;
         int n7 = a1 + 84;
-        int i9 = n7;
+        int i3 = n7;
         if (!table)
             drawNameTempleteFrame->texture = w.nameTexture2;
         if (table == 1)
             drawNameTempleteFrame->texture = w.nameTexture1;
         if (table == 3)
         {
-            int i10 = n6;
-            for (int i11 = 0; turn(i11 < drawNameTempleteFrame->counts[3]); i11++)
+            int i4 = n6;
+            for (int i5 = 0; turn(i5 < drawNameTempleteFrame->counts[3]); i5++)
             {
-                int i12 = i11 + 2;
-                if (i11 >= 12 && i11 < 15)
-                    i12++;
-                if (i11 >= 15 && i11 < 20)
-                    i12 += 2;
-                if (i11 >= 20)
-                    i12 = i11 + 23;
-                int n8 = i12 % 10;
-                int n9 = i12 / 10;
-                intRect14->x = n8 * 22;
-                intRect14->y = n9 * 22 + 110;
-                intRect14->w = 22;
-                intRect14->h = 23;
-                intRect13->x = i10;
-                intRect13->y = i9;
-                intRect13->w = 22;
-                intRect13->h = 22;
+                int i6 = i5 + 2;
+                if (i5 >= 12 && i5 < 15)
+                    i6++;
+                if (i5 >= 15 && i5 < 20)
+                    i6 += 2;
+                if (i5 >= 20)
+                    i6 = i5 + 23;
+                int n8 = i6 % 10;
+                int n9 = i6 / 10;
+                *intRect12 = {n8 * 22, n9 * 22 + 110, 22, 23};
+                *intRect11 = {i4, i3, 22, 22};
                 int n10 = a2 & 255;
-                DrawMenu2DSprite2(w.nameTexture3, intRect13, intRect14, n10, n10, n10, a3);
-                i10 += 38;
-                if (i11 % 10 == 9)
+                DrawMenu2DSprite2(w.nameTexture3, intRect11, intRect12, n10, n10, n10, a3);
+                i4 += 38;
+                if (i5 % 10 == 9)
                 {
-                    i10 -= 380;
-                    i9 += 26;
+                    i4 -= 380;
+                    i3 += 26;
                 }
             }
             return;
         }
         if (table == 2)
         {
-            int i10 = n6 - 14;
-            for (int i11 = 0; turn(i11 < drawNameTempleteFrame->counts[2]); i11++)
+            int i4 = n6 - 14;
+            for (int i5 = 0; turn(i5 < drawNameTempleteFrame->counts[2]); i5++)
             {
-                int n8 = i11 % 10;
+                int n8 = i5 % 10;
                 int n9 = n8 * 22;
-                int n10 = i11 / 10;
+                int n10 = i5 / 10;
                 int n11 = n10 * 22;
-                if (i11 >= 52)
+                if (i5 >= 52)
                 {
-                    int n12 = i11 - 52;
+                    int n12 = i5 - 52;
                     n9 = n12 * 22;
                     n11 = 176;
                 }
-                intRect2->x = n9;
-                intRect2->y = n11;
-                intRect2->w = 22;
-                intRect2->h = 23;
-                intRect11->x = i10 + 1;
-                intRect11->y = i9 + 1;
-                intRect11->w = 22;
-                intRect11->h = 22;
-                DrawMenu2DSprite2(w.nameTexture3, intRect11, intRect2, 0, 0, 0, (a3 * 80) >> 7);
-                intRect12->x = i10;
-                intRect12->y = i9;
-                intRect12->w = 22;
-                intRect12->h = 22;
+                *intRect2 = {n9, n11, 22, 23};
+                DrawMenu2DSprite2(w.nameTexture3, Rect(i4 + 1, i3 + 1, 22, 22), intRect2, 0, 0, 0, (a3 * 80) >> 7);
+                *intRect10 = {i4, i3, 22, 22};
                 int n12 = a2 & 255;
-                DrawMenu2DSprite2(w.nameTexture3, intRect12, intRect2, n12, n12, n12, a3);
-                i10 += 34;
-                if (i11 < 26)
+                DrawMenu2DSprite2(w.nameTexture3, intRect10, intRect2, n12, n12, n12, a3);
+                i4 += 34;
+                if (i5 < 26)
                 {
-                    if (i11 % 13 == 12)
+                    if (i5 % 13 == 12)
                     {
-                        i9 += 26;
-                        i10 -= 442;
+                        i3 += 26;
+                        i4 -= 442;
                     }
-                    if (i11 == 25)
-                        i10 = n6 - 14;
+                    if (i5 == 25)
+                        i4 = n6 - 14;
                 }
-                else if (i11 < 52)
+                else if (i5 < 52)
                 {
-                    int n13 = i11 - 26;
+                    int n13 = i5 - 26;
                     if (n13 % 13 == 12)
                     {
-                        i10 -= 442;
-                        i9 += 30;
+                        i4 -= 442;
+                        i3 += 30;
                     }
                     if (n13 == 25)
-                        i10 = n6 - 14;
+                        i4 = n6 - 14;
                 }
             }
             return;
         }
         if (table != 1 && table)
             return;
-        int i10 = n6 - 8;
-        for (int i11 = 0; turn(i11 < Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + drawNameTempleteFrame.address)->counts[0]); i11++)
+        int i4 = n6 - 8;
+        for (int i5 = 0; turn(i5 < Pointer<DrawNameTempleteFrame>(drawNameTempleteFrame->tableOffset + bytes.address)->counts[0]); i5++)
         {
-            int n8 = i11 % 10;
-            int n9 = i11 / 10;
-            intRect->x = n8 * 22;
-            intRect->y = n9 * 22;
-            intRect->w = 22;
-            intRect->h = 23;
-            intRect9->x = i10 + 1;
-            intRect9->y = i9 + 1;
-            intRect9->w = 22;
-            intRect9->h = 22;
-            DrawMenu2DSprite2(drawNameTempleteFrame->texture, intRect9, intRect, 0, 0, 0, (a3 * 80) >> 7);
-            intRect10->x = i10;
-            intRect10->y = i9;
-            intRect10->w = 22;
-            intRect10->h = 22;
+            int n8 = i5 % 10;
+            int n9 = i5 / 10;
+            *intRect = {n8 * 22, n9 * 22, 22, 23};
+            DrawMenu2DSprite2(drawNameTempleteFrame->texture, Rect(i4 + 1, i3 + 1, 22, 22), intRect, 0, 0, 0, (a3 * 80) >> 7);
+            *intRect9 = {i4, i3, 22, 22};
             int n10 = a2 & 255;
-            DrawMenu2DSprite2(drawNameTempleteFrame->texture, intRect10, intRect, n10, n10, n10, a3);
-            if (i11 < 35 && i11 != 29)
+            DrawMenu2DSprite2(drawNameTempleteFrame->texture, intRect9, intRect, n10, n10, n10, a3);
+            if (i5 < 35 && i5 != 29)
             {
-                i10 += 38;
-                if (i11 % 5 == 4)
+                i4 += 38;
+                if (i5 % 5 == 4)
                 {
-                    i10 -= 190;
-                    i9 += 26;
+                    i4 -= 190;
+                    i3 += 26;
                 }
             }
-            else if (i11 >= 80)
-                i9 += 26;
+            else if (i5 >= 80)
+                i3 += 26;
             else
             {
-                if (i11 != 54)
+                if (i5 != 54)
                 {
-                    if (i11 == 45 || i11 == 42 || i11 == 37)
+                    if (i5 == 45 || i5 == 42 || i5 == 37)
                     {
-                        i10 -= 152;
-                        i9 += 26;
+                        i4 -= 152;
+                        i3 += 26;
                         goto L1;
                     }
-                    if (i11 == 49)
+                    if (i5 == 49)
                     {
-                        i10 -= 114;
-                        i9 += 26;
+                        i4 -= 114;
+                        i3 += 26;
                         goto L1;
                     }
-                    if (i11 == 44 || i11 == 43 || i11 == 36 || i11 == 35)
+                    if (i5 == 44 || i5 == 43 || i5 == 36 || i5 == 35)
                     {
-                        i10 += 76;
+                        i4 += 76;
                         goto L1;
                     }
-                    if (i11 == 29)
+                    if (i5 == 29)
                     {
-                        i10 = n6 + 202;
-                        i9 = n7;
+                        i4 = n6 + 202;
+                        i3 = n7;
                         goto L1;
                     }
                 }
                 else
                 {
-                    i9 = n7;
+                    i3 = n7;
                     if (!table)
-                        i11 = 80;
+                        i5 = 80;
                     if (table == 1)
-                        i11 = 79;
+                        i5 = 79;
                 }
-                i10 += 38;
+                i4 += 38;
             }
         L1:
             ;
@@ -585,36 +460,27 @@ namespace dc::game
     DC_FUNCTION(0x239a40, "CheckName__Fv", int, CheckName, ())
     {
         Frame<0x50> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x20);
         World &w = world();
-        int i = 0x295a70;
-        int i2 = frame + 0x20;
-        int i3 = 2;
-        do
+        copyBlock(values, 0x295a70, 40, 16);
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        int i4 = 0;
-        for (int i5 = 0; turn(i5 < 10); i5++)
-        {
-            int text = w.nameEnterName->text[i5];
+            int text = w.nameEnterName->text[i2];
             if (!text || text == 230)
-                i4++;
+                i++;
         }
-        if (i4 >= 10)
+        if (i >= 10)
             return 2;
-        for (int i5 = 0; turn(i5 < 2); i5++)
+        for (int i2 = 0; turn(i2 < 2); i2++)
         {
-            if (!NameCompare(w.nameEnterName, i5 * 20 + (frame + 0) + 32))
+            if (!NameCompare(w.nameEnterName, i2 * 20 + bytes.address + 32))
                 return 0;
         }
-        for (int i5 = w.nameSelect.chara - 1; turn(i5 >= 0); i5--)
+        for (int i2 = w.nameSelect.chara - 1; turn(i2 >= 0); i2--)
         {
-            int charaName = CSaveData_GetCharaName(w.saveDataPtr, i5);
+            int charaName = CSaveData_GetCharaName(w.saveDataPtr, i2);
             if (!NameCompare(w.nameEnterName, charaName))
                 return 0;
         }
@@ -626,25 +492,17 @@ namespace dc::game
     {
         Frame<0x190> frame;
         Pointer<NameEnterDrawFrame> nameEnterDrawFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x6c);
         Pointer<IntRect> intRect(frame + 0xd0);
-        Pointer<IntRect> intRect2(frame + 0xe0);
-        Pointer<IntRect> intRect3(frame + 0xf0);
-        Pointer<IntRect> intRect4(frame + 0x100);
-        Pointer<IntRect> intRect5(frame + 0x110);
-        Pointer<IntRect> intRect6(frame + 0x120);
-        Pointer<IntRect> intRect7(frame + 0x130);
-        Pointer<IntRect> intRect8(frame + 0x140);
-        Pointer<IntRect> intRect9(frame + 0x150);
-        Pointer<IntRect> intRect10(frame + 0x160);
-        Pointer<IntRect> intRect11(frame + 0x170);
+        Pointer<IntRect> intRect2(frame + 0x130);
         World &w = world();
         int frames, n;
         Float f2 = 0;
-        Pointer<FloatSaves>(nameEnterDrawFrame.address)->f21 = f2;
+        nameEnterDrawFrame.as<FloatSaves>()->f21 = f2;
         Float f3 = 0;
-        Pointer<FloatSaves>(nameEnterDrawFrame.address)->f20 = f3;
+        nameEnterDrawFrame.as<FloatSaves>()->f20 = f3;
         setbilinear(0);
         if (w.nameSelect.chara)
             AllFadeForMenu(128);
@@ -653,18 +511,7 @@ namespace dc::game
             ReadBG();
             if (!ReadBGSync())
             {
-                int i = 0x295aa0;
-                int i2 = textureFileEntry.address;
-                int i3 = 2;
-                do
-                {
-                    Quad quad = *Pointer<Quad>(i);
-                    i += 16;
-                    i3--;
-                    *Pointer<Quad>(i2) = quad;
-                    i2 += 16;
-                } while (turn(i3 > 0));
-                *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+                copyBlock(textureFileEntry, 0x295aa0, 36, 16);
                 int textureBlock = w.nameSelect.textureBlock;
                 textureFileEntry->slot = textureBlock;
                 textureFileEntry2->slot = textureBlock;
@@ -684,10 +531,10 @@ namespace dc::game
                 ClsMes_SetBuff(CommonMenuMes2, packFile22);
                 Float scale = nameEnterDrawInit().scale;
                 int last = nameEnterDrawInit().last;
-                *Pointer<uint64_t>(frame + 0x180) = *Pointer<uint64_t>(0x295ac8);
-                *Pointer<uint32_t>(frame + 0x180 + 8) = scale.bits;
-                *Pointer<uint16_t>(frame + 0x180 + 12) = last;
-                Pointer<NameEnterDrawFrame> nameEnterDrawFrame2((w.nameSelect.lang << 1) + nameEnterDrawFrame.address);
+                copyBytes(AddressOf(nameEnterDrawFrame, cellSizes[0]), 0x295ac8, 8);
+                *Pointer<uint32_t>(int(AddressOf(nameEnterDrawFrame, cellSizes[4]).address)) = scale.bits;
+                *Pointer<uint16_t>(int(AddressOf(nameEnterDrawFrame, cellSizes[6]).address)) = last;
+                Pointer<NameEnterDrawFrame> nameEnterDrawFrame2((w.nameSelect.lang << 1) + bytes.address);
                 commonMenuMes2().cellW = nameEnterDrawFrame2->cellSizes[0].x;
                 commonMenuMes2().cellH = nameEnterDrawFrame2->cellSizes[0].y;
                 commonMenuMes2().fitToText = 0;
@@ -721,24 +568,8 @@ namespace dc::game
         if (!w.nameSelect.drawn)
             return;
         MenuTextureReload(w.nameSelect.textureBlock);
-        intRect3->x = 448;
-        intRect3->y = 256;
-        intRect3->w = 60;
-        intRect3->h = 40;
-        intRect2->x = 48;
-        intRect2->y = 33;
-        intRect2->w = 60;
-        intRect2->h = 39;
-        DrawMenu2DSprite(w.nameTexture0, intRect2, intRect3, n2);
-        intRect5->x = 192;
-        intRect5->y = 376;
-        intRect5->w = 174;
-        intRect5->h = 32;
-        intRect4->x = 110;
-        intRect4->y = 36;
-        intRect4->w = 174;
-        intRect4->h = 31;
-        DrawMenu2DSprite(w.nameTexture0, intRect4, intRect5, n2);
+        DrawMenu2DSprite(w.nameTexture0, Rect(48, 33, 60, 39), Rect(448, 256, 60, 40), n2);
+        DrawMenu2DSprite(w.nameTexture0, Rect(110, 36, 174, 31), Rect(192, 376, 174, 32), n2);
         int n4 = n3;
         if (w.nameSelect.focus >= 6)
             n4 = 128;
@@ -753,8 +584,8 @@ namespace dc::game
                 {
                     Float scale = nameEnterDrawInit2().scale;
                     int last = nameEnterDrawInit2().last;
-                    *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x295ae0 /* "X" */);
-                    *Pointer<uint32_t>(frame + 0x90 + 16) = scale.bits;
+                    copyBytes(AddressOf(nameEnterDrawFrame, keyTable[0]), 0x295ae0 /* "X" */, 16);
+                    *Pointer<uint32_t>(int(AddressOf(nameEnterDrawFrame, keyTable[8]).address)) = scale.bits;
                     nameEnterDrawFrame->keyTable[10] = last;
                     f3 = Float(nameEnterDrawFrame->keyTable[w.nameSelect.cursor]);
                 }
@@ -762,8 +593,8 @@ namespace dc::game
                 {
                     Float cursorX89 = asFloat(nameCursorXs().cursorX89);
                     int cursorX10 = nameCursorXs().cursorX10;
-                    *Pointer<Quad>(frame + 0xb0) = *Pointer<Quad>(0x295b00 /* "X" */);
-                    *Pointer<uint32_t>(frame + 0xb0 + 16) = cursorX89.bits;
+                    copyBytes(AddressOf(nameEnterDrawFrame, cursorXs[0]), 0x295b00 /* "X" */, 16);
+                    *Pointer<uint32_t>(int(AddressOf(nameEnterDrawFrame, cursorXs[8]).address)) = cursorX89.bits;
                     nameEnterDrawFrame->cursorXs[10] = cursorX10;
                     f3 = Float(nameEnterDrawFrame->cursorXs[w.nameSelect.cursor]);
                 }
@@ -829,21 +660,11 @@ namespace dc::game
             Float f7 = w.nameSelect.y + f6;
             if (w.nameSelect.focus < 8)
             {
-                intRect->x = 448;
-                intRect->y = 296;
-                intRect->w = 32;
-                intRect->h = 32;
-                intRect6->x = fptosi(2.0f + f5);
-                intRect6->y = fptosi(2.0f + f7);
-                intRect6->w = 32;
-                intRect6->h = 32;
-                DrawMenu2DSprite2(w.nameTexture0, intRect6, intRect, 0, 0, 0, (n2 * 80) >> 7);
-                intRect7->x = fptosi(f5);
-                intRect7->y = fptosi(f7);
-                intRect7->w = 32;
-                intRect7->h = 32;
+                *intRect = {448, 296, 32, 32};
+                DrawMenu2DSprite2(w.nameTexture0, Rect(fptosi(2.0f + f5), fptosi(2.0f + f7), 32, 32), intRect, 0, 0, 0, (n2 * 80) >> 7);
+                *intRect2 = {fptosi(f5), fptosi(f7), 32, 32};
                 int n5 = n3 & 255;
-                DrawMenu2DSprite2(w.nameTexture0, intRect7, intRect, n5, n5, n5, n2);
+                DrawMenu2DSprite2(w.nameTexture0, intRect2, intRect, n5, n5, n5, n2);
             }
         }
         w.nameSelect.blink++;
@@ -851,15 +672,7 @@ namespace dc::game
             w.nameSelect.blink = 0;
         commonMenuMes3().x = 438;
         commonMenuMes3().y = 88;
-        intRect9->x = 0;
-        intRect9->y = 376;
-        intRect9->w = 192;
-        intRect9->h = 97;
-        intRect8->x = 419;
-        intRect8->y = 70;
-        intRect8->w = 184;
-        intRect8->h = 81;
-        DrawMenu2DSprite2(w.nameTexture0, intRect8, intRect9, 100, 100, 100, n2);
+        DrawMenu2DSprite2(w.nameTexture0, Rect(419, 70, 184, 81), Rect(0, 376, 192, 97), 100, 100, 100, n2);
         int focus2 = w.nameSelect.focus;
         if (focus2 >= 6)
         {
@@ -881,15 +694,7 @@ namespace dc::game
                 n6 = 184;
                 n7 = 278;
             }
-            intRect11->x = 0;
-            intRect11->y = 376;
-            intRect11->w = 192;
-            intRect11->h = 97;
-            intRect10->x = n5;
-            intRect10->y = n6;
-            intRect10->w = n7;
-            intRect10->h = 96;
-            DrawMenu2DSprite2(w.nameTexture0, intRect10, intRect11, 100, 100, 100, n2);
+            DrawMenu2DSprite2(w.nameTexture0, Rect(n5, n6, n7, 96), Rect(0, 376, 192, 97), 100, 100, 100, n2);
             commonMenuMes2().x = n5 + 16;
             commonMenuMes2().y = n6 + 14;
         }
@@ -938,6 +743,9 @@ namespace dc::game
     DC_FUNCTION(0x23a840, "NameEnterKey__Fv", int, NameEnterKey, ())
     {
         Frame<0xc0> frame;
+        Pointer<uint32_t> values(frame + 0x80);
+        Pointer<uint32_t> values2(frame + 0x90);
+        Pointer<uint32_t> values3(frame + 0xb0);
         World &w = world();
         if (!w.nameSelect.drawn)
             return 0;
@@ -1099,8 +907,8 @@ namespace dc::game
         else
         {
             Float word08 = asFloat(nameEnterKeyInit().word08);
-            *Pointer<uint64_t>(frame + 0xb0) = *Pointer<uint64_t>(0x295b18);
-            *Pointer<uint32_t>(frame + 0xb0 + 8) = word08.bits;
+            copyBytes(values3, 0x295b18, 8);
+            values3[2] = word08.bits;
             if (CGamePad_Down(GamePad, 4096))
             {
                 if (lang != 1 && !lang)
@@ -1284,10 +1092,10 @@ namespace dc::game
                     w.nameSelect.frames = 0;
                     uint64_t pair = nameEnterSelInit().pair;
                     Float scale = nameEnterSelInit().scale;
-                    *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x295b30);
-                    *Pointer<uint64_t>(frame + 0x90 + 16) = pair;
-                    *Pointer<uint32_t>(frame + 0x90 + 24) = scale.bits;
-                    n = *Pointer<uint32_t>((w.nameSelect.cursor << 2) + (frame + 0) + 128);
+                    copyBytes(values2, 0x295b30, 16);
+                    *Pointer<uint64_t>(values2.address + 16) = pair;
+                    values2[6] = scale.bits;
+                    n = values[w.nameSelect.cursor];
                 }
             }
         }
@@ -1309,7 +1117,7 @@ namespace dc::game
         if (n == 50)
         {
             for (int i = 0; turn(i < 10); i++)
-                printf(int(0x29f6b0 /* "CharaName[%d][%d] = %d\n" */), chara2, i, int(w.nameEnterName->text[i]));
+                printf(0x29f6b0 /* "CharaName[%d][%d] = %d\n" */, chara2, i, w.nameEnterName->text[i]);
             CGamePad_AutoRepeatOff(GamePad);
             CGamePad_MenuModeOff(GamePad);
             w.nameSelect.focus = 4;
@@ -1591,7 +1399,7 @@ namespace dc::game
                     int length3 = w.nameSelect.length;
                     if (length3 < 10)
                         w.nameSelect.length = length3 + 1;
-                    printf(int(0x29f690 /* "now Input CHaraID = %d\n" */), int(w.nameEnterName->text[length2]));
+                    printf(0x29f690 /* "now Input CHaraID = %d\n" */, w.nameEnterName->text[length2]);
                 }
             }
         }
@@ -1750,9 +1558,10 @@ namespace dc::game
     DC_FUNCTION(0x238630, "ExitNameEnterFunc__Fv", void, ExitNameEnterFunc, ())
     {
         Frame<0x20> frame;
-        *Pointer<uint64_t>(frame + 0x18) = *Pointer<uint64_t>(0x2a21f8);
-        *Pointer<uint32_t>(frame + 0x18) = world().nameSelect.textureBlock;
-        MenuTextureDelete(frame + 0x18);
+        Pointer<int> values(frame + 0x18);
+        copyBytes(values, 0x2a21f8, 8);
+        values[0] = world().nameSelect.textureBlock;
+        MenuTextureDelete(values);
         CTextureManager_CleanUpTextureList(TexManager);
         CGamePad_AutoRepeatOff(GamePad);
         CGamePad_MenuModeOff(GamePad);
@@ -1796,7 +1605,7 @@ namespace dc::game
         int i = 0;
         for (int i2 = 0; turn(i2 < 10); i2++)
         {
-            if (uint32_t(int16_t(*Pointer<uint16_t>(a0 + i2 * 2)) ^ int16_t(*Pointer<uint16_t>(a1 + i2 * 2))) < 1)
+            if (int16_t(*Pointer<uint16_t>(a0 + i2 * 2)) == int16_t(*Pointer<uint16_t>(a1 + i2 * 2)))
                 i++;
         }
         if (i >= 10)

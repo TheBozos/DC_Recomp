@@ -31,6 +31,8 @@ namespace dc::game
         Pointer<DrawTrushItemFrame> drawTrushItemFrame(frame + 0x0);
         Pointer<IntRect> intRect(frame + 0xa0);
         Pointer<IntRect> intRect2(frame + 0xb0);
+        Pointer<uint32_t> values(frame + 0xc0);
+        Pointer<uint32_t> values2(frame + 0xd0);
         World &w = world();
         int i;
         for (int i2 = 0; turn(i2 < 7); i2++)
@@ -38,16 +40,12 @@ namespace dc::game
             drawTrushItemFrame->items[i2] = 0;
             drawTrushItemFrame->counts[i2] = 0;
         }
-        if (!CheckItemThrow(frame + 0x60, frame + 0x80) && !*Pointer<int16_t>(0x1d9ebfc))
+        if (!CheckItemThrow(AddressOf(drawTrushItemFrame, items[0]), AddressOf(drawTrushItemFrame, counts[0])) && !g_ItemMenuMode->weaponFlag)
             return;
         int itemCategory = itemMenuMode().itemCategory;
-        Float f2 = asFloat(*Pointer<uint32_t>(0x293478));
-        *Pointer<uint64_t>(frame + 0xc0) = *Pointer<uint64_t>(0x293470);
-        *Pointer<uint32_t>(frame + 0xc0 + 8) = f2.bits;
-        Float f3 = asFloat(*Pointer<uint32_t>(0x293488));
-        *Pointer<uint64_t>(frame + 0xd0) = *Pointer<uint64_t>(0x293480);
-        *Pointer<uint32_t>(frame + 0xd0 + 8) = f3.bits;
-        int i2 = *Pointer<uint32_t>(itemCategory * 4 + drawTrushItemFrame.address + 208);
+        copyBytes(values, 0x293470, 12);
+        copyBytes(values2, 0x293480, 12);
+        int i2 = values2[itemCategory];
         int i3 = 126;
         MenuTextureReload(w.menuTexture);
         if (!w.trushStarted)
@@ -62,21 +60,15 @@ namespace dc::game
             if (i4 >= 3)
                 goto L1;
             loopTurned();
-            if (*Pointer<int16_t>(0x1d9ebfa) & (1 << ((i4 + 1) & 31)) && itemCategory == i4)
+            if (g_ItemMenuMode->categoryBits & (1 << ((i4 + 1) & 31)) && itemCategory == i4)
                 break;
             i4++;
         }
         i = 0;
-        while (turn(i < *Pointer<int16_t>(AddressOf(g_ItemMenuMode, categoryCounts[i4]).address)))
+        while (turn(i < g_ItemMenuMode->categoryCounts[i4]))
         {
-            intRect2->x = 194;
-            intRect2->y = 214;
-            intRect2->w = 42;
-            intRect2->h = 42;
-            intRect->x = 312;
-            intRect->y = i3;
-            intRect->w = 42;
-            intRect->h = 41;
+            *intRect2 = {194, 214, 42, 42};
+            *intRect = {312, i3, 42, 41};
             int n = fptosi2 & 255;
             DrawMenu2DSprite2(w.statusTexture, intRect, intRect2, n, n, n, 128);
             DrawIconParts(drawTrushItemFrame->items[i2], 316, i3 + 6, 0, 640, 128, drawTrushItemFrame->counts[i2]);
@@ -101,14 +93,13 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0xa0);
+        Pointer<FVector> vector2(frame + 0x80);
+        Pointer<FVector> vector3(frame + 0x90);
+        Pointer<FVector> vector4(frame + 0xa0);
         World &w = world();
-        vector->x = a0->x + a1->x;
-        vector->y = a0->y + a1->y;
-        vector->z = a0->z + a1->z;
-        vector->w = 1.0f;
+        *vector = {a0->x + a1->x, a0->y + a1->y, a0->z + a1->z, 1.0f};
         a1->y -= 0.12f;
-        sceVu0Normalize(frame + 0x80, a1.address);
+        sceVu0Normalize(vector2, a1);
         for (int i = 0; turn(i < 16); i++)
         {
             for (int i2 = 0; turn(i2 < 16); i2++)
@@ -124,19 +115,19 @@ namespace dc::game
         }
         w.workBuffer->used = 0;
         int n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
-        int hit = CheckHit(n1_Alloc, setCollisionData(w.nowDngMap, n1_Alloc, a0, 20.0f, 1.5f), a0, vector, frame + 0x90, 1, 4);
+        int hit = CheckHit(n1_Alloc, setCollisionData(w.nowDngMap, n1_Alloc, a0, 20.0f, 1.5f), a0, vector, vector3, 1, 4);
         if (hit < 0)
         {
-            sceVu0CopyVector(a0.address, vector.address);
+            sceVu0CopyVector(a0, vector);
             return 0;
         }
-        sceVu0CopyVector(vector2.address, n1_Alloc + hit * 80 + 48);
-        sceVu0Normalize(vector2.address, vector2.address);
-        ReflectionPlane(vector2, frame + 0x90, a0, a1);
-        sceVu0CopyVector(a0.address, frame + 0x90);
-        a0->x += 1.3f * vector2->x;
-        a0->y += 1.3f * vector2->y;
-        a0->z += 1.3f * vector2->z;
+        sceVu0CopyVector(vector4, n1_Alloc + hit * 80 + 48);
+        sceVu0Normalize(vector4, vector4);
+        ReflectionPlane(vector4, vector3, a0, a1);
+        sceVu0CopyVector(a0, vector3);
+        a0->x += 1.3f * vector4->x;
+        a0->y += 1.3f * vector4->y;
+        a0->z += 1.3f * vector4->z;
         a1->x *= 0.4f;
         a1->y *= 0.4f;
         a1->z *= 0.4f;
@@ -148,14 +139,16 @@ namespace dc::game
     DC_FUNCTION(0x1d4100, "setShotVector__FPffff", void, setShotVector, (Pointer<FVector> a0, Float a1, Float a2, Float a3))
     {
         Frame<0xb0> frame;
+        Pointer<FMatrix> matrix(frame + 0x30);
+        Pointer<FMatrix> matrix2(frame + 0x70);
         a0->x = 0.0f;
         a0->y = 0.0f;
         a0->z = a1;
         a0->w = 1.0f;
-        sceVu0UnitMatrix(frame + 0x70);
-        sceVu0RotMatrixX(frame + 0x30, frame + 0x70, a3);
-        sceVu0RotMatrixY(frame + 0x30, frame + 0x30, a2);
-        sceVu0ApplyMatrix(a0.address, frame + 0x30, a0.address);
+        sceVu0UnitMatrix(matrix2);
+        sceVu0RotMatrixX(matrix, matrix2, a3);
+        sceVu0RotMatrixY(matrix, matrix, a2);
+        sceVu0ApplyMatrix(a0, matrix, a0);
     }
 
     // getCharacterVector(float *, float): it calls CFrame::GetRotation, sceVu0UnitMatrix, sceVu0RotMatrixY,
@@ -163,14 +156,19 @@ namespace dc::game
     DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", void, getCharacterVector, (int a0, Float a1))
     {
         Frame<0x110> frame;
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x27ead0);
-        CFrame_GetRotation(charaMain().rootFrame, frame + 0x40);
-        sceVu0UnitMatrix(frame + 0x90);
-        sceVu0RotMatrixY(frame + 0x90, frame + 0x90, asFloat(*Pointer<uint32_t>(frame + 0x44)));
-        sceVu0UnitMatrix(frame + 0xd0);
-        sceVu0RotMatrixX(frame + 0xd0, frame + 0xd0, a1);
-        sceVu0MulMatrix(frame + 0x50, frame + 0x90, frame + 0xd0);
-        sceVu0ApplyMatrix(a0, frame + 0x50, frame + 0x30);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FMatrix> matrix(frame + 0x50);
+        Pointer<FMatrix> matrix2(frame + 0x90);
+        Pointer<FMatrix> matrix3(frame + 0xd0);
+        copyBytes(vector, 0x27ead0, 16);
+        CFrame_GetRotation(charaMain().rootFrame, vector2);
+        sceVu0UnitMatrix(matrix2);
+        sceVu0RotMatrixY(matrix2, matrix2, vector2->y);
+        sceVu0UnitMatrix(matrix3);
+        sceVu0RotMatrixX(matrix3, matrix3, a1);
+        sceVu0MulMatrix(matrix, matrix2, matrix3);
+        sceVu0ApplyMatrix(a0, matrix, vector);
     }
 
     // CMainItemModel::GetFreeCashNo(): a leaf (no calls).
@@ -202,6 +200,7 @@ namespace dc::game
     {
         Frame<0xb0> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x90);
+        Pointer<uint64_t> value(frame + 0xa0);
         int freeCashNo = CMainItemModel_GetFreeCashNo(self);
         if (freeCashNo == -1)
             return -1;
@@ -212,8 +211,8 @@ namespace dc::game
         CTextureManager_DeleteTextureBlock(TexManager, freeCashNo + 56);
         CTextureManager_CleanUpBuffer(TexManager);
         uint64_t dword10 = cashModelArgs().dword10;
-        *Pointer<Quad>(textureFileEntry.address) = *Pointer<Quad>(0x27eae0);
-        *Pointer<uint64_t>(textureFileEntry.address + 16) = dword10;
+        copyBytes(textureFileEntry, 0x27eae0, 16);
+        *value = dword10;
         textureFileEntry->name = n;
         int n2 = freeCashNo + 56;
         textureFileEntry->slot = n2;
@@ -237,7 +236,7 @@ namespace dc::game
         {
             mainItemModel3->cashFrames[0] = nullptr;
             self->cashRefs[int(self->cashes[a1])] = 0;
-            printf(int(0x29ce88 /* "remove !!\n" */), int(mainItemModel2.address), int(AddressOf(self, cashFrames[a1]).address));
+            printf(0x29ce88 /* "remove !!\n" */, mainItemModel2, AddressOf(self, cashFrames[a1]));
         }
         self->states[a1] = -1;
         self->cashes[a1] = -1;
@@ -257,7 +256,7 @@ namespace dc::game
         self->cashes[freeModelNo] = self->cashes[a1];
         int n2 = int(AddressOf(self, cashFrames[int(self->cashes[a1])]).address);
         ++*Pointer<uint32_t>(n2 + 48);
-        printf(int(0x29cea0 /* "code = %d, lock = %d\n" */), freeModelNo, int(self->cashRefs[int(self->cashes[a1])]));
+        printf(0x29cea0 /* "code = %d, lock = %d\n" */, freeModelNo, self->cashRefs[int(self->cashes[a1])]);
         return freeModelNo;
     }
 }

@@ -16,36 +16,36 @@ namespace dc::game
     using namespace decomp;
 
     // int CHitMark::Step(): the hit flash's frame (its size and fade).
-    DC_FUNCTION(0x1b3490, "Step__8CHitMarkFv", void, CHitMark_Step, (Pointer<CHitMark> self))
+    DC_FUNCTION(0x1b3490, "Step__8CHitMarkFv", void, CHitMark_Step, (Pointer<FVector> self))
     {
         Frame<0x30> frame;
         Pointer<FVector> vector(frame + 0x20);
-        sceVu0CopyVector(vector.address, int(AddressOf(self, position).address));
-        if (!self->sparkCount)
+        sceVu0CopyVector(vector, self.address + 16);
+        if (!Pointer<CHitMark>(self.address)->sparkCount)
             return;
         int i = 0;
         for (;;)
         {
-            if (i >= self->sparkCount)
+            if (i >= Pointer<CHitMark>(self.address)->sparkCount)
             {
-                self->spread -= 0.05f;
+                Pointer<CHitMark>(self.address)->spread -= 0.05f;
                 return;
             }
             loopTurned();
-            if (self->sparkOn[i])
+            if (Pointer<CHitMark>(self.address)->sparkOn[i])
             {
-                self->sparkPos[i].x += self->sparkVel[i].x;
-                self->sparkPos[i].y += self->sparkVel[i].y;
-                self->sparkPos[i].z += self->sparkVel[i].z;
-                self->sparkVel[i].y -= self->fallAccel;
-                if (vector->y + self->sparkPos[i].y <= self->floorY)
-                    self->sparkVel[i].y *= -0.7f;
-                Float f2 = self->sparkLife[i] - self->fadeStep;
-                self->sparkLife[i] = f2;
+                Pointer<FVector>(i * 16 + self.address + 176)->x += Pointer<FVector>(i * 16 + self.address + 688)->x;
+                Member(FVector, y, i * 16 + self.address + 180) += Member(FVector, y, i * 16 + self.address + 692);
+                Member(FVector, z, i * 16 + self.address + 184) += Member(FVector, z, i * 16 + self.address + 696);
+                Member(FVector, y, i * 16 + self.address + 692) -= Pointer<CHitMark>(self.address)->fallAccel;
+                if (vector->y + Member(FVector, y, i * 16 + self.address + 180) <= Pointer<CHitMark>(self.address)->floorY)
+                    Member(FVector, y, i * 16 + self.address + 692) *= -0.7f;
+                Float f2 = Pointer<CHitMark>(self.address)->sparkLife[i] - Pointer<CHitMark>(self.address)->fadeStep;
+                Pointer<CHitMark>(self.address)->sparkLife[i] = f2;
                 if (f2 <= 0.1f)
                 {
-                    self->sparkOn[i] = 0;
-                    self->sparkCount--;
+                    Pointer<CHitMark>(self.address)->sparkOn[i] = 0;
+                    Pointer<CHitMark>(self.address)->sparkCount--;
                 }
             }
             i++;
@@ -60,24 +60,15 @@ namespace dc::game
         Pointer<IntVector> intVector2(frame + 0x30);
         Pointer<IntVector> intVector3(frame + 0x40);
         Pointer<IntVector> intVector4(frame + 0x50);
-        Pointer<IntRect> intRect(frame + 0x60);
         if (!self->shown)
             return;
         if (MGRotTransPers3DSprite(intVector, intVector4, self, 5.0f, 2.5f, 0) != 1)
             return;
         if (self->blink != 1)
             return;
-        intVector2->x = intVector4->x;
-        intVector2->y = intVector->y;
-        intVector2->z = intVector->z;
-        intVector3->x = intVector->x;
-        intVector3->y = intVector4->y;
-        intVector3->z = intVector4->z;
-        intRect->x = 0;
-        intRect->y = 32;
-        intRect->w = 48;
-        intRect->h = 48;
-        set3DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1), intRect, intVector, intVector2, intVector3, intVector4, 128);
+        *intVector2 = {intVector4->x, intVector->y, intVector->z};
+        *intVector3 = {intVector->x, intVector4->y, intVector4->z};
+        set3DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1), Rect(0, 32, 48, 48), intVector, intVector2, intVector3, intVector4, 128);
     }
 
     // int CHitValue::Step(): the damage number's frame (its rise, its fade).
@@ -140,9 +131,11 @@ namespace dc::game
     {
         Frame<0x110> frame;
         Pointer<FVector> vector(frame + 0x80);
+        Pointer<FMatrix> matrix(frame + 0x90);
+        Pointer<FMatrix> matrix2(frame + 0xd0);
         if (!self->active)
             return;
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x26b0c0);
+        copyBytes(vector, 0x26b0c0, 16);
         int i = 0;
         for (int i2 = 0; turn(i2 < 32); i2++)
         {
@@ -166,10 +159,10 @@ namespace dc::game
                 int rand2 = rand();
                 vector->y = self->offsets[i2].y + 0.3f * Float(rand2) / 2.1474836e+09f;
                 vector->z = sinf2 * self->radii[i2];
-                sceVu0UnitMatrix(frame + 0x90);
-                sceVu0RotMatrixY(frame + 0xd0, frame + 0x90, self->angles[i2]);
-                sceVu0ApplyMatrix(vector.address, frame + 0xd0, vector.address);
-                sceVu0CopyVector(int(AddressOf(self, offsets[i2]).address), vector.address);
+                sceVu0UnitMatrix(matrix);
+                sceVu0RotMatrixY(matrix2, matrix, self->angles[i2]);
+                sceVu0ApplyMatrix(vector, matrix2, vector);
+                sceVu0CopyVector(AddressOf(self, offsets[i2]), vector);
             }
             else
             {
@@ -177,7 +170,7 @@ namespace dc::game
                 if (i == 32)
                 {
                     self->active = 0;
-                    printf(int(0x29b6f0 /* "emd!!\n" */));
+                    printf(0x29b6f0 /* "emd!!\n" */);
                 }
             }
         }
@@ -188,11 +181,12 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<FVector> vector(frame + 0x50);
+        Pointer<uint32_t> values(frame + 0x60);
         if (!self->active)
             return;
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x26b0d0);
+        copyBytes(values, 0x26b0d0, 16);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1);
-        sceVu0CopyVector(self.address, 0x1ea1d30);
+        sceVu0CopyVector(self, AddressOf(CharaMain, posX));
         for (int i = 0; turn(i < 32); i++)
         {
             if (self->phases[i] < 3.1415927f)
@@ -209,14 +203,14 @@ namespace dc::game
     // CHitMark::Set(float *, float *, int, float, float, float, float, int, float): it calls sceVu0Normalize, rand.
     DC_FUNCTION(0x1b2e90, "Set__8CHitMarkFPfPfiffffif", void, CHitMark_Set, (Pointer<CHitMark> self, int a1, Pointer<FVector> a2, int a3, Float a4, Float a5, Float a6, Float a7, int a8, Float a9))
     {
-        callAt<void>(*Pointer<uint32_t>(self->vtable + 20), int(self.address), a1, int(a2.address), a3, a8, Float(a4), Float(a5), Float(a6), Float(a7), Float(a9));
+        callAt<void>(*Pointer<uint32_t>(self->vtable + 20), self, a1, a2, a3, a8, Float(a4), Float(a5), Float(a6), Float(a7), Float(a9));
         self->kind = a3;
         self->spread = a4;
         self->fadeStep = a5;
         self->fallAccel = a6;
         self->speed = a7;
         self->floorY = a9;
-        sceVu0Normalize(a2.address, a2.address);
+        sceVu0Normalize(a2, a2);
         a2->x *= self->speed;
         a2->y *= self->speed;
         a2->z *= self->speed;
@@ -258,32 +252,20 @@ namespace dc::game
         Pointer<IntVector> intVector4(frame + 0x70);
         Pointer<FVector> vector(frame + 0x80);
         Pointer<FVector> vector2(frame + 0x90);
-        Pointer<IntRect> intRect(frame + 0xa0);
-        Pointer<IntRect> intRect2(frame + 0xb0);
-        Pointer<IntRect> intRect3(frame + 0xc0);
-        Pointer<IntRect> intRect4(frame + 0xd0);
-        Pointer<IntRect> intRect5(frame + 0xe0);
         if (!self->sparkCount)
             return;
-        sceVu0CopyVector(vector.address, int(AddressOf(self, position).address));
+        sceVu0CopyVector(vector, AddressOf(self, position));
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29b6f8 /* "basefx00" */, -1);
         for (int i = 0; turn(i < self->sparkCount); i++)
         {
             if (self->sparkOn[i])
             {
-                vector2->x = vector->x + self->sparkPos[i].x;
-                vector2->y = vector->y + self->sparkPos[i].y;
-                vector2->z = vector->z + self->sparkPos[i].z;
-                vector2->w = 1.0f;
+                *vector2 = {vector->x + self->sparkPos[i].x, vector->y + self->sparkPos[i].y, vector->z + self->sparkPos[i].z, 1.0f};
                 Float sparkLife = self->sparkLife[i];
                 if (MGRotTransPers3DSprite(intVector, intVector4, vector2, sparkLife, sparkLife / 2.0f, 0) == 1)
                 {
-                    intVector2->x = intVector4->x;
-                    intVector2->y = intVector->y;
-                    intVector2->z = intVector->z;
-                    intVector3->x = intVector->x;
-                    intVector3->y = intVector4->y;
-                    intVector3->z = intVector4->z;
+                    *intVector2 = {intVector4->x, intVector->y, intVector->z};
+                    *intVector3 = {intVector->x, intVector4->y, intVector4->z};
                     int kind = self->kind;
                     if (kind != 4)
                     {
@@ -295,47 +277,27 @@ namespace dc::game
                                 {
                                     if (!kind)
                                     {
-                                        intRect->x = 0;
-                                        intRect->y = 0;
-                                        intRect->w = 16;
-                                        intRect->h = 16;
-                                        set3DSprite2(0, texture2, intRect, intVector, intVector2, intVector3, intVector4, 128);
+                                        set3DSprite2(0, texture2, Rect(0, 0, 16, 16), intVector, intVector2, intVector3, intVector4, 128);
                                     }
                                 }
                                 else
                                 {
-                                    intRect2->x = 48;
-                                    intRect2->y = 16;
-                                    intRect2->w = 16;
-                                    intRect2->h = 16;
-                                    set3DSprite2(0, texture2, intRect2, intVector, intVector2, intVector3, intVector4, 128);
+                                    set3DSprite2(0, texture2, Rect(48, 16, 16, 16), intVector, intVector2, intVector3, intVector4, 128);
                                 }
                             }
                             else
                             {
-                                intRect3->x = 64;
-                                intRect3->y = 0;
-                                intRect3->w = 16;
-                                intRect3->h = 16;
-                                set3DSprite2(0, texture2, intRect3, intVector, intVector2, intVector3, intVector4, 128);
+                                set3DSprite2(0, texture2, Rect(64, 0, 16, 16), intVector, intVector2, intVector3, intVector4, 128);
                             }
                         }
                         else
                         {
-                            intRect4->x = 16;
-                            intRect4->y = 0;
-                            intRect4->w = 32;
-                            intRect4->h = 32;
-                            set3DSprite2(0, texture2, intRect4, intVector, intVector2, intVector3, intVector4, 64);
+                            set3DSprite2(0, texture2, Rect(16, 0, 32, 32), intVector, intVector2, intVector3, intVector4, 64);
                         }
                     }
                     else
                     {
-                        intRect5->x = 104;
-                        intRect5->y = 32;
-                        intRect5->w = 24;
-                        intRect5->h = 24;
-                        set3DSprite2(0, texture2, intRect5, intVector, intVector2, intVector3, intVector4, 128);
+                        set3DSprite2(0, texture2, Rect(104, 32, 24, 24), intVector, intVector2, intVector3, intVector4, 128);
                     }
                 }
             }
@@ -392,39 +354,46 @@ namespace dc::game
     {
         Frame<0x1e0> frame;
         Pointer<MotionFileInfo> motionFileInfo(frame + 0xa0);
-        strcpy(frame + 0xd0, a2);
-        strcpy(frame + 0x110, a2);
-        strcpy(frame + 0x150, a2);
-        strcpy(frame + 0x190, a2);
-        strcat(frame + 0xd0, 0x29bb38 /* ".mds" */);
-        strcat(frame + 0x110, 0x29bb40 /* ".bbp" */);
-        strcat(frame + 0x150, 0x29bb48 /* ".mot" */);
-        strcat(frame + 0x190, 0x29bb50 /* ".wgt" */);
+        Pointer<int> value(frame + 0xb4);
+        Pointer<int> value2(frame + 0xc0);
+        Pointer<char> text(frame + 0xd0);
+        Pointer<char> text2(frame + 0x110);
+        Pointer<char> text3(frame + 0x150);
+        Pointer<char> text4(frame + 0x190);
+        Pointer<int> value3(frame + 0x1dc);
+        strcpy(text, a2);
+        strcpy(text2, a2);
+        strcpy(text3, a2);
+        strcpy(text4, a2);
+        strcat(text, 0x29bb38 /* ".mds" */);
+        strcat(text2, 0x29bb40 /* ".bbp" */);
+        strcat(text3, 0x29bb48 /* ".mot" */);
+        strcat(text4, 0x29bb50 /* ".wgt" */);
         int n = 0;
         if (a6)
             n = 6;
-        int packFile2 = GetPackFile2(a1, frame + 0xd0, frame + 0x1dc);
+        int packFile2 = GetPackFile2(a1, text, value3);
         if (!packFile2)
         {
-            printf(int(0x29bb60 /* "Model NotFound!! %s\n" */), int(frame + 0xd0));
+            printf(0x29bb60 /* "Model NotFound!! %s\n" */, text);
             game_exit2(-1);
         }
         self->frame = Pointer<CFrame>(LoadMDSFile2(packFile2, a3, n, 0, 0));
-        printf(int(0x29bb78 /* "pack = %s\n" */), int(frame + 0xd0));
-        motionFileInfo->motName = frame + 0x150;
-        motionFileInfo->bbpName = frame + 0x110;
-        motionFileInfo->wgtName = frame + 0x190;
+        printf(0x29bb78 /* "pack = %s\n" */, text);
+        motionFileInfo->motName = text3.address;
+        motionFileInfo->bbpName = text2.address;
+        motionFileInfo->wgtName = text4.address;
         motionFileInfo->bbpSize = 0;
-        *Pointer<uint32_t>(frame + 0xb4) = 0;
-        *Pointer<uint32_t>(frame + 0xc0) = 0;
-        motionFileInfo->bbpData = GetPackFile2(a1, frame + 0x110, frame + 0xa8);
-        motionFileInfo->motData = Pointer<MotFileList>(GetPackFile2(a1, frame + 0x150, frame + 0xb4));
-        motionFileInfo->wgtData = Pointer<MotFileList>(GetPackFile2(a1, frame + 0x190, frame + 0xc0));
+        *value = 0;
+        *value2 = 0;
+        motionFileInfo->bbpData = GetPackFile2(a1, text2, AddressOf(motionFileInfo, bbpSize));
+        motionFileInfo->motData = Pointer<MotFileList>(GetPackFile2(a1, text3, value));
+        motionFileInfo->wgtData = Pointer<MotFileList>(GetPackFile2(a1, text4, value2));
         if (!motionFileInfo->bbpSize)
             motionFileInfo->bbpName = 0;
-        if (!*Pointer<uint32_t>(frame + 0xb4))
+        if (!*value)
             motionFileInfo->motName = 0;
-        if (!*Pointer<uint32_t>(frame + 0xc0))
+        if (!*value2)
             motionFileInfo->wgtName = 0;
         CreateAnimeDataEX(AddressOf(self, gap004[12]), a4, motionFileInfo);
         if (a6)
@@ -442,10 +411,11 @@ namespace dc::game
     DC_FUNCTION(0x1b6d70, "LoadMDSFilePack__FPUiPcP14CDataAlloc2<1>", int, LoadMDSFilePack, (int a0, int a1, int a2))
     {
         Frame<0x50> frame;
-        int packFile2 = GetPackFile2(a0, a1, frame + 0x4c);
+        Pointer<int> value(frame + 0x4c);
+        int packFile2 = GetPackFile2(a0, a1, value);
         if (!packFile2)
         {
-            printf(int(0x29bb90 /* "Model NotFound!!%s\n" */), a1);
+            printf(0x29bb90 /* "Model NotFound!!%s\n" */, a1);
             game_exit2(-1);
         }
         return LoadMDSFile2(packFile2, a2, 0, 0, 0);

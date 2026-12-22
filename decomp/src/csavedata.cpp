@@ -420,7 +420,7 @@ namespace dc::game
     // void CSaveData::Initialize(): the save data cleared (memset), the dungeon status and the stock set up.
     DC_FUNCTION(0x158b60, "Initialize__9CSaveDataFv", void, CSaveData_Initialize, (Pointer<CSaveData> self))
     {
-        memset(self.address, 0, 0x131c0);
+        memset(self, 0, 0x131c0);
         self->word1CC = -1;
         self->nowTime = 0.0f;
         for (int i = 0; turn(i < 6); i++)
@@ -432,7 +432,7 @@ namespace dc::game
         int i = 0;
         while (turn(i < 6))
         {
-            memset(savePartInfo.address, 0, 3000);
+            memset(savePartInfo, 0, 3000);
             for (int i2 = 0; turn(i2 < 24); i2++)
             {
                 for (int i3 = 0; turn(i3 < 6); i3++)
@@ -445,9 +445,9 @@ namespace dc::game
         }
         CDngStatusData_Initialize(AddressOf(self, dngStatus));
         CStockItem_Initialize(AddressOf(self, stock));
-        memset(self.address, 0, 72);
-        memset(int(AddressOf(self, gameFlags[0]).address), 0, 1024);
-        memset(int(AddressOf(self, mapFlags[0]).address), 0, 4);
+        memset(self, 0, 72);
+        memset(AddressOf(self, gameFlags[0]), 0, 1024);
+        memset(AddressOf(self, mapFlags[0]), 0, 4);
     }
 
     // void CSaveData::SetFishingRank(int, float): a fish's rank set by its size.
@@ -589,23 +589,16 @@ namespace dc::game
     {
         Frame<0x140> frame;
         Pointer<LensFlareFrame> lensFlareFrame(frame + 0x0);
-        Pointer<IntRect> intRect(frame + 0x110);
-        Pointer<IntRect> intRect2(frame + 0x120);
-        Pointer<IntRect> intRect3(frame + 0x130);
+        Pointer<IntRect> intRect(frame + 0x130);
         lensFlareFrame->red = a2;
         lensFlareFrame->green = a3;
         lensFlareFrame->blue = a4;
         if (!a0)
             return;
-        int mGRotTransPers2D = MGRotTransPers2D(frame + 0xc0, a1, 0);
+        int mGRotTransPers2D = MGRotTransPers2D(AddressOf(lensFlareFrame, screen), a1, 0);
         int x4 = lensFlareFrame->screen.x;
         int y4 = lensFlareFrame->screen.y;
-        Quad quad = *Pointer<Quad>(0x25df80);
-        *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x25df70);
-        *Pointer<Quad>(frame + 0xd0 + 16) = quad;
-        Quad quad2 = *Pointer<Quad>(0x25dfa0);
-        *Pointer<Quad>(frame + 0xf0) = *Pointer<Quad>(0x25df90);
-        *Pointer<Quad>(frame + 0xf0 + 16) = quad2;
+        copyBytes(AddressOf(lensFlareFrame, ghostPlaces[0]), 0x25df70, 64);
         for (int i = 0; turn(i < 8); i++)
         {
             Float ghostPlaces = lensFlareFrame->ghostPlaces[i];
@@ -617,15 +610,7 @@ namespace dc::game
             if (mGRotTransPers2D && x4 >= 0 && x4 < 640 && y4 >= 0 && y4 < 448)
             {
                 setbilinear(1);
-                intRect2->x = 0;
-                intRect2->y = 0;
-                intRect2->w = 64;
-                intRect2->h = 64;
-                intRect->x = n2;
-                intRect->y = n3;
-                intRect->w = fptosi2;
-                intRect->h = fptosi2;
-                set2DSprite(0, a0, intRect, intRect2);
+                set2DSprite(0, a0, Rect(n2, n3, fptosi2, fptosi2), Rect(0, 0, 64, 64));
             }
         }
         if (!mGRotTransPers2D)
@@ -650,21 +635,19 @@ namespace dc::game
             n2 = y4;
         Float f2 = Float((n + n2) >> 1) / 2.7f;
         fptosi(f2);
-        intRect3->x = 0;
-        intRect3->y = 0;
-        intRect3->w = 10240;
-        intRect3->h = 3584;
+        *intRect = {0, 0, 10240, 3584};
         int n3 = fptosi(f2) & 255;
-        MGFillBox(intRect3, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n3);
+        MGFillBox(intRect, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n3);
     }
 
     // CObjectFrame::SetRotAcceleration(CVector3<f>): a leaf (no calls).
     DC_FUNCTION(0x157ac0, "SetRotAcceleration__12CObjectFrameF11CVector3<f>", void, CObjectFrame_SetRotAcceleration, (Pointer<CObjectFrame> self, int a1))
     {
         Frame<0x20> frame;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0) = *Pointer<Quad>(frame + 0x10);
-        *Pointer<Quad>(int(AddressOf(self, rotAcceleration).address)) = *Pointer<Quad>(frame + 0x10);
+        Pointer<Quad> values(frame + 0x0);
+        values[1] = *Pointer<Quad>(a1);
+        values[0] = values[1];
+        *Pointer<Quad>(int(AddressOf(self, rotAcceleration).address)) = values[1];
         self->changed = 1;
     }
 }

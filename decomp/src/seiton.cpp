@@ -30,9 +30,9 @@ namespace dc::game
         }
         sort_table->rank = 9;
         int n = 0;
-        for (int i = 0; turn(i < *Pointer<int8_t>(a0.address) - 1); i++)
+        for (int i = 0; turn(i < a0->size - 1); i++)
         {
-            for (int i2 = i + 1; turn(i2 < *Pointer<int8_t>(a0.address)); i2++)
+            for (int i2 = i + 1; turn(i2 < a0->size); i2++)
             {
                 if (CompItem1(a0->items[i], a0->items[i2]) > 0)
                 {
@@ -57,9 +57,9 @@ namespace dc::game
         }
         sort_table_2->rank = 9;
         int n = 0;
-        for (int i = 0; turn(i < *Pointer<int8_t>(a0.address) - 1); i++)
+        for (int i = 0; turn(i < a0->size - 1); i++)
         {
-            for (int i2 = i + 1; turn(i2 < *Pointer<int8_t>(a0.address)); i2++)
+            for (int i2 = i + 1; turn(i2 < a0->size); i2++)
             {
                 if (CompItem(a0->items[i], a0->items[i2]) > 0)
                 {
@@ -468,7 +468,7 @@ namespace dc::game
         if (!commonItemInfo)
             return -1;
         Float kind2 = asFloat(itemKindTable().kind2);
-        *Pointer<uint64_t>(frame + 0x10) = *Pointer<uint64_t>(0x295638);
+        copyBytes(AddressOf(whatIsKindofItemFrame, kinds[0]), 0x295638, 8);
         whatIsKindofItemFrame->kinds[2] = kind2.bits;
         return whatIsKindofItemFrame->kinds[commonItemInfo->kind];
     }

@@ -21,10 +21,11 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x60);
+        Pointer<uint64_t> value(frame + 0x70);
         World &w = world();
         uint64_t dword10 = quickChangeTexInit().dword10;
-        *Pointer<Quad>(textureFileEntry.address) = *Pointer<Quad>(0x294230);
-        *Pointer<uint64_t>(textureFileEntry.address + 16) = dword10;
+        copyBytes(textureFileEntry, 0x294230, 16);
+        *value = dword10;
         textureFileEntry->slot = a1;
         CTextureManager_DeleteTextureBlock(TexManager, a1);
         CTextureManager_CleanUpTextureList(TexManager);
@@ -77,7 +78,7 @@ namespace dc::game
             }
             else if (variant == 2)
             {
-                printf(int(0x29efb0 /* " not change area \n" */));
+                printf(0x29efb0 /* " not change area \n" */);
                 changeMenu().cursorRow = 1;
                 changeMenu().markX = Float(commonMenuMes3().x - 28);
                 int cursorRow = changeMenu().cursorRow;
@@ -118,21 +119,11 @@ namespace dc::game
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x20);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x2c);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0x50);
+        Pointer<uint64_t> value(frame + 0x60);
         World &w = world();
         if (!ReadBGSync() && !w.ccStep)
         {
-            int i = 0x294250;
-            int i2 = textureFileEntry.address;
-            int i3 = 2;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i);
-                i += 16;
-                i3--;
-                *Pointer<Quad>(i2) = quad;
-                i2 += 16;
-            } while (turn(i3 > 0));
-            *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+            copyBlock(textureFileEntry, 0x294250, 36, 16);
             int ccCursor = w.ccCursor;
             textureFileEntry->slot = ccCursor;
             textureFileEntry2->slot = ccCursor;
@@ -176,8 +167,8 @@ namespace dc::game
             CTextureManager_DeleteTextureBlock(TexManager, w.ccCursor);
             CTextureManager_CleanUpTextureList(TexManager);
             uint64_t dword10 = charaChangeTexInit().dword10;
-            *Pointer<Quad>(textureFileEntry3.address) = *Pointer<Quad>(2704000);
-            *Pointer<uint64_t>(textureFileEntry3.address + 16) = dword10;
+            copyBytes(textureFileEntry3, 2704000, 16);
+            *value = dword10;
             textureFileEntry3->slot = w.ccCursor;
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry3);
         }
@@ -423,19 +414,10 @@ namespace dc::game
     DC_FUNCTION(0x229740, "CharaChangeDraw__Fv", void, CharaChangeDraw, ())
     {
         Frame<0x160> frame;
-        Pointer<ScreenRect> screenRect(frame + 0x90);
+        Pointer<ScreenRect> screenRect(frame + 0x80);
+        Pointer<ScreenRect> screenRect2(frame + 0x90);
         Pointer<IntRect> intRect(frame + 0xa0);
         Pointer<IntRect> intRect2(frame + 0xb0);
-        Pointer<IntRect> intRect3(frame + 0xc0);
-        Pointer<IntRect> intRect4(frame + 0xd0);
-        Pointer<IntRect> intRect5(frame + 0xe0);
-        Pointer<IntRect> intRect6(frame + 0xf0);
-        Pointer<IntRect> intRect7(frame + 0x100);
-        Pointer<IntRect> intRect8(frame + 0x110);
-        Pointer<IntRect> intRect9(frame + 0x120);
-        Pointer<IntRect> intRect10(frame + 0x130);
-        Pointer<IntRect> intRect11(frame + 0x140);
-        Pointer<IntRect> intRect12(frame + 0x150);
         World &w = world();
         setbilinear(0);
         FrameImageDraw(100, 128);
@@ -504,14 +486,8 @@ namespace dc::game
                 Pointer<CDngStatusData> ccStatus = w.ccStatus;
                 if (ccStatus && ccStatus->hp[i] <= 0)
                     n2 = 64;
-                intRect2->x = n3;
-                intRect2->y = n4;
-                intRect2->w = 48;
-                intRect2->h = 48;
-                intRect->x = fptosi(f3);
-                intRect->y = fptosi(f4);
-                intRect->w = 48;
-                intRect->h = 48;
+                *intRect2 = {n3, n4, 48, 48};
+                *intRect = {fptosi(f3), fptosi(f4), 48, 48};
                 int n5 = n2 & 255;
                 DrawMenu2DSprite2(ccTexture, intRect, intRect2, n5, n5, n5, n);
             }
@@ -554,55 +530,15 @@ namespace dc::game
             if (changeMenu().itemFlag)
             {
                 MenuTextureReload(w.ccCursor);
-                intRect4->x = 166;
-                intRect4->y = 0;
-                intRect4->w = 26;
-                intRect4->h = 28;
-                intRect3->x = 92;
-                intRect3->y = 292;
-                intRect3->w = 26;
-                intRect3->h = 27;
-                DrawMenu2DSprite(w.ccTexture, intRect3, intRect4, n);
-                intRect6->x = 192;
-                intRect6->y = 0;
-                intRect6->w = 32;
-                intRect6->h = 28;
-                intRect5->x = 118;
-                intRect5->y = 292;
-                intRect5->w = 48;
-                intRect5->h = 27;
-                DrawMenu2DSprite(w.ccTexture, intRect5, intRect6, n);
-                intRect8->x = 224;
-                intRect8->y = 0;
-                intRect8->w = 26;
-                intRect8->h = 28;
-                intRect7->x = 166;
-                intRect7->y = 292;
-                intRect7->w = 26;
-                intRect7->h = 27;
-                DrawMenu2DSprite(w.ccTexture, intRect7, intRect8, n);
+                DrawMenu2DSprite(w.ccTexture, Rect(92, 292, 26, 27), Rect(166, 0, 26, 28), n);
+                DrawMenu2DSprite(w.ccTexture, Rect(118, 292, 48, 27), Rect(192, 0, 32, 28), n);
+                DrawMenu2DSprite(w.ccTexture, Rect(166, 292, 26, 27), Rect(224, 0, 26, 28), n);
                 int money = w.ccStatus->money;
-                *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x2942a0 /* "p" */);
-                DrawMenuNumber(money, 183, 300, w.ccTexture, frame + 0x80, 0, n);
+                copyBytes(screenRect, 0x2942a0 /* "p" */, 16);
+                DrawMenuNumber(money, 183, 300, w.ccTexture, screenRect, 0, n);
                 MenuHelpWinDraw(100, 320, 10.6f, 0.9f, n);
-                intRect10->x = 0;
-                intRect10->y = 96;
-                intRect10->w = 32;
-                intRect10->h = 32;
-                intRect9->x = 118;
-                intRect9->y = 336;
-                intRect9->w = 32;
-                intRect9->h = 32;
-                DrawMenu2DSprite(w.ccTexture, intRect9, intRect10, n);
-                intRect12->x = 32;
-                intRect12->y = 96;
-                intRect12->w = 16;
-                intRect12->h = 16;
-                intRect11->x = 260;
-                intRect11->y = 344;
-                intRect11->w = 16;
-                intRect11->h = 16;
-                DrawMenu2DSprite(w.ccTexture, intRect11, intRect12, n);
+                DrawMenu2DSprite(w.ccTexture, Rect(118, 336, 32, 32), Rect(0, 96, 32, 32), n);
+                DrawMenu2DSprite(w.ccTexture, Rect(260, 344, 16, 16), Rect(32, 96, 16, 16), n);
                 MenuTextureReload(commonMenuMes1().fontTexture);
                 commonMenuMes1().lines[0].x = 160;
                 commonMenuMes1().lines[0].y = 330;
@@ -610,10 +546,10 @@ namespace dc::game
                 commonMenuMes1().lines[1].y = 350;
                 ClsMes_Step(CommonMenuMes1);
                 ClsMes_DrawMesWin(CommonMenuMes1);
-                *Pointer<Quad>(screenRect.address) = *Pointer<Quad>(0x2942b0);
+                copyBytes(screenRect2, 0x2942b0, 16);
                 int nowItemNum = GetNowItemNum(174, AddressOf(w.ccStatus, packSize));
                 int numberKeta = GetNumberKeta(nowItemNum);
-                DrawMenuNumber2(nowItemNum, (int(screenRect->width) >> 1) * numberKeta + 290, 344, screenRect, w.stayTexture, 0, 0, 448, n);
+                DrawMenuNumber2(nowItemNum, (int(screenRect2->width) >> 1) * numberKeta + 290, 344, screenRect2, w.stayTexture, 0, 0, 448, n);
             }
             int step5 = changeMenu().step;
             if (step5 != 6 && step5 != 5 && step5 != 3 && step5 != 4)

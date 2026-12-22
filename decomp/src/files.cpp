@@ -27,8 +27,9 @@ namespace dc::game
     DC_FUNCTION(0x13e980, "SearchFile__FPc", int, SearchFile, (int path))
     {
         Frame<0x120> frame;
+        Pointer<char> text(frame + 0x20);
         int i = path;
-        int i2 = frame + 0x20;
+        int i2 = text.address;
         int fileTree = world().fileTree;
         for (;;)
         {
@@ -45,15 +46,15 @@ namespace dc::game
             else
             {
                 *Pointer<uint8_t>(i2) = 0;
-                fileTree = search_tree(fileTree, frame + 0x20);
+                fileTree = search_tree(fileTree, text);
                 if (!fileTree)
                     return 0;
                 i++;
-                i2 = frame + 0x20;
+                i2 = text.address;
             }
         }
         *Pointer<uint8_t>(i2) = 0;
-        int search_tree2 = search_tree(fileTree, frame + 0x20);
+        int search_tree2 = search_tree(fileTree, text);
         if (search_tree2)
             return *Pointer<uint32_t>(search_tree2 + 4);
         return 0;
@@ -85,7 +86,7 @@ namespace dc::game
             return 0;
         if (dest >= 0x2000001)
         {
-            printf(int(0x299078 /* "address error\n" */), dest, size);
+            printf(0x299078 /* "address error\n" */, dest, size);
             do
             {
             } while (turn(true));
@@ -94,11 +95,11 @@ namespace dc::game
         if (dest < 0 && i2)
             i2 -= 64;
         if (i2)
-            printf(int(0x299090), dest, path);
+            printf(0x299090, dest, path);
         Pointer<DataFileHeader> file(SearchFile(path));
         if (!file)
             return 0;
-        strcpy(int(AddressOf(readBGRequest, path[0]).address), path);
+        strcpy(AddressOf(readBGRequest, path[0]), path);
         readBGRequest->busy = 1;
         readBGRequest->readId = 0;
         readBGRequest->done = 0;
@@ -120,6 +121,7 @@ namespace dc::game
     DC_FUNCTION(0x13efd0, "create_word_tree__FPciPc", void, create_word_tree, (int index, int size, int tree2))
     {
         Frame<0x1b0> frame;
+        Pointer<char> text(frame + 0xb0);
         World &w = world();
         uint32_t n = size;
         int i = tree2 + size - 1;
@@ -136,7 +138,7 @@ namespace dc::game
         {
             if (i3 >= w.fileCount)
             {
-                printf(int(0x2990d0 /* "file header size = %d\n" */), int(n - (i - i2)));
+                printf(0x2990d0 /* "file header size = %d\n" */, n - (i - i2));
                 return;
             }
             loopTurned();
@@ -153,7 +155,7 @@ namespace dc::game
                 i4++;
             }
             int i5 = n2;
-            int i6 = frame + 0xb0;
+            int i6 = text.address;
             int fileTree = w.fileTree;
             for (;;)
             {
@@ -168,21 +170,21 @@ namespace dc::game
                 else
                 {
                     *Pointer<uint8_t>(i6) = 0;
-                    if (!*Pointer<uint8_t>(frame + 0xb0))
+                    if (!text[0])
                         break;
-                    int search_tree2 = search_tree(fileTree, frame + 0xb0);
+                    int search_tree2 = search_tree(fileTree, text);
                     if (!search_tree2)
                     {
                         search_tree2 = i2;
                         memset(i2, 0, 16);
                         i2 += 16;
-                        i -= strlen(frame + 0xb0) + 1;
-                        strcpy(i, frame + 0xb0);
+                        i -= strlen(text) + 1;
+                        strcpy(i, text);
                         *Pointer<uint32_t>(search_tree2) = i;
                         add_tree(fileTree, search_tree2);
                     }
                     fileTree = search_tree2;
-                    i6 = frame + 0xb0;
+                    i6 = text.address;
                     if (!*Pointer<uint8_t>(i5))
                     {
                         *Pointer<uint32_t>(search_tree2 + 4) = i2;
@@ -206,6 +208,7 @@ namespace dc::game
     {
         Frame<0x4b050> frame;
         Pointer<InitCDFileFrame> initCDFileFrame(frame + 0x0);
+        Pointer<char> text(frame + 0x30);
         World &w = world();
         w.filePack = 0;
         for (;;)
@@ -221,17 +224,17 @@ namespace dc::game
             }
         }
         w.fileDataSector = initCDFileFrame->dataFileLsn;
-        int sceOpen2 = sceOpen(int(0x299100 /* "cdrom0:\\DATA.HD2;1" */), 1);
+        int sceOpen2 = sceOpen(0x299100 /* "cdrom0:\\DATA.HD2;1" */, 1);
         if (sceOpen2 < 0)
         {
-            printf(int(0x299120 /* "File open error \"\"\n \n \n" */));
+            printf(0x299120 /* "File open error \"\"\n \n \n" */);
             game_assert(0x299138 /* "etc.cpp" */, 556);
         }
         int at_1180d02 = at_1180d0(sceOpen2, 0, 2);
         at_1180d0(sceOpen2, 0, 0);
-        sceRead(sceOpen2, frame + 0x30, at_1180d02);
+        sceRead(sceOpen2, text.address, at_1180d02);
         sceClose(sceOpen2);
-        create_word_tree(frame + 0x30, 0x40000, header_buff);
+        create_word_tree(text, 0x40000, header_buff);
     }
 
     // int CDRead(char *path, void *dest, int *size): the file read now (sceCdRead from its sector, again until the
@@ -285,12 +288,14 @@ namespace dc::game
     DC_FUNCTION(0x13f3d0, "LoadFile2__FPcPvPii", int, LoadFile2, (int a0, int a1, int a2, int a3))
     {
         Frame<0x260> frame;
+        Pointer<uint8_t> bytes(frame + 0x40);
+        Pointer<uint32_t> values(frame + 0x140);
+        Pointer<char> text(frame + 0x160);
         if (a2)
             *Pointer<uint32_t>(a2) = 0;
-        *Pointer<Quad>(frame + 0x140) = *Pointer<Quad>(0x251680 /* "sim:" */);
-        *Pointer<Quad>(frame + 0x150) = *Pointer<Quad>(0x251690 /* "host:" */);
+        copyBytes(values, 0x251680 /* "sim:" */, 32);
         int i = a0;
-        int i2 = frame + 0x40;
+        int i2 = bytes.address;
         int n;
         for (;;)
         {
@@ -307,17 +312,17 @@ namespace dc::game
         if (n)
             a0 = i + 1;
         int n2 = a0;
-        if (memcmp(frame + 0x40, 0x299170 /* "host" */, 4))
-            memcmp(g_CurrentDir.address, 0x299178 /* "host:" */, 4);
+        if (memcmp(bytes, 0x299170 /* "host" */, 4))
+            memcmp(g_CurrentDir, 0x299178 /* "host:" */, 4);
         if (a1 >= 0x2000001)
         {
-            printf(int(0x299078 /* "address error\n" */));
+            printf(0x299078 /* "address error\n" */);
             do
             {
             } while (turn(true));
         }
         int i3 = 0x2516a0;
-        int i4 = frame + 0x160;
+        int i4 = text.address;
         int i5 = 8;
         do
         {
@@ -330,8 +335,8 @@ namespace dc::game
             i4 += 32;
             if (i5 <= 0)
             {
-                strcat(frame + 0x160, n2);
-                return CDRead(frame + 0x160, a1, a2);
+                strcat(text, n2);
+                return CDRead(text, a1, a2);
             }
         } while (turn(true));
     }
@@ -437,8 +442,6 @@ namespace dc::game
     // CDispCtrl::FadeOut(sceVif1Packet *): it calls fptoui, MGFillBox.
     DC_FUNCTION(0x13e680, "FadeOut__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeOut, (Pointer<CDispCtrl> self, int a1))
     {
-        Frame<0x50> frame;
-        Pointer<IntRect> intRect(frame + 0x40);
         if (self->mode != 1)
             return;
         if (0.0f == self->rate && 0.0f == self->speed)
@@ -451,11 +454,7 @@ namespace dc::game
         {
             for (int i2 = 0; turn(i2 < 224); i2 += 32)
             {
-                intRect->x = i << 4;
-                intRect->y = i2 << 4;
-                intRect->w = 1024;
-                intRect->h = 512;
-                MGFillBox(intRect, 0, 0, 0, fptoui(self->rate));
+                MGFillBox(Rect(i << 4, i2 << 4, 1024, 512), 0, 0, 0, fptoui(self->rate));
             }
         }
         if (self->rate >= 128.0f)
@@ -468,8 +467,6 @@ namespace dc::game
     // CDispCtrl::FadeIn(sceVif1Packet *): it calls fptoui, MGFillBox.
     DC_FUNCTION(0x13e7f0, "FadeIn__9CDispCtrlFP13sceVif1Packet", void, CDispCtrl_FadeIn, (Pointer<CDispCtrl> self, int a1))
     {
-        Frame<0x50> frame;
-        Pointer<IntRect> intRect(frame + 0x40);
         if (self->mode != 2)
             return;
         if (0.0f == self->rate && 0.0f == self->speed)
@@ -482,11 +479,7 @@ namespace dc::game
         {
             for (int i2 = 0; turn(i2 < 224); i2 += 32)
             {
-                intRect->x = i << 4;
-                intRect->y = i2 << 4;
-                intRect->w = 1024;
-                intRect->h = 512;
-                MGFillBox(intRect, 0, 0, 0, fptoui(self->rate));
+                MGFillBox(Rect(i << 4, i2 << 4, 1024, 512), 0, 0, 0, fptoui(self->rate));
             }
         }
         if (self->rate <= 0.0f)
@@ -506,7 +499,7 @@ namespace dc::game
     {
         if (LoadFile2(a0, a1, a2, 0))
             return 1;
-        printf(int(0x299150 /* "File open error \"%s\"\n \n \n" */), a0);
+        printf(0x299150 /* "File open error \"%s\"\n \n \n" */, a0);
         game_assert(0x299138 /* "etc.cpp" */, 740);
         return 1;
     }

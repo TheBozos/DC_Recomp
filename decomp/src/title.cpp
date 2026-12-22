@@ -37,37 +37,15 @@ namespace dc::game
         CCameraFollow_SetHeight(FCamera, 2.0f);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
         setbilinear(1);
-        int i = 0x1ddbac0;
-        int i2 = frame + 0x50;
-        int i3 = 5;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        copyBlock(AddressOf(titleInitFrame, fixedTextures[0]), 0x1ddbac0, 80, 16);
+        titleInitFrame->fixedTextures[6].value = *Pointer<uint32_t>(0x1ddbb10);
         CTextureManager_Initialize(TexManager, 16352);
-        CTextureManager_LoadTextureBlock3(TexManager, -1, frame + 0x50, w.readBuffer);
+        CTextureManager_LoadTextureBlock3(TexManager, -1, AddressOf(titleInitFrame, fixedTextures[0]), w.readBuffer);
         LoadFileMenuData(0x1de0d58 /* "stayframe.img" */, w.readBuffer);
         CTextureManager_EnterFixTextureZ(TexManager, w.readBuffer);
         LoadFile(0x1de0d70 /* "titledat/title.pak" */, w.readBuffer, 0);
-        int i4 = 0x1ddbb20;
-        int i5 = frame + 0xb0;
-        int i6 = 5;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            Quad quad2 = *Pointer<Quad>(i4 + 16);
-            i4 += 32;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            *Pointer<Quad>(i5 + 16) = quad2;
-            i5 += 32;
-        } while (turn(i6 > 0));
-        *Pointer<uint64_t>(i5) = *Pointer<uint64_t>(i4);
+        copyBlock(AddressOf(titleInitFrame, textures[0]), 0x1ddbb20, 160, 32);
+        *Pointer<uint64_t>(frame + 0x150) = *Pointer<uint64_t>(0x1ddbbc0);
         titleInitFrame->textures[4].name = GetPackFile2(w.readBuffer, 0x1de0d88 /* "bg.img" */, 0);
         titleInitFrame->textures[5].name = GetPackFile2(w.readBuffer, 0x1de0d90 /* "title.img" */, 0);
         titleInitFrame->textures[6].name = GetPackFile2(w.readBuffer, 0x1de0da0 /* "main.img" */, 0);
@@ -77,7 +55,7 @@ namespace dc::game
         titleInitFrame->textures[10].name = GetPackFile2(w.readBuffer, 0x1de0de0 /* "start3.img" */, 0);
         titleInitFrame->textures[11].name = GetPackFile2(w.readBuffer, 0x1de0df0 /* "icon01.img" */, 0);
         titleInitFrame->textures[12].name = GetPackFile2(w.readBuffer, 0x1de0e00 /* "trial.img" */, 0);
-        CTextureManager_LoadTextureBlock2(TexManager, -1, frame + 0xb0);
+        CTextureManager_LoadTextureBlock2(TexManager, -1, AddressOf(titleInitFrame, textures[0]));
         w.titleModel = LoadMDSFile(GetPackFile2(w.readBuffer, 0x1de0e10 /* "sky.mds" */, 0), 2, 0);
         vector->x = 0.0f;
         vector->y = 0.0f;
@@ -98,28 +76,18 @@ namespace dc::game
         titleLogo().lastMotion = 0;
         titleLogo().word30C = 0;
         titleLogo().motionNo = 0;
-        int i7 = 0x1ddbbd0;
-        int i8 = frame + 0x170;
-        int i9 = 2;
-        do
+        copyBlock(AddressOf(titleInitFrame, packNames[0]), 0x1ddbbd0, 32, 16);
+        titleInitFrame->packNames[8] = *Pointer<uint32_t>(0x1ddbbf0);
+        for (int i = 0; turn(i < 9); i++)
         {
-            Quad quad = *Pointer<Quad>(i7);
-            i7 += 16;
-            i9--;
-            *Pointer<Quad>(i8) = quad;
-            i8 += 16;
-        } while (turn(i9 > 0));
-        *Pointer<uint32_t>(i8) = *Pointer<uint32_t>(i7);
-        for (int i10 = 0; turn(i10 < 9); i10++)
-        {
-            int n = (Spark + i10).address;
-            CCharacter_LoadPackData(n, w.readBuffer, titleInitFrame->packNames[i10], MotionData, 0);
-            Spark[i10].motionFrame = 1.0f;
-            Spark[i10].motionSpeed = 0.1f;
-            Spark[i10].stepMotion = 0;
-            Spark[i10].lastMotion = 0;
-            Spark[i10].word30C = 0;
-            Spark[i10].motionNo = 0;
+            int n = (Spark + i).address;
+            CCharacter_LoadPackData(n, w.readBuffer, titleInitFrame->packNames[i], MotionData, 0);
+            Spark[i].motionFrame = 1.0f;
+            Spark[i].motionSpeed = 0.1f;
+            Spark[i].stepMotion = 0;
+            Spark[i].lastMotion = 0;
+            Spark[i].word30C = 0;
+            Spark[i].motionNo = 0;
             CCharacter_SetPosition3(n, 0.0f, 11.599f, -19.099f);
         }
         CSound_SetReverb(CSnd, 0, 4, 5);
@@ -149,7 +117,7 @@ namespace dc::game
         {
             titleCursol().selected = 1;
             CCursol_Set(g_CCursol, 316.0f);
-            for (int i10 = 0; turn(i10 < 10); i10++)
+            for (int i = 0; turn(i < 10); i++)
                 CCursol_Move(g_CCursol);
         }
         CGamePad_SetAutoRepeat(GamePad, 20480, 30, 9);
@@ -160,11 +128,14 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dd2220, "TitleLoop__Fv", int, TitleLoop, ())
     {
         Frame<0x80> frame;
+        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FMatrix> matrix(frame + 0x30);
+        Pointer<uint32_t> values(frame + 0x78);
         World &w = world();
-        CCamera_GetPos(FCamera, frame + 0x20);
+        CCamera_GetPos(FCamera, vector);
         CCameraFollow_Step(FCamera, 1);
-        CCamera_GetCameraMatrix(FCamera, frame + 0x30);
-        MGSetViewMatrix2(frame + 0x30, frame + 0x20);
+        CCamera_GetCameraMatrix(FCamera, matrix);
+        MGSetViewMatrix2(matrix, vector);
         CCharacter_Step(Cloud_2);
         int titleMode = w.titleMode;
         if (uint32_t(titleMode) < 15)
@@ -360,8 +331,8 @@ namespace dc::game
                 CSound_SetVol(CSnd, 12, 256);
                 CSound_SQ_Play(CSnd, 0, 0);
                 TiPlayVolSE(15, 16, 24, 0.5f);
-                *Pointer<uint64_t>(frame + 0x78) = *Pointer<uint64_t>(0x2a22d0);
-                InitOpeningBook(w.readBuffer, frame + 0x78);
+                copyBytes(values, 0x2a22d0, 8);
+                InitOpeningBook(w.readBuffer, values);
                 w.titleMode = 9;
                 break;
             case 9:
@@ -425,6 +396,18 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dd2c10, "TitleDraw__Fv", void, TitleDraw, ())
     {
         Frame<0x4a0> frame;
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> vector3(frame + 0x50);
+        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FMatrix> matrix2(frame + 0xa0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> vector5(frame + 0xf0);
+        Pointer<FVector> vector6(frame + 0x100);
+        Pointer<FMatrix> matrix3(frame + 0x110);
+        Pointer<FMatrix> matrix4(frame + 0x150);
+        Pointer<FVector> vector7(frame + 0x190);
+        Pointer<ScreenRect> screenRect(frame + 0x1a0);
         Pointer<CTexture> texture(frame + 0x1b0);
         Pointer<IntRect> intRect(frame + 0x200);
         Pointer<IntRect> intRect2(frame + 0x210);
@@ -434,82 +417,59 @@ namespace dc::game
         Pointer<IntRect> intRect6(frame + 0x250);
         Pointer<IntRect> intRect7(frame + 0x260);
         Pointer<IntRect> intRect8(frame + 0x270);
-        Pointer<IntRect> intRect9(frame + 0x280);
-        Pointer<IntRect> intRect10(frame + 0x290);
-        Pointer<IntRect> intRect11(frame + 0x2a0);
-        Pointer<IntRect> intRect12(frame + 0x2b0);
-        Pointer<IntRect> intRect13(frame + 0x2c0);
-        Pointer<IntRect> intRect14(frame + 0x2d0);
-        Pointer<IntRect> intRect15(frame + 0x2e0);
-        Pointer<IntRect> intRect16(frame + 0x2f0);
-        Pointer<IntRect> intRect17(frame + 0x300);
-        Pointer<IntRect> intRect18(frame + 0x310);
-        Pointer<IntRect> intRect19(frame + 0x320);
-        Pointer<IntRect> intRect20(frame + 0x330);
-        Pointer<IntRect> intRect21(frame + 0x340);
-        Pointer<IntRect> intRect22(frame + 0x350);
-        Pointer<IntRect> intRect23(frame + 0x360);
-        Pointer<IntRect> intRect24(frame + 0x370);
-        Pointer<IntRect> intRect25(frame + 0x380);
-        Pointer<IntRect> intRect26(frame + 0x390);
-        Pointer<IntRect> intRect27(frame + 0x3a0);
-        Pointer<IntRect> intRect28(frame + 0x3b0);
-        Pointer<IntRect> intRect29(frame + 0x3c0);
-        Pointer<IntRect> intRect30(frame + 0x3d0);
-        Pointer<IntRect> intRect31(frame + 0x3e0);
-        Pointer<IntRect> intRect32(frame + 0x3f0);
-        Pointer<IntRect> intRect33(frame + 0x400);
-        Pointer<IntRect> intRect34(frame + 0x410);
-        Pointer<IntRect> intRect35(frame + 0x420);
-        Pointer<IntRect> intRect36(frame + 0x430);
-        Pointer<IntRect> intRect37(frame + 0x440);
-        Pointer<IntRect> intRect38(frame + 0x450);
-        Pointer<IntRect> intRect39(frame + 0x460);
-        Pointer<IntRect> intRect40(frame + 0x470);
+        Pointer<IntRect> intRect9(frame + 0x2a0);
+        Pointer<IntRect> intRect10(frame + 0x2b0);
+        Pointer<IntRect> intRect11(frame + 0x2c0);
+        Pointer<IntRect> intRect12(frame + 0x2d0);
+        Pointer<IntRect> intRect13(frame + 0x2e0);
+        Pointer<IntRect> intRect14(frame + 0x2f0);
+        Pointer<IntRect> intRect15(frame + 0x300);
+        Pointer<IntRect> intRect16(frame + 0x310);
+        Pointer<IntRect> intRect17(frame + 0x320);
+        Pointer<IntRect> intRect18(frame + 0x330);
+        Pointer<IntRect> intRect19(frame + 0x340);
+        Pointer<IntRect> intRect20(frame + 0x350);
+        Pointer<IntRect> intRect21(frame + 0x360);
+        Pointer<IntRect> intRect22(frame + 0x370);
+        Pointer<IntRect> intRect23(frame + 0x380);
+        Pointer<IntRect> intRect24(frame + 0x390);
+        Pointer<IntRect> intRect25(frame + 0x3a0);
+        Pointer<IntRect> intRect26(frame + 0x3b0);
+        Pointer<IntRect> intRect27(frame + 0x3c0);
+        Pointer<IntRect> intRect28(frame + 0x3d0);
+        Pointer<IntRect> intRect29(frame + 0x3e0);
+        Pointer<IntRect> intRect30(frame + 0x3f0);
+        Pointer<IntRect> intRect31(frame + 0x400);
+        Pointer<IntRect> intRect32(frame + 0x410);
+        Pointer<IntRect> intRect33(frame + 0x420);
+        Pointer<IntRect> intRect34(frame + 0x430);
+        Pointer<IntRect> intRect35(frame + 0x440);
+        Pointer<IntRect> intRect36(frame + 0x450);
         Pointer<GsTestFields> gsTestFields(frame + 0x480);
-        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x490);
-        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x498);
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x488);
+        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x490);
+        Pointer<GsTex0Reg> gsTex0Reg3(frame + 0x498);
         World &w = world();
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x1ddbc00);
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x1ddbc10);
-        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x1ddbc20);
-        int i = 0x1ddbc30;
-        int i2 = frame + 0xa0;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x1ddbc70);
-        *Pointer<Quad>(frame + 0xf0) = *Pointer<Quad>(0x1ddbc80);
-        *Pointer<Quad>(frame + 0x100) = *Pointer<Quad>(0x1ddbc90);
-        int i4 = 0x1ddbca0;
-        int i5 = frame + 0x150;
-        int i6 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
-        *Pointer<Quad>(frame + 0x190) = *Pointer<Quad>(0x1ddbce0);
+        *vector = *Pointer<FVector>(0x1ddbc00);
+        *vector2 = *Pointer<FVector>(0x1ddbc10);
+        *vector3 = *Pointer<FVector>(0x1ddbc20);
+        copyBlock(matrix2, 0x1ddbc30, 64, 16);
+        *vector4 = *Pointer<FVector>(0x1ddbc70);
+        *vector5 = *Pointer<FVector>(0x1ddbc80);
+        *vector6 = *Pointer<FVector>(0x1ddbc90);
+        copyBlock(matrix4, 0x1ddbca0, 64, 16);
+        *vector7 = *Pointer<FVector>(0x1ddbce0);
         int titleMode = w.titleMode;
         if (titleMode && (titleMode != 6 || CCursol_GetSelect(g_CCursol)) && w.titleMode != 7)
-            *Pointer<uint32_t>(frame + 0x19c) = 0x43000000;
+            vector7->w = 128.0f;
         else
-            *Pointer<uint32_t>(frame + 0x19c) = Float(CScFader_Get(CFade, 128)).bits;
-        MGSetAmbient(frame + 0x190);
-        sceVu0Normalize(frame + 0x30, frame + 0x30);
-        sceVu0Normalize(frame + 0x40, frame + 0x40);
-        sceVu0Normalize(frame + 0x50, frame + 0x50);
-        sceVu0NormalLightMatrix(frame + 0x60, frame + 0x30, frame + 0x40, frame + 0x50);
-        MGSetPLight(frame + 0x60, frame + 0xa0);
+            vector7->w = Float(CScFader_Get(CFade, 128));
+        MGSetAmbient(vector7);
+        sceVu0Normalize(vector, vector);
+        sceVu0Normalize(vector2, vector2);
+        sceVu0Normalize(vector3, vector3);
+        sceVu0NormalLightMatrix(matrix, vector, vector2, vector3);
+        MGSetPLight(matrix, matrix2);
         int titleMode2 = w.titleMode;
         if (titleMode2 != 9 && titleMode2 != 14)
         {
@@ -527,10 +487,10 @@ namespace dc::game
             CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 1);
             int titleMode4 = w.titleMode;
             if (titleMode4 && (titleMode4 != 6 || CCursol_GetSelect(g_CCursol)) && w.titleMode != 7)
-                *Pointer<uint32_t>(frame + 0x19c) = 0x42c80000;
+                vector7->w = 100.0f;
             else
-                *Pointer<uint32_t>(frame + 0x19c) = Float(CScFader_Get(CFade, 100)).bits;
-            MGSetAmbient(frame + 0x190);
+                vector7->w = Float(CScFader_Get(CFade, 100));
+            MGSetAmbient(vector7);
             CCharacter_Draw(Cloud_2);
         }
         if (w.titleMode || CScFader_Get(CFade, 128) >= 4)
@@ -540,66 +500,37 @@ namespace dc::game
             gsTestFields->alphaTest &= -2;
             MGSetGsTEST(gsTestFields);
             setbilinear(1);
-            intRect2->x = 1;
-            intRect2->y = 0;
-            intRect2->w = 639;
-            intRect2->h = 45;
-            intRect->x = 0;
-            intRect->y = 0;
-            intRect->w = 640;
-            intRect->h = 85;
+            *intRect2 = {1, 0, 639, 45};
+            *intRect = {0, 0, 640, 85};
             int vif1Packet = GetVif1Packet();
             set2DSprite3(vif1Packet, CTextureManager_GetTexture2(TexManager, 0x1de0e90 /* "frame_image" */, -1), intRect, intRect2, 112);
-            for (int i7 = 1; turn(i7 < 4); i7++)
+            for (int i = 1; turn(i < 4); i++)
             {
                 intRect4->x = 1;
-                int n = i7 * 7;
+                int n = i * 7;
                 int n2 = n * 3;
                 intRect4->y = n2 << 1;
                 intRect4->w = 639;
                 intRect4->h = 45;
-                intRect3->x = 0;
-                intRect3->y = (n2 << 2) + 1;
-                intRect3->w = 640;
-                intRect3->h = 84;
+                *intRect3 = {0, (n2 << 2) + 1, 640, 84};
                 int vif1Packet2 = GetVif1Packet();
                 set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x1de0e90 /* "frame_image" */, -1), intRect3, intRect4, 114);
             }
-            intRect6->x = 1;
-            intRect6->y = 167;
-            intRect6->w = 639;
-            intRect6->h = 57;
-            intRect5->x = 0;
-            intRect5->y = 336;
-            intRect5->w = 640;
-            intRect5->h = 105;
+            *intRect6 = {1, 167, 639, 57};
+            *intRect5 = {0, 336, 640, 105};
             int vif1Packet2 = GetVif1Packet();
             set2DSprite3(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x1de0e90 /* "frame_image" */, -1), intRect5, intRect6, 114);
-            intRect8->x = 1;
-            intRect8->y = 220;
-            intRect8->w = 639;
-            intRect8->h = 3;
-            intRect7->x = 0;
-            intRect7->y = 440;
-            intRect7->w = 640;
-            intRect7->h = 8;
+            *intRect8 = {1, 220, 639, 3};
+            *intRect7 = {0, 440, 640, 8};
             int vif1Packet3 = GetVif1Packet();
             set2DSprite3(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x1de0e90 /* "frame_image" */, -1), intRect7, intRect8, 114);
             MGSetGsTEST(0);
         }
-        MGGetFBuffTex(frame + 0x488);
+        MGGetFBuffTex(gsTex0Reg);
         Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, 0x1de0e90 /* "frame_image" */, -1));
-        gsTex0Reg->value = texture2->tex0;
+        gsTex0Reg2->value = texture2->tex0;
         *Pointer<uint16_t>(frame + 0x48a) = (*Pointer<uint16_t>(frame + 0x48a) & -1009) | 16;
-        intRect10->x = 0;
-        intRect10->y = 0;
-        intRect10->w = 10240;
-        intRect10->h = 3584;
-        intRect9->x = 0;
-        intRect9->y = 0;
-        intRect9->w = 10240;
-        intRect9->h = 3584;
-        MGStretchMoveImage(frame + 0x488, intRect9, gsTex0Reg, intRect10);
+        MGStretchMoveImage(gsTex0Reg, Rect(0, 0, 10240, 3584), gsTex0Reg2, Rect(0, 0, 10240, 3584));
         MGClearZBuffer(0);
         int titleMode4 = w.titleMode;
         if (titleMode4 == 13)
@@ -619,74 +550,44 @@ namespace dc::game
         }
         else if (titleMode4 == 7 || titleMode4 == 6 || titleMode4 == 5 || titleMode4 == 4 || titleMode4 == 1 || titleMode4 == 3)
         {
-            sceVu0Normalize(frame + 0xe0, frame + 0xe0);
-            sceVu0Normalize(frame + 0xf0, frame + 0xf0);
-            sceVu0Normalize(frame + 0x100, frame + 0x100);
-            sceVu0NormalLightMatrix(frame + 0x110, frame + 0xe0, frame + 0xf0, frame + 0x100);
-            MGSetPLight(frame + 0x110, frame + 0x150);
+            sceVu0Normalize(vector4, vector4);
+            sceVu0Normalize(vector5, vector5);
+            sceVu0Normalize(vector6, vector6);
+            sceVu0NormalLightMatrix(matrix3, vector4, vector5, vector6);
+            MGSetPLight(matrix3, matrix4);
             CLogo_Sparkdraw(g_CLogo, titleLogo().motionFrame);
             CLogo_Draw(g_CLogo);
-            intRect12->x = 0;
-            intRect12->y = 0;
-            intRect12->w = 288;
-            intRect12->h = 170;
-            intRect11->x = 0;
-            intRect11->y = 62;
-            intRect11->w = 288;
-            intRect11->h = 170;
+            *intRect10 = {0, 0, 288, 170};
+            *intRect9 = {0, 62, 288, 170};
             int vif1Packet = GetVif1Packet();
             int texture22 = CTextureManager_GetTexture2(TexManager, 0x1de0ea0 /* "main" */, -1);
-            set2DSprite3(vif1Packet, texture22, intRect11, intRect12, CScFader_Get(CFade, w.titleLogoAlpha) & 255);
-            intRect14->x = 288;
-            intRect14->y = 50;
-            intRect14->w = 72;
-            intRect14->h = 190;
-            intRect13->x = 288;
-            intRect13->y = 112;
-            intRect13->w = 72;
-            intRect13->h = 190;
+            set2DSprite3(vif1Packet, texture22, intRect9, intRect10, CScFader_Get(CFade, w.titleLogoAlpha) & 255);
+            *intRect12 = {288, 50, 72, 190};
+            *intRect11 = {288, 112, 72, 190};
             int vif1Packet2 = GetVif1Packet();
             int texture23 = CTextureManager_GetTexture2(TexManager, 0x1de0ea0 /* "main" */, -1);
-            set2DSprite3(vif1Packet2, texture23, intRect13, intRect14, CScFader_Get(CFade, w.titleLogoAlpha) & 255);
-            intRect16->x = 360;
-            intRect16->y = 80;
-            intRect16->w = 412;
-            intRect16->h = 160;
-            intRect15->x = 360;
-            intRect15->y = 142;
-            intRect15->w = 412;
-            intRect15->h = 160;
+            set2DSprite3(vif1Packet2, texture23, intRect11, intRect12, CScFader_Get(CFade, w.titleLogoAlpha) & 255);
+            *intRect14 = {360, 80, 412, 160};
+            *intRect13 = {360, 142, 412, 160};
             int vif1Packet3 = GetVif1Packet();
             int texture24 = CTextureManager_GetTexture2(TexManager, 0x1de0ea0 /* "main" */, -1);
-            set2DSprite3(vif1Packet3, texture24, intRect15, intRect16, CScFader_Get(CFade, w.titleLogoAlpha) & 255);
-            *Pointer<uint32_t>(frame + 0x19c) = Float(CScFader_Get(CFade, 128)).bits;
-            MGSetAmbient(frame + 0x190);
+            set2DSprite3(vif1Packet3, texture24, intRect13, intRect14, CScFader_Get(CFade, w.titleLogoAlpha) & 255);
+            vector7->w = Float(CScFader_Get(CFade, 128));
+            MGSetAmbient(vector7);
             if (CScFader_Get(CFade, 128) == 128)
                 CSprite_Draw(g_CSprite);
-            intRect18->x = 0;
-            intRect18->y = 64;
-            intRect18->w = 512;
-            intRect18->h = 64;
-            intRect17->x = 64;
-            intRect17->y = 362;
-            intRect17->w = 512;
-            intRect17->h = 64;
+            *intRect16 = {0, 64, 512, 64};
+            *intRect15 = {64, 362, 512, 64};
             int vif1Packet4 = GetVif1Packet();
             int texture25 = CTextureManager_GetTexture2(TexManager, 0x1de0ea8 /* "start" */, -1);
-            set2DSprite3(vif1Packet4, texture25, intRect17, intRect18, CScFader_Get(CFade, w.titleScene) & 255);
+            set2DSprite3(vif1Packet4, texture25, intRect15, intRect16, CScFader_Get(CFade, w.titleScene) & 255);
             if (w.titleMode == 3)
             {
-                intRect20->x = 0;
-                intRect20->y = 0;
-                intRect20->w = 512;
-                intRect20->h = 64;
-                intRect19->x = 64;
-                intRect19->y = 296;
-                intRect19->w = 512;
-                intRect19->h = 64;
+                *intRect18 = {0, 0, 512, 64};
+                *intRect17 = {64, 296, 512, 64};
                 int vif1Packet5 = GetVif1Packet();
                 int texture26 = CTextureManager_GetTexture2(TexManager, 0x1de0ea8 /* "start" */, -1);
-                set2DSprite3(vif1Packet5, texture26, intRect19, intRect20, CScFader_Get(CFade, w.titleSceneB) & 255);
+                set2DSprite3(vif1Packet5, texture26, intRect17, intRect18, CScFader_Get(CFade, w.titleSceneB) & 255);
             }
             else
             {
@@ -711,138 +612,76 @@ namespace dc::game
                     {
                         if (!select2)
                         {
-                            intRect22->x = 0;
-                            intRect22->y = 0;
-                            intRect22->w = 256;
-                            intRect22->h = 32;
-                            intRect21->x = 193;
-                            intRect21->y = 280;
-                            intRect21->w = 256;
-                            intRect21->h = 32;
+                            *intRect20 = {0, 0, 256, 32};
+                            *intRect19 = {193, 280, 256, 32};
                             int vif1Packet5 = GetVif1Packet();
                             int texture26 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                            set2DSprite3(vif1Packet5, texture26, intRect21, intRect22, CScFader_Get(CFade, w.titleSceneE) & 255);
-                            intRect24->x = 0;
-                            intRect24->y = 32;
-                            intRect24->w = 256;
-                            intRect24->h = 32;
-                            intRect23->x = 193;
-                            intRect23->y = 312;
-                            intRect23->w = 256;
-                            intRect23->h = 32;
+                            set2DSprite3(vif1Packet5, texture26, intRect19, intRect20, CScFader_Get(CFade, w.titleSceneE) & 255);
+                            *intRect22 = {0, 32, 256, 32};
+                            *intRect21 = {193, 312, 256, 32};
                             int vif1Packet6 = GetVif1Packet();
                             int texture27 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                            set2DSprite3(vif1Packet6, texture27, intRect23, intRect24, CScFader_Get(CFade, 32) & 255);
-                            intRect26->x = 0;
-                            intRect26->y = 64;
-                            intRect26->w = 256;
-                            intRect26->h = 32;
-                            intRect25->x = 193;
-                            intRect25->y = 344;
-                            intRect25->w = 256;
-                            intRect25->h = 32;
+                            set2DSprite3(vif1Packet6, texture27, intRect21, intRect22, CScFader_Get(CFade, 32) & 255);
+                            *intRect24 = {0, 64, 256, 32};
+                            *intRect23 = {193, 344, 256, 32};
                             int vif1Packet7 = GetVif1Packet();
                             int texture28 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                            set2DSprite3(vif1Packet7, texture28, intRect25, intRect26, CScFader_Get(CFade, 32) & 255);
+                            set2DSprite3(vif1Packet7, texture28, intRect23, intRect24, CScFader_Get(CFade, 32) & 255);
                         }
                     }
                     else
                     {
-                        intRect28->x = 0;
-                        intRect28->y = 0;
-                        intRect28->w = 256;
-                        intRect28->h = 32;
-                        intRect27->x = 193;
-                        intRect27->y = 280;
-                        intRect27->w = 256;
-                        intRect27->h = 32;
+                        *intRect26 = {0, 0, 256, 32};
+                        *intRect25 = {193, 280, 256, 32};
                         int vif1Packet5 = GetVif1Packet();
                         int texture26 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                        set2DSprite3(vif1Packet5, texture26, intRect27, intRect28, CScFader_Get(CFade, 32) & 255);
-                        intRect30->x = 0;
-                        intRect30->y = 32;
-                        intRect30->w = 256;
-                        intRect30->h = 32;
-                        intRect29->x = 193;
-                        intRect29->y = 312;
-                        intRect29->w = 256;
-                        intRect29->h = 32;
+                        set2DSprite3(vif1Packet5, texture26, intRect25, intRect26, CScFader_Get(CFade, 32) & 255);
+                        *intRect28 = {0, 32, 256, 32};
+                        *intRect27 = {193, 312, 256, 32};
                         int vif1Packet6 = GetVif1Packet();
                         int texture27 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                        set2DSprite3(vif1Packet6, texture27, intRect29, intRect30, CScFader_Get(CFade, w.titleSceneE) & 255);
-                        intRect32->x = 0;
-                        intRect32->y = 64;
-                        intRect32->w = 256;
-                        intRect32->h = 32;
-                        intRect31->x = 193;
-                        intRect31->y = 344;
-                        intRect31->w = 256;
-                        intRect31->h = 32;
+                        set2DSprite3(vif1Packet6, texture27, intRect27, intRect28, CScFader_Get(CFade, w.titleSceneE) & 255);
+                        *intRect30 = {0, 64, 256, 32};
+                        *intRect29 = {193, 344, 256, 32};
                         int vif1Packet7 = GetVif1Packet();
                         int texture28 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                        set2DSprite3(vif1Packet7, texture28, intRect31, intRect32, CScFader_Get(CFade, 32) & 255);
+                        set2DSprite3(vif1Packet7, texture28, intRect29, intRect30, CScFader_Get(CFade, 32) & 255);
                     }
                 }
                 else
                 {
-                    intRect34->x = 0;
-                    intRect34->y = 0;
-                    intRect34->w = 256;
-                    intRect34->h = 32;
-                    intRect33->x = 193;
-                    intRect33->y = 280;
-                    intRect33->w = 256;
-                    intRect33->h = 32;
+                    *intRect32 = {0, 0, 256, 32};
+                    *intRect31 = {193, 280, 256, 32};
                     int vif1Packet5 = GetVif1Packet();
                     int texture26 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                    set2DSprite3(vif1Packet5, texture26, intRect33, intRect34, CScFader_Get(CFade, 32) & 255);
-                    intRect36->x = 0;
-                    intRect36->y = 32;
-                    intRect36->w = 256;
-                    intRect36->h = 32;
-                    intRect35->x = 193;
-                    intRect35->y = 312;
-                    intRect35->w = 256;
-                    intRect35->h = 32;
+                    set2DSprite3(vif1Packet5, texture26, intRect31, intRect32, CScFader_Get(CFade, 32) & 255);
+                    *intRect34 = {0, 32, 256, 32};
+                    *intRect33 = {193, 312, 256, 32};
                     int vif1Packet6 = GetVif1Packet();
                     int texture27 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                    set2DSprite3(vif1Packet6, texture27, intRect35, intRect36, CScFader_Get(CFade, 32) & 255);
-                    intRect38->x = 0;
-                    intRect38->y = 64;
-                    intRect38->w = 256;
-                    intRect38->h = 32;
-                    intRect37->x = 193;
-                    intRect37->y = 344;
-                    intRect37->w = 256;
-                    intRect37->h = 32;
+                    set2DSprite3(vif1Packet6, texture27, intRect33, intRect34, CScFader_Get(CFade, 32) & 255);
+                    *intRect36 = {0, 64, 256, 32};
+                    *intRect35 = {193, 344, 256, 32};
                     int vif1Packet7 = GetVif1Packet();
                     int texture28 = CTextureManager_GetTexture2(TexManager, 0x1de0eb0 /* "start3" */, -1);
-                    set2DSprite3(vif1Packet7, texture28, intRect37, intRect38, CScFader_Get(CFade, w.titleSceneE) & 255);
+                    set2DSprite3(vif1Packet7, texture28, intRect35, intRect36, CScFader_Get(CFade, w.titleSceneE) & 255);
                 }
                 if (w.titleMode != 7)
                 {
                     setbilinear(0);
                     w.cursorVibeCnt++;
-                    *Pointer<Quad>(frame + 0x1a0) = *Pointer<Quad>(0x1ddbd00);
+                    *screenRect = *Pointer<ScreenRect>(0x1ddbd00);
                     int pos3 = CCursol_GetPos(g_CCursol);
                     int texture26 = CTextureManager_GetTexture2(TexManager, 0x1de0eb8 /* "icon01" */, -1);
-                    DrawObjectVibe2(225, pos3, texture26, frame + 0x1a0, 128, CScFader_Get(CFade, 128));
+                    DrawObjectVibe2(225, pos3, texture26, screenRect, 128, CScFader_Get(CFade, 128));
                     setbilinear(1);
                 }
             }
         }
-        MGGetFBuffBackTex(gsTex0Reg2);
+        MGGetFBuffBackTex(gsTex0Reg3);
         CTexture_construct(texture);
-        texture->tex0 = gsTex0Reg2->value;
-        intRect40->x = 0;
-        intRect40->y = 0;
-        intRect40->w = 640;
-        intRect40->h = 224;
-        intRect39->x = 0;
-        intRect39->y = 0;
-        intRect39->w = 640;
-        intRect39->h = 448;
-        set2DSprite6(0, texture, intRect39, intRect40, 128, 128, 128, 35);
+        texture->tex0 = gsTex0Reg3->value;
+        set2DSprite6(0, texture, Rect(0, 0, 640, 448), Rect(0, 0, 640, 224), 128, 128, 128, 35);
     }
 
     // __sinit_title.cpp: the title overlay's statics built (its cameras, scenes and lights: their constructors and
@@ -854,18 +693,18 @@ namespace dc::game
         CObject_construct2(Cloud_2, 1.0f);
         titleCloud().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Cloud_2, texAnime), 0, 0);
-        game_construct_array(0x1e52000, 0x143610, 0, 128, 8);
-        game_construct_array(0x1e52400, 0x143610, 0, 128, 8);
-        game_construct_array(0x1e528e0, 0x156b60, 0, 48, 2);
-        callAt<void>(titleCloud().vtable->initialize, int(Cloud_2.address));
+        game_construct_array(AddressOf(Cloud_2, gap420[0]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Cloud_2, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Cloud_2, pointLights[0]), 0x156b60, 0, 48, 2);
+        callAt<void>(titleCloud().vtable->initialize, Cloud_2);
         CObject_construct2(Logo, 1.0f);
         titleLogo().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Logo, texAnime), 0, 0);
-        game_construct_array(0x1e531b0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1e535b0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1e53a90, 0x156b60, 0, 48, 2);
-        callAt<void>(titleLogo().vtable->initialize, int(Logo.address));
-        game_construct_array(Spark.address, 0x143530, 0, 4528, 9);
+        game_construct_array(AddressOf(Logo, gap420[0]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Logo, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Logo, pointLights[0]), 0x156b60, 0, 48, 2);
+        callAt<void>(titleLogo().vtable->initialize, Logo);
+        game_construct_array(Spark, 0x143530, 0, 4528, 9);
         world().titleMode = 0;
         CFade->level = 0;
         CSprite_construct(g_CSprite);
@@ -955,8 +794,9 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dd3fc0, "Sparkdraw__5CLogoFf", void, CLogo_Sparkdraw, (int self, Float a1))
     {
         Frame<0x30> frame;
-        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x1ddbd10);
-        MGSetAmbient(frame + 0x20);
+        Pointer<FVector> vector(frame + 0x20);
+        *vector = *Pointer<FVector>(0x1ddbd10);
+        MGSetAmbient(vector);
         if (a1 > 1.0f && a1 < 41.0f)
             CCharacter_Draw(Spark);
         if (a1 > 10.0f && a1 < 50.0f)
@@ -985,22 +825,13 @@ namespace dc::game
     {
         Frame<0x90> frame;
         Pointer<FVector> vector(frame + 0x50);
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x1ddbd20);
+        Pointer<uint32_t> values(frame + 0x60);
+        *vector = *Pointer<FVector>(0x1ddbd20);
         for (int i = 0; turn(i < 9); i++)
         {
-            int i2 = 0x1ddbd30;
-            int i3 = frame + 0x60;
-            int i4 = 2;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i2);
-                i2 += 16;
-                i4--;
-                *Pointer<Quad>(i3) = quad;
-                i3 += 16;
-            } while (turn(i4 > 0));
-            *Pointer<uint32_t>(i3) = *Pointer<uint32_t>(i2);
-            int frame2 = CFrame_SearchFrame(titleLogo().rootFrame, *Pointer<uint32_t>(i * 4 + (frame + 0) + 96));
+            copyBlock(values, 0x1ddbd30, 32, 16);
+            values[8] = *Pointer<uint32_t>(0x1ddbd50);
+            int frame2 = CFrame_SearchFrame(titleLogo().rootFrame, values[i]);
             vector->w = Float(int(*Pointer<uint32_t>(self + i * 4)));
             *Pointer<uint32_t>(self + i * 4 + 36) = 40;
             vector->x = Float(int(*Pointer<uint32_t>(self + i * 4 + 36))) / 2.0f;
@@ -1120,33 +951,26 @@ namespace dc::game
         Pointer<IntRect> intRect6(frame + 0xb0);
         Pointer<IntRect> intRect7(frame + 0xc0);
         Pointer<IntRect> intRect8(frame + 0xd0);
+        Pointer<uint8_t> bytes(frame + 0xe8);
+        Pointer<uint8_t> bytes2(frame + 0xf0);
         if (self->trailX0 >= 700.0f)
             return;
         int n = *Pointer<uint8_t>(0x2a22dc);
-        *Pointer<uint32_t>(frame + 0xe8) = *Pointer<uint32_t>(0x2a22d8);
-        *Pointer<uint8_t>(frame + 0xe8 + 4) = n;
+        *Pointer<uint32_t>(bytes.address) = *Pointer<uint32_t>(0x2a22d8);
+        bytes[4] = n;
         for (int i = 0; turn(i < 5); i++)
         {
-            intRect2->x = 0;
-            intRect2->y = 0;
-            intRect2->w = 64;
-            intRect2->h = 64;
+            *intRect2 = {0, 0, 64, 64};
             int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(i * 4 + self.address + 48)) - 16.0f);
             Float f2 = asFloat(*Pointer<uint32_t>(self.address + i * 4));
             fptosi(f2);
-            intRect->x = fptosi(f2);
-            intRect->y = fptosi2;
-            intRect->w = 64;
-            intRect->h = 64;
+            *intRect = {fptosi(f2), fptosi2, 64, 64};
             int vif1Packet = GetVif1Packet();
             int texture2 = CTextureManager_GetTexture2(TexManager, 0x1de0f08 /* "pat01" */, -1);
             int rand2 = rand();
-            set2DSprite3(vif1Packet, texture2, intRect, intRect2, CScFader_Get(CFade, rand2 % *Pointer<uint8_t>(i + (frame + 0) + 232)) & 255);
+            set2DSprite3(vif1Packet, texture2, intRect, intRect2, CScFader_Get(CFade, rand2 % bytes[i]) & 255);
         }
-        intRect4->x = 0;
-        intRect4->y = 0;
-        intRect4->w = 32;
-        intRect4->h = 32;
+        *intRect4 = {0, 0, 32, 32};
         int rand2 = rand();
         int i = rand2 & 15;
         if (rand2 < 0 && i)
@@ -1156,10 +980,7 @@ namespace dc::game
         int i2 = rand3 & 7;
         if (rand3 < 0 && i2)
             i2 -= 8;
-        intRect3->x = fptosi(8.0f + (self->trailX0 - Float(i2)));
-        intRect3->y = fptosi2;
-        intRect3->w = 16;
-        intRect3->h = 16;
+        *intRect3 = {fptosi(8.0f + (self->trailX0 - Float(i2))), fptosi2, 16, 16};
         int vif1Packet = GetVif1Packet();
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x1de0f10 /* "pat02" */, -1);
         int rand4 = rand();
@@ -1167,20 +988,14 @@ namespace dc::game
         if (rand4 < 0 && i3)
             i3 -= 128;
         set2DSprite3(vif1Packet, texture2, intRect3, intRect4, CScFader_Get(CFade, i3) & 255);
-        intRect6->x = 0;
-        intRect6->y = 0;
-        intRect6->w = 32;
-        intRect6->h = 32;
+        *intRect6 = {0, 0, 32, 32};
         int rand5 = rand();
         int fptosi3 = fptosi(self->trailY0 + Float(rand5 % 24) - 6.0f);
         int rand6 = rand();
         int i4 = rand6 & 15;
         if (rand6 < 0 && i4)
             i4 -= 16;
-        intRect5->x = fptosi(8.0f + (self->trailX0 - Float(i4)));
-        intRect5->y = fptosi3;
-        intRect5->w = 16;
-        intRect5->h = 16;
+        *intRect5 = {fptosi(8.0f + (self->trailX0 - Float(i4))), fptosi3, 16, 16};
         int vif1Packet2 = GetVif1Packet();
         int texture22 = CTextureManager_GetTexture2(TexManager, 0x1de0f10 /* "pat02" */, -1);
         int rand7 = rand();
@@ -1190,15 +1005,12 @@ namespace dc::game
         set2DSprite3(vif1Packet2, texture22, intRect5, intRect6, CScFader_Get(CFade, i5) & 255);
         int faderNo8To9 = titleSpriteFaders().faderNo8To9;
         int faderNo10 = titleSpriteFaders().faderNo10;
-        *Pointer<uint64_t>(frame + 0xf0) = *Pointer<uint64_t>(0x1ddbd58);
-        *Pointer<uint16_t>(frame + 0xf0 + 8) = faderNo8To9;
-        *Pointer<uint8_t>(frame + 0xf0 + 10) = faderNo10;
+        *Pointer<uint64_t>(bytes2.address) = *Pointer<uint64_t>(0x1ddbd58);
+        *Pointer<uint16_t>(bytes2.address + 8) = faderNo8To9;
+        bytes2[10] = faderNo10;
         for (int i6 = 1; turn(i6 < 12); i6++)
         {
-            intRect8->x = 0;
-            intRect8->y = 0;
-            intRect8->w = 32;
-            intRect8->h = 32;
+            *intRect8 = {0, 0, 32, 32};
             int rand8 = rand();
             int i7 = rand8 & 15;
             if (rand8 < 0 && i7)
@@ -1214,7 +1026,7 @@ namespace dc::game
             intRect7->h = 8;
             int vif1Packet3 = GetVif1Packet();
             int texture23 = CTextureManager_GetTexture2(TexManager, 0x1de0f10 /* "pat02" */, -1);
-            set2DSprite3(vif1Packet3, texture23, intRect7, intRect8, CScFader_Get(CFade, *Pointer<uint8_t>(i6 + (frame + 0) + 240)) & 255);
+            set2DSprite3(vif1Packet3, texture23, intRect7, intRect8, CScFader_Get(CFade, bytes2[i6]) & 255);
         }
     }
 

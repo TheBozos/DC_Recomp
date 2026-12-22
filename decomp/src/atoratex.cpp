@@ -29,7 +29,7 @@ namespace dc::game
     DC_FUNCTION(0x2181e0, "RetCTexAtora__FiRiRi", int, RetCTexAtora, (int chip, int u, int v))
     {
         World &w = world();
-        int editAtraChipData = GetEditAtraChipData(*Pointer<int16_t>(kTown), chip);
+        int editAtraChipData = GetEditAtraChipData(g_MenuAtoraSel->village, chip);
         int n = *Pointer<uint32_t>(editAtraChipData);
         int n2 = (n + 7) % 7;
         *Pointer<uint32_t>(u) = n2 * 36;
@@ -100,8 +100,8 @@ namespace dc::game
     DC_FUNCTION(0x217fd0, "DrawMenuNumber__Fiii4RECTP8CTextureiiii", int, DrawMenuNumber2, (int a0, int a1, int a2, Pointer<ScreenRect> a3, int a4, int a5, int a6, int a7, int a8))
     {
         Frame<0xf0> frame;
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<uint32_t> values(frame + 0xb0);
+        Pointer<IntRect> intRect(frame + 0xd0);
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
@@ -110,33 +110,26 @@ namespace dc::game
         Float y4 = asFloat(a3->y);
         Float width = asFloat(a3->width);
         Float height = asFloat(a3->height);
-        *Pointer<uint32_t>(frame + 0xb0) = a3->x;
-        *Pointer<uint32_t>(frame + 0xb0 + 4) = y4.bits;
-        *Pointer<uint32_t>(frame + 0xb0 + 8) = width.bits;
-        *Pointer<uint32_t>(frame + 0xb0 + 12) = height.bits;
+        values[0] = a3->x;
+        values[1] = y4.bits;
+        values[2] = width.bits;
+        values[3] = height.bits;
         if (!a4)
             return 0;
         for (int numberKeta = GetNumberKeta(a0); turn(numberKeta > 0); numberKeta--)
         {
             menuClipY->y = a2;
-            int n2 = *Pointer<uint32_t>(frame + 0xb8);
+            int n2 = values[2];
             i -= n2 - a5;
-            uint32_t n3 = *Pointer<uint32_t>(frame + 0xb0) + n2 * (n % 10);
-            menuClipV->v = *Pointer<uint32_t>(frame + 0xb4);
-            menuClipHeight->height = *Pointer<uint32_t>(frame + 0xbc);
+            uint32_t n3 = values[0] + n2 * (n % 10);
+            menuClipV->v = values[1];
+            menuClipHeight->height = values[3];
             MenuTextureClip(menuClipY, menuClipV, menuClipHeight, a6, a7);
             int height2 = menuClipHeight->height;
             int v = menuClipV->v;
-            intRect2->x = n3;
-            intRect2->y = v;
-            intRect2->w = n2;
-            intRect2->h = height2;
+            *intRect = {n3, v, n2, height2};
             int y5 = menuClipY->y;
-            intRect->x = i;
-            intRect->y = y5;
-            intRect->w = n2;
-            intRect->h = height2 - 1;
-            DrawMenu2DSprite(a4, intRect, intRect2, a8);
+            DrawMenu2DSprite(a4, Rect(i, y5, n2, height2 - 1), intRect, a8);
             n = n / 10;
         }
         return i;
@@ -167,8 +160,7 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<ArgSpills> argSpills(frame + 0x68);
         Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<IntRect> intRect2(frame + 0x80);
-        Pointer<IntRect> intRect3(frame + 0x90);
+        Pointer<int> value(frame + 0xa4);
         Pointer<MenuClipV> menuClipV(frame + 0xa8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xac);
         argSpills->r5 = a1;
@@ -187,30 +179,19 @@ namespace dc::game
             return;
         if (a2 < 0)
             return;
-        int retCTexAtora = RetCTexAtora(a2, frame + 0xa4, menuClipV);
+        int retCTexAtora = RetCTexAtora(a2, value, menuClipV);
         if (!retCTexAtora)
             return;
         menuClipHeight->height = 36;
-        MenuTextureClip(frame + 0x6c, menuClipV, menuClipHeight, a3, a4);
+        MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, a3, a4);
         int height = menuClipHeight->height;
         int v = menuClipV->v;
-        intRect->x = *Pointer<uint32_t>(frame + 0xa4);
-        intRect->y = v;
-        intRect->w = 36;
-        intRect->h = height;
+        *intRect = {*value, v, 36, height};
         int n = argSpills->r5 + 1;
-        intRect2->x = a0 + 2;
-        intRect2->y = n;
-        intRect2->w = 36;
-        intRect2->h = height;
-        DrawMenu2DSprite2(retCTexAtora, intRect2, intRect, 0, 0, 0, (a5 * 80) >> 7);
+        DrawMenu2DSprite2(retCTexAtora, Rect(a0 + 2, n, 36, height), intRect, 0, 0, 0, (a5 * 80) >> 7);
         int height2 = menuClipHeight->height;
         int r52 = argSpills->r5;
-        intRect3->x = a0;
-        intRect3->y = r52;
-        intRect3->w = 36;
-        intRect3->h = height2;
-        DrawMenu2DSprite(retCTexAtora, intRect3, intRect, a5);
+        DrawMenu2DSprite(retCTexAtora, Rect(a0, r52, 36, height2), intRect, a5);
     }
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
@@ -239,13 +220,11 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<IntRect> intRect2(frame + 0x60);
-        int retCTexAtora = RetCTexAtora(a2, frame + 0x78, frame + 0x7c);
-        int n = *Pointer<uint32_t>(frame + 0x7c);
-        intRect->x = *Pointer<uint32_t>(frame + 0x78);
-        intRect->y = n;
-        intRect->w = 36;
-        intRect->h = 36;
+        Pointer<int> value(frame + 0x78);
+        Pointer<int> value2(frame + 0x7c);
+        int retCTexAtora = RetCTexAtora(a2, value, value2);
+        int n = *value2;
+        *intRect = {*value, n, 36, 36};
         int n2 = 128;
         int n3 = 128;
         if (a3)
@@ -253,10 +232,6 @@ namespace dc::game
             n2 = 68;
             n3 = 0;
         }
-        intRect2->x = a0;
-        intRect2->y = a1;
-        intRect2->w = intRect->w;
-        intRect2->h = intRect->h - 1;
-        DrawMenu2DSprite2(retCTexAtora, intRect2, intRect, 128, n2 & 255, n3 & 255, a4);
+        DrawMenu2DSprite2(retCTexAtora, Rect(a0, a1, intRect->w, intRect->h - 1), intRect, 128, n2 & 255, n3 & 255, a4);
     }
 }

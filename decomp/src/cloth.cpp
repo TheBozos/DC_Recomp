@@ -50,21 +50,21 @@ namespace dc::game
             return 0;
         SkipSpace2(in);
         for (int i = 0; turn(i < 16); i++)
-            initClothFrame->args[i] = (i << 8) + initClothFrame.address + 48;
-        while (turn(SearchCommand2(in, frame + 0x107c)))
+            initClothFrame->args[i] = int(AddressOf(initClothFrame, argBuffers[i * 256]).address);
+        while (turn(SearchCommand2(in, AddressOf(initClothFrame, command))))
         {
             int command = initClothFrame->command;
             if (command < 9 && command >= 0)
             {
-                int arg2 = GetArg2(in, Command_2 + (command * 17 + 1), frame + 0x1030);
+                int arg2 = GetArg2(in, Command_2 + (command * 17 + 1), AddressOf(initClothFrame, args[0]));
                 if (!arg2)
                     break;
                 if (arg2 < 0)
-                    printf(int(0x2991e8 /* "error!!\n" */));
-                callAt<void>(CommandExe_2[initClothFrame->command], int(frame + 0x1030));
+                    printf(0x2991e8 /* "error!!\n" */);
+                callAt<void>(CommandExe_2[initClothFrame->command], frame + 0x1030);
             }
             else
-                printf(int(0x2991d0 /* "unknown command!!\n" */));
+                printf(0x2991d0 /* "unknown command!!\n" */);
         }
         return w.clothCloth.address;
     }
@@ -99,9 +99,9 @@ namespace dc::game
             return;
         frame2->frame.attr.drawFlags = 2;
         Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(frame2));
-        int n = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address));
+        int n = callAt<int>(visual->vtable->getMDTDataAddress, visual);
         Pointer<CCloth> clothCloth = w.clothCloth;
-        callAt<void>(clothCloth->vtable->initializeMdt, int(clothCloth.address), n, int(w.clothAlloc));
+        callAt<void>(clothCloth->vtable->initializeMdt, clothCloth, n, w.clothAlloc);
     }
 
     // NORMAL n, WINDEFFECT w; FOLLOW x y z, K x y z, GRAVITY x y z: the cloth's floats.
@@ -153,6 +153,10 @@ namespace dc::game
     DC_FUNCTION(0x13fdb0, "CommandBOUND__FPPv", void, CommandBOUND, (int a0))
     {
         Frame<0xa0> frame;
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<uint32_t> values(frame + 0x90);
         World &w = world();
         Pointer<CBound> operator_new2(operator_new(304, CDataAlloc2_1_Alloc(w.clothAlloc, 20)));
         if (operator_new2)
@@ -171,11 +175,11 @@ namespace dc::game
             i += 3;
             *Pointer<uint32_t>(i2 * 16 + (frame + 0) + 108) = kOne;
         }
-        *Pointer<uint32_t>(frame + 0x6c) = 0;
-        CBound_SetDir3(operator_new2, frame2, frame + 0x70, frame + 0x80, frame + 0x60, asFloat(*Pointer<uint32_t>(frame + 0x90)), asFloat(*Pointer<uint32_t>(frame + 0x94)));
-        Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x98));
-        Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x94));
-        Float f4 = asFloat(*Pointer<uint32_t>(frame + 0x90));
+        vector->w = 0.0f;
+        CBound_SetDir3(operator_new2, frame2, vector2, vector3, vector, asFloat(values[0]), asFloat(values[1]));
+        Float f2 = asFloat(values[2]);
+        Float f3 = asFloat(values[1]);
+        Float f4 = asFloat(values[0]);
         operator_new2->sizeX = f4;
         operator_new2->sizeY = f3;
         operator_new2->sizeZ = f2;
@@ -203,7 +207,7 @@ namespace dc::game
         int i2 = 0;
         do
         {
-            int packFile3 = GetPackFile3(a0, i2, frame + 0xac, frame + 0xa8);
+            int packFile3 = GetPackFile3(a0, i2, AddressOf(getPackFileExtFrame, name), AddressOf(getPackFileExtFrame, size));
             if (!packFile3)
                 return i;
             int name2 = getPackFileExtFrame->name;
@@ -240,6 +244,7 @@ namespace dc::game
     {
         Frame<0x180> frame;
         Pointer<ClothGetArgFrame> clothGetArgFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         if (!SkipSpace2(a0))
             return 0;
         int i = 0;
@@ -266,10 +271,10 @@ namespace dc::game
                     return 0;
                 if (n2 == 44 || !CheckChar2(int8_t(n2)))
                     break;
-                Pointer<ClothGetArgFrame>(i3 + clothGetArgFrame.address)->token[0] = n2;
+                Pointer<ClothGetArgFrame>(i3 + bytes.address)->token[0] = n2;
                 i3++;
             } while (turn(true));
-            Pointer<ClothGetArgFrame>(i3 + clothGetArgFrame.address)->token[0] = 0;
+            Pointer<ClothGetArgFrame>(i3 + bytes.address)->token[0] = 0;
             int n2 = *Pointer<uint32_t>(a1 + i2 * 4);
             if (n2 != 2)
             {
@@ -282,22 +287,22 @@ namespace dc::game
                         return -1;
                     do
                     {
-                        int n3 = int8_t(*Pointer<uint8_t>(i4 + clothGetArgFrame.address + 128));
-                        if (n3 == 34)
+                        int token = clothGetArgFrame->token[i4];
+                        if (token == 34)
                             break;
-                        if (!n3)
+                        if (!token)
                             return -1;
                         i4++;
                     } while (turn(true));
-                    *Pointer<uint8_t>(i4 + clothGetArgFrame.address + 128) = 0;
-                    strcpy(*Pointer<uint32_t>(a2 + i2 * 4), frame + 0x81);
+                    clothGetArgFrame->token[i4] = 0;
+                    strcpy(*Pointer<uint32_t>(a2 + i2 * 4), AddressOf(clothGetArgFrame, token[1]));
                 }
                 else
                 {
                     int i5 = 0;
                     for (;;)
                     {
-                        int token = Pointer<ClothGetArgFrame>(i5 + clothGetArgFrame.address)->token[0];
+                        int token = Pointer<ClothGetArgFrame>(i5 + bytes.address)->token[0];
                         if (!token)
                             break;
                         loopTurned();
@@ -306,7 +311,7 @@ namespace dc::game
                             return -1;
                         i5++;
                     }
-                    int atoi2 = atoi(frame + 0x80);
+                    int atoi2 = atoi(AddressOf(clothGetArgFrame, token[0]));
                     *Pointer<uint32_t>(*Pointer<uint32_t>(a2 + i2 * 4)) = atoi2;
                 }
             }
@@ -315,7 +320,7 @@ namespace dc::game
                 int i4 = 0;
                 for (;;)
                 {
-                    int token = Pointer<ClothGetArgFrame>(i4 + clothGetArgFrame.address)->token[0];
+                    int token = Pointer<ClothGetArgFrame>(i4 + bytes.address)->token[0];
                     if (!token)
                         break;
                     loopTurned();
@@ -324,7 +329,7 @@ namespace dc::game
                         return -1;
                     i4++;
                 }
-                Float dptofp2 = dptofp(atof(frame + 0x80));
+                Float dptofp2 = dptofp(atof(AddressOf(clothGetArgFrame, token[0])));
                 *Pointer<uint32_t>(*Pointer<uint32_t>(a2 + i2 * 4)) = dptofp2.bits;
             }
         }
@@ -335,6 +340,8 @@ namespace dc::game
     DC_FUNCTION(0x140320, "SearchCommand__FR9input_strPi", int, SearchCommand2, (Pointer<InputText> a0, int a1))
     {
         Frame<0x150> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint8_t> bytes2(frame + 0x50);
         if (!SkipSpace2(a0))
             return 0;
         int i = 0;
@@ -350,10 +357,10 @@ namespace dc::game
                 return 0;
             if (!CheckChar2(int8_t(n)))
                 break;
-            Pointer<ClothSearchCommandFrame>(i + (frame + 0))->word[0] = n;
+            Pointer<ClothSearchCommandFrame>(i + bytes.address)->word[0] = n;
             i++;
         } while (turn(true));
-        Pointer<ClothSearchCommandFrame>(i + (frame + 0))->word[0] = 0;
+        Pointer<ClothSearchCommandFrame>(i + bytes.address)->word[0] = 0;
         int i2 = 0;
         for (;;)
         {
@@ -363,7 +370,7 @@ namespace dc::game
                 return 1;
             }
             loopTurned();
-            if (!strcmp(Command_2[i2 * 17], frame + 0x50))
+            if (!strcmp(Command_2[i2 * 17], bytes2))
             {
                 *Pointer<uint32_t>(a1) = i2;
                 return 1;

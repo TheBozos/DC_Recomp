@@ -32,12 +32,13 @@ namespace dc::game
     DC_FUNCTION(0x1bb260, "BtSystemScriptLoad__Fi", void, BtSystemScriptLoad, (int n))
     {
         Frame<0x40> frame;
+        Pointer<char> text(frame + 0x10);
         Pointer<FileSize> fileSize(frame + 0x3c);
         World &w = world();
-        sprintf(int(frame + 0x10), int(0x29bcb0 /* "dun/script/d0%d/event.stb" */), int(n + 1));
+        sprintf(text, 0x29bcb0 /* "dun/script/d0%d/event.stb" */, n + 1);
         btSystemScriptFileBuffer().used = 0;
         w.btSystemScript = btSystemScriptFileBuffer().base + (btSystemScriptFileBuffer().used << 4);
-        LoadFile(frame + 0x10, w.btSystemScript, fileSize);
+        LoadFile(text, w.btSystemScript, fileSize);
         wait_now_loading_vsync();
         CDataAlloc2_1_Alloc(BtSystemScriptFileBuffer, (fileSize->size >> 4) + 1);
         EdSetEventScript(w.btSystemScript, 0, BtSystemScriptFileBuffer);
@@ -70,6 +71,8 @@ namespace dc::game
     DC_FUNCTION(0x1bb5e0, "BtSystemScriptAfter__Fv", void, BtSystemScriptAfter, ())
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
         World &w = world();
         w.dunEventMode = 0;
         w.btScriptActive = 0;
@@ -91,29 +94,29 @@ namespace dc::game
         w.dungeonFloor = -1;
         if (edEventInfo().resetCamera > 0)
         {
-            sceVu0CopyVector(frame + 0x30, 0x1ea1d30);
-            CObject_GetRotation2(CharaMain, frame + 0x40);
-            Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x44)) + edEventInfo().resetCameraAngle;
+            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
+            CObject_GetRotation2(CharaMain, vector2);
+            Float f2 = vector2->y + edEventInfo().resetCameraAngle;
             if (f2 > 3.141592f)
                 f2 -= 6.2831855f;
             CCameraFollow_SetAngleSoon(MainCamera_3, f2);
-            CCameraFollow_SetFollow(MainCamera_3, asFloat(*Pointer<uint32_t>(frame + 0x30)), 16.0f + asFloat(*Pointer<uint32_t>(frame + 0x34)) - 3.0f, asFloat(*Pointer<uint32_t>(frame + 0x38)));
+            CCameraFollow_SetFollow(MainCamera_3, vector->x, 16.0f + vector->y - 3.0f, vector->z);
             CCameraFollow_Step(MainCamera_3, -1);
         }
         if (edEventInfo().resetCamera < 0)
         {
-            CCamera_GetPos(SubCamera, frame + 0x30);
-            CCamera_GetRef(SubCamera, frame + 0x40);
+            CCamera_GetPos(SubCamera, vector);
+            CCamera_GetRef(SubCamera, vector2);
             CCameraFollow_FollowOff(MainCamera_3);
-            CCamera_SetPos(MainCamera_3, frame + 0x30);
-            CCamera_SetRef(MainCamera_3, frame + 0x40);
+            CCamera_SetPos(MainCamera_3, vector);
+            CCamera_SetRef(MainCamera_3, vector2);
             CCameraFollow_Step(MainCamera_3, -1);
             CCameraFollow_Step(MainCamera_3, 1);
             CCameraFollow_FollowOn(MainCamera_3);
-            CCameraFollow_SetHeight(MainCamera_3, asFloat(*Pointer<uint32_t>(frame + 0x34)) - asFloat(*Pointer<uint32_t>(frame + 0x44)));
-            CCameraFollow_SetFollow(MainCamera_3, asFloat(*Pointer<uint32_t>(frame + 0x40)), asFloat(*Pointer<uint32_t>(frame + 0x44)), asFloat(*Pointer<uint32_t>(frame + 0x48)));
-            uint64_t fptodp2 = fptodp(asFloat(*Pointer<uint32_t>(frame + 0x30)) - asFloat(*Pointer<uint32_t>(frame + 0x40)));
-            CCameraFollow_SetAngleSoon(MainCamera_3, dptofp(atan2(fptodp2, fptodp(asFloat(*Pointer<uint32_t>(frame + 0x38)) - asFloat(*Pointer<uint32_t>(frame + 0x48))))));
+            CCameraFollow_SetHeight(MainCamera_3, vector->y - vector2->y);
+            CCameraFollow_SetFollow(MainCamera_3, vector2->x, vector2->y, vector2->z);
+            uint64_t fptodp2 = fptodp(vector->x - vector2->x);
+            CCameraFollow_SetAngleSoon(MainCamera_3, dptofp(atan2(fptodp2, fptodp(vector->z - vector2->z))));
             CCameraFollow_Step(MainCamera_3, -1);
             CCameraFollow_Step(MainCamera_3, 1);
         }
@@ -132,14 +135,16 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bb310, "BtSystemScriptInit__Fv", void, BtSystemScriptInit, ())
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x10);
+        Pointer<FVector> vector2(frame + 0x20);
         World &w = world();
         w.dunEventMode = 1;
         w.btScriptActive = 1;
-        CCamera_GetPos(w.dunCamera, frame + 0x10);
-        CCamera_GetRef(w.dunCamera, frame + 0x20);
+        CCamera_GetPos(w.dunCamera, vector);
+        CCamera_GetRef(w.dunCamera, vector2);
         CCameraFollow_FollowOff(SubCamera);
-        CCamera_SetPos(SubCamera, frame + 0x10);
-        CCamera_SetRef(SubCamera, frame + 0x20);
+        CCamera_SetPos(SubCamera, vector);
+        CCamera_SetRef(SubCamera, vector2);
         CCameraFollow_Step(SubCamera, -1);
         w.dunCamera = SubCamera.as<decomp::CCamera>();
         CCameraFollow_FollowOff(w.dunCamera);
@@ -192,9 +197,11 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         Frame<0x60> frame;
         Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> vector3(frame + 0x50);
         World &w = world();
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x26b300);
-        sceVu0CopyVector(vector.address, 0x1ea1d30);
+        copyBytes(vector2, 0x26b300, 16);
+        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
         vector->y += 16.0f;
         vector->z -= 3.0f;
         int dunNumber = w.dunNumber;
@@ -202,8 +209,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         if (setBombEffect != -1)
         {
             int dunCollision = w.dunCollision.address;
-            sceVu0Normalize(frame + 0x50, frame + 0x40);
-            sceVu0ScaleVectorXYZ(dunCollision + setBombEffect * 160 + 32, frame + 0x50, 0.8f);
+            sceVu0Normalize(vector3, vector2);
+            sceVu0ScaleVectorXYZ(dunCollision + setBombEffect * 160 + 32, vector3, 0.8f);
         }
         btActStatus().bombWait = 30;
         return 1;
@@ -215,7 +222,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Frame<0x20> frame;
         Pointer<FVector> vector(frame + 0x10);
         BtSetStatusErr(GetStackInt2(a0));
-        sceVu0CopyVector(vector.address, 0x1ea1d30);
+        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
         vector->y += 16.0f;
         CCollisionData_Set(world().dunCollision, vector, 2, 2, 5.0f, 0.0f, 1, 2, 0, 0);
         return 1;
@@ -227,7 +234,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Frame<0x30> frame;
         Pointer<GetPieroItemScriptFrame> getPieroItemScriptFrame(frame + 0x0);
         World &w = world();
-        GetPieroItem(w.dunNumber, w.btUraDungeon, frame + 0x28, frame + 0x2c);
+        GetPieroItem(w.dunNumber, w.btUraDungeon, AddressOf(getPieroItemScriptFrame, item0), AddressOf(getPieroItemScriptFrame, item1));
         SetStack3(a0, getPieroItemScriptFrame->item0);
         SetStack3(a0 + 8, getPieroItemScriptFrame->item1);
         return 1;
@@ -293,7 +300,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         World &w = world();
         int stackInt2 = GetStackInt2(a0);
         int atraTipNowHave = GetAtraTipNowHave(stackInt2, w.dunStatus->dungeon);
-        printf(int(0x29bd28 /* "%d,%d --> %d\n" */), stackInt2, int(w.dunStatus->dungeon), atraTipNowHave);
+        printf(0x29bd28 /* "%d,%d --> %d\n" */, stackInt2, w.dunStatus->dungeon, atraTipNowHave);
         SetStack3(a0 + 8, atraTipNowHave);
         return 1;
     }
@@ -302,7 +309,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bc990, "_GET_NOW_USER_ID__FP12RS_STACKDATAi", int, _GET_NOW_USER_ID, (int a0, int a1))
     {
         int chara2 = world().dunStatus->chara;
-        printf(int(0x29bd38 /* "get id = %d\n" */), chara2);
+        printf(0x29bd38 /* "get id = %d\n" */, chara2);
         SetStack3(a0, chara2);
         return 1;
     }
@@ -364,16 +371,13 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<FVector> vector3(frame + 0x60);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
-        sceVu0CopyVector(vector.address, 0x1ea1d30);
+        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector2.address));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector2);
         Float distVector2 = DistVector2(vector, vector2);
-        vector3->x = vector2->x - vector->x;
-        vector3->y = 0.0f;
-        vector3->z = vector2->z - vector->z;
-        vector3->w = 1.0f;
-        sceVu0Normalize(vector3.address, vector3.address);
-        uint64_t fptodp2 = fptodp(sceVu0InnerProduct(0x1dc4540, vector3.address));
+        *vector3 = {vector2->x - vector->x, 0.0f, vector2->z - vector->z, 1.0f};
+        sceVu0Normalize(vector3, vector3);
+        uint64_t fptodp2 = fptodp(sceVu0InnerProduct(AddressOf(g_BtActStatus, dirX), vector3));
         if (game_dpfge(fptodp2, 0x3fd6666666666666))
             btActStatus().sinceAttack = 3600;
         int n = a0 + 8;
@@ -483,7 +487,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 objHDL->kind = 0;
                 return 1;
             }
-            printf(int(0x29bcd0 /* "******** Frame NotFount %s *******\n" */), stackString2);
+            printf(0x29bcd0 /* "******** Frame NotFount %s *******\n" */, stackString2);
             objHDL->frame = nullptr;
             objHDL->kind = 0;
             return 1;
@@ -495,7 +499,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             objHDL->kind = 0;
             return 1;
         }
-        printf(int(0x29bd00 /* "******** All Frame NotFount %s *******\n" */), stackString2);
+        printf(0x29bd00 /* "******** All Frame NotFount %s *******\n" */, stackString2);
         objHDL->frame = nullptr;
         objHDL->kind = 0;
         return 1;
@@ -510,7 +514,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Pointer<BtObjHandle> objHDL(GetObjHDL(stackInt2));
         if (stackInt22 < 0 || stackInt22 >= 4)
         {
-            printf(int(0x29bd48 /* "over err\n" */));
+            printf(0x29bd48 /* "over err\n" */);
             return 1;
         }
         Pointer<DngNpc> dngNpc = AddressOf(w.nowDngMap, npcs[stackInt22]);
@@ -700,11 +704,15 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         Frame<0x190> frame;
         Pointer<IntVector> intVector(frame + 0xa0);
+        Pointer<int> values(frame + 0xb0);
+        Pointer<int> values2(frame + 0xc0);
+        Pointer<int> values3(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
         Pointer<FVector> vector2(frame + 0xf0);
-        Pointer<IntRect> intRect(frame + 0x180);
+        Pointer<FMatrix> matrix(frame + 0x100);
+        Pointer<FMatrix> matrix2(frame + 0x140);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
-        sceVu0CopyVector(vector.address, self->anchor);
+        sceVu0CopyVector(vector, self->anchor);
         vector2->w = 1.0f;
         for (int i = 0; turn(i < 32); i++)
         {
@@ -712,25 +720,21 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (self->alphas[i] > 0.0f)
             {
                 Float f2 = self->sizeScale * (self->sizes[i] * self->scales[i]);
-                sceVu0UnitMatrix(frame + 0x100);
-                sceVu0RotMatrixY(frame + 0x140, frame + 0x100, self->angles[i]);
-                sceVu0ApplyMatrix(vector2.address, frame + 0x140, int(AddressOf(self, offsets[i]).address));
+                sceVu0UnitMatrix(matrix);
+                sceVu0RotMatrixY(matrix2, matrix, self->angles[i]);
+                sceVu0ApplyMatrix(vector2, matrix2, AddressOf(self, offsets[i]));
                 vector2->x += vector->x;
                 vector2->y += vector->y;
                 vector2->z += vector->z;
-                if (MGRotTransPers3DSprite(intVector, frame + 0xd0, vector2, f2, f2 / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, values3, vector2, f2, f2 / 2.0f, 0) == 1)
                 {
-                    *Pointer<uint32_t>(frame + 0xb0) = *Pointer<uint32_t>(frame + 0xd0);
-                    *Pointer<uint32_t>(frame + 0xb4) = intVector->y;
-                    *Pointer<uint32_t>(frame + 0xb8) = intVector->z;
-                    *Pointer<uint32_t>(frame + 0xc0) = intVector->x;
-                    *Pointer<uint32_t>(frame + 0xc4) = *Pointer<uint32_t>(frame + 0xd4);
-                    *Pointer<uint32_t>(frame + 0xc8) = *Pointer<uint32_t>(frame + 0xd8);
-                    intRect->x = 96;
-                    intRect->y = cells;
-                    intRect->w = 64;
-                    intRect->h = 48;
-                    set3DSprite2(0, texture2, intRect, intVector, frame + 0xb0, frame + 0xc0, frame + 0xd0, fptoui(self->alphas[i]));
+                    values[0] = values3[0];
+                    values[1] = intVector->y;
+                    values[2] = intVector->z;
+                    values2[0] = intVector->x;
+                    values2[1] = values3[1];
+                    values2[2] = values3[2];
+                    set3DSprite2(0, texture2, Rect(96, cells, 64, 48), intVector, values, values2, values3, fptoui(self->alphas[i]));
                 }
             }
         }
@@ -748,7 +752,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         Float dptofp2 = dptofp(dpadd(0x3fe999999999999a, fptodp2));
         self->spread *= dptofp2;
         self->sizeScale = 0.5f + 0.7f * self->power;
-        sceVu0CopyVector(int(AddressOf(self, gap004[12]).address), a1);
+        sceVu0CopyVector(AddressOf(self, gap004[12]), a1);
         for (int i = 0; turn(i < 32); i++)
         {
             self->scales[i] = 0.0f;
@@ -857,11 +861,13 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         Frame<0x100> frame;
         Pointer<IntVector> intVector(frame + 0x90);
+        Pointer<int> values(frame + 0xa0);
+        Pointer<int> values2(frame + 0xb0);
+        Pointer<int> values3(frame + 0xc0);
         Pointer<FVector> vector(frame + 0xd0);
         Pointer<FVector> vector2(frame + 0xe0);
-        Pointer<IntRect> intRect(frame + 0xf0);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
-        sceVu0CopyVector(vector.address, int(AddressOf(self, gap004[12]).address));
+        sceVu0CopyVector(vector, AddressOf(self, gap004[12]));
         vector2->w = 1.0f;
         for (int i = 0; turn(i < 32); i++)
         {
@@ -872,19 +878,15 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 vector2->x = vector->x + self->offsets[i].x;
                 vector2->y = vector->y + self->offsets[i].y;
                 vector2->z = vector->z + self->offsets[i].z;
-                if (MGRotTransPers3DSprite(intVector, frame + 0xc0, vector2, f2, f2 / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, values3, vector2, f2, f2 / 2.0f, 0) == 1)
                 {
-                    *Pointer<uint32_t>(frame + 0xa0) = *Pointer<uint32_t>(frame + 0xc0);
-                    *Pointer<uint32_t>(frame + 0xa4) = intVector->y;
-                    *Pointer<uint32_t>(frame + 0xa8) = intVector->z;
-                    *Pointer<uint32_t>(frame + 0xb0) = intVector->x;
-                    *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
-                    *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    intRect->x = 48;
-                    intRect->y = cells;
-                    intRect->w = 48;
-                    intRect->h = 48;
-                    set3DSprite2(0, texture2, intRect, intVector, frame + 0xa0, frame + 0xb0, frame + 0xc0, fptoui(self->alphas[i]));
+                    values[0] = values3[0];
+                    values[1] = intVector->y;
+                    values[2] = intVector->z;
+                    values2[0] = intVector->x;
+                    values2[1] = values3[1];
+                    values2[2] = values3[2];
+                    set3DSprite2(0, texture2, Rect(48, cells, 48, 48), intVector, values, values2, values3, fptoui(self->alphas[i]));
                 }
             }
         }
@@ -896,6 +898,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         Frame<0xb0> frame;
         Pointer<FVector> vector(frame + 0x90);
+        Pointer<FVector> vector2(frame + 0xa0);
         self->count = fptosi(18.0f * self->power) + 6;
         self->boltCount = fptosi(7.0f * self->power) + 1;
         uint64_t fptodp2 = fptodp(0.4f * self->power);
@@ -907,8 +910,8 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             self->velocities[i].y = 4.0f * Float(rand()) / 2.1474836e+09f - 2.0f;
             self->velocities[i].z = 8.0f * Float(rand()) / 2.1474836e+09f - 4.0f;
             int n = int(AddressOf(self, velocities[i]).address);
-            sceVu0Normalize(frame + 0xa0, n);
-            sceVu0ScaleVectorXYZ(vector.address, frame + 0xa0, self->spread);
+            sceVu0Normalize(vector2, n);
+            sceVu0ScaleVectorXYZ(vector, vector2, self->spread);
             int rand2 = rand();
             self->offsets[i].x = a1->x + self->velocities[i].x + vector->x * Float(rand2) / 2.1474836e+09f;
             int rand3 = rand();
@@ -916,7 +919,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int rand4 = rand();
             self->offsets[i].z = a1->z + self->velocities[i].z + vector->z * Float(rand4) / 2.1474836e+09f;
             self->offsets[i].w = 1.0f;
-            sceVu0ScaleVectorXYZ(n, frame + 0xa0, 0.3f * Float(rand()) / 2.1474836e+09f);
+            sceVu0ScaleVectorXYZ(n, vector2, 0.3f * Float(rand()) / 2.1474836e+09f);
             self->sizes[i] = 0.5f + 2.5f * Float(rand()) / 2.1474836e+09f;
             self->scales[i] = 1.0f;
             self->alphas[i] = 96.0f + Float(fptosi(64.0f * Float(rand()) / 2.1474836e+09f));
@@ -993,55 +996,51 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     DC_FUNCTION(0x1bad00, "Draw_Thunder__14CWeaponElementFv", void, CWeaponElement_Draw_Thunder, (Pointer<CWeaponElement> self))
     {
         Frame<0x130> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<IntVector> intVector(frame + 0x90);
-        Pointer<FVector> vector(frame + 0x100);
-        Pointer<IntRect> intRect(frame + 0x110);
-        Pointer<IntRect> intRect2(frame + 0x120);
+        Pointer<int> values(frame + 0xa0);
+        Pointer<int> values2(frame + 0xb0);
+        Pointer<int> values3(frame + 0xc0);
+        Pointer<FVector> vector(frame + 0xd0);
+        Pointer<uint32_t> values4(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0x100);
+        Pointer<IntRect> intRect(frame + 0x120);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29bc88 /* "element" */, -1);
-        sceVu0CopyVector(frame + 0xd0, self->anchor);
+        sceVu0CopyVector(vector, self->anchor);
         for (int i = 0; turn(i < self->count); i++)
         {
             if (self->alphas[i] > 0.0f)
             {
                 Float f2 = self->sizes[i] * self->scales[i];
-                if (MGRotTransPers3DSprite(intVector, frame + 0xc0, AddressOf(self, offsets[i]), f2, f2 / 2.0f, 0) == 1)
+                if (MGRotTransPers3DSprite(intVector, values3, AddressOf(self, offsets[i]), f2, f2 / 2.0f, 0) == 1)
                 {
-                    *Pointer<uint32_t>(frame + 0xa0) = *Pointer<uint32_t>(frame + 0xc0);
-                    *Pointer<uint32_t>(frame + 0xa4) = intVector->y;
-                    *Pointer<uint32_t>(frame + 0xa8) = intVector->z;
-                    *Pointer<uint32_t>(frame + 0xb0) = intVector->x;
-                    *Pointer<uint32_t>(frame + 0xb4) = *Pointer<uint32_t>(frame + 0xc4);
-                    *Pointer<uint32_t>(frame + 0xb8) = *Pointer<uint32_t>(frame + 0xc8);
-                    intRect->x = 0;
-                    intRect->y = 0;
-                    intRect->w = 48;
-                    intRect->h = 48;
-                    set3DSprite2(0, texture2, intRect, intVector, frame + 0xa0, frame + 0xb0, frame + 0xc0, fptoui(self->alphas[i]));
+                    values[0] = values3[0];
+                    values[1] = intVector->y;
+                    values[2] = intVector->z;
+                    values2[0] = intVector->x;
+                    values2[1] = values3[1];
+                    values2[2] = values3[2];
+                    set3DSprite2(0, texture2, Rect(0, 0, 48, 48), intVector, values, values2, values3, fptoui(self->alphas[i]));
                 }
             }
         }
-        Quad quad = *Pointer<Quad>(0x26b2d0);
-        *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x26b2c0);
-        *Pointer<Quad>(frame + 0xe0 + 16) = quad;
+        copyBytes(values4, 0x26b2c0, 32);
         for (int i = 0; turn(i < self->boltCount); i++)
         {
-            sceVu0CopyVector(vector.address, int(AddressOf(self, offsets[self->boltFrom[i]]).address));
-            vector->y += 1.0f;
-            MGRotTransPers(intVector, vector, 0);
-            vector->y -= 2.0f;
-            MGRotTransPers(frame + 0xa0, vector, 0);
-            sceVu0CopyVector(vector.address, int(AddressOf(self, offsets[self->boltTo[i]]).address));
-            vector->y += 1.0f;
-            MGRotTransPers(frame + 0xb0, vector, 0);
-            vector->y -= 2.0f;
-            MGRotTransPers(frame + 0xc0, vector, 0);
-            Pointer<DrawThunderFrame> drawThunderFrame((self->boltFrames[i] << 3) + (frame + 0));
+            sceVu0CopyVector(vector2, AddressOf(self, offsets[self->boltFrom[i]]));
+            vector2->y += 1.0f;
+            MGRotTransPers(intVector, vector2, 0);
+            vector2->y -= 2.0f;
+            MGRotTransPers(values, vector2, 0);
+            sceVu0CopyVector(vector2, AddressOf(self, offsets[self->boltTo[i]]));
+            vector2->y += 1.0f;
+            MGRotTransPers(values2, vector2, 0);
+            vector2->y -= 2.0f;
+            MGRotTransPers(values3, vector2, 0);
+            Pointer<DrawThunderFrame> drawThunderFrame((self->boltFrames[i] << 3) + bytes.address);
             int y4 = drawThunderFrame->boltCells[0].y;
-            intRect2->x = drawThunderFrame->boltCells[0].x;
-            intRect2->y = y4;
-            intRect2->w = 24;
-            intRect2->h = 104;
-            set3DSprite2(0, texture2, intRect2, intVector, frame + 0xa0, frame + 0xb0, frame + 0xc0, fptoui(1.6f * self->alphas[self->boltFrom[i]]));
+            *intRect = {drawThunderFrame->boltCells[0].x, y4, 24, 104};
+            set3DSprite2(0, texture2, intRect, intVector, values, values2, values3, fptoui(1.6f * self->alphas[self->boltFrom[i]]));
         }
     }
 
@@ -1095,7 +1094,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         if (a0 >= 0 && a0 < 32)
             return (BtObjHdl + a0).address;
-        printf(int(0x29bc90 /* "** obj hdl err **\n" */));
+        printf(0x29bc90 /* "** obj hdl err **\n" */);
         return 0;
     }
 
@@ -1148,7 +1147,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(npc->chara.vtable->setPositionXyz, int(npc.address), Float(stackFloat2), Float(stackFloat22), Float(stackFloat23));
+                callAt<void>(npc->chara.vtable->setPositionXyz, npc, Float(stackFloat2), Float(stackFloat22), Float(stackFloat23));
         }
         return 1;
     }
@@ -1183,7 +1182,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 Float angleLimit = AngleLimit(stackFloat2);
                 Float angleLimit2 = AngleLimit(stackFloat22);
                 Float angleLimit3 = AngleLimit(stackFloat23);
-                callAt<void>(npc->chara.vtable->setRotationXyz, int(npc.address), Float(angleLimit), Float(angleLimit2), Float(angleLimit3));
+                callAt<void>(npc->chara.vtable->setRotationXyz, npc, Float(angleLimit), Float(angleLimit2), Float(angleLimit3));
             }
         }
         return 1;
@@ -1392,7 +1391,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 int no2 = ext_func_info_2[i].no;
                 if (no2 == ext_func_info_2[i2].no)
                 {
-                    printf(int(0x29bd60 /* "same ext_func_no!!!\n" */), no2, i2, int(i * 8), func2);
+                    printf(0x29bd60 /* "same ext_func_no!!!\n" */, no2, i2, i * 8, func2);
                     do
                     {
                     } while (turn(true));
@@ -1402,7 +1401,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             if (no2 >= 0 && no2 < 1500)
                 ext_func[no2] = func2;
             else
-                printf(int(0x29bd80 /* "ext func over!!" */));
+                printf(0x29bd80 /* "ext func over!!" */);
             i++;
         } while (turn(true));
     }
@@ -1412,19 +1411,20 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     {
         Frame<0x5d0> frame;
         Pointer<PresetSmallItemFrame> presetSmallItemFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<SmallItemList> smallItemList(ItemPutListPtr[a0 + a2 * 7]);
-        int memcpy2 = memcpy(frame + 0x2b0, (ItemSetRateTbl + a0 * 4).address, 380);
+        int memcpy2 = memcpy(AddressOf(presetSmallItemFrame, chances[0]), ItemSetRateTbl + a0 * 4, 380);
         for (int i = 257; turn(i < 380); i++)
         {
             memcpy2 = GetNumHowManyItemsHave(i);
             if (memcpy2 > 0)
             {
                 if (memcpy2 == 1)
-                    Element(PresetSmallItemFrame, chances, i * 2 + presetSmallItemFrame.address + 686) -= 10;
+                    Element(PresetSmallItemFrame, chances, i * 2 + bytes.address + 686) -= 10;
                 if (memcpy2 >= 2)
-                    Element(PresetSmallItemFrame, chances, i * 2 + presetSmallItemFrame.address + 686) -= 20;
-                if (Element(PresetSmallItemFrame, chances, i * 2 + presetSmallItemFrame.address + 686) <= 0)
-                    Element(PresetSmallItemFrame, chances, i * 2 + presetSmallItemFrame.address + 686) = 0;
+                    Element(PresetSmallItemFrame, chances, i * 2 + bytes.address + 686) -= 20;
+                if (Element(PresetSmallItemFrame, chances, i * 2 + bytes.address + 686) <= 0)
+                    Element(PresetSmallItemFrame, chances, i * 2 + bytes.address + 686) = 0;
             }
         }
         int i = 0;
@@ -1452,7 +1452,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             i2++;
             if (i2 >= 128)
             {
-                printf(int(0x29bde0 /* "err itembox list \n" */), i2, n);
+                printf(0x29bde0 /* "err itembox list \n" */, i2, n);
                 return -1;
             }
             loopTurned();
@@ -1486,7 +1486,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                     i6 = 0;
                 int fptosi3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
                 int candidates = presetSmallItemFrame->candidates[i6];
-                if (Element(PresetSmallItemFrame, chances, candidates * 2 + (frame + 0x2b0) - 2) < fptosi3)
+                if (Element(PresetSmallItemFrame, chances, int(AddressOf(presetSmallItemFrame, chances[candidates]).address) - 2) < fptosi3)
                     return candidates;
                 i5++;
             } while (turn(i5 < 65535));
@@ -1523,7 +1523,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
                 i6 = 0;
             int fptosi3 = fptosi(100.0f * Float(rand()) / 2.1474836e+09f);
             int candidates = presetSmallItemFrame->candidates[i6];
-            if (Element(PresetSmallItemFrame, chances, candidates * 2 + (frame + 0x2b0) - 2) < fptosi3)
+            if (Element(PresetSmallItemFrame, chances, int(AddressOf(presetSmallItemFrame, chances[candidates]).address) - 2) < fptosi3)
                 return candidates;
             i5++;
         } while (turn(i5 < 65535));

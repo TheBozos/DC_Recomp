@@ -75,9 +75,9 @@ namespace dc::game
         if (w.systemMes <= 0)
             return;
         CTextureManager_ReloadTexture(TexManager, 0, systemMessage().fontTexture);
-        int n = SystemMessage->cols;
+        int cols = SystemMessage->cols;
         setbilinear(0);
-        SystemMessage->x = 320 - int(int64_t(uint64_t(n * 7) << 33) >> 33);
+        SystemMessage->x = 320 - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
         SystemMessage->y = 345;
         SystemMessage->anchorMode = w.systemMesPos;
         ClsMes_DrawMesWin(SystemMessage);
@@ -122,27 +122,18 @@ namespace dc::game
     DC_FUNCTION(0x140f70, "LoadSystemMessage__Fv", void, LoadSystemMessage, ())
     {
         Frame<0x60> frame;
+        Pointer<char> text(frame + 0x10);
         Pointer<FileSize> fileSize(frame + 0x5c);
         World &w = world();
         systemMesBuffer().used = 0;
         CDataAlloc_1_6000_Align64(g_SystemMesBuffer);
         w.systemMesEntry = AddressOf(g_SystemMesBuffer, gap000[systemMesBuffer().used * 16]).address;
-        int i = 0x251c10 /* "meswin/system" */;
-        int i2 = frame + 0x10;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
+        copyBlock(text, 0x251c10 /* "meswin/system" */, 64, 16);
         int languageCode = w.languageCode;
         if (languageCode > 0)
-            sprintf(int(frame + 0x10), int(0x2993a0 /* "meswin/system_%d" */), languageCode);
-        strcat(frame + 0x10, 0x2993b8 /* ".mes" */);
-        if (!LoadFile2(frame + 0x10, w.systemMesEntry, fileSize, 0))
+            sprintf(text, 0x2993a0 /* "meswin/system_%d" */, languageCode);
+        strcat(text, 0x2993b8 /* ".mes" */);
+        if (!LoadFile2(text, w.systemMesEntry, fileSize, 0))
             LoadFile(0x2993c0 /* "meswin/systeme.bin" */, w.systemMesEntry, fileSize);
         CDataAlloc_1_6000_Alloc(g_SystemMesBuffer, (fileSize->size >> 4) + 1);
         InitSystemMes();
@@ -152,24 +143,16 @@ namespace dc::game
     DC_FUNCTION(0x15ff50, "InitSystemMes__Fv", void, InitSystemMes, ())
     {
         Frame<0x70> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<int> value(frame + 0x6c);
         World &w = world();
-        int i = 0x266810 /* "meswin/system_a" */;
-        int i2 = frame + 0x20;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
+        copyBlock(text, 0x266810 /* "meswin/system_a" */, 64, 16);
         int languageCode = w.languageCode;
         if (languageCode > 0)
-            sprintf(int(frame + 0x20), int(0x29a060 /* "meswin/system_a_%d" */), languageCode);
-        strcat(frame + 0x20, 0x29a078 /* ".mes" */);
-        if (!LoadFile2(frame + 0x20, mes_data, frame + 0x6c, 0))
-            LoadFile(0x29a080 /* "meswin/system_ae.bin" */, mes_data, frame + 0x6c);
+            sprintf(text, 0x29a060 /* "meswin/system_a_%d" */, languageCode);
+        strcat(text, 0x29a078 /* ".mes" */);
+        if (!LoadFile2(text, mes_data, value, 0))
+            LoadFile(0x29a080 /* "meswin/system_ae.bin" */, mes_data, value);
         ClsMes_Preset(SystemMessage, 1);
         systemMessage().balloon = 0;
         systemMessage().fitToText = 1;
@@ -200,17 +183,18 @@ namespace dc::game
     DC_FUNCTION(0x160290, "ItemGetMes__Fiiii", void, ItemGetMes, (int a0, int a1, int a2, int a3))
     {
         Frame<0x80> frame;
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x266850);
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x266860);
-        *Pointer<uint32_t>(frame + 0x70) = a1;
+        Pointer<int> values(frame + 0x60);
+        Pointer<int> value(frame + 0x70);
+        copyBytes(values, 0x266850, 32);
+        *value = a1;
         systemMessage().numberZero = 0;
         systemMessage().numberSigned = 1;
         if (a1 < 0)
         {
-            *Pointer<uint32_t>(frame + 0x70) = 0;
+            *value = 0;
             systemMessage().numberSigned = 0;
         }
-        *Pointer<uint32_t>(frame + 0x60) = a0 + 100;
+        values[0] = a0 + 100;
         int i = 10;
         if (a0 >= 81)
             i = 20;
@@ -221,49 +205,53 @@ namespace dc::game
             i = 10;
             Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
             if (!commonItemInfo)
-                printf(int(0x29a0a0 /* "item_no: %d  is NULL\n" */), a0, a2, a3);
+                printf(0x29a0a0 /* "item_no: %d  is NULL\n" */, a0, a2, a3);
             else
-                *Pointer<uint32_t>(frame + 0x60) = commonItemInfo->message + 100;
+                values[0] = commonItemInfo->message + 100;
         }
-        SetSystemMes(i, a2, 8, a3, frame + 0x60, frame + 0x70);
+        SetSystemMes(i, a2, 8, a3, values, value);
     }
 
     // AtraGetMes(int, int, int): it calls GetAtraMsgNo, SetSystemMes.
     DC_FUNCTION(0x1603d0, "AtraGetMes__Fiii", void, AtraGetMes, (int a0, int a1, int a2))
     {
         Frame<0x30> frame;
-        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x266870);
-        *Pointer<uint32_t>(frame + 0x20) = GetAtraMsgNo(a0, a1);
-        SetSystemMes(40, a2, 8, 1, frame + 0x20, 0);
+        Pointer<int> values(frame + 0x20);
+        copyBytes(values, 0x266870, 16);
+        values[0] = GetAtraMsgNo(a0, a1);
+        SetSystemMes(40, a2, 8, 1, values, 0);
     }
 
     // TecGetMes(int, int): it calls SetSystemMes.
     DC_FUNCTION(0x160440, "TecGetMes__Fii", void, TecGetMes, (int a0, int a1))
     {
         Frame<0x20> frame;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266880);
-        *Pointer<uint32_t>(frame + 0x10) = a0 + 500;
-        SetSystemMes(50, a1, 8, 1, frame + 0x10, 0);
+        Pointer<int> values(frame + 0x10);
+        copyBytes(values, 0x266880, 16);
+        values[0] = a0 + 500;
+        SetSystemMes(50, a1, 8, 1, values, 0);
     }
 
     // MaxUpMes(int, int): it calls SetSystemMes.
     DC_FUNCTION(0x160490, "MaxUpMes__Fii", void, MaxUpMes, (int a0, int a1))
     {
         Frame<0x20> frame;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x266890);
-        *Pointer<uint32_t>(frame + 0x10) = a0;
-        SetSystemMes(51, a1, 8, 1, 0, frame + 0x10);
+        Pointer<int> values(frame + 0x10);
+        copyBytes(values, 0x266890, 16);
+        values[0] = a0;
+        SetSystemMes(51, a1, 8, 1, 0, values);
     }
 
     // DeadMes(int, int): it calls SetSystemMes.
     DC_FUNCTION(0x1604e0, "DeadMes__Fii", void, DeadMes, (int a0, int a1))
     {
         Frame<0x20> frame;
+        Pointer<int> values(frame + 0x10);
         if (a0 < 0 || a0 >= 6)
             a0 = 0;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x2668a0);
-        *Pointer<uint32_t>(frame + 0x10) = a0 + 50;
-        SetSystemMes(60, a1, 8, 1, frame + 0x10, 0);
+        copyBytes(values, 0x2668a0, 16);
+        values[0] = a0 + 50;
+        SetSystemMes(60, a1, 8, 1, values, 0);
     }
 
     // AllDeadMes(int): it calls SetSystemMes.
@@ -276,11 +264,12 @@ namespace dc::game
     DC_FUNCTION(0x160590, "NotGetAtraMes__Fii", void, NotGetAtraMes, (int a0, int a1))
     {
         Frame<0x20> frame;
+        Pointer<int> values(frame + 0x10);
         if (a0 < 0 || a0 >= 6)
             a0 = 1;
-        *Pointer<Quad>(frame + 0x10) = *Pointer<Quad>(0x2668b0);
-        *Pointer<uint32_t>(frame + 0x10) = a0 + 50;
-        SetSystemMes(70, a1, 8, 0, frame + 0x10, 0);
+        copyBytes(values, 0x2668b0, 16);
+        values[0] = a0 + 50;
+        SetSystemMes(70, a1, 8, 0, values, 0);
     }
 
     // DontGetItemMes(int): it calls SetSystemMes.
@@ -343,7 +332,13 @@ namespace dc::game
     DC_FUNCTION(0x1607e0, "CreateVUData__6CWaterFPUiP10RenderInfo", int, CWater_CreateVUData, (Pointer<CWater> self, int a1, int a2))
     {
         Frame<0x20180> frame;
+        Pointer<uint32_t> values(frame + 0x0);
+        Pointer<uint32_t> values2(frame + 0x80);
+        Pointer<uint32_t> values3(frame + 0xd0);
         Pointer<FVector> vector(frame + 0xe0);
+        Pointer<FMatrix> matrix(frame + 0xf0);
+        Pointer<FMatrix> matrix2(frame + 0x130);
+        Pointer<FVector> vector2(frame + 0x20170);
         int red = self->red;
         Float f2;
         if (red >= 0)
@@ -353,7 +348,7 @@ namespace dc::game
             Float f3 = Float(int((uint32_t(red) >> 1) | (red & 1)));
             f2 = f3 + f3;
         }
-        *Pointer<uint32_t>(frame + 0x70) = f2.bits;
+        values[28] = f2.bits;
         int green = self->green;
         Float f3;
         if (green >= 0)
@@ -363,7 +358,7 @@ namespace dc::game
             Float f4 = Float(int((uint32_t(green) >> 1) | (green & 1)));
             f3 = f4 + f4;
         }
-        *Pointer<uint32_t>(frame + 0x74) = f3.bits;
+        values[29] = f3.bits;
         int blue = self->blue;
         Float f4;
         if (blue >= 0)
@@ -373,7 +368,7 @@ namespace dc::game
             Float f5 = Float(int((uint32_t(blue) >> 1) | (blue & 1)));
             f4 = f5 + f5;
         }
-        *Pointer<uint32_t>(frame + 0x78) = f4.bits;
+        values[30] = f4.bits;
         int alpha = self->alpha;
         Float f5;
         if (alpha >= 0)
@@ -383,51 +378,47 @@ namespace dc::game
             Float f6 = Float(int((uint32_t(alpha) >> 1) | (alpha & 1)));
             f5 = f6 + f6;
         }
-        *Pointer<uint32_t>(frame + 0x7c) = f5.bits;
-        *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x2668c0);
-        *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x2668d0);
-        *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x2668e0);
-        *Pointer<Quad>(frame + 0xb0) = *Pointer<Quad>(0x2668f0);
-        *Pointer<Quad>(frame + 0xc0) = *Pointer<Quad>(0x266900);
+        values[31] = f5.bits;
+        copyBytes(values2, 0x2668c0, 80);
         self->visualVuData = a1;
-        CFrame_GetLWMatrix(self.address + 176, frame + 0xf0);
-        sceVu0MulMatrix(frame + 0x130, a2 + 208, frame + 0xf0);
+        CFrame_GetLWMatrix(self.address + 176, matrix);
+        sceVu0MulMatrix(matrix2, a2 + 208, matrix);
         for (int i = 0; turn(i < 3); i++)
         {
             Float f6 = asFloat(*Pointer<uint32_t>(i * 4 + self.address + 32));
-            *Pointer<uint32_t>(i * 4 + (frame + 0) + 208) = ((asFloat(*Pointer<uint32_t>(int(AddressOf(self, gap02C[i * 4 + 4]).address))) - f6) / Float(self->rows - 1)).bits;
-            *Pointer<uint32_t>(i * 4 + (frame + 0) + 224) = ((asFloat(*Pointer<uint32_t>(int(AddressOf(self, gap02C[i * 4 + 20]).address))) - f6) / Float(self->columns - 1)).bits;
+            values3[i] = ((asFloat(*Pointer<uint32_t>(int(AddressOf(self, gap02C[i * 4 + 4]).address))) - f6) / Float(self->rows - 1)).bits;
+            values3[i + 4] = ((asFloat(*Pointer<uint32_t>(int(AddressOf(self, gap02C[i * 4 + 20]).address))) - f6) / Float(self->columns - 1)).bits;
         }
         vector->w = 0.0f;
-        *Pointer<uint32_t>(frame + 0xdc) = 0;
+        values3[3] = 0;
         vector->y = 0.0f;
-        *Pointer<uint32_t>(frame + 0xd4) = 0;
-        pretest(frame + 0x130, vector);
+        values3[1] = 0;
+        pretest(matrix2, vector);
         int n = 0;
-        *Pointer<uint32_t>(frame + 0x20000 + 380) = 0x3f800000;
+        vector2->w = 1.0f;
         int i = 0;
         Float f6 = 0.0f;
         while (turn(i < self->rows))
         {
-            *Pointer<uint32_t>(frame + 0x20000 + 368) = (self->cornerX + f6 * asFloat(*Pointer<uint32_t>(frame + 0xd0))).bits;
-            *Pointer<uint32_t>(frame + 0x20174) = (self->cornerY + f6 * asFloat(*Pointer<uint32_t>(frame + 0xd4))).bits;
-            *Pointer<uint32_t>(frame + 0x20000 + 376) = (self->cornerZ + f6 * asFloat(*Pointer<uint32_t>(frame + 0xd8))).bits;
+            vector2->x = self->cornerX + f6 * asFloat(values3[0]);
+            vector2->y = self->cornerY + f6 * asFloat(values3[1]);
+            vector2->z = self->cornerZ + f6 * asFloat(values3[2]);
             int columns = self->columns;
             int i2 = self->heights + ((i * columns) << 2);
             int i3 = i2 - (columns << 2);
             if (!i)
                 i3 = i2;
-            int n2 = (i << 10) + (frame + 0);
+            int n2 = (i << 10) + values.address;
             int n3 = n2 + 368;
             int i4 = n2 + 0x10170;
             for (int i5 = 0; turn(i5 < self->columns); i5++)
             {
                 int n4 = n3;
                 n3 = n4 + 16;
-                Trans_AddCell(n4, frame + 0x20170);
-                *Pointer<uint32_t>(frame + 0x20174) = (asFloat(*Pointer<uint32_t>(i2)) * self->heightScale).bits;
-                *Pointer<uint32_t>(i4) = (asFloat(*Pointer<uint32_t>(frame + 0x90)) + self->slopeScale * (asFloat(*Pointer<uint32_t>(i3)) - asFloat(*Pointer<uint32_t>(i2)))).bits;
-                *Pointer<uint32_t>(i4 + 4) = (asFloat(*Pointer<uint32_t>(frame + 0x94)) + self->slopeScale * (asFloat(*Pointer<uint32_t>(i2)) - asFloat(*Pointer<uint32_t>(i2 + 4)))).bits;
+                Trans_AddCell(n4, vector2);
+                vector2->y = asFloat(*Pointer<uint32_t>(i2)) * self->heightScale;
+                *Pointer<uint32_t>(i4) = (asFloat(values2[4]) + self->slopeScale * (asFloat(*Pointer<uint32_t>(i3)) - asFloat(*Pointer<uint32_t>(i2)))).bits;
+                *Pointer<uint32_t>(i4 + 4) = (asFloat(values2[5]) + self->slopeScale * (asFloat(*Pointer<uint32_t>(i2)) - asFloat(*Pointer<uint32_t>(i2 + 4)))).bits;
                 i4 += 16;
                 i2 += 4;
                 i3 += 4;
@@ -461,9 +452,9 @@ namespace dc::game
             int i5 = i3 - n3;
             if (!i2)
                 i5 = i3;
-            int n4 = (i2 << 10) + (frame + 0);
+            int n4 = (i2 << 10) + values.address;
             int i6 = n4 + 368;
-            int n5 = ((i2 + 1) << 10) + (frame + 0);
+            int n5 = ((i2 + 1) << 10) + values.address;
             int i7 = n5 + 368;
             int i8 = n4 + 0x10170;
             int i9 = n5 + 0x10170;
@@ -535,7 +526,7 @@ namespace dc::game
                 setTEX0 += 4;
             else
             {
-                *Pointer<Quad>(a1 + setTEX0 * 4) = *Pointer<Quad>(frame + 0x80);
+                *Pointer<Quad>(a1 + setTEX0 * 4) = *Pointer<Quad>(values2.address);
                 setTEX0 += 4;
             }
             i2++;

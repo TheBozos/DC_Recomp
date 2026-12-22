@@ -45,15 +45,16 @@ namespace dc::game
     DC_FUNCTION(0x13ece0, "ReadBG__Fv", void, ReadBG, ())
     {
         Frame<0x30> frame;
+        Pointer<uint8_t> bytes(frame + 0x2c);
         World &w = world();
         int mGGetVSyncCount = MGGetVSyncCount();
         if (w.readBgFrame == mGGetVSyncCount)
             return;
         w.readBgFrame = mGGetVSyncCount;
         w.readBgFrames++;
-        *Pointer<uint8_t>(frame + 0x2c) = 0;
-        *Pointer<uint8_t>(frame + 0x2d) = 1;
-        *Pointer<uint8_t>(frame + 0x2e) = 0;
+        bytes[0] = 0;
+        bytes[1] = 1;
+        bytes[2] = 0;
         Pointer<ReadBGRequest> readBGRequest = bg_read_info;
         int i = 0;
         while (turn(i < 32))
@@ -68,7 +69,7 @@ namespace dc::game
         if (!readBGRequest->readId)
         {
             w.readBgFrames = 0;
-            readBGRequest->readId = sceCdRead(readBGRequest->firstSector, readBGRequest->sectorCount, readBGRequest->data, frame + 0x2c);
+            readBGRequest->readId = sceCdRead(readBGRequest->firstSector, readBGRequest->sectorCount, readBGRequest->data, bytes.address);
             return;
         }
         if (at_10ad98(1))
@@ -78,7 +79,7 @@ namespace dc::game
             readBGRequest->done = 1;
             return;
         }
-        printf(int(0x2990b8 /* "error at %s\n" */), int(AddressOf(readBGRequest, path[0]).address));
+        printf(0x2990b8 /* "error at %s\n" */, AddressOf(readBGRequest, path[0]));
         readBGRequest->readId = 0;
     }
 

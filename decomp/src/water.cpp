@@ -18,24 +18,31 @@ namespace dc::game
     DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, int a1, int a2, int a3))
     {
         Frame<0x90> frame;
+        Pointer<FMatrix> matrix(frame + 0x40);
         if (CWater_CheckClip(self))
             return;
-        CFrame_GetLWMatrix(self.address + 176, frame + 0x40);
-        CWater_CreateVUData(self, *Pointer<uint32_t>((((*DBuffID != 0 ^ 1) & 255) << 2) + self.address + 100), g_mgRenderInfo);
+        CFrame_GetLWMatrix(self.address + 176, matrix);
+        CWater_CreateVUData(self, *Pointer<uint32_t>((!*DBuffID << 2) + self.address + 100), g_mgRenderInfo);
         *Pointer<uint32_t>(a1 + 804) = 0;
-        callAt<int>(self->visualVtable->drawVu1Packet, int(AddressOf(self, gap06C[4]).address), a2, int(frame + 0x40), a1, 15, 0, 0, 0);
+        callAt<int>(self->visualVtable->drawVu1Packet, AddressOf(self, gap06C[4]), a2, matrix, a1, 15, 0, 0, 0);
     }
 
     // CWater::CheckClip(): it calls CFrame::GetWorldPosition, VectorMaxMin, MGClipBox.
     DC_FUNCTION(0x161100, "CheckClip__6CWaterFv", int, CWater_CheckClip, (int self))
     {
         Frame<0xb0> frame;
-        CFrame_GetWorldPosition(self + 176, frame + 0x70, self + 32);
-        CFrame_GetWorldPosition(self + 176, frame + 0x80, self + 48);
-        CFrame_GetWorldPosition(self + 176, frame + 0x90, self + 64);
-        CFrame_GetWorldPosition(self + 176, frame + 0xa0, self + 80);
-        VectorMaxMin3(frame + 0x50, frame + 0x60, frame + 0x70, frame + 0x80, frame + 0x90, frame + 0xa0);
-        return MGClipBox(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FVector> vector3(frame + 0x70);
+        Pointer<FVector> vector4(frame + 0x80);
+        Pointer<FVector> vector5(frame + 0x90);
+        Pointer<FVector> vector6(frame + 0xa0);
+        CFrame_GetWorldPosition(self + 176, vector3, self + 32);
+        CFrame_GetWorldPosition(self + 176, vector4, self + 48);
+        CFrame_GetWorldPosition(self + 176, vector5, self + 64);
+        CFrame_GetWorldPosition(self + 176, vector6, self + 80);
+        VectorMaxMin3(vector, vector2, vector3, vector4, vector5, vector6);
+        return MGClipBox(vector);
     }
 
     // CWater::Hamon(): a leaf (no calls).

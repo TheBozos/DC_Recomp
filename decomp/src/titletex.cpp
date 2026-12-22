@@ -28,6 +28,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dbb8a0, "setTexAnime__Fv", void, setTexAnime, ())
     {
         Frame<0x90> frame;
+        Pointer<uint64_t> values(frame + 0x0);
         Pointer<IntRect> intRect(frame + 0x80);
         World &w = world();
         *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd77b0);
@@ -47,13 +48,10 @@ namespace dc::game
             w.titleTexAnimeStarted = 1;
         }
         int fptosi2 = fptosi(w.titleTexAnimePhase);
-        intRect->x = 0;
-        intRect->y = fptosi2 << 6;
-        intRect->w = 64;
-        intRect->h = 64;
+        *intRect = {0, fptosi2 << 6, 64, 64};
         for (uint32_t n5 = 0; n5 < 3; n5++)
-            *Pointer<uint64_t>(frame + 0 + 8 * n5) = 0;
-        MoveImageTest(0, n3, n4, 0, intRect, n, n2, 0, *Pointer<uint64_t>(frame + 0), *Pointer<uint64_t>(frame + 0x8), *Pointer<uint64_t>(frame + 0x10));
+            *Pointer<uint64_t>(values.address + 8 * n5) = 0;
+        MoveImageTest(0, n3, n4, 0, intRect, n, n2, 0, values[0], values[1], values[2]);
         Float f2 = w.titleTexAnimePhase + 0.5f;
         w.titleTexAnimePhase = f2;
         if (f2 <= 7.0f)
@@ -66,8 +64,6 @@ namespace dc::game
     // 0, 0, 0). Two dead packets (their tag from 0x1C752C0), one before and one after.
     DC_OVERLAY_FUNCTION(title, 0x1dc3ad0, "setTexAnim__Fv", void, setTexAnim_title, ())
     {
-        Frame<0x30> frame;
-        Pointer<IntRect> intRect(frame + 0x20);
         World &w = world();
         Float titleTexAnimPhase = w.titleTexAnimPhase;
         if (titleTexAnimPhase < 7.0f)
@@ -81,11 +77,7 @@ namespace dc::game
             return;
         if (!texture22)
             return;
-        intRect->x = 0;
-        intRect->y = w.titleTexAnimFrame << 6;
-        intRect->w = 64;
-        intRect->h = 64;
-        MGMoveImage(texture2 + 40, intRect, texture22 + 40, 0, 0, 0);
+        MGMoveImage(texture2 + 40, Rect(0, w.titleTexAnimFrame << 6, 64, 64), texture22 + 40, 0, 0, 0);
     }
     // void setCloudTexScroll(): the cloud texture's scroll: the position runs down from 126 by 0.5 a frame (back to
     // 126 at 0); as an int it splits 0x1DDDF98's 128-line texture into the two bands moved into 0x1DDDF90's by
@@ -95,8 +87,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db8550, "setCloudTexScroll__Fv", void, setCloudTexScroll, ())
     {
         Frame<0xa0> frame;
-        Pointer<IntRect> intRect(frame + 0x80);
-        Pointer<IntRect> intRect2(frame + 0x90);
+        Pointer<Quad> value(frame + 0x70);
         World &w = world();
         if (!w.cloudScrollLineStarted)
         {
@@ -108,7 +99,7 @@ namespace dc::game
             w.cloudScroll = 0.0f;
             w.cloudScrollStarted = 1;
         }
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd67d0);
+        *value = *Pointer<Quad>(0x1dd67d0);
         Float cloudScroll = w.cloudScroll;
         if (cloudScroll <= 0.0f)
             w.cloudScroll = 126.0f;
@@ -128,29 +119,18 @@ namespace dc::game
         int cloudScrollLine = w.cloudScrollLine;
         if (cloudScrollLine != 128)
         {
-            intRect->x = 0;
-            intRect->y = cloudScrollLine;
-            intRect->w = 128;
-            intRect->h = 128 - cloudScrollLine;
-            MoveImageTest(0, n2, n4, 0, intRect, n, n3, 0, 0, 0, 0);
+            MoveImageTest(0, n2, n4, 0, Rect(0, cloudScrollLine, 128, 128 - cloudScrollLine), n, n3, 0, 0, 0, 0);
         }
         int cloudScrollLine2 = w.cloudScrollLine;
         if (!cloudScrollLine2)
             return;
-        intRect2->x = 0;
-        intRect2->y = 0;
-        intRect2->w = 128;
-        intRect2->h = cloudScrollLine2;
-        MoveImageTest(0, n2, n4, 0, intRect2, n, n3, 0, 0, 128 - cloudScrollLine2, 0);
+        MoveImageTest(0, n2, n4, 0, Rect(0, 0, 128, cloudScrollLine2), n, n3, 0, 0, 128 - cloudScrollLine2, 0);
     }
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest and others.
     DC_OVERLAY_FUNCTION(title, 0x1dbba90, "FaceChange__Fi", void, FaceChange_title, (int a0))
     {
-        Frame<0xc0> frame;
-        Pointer<IntRect> intRect(frame + 0xa0);
-        Pointer<IntRect> intRect2(frame + 0xb0);
         int texIdA = face_2[a0].texIdA;
         if (!texIdA)
             return;
@@ -168,11 +148,7 @@ namespace dc::game
         int cellHeightA = face_2[a0].cellHeightA;
         int baseY = face_2[a0].baseY;
         int n5 = cellHeightA * (face_2[a0].faceIndexA + 1);
-        intRect->x = 0;
-        intRect->y = baseY - n5;
-        intRect->w = 128;
-        intRect->h = cellHeightA;
-        MoveImageTest(0, n, n3, 19, intRect, n2, n4, 19, 0, 128 - cellHeightA - face_2[a0].offsetA, 0);
+        MoveImageTest(0, n, n3, 19, Rect(0, baseY - n5, 128, cellHeightA), n2, n4, 19, 0, 128 - cellHeightA - face_2[a0].offsetA, 0);
         Float talkTime = g_CScript->actors[a0].talkTime;
         Float motionSpeed = opScript().motionSpeed;
         if (talkTime < motionSpeed)
@@ -195,10 +171,6 @@ namespace dc::game
         face_2[a0].faceIndexB = g_CScript->actors[a0].mouthCell;
         int cellHeightB = face_2[a0].cellHeightB;
         int n6 = face_2[a0].baseY - cellHeightB * (face_2[a0].faceIndexB + 1);
-        intRect2->x = 128;
-        intRect2->y = n6;
-        intRect2->w = 128;
-        intRect2->h = cellHeightB;
-        MoveImageTest(0, n, n3, 19, intRect2, n2, n4, 19, 0, 128 - cellHeightB - face_2[a0].offsetB, 0);
+        MoveImageTest(0, n, n3, 19, Rect(128, n6, 128, cellHeightB), n2, n4, 19, 0, 128 - cellHeightB - face_2[a0].offsetB, 0);
     }
 }

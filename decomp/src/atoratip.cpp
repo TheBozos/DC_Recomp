@@ -26,11 +26,6 @@ namespace dc::game
     // million.
     DC_FUNCTION(0x218960, "AtoraTipRelationDraw__FiiP14EDITPARTS_INFOiii", void, AtoraTipRelationDraw, (int x4, int y4, int info, int a3, int count2, int alpha))
     {
-        Frame<0x90> frame;
-        Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<IntRect> intRect2(frame + 0x60);
-        Pointer<IntRect> intRect3(frame + 0x70);
-        Pointer<IntRect> intRect4(frame + 0x80);
         World &w = world();
         int n = y4;
         if (!info)
@@ -68,27 +63,11 @@ namespace dc::game
             return;
         if (count2 < 50 && count2 > 0)
         {
-            intRect2->x = n2;
-            intRect2->y = n3;
-            intRect2->w = 12;
-            intRect2->h = n4;
-            intRect->x = x4 + y4;
-            intRect->y = n + info;
-            intRect->w = 12;
-            intRect->h = n4;
-            DrawMenu2DSprite(w.atoraPlateTexture, intRect, intRect2, alpha);
+            DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + y4, n + info, 12, n4), Rect(n2, n3, 12, n4), alpha);
         }
         if (count2 >= 10)
         {
-            intRect4->x = 220;
-            intRect4->y = 346;
-            intRect4->w = 36;
-            intRect4->h = 37;
-            intRect3->x = x4;
-            intRect3->y = n;
-            intRect3->w = 36;
-            intRect3->h = 35;
-            DrawMenu2DSprite(w.atoraPlateTexture, intRect3, intRect4, alpha);
+            DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4, n, 36, 35), Rect(220, 346, 36, 37), alpha);
         }
         w.atoraTipFrame++;
         int atoraTipFrame = w.atoraTipFrame;
@@ -111,6 +90,9 @@ namespace dc::game
     DC_FUNCTION(0x219460, "DrawAtora__Fiiii", void, DrawAtora, (int x4, int y4, int part, int alpha))
     {
         Frame<0x1d0> frame;
+        Pointer<int> value(frame + 0x1c4);
+        Pointer<int> value2(frame + 0x1c8);
+        Pointer<char> text(frame + 0x1cc);
         World &w = world();
         if (y4 < -100)
             return;
@@ -119,24 +101,16 @@ namespace dc::game
         Pointer<EditPartRecord> partsInfo(CEditPartsInfo_GetPartsInfo(w.edPartsInfo, part));
         if (!partsInfo)
             return;
-        uint32_t editAtraPartsData = GetEditAtraPartsData(*Pointer<int16_t>(0x1da80dc), partsInfo->partNo);
+        uint32_t editAtraPartsData = GetEditAtraPartsData(g_MenuAtoraSel->village, partsInfo->partNo);
         uint32_t complete = CEditPartsInfo_CheckComplete(w.edPartsInfo, part);
         uint32_t atoraAllTipGet = AtoraAllTipGet(part);
         int atoraCompOrEvent = AtoraCompOrEvent(partsInfo);
-        *Pointer<uint32_t>(frame + 0x1c4) = 0;
-        *Pointer<uint32_t>(frame + 0x1c8) = 0;
+        *value = 0;
+        *value2 = 0;
         if (atoraAllTipGet || (partsInfo->inUse && partsInfo->pieces[0].tipId < 0))
-            *Pointer<uint32_t>(frame + 0x1c8) = 120;
-        *Pointer<uint32_t>(frame + 0xf0) = 0;
-        *Pointer<uint32_t>(frame + 0xf4) = *Pointer<uint32_t>(frame + 0x1c8);
-        *Pointer<uint32_t>(frame + 0xf8) = 256;
-        *Pointer<uint32_t>(frame + 0xfc) = 121;
-        *Pointer<uint32_t>(frame + 0xe0) = x4;
-        *Pointer<uint32_t>(frame + 0xe4) = y4;
-        *Pointer<uint32_t>(frame + 0xe8) = 256;
-        *Pointer<uint32_t>(frame + 0xec) = 120;
-        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0xe0, frame + 0xf0, alpha);
-        if (partsInfo->totalCount > 0 && *Pointer<int16_t>(0x1da80dc) != 5)
+            *value2 = 120;
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4, y4, 256, 120), Rect(0, *value2, 256, 121), alpha);
+        if (partsInfo->totalCount > 0 && g_MenuAtoraSel->village != 5)
             AtoraPlateDrawHaichiBar(partsInfo, x4, y4, alpha);
         int n = x4 + 32;
         int n2 = y4 + 8;
@@ -144,11 +118,11 @@ namespace dc::game
         int n4 = *Pointer<uint32_t>(editAtraPartsData + 8);
         int n5 = n4 / 6;
         int n6 = n5 * 7;
-        *Pointer<uint32_t>(frame + 0x1c4) = n6 * 12 + 260;
+        *value = n6 * 12 + 260;
         int n7 = (n4 + 6) % 6;
         int n8 = n7 * 7;
-        *Pointer<uint32_t>(frame + 0x1c8) = n8 * 12;
-        if (*Pointer<int16_t>(0x1da80dc) == 5)
+        *value2 = n8 * 12;
+        if (g_MenuAtoraSel->village == 5)
         {
             if (!complete)
                 n3 = 0;
@@ -160,46 +134,22 @@ namespace dc::game
         }
         if (n3)
         {
-            *Pointer<uint32_t>(frame + 0x110) = *Pointer<uint32_t>(frame + 0x1c4);
-            *Pointer<uint32_t>(frame + 0x114) = *Pointer<uint32_t>(frame + 0x1c8);
-            *Pointer<uint32_t>(frame + 0x118) = 84;
-            *Pointer<uint32_t>(frame + 0x11c) = 84;
-            *Pointer<uint32_t>(frame + 0x100) = n;
-            *Pointer<uint32_t>(frame + 0x104) = n2;
-            *Pointer<uint32_t>(frame + 0x108) = 84;
-            *Pointer<uint32_t>(frame + 0x10c) = 84;
-            DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x100, frame + 0x110, alpha);
+            DrawMenu2DSprite(w.atoraPlateTexture, Rect(n, n2, 84, 84), Rect(*value, *value2, 84, 84), alpha);
         }
-        *Pointer<uint32_t>(frame + 0x1c4) = 0;
-        *Pointer<uint32_t>(frame + 0x1c8) = 0;
+        *value = 0;
+        *value2 = 0;
         int i = 120;
         uint32_t n9 = 8;
         if (int(*Pointer<uint32_t>(editAtraPartsData + 20)) < 0)
         {
-            *Pointer<uint32_t>(frame + 0x130) = 0;
-            *Pointer<uint32_t>(frame + 0x134) = 240;
-            *Pointer<uint32_t>(frame + 0x138) = 120;
-            *Pointer<uint32_t>(frame + 0x13c) = 92;
-            *Pointer<uint32_t>(frame + 0x120) = x4 + 136;
-            *Pointer<uint32_t>(frame + 0x124) = y4 - 1;
-            *Pointer<uint32_t>(frame + 0x128) = 120;
-            *Pointer<uint32_t>(frame + 0x12c) = 93;
-            DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x120, frame + 0x130, alpha);
-            *Pointer<uint32_t>(frame + 0x150) = 0;
-            *Pointer<uint32_t>(frame + 0x154) = 356;
-            *Pointer<uint32_t>(frame + 0x158) = 100;
-            *Pointer<uint32_t>(frame + 0x15c) = 28;
-            *Pointer<uint32_t>(frame + 0x140) = x4 + 136;
-            *Pointer<uint32_t>(frame + 0x144) = y4 + 7;
-            *Pointer<uint32_t>(frame + 0x148) = 100;
-            *Pointer<uint32_t>(frame + 0x14c) = 28;
-            DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x140, frame + 0x150, alpha);
+            DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 136, y4 - 1, 120, 93), Rect(0, 240, 120, 92), alpha);
+            DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 136, y4 + 7, 100, 28), Rect(0, 356, 100, 28), alpha);
         }
         else if (!atoraCompOrEvent)
         {
             for (int i2 = 0; turn(i2 < 6); i2++)
             {
-                GetEditAtraChipData(*Pointer<int16_t>(0x1da80dc), *Pointer<uint32_t>(i2 * 28 + editAtraPartsData + 20));
+                GetEditAtraChipData(g_MenuAtoraSel->village, *Pointer<uint32_t>(i2 * 28 + editAtraPartsData + 20));
                 if (int(*Pointer<uint32_t>(editAtraPartsData + i2 * 28 + 20)) >= 0)
                 {
                     uint32_t atoraTipStatusSearch = AtoraTipStatusSearch(partsInfo, i2);
@@ -210,32 +160,16 @@ namespace dc::game
                     AtoraTipRelationDraw(n10, n11, partsInfo, i2, atoraTipStatusSearch, alpha);
                     if ((int(*Pointer<uint32_t>(editAtraPartsData + i2 * 28 + 24)) < 0 || int(atoraTipStatusSearch) < 3) && atoraTipStatusSearch != 50)
                     {
-                        AtoraTipGetTexPos(Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->chipNo, frame + 0x1c4, frame + 0x1c8);
-                        int atoraTipHoleTexInfoGet = AtoraTipHoleTexInfoGet(atoraAllTipGet, frame + 0x1cc);
-                        *Pointer<uint32_t>(frame + 0x170) = *Pointer<uint32_t>(frame + 0x1c4);
-                        *Pointer<uint32_t>(frame + 0x174) = *Pointer<uint32_t>(frame + 0x1c8);
-                        *Pointer<uint32_t>(frame + 0x178) = 36;
-                        *Pointer<uint32_t>(frame + 0x17c) = 37;
-                        *Pointer<uint32_t>(frame + 0x160) = n10;
-                        *Pointer<uint32_t>(frame + 0x164) = n11;
-                        *Pointer<uint32_t>(frame + 0x168) = 36;
-                        *Pointer<uint32_t>(frame + 0x16c) = 36;
-                        DrawMenu2DSprite2(atoraTipHoleTexInfoGet, frame + 0x160, frame + 0x170, *Pointer<uint8_t>(frame + 0x1cc), *Pointer<uint8_t>(frame + 0x1cd), *Pointer<uint8_t>(frame + 0x1ce), alpha);
+                        AtoraTipGetTexPos(Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->chipNo, value, value2);
+                        int atoraTipHoleTexInfoGet = AtoraTipHoleTexInfoGet(atoraAllTipGet, text);
+                        DrawMenu2DSprite2(atoraTipHoleTexInfoGet, Rect(n10, n11, 36, 36), Rect(*value, *value2, 36, 37), uint8_t(text[0]), uint8_t(text[1]), uint8_t(text[2]), alpha);
                     }
                     if (partsInfo->pieces[i2].got)
                     {
                         AtoraTipObjectOrPerson(n10, n11, partsInfo->pieces[i2].tipId, atoraAllTipGet, alpha);
-                        if (!complete && Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->npcNo >= 0 && !AlreadyPeopleTalk(*Pointer<int16_t>(0x1da80dc), Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->chipNo) && w.atoraTalkFrame % (Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->chipNo + 75) < 70)
+                        if (!complete && Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->npcNo >= 0 && !AlreadyPeopleTalk(g_MenuAtoraSel->village, Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->chipNo) && w.atoraTalkFrame % (Pointer<EditChipAttachment>(editAtraPartsData + i2 * 28 + 20)->chipNo + 75) < 70)
                         {
-                            *Pointer<uint32_t>(frame + 0x190) = 226;
-                            *Pointer<uint32_t>(frame + 0x194) = 0;
-                            *Pointer<uint32_t>(frame + 0x198) = 32;
-                            *Pointer<uint32_t>(frame + 0x19c) = 22;
-                            *Pointer<uint32_t>(frame + 0x180) = n10 - 9;
-                            *Pointer<uint32_t>(frame + 0x184) = n11 - 7;
-                            *Pointer<uint32_t>(frame + 0x188) = 32;
-                            *Pointer<uint32_t>(frame + 0x18c) = 21;
-                            DrawMenu2DSprite(w.atoraCompleteTexture, frame + 0x180, frame + 0x190, alpha);
+                            DrawMenu2DSprite(w.atoraCompleteTexture, Rect(n10 - 9, n11 - 7, 32, 21), Rect(226, 0, 32, 22), alpha);
                         }
                     }
                 }
@@ -270,15 +204,7 @@ namespace dc::game
             fptosi(f4);
             int fptosi4 = fptosi(Float(fptosi2) + 8.0f * cosf(3.1415927f * Float(w.atoraFrame) / (180.0f + Float(i2))));
             int fptosi5 = fptosi(Float(fptosi3) + 4.0f * sinf(3.1415927f * Float(w.atoraFrame) / (140.0f + Float(i2))));
-            *Pointer<uint32_t>(frame + 0x1b0) = 0;
-            *Pointer<uint32_t>(frame + 0x1b4) = 40;
-            *Pointer<uint32_t>(frame + 0x1b8) = 128;
-            *Pointer<uint32_t>(frame + 0x1bc) = 88;
-            *Pointer<uint32_t>(frame + 0x1a0) = fptosi4;
-            *Pointer<uint32_t>(frame + 0x1a4) = fptosi5;
-            *Pointer<uint32_t>(frame + 0x1a8) = fptosi(f3);
-            *Pointer<uint32_t>(frame + 0x1ac) = fptosi(f4);
-            DrawMenu2DSprite(w.atoraCompleteTexture, frame + 0x1a0, frame + 0x1b0, alpha);
+            DrawMenu2DSprite(w.atoraCompleteTexture, Rect(fptosi4, fptosi5, fptosi(f3), fptosi(f4)), Rect(0, 40, 128, 88), alpha);
         }
         w.atoraFrame++;
         int atoraFrame = w.atoraFrame;
@@ -292,126 +218,24 @@ namespace dc::game
     // (DrawAtraBuildNum).
     DC_FUNCTION(0x219210, "AtoraPlateDrawHaichiBar__FP14EDITPARTS_INFOiii", void, AtoraPlateDrawHaichiBar, (Pointer<EditPartRecord> info, int x4, int y4, int alpha))
     {
-        Frame<0x70> frame;
-        Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<IntRect> intRect2(frame + 0x60);
         int n = 83 - info->placedCount * 83 / info->totalCount;
-        intRect2->x = 244;
-        intRect2->y = 323 - n;
-        intRect2->w = 12;
-        intRect2->h = n;
-        intRect->x = x4 + 12;
-        intRect->y = y4 + 107 - n;
-        intRect->w = 12;
-        intRect->h = n;
-        DrawMenu2DSprite(world().atoraPlateTexture, intRect, intRect2, alpha);
+        DrawMenu2DSprite(world().atoraPlateTexture, Rect(x4 + 12, y4 + 107 - n, 12, n), Rect(244, 323 - n, 12, n), alpha);
         DrawAtraBuildNum(info, x4, y4, alpha);
     }
 
     // void DrawAtoraNothing(int x, int y, int alpha): the empty plate: nine sprites from atoraPlateTexture.
     DC_FUNCTION(0x219cc0, "DrawAtoraNothing__Fiii", void, DrawAtoraNothing, (int x4, int y4, int alpha))
     {
-        Frame<0x160> frame;
-        Pointer<IntRect> intRect(frame + 0x40);
-        Pointer<IntRect> intRect2(frame + 0x50);
-        Pointer<IntRect> intRect3(frame + 0x60);
-        Pointer<IntRect> intRect4(frame + 0x70);
-        Pointer<IntRect> intRect5(frame + 0x80);
-        Pointer<IntRect> intRect6(frame + 0x90);
-        Pointer<IntRect> intRect7(frame + 0xa0);
-        Pointer<IntRect> intRect8(frame + 0xb0);
-        Pointer<IntRect> intRect9(frame + 0xc0);
-        Pointer<IntRect> intRect10(frame + 0xd0);
-        Pointer<IntRect> intRect11(frame + 0xe0);
-        Pointer<IntRect> intRect12(frame + 0xf0);
-        Pointer<IntRect> intRect13(frame + 0x100);
-        Pointer<IntRect> intRect14(frame + 0x110);
-        Pointer<IntRect> intRect15(frame + 0x120);
-        Pointer<IntRect> intRect16(frame + 0x130);
-        Pointer<IntRect> intRect17(frame + 0x140);
-        Pointer<IntRect> intRect18(frame + 0x150);
         World &w = world();
-        intRect2->x = 184;
-        intRect2->y = 346;
-        intRect2->w = 18;
-        intRect2->h = 18;
-        intRect->x = x4;
-        intRect->y = y4;
-        intRect->w = 18;
-        intRect->h = 18;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect, intRect2, alpha);
-        intRect4->x = 200;
-        intRect4->y = 346;
-        intRect4->w = 4;
-        intRect4->h = 18;
-        intRect3->x = x4 + 18;
-        intRect3->y = y4;
-        intRect3->w = 220;
-        intRect3->h = 18;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect3, intRect4, alpha);
-        intRect6->x = 202;
-        intRect6->y = 346;
-        intRect6->w = 18;
-        intRect6->h = 18;
-        intRect5->x = x4 + 238;
-        intRect5->y = y4;
-        intRect5->w = 18;
-        intRect5->h = 18;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect5, intRect6, alpha);
-        intRect8->x = 184;
-        intRect8->y = 360;
-        intRect8->w = 18;
-        intRect8->h = 4;
-        intRect7->x = x4;
-        intRect7->y = y4 + 18;
-        intRect7->w = 18;
-        intRect7->h = 84;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect7, intRect8, alpha);
-        intRect10->x = 202;
-        intRect10->y = 360;
-        intRect10->w = 18;
-        intRect10->h = 4;
-        intRect9->x = x4 + 238;
-        intRect9->y = y4 + 18;
-        intRect9->w = 18;
-        intRect9->h = 84;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect9, intRect10, alpha);
-        intRect12->x = 184;
-        intRect12->y = 364;
-        intRect12->w = 18;
-        intRect12->h = 18;
-        intRect11->x = x4;
-        intRect11->y = y4 + 102;
-        intRect11->w = 18;
-        intRect11->h = 18;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect11, intRect12, alpha);
-        intRect14->x = 200;
-        intRect14->y = 364;
-        intRect14->w = 4;
-        intRect14->h = 18;
-        intRect13->x = x4 + 18;
-        intRect13->y = y4 + 102;
-        intRect13->w = 220;
-        intRect13->h = 18;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect13, intRect14, alpha);
-        intRect16->x = 202;
-        intRect16->y = 364;
-        intRect16->w = 18;
-        intRect16->h = 18;
-        intRect15->x = x4 + 238;
-        intRect15->y = y4 + 102;
-        intRect15->w = 18;
-        intRect15->h = 18;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect15, intRect16, alpha);
-        intRect18->x = 124;
-        intRect18->y = 418;
-        intRect18->w = 132;
-        intRect18->h = 30;
-        intRect17->x = x4 + 64;
-        intRect17->y = y4 + 44;
-        intRect17->w = 132;
-        intRect17->h = 30;
-        DrawMenu2DSprite(w.atoraPlateTexture, intRect17, intRect18, alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4, y4, 18, 18), Rect(184, 346, 18, 18), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 18, y4, 220, 18), Rect(200, 346, 4, 18), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 238, y4, 18, 18), Rect(202, 346, 18, 18), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4, y4 + 18, 18, 84), Rect(184, 360, 18, 4), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 238, y4 + 18, 18, 84), Rect(202, 360, 18, 4), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4, y4 + 102, 18, 18), Rect(184, 364, 18, 18), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 18, y4 + 102, 220, 18), Rect(200, 364, 4, 18), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 238, y4 + 102, 18, 18), Rect(202, 364, 18, 18), alpha);
+        DrawMenu2DSprite(w.atoraPlateTexture, Rect(x4 + 64, y4 + 44, 132, 30), Rect(124, 418, 132, 30), alpha);
     }
 
     // int SearchAtoraInfo(int atla): the part of the parts info (edPartsInfo) holding this Atla, or 0.
@@ -493,10 +317,8 @@ namespace dc::game
     {
         Frame<0x80> frame;
         Pointer<ScreenRect> screenRect(frame + 0x50);
-        Pointer<IntRect> intRect(frame + 0x60);
-        Pointer<IntRect> intRect2(frame + 0x70);
         World &w = world();
-        *Pointer<Quad>(screenRect.address) = *Pointer<Quad>(0x293e60);
+        copyBytes(screenRect, 0x293e60, 16);
         int n = a1 + 8;
         int totalCount = a0->totalCount;
         int n2;
@@ -511,15 +333,7 @@ namespace dc::game
             n3 = n2 + 12;
         int drawMenuNumber = DrawMenuNumber(totalCount, n3, a2 + 5, w.stayTexture, screenRect, 1, a3);
         int y4 = screenRect->y;
-        intRect2->x = 120;
-        intRect2->y = y4;
-        intRect2->w = 12;
-        intRect2->h = 12;
-        intRect->x = drawMenuNumber - 10;
-        intRect->y = a2 + 5;
-        intRect->w = 12;
-        intRect->h = 12;
-        DrawMenu2DSprite(w.stayTexture, intRect, intRect2, a3);
+        DrawMenu2DSprite(w.stayTexture, Rect(drawMenuNumber - 10, a2 + 5, 12, 12), Rect(120, y4, 12, 12), a3);
         DrawMenuNumber(a0->totalCount - a0->placedCount, drawMenuNumber - 7, a2 + 5, w.stayTexture, screenRect, 1, a3);
     }
 }

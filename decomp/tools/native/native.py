@@ -343,7 +343,7 @@ def stacked(target, sigs, module):
     return tuple(('mem', 'u64', ('lv', 'u64', ('at', 'u64', ('sp', 'u32', 8 * i)), ())) for i in range(max(0, n - 8)))
 
 
-def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
+def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None, handed=None):
     """One routine converted: (signature, body lines); with collect, its calls' facts only."""
     module = m[2] or ''
     a = int(m[3], 16)
@@ -384,6 +384,7 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     W = Webs(g, sig_of, ps, L)
     W.pool = getattr(F, 'pool', None)
     W.clob = lambda t: sigs.clobbers(t[2], module) if t[0] == 'k' else None
+    W.handed = handed
     W.slots()
     W.reach()
     W.constants()
@@ -532,13 +533,16 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
     W.fold()
     if W.pool:
         W.constant_pool()
+    W.booleans()
     W.conditions()
     W.fold()
+    W.booleans()
     if W.addresses():
         W.fold()
     W.unset()
     from shape import outer_turns
-    body = loops(outer_turns(shape(g)))
+    from copies import copies
+    body, _ = copies(loops(outer_turns(shape(g))))
     return own, W, L, body
 
 
@@ -656,6 +660,15 @@ def names_table():
 def run(gen, files, fn, extra, jobs=8):
     with ProcessPoolExecutor(jobs) as ex:
         return list(ex.map(fn, [(gen, p) + extra for p in files], chunksize=1))
+
+
+# The C functions' arguments that are addresses, counted without the floats (sceVu0...: all but what is said here).
+POINTERS = {'strcpy': (0, 1), 'strcat': (0, 1), 'strcmp': (0, 1), 'strncmp': (0, 1), 'strncpy': (0, 1), 'strcasecmp': (0, 1), 'strlen': (0,),
+            'strchr': (0,), 'strtok': (0, 1), 'memcpy': (0, 1), 'memmove': (0, 1), 'memset': (0,), 'memcmp': (0, 1), 'atoi': (0,), 'atof': (0,),
+            '__construct_array': (0,), 'sceMcSync': (1, 2), 'sceMcOpen': (2,), 'sceMcGetInfo': (2, 3, 4), 'sceMcGetDir': (2, 5),
+            'sceMSIn_PutHsMsg': (0, 2), 'sceMSIn_PutMsg': (0,), 'sceGsExecStoreImage': (0, 1), 'sceGsExecLoadImage': (0, 1),
+            'sceGsSetDefLoadImage': (0,), 'sceGsSetDefStoreImage': (0,), 'sceGsSwapDBuff': (0,), 'sceGsSetHalfOffset': (0,), 'scePadRead': (2,),
+            'sceVu0RotTransPers': (0, 1, 2), 'sceVu0RotTransPersN': (0, 1, 2), 'sceVu0DropShadowMatrix': (0, 1)}
 
 
 def said():
@@ -894,6 +907,15 @@ def signatures(gen):
         s['ret'] = s['ret'] or 'v'
         if u and s['ret'] != 'l' and u != {s['ret']}:
             odd.append((s['sym'], 'returns', s['ret'], 'read as', sorted(u)))
+    # what a C function takes by its address
+    for s in t.values():
+        if not s['mangled'] and s['params']:
+            n = s['name']
+            q = POINTERS.get(n, range(8) if n.startswith('sceVu0') else ())
+            at = [i for i, x in enumerate(s['params']) if x == 'i']
+            for i in q:
+                if i < len(at):
+                    s['params'][at[i]] = 'p'
     # one C++ name each
     types = set(Files(gen).T.structs)
     seen = {}
@@ -1000,7 +1022,7 @@ def convert_file(args):
             continue
         try:
             Lower.last = None
-            own, W, L, body = routine(F, T, T.consts, funcs, text, m, sigs)
+            own, W, L, body = got = routine(F, T, T.consts, funcs, text, m, sigs)
             pn = docs(text, text.rindex('\n', 0, m.start()) + 1)
             if pn is not None and own['method'] and len(pn) == len(own['params']) - 1:
                 pn = ['self'] + pn
@@ -1013,16 +1035,27 @@ def convert_file(args):
             def callee(a):
                 s = sigs.find(a, m[2] or '')
                 return (s['name'], s) if s else (None, None)
-            E = Emit(W, own, pn, callee, fnames | views | {'frame'} | gnames, strings, floats)
-            E.kinds = kind
-            E.names = data.Globals(table.get('globals', {}), m[2] or '', elfs, pool) if table.get('globals') else None
-            lines = E.run(body, 2)
+            def emit(W, body):
+                E = Emit(W, own, pn, callee, fnames | views | {'frame'} | gnames, strings, floats)
+                E.kinds = kind
+                E.names = data.Globals(table.get('globals', {}), m[2] or '', elfs, pool) if table.get('globals') else None
+                return E, E.run(body, 2)
+            E, lines = emit(W, body)
+            if W.memframe:  # the words apart from the objects handed out: variables too
+                try:
+                    _, W2, L2, body2 = routine(F, T, T.consts, funcs, text, m, sigs, handed=E.handed(E.body))
+                    if W2.late:
+                        E, lines = emit(W2, body2)
+                        W, L = W2, L2
+                except Unsupported as x:
+                    if os.environ.get('LATE'):
+                        print('kept in the frame:', m[4], x)
             out = '\n'.join(lines)
             if E.used_world > 1:
                 out = '        World &w = world();\n' + out.replace('@W', 'w') if 'w' not in E.name.values() else out.replace('@W', 'world()')
             else:
                 out = out.replace('@W', 'world()')
-            out = ''.join(f'        Pointer<{t}> {n}(frame + {o:#x});\n' for o, (t, n) in sorted(E.framed.items()) if re.search(rf'\b{n}\b', out)) + out
+            out = ''.join(f'        Pointer<{t}> {n}(frame + {max(o, ~o):#x});\n' for o, (t, n) in sorted(E.framed.items(), key=lambda x: max(x[0], ~x[0])) if re.search(rf'\b{n}\b', out)) + out
             if getattr(W, 'memframe', False) and 'frame + ' in out or re.search(r'\bframe\b', out) and W.memframe:
                 out = f'        Frame<{L.frame:#x}> frame;\n' + out
             ct = lambda t: f'Pointer<{t[1:]}>' if t[0] == '*' else {'F': 'Float', 'u64': 'uint64_t', 'i32': 'int', 'q': 'Quad'}.get(t, t)
@@ -1089,7 +1122,7 @@ def votes_file(args):
             E.run(body, 2)
             V = kinds.Votes(E, out)
             V.module = m[2] or ''
-            V.body(body)
+            V.body(E.body)
         except Exception as x:
             pass
     mine = {k if k[0] == '%' else '%' + k: v for k, v in out.items() if k[0] != '&' and (k[0] == '%' or k.split('.')[0] not in F.records)}

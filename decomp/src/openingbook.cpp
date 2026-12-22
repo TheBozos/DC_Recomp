@@ -26,6 +26,8 @@ namespace dc::game
     DC_FUNCTION(0x23cf10, "OpeningBookKey__Fv", int, OpeningBookKey, ())
     {
         Frame<0x70> frame;
+        Pointer<uint32_t> values(frame + 0x40);
+        Pointer<uint8_t> bytes(frame + 0x68);
         World &w = world();
         ReadBG();
         int step2 = w.openBook.step;
@@ -37,26 +39,15 @@ namespace dc::game
         case 0:
             if (!w.openBook.shown && !ReadBGSync())
             {
-                int i = 0x295fc0;
-                int i2 = frame + 0x40;
-                int i3 = 2;
-                do
-                {
-                    Quad quad = *Pointer<Quad>(i);
-                    i += 16;
-                    i3--;
-                    *Pointer<Quad>(i2) = quad;
-                    i2 += 16;
-                } while (turn(i3 > 0));
-                *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+                copyBlock(values, 0x295fc0, 36, 16);
                 int textureBlock = w.openBook.textureBlock;
-                *Pointer<uint32_t>(frame + 0x44) = textureBlock;
-                *Pointer<uint32_t>(frame + 0x50) = textureBlock;
+                values[1] = textureBlock;
+                values[4] = textureBlock;
                 Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
-                *Pointer<uint32_t>(frame + 0x4c) = GetPackFile2(readBGFile->data, 0x29f6f8 /* "opentex.img" */, 0);
+                values[3] = GetPackFile2(readBGFile->data, 0x29f6f8 /* "opentex.img" */, 0);
                 CTextureManager_DeleteTextureBlock(TexManager, w.openBook.textureBlock);
                 CTextureManager_CleanUpTextureList(TexManager);
-                CTextureManager_LoadTextureBlockEX(TexManager, -1, frame + 0x40);
+                CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
                 // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
                 w.openingBookBuffer = readBGFile->data + ((readBGFile->size >> 4) << 4) + 16;
                 w.openingBookBuffer = MenuCalcBufAlignment(w.openingBookBuffer);
@@ -82,10 +73,10 @@ namespace dc::game
                 CommonMenuMes2->pageAutoFrames = 0;
                 CommonMenuMes2->mesId = -1;
                 CommonMenuMes2->alpha = 128;
-                for (int i4 = 0; turn(i4 < 10); i4++)
-                    CommonMenuMes2->textVars[i4] = -1;
-                for (int i4 = 0; turn(i4 < 8); i4++)
-                    CommonMenuMes2->numbers[i4] = 0;
+                for (int i = 0; turn(i < 10); i++)
+                    CommonMenuMes2->textVars[i] = -1;
+                for (int i = 0; turn(i < 8); i++)
+                    CommonMenuMes2->numbers[i] = 0;
                 CommonMenuMes2->number = 0;
                 CommonMenuMes2->numberSigned = 0;
                 CommonMenuMes2->numberZero = 1;
@@ -95,10 +86,10 @@ namespace dc::game
                 CommonMenuMes2->cursorLine = -1;
                 CommonMenuMes2->cursorY = 0;
                 CommonMenuMes2->cursorOnly = 0;
-                for (int i4 = 0; turn(i4 < 10); i4++)
+                for (int i = 0; turn(i < 10); i++)
                 {
-                    CommonMenuMes2->lines[i4].x = -1;
-                    CommonMenuMes2->lines[i4].y = -1;
+                    CommonMenuMes2->lines[i].x = -1;
+                    CommonMenuMes2->lines[i].y = -1;
                 }
                 ClsMes_SetMesFukidashi(CommonMenuMes2, 4);
                 CommonMenuMes2->textSpeed = 0.0f;
@@ -118,10 +109,10 @@ namespace dc::game
                 w.openBook.fade = 128;
                 int n = *Pointer<int16_t>(0x2a2214);
                 int n2 = *Pointer<uint8_t>(0x2a2216);
-                *Pointer<uint32_t>(frame + 0x68) = *Pointer<uint32_t>(0x2a2210);
-                *Pointer<uint16_t>(frame + 0x68 + 4) = n;
-                *Pointer<uint8_t>(frame + 0x68 + 6) = n2;
-                CommonMenuMes2->y = int8_t(*Pointer<uint8_t>(menuLangFlag + (frame + 0) + 104)) + 300;
+                *Pointer<uint32_t>(bytes.address) = *Pointer<uint32_t>(0x2a2210);
+                *Pointer<uint16_t>(bytes.address + 4) = n;
+                bytes[6] = n2;
+                CommonMenuMes2->y = int8_t(bytes[menuLangFlag]) + 300;
                 CommonMenuMes2->mesId = -1;
                 ClsMes_MakeMesWin(CommonMenuMes2, 100);
             }

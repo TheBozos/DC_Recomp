@@ -30,8 +30,16 @@ namespace dc::game
     DC_FUNCTION(0x230210, "PersonalBoardTagDraw__FiiiP8CTextureii", void, PersonalBoardTagDraw, (int chosen, int x4, int y4, int tex3, int offset2, int alpha))
     {
         Frame<0x200> frame;
+        Pointer<uint32_t> values(frame + 0x0);
+        Pointer<uint32_t> values2(frame + 0xe0);
+        Pointer<uint32_t> values3(frame + 0x100);
+        Pointer<uint32_t> values4(frame + 0x120);
+        Pointer<IntRect> intRect(frame + 0x140);
+        Pointer<IntRect> intRect2(frame + 0x150);
+        Pointer<IntRect> intRect3(frame + 0x1c0);
+        Pointer<IntRect> intRect4(frame + 0x1d0);
         World &w = world();
-        *Pointer<uint32_t>(frame + 0xa0) = 128;
+        values[40] = 128;
         int page = w.pbBoard->page;
         if (page != 2)
         {
@@ -39,7 +47,7 @@ namespace dc::game
             {
                 if (page != 1)
                     return;
-                *Pointer<uint32_t>(frame + 0xa0) = 64;
+                values[40] = 64;
             }
             int i = 0;
             int i2 = 0;
@@ -47,72 +55,50 @@ namespace dc::game
             {
                 if (chosen != i)
                 {
-                    *Pointer<uint32_t>(frame + 0x150) = 256;
-                    *Pointer<uint32_t>(frame + 0x154) = i * 48;
-                    *Pointer<uint32_t>(frame + 0x158) = 256;
-                    *Pointer<uint32_t>(frame + 0x15c) = 48;
-                    *Pointer<uint32_t>(frame + 0x140) = x4;
-                    *Pointer<uint32_t>(frame + 0x144) = y4 - 46;
-                    *Pointer<uint32_t>(frame + 0x148) = 256;
-                    *Pointer<uint32_t>(frame + 0x14c) = 47;
+                    *intRect2 = {256, i * 48, 256, 48};
+                    *intRect = {x4, y4 - 46, 256, 47};
                     int vif1Packet = GetVif1Packet();
-                    int n = *Pointer<uint8_t>(frame + 0xa0);
-                    set2DSprite6(vif1Packet, tex3, frame + 0x140, frame + 0x150, n, n, n, alpha & 255);
+                    int n = uint8_t(values[40]);
+                    set2DSprite6(vif1Packet, tex3, intRect, intRect2, n, n, n, alpha & 255);
                 }
                 i2++;
                 i++;
             }
-            *Pointer<uint32_t>(frame + 0x170) = 256;
-            *Pointer<uint32_t>(frame + 0x174) = chosen * 48;
-            *Pointer<uint32_t>(frame + 0x178) = 256;
-            *Pointer<uint32_t>(frame + 0x17c) = 48;
-            *Pointer<uint32_t>(frame + 0x160) = x4;
-            *Pointer<uint32_t>(frame + 0x164) = y4 - 46;
-            *Pointer<uint32_t>(frame + 0x168) = 256;
-            *Pointer<uint32_t>(frame + 0x16c) = 47;
-            DrawMenu2DSprite(tex3, frame + 0x160, frame + 0x170, alpha);
+            DrawMenu2DSprite(tex3, Rect(x4, y4 - 46, 256, 47), Rect(256, chosen * 48, 256, 48), alpha);
             int n = y4 - 76;
             Float f2 = asFloat(*Pointer<uint32_t>(0x295580 /* "EN4EN" */));
             int n2 = *Pointer<uint8_t>(0x295584 /* "N" */);
-            *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(0x295570 /* "4EN4EN4EN4EN4EN4EN4EN" */);
-            *Pointer<uint32_t>(frame + 0xe0 + 16) = f2.bits;
-            *Pointer<uint8_t>(frame + 0xe0 + 20) = n2;
+            copyBytes(values2, 0x295570 /* "4EN4EN4EN4EN4EN4EN4EN" */, 16);
+            values2[4] = f2.bits;
+            *Pointer<uint8_t>(values2.address + 20) = n2;
             Float f3 = asFloat(*Pointer<uint32_t>(0x2955a0 /* "4y" */));
             int n3 = *Pointer<uint8_t>(0x2955a4 /* "y" */);
-            *Pointer<Quad>(frame + 0x100) = *Pointer<Quad>(0x295590);
-            *Pointer<uint32_t>(frame + 0x100 + 16) = f3.bits;
-            *Pointer<uint8_t>(frame + 0x100 + 20) = n3;
+            copyBytes(values3, 0x295590, 16);
+            values3[4] = f3.bits;
+            *Pointer<uint8_t>(values3.address + 20) = n3;
             Float f4 = asFloat(*Pointer<uint32_t>(0x2955c0));
             int n4 = *Pointer<uint8_t>(0x2955c4);
-            *Pointer<Quad>(frame + 0x120) = *Pointer<Quad>(0x2955b0);
-            *Pointer<uint32_t>(frame + 0x120 + 16) = f4.bits;
-            *Pointer<uint8_t>(frame + 0x120 + 20) = n4;
-            int n5 = chosen + (GetMenuLangFlag() * 3 + (frame + 0));
+            copyBytes(values4, 0x2955b0, 16);
+            values4[4] = f4.bits;
+            *Pointer<uint8_t>(values4.address + 20) = n4;
+            int n5 = chosen + (GetMenuLangFlag() * 3 + values.address);
             int n6 = int8_t(*Pointer<uint8_t>(n5 + 224));
             int n7 = int8_t(*Pointer<uint8_t>(n5 + 256));
             int n8 = x4 + 18 + chosen * 68 + int8_t(*Pointer<uint8_t>(n5 + 288)) + offset2;
             if (offset2)
                 return;
-            *Pointer<uint32_t>(frame + 0x190) = n7;
-            *Pointer<uint32_t>(frame + 0x194) = 192;
-            *Pointer<uint32_t>(frame + 0x198) = n6;
-            *Pointer<uint32_t>(frame + 0x19c) = 28;
-            *Pointer<uint32_t>(frame + 0x180) = n8;
-            *Pointer<uint32_t>(frame + 0x184) = n + 1;
-            *Pointer<uint32_t>(frame + 0x188) = n6;
-            *Pointer<uint32_t>(frame + 0x18c) = 27;
-            DrawMenu2DSprite(tex3, frame + 0x180, frame + 0x190, alpha);
+            DrawMenu2DSprite(tex3, Rect(n8, n + 1, n6, 27), Rect(n7, 192, n6, 28), alpha);
             return;
         }
         int atoraVilTag = w.atoraVilTag;
         if (!atoraVilTag)
             return;
         MenuTextureReload(*Pointer<int16_t>(atoraVilTag));
-        *Pointer<uint32_t>(frame + 0xb0) = 0;
+        values[44] = 0;
         int i = 2;
         int atoraMaxVillage = GetAtoraMaxVillage();
         int n = 1;
-        *Pointer<uint32_t>(frame + 0xc0) = 0;
+        values[48] = 0;
         int n2 = y4 - 48;
         do
         {
@@ -125,9 +111,9 @@ namespace dc::game
             if (i == chosen)
             {
                 if (n == 1 && i == atoraMaxVillage)
-                    *Pointer<uint32_t>(frame + 0xb0) = 1;
+                    values[44] = 1;
                 else if (n == -1)
-                    *Pointer<uint32_t>(frame + 0xb0) = 1;
+                    values[44] = 1;
                 else if (n == 1)
                 {
                     n = -1;
@@ -135,47 +121,25 @@ namespace dc::game
                 }
             }
             int n3 = i - 3;
-            *Pointer<uint32_t>(frame + 0xd0) = x4 + n3 * 26;
-            if (*Pointer<uint32_t>(frame + 0xb0))
+            values[52] = x4 + n3 * 26;
+            if (values[44])
             {
-                *Pointer<uint32_t>(frame + 0x1b0) = 0;
-                *Pointer<uint32_t>(frame + 0x1b4) = 144;
-                *Pointer<uint32_t>(frame + 0x1b8) = 256;
-                *Pointer<uint32_t>(frame + 0x1bc) = 20;
-                *Pointer<uint32_t>(frame + 0x1a0) = x4;
-                *Pointer<uint32_t>(frame + 0x1a4) = y4 - 18;
-                *Pointer<uint32_t>(frame + 0x1a8) = 256;
-                *Pointer<uint32_t>(frame + 0x1ac) = 19;
-                DrawMenu2DSprite(w.atoraVilTag, frame + 0x1a0, frame + 0x1b0, alpha);
-                *Pointer<uint32_t>(frame + 0xa0) = 128;
+                DrawMenu2DSprite(w.atoraVilTag, Rect(x4, y4 - 18, 256, 19), Rect(0, 144, 256, 20), alpha);
+                values[40] = 128;
             }
             int i2 = n3 & 1;
             if (n3 < 0 && i2)
                 i2 -= 2;
-            *Pointer<uint32_t>(frame + 0x1d0) = i2 * 96;
-            *Pointer<uint32_t>(frame + 0x1d4) = (n3 >> 1) * 48;
-            *Pointer<uint32_t>(frame + 0x1d8) = 96;
-            *Pointer<uint32_t>(frame + 0x1dc) = 48;
-            *Pointer<uint32_t>(frame + 0x1c0) = *Pointer<uint32_t>(frame + 0xd0);
-            *Pointer<uint32_t>(frame + 0x1c4) = n2 + 2;
-            *Pointer<uint32_t>(frame + 0x1c8) = 96;
-            *Pointer<uint32_t>(frame + 0x1cc) = 47;
+            *intRect4 = {i2 * 96, (n3 >> 1) * 48, 96, 48};
+            *intRect3 = {values[52], n2 + 2, 96, 47};
             int vif1Packet = GetVif1Packet();
-            int n4 = *Pointer<uint8_t>(frame + 0xa0);
-            set2DSprite6(vif1Packet, w.atoraVilTag, frame + 0x1c0, frame + 0x1d0, n4, n4, n4, alpha & 255);
-            if (*Pointer<uint32_t>(frame + 0xb0))
+            int n4 = uint8_t(values[40]);
+            set2DSprite6(vif1Packet, w.atoraVilTag, intRect3, intRect4, n4, n4, n4, alpha & 255);
+            if (values[44])
                 break;
-            ++*Pointer<uint32_t>(frame + 0xc0);
-        } while (int(*Pointer<uint32_t>(frame + 0xc0)) < 7);
-        *Pointer<uint32_t>(frame + 0x1f0) = 0;
-        *Pointer<uint32_t>(frame + 0x1f4) = (chosen - 3) * 40;
-        *Pointer<uint32_t>(frame + 0x1f8) = 256;
-        *Pointer<uint32_t>(frame + 0x1fc) = 40;
-        *Pointer<uint32_t>(frame + 0x1e0) = x4;
-        *Pointer<uint32_t>(frame + 0x1e4) = y4 - 89;
-        *Pointer<uint32_t>(frame + 0x1e8) = 256;
-        *Pointer<uint32_t>(frame + 0x1ec) = 39;
-        DrawMenu2DSprite(w.atoraVilName, frame + 0x1e0, frame + 0x1f0, alpha);
+            values[48]++;
+        } while (int(values[48]) < 7);
+        DrawMenu2DSprite(w.atoraVilName, Rect(x4, y4 - 89, 256, 39), Rect(0, (chosen - 3) * 40, 256, 40), alpha);
     }
 
     // void CommonIconDraw(int kind, int count, int x, int y, int z, int alpha, int scale): a grid of icons, five to
@@ -372,23 +336,19 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<IntRect> intRect2(frame + 0x80);
+        Pointer<int> value(frame + 0x98);
+        Pointer<int> value2(frame + 0x9c);
         World &w = world();
         int n = a0 + a2;
         int n2 = a1 + a3;
         int haveItemId = w.pbBoard->haveItemId;
-        intRect->x = 128;
-        intRect->y = 40;
-        intRect->w = 32;
-        intRect->h = 32;
-        int retCTex = RetCTex(haveItemId, frame + 0x98, frame + 0x9c);
+        *intRect = {128, 40, 32, 32};
+        int retCTex = RetCTex(haveItemId, value, value2);
         if (!retCTex)
             return;
         DrawObjectVibe(a0 + 4, a1 + 2, CTextureManager_GetTexture2(TexManager, 0x29f1c0 /* "StayTex" */, -1), intRect, 0, 80);
-        int n3 = *Pointer<uint32_t>(frame + 0x9c);
-        intRect2->x = *Pointer<uint32_t>(frame + 0x98);
-        intRect2->y = n3;
-        intRect2->w = 32;
-        intRect2->h = 32;
+        int n3 = *value2;
+        *intRect2 = {*value, n3, 32, 32};
         DrawObjectVibe(n + 4, n2 + 2, retCTex, intRect2, 0, 80);
         DrawObjectVibe(n, n2, retCTex, intRect2, 128, 128);
         int attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(w.pbBoard, gap042[250]));
@@ -656,7 +616,7 @@ namespace dc::game
                 a0->kind = 1;
                 a0->fromSlot = a1;
                 a0->itemId = uint16_t(weaponHave->weaponId);
-                memcpy(int(AddressOf(w.pbBoard, gap042[2]).address), weaponHave.address, 248);
+                memcpy(AddressOf(w.pbBoard, gap042[2]), weaponHave, 248);
                 InitHaveWep(weaponHave);
                 weaponHave->weaponId = 0;
                 if (weaponHave->weaponId >= 257 || a0->itemId >= 257)
@@ -827,19 +787,10 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<ScreenRect> screenRect(frame + 0x80);
-        Pointer<IntRect> intRect(frame + 0x90);
-        Pointer<IntRect> intRect2(frame + 0xa0);
+        Pointer<int> value(frame + 0xbc);
         World &w = world();
-        intRect2->x = 256;
-        intRect2->y = 144;
-        intRect2->w = 48;
-        intRect2->h = 48;
-        intRect->x = a1 + 210;
-        intRect->y = a2 - 39;
-        intRect->w = 48;
-        intRect->h = 47;
-        DrawMenu2DSprite(a3, intRect, intRect2, a4);
-        *Pointer<Quad>(screenRect.address) = *Pointer<Quad>(0x2955d0);
+        DrawMenu2DSprite(a3, Rect(a1 + 210, a2 - 39, 48, 47), Rect(256, 144, 48, 48), a4);
+        copyBytes(screenRect, 0x2955d0, 16);
         int i = a1 + 247;
         int n = a2 - 14;
         if (w.pbBoard->page == 2)
@@ -848,7 +799,7 @@ namespace dc::game
         int n2 = a1 + 244;
         int n3 = a2 - 34;
         int nowModeMaxNum = 0;
-        *Pointer<uint32_t>(frame + 0xbc) = 0;
+        *value = 0;
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
         int tab = pbBoard->tab;
         if (uint32_t(tab) < 9)
@@ -860,7 +811,7 @@ namespace dc::game
             case 1:
             case 2:
             {
-                nowModeMaxNum = GetNowModeMaxNum(tab, frame + 0xbc);
+                nowModeMaxNum = GetNowModeMaxNum(tab, value);
                 int haveItemId = w.pbBoard->haveItemId;
                 if (haveItemId >= 81)
                 {
@@ -869,7 +820,7 @@ namespace dc::game
                         nowModeMaxNum++;
                 }
                 if (a0 < nowModeMaxNum)
-                    *Pointer<uint32_t>(frame + 0xbc) = 1;
+                    *value = 1;
                 break;
             }
             default:
@@ -883,7 +834,7 @@ namespace dc::game
                 break;
             }
         }
-        if (*Pointer<uint32_t>(frame + 0xbc))
+        if (*value)
             screenRect->y += screenRect->height;
         DrawMenuNumber(nowModeMaxNum, n2, n3, a3, screenRect, 1, a4);
     }
@@ -896,14 +847,8 @@ namespace dc::game
         Pointer<IntRect> intRect2(frame + 0x40);
         World &w = world();
         Pointer<PersonalBoard> pbBoard = w.pbBoard;
-        intRect->x = 400;
-        intRect->y = 144;
-        intRect->w = 48;
-        intRect->h = 48;
-        intRect2->x = a0;
-        intRect2->y = a1 + 1;
-        intRect2->w = 48;
-        intRect2->h = 47;
+        *intRect = {400, 144, 48, 48};
+        *intRect2 = {a0, a1 + 1, 48, 47};
         if (pbBoard->half1C != 1)
         {
             if (pbBoard->keyMode == 2)
@@ -1080,61 +1025,24 @@ namespace dc::game
     DC_FUNCTION(0x231360, "CommonMoneyBoardDraw__Fiiii", void, CommonMoneyBoardDraw, (int a0, int a1, int a2, int a3))
     {
         Frame<0xd0> frame;
-        Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<IntRect> intRect2(frame + 0x80);
-        Pointer<IntRect> intRect3(frame + 0x90);
-        Pointer<IntRect> intRect4(frame + 0xa0);
-        Pointer<IntRect> intRect5(frame + 0xb0);
-        Pointer<IntRect> intRect6(frame + 0xc0);
+        Pointer<ScreenRect> screenRect(frame + 0x60);
         World &w = world();
         int n = a1 + 2;
-        intRect2->x = 352;
-        intRect2->y = 192;
-        intRect2->w = 26;
-        intRect2->h = 28;
-        intRect->x = a0;
-        intRect->y = n;
-        intRect->w = 26;
-        intRect->h = 27;
-        DrawMenu2DSprite(w.perBrdTexture, intRect, intRect2, a3);
-        intRect4->x = 378;
-        intRect4->y = 192;
-        intRect4->w = 32;
-        intRect4->h = 28;
-        intRect3->x = a0 + 26;
-        intRect3->y = n;
-        intRect3->w = 42;
-        intRect3->h = 27;
-        DrawMenu2DSprite(w.perBrdTexture, intRect3, intRect4, a3);
-        intRect6->x = 410;
-        intRect6->y = 192;
-        intRect6->w = 26;
-        intRect6->h = 28;
-        intRect5->x = a0 + 68;
-        intRect5->y = n;
-        intRect5->w = 26;
-        intRect5->h = 27;
-        DrawMenu2DSprite(w.perBrdTexture, intRect5, intRect6, a3);
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x2955e0);
-        DrawMenuNumber(a2, a0 + 85, a1 + 8, w.perBrdTexture, frame + 0x60, 0, a3);
+        DrawMenu2DSprite(w.perBrdTexture, Rect(a0, n, 26, 27), Rect(352, 192, 26, 28), a3);
+        DrawMenu2DSprite(w.perBrdTexture, Rect(a0 + 26, n, 42, 27), Rect(378, 192, 32, 28), a3);
+        DrawMenu2DSprite(w.perBrdTexture, Rect(a0 + 68, n, 26, 27), Rect(410, 192, 26, 28), a3);
+        copyBytes(screenRect, 0x2955e0, 16);
+        DrawMenuNumber(a2, a0 + 85, a1 + 8, w.perBrdTexture, screenRect, 0, a3);
     }
 
     // GetMainMenuRightHelpWinLangOffset(float &, float &, float &, float &): it calls GetMenuLangFlag.
     DC_FUNCTION(0x22e310, "GetMainMenuRightHelpWinLangOffset__FRfRfRfRf", int, GetMainMenuRightHelpWinLangOffset, (int a0, int a1, int a2, int a3))
     {
         Frame<0xc0> frame;
-        int i = 0x2954f0;
-        int i2 = frame + 0x50;
-        int i3 = 7;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        Pointer<MainMenuRightHelpWinLangFrame> mainMenuRightHelpWinLangFrame((GetMenuLangFlag() << 4) + (frame + 0));
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint8_t> bytes2(frame + 0x50);
+        copyBlock(bytes2, 0x2954f0, 112, 16);
+        Pointer<MainMenuRightHelpWinLangFrame> mainMenuRightHelpWinLangFrame((GetMenuLangFlag() << 4) + bytes.address);
         *Pointer<uint32_t>(a0) = mainMenuRightHelpWinLangFrame->langOffsets[0].x.bits;
         *Pointer<uint32_t>(a1) = mainMenuRightHelpWinLangFrame->langOffsets[0].y.bits;
         *Pointer<uint32_t>(a2) = mainMenuRightHelpWinLangFrame->langOffsets[0].z.bits;
@@ -1146,12 +1054,14 @@ namespace dc::game
     DC_FUNCTION(0x22e3c0, "GetMainMenuRightHelpMsgLangOffset__FRiRi", int, GetMainMenuRightHelpMsgLangOffset, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x30);
         Float offsets45 = asFloat(helpMsgLangOffsets().offsets45);
         int offsets6 = helpMsgLangOffsets().offsets6;
-        *Pointer<uint64_t>(frame + 0x30) = *Pointer<uint64_t>(0x295560);
-        *Pointer<uint32_t>(frame + 0x30 + 8) = offsets45.bits;
-        *Pointer<uint16_t>(frame + 0x30 + 12) = offsets6;
-        Pointer<HelpMsgLangOffsetFrame> helpMsgLangOffsetFrame((GetMenuLangFlag() << 1) + (frame + 0));
+        copyBytes(values, 0x295560, 8);
+        values[2] = offsets45.bits;
+        *Pointer<uint16_t>(values.address + 12) = offsets6;
+        Pointer<HelpMsgLangOffsetFrame> helpMsgLangOffsetFrame((GetMenuLangFlag() << 1) + bytes.address);
         *Pointer<uint32_t>(a0) = helpMsgLangOffsetFrame->offsets[0].x;
         *Pointer<uint32_t>(a1) = helpMsgLangOffsetFrame->offsets[0].y;
         return 1;
@@ -1166,7 +1076,7 @@ namespace dc::game
     // InitHaveWep(WEAPON_HAVE *): it calls memset.
     DC_FUNCTION(0x22e470, "InitHaveWep__FP11WEAPON_HAVE", void, InitHaveWep, (Pointer<WeaponHave> a0))
     {
-        memset(a0.address, 0, 248);
+        memset(a0, 0, 248);
         a0->weaponId = -1;
     }
 
@@ -1204,26 +1114,28 @@ namespace dc::game
     DC_FUNCTION(0x22e540, "MenuDataSwap__FP11WEAPON_HAVEP11WEAPON_HAVE", void, MenuDataSwap4, (int a0, int a1))
     {
         Frame<0x130> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
         if (!a0)
             return;
         if (!a1)
             return;
-        memcpy(frame + 0x30, a0, 248);
+        memcpy(bytes, a0, 248);
         memcpy(a0, a1, 248);
-        memcpy(a1, frame + 0x30, 248);
+        memcpy(a1, bytes, 248);
     }
 
     // MenuDataSwap(ATTACH_LIST *, ATTACH_LIST *): it calls memcpy.
     DC_FUNCTION(0x22e5d0, "MenuDataSwap__FP11ATTACH_LISTP11ATTACH_LIST", void, MenuDataSwap5, (int a0, int a1))
     {
         Frame<0x50> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
         if (!a0)
             return;
         if (!a1)
             return;
-        memcpy(frame + 0x30, a0, 32);
+        memcpy(bytes, a0, 32);
         memcpy(a0, a1, 32);
-        memcpy(a1, frame + 0x30, 32);
+        memcpy(a1, bytes, 32);
     }
 
     // SetMenuTrushMark(ITEM_PACK *): a leaf (no calls).
@@ -1247,7 +1159,7 @@ namespace dc::game
     // DeleteMenuTrushMark(): it calls memset.
     DC_FUNCTION(0x22e710, "DeleteMenuTrushMark__Fv", void, DeleteMenuTrushMark, ())
     {
-        memset(MenuTrushMark.address, 0, 100);
+        memset(MenuTrushMark, 0, 100);
     }
 
     // PersonalBoardKey(): it calls BoardModeChangeKey, PersonalBoardLimmitCheck, PersonalBoardKeySub.
@@ -1261,51 +1173,10 @@ namespace dc::game
     // PersonalBoardDrawWaku(int, int, CTexture *, int): it calls DrawMenu2DSprite.
     DC_FUNCTION(0x22ffc0, "PersonalBoardDrawWaku__FiiP8CTexturei", void, PersonalBoardDrawWaku, (int a0, int a1, int a2, int a3))
     {
-        Frame<0xd0> frame;
-        Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<IntRect> intRect2(frame + 0x60);
-        Pointer<IntRect> intRect3(frame + 0x70);
-        Pointer<IntRect> intRect4(frame + 0x80);
-        Pointer<IntRect> intRect5(frame + 0x90);
-        Pointer<IntRect> intRect6(frame + 0xa0);
-        Pointer<IntRect> intRect7(frame + 0xb0);
-        Pointer<IntRect> intRect8(frame + 0xc0);
-        intRect2->x = 0;
-        intRect2->y = 0;
-        intRect2->w = 20;
-        intRect2->h = 192;
-        intRect->x = a0;
-        intRect->y = a1 + 1;
-        intRect->w = 20;
-        intRect->h = 191;
-        DrawMenu2DSprite(a2, intRect, intRect2, a3);
-        intRect4->x = 20;
-        intRect4->y = 0;
-        intRect4->w = 200;
-        intRect4->h = 20;
-        intRect3->x = a0 + 20;
-        intRect3->y = a1 + 1;
-        intRect3->w = 200;
-        intRect3->h = 19;
-        DrawMenu2DSprite(a2, intRect3, intRect4, a3);
-        intRect6->x = 220;
-        intRect6->y = 0;
-        intRect6->w = 36;
-        intRect6->h = 192;
-        intRect5->x = a0 + 220;
-        intRect5->y = a1 + 1;
-        intRect5->w = 36;
-        intRect5->h = 191;
-        DrawMenu2DSprite(a2, intRect5, intRect6, a3);
-        intRect8->x = 20;
-        intRect8->y = 160;
-        intRect8->w = 200;
-        intRect8->h = 32;
-        intRect7->x = a0 + 20;
-        intRect7->y = a1 + 161;
-        intRect7->w = 200;
-        intRect7->h = 31;
-        DrawMenu2DSprite(a2, intRect7, intRect8, a3);
+        DrawMenu2DSprite(a2, Rect(a0, a1 + 1, 20, 191), Rect(0, 0, 20, 192), a3);
+        DrawMenu2DSprite(a2, Rect(a0 + 20, a1 + 1, 200, 19), Rect(20, 0, 200, 20), a3);
+        DrawMenu2DSprite(a2, Rect(a0 + 220, a1 + 1, 36, 191), Rect(220, 0, 36, 192), a3);
+        DrawMenu2DSprite(a2, Rect(a0 + 20, a1 + 161, 200, 31), Rect(20, 160, 200, 32), a3);
     }
 
     // PersonalBoardScrlBarDraw(int, int, int, float &, unsigned char, CTexture *, int): it calls fptosi,
@@ -1314,9 +1185,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0xd0);
-        Pointer<IntRect> intRect4(frame + 0xe0);
+        Pointer<IntRect> intRect2(frame + 0xd0);
         int n = a1 + 232;
         int n2 = a0 / 5;
         if (n2 <= 0)
@@ -1325,10 +1194,7 @@ namespace dc::game
         int n3 = fptosi2;
         if (114.0f < Float(fptosi2))
             n3 = 105;
-        intRect->x = 174;
-        intRect->y = 20;
-        intRect->w = 8;
-        intRect->h = 4;
+        *intRect = {174, 20, 8, 4};
         Float f2;
         if (a4 >= 0)
             f2 = Float(a4);
@@ -1340,24 +1206,16 @@ namespace dc::game
         Float f3 = asFloat(*Pointer<uint32_t>(a3));
         Float f4 = f3 + (Float(a2 + 22) + 114.0f * f2 / Float(n2) - f3) / 4.0f;
         *Pointer<uint32_t>(a3) = f4.bits;
+        DrawMenu2DSprite(a5, Rect(n, fptosi(f4), 8, 4), intRect, a6);
+        intRect->y += 4;
         intRect2->x = n;
-        intRect2->y = fptosi(f4);
+        Float f5 = 4.0f + f4;
+        intRect2->y = fptosi(f5);
         intRect2->w = 8;
-        intRect2->h = 4;
+        intRect2->h = n3 + 1;
         DrawMenu2DSprite(a5, intRect2, intRect, a6);
         intRect->y += 4;
-        intRect3->x = n;
-        Float f5 = 4.0f + f4;
-        intRect3->y = fptosi(f5);
-        intRect3->w = 8;
-        intRect3->h = n3 + 1;
-        DrawMenu2DSprite(a5, intRect3, intRect, a6);
-        intRect->y += 4;
-        intRect4->x = n;
-        intRect4->y = fptosi(f5 + Float(n3));
-        intRect4->w = 8;
-        intRect4->h = 4;
-        DrawMenu2DSprite(a5, intRect4, intRect, a6);
+        DrawMenu2DSprite(a5, Rect(n, fptosi(f5 + Float(n3)), 8, 4), intRect, a6);
     }
 
     // DrawPersonalBoardBase(int, int, int, int, int, CTexture *, int): it calls MenuTextureClip, GetVif1Packet,
@@ -1366,8 +1224,7 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<ArgSpills> argSpills(frame + 0xb8);
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<IntRect> intRect(frame + 0xd0);
         Pointer<MenuClipV> menuClipV(frame + 0xe0);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xe4);
         Pointer<SpriteRgba> spriteRgba(frame + 0xe8);
@@ -1381,7 +1238,7 @@ namespace dc::game
             return;
         menuClipV->v = 20;
         menuClipHeight->height = 40;
-        MenuTextureClip(frame + 0xbc, menuClipV, menuClipHeight, a2, a3);
+        MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, a2, a3);
         int i2 = 9;
         spriteRgba->blue = 128;
         spriteRgba->green = 128;
@@ -1395,16 +1252,9 @@ namespace dc::game
         {
             int height = menuClipHeight->height;
             int v = menuClipV->v;
-            intRect2->x = 32;
-            intRect2->y = v;
-            intRect2->w = 40;
-            intRect2->h = height;
+            *intRect = {32, v, 40, height};
             int r52 = argSpills->r5;
-            intRect->x = i;
-            intRect->y = r52;
-            intRect->w = 40;
-            intRect->h = height;
-            set2DSprite7(GetVif1Packet(), a5, intRect, intRect2, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
+            set2DSprite7(GetVif1Packet(), a5, Rect(i, r52, 40, height), intRect, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
             int red = spriteRgba2->red;
             spriteRgba->blue = red;
             spriteRgba->green = red;
@@ -1423,8 +1273,7 @@ namespace dc::game
     DC_FUNCTION(0x230dc0, "DrawPerBoardDraw__FiiiiiiP8CTexturei", void, DrawPerBoardDraw, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
         Frame<0x110> frame;
-        Pointer<IntRect> intRect(frame + 0xd0);
-        Pointer<IntRect> intRect2(frame + 0xe0);
+        Pointer<IntRect> intRect(frame + 0xe0);
         Pointer<MenuClipY> menuClipY(frame + 0xfc);
         Pointer<MenuClipV> menuClipV(frame + 0x100);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0x104);
@@ -1473,16 +1322,9 @@ namespace dc::game
                     {
                         int height = menuClipHeight->height;
                         int v = menuClipV->v;
-                        intRect2->x = 32;
-                        intRect2->y = v;
-                        intRect2->w = 40;
-                        intRect2->h = height;
+                        *intRect = {32, v, 40, height};
                         int y5 = menuClipY->y;
-                        intRect->x = i3;
-                        intRect->y = y5;
-                        intRect->w = 40;
-                        intRect->h = height;
-                        set2DSprite7(GetVif1Packet(), n2, intRect, intRect2, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
+                        set2DSprite7(GetVif1Packet(), n2, Rect(i3, y5, 40, height), intRect, spriteRgba, spriteRgba2, spriteRgba, spriteRgba2, 1);
                         int red = spriteRgba2->red;
                         spriteRgba->blue = red;
                         spriteRgba->green = red;

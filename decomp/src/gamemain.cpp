@@ -455,6 +455,7 @@ namespace dc::game
     DC_FUNCTION(0x244b30, "LangsetInit__Fv", void, LangsetInit, ())
     {
         Frame<0x50> frame;
+        Pointer<uint32_t> values(frame + 0x10);
         World &w = world();
         InitializeDataBuffer();
         SetDataBuffer(VisualData, 200000);
@@ -462,22 +463,9 @@ namespace dc::game
         SetDataBuffer(TextureData, 300000);
         SetPacketReadBuffer(40000, 300000);
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
-        int i = 0x296630;
-        int i2 = frame + 0x10;
-        int i3 = 3;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        Float f2 = asFloat(*Pointer<uint32_t>(i + 8));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        *Pointer<uint32_t>(i2 + 8) = f2.bits;
+        copyBlock(values, 0x296630, 60, 16);
         CTextureManager_Initialize(TexManager, 16352);
-        CTextureManager_LoadTextureBlock3(TexManager, -1, frame + 0x10, w.readBuffer);
+        CTextureManager_LoadTextureBlock3(TexManager, -1, values, w.readBuffer);
         CGamePad_SetAutoRepeat(GamePad, 20480, 30, 9);
         CGamePad_MenuModeOn(GamePad, 120);
         g_Fade->level = 0;

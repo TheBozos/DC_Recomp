@@ -14644,7 +14644,7 @@ namespace dc::decomp
     // An image in the edit map's info (0x48 bytes: a path and two ints; editmain.cpp).
     struct EditImage
     {
-        uint8_t name; // + 0x00: its path's first byte (a C string)
+        int8_t name; // + 0x00: its path's first byte (a C string)
         uint8_t gap001[0x3F];
         int32_t value40; // + 0x40: an int
         uint32_t value44; // + 0x44: an int

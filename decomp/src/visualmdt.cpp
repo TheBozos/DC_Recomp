@@ -135,64 +135,85 @@ namespace dc::game
     DC_FUNCTION(0x136890, "CreateVUdataShadowCLIP__13CVisualShadowFPUiPUiP10RenderInfoPA4_f", int, CVisualShadow_CreateVUdataShadowCLIP, (int self, int a1, int a2, Pointer<MgRenderInfo> a3, int a4))
     {
         Frame<0x560> frame;
-        Pointer<FVector> vector(frame + 0x250);
-        Pointer<FVector> vector2(frame + 0x3b0);
-        Pointer<FVector> vector3(frame + 0x3c0);
-        Pointer<FVector> vector4(frame + 0x3d0);
-        Pointer<FVector> vector5(frame + 0x3f0);
-        Pointer<FVector> vector6(frame + 0x400);
+        Pointer<FMatrix> matrix(frame + 0x1c0);
+        Pointer<FMatrix> matrix2(frame + 0x200);
+        Pointer<FVector> vector(frame + 0x240);
+        Pointer<FVector> vector2(frame + 0x250);
+        Pointer<FVector> vector3(frame + 0x260);
+        Pointer<FMatrix> matrix3(frame + 0x270);
+        Pointer<FMatrix> matrix4(frame + 0x2b0);
+        Pointer<FMatrix> matrix5(frame + 0x2f0);
+        Pointer<FMatrix> matrix6(frame + 0x330);
+        Pointer<FMatrix> matrix7(frame + 0x370);
+        Pointer<FVector> vector4(frame + 0x3b0);
+        Pointer<FVector> vector5(frame + 0x3c0);
+        Pointer<FVector> vector6(frame + 0x3d0);
+        Pointer<FVector> vector7(frame + 0x3e0);
+        Pointer<FVector> vector8(frame + 0x3f0);
+        Pointer<FVector> vector9(frame + 0x400);
+        Pointer<Quad> values(frame + 0x410);
+        Pointer<uint32_t> values2(frame + 0x420);
+        Pointer<FVector> vector10(frame + 0x430);
+        Pointer<FVector> vector11(frame + 0x440);
+        Pointer<FVector> vector12(frame + 0x450);
+        Pointer<FMatrix> matrix8(frame + 0x460);
+        Pointer<FVector> vector13(frame + 0x470);
+        Pointer<FVector> vector14(frame + 0x480);
+        Pointer<FVector> vector15(frame + 0x490);
+        Pointer<FVector> vector16(frame + 0x4a0);
+        Pointer<FVector> vector17(frame + 0x4b0);
+        Pointer<FVector> vector18(frame + 0x4c0);
+        Pointer<FVector> vector19(frame + 0x4d0);
+        Pointer<FVector> vector20(frame + 0x4e0);
+        Pointer<FMatrix> matrix9(frame + 0x4f0);
+        Pointer<FVector> vector21(frame + 0x530);
+        Pointer<FVector> vector22(frame + 0x540);
+        Pointer<uint32_t> values3(frame + 0x550);
         int n;
         if (!a2)
             n = 0;
         else
         {
-            vector->x = a3->lightDir00;
-            vector->y = a3->lightDir10;
-            vector->z = a3->lightDir20;
-            vector->w = 0.0f;
-            sceVu0TransposeMatrix(frame + 0x2f0, a4);
-            sceVu0ApplyMatrix(frame + 0x240, frame + 0x2f0, vector.address);
-            MulMatrix(frame + 0x330, AddressOf(a3, gap004[12]), a4);
-            sceVu0ApplyMatrix(frame + 0x260, int(AddressOf(a3, gap004[12]).address), vector.address);
-            MulMatrix(frame + 0x2b0, AddressOf(a3, gap230[0]), frame + 0x330);
-            sceVu0Normalize(frame + 0x260, frame + 0x260);
-            sceVu0CopyVector(vector2.address, int(AddressOf(a3, gap2B0[0]).address));
-            sceVu0CopyVector(vector3.address, int(AddressOf(a3, gap2B0[16]).address));
-            vector4->x = a3->lightDir00;
-            vector4->y = a3->lightDir10;
-            vector4->z = a3->lightDir20;
-            vector4->w = 0.0f;
-            Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector3.address, vector2.address);
+            *vector2 = {a3->lightDir00, a3->lightDir10, a3->lightDir20, 0.0f};
+            sceVu0TransposeMatrix(matrix5, a4);
+            sceVu0ApplyMatrix(vector, matrix5, vector2);
+            MulMatrix(matrix6, AddressOf(a3, gap004[12]), a4);
+            sceVu0ApplyMatrix(vector3, AddressOf(a3, gap004[12]), vector2);
+            MulMatrix(matrix4, AddressOf(a3, gap230[0]), matrix6);
+            sceVu0Normalize(vector3, vector3);
+            sceVu0CopyVector(vector4, AddressOf(a3, gap2B0[0]));
+            sceVu0CopyVector(vector5, AddressOf(a3, gap2B0[16]));
+            *vector6 = {a3->lightDir00, a3->lightDir10, a3->lightDir20, 0.0f};
+            Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector5, vector4);
             if (0.0f == sceVu0InnerProduct2)
             {
-                vector2->x -= 0.1f * vector3->x;
-                vector2->y -= 0.1f * vector3->y;
-                vector2->z -= 0.1f * vector3->z;
+                vector4->x -= 0.1f * vector5->x;
+                vector4->y -= 0.1f * vector5->y;
+                vector4->z -= 0.1f * vector5->z;
                 sceVu0InnerProduct2 = 1.0f;
             }
             Float f2 = 1.0f / sceVu0InnerProduct2;
-            Float f3 = vector3->x * f2;
-            Float f4 = vector3->y * f2;
-            Float f5 = vector3->z * f2;
-            sceVu0Normalize(vector4.address, vector4.address);
-            sceVu0DropShadowMatrix(frame + 0x270, vector4.address, 0, f3, f4, f5);
-            MulMatrix(frame + 0x270, frame + 0x270, a4);
-            MulMatrix(frame + 0x370, AddressOf(a3, gap004[12]), frame + 0x270);
-            MulMatrix(frame + 0x270, AddressOf(a3, gap230[0]), frame + 0x370);
-            MulMatrix(frame + 0x1c0, AddressOf(a3, gap004[12]), a4);
-            *Pointer<Quad>(vector5.address) = *Pointer<Quad>(0x250ef0);
-            *Pointer<Quad>(vector6.address) = *Pointer<Quad>(0x250f00);
-            vector6->z = a3->nearDist;
-            Float f6 = 1.0f / sceVu0InnerProduct(vector5.address, vector6.address);
-            Float f7 = vector5->x * f6;
-            Float f8 = vector5->y * f6;
-            Float f9 = vector5->z * f6;
-            sceVu0Normalize(frame + 0x3e0, frame + 0x260);
-            sceVu0DropShadowMatrix(frame + 0x200, frame + 0x3e0, 0, f7, f8, f9);
-            sceVu0CopyMatrix(frame + 0x1c0, int(AddressOf(a3, gap230[0]).address));
+            Float f3 = vector5->x * f2;
+            Float f4 = vector5->y * f2;
+            Float f5 = vector5->z * f2;
+            sceVu0Normalize(vector6, vector6);
+            sceVu0DropShadowMatrix(matrix3, vector6, 0, f3, f4, f5);
+            MulMatrix(matrix3, matrix3, a4);
+            MulMatrix(matrix7, AddressOf(a3, gap004[12]), matrix3);
+            MulMatrix(matrix3, AddressOf(a3, gap230[0]), matrix7);
+            MulMatrix(matrix, AddressOf(a3, gap004[12]), a4);
+            copyBytes(vector8, 0x250ef0, 32);
+            vector9->z = a3->nearDist;
+            Float f6 = 1.0f / sceVu0InnerProduct(vector8, vector9);
+            Float f7 = vector8->x * f6;
+            Float f8 = vector8->y * f6;
+            Float f9 = vector8->z * f6;
+            sceVu0Normalize(vector7, vector3);
+            sceVu0DropShadowMatrix(matrix2, vector7, 0, f7, f8, f9);
+            sceVu0CopyMatrix(matrix, AddressOf(a3, gap230[0]));
             uint32_t n2 = 1;
             int i = 0;
-            *Pointer<Quad>(frame + 0x410) = *Pointer<Quad>(0x250f10);
+            copyBytes(values, 0x250f10, 16);
             *Pointer<uint32_t>(self + 24) = a1;
             uint32_t n3 = a2 + *Pointer<uint32_t>(a2 + 40);
             int n4 = a2 + *Pointer<uint32_t>(a2 + 16);
@@ -202,8 +223,8 @@ namespace dc::game
             {
                 int n7 = i2 << 4;
                 int n8 = n4 + n7;
-                sceVu0ApplyMatrix(n7 + 0x70000000, frame + 0x330, n8);
-                sceVu0ApplyMatrix(n6 + n7, frame + 0x370, n8);
+                sceVu0ApplyMatrix(n7 + 0x70000000, matrix6, n8);
+                sceVu0ApplyMatrix(n6 + n7, matrix7, n8);
             }
             for (int i2 = 0; turn(i2 < 2); i2++)
             {
@@ -238,7 +259,7 @@ namespace dc::game
                     i3 += 12;
                     uint32_t n9 = 0;
                     uint32_t n10 = 0;
-                    *Pointer<Quad>(frame + 0x420) = *Pointer<Quad>(0x250f20);
+                    copyBytes(values2, 0x250f20, 16);
                     while (turn(int(n10) < int(n8)))
                     {
                         *Pointer<uint32_t>(a1 + i * 4) = 0;
@@ -262,66 +283,66 @@ namespace dc::game
                             int n13 = *Pointer<uint32_t>(i3);
                             int n14 = *Pointer<uint32_t>(i3 + 12);
                             uint32_t n15 = *Pointer<uint32_t>(i3 + 24);
-                            *Pointer<uint32_t>(frame + 0x420) = *Pointer<uint32_t>(i3 + 8);
-                            *Pointer<uint32_t>(frame + 0x424) = *Pointer<uint32_t>(i3 + 20);
-                            *Pointer<uint32_t>(frame + 0x428) = *Pointer<uint32_t>(i3 + 32);
+                            values2[0] = *Pointer<uint32_t>(i3 + 8);
+                            values2[1] = *Pointer<uint32_t>(i3 + 20);
+                            values2[2] = *Pointer<uint32_t>(i3 + 32);
                             *Pointer<Quad>(i4 + 16) = *Pointer<Quad>(n4 + n13 * 16);
                             *Pointer<Quad>(i4 + 32) = *Pointer<Quad>(n4 + n14 * 16);
                             *Pointer<Quad>(i4 + 48) = *Pointer<Quad>(n4 + n15 * 16);
-                            sceVu0SubVector(frame + 0x440, i4 + 32, i4 + 16);
-                            sceVu0SubVector(frame + 0x450, i4 + 48, i4 + 16);
-                            sceVu0OuterProduct(frame + 0x430, frame + 0x440, frame + 0x450);
-                            if (sceVu0InnerProduct(frame + 0x430, frame + 0x240) <= 0.0f)
+                            sceVu0SubVector(vector11, i4 + 32, i4 + 16);
+                            sceVu0SubVector(vector12, i4 + 48, i4 + 16);
+                            sceVu0OuterProduct(vector10, vector11, vector12);
+                            if (sceVu0InnerProduct(vector10, vector) <= 0.0f)
                             {
                                 *Pointer<Quad>(i4 + 64) = *Pointer<Quad>(n4 + n15 * 16);
                                 i5++;
-                                *Pointer<Quad>(i4) = *Pointer<Quad>(frame + 0x420);
-                                *Pointer<Quad>(frame + 0x460) = *Pointer<Quad>(n13 * 16 + 0x70000000);
-                                *Pointer<Quad>(frame + 0x470) = *Pointer<Quad>(n14 * 16 + 0x70000000);
-                                *Pointer<Quad>(frame + 0x480) = *Pointer<Quad>(n15 * 16 + 0x70000000);
-                                *Pointer<Quad>(frame + 0x490) = *Pointer<Quad>(n13 * 16 + 0x70000000);
-                                *Pointer<Quad>(frame + 0x4f0) = *Pointer<Quad>(n6 + n13 * 16);
+                                *Pointer<Quad>(i4) = *Pointer<Quad>(values2.address);
+                                *matrix8.as<Quad>() = *Pointer<Quad>(n13 * 16 + 0x70000000);
+                                *vector13 = *Pointer<FVector>(n14 * 16 + 0x70000000);
+                                *vector14 = *Pointer<FVector>(n15 * 16 + 0x70000000);
+                                *vector15 = *Pointer<FVector>(n13 * 16 + 0x70000000);
+                                *matrix9.as<Quad>() = *Pointer<Quad>(n6 + n13 * 16);
                                 *Pointer<Quad>(frame + 0x500) = *Pointer<Quad>(n6 + n14 * 16);
                                 *Pointer<Quad>(frame + 0x510) = *Pointer<Quad>(n6 + n15 * 16);
                                 *Pointer<Quad>(frame + 0x520) = *Pointer<Quad>(n6 + n13 * 16);
-                                uint32_t scissior2 = scissior(frame + 0x4a0, frame + 0x460, frame + 0x4f0, a3->nearDist);
-                                sceVu0SubVector(frame + 0x530, frame + 0x4b0, frame + 0x4a0);
-                                sceVu0SubVector(frame + 0x540, frame + 0x4c0, frame + 0x4a0);
-                                sceVu0ApplyMatrix(frame + 0x460, frame + 0x1c0, frame + 0x4a0);
-                                sceVu0ApplyMatrix(frame + 0x470, frame + 0x1c0, frame + 0x4b0);
-                                sceVu0ApplyMatrix(frame + 0x480, frame + 0x1c0, frame + 0x4c0);
-                                sceVu0ApplyMatrix(frame + 0x490, frame + 0x1c0, frame + 0x4d0);
-                                sceVu0ApplyMatrix(frame + 0x4a0, frame + 0x1c0, frame + 0x4e0);
-                                *Pointer<Quad>(frame + 0x550) = *Pointer<Quad>(0x250f30);
+                                uint32_t scissior2 = scissior(vector16, matrix8, matrix9, a3->nearDist);
+                                sceVu0SubVector(vector21, vector17, vector16);
+                                sceVu0SubVector(vector22, vector18, vector16);
+                                sceVu0ApplyMatrix(matrix8, matrix, vector16);
+                                sceVu0ApplyMatrix(vector13, matrix, vector17);
+                                sceVu0ApplyMatrix(vector14, matrix, vector18);
+                                sceVu0ApplyMatrix(vector15, matrix, vector19);
+                                sceVu0ApplyMatrix(vector16, matrix, vector20);
+                                copyBytes(values3, 0x250f30, 16);
                                 int n16 = scissior2;
-                                *Pointer<uint32_t>(frame + 0x550) = n16;
+                                values3[0] = n16;
                                 if (n16 >= 5)
                                 {
-                                    *Pointer<uint32_t>(frame + 0x550) = 4;
-                                    *Pointer<uint32_t>(frame + 0x554) = 3;
+                                    values3[0] = 4;
+                                    values3[1] = 3;
                                 }
                                 if (i2)
                                 {
-                                    *Pointer<uint32_t>(frame + 0x550) = 0;
-                                    *Pointer<uint32_t>(frame + 0x554) = 0;
+                                    values3[0] = 0;
+                                    values3[1] = 0;
                                 }
-                                *Pointer<Quad>(i4 + 80) = *Pointer<Quad>(frame + 0x550);
+                                *Pointer<Quad>(i4 + 80) = *Pointer<Quad>(values3.address);
                                 if (!i2)
                                 {
-                                    *Pointer<Quad>(i4 + 96) = *Pointer<Quad>(frame + 0x4a0);
-                                    *Pointer<Quad>(i4 + 112) = *Pointer<Quad>(frame + 0x490);
-                                    *Pointer<Quad>(i4 + 128) = *Pointer<Quad>(frame + 0x480);
-                                    *Pointer<Quad>(i4 + 144) = *Pointer<Quad>(frame + 0x470);
-                                    *Pointer<Quad>(i4 + 160) = *Pointer<Quad>(frame + 0x460);
+                                    *Pointer<Quad>(i4 + 96) = *vector16.as<Quad>();
+                                    *Pointer<Quad>(i4 + 112) = *vector15.as<Quad>();
+                                    *Pointer<Quad>(i4 + 128) = *vector14.as<Quad>();
+                                    *Pointer<Quad>(i4 + 144) = *vector13.as<Quad>();
+                                    *Pointer<Quad>(i4 + 160) = *matrix8.as<Quad>();
                                     i4 += 176;
                                 }
                                 else
                                 {
-                                    *Pointer<Quad>(i4 + 96) = *Pointer<Quad>(frame + 0x460);
-                                    *Pointer<Quad>(i4 + 112) = *Pointer<Quad>(frame + 0x460);
-                                    *Pointer<Quad>(i4 + 128) = *Pointer<Quad>(frame + 0x460);
-                                    *Pointer<Quad>(i4 + 144) = *Pointer<Quad>(frame + 0x460);
-                                    *Pointer<Quad>(i4 + 160) = *Pointer<Quad>(frame + 0x460);
+                                    *Pointer<Quad>(i4 + 96) = *matrix8.as<Quad>();
+                                    *Pointer<Quad>(i4 + 112) = *matrix8.as<Quad>();
+                                    *Pointer<Quad>(i4 + 128) = *matrix8.as<Quad>();
+                                    *Pointer<Quad>(i4 + 144) = *matrix8.as<Quad>();
+                                    *Pointer<Quad>(i4 + 160) = *matrix8.as<Quad>();
                                     i4 += 176;
                                 }
                             }
@@ -360,7 +381,7 @@ namespace dc::game
                         else
                             i = n11 - 12;
                     }
-                    *Pointer<Quad>(a1 + i * 4) = *Pointer<Quad>(frame + 0x410);
+                    *Pointer<Quad>(a1 + i * 4) = values[0];
                     i += 4;
                 }
             }
@@ -375,9 +396,10 @@ namespace dc::game
     DC_FUNCTION(0x135aa0, "CreateVUdataFromMDT__10CVisualVu1FPUiPUiii", int, CVisualVu1_CreateVUdataFromMDT, (Pointer<CVisualVu1> self, int a1, int a2, int a3, int a4))
     {
         Frame<0x140> frame;
+        Pointer<Quad> values(frame + 0x130);
         uint32_t n = 1;
         int i = 0;
-        *Pointer<Quad>(frame + 0x130) = *Pointer<Quad>(0x250ec0);
+        copyBytes(values, 0x250ec0, 16);
         self->vuData = a1;
         int n2 = a2 + *Pointer<uint32_t>(a2 + 40);
         uint32_t n3 = a2 + *Pointer<uint32_t>(a2 + 16);
@@ -467,7 +489,7 @@ namespace dc::game
                 }
                 i4 -= n15;
             }
-            *Pointer<Quad>(a1 + i * 4) = *Pointer<Quad>(frame + 0x130);
+            *Pointer<Quad>(a1 + i * 4) = values[0];
             i += 4;
             i3++;
         }
@@ -595,9 +617,11 @@ namespace dc::game
     DC_FUNCTION(0x136530, "CreateVUdataShadow__13CVisualShadowFPUiPUi", int, CVisualShadow_CreateVUdataShadow, (Pointer<CVisualShadow> self, int a1, int a2))
     {
         Frame<0x50> frame;
+        Pointer<Quad> values(frame + 0x30);
+        Pointer<Quad> values2(frame + 0x40);
         int n = 1;
         int i = 0;
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x250ed0);
+        copyBytes(values, 0x250ed0, 16);
         self->vuData = a1;
         int n2 = a2 + *Pointer<uint32_t>(a2 + 40);
         int n3 = a2 + *Pointer<uint32_t>(a2 + 16);
@@ -616,7 +640,7 @@ namespace dc::game
             i2 += 12;
             int n6 = 0;
             int i4 = 0;
-            *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x250ee0);
+            copyBytes(values2, 0x250ee0, 16);
             while (turn(i4 < n5))
             {
                 *Pointer<uint32_t>(a1 + i * 4) = 0;
@@ -632,9 +656,9 @@ namespace dc::game
                 int i7 = 0;
                 while (turn(i7 < 10 && i4 < n5))
                 {
-                    *Pointer<Quad>(i6) = *Pointer<Quad>(frame + 0x40);
-                    *Pointer<Quad>(i6 + 16) = *Pointer<Quad>(frame + 0x40);
-                    *Pointer<Quad>(i6 + 32) = *Pointer<Quad>(frame + 0x40);
+                    *Pointer<Quad>(i6) = values2[0];
+                    *Pointer<Quad>(i6 + 16) = values2[0];
+                    *Pointer<Quad>(i6 + 32) = values2[0];
                     *Pointer<Quad>(i6 + 48) = *Pointer<Quad>(n3 + (*Pointer<uint32_t>(i5) << 4));
                     *Pointer<Quad>(i6 + 64) = *Pointer<Quad>(n3 + (*Pointer<uint32_t>(i5 + 12) << 4));
                     *Pointer<Quad>(i6 + 80) = *Pointer<Quad>(n3 + (*Pointer<uint32_t>(i5 + 24) << 4));
@@ -670,7 +694,7 @@ namespace dc::game
                     i = i + 8 + i7 * 24 + 4;
                 }
             }
-            *Pointer<Quad>(a1 + i * 4) = *Pointer<Quad>(frame + 0x30);
+            *Pointer<Quad>(a1 + i * 4) = values[0];
             i += 4;
             i3++;
         }

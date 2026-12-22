@@ -20,11 +20,7 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    { // lui of the coordinates' block
-        // The block (0x1D3EEE0): the point (xyz, w 1), the turn (y in its second word), the world matrix and its
-        // inverse, and a copy of the point.
-        constexpr uint32_t kPoint = 0x1d3eee0, kTurn = 0x1d3eef0, kMatrix = 0x1d3ef00, kPointCopy = 0x1d3ef30;
-        constexpr uint32_t kInverse = 0x1d3ef40;
+    {
         constexpr uint32_t kOne = 0x3f800000;
 
     }
@@ -33,14 +29,14 @@ namespace dc::game
     // turned by the turn's y), the point copied, the inverse made; the coordinates set.
     DC_FUNCTION(0x18b360, "SetWorldCoord__FPfPf", void, SetWorldCoord, (int point2, int turn2))
     {
-        sceVu0CopyVector(kPoint, point2);
+        sceVu0CopyVector(world_pos, point2);
         worldCoordPoint().w = 1.0f;
-        sceVu0CopyVector(kTurn, turn2);
+        sceVu0CopyVector(world_rot, turn2);
         worldCoordTurn().w = 0.0f;
-        sceVu0UnitMatrix(kMatrix);
-        sceVu0RotMatrixY(kMatrix, kMatrix, worldCoordTurn().y);
-        sceVu0CopyVector(kPointCopy, kPoint);
-        sceVu0InversMatrix(kInverse, kMatrix);
+        sceVu0UnitMatrix(world_local);
+        sceVu0RotMatrixY(world_local, world_local, worldCoordTurn().y);
+        sceVu0CopyVector(world_local + 48, world_pos);
+        sceVu0InversMatrix(local_world, world_local);
         world().worldCoordSet = 1;
     }
 
@@ -53,7 +49,7 @@ namespace dc::game
             return;
         }
         *Pointer<uint32_t>(in + 12) = kOne;
-        sceVu0ApplyMatrix(out, kMatrix, in);
+        sceVu0ApplyMatrix(out, world_local, in);
     }
 
     // void GetLocalPos(float *out, float *in): a world position, in the coordinates.
@@ -65,7 +61,7 @@ namespace dc::game
             return;
         }
         *Pointer<uint32_t>(in + 12) = kOne;
-        sceVu0ApplyMatrix(out, kInverse, in);
+        sceVu0ApplyMatrix(out, local_world, in);
     }
 
     // int _SET_WORLD_COORD(RS_STACKDATA *args, int count): the script's command. Six floats (the point's xyz, the
@@ -83,8 +79,8 @@ namespace dc::game
             world_rot->z = 0.0f;
             world_rot->y = 0.0f;
             world_rot->x = 0.0f;
-            sceVu0UnitMatrix(kMatrix);
-            sceVu0UnitMatrix(kInverse);
+            sceVu0UnitMatrix(world_local);
+            sceVu0UnitMatrix(local_world);
             world().worldCoordSet = 0;
             return 1;
         }
@@ -123,9 +119,9 @@ namespace dc::game
         world_rot->z = 0.0f;
         world_rot->y = 0.0f;
         world_rot->x = 0.0f;
-        sceVu0CopyVector(kPoint, kTurn);
-        sceVu0UnitMatrix(kMatrix);
-        sceVu0UnitMatrix(kInverse);
+        sceVu0CopyVector(world_pos, world_rot);
+        sceVu0UnitMatrix(world_local);
+        sceVu0UnitMatrix(local_world);
         world().worldCoordSet = 0;
         return CRunScript_run(script, entry);
     }
@@ -137,13 +133,13 @@ namespace dc::game
         Pointer<CMapParts> mapParts = a0->mapParts;
         if (mapParts)
         {
-            callAt<void>(mapParts->vtable->setScalePtr, int(mapParts.address), a1);
+            callAt<void>(mapParts->vtable->setScalePtr, mapParts, a1);
             return;
         }
         Pointer<CCharacter> character2 = a0->character;
         if (character2)
         {
-            callAt<void>(character2->vtable->setScalePtr, int(character2.address), a1);
+            callAt<void>(character2->vtable->setScalePtr, character2, a1);
             return;
         }
         for (int i = 0; turn(i < 12); i++)
@@ -160,13 +156,13 @@ namespace dc::game
         Pointer<CMapParts> mapParts = a0->mapParts;
         if (mapParts)
         {
-            callAt<void>(mapParts->vtable->getScale, int(mapParts.address), a1);
+            callAt<void>(mapParts->vtable->getScale, mapParts, a1);
             return;
         }
         Pointer<CCharacter> character2 = a0->character;
         if (character2)
         {
-            callAt<void>(character2->vtable->getScale, int(character2.address), a1);
+            callAt<void>(character2->vtable->getScale, character2, a1);
             return;
         }
         for (int i = 0; turn(i < 12); i++)
@@ -193,9 +189,9 @@ namespace dc::game
         objAnime->type = a2;
         objAnime->mode = a3;
         objAnime->frameName = 0;
-        sceVu0CopyVector(int(AddressOf(objAnime, speed[0]).address), a4);
-        sceVu0CopyVector(int(AddressOf(objAnime, start[0]).address), a5);
-        sceVu0CopyVector(int(AddressOf(objAnime, end[0]).address), a6);
+        sceVu0CopyVector(AddressOf(objAnime, speed[0]), a4);
+        sceVu0CopyVector(AddressOf(objAnime, start[0]), a5);
+        sceVu0CopyVector(AddressOf(objAnime, end[0]), a6);
         InitObjAnime3(objHandle + 8, 12, objAnime);
     }
 
@@ -265,14 +261,16 @@ namespace dc::game
     DC_FUNCTION(0x18b0e0, "turn_chara__FP10CCharacterPff", void, turn_chara, (Pointer<CCharacter> a0, int a1, Float a2))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        callAt<void>(a0->vtable->getPositionPtr, int(a0.address), int(frame + 0x40), Float(a2));
-        callAt<void>(a0->vtable->getRotationPtr, int(a0.address), int(frame + 0x50));
-        sceVu0SubVector(vector.address, a1, frame + 0x40);
-        Float atan2f2 = atan2f(vector->x, vector->z);
-        Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x54));
-        *Pointer<uint32_t>(frame + 0x54) = AngleInterpolate(f2, atan2f2, a2, 0).bits;
-        callAt<void>(a0->vtable->setRotationPtr, int(a0.address), int(frame + 0x50), Float(f2), Float(atan2f2), Float(a2));
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<uint32_t> values(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
+        callAt<void>(a0->vtable->getPositionPtr, a0, vector, Float(a2));
+        callAt<void>(a0->vtable->getRotationPtr, a0, values);
+        sceVu0SubVector(vector2, a1, vector);
+        Float atan2f2 = atan2f(vector2->x, vector2->z);
+        Float f2 = asFloat(values[1]);
+        values[1] = AngleInterpolate(f2, atan2f2, a2, 0).bits;
+        callAt<void>(a0->vtable->setRotationPtr, a0, values, Float(f2), Float(atan2f2), Float(a2));
     }
 
     // GetScene(int): a leaf (no calls).
@@ -419,7 +417,7 @@ namespace dc::game
             strcpy(a0, a1 + 1);
             return;
         }
-        strcpy(a0, g_CurrentDir_3.address);
+        strcpy(a0, g_CurrentDir_3);
         strcat(a0, a1);
     }
 
@@ -529,7 +527,7 @@ namespace dc::game
         int n = a0 + 8;
         edEventInfo().interiorNo = GetStackInt(a0);
         int n2 = n + 8;
-        strcpy(0x1d3d480, GetStackString(n));
+        strcpy(AddressOf(g_EdEventInfo, gap2B0[0]), GetStackString(n));
         if (a1 >= 3)
             edEventInfo().interiorArg = GetStackInt(n2);
         else
@@ -587,7 +585,7 @@ namespace dc::game
                 int textureGroup = nPC->textureGroup;
                 if (textureGroup >= 54)
                     CTextureManager_DeleteTextureBlock(TexManager, textureGroup);
-                callAt<void>(Pointer<CCharacter>(nPC.address)->vtable->initialize, int(nPC.address), textureGroup);
+                callAt<void>(Pointer<CCharacter>(nPC.address)->vtable->initialize, nPC, textureGroup);
                 CCharacter_InitializeTexAnime(nPC, 0, 0);
             }
         }

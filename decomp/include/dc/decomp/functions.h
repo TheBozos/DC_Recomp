@@ -16,26 +16,26 @@ namespace dc::game::functions
     inline constexpr Function<0x100180, int(uint64_t, uint64_t)> game_dpfge{}; // _dpfge
     inline constexpr Function<0x1001c8, int(int)> abs{}; // abs
     inline constexpr Function<0x1001e0, void(int, int)> game_assert{}; // __assert
-    inline constexpr Function<0x100218, uint64_t(int)> atof{}; // atof
-    inline constexpr Function<0x100238, int(int)> atoi{}; // atoi
+    inline constexpr Function<0x100218, uint64_t(Address)> atof{}; // atof
+    inline constexpr Function<0x100238, int(Address)> atoi{}; // atoi
     inline constexpr Function<0x101770, int(int)> game_exit2{}; // exit
     inline constexpr Function<0x101820, void(int)> fflush{}; // fflush
     inline constexpr Variadic<0x101bb8, void(int, int, int)> fprintf{}; // fprintf
-    inline constexpr Function<0x103318, int(int, int, int)> memcmp{}; // memcmp
-    inline constexpr Function<0x1033b0, int(int, int, int)> memcpy{}; // at_1033b0
-    inline constexpr Function<0x103568, void(int, int, int)> memset{}; // at_103568
+    inline constexpr Function<0x103318, int(Address, Address, int)> memcmp{}; // memcmp
+    inline constexpr Function<0x1033b0, int(Address, Address, int)> memcpy{}; // at_1033b0
+    inline constexpr Function<0x103568, void(Address, int, int)> memset{}; // at_103568
     inline constexpr Variadic<0x104698, int(int)> printf{}; // at_104698
     inline constexpr Function<0x1046e8, void(int)> srand{}; // at_1046e8
     inline constexpr Function<0x1046f8, int()> rand{}; // at_1046f8
     inline constexpr Variadic<0x105058, int(int, int)> sprintf{}; // at_105058
-    inline constexpr Function<0x105238, int(int, int)> strcasecmp{}; // strcasecmp
-    inline constexpr Function<0x1052f0, int(int, int)> strcat{}; // strcat
-    inline constexpr Function<0x105420, int(int, int)> strcmp{}; // at_105420
-    inline constexpr Function<0x105568, int(int, int)> strcpy{}; // at_105568
-    inline constexpr Function<0x105680, int(int)> strlen{}; // at_105680
-    inline constexpr Function<0x1057b8, int(int, int, int)> strncmp{}; // strncmp
-    inline constexpr Function<0x105970, void(int, int, int)> strncpy{}; // strncpy
-    inline constexpr Function<0x106a88, int(int, int)> strtok{}; // strtok
+    inline constexpr Function<0x105238, int(Address, Address)> strcasecmp{}; // strcasecmp
+    inline constexpr Function<0x1052f0, int(Address, Address)> strcat{}; // strcat
+    inline constexpr Function<0x105420, int(Address, Address)> strcmp{}; // at_105420
+    inline constexpr Function<0x105568, int(Address, Address)> strcpy{}; // at_105568
+    inline constexpr Function<0x105680, int(Address)> strlen{}; // at_105680
+    inline constexpr Function<0x1057b8, int(Address, Address, int)> strncmp{}; // strncmp
+    inline constexpr Function<0x105970, void(Address, Address, int)> strncpy{}; // strncpy
+    inline constexpr Function<0x106a88, int(Address, Address)> strtok{}; // strtok
     inline constexpr Function<0x109ca8, int(int, int)> sceCdSearchFile{}; // at_109ca8
     inline constexpr Function<0x10a4c0, int(int, int, int, int)> sceCdRead{}; // at_10a4c0
     inline constexpr Function<0x10ad98, int(int)> at_10ad98{}; // at_10ad98
@@ -61,15 +61,15 @@ namespace dc::game::functions
     inline constexpr Function<0x111240, uint64_t(Float)> fptodp{}; // fptodp
     inline constexpr Function<0x1122b0, void(int, int, int, int)> at_1122b0{}; // at_1122b0
     inline constexpr Function<0x1123d0, void()> sceGsResetPath{}; // at_1123d0
-    inline constexpr Function<0x112ea0, void(int, int)> sceGsSwapDBuff{}; // sceGsSwapDBuff
+    inline constexpr Function<0x112ea0, void(Address, int)> sceGsSwapDBuff{}; // sceGsSwapDBuff
     inline constexpr Function<0x112f00, int()> sceGsSyncV{}; // at_112f00
     inline constexpr Function<0x112f98, void(int)> sceGsSyncPath{}; // at_112f98
-    inline constexpr Function<0x1132b0, void(int, int, int, int, int, int, int, int)> sceGsSetDefLoadImage{}; // at_1132b0
-    inline constexpr Function<0x113498, void(int, int, int, int, int, int, int, int)> sceGsSetDefStoreImage{}; // at_113498
-    inline constexpr Function<0x1135d8, void(int, int)> sceGsExecLoadImage{}; // at_1135d8
-    inline constexpr Function<0x113758, void(int, int)> sceGsExecStoreImage{}; // at_113758
+    inline constexpr Function<0x1132b0, void(Address, int, int, int, int, int, int, int)> sceGsSetDefLoadImage{}; // at_1132b0
+    inline constexpr Function<0x113498, void(Address, int, int, int, int, int, int, int)> sceGsSetDefStoreImage{}; // at_113498
+    inline constexpr Function<0x1135d8, void(Address, Address)> sceGsExecLoadImage{}; // at_1135d8
+    inline constexpr Function<0x113758, void(Address, Address)> sceGsExecStoreImage{}; // at_113758
     inline constexpr Function<0x113de8, void(int)> at_113de8{}; // at_113de8
-    inline constexpr Function<0x113e48, void(int, int, int, int)> sceGsSetHalfOffset{}; // sceGsSetHalfOffset
+    inline constexpr Function<0x113e48, void(Address, int, int, int)> sceGsSetHalfOffset{}; // sceGsSetHalfOffset
     inline constexpr Function<0x114180, void()> iTerminateThread{}; // iTerminateThread
     inline constexpr Function<0x1142a0, int()> _iSuspendThread{}; // _iSuspendThread
     inline constexpr Function<0x1142c0, void()> iResumeThread{}; // iResumeThread
@@ -109,23 +109,23 @@ namespace dc::game::functions
     inline constexpr Function<0x11dd40, Float(Float, Float)> atan2f{}; // atan2f
     inline constexpr Function<0x11de68, Float(Float)> sqrtf{}; // sqrtf
     inline constexpr Function<0x11df80, int()> sceMcInit{}; // at_11df80
-    inline constexpr Function<0x11e218, int(int, int, int, int)> sceMcOpen{}; // at_11e218
+    inline constexpr Function<0x11e218, int(int, int, Address, int)> sceMcOpen{}; // at_11e218
     inline constexpr Function<0x11e300, int(int, int, int)> at_11e300{}; // at_11e300
     inline constexpr Function<0x11e338, int(int)> sceMcClose{}; // at_11e338
     inline constexpr Function<0x11e4e8, int(int, int, int)> sceMcRead{}; // at_11e4e8
     inline constexpr Function<0x11e5c0, int(int, int, int)> sceMcWrite{}; // at_11e5c0
-    inline constexpr Function<0x11e700, int(int, int, int)> sceMcSync{}; // at_11e700
-    inline constexpr Function<0x11e840, int(int, int, int, int, int)> sceMcGetInfo{}; // at_11e840
-    inline constexpr Function<0x11e978, int(int, int, int, int, int, int)> sceMcGetDir{}; // at_11e978
+    inline constexpr Function<0x11e700, int(int, Address, Address)> sceMcSync{}; // at_11e700
+    inline constexpr Function<0x11e840, int(int, int, Address, Address, Address)> sceMcGetInfo{}; // at_11e840
+    inline constexpr Function<0x11e978, int(int, int, Address, int, int, Address)> sceMcGetDir{}; // at_11e978
     inline constexpr Function<0x11eae8, int(int, int, int, int)> sceMcChdir{}; // at_11eae8
     inline constexpr Function<0x11ebd0, int(int, int)> sceMcFormat{}; // at_11ebd0
     inline constexpr Function<0x11ec60, int(int, int, int)> sceMcDelete{}; // at_11ec60
     inline constexpr Function<0x11ed38, int(int)> sceMcFlush{}; // at_11ed38
     inline constexpr Function<0x11f020, int(int, int)> sceMcUnformat{}; // at_11f020
     inline constexpr Function<0x11f168, int(int)> sceMSIn_Init{}; // sceMSIn_Init
-    inline constexpr Function<0x11f290, void(int, int, int)> sceMSIn_PutMsg{}; // sceMSIn_PutMsg
-    inline constexpr Function<0x11f3b8, int(int, int, int)> sceMSIn_PutHsMsg{}; // sceMSIn_PutHsMsg
-    inline constexpr Function<0x11fae0, int(int, int, int)> scePadRead{}; // at_11fae0
+    inline constexpr Function<0x11f290, void(Address, int, int)> sceMSIn_PutMsg{}; // sceMSIn_PutMsg
+    inline constexpr Function<0x11f3b8, int(Address, int, Address)> sceMSIn_PutHsMsg{}; // sceMSIn_PutHsMsg
+    inline constexpr Function<0x11fae0, int(int, int, Address)> scePadRead{}; // at_11fae0
     inline constexpr Function<0x11fb60, int(int, int)> scePadGetState{}; // at_11fb60
     inline constexpr Function<0x11fd00, int(int, int, int, int)> scePadInfoAct{}; // at_11fd00
     inline constexpr Function<0x11ff40, int(int, int, int, int)> scePadInfoMode{}; // at_11ff40
@@ -161,30 +161,30 @@ namespace dc::game::functions
     inline constexpr Function<0x121058, void(int, int, int, int, int, int, int, int, int, int)> sceVif1PkRefLoadImage{}; // sceVif1PkRefLoadImage
     inline constexpr Function<0x121240, void()> sceSdRemoteInit{}; // sceSdRemoteInit
     inline constexpr Variadic<0x121380, int(int, int, int)> sceSdRemote{}; // sceSdRemote
-    inline constexpr Function<0x121588, void(int, int, int)> sceVu0ApplyMatrix{}; // sceVu0ApplyMatrix
-    inline constexpr Function<0x1215b8, void(int, int, int)> sceVu0MulMatrix{}; // sceVu0MulMatrix
-    inline constexpr Function<0x121600, void(int, int, int)> sceVu0OuterProduct{}; // sceVu0OuterProduct
-    inline constexpr Function<0x121620, Float(int, int)> sceVu0InnerProduct{}; // sceVu0InnerProduct
-    inline constexpr Function<0x121648, void(int, int)> sceVu0Normalize{}; // sceVu0Normalize
-    inline constexpr Function<0x121680, void(int, int)> sceVu0TransposeMatrix{}; // sceVu0TransposeMatrix
-    inline constexpr Function<0x1216c8, void(int, int)> sceVu0InversMatrix{}; // sceVu0InversMatrix
-    inline constexpr Function<0x1217a0, void(int, int, int)> sceVu0AddVector{}; // sceVu0AddVector
-    inline constexpr Function<0x1217b8, void(int, int, int)> sceVu0SubVector{}; // sceVu0SubVector
-    inline constexpr Function<0x1217e8, void(int, int, Float)> sceVu0ScaleVector{}; // sceVu0ScaleVector
-    inline constexpr Function<0x121830, void(int, int)> sceVu0CopyVector{}; // sceVu0CopyVector
-    inline constexpr Function<0x121840, void(int, int)> sceVu0CopyMatrix{}; // sceVu0CopyMatrix
-    inline constexpr Function<0x1218a8, void(int)> sceVu0UnitMatrix{}; // sceVu0UnitMatrix
-    inline constexpr Function<0x121948, void(int, int, Float)> sceVu0RotMatrixZ{}; // sceVu0RotMatrixZ
-    inline constexpr Function<0x1219f0, void(int, int, Float)> sceVu0RotMatrixX{}; // sceVu0RotMatrixX
-    inline constexpr Function<0x121a98, void(int, int, Float)> sceVu0RotMatrixY{}; // sceVu0RotMatrixY
-    inline constexpr Function<0x121bb8, void(int, int, int, int)> sceVu0CameraMatrix{}; // sceVu0CameraMatrix
-    inline constexpr Function<0x121c68, void(int, int, int, int)> sceVu0NormalLightMatrix{}; // sceVu0NormalLightMatrix
-    inline constexpr Function<0x121e98, void(int, int, int, Float, Float, Float)> sceVu0DropShadowMatrix{}; // sceVu0DropShadowMatrix
-    inline constexpr Function<0x1220c8, void(int, int)> sceVu0CopyVectorXYZ{}; // sceVu0CopyVectorXYZ
-    inline constexpr Function<0x1220e8, void(int, int, int, Float)> sceVu0InterVectorXYZ{}; // sceVu0InterVectorXYZ
-    inline constexpr Function<0x122118, void(int, int, Float)> sceVu0ScaleVectorXYZ{}; // sceVu0ScaleVectorXYZ
+    inline constexpr Function<0x121588, void(Address, Address, Address)> sceVu0ApplyMatrix{}; // sceVu0ApplyMatrix
+    inline constexpr Function<0x1215b8, void(Address, Address, Address)> sceVu0MulMatrix{}; // sceVu0MulMatrix
+    inline constexpr Function<0x121600, void(Address, Address, Address)> sceVu0OuterProduct{}; // sceVu0OuterProduct
+    inline constexpr Function<0x121620, Float(Address, Address)> sceVu0InnerProduct{}; // sceVu0InnerProduct
+    inline constexpr Function<0x121648, void(Address, Address)> sceVu0Normalize{}; // sceVu0Normalize
+    inline constexpr Function<0x121680, void(Address, Address)> sceVu0TransposeMatrix{}; // sceVu0TransposeMatrix
+    inline constexpr Function<0x1216c8, void(Address, Address)> sceVu0InversMatrix{}; // sceVu0InversMatrix
+    inline constexpr Function<0x1217a0, void(Address, Address, Address)> sceVu0AddVector{}; // sceVu0AddVector
+    inline constexpr Function<0x1217b8, void(Address, Address, Address)> sceVu0SubVector{}; // sceVu0SubVector
+    inline constexpr Function<0x1217e8, void(Address, Address, Float)> sceVu0ScaleVector{}; // sceVu0ScaleVector
+    inline constexpr Function<0x121830, void(Address, Address)> sceVu0CopyVector{}; // sceVu0CopyVector
+    inline constexpr Function<0x121840, void(Address, Address)> sceVu0CopyMatrix{}; // sceVu0CopyMatrix
+    inline constexpr Function<0x1218a8, void(Address)> sceVu0UnitMatrix{}; // sceVu0UnitMatrix
+    inline constexpr Function<0x121948, void(Address, Address, Float)> sceVu0RotMatrixZ{}; // sceVu0RotMatrixZ
+    inline constexpr Function<0x1219f0, void(Address, Address, Float)> sceVu0RotMatrixX{}; // sceVu0RotMatrixX
+    inline constexpr Function<0x121a98, void(Address, Address, Float)> sceVu0RotMatrixY{}; // sceVu0RotMatrixY
+    inline constexpr Function<0x121bb8, void(Address, Address, Address, Address)> sceVu0CameraMatrix{}; // sceVu0CameraMatrix
+    inline constexpr Function<0x121c68, void(Address, Address, Address, Address)> sceVu0NormalLightMatrix{}; // sceVu0NormalLightMatrix
+    inline constexpr Function<0x121e98, void(Address, Address, int, Float, Float, Float)> sceVu0DropShadowMatrix{}; // sceVu0DropShadowMatrix
+    inline constexpr Function<0x1220c8, void(Address, Address)> sceVu0CopyVectorXYZ{}; // sceVu0CopyVectorXYZ
+    inline constexpr Function<0x1220e8, void(Address, Address, Address, Float)> sceVu0InterVectorXYZ{}; // sceVu0InterVectorXYZ
+    inline constexpr Function<0x122118, void(Address, Address, Float)> sceVu0ScaleVectorXYZ{}; // sceVu0ScaleVectorXYZ
     inline constexpr Function<0x122268, void()> sceVpu0Reset{}; // sceVpu0Reset
-    inline constexpr Function<0x1222d0, int(int, int, int, int, int)> game_construct_array{}; // __construct_array
+    inline constexpr Function<0x1222d0, int(Address, int, int, int, int)> game_construct_array{}; // __construct_array
     inline constexpr Function<0x122400, int(int, int, int, int, int)> game_construct_new_array{}; // __construct_new_array
     inline constexpr Function<0x122550, void(Address)> operator_delete{}; // __dl__FPv
     inline constexpr Function<0x122930, int(int, int, int)> game_register_global_object{}; // __register_global_object

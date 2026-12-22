@@ -396,6 +396,7 @@ namespace dc::game
     DC_FUNCTION(0x18ecd0, "_TURN_NPC__FP12RS_STACKDATAi", int, _TURN_NPC, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         int stackInt = GetStackInt(a0);
         if (stackInt == -1)
@@ -403,8 +404,8 @@ namespace dc::game
         int nPC = GetNPC(stackInt);
         if (!nPC)
             return 0;
-        GetPosition(n, frame + 0x30);
-        turn_chara(nPC, frame + 0x30, GetStackFloat(n + 24));
+        GetPosition(n, vector);
+        turn_chara(nPC, vector, GetStackFloat(n + 24));
         return 1;
     }
 
@@ -554,7 +555,7 @@ namespace dc::game
             player = Pointer<CNPCharacter>(GetNPC(stackInt));
         if (!player)
             return 0;
-        callAt<void>(player->vtable->clothStep, int(player.address), int(-1));
+        callAt<void>(player->vtable->clothStep, player, -1);
         return 1;
     }
 
@@ -566,7 +567,7 @@ namespace dc::game
         if (!chara2)
             return 0;
         int stackInt = GetStackInt(n);
-        callAt<void>(chara2->vtable->clothFloor, int(chara2.address), stackInt);
+        callAt<void>(chara2->vtable->clothFloor, chara2, stackInt);
         return 1;
     }
 
@@ -581,7 +582,7 @@ namespace dc::game
         if (a1 >= 2)
             stackInt = GetStackInt(n);
         for (int i = 0; turn(i < stackInt); i++)
-            callAt<void>(chara2->vtable->clothStep, int(chara2.address), 0);
+            callAt<void>(chara2->vtable->clothStep, chara2, 0);
         return 1;
     }
 
@@ -589,14 +590,15 @@ namespace dc::game
     DC_FUNCTION(0x18f480, "_SET_NPC_AMBIENT__FP12RS_STACKDATAi", int, _SET_NPC_AMBIENT, (int a0, int a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x40);
         int n = a0 + 8;
         Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
         if (!chara2)
             return 0;
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x269bb0);
+        copyBytes(vector, 0x269bb0, 16);
         if (a1 == 1)
         {
-            sceVu0CopyVector(int(AddressOf(chara2, ambientAddR).address), frame + 0x40);
+            sceVu0CopyVector(AddressOf(chara2, ambientAddR), vector);
             return 1;
         }
         if (uint32_t(a1 - 2) < 2)
@@ -687,11 +689,12 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<SetNpcPlightFrame> setNpcPlightFrame(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         int chara2 = GetChara(GetStackInt(a0));
         if (!chara2)
             return 0;
-        GetPosition(n, frame + 0x30);
+        GetPosition(n, vector);
         int n2 = n + 24;
         for (int i = 0; turn(i < 5); i++)
         {
@@ -699,7 +702,7 @@ namespace dc::game
             n2 = n3 + 8;
             setNpcPlightFrame->args[i] = GetStackFloat(n3);
         }
-        return CCharacter_SetPointLight(chara2, frame + 0x30, setNpcPlightFrame->args[0], setNpcPlightFrame->args[1], setNpcPlightFrame->args[2], setNpcPlightFrame->args[3], setNpcPlightFrame->args[4], 128.0f);
+        return CCharacter_SetPointLight(chara2, vector, setNpcPlightFrame->args[0], setNpcPlightFrame->args[1], setNpcPlightFrame->args[2], setNpcPlightFrame->args[3], setNpcPlightFrame->args[4], 128.0f);
     }
 
     // GetMes(int): a leaf (no calls).
@@ -715,6 +718,8 @@ namespace dc::game
     DC_FUNCTION(0x18f9d0, "_MES_MAKE__FP12RS_STACKDATAi", int, _MES_MAKE, (int a0, int a1))
     {
         Frame<0xb0> frame;
+        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FVector> vector(frame + 0xa0);
         int n = a0 + 8;
         Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
         if (!mes)
@@ -722,9 +727,9 @@ namespace dc::game
         int camera2 = edEventInfo().camera.address;
         if (camera2)
         {
-            CCamera_GetCameraMatrix(camera2, frame + 0x60);
-            CCamera_GetPos(edEventInfo().camera, frame + 0xa0);
-            MGSetViewMatrix2(frame + 0x60, frame + 0xa0);
+            CCamera_GetCameraMatrix(camera2, matrix);
+            CCamera_GetPos(edEventInfo().camera, vector);
+            MGSetViewMatrix2(matrix, vector);
         }
         int n2 = n + 8;
         int stackInt = GetStackInt(n);
@@ -744,7 +749,7 @@ namespace dc::game
                 n2 = n3 + 8;
                 int stackInt2 = GetStackInt(n3);
                 *Pointer<uint32_t>(i * 4 + mes.address + 5840) = stackInt2;
-                printf(int(0x29b0f8 /* "%d %d\n" */), int(i - 4), stackInt2);
+                printf(0x29b0f8 /* "%d %d\n" */, i - 4, stackInt2);
             }
         }
         ClsMes_MakeMesWin(mes, stackInt);
@@ -778,6 +783,10 @@ namespace dc::game
     DC_FUNCTION(0x18fc10, "_SET_MES_AUTOSET__FP12RS_STACKDATAi", int, _SET_MES_AUTOSET, (int a0, int a1))
     {
         Frame<0xb0> frame;
+        Pointer<FMatrix> matrix(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x80);
+        Pointer<int> values(frame + 0x90);
+        Pointer<int> value(frame + 0xa0);
         int n = a0 + 8;
         int mes = GetMes(GetStackInt(a0));
         if (!mes)
@@ -785,9 +794,9 @@ namespace dc::game
         int camera2 = edEventInfo().camera.address;
         if (camera2)
         {
-            CCamera_GetCameraMatrix(camera2, frame + 0x40);
-            CCamera_GetPos(edEventInfo().camera, frame + 0x80);
-            MGSetViewMatrix2(frame + 0x40, frame + 0x80);
+            CCamera_GetCameraMatrix(camera2, matrix);
+            CCamera_GetPos(edEventInfo().camera, vector);
+            MGSetViewMatrix2(matrix, vector);
         }
         if (a1 == 5)
         {
@@ -796,13 +805,13 @@ namespace dc::game
             {
                 if (i >= 4)
                 {
-                    ClsMes_AutoSet(mes, frame + 0x90);
+                    ClsMes_AutoSet(mes, values);
                     return 1;
                 }
                 loopTurned();
                 int n2 = n;
                 n = n2 + 8;
-                *Pointer<uint32_t>(i * 4 + (frame + 0) + 144) = GetStackInt(n2);
+                values[i] = GetStackInt(n2);
                 i++;
             }
         }
@@ -821,8 +830,8 @@ namespace dc::game
             player2 = edEventInfo().player.address;
         else
             player2 = GetNPC(stackInt2);
-        ClsMes_AutoSetSub(mes, player, player2, frame + 0xa0);
-        ClsMes_AutoSet(mes, frame + 0xa0);
+        ClsMes_AutoSetSub(mes, player, player2, value);
+        ClsMes_AutoSet(mes, value);
         return 1;
     }
 
@@ -905,16 +914,17 @@ namespace dc::game
     DC_FUNCTION(0x194250, "_ASQ_MOVE__FP12RS_STACKDATAi", int, _ASQ_MOVE, (int a0, int a1))
     {
         Frame<0x50> frame;
+        Pointer<FVector> vector(frame + 0x40);
         int n = a0 + 8;
         int actSeq = GetActSeq(GetStackInt(a0));
         if (!actSeq)
             return 0;
         if (a1 == 5)
         {
-            GetPosition(n, frame + 0x40);
+            GetPosition(n, vector);
             int n2 = n + 24;
             n = n2 + 8;
-            CActionSeq_MoveSeq2(actSeq, frame + 0x40, GetStackInt(n2));
+            CActionSeq_MoveSeq2(actSeq, vector, GetStackInt(n2));
         }
         if (a1 == 2)
             CActionSeq_MoveSeq(actSeq, GetStackInt(n));
@@ -926,12 +936,13 @@ namespace dc::game
     DC_FUNCTION(0x194330, "_ASQ_MOVE_STEP__FP12RS_STACKDATAi", int, _ASQ_MOVE_STEP, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         int actSeq = GetActSeq(GetStackInt(a0));
         if (!actSeq)
             return 0;
-        GetPosition(n, frame + 0x30);
-        CActionSeq_MoveSeq3(actSeq, frame + 0x30, GetStackFloat(n + 24));
+        GetPosition(n, vector);
+        CActionSeq_MoveSeq3(actSeq, vector, GetStackFloat(n + 24));
         return 1;
     }
 
@@ -940,12 +951,13 @@ namespace dc::game
     DC_FUNCTION(0x1943c0, "_ASQ_ROT_REF__FP12RS_STACKDATAi", int, _ASQ_ROT_REF, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         int n = a0 + 8;
         int actSeq = GetActSeq(GetStackInt(a0));
         if (!actSeq)
             return 0;
-        GetPosition(n, frame + 0x30);
-        CActionSeq_RotRefSeq(actSeq, frame + 0x30, GetStackFloat(n + 24));
+        GetPosition(n, vector);
+        CActionSeq_RotRefSeq(actSeq, vector, GetStackFloat(n + 24));
         return 1;
     }
 
@@ -1144,7 +1156,7 @@ namespace dc::game
         int actSeq = GetActSeq(GetStackInt(a0));
         if (!actSeq)
             return 0;
-        SetStack(n, (CActionSeq_CheckEnd(actSeq) != 0 ^ 1) & 255);
+        SetStack(n, !CActionSeq_CheckEnd(actSeq));
         return 1;
     }
 
@@ -1176,9 +1188,9 @@ namespace dc::game
         int stackInt3 = GetStackInt(n2);
         int n4 = n3 + 8;
         int stackInt4 = GetStackInt(n3);
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x269c30);
-        sceVu0CopyVector(vector2.address, vector.address);
-        sceVu0CopyVector(vector3.address, vector.address);
+        copyBytes(vector, 0x269c30, 16);
+        sceVu0CopyVector(vector2, vector);
+        sceVu0CopyVector(vector3, vector);
         int n5 = n4 + 8;
         vector->x = GetStackFloat(n4);
         int n6 = n5 + 8;
@@ -1240,14 +1252,14 @@ namespace dc::game
     DC_FUNCTION(0x195160, "_SSET_MAP_FLAG__FP12RS_STACKDATAi", int, _SSET_MAP_FLAG, (int a0, int a1))
     {
         int stackInt = GetStackInt(a0);
-        EdSetMapFlag(stackInt, (GetStackInt(a0 + 8) != 0 ^ 1) & 255);
+        EdSetMapFlag(stackInt, !GetStackInt(a0 + 8));
         return 1;
     }
 
     // _SGET_MAP_FLAG(RS_STACKDATA *, int): it calls GetStackInt, EdGetMapFlag, SetStack.
     DC_FUNCTION(0x1951c0, "_SGET_MAP_FLAG__FP12RS_STACKDATAi", int, _SGET_MAP_FLAG, (int a0, int a1))
     {
-        SetStack(a0 + 8, (EdGetMapFlag(GetStackInt(a0)) != 0 ^ 1) & 255);
+        SetStack(a0 + 8, !EdGetMapFlag(GetStackInt(a0)));
         return 1;
     }
 

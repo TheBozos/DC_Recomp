@@ -35,6 +35,10 @@ namespace dc::game
     {
         Frame<0x140> frame;
         Pointer<CEffectParam> effectParam(frame + 0x20);
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x100);
+        Pointer<FVector> vector3(frame + 0x110);
+        Pointer<FVector> vector4(frame + 0x120);
         Pointer<IntRect> intRect(frame + 0x130);
         World &w = world();
         if (!w.titleSmokeStarted)
@@ -45,20 +49,20 @@ namespace dc::game
         w.titleSmokeCount++;
         if (w.titleSmokeCount >= 8)
             w.titleSmokeCount = 0;
-        *Pointer<uint32_t>(frame + 0xec) = 0;
-        *Pointer<uint32_t>(frame + 0xe8) = 0;
-        *Pointer<uint32_t>(frame + 0xe4) = 0;
-        *Pointer<uint32_t>(frame + 0xe0) = 0;
+        effectParam->texH = 0;
+        effectParam->texW = 0;
+        effectParam->texV = 0;
+        effectParam->texU = 0;
         CEffectParam_Initialize(effectParam);
         if (!w.titleSmokeCount)
         {
-            *Pointer<Quad>(frame + 0x100) = *Pointer<Quad>(0x1dd6670);
-            *Pointer<Quad>(frame + 0x110) = *Pointer<Quad>(0x1dd6680);
+            *vector2 = *Pointer<FVector>(0x1dd6670);
+            *vector3 = *Pointer<FVector>(0x1dd6680);
             if (opScript().step == 19)
-                sceVu0CopyVector(frame + 0x40, frame + 0x110);
+                sceVu0CopyVector(vector, vector3);
             else
-                sceVu0CopyVector(frame + 0x40, frame + 0x100);
-            *Pointer<uint32_t>(frame + 0x24) = 1;
+                sceVu0CopyVector(vector, vector2);
+            effectParam->swayFlags = 1;
             effectParam->waveAmpX = 0.5f * Float(rand()) / 2.1474836e+09f;
             int rand2 = rand();
             effectParam->waveFreqX = 3.1415927f / (20.0f + Float(rand2 * 10) / 2.1474836e+09f);
@@ -69,14 +73,11 @@ namespace dc::game
             effectParam->scaleVelX = 0.04f;
             effectParam->scaleVelY = 0.04f;
             effectParam->life = 120;
-            *Pointer<uint32_t>(frame + 0xdc) = CTextureManager_GetTexture2(TexManager, 0x1ddddb8 /* "cloud2" */, -1);
-            intRect->x = 0;
-            intRect->y = 0;
-            intRect->w = 128;
-            intRect->h = 128;
-            *Pointer<Quad>(frame + 0xe0) = *Pointer<Quad>(intRect.address);
-            *Pointer<uint32_t>(frame + 0x28) = 0x41f00000;
-            *Pointer<uint32_t>(frame + 0x2c) = 0x41500000;
+            effectParam->texture = CTextureManager_GetTexture2(TexManager, 0x1ddddb8 /* "cloud2" */, -1);
+            *intRect = {0, 0, 128, 128};
+            *Pointer<Quad>(frame + 0xe0) = *intRect.as<Quad>();
+            effectParam->width = 30.0f;
+            effectParam->height = 13.0f;
             effectParam->texAnimeLoop = 60;
             CEffectGroup_EnterEffect(Smoke, effectParam);
         }
@@ -84,8 +85,8 @@ namespace dc::game
         CEffectGroup_Draw(Smoke);
         if (!w.titleSmokeCount)
         {
-            *Pointer<Quad>(frame + 0x120) = *Pointer<Quad>(0x1dd6690);
-            sceVu0CopyVector(frame + 0x40, frame + 0x120);
+            *vector4 = *Pointer<FVector>(0x1dd6690);
+            sceVu0CopyVector(vector, vector4);
             CEffectGroup_EnterEffect(Smoke, effectParam);
         }
         CEffectGroup_Draw(Smoke);
@@ -102,6 +103,8 @@ namespace dc::game
     {
         Frame<0xa0> frame;
         Pointer<TexScrollFrame> texScrollFrame(frame + 0x0);
+        Pointer<IntRect> intRect(frame + 0x80);
+        Pointer<IntRect> intRect2(frame + 0x90);
         World &w = world();
         if (!w.titleScrollOffsetStarted)
         {
@@ -113,7 +116,6 @@ namespace dc::game
             w.titleScroll = 0.0f;
             w.titleScrollStarted = 1;
         }
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd67c0);
         Float titleScroll = w.titleScroll;
         if (titleScroll <= 0.0f)
             w.titleScroll = 126.0f;
@@ -137,7 +139,7 @@ namespace dc::game
             texScrollFrame->lower.y = titleScrollOffset;
             texScrollFrame->lower.w = 128;
             texScrollFrame->lower.h = 128 - titleScrollOffset;
-            MoveImageTest(0, n3, n4, 0, frame + 0x80, n, n2, 0, 0, 0, 0);
+            MoveImageTest(0, n3, n4, 0, intRect, n, n2, 0, 0, 0, 0);
         }
         int titleScrollOffset2 = w.titleScrollOffset;
         if (!titleScrollOffset2)
@@ -146,7 +148,7 @@ namespace dc::game
         texScrollFrame->upper.y = 0;
         texScrollFrame->upper.w = 128;
         texScrollFrame->upper.h = titleScrollOffset2;
-        MoveImageTest(0, n3, n4, 0, frame + 0x90, n, n2, 0, 0, 128 - titleScrollOffset2, 0);
+        MoveImageTest(0, n3, n4, 0, intRect2, n, n2, 0, 0, 128 - titleScrollOffset2, 0);
     }
 
     // void SmokeProcess() (the second): every 8th frame two puffs into the group at gp - 0x6618, from 0x1DDA9B0's
@@ -154,6 +156,8 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dc2d30, "SmokeProcess__Fv", void, SmokeProcess_title, ())
     {
         Frame<0x270> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<FVector> vector(frame + 0x20);
         World &w = world();
         // Resuming inside a puff: which one, from the return address.
         if (!w.titleSmoke2Started)
@@ -166,19 +170,19 @@ namespace dc::game
             w.titleSmoke2Count = 0;
         if (!w.titleSmoke2Count)
         {
-            *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x1dda9b0);
+            *vector = *Pointer<FVector>(0x1dda9b0);
             int i = 0;
             int n;
             for (;;)
             {
-                uint32_t n2 = frame + 0 + (i ? 272 : 48);
-                uint32_t n3 = frame + 0 + (i ? 560 : 496);
+                uint32_t n2 = bytes.address + (i ? 272 : 48);
+                uint32_t n3 = bytes.address + (i ? 560 : 496);
                 *Pointer<uint32_t>(n2 + 204) = 0;
                 *Pointer<uint32_t>(n2 + 200) = 0;
                 *Pointer<uint32_t>(n2 + 196) = 0;
                 *Pointer<uint32_t>(n2 + 192) = 0;
                 CEffectParam_Initialize(n2);
-                sceVu0CopyVector(n2 + 32, frame + 0x20);
+                sceVu0CopyVector(n2 + 32, vector);
                 *Pointer<uint32_t>(n2 + 4) = 1;
                 Pointer<CEffectParam>(n2)->waveAmpX = 0.5f * Float(rand()) / 2.1474836e+09f;
                 int rand2 = rand();
@@ -210,9 +214,9 @@ namespace dc::game
                 if (i)
                     break;
                 CEffectGroup_EnterEffect(Smoke_2, n);
-                *Pointer<uint32_t>(frame + 0x20) = Float(-550).bits;
-                *Pointer<uint32_t>(frame + 0x24) = 0;
-                *Pointer<uint32_t>(frame + 0x28) = 0x43960000;
+                vector->x = Float(-550);
+                vector->y = 0.0f;
+                vector->z = 300.0f;
                 i++;
             }
             CEffectGroup_EnterEffect(Smoke_2, n);
@@ -256,24 +260,24 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<IntRect> intRect(frame + 0x20);
-        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x48);
+        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x50);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x58);
+        Pointer<uint8_t> bytes(frame + 0x58);
         setTexScroll_title();
         setTexAnim_title();
-        MGGetFBuffTex(frame + 0x48);
-        intRect->x = 0;
-        intRect->y = 0;
-        intRect->w = 640;
-        intRect->h = 224;
+        MGGetFBuffTex(gsTex0Reg);
+        *intRect = {0, 0, 640, 224};
         Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, 0x1ddf9c8 /* "water_buff" */, -1));
-        gsTex0Reg->value = texture2->tex0;
-        MGMoveImage(frame + 0x48, intRect, gsTex0Reg, 0, 0, 0);
-        CCamera_GetRef(OP_MainCamera, frame + 0x30);
-        *Pointer<uint32_t>(frame + 0x34) = 0xc1500000;
-        CFrame_SetPosition(AddressOf(Water_2 + 1, heights), frame + 0x30);
-        Pointer<GsZbufReg>(gsZbufFields.address)->value = *mgZBuffer;
+        gsTex0Reg2->value = texture2->tex0;
+        MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
+        CCamera_GetRef(OP_MainCamera, vector);
+        vector->y = -13.0f;
+        CFrame_SetPosition(AddressOf(Water_2 + 1, heights), vector);
+        gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        MGSetGsZBUF(gsZbufFields);
+        MGSetGsZBUF(bytes);
         int fptosi2 = fptosi(32.0f * Float(rand()) / 2.1474836e+09f);
         CWater_Shake(Water_2, fptosi2, fptosi(32.0f * Float(rand()) / 2.1474836e+09f), -0.5f);
         CWater_Hamon(Water_2);
@@ -325,26 +329,20 @@ namespace dc::game
         else
             vector->y = 250.1f;
         vector->z = 299.99f - a2;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         titleLightMatrix().m00 = vector->x;
         titleLightMatrix().m10 = vector->y;
         titleLightMatrix().m20 = vector->z;
         vector->x = a0;
         vector->y = 70.1f;
         vector->z = a2 - 299.99f;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         titleLightMatrix().m01 = vector->x;
         titleLightMatrix().m11 = vector->y;
         titleLightMatrix().m21 = vector->z;
-        sceVu0CopyMatrix(matrix.address, lightcolor.address);
-        vector2->x = a0;
-        vector2->y = a1;
-        vector2->z = a2;
-        vector2->w = 0.0f;
-        vector3->x = 0.0f;
-        vector3->y = 0.0f;
-        vector3->z = 299.99f;
-        vector3->w = 0.0f;
+        sceVu0CopyMatrix(matrix, lightcolor);
+        *vector2 = {a0, a1, a2, 0.0f};
+        *vector3 = {0.0f, 0.0f, 299.99f, 0.0f};
         int n = fptosi(DistVector2(vector2, vector3)) / 20;
         if (n >= 61)
             n = 60;
@@ -352,7 +350,7 @@ namespace dc::game
         int rand2 = rand();
         matrix->m00 += Float(rand2 % 20 - 10);
         MGSetPLight(light, matrix);
-        sceVu0CopyVector(vector4.address, ambientlight.address);
+        sceVu0CopyVector(vector4, ambientlight);
         if (opScript().act != 7)
         {
             int n2 = fptosi(DistVector2(vector2, vector3)) / 10;

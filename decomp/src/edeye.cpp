@@ -22,7 +22,7 @@ namespace dc::game
     DC_FUNCTION(0x169d90, "InitEyeCamera__FP10CCharacter", void, InitEyeCamera, (Pointer<CCharacter> chara2))
     {
         World &w = world();
-        int n = callAt<int>(chara2->vtable->getRotation, int(chara2.address));
+        int n = callAt<int>(chara2->vtable->getRotation, chara2);
         w.edEyeYaw.bits = *Pointer<uint32_t>(n + 4);
         w.edEyePitch = 0.0f;
     }
@@ -81,16 +81,15 @@ namespace dc::game
         Frame<0xf0> frame;
         Pointer<FVector> vector(frame + 0x50);
         Pointer<FVector> vector2(frame + 0x60);
+        Pointer<FMatrix> matrix(frame + 0x70);
+        Pointer<FMatrix> matrix2(frame + 0xb0);
         World &w = world();
-        vector2->x = 0.0f;
-        vector2->y = 0.0f;
-        vector2->z = 10.0f;
-        vector2->w = 0.0f;
-        sceVu0UnitMatrix(frame + 0xb0);
-        sceVu0RotMatrixX(frame + 0x70, frame + 0xb0, w.edEyePitch);
-        sceVu0RotMatrixY(frame + 0x70, frame + 0x70, w.edEyeYaw);
-        sceVu0ApplyMatrix(vector2.address, frame + 0x70, vector2.address);
-        callAt<void>(chara2->vtable->getPositionPtr, int(chara2.address), int(vector.address), int(vector2.address));
+        *vector2 = {0.0f, 0.0f, 10.0f, 0.0f};
+        sceVu0UnitMatrix(matrix2);
+        sceVu0RotMatrixX(matrix, matrix2, w.edEyePitch);
+        sceVu0RotMatrixY(matrix, matrix, w.edEyeYaw);
+        sceVu0ApplyMatrix(vector2, matrix, vector2);
+        callAt<void>(chara2->vtable->getPositionPtr, chara2, vector, vector2);
         vector->y += 14.0f;
         vector2->x += vector->x;
         vector2->y += vector->y;

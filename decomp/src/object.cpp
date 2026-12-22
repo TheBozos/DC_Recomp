@@ -196,8 +196,9 @@ namespace dc::game
     // game does it; moment and scale keep the w they had.
     DC_FUNCTION(0x157050, "Initialize__7CObjectFf", void, CObject_Initialize, (Pointer<CObject> self, Float mass))
     {
-        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word of the stack there.
-        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(g_machine.ctx->r[29].uw[0] - 4)};
+        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word its stack held.
+        Frame<0x10> frame;
+        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(frame + 0xc)};
         self->mass = float(mass);
         self->moment.x = self->moment.y = self->moment.z = 1.0f;
         self->scale.x = self->scale.y = self->scale.z = 1.0f;
@@ -226,18 +227,22 @@ namespace dc::game
     DC_FUNCTION(0x156bb0, "GetDistance__7CObjectFR7CObject", Float, CObject_GetDistance, (int self, int a1))
     {
         Frame<0x40> frame;
-        sceVu0CopyVector(frame + 0x30, a1 + 16);
-        sceVu0CopyVector(frame + 0x20, self + 16);
-        return DistVector2(frame + 0x20, frame + 0x30);
+        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> vector2(frame + 0x30);
+        sceVu0CopyVector(vector2, a1 + 16);
+        sceVu0CopyVector(vector, self + 16);
+        return DistVector2(vector, vector2);
     }
 
     // CObject::GetDir(CObject &, float *): it calls sceVu0CopyVector, sceVu0SubVector.
     DC_FUNCTION(0x156c10, "GetDir__7CObjectFR7CObjectPf", void, CObject_GetDir, (int self, int a1, int a2))
     {
         Frame<0x50> frame;
-        sceVu0CopyVector(frame + 0x40, a1 + 16);
-        sceVu0CopyVector(frame + 0x30, self + 16);
-        sceVu0SubVector(a2, frame + 0x40, frame + 0x30);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
+        sceVu0CopyVector(vector2, a1 + 16);
+        sceVu0CopyVector(vector, self + 16);
+        sceVu0SubVector(a2, vector2, vector);
     }
 
     // CObjectFrame::SetFrame(CFrameVu1 *, int): a leaf (no calls).
@@ -286,6 +291,8 @@ namespace dc::game
     DC_FUNCTION(0x157220, "DrawLOD__12CObjectFrameFPfiiPi", void, CObjectFrame_DrawLOD, (Pointer<CObjectFrame> self, int a1, int a2, int a3, int a4))
     {
         Frame<0xf0> frame;
+        Pointer<FMatrix> matrix(frame + 0x70);
+        Pointer<FMatrix> matrix2(frame + 0xb0);
         int n = a2;
         int n2 = a3;
         if (!self->visible)
@@ -312,17 +319,17 @@ namespace dc::game
         {
             CFrame_SetPosition(frames, AddressOf(self, position));
             CFrame_SetRotation(self->frames[0], self->rotX, self->rotY, self->rotZ);
-            CFrame_GetLWMatrix(self->frames[0], frame + 0x70);
-            MulMatrix(frame + 0xb0, AddressOf(g_mgRenderInfo, gap004[12]), frame + 0x70);
-            Float f2 = asFloat(*Pointer<uint32_t>(frame + 0xe0));
-            Float f3 = asFloat(*Pointer<uint32_t>(frame + 0xe4));
-            Float f4 = asFloat(*Pointer<uint32_t>(frame + 0xe8));
-            Float f5 = f2 * f2 + f3 * f3 + f4 * f4;
+            CFrame_GetLWMatrix(self->frames[0], matrix);
+            MulMatrix(matrix2, AddressOf(g_mgRenderInfo, gap004[12]), matrix);
+            Float m30 = matrix2->m30;
+            Float m31 = matrix2->m31;
+            Float m32 = matrix2->m32;
+            Float f2 = m30 * m30 + m31 * m31 + m32 * m32;
             int n3 = 0;
             for (int i2 = 0; turn(i2 < 4); i2++)
             {
-                Float f6 = asFloat(*Pointer<uint32_t>(a1 + i2 * 4));
-                if (f5 < f6 * f6)
+                Float f3 = asFloat(*Pointer<uint32_t>(a1 + i2 * 4));
+                if (f2 < f3 * f3)
                     break;
                 n3 = i2;
             }
@@ -357,19 +364,7 @@ namespace dc::game
         self->heights = a1->heights;
         self->heightsA = a1->heightsA;
         self->heightsB = a1->heightsB;
-        int i = int(AddressOf(a1, cornerX).address);
-        int i2 = int(AddressOf(self, cornerX).address);
-        int i3 = 8;
-        do
-        {
-            int n = *Pointer<uint32_t>(i);
-            int n2 = *Pointer<uint32_t>(i + 4);
-            i += 8;
-            i3--;
-            *Pointer<uint32_t>(i2) = n;
-            *Pointer<uint32_t>(i2 + 4) = n2;
-            i2 += 8;
-        } while (turn(i3 > 0));
+        copyBlock(AddressOf(self, cornerX), AddressOf(a1, cornerX), 64, 8);
         self->word60 = a1->word60;
         self->vuDataA = a1->vuDataA;
         self->vuDataB = a1->vuDataB;

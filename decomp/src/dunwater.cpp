@@ -23,9 +23,15 @@ namespace dc::game
 
     // void CDungeonMap::DrawWater(float *player, int silent). s5 this; s7 player; s4 silent; s2 the nearest cell's
     // water; s6 the 30th frame; s1, s0 the row and column; s8 and sp + 0xBC the nearest's.
-    DC_FUNCTION(0x1c4940, "DrawWater__11CDungeonMapFPfi", void, CDungeonMap_DrawWater, (Pointer<DngMap> self, int player, int silent))
+    DC_FUNCTION(0x1c4940, "DrawWater__11CDungeonMapFPfi", void, CDungeonMap_DrawWater, (Pointer<CDungeonParts> self, int player, int silent))
     {
         Frame<0xf0> frame;
+        Pointer<FVector> vector(frame + 0xc0);
+        Pointer<FVector> vector2(frame + 0xd0);
+        Pointer<Float> value(frame + 0xe0);
+        Pointer<Float> value2(frame + 0xe4);
+        Pointer<Float> value3(frame + 0xe8);
+        Pointer<Float> value4(frame + 0xec);
         World &w = world();
         int n = 0;
         Float f2 = 320.0f;
@@ -50,20 +56,20 @@ namespace dc::game
         {
             for (int i2 = 0; turn(i2 < 16); i2++)
             {
-                int part = self->cells[i2 + i * 20].part;
-                if (part != -1 && self->parts[part].waterSet)
+                int part = Pointer<DngCell>(((i2 + i * 20) << 4) + self.address + 40016)->part;
+                if (part != -1 && Member(CDungeonParts, waterSet, self.address + part * 464 + 1312))
                 {
-                    *Pointer<uint32_t>(frame + 0xc0) = (160.0f * Float(i2)).bits;
-                    *Pointer<uint32_t>(frame + 0xc4) = self->parts[part].waterCorners[0].y.bits;
-                    *Pointer<uint32_t>(frame + 0xc8) = (160.0f * Float(i)).bits;
-                    Float distVector2 = DistVector2(player, frame + 0xc0);
+                    vector->x = 160.0f * Float(i2);
+                    vector->y = self->waterCorners[part * 29 + 73].y;
+                    vector->z = 160.0f * Float(i);
+                    Float distVector2 = DistVector2(player, vector);
                     if (distVector2 < f2)
                     {
-                        n = int(AddressOf(self, parts[part].waterSet).address);
+                        n = self.address + part * 464 + 1312;
                         f2 = distVector2;
-                        *Pointer<uint32_t>(frame + 0xd0) = *Pointer<uint32_t>(frame + 0xc0);
-                        *Pointer<uint32_t>(frame + 0xd4) = *Pointer<uint32_t>(frame + 0xc4);
-                        *Pointer<uint32_t>(frame + 0xd8) = *Pointer<uint32_t>(frame + 0xc8);
+                        vector2->x = vector->x;
+                        vector2->y = vector->y;
+                        vector2->z = vector->z;
                         n3 = i2;
                         n4 = i;
                     }
@@ -74,20 +80,20 @@ namespace dc::game
         }
         if (n)
         {
-            CWater_SetVertex(AddressOf(self, gap080[16]), n + 16, n + 32, n + 48, n + 64);
-            CFrame_SetPosition(AddressOf(self, gap080[192]), frame + 0xd0);
-            CWater_SetColor(AddressOf(self, gap080[16]), *Pointer<uint8_t>(n + 80), *Pointer<uint8_t>(n + 84), *Pointer<uint8_t>(n + 88), 128);
+            CWater_SetVertex(AddressOf(self, waterSet), n + 16, n + 32, n + 48, n + 64);
+            CFrame_SetPosition(AddressOf(self, subOffsets[3]), vector2);
+            CWater_SetColor(AddressOf(self, waterSet), *Pointer<uint8_t>(n + 80), *Pointer<uint8_t>(n + 84), *Pointer<uint8_t>(n + 88), 128);
             if (n2)
             {
                 int dunNumber = w.dunNumber;
                 if (!dunNumber && dunNumber == 6)
-                    CWater_SetParam(AddressOf(self, gap080[16]), 0.12f, 0.018f, 1.0f, 11.0f);
+                    CWater_SetParam(AddressOf(self, waterSet), 0.12f, 0.018f, 1.0f, 11.0f);
                 else
-                    CWater_SetParam(AddressOf(self, gap080[16]), 0.12f, 0.018f, 0.0f, 11.0f);
-                CWater_Shake(AddressOf(self, gap080[16]), 16, 4, 2.15f);
+                    CWater_SetParam(AddressOf(self, waterSet), 0.12f, 0.018f, 0.0f, 11.0f);
+                CWater_Shake(AddressOf(self, waterSet), 16, 4, 2.15f);
             }
-            CWater_Hamon(AddressOf(self, gap080[16]));
-            CWater_DrawVu1(AddressOf(self, gap080[16]), g_mgRenderInfo, 0, 0);
+            CWater_Hamon(AddressOf(self, waterSet));
+            CWater_DrawVu1(AddressOf(self, waterSet), g_mgRenderInfo, 0, 0);
         }
         if (!n)
         {
@@ -96,20 +102,20 @@ namespace dc::game
                 SndSetSeVol(52, 0, 0);
                 return;
             }
-            SndGetVolPan(frame + 0xe8, frame + 0xec, frame + 0xd0, 50.0f, 300.0f);
+            SndGetVolPan(value3, value4, vector2, 50.0f, 300.0f);
             if (silent)
-                *Pointer<uint32_t>(frame + 0xe8) = 0;
-            SndSetSeVolf(52, asFloat(*Pointer<uint32_t>(frame + 0xe8)), 0);
-            SndSetSePanf(52, asFloat(*Pointer<uint32_t>(frame + 0xec)), 0);
+                *value3 = 0.0f;
+            SndSetSeVolf(52, *value3, 0);
+            SndSetSePanf(52, *value4, 0);
             return;
         }
         if (*Pointer<uint32_t>(n + 92))
         {
-            int nearWaterModel = self->nearWaterModel;
+            int nearWaterModel = Pointer<DngMap>(self.address)->nearWaterModel;
             if (nearWaterModel)
             {
                 CFrame_SetPosition2(nearWaterModel, 160.0f * Float(int(n3)), 0.0f, 160.0f * Float(n4));
-                MGDraw(self->nearWaterModel);
+                MGDraw(Pointer<DngMap>(self.address)->nearWaterModel);
             }
         }
         if (f3 >= 300.0f)
@@ -117,11 +123,11 @@ namespace dc::game
             SndSetSeVol(61, 0, 0);
             return;
         }
-        SndGetVolPan(frame + 0xe0, frame + 0xe4, frame + 0xd0, 50.0f, 300.0f);
+        SndGetVolPan(value, value2, vector2, 50.0f, 300.0f);
         if (silent)
-            *Pointer<uint32_t>(frame + 0xe0) = 0;
-        SndSetSeVolf(61, asFloat(*Pointer<uint32_t>(frame + 0xe0)), 0);
-        SndSetSePanf(61, asFloat(*Pointer<uint32_t>(frame + 0xe4)), 0);
+            *value = 0.0f;
+        SndSetSeVolf(61, *value, 0);
+        SndSetSePanf(61, *value2, 0);
     }
 
     // CDungeonMap::DrawFire(CFrameVu1 *, CCameraFollow *): it calls sceVu0CopyVector, CCamera::GetPos,
@@ -132,21 +138,24 @@ namespace dc::game
         Frame<0x140> frame;
         Pointer<DungeonDrawFireFrame> dungeonDrawFireFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0xd0);
-        Pointer<FVector> vector2(frame + 0x100);
-        Pointer<FVector> vector3(frame + 0x120);
-        sceVu0CopyVector(frame + 0xe0, a1 + 544);
-        CCamera_GetPos(a2, vector2);
-        CCamera_GetPos(a2, frame + 0xf0);
-        sceVu0ScaleVectorXYZ(frame + 0xf0, frame + 0xf0, 0.1f);
+        Pointer<FVector> vector2(frame + 0xe0);
+        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> vector4(frame + 0x100);
+        Pointer<FVector> vector5(frame + 0x110);
+        Pointer<FVector> vector6(frame + 0x120);
+        sceVu0CopyVector(vector2, a1 + 544);
+        CCamera_GetPos(a2, vector4);
+        CCamera_GetPos(a2, vector3);
+        sceVu0ScaleVectorXYZ(vector3, vector3, 0.1f);
         int texture2 = CTextureManager_GetTexture2(TexManager, 0x29be48 /* "lightling" */, -1);
         CFireOmni_SetTexture(AddressOf(self, gap048[8]), texture2, CTextureManager_GetTexture2(TexManager, 0x29be58 /* "blender" */, -1));
         CFireOmni_FireCreate(AddressOf(self, gap048[8]));
-        sceVu0CopyVector(vector3.address, a1 + 544);
-        vector3->x /= 10.0f;
-        vector3->y /= 10.0f;
-        vector3->z /= 10.0f;
-        uint32_t fptosi2 = fptosi(vector2->x / 160.0f);
-        int fptosi3 = fptosi(vector2->z / 160.0f);
+        sceVu0CopyVector(vector6, a1 + 544);
+        vector6->x /= 10.0f;
+        vector6->y /= 10.0f;
+        vector6->z /= 10.0f;
+        uint32_t fptosi2 = fptosi(vector4->x / 160.0f);
+        int fptosi3 = fptosi(vector4->z / 160.0f);
         Float f2 = 16000.0f;
         Float z;
         Float x4;
@@ -163,15 +172,12 @@ namespace dc::game
                         if (i3 >= self->parts[part].pointCount)
                             break;
                         loopTurned();
-                        vector->x = self->parts[part].points[i3].x;
-                        vector->y = self->parts[part].points[i3].y;
-                        vector->z = self->parts[part].points[i3].z;
-                        vector->w = 1.0f;
-                        uint32_t n = self->parts[part].pointKinds[i3];
+                        *vector = {self->parts[part].points[i3].x, self->parts[part].points[i3].y, self->parts[part].points[i3].z, 1.0f};
+                        uint32_t pointKinds = self->parts[part].pointKinds[i3];
                         int word04 = self->cells[i2 + i * 20].word04;
-                        int n2 = 4 - word04;
-                        int n3 = n2 * 15;
-                        Float f3 = 3.1415927f * Float(n3 * 6) / 180.0f;
+                        int n = 4 - word04;
+                        int n2 = n * 15;
+                        Float f3 = 3.1415927f * Float(n2 * 6) / 180.0f;
                         if (word04)
                         {
                             Float sinf2 = sinf(f3);
@@ -197,13 +203,13 @@ namespace dc::game
                         self->fireY = 10.0f * y4;
                         self->fireZ = 10.0f * f4;
                         self->fireW = 1.0f;
-                        CFireOmni_DrawFire(AddressOf(self, gap048[8]), 1, 1, a2, frame + 0xe0, 1.0f, n, 15.0f);
-                        Float distVector2 = DistVector2(frame + 0xf0, vector);
+                        CFireOmni_DrawFire(AddressOf(self, gap048[8]), 1, 1, a2, vector2, 1.0f, pointKinds, 15.0f);
+                        Float distVector2 = DistVector2(vector3, vector);
                         if (f2 >= distVector2)
                         {
                             f2 = distVector2;
-                            sceVu0CopyVector(frame + 0x110, vector.address);
-                            sceVu0ScaleVectorXYZ(frame + 0x110, frame + 0x110, 10.0f);
+                            sceVu0CopyVector(vector5, vector);
+                            sceVu0ScaleVectorXYZ(vector5, vector5, 10.0f);
                         }
                         i3++;
                     }
@@ -212,7 +218,7 @@ namespace dc::game
         }
         if (f2 <= 30.0f)
         {
-            SndGetVolPan(frame + 0x138, frame + 0x13c, frame + 0x110, 10.0f, 500.0f);
+            SndGetVolPan(AddressOf(dungeonDrawFireFrame, soundVolume), AddressOf(dungeonDrawFireFrame, soundPan), vector5, 10.0f, 500.0f);
             SndSetSeVolf(53, dungeonDrawFireFrame->soundVolume, 0);
             SndSetSePanf(53, dungeonDrawFireFrame->soundPan, 0);
         }
@@ -225,7 +231,7 @@ namespace dc::game
     {
         Frame<0xc0> frame;
         Pointer<FVector> vector(frame + 0xb0);
-        sceVu0CopyVector(vector.address, a1 + 544);
+        sceVu0CopyVector(vector, a1 + 544);
         int fptosi2 = fptosi(vector->x / 160.0f);
         int fptosi3 = fptosi(vector->z / 160.0f);
         Float f2;
@@ -242,26 +248,26 @@ namespace dc::game
                         if (i3 >= self->parts[part].pointCount)
                             break;
                         loopTurned();
-                        Float f3 = self->parts[part].points[i3].x;
-                        Float f4 = self->parts[part].points[i3].y;
-                        Float f5 = self->parts[part].points[i3].z;
+                        Float x4 = self->parts[part].points[i3].x;
+                        Float y4 = self->parts[part].points[i3].y;
+                        Float z = self->parts[part].points[i3].z;
                         int word04 = self->cells[i2 + i * 20].word04;
                         int n = 4 - word04;
                         int n2 = n * 15;
-                        Float f6 = 3.1415927f * Float(n2 * 6) / 180.0f;
+                        Float f3 = 3.1415927f * Float(n2 * 6) / 180.0f;
                         if (word04)
                         {
-                            Float f7 = -f5 * sinf(f6);
-                            Float f8 = f7 - f3 * cosf(f6);
-                            Float f9 = -f3 * sinf(f6);
-                            f5 = f9 + f5 * cosf(f6);
-                            f2 = f8 * -1.0f;
+                            Float f4 = -z * sinf(f3);
+                            Float f5 = f4 - x4 * cosf(f3);
+                            Float f6 = -x4 * sinf(f3);
+                            z = f6 + z * cosf(f3);
+                            f2 = f5 * -1.0f;
                         }
                         else
-                            f2 = f3;
+                            f2 = x4;
                         self->fireX = 10.0f * (f2 + 16.0f * Float(i2));
-                        self->fireY = 10.0f * f4;
-                        self->fireZ = 10.0f * (f5 + 16.0f * Float(i));
+                        self->fireY = 10.0f * y4;
+                        self->fireZ = 10.0f * (z + 16.0f * Float(i));
                         self->fireW = 1.0f;
                         CFireOmni_DrawRaster(AddressOf(self, gap048[8]));
                         i3++;
@@ -299,7 +305,7 @@ namespace dc::game
                         if (!type)
                         {
                             CFrame_SetPosition(self->treasureBoxModel0, n);
-                            sceVu0CopyVector(vector.address, self->treasureBoxModel0 + 544);
+                            sceVu0CopyVector(vector, self->treasureBoxModel0 + 544);
                             vector->y += 8.0f;
                             vector->z -= 5.0f;
                             CFrame_SetPosition(self->treasureBoxTop0, vector);
@@ -311,7 +317,7 @@ namespace dc::game
                     else
                     {
                         CFrame_SetPosition(self->treasureBoxModel1, n);
-                        sceVu0CopyVector(vector.address, self->treasureBoxModel1 + 544);
+                        sceVu0CopyVector(vector, self->treasureBoxModel1 + 544);
                         vector->y += 3.0f;
                         vector->z -= 3.0f;
                         CFrame_SetPosition(self->treasureBoxTop1, vector);
@@ -339,7 +345,7 @@ namespace dc::game
                 Float distVector2 = DistVector2(n, a1);
                 if (distVector2 <= 160.0f * self->viewLevel)
                 {
-                    sceVu0CopyVector(vector.address, n);
+                    sceVu0CopyVector(vector, n);
                     Float sinf2 = sinf(self->atlaBalls[i].bob);
                     vector->y += sinf2;
                     CFrame_SetPosition(self->atlaBallModel, vector);
@@ -359,12 +365,14 @@ namespace dc::game
     DC_FUNCTION(0x1c5270, "CreateCollision__11CDungeonMapFP6CCPoly7CBoxVu0i", int, CDungeonMap_CreateCollision, (Pointer<DngMap> self, int a1, int a2, int a3))
     {
         Frame<0xa0> frame;
+        Pointer<Quad> values(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x90);
         int i = a3;
         Quad quad = *Pointer<Quad>(a2 + 16);
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(a2);
-        *Pointer<Quad>(frame + 0x70 + 16) = quad;
+        values[0] = *Pointer<Quad>(a2);
+        values[1] = quad;
         int rootFrame = charaMain().rootFrame.address;
-        sceVu0CopyVector(frame + 0x90, rootFrame + 544);
+        sceVu0CopyVector(vector, rootFrame + 544);
         int atlaBallCollision = self->atlaBallCollision;
         if (!atlaBallCollision)
             return rootFrame;
@@ -373,10 +381,10 @@ namespace dc::game
             if (self->atlaBalls[i2].active)
             {
                 int n = int(AddressOf(self, atlaBalls[i2]).address);
-                if (DistVector2(n, frame + 0x90) <= 400.0f)
+                if (DistVector2(n, vector) <= 400.0f)
                 {
                     CFrame_SetPosition(atlaBallCollision, n);
-                    i += CFrame_PickUpNearPoly(atlaBallCollision, a1 + i * 80, frame + 0x70);
+                    i += CFrame_PickUpNearPoly(atlaBallCollision, a1 + i * 80, values);
                 }
             }
         }
@@ -408,8 +416,8 @@ namespace dc::game
             {
                 int n2 = (i2 + (a0 + (a1 + i) * 20)) * 76;
                 Pointer<BuildMapCell>(n2 + g_buildMapDat.address)->kind = 17;
-                Element(BuildMapCell, rooms, uint32_t(a4 * 4 + (n2 + 0x1d56da8))) = 1;
-                Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56de8)) |= 1;
+                Element(BuildMapCell, rooms, uint32_t(a4 * 4 + (n2 + AddressOf(g_buildMapDat, rooms[0]).address))) = 1;
+                Member(BuildMapCell, flags, uint32_t(n2 + AddressOf(g_buildMapDat, flags).address)) |= 1;
             }
         }
         return 1;
@@ -427,46 +435,46 @@ namespace dc::game
             for (int i2 = 0; turn(i2 < 20); i2++)
             {
                 int n5 = (i2 + i * 20) * 76;
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 2) == 2)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 2) == 2)
                 {
                     int n6 = 15;
                     int n7 = (i2 + (i - 1) * 20) * 76;
-                    int flags = Member(BuildMapCell, flags, uint32_t(n7 + 0x1d56de8));
+                    int flags = Member(BuildMapCell, flags, uint32_t(n7 + AddressOf(g_buildMapDat, flags).address));
                     int n8 = (i2 + (i + 1) * 20) * 76;
-                    int flags2 = Member(BuildMapCell, flags, uint32_t(n8 + 0x1d56de8));
-                    int flags3 = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56e34));
-                    int flags4 = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56d9c));
+                    int flags2 = Member(BuildMapCell, flags, uint32_t(n8 + AddressOf(g_buildMapDat, flags).address));
+                    int flags3 = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat + 1, flags).address));
+                    int flags4 = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_scanRoomInfoWork, cells[255]).address));
                     int n9 = 1;
                     if ((flags & 5) == 1)
                         n9 = 0;
-                    if (flags & 384 && Member(BuildMapCell, word04, uint32_t(n7 + 0x1d56da4)))
+                    if (flags & 384 && Member(BuildMapCell, word04, uint32_t(n7 + AddressOf(g_buildMapDat, word04).address)))
                         n9 = 0;
                     int n10 = 1;
                     if ((flags2 & 5) == 1)
                         n10 = 0;
-                    if (flags2 & 384 && Member(BuildMapCell, word04, uint32_t(n8 + 0x1d56da4)) != 2)
+                    if (flags2 & 384 && Member(BuildMapCell, word04, uint32_t(n8 + AddressOf(g_buildMapDat, word04).address)) != 2)
                         n10 = 0;
                     int n11 = 1;
                     if ((flags3 & 5) == 1)
                         n11 = 0;
-                    if (flags3 & 384 && Member(BuildMapCell, word04, uint32_t(n5 + 0x1d56df0)) != 1)
+                    if (flags3 & 384 && Member(BuildMapCell, word04, uint32_t(n5 + AddressOf(g_buildMapDat + 1, word04).address)) != 1)
                         n11 = 0;
                     int n12 = 1;
                     if ((flags4 & 5) == 1)
                         n12 = 0;
-                    if (flags4 & 384 && *Pointer<uint32_t>(n5 + 0x1d56d58) != 3)
+                    if (flags4 & 384 && *Pointer<uint32_t>(n5 + AddressOf(g_scanRoomInfoWork, cells[238]).address) != 3)
                         n12 = 0;
                     for (int i3 = 0; turn(i3 < 16); i3++)
                     {
-                        if (Element(BuildMapCell, rooms, uint32_t(i3 * 4 + (n5 + 0x1d56da8))) == 1)
+                        if (Element(BuildMapCell, rooms, uint32_t(i3 * 4 + (n5 + AddressOf(g_buildMapDat, rooms[0]).address))) == 1)
                         {
-                            if (Element(BuildMapCell, rooms, uint32_t(i3 * 4 + (n7 + 0x1d56da8))) == 1 && n9)
+                            if (Element(BuildMapCell, rooms, uint32_t(i3 * 4 + (n7 + AddressOf(g_buildMapDat, rooms[0]).address))) == 1 && n9)
                                 n6 = n6 & -2;
-                            if (Element(BuildMapCell, rooms, uint32_t(i3 * 4 + (n8 + 0x1d56da8))) == 1 && n10)
+                            if (Element(BuildMapCell, rooms, uint32_t(i3 * 4 + (n8 + AddressOf(g_buildMapDat, rooms[0]).address))) == 1 && n10)
                                 n6 = n6 & -9;
-                            if (*Pointer<uint32_t>(i3 * 4 + (n5 + 0x1d56df4)) == 1 && n11)
+                            if (*Pointer<uint32_t>(i3 * 4 + (n5 + AddressOf(g_buildMapDat + 1, rooms[0]).address)) == 1 && n11)
                                 n6 = n6 & -3;
-                            if (*Pointer<uint32_t>(i3 * 4 + (n5 + 0x1d56d5c)) == 1 && n12)
+                            if (*Pointer<uint32_t>(i3 * 4 + (n5 + AddressOf(g_scanRoomInfoWork, cells[239]).address)) == 1 && n12)
                                 n6 = n6 & -5;
                         }
                     }
@@ -475,11 +483,11 @@ namespace dc::game
                         if (n6 == chainTableRoad[i3].from)
                         {
                             Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = chainTableRoad[i3].kind;
-                            Member(BuildMapCell, word04, uint32_t(n5 + 0x1d56da4)) = chainTableRoad[i3].word04;
+                            Member(BuildMapCell, word04, uint32_t(n5 + AddressOf(g_buildMapDat, word04).address)) = chainTableRoad[i3].word04;
                         }
                     }
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 1) == 1)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 1) == 1)
                 {
                     int n6 = 15;
                     if (i)
@@ -491,11 +499,11 @@ namespace dc::game
                     else
                         n2 = 0;
                     if (i2 != 19)
-                        n3 = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56e34)) & 1;
+                        n3 = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat + 1, flags).address)) & 1;
                     else
                         n3 = 0;
                     if (i2)
-                        n4 = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56d9c)) & 1;
+                        n4 = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_scanRoomInfoWork, cells[255]).address)) & 1;
                     else
                         n4 = 0;
                     if (n == 1)
@@ -511,20 +519,20 @@ namespace dc::game
                         if (n6 == chainTableRoom[i3].from)
                         {
                             Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = chainTableRoom[i3].kind;
-                            Member(BuildMapCell, word04, uint32_t(n5 + 0x1d56da4)) = chainTableRoom[i3].word04;
+                            Member(BuildMapCell, word04, uint32_t(n5 + AddressOf(g_buildMapDat, word04).address)) = chainTableRoom[i3].word04;
                         }
                     }
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 1028) == 4)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 1028) == 4)
                 {
                     int n6 = 0;
                     if ((g_buildMapDat[i2 + (i - 1) * 20].flags & 1) == 1)
                         n6 = 1;
                     if ((g_buildMapDat[i2 + (i + 1) * 20].flags & 1) == 1)
                         n6 = n6 | 8;
-                    if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56e34)) & 1) == 1)
+                    if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat + 1, flags).address)) & 1) == 1)
                         n6 = n6 | 2;
-                    if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56d9c)) & 1) == 1)
+                    if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_scanRoomInfoWork, cells[255]).address)) & 1) == 1)
                         n6 = n6 | 4;
                     for (int i3 = 0; turn(i3 < 4); i3++)
                     {
@@ -532,20 +540,20 @@ namespace dc::game
                             Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = chainTableDoor[i3].kind;
                     }
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 8) == 8)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 8) == 8)
                 {
                     Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = 32;
-                    Member(BuildMapCell, word04, uint32_t(n5 + 0x1d56da4)) = 0;
+                    Member(BuildMapCell, word04, uint32_t(n5 + AddressOf(g_buildMapDat, word04).address)) = 0;
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 64) == 64)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 64) == 64)
                 {
                     if (100.0f * Float(rand()) / 2.1474836e+09f <= 50.0f)
                         Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = 45;
                     else
                         Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = 46;
-                    Member(BuildMapCell, word04, uint32_t(n5 + 0x1d56da4)) = 0;
+                    Member(BuildMapCell, word04, uint32_t(n5 + AddressOf(g_buildMapDat, word04).address)) = 0;
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 16) == 16)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 16) == 16)
                 {
                     int n6 = 0;
                     int flags = 0;
@@ -557,9 +565,9 @@ namespace dc::game
                     if (i != 19)
                         flags3 = g_buildMapDat[i2 + (i + 1) * 20].flags;
                     if (i2 != 19)
-                        flags2 = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56e34));
+                        flags2 = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat + 1, flags).address));
                     if (i2)
-                        flags = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56d9c));
+                        flags = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_scanRoomInfoWork, cells[255]).address));
                     if ((flags4 & 16) == 16)
                         n6 = 1;
                     if ((flags3 & 16) == 16)
@@ -582,7 +590,7 @@ namespace dc::game
                             Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = chainTableDivid[i3].kind;
                     }
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 32) == 32)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 32) == 32)
                 {
                     int n6 = 0;
                     int flags = 0;
@@ -594,9 +602,9 @@ namespace dc::game
                     if (i != 19)
                         flags3 = g_buildMapDat[i2 + (i + 1) * 20].flags;
                     if (i2 != 19)
-                        flags2 = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56e34));
+                        flags2 = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat + 1, flags).address));
                     if (i2)
-                        flags = Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56d9c));
+                        flags = Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_scanRoomInfoWork, cells[255]).address));
                     if ((flags4 & 16) == 16)
                         n6 = 1;
                     if ((flags3 & 16) == 16)
@@ -611,11 +619,11 @@ namespace dc::game
                             Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = chainTableDividDoor[i3].kind;
                     }
                 }
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 128) == 128)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 128) == 128)
                     Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = 30;
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 256) == 256)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 256) == 256)
                     Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = 31;
-                if ((Member(BuildMapCell, flags, uint32_t(n5 + 0x1d56de8)) & 512) == 512)
+                if ((Member(BuildMapCell, flags, uint32_t(n5 + AddressOf(g_buildMapDat, flags).address)) & 512) == 512)
                     Pointer<BuildMapCell>(n5 + g_buildMapDat.address)->kind = 40;
             }
         }

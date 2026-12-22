@@ -105,28 +105,27 @@ namespace dc::game
     DC_FUNCTION(0x169490, "draw_ok__Fi", void, draw_ok, (int x4))
     {
         Frame<0xf0> frame;
+        Pointer<uint32_t> values(frame + 0x90);
+        Pointer<uint32_t> values2(frame + 0xa0);
+        Pointer<IntRect> intRect(frame + 0xb0);
         Pointer<FVector> vector(frame + 0xc0);
-        Pointer<IntRect> intRect(frame + 0xd0);
-        Pointer<IntRect> intRect2(frame + 0xe0);
-        World &w = world();
-        int drawOkFrames = w.drawOkFrames;
+        Pointer<IntRect> intRect2(frame + 0xd0);
+        Pointer<IntRect> intRect3(frame + 0xe0);
+        int drawOkFrames = world().drawOkFrames;
         if (drawOkFrames <= 0)
             return;
-        *Pointer<uint32_t>(frame + 0x90) = 0;
-        *Pointer<uint32_t>(frame + 0x94) = 208;
-        *Pointer<uint32_t>(frame + 0x98) = 26;
-        *Pointer<uint32_t>(frame + 0x9c) = 16;
-        *Pointer<uint32_t>(frame + 0xa0) = 0;
-        *Pointer<uint32_t>(frame + 0xa4) = 224;
-        *Pointer<uint32_t>(frame + 0xa8) = 40;
-        *Pointer<uint32_t>(frame + 0xac) = 16;
-        *Pointer<uint32_t>(frame + 0xb0) = 32;
-        *Pointer<uint32_t>(frame + 0xb4) = 96;
-        *Pointer<uint32_t>(frame + 0xb8) = 32;
-        *Pointer<uint32_t>(frame + 0xbc) = 32;
-        int n = frame + 0x90;
-        if (w.drawOkWhat)
-            n = frame + 0xa0;
+        values[0] = 0;
+        values[1] = 208;
+        values[2] = 26;
+        values[3] = 16;
+        values2[0] = 0;
+        values2[1] = 224;
+        values2[2] = 40;
+        values2[3] = 16;
+        *intRect = {32, 96, 32, 32};
+        int n = values.address;
+        if (world().drawOkWhat)
+            n = values2.address;
         int n2 = drawOkFrames / 3;
         int i = n2 & 1;
         if (n2 < 0 && i)
@@ -135,33 +134,27 @@ namespace dc::game
         {
             int n3 = *Pointer<uint32_t>(n + 8);
             int n4 = *Pointer<uint32_t>(n + 12);
-            intRect->x = 200 - (n3 >> 1);
-            intRect->y = 318 - n4;
-            intRect->w = n3;
-            intRect->h = n4;
+            *intRect2 = {200 - (n3 >> 1), 318 - n4, n3, n4};
             int vif1Packet = GetVif1Packet();
-            set2DSprite2(vif1Packet, w.ebOkTexture, intRect, *Pointer<uint32_t>(n), *Pointer<uint32_t>(n + 4));
+            set2DSprite2(vif1Packet, world().ebOkTexture, intRect2, *Pointer<uint32_t>(n), *Pointer<uint32_t>(n + 4));
         }
         int n3 = x4 + 24;
         for (int i2 = 0; turn(i2 < 8); i2++)
         {
             int n4 = (dir + i2 * 16).address;
             sceVu0Normalize(n4, n4);
-            sceVu0ScaleVector(vector.address, n4, 2.0f * Float(int(30 - w.drawOkFrames)));
-            int n5 = *Pointer<uint32_t>(frame + 0xb0 + 8);
-            int n6 = n3 + fptosi(vector->x) - (n5 >> 1);
+            sceVu0ScaleVector(vector, n4, 2.0f * Float(int(30 - world().drawOkFrames)));
+            int w = intRect->w;
+            int n5 = n3 + fptosi(vector->x) - (w >> 1);
             int fptosi2 = fptosi(vector->y);
-            int n7 = *Pointer<uint32_t>(frame + 0xb0 + 12);
-            int n8 = fptosi2 + 352 - n7 - 2;
-            int n9 = 128 - dptoli(dpdiv(dpmul(0x4060000000000000, fptodp(Float(int(30 - (w.drawOkFrames << 1))))), 0x403e000000000000));
-            if (n9 > 0)
+            int h = intRect->h;
+            int n6 = fptosi2 + 352 - h - 2;
+            int n7 = 128 - dptoli(dpdiv(dpmul(0x4060000000000000, fptodp(Float(int(30 - (world().drawOkFrames << 1))))), 0x403e000000000000));
+            if (n7 > 0)
             {
-                intRect2->x = n6;
-                intRect2->y = n8;
-                intRect2->w = n5;
-                intRect2->h = n7;
+                *intRect3 = {n5, n6, w, h};
                 int vif1Packet = GetVif1Packet();
-                set2DSprite3(vif1Packet, w.editButtonTexture, intRect2, frame + 0xb0, n9 & 255);
+                set2DSprite3(vif1Packet, world().editButtonTexture, intRect3, intRect, n7 & 255);
             }
         }
     }
@@ -193,14 +186,8 @@ namespace dc::game
         Float f2 = 32.0f * scale;
         int fptosi2 = fptosi(f2);
         int fptosi3 = fptosi(f2);
-        intRect2->x = u;
-        intRect2->y = v;
-        intRect2->w = 32;
-        intRect2->h = 32;
-        intRect->x = x4 - ((fptosi2 - 32) >> 1);
-        intRect->y = y4 - ((fptosi3 - 32) >> 1);
-        intRect->w = fptosi2;
-        intRect->h = fptosi3;
+        *intRect2 = {u, v, 32, 32};
+        *intRect = {x4 - ((fptosi2 - 32) >> 1), y4 - ((fptosi3 - 32) >> 1), fptosi2, fptosi3};
         int vif1Packet = GetVif1Packet();
         set2DSprite(vif1Packet, world().editButtonTexture, intRect, intRect2);
     }
@@ -372,6 +359,7 @@ namespace dc::game
     DC_FUNCTION(0x168690, "EBLoop__Fv", int, EBLoop, ())
     {
         Frame<0x70> frame;
+        Pointer<int> value(frame + 0x6c);
         World &w = world();
         if (!w.ebRunning)
             return 1;
@@ -389,7 +377,7 @@ namespace dc::game
         if (!w.ebFrame && w.ebLoadSound)
         {
             StartReadBG();
-            SndSPSeLoadBG(47, w.readBuffer, frame + 0x6c);
+            SndSPSeLoadBG(47, w.readBuffer, value);
         }
         ReadBG();
         Float ebPixelsPerFrame = w.ebPixelsPerFrame;
@@ -449,8 +437,8 @@ namespace dc::game
                 }
                 ebKey->done = 1;
             }
-            int n3 = ebKey->button;
-            if (n3 ^ (n3 | ebKey->pressed))
+            int button = ebKey->button;
+            if (button ^ (button | ebKey->pressed))
                 n2 = 1;
         }
         int i = 0;
@@ -522,30 +510,29 @@ namespace dc::game
             eBDrawFrame->picture.h = 0;
             eBDrawFrame->picture.w = 0;
             eBDrawFrame->picture.y = 0;
-            eBDrawFrame->picture.x = 0;
             int ebResult = world().ebResult;
             if (ebResult < 0)
             {
-                *Pointer<uint32_t>(frame + 0x90) = 0;
-                *Pointer<uint32_t>(frame + 0x94) = 80;
-                *Pointer<uint32_t>(frame + 0x98) = 146;
-                *Pointer<uint32_t>(frame + 0x9c) = 60;
+                eBDrawFrame->failedPicture.x = 0;
+                eBDrawFrame->failedPicture.y = 80;
+                eBDrawFrame->failedPicture.w = 146;
+                eBDrawFrame->failedPicture.h = 60;
                 *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(frame + 0x90);
             }
             if (ebResult == 2)
             {
-                *Pointer<uint32_t>(frame + 0xa0) = 0;
-                *Pointer<uint32_t>(frame + 0xa4) = 0;
-                *Pointer<uint32_t>(frame + 0xa8) = 256;
-                *Pointer<uint32_t>(frame + 0xac) = 70;
+                eBDrawFrame->result2Picture.x = 0;
+                eBDrawFrame->result2Picture.y = 0;
+                eBDrawFrame->result2Picture.w = 256;
+                eBDrawFrame->result2Picture.h = 70;
                 *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(frame + 0xa0);
             }
             if (ebResult == 1)
             {
-                *Pointer<uint32_t>(frame + 0xb0) = 0;
-                *Pointer<uint32_t>(frame + 0xb4) = 146;
-                *Pointer<uint32_t>(frame + 0xb8) = 184;
-                *Pointer<uint32_t>(frame + 0xbc) = 64;
+                eBDrawFrame->result1Picture.x = 0;
+                eBDrawFrame->result1Picture.y = 146;
+                eBDrawFrame->result1Picture.w = 184;
+                eBDrawFrame->result1Picture.h = 64;
                 *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(frame + 0xb0);
             }
             int w = eBDrawFrame->picture.w;
@@ -561,12 +548,9 @@ namespace dc::game
                 if (!i)
                     return;
             }
-            intRect4->x = n;
-            intRect4->y = n2;
-            intRect4->w = w;
-            intRect4->h = h;
+            *intRect4 = {n, n2, w, h};
             int vif1Packet = GetVif1Packet();
-            set2DSprite2(vif1Packet, world().ebOkTexture, intRect4, eBDrawFrame->picture.x, eBDrawFrame->picture.y);
+            set2DSprite2(vif1Packet, world().ebOkTexture, intRect4, 0, eBDrawFrame->picture.y);
             return;
         }
         // three bands: (0, 0xA00, 0x2800, 0x100), (0xA80, 0xA00, 0x400, 0x100), (0xC00, 0xA00, 0x100, 0x100)
@@ -625,10 +609,7 @@ namespace dc::game
         {
             int width = caution().width;
             int height = caution().height;
-            intRect5->x = 320 - (width >> 1);
-            intRect5->y = 224 - (height >> 1);
-            intRect5->w = width;
-            intRect5->h = height;
+            *intRect5 = {320 - (width >> 1), 224 - (height >> 1), width, height};
             int vif1Packet = GetVif1Packet();
             set2DSprite2(vif1Packet, world().ebOkTexture, intRect5, caution().texU, caution().texV);
         }

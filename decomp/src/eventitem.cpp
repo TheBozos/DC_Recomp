@@ -28,6 +28,8 @@ namespace dc::game
     DC_FUNCTION(0x223c60, "InitEventItemSelect__FiPiP9ITEM_PACKiiii", void, InitEventItemSelect, (int block, int wanted, Pointer<ItemPack> pack, int x4, int y4, int vanish, int kind))
     {
         Frame<0xb0> frame;
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x90);
         World &w = world();
         CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
         CGamePad_MenuModeOn(GamePad, 120);
@@ -37,11 +39,11 @@ namespace dc::game
         eventItemSelect().language = GetMenuLangFlag();
         int n = int16_t(*Pointer<uint16_t>(0x2a2174));
         int n2 = *Pointer<uint8_t>(0x2a2176);
-        *Pointer<uint32_t>(frame + 0xa8) = *Pointer<uint32_t>(0x2a2170);
+        values[6] = *Pointer<uint32_t>(0x2a2170);
         *Pointer<uint16_t>(frame + 0xa8 + 4) = n;
         *Pointer<uint8_t>(frame + 0xa8 + 6) = n2;
         w.eventItemX = Float(x4);
-        w.eventItemY = Float(y4) + Float(Pointer<InitEventItemSelectFrame>(eventItemSelect().language + (frame + 0))->langYs[0]);
+        w.eventItemY = Float(y4) + Float(Pointer<InitEventItemSelectFrame>(eventItemSelect().language + bytes.address)->langYs[0]);
         w.eventItemPack = pack;
         eventItemSelect().usable = 0;
         for (int i = 0; turn(i < pack->size); i++)
@@ -57,7 +59,7 @@ namespace dc::game
                 break;
             loopTurned();
             MiniMenu->wanted[wantedCount] = *Pointer<uint32_t>(wanted + wantedCount * 4);
-            printf(int(0x29ed38 /* "itemno = %d\n" */), int(*Pointer<uint32_t>(wanted + (eventItemSelect().wantedCount << 2))));
+            printf(0x29ed38 /* "itemno = %d\n" */, *Pointer<uint32_t>(wanted + (eventItemSelect().wantedCount << 2)));
             int wantedCount2 = eventItemSelect().wantedCount;
             if (int(*Pointer<uint32_t>(wanted + wantedCount2 * 4)) < 0)
                 break;
@@ -66,17 +68,15 @@ namespace dc::game
         eventItemSelect().choice = -1;
         eventItemSelect().vanish = vanish;
         if (eventItemSelect().vanish)
-            printf(int(0x29ed50 /* "vanish after use !\n" */));
+            printf(0x29ed50 /* "vanish after use !\n" */);
         else
-            printf(int(0x29ed70 /* "exist after use \n" */));
-        uint64_t n3 = *Pointer<uint64_t>(0x294100);
-        *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x2940f0);
-        *Pointer<uint64_t>(frame + 0x90 + 16) = n3;
+            printf(0x29ed70 /* "exist after use \n" */);
+        copyBytes(values, 0x2940f0, 24);
         int eventItemBlock = w.eventItemBlock;
-        *Pointer<uint32_t>(frame + 0x94) = eventItemBlock;
+        values[1] = eventItemBlock;
         CTextureManager_DeleteTextureBlock(TexManager, eventItemBlock);
         CTextureManager_CleanUpTextureList(TexManager);
-        CTextureManager_LoadTextureBlockEX(TexManager, -1, frame + 0x90);
+        CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
         StartReadBG();
         LoadFileBGMenuData(0x29ed88 /* "eventmnu2.pak" */, MenuCalcBufAlignment(w.readBuffer));
         ReadBG();
@@ -85,12 +85,12 @@ namespace dc::game
         int topRow = eventItemSelect().topRow;
         Float eventItemY = w.eventItemY;
         w.eventItemRows = fptosi(56.0f + eventItemY - Float(topRow * 40));
-        int n4 = w.eventItemPack->size / 5;
-        if (n4 <= 0)
-            n4 = 1;
+        int n3 = w.eventItemPack->size / 5;
+        if (n3 <= 0)
+            n3 = 1;
         int fptosi2 = fptosi(68.0f * Float(topRow));
         Float f2 = 60.0f + eventItemY;
-        w.eventItemScroll = f2 + Float(fptosi2 / n4);
+        w.eventItemScroll = f2 + Float(fptosi2 / n3);
         int cursor = eventItemSelect().cursor;
         w.eventItemCursorX = 6.0f + w.eventItemX + Float((cursor + 5) % 5 * 7 * 6);
         w.eventItemCursorY = f2 + Float((cursor - topRow * 5) / 5 * 40);
@@ -103,36 +103,20 @@ namespace dc::game
     DC_FUNCTION(0x224a60, "DrawEventAndFishMenuBoard__FP8CTextureiiii", void, DrawEventAndFishMenuBoard, (int tex3, int x4, int y4, int alpha, int kind))
     {
         Frame<0x100> frame;
+        Pointer<IntRect> intRect(frame + 0xb0);
+        Pointer<IntRect> intRect2(frame + 0xd0);
         World &w = world();
         int n = int8_t(kakudai_tate_lang[kind]);
         int n2 = int8_t(kakudai_yoko_lang[kind]);
-        *Pointer<uint32_t>(frame + 0x90) = x4 + 28;
-        *Pointer<uint32_t>(frame + 0x94) = y4;
-        *Pointer<uint32_t>(frame + 0x98) = 210;
-        *Pointer<uint32_t>(frame + 0x9c) = n;
-        DrawEventAndFishMenuBoard_Ver(tex3, frame + 0x90, 28, 210, kind, alpha);
+        DrawEventAndFishMenuBoard_Ver(tex3, Rect(x4 + 28, y4, 210, n), 28, 210, kind, alpha);
         int n3 = n2 + 6;
-        *Pointer<uint32_t>(frame + 0xa0) = x4 + 28 - n3;
-        *Pointer<uint32_t>(frame + 0xa4) = y4;
-        *Pointer<uint32_t>(frame + 0xa8) = n3;
-        *Pointer<uint32_t>(frame + 0xac) = n;
-        *Pointer<uint32_t>(frame + 0xb0) = x4 + 8 - n3;
-        *Pointer<uint32_t>(frame + 0xb4) = y4;
-        *Pointer<uint32_t>(frame + 0xb8) = 20;
-        *Pointer<uint32_t>(frame + 0xbc) = n;
-        DrawEventAndFishMenuBoard_Ver(tex3, frame + 0xa0, 20, 6, kind, alpha);
-        DrawEventAndFishMenuBoard_Ver(tex3, frame + 0xb0, 0, 20, kind, alpha);
+        *intRect = {x4 + 8 - n3, y4, 20, n};
+        DrawEventAndFishMenuBoard_Ver(tex3, Rect(x4 + 28 - n3, y4, n3, n), 20, 6, kind, alpha);
+        DrawEventAndFishMenuBoard_Ver(tex3, intRect, 0, 20, kind, alpha);
         int n4 = x4 + 238;
-        *Pointer<uint32_t>(frame + 0xc0) = n4;
-        *Pointer<uint32_t>(frame + 0xc4) = y4;
-        *Pointer<uint32_t>(frame + 0xc8) = n3;
-        *Pointer<uint32_t>(frame + 0xcc) = n;
-        *Pointer<uint32_t>(frame + 0xd0) = n4 + n3;
-        *Pointer<uint32_t>(frame + 0xd4) = y4;
-        *Pointer<uint32_t>(frame + 0xd8) = 32;
-        *Pointer<uint32_t>(frame + 0xdc) = n;
-        DrawEventAndFishMenuBoard_Ver(tex3, frame + 0xc0, 236, 6, kind, alpha);
-        DrawEventAndFishMenuBoard_Ver(tex3, frame + 0xd0, 244, 32, kind, alpha);
+        *intRect2 = {n4 + n3, y4, 32, n};
+        DrawEventAndFishMenuBoard_Ver(tex3, Rect(n4, y4, n3, n), 236, 6, kind, alpha);
+        DrawEventAndFishMenuBoard_Ver(tex3, intRect2, 244, 32, kind, alpha);
         int n5 = w.eventItemPack->size / 5;
         if (n5 <= 0)
             n5 = 1;
@@ -144,15 +128,7 @@ namespace dc::game
         Float f3 = eventItemScroll + (Float(fptosi2) - eventItemScroll) / 4.0f;
         w.eventItemScroll = f3;
         fptosi(f3);
-        *Pointer<uint32_t>(frame + 0xf0) = 0;
-        *Pointer<uint32_t>(frame + 0xf4) = 228;
-        *Pointer<uint32_t>(frame + 0xf8) = 8;
-        *Pointer<uint32_t>(frame + 0xfc) = 12;
-        *Pointer<uint32_t>(frame + 0xe0) = x4 + 246 + n3;
-        *Pointer<uint32_t>(frame + 0xe4) = fptosi(f3);
-        *Pointer<uint32_t>(frame + 0xe8) = 8;
-        *Pointer<uint32_t>(frame + 0xec) = fptosi(f2);
-        DrawMenu2DSprite(tex3, frame + 0xe0, frame + 0xf0, alpha);
+        DrawMenu2DSprite(tex3, Rect(x4 + 246 + n3, fptosi(f3), 8, fptosi(f2)), Rect(0, 228, 8, 12), alpha);
     }
 
     // void EventItemSelectDraw(): the event and fishing item list, while shown (gp - 0x68B0): its alpha (128, or
@@ -168,6 +144,7 @@ namespace dc::game
     {
         Frame<0x1a0> frame;
         Pointer<EventItemSelectDrawFrame> eventItemSelectDrawFrame(frame + 0x0);
+        Pointer<uint32_t> values(frame + 0x0);
         World &w = world();
         if (w.eventItemLoaded)
         {
@@ -199,7 +176,7 @@ namespace dc::game
             Float f3 = 32.0f + eventItemX;
             int fptosi5 = fptosi(f3);
             int i = 0;
-            *Pointer<uint32_t>(frame + 0xbc) = fptosi(28.0f + eventItemX);
+            values[47] = fptosi(28.0f + eventItemX);
             int fptosi6 = fptosi(f2 - Float(eventItemSelect().topRow * 40));
             int eventItemRows = w.eventItemRows;
             int n3 = eventItemRows + ((fptosi6 - eventItemRows) >> 2);
@@ -209,10 +186,10 @@ namespace dc::game
             int eventItemRows2 = w.eventItemRows;
             for (int i2 = 0; turn(i2 < w.eventItemPack->size / 5); i2++)
             {
-                DrawEventItemBoard(*Pointer<uint32_t>(frame + 0xbc), eventItemRows2, fptosi3, fptosi4, n, n2);
+                DrawEventItemBoard(values[47], eventItemRows2, fptosi3, fptosi4, n, n2);
                 eventItemRows2 += 40;
             }
-            memset(frame + 0xc0, 0, 200);
+            memset(AddressOf(eventItemSelectDrawFrame, goods[0]), 0, 200);
             int i2 = 0;
             int i3 = 0;
             for (;;)
@@ -263,12 +240,12 @@ namespace dc::game
             commonMenuMes2().alpha = n;
             Float f4 = asFloat(*Pointer<uint32_t>(0x294148));
             int n4 = int16_t(*Pointer<uint16_t>(0x29414c));
-            *Pointer<uint64_t>(frame + 0x190) = *Pointer<uint64_t>(0x294140);
-            *Pointer<uint32_t>(frame + 0x190 + 8) = f4.bits;
-            *Pointer<uint16_t>(frame + 0x190 + 12) = n4;
+            copyBytes(AddressOf(eventItemSelectDrawFrame, mesOffsets[0]), 0x294140, 8);
+            *Pointer<uint32_t>(int(AddressOf(eventItemSelectDrawFrame, mesOffsets[8]).address)) = f4.bits;
+            *Pointer<uint16_t>(int(AddressOf(eventItemSelectDrawFrame, mesOffsets[12]).address)) = n4;
             int n5 = eventItemSelect().language << 1;
-            int fptosi12 = fptosi(20.0f + eventItemX + Float(Pointer<EventItemSelectDrawFrame>(n5 + eventItemSelectDrawFrame.address)->mesOffsets[0]));
-            DrawMenuClsMes(CommonMenuMes2, fptosi12, fptosi(146.0f + eventItemY + Float(Pointer<EventItemSelectDrawFrame>(n5 + eventItemSelectDrawFrame.address)->mesOffsets[1])));
+            int fptosi12 = fptosi(20.0f + eventItemX + Float(Pointer<EventItemSelectDrawFrame>(n5 + values.address)->mesOffsets[0]));
+            DrawMenuClsMes(CommonMenuMes2, fptosi12, fptosi(146.0f + eventItemY + Float(Pointer<EventItemSelectDrawFrame>(n5 + values.address)->mesOffsets[1])));
             if (eventItemSelect().fade == 1)
             {
                 if (commonMenuMes1().mesId != 1)
@@ -337,31 +314,22 @@ namespace dc::game
     DC_FUNCTION(0x224260, "EventItemSelectKey__FPi", int, EventItemSelectKey, (int chosen))
     {
         Frame<0x90> frame;
+        Pointer<uint32_t> values(frame + 0x60);
         World &w = world();
         if (!w.eventItemLoaded)
         {
             if (ReadBGSync())
                 return 0;
-            int i = 0x294110;
-            int i2 = frame + 0x60;
-            int i3 = 3;
-            do
-            {
-                Quad quad = *Pointer<Quad>(i);
-                i += 16;
-                i3--;
-                *Pointer<Quad>(i2) = quad;
-                i2 += 16;
-            } while (turn(i3 > 0));
+            copyBlock(values, 0x294110, 48, 16);
             int eventItemBlock = w.eventItemBlock;
-            *Pointer<uint32_t>(frame + 0x64) = eventItemBlock;
-            *Pointer<uint32_t>(frame + 0x70) = eventItemBlock;
-            *Pointer<uint32_t>(frame + 0x7c) = eventItemBlock;
+            values[1] = eventItemBlock;
+            values[4] = eventItemBlock;
+            values[7] = eventItemBlock;
             Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
-            *Pointer<uint32_t>(frame + 0x6c) = GetPackFile2(readBGFile->data, 0x29ed98 /* "eventmnu.img" */, 0);
-            *Pointer<uint32_t>(frame + 0x78) = GetPackFile2(readBGFile->data, 0x29eda8 /* "fishmnu.img" */, 0);
+            values[3] = GetPackFile2(readBGFile->data, 0x29ed98 /* "eventmnu.img" */, 0);
+            values[6] = GetPackFile2(readBGFile->data, 0x29eda8 /* "fishmnu.img" */, 0);
             CTextureManager_DeleteTextureBlock(TexManager, w.eventItemBlock);
-            CTextureManager_LoadTextureBlockEX(TexManager, -1, frame + 0x60);
+            CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
             w.eventItemBoard = CTextureManager_GetTexture2(TexManager, 0x29edb8 /* "eventmnu" */, -1);
             w.eventItemFishBoard = CTextureManager_GetTexture2(TexManager, 0x29edc8 /* "fishmnu" */, -1);
             w.itemIconTexture = CTextureManager_GetTexture2(TexManager, 0x29edd0 /* "itemicon" */, -1);
@@ -483,7 +451,7 @@ namespace dc::game
                 }
                 else
                 {
-                    printf(int(0x29edf0 /* "Miss\tselected itemNo = %d\n" */), int(*Pointer<uint32_t>(chosen)), i3);
+                    printf(0x29edf0 /* "Miss\tselected itemNo = %d\n" */, *Pointer<uint32_t>(chosen), i3);
                     ComMenuSePlay(1);
                     n = 1;
                     if (eventItemSelect().kind)
@@ -538,43 +506,18 @@ namespace dc::game
     DC_FUNCTION(0x224910, "DrawEventAndFishMenuBoard_Ver__FP8CTexture8CRect<i>iiii", void, DrawEventAndFishMenuBoard_Ver, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0xf0> frame;
-        Pointer<IntRect> intRect(frame + 0x90);
-        Pointer<IntRect> intRect2(frame + 0xa0);
-        Pointer<IntRect> intRect3(frame + 0xb0);
-        Pointer<IntRect> intRect4(frame + 0xc0);
-        Pointer<IntRect> intRect5(frame + 0xd0);
-        Pointer<IntRect> intRect6(frame + 0xe0);
-        *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(a1);
-        int n = *Pointer<uint32_t>(frame + 0x84);
-        intRect2->x = a2;
-        intRect2->y = 0;
-        intRect2->w = a3;
-        intRect2->h = 148;
-        int n2 = *Pointer<uint32_t>(frame + 0x88);
-        intRect->x = *Pointer<uint32_t>(frame + 0x80);
-        intRect->y = n;
-        intRect->w = n2;
-        intRect->h = 148;
-        DrawMenu2DSprite(a0, intRect, intRect2, a5);
+        Pointer<uint32_t> values(frame + 0x80);
+        Pointer<IntRect> intRect(frame + 0xa0);
+        Pointer<IntRect> intRect2(frame + 0xc0);
+        *Pointer<Quad>(values.address) = *Pointer<Quad>(a1);
+        int n = values[1];
+        *intRect = {a2, 0, a3, 148};
+        int n2 = values[2];
+        DrawMenu2DSprite(a0, Rect(values[0], n, n2, 148), intRect, a5);
         int n3 = n + 148;
-        intRect4->x = a2;
-        intRect4->y = 148;
-        intRect4->w = a3;
-        intRect4->h = 20;
-        int n4 = *Pointer<uint32_t>(frame + 0x8c) + 50;
-        intRect3->x = *Pointer<uint32_t>(frame + 0x80);
-        intRect3->y = n3;
-        intRect3->w = n2;
-        intRect3->h = n4;
-        DrawMenu2DSprite(a0, intRect3, intRect4, a5);
-        intRect6->x = a2;
-        intRect6->y = 198;
-        intRect6->w = a3;
-        intRect6->h = 30;
-        intRect5->x = *Pointer<uint32_t>(frame + 0x80);
-        intRect5->y = n3 + n4;
-        intRect5->w = n2;
-        intRect5->h = 30;
-        DrawMenu2DSprite(a0, intRect5, intRect6, a5);
+        *intRect2 = {a2, 148, a3, 20};
+        int n4 = values[3] + 50;
+        DrawMenu2DSprite(a0, Rect(values[0], n3, n2, n4), intRect2, a5);
+        DrawMenu2DSprite(a0, Rect(values[0], n3 + n4, n2, 30), Rect(a2, 198, a3, 30), a5);
     }
 }

@@ -26,21 +26,46 @@ namespace dc::game
         Frame<0x710> frame;
         Pointer<MoveCharaFrame> moveCharaFrame(frame + 0x0);
         Pointer<FVector> vector(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0x130);
-        Pointer<FMatrix> matrix(frame + 0x140);
-        Pointer<FVector> vector3(frame + 0x180);
-        Pointer<FVector> vector4(frame + 0x1d0);
-        Pointer<FVector> vector5(frame + 0x200);
+        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FMatrix> matrix(frame + 0xf0);
+        Pointer<FVector> vector5(frame + 0x130);
+        Pointer<FMatrix> matrix2(frame + 0x140);
+        Pointer<FVector> vector6(frame + 0x180);
+        Pointer<FVector> vector7(frame + 0x190);
+        Pointer<FVector> vector8(frame + 0x1a0);
+        Pointer<FVector> vector9(frame + 0x1b0);
+        Pointer<FVector> vector10(frame + 0x1c0);
+        Pointer<FVector> vector11(frame + 0x1d0);
+        Pointer<FVector> vector12(frame + 0x1e0);
+        Pointer<FVector> vector13(frame + 0x1f0);
+        Pointer<FVector> vector14(frame + 0x200);
+        Pointer<FVector> vector15(frame + 0x210);
         Pointer<MoveCheckInfo> moveCheckInfo(frame + 0x220);
+        Pointer<FVector> vector16(frame + 0x2f0);
         Pointer<BoxCorners> boxCorners(frame + 0x300);
+        Pointer<uint8_t> bytes(frame + 0x320);
+        Pointer<FVector> vector17(frame + 0x370);
         Pointer<MoveCheckInfo> moveCheckInfo2(frame + 0x380);
         Pointer<BoxCorners> boxCorners2(frame + 0x450);
-        Pointer<FMatrix> matrix2(frame + 0x4e0);
-        Pointer<FVector> vector6(frame + 0x520);
-        Pointer<FVector> vector7(frame + 0x530);
-        Pointer<FVector> vector8(frame + 0x540);
+        Pointer<uint8_t> bytes2(frame + 0x470);
+        Pointer<FVector> vector18(frame + 0x4c0);
+        Pointer<FVector> vector19(frame + 0x4d0);
+        Pointer<FMatrix> matrix3(frame + 0x4e0);
+        Pointer<FVector> vector20(frame + 0x520);
+        Pointer<FVector> vector21(frame + 0x530);
+        Pointer<FVector> vector22(frame + 0x540);
+        Pointer<FVector> vector23(frame + 0x550);
         Pointer<MoveCheckInfo> moveCheckInfo3(frame + 0x560);
+        Pointer<FVector> vector24(frame + 0x630);
         Pointer<BoxCorners> boxCorners3(frame + 0x640);
+        Pointer<uint8_t> bytes3(frame + 0x660);
+        Pointer<FVector> vector25(frame + 0x6b0);
+        Pointer<FVector> vector26(frame + 0x6c0);
+        Pointer<FVector> vector27(frame + 0x6d0);
+        Pointer<int> values(frame + 0x6e0);
+        Pointer<FVector> vector28(frame + 0x700);
         World &w = world();
         if (w.dunEventMode)
         {
@@ -53,7 +78,7 @@ namespace dc::game
         }
         MGSetRenderInfo(800.0f, 1.0f, Float(65535));
     L1:
-        sceVu0CopyVector(vector.address, w.dunMainChara + 544);
+        sceVu0CopyVector(vector, w.dunMainChara + 544);
         Float angleH = CCamera_GetAngleH(w.dunCamera);
         w.dunCameraKeep2 = w.dunCamera.address;
         w.dunCameraKeep = w.dunMainChara;
@@ -63,12 +88,12 @@ namespace dc::game
         Float lYf = CGamePad_GetLYf(GamePad);
         Float rXf = CGamePad_GetRXf(GamePad);
         Float rYf = CGamePad_GetRYf(GamePad);
-        *Pointer<Quad>(frame + 0xc0) = *Pointer<Quad>(0x1dc2770);
-        CFrame_GetRotation(charaMain().rootFrame, frame + 0xd0);
-        sceVu0UnitMatrix(frame + 0xf0);
-        sceVu0RotMatrixY(frame + 0xf0, frame + 0xf0, moveCharaFrame->rotation.y);
-        sceVu0ApplyMatrix(frame + 0xe0, frame + 0xf0, frame + 0xc0);
-        sceVu0Normalize(0x1dc4540, frame + 0xe0);
+        *vector2 = *Pointer<FVector>(0x1dc2770);
+        CFrame_GetRotation(charaMain().rootFrame, vector3);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixY(matrix, matrix, moveCharaFrame->rotation.y);
+        sceVu0ApplyMatrix(vector4, matrix, vector2);
+        sceVu0Normalize(AddressOf(g_BtActStatus, dirX), vector4);
         uint64_t cos2 = cos(fptodp(angleH));
         uint64_t dpmul2 = dpmul(fptodp(f2), cos2);
         btActStatus().dirX = dptofp(dpadd(dpmul2, fptodp(lYf * sinf(angleH))));
@@ -197,7 +222,7 @@ namespace dc::game
                 dngMessMan().pending = 0;
                 w.dunHudFlag3 = 1;
                 w.dunHudFlag4 = 1;
-                printf(int(0x1dc2fb8 /* "itemno = %d\n" */), actItemSlot);
+                printf(0x1dc2fb8 /* "itemno = %d\n" */, actItemSlot);
                 w.dunMode = 530;
                 DelActiveItem(actItemSlot + 1);
                 autoCamTrial();
@@ -339,7 +364,7 @@ namespace dc::game
                 newChangeFx().motionFrame = 1.0f;
                 w.dunSeStopped = 1;
                 SndSeSeqAllStop();
-                printf(int(0x1dc2fa8 /* "se stop !!\n" */));
+                printf(0x1dc2fa8 /* "se stop !!\n" */);
                 if (btActStatus().charaChanged)
                 {
                     btActStatus().attackGuard = 160;
@@ -386,11 +411,11 @@ namespace dc::game
                             CCameraFollow_SetHeight(w.dunCamera, w.dunCamDistance);
                             CCamera_SetSpeed(w.dunCamera, 1.0f);
                             Pointer<decomp::CCamera> dunCamera = w.dunCamera;
-                            callAt<void>(dunCamera->vtable->step, int(dunCamera.address), 1, Float(1.0f));
+                            callAt<void>(dunCamera->vtable->step, dunCamera, 1, Float(1.0f));
                             CCamera_SetSpeed(w.dunCamera, 8.0f);
-                            CObject_GetRotation2(CharaMain, frame + 0x700);
+                            CObject_GetRotation2(CharaMain, vector28);
                             moveCharaFrame->objectTurn2.y = w.dunEyeYaw;
-                            CCharacter_SetRotation(CharaMain, frame + 0x700);
+                            CCharacter_SetRotation(CharaMain, vector28);
                             btActStatus().charaOn = 1;
                             w.dunEyeCameraOn = 0;
                             w.dunFloorKeep = *cameraAutoOld;
@@ -415,9 +440,9 @@ namespace dc::game
             {
                 w.dunMenuOpen = 0;
                 Float menuTexBlock = asFloat(dunBattleMenuParams().menuTexBlock);
-                *Pointer<Quad>(frame + 0x6e0) = *Pointer<Quad>(0x1dc2790);
-                *Pointer<uint32_t>(frame + 0x6e0 + 16) = menuTexBlock.bits;
-                BattleMenuInit(frame + 0x6e0, 0);
+                *Pointer<Quad>(values.address) = *Pointer<Quad>(0x1dc2790);
+                values[4] = menuTexBlock.bits;
+                BattleMenuInit(values, 0);
                 w.dunMenuMode = 2;
                 w.dunShownChara = w.dunSelectChara;
                 CCamera_SetSpeed(w.dunCamera, 8.0f);
@@ -496,7 +521,7 @@ namespace dc::game
                     int n3 = 0;
                     if (w.nowDngMap->mapNumber != 1 && !w.dunNumber)
                     {
-                        sceVu0CopyVector(vector.address, 0x1ea1d30);
+                        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
                         velo().velZ = 0.0f;
                         velo().velX = 0.0f;
                         w.workBuffer->used = 0;
@@ -525,7 +550,7 @@ namespace dc::game
                                 mainFrame = Pointer<DngMap>(nowDngMap.address)->parts[i].mainFrame.address;
                             if (mainFrame)
                             {
-                                sceVu0CopyVector(frame + 0x630, nowDngMap.address + i * 464 + 1440);
+                                sceVu0CopyVector(vector24, nowDngMap.address + i * 464 + 1440);
                                 Pointer<DngMap> dngMap(w.nowDngMap.address + i * 464);
                                 int fptosi2 = fptosi(dngMap->parts[0].subTurns[0]);
                                 int i2 = fptosi2 + dngMap->parts[0].mainTurns;
@@ -534,7 +559,7 @@ namespace dc::game
                                 if (i2 == 3)
                                     i2 = -1;
                                 CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(i2)) / 180.0f, 0.0f);
-                                CFrame_SetPosition(mainFrame, frame + 0x630);
+                                CFrame_SetPosition(mainFrame, vector24);
                                 int dunMoveCount = w.dunMoveCount;
                                 int pickUpNearPoly = CFrame_PickUpNearPoly(mainFrame, n1_Alloc + dunMoveCount * 80, boxCorners3);
                                 w.dunMoveCount += pickUpNearPoly;
@@ -545,32 +570,22 @@ namespace dc::game
                         int n4 = 1;
                         if (w.dunStatus->chara == 5)
                             n4 = 8;
-                        MoveCheck.from(0x1db5c10)(vector, g_velo_2, frame + 0x550, moveCheckInfo3, n1_Alloc, w.dunMoveCount, n4);
+                        MoveCheck.from(0x1db5c10)(vector, g_velo_2, vector23, moveCheckInfo3, n1_Alloc, w.dunMoveCount, n4);
                         int dunMoveCount = w.dunMoveCount;
                         if (dunMoveCount >= 400)
-                            printf(int(0x1dc2f30 /* "er -> %d\n" */), dunMoveCount);
-                        sceVu0SubVector(ref_off.address, frame + 0x550, vector.address);
+                            printf(0x1dc2f30 /* "er -> %d\n" */, dunMoveCount);
+                        sceVu0SubVector(ref_off, vector23, vector);
                         Float velY = velo().velY;
                         veloOld().y = velY;
                         Float f3 = velY - 0.1f;
                         velo().velY = f3;
                         if (f3 < -10.0f)
                             velo().velY = -10.0f;
-                        sceVu0CopyVector(vector.address, frame + 0x550);
+                        sceVu0CopyVector(vector, vector23);
                         if (moveCheckInfo3->onFloor)
                         {
                             velo().velY = 0.0f;
-                            int i2 = frame + 0x5d0;
-                            int i3 = frame + 0x660;
-                            int i4 = 5;
-                            do
-                            {
-                                Quad quad = *Pointer<Quad>(i2);
-                                i2 += 16;
-                                i4--;
-                                *Pointer<Quad>(i3) = quad;
-                                i3 += 16;
-                            } while (turn(i4 > 0));
+                            copyBlock(bytes3, AddressOf(moveCheckInfo3, poly2), 80, 16);
                             btActStatus().floorAttrB = uint16_t(moveCharaFrame->floorAttrs3[1]);
                             btActStatus().floorAttrA = uint16_t(moveCharaFrame->floorAttrs3[0]);
                         }
@@ -681,10 +696,10 @@ namespace dc::game
                             btEventInfo().scriptReload = dataSlotPos->event->word38;
                             btEventInfo().eventStarted = 1;
                             btEventInfo().actionMode = 0;
-                            sceVu0CopyVector(frame + 0x6b0, int(AddressOf(dataSlotPos, pos).address));
-                            sceVu0CopyVector(frame + 0x6c0, int(AddressOf(dataSlotPos, rot).address));
-                            sceVu0CopyVector(g_BtEventInfo.address, frame + 0x6b0);
-                            sceVu0CopyVector(0x1d56750, frame + 0x6c0);
+                            sceVu0CopyVector(vector25, AddressOf(dataSlotPos, pos));
+                            sceVu0CopyVector(vector26, AddressOf(dataSlotPos, rot));
+                            sceVu0CopyVector(g_BtEventInfo, vector25);
+                            sceVu0CopyVector(AddressOf(g_BtEventInfo, rotX), vector26);
                         }
                         if (btEventInfo().nextEvent != -1)
                         {
@@ -729,7 +744,7 @@ namespace dc::game
                             btEventInfo().clearEvent = -1;
                             btEventInfo().clearReload = 0;
                             btActStatus().attackProtect = 0;
-                            printf(int(0x1dc2f10 /* "dead script !!\n" */));
+                            printf(0x1dc2f10 /* "dead script !!\n" */);
                             n2 = 400;
                             n3 = 1;
                         }
@@ -764,11 +779,11 @@ namespace dc::game
                         CCameraFollow_SetHeight(w.dunCamera, w.dunCamDistance);
                         CCamera_SetSpeed(w.dunCamera, 1.0f);
                         Pointer<decomp::CCamera> dunCamera = w.dunCamera;
-                        callAt<void>(dunCamera->vtable->step, int(dunCamera.address), 1, Float(1.0f));
+                        callAt<void>(dunCamera->vtable->step, dunCamera, 1, Float(1.0f));
                         CCamera_SetSpeed(w.dunCamera, 8.0f);
-                        CObject_GetRotation2(CharaMain, frame + 0x6d0);
+                        CObject_GetRotation2(CharaMain, vector27);
                         moveCharaFrame->objectTurn.y = w.dunEyeYaw;
-                        CCharacter_SetRotation(CharaMain, frame + 0x6d0);
+                        CCharacter_SetRotation(CharaMain, vector27);
                         btActStatus().charaOn = 1;
                         w.dunEyeCameraOn = 0;
                         w.dunFloorKeep = *cameraAutoOld;
@@ -1017,9 +1032,9 @@ namespace dc::game
                                 int atlaNo = w.nowDngMap->atlaBalls[i].atlaNo;
                                 if (atlaNo != -1)
                                 {
-                                    Pointer<CDngStatusData> dunStatus = w.dunStatus;
+                                    Pointer<AtlaKind> dunStatus = w.dunStatus.as<AtlaKind>();
                                     int dunNumber = w.dunNumber;
-                                    getAtraToSaveData(dunStatus->atlaKinds[atlaNo + dunNumber * 100].id, atlaNo, w.saveDataPtr, dunNumber, dunStatus->floor);
+                                    getAtraToSaveData(Pointer<AtlaKind>(atlaNo * 12 + (dunNumber * 1200 + dunStatus.address) + 8312)->id, atlaNo, w.saveDataPtr, dunNumber, Pointer<CDngStatusData>(dunStatus.address)->floor);
                                 }
                             }
                             w.dunPaused = 0;
@@ -1173,7 +1188,7 @@ namespace dc::game
                     dngMessMan().holdFrames = 0;
                     dngMessMan().pending = 1;
                     w.dunMode = 0;
-                    printf(int(0x1dc2f78 /* "exit script\n" */));
+                    printf(0x1dc2f78 /* "exit script\n" */);
                     if (edEventInfo().result == 8)
                         w.dunExitFloor = 1;
                 }
@@ -1233,7 +1248,7 @@ namespace dc::game
                         w.dunFloorTitleStep = -96;
                         w.dunFloorTitleFrame = 0;
                         w.dunMode = 0;
-                        printf(int(0x1dc2f88 /* "go dungeon\n" */));
+                        printf(0x1dc2f88 /* "go dungeon\n" */);
                         break;
                     case 5:
                         btEventInfo().request = 0;
@@ -1271,14 +1286,14 @@ namespace dc::game
                 BtSystemScriptInit();
                 if (!btEventInfo().scriptReload)
                 {
-                    printf(int(0x1dc2f40 /* "********** system mem !!!\n" */));
+                    printf(0x1dc2f40 /* "********** system mem !!!\n" */);
                     btCashBuffer().base = btScriptWorkBuffer().base;
                     btCashBuffer().size = 100000;
                     btCashBuffer().used = 0;
                 }
                 if (btEventInfo().scriptReload)
                 {
-                    printf(int(0x1dc2f60 /* "********** ext mem !!!\n" */));
+                    printf(0x1dc2f60 /* "********** ext mem !!!\n" */);
                     CTextureManager_DeleteTextureBlock(TexManager, 42);
                     CTextureManager_DeleteTextureBlock(TexManager, 38);
                     CTextureManager_CleanUpBuffer(TexManager);
@@ -1311,7 +1326,7 @@ namespace dc::game
                             w.dunExitDungeon = 1;
                         else if (CGamePad_Down(GamePad, 2048))
                         {
-                            printf(int(0x1dc2ef8 /* "pause!!\n" */), 2048);
+                            printf(0x1dc2ef8 /* "pause!!\n" */, 2048);
                             w.dunPlayStarted = 1;
                             w.dunPaused = 1;
                             w.dunHudFlag3 = 1;
@@ -1463,10 +1478,10 @@ namespace dc::game
                                         w.dunMoveStatic[0] = 0;
                                         w.dunMoveStaticSet[0] = 1;
                                     }
-                                    sceVu0CopyVector(vector2.address, w.dunMainChara + 544);
+                                    sceVu0CopyVector(vector5, w.dunMainChara + 544);
                                     if (w.dunMoveStatic[0] >= 5)
                                     {
-                                        CDungeonMap_checkMask.from(0x1db159c)(w.nowDngMap, vector2->x, vector2->z);
+                                        CDungeonMap_checkMask.from(0x1db159c)(w.nowDngMap, vector5->x, vector5->z);
                                         w.dunMoveStatic[0] = 0;
                                     }
                                     w.dunMoveStatic[0]++;
@@ -1498,8 +1513,8 @@ namespace dc::game
                                         int dunLockOnIndex = w.dunLockOnIndex;
                                         if (dunLockOnIndex == -1)
                                         {
-                                            CFrame_GetLWMatrix(w.dunMainChara, matrix);
-                                            uint64_t fptodp2 = fptodp(atan2f(matrix->m20, matrix->m22));
+                                            CFrame_GetLWMatrix(w.dunMainChara, matrix2);
+                                            uint64_t fptodp2 = fptodp(atan2f(matrix2->m20, matrix2->m22));
                                             Float dptofp4 = dptofp(dpsub(fptodp2, 0x400921fb54442d18));
                                             CCameraFollow_SetAngle(w.dunCamera, dptofp4);
                                         }
@@ -1538,9 +1553,9 @@ namespace dc::game
                                     if (w.dunTarget)
                                     {
                                         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[w.dunLockOnIndex]);
-                                        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector3.address));
-                                        atan2f(vector->x - vector3->x, vector->z - vector3->z);
-                                        Float atan2f2 = atan2f(vector3->x - vector->x, vector3->z - vector->z);
+                                        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector6);
+                                        atan2f(vector->x - vector6->x, vector->z - vector6->z);
+                                        Float atan2f2 = atan2f(vector6->x - vector->x, vector6->z - vector->z);
                                         if (btActStatus().moveDist <= 0.0f)
                                         {
                                             Float unitRotation2 = unitRotation(w.dunMainChara, atan2f2);
@@ -1661,7 +1676,7 @@ namespace dc::game
                                                 btEventInfo().scriptReload = btEventInfo().clearReload;
                                                 btEventInfo().clearEvent = -1;
                                                 btEventInfo().clearReload = 0;
-                                                printf(int(0x1dc2f10 /* "dead script !!\n" */));
+                                                printf(0x1dc2f10 /* "dead script !!\n" */);
                                                 w.dunMode = 400;
                                                 goto L2;
                                             }
@@ -1738,10 +1753,10 @@ namespace dc::game
                                                     btEventInfo().scriptReload = dataSlotPos2->event->word38;
                                                     btEventInfo().eventStarted = 1;
                                                     btEventInfo().actionMode = 0;
-                                                    sceVu0CopyVector(frame + 0x190, int(AddressOf(dataSlotPos2, pos).address));
-                                                    sceVu0CopyVector(frame + 0x1a0, int(AddressOf(dataSlotPos2, rot).address));
-                                                    sceVu0CopyVector(g_BtEventInfo.address, frame + 0x190);
-                                                    sceVu0CopyVector(0x1d56750, frame + 0x1a0);
+                                                    sceVu0CopyVector(vector7, AddressOf(dataSlotPos2, pos));
+                                                    sceVu0CopyVector(vector8, AddressOf(dataSlotPos2, rot));
+                                                    sceVu0CopyVector(g_BtEventInfo, vector7);
+                                                    sceVu0CopyVector(AddressOf(g_BtEventInfo, rotX), vector8);
                                                 }
                                             }
                                             if (btEventInfo().nextEvent != -1)
@@ -1867,10 +1882,10 @@ namespace dc::game
                                                                         n = 1;
                                                                         goto L5;
                                                                     }
-                                                                    *Pointer<Quad>(frame + 0x1c0) = *Pointer<Quad>(0x1dc2780);
-                                                                    sceVu0CopyVector(frame + 0x1b0, btBoxIndex * 80 + nowDngMap + 36192);
-                                                                    sceVu0CopyVector(g_BtEventInfo.address, frame + 0x1b0);
-                                                                    sceVu0CopyVector(0x1d56750, frame + 0x1c0);
+                                                                    *vector10 = *Pointer<FVector>(0x1dc2780);
+                                                                    sceVu0CopyVector(vector9, btBoxIndex * 80 + nowDngMap + 36192);
+                                                                    sceVu0CopyVector(g_BtEventInfo, vector9);
+                                                                    sceVu0CopyVector(AddressOf(g_BtEventInfo, rotX), vector10);
                                                                     w.nowDngMap->events[w.btBoxIndex].kind = -1;
                                                                     btEventInfo().nextEvent = 16;
                                                                     btEventInfo().scriptReload = 0;
@@ -2041,17 +2056,17 @@ namespace dc::game
                                                         Element(CDngStatusData, slotItems, uint32_t(n3)) = -1;
                                                         Element(CDngStatusData, slotCounts, uint32_t((w.dunItemSlot << 1) + n2 + 6)) = 0;
                                                         int n4 = w.dunItemSlot << 2;
-                                                        if (Element(ActiveItem, slotModels, uint32_t(n4 + 0x1ec7884)) != -1)
+                                                        if (Element(ActiveItem, slotModels, uint32_t(n4 + AddressOf(g_activeItem, slotModels[0]).address)) != -1)
                                                         {
-                                                            CMainItemModel_DeleteModel(activeItem().modelMan, Element(ActiveItem, slotModels, uint32_t(n4 + 0x1ec7884)));
-                                                            Element(ActiveItem, slotModels, uint32_t(n4 + 0x1ec7884)) = -1;
+                                                            CMainItemModel_DeleteModel(activeItem().modelMan, Element(ActiveItem, slotModels, uint32_t(n4 + AddressOf(g_activeItem, slotModels[0]).address)));
+                                                            Element(ActiveItem, slotModels, uint32_t(n4 + AddressOf(g_activeItem, slotModels[0]).address)) = -1;
                                                         }
                                                     }
                                                     SndSePlay(440, -1, 0);
                                                 }
                                                 if (CActiveItemPack_CheckStatusType(g_activeItem) == 1 && btActStatus().padOn && checkItemUsed2 && btActStatus().attackRunning != 2 && Element(CDngStatusData, slotCounts, uint32_t((w.dunItemSlot << 1) + n + 6)) > 0)
                                                 {
-                                                    printf(int(0x1dc2f20 /* "throw !!\n" */));
+                                                    printf(0x1dc2f20 /* "throw !!\n" */);
                                                     if (w.dunTarget)
                                                     {
                                                         bombInfo().throwStep = 1;
@@ -2067,13 +2082,13 @@ namespace dc::game
                                                         btActStatus().attackRunning = 2;
                                                         bombInfo().aiming = 1;
                                                         bombInfo().throwStep = -1;
-                                                        sceVu0CopyVector(vector4.address, 0x1ea1d30);
+                                                        sceVu0CopyVector(vector11, AddressOf(CharaMain, posX));
                                                         getCharacterVector(g_BombInfo, 0.0f);
                                                         Float targetX = bombInfo().targetX;
-                                                        bombInfo().targetX = targetX + (vector4->x + 30.0f * targetX);
-                                                        bombInfo().targetY = vector4->y;
+                                                        bombInfo().targetX = targetX + (vector11->x + 30.0f * targetX);
+                                                        bombInfo().targetY = vector11->y;
                                                         Float targetZ = bombInfo().targetZ;
-                                                        bombInfo().targetZ = targetZ + (vector4->z + 30.0f * targetZ);
+                                                        bombInfo().targetZ = targetZ + (vector11->z + 30.0f * targetZ);
                                                         btActStatus().motion = 26;
                                                         btActStatus().padOn = 0;
                                                         btActStatus().attackProtect = 1;
@@ -2092,10 +2107,10 @@ namespace dc::game
                                                     btEventInfo().nextEvent = word20;
                                                     btEventInfo().scriptReload = dataSlotPos->event->word38;
                                                     btEventInfo().actionMode = 0;
-                                                    sceVu0CopyVector(frame + 0x1e0, int(AddressOf(dataSlotPos, pos).address));
-                                                    sceVu0CopyVector(frame + 0x1f0, int(AddressOf(dataSlotPos, rot).address));
-                                                    sceVu0CopyVector(g_BtEventInfo.address, frame + 0x1e0);
-                                                    sceVu0CopyVector(0x1d56750, frame + 0x1f0);
+                                                    sceVu0CopyVector(vector12, AddressOf(dataSlotPos, pos));
+                                                    sceVu0CopyVector(vector13, AddressOf(dataSlotPos, rot));
+                                                    sceVu0CopyVector(g_BtEventInfo, vector12);
+                                                    sceVu0CopyVector(AddressOf(g_BtEventInfo, rotX), vector13);
                                                 }
                                                 if (btEventInfo().nextEvent != -1)
                                                 {
@@ -2224,9 +2239,9 @@ namespace dc::game
                                                 Float lungeSpeed = btActStatus().lungeSpeed;
                                                 if (lungeSpeed > 0.0f)
                                                 {
-                                                    sceVu0ScaleVectorXYZ(vector5.address, 0x1dc4580, lungeSpeed);
-                                                    velo().velX += vector5->x;
-                                                    velo().velZ += vector5->z;
+                                                    sceVu0ScaleVectorXYZ(vector14, AddressOf(g_BtActStatus, lungeX), lungeSpeed);
+                                                    velo().velX += vector14->x;
+                                                    velo().velZ += vector14->z;
                                                     Float f5 = btActStatus().lungeSpeed - btActStatus().lungeDecay;
                                                     btActStatus().lungeSpeed = f5;
                                                     if (f5 <= 0.0f)
@@ -2267,7 +2282,7 @@ namespace dc::game
                                                             mainFrame = Pointer<DngMap>(nowDngMap.address)->parts[i].mainFrame.address;
                                                         if (mainFrame)
                                                         {
-                                                            sceVu0CopyVector(frame + 0x2f0, nowDngMap.address + i * 464 + 1440);
+                                                            sceVu0CopyVector(vector16, nowDngMap.address + i * 464 + 1440);
                                                             Pointer<DngMap> dngMap(w.nowDngMap.address + i * 464);
                                                             int fptosi2 = fptosi(dngMap->parts[0].subTurns[0]);
                                                             int i2 = fptosi2 + dngMap->parts[0].mainTurns;
@@ -2276,7 +2291,7 @@ namespace dc::game
                                                             if (i2 == 3)
                                                                 i2 = -1;
                                                             CFrame_SetRotation(mainFrame, 0.0f, 3.1415927f * (-90.0f * Float(i2)) / 180.0f, 0.0f);
-                                                            CFrame_SetPosition(mainFrame, frame + 0x2f0);
+                                                            CFrame_SetPosition(mainFrame, vector16);
                                                             int dunMoveCount = w.dunMoveCount;
                                                             int pickUpNearPoly = CFrame_PickUpNearPoly(mainFrame, n1_Alloc + dunMoveCount * 80, boxCorners);
                                                             w.dunMoveCount += pickUpNearPoly;
@@ -2285,11 +2300,11 @@ namespace dc::game
                                                     }
                                                     for (int i2 = 0; turn(i2 < 24); i2++)
                                                     {
-                                                        Pointer<DngMap> nowDngMap = w.nowDngMap;
-                                                        if (nowDngMap->treasureBoxes[i2].used)
+                                                        Pointer<DngTreasureBox> nowDngMap = w.nowDngMap.as<DngTreasureBox>();
+                                                        if (Pointer<DngTreasureBox>(i2 * 64 + nowDngMap.address + 46688)->used)
                                                         {
-                                                            int treasureBoxCollision = nowDngMap->treasureBoxCollision;
-                                                            CFrame_SetPosition(treasureBoxCollision, AddressOf(nowDngMap, treasureBoxes[i2].posX));
+                                                            int treasureBoxCollision = Pointer<DngMap>(nowDngMap.address)->treasureBoxCollision;
+                                                            CFrame_SetPosition(treasureBoxCollision, i2 * 64 + nowDngMap.address + 46704);
                                                             int dunMoveCount = w.dunMoveCount;
                                                             int pickUpNearPoly = CFrame_PickUpNearPoly(treasureBoxCollision, n1_Alloc + dunMoveCount * 80, boxCorners);
                                                             w.dunMoveCount += pickUpNearPoly;
@@ -2301,32 +2316,22 @@ namespace dc::game
                                                     int n2 = 1;
                                                     if (w.dunStatus->chara == 5)
                                                         n2 = 8;
-                                                    MoveCheck.from(0x1db39f4)(vector, g_velo_2, frame + 0x210, moveCheckInfo, n1_Alloc, w.dunMoveCount, n2);
+                                                    MoveCheck.from(0x1db39f4)(vector, g_velo_2, vector15, moveCheckInfo, n1_Alloc, w.dunMoveCount, n2);
                                                     int dunMoveCount = w.dunMoveCount;
                                                     if (dunMoveCount >= 400)
-                                                        printf(int(0x1dc2f30 /* "er -> %d\n" */), dunMoveCount);
-                                                    sceVu0SubVector(ref_off.address, frame + 0x210, vector.address);
+                                                        printf(0x1dc2f30 /* "er -> %d\n" */, dunMoveCount);
+                                                    sceVu0SubVector(ref_off, vector15, vector);
                                                     Float velY = velo().velY;
                                                     veloOld().y = velY;
                                                     Float f5 = velY - 0.1f;
                                                     velo().velY = f5;
                                                     if (f5 < -10.0f)
                                                         velo().velY = -10.0f;
-                                                    sceVu0CopyVector(vector.address, frame + 0x210);
+                                                    sceVu0CopyVector(vector, vector15);
                                                     if (moveCheckInfo->onFloor)
                                                     {
                                                         velo().velY = 0.0f;
-                                                        int i2 = frame + 0x290;
-                                                        int i3 = frame + 0x320;
-                                                        int i4 = 5;
-                                                        do
-                                                        {
-                                                            Quad quad = *Pointer<Quad>(i2);
-                                                            i2 += 16;
-                                                            i4--;
-                                                            *Pointer<Quad>(i3) = quad;
-                                                            i3 += 16;
-                                                        } while (turn(i4 > 0));
+                                                        copyBlock(bytes, AddressOf(moveCheckInfo, poly2), 80, 16);
                                                         btActStatus().floorAttrB = uint16_t(moveCharaFrame->floorAttrs1[1]);
                                                         btActStatus().floorAttrA = uint16_t(moveCharaFrame->floorAttrs1[0]);
                                                     }
@@ -2384,11 +2389,11 @@ namespace dc::game
                                                     }
                                                     for (int i = 0; turn(i < 24); i++)
                                                     {
-                                                        Pointer<DngMap> nowDngMap = w.nowDngMap;
-                                                        if (nowDngMap->treasureBoxes[i].used)
+                                                        Pointer<DngTreasureBox> nowDngMap = w.nowDngMap.as<DngTreasureBox>();
+                                                        if (Pointer<DngTreasureBox>(i * 64 + nowDngMap.address + 46688)->used)
                                                         {
-                                                            int treasureBoxCollision = nowDngMap->treasureBoxCollision;
-                                                            CFrame_SetPosition(treasureBoxCollision, AddressOf(nowDngMap, treasureBoxes[i].posX));
+                                                            int treasureBoxCollision = Pointer<DngMap>(nowDngMap.address)->treasureBoxCollision;
+                                                            CFrame_SetPosition(treasureBoxCollision, i * 64 + nowDngMap.address + 46704);
                                                             int dunMoveCount = w.dunMoveCount;
                                                             int pickUpNearPoly = CFrame_PickUpNearPoly(treasureBoxCollision, n1_Alloc + dunMoveCount * 80, boxCorners2);
                                                             w.dunMoveCount += pickUpNearPoly;
@@ -2399,32 +2404,22 @@ namespace dc::game
                                                     int n2 = 1;
                                                     if (w.dunStatus->chara == 5)
                                                         n2 = 8;
-                                                    MoveCheck.from(0x1db3ea0)(vector, g_velo_2, frame + 0x370, moveCheckInfo2, n1_Alloc, w.dunMoveCount, n2);
+                                                    MoveCheck.from(0x1db3ea0)(vector, g_velo_2, vector17, moveCheckInfo2, n1_Alloc, w.dunMoveCount, n2);
                                                     int dunMoveCount = w.dunMoveCount;
                                                     if (dunMoveCount >= 400)
-                                                        printf(int(0x1dc2f30 /* "er -> %d\n" */), dunMoveCount);
-                                                    sceVu0SubVector(ref_off.address, frame + 0x370, vector.address);
+                                                        printf(0x1dc2f30 /* "er -> %d\n" */, dunMoveCount);
+                                                    sceVu0SubVector(ref_off, vector17, vector);
                                                     Float velY = velo().velY;
                                                     veloOld().y = velY;
                                                     Float f5 = velY - 0.1f;
                                                     velo().velY = f5;
                                                     if (f5 < -10.0f)
                                                         velo().velY = -10.0f;
-                                                    sceVu0CopyVector(vector.address, frame + 0x370);
+                                                    sceVu0CopyVector(vector, vector17);
                                                     if (moveCheckInfo2->onFloor)
                                                     {
                                                         velo().velY = 0.0f;
-                                                        int i = frame + 0x3f0;
-                                                        int i2 = frame + 0x470;
-                                                        int i3 = 5;
-                                                        do
-                                                        {
-                                                            Quad quad = *Pointer<Quad>(i);
-                                                            i += 16;
-                                                            i3--;
-                                                            *Pointer<Quad>(i2) = quad;
-                                                            i2 += 16;
-                                                        } while (turn(i3 > 0));
+                                                        copyBlock(bytes2, AddressOf(moveCheckInfo2, poly2), 80, 16);
                                                         btActStatus().floorAttrB = uint16_t(moveCharaFrame->floorAttrs2[1]);
                                                         btActStatus().floorAttrA = uint16_t(moveCharaFrame->floorAttrs2[0]);
                                                     }
@@ -2475,8 +2470,8 @@ namespace dc::game
                                                     Float motionFrame = charaMain().motionFrame;
                                                     if (motionFrame >= Float(303) && motionFrame <= 318.0f)
                                                     {
-                                                        sceVu0CopyVector(frame + 0x4c0, w.dunMainChara + 544);
-                                                        CRunEffect_Set(CRunFx_2, frame + 0x4c0);
+                                                        sceVu0CopyVector(vector18, w.dunMainChara + 544);
+                                                        CRunEffect_Set(CRunFx_2, vector18);
                                                     }
                                                     if (!btActStatus().frozen)
                                                     {
@@ -2504,9 +2499,9 @@ namespace dc::game
                                                         }
                                                         if (n2)
                                                         {
-                                                            sceVu0CopyVector(frame + 0x4d0, w.dunMainChara + 544);
+                                                            sceVu0CopyVector(vector19, w.dunMainChara + 544);
                                                             if (w.dunStatus->chara != 5)
-                                                                CRunEffect_Set(CRunFx_2, frame + 0x4d0);
+                                                                CRunEffect_Set(CRunFx_2, vector19);
                                                         }
                                                     }
                                                     HealingWater();
@@ -2525,8 +2520,8 @@ namespace dc::game
                                                     }
                                                     if (CGamePad_On(GamePad, 1))
                                                     {
-                                                        CFrame_GetLWMatrix(w.dunMainChara, matrix2);
-                                                        uint64_t fptodp2 = fptodp(atan2f(matrix2->m20, matrix2->m22));
+                                                        CFrame_GetLWMatrix(w.dunMainChara, matrix3);
+                                                        uint64_t fptodp2 = fptodp(atan2f(matrix3->m20, matrix3->m22));
                                                         Float dptofp4 = dptofp(dpsub(fptodp2, 0x400921fb54442d18));
                                                         CCameraFollow_SetAngle(w.dunCamera, dptofp4);
                                                     }
@@ -2560,29 +2555,26 @@ namespace dc::game
                                                         if (y4 < -100.0f)
                                                             vector->y = y4 + 200.0f;
                                                         CFrame_SetPosition2(w.dunMainChara, vector->x, vector->y, vector->z);
-                                                        sceVu0CopyVector(vector6.address, vector.address);
-                                                        vector6->x += 7.0f * refOff().x;
-                                                        vector6->y += btActStatus().shakeOffset + (6.0f + (2.0f * refOff().y + moveCharaReference().y));
-                                                        vector6->z += 7.0f * refOff().z;
-                                                        Float x4 = vector6->x;
-                                                        Float y5 = vector6->y;
-                                                        Float z = vector6->z;
+                                                        sceVu0CopyVector(vector20, vector);
+                                                        vector20->x += 7.0f * refOff().x;
+                                                        vector20->y += btActStatus().shakeOffset + (6.0f + (2.0f * refOff().y + moveCharaReference().y));
+                                                        vector20->z += 7.0f * refOff().z;
+                                                        Float x4 = vector20->x;
+                                                        Float y5 = vector20->y;
+                                                        Float z = vector20->z;
                                                         CCameraFollow_SetFollow(w.dunCamera, x4, y5, z);
                                                         if (w.dunTarget)
                                                         {
                                                             Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[w.dunLockOnIndex]);
-                                                            callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector8.address), Float(x4), Float(y5), Float(z));
-                                                            Float distVector2 = DistVector2(vector8, vector);
-                                                            vector7->x = vector8->x - vector->x;
-                                                            vector7->y = vector8->y - vector->y;
-                                                            vector7->z = vector8->z - vector->z;
-                                                            vector7->w = 1.0f;
+                                                            callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector22, Float(x4), Float(y5), Float(z));
+                                                            Float distVector2 = DistVector2(vector22, vector);
+                                                            *vector21 = {vector22->x - vector->x, vector22->y - vector->y, vector22->z - vector->z, 1.0f};
                                                             if (distVector2 >= 20.0f)
                                                                 distVector2 = 20.0f;
-                                                            sceVu0Normalize(vector7.address, vector7.address);
-                                                            sceVu0ScaleVectorXYZ(vector7.address, vector7.address, distVector2);
-                                                            vector7->y = 0.0f;
-                                                            CCameraFollow_SetFollow(w.dunCamera, vector->x + vector7->x, btActStatus().shakeOffset + (vector7->y + (6.0f + vector->y + moveCharaReference().y)), vector->z + vector7->z);
+                                                            sceVu0Normalize(vector21, vector21);
+                                                            sceVu0ScaleVectorXYZ(vector21, vector21, distVector2);
+                                                            vector21->y = 0.0f;
+                                                            CCameraFollow_SetFollow(w.dunCamera, vector->x + vector21->x, btActStatus().shakeOffset + (vector21->y + (6.0f + vector->y + moveCharaReference().y)), vector->z + vector21->z);
                                                         }
                                                         autoCamTrial();
                                                     }

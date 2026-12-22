@@ -24,27 +24,24 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kPad = 0x1cbc540, kPlace = 0x2942f0, kTurn = 0x294300, kScale = 0x294310;
-    }
-
     // int InitItemPolygonView(int item, void *buffer): 0 when started (or no model for the item), 1 when a read
     // could not be queued. The model's path at sp + 0x20, the textures' at sp + 0x60.
     DC_FUNCTION(0x22ac30, "InitItemPolygonView__FiP1", int, InitItemPolygonView, (int item, int buffer2))
     {
         Frame<0xb0> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2(frame + 0x60);
         Pointer<FileSize> fileSize(frame + 0xac);
         World &w = world();
         if (item < 81 || item >= 257)
             return 0;
-        BtGetItemNamePath(frame + 0x20, frame + 0x60, item);
+        BtGetItemNamePath(text, text2, item);
         StartReadBG();
         w.itemViewLoaded = 0;
         int menuCalcBufAlignment = MenuCalcBufAlignment(buffer2);
-        if (!LoadFileBG(frame + 0x20, menuCalcBufAlignment, fileSize))
+        if (!LoadFileBG(text, menuCalcBufAlignment, fileSize))
             return 1;
-        if (!LoadFileBG(frame + 0x60, MenuCalcBufAlignment(menuCalcBufAlignment + ((fileSize->size >> 4) << 4) + 16), fileSize))
+        if (!LoadFileBG(text2, MenuCalcBufAlignment(menuCalcBufAlignment + ((fileSize->size >> 4) << 4) + 16), fileSize))
             return 1;
         w.itemViewFrame = 0;
         return 0;
@@ -57,21 +54,13 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
+        Pointer<uint32_t> values(frame + 0x60);
+        Pointer<uint8_t> bytes(frame + 0x70);
+        Pointer<uint32_t> values2(frame + 0x80);
         World &w = world();
         if (ReadBGSync() || w.itemViewOn || w.itemViewLoaded)
             return 0;
-        int i = 0x294320;
-        int i2 = textureFileEntry.address;
-        int i3 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        copyBlock(textureFileEntry, 0x294320, 36, 16);
         int itemMenuTexBlock = w.itemMenuTexBlock;
         textureFileEntry->slot = itemMenuTexBlock;
         textureFileEntry2->slot = itemMenuTexBlock;
@@ -88,16 +77,11 @@ namespace dc::game
         menuItemCashBuffer().used = 0;
         w.itemViewLoaded = 1;
         w.itemViewFrame = LoadMDSFile2(readBGFile->data, MenuItemCashBuffer, 0, 0, 0);
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x294350);
-        Float f2 = asFloat(*Pointer<uint32_t>(0x294368));
-        *Pointer<uint64_t>(frame + 0x70) = *Pointer<uint64_t>(0x294360);
-        *Pointer<uint32_t>(frame + 0x70 + 8) = f2.bits;
-        Float f3 = asFloat(*Pointer<uint32_t>(0x294378));
-        *Pointer<uint64_t>(frame + 0x80) = *Pointer<uint64_t>(0x294370);
-        *Pointer<uint32_t>(frame + 0x80 + 8) = f3.bits;
-        memcpy(kPlace, frame + 0x60, 16);
-        memcpy(kTurn, frame + 0x70, 16);
-        memcpy(kScale, frame + 0x80, 16);
+        copyBytes(values, 0x294350, 28);
+        copyBytes(values2, 0x294370, 12);
+        memcpy(menudebugpos, values, 16);
+        memcpy(menudebugrot, bytes, 16);
+        memcpy(menudebugrscale, values2, 16);
         return 1;
     }
 
@@ -242,6 +226,8 @@ namespace dc::game
     DC_FUNCTION(0x22b7c0, "DrawItemDataView__Fi", void, DrawItemDataView, (int item))
     {
         Frame<0xb0> frame;
+        Pointer<uint8_t> value(frame + 0x30);
+        Pointer<uint8_t> bytes(frame + 0xb0);
         World &w = world();
         int n = item;
         int menuMode = w.menuMode;
@@ -250,30 +236,18 @@ namespace dc::game
         else if (!menuMode)
             item = 12;
         MenuTextureReload(item);
-        int i = 0x2943e0;
-        int i2 = frame + 0x30;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            Quad quad2 = *Pointer<Quad>(i + 16);
-            i += 32;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            *Pointer<Quad>(i2 + 16) = quad2;
-            i2 += 32;
-        } while (turn(i3 > 0));
+        copyBlock(value, 0x2943e0, 128, 32);
         if (n >= 0 && n < 81)
             return;
         if (!w.itemViewLoaded)
         {
-            int sprintf2 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(0x29f100 /* "-----ItemData View-----\n" */), i2, i);
+            int sprintf2 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, gap01C[0]).address, 0x29f100 /* "-----ItemData View-----\n" */, bytes, AllMenuTextureDir);
             itemViewFont().textLen += sprintf2;
-            int sprintf3 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(*ItemTemplete), n);
+            int sprintf3 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, gap01C[0]).address, *ItemTemplete, n);
             itemViewFont().textLen += sprintf3;
-            int sprintf4 = sprintf(int(itemViewFont().textLen + 0x1da8dbc), int(ItemTemplete[1]), int(frame + 0x30));
+            int sprintf4 = sprintf(itemViewFont().textLen + AddressOf(MenuDbgMsg, gap01C[0]).address, ItemTemplete[1], value);
             itemViewFont().textLen += sprintf4;
-            *Pointer<uint8_t>(frame + 0x30) = 0;
+            *value = 0;
         }
         if (CGamePad_Down(GamePad, 16))
         {
@@ -298,19 +272,15 @@ namespace dc::game
         Frame<0xb0> frame;
         Pointer<DebugItemGetDrawFrame> debugItemGetDrawFrame(frame + 0x0);
         World &w = world();
-        Float f2 = asFloat(*Pointer<uint32_t>(0x294390));
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x294380);
-        *Pointer<uint32_t>(frame + 0x40 + 16) = f2.bits;
+        copyBytes(AddressOf(debugItemGetDrawFrame, pageTextures[0]), 0x294380, 20);
         int itemIconTexture = w.itemIconTexture;
-        *Pointer<uint32_t>(frame + 0x40) = itemIconTexture;
-        *Pointer<uint32_t>(frame + 0x44) = itemIconTexture;
+        debugItemGetDrawFrame->pageTextures[0] = Pointer<CTexture>(itemIconTexture);
+        debugItemGetDrawFrame->pageTextures[1] = Pointer<CTexture>(itemIconTexture);
         int weaponIconTexture = w.weaponIconTexture.address;
-        *Pointer<uint32_t>(frame + 0x48) = weaponIconTexture;
-        *Pointer<uint32_t>(frame + 0x4c) = weaponIconTexture;
-        *Pointer<uint32_t>(frame + 0x50) = weaponIconTexture;
-        Float f3 = asFloat(*Pointer<uint32_t>(0x2943b0));
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x2943a0);
-        *Pointer<uint32_t>(frame + 0x60 + 16) = f3.bits;
+        debugItemGetDrawFrame->pageTextures[2] = Pointer<CTexture>(weaponIconTexture);
+        debugItemGetDrawFrame->pageTextures[3] = Pointer<CTexture>(weaponIconTexture);
+        debugItemGetDrawFrame->pageTextures[4] = Pointer<CTexture>(weaponIconTexture);
+        copyBytes(AddressOf(debugItemGetDrawFrame, pageOffsets[0]), 0x2943a0, 20);
         int page = debugItemGet().page;
         Pointer<CTexture> pageTextures = debugItemGetDrawFrame->pageTextures[page];
         int pageOffsets = debugItemGetDrawFrame->pageOffsets[page];
@@ -319,20 +289,8 @@ namespace dc::game
             n = 128;
         if (pageTextures)
             MenuTextureReload(pageTextures->group);
-        *Pointer<uint32_t>(frame + 0x80) = 1120;
-        *Pointer<uint32_t>(frame + 0x84) = 640;
-        *Pointer<uint32_t>(frame + 0x88) = 4096;
-        *Pointer<uint32_t>(frame + 0x8c) = 2048;
-        MGFillBox(frame + 0x80, 0, 0, 0, 96);
-        *Pointer<uint32_t>(frame + 0xa0) = 0;
-        *Pointer<uint32_t>(frame + 0xa4) = pageOffsets;
-        *Pointer<uint32_t>(frame + 0xa8) = 256;
-        *Pointer<uint32_t>(frame + 0xac) = n;
-        *Pointer<uint32_t>(frame + 0x90) = 70;
-        *Pointer<uint32_t>(frame + 0x94) = 80;
-        *Pointer<uint32_t>(frame + 0x98) = 256;
-        *Pointer<uint32_t>(frame + 0x9c) = n;
-        DrawMenu2DSprite(pageTextures, frame + 0x90, frame + 0xa0, 128);
+        MGFillBox(Rect(1120, 640, 4096, 2048), 0, 0, 0, 96);
+        DrawMenu2DSprite(pageTextures, Rect(70, 80, 256, n), Rect(0, pageOffsets, 256, n), 128);
         int convDebugSelectToExcelListNo = ConvDebugSelectToExcelListNo(debugItemGet().select);
         if (debugItemGet().view)
             DrawItemDataView(convDebugSelectToExcelListNo);

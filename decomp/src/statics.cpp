@@ -49,8 +49,8 @@ namespace dc::game
         mgRenderInfo().fogG = -1;
         mgRenderInfo().fogR = -1;
         mgRenderInfo().skyFlag = 0;
-        game_construct_array(0x1c75888, 0x130f60, 0, 60, 72);
-        game_construct_array(0x1c76968, 0x130ef0, 0, 80, 196);
+        game_construct_array(AddressOf(TexManager, gap000[24]), 0x130f60, 0, 60, 72);
+        game_construct_array(AddressOf(TexManager, gap000[4344]), 0x130ef0, 0, 80, 196);
         return CTextureManager_Initialize(TexManager, 16352);
     }
 
@@ -133,17 +133,17 @@ namespace dc::game
         ClsMes_construct(EditNameMes);
         ClsMes_construct(EditSystemMes);
         ClsMes_construct(EditHelpMes);
-        game_construct_array(EdVillager.address, 0x156a70, 0, 5280, 10);
+        game_construct_array(EdVillager, 0x156a70, 0, 5280, 10);
         CDataAlloc2_1_construct2(EPartsInfoBuff, -1);
         CObject_construct2(MainChara, 1.0f);
         townMainChara().chara.vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(MainChara, chara.texAnime), 0, 0);
-        game_construct_array(0x1d335e0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d339e0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d33ec0, 0x156b60, 0, 48, 2);
-        callAt<void>(townMainChara().chara.vtable->initialize, int(MainChara.address));
+        game_construct_array(AddressOf(MainChara, chara.gap420[0]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MainChara, chara.gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MainChara, chara.pointLights[0]), 0x156b60, 0, 48, 2);
+        callAt<void>(townMainChara().chara.vtable->initialize, MainChara);
         townMainChara().chara.vtable = CMainCharaVtable.as<CCharacterVtbl>();
-        callAt<void>(townMainChara().chara.vtable->initialize, int(MainChara.address));
+        callAt<void>(townMainChara().chara.vtable->initialize, MainChara);
         CRunEffect_construct(RunEffect);
         game_register_global_object(CCameraFollow_construct(MainCamera, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d34530);
         game_register_global_object(CCameraFollow_construct(EditCamera, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d34830);
@@ -151,11 +151,11 @@ namespace dc::game
         game_register_global_object(CCameraFollow_construct(TalkCamera, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d34e30);
         game_register_global_object(CCameraFollow_construct(EventCamera, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d35130);
         game_register_global_object(CCameraFollow_construct(ViewCamera, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d35430);
-        game_construct_array(g_SystemEffect.address, 0x183760, 0, 64, 8);
+        game_construct_array(g_SystemEffect, 0x183760, 0, 64, 8);
         CFrameVu1_construct(ecursorframe);
         CTextureAnime_construct2(TexAnime, 0, 0);
-        game_construct_array(TexAnimeData.address, 0x1670a0, 0, 88, 64);
-        game_construct_array(CharaTexAnimeData.address, 0x1670a0, 0, 88, 128);
+        game_construct_array(TexAnimeData, 0x1670a0, 0, 88, 64);
+        game_construct_array(CharaTexAnimeData, 0x1670a0, 0, 88, 128);
         CDataAlloc2_1_construct2(DataBuffer_2, -1);
         CDataAlloc2_1_construct2(CharaBuffer, -1);
         CDataAlloc2_1_construct2(InteriorBuffer, -1);
@@ -166,10 +166,10 @@ namespace dc::game
     // CCamera::CCamera, __register_global_object, CRunScript::CRunScript.
     DC_FUNCTION(0x2a0750, "__sinit_editloop3.cpp", int, __sinit_editloop3_cpp, ())
     {
-        game_construct_array(g_Sprite.address, 0x199f50, 0, 136, 16);
-        game_construct_array(obj_anime.address, 0x165cb0, 0, 144, 16);
-        game_construct_array(g_ActSeq.address, 0x154b80, 0, 208, 10);
-        game_construct_array(anime_data.address, 0x1670a0, 0, 88, 320);
+        game_construct_array(g_Sprite, 0x199f50, 0, 136, 16);
+        game_construct_array(obj_anime, 0x165cb0, 0, 144, 16);
+        game_construct_array(g_ActSeq, 0x154b80, 0, 208, 10);
+        game_construct_array(anime_data, 0x1670a0, 0, 88, 320);
         spriteTable().entries = 0;
         spriteTable().count = 0;
         spriteTableBack().entries = 0;
@@ -177,10 +177,10 @@ namespace dc::game
         CObject_construct2(SceneData, 1.0f);
         sceneData().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(SceneData, texAnime), 0, 0);
-        game_construct_array(0x1d493d0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d497d0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d49cb0, 0x156b60, 0, 48, 2);
-        callAt<void>(sceneData().vtable->initialize, int(SceneData.address));
+        game_construct_array(AddressOf(SceneData, gap420[0]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(SceneData, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(SceneData, pointLights[0]), 0x156b60, 0, 48, 2);
+        callAt<void>(sceneData().vtable->initialize, SceneData);
         game_register_global_object(CCamera_construct(DmmyCamera, 4.0f), 0x124770, 0x1d4a160);
         CRunScript_construct(g_EdEventScript);
         return CRunScript_construct(SystemEventScript);
@@ -191,10 +191,10 @@ namespace dc::game
     DC_FUNCTION(0x2a0930, "__sinit_edit_in.cpp", int, __sinit_edit_in_cpp, ())
     {
         CTextureAnime_construct2(TexAnime_2, 0, 0);
-        game_construct_array(TexAnimeData_2.address, 0x1670a0, 0, 88, 64);
+        game_construct_array(TexAnimeData_2, 0x1670a0, 0, 88, 64);
         CFireOmni_construct(Fire_2);
-        game_construct_array(InteriorParts.address, 0x19a960, 0, 672, 10);
-        game_construct_array(MotionParts_2.address, 0x143530, 0, 4528, 4);
+        game_construct_array(InteriorParts, 0x19a960, 0, 672, 10);
+        game_construct_array(MotionParts_2, 0x143530, 0, 4528, 4);
         CWater_construct(AddressOf(Water, water));
         game_register_global_object(CCameraFollow_construct(MainCamera_2, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d53aa0);
         game_register_global_object(CCameraFollow_construct(TalkCamera_2, 60.0f, 20.0f, 0.0f, 4.0f), 0x124c80, 0x1d53da0);
@@ -211,22 +211,22 @@ namespace dc::game
         CObject_construct2(Rod, 1.0f);
         townRod().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(Rod, texAnime), 0, 0);
-        game_construct_array(0x1d550a0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d554a0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d55980, 0x156b60, 0, 48, 2);
-        return callAt<int>(townRod().vtable->initialize, int(Rod.address));
+        game_construct_array(AddressOf(Rod, gap420[0]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Rod, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(Rod, pointLights[0]), 0x156b60, 0, 48, 2);
+        return callAt<int>(townRod().vtable->initialize, Rod);
     }
 
     // __sinit_dbgimp.cpp(): it calls __construct_array.
     DC_FUNCTION(0x2a0c20, "__sinit_dbgimp.cpp", int, __sinit_dbgimp_cpp, ())
     {
-        return game_construct_array(FrameObjAnim.address, 0x165cb0, 0, 144, 48);
+        return game_construct_array(FrameObjAnim, 0x165cb0, 0, 144, 48);
     }
 
     // __sinit_monstor.cpp(): it calls __construct_array.
     DC_FUNCTION(0x2a0c60, "__sinit_monstor.cpp", int, __sinit_monstor_cpp, ())
     {
-        return game_construct_array(MonsterTexAnim.address, 0x1670a0, 0, 88, 320);
+        return game_construct_array(MonsterTexAnim, 0x1670a0, 0, 88, 320);
     }
 
     // __sinit_chargeshop.cpp(): it calls CDataAlloc2_1_::CDataAlloc2_1_.
@@ -244,11 +244,11 @@ namespace dc::game
         CObject_construct2(MenuCharaFrame, 1.0f);
         menuCharaFrame().vtable = CCharacterVtable;
         CTextureAnime_construct2(AddressOf(MenuCharaFrame, texAnime), 0, 0);
-        game_construct_array(0x1d908a0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d90ca0, 0x143610, 0, 128, 8);
-        game_construct_array(0x1d91180, 0x156b60, 0, 48, 2);
-        callAt<void>(menuCharaFrame().vtable->initialize, int(MenuCharaFrame.address));
-        return game_construct_array(DngWeaponFrm.address, 0x143530, 0, 4528, 12);
+        game_construct_array(AddressOf(MenuCharaFrame, gap420[0]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MenuCharaFrame, gap420[1024]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(MenuCharaFrame, pointLights[0]), 0x156b60, 0, 48, 2);
+        callAt<void>(menuCharaFrame().vtable->initialize, MenuCharaFrame);
+        return game_construct_array(DngWeaponFrm, 0x143530, 0, 4528, 12);
     }
 
     // __sinit_menuetc.cpp(): it calls CCamera::CCamera, __register_global_object, ClsMes::ClsMes.
@@ -286,9 +286,9 @@ namespace dc::game
         CObject_construct2(AddressOf(g_MenuWepLevelUp, gap000[288]), 1.0f);
         menuWepLevelUp().objectTable = 0x2a12b0;
         CTextureAnime_construct2(AddressOf(g_MenuWepLevelUp, gap1C4[56]), 0, 0);
-        game_construct_array(0x1daae20, 0x143610, 0, 128, 8);
-        game_construct_array(0x1dab220, 0x143610, 0, 128, 8);
-        game_construct_array(0x1dab700, 0x156b60, 0, 48, 2);
-        return callAt<int>(*Pointer<uint32_t>(menuWepLevelUp().objectTable + 196), int(0x1daaa00));
+        game_construct_array(AddressOf(g_MenuWepLevelUp, gap1C4[892]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(g_MenuWepLevelUp, gap1C4[1916]), 0x143610, 0, 128, 8);
+        game_construct_array(AddressOf(g_MenuWepLevelUp, gapD94[140]), 0x156b60, 0, 48, 2);
+        return callAt<int>(*Pointer<uint32_t>(menuWepLevelUp().objectTable + 196), AddressOf(g_MenuWepLevelUp, gap000[288]));
     }
 }

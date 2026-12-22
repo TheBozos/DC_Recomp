@@ -29,6 +29,10 @@ namespace dc::game
     {
         Frame<0x170> frame;
         Pointer<TitleLoadDataFrame> titleLoadDataFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<uint8_t> bytes2(frame + 0x8);
+        Pointer<FrameAttributes> frameAttributes(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x160);
         World &w = world();
         static constexpr int kSetsAttr[] = {160, 0x100};
         static constexpr int kSetsChara[] = {0x1df6900, 0x1df7ab0};
@@ -40,9 +44,9 @@ namespace dc::game
         for (int i = 0; turn(i < 4); i++)
         {
             CCharacter_LoadPackData(Chara_3 + i, w.readBuffer, titleLoadDataFrame->packNames[i], CharaDataBuffer, 0);
-            CFrameAttr_construct(frame + 0x40);
-            *Pointer<uint8_t>(frame + 0x48) = 0;
-            CFrame_SetAttr(Chara_3[i].rootFrame, frame + 0x40, 1, 4);
+            CFrameAttr_construct(frameAttributes);
+            frameAttributes->scissor = 0;
+            CFrame_SetAttr(Chara_3[i].rootFrame, frameAttributes, 1, 4);
             Chara_3[i].motionFrame = 10.0f;
             Chara_3[i].motionSpeed = 0.05f;
             Chara_3[i].stepMotion = 0;
@@ -54,15 +58,15 @@ namespace dc::game
             wait_now_loading_vsync();
             CCharacter_Initialize(kSetsChara[int(n)]);
             *Pointer<uint32_t>(kSetsChara[int(n)] + 188) = LoadMDSFile2(GetPackFile2(w.readBuffer, kSetsName[int(n)], 0), CharaDataBuffer + 4, 6, 0, 0);
-            CFrameAttr_construct(titleLoadDataFrame.address + kSetsAttr[int(n)]);
-            *Pointer<uint8_t>(titleLoadDataFrame.address + kSetsAttr[int(n)] + 8) = 0;
-            CFrame_SetAttr(*Pointer<uint32_t>(kSetsChara[int(n)] + 188), titleLoadDataFrame.address + kSetsAttr[int(n)], 1, 4);
+            CFrameAttr_construct(bytes.address + kSetsAttr[int(n)]);
+            bytes2[kSetsAttr[int(n)]] = 0;
+            CFrame_SetAttr(*Pointer<uint32_t>(kSetsChara[int(n)] + 188), bytes.address + kSetsAttr[int(n)], 1, 4);
             if (n)
                 break;
             n = 1;
         }
-        *Pointer<Quad>(frame + 0x160) = *Pointer<Quad>(0x1dd6400);
-        CFrame_ScaleBoundBox(CFrame_SearchFrame(opChara(g_machine.ram, 7).rootFrame, 0x1dddd28 /* "body" */), frame + 0x160);
+        *vector = *Pointer<FVector>(0x1dd6400);
+        CFrame_ScaleBoundBox(CFrame_SearchFrame(opChara(g_machine.ram, 7).rootFrame, 0x1dddd28 /* "body" */), vector);
         InitDancerPos();
         wait_now_loading_vsync();
         titleCloudSky().rootFrame = Pointer<CFrame>(LoadMDSFile(GetPackFile2(w.readBuffer, 0x1dddd30 /* "01cloud.mds" */, 0), 2, 0));
@@ -79,16 +83,17 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db7a80, "DrawShadow__Ffff", void, DrawShadow, (Float x4, Float height, Float z))
     {
         Frame<0x30> frame;
+        Pointer<FVector> vector(frame + 0x20);
         World &w = world();
-        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x1dd6790);
-        Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x2c)) - 10.0f * height;
-        *Pointer<uint32_t>(frame + 0x2c) = f2.bits;
+        *vector = *Pointer<FVector>(0x1dd6790);
+        Float f2 = vector->w - 10.0f * height;
+        vector->w = f2;
         if (f2 > 0.0f)
         {
             Float opAShade = w.opAShade;
             if (f2 > opAShade)
-                *Pointer<uint32_t>(frame + 0x2c) = opAShade.bits;
-            MGSetAmbient(frame + 0x20);
+                vector->w = opAShade;
+            MGSetAmbient(vector);
             Float atan2f2 = atan2f(x4, z);
             CFrame_SetPosition2(w.titleShadowModel, x4, 0.05f, z);
             CFrame_SetRotation(w.titleShadowModel, 1.553343f, atan2f2, 0.0f);
@@ -199,34 +204,26 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dd1760, "InitProcTitle__Fv", void, InitProcTitle, ())
     {
         Frame<0x50> frame;
-        int i = 0x1ddba70;
-        int i2 = frame + 0x10;
-        int i3 = 3;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        Float f2 = asFloat(*Pointer<uint32_t>(i + 8));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        *Pointer<uint32_t>(i2 + 8) = f2.bits;
-        *Pointer<uint32_t>(frame + 0x34) = GetPackFile2(world().readBuffer, 0x1de0bc8 /* "title.img" */, 0);
+        Pointer<uint32_t> values(frame + 0x10);
+        copyBlock(values, 0x1ddba70, 48, 16);
+        Float f2 = asFloat(*Pointer<uint32_t>(0x1ddbaa0 + 8));
+        *Pointer<uint64_t>(frame + 0x40) = *Pointer<uint64_t>(0x1ddbaa0);
+        values[14] = f2.bits;
+        values[9] = GetPackFile2(world().readBuffer, 0x1de0bc8 /* "title.img" */, 0);
         CTextureManager_Initialize(TexManager, 16352);
-        CTextureManager_LoadTextureBlock2(TexManager, -1, frame + 0x10);
+        CTextureManager_LoadTextureBlock2(TexManager, -1, values);
     }
 
     // ShisaiShadow(): it calls CTextureManager::ReloadTexture, CFrame::SearchFrame, CFrame::GetLWMatrix, DrawShadow.
     DC_OVERLAY_FUNCTION(title, 0x1db79b0, "ShisaiShadow__Fv", void, ShisaiShadow, ())
     {
         Frame<0x80> frame;
+        Pointer<FMatrix> matrix(frame + 0x40);
         CTextureManager_ReloadTexture(TexManager, 0, 6);
-        CFrame_GetLWMatrix(CFrame_SearchFrame(opChara(g_machine.ram, 2).rootFrame, 0x1dddf40 /* "eff93" */), frame + 0x40);
-        DrawShadow(asFloat(*Pointer<uint32_t>(frame + 0x70)), asFloat(*Pointer<uint32_t>(frame + 0x74)), asFloat(*Pointer<uint32_t>(frame + 0x78)));
-        CFrame_GetLWMatrix(CFrame_SearchFrame(opChara(g_machine.ram, 2).rootFrame, 0x1dddf48 /* "eff99" */), frame + 0x40);
-        DrawShadow(asFloat(*Pointer<uint32_t>(frame + 0x70)), asFloat(*Pointer<uint32_t>(frame + 0x74)), asFloat(*Pointer<uint32_t>(frame + 0x78)));
+        CFrame_GetLWMatrix(CFrame_SearchFrame(opChara(g_machine.ram, 2).rootFrame, 0x1dddf40 /* "eff93" */), matrix);
+        DrawShadow(matrix->m30, matrix->m31, matrix->m32);
+        CFrame_GetLWMatrix(CFrame_SearchFrame(opChara(g_machine.ram, 2).rootFrame, 0x1dddf48 /* "eff99" */), matrix);
+        DrawShadow(matrix->m30, matrix->m31, matrix->m32);
     }
 
     // DrawProcI(): it calls CTextureManager::ReloadTexture, CMap::Draw, CCharacter::Step, CCharacter::Draw,
@@ -234,6 +231,9 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dd14c0, "DrawProcI__Fv", int, DrawProcI, ())
     {
         Frame<0xb0> frame;
+        Pointer<FMatrix> matrix(frame + 0x20);
+        Pointer<FMatrix> matrix2(frame + 0x60);
+        Pointer<Float> values(frame + 0xa8);
         CTextureManager_ReloadTexture(TexManager, 0, 10);
         CMap_Draw(OP_GroundMap);
         CMap_Draw(OP_BuildingMap);
@@ -253,8 +253,8 @@ namespace dc::game
         }
         if (titleScript().actors[0].on)
         {
-            sceVu0CopyMatrix(frame + 0x20, light.address);
-            sceVu0CopyMatrix(frame + 0x60, lightcolor.address);
+            sceVu0CopyMatrix(matrix, light);
+            sceVu0CopyMatrix(matrix2, lightcolor);
             titleLightMatrix().m10 = 1.3f;
             MGSetPLight(light, lightcolor);
             CTextureManager_ReloadTexture(TexManager, 0, 23);
@@ -263,8 +263,8 @@ namespace dc::game
             CCharacter_ShadowStep(Chara_3);
             CCharacter_DrawShadow(Chara_3);
             MGEndDrawShadow(52);
-            sceVu0CopyMatrix(light.address, frame + 0x20);
-            sceVu0CopyMatrix(lightcolor.address, frame + 0x60);
+            sceVu0CopyMatrix(light, matrix);
+            sceVu0CopyMatrix(lightcolor, matrix2);
             MGSetPLight(light, lightcolor);
             CTextureManager_ReloadTexture(TexManager, 0, titleCharaTex().texSlot[0]);
             CCharacter_Step(Chara_3);
@@ -272,7 +272,7 @@ namespace dc::game
             CCharacter_Draw(Chara_3);
         }
         CTextureManager_ReloadTexture(TexManager, 0, 22);
-        *Pointer<uint64_t>(frame + 0xa8) = *Pointer<uint64_t>(0x2a22c8);
-        return DepthOfField(frame + 0xa8, 2, 32, 0);
+        copyBytes(values, 0x2a22c8, 8);
+        return DepthOfField(values, 2, 32, 0);
     }
 }

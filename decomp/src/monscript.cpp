@@ -41,6 +41,7 @@ namespace dc::game
     DC_FUNCTION(0x1e2120, "_CHK_MOVE__FP12RS_STACKDATAi", int, _CHK_MOVE, (int a0, int a1))
     {
         Frame<0x40> frame;
+        Pointer<FVector> vector(frame + 0x30);
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
@@ -52,8 +53,8 @@ namespace dc::game
         if (a1 != 2)
             return 1;
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(frame + 0x30));
-        SetStack6(n2, DistVector2(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), frame + 0x30));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
+        SetStack6(n2, DistVector2(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), vector));
         return 1;
     }
 
@@ -62,23 +63,25 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<ChkMoveInfoScriptFrame> chkMoveInfoScriptFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
+        Pointer<FVector> vector3(frame + 0x60);
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         int n = 1;
-        callAt<void>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, int(AddressOf(nowMonstorUnit, units[currentUnit]).address), int(frame + 0x40));
+        callAt<void>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, AddressOf(nowMonstorUnit, units[currentUnit]), vector);
         int n2 = a0 + 8;
-        vector->x = GetStackFloat3(a0);
+        vector2->x = GetStackFloat3(a0);
         int n3 = n2 + 8;
-        vector->y = GetStackFloat3(n2);
+        vector2->y = GetStackFloat3(n2);
         int n4 = n3 + 8;
-        vector->z = GetStackFloat3(n3);
+        vector2->z = GetStackFloat3(n3);
         chkMoveInfoScriptFrame->pos.y += 5.0f;
-        vector->y += 5.0f;
+        vector2->y += 5.0f;
         int n5 = currentUnit * 5;
         int n6 = n5 * 80 + w.nowMonstorUnit.address;
-        if (CheckHit(Member(MonsterSlot, polys, uint32_t(n6 + 0x1e41c)), Member(MonsterSlot, polyCount, uint32_t(n6 + 0x1e420)), frame + 0x40, vector, frame + 0x60, 0, 0) >= 0)
+        if (CheckHit(Member(MonsterSlot, polys, uint32_t(n6 + 0x1e41c)), Member(MonsterSlot, polyCount, uint32_t(n6 + 0x1e420)), vector, vector2, vector3, 0, 0) >= 0)
             n = 0;
         SetStack5(n4, n);
         return 1;
@@ -87,9 +90,9 @@ namespace dc::game
     // int _CHK_ROTATION(RS_STACKDATA *, int): the monster script's CHK_ROTATION.
     DC_FUNCTION(0x1e20b0, "_CHK_ROTATION__FP12RS_STACKDATAi", int, _CHK_ROTATION, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
+        Pointer<MonsterSlot> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSlot>();
         int n = 0;
-        if (0.0f == nowMonstorUnit->slots[nowMonstorUnit->currentUnit].rotation)
+        if (0.0f == Member(MonsterSlot, rotation, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 400 + nowMonstorUnit.address + 0x1e454))
             n = 1;
         SetStack5(a0, n);
         return 1;
@@ -100,8 +103,12 @@ namespace dc::game
     {
         Frame<0x130> frame;
         Pointer<FVector> vector(frame + 0x60);
+        Pointer<uint32_t> values(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
         Pointer<FVector> vector3(frame + 0x90);
+        Pointer<FVector> vector4(frame + 0xa0);
+        Pointer<FMatrix> matrix(frame + 0xb0);
+        Pointer<FMatrix> matrix2(frame + 0xf0);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int n = 0;
@@ -114,23 +121,23 @@ namespace dc::game
             n2 = n3 + 8;
             stackFloat3 = GetStackFloat3(n3);
         }
-        sceVu0CopyVector(vector2.address, 0x1ea1d30);
+        sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
         int n3 = currentUnit * 13584;
         Pointer<MonsterModel> monsterModel(w.nowMonstorUnit.address + n3 + 0x1fcd0);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector.address));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
         Pointer<MonsterModel> monsterModel2(w.nowMonstorUnit.address + n3 + 0x1fcd0);
-        callAt<void>(monsterModel2->charas[0].vtable->getRotationPtr, int(monsterModel2.address), int(frame + 0x70));
-        *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x291830);
-        sceVu0UnitMatrix(frame + 0xb0);
-        sceVu0RotMatrixY(frame + 0xf0, frame + 0xb0, asFloat(*Pointer<uint32_t>(frame + 0x74)));
-        sceVu0ApplyMatrix(frame + 0xa0, frame + 0xf0, frame + 0xa0);
-        sceVu0Normalize(frame + 0xa0, frame + 0xa0);
+        callAt<void>(monsterModel2->charas[0].vtable->getRotationPtr, monsterModel2, values);
+        copyBytes(vector4, 0x291830, 16);
+        sceVu0UnitMatrix(matrix);
+        sceVu0RotMatrixY(matrix2, matrix, asFloat(values[1]));
+        sceVu0ApplyMatrix(vector4, matrix2, vector4);
+        sceVu0Normalize(vector4, vector4);
         vector3->x = vector->x - vector2->x;
         vector3->z = vector->z - vector2->z;
         vector3->y = 0.0f;
         vector3->w = 1.0f;
-        sceVu0Normalize(vector3.address, vector3.address);
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0xa0, vector3.address);
+        sceVu0Normalize(vector3, vector3);
+        Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector4, vector3);
         int n4 = sceVu0InnerProduct2.bits;
         if (sceVu0InnerProduct2 >= f2)
         {
@@ -165,8 +172,8 @@ namespace dc::game
     // int _GET_COL_HIT_ID(RS_STACKDATA *, int): the monster script's GET_COL_HIT_ID.
     DC_FUNCTION(0x1e48a0, "_GET_COL_HIT_ID__FP12RS_STACKDATAi", int, _GET_COL_HIT_ID, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack5(a0, nowMonstorUnit->work[nowMonstorUnit->currentUnit].word500);
+        Pointer<MonsterUnitWork> nowMonstorUnit = world().nowMonstorUnit.as<MonsterUnitWork>();
+        SetStack5(a0, Member(MonsterUnitWork, word500, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 1296 + nowMonstorUnit.address + 0x55750));
         return 1;
     }
 
@@ -174,30 +181,33 @@ namespace dc::game
     DC_FUNCTION(0x1e2640, "_GET_DIRECTION__FP12RS_STACKDATAi", int, _GET_DIRECTION, (int a0, int a1))
     {
         Frame<0xd0> frame;
+        Pointer<uint32_t> values(frame + 0x30);
+        Pointer<FMatrix> matrix(frame + 0x40);
+        Pointer<FMatrix> matrix2(frame + 0x80);
         Pointer<FVector> vector(frame + 0xc0);
         int n = a0;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         Pointer<MonsterModel> monsterModel = AddressOf(nowMonstorUnit, units[nowMonstorUnit->currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getRotationPtr, int(monsterModel.address), int(frame + 0x30));
+        callAt<void>(monsterModel->charas[0].vtable->getRotationPtr, monsterModel, values);
         if (a1 == 4)
         {
             int n2 = n;
             n = n2 + 8;
             Float stackFloat3 = GetStackFloat3(n2);
-            Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x34)) + 0.017453292f * stackFloat3;
-            *Pointer<uint32_t>(frame + 0x34) = f2.bits;
+            Float f2 = asFloat(values[1]) + 0.017453292f * stackFloat3;
+            values[1] = f2.bits;
             if (f2 > 3.1415927f)
-                *Pointer<uint32_t>(frame + 0x34) = (asFloat(*Pointer<uint32_t>(frame + 0x34)) - 6.2831855f).bits;
-            Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x34));
+                values[1] = (asFloat(values[1]) - 6.2831855f).bits;
+            Float f3 = asFloat(values[1]);
             if (f3 < -3.1415927f)
-                *Pointer<uint32_t>(frame + 0x34) = (f3 + 6.2831855f).bits;
+                values[1] = (f3 + 6.2831855f).bits;
         }
-        *Pointer<Quad>(vector.address) = *Pointer<Quad>(0x291840);
-        sceVu0UnitMatrix(frame + 0x80);
-        sceVu0RotMatrixY(frame + 0x40, frame + 0x80, asFloat(*Pointer<uint32_t>(frame + 0x34)));
-        sceVu0ApplyMatrix(vector.address, frame + 0x40, vector.address);
+        copyBytes(vector, 0x291840, 16);
+        sceVu0UnitMatrix(matrix2);
+        sceVu0RotMatrixY(matrix, matrix2, asFloat(values[1]));
+        sceVu0ApplyMatrix(vector, matrix, vector);
         vector->w = 1.0f;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         int n2 = n;
         int n3 = n2 + 8;
         SetStack6(n2, vector->x);
@@ -210,24 +220,25 @@ namespace dc::game
     DC_FUNCTION(0x1e1d00, "_GET_DISTANCE__FP12RS_STACKDATAi", int, _GET_DISTANCE, (int a0, int a1))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
         int n = a0;
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         Pointer<MonsterModel> monsterModel = AddressOf(nowMonstorUnit, units[nowMonstorUnit->currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(frame + 0x30));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
         if (a1 == 1)
-            sceVu0CopyVector(vector.address, 0x1ea1d30);
+            sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
         else
         {
             int n2 = n;
             int n3 = n2 + 8;
-            vector->x = GetStackFloat3(n2);
+            vector2->x = GetStackFloat3(n2);
             int n4 = n3 + 8;
-            vector->y = GetStackFloat3(n3);
+            vector2->y = GetStackFloat3(n3);
             n = n4 + 8;
-            vector->z = GetStackFloat3(n4);
+            vector2->z = GetStackFloat3(n4);
         }
-        SetStack6(n, DistVector2(frame + 0x30, vector));
+        SetStack6(n, DistVector2(vector, vector2));
         return 1;
     }
 
@@ -248,7 +259,7 @@ namespace dc::game
         int n = a0 + 8;
         int n2 = GetStackInt3(a0) * 13584;
         Pointer<MonsterModel> monsterModel(w.nowMonstorUnit.address + n2 + 0x1fcd0);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector.address));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
         int n3 = n + 8;
         SetStack6(n, vector->x);
         SetStack6(n3, vector->y);
@@ -262,12 +273,14 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FMatrix> matrix(frame + 0x80);
+        Pointer<FMatrix> matrix2(frame + 0xc0);
         World &w = world();
         int n = a0 + 8;
         int stackInt3 = GetStackInt3(a0);
         Float f2 = 0.0f;
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[stackInt3]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector2.address));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector2);
         int n2 = n + 8;
         vector->x = GetStackFloat3(n);
         int n3 = n2 + 8;
@@ -291,12 +304,12 @@ namespace dc::game
         vector->x -= vector2->x;
         vector->y -= vector2->y;
         vector->z -= vector2->z;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         if (a1 == 8)
         {
-            sceVu0UnitMatrix(frame + 0xc0);
-            sceVu0RotMatrixY(frame + 0x80, frame + 0xc0, f2);
-            sceVu0ApplyMatrix(vector.address, frame + 0x80, vector.address);
+            sceVu0UnitMatrix(matrix2);
+            sceVu0RotMatrixY(matrix, matrix2, f2);
+            sceVu0ApplyMatrix(vector, matrix, vector);
         }
         int n5 = n4;
         int n6 = n5 + 8;
@@ -309,8 +322,8 @@ namespace dc::game
     // int _GET_MOTION_FRM(RS_STACKDATA *, int): the monster script's GET_MOTION_FRM.
     DC_FUNCTION(0x1e1c60, "_GET_MOTION_FRM__FP12RS_STACKDATAi", int, _GET_MOTION_FRM, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack6(a0, nowMonstorUnit->units[nowMonstorUnit->currentUnit].charas[0].motionFrame);
+        Pointer<MonsterModel> nowMonstorUnit = world().nowMonstorUnit.as<MonsterModel>();
+        SetStack6(a0, Member(MonsterModel, charas[0].motionFrame, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 13584 + nowMonstorUnit.address + 0x1ffc0));
         return 1;
     }
 
@@ -318,13 +331,15 @@ namespace dc::game
     DC_FUNCTION(0x1e5e20, "_GET_NEAR_MONSTER__FP12RS_STACKDATAi", int, _GET_NEAR_MONSTER, (int a0, int a1))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         Float f2 = 240.0f;
         int n = -1;
-        int n2 = callAt<int>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, int(AddressOf(nowMonstorUnit, units[currentUnit]).address), int(frame + 0x60));
+        int n2 = callAt<int>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, AddressOf(nowMonstorUnit, units[currentUnit]), vector);
         for (int i = 0; turn(i < 16); i++)
         {
             if (i != currentUnit)
@@ -332,12 +347,12 @@ namespace dc::game
                 int nowMonstorUnit2 = w.nowMonstorUnit.address;
                 if (Pointer<MonsterSlot>(i * 400 + nowMonstorUnit2 + 0x1e3d0)->state == 2)
                 {
-                    callAt<void>(Member(MonsterModel, charas[0].vtable, uint32_t(nowMonstorUnit2 + i * 13584 + 0x1fd70))->getPositionPtr, int(nowMonstorUnit2 + i * 13584 + 0x1fcd0), int(frame + 0x70));
-                    Float distVector2 = DistVector2(frame + 0x60, frame + 0x70);
+                    callAt<void>(Member(MonsterModel, charas[0].vtable, uint32_t(nowMonstorUnit2 + i * 13584 + 0x1fd70))->getPositionPtr, nowMonstorUnit2 + i * 13584 + 0x1fcd0, vector2);
+                    Float distVector2 = DistVector2(vector, vector2);
                     n2 = distVector2.bits;
                     if (distVector2 < f2)
                     {
-                        sceVu0CopyVector(vector.address, frame + 0x70);
+                        sceVu0CopyVector(vector3, vector2);
                         f2 = distVector2;
                         n = i;
                     }
@@ -345,10 +360,10 @@ namespace dc::game
             }
         }
         int n3 = a0 + 8;
-        SetStack6(a0, vector->x);
+        SetStack6(a0, vector3->x);
         int n4 = n3 + 8;
-        SetStack6(n3, vector->y);
-        SetStack6(n4, vector->z);
+        SetStack6(n3, vector3->y);
+        SetStack6(n4, vector3->z);
         SetStack5(n4 + 8, n);
         return n2;
     }
@@ -357,18 +372,19 @@ namespace dc::game
     DC_FUNCTION(0x1e5240, "_GET_OBJ_POS__FP12RS_STACKDATAi", int, _GET_OBJ_POS2, (int a0, int a1))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int n = a0 + 8;
         int stackString3 = GetStackString3(a0);
         int frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString3);
-        sceVu0CopyVector(frame + 0x30, frame2 + 544);
-        CFrame_GetWorldPosition(frame2, vector, frame + 0x30);
+        sceVu0CopyVector(vector, frame2 + 544);
+        CFrame_GetWorldPosition(frame2, vector2, vector);
         int n2 = n + 8;
-        SetStack6(n, vector->x);
-        SetStack6(n2, vector->y);
-        SetStack6(n2 + 8, vector->z);
+        SetStack6(n, vector2->x);
+        SetStack6(n2, vector2->y);
+        SetStack6(n2 + 8, vector2->z);
         return 1;
     }
 
@@ -385,10 +401,10 @@ namespace dc::game
         if (fptosi2 == -1)
         {
             Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-            callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector.address), Float(stackFloat3));
+            callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector, Float(stackFloat3));
         }
         if (fptosi2 == -2)
-            sceVu0CopyVector(vector.address, 0x1ea1d30);
+            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
         int n2 = n + 8;
         SetStack6(n, vector->x);
         SetStack6(n2, vector->y);
@@ -406,10 +422,10 @@ namespace dc::game
     // int _GET_STATUS_BIN2(RS_STACKDATA *, int): the monster script's GET_STATUS_BIN2.
     DC_FUNCTION(0x1e5d60, "_GET_STATUS_BIN2__FP12RS_STACKDATAi", int, _GET_STATUS_BIN2, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        int bin2 = nowMonstorUnit->slots[currentUnit].bin2;
-        nowMonstorUnit->slots[currentUnit].bin2 = bin2;
+        Pointer<MonsterSlot> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSlot>();
+        int currentUnit = Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit;
+        int bin2 = Member(MonsterSlot, bin2, currentUnit * 400 + nowMonstorUnit.address + 0x1e3e0);
+        Member(MonsterSlot, bin2, currentUnit * 400 + nowMonstorUnit.address + 0x1e3e0) = bin2;
         SetStack5(a0, bin2);
         return 1;
     }
@@ -420,10 +436,12 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<FVector> vector(frame + 0x60);
         Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FMatrix> matrix(frame + 0x80);
+        Pointer<FMatrix> matrix2(frame + 0xc0);
         Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
         Float f2 = 0.0f;
         Pointer<MonsterModel> monsterModel = AddressOf(nowMonstorUnit, units[nowMonstorUnit->currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector2.address));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector2);
         int n = a0 + 8;
         vector->x = GetStackFloat3(a0);
         int n2 = n + 8;
@@ -447,12 +465,12 @@ namespace dc::game
         vector->x -= vector2->x;
         vector->y -= vector2->y;
         vector->z -= vector2->z;
-        sceVu0Normalize(vector.address, vector.address);
+        sceVu0Normalize(vector, vector);
         if (a1 == 7)
         {
-            sceVu0UnitMatrix(frame + 0xc0);
-            sceVu0RotMatrixY(frame + 0x80, frame + 0xc0, f2);
-            sceVu0ApplyMatrix(vector.address, frame + 0x80, vector.address);
+            sceVu0UnitMatrix(matrix2);
+            sceVu0RotMatrixY(matrix, matrix2, f2);
+            sceVu0ApplyMatrix(vector, matrix, vector);
         }
         int n4 = n3;
         int n5 = n4 + 8;
@@ -466,6 +484,15 @@ namespace dc::game
     DC_FUNCTION(0x1e5480, "_LOOKAT__FP12RS_STACKDATAi", int, _LOOKAT, (int a0, int a1))
     {
         Frame<0xe0> frame;
+        Pointer<FVector> vector(frame + 0x40);
+        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<FMatrix> matrix(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> vector4(frame + 0xa0);
+        Pointer<FVector> vector5(frame + 0xb0);
+        Pointer<FVector> vector6(frame + 0xc0);
+        Pointer<FVector> vector7(frame + 0xd0);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int n = a0 + 8;
@@ -477,42 +504,42 @@ namespace dc::game
         Float stackFloat33 = GetStackFloat3(n2);
         w.nowMonstorUnit->slots[currentUnit].lookAtZ = stackFloat33;
         int stackInt3 = GetStackInt3(n2 + 8);
-        sceVu0UnitMatrix(frame + 0x60);
+        sceVu0UnitMatrix(matrix);
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(frame + 0x40));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
         Pointer<MonsterModel> monsterModel2 = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel2->charas[0].vtable->getRotationPtr, int(monsterModel2.address), int(frame + 0x50));
-        sceVu0CopyMatrix(frame + 0x60, int(AddressOf(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, gap144[140]).address));
-        sceVu0SubVector(frame + 0xa0, int(AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX).address), frame + 0x40);
+        callAt<void>(monsterModel2->charas[0].vtable->getRotationPtr, monsterModel2, bytes);
+        sceVu0CopyMatrix(matrix, AddressOf(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, gap144[140]));
+        sceVu0SubVector(vector4, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), vector);
         if (!stackInt3)
         {
-            sceVu0Normalize(frame + 0xb0, frame + 0xa0);
-            sceVu0OuterProduct(frame + 0xd0, frame + 0xb0, frame + 0x70);
-            sceVu0OuterProduct(frame + 0xc0, frame + 0xb0, frame + 0xd0);
-            sceVu0CopyVector(frame + 0x60, frame + 0xb0);
-            sceVu0CopyVector(frame + 0x70, frame + 0xc0);
-            sceVu0CopyVector(frame + 0x80, frame + 0xd0);
-            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, frame + 0x60);
+            sceVu0Normalize(vector5, vector4);
+            sceVu0OuterProduct(vector7, vector5, vector2);
+            sceVu0OuterProduct(vector6, vector5, vector7);
+            sceVu0CopyVector(matrix, vector5);
+            sceVu0CopyVector(vector2, vector6);
+            sceVu0CopyVector(vector3, vector7);
+            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, matrix);
         }
         if (stackInt3 == 1)
         {
-            sceVu0Normalize(frame + 0xc0, frame + 0xa0);
-            sceVu0OuterProduct(frame + 0xb0, frame + 0xc0, frame + 0x80);
-            sceVu0OuterProduct(frame + 0xd0, frame + 0xb0, frame + 0xd0);
-            sceVu0CopyVector(frame + 0x60, frame + 0xb0);
-            sceVu0CopyVector(frame + 0x70, frame + 0xc0);
-            sceVu0CopyVector(frame + 0x80, frame + 0xd0);
-            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, frame + 0x60);
+            sceVu0Normalize(vector6, vector4);
+            sceVu0OuterProduct(vector5, vector6, vector3);
+            sceVu0OuterProduct(vector7, vector5, vector7);
+            sceVu0CopyVector(matrix, vector5);
+            sceVu0CopyVector(vector2, vector6);
+            sceVu0CopyVector(vector3, vector7);
+            CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, matrix);
         }
         if (stackInt3 != 2)
             return 1;
-        sceVu0Normalize(frame + 0xd0, frame + 0xa0);
-        sceVu0OuterProduct(frame + 0xb0, frame + 0xd0, frame + 0x70);
-        sceVu0OuterProduct(frame + 0xc0, frame + 0xb0, frame + 0xd0);
-        sceVu0CopyVector(frame + 0x60, frame + 0xb0);
-        sceVu0CopyVector(frame + 0x70, frame + 0xc0);
-        sceVu0CopyVector(frame + 0x80, frame + 0xd0);
-        CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, frame + 0x60);
+        sceVu0Normalize(vector7, vector4);
+        sceVu0OuterProduct(vector5, vector7, vector2);
+        sceVu0OuterProduct(vector6, vector5, vector7);
+        sceVu0CopyVector(matrix, vector5);
+        sceVu0CopyVector(vector2, vector6);
+        sceVu0CopyVector(vector3, vector7);
+        CFrame_SetTransMatrix(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, matrix);
         return 1;
     }
 
@@ -545,7 +572,7 @@ namespace dc::game
     {
         int stackInt3 = GetStackInt3(a0);
         world().nowMonstorUnit->pendingEvent = stackInt3;
-        printf(int(0x29d038 /* "run script !!\n" */));
+        printf(0x29d038 /* "run script !!\n" */);
         return 1;
     }
 
@@ -603,7 +630,7 @@ namespace dc::game
         }
         else
         {
-            printf(int(0x29d0b0 /* "[%d] dcol -> %s\n" */), int(w.nowMonstorUnit->slots[currentUnit].baseModel), stackString3);
+            printf(0x29d0b0 /* "[%d] dcol -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString3);
             w.nowMonstorUnit->dmgCols[currentUnit].lastSlot = -1;
         }
         return 1;
@@ -875,7 +902,7 @@ namespace dc::game
         int n = a0 + 8;
         int stackInt3 = GetStackInt3(a0);
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[stackInt3]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(vector2.address));
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector2);
         int n2 = n + 8;
         vector->x = GetStackFloat3(n);
         int n3 = n2 + 8;
@@ -885,7 +912,7 @@ namespace dc::game
         vector->y -= vector2->y;
         vector->z -= vector2->z;
         vector->w = 1.0f;
-        sceVu0Normalize(int(AddressOf(w.nowMonstorUnit, slots[stackInt3].dirX).address), vector.address);
+        sceVu0Normalize(AddressOf(w.nowMonstorUnit, slots[stackInt3].dirX), vector);
         Float stackFloat3 = GetStackFloat3(n3 + 8);
         w.nowMonstorUnit->slots[stackInt3].move = stackFloat3;
         return 1;
@@ -912,7 +939,7 @@ namespace dc::game
         vector->y = GetStackFloat3(n2);
         vector->z = GetStackFloat3(n2 + 8);
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[stackInt3]);
-        callAt<void>(monsterModel->charas[0].vtable->setPositionPtr, int(monsterModel.address), int(vector.address));
+        callAt<void>(monsterModel->charas[0].vtable->setPositionPtr, monsterModel, vector);
         return 1;
     }
 
@@ -1053,7 +1080,7 @@ namespace dc::game
         World &w = world();
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
-        callAt<void>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, int(AddressOf(nowMonstorUnit, units[currentUnit]).address), int(vector2.address));
+        callAt<void>(nowMonstorUnit->units[currentUnit].charas[0].vtable->getPositionPtr, AddressOf(nowMonstorUnit, units[currentUnit]), vector2);
         int n = a0 + 8;
         vector->x = GetStackFloat3(a0);
         int n2 = n + 8;
@@ -1063,7 +1090,7 @@ namespace dc::game
         vector->y -= vector2->y;
         vector->z -= vector2->z;
         vector->w = 1.0f;
-        sceVu0Normalize(int(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX).address), vector.address);
+        sceVu0Normalize(AddressOf(w.nowMonstorUnit, slots[currentUnit].dirX), vector);
         Float stackFloat3 = GetStackFloat3(n2 + 8);
         int nowMonstorUnit2 = w.nowMonstorUnit.address;
         if (Member(MonsterSlot, timer14, uint32_t(currentUnit * 400 + nowMonstorUnit2 + 0x1e3e4)) > 0)
@@ -1100,7 +1127,7 @@ namespace dc::game
                 frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
                 if (frame2)
                     break;
-                printf(int(0x29d070 /* "[%d]mov col -> %s\n" */), int(w.nowMonstorUnit->slots[currentUnit].baseModel), stackString3);
+                printf(0x29d070 /* "[%d]mov col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString3);
             }
             i++;
         }
@@ -1123,7 +1150,7 @@ namespace dc::game
         Float stackFloat32 = GetStackFloat3(n);
         Float stackFloat33 = GetStackFloat3(n2);
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->setPositionXyz, int(monsterModel.address), n2, Float(stackFloat3), Float(stackFloat32), Float(stackFloat33));
+        callAt<void>(monsterModel->charas[0].vtable->setPositionXyz, monsterModel, n2, Float(stackFloat3), Float(stackFloat32), Float(stackFloat33));
         return 1;
     }
 
@@ -1149,7 +1176,9 @@ namespace dc::game
     DC_FUNCTION(0x1e1ee0, "_SET_ROTATION__FP12RS_STACKDATAi", int, _SET_ROTATION, (int a0, int a1))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<uint32_t> values(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int n = a0 + 8;
@@ -1166,13 +1195,13 @@ namespace dc::game
         int nowMonstorUnit = w.nowMonstorUnit.address;
         if (Member(MonsterSlot, rotation, uint32_t(currentUnit * 400 + nowMonstorUnit + 0x1e454)) >= 0.0f)
             return 1;
-        callAt<void>(Member(MonsterModel, charas[0].vtable, uint32_t(nowMonstorUnit + currentUnit * 13584 + 0x1fd70))->getPositionPtr, int(nowMonstorUnit + currentUnit * 13584 + 0x1fcd0), int(frame + 0x30), n3);
+        callAt<void>(Member(MonsterModel, charas[0].vtable, uint32_t(nowMonstorUnit + currentUnit * 13584 + 0x1fd70))->getPositionPtr, nowMonstorUnit + currentUnit * 13584 + 0x1fcd0, vector, n3);
         Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel->charas[0].vtable->getRotationPtr, int(monsterModel.address), int(frame + 0x40));
-        sceVu0SubVector(vector.address, int(AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX).address), frame + 0x30);
-        *Pointer<uint32_t>(frame + 0x44) = atan2f(vector->x, vector->z).bits;
+        callAt<void>(monsterModel->charas[0].vtable->getRotationPtr, monsterModel, values);
+        sceVu0SubVector(vector2, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), vector);
+        values[1] = atan2f(vector2->x, vector2->z).bits;
         Pointer<MonsterModel> monsterModel2 = AddressOf(w.nowMonstorUnit, units[currentUnit]);
-        callAt<void>(monsterModel2->charas[0].vtable->setRotationPtr, int(monsterModel2.address), int(frame + 0x40));
+        callAt<void>(monsterModel2->charas[0].vtable->setRotationPtr, monsterModel2, values);
         w.nowMonstorUnit->slots[currentUnit].rotation = 0.0f;
         return 1;
     }
@@ -1181,7 +1210,9 @@ namespace dc::game
     DC_FUNCTION(0x1e5310, "_SET_ROTATION_X__FP12RS_STACKDATAi", int, _SET_ROTATION_X, (int a0, int a1))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<uint32_t> value(frame + 0x40);
+        Pointer<FVector> vector2(frame + 0x50);
         World &w = world();
         int currentUnit = w.nowMonstorUnit->currentUnit;
         int n = a0 + 8;
@@ -1194,13 +1225,13 @@ namespace dc::game
         w.nowMonstorUnit->slots[currentUnit].lookAtZ = stackFloat33;
         int n3 = currentUnit * 13584;
         Pointer<MonsterModel> monsterModel(w.nowMonstorUnit.address + n3 + 0x1fcd0);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, int(monsterModel.address), int(frame + 0x30), n2);
+        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector, n2);
         Pointer<MonsterModel> monsterModel2(w.nowMonstorUnit.address + n3 + 0x1fcd0);
-        callAt<void>(monsterModel2->charas[0].vtable->getRotationPtr, int(monsterModel2.address), int(frame + 0x40));
-        sceVu0SubVector(vector.address, int(AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX).address), frame + 0x30);
-        *Pointer<uint32_t>(frame + 0x40) = (-atan2f(vector->y, vector->z)).bits;
+        callAt<void>(monsterModel2->charas[0].vtable->getRotationPtr, monsterModel2, value);
+        sceVu0SubVector(vector2, AddressOf(w.nowMonstorUnit, slots[currentUnit].lookAtX), vector);
+        *value = (-atan2f(vector2->y, vector2->z)).bits;
         Pointer<MonsterModel> monsterModel3(w.nowMonstorUnit.address + n3 + 0x1fcd0);
-        callAt<void>(monsterModel3->charas[0].vtable->setRotationPtr, int(monsterModel3.address), int(frame + 0x40));
+        callAt<void>(monsterModel3->charas[0].vtable->setRotationPtr, monsterModel3, value);
         return 1;
     }
 
@@ -1248,7 +1279,7 @@ namespace dc::game
             int frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit2 + 0x1fd8c)), stackString3);
             if (!frame2)
             {
-                printf(int(0x29d0d0 /* "not shot null !!\n" */));
+                printf(0x29d0d0 /* "not shot null !!\n" */);
                 return 1;
             }
             w.nowMonstorUnit->shots[currentUnit].frame = frame2;
@@ -1271,7 +1302,7 @@ namespace dc::game
         int currentUnit = nowMonstorUnit->currentUnit;
         if (nowMonstorUnit->slots[currentUnit].shot2 == -1)
             return 1;
-        printf(int(0x29d0e8 /* "shot !!\n" */), a1);
+        printf(0x29d0e8 /* "shot !!\n" */, a1);
         int n = a0 + 8;
         int stackString3 = GetStackString3(a0);
         int n2 = n + 8;
@@ -1290,7 +1321,7 @@ namespace dc::game
             int frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit2 + 0x1fd8c)), stackString3);
             if (!frame2)
             {
-                printf(int(0x29d0d0 /* "not shot null !!\n" */));
+                printf(0x29d0d0 /* "not shot null !!\n" */);
                 return 1;
             }
             w.nowMonstorUnit->shots2[currentUnit].frame = frame2;
@@ -1309,14 +1340,14 @@ namespace dc::game
     DC_FUNCTION(0x1e4520, "_SET_SND_FRM__FP12RS_STACKDATAi", int, _SET_SND_FRM, (int a0, int a1))
     {
         World &w = world();
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
+        Pointer<MonsterSounds> nowMonstorUnit = w.nowMonstorUnit.as<MonsterSounds>();
+        int currentUnit = Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit;
         int n = -1;
         for (int i = 0; turn(i < 16); i++)
         {
-            if (nowMonstorUnit->sounds[currentUnit].frameSe[i] == -1)
+            if (Element(MonsterSounds, frameSe, i * 4 + (currentUnit * 272 + nowMonstorUnit.address) + 0x5eed0) == -1)
             {
-                if (!nowMonstorUnit->sounds[currentUnit].frameWait[i])
+                if (!Element(MonsterSounds, frameWait, i * 4 + (currentUnit * 272 + nowMonstorUnit.address) + 0x5ef10))
                     n = i;
                 break;
             }
@@ -1361,12 +1392,12 @@ namespace dc::game
         if (stackInt32)
         {
             CCharacter_TexAnimeOn(AddressOf(w.nowMonstorUnit, units[stackInt33]), stackInt3);
-            printf(int(0x29d0f8 /* "animOn %d\n" */), stackInt3);
+            printf(0x29d0f8 /* "animOn %d\n" */, stackInt3);
         }
         else
         {
             CCharacter_TexAnimeOff(AddressOf(w.nowMonstorUnit, units[stackInt33]), stackInt3);
-            printf(int(0x29d108 /* "animOff %d\n" */), stackInt3);
+            printf(0x29d108 /* "animOff %d\n" */, stackInt3);
         }
         return 1;
     }
@@ -1398,41 +1429,41 @@ namespace dc::game
     // int _STATUS_GET_DMG_ID(RS_STACKDATA *, int): the monster script's STATUS_GET_DMG_ID.
     DC_FUNCTION(0x1e3600, "_STATUS_GET_DMG_ID__FP12RS_STACKDATAi", int, _STATUS_GET_DMG_ID, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack5(a0, nowMonstorUnit->slots[nowMonstorUnit->currentUnit].dmgId);
+        Pointer<MonsterSlot> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSlot>();
+        SetStack5(a0, Member(MonsterSlot, dmgId, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 400 + nowMonstorUnit.address + 0x1e494));
         return 1;
     }
 
     // int _STATUS_GET_HEIGHT(RS_STACKDATA *, int): the monster script's STATUS_GET_HEIGHT.
     DC_FUNCTION(0x1e30f0, "_STATUS_GET_HEIGHT__FP12RS_STACKDATAi", int, _STATUS_GET_HEIGHT, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack6(a0, nowMonstorUnit->slots[nowMonstorUnit->currentUnit].height);
+        Pointer<MonsterSlot> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSlot>();
+        SetStack6(a0, Member(MonsterSlot, height, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 400 + nowMonstorUnit.address + 0x1e488));
         return 1;
     }
 
     // int _STATUS_GET_HITDMG_VOL(RS_STACKDATA *, int): the monster script's STATUS_GET_HITDMG_VOL.
     DC_FUNCTION(0x1e3560, "_STATUS_GET_HITDMG_VOL__FP12RS_STACKDATAi", int, _STATUS_GET_HITDMG_VOL, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack5(a0, nowMonstorUnit->slots[nowMonstorUnit->currentUnit].hitDmgVol);
+        Pointer<MonsterSlot> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSlot>();
+        SetStack5(a0, Member(MonsterSlot, hitDmgVol, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 400 + nowMonstorUnit.address + 0x1e490));
         return 1;
     }
 
     // int _STATUS_GET_LIFE_RATE(RS_STACKDATA *, int): the monster script's STATUS_GET_LIFE_RATE.
     DC_FUNCTION(0x1e2f50, "_STATUS_GET_LIFE_RATE__FP12RS_STACKDATAi", int, _STATUS_GET_LIFE_RATE, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        SetStack6(a0, 100.0f * (Float(nowMonstorUnit->slots[currentUnit].life) / Float(nowMonstorUnit->slots[currentUnit].maxLife)));
+        Pointer<MonsterSlot> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSlot>();
+        int currentUnit = Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit;
+        SetStack6(a0, 100.0f * (Float(Member(MonsterSlot, life, currentUnit * 400 + nowMonstorUnit.address + 0x1e3f4)) / Float(Member(MonsterSlot, maxLife, currentUnit * 400 + nowMonstorUnit.address + 0x1e3f0))));
         return 1;
     }
 
     // int _STATUS_GET_MOTION_ID(RS_STACKDATA *, int): the monster script's STATUS_GET_MOTION_ID.
     DC_FUNCTION(0x1e35b0, "_STATUS_GET_MOTION_ID__FP12RS_STACKDATAi", int, _STATUS_GET_MOTION_ID, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        SetStack5(a0, nowMonstorUnit->units[nowMonstorUnit->currentUnit].charas[0].motionNo);
+        Pointer<MonsterModel> nowMonstorUnit = world().nowMonstorUnit.as<MonsterModel>();
+        SetStack5(a0, Member(MonsterModel, charas[0].motionNo, Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit * 13584 + nowMonstorUnit.address + 0x20938));
         return 1;
     }
 
@@ -1540,7 +1571,7 @@ namespace dc::game
         }
         int frame2 = CFrame_SearchFrame(w.nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString3);
         if (!frame2)
-            printf(int(0x29d050 /* "lock:NofFountNull %s\n" */), stackString3);
+            printf(0x29d050 /* "lock:NofFountNull %s\n" */, stackString3);
         else
         {
             w.nowMonstorUnit->slots[currentUnit].lockOnTrg = frame2;
@@ -1568,8 +1599,8 @@ namespace dc::game
     {
         World &w = world();
         int n = a0;
-        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
+        Pointer<MonsterSlot> nowMonstorUnit = w.nowMonstorUnit.as<MonsterSlot>();
+        int currentUnit = Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit;
         if (a1 == 5)
         {
             int n2 = a0 + 8;
@@ -1584,8 +1615,8 @@ namespace dc::game
         }
         else
         {
-            int wordC8 = nowMonstorUnit->slots[currentUnit].wordC8.address;
-            nowMonstorUnit->slots[currentUnit].flashR = Float(elmColor[wordC8].red);
+            int wordC8 = Member(MonsterSlot, wordC8, currentUnit * 400 + nowMonstorUnit.address + 0x1e498).address;
+            Member(MonsterSlot, flashR, currentUnit * 400 + nowMonstorUnit.address + 0x1e500) = Float(elmColor[wordC8].red);
             w.nowMonstorUnit->slots[currentUnit].flashG = Float(elmColor[wordC8].green);
             w.nowMonstorUnit->slots[currentUnit].flashB = Float(elmColor[wordC8].blue);
         }
@@ -1611,12 +1642,12 @@ namespace dc::game
     // int _STOP_LOOP_SND(RS_STACKDATA *, int): the monster script's STOP_LOOP_SND.
     DC_FUNCTION(0x1e4740, "_STOP_LOOP_SND__FP12RS_STACKDATAi", int, _STOP_LOOP_SND, (int a0, int a1))
     {
-        Pointer<CMonstorUnit> nowMonstorUnit = world().nowMonstorUnit;
-        int currentUnit = nowMonstorUnit->currentUnit;
-        int loopSe = nowMonstorUnit->sounds[currentUnit].loopSe;
+        Pointer<MonsterSounds> nowMonstorUnit = world().nowMonstorUnit.as<MonsterSounds>();
+        int currentUnit = Pointer<CMonstorUnit>(nowMonstorUnit.address)->currentUnit;
+        int loopSe = Member(MonsterSounds, loopSe, currentUnit * 272 + nowMonstorUnit.address + 0x5ef5c);
         if (loopSe == -1)
             return 1;
-        nowMonstorUnit->sounds[currentUnit].loopSe = -1;
+        Member(MonsterSounds, loopSe, currentUnit * 272 + nowMonstorUnit.address + 0x5ef5c) = -1;
         SndSeStop(loopSe, currentUnit << 1);
         return 1;
     }
@@ -1643,7 +1674,7 @@ namespace dc::game
             f2 += 6.2831855f;
         getCharacterVector(vector, f2);
         if (stackInt3)
-            sceVu0Normalize(vector.address, vector.address);
+            sceVu0Normalize(vector, vector);
         int n4 = n3 + 8;
         SetStack6(n3, vector->x);
         SetStack6(n4, vector->y);
@@ -1749,7 +1780,7 @@ namespace dc::game
                 int no2 = ext_func_info_3[i].no;
                 if (no2 == ext_func_info_3[i2].no)
                 {
-                    printf(int(0x29d120 /* "same ext_func_no!!!\n" */), no2, i2, int(i * 8), func2);
+                    printf(0x29d120 /* "same ext_func_no!!!\n" */, no2, i2, i * 8, func2);
                     do
                     {
                     } while (turn(true));
@@ -1759,7 +1790,7 @@ namespace dc::game
             if (no2 >= 0 && no2 < 256)
                 Element(BtScriptGlobals, extFuncs, (ext_func_2 + no2 * 4).address) = func2;
             else
-                printf(int(0x29d140 /* "ext func over!!" */));
+                printf(0x29d140 /* "ext func over!!" */);
             i++;
         } while (turn(true));
     }

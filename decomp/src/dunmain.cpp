@@ -37,48 +37,59 @@ namespace dc::game
     {
         Frame<0x1e0> frame;
         Pointer<DrawMainUnitFrame> drawMainUnitFrame(frame + 0x0);
+        Pointer<FMatrix> matrix(frame + 0x40);
+        Pointer<FMatrix> matrix2(frame + 0x80);
+        Pointer<FMatrix> matrix3(frame + 0xc0);
+        Pointer<FMatrix> matrix4(frame + 0x100);
+        Pointer<FVector> vector(frame + 0x140);
+        Pointer<FVector> vector2(frame + 0x150);
+        Pointer<FVector> vector3(frame + 0x160);
+        Pointer<FVector> vector4(frame + 0x170);
+        Pointer<FMatrix> matrix5(frame + 0x180);
+        Pointer<FVector> vector5(frame + 0x1c0);
+        Pointer<FVector> vector6(frame + 0x1d0);
         World &w = world();
         static constexpr uint32_t kColour[] = {0x3f560000, 0x3f7a0000, 0x3f290000, 0x3f000000};
         if (!btActStatus().charaOn && edEventInfo().npcDraw && edEventInfo().npcDrawShadow)
             return;
-        MGGetPLight(frame + 0x40, frame + 0x80);
-        sceVu0CopyMatrix(frame + 0xc0, frame + 0x40);
-        sceVu0CopyMatrix(frame + 0x100, frame + 0x80);
+        MGGetPLight(matrix, matrix2);
+        sceVu0CopyMatrix(matrix3, matrix);
+        sceVu0CopyMatrix(matrix4, matrix2);
         if (w.dunLampState)
         {
             int frame2 = CFrame_SearchFrame(shortAtraEffect().rootFrame, kLampFrame);
-            sceVu0CopyMatrix(frame + 0x180, frame2 + 464);
-            *Pointer<uint32_t>(frame + 0x140) = drawMainUnitFrame->unitMatrix.m30.bits;
-            *Pointer<uint32_t>(frame + 0x144) = drawMainUnitFrame->unitMatrix.m31.bits;
-            *Pointer<uint32_t>(frame + 0x148) = drawMainUnitFrame->unitMatrix.m32.bits;
-            CFrame_GetWorldPosition(frame2, frame + 0x170, frame + 0x140);
-            sceVu0CopyVector(frame + 0x150, w.dunMainChara + 544);
+            sceVu0CopyMatrix(matrix5, frame2 + 464);
+            vector->x = drawMainUnitFrame->unitMatrix.m30;
+            vector->y = drawMainUnitFrame->unitMatrix.m31;
+            vector->z = drawMainUnitFrame->unitMatrix.m32;
+            CFrame_GetWorldPosition(frame2, vector4, vector);
+            sceVu0CopyVector(vector2, w.dunMainChara + 544);
             drawMainUnitFrame->toUnit.x = drawMainUnitFrame->unitPos.x - drawMainUnitFrame->cameraPos.x;
-            *Pointer<uint32_t>(frame + 0x164) = (drawMainUnitFrame->unitPos.y - drawMainUnitFrame->cameraPos.y - 12.0f).bits;
-            *Pointer<uint32_t>(frame + 0x168) = (drawMainUnitFrame->unitPos.z - drawMainUnitFrame->cameraPos.z).bits;
+            vector3->y = drawMainUnitFrame->unitPos.y - drawMainUnitFrame->cameraPos.y - 12.0f;
+            vector3->z = drawMainUnitFrame->unitPos.z - drawMainUnitFrame->cameraPos.z;
             Float x4 = drawMainUnitFrame->toUnit.x;
-            Float f2 = asFloat(*Pointer<uint32_t>(frame + 0x164));
-            Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x168));
-            Float dptofp2 = dptofp(sqrt(fptodp(x4 * x4 + f2 * f2 + f3 * f3)));
+            Float y4 = vector3->y;
+            Float z = vector3->z;
+            Float dptofp2 = dptofp(sqrt(fptodp(x4 * x4 + y4 * y4 + z * z)));
             if (dptofp2 <= 10.0f)
                 dptofp2 = 10.0f;
-            Float f4 = 5.0f * (100.0f / (dptofp2 * dptofp2));
-            sceVu0Normalize(frame + 0x160, frame + 0x160);
-            drawMainUnitFrame->toUnit.x *= f4;
-            *Pointer<uint32_t>(frame + 0x164) = (asFloat(*Pointer<uint32_t>(frame + 0x164)) * f4).bits;
-            *Pointer<uint32_t>(frame + 0x168) = (asFloat(*Pointer<uint32_t>(frame + 0x168)) * f4).bits;
+            Float f2 = 5.0f * (100.0f / (dptofp2 * dptofp2));
+            sceVu0Normalize(vector3, vector3);
+            drawMainUnitFrame->toUnit.x *= f2;
+            vector3->y *= f2;
+            vector3->z *= f2;
             drawMainUnitFrame->toUnit.w = 0.0f;
             drawMainUnitFrame->lights.m03 = drawMainUnitFrame->toUnit.x;
-            drawMainUnitFrame->lights.m13.bits = *Pointer<uint32_t>(frame + 0x164);
-            drawMainUnitFrame->lights.m23.bits = *Pointer<uint32_t>(frame + 0x168);
+            drawMainUnitFrame->lights.m13 = vector3->y;
+            drawMainUnitFrame->lights.m23 = vector3->z;
             drawMainUnitFrame->lights.m33 = 0.0f;
             Float dunLampLevel = w.dunLampLevel;
             for (uint32_t n = 0; n < 4; n++)
                 *Pointer<uint32_t>(frame + 0xb0 + 4 * n) = (Float::raw(kColour[int(n)]) * dunLampLevel).bits;
         }
-        MGSetPLight(frame + 0x40, frame + 0x80);
-        MGGetAmbient(frame + 0x1d0);
-        MGGetAmbient(frame + 0x1c0);
+        MGSetPLight(matrix, matrix2);
+        MGGetAmbient(vector6);
+        MGGetAmbient(vector5);
         if (!w.dunEventMode && !btActStatus().keepAnimated)
         {
             if (w.dunPulseOn)
@@ -112,9 +123,9 @@ namespace dc::game
                 drawMainUnitFrame->ambient.z = setUnitDamageColor2;
                 drawMainUnitFrame->ambient.w = 128.0f;
             }
-            unitAmbientAnime(frame + 0x1c0);
+            unitAmbientAnime(vector5);
         }
-        MGSetAmbient(frame + 0x1c0);
+        MGSetAmbient(vector5);
         CTextureManager_ReloadTexture(TexManager, 0, 17);
         CCharacter_TextureAnime(CharaMain, 17);
         CCharacter_Draw.from(0x1dae1f4)(CharaMain);
@@ -123,12 +134,12 @@ namespace dc::game
         {
             CTextureManager_ReloadTexture(TexManager, 0, 29);
             Pointer<CCharacter> dunPlayerChara2 = w.dunPlayerChara;
-            callAt<void>(dunPlayerChara2->vtable->draw, int(dunPlayerChara2.address));
+            callAt<void>(dunPlayerChara2->vtable->draw, dunPlayerChara2);
         }
-        MGSetAmbient(frame + 0x1d0);
-        sceVu0CopyMatrix(frame + 0x40, frame + 0xc0);
-        sceVu0CopyMatrix(frame + 0x80, frame + 0x100);
-        MGSetPLight(frame + 0x40, frame + 0x80);
+        MGSetAmbient(vector6);
+        sceVu0CopyMatrix(matrix, matrix3);
+        sceVu0CopyMatrix(matrix2, matrix4);
+        MGSetPLight(matrix, matrix2);
     }
 
     // void GameInit(): the dungeon's set-up: the dungeon's words cleared, its data loaded (LoadData, waiting a frame
@@ -140,6 +151,8 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dac1c0, "GameInit__Fv", void, GameInit, ())
     {
         Frame<0x90> frame;
+        Pointer<char> text(frame + 0x20);
+        Pointer<char> text2(frame + 0x60);
         Pointer<FileSize> fileSize(frame + 0x8c);
         World &w = world();
         w.dunClearedWord[1] = 0;
@@ -160,12 +173,12 @@ namespace dc::game
             dunStatus->limitZone = -1;
         }
         w.dunStatus->dungeon = w.dunNumber;
-        sceVu0CopyMatrix(main_light.address, ZeroMatrix.address);
-        sceVu0CopyMatrix(main_lightcolor.address, def_lightcolor.address);
-        sceVu0CopyVector(main_ambientlight.address, def_ambientlight.address);
-        sceVu0CopyMatrix(sub_light.address, ZeroMatrix.address);
-        sceVu0CopyMatrix(sub_lightcolor.address, def_lightcolor.address);
-        sceVu0CopyVector(sub_ambientlight.address, def_ambientlight.address);
+        sceVu0CopyMatrix(main_light, ZeroMatrix);
+        sceVu0CopyMatrix(main_lightcolor, def_lightcolor);
+        sceVu0CopyVector(main_ambientlight, def_ambientlight);
+        sceVu0CopyMatrix(sub_light, ZeroMatrix);
+        sceVu0CopyMatrix(sub_lightcolor, def_lightcolor);
+        sceVu0CopyVector(sub_ambientlight, def_ambientlight);
         InitializeDataBuffer();
         SetDataBuffer(MainModelBuffer, 38000);
         SetDataBuffer(MotionData, 10000);
@@ -220,7 +233,7 @@ namespace dc::game
         w.dunMapCalc = 0;
         for (int i = 0; turn(i < 12); i++)
         {
-            callAt<void>(g_DranMapField->models[i].vtable->initialize, int(AddressOf(g_DranMapField, models[i]).address));
+            callAt<void>(g_DranMapField->models[i].vtable->initialize, AddressOf(g_DranMapField, models[i]));
             Element(DranMapField, colFrames, uint32_t(AddressOf(Chara_3 + 3, texAnime.current[i + 21]).address)) = nullptr;
             Element(DranMapField, pieceStates, uint32_t(AddressOf(Chara_3 + 3, texAnime.frames[i + 9]).address)) = 3;
         }
@@ -461,8 +474,8 @@ namespace dc::game
         btEventMes1().endCursor = 1;
         btEventMes1().glyphBuf = MesWinTexBuff_02.address;
         int n = btMesBuffer().base + (btMesBuffer().used << 4);
-        sprintf(int(frame + 0x20), int(0x1dc2da0 /* "dun/message/ww_mes/dunmsd00_%d.mes" */), int(w.languageCode));
-        LoadFile(frame + 0x20, n, fileSize);
+        sprintf(text, 0x1dc2da0 /* "dun/message/ww_mes/dunmsd00_%d.mes" */, w.languageCode);
+        LoadFile(text, n, fileSize);
         wait_now_loading_vsync();
         ClsMes_SetBuff(DngMes1, n);
         ClsMes_SetBuff(DngMes2, n);
@@ -471,8 +484,8 @@ namespace dc::game
         CDataAlloc2_1_Alloc(BtMesBuffer, (((fileSize->size >> 6) + 1) << 6) >> 4);
         CDataAlloc2_1_Align64(BtMesBuffer);
         int n2 = btMesBuffer().base + (btMesBuffer().used << 4);
-        sprintf(int(frame + 0x20), int(0x1dc2dd0 /* "dun/message/ww_mes/font18_%d.mes" */), int(w.languageCode));
-        LoadFile(frame + 0x20, n2, fileSize);
+        sprintf(text, 0x1dc2dd0 /* "dun/message/ww_mes/font18_%d.mes" */, w.languageCode);
+        LoadFile(text, n2, fileSize);
         wait_now_loading_vsync();
         ClsMes_SetBuff(BtEventMes1, n2);
         CDataAlloc2_1_Alloc(BtMesBuffer, (((fileSize->size >> 6) + 1) << 6) >> 4);
@@ -593,10 +606,10 @@ namespace dc::game
         w.dunWepReadyTexture = CTextureManager_GetTexture2(TexManager, 0x1dc2e18 /* "wepready" */, -1);
         w.dunStayFrameTexture = CTextureManager_GetTexture2(TexManager, 0x1dc2e28 /* "stayframe" */, -1);
         w.dunShadowBufTexture = CTextureManager_GetTexture2(TexManager, 0x1dc2e38 /* "shadow_buf" */, -1);
-        sprintf(int(frame + 0x60), int(0x1dc2e48 /* "gatekey0%d" */), int(w.dunNumber + 1));
-        w.dunFreeMapTexture = CTextureManager_GetTexture2(TexManager, frame + 0x60, -1);
+        sprintf(text2, 0x1dc2e48 /* "gatekey0%d" */, w.dunNumber + 1);
+        w.dunFreeMapTexture = CTextureManager_GetTexture2(TexManager, text2, -1);
         if (!w.dunFreeMapTexture)
-            printf(int(0x1dc2e58 /* "******** ERR\n" */));
+            printf(0x1dc2e58 /* "******** ERR\n" */);
         BtMapJumpCashClear();
         w.nowDngMap->viewLevel = 4.0f;
         CDngStatusData_SetNowFloor(w.dunStatus, 0);
@@ -638,85 +651,41 @@ namespace dc::game
     {
         Frame<0x6a0> frame;
         Pointer<DunMainDrawFrame> dunMainDrawFrame(frame + 0x0);
+        Pointer<FMatrix> matrix(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x90);
+        Pointer<FMatrix> matrix2(frame + 0xa0);
+        Pointer<FMatrix> matrix3(frame + 0xe0);
+        Pointer<FVector> vector2(frame + 0x120);
+        Pointer<FVector> vector3(frame + 0x130);
+        Pointer<FVector> vector4(frame + 0x140);
         Pointer<IntRect> intRect(frame + 0x150);
-        Pointer<FVector> vector(frame + 0x190);
-        Pointer<FVector> vector2(frame + 0x1b0);
-        Pointer<FVector> vector3(frame + 0x1f0);
-        Pointer<FVector> vector4(frame + 0x220);
-        Pointer<IntRect> intRect2(frame + 0x240);
-        Pointer<IntRect> intRect3(frame + 0x250);
-        Pointer<IntRect> intRect4(frame + 0x260);
-        Pointer<IntRect> intRect5(frame + 0x270);
-        Pointer<IntRect> intRect6(frame + 0x280);
-        Pointer<IntRect> intRect7(frame + 0x290);
-        Pointer<IntRect> intRect8(frame + 0x2a0);
-        Pointer<IntRect> intRect9(frame + 0x2b0);
-        Pointer<IntRect> intRect10(frame + 0x2c0);
-        Pointer<IntRect> intRect11(frame + 0x2d0);
-        Pointer<IntRect> intRect12(frame + 0x2e0);
-        Pointer<IntRect> intRect13(frame + 0x2f0);
-        Pointer<IntRect> intRect14(frame + 0x300);
-        Pointer<IntRect> intRect15(frame + 0x310);
-        Pointer<IntRect> intRect16(frame + 0x320);
-        Pointer<IntRect> intRect17(frame + 0x330);
-        Pointer<IntRect> intRect18(frame + 0x340);
-        Pointer<IntRect> intRect19(frame + 0x350);
-        Pointer<IntRect> intRect20(frame + 0x360);
-        Pointer<IntRect> intRect21(frame + 0x370);
-        Pointer<IntRect> intRect22(frame + 0x380);
-        Pointer<IntRect> intRect23(frame + 0x390);
-        Pointer<IntRect> intRect24(frame + 0x3a0);
-        Pointer<IntRect> intRect25(frame + 0x3b0);
-        Pointer<IntRect> intRect26(frame + 0x3c0);
-        Pointer<IntRect> intRect27(frame + 0x3d0);
-        Pointer<IntRect> intRect28(frame + 0x3e0);
-        Pointer<IntRect> intRect29(frame + 0x3f0);
-        Pointer<IntRect> intRect30(frame + 0x400);
-        Pointer<IntRect> intRect31(frame + 0x410);
-        Pointer<IntRect> intRect32(frame + 0x420);
-        Pointer<IntRect> intRect33(frame + 0x430);
-        Pointer<IntRect> intRect34(frame + 0x440);
-        Pointer<IntRect> intRect35(frame + 0x450);
-        Pointer<IntRect> intRect36(frame + 0x460);
-        Pointer<IntRect> intRect37(frame + 0x470);
-        Pointer<IntRect> intRect38(frame + 0x480);
-        Pointer<IntRect> intRect39(frame + 0x490);
-        Pointer<IntRect> intRect40(frame + 0x4a0);
-        Pointer<IntRect> intRect41(frame + 0x4b0);
-        Pointer<IntRect> intRect42(frame + 0x4c0);
-        Pointer<IntRect> intRect43(frame + 0x4d0);
-        Pointer<IntRect> intRect44(frame + 0x4e0);
-        Pointer<IntRect> intRect45(frame + 0x4f0);
-        Pointer<IntRect> intRect46(frame + 0x500);
-        Pointer<IntRect> intRect47(frame + 0x510);
-        Pointer<IntRect> intRect48(frame + 0x520);
-        Pointer<IntRect> intRect49(frame + 0x530);
-        Pointer<IntRect> intRect50(frame + 0x540);
-        Pointer<IntRect> intRect51(frame + 0x550);
-        Pointer<IntRect> intRect52(frame + 0x560);
-        Pointer<IntRect> intRect53(frame + 0x570);
-        Pointer<IntRect> intRect54(frame + 0x580);
-        Pointer<IntRect> intRect55(frame + 0x590);
-        Pointer<IntRect> intRect56(frame + 0x5a0);
-        Pointer<IntRect> intRect57(frame + 0x5b0);
-        Pointer<IntRect> intRect58(frame + 0x5c0);
-        Pointer<IntRect> intRect59(frame + 0x5d0);
-        Pointer<IntRect> intRect60(frame + 0x5e0);
-        Pointer<IntRect> intRect61(frame + 0x5f0);
-        Pointer<IntRect> intRect62(frame + 0x600);
-        Pointer<IntRect> intRect63(frame + 0x610);
-        Pointer<IntRect> intRect64(frame + 0x620);
-        Pointer<IntRect> intRect65(frame + 0x630);
-        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x688);
+        Pointer<FVector> vector5(frame + 0x160);
+        Pointer<FVector> vector6(frame + 0x170);
+        Pointer<FVector> vector7(frame + 0x180);
+        Pointer<FVector> vector8(frame + 0x190);
+        Pointer<FVector> vector9(frame + 0x1a0);
+        Pointer<FVector> vector10(frame + 0x1b0);
+        Pointer<FVector> vector11(frame + 0x1c0);
+        Pointer<FVector> vector12(frame + 0x1d0);
+        Pointer<FVector> vector13(frame + 0x1e0);
+        Pointer<FVector> vector14(frame + 0x1f0);
+        Pointer<FVector> vector15(frame + 0x200);
+        Pointer<FVector> vector16(frame + 0x210);
+        Pointer<FVector> vector17(frame + 0x220);
+        Pointer<int> value(frame + 0x230);
+        Pointer<IntRect> intRect2(frame + 0x630);
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x680);
+        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x688);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x690);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x698);
+        Pointer<uint8_t> bytes(frame + 0x698);
         World &w = world();
         edEventInfo().playerTexAnime = 0;
-        CCamera_GetPos(w.dunCamera, frame + 0x90);
-        CCamera_GetCameraMatrix(w.dunCamera, frame + 0x50);
-        sceVu0UnitMatrix(frame + 0xe0);
-        sceVu0MulMatrix(frame + 0xa0, frame + 0xe0, frame + 0x50);
-        MGSetViewMatrix2(frame + 0xa0, frame + 0x90);
+        CCamera_GetPos(w.dunCamera, vector);
+        CCamera_GetCameraMatrix(w.dunCamera, matrix);
+        sceVu0UnitMatrix(matrix3);
+        sceVu0MulMatrix(matrix2, matrix3, matrix);
+        MGSetViewMatrix2(matrix2, vector);
         SndSetCamera(w.dunCamera);
         if (!w.dunAllDraw)
         {
@@ -818,8 +787,8 @@ namespace dc::game
         int btSmallBoxShown = w.btSmallBoxShown;
         if (!btSmallBoxShown && !w.btBigBoxShown)
         {
-            sceVu0CopyVector(frame + 0x120, w.dunMainChara + 544);
-            CDungeonMap_DrawItemBox(w.nowDngMap, frame + 0x120);
+            sceVu0CopyVector(vector2, w.dunMainChara + 544);
+            CDungeonMap_DrawItemBox(w.nowDngMap, vector2);
         }
         else
         {
@@ -830,14 +799,14 @@ namespace dc::game
         }
         if (w.dunEventMode)
         {
-            *Pointer<Quad>(frame + 0x130) = *Pointer<Quad>(0x1dc2750);
-            DepthOfField(frame + 0x130, 3, 64, 0);
+            *vector3 = *Pointer<FVector>(0x1dc2750);
+            DepthOfField(vector3, 3, 64, 0);
         }
         if (!w.dunLampState)
         {
             CTextureManager_ReloadTexture(TexManager, 0, 22);
-            sceVu0CopyVector(frame + 0x140, w.dunMainChara + 544);
-            CDungeonMap_DrawAtraBoll(w.nowDngMap, frame + 0x140);
+            sceVu0CopyVector(vector4, w.dunMainChara + 544);
+            CDungeonMap_DrawAtraBoll(w.nowDngMap, vector4);
         }
         Draw_MainUnitShadow();
         if (btActStatus().charaOn && edEventInfo().npcDraw)
@@ -854,7 +823,7 @@ namespace dc::game
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 29);
                 Pointer<CCharacter> dunPlayerChara2 = w.dunPlayerChara;
-                callAt<void>(dunPlayerChara2->vtable->draw, int(dunPlayerChara2.address));
+                callAt<void>(dunPlayerChara2->vtable->draw, dunPlayerChara2);
             }
         }
         if (w.dunEventMode)
@@ -882,16 +851,13 @@ namespace dc::game
         if (w.nowDngMap->mapNumber == 1)
         {
             CTextureManager_ReloadTexture(TexManager, 0, 13);
-            MGGetFBuffTex(frame + 0x680);
-            intRect->x = 0;
-            intRect->y = 0;
-            intRect->w = 640;
-            intRect->h = 224;
+            MGGetFBuffTex(gsTex0Reg);
+            *intRect = {0, 0, 640, 224};
             Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, 0x1dc2e98 /* "water" */, -1));
-            gsTex0Reg->value = texture2->tex0;
-            MGMoveImage(frame + 0x680, intRect, gsTex0Reg, 0, 0, 0);
-            sceVu0CopyVector(frame + 0x160, w.dunMainChara + 544);
-            CDungeonMap_DrawWater(w.nowDngMap, frame + 0x160, w.dunPaused);
+            gsTex0Reg2->value = texture2->tex0;
+            MGMoveImage(gsTex0Reg, intRect, gsTex0Reg2, 0, 0, 0);
+            sceVu0CopyVector(vector5, w.dunMainChara + 544);
+            CDungeonMap_DrawWater(w.nowDngMap, vector5, w.dunPaused);
         }
         if (!w.dunHudFlag && !w.dunEventMode)
         {
@@ -906,7 +872,7 @@ namespace dc::game
                 CSHOT_EFFECT_Draw(dunMonsterData + i * 41312);
             CSHOT_EFFECT_Draw(w.dunShotEffect);
         }
-        sceVu0CopyVector(frame + 0x170, w.dunMainChara + 544);
+        sceVu0CopyVector(vector6, w.dunMainChara + 544);
         CTextureManager_ReloadTexture(TexManager, 0, 14);
         CDungeonMap_DrawRaster(w.nowDngMap, w.dunMainChara);
         Pointer<DngMap> nowDngMap2 = w.nowDngMap;
@@ -926,12 +892,12 @@ namespace dc::game
         }
         if (w.btSmallBoxShown)
         {
-            MGGetAmbient(frame + 0x180);
+            MGGetAmbient(vector7);
             CTextureManager_ReloadTexture(TexManager, 0, 22);
             CMotionModel_Draw(g_itemOpenSmallFx);
             CTextureManager_ReloadTexture(TexManager, 0, 28);
-            sceVu0CopyVector(vector.address, w.btItemModel + 544);
-            sceVu0CopyVector(frame + 0x1a0, vector.address);
+            sceVu0CopyVector(vector8, w.btItemModel + 544);
+            sceVu0CopyVector(vector9, vector8);
             if (!w.dunDrawSpinSet[0])
             {
                 w.dunDrawSpin[0] = -3.1415927f;
@@ -942,18 +908,18 @@ namespace dc::game
             if (f2 >= 3.1415927f)
                 w.dunDrawSpin[0] -= 6.2831855f;
             Float f3 = 0.5f * sinf(w.dunDrawSpin[0]);
-            vector->y += f3;
-            CFrame_SetPosition(w.btItemModel, vector);
+            vector8->y += f3;
+            CFrame_SetPosition(w.btItemModel, vector8);
             MGDraw(w.btItemModel);
-            MGSetAmbient(frame + 0x180);
-            CFrame_SetPosition(w.btItemModel, frame + 0x1a0);
+            MGSetAmbient(vector7);
+            CFrame_SetPosition(w.btItemModel, vector9);
         }
         if (w.btBigBoxShown)
         {
             CTextureManager_ReloadTexture(TexManager, 0, 22);
             MGDraw(itemOpenBigFx().mds);
-            sceVu0CopyVector(vector2.address, w.btItemModel + 544);
-            sceVu0CopyVector(frame + 0x1c0, vector2.address);
+            sceVu0CopyVector(vector10, w.btItemModel + 544);
+            sceVu0CopyVector(vector11, vector10);
             if (!w.dunDrawSpinSet[1])
             {
                 w.dunDrawSpin[1] = -3.1415927f;
@@ -964,18 +930,18 @@ namespace dc::game
             if (f2 >= 3.1415927f)
                 w.dunDrawSpin[1] -= 6.2831855f;
             Float sinf2 = sinf(w.dunDrawSpin[1]);
-            vector2->y += 0.03f * sinf2;
-            CFrame_SetPosition(w.btItemModel, vector2);
+            vector10->y += 0.03f * sinf2;
+            CFrame_SetPosition(w.btItemModel, vector10);
             CTextureManager_ReloadTexture(TexManager, 0, 28);
             MGDraw(w.btItemModel);
         }
         if (w.dunSeStopped)
         {
             CTextureManager_ReloadTexture(TexManager, 0, 11);
-            sceVu0CopyVector(frame + 0x1d0, 0x1ea1d30);
-            CObject_GetRotation2(CharaMain, frame + 0x1e0);
-            CCharacter_SetPosition(NewChangeFx, frame + 0x1d0);
-            CCharacter_SetRotation(NewChangeFx, frame + 0x1e0);
+            sceVu0CopyVector(vector12, AddressOf(CharaMain, posX));
+            CObject_GetRotation2(CharaMain, vector13);
+            CCharacter_SetPosition(NewChangeFx, vector12);
+            CCharacter_SetRotation(NewChangeFx, vector13);
             CCharacter_Draw(NewChangeFx);
         }
         if (w.btEscapeShown)
@@ -989,8 +955,8 @@ namespace dc::game
             CMonstorUnit_DrawMonstorCursor(w.nowMonstorUnit);
         if (btEventInfo().eventStarted)
         {
-            sceVu0CopyVector(vector3.address, 0x1ea1d30);
-            vector3->y += 22.0f;
+            sceVu0CopyVector(vector14, AddressOf(CharaMain, posX));
+            vector14->y += 22.0f;
             if (!w.dunDrawSpinSet[2])
             {
                 w.dunDrawSpin[2] = -3.141592f;
@@ -1001,12 +967,12 @@ namespace dc::game
             if (f2 >= 3.141592f)
                 w.dunDrawSpin[2] -= 6.283184f;
             Float f3 = 0.5f * sinf(w.dunDrawSpin[2]);
-            vector3->y += f3;
+            vector14->y += f3;
             uint64_t heights45 = dunCharaHitHeights().heights45;
             *Pointer<Quad>(frame + 0x640) = *Pointer<Quad>(0x1dc1b40);
-            *Pointer<uint64_t>(frame + 0x640 + 16) = heights45;
-            vector3->y += dunMainDrawFrame->heights[w.dunStatus->chara] - 15.0f;
-            CFrame_SetPosition(w.dunBicModel, vector3);
+            *Pointer<uint64_t>(int(AddressOf(dunMainDrawFrame, heights[4]).address)) = heights45;
+            vector14->y += dunMainDrawFrame->heights[w.dunStatus->chara] - 15.0f;
+            CFrame_SetPosition(w.dunBicModel, vector14);
             MGDraw(w.dunBicModel);
             btEventInfo().eventStarted = 0;
         }
@@ -1025,7 +991,7 @@ namespace dc::game
             }
             if (w.dunLockOn != -1 && w.dunLockOn2)
             {
-                sceVu0CopyVector(g_iventPos.address, 0x1ea1d30);
+                sceVu0CopyVector(g_iventPos, AddressOf(CharaMain, posX));
                 iventPos().y += 22.0f;
                 if (!w.dunDrawSpinSet[3])
                 {
@@ -1040,7 +1006,7 @@ namespace dc::game
                 iventPos().y += f3;
                 uint64_t heights45 = dunCharaHitHeights().heights45;
                 *Pointer<Quad>(frame + 0x660) = *Pointer<Quad>(0x1dc1b40);
-                *Pointer<uint64_t>(frame + 0x660 + 16) = heights45;
+                *Pointer<uint64_t>(int(AddressOf(dunMainDrawFrame, heights2[4]).address)) = heights45;
                 iventPos().y += dunMainDrawFrame->heights2[w.dunStatus->chara] - 15.0f;
                 CFrame_SetPosition(w.dunBicModel, g_iventPos);
             }
@@ -1058,15 +1024,15 @@ namespace dc::game
             if (!*autoDemo)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 18);
-                Pointer<GsAlphaReg>(gsAlphaFields.address)->value = *mgAlpha;
+                gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
                 gsAlphaFields->blend &= -4;
                 gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
                 gsAlphaFields->blend &= -49;
                 gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
                 MGSetGsALPHA(gsAlphaFields);
-                Pointer<GsZbufReg>(gsZbufFields.address)->value = *mgZBuffer;
+                gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
                 gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-                MGSetGsZBUF(gsZbufFields);
+                MGSetGsZBUF(bytes);
                 for (int i = 0; turn(i < 4); i++)
                     CWeaponElement_Draw(CWeaponElFx + i * 1984);
                 CHitMark_Draw(WeaponCrashEffect);
@@ -1108,128 +1074,40 @@ namespace dc::game
                         switch (dunNumber)
                         {
                         case 0:
-                            intRect3->x = 0;
-                            intRect3->y = 0;
-                            intRect3->w = 114;
-                            intRect3->h = 50;
-                            intRect2->x = n2 + 226;
-                            intRect2->y = 170;
-                            intRect2->w = 114;
-                            intRect2->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect2, intRect3, uint8_t(rogoAlphaA().alpha));
-                            intRect5->x = 114;
-                            intRect5->y = 0;
-                            intRect5->w = 76;
-                            intRect5->h = 50;
-                            intRect4->x = 381;
-                            intRect4->y = 170;
-                            intRect4->w = 76;
-                            intRect4->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect4, intRect5, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 226, 170, 114, 50), Rect(0, 0, 114, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(381, 170, 76, 50), Rect(114, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
                             break;
                         case 1:
-                            intRect7->x = 0;
-                            intRect7->y = 0;
-                            intRect7->w = 190;
-                            intRect7->h = 50;
-                            intRect6->x = 190;
-                            intRect6->y = 170;
-                            intRect6->w = 190;
-                            intRect6->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect6, intRect7, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(190, 170, 190, 50), Rect(0, 0, 190, 50), uint8_t(rogoAlphaA().alpha));
                             n = 64;
                             break;
                         case 2:
-                            intRect9->x = 0;
-                            intRect9->y = 0;
-                            intRect9->w = 76;
-                            intRect9->h = 50;
-                            intRect8->x = n2 + 245;
-                            intRect8->y = 170;
-                            intRect8->w = 76;
-                            intRect8->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect8, intRect9, uint8_t(rogoAlphaA().alpha));
-                            intRect11->x = 76;
-                            intRect11->y = 0;
-                            intRect11->w = 76;
-                            intRect11->h = 50;
-                            intRect10->x = 345;
-                            intRect10->y = 170;
-                            intRect10->w = 76;
-                            intRect10->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect10, intRect11, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 245, 170, 76, 50), Rect(0, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(345, 170, 76, 50), Rect(76, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
                             n = -36;
                             break;
                         case 3:
-                            intRect13->x = 0;
-                            intRect13->y = 0;
-                            intRect13->w = 152;
-                            intRect13->h = 50;
-                            intRect12->x = 232;
-                            intRect12->y = 170;
-                            intRect12->w = 152;
-                            intRect12->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect12, intRect13, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(232, 170, 152, 50), Rect(0, 0, 152, 50), uint8_t(rogoAlphaA().alpha));
                             n = 64;
                             break;
                         case 4:
-                            intRect15->x = 0;
-                            intRect15->y = 0;
-                            intRect15->w = 76;
-                            intRect15->h = 50;
-                            intRect14->x = n2 + 215;
-                            intRect14->y = 170;
-                            intRect14->w = 76;
-                            intRect14->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect14, intRect15, uint8_t(rogoAlphaA().alpha));
-                            intRect17->x = 76;
-                            intRect17->y = 0;
-                            intRect17->w = 190;
-                            intRect17->h = 50;
-                            intRect16->x = 315;
-                            intRect16->y = 170;
-                            intRect16->w = 190;
-                            intRect16->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect16, intRect17, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 215, 170, 76, 50), Rect(0, 0, 76, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(315, 170, 190, 50), Rect(76, 0, 190, 50), uint8_t(rogoAlphaA().alpha));
                             n = -64;
                             break;
                         default:
-                            intRect19->x = 0;
-                            intRect19->y = 0;
-                            intRect19->w = 152;
-                            intRect19->h = 50;
-                            intRect18->x = 309;
-                            intRect18->y = 170;
-                            intRect18->w = 152;
-                            intRect18->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect18, intRect19, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(309, 170, 152, 50), Rect(0, 0, 152, 50), uint8_t(rogoAlphaA().alpha));
                             n = -64;
                             break;
                         }
                     }
                     if (w.btUraDungeon)
                     {
-                        intRect21->x = 314;
-                        intRect21->y = 120;
-                        intRect21->w = 64;
-                        intRect21->h = 56;
-                        intRect20->x = 288;
-                        intRect20->y = 230;
-                        intRect20->w = 64;
-                        intRect20->h = 56;
-                        set2DSprite3(0, w.dunStartLogoTexture, intRect20, intRect21, uint8_t(rogoAlphaA().alpha));
+                        set2DSprite3(0, w.dunStartLogoTexture, Rect(288, 230, 64, 56), Rect(314, 120, 64, 56), uint8_t(rogoAlphaA().alpha));
                     }
                     else if (w.dunStatus->limitZone >= 0)
                     {
-                        intRect23->x = 0;
-                        intRect23->y = 120;
-                        intRect23->w = 216;
-                        intRect23->h = 48;
-                        intRect22->x = 212;
-                        intRect22->y = 230;
-                        intRect22->w = 216;
-                        intRect22->h = 48;
-                        set2DSprite3(0, w.dunStartLogoTexture, intRect22, intRect23, uint8_t(rogoAlphaA().alpha));
+                        set2DSprite3(0, w.dunStartLogoTexture, Rect(212, 230, 216, 48), Rect(0, 120, 216, 48), uint8_t(rogoAlphaA().alpha));
                     }
                 }
                 if (w.languageCode > 0)
@@ -1241,126 +1119,46 @@ namespace dc::game
                         switch (dunNumber)
                         {
                         case 0:
-                            intRect25->x = 0;
-                            intRect25->y = 0;
-                            intRect25->w = 45;
-                            intRect25->h = 50;
-                            intRect24->x = n2 + 290;
-                            intRect24->y = 170;
-                            intRect24->w = 45;
-                            intRect24->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect24, intRect25, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 290, 170, 45, 50), Rect(0, 0, 45, 50), uint8_t(rogoAlphaA().alpha));
                             n = -20;
                             break;
                         case 1:
-                            intRect27->x = 0;
-                            intRect27->y = 0;
-                            intRect27->w = 218;
-                            intRect27->h = 50;
-                            intRect26->x = 160;
-                            intRect26->y = 170;
-                            intRect26->w = 218;
-                            intRect26->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect26, intRect27, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(160, 170, 218, 50), Rect(0, 0, 218, 50), uint8_t(rogoAlphaA().alpha));
                             n = 64;
                             if (w.dunStatus->floor < 9)
                                 n = 32;
                             break;
                         case 2:
-                            intRect29->x = 0;
-                            intRect29->y = 0;
-                            intRect29->w = 145;
-                            intRect29->h = 50;
-                            intRect28->x = 200;
-                            intRect28->y = 170;
-                            intRect28->w = 145;
-                            intRect28->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect28, intRect29, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(200, 170, 145, 50), Rect(0, 0, 145, 50), uint8_t(rogoAlphaA().alpha));
                             if (w.dunStatus->floor >= 9)
                                 n = 32;
                             break;
                         case 3:
-                            intRect31->x = 0;
-                            intRect31->y = 0;
-                            intRect31->w = 142;
-                            intRect31->h = 50;
-                            intRect30->x = n2 + 220;
-                            intRect30->y = 170;
-                            intRect30->w = 142;
-                            intRect30->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect30, intRect31, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 220, 170, 142, 50), Rect(0, 0, 142, 50), uint8_t(rogoAlphaA().alpha));
                             n = 16;
                             break;
                         case 4:
-                            intRect33->x = 0;
-                            intRect33->y = 0;
-                            intRect33->w = 75;
-                            intRect33->h = 50;
-                            intRect32->x = n2 + 195;
-                            intRect32->y = 170;
-                            intRect32->w = 75;
-                            intRect32->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect32, intRect33, uint8_t(rogoAlphaA().alpha));
-                            intRect35->x = 96;
-                            intRect35->y = 0;
-                            intRect35->w = 192;
-                            intRect35->h = 50;
-                            intRect34->x = 315;
-                            intRect34->y = 170;
-                            intRect34->w = 192;
-                            intRect34->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect34, intRect35, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 195, 170, 75, 50), Rect(0, 0, 75, 50), uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(315, 170, 192, 50), Rect(96, 0, 192, 50), uint8_t(rogoAlphaA().alpha));
                             n = -64;
                             break;
                         case 5:
-                            intRect37->x = 0;
-                            intRect37->y = 0;
-                            intRect37->w = 225;
-                            intRect37->h = 50;
-                            intRect36->x = 264;
-                            intRect36->y = 170;
-                            intRect36->w = 225;
-                            intRect36->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect36, intRect37, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(264, 170, 225, 50), Rect(0, 0, 225, 50), uint8_t(rogoAlphaA().alpha));
                             n = -128;
                             break;
                         default:
-                            intRect39->x = 0;
-                            intRect39->y = 0;
-                            intRect39->w = 142;
-                            intRect39->h = 50;
-                            intRect38->x = n2 + 220;
-                            intRect38->y = 170;
-                            intRect38->w = 142;
-                            intRect38->h = 50;
-                            set2DSprite3(0, w.dunStartLogoTexture, intRect38, intRect39, uint8_t(rogoAlphaA().alpha));
+                            set2DSprite3(0, w.dunStartLogoTexture, Rect(n2 + 220, 170, 142, 50), Rect(0, 0, 142, 50), uint8_t(rogoAlphaA().alpha));
                             n = 16;
                             break;
                         }
                     }
                     if (w.btUraDungeon)
                     {
-                        intRect41->x = 272;
-                        intRect41->y = 120;
-                        intRect41->w = 96;
-                        intRect41->h = 56;
-                        intRect40->x = 272;
-                        intRect40->y = 230;
-                        intRect40->w = 96;
-                        intRect40->h = 56;
-                        set2DSprite3(0, w.dunStartLogoTexture, intRect40, intRect41, uint8_t(rogoAlphaA().alpha));
+                        set2DSprite3(0, w.dunStartLogoTexture, Rect(272, 230, 96, 56), Rect(272, 120, 96, 56), uint8_t(rogoAlphaA().alpha));
                     }
                     else if (w.dunStatus->limitZone >= 0)
                     {
-                        intRect43->x = 0;
-                        intRect43->y = 120;
-                        intRect43->w = 240;
-                        intRect43->h = 48;
-                        intRect42->x = 212;
-                        intRect42->y = 230;
-                        intRect42->w = 240;
-                        intRect42->h = 48;
-                        set2DSprite3(0, w.dunStartLogoTexture, intRect42, intRect43, uint8_t(rogoAlphaA().alpha));
+                        set2DSprite3(0, w.dunStartLogoTexture, Rect(212, 230, 240, 48), Rect(0, 120, 240, 48), uint8_t(rogoAlphaA().alpha));
                     }
                 }
                 int btGetFloorLevel = w.dunStatus->floor + 1;
@@ -1369,73 +1167,25 @@ namespace dc::game
                 if (btGetFloorLevel < 10)
                 {
                     int n3 = btGetFloorLevel % 10;
-                    intRect45->x = n3 * 38;
-                    intRect45->y = 50;
-                    intRect45->w = 38;
-                    intRect45->h = 50;
-                    intRect44->x = n + 346;
-                    intRect44->y = 170;
-                    intRect44->w = 38;
-                    intRect44->h = 50;
-                    set2DSprite3(0, w.dunStartLogoTexture, intRect44, intRect45, uint8_t(rogoAlphaA().alpha));
+                    set2DSprite3(0, w.dunStartLogoTexture, Rect(n + 346, 170, 38, 50), Rect(n3 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                 }
                 if (btGetFloorLevel >= 10 && btGetFloorLevel < 100)
                 {
                     int n3 = btGetFloorLevel / 10;
-                    intRect47->x = n3 * 38;
-                    intRect47->y = 50;
-                    intRect47->w = 38;
-                    intRect47->h = 50;
-                    intRect46->x = n + 310;
-                    intRect46->y = 170;
-                    intRect46->w = 38;
-                    intRect46->h = 50;
-                    set2DSprite3(0, w.dunStartLogoTexture, intRect46, intRect47, uint8_t(rogoAlphaA().alpha));
+                    set2DSprite3(0, w.dunStartLogoTexture, Rect(n + 310, 170, 38, 50), Rect(n3 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                     int n4 = btGetFloorLevel % 10;
-                    intRect49->x = n4 * 38;
-                    intRect49->y = 50;
-                    intRect49->w = 38;
-                    intRect49->h = 50;
-                    intRect48->x = n + 346;
-                    intRect48->y = 170;
-                    intRect48->w = 38;
-                    intRect48->h = 50;
-                    set2DSprite3(0, w.dunStartLogoTexture, intRect48, intRect49, uint8_t(rogoAlphaA().alpha));
+                    set2DSprite3(0, w.dunStartLogoTexture, Rect(n + 346, 170, 38, 50), Rect(n4 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                 }
                 if (btGetFloorLevel >= 100)
                 {
                     int n3 = btGetFloorLevel / 100;
                     int n4 = n3 * 5;
                     int n5 = btGetFloorLevel - n4 * 20;
-                    intRect51->x = n3 * 38;
-                    intRect51->y = 50;
-                    intRect51->w = 38;
-                    intRect51->h = 50;
-                    intRect50->x = n + 274;
-                    intRect50->y = 170;
-                    intRect50->w = 38;
-                    intRect50->h = 50;
-                    set2DSprite3(0, w.dunStartLogoTexture, intRect50, intRect51, uint8_t(rogoAlphaA().alpha));
+                    set2DSprite3(0, w.dunStartLogoTexture, Rect(n + 274, 170, 38, 50), Rect(n3 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                     int n6 = n5 / 10;
-                    intRect53->x = n6 * 38;
-                    intRect53->y = 50;
-                    intRect53->w = 38;
-                    intRect53->h = 50;
-                    intRect52->x = n + 310;
-                    intRect52->y = 170;
-                    intRect52->w = 38;
-                    intRect52->h = 50;
-                    set2DSprite3(0, w.dunStartLogoTexture, intRect52, intRect53, uint8_t(rogoAlphaA().alpha));
+                    set2DSprite3(0, w.dunStartLogoTexture, Rect(n + 310, 170, 38, 50), Rect(n6 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                     int n7 = n5 % 10;
-                    intRect55->x = n7 * 38;
-                    intRect55->y = 50;
-                    intRect55->w = 38;
-                    intRect55->h = 50;
-                    intRect54->x = n + 346;
-                    intRect54->y = 170;
-                    intRect54->w = 38;
-                    intRect54->h = 50;
-                    set2DSprite3(0, w.dunStartLogoTexture, intRect54, intRect55, uint8_t(rogoAlphaA().alpha));
+                    set2DSprite3(0, w.dunStartLogoTexture, Rect(n + 346, 170, 38, 50), Rect(n7 * 38, 50, 38, 50), uint8_t(rogoAlphaA().alpha));
                 }
             }
             CTextureManager_ReloadTexture(TexManager, 0, 2);
@@ -1444,59 +1194,27 @@ namespace dc::game
             {
                 if (!btActStatus().gaugeFullBlink)
                 {
-                    intRect57->x = 0;
-                    intRect57->y = 0;
-                    intRect57->w = 128;
-                    intRect57->h = 28;
-                    intRect56->x = 40;
-                    intRect56->y = 396;
-                    intRect56->w = 128;
-                    intRect56->h = 28;
-                    set2DSprite3.from(0x1db019c)(0, w.dunWepReadyTexture, intRect56, intRect57, n & 255);
+                    set2DSprite3.from(0x1db019c)(0, w.dunWepReadyTexture, Rect(40, 396, 128, 28), Rect(0, 0, 128, 28), n & 255);
                 }
                 else
                 {
-                    intRect59->x = 0;
-                    intRect59->y = 28;
-                    intRect59->w = 128;
-                    intRect59->h = 28;
-                    intRect58->x = 40;
-                    intRect58->y = 396;
-                    intRect58->w = 128;
-                    intRect58->h = 28;
-                    set2DSprite3.from(0x1db01f0)(0, w.dunWepReadyTexture, intRect58, intRect59, n & 255);
+                    set2DSprite3.from(0x1db01f0)(0, w.dunWepReadyTexture, Rect(40, 396, 128, 28), Rect(0, 28, 128, 28), n & 255);
                 }
             }
             Float gauge = btActStatus().gauge;
             if (fptosi(gauge) < 100)
             {
                 int fptosi2 = fptosi(gauge);
-                intRect61->x = 0;
-                intRect61->y = 84;
-                intRect61->w = 128;
-                intRect61->h = 28;
-                intRect60->x = 40;
-                intRect60->y = 396;
-                intRect60->w = 128;
-                intRect60->h = 28;
-                set2DSprite3.from(0x1db0270)(0, w.dunWepReadyTexture, intRect60, intRect61, n & 255);
-                intRect63->x = 26;
-                intRect63->y = 56;
-                intRect63->w = fptosi2;
-                intRect63->h = 28;
-                intRect62->x = 66;
-                intRect62->y = 396;
-                intRect62->w = fptosi2;
-                intRect62->h = 28;
-                set2DSprite3.from(0x1db02c0)(0, w.dunWepReadyTexture, intRect62, intRect63, n & 255);
+                set2DSprite3.from(0x1db0270)(0, w.dunWepReadyTexture, Rect(40, 396, 128, 28), Rect(0, 84, 128, 28), n & 255);
+                set2DSprite3.from(0x1db02c0)(0, w.dunWepReadyTexture, Rect(66, 396, fptosi2, 28), Rect(26, 56, fptosi2, 28), n & 255);
             }
             if (w.dunMiniMapStatus && w.nowDngMap->mapNumber == 1)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 31);
-                sceVu0CopyVector(frame + 0x200, w.dunMainChara + 544);
-                CFrame_GetRotation(w.dunMainChara, frame + 0x210);
-                CDungeonMap_DrawMiniMap(w.nowDngMap, frame + 0x200, asFloat(*Pointer<uint32_t>(frame + 0x214)));
-                CMonstorUnit_DrawMapSymbol.from(0x1db0348)(w.nowMonstorUnit, frame + 0x200);
+                sceVu0CopyVector(vector15, w.dunMainChara + 544);
+                CFrame_GetRotation(w.dunMainChara, vector16);
+                CDungeonMap_DrawMiniMap(w.nowDngMap, vector15, vector16->y);
+                CMonstorUnit_DrawMapSymbol.from(0x1db0348)(w.nowMonstorUnit, vector15);
                 CRandomItem_MapSymbolDraw(w.dunRandomItem);
             }
             topStatusInfo(w.dunFloorTitleStep, w.dunItemSlot, w.dunStatus->floor);
@@ -1506,11 +1224,7 @@ namespace dc::game
             if (w.dunPlayStarted)
             {
                 CTextureManager_ReloadTexture(TexManager, 0, 7);
-                intRect64->x = 256;
-                intRect64->y = 204;
-                intRect64->w = 128;
-                intRect64->h = 40;
-                set2DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x1dc2ea0 /* "pause" */, -1), intRect64, 0, 0);
+                set2DSprite2(0, CTextureManager_GetTexture2(TexManager, 0x1dc2ea0 /* "pause" */, -1), Rect(256, 204, 128, 40), 0, 0);
             }
             setbilinear(1);
         }
@@ -1519,15 +1233,12 @@ namespace dc::game
         SetMonsterNameDrawFlag(0);
         if (edEventInfo().screenFilter)
         {
-            sceVu0CopyVector(vector4.address, 0x1d3d4e0);
-            intRect65->x = 0;
-            intRect65->y = 0;
-            intRect65->w = 10240;
-            intRect65->h = 3584;
-            int n = fptosi(vector4->x) & 255;
-            int n2 = fptosi(vector4->y) & 255;
-            int n3 = fptosi(vector4->z) & 255;
-            MGFillBox(intRect65, n, n2, n3, fptosi(vector4->w) & 255);
+            sceVu0CopyVector(vector17, AddressOf(g_EdEventInfo, filterR));
+            *intRect2 = {0, 0, 10240, 3584};
+            int n = fptosi(vector17->x) & 255;
+            int n2 = fptosi(vector17->y) & 255;
+            int n3 = fptosi(vector17->z) & 255;
+            MGFillBox(intRect2, n, n2, n3, fptosi(vector17->w) & 255);
         }
         if (w.dunEventMode)
         {
@@ -1571,7 +1282,7 @@ namespace dc::game
                 if (messageId != -1)
                 {
                     dngMesStb().anchorMode = 8;
-                    ClsMes_AutoSet(DngMesStb, frame + 0x230);
+                    ClsMes_AutoSet(DngMesStb, value);
                     ClsMes_DrawMesWin(DngMesStb);
                 }
             }
@@ -1633,20 +1344,20 @@ namespace dc::game
         uint64_t files45 = startLogoFiles().files45;
         Float file6 = asFloat(startLogoFiles().file6);
         *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x1dc2900);
-        *Pointer<uint64_t>(frame + 0x30 + 16) = files45;
+        *Pointer<uint64_t>(int(AddressOf(loadStartLogoFrame, files[4]).address)) = files45;
         loadStartLogoFrame->files[6] = file6.bits;
         uint64_t textures45 = startLogoTextures().textures45;
         Float texture6 = asFloat(startLogoTextures().texture6);
         *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x1dc2920);
-        *Pointer<uint64_t>(frame + 0x50 + 16) = textures45;
+        *Pointer<uint64_t>(int(AddressOf(loadStartLogoFrame, textures[4]).address)) = textures45;
         loadStartLogoFrame->textures[6] = texture6.bits;
         loadStartLogoFrame->loadList[0] = NameExchg(loadStartLogoFrame->files[n], 0);
         loadStartLogoFrame->loadList[1] = 0;
         btStartLogoBuffer().used = 0;
-        CDataAlloc2_1_Alloc(BtStartLogoBuffer, (((LoadTempTexture(frame + 0x70, 8, btStartLogoBuffer().base) >> 6) + 1) << 6) >> 4);
+        CDataAlloc2_1_Alloc(BtStartLogoBuffer, (((LoadTempTexture(AddressOf(loadStartLogoFrame, loadList[0]), 8, btStartLogoBuffer().base) >> 6) + 1) << 6) >> 4);
         int textures = loadStartLogoFrame->textures[n];
         world().dunStartLogoTexture = CTextureManager_GetTexture2(TexManager, textures, -1);
-        strcpy(floor_name.address, textures);
+        strcpy(floor_name, textures);
     }
     DC_OVERLAY_WAITS(dun, 0x1dc1180);
 
@@ -1661,9 +1372,14 @@ namespace dc::game
     {
         Frame<0x1b0> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x40);
+        Pointer<char> text(frame + 0xa0);
+        Pointer<char> text2(frame + 0xe0);
+        Pointer<char> text3(frame + 0x120);
+        Pointer<char> text4(frame + 0x160);
         Pointer<FileSize> fileSize(frame + 0x1a0);
         Pointer<FileSize> fileSize2(frame + 0x1a4);
         Pointer<FileSize> fileSize3(frame + 0x1a8);
+        Pointer<int> value(frame + 0x1ac);
         World &w = world();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->renderByte = 1;
@@ -1671,19 +1387,19 @@ namespace dc::game
         frameAttributes->scissor = 0;
         frameAttributes->renderBit = 0;
         w.dunStatus->chara = 0;
-        Pointer<CDngStatusData> dunStatus = w.dunStatus;
-        BtGetWeaponNamePath3(frame + 0xe0, frame + 0x120, dunStatus->charaWeapons[0].weapons[dunStatus->weaponSlots[0]].weaponId);
-        Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
-        printf(int(0x1dc31b8 /* "[%d] %s\n" */), int(dunStatus2->charaWeapons[0].weapons[dunStatus2->weaponSlots[0]].weaponId), int(frame + 0xe0));
-        strcpy(frame + 0xa0, 0x1dc31d0 /* "commenu/weapon/" */);
-        strcat(frame + 0xa0, frame + 0xe0);
+        Pointer<WeaponHave> dunStatus = w.dunStatus.as<WeaponHave>();
+        BtGetWeaponNamePath3(text2, text3, Pointer<WeaponHave>(Pointer<CDngStatusData>(dunStatus.address)->weaponSlots[0] * 248 + dunStatus.address + 17676)->weaponId);
+        Pointer<WeaponHave> dunStatus2 = w.dunStatus.as<WeaponHave>();
+        printf(0x1dc31b8 /* "[%d] %s\n" */, Pointer<WeaponHave>(Pointer<CDngStatusData>(dunStatus2.address)->weaponSlots[0] * 248 + dunStatus2.address + 17676)->weaponId, text2);
+        strcpy(text, 0x1dc31d0 /* "commenu/weapon/" */);
+        strcat(text, text2);
         LoadFile(0x1dc31e0 /* "dun/mainchara/c01d.chr" */, w.readBuffer, fileSize);
         int n = w.readBuffer + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
         LoadFile(0x1dc3200 /* "commenu/weapon/c01w00.chr" */, n, fileSize2);
         int n2 = n + ((uint32_t(((fileSize2->size >> 6) + 1) << 6) >> 2) << 2);
         LoadFile(0x1dc3220 /* "commenu/weapon/c01w01.chr" */, n2, fileSize3);
         int n3 = n2 + ((uint32_t(((fileSize3->size >> 6) + 1) << 6) >> 2) << 2);
-        LoadFile(frame + 0xa0, n3, frame + 0x1ac);
+        LoadFile(text, n3, value);
         wait_now_loading_vsync();
         LoadChara2(w.dunStatus->chara, 1, w.readBuffer, n, n2, n3);
         CFrame_SetPosition2(w.dunMainChara, 200.0f, 0.0f, 150.0f);
@@ -1692,9 +1408,9 @@ namespace dc::game
         wait_now_loading_vsync();
         MainChara_Effect(main_EffectPtr, w.readBuffer, 0);
         if (SndVoiceLoad(0))
-            printf(int(0x1dc3268 /* "voice err \n" */));
+            printf(0x1dc3268 /* "voice err \n" */);
         else
-            printf(int(0x1dc3278 /* "snd load\n" */));
+            printf(0x1dc3278 /* "snd load\n" */);
         LoadFile(0x1dc3290 /* "dun/pack/maindat.pac" */, w.readBuffer, 0);
         wait_now_loading_vsync();
         w.dunLockOnFrame = LoadMDSFilePack(w.readBuffer, 0x1dc32b0 /* "dun/etc/cursor.mds" */, MainModelBuffer);
@@ -1714,19 +1430,19 @@ namespace dc::game
         CCharacter_InitializeTexAnime(Trap_Circle, Trap_Circle_TexAnim, 16);
         CCharacter_LoadPackData23(Trap_Circle, packFile2, 0x1dc3320 /* "info.cfg" */, MainModelBuffer, 71, MainModelBuffer, 0);
         CFrame_SetAttr(trapCircle().rootFrame, frameAttributes, 1, 64);
-        sprintf(int(frame + 0x160), int(0x1dc3360 /* "kara0%d.mds" */), int(w.dunNumber + 1));
-        w.dunKaraModel = LoadMDSFile2(GetPackFile2(w.readBuffer, frame + 0x160, 0), MainModelBuffer, 0, 0, 0);
+        sprintf(text4, 0x1dc3360 /* "kara0%d.mds" */, w.dunNumber + 1);
+        w.dunKaraModel = LoadMDSFile2(GetPackFile2(w.readBuffer, text4, 0), MainModelBuffer, 0, 0, 0);
         masekiModelBuffer().used = 0;
         LoadFile(0x1dc3370 /* "dun/effect/maseki_ex.chr" */, w.readBuffer, 0);
         wait_now_loading_vsync();
         CSHOT_EFFECT_Entry2(MasekiEffect, MyEntryEffect_Maseki00, w.readBuffer, 6, MasekiModelBuffer, 3);
-        memcpy(0x1e654e0, MasekiEffect.address, 41312);
+        memcpy(0x1e654e0, MasekiEffect, 41312);
         CSHOT_EFFECT_ReEntry(0x1e654e0, MyEntryEffect_Maseki01, MasekiModelBuffer);
-        memcpy(0x1e6f640, MasekiEffect.address, 41312);
+        memcpy(0x1e6f640, MasekiEffect, 41312);
         CSHOT_EFFECT_ReEntry(0x1e6f640, MyEntryEffect_Maseki02, MasekiModelBuffer);
-        memcpy(0x1e797a0, MasekiEffect.address, 41312);
+        memcpy(0x1e797a0, MasekiEffect, 41312);
         CSHOT_EFFECT_ReEntry(0x1e797a0, MyEntryEffect_Maseki03, MasekiModelBuffer);
-        memcpy(0x1e83900, MasekiEffect.address, 41312);
+        memcpy(0x1e83900, MasekiEffect, 41312);
         CSHOT_EFFECT_ReEntry(0x1e83900, MyEntryEffect_Maseki04, MasekiModelBuffer);
     }
     DC_OVERLAY_WAITS(dun, 0x1dba930);
@@ -1762,12 +1478,14 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<FMatrix> matrix(frame + 0x30);
+        Pointer<FMatrix> matrix2(frame + 0x70);
+        Pointer<FMatrix> matrix3(frame + 0xb0);
         World &w = world();
-        MGGetPLight(matrix, frame + 0x70);
-        sceVu0CopyMatrix(frame + 0xb0, matrix.address);
+        MGGetPLight(matrix, matrix2);
+        sceVu0CopyMatrix(matrix3, matrix);
         matrix->m00 *= 0.2f;
         matrix->m20 *= 0.2f;
-        MGSetPLight(matrix, frame + 0x70);
+        MGSetPLight(matrix, matrix2);
         CTextureManager_ReloadTexture(TexManager, 0, 15);
         Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, 0x1dc2e38 /* "shadow_buf" */, -1));
         MGBeginDrawShadow(int(texture2->tex0));
@@ -1787,8 +1505,8 @@ namespace dc::game
             }
         }
         MGEndDrawShadow(64);
-        sceVu0CopyMatrix(matrix.address, frame + 0xb0);
-        MGSetPLight(matrix, frame + 0x70);
+        sceVu0CopyMatrix(matrix, matrix3);
+        MGSetPLight(matrix, matrix2);
     }
 
     // int GameLoop(): one frame of the dungeon by its mode (dunMenuMode, the table at 0x1DC2E70): the play
@@ -1798,6 +1516,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dad980, "GameLoop__Fv", int, GameLoop, ())
     {
         Frame<0x20> frame;
+        Pointer<FVector> vector(frame + 0x10);
         World &w = world();
         int dunMenuMode = w.dunMenuMode;
         if (dunMenuMode != 2)
@@ -1890,8 +1609,8 @@ namespace dc::game
         }
         else
             SndStopAllSe();
-        EdGetFadeColor(frame + 0x10);
-        MGSetBGColor(frame + 0x10);
+        EdGetFadeColor(vector);
+        MGSetBGColor(vector);
         CDngStatusData_LostGateKey(w.dunStatus);
         if (!btEventInfo().noStatusRecover)
         {
@@ -1962,24 +1681,24 @@ namespace dc::game
             Member(CDungeonEventData, word30, uint32_t(dunEventMan + i * 64 + 4144)) = 0;
             Member(CDungeonEventData, word3C, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
         }
-        Pointer<DngMap> nowDngMap = w.nowDngMap;
+        Pointer<DngTreasureBox> nowDngMap = w.nowDngMap.as<DngTreasureBox>();
         for (int i = 0; turn(i < 48); i++)
         {
-            nowDngMap->events[i].kind = -1;
-            nowDngMap->events[i].word2C = 0;
+            Member(DngEvent, kind, i * 80 + nowDngMap.address + 36184) = -1;
+            Member(DngEvent, word2C, i * 80 + nowDngMap.address + 36220) = 0;
         }
         for (int i = 0; turn(i < 24); i++)
         {
-            nowDngMap->treasureBoxes[i].used = 0;
-            nowDngMap->treasureBoxes[i].angle = 0.0f;
-            nowDngMap->treasureBoxes[i].itemTrap = 0;
+            Pointer<DngTreasureBox>(i * 64 + nowDngMap.address + 46688)->used = 0;
+            Member(DngTreasureBox, angle, i * 64 + nowDngMap.address + 46732) = 0.0f;
+            Member(DngTreasureBox, itemTrap, i * 64 + nowDngMap.address + 46736) = 0;
         }
-        nowDngMap->treasureBoxCount = 0;
+        Pointer<DngMap>(nowDngMap.address)->treasureBoxCount = 0;
         for (int i = 0; turn(i < 8); i++)
-            nowDngMap->atlaBalls[i].active = 0;
-        nowDngMap->atlaBallCount = 0;
+            Member(DngAtlaBall, active, i * 32 + nowDngMap.address + 48276) = 0;
+        Pointer<DngMap>(nowDngMap.address)->atlaBallCount = 0;
         for (int i = 0; turn(i < 4); i++)
-            nowDngMap->roomLinks[i].boxSet = 0;
+            Member(DngRoomLink, boxSet, i * 24 + nowDngMap.address + 48540) = 0;
         int dunFreeMapTexture = w.dunFreeMapTexture;
         for (int i = 0; turn(i < 32); i++)
         {
@@ -2008,60 +1727,14 @@ namespace dc::game
         w.dunEventMan = UraEventMan.address;
         uraDungeonMap().word00 = mainDungeonMap().word00;
         uraDungeonMap().word04 = mainDungeonMap().word04;
-        int i = 0x1dc4be8;
-        int i2 = 0x1dd56f8;
-        int i3 = 8;
-        do
-        {
-            int n = *Pointer<uint32_t>(i);
-            int n2 = *Pointer<uint32_t>(i + 4);
-            i += 8;
-            i3--;
-            *Pointer<uint32_t>(i2) = n;
-            *Pointer<uint32_t>(i2 + 4) = n2;
-            i2 += 8;
-        } while (turn(i3 > 0));
-        int i4 = 0x1dc4c30;
-        int i5 = 0x1dd5740;
-        int i6 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
+        copyBlock(AddressOf(UraDungeonMap, roomsSeen[0]), AddressOf(MainDungeonMap, roomsSeen[0]), 64, 8);
+        copyBlock(AddressOf(UraDungeonMap, gap048[8]), AddressOf(MainDungeonMap, gap048[8]), 64, 16);
         CWater_assign(AddressOf(UraDungeonMap, gap080[16]), AddressOf(MainDungeonMap, gap080[16]));
         uraDungeonMap().viewLevel = mainDungeonMap().viewLevel;
         uraDungeonMap().bgModelCount = mainDungeonMap().bgModelCount;
         uraDungeonMap().dummyModelCount = mainDungeonMap().dummyModelCount;
-        int i7 = 0x1dc4fa0;
-        int i8 = 0x1dd5ab0;
-        int i9 = 16;
-        do
-        {
-            int n = *Pointer<uint32_t>(i7);
-            int n2 = *Pointer<uint32_t>(i7 + 4);
-            i7 += 8;
-            i9--;
-            *Pointer<uint32_t>(i8) = n;
-            *Pointer<uint32_t>(i8 + 4) = n2;
-            i8 += 8;
-        } while (turn(i9 > 0));
-        int i10 = 0x1dc5020;
-        int i11 = 0x1dd5b30;
-        int i12 = 4;
-        do
-        {
-            int n = *Pointer<uint32_t>(i10);
-            int n2 = *Pointer<uint32_t>(i10 + 4);
-            i10 += 8;
-            i12--;
-            *Pointer<uint32_t>(i11) = n;
-            *Pointer<uint32_t>(i11 + 4) = n2;
-            i11 += 8;
-        } while (turn(i12 > 0));
+        copyBlock(AddressOf(UraDungeonMap, dummyPlaces[0]), AddressOf(MainDungeonMap, dummyPlaces[0]), 128, 8);
+        copyBlock(AddressOf(UraDungeonMap, dummyKinds[0]), AddressOf(MainDungeonMap, dummyKinds[0]), 32, 8);
         uraDungeonMap().dummyCount = mainDungeonMap().dummyCount;
         uraDungeonMap().gateKeyNo = mainDungeonMap().gateKeyNo;
         uraDungeonMap().randomSeed = mainDungeonMap().randomSeed;
@@ -2070,98 +1743,14 @@ namespace dc::game
         uraDungeonMap().dummyModels[0] = MainDungeonMap->dummyModels[0];
         uraDungeonMap().dummyModels[1] = dummyModels.bits;
         uraDungeonMap().dummyModels[2] = dummyModels2.bits;
-        int i13 = 0x1dc5058;
-        int i14 = 0x1dd5b68;
-        int i15 = 3;
-        do
-        {
-            int n = *Pointer<uint32_t>(i13);
-            int n2 = *Pointer<uint32_t>(i13 + 4);
-            i13 += 8;
-            i15--;
-            *Pointer<uint32_t>(i14) = n;
-            *Pointer<uint32_t>(i14 + 4) = n2;
-            i14 += 8;
-        } while (turn(i15 > 0));
-        int i16 = 0x1dc5070;
-        int i17 = 0x1dd5b80;
-        int i18 = 4176;
-        do
-        {
-            int n = *Pointer<uint32_t>(i16);
-            int n2 = *Pointer<uint32_t>(i16 + 4);
-            i16 += 8;
-            i18--;
-            *Pointer<uint32_t>(i17) = n;
-            *Pointer<uint32_t>(i17 + 4) = n2;
-            i17 += 8;
-        } while (turn(i18 > 0));
-        int i19 = 0x1dcd2f0;
-        int i20 = 0x1ddde00;
-        int i21 = 200;
-        do
-        {
-            int n = *Pointer<uint32_t>(i19);
-            int n2 = *Pointer<uint32_t>(i19 + 4);
-            i19 += 8;
-            i21--;
-            *Pointer<uint32_t>(i20) = n;
-            *Pointer<uint32_t>(i20 + 4) = n2;
-            i20 += 8;
-        } while (turn(i21 > 0));
-        int i22 = 0x1dcd930;
-        int i23 = 0x1dde440;
-        int i24 = 480;
-        do
-        {
-            int n = *Pointer<uint32_t>(i22);
-            int n2 = *Pointer<uint32_t>(i22 + 4);
-            i22 += 8;
-            i24--;
-            *Pointer<uint32_t>(i23) = n;
-            *Pointer<uint32_t>(i23 + 4) = n2;
-            i23 += 8;
-        } while (turn(i24 > 0));
-        int i25 = 0x1dce830;
-        int i26 = 0x1ddf340;
-        int i27 = 800;
-        do
-        {
-            int n = *Pointer<uint32_t>(i25);
-            int n2 = *Pointer<uint32_t>(i25 + 4);
-            i25 += 8;
-            i27--;
-            *Pointer<uint32_t>(i26) = n;
-            *Pointer<uint32_t>(i26 + 4) = n2;
-            i26 += 8;
-        } while (turn(i27 > 0));
-        int i28 = 0x1dd0130;
-        int i29 = 0x1de0c40;
-        int i30 = 32;
-        do
-        {
-            int n = *Pointer<uint32_t>(i28);
-            int n2 = *Pointer<uint32_t>(i28 + 4);
-            i28 += 8;
-            i30--;
-            *Pointer<uint32_t>(i29) = n;
-            *Pointer<uint32_t>(i29 + 4) = n2;
-            i29 += 8;
-        } while (turn(i30 > 0));
+        copyBlock(AddressOf(UraDungeonMap, bgModels[0]), AddressOf(MainDungeonMap, bgModels[0]), 24, 8);
+        copyBlock(AddressOf(UraDungeonMap, parts[0]), AddressOf(MainDungeonMap, parts[0]), 33408, 8);
+        copyBlock(0x1ddde00, AddressOf(MainDungeonMap, cellMarks[0]), 1600, 8);
+        copyBlock(0x1dde440, AddressOf(MainDungeonMap, events[0]), 3840, 8);
+        copyBlock(0x1ddf340, AddressOf(MainDungeonMap, cells[0]), 6400, 8);
+        copyBlock(0x1de0c40, AddressOf(MainDungeonMap, rooms[0]), 256, 8);
         uraDungeonMap().roomCount = mainDungeonMap().roomCount;
-        int i31 = 0x1dd0240;
-        int i32 = 0x1de0d50;
-        int i33 = 192;
-        do
-        {
-            int n = *Pointer<uint32_t>(i31);
-            int n2 = *Pointer<uint32_t>(i31 + 4);
-            i31 += 8;
-            i33--;
-            *Pointer<uint32_t>(i32) = n;
-            *Pointer<uint32_t>(i32 + 4) = n2;
-            i32 += 8;
-        } while (turn(i33 > 0));
+        copyBlock(0x1de0d50, AddressOf(MainDungeonMap, treasureBoxes[0]), 1536, 8);
         uraDungeonMap().treasureBoxCount = mainDungeonMap().treasureBoxCount;
         uraDungeonMap().treasureBoxTop0 = mainDungeonMap().treasureBoxTop0;
         uraDungeonMap().treasureBoxModel0 = mainDungeonMap().treasureBoxModel0;
@@ -2170,91 +1759,43 @@ namespace dc::game
         uraDungeonMap().treasureBoxModel1 = mainDungeonMap().treasureBoxModel1;
         uraDungeonMap().treasureBoxCollision1 = mainDungeonMap().treasureBoxCollision1;
         uraDungeonMap().nearWaterModel = mainDungeonMap().nearWaterModel;
-        int i34 = 0x1dd0860;
-        int i35 = 0x1de1370;
-        int i36 = 32;
-        do
-        {
-            int n = *Pointer<uint32_t>(i34);
-            int n2 = *Pointer<uint32_t>(i34 + 4);
-            i34 += 8;
-            i36--;
-            *Pointer<uint32_t>(i35) = n;
-            *Pointer<uint32_t>(i35 + 4) = n2;
-            i35 += 8;
-        } while (turn(i36 > 0));
+        copyBlock(0x1de1370, AddressOf(MainDungeonMap, atlaBalls[0]), 256, 8);
         uraDungeonMap().atlaBallCount = mainDungeonMap().atlaBallCount;
         uraDungeonMap().atlaBallModel = mainDungeonMap().atlaBallModel;
         uraDungeonMap().atlaBallCollision = mainDungeonMap().atlaBallCollision;
-        int i37 = 0x1dd096c;
-        int i38 = 0x1de147c;
-        int i39 = 12;
-        do
-        {
-            int n = *Pointer<uint32_t>(i37);
-            int n2 = *Pointer<uint32_t>(i37 + 4);
-            i37 += 8;
-            i39--;
-            *Pointer<uint32_t>(i38) = n;
-            *Pointer<uint32_t>(i38 + 4) = n2;
-            i38 += 8;
-        } while (turn(i39 > 0));
+        copyBlock(0x1de147c, AddressOf(MainDungeonMap, roomLinks[0]), 96, 8);
         uraDungeonMap().mapNumber = mainDungeonMap().mapNumber;
         MAP_NPC_MODEL_assign(0x1de14e0, AddressOf(MainDungeonMap, npcs[0]));
         MAP_NPC_MODEL_assign(AddressOf(g_CScript, gap5EC[1828]), AddressOf(MainDungeonMap, npcs[1]));
         MAP_NPC_MODEL_assign(AddressOf(g_CScript, gap5EC[6740]), AddressOf(MainDungeonMap, npcs[2]));
         MAP_NPC_MODEL_assign(AddressOf(g_CScript, gap5EC[11652]), AddressOf(MainDungeonMap, npcs[3]));
-        int i40 = 0x1dd5690;
-        int i41 = 0x1de61a0;
-        int i42 = 12;
-        do
+        copyBlock(AddressOf(g_CScript, gap5EC[16564]), AddressOf(Command_7 + 17, gap00C[24]), 96, 8);
+        copyBlock(UraEventMan, DngEventMan, 10240, 32);
+        for (int i = 0; turn(i < 96); i++)
         {
-            int n = *Pointer<uint32_t>(i40);
-            int n2 = *Pointer<uint32_t>(i40 + 4);
-            i40 += 8;
-            i42--;
-            *Pointer<uint32_t>(i41) = n;
-            *Pointer<uint32_t>(i41 + 4) = n2;
-            i41 += 8;
-        } while (turn(i42 > 0));
-        int i43 = DngEventMan.address;
-        int i44 = UraEventMan.address;
-        int i45 = 320;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i43);
-            Quad quad2 = *Pointer<Quad>(i43 + 16);
-            i43 += 32;
-            i45--;
-            *Pointer<Quad>(i44) = quad;
-            *Pointer<Quad>(i44 + 16) = quad2;
-            i44 += 32;
-        } while (turn(i45 > 0));
-        for (int i46 = 0; turn(i46 < 96); i46++)
-        {
-            UraEventMan->slots[i46].event = nullptr;
-            UraEventMan->slots[i46].active = 0;
-            UraEventMan->slots[i46].used = 0;
-            UraEventMan->slots[i46].word30 = 0;
-            UraEventMan->slots[i46].word3C = -1;
+            UraEventMan->slots[i].event = nullptr;
+            UraEventMan->slots[i].active = 0;
+            UraEventMan->slots[i].used = 0;
+            UraEventMan->slots[i].word30 = 0;
+            UraEventMan->slots[i].word3C = -1;
         }
-        for (int i46 = 0; turn(i46 < 48); i46++)
+        for (int i = 0; turn(i < 48); i++)
         {
-            Member(DngEvent, kind, uint32_t(i46 * 80 + 0x1dde448)) = -1;
-            Member(DngEvent, word2C, uint32_t(i46 * 80 + 0x1dde46c)) = 0;
+            Member(DngEvent, kind, uint32_t(i * 80 + 0x1dde448)) = -1;
+            Member(DngEvent, word2C, uint32_t(i * 80 + 0x1dde46c)) = 0;
         }
-        for (int i46 = 0; turn(i46 < 24); i46++)
+        for (int i = 0; turn(i < 24); i++)
         {
-            Pointer<DngTreasureBox>(i46 * 64 + 0x1de0d50)->used = 0;
-            Member(DngTreasureBox, angle, uint32_t(i46 * 64 + 0x1de0d7c)) = 0.0f;
-            Member(DngTreasureBox, itemTrap, uint32_t(i46 * 64 + 0x1de0d80)) = 0;
+            Pointer<DngTreasureBox>(i * 64 + 0x1de0d50)->used = 0;
+            Member(DngTreasureBox, angle, uint32_t(i * 64 + 0x1de0d7c)) = 0.0f;
+            Member(DngTreasureBox, itemTrap, uint32_t(i * 64 + 0x1de0d80)) = 0;
         }
         uraDungeonMap().treasureBoxCount = 0;
-        for (int i46 = 0; turn(i46 < 8); i46++)
-            Member(DngAtlaBall, active, uint32_t(i46 * 32 + 0x1de1384)) = 0;
+        for (int i = 0; turn(i < 8); i++)
+            Member(DngAtlaBall, active, uint32_t(i * 32 + 0x1de1384)) = 0;
         uraDungeonMap().atlaBallCount = 0;
-        for (int i46 = 0; turn(i46 < 4); i46++)
-            Member(DngRoomLink, boxSet, uint32_t(i46 * 24 + 0x1de148c)) = 0;
+        for (int i = 0; turn(i < 4); i++)
+            Member(DngRoomLink, boxSet, uint32_t(i * 24 + 0x1de148c)) = 0;
         CDungeonMap_buildRandomMap(UraDungeonMap, 6, 0);
         CDungeonMap_buildEventData(UraDungeonMap, w.dunStatus->floor, uraDungeonMap().mapNumber, 0);
         CDungeonMap_FlushCheckMask.from(0x1db913c)(UraDungeonMap);
@@ -2298,8 +1839,9 @@ namespace dc::game
     {
         Frame<0x4d0> frame;
         Pointer<LoadBaseTextureFrame> loadBaseTextureFrame(frame + 0x0);
+        Pointer<int> value(frame + 0x4cc);
         World &w = world();
-        sprintf(int(baseTexData().name2), int(0x1dc2be0 /* "gatekey0%d.img" */), int(w.dunNumber + 1));
+        sprintf(baseTexData().name2, 0x1dc2be0 /* "gatekey0%d.img" */, w.dunNumber + 1);
         LoadFile(0x1dc2bf0 /* "dun/pack/teximg2.pac" */, w.readBuffer, 0);
         wait_now_loading_vsync();
         int i = 0;
@@ -2309,7 +1851,7 @@ namespace dc::game
             if (!n)
             {
                 loadBaseTextureFrame->textures[i].name = 0;
-                CTextureManager_LoadTextureBlock2(TexManager, -1, frame + 0x40);
+                CTextureManager_LoadTextureBlock2(TexManager, -1, AddressOf(loadBaseTextureFrame, textures[0]));
                 return;
             }
             loopTurned();
@@ -2317,12 +1859,12 @@ namespace dc::game
                 loadBaseTextureFrame->textures[i].name = n;
             else
             {
-                int packFile2 = GetPackFile2(w.readBuffer, n, frame + 0x4cc);
+                int packFile2 = GetPackFile2(w.readBuffer, n, value);
                 if (packFile2)
                     loadBaseTextureFrame->textures[i].name = packFile2;
                 else
                 {
-                    printf(int(0x1dc2c10 /* "Error::Pack->FileNotFound [%d]%s!!\n" */), i, n);
+                    printf(0x1dc2c10 /* "Error::Pack->FileNotFound [%d]%s!!\n" */, i, n);
                     game_exit2(-1);
                 }
             }
@@ -2365,38 +1907,28 @@ namespace dc::game
         Pointer<LoadTempTextureFrame> loadTempTextureFrame(frame + 0x0);
         Pointer<FileSize> fileSize(frame + 0xbc);
         int i = a2;
-        int i2 = 0x1dc26d0;
-        int i3 = frame + 0x60;
-        int i4 = 5;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i2);
-            i2 += 16;
-            i4--;
-            *Pointer<Quad>(i3) = quad;
-            i3 += 16;
-        } while (turn(i4 > 0));
-        *Pointer<uint32_t>(i3) = *Pointer<uint32_t>(i2);
-        int i5 = 0;
-        int i6 = 0;
+        copyBlock(AddressOf(loadTempTextureFrame, textures[0]), 0x1dc26d0, 80, 16);
+        loadTempTextureFrame->textures[6].value = *Pointer<uint32_t>(0x1dc2720);
+        int i2 = 0;
+        int i3 = 0;
         for (;;)
         {
-            int n = *Pointer<uint32_t>(a0 + i5 * 4);
+            int n = *Pointer<uint32_t>(a0 + i2 * 4);
             if (!n)
             {
                 CTextureManager_DeleteTextureBlock(TexManager, a1);
-                CTextureManager_LoadTextureBlockEX(TexManager, a1, frame + 0x60);
-                return i6;
+                CTextureManager_LoadTextureBlockEX(TexManager, a1, AddressOf(loadTempTextureFrame, textures[0]));
+                return i3;
             }
             loopTurned();
             LoadFile(n, i, fileSize);
             wait_now_loading_vsync();
             int size = fileSize->size;
-            i6 += size;
-            loadTempTextureFrame->textures[i5].slot = a1;
-            loadTempTextureFrame->textures[i5].name = i;
+            i3 += size;
+            loadTempTextureFrame->textures[i2].slot = a1;
+            loadTempTextureFrame->textures[i2].name = i;
             i += ((size >> 6) + 1) << 6;
-            i5++;
+            i2++;
         }
     }
     DC_OVERLAY_WAITS(dun, 0x1dabed0);
@@ -2406,9 +1938,10 @@ namespace dc::game
     {
         Frame<0x40> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x20);
+        Pointer<uint64_t> value(frame + 0x30);
         uint64_t dword10 = tempTextureList().dword10;
-        *Pointer<Quad>(textureFileEntry.address) = *Pointer<Quad>(0x1dc2730);
-        *Pointer<uint64_t>(textureFileEntry.address + 16) = dword10;
+        *textureFileEntry.as<Quad>() = *Pointer<Quad>(0x1dc2730);
+        *value = dword10;
         textureFileEntry->slot = a0;
         textureFileEntry->name = a1;
         CTextureManager_DeleteTextureBlock(TexManager, a0);
@@ -2418,16 +1951,16 @@ namespace dc::game
     // MemoryMapDump(): it calls printf, CTextureManager::print_buff_info.
     DC_OVERLAY_FUNCTION(dun, 0x1dac070, "MemoryMapDump__Fv", void, MemoryMapDump, ())
     {
-        printf(int(0x1dc2c40), int(mainModelBuffer().used), 38000);
-        printf(int(0x1dc2c60), int(motionData().used), 10000);
-        printf(int(0x1dc2c80), int(charaModelBuffer().used), 210000);
-        printf(int(0x1dc2ca0), int(masekiModelBuffer().used), 65000);
-        printf(int(0x1dc2cc0), int(mapModelBuffer().used), 688000);
-        printf(int(0x1dc2ce0), int(monstorModelBuffer().used), int(monstorModelBuffer().size));
-        printf(int(0x1dc2d00), int(btSystemScriptFileBuffer().used), 35000);
-        printf(int(0x1dc2d20), int(btStartLogoBuffer().used), 5000);
-        printf(int(0x1dc2d40), int(btMesBuffer().used), 10500);
-        printf(int(0x1dc2d60), int(btSteebMesBuffer().used), 3500);
+        printf(0x1dc2c40, mainModelBuffer().used, 38000);
+        printf(0x1dc2c60, motionData().used, 10000);
+        printf(0x1dc2c80, charaModelBuffer().used, 210000);
+        printf(0x1dc2ca0, masekiModelBuffer().used, 65000);
+        printf(0x1dc2cc0, mapModelBuffer().used, 688000);
+        printf(0x1dc2ce0, monstorModelBuffer().used, monstorModelBuffer().size);
+        printf(0x1dc2d00, btSystemScriptFileBuffer().used, 35000);
+        printf(0x1dc2d20, btStartLogoBuffer().used, 5000);
+        printf(0x1dc2d40, btMesBuffer().used, 10500);
+        printf(0x1dc2d60, btSteebMesBuffer().used, 3500);
         CTextureManager_print_buff_info(TexManager);
     }
 

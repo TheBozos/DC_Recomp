@@ -26,6 +26,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dc1510, "LoaderLoop__Fv", int, LoaderLoop, ())
     {
         Frame<0x90> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
         World &w = world();
         int n = 0;
         if (!w.dunLoaderStarted)
@@ -33,11 +34,11 @@ namespace dc::game
             w.dunLoaderSelect = 0;
             w.dunLoaderStarted = 1;
         }
-        dunLoaderFont().textLen = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(0x1dc3530 /* "- MapInfomationFile Loader -\n" */));
+        dunLoaderFont().textLen = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, gap01C[0]).address, 0x1dc3530 /* "- MapInfomationFile Loader -\n" */);
         for (int i = 0; turn(i < 7); i++)
         {
-            strcpy(frame + 0x30, MapInfoNameArea[i]);
-            int sprintf2 = sprintf(int(dunLoaderFont().textLen + 0x1f068fc), int(w.dunLoaderSelect == i ? 0x1dc3550 /* ">>[%2d] %s\n" */ : 0x1dc3560 /* "  [%2d] %s\n" */), int(i + 1), int(frame + 0x30));
+            strcpy(bytes, MapInfoNameArea[i]);
+            int sprintf2 = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, gap01C[0]).address, w.dunLoaderSelect == i ? 0x1dc3550 /* ">>[%2d] %s\n" */ : 0x1dc3560 /* "  [%2d] %s\n" */, i + 1, bytes);
             dunLoaderFont().textLen += sprintf2;
         }
         if (CGamePad_Down(GamePad, 4096))

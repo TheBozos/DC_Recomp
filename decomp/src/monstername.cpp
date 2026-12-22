@@ -41,7 +41,7 @@ namespace dc::game
         w.monsterNameMes = nullptr;
         if (!mes)
         {
-            printf(int(0x29e1a0 /* "cls init failed\n" */), text, colours);
+            printf(0x29e1a0 /* "cls init failed\n" */, text, colours);
             return;
         }
         w.monsterNameMes = mes;
@@ -92,7 +92,7 @@ namespace dc::game
         w.monsterNameDraw = 1;
         Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
         if (configData)
-            w.monsterNameDraw = (configData->monsterNames != 0 ^ 1) & 255;
+            w.monsterNameDraw = !configData->monsterNames;
         w.monsterName2 = 0;
     }
     // void MonsterNameMake(int monster): the window's message 3000 + monster unless already (a mark of

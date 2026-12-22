@@ -177,7 +177,7 @@ namespace dc::game
         Float roll2 = self->roll;
         if (roll2 < -3.1415927f)
             self->roll = roll2 + 6.2831855f;
-        sceVu0UnitMatrix(matrix.address);
+        sceVu0UnitMatrix(matrix);
         Float sinf2 = sinf(self->roll);
         Float cosf2 = cosf(self->roll);
         matrix->m00 = cosf2;
@@ -205,7 +205,7 @@ namespace dc::game
         CCamera_Stay(self);
         if (!self->following)
             return;
-        sceVu0CopyVector(int(AddressOf(self, followX).address), int(AddressOf(self, gap000[656]).address));
+        sceVu0CopyVector(AddressOf(self, followX), AddressOf(self, gap000[656]));
         self->angleTarget = self->angle;
     }
 
@@ -283,7 +283,8 @@ namespace dc::game
     DC_FUNCTION(0x124d50, "CreateBBox__10CCollisionFv", void, CCollision_CreateBBox, (Pointer<CCollision> self))
     {
         Frame<0x30> frame;
-        Pointer<FVector> fVector(callAt<int>(*Pointer<uint32_t>(self->vtable + 16), int(self.address), int(frame + 0x2c)));
+        Pointer<uint32_t> value(frame + 0x2c);
+        Pointer<FVector> fVector(callAt<int>(*Pointer<uint32_t>(self->vtable + 16), self, value));
         if (!fVector)
         {
             self->minX = 0.0f;
@@ -300,7 +301,7 @@ namespace dc::game
         self->minX = fVector->x;
         self->minY = fVector->y;
         self->minZ = fVector->z;
-        for (int i = 0; turn(i < int(*Pointer<uint32_t>(frame + 0x2c))); i++)
+        for (int i = 0; turn(i < int(*value)); i++)
         {
             Float x4 = fVector->x;
             if (self->maxX < x4)
@@ -345,46 +346,51 @@ namespace dc::game
     DC_FUNCTION(0x124f10, "GetMaxY__13CCollisionMDTFPf", int, CCollisionMDT_GetMaxY, (Pointer<CCollisionMDT> self, Pointer<FVector> a1))
     {
         Frame<0x110> frame;
-        Pointer<FVector> vector(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0xf0);
-        Pointer<FVector> vector4(frame + 0x100);
+        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0xa0);
+        Pointer<FVector> vector4(frame + 0xb0);
+        Pointer<FVector> vector5(frame + 0xc0);
+        Pointer<FVector> vector6(frame + 0xd0);
+        Pointer<FVector> vector7(frame + 0xe0);
+        Pointer<FVector> vector8(frame + 0xf0);
+        Pointer<FVector> vector9(frame + 0x100);
         int n = 0;
         if (!self->mdtData)
             return 0;
         Float f2 = Float(-100000000);
         Float x4 = a1->x;
-        vector2->x = x4;
-        vector->x = x4;
+        vector5->x = x4;
+        vector4->x = x4;
         Float z = a1->z;
-        vector2->z = z;
-        vector->z = z;
-        vector->y = 0.0f;
-        vector2->y = 1.0f;
+        vector5->z = z;
+        vector4->z = z;
+        vector4->y = 0.0f;
+        vector5->y = 1.0f;
         Pointer<MdtHeader> mdtData = self->mdtData;
         int n2 = mdtData.address + mdtData->vertexOffset;
         int n3 = mdtData.address + mdtData->polygonOffset + 16;
         int i = n3 + 8;
         for (int i2 = 0; turn(uint32_t(i2) < *Pointer<uint32_t>(n3 + 4)); i2++)
         {
-            *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i) << 4));
-            *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i + 4) << 4));
-            *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(n2 + (*Pointer<uint32_t>(i + 8) << 4));
+            *vector = *Pointer<FVector>(n2 + (*Pointer<uint32_t>(i) << 4));
+            *vector2 = *Pointer<FVector>(n2 + (*Pointer<uint32_t>(i + 4) << 4));
+            *vector3 = *Pointer<FVector>(n2 + (*Pointer<uint32_t>(i + 8) << 4));
             i += 20;
-            vu_maxmin3(vector3, vector4, frame + 0x80, frame + 0x90, frame + 0xa0);
+            vu_maxmin3(vector8, vector9, vector, vector2, vector3);
             Float x5 = a1->x;
-            if (x5 >= vector4->x && x5 <= vector3->x)
+            if (x5 >= vector9->x && x5 <= vector8->x)
             {
                 Float z2 = a1->z;
-                if (z2 >= vector4->z && z2 <= vector3->z)
+                if (z2 >= vector9->z && z2 <= vector8->z)
                 {
-                    vu_normal(frame + 0xe0, frame + 0x80, frame + 0x90, frame + 0xa0);
-                    if (IntersectionPoint_line_poly3(vector, vector2, frame + 0x80, frame + 0x90, frame + 0xa0, frame + 0xe0, frame + 0xd0))
+                    vu_normal(vector7, vector, vector2, vector3);
+                    if (IntersectionPoint_line_poly3(vector4, vector5, vector, vector2, vector3, vector7, vector6))
                     {
                         n = 1;
-                        Float f3 = asFloat(*Pointer<uint32_t>(frame + 0xd4));
-                        if (f2 < f3)
-                            f2 = f3;
+                        Float y4 = vector6->y;
+                        if (f2 < y4)
+                            f2 = y4;
                     }
                 }
             }

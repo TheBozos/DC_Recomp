@@ -30,19 +30,21 @@ namespace dc::game
     DC_FUNCTION(0x167bc0, "LoadCFGFile__13CTextureAnimeFPci", void, CTextureAnime_LoadCFGFile, (int self, int text, int size))
     {
         Frame<0x8c0> frame;
+        Pointer<uint8_t> bytes(frame + 0x30);
+        Pointer<uint8_t> bytes2(frame + 0x454);
         World &w = world();
         w.texAnime = self;
         w.texAnimeGroup = 0;
         CTextureAnime_DisableAll(self);
-        CScriptInterpreter_construct(frame + 0x30);
-        CScriptInterpreter_SetScript(frame + 0x30, text, size);
-        CScriptInterpreter_SetTAG(frame + 0x30, Command_4, 5);
+        CScriptInterpreter_construct(bytes);
+        CScriptInterpreter_SetScript(bytes, text, size);
+        CScriptInterpreter_SetTAG(bytes, Command_4, 5);
         do
         {
-            int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x30);
+            int nextTAG = CScriptInterpreter_GetNextTAG(bytes);
             if (nextTAG < 0)
                 return;
-            callAt<void>(CommandExe_3[nextTAG], int(frame + 0x454));
+            callAt<void>(CommandExe_3[nextTAG], bytes2);
         } while (turn(true));
     }
 
@@ -66,34 +68,35 @@ namespace dc::game
     DC_FUNCTION(0x167ce0, "CommandTEX_ANIME_DATA__FPPv", void, CommandTEX_ANIME_DATA, (int a0))
     {
         Frame<0xb0> frame;
+        Pointer<CTexAnimeData> texAnimeData(frame + 0x50);
         World &w = world();
-        CTexAnimeData_construct(frame + 0x50);
-        *Pointer<uint16_t>(frame + 0x50) = 0;
-        *Pointer<uint16_t>(frame + 0x52) = w.texAnimeGroup;
+        CTexAnimeData_construct(texAnimeData);
+        texAnimeData->kind = 0;
+        texAnimeData->group = w.texAnimeGroup;
         int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint16_t>(frame + 0x88) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
-        *Pointer<uint16_t>(frame + 0x8a) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
-        *Pointer<uint16_t>(frame + 0x8c) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
-        *Pointer<uint16_t>(frame + 0x8e) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
+        texAnimeData->srcX = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
+        texAnimeData->srcY = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
+        texAnimeData->srcW = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
+        texAnimeData->srcH = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
         int n2 = *Pointer<uint32_t>(a0 + 20);
-        *Pointer<uint16_t>(frame + 0x90) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
-        *Pointer<uint16_t>(frame + 0x92) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
-        *Pointer<uint16_t>(frame + 0x54) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 32));
+        texAnimeData->dstX = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
+        texAnimeData->dstY = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
+        texAnimeData->duration = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 32));
         if (*Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36)))
-            *Pointer<uint16_t>(frame + 0x54) = 65535;
+            texAnimeData->duration = -1;
         int texture2 = CTextureManager_GetTexture2(TexManager, n, -1);
         int texture22 = CTextureManager_GetTexture2(TexManager, n2, -1);
-        memset(frame + 0x58, 0, 24);
-        *Pointer<uint16_t>(frame + 0x58) = 65535;
-        memset(frame + 0x70, 0, 24);
-        *Pointer<uint16_t>(frame + 0x70) = 65535;
+        memset(AddressOf(texAnimeData, srcGroup), 0, 24);
+        texAnimeData->srcGroup = -1;
+        memset(AddressOf(texAnimeData, dstGroup), 0, 24);
+        texAnimeData->dstGroup = -1;
         if (!texture2)
             return;
         if (!texture22)
             return;
-        CTextureTexAnime_Copy(frame + 0x58, texture2);
-        CTextureTexAnime_Copy(frame + 0x70, texture22);
-        CTextureAnime_EnterTexAnime(w.texAnime, frame + 0x50);
+        CTextureTexAnime_Copy(AddressOf(texAnimeData, srcGroup), texture2);
+        CTextureTexAnime_Copy(AddressOf(texAnimeData, dstGroup), texture22);
+        CTextureAnime_EnterTexAnime(w.texAnime, texAnimeData);
     }
 
     // TEX_ANIME_DATA2 from to k0 k1 k2 k3 ... loop wait: as TEX_ANIME_DATA (kind 0) with a wait (+ 6), the copies in
@@ -101,30 +104,31 @@ namespace dc::game
     DC_FUNCTION(0x167e60, "CommandTEX_ANIME_DATA2__FPPv", void, CommandTEX_ANIME_DATA2, (int a0))
     {
         Frame<0x90> frame;
+        Pointer<CTexAnimeData> texAnimeData(frame + 0x30);
         World &w = world();
-        CTexAnimeData_construct(frame + 0x30);
-        *Pointer<uint16_t>(frame + 0x30) = 0;
-        *Pointer<uint16_t>(frame + 0x32) = w.texAnimeGroup;
+        CTexAnimeData_construct(texAnimeData);
+        texAnimeData->kind = 0;
+        texAnimeData->group = w.texAnimeGroup;
         int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint16_t>(frame + 0x68) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
-        *Pointer<uint16_t>(frame + 0x6a) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
-        *Pointer<uint16_t>(frame + 0x6c) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
-        *Pointer<uint16_t>(frame + 0x6e) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
+        texAnimeData->srcX = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
+        texAnimeData->srcY = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
+        texAnimeData->srcW = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
+        texAnimeData->srcH = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
         int n2 = *Pointer<uint32_t>(a0 + 20);
-        *Pointer<uint16_t>(frame + 0x70) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
-        *Pointer<uint16_t>(frame + 0x72) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
-        *Pointer<uint16_t>(frame + 0x34) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 32));
+        texAnimeData->dstX = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
+        texAnimeData->dstY = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
+        texAnimeData->duration = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 32));
         int n3 = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36));
-        *Pointer<uint16_t>(frame + 0x36) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 40));
+        texAnimeData->enableSlot = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 40));
         if (n3)
-            *Pointer<uint16_t>(frame + 0x34) = 65535;
+            texAnimeData->duration = -1;
         int texture2 = CTextureManager_GetTexture2(TexManager, n, -1);
         int texture22 = CTextureManager_GetTexture2(TexManager, n2, -1);
         if (texture2 && texture22)
         {
-            CTextureTexAnime_Copy(frame + 0x38, texture2);
-            CTextureTexAnime_Copy(frame + 0x50, texture22);
-            CTextureAnime_EnterTexAnime(w.texAnime, frame + 0x30);
+            CTextureTexAnime_Copy(AddressOf(texAnimeData, srcGroup), texture2);
+            CTextureTexAnime_Copy(AddressOf(texAnimeData, dstGroup), texture22);
+            CTextureAnime_EnterTexAnime(w.texAnime, texAnimeData);
         }
     }
 
@@ -132,31 +136,32 @@ namespace dc::game
     DC_FUNCTION(0x167fa0, "CommandTEX_SCROLL_DATA__FPPv", void, CommandTEX_SCROLL_DATA, (int a0))
     {
         Frame<0x90> frame;
+        Pointer<CTexAnimeData> texAnimeData(frame + 0x30);
         World &w = world();
-        CTexAnimeData_construct(frame + 0x30);
-        *Pointer<uint16_t>(frame + 0x32) = w.texAnimeGroup;
-        *Pointer<uint16_t>(frame + 0x30) = 1;
-        *Pointer<uint16_t>(frame + 0x32) = w.texAnimeGroup;
+        CTexAnimeData_construct(texAnimeData);
+        texAnimeData->group = w.texAnimeGroup;
+        texAnimeData->kind = 1;
+        texAnimeData->group = w.texAnimeGroup;
         int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint16_t>(frame + 0x68) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
-        *Pointer<uint16_t>(frame + 0x6a) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
-        *Pointer<uint16_t>(frame + 0x6c) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
-        *Pointer<uint16_t>(frame + 0x6e) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
+        texAnimeData->srcX = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 4));
+        texAnimeData->srcY = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 8));
+        texAnimeData->srcW = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 12));
+        texAnimeData->srcH = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 16));
         int n2 = *Pointer<uint32_t>(a0 + 20);
-        *Pointer<uint16_t>(frame + 0x70) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
-        *Pointer<uint16_t>(frame + 0x72) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
-        *Pointer<uint32_t>(frame + 0x74) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 32));
-        *Pointer<uint32_t>(frame + 0x78) = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36));
-        *Pointer<uint16_t>(frame + 0x34) = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 40));
+        texAnimeData->dstX = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 24));
+        texAnimeData->dstY = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 28));
+        texAnimeData->scrollU.bits = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 32));
+        texAnimeData->scrollV.bits = *Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 36));
+        texAnimeData->duration = *Pointer<uint16_t>(*Pointer<uint32_t>(a0 + 40));
         if (*Pointer<uint32_t>(*Pointer<uint32_t>(a0 + 44)))
-            *Pointer<uint16_t>(frame + 0x34) = 65535;
+            texAnimeData->duration = -1;
         int texture2 = CTextureManager_GetTexture2(TexManager, n, -1);
         int texture22 = CTextureManager_GetTexture2(TexManager, n2, -1);
         if (texture2 && texture22)
         {
-            CTextureTexAnime_Copy(frame + 0x38, texture2);
-            CTextureTexAnime_Copy(frame + 0x50, texture22);
-            CTextureAnime_EnterTexAnime(w.texAnime, frame + 0x30);
+            CTextureTexAnime_Copy(AddressOf(texAnimeData, srcGroup), texture2);
+            CTextureTexAnime_Copy(AddressOf(texAnimeData, dstGroup), texture22);
+            CTextureAnime_EnterTexAnime(w.texAnime, texAnimeData);
         }
     }
 
@@ -166,9 +171,9 @@ namespace dc::game
         self->kind = -1;
         self->group = 0;
         self->duration = 0;
-        memset(int(AddressOf(self, srcGroup).address), 0, 24);
+        memset(AddressOf(self, srcGroup), 0, 24);
         self->srcGroup = -1;
-        memset(int(AddressOf(self, dstGroup).address), 0, 24);
+        memset(AddressOf(self, dstGroup), 0, 24);
         self->dstGroup = -1;
         self->srcH = 0;
         self->srcW = 0;
@@ -307,12 +312,8 @@ namespace dc::game
     DC_FUNCTION(0x167170, "TexAnime__13CTextureAnimeFi", void, CTextureAnime_TexAnime, (Pointer<CTextureAnime> self, int a1))
     {
         Frame<0x100> frame;
-        Pointer<IntRect> intRect(frame + 0x90);
-        Pointer<IntRect> intRect2(frame + 0xa0);
-        Pointer<IntRect> intRect3(frame + 0xb0);
-        Pointer<IntRect> intRect4(frame + 0xc0);
-        Pointer<IntRect> intRect5(frame + 0xd0);
-        Pointer<IntRect> intRect6(frame + 0xe0);
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0xf0);
+        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0xf8);
         World &w = world();
         for (int i = 0; turn(i < 24); i++)
         {
@@ -341,24 +342,16 @@ namespace dc::game
                             int srcH = current->srcH;
                             int srcW = current->srcW;
                             int srcY = current->srcY;
-                            intRect->x = current->srcX;
-                            intRect->y = srcY;
-                            intRect->w = srcW;
-                            intRect->h = srcH;
-                            MGMoveImage(AddressOf(current, srcTex0), intRect, AddressOf(current, dstTex0), current->dstX, current->dstY, 0);
+                            MGMoveImage(AddressOf(current, srcTex0), Rect(current->srcX, srcY, srcW, srcH), AddressOf(current, dstTex0), current->dstX, current->dstY, 0);
                             if (current->srcW == current->srcWidth && current->srcH == current->srcHeight && current->srcKind == 1)
                             {
-                                *Pointer<uint16_t>(frame + 0xf0) = (*Pointer<uint16_t>(frame + 0xf0) & -16384) | (int((current->srcTex0 << 13) >> 50) & 16383);
-                                *Pointer<uint64_t>(frame + 0xf0) = (*Pointer<uint64_t>(frame + 0xf0) & 0xfffffffffff03fffull) | 16384;
+                                *gsTex0Reg.as<uint16_t>() = (*gsTex0Reg.as<uint16_t>() & -16384) | (int((current->srcTex0 << 13) >> 50) & 16383);
+                                gsTex0Reg->value = (gsTex0Reg->value & 0xfffffffffff03fffull) | 16384;
                                 *Pointer<uint16_t>(frame + 0xf2) = (*Pointer<uint16_t>(frame + 0xf2) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current.address + 22)) << 57) >> 60) & 63) << 4);
-                                *Pointer<uint16_t>(frame + 0xf8) = (*Pointer<uint16_t>(frame + 0xf8) & -16384) | (int((current->dstTex0 << 13) >> 50) & 16383);
-                                *Pointer<uint64_t>(frame + 0xf8) = (*Pointer<uint64_t>(frame + 0xf8) & 0xfffffffffff03fffull) | 16384;
+                                *gsTex0Reg2.as<uint16_t>() = (*gsTex0Reg2.as<uint16_t>() & -16384) | (int((current->dstTex0 << 13) >> 50) & 16383);
+                                gsTex0Reg2->value = (gsTex0Reg2->value & 0xfffffffffff03fffull) | 16384;
                                 *Pointer<uint16_t>(frame + 0xfa) = (*Pointer<uint16_t>(frame + 0xfa) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current.address + 46)) << 57) >> 60) & 63) << 4);
-                                intRect2->x = 0;
-                                intRect2->y = 0;
-                                intRect2->w = 16;
-                                intRect2->h = 16;
-                                MGMoveImage(frame + 0xf0, intRect2, frame + 0xf8, 0, 0, 0);
+                                MGMoveImage(gsTex0Reg, Rect(0, 0, 16, 16), gsTex0Reg2, 0, 0, 0);
                             }
                         }
                         if (current->kind == 1)
@@ -373,11 +366,7 @@ namespace dc::game
                             int dstY = current->dstY;
                             if (n3 > 0 && n4 > 0)
                             {
-                                intRect3->x = n;
-                                intRect3->y = n2;
-                                intRect3->w = n3;
-                                intRect3->h = n4;
-                                MGMoveImage(AddressOf(current, srcTex0), intRect3, AddressOf(current, dstTex0), dstX, dstY, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(n, n2, n3, n4), AddressOf(current, dstTex0), dstX, dstY, 0);
                             }
                             int n5 = current->srcX + fptosi2;
                             int srcY = current->srcY;
@@ -386,11 +375,7 @@ namespace dc::game
                             int n7 = current->dstY + current->srcH - fptosi3;
                             if (n6 > 0 && fptosi3 > 0)
                             {
-                                intRect4->x = n5;
-                                intRect4->y = srcY;
-                                intRect4->w = n6;
-                                intRect4->h = fptosi3;
-                                MGMoveImage(AddressOf(current, srcTex0), intRect4, AddressOf(current, dstTex0), dstX2, n7, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(n5, srcY, n6, fptosi3), AddressOf(current, dstTex0), dstX2, n7, 0);
                             }
                             int srcX = current->srcX;
                             int n8 = current->srcY + fptosi3;
@@ -399,11 +384,7 @@ namespace dc::game
                             int dstY2 = current->dstY;
                             if (fptosi2 > 0 && n9 > 0)
                             {
-                                intRect5->x = srcX;
-                                intRect5->y = n8;
-                                intRect5->w = fptosi2;
-                                intRect5->h = n9;
-                                MGMoveImage(AddressOf(current, srcTex0), intRect5, AddressOf(current, dstTex0), n10, dstY2, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX, n8, fptosi2, n9), AddressOf(current, dstTex0), n10, dstY2, 0);
                             }
                             int srcX2 = current->srcX;
                             int srcY2 = current->srcY;
@@ -411,11 +392,7 @@ namespace dc::game
                             int n12 = current->dstY + current->srcH - fptosi3;
                             if (fptosi2 > 0 && fptosi3 > 0)
                             {
-                                intRect6->x = srcX2;
-                                intRect6->y = srcY2;
-                                intRect6->w = fptosi2;
-                                intRect6->h = fptosi3;
-                                MGMoveImage(AddressOf(current, srcTex0), intRect6, AddressOf(current, dstTex0), n11, n12, 0);
+                                MGMoveImage(AddressOf(current, srcTex0), Rect(srcX2, srcY2, fptosi2, fptosi3), AddressOf(current, dstTex0), n11, n12, 0);
                             }
                         }
                         if (current->kind == 1 && !w.texAnimeStopped)

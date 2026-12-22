@@ -223,13 +223,14 @@ namespace dc::game
     DC_FUNCTION(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", int, AnimeDataInit2, (int a0, Pointer<MotionType> a1, int a2, Pointer<FrameInf> a3))
     {
         Frame<0xe0> frame;
+        Pointer<FMatrix> matrix(frame + 0xa0);
         Pointer<MotionKeyList> wgtKeys = a1->wgtKeys;
         int frame2 = -1;
         int frameNum = CFrame_GetFrameNum(a0);
         for (int i = 0; turn(i < frameNum); i++)
         {
             a1 = Pointer<MotionType>(a0 + i * 624 + 464);
-            sceVu0CopyMatrix(a3.address + i * 208 + 16, a1.address);
+            sceVu0CopyMatrix(a3.address + i * 208 + 16, a1);
             a3[i].parent = int(*Pointer<uint32_t>(a0 + i * 624 + 272) - a0) / 624;
         }
         while (turn(wgtKeys))
@@ -255,20 +256,20 @@ namespace dc::game
                     Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0 + frame3 * 624));
                     if (visual)
                     {
-                        int n3 = callAt<int>(visual->vtable->getMDTDataAddress, int(visual.address), int(a1.address));
+                        int n3 = callAt<int>(visual->vtable->getMDTDataAddress, visual, a1);
                         int n4 = n3 + *Pointer<uint32_t>(n3 + 16);
                         int n1_Alloc = CDataAlloc2_1_Alloc(a2, (*Pointer<uint32_t>(n3 + 12) << 4 >> 4) + 1);
                         a3[wgtKeys->frame].bones = n1_Alloc;
                         a3[wgtKeys->frame].boneQuads = *Pointer<uint32_t>(n3 + 12);
-                        sceVu0UnitMatrix(frame + 0xa0);
+                        sceVu0UnitMatrix(matrix);
                         int frame4 = wgtKeys->frame;
                         a1 = Pointer<MotionType>(a3.address + frame4 * 208 + 16);
-                        sceVu0CopyMatrix(frame + 0xa0, a1.address);
+                        sceVu0CopyMatrix(matrix, a1);
                         for (int i = 0; turn(uint32_t(i) < *Pointer<uint32_t>(n3 + 12)); i++)
                         {
                             int n5 = i << 4;
-                            a1 = Pointer<MotionType>(frame + 0xa0);
-                            sceVu0ApplyMatrix(a3[wgtKeys->frame].bones + n5, a1.address, n4 + n5);
+                            a1 = AddressOf(matrix, m00).as<MotionType>();
+                            sceVu0ApplyMatrix(a3[wgtKeys->frame].bones + n5, a1, n4 + n5);
                         }
                     }
                     frame2 = wgtKeys->frame;
@@ -406,8 +407,8 @@ namespace dc::game
         Float cosf2 = cosf(a2);
         Float sinf2 = sinf(a2);
         Float f2 = 1.0f - cosf2;
-        sceVu0UnitMatrix(a0.address);
-        sceVu0Normalize(vector.address, a1);
+        sceVu0UnitMatrix(a0);
+        sceVu0Normalize(vector, a1);
         Float x4 = vector->x;
         a0->m00 = cosf2 + f2 * (x4 * x4);
         a0->m01 = f2 * (vector->x * vector->y) - vector->z * sinf2;
@@ -431,80 +432,95 @@ namespace dc::game
         Pointer<FVector> vector2(frame + 0x60);
         Pointer<FVector> vector3(frame + 0x70);
         Pointer<FVector> vector4(frame + 0x80);
-        Pointer<FVector> vector5(frame + 0xa0);
-        Pointer<FVector> vector6(frame + 0xb0);
-        Pointer<FVector> vector7(frame + 0xc0);
-        sceVu0UnitMatrix(frame + 0xd0);
-        CFrame_GetLWMatrix(a0->frame.parent, frame + 0xd0);
-        sceVu0UnitMatrix(frame + 0x110);
-        sceVu0CopyMatrix(frame + 0x110, int(AddressOf(a0, frame.gap144[140]).address));
+        Pointer<FVector> vector5(frame + 0x90);
+        Pointer<FVector> vector6(frame + 0xa0);
+        Pointer<FVector> vector7(frame + 0xb0);
+        Pointer<FVector> vector8(frame + 0xc0);
+        Pointer<FMatrix> matrix(frame + 0xd0);
+        Pointer<FVector> vector9(frame + 0xe0);
+        Pointer<FVector> vector10(frame + 0xf0);
+        Pointer<FVector> vector11(frame + 0x100);
+        Pointer<FMatrix> matrix2(frame + 0x110);
+        Pointer<FVector> vector12(frame + 0x120);
+        Pointer<FVector> vector13(frame + 0x130);
+        Pointer<FMatrix> matrix3(frame + 0x150);
+        sceVu0UnitMatrix(matrix);
+        CFrame_GetLWMatrix(a0->frame.parent, matrix);
+        sceVu0UnitMatrix(matrix2);
+        sceVu0CopyMatrix(matrix2, AddressOf(a0, frame.gap144[140]));
         if (a2 == 2)
-            sceVu0Normalize(vector.address, frame + 0x110);
+            sceVu0Normalize(vector, matrix2);
         if (a2 == 1)
-            sceVu0Normalize(vector.address, frame + 0x120);
+            sceVu0Normalize(vector, vector12);
         if (!a2)
-            sceVu0Normalize(vector.address, frame + 0x130);
+            sceVu0Normalize(vector, vector13);
         vector->w = 1.0f;
-        vector7->w = 1.0f;
-        sceVu0SubVector(vector7.address, a1, frame + 0x100);
-        vector2->x = sceVu0InnerProduct(vector7.address, frame + 0xd0);
-        vector2->y = sceVu0InnerProduct(vector7.address, frame + 0xe0);
-        vector2->z = sceVu0InnerProduct(vector7.address, frame + 0xf0);
+        vector8->w = 1.0f;
+        sceVu0SubVector(vector8, a1, vector11);
+        vector2->x = sceVu0InnerProduct(vector8, matrix);
+        vector2->y = sceVu0InnerProduct(vector8, vector9);
+        vector2->z = sceVu0InnerProduct(vector8, vector10);
         vector2->w = 1.0f;
         if (DistVector(vector2) <= 1e-07f)
             return;
-        sceVu0Normalize(vector4.address, vector2.address);
+        sceVu0Normalize(vector4, vector2);
         vector4->w = 1.0f;
-        sceVu0Normalize(vector3.address, vector.address);
+        sceVu0Normalize(vector3, vector);
         vector3->w = 1.0f;
-        sceVu0OuterProduct(frame + 0x90, vector3.address, vector4.address);
-        sceVu0Normalize(vector5.address, frame + 0x90);
-        vector5->w = 1.0f;
-        sceVu0OuterProduct(frame + 0x90, vector5.address, vector3.address);
-        sceVu0Normalize(vector6.address, frame + 0x90);
+        sceVu0OuterProduct(vector5, vector3, vector4);
+        sceVu0Normalize(vector6, vector5);
         vector6->w = 1.0f;
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector4.address, vector6.address);
+        sceVu0OuterProduct(vector5, vector6, vector3);
+        sceVu0Normalize(vector7, vector5);
+        vector7->w = 1.0f;
+        Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector4, vector7);
         if (sceVu0InnerProduct2 >= 0.99999f)
             return;
-        sceVu0UnitMatrix(frame + 0x150);
+        sceVu0UnitMatrix(matrix3);
         Float acosf2 = acosf(sceVu0InnerProduct2);
         if (acosf2 > 0.7853982f)
             acosf2 = 0.7853982f;
-        if (acosf(sceVu0InnerProduct(vector3.address, vector4.address)) <= 1.5707964f)
-            SetRotationMatrixFromDir(frame + 0x150, vector5, acosf2);
+        if (acosf(sceVu0InnerProduct(vector3, vector4)) <= 1.5707964f)
+            SetRotationMatrixFromDir(matrix3, vector6, acosf2);
         else
-            SetRotationMatrixFromDir(frame + 0x150, vector5, -acosf2);
-        MulMatrix(frame + 0x110, frame + 0x150, frame + 0x110);
-        CFrame_SetTransMatrix(a0, frame + 0x110);
+            SetRotationMatrixFromDir(matrix3, vector6, -acosf2);
+        MulMatrix(matrix2, matrix3, matrix2);
+        CFrame_SetTransMatrix(a0, matrix2);
     }
 
     // LookAt(CFrameVu1 *, CFrameVu1 *, _FRAMECONSTRAINT): it calls CFrame::GetLWMatrix, LookAt.
     DC_FUNCTION(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", void, LookAt2, (int a0, int a1, int a2))
     {
         Frame<0x70> frame;
-        CFrame_GetLWMatrix(a1, frame + 0x30);
-        LookAt(a0, frame + 0x60, a2);
+        Pointer<FMatrix> matrix(frame + 0x30);
+        Pointer<FVector> vector(frame + 0x60);
+        CFrame_GetLWMatrix(a1, matrix);
+        LookAt(a0, vector, a2);
     }
 
     // PickUpNearPoly(CCPoly *, CBoxVu0, CCPoly *, int): it calls VectorMaxMin, memcpy.
     DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int a0, int a1, int a2, int a3))
     {
         Frame<0xa0> frame;
+        Pointer<Quad> value(frame + 0x60);
+        Pointer<Quad> value2(frame + 0x70);
+        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> vector2(frame + 0x90);
         R5900Context *ctx = g_machine.ctx;
         Quad quad = *Pointer<Quad>(a1 + 16);
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(a1);
-        *Pointer<Quad>(frame + 0x60 + 16) = quad;
+        *value = *Pointer<Quad>(a1);
+        *value2 = quad;
         int i = 0;
-        loadVector(ctx->vu0_vf[10], frame + 0x60);
-        loadVector(ctx->vu0_vf[11], frame + 0x70);
+        loadVector(ctx->vu0_vf[10], value.address);
+        loadVector(ctx->vu0_vf[11], value2.address);
         int i2 = a2;
         int i3 = a0;
         int i4 = 0;
         while (turn(i4 < a3))
         {
-            VectorMaxMin2(frame + 0x80, frame + 0x90, i2, i2 + 16, i2 + 32);
-            loadVector(ctx->vu0_vf[12], frame + 0x80);
-            loadVector(ctx->vu0_vf[13], frame + 0x90);
+            VectorMaxMin2(vector, vector2, i2, i2 + 16, i2 + 32);
+            loadVector(ctx->vu0_vf[12], vector.address);
+            loadVector(ctx->vu0_vf[13], vector2.address);
             vu0::writeControl(ctx, g_machine.rt, 16, 0);
             vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[10], ctx->vu0_vf[13], 14);
             vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[12], ctx->vu0_vf[11], 14);

@@ -18,6 +18,7 @@
 #include "dc/decomp/types.h"
 
 #include <compare>
+#include <cstring>
 #include <cstdint>
 #include <memory>
 #include <tuple>
@@ -57,6 +58,16 @@ namespace dc::decomp
         uint32_t address_;
     };
 
+    // A value handed to a call by its address, for the call's time.
+    template <typename T>
+    class Temporary : public Local<T>
+    {
+    public:
+        template <typename... A>
+        explicit Temporary(A... a) { **this = T{a...}; }
+        operator Address() const { return &static_cast<const Local<T> &>(*this); }
+    };
+
     // AddressOf(): the arithmetic alone, nothing of the object is read.
     template <typename T, typename Member>
     auto memberAt(Pointer<T> base, Member member)
@@ -94,14 +105,16 @@ namespace dc::decomp
         Frame()
         {
             move(-static_cast<int32_t>(Size));
-            cleared(g_machine.ctx->r[29].uw[0], Size);
+            base_ = g_machine.ctx->r[29].uw[0];
+            cleared(base_, Size);
         }
         ~Frame() { move(static_cast<int32_t>(Size)); }
         Frame(const Frame &) = delete;
         Frame &operator=(const Frame &) = delete;
-        uint32_t operator+(uint32_t offset) const { return g_machine.ctx->r[29].uw[0] + offset; }
+        uint32_t operator+(uint32_t offset) const { return base_ + offset; }
 
     private:
+        uint32_t base_;
         static void move(int32_t by) { g_machine.ctx->r[29].sd[0] = static_cast<int32_t>(g_machine.ctx->r[29].uw[0] + static_cast<uint32_t>(by)); }
     };
 
@@ -117,7 +130,12 @@ namespace dc::decomp
     // One of the port's places inside a routine (runtime/dc_port.cpp), named by the original's address there: the registers it
     // reads, and the one it answers in.
     void enableInterrupts(); // the interrupt handlers' last instruction (ei)
-    struct PortRegister { int number; uint32_t value; };
+    struct PortRegister
+    {
+        int number;
+        uint32_t value;
+        PortRegister(int n, Address v) : number(n), value(v.address) {}
+    };
     uint64_t portSite64(uint32_t site, std::initializer_list<PortRegister> taken = {}, int answer = 2);
     inline int portSite(uint32_t site, std::initializer_list<PortRegister> taken = {}, int answer = 2) { return static_cast<int>(portSite64(site, taken, answer)); }
     void loopTurned();                  // a loop's turn back: its EE time, and a stop when an event is due
@@ -141,6 +159,26 @@ namespace dc::decomp
     }
     template <typename T>
     bool turn(Pointer<T> p) { return turn(p != nullptr); }
+
+    // Constants moved to a local.
+    inline void copyBytes(Address to, Address from, int bytes) { std::memcpy(at(g_machine.ram, to.address, bytes), at(g_machine.ram, from.address, bytes), bytes); }
+
+    // An object copied as the original's loop does, `step` bytes a turn: read, then written; then what is left.
+    inline void copyBlock(Address to, Address from, int bytes, int step)
+    {
+        const int unit = step >= 16 ? 16 : 4;
+        do
+        {
+            uint32_t words[16];
+            for (int i = 0; i < step; i += unit)
+                std::memcpy(words + i / 4, at(g_machine.ram, from.address + i, unit), unit);
+            for (int i = 0; i < step; i += unit)
+                std::memcpy(at(g_machine.ram, to.address + i, unit), words + i / 4, unit);
+            from.address += step, to.address += step, bytes -= step;
+        } while (turn(bytes >= step));
+        if (bytes)
+            copyBytes(to, from, bytes);
+    }
 
     namespace abi
     {
@@ -243,11 +281,18 @@ namespace dc::decomp
         if constexpr (!std::is_void_v<R>)
             return abi::result<R>();
     }
-    // A call to an address the program computes (a virtual method, a table's function).
+    // A call to an address the program computes (a virtual method, a table's function): its arguments are of any type,
+    // a word goes as an int.
     template <typename R, typename... P>
     R callAt(uint32_t address, P... p)
     {
-        return callWith<false, R, P...>(address, p...);
+        const auto word = [](auto v) {
+            if constexpr (std::is_integral_v<decltype(v)> && sizeof v <= 4)
+                return static_cast<int>(v);
+            else
+                return v;
+        };
+        return callWith<false, R>(address, word(p)...);
     }
 
     // A function that takes any arguments after its own (printf).

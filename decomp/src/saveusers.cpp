@@ -61,7 +61,7 @@ namespace dc::game
         if (n >= 10001)
             n = 10000;
         CSaveData_SetGameIntFlag(world().saveDataPtr, 20, n);
-        printf(int(0x29d3e0), int(GetFishMardanGarayanNum()), n);
+        printf(0x29d3e0, GetFishMardanGarayanNum(), n);
     }
 
     // void ClearFishMardanGarayanNum(): the Mardan Garayan fish count cleared.
@@ -325,7 +325,7 @@ namespace dc::game
         Pointer<CDngStatusData> dngStatus(CSaveData_GetDngStatus(w.saveDataPtr));
         if (!dngStatus)
         {
-            printf(int(0x29ee50 /* "cdng is NULL!!!!\n" */));
+            printf(0x29ee50 /* "cdng is NULL!!!!\n" */);
             return;
         }
         int chara2 = dngStatus->chara;
@@ -333,7 +333,7 @@ namespace dc::game
         int n = int(AddressOf(dngStatus, charaWeapons[chara2].weapons[weaponSlots]).address);
         if (!n)
         {
-            printf(int(0x29ee70 /* "actwep is NULL\n" */), chara2);
+            printf(0x29ee70 /* "actwep is NULL\n" */, chara2);
             return;
         }
         WeaponAllValueSet(n, a0, 0);
@@ -343,6 +343,7 @@ namespace dc::game
     DC_FUNCTION(0x17ecf0, "EdDeleteE05RoboParts__Fv", void, EdDeleteE05RoboParts, ())
     {
         Frame<0x30> frame;
+        Pointer<int> value(frame + 0x2c);
         World &w = world();
         for (int i = 0; turn(i < 14); i++)
         {
@@ -363,9 +364,9 @@ namespace dc::game
                 elemData += 2;
             }
         }
-        int parts2 = CSaveData_GetParts(w.saveDataPtr, 4, frame + 0x2c);
+        int parts2 = CSaveData_GetParts(w.saveDataPtr, 4, value);
         int i = 0;
-        while (turn(i < int(*Pointer<uint32_t>(frame + 0x2c))))
+        while (turn(i < *value))
         {
             *Pointer<uint16_t>(parts2) = 65535;
             i++;
@@ -503,38 +504,26 @@ namespace dc::game
     DC_FUNCTION(0x23c770, "NameDefaultSet__Fi", void, NameDefaultSet, (int a0))
     {
         Frame<0x3d0> frame;
+        Pointer<uint16_t> values(frame + 0x30);
         World &w = world();
         int menuLangFlag = GetMenuLangFlag();
-        int i = 0x295b50;
-        int i2 = frame + 0x30;
-        int i3 = 57;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        Float f2 = asFloat(*Pointer<uint32_t>(i + 8));
-        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
-        *Pointer<uint32_t>(i2 + 8) = f2.bits;
+        copyBlock(values, 0x295b50, 924, 16);
         Pointer<SaveCharaName> charaName(CSaveData_GetCharaName(w.saveDataPtr, a0));
-        int i4 = 0;
+        int i = 0;
         for (;;)
         {
-            int n = int16_t(*Pointer<uint16_t>(i4 * 2 + (a0 * 22 + (menuLangFlag * 132 + (frame + 0))) + 48));
-            if (!n || i4 >= 10)
+            int n = int16_t(*Pointer<uint16_t>(i * 2 + (a0 * 22 + (menuLangFlag * 132 + (frame + 0))) + 48));
+            if (!n || i >= 10)
                 break;
             loopTurned();
-            charaName->text[i4] = n;
-            i4++;
+            charaName->text[i] = n;
+            i++;
         }
-        w.nameSelect.length = i4;
-        while (turn(i4 < 32))
+        w.nameSelect.length = i;
+        while (turn(i < 32))
         {
-            charaName->text[i4] = 0;
-            i4++;
+            charaName->text[i] = 0;
+            i++;
         }
     }
 
@@ -734,9 +723,9 @@ namespace dc::game
         int itemId = attachList->itemId;
         if (itemId < 81 || itemId >= 132)
             return;
-        memset(attachList.address, 0, 32);
+        memset(attachList, 0, 32);
         attachList->itemId = itemId;
-        memcpy(attachList.address, attachData, 32);
+        memcpy(attachList, attachData, 32);
         if (int16_t(n) <= 0)
             n = 1;
         if (int16_t(n) >= 4)
@@ -841,7 +830,7 @@ namespace dc::game
         World &w = world();
         Pointer<CDngStatusData> dngStatus(CSaveData_GetDngStatus(w.saveDataPtr));
         Float slot2X = asFloat(iconAutoGetSlotX().slot2X);
-        *Pointer<uint64_t>(frame + 0x60) = *Pointer<uint64_t>(0x2959a0);
+        copyBytes(AddressOf(iconAutoMoveFrame, slotXs[0]), 0x2959a0, 8);
         iconAutoMoveFrame->slotXs[2] = slot2X.bits;
         for (int i = 0; turn(i < 3); i++)
         {
@@ -852,7 +841,7 @@ namespace dc::game
                 Float y4 = Pointer<MenuIconMove>(i * 16 + self)->y;
                 Pointer<MenuIconMove>(i * 16 + self)->y = y4 + (105.0f - y4) / 4.0f;
                 int target = Pointer<MenuIconMove>(i * 16 + self)->target;
-                if (Pointer<MenuIconMove>(i * 16 + self)->x - Float(int(*Pointer<uint32_t>(target * 4 + iconAutoMoveFrame.address + 96))) < 4.0f)
+                if (Pointer<MenuIconMove>(i * 16 + self)->x - Float(iconAutoMoveFrame->slotXs[target]) < 4.0f)
                 {
                     if (dngStatus->slotItems[target] <= 0)
                     {
@@ -873,10 +862,11 @@ namespace dc::game
     {
         Frame<0x210> frame;
         Pointer<CheckItemVolumeFrame> checkItemVolumeFrame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         int pendingSteps = self->pendingSteps;
         if (pendingSteps <= 0)
             return;
-        memset(frame + 0x70, 0, 400);
+        memset(AddressOf(checkItemVolumeFrame, guard[0]), 0, 400);
         int n = CSaveData_GetDngStatus(world().saveDataPtr) + 17248;
         self->half0E = 0;
         for (int i = 0; turn(i < Member(CDngStatusData, packSize, uint32_t(n))); i++)
@@ -884,15 +874,15 @@ namespace dc::game
             int items = Element(CDngStatusData, items, uint32_t(i * 2 + n + 14));
             if (items == 245 || items == 246 || items == 247)
             {
-                *Pointer<Quad>(frame + 0x200) = *Pointer<Quad>(0x295830);
+                copyBytes(AddressOf(checkItemVolumeFrame, table[0]), 0x295830, 16);
                 int n2 = i / 5;
                 if (n2)
-                    Element(CheckItemVolumeFrame, guard, i * 4 + checkItemVolumeFrame.address + 92) += 100;
+                    Element(CheckItemVolumeFrame, guard, i * 4 + bytes.address + 92) += 100;
                 if (n2 != Member(CDngStatusData, packSize, uint32_t(n)) / 5)
                     checkItemVolumeFrame->guard[i + 5] += 100;
                 int n3 = i % 5;
                 if (n3)
-                    Element(CheckItemVolumeFrame, guard, i * 4 + checkItemVolumeFrame.address + 108) += 100;
+                    Element(CheckItemVolumeFrame, guard, i * 4 + bytes.address + 108) += 100;
                 if (n3 != 4)
                     checkItemVolumeFrame->guard[i + 1] += 100;
                 Element(CDngStatusData, itemCounts, uint32_t(i * 2 + n + 220)) -= pendingSteps;
@@ -932,6 +922,7 @@ namespace dc::game
     DC_FUNCTION(0x1b6560, "Draw__9CHitValueFv", void, CHitValue_Draw, (Pointer<CHitValue> self))
     {
         Frame<0xb0> frame;
+        Pointer<int> values(frame + 0x50);
         Pointer<FVector> vector(frame + 0x60);
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<IntRect> intRect2(frame + 0x80);
@@ -958,28 +949,22 @@ namespace dc::game
         int frame2 = self->frame.address;
         if (frame2)
         {
-            sceVu0CopyVector(vector.address, frame2 + 544);
+            sceVu0CopyVector(vector, frame2 + 544);
             vector->x += self->posX;
             vector->y += self->posY;
             vector->z += self->posZ;
             vector->w = 1.0f;
         }
         else
-            sceVu0CopyVector(vector.address, self.address);
-        if (!MGRotTransPers2D(frame + 0x50, vector, 0))
+            sceVu0CopyVector(vector, self);
+        if (!MGRotTransPers2D(values, vector, 0))
             return;
         if (self->digit0 == -2)
         {
             int fptosi2 = fptosi(48.0f * sinf(self->digitRise0));
-            intRect2->x = 0;
-            intRect2->y = 128;
-            intRect2->w = 72;
-            intRect2->h = 24;
-            int n = *Pointer<uint32_t>(frame + 0x54) - fptosi2 - 48;
-            intRect->x = *Pointer<uint32_t>(frame + 0x50);
-            intRect->y = n;
-            intRect->w = 72;
-            intRect->h = 24;
+            *intRect2 = {0, 128, 72, 24};
+            int n = values[1] - fptosi2 - 48;
+            *intRect = {values[0], n, 72, 24};
             set2DSprite3(0, texture22, intRect, intRect2, fptoui(self->alpha));
             return;
         }
@@ -997,11 +982,8 @@ namespace dc::game
                 intRect4->h = digitHeight;
                 int digitHeight2 = self->digitHeight;
                 int digitWidth2 = self->digitWidth;
-                int n = *Pointer<uint32_t>(frame + 0x54) - fptosi2 - 48;
-                intRect3->x = *Pointer<uint32_t>(frame + 0x50) - i * digitWidth2;
-                intRect3->y = n;
-                intRect3->w = digitWidth2;
-                intRect3->h = digitHeight2;
+                int n = values[1] - fptosi2 - 48;
+                *intRect3 = {values[0] - i * digitWidth2, n, digitWidth2, digitHeight2};
                 set2DSprite3(0, texture2, intRect3, intRect4, fptoui(self->alpha));
             }
         }
@@ -1051,7 +1033,7 @@ namespace dc::game
         optionMenu().monsterNames = menuOptionConfig->monsterNames;
         optionMenu().depthOfField = menuOptionConfig->depthOfField;
         for (int i = 0; turn(i < 12); i++)
-            g_OptionMenu->backup[i] = *Pointer<uint32_t>(i * 4 + 0x1da8a64);
+            g_OptionMenu->backup[i] = *Pointer<uint32_t>(i * 4 + AddressOf(g_OptionMenu, menuCursorFlag).address);
     }
 
     // void ExitMenuOption(): the option menu left: its config kept, the sound's mode, the pad back.
@@ -1159,12 +1141,12 @@ namespace dc::game
     DC_FUNCTION(0x221260, "SaveMenuKeyCheckMc__Fv", int, SaveMenuKeyCheckMc, ())
     {
         World &w = world();
-        printf(int(0x29eb80 /* "check end !!\n" */));
+        printf(0x29eb80 /* "check end !!\n" */);
         int slot = mcAccess().slot;
         w.saveMenu.message = 0;
         if (!g_McAccess->cards[slot].present)
         {
-            printf(int(0x29eb90 /* "not \n" */));
+            printf(0x29eb90 /* "not \n" */);
             w.saveMenu.message = 14;
             w.saveMenu.step = 3;
             w.saveMenu.slot = mcAccess().slot;
@@ -1172,7 +1154,7 @@ namespace dc::game
         }
         if (Member(MemoryCardInfo, cardType, uint32_t(AddressOf(g_McAccess, cards[slot].type).address)) != 2)
         {
-            printf(int(0x29eba0 /* "type is not PS2\n" */));
+            printf(0x29eba0 /* "type is not PS2\n" */);
             w.saveMenu.message = 14;
             w.saveMenu.step = 3;
             w.saveMenu.slot = mcAccess().slot;
@@ -1212,10 +1194,10 @@ namespace dc::game
     DC_FUNCTION(0x213850, "SetBuff__17CMemoryCardAccessFPc", void, CMemoryCardAccess_SetBuff, (Pointer<CMemoryCardAccess> self, int a1))
     {
         self->saveImage = ((a1 >> 6) + 1) << 6;
-        memcpy(self->saveImage, world().saveDataPtr.address, 0x131c0);
+        memcpy(self->saveImage, world().saveDataPtr, 0x131c0);
         CSaveData_ConvertConfig(self->saveImage, sys_config);
         int n = self->saveImage + 0x131c0;
-        strcpy(n, int(AddressOf(self, gap01C[0]).address));
+        strcpy(n, AddressOf(self, gap01C[0]));
         self->checksums = n + 32;
         int saveImage = self->saveImage;
         int checksums = self->checksums;
@@ -1256,7 +1238,7 @@ namespace dc::game
         int step2 = self->step;
         if (step2 == 3)
         {
-            if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+            if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
                 int command = mcSyncCommand->command;
                 if (command != 3 || (command == 3 && mcSyncResult->result < 0))
@@ -1276,19 +1258,19 @@ namespace dc::game
             {
                 if (!step2)
                 {
-                    if (sceMcOpen(port, 1, int(AddressOf(self, gap01C[32]).address), 1))
+                    if (sceMcOpen(port, 1, AddressOf(self, gap01C[32]), 1))
                         return -1;
                     self->step++;
                 }
             }
-            else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+            else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
                 int command = mcSyncCommand->command;
                 if (command != 2 || (command == 2 && mcSyncResult->result < 0))
                     return -1;
                 self->fd = mcSyncResult->result;
                 self->totalBytes = 64;
-                memset(sys_config.address, 0, self->totalBytes + 64);
+                memset(sys_config, 0, self->totalBytes + 64);
                 sysConfig().lastSave0 = 1;
                 self->doneBytes = 0;
                 if (sceMcRead(self->fd, sys_config.address, self->totalBytes))
@@ -1296,7 +1278,7 @@ namespace dc::game
                 self->step++;
             }
         }
-        else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+        else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
         {
             int command = mcSyncCommand->command;
             if (command != 5 || (command == 5 && mcSyncResult->result < 0))
@@ -1590,7 +1572,7 @@ namespace dc::game
                             exchangeItemList2 = Pointer<FishExchangeItem>(GetExchangeItemList(32));
                     }
                     if (!exchangeItemList2)
-                        printf(int(0x29d450 /* "getinfo is NULL\n" */));
+                        printf(0x29d450 /* "getinfo is NULL\n" */);
                     else
                     {
                         Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(exchangeItemList2->item));
@@ -1617,6 +1599,9 @@ namespace dc::game
     DC_FUNCTION(0x216240, "LoadFromMc__17CMemoryCardAccessFi", int, CMemoryCardAccess_LoadFromMc, (Pointer<CMemoryCardAccess> self, int a1))
     {
         Frame<0x120> frame;
+        Pointer<uint8_t> bytes(frame + 0x50);
+        Pointer<uint8_t> value(frame + 0xd0);
+        Pointer<uint8_t> value2(frame + 0xf0);
         Pointer<McSyncResult> mcSyncResult(frame + 0x118);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0x11c);
         World &w = world();
@@ -1629,15 +1614,15 @@ namespace dc::game
                 {
                     if (!step2)
                     {
-                        strcpy(frame + 0x50, int(AddressOf(self, gap01C[64]).address));
-                        strcat(frame + 0x50, 0x29e6a8 /* "%d" */);
-                        sprintf(int(frame + 0x50), int(frame + 0x50), a1);
-                        if (sceMcOpen(self->port, 1, frame + 0x50, 1))
+                        strcpy(bytes, AddressOf(self, gap01C[64]));
+                        strcat(bytes, 0x29e6a8 /* "%d" */);
+                        sprintf(bytes, bytes, a1);
+                        if (sceMcOpen(self->port, 1, bytes, 1))
                             return -1;
                         self->step++;
                     }
                 }
-                else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 2 || (command == 2 && mcSyncResult->result < 0))
@@ -1651,7 +1636,7 @@ namespace dc::game
                     self->step++;
                 }
             }
-            else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+            else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
                 int command = mcSyncCommand->command;
                 if (command != 5 || (command == 5 && mcSyncResult->result < 0))
@@ -1665,21 +1650,21 @@ namespace dc::game
                 }
             }
         }
-        else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+        else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
         {
             int command = mcSyncCommand->command;
             if (command != 3 || (command == 3 && mcSyncResult->result < 0))
                 return -1;
             int n = 1;
             int n2 = self->readBuffer + 0x131c0;
-            strcpy(frame + 0xd0, CMemoryCardAccess_GetVersion(self));
-            memcpy(frame + 0xf0, n2, 32);
-            if (int8_t(*Pointer<uint8_t>(frame + 0xf0)) != int8_t(*Pointer<uint8_t>(frame + 0xd0)))
+            strcpy(value, CMemoryCardAccess_GetVersion(self));
+            memcpy(value2, n2, 32);
+            if (int8_t(*value2) != int8_t(*value))
             {
                 n = 0;
-                printf(int(0x29e848 /* "not load\n" */));
+                printf(0x29e848 /* "not load\n" */);
             }
-            else if (!strcmp(frame + 0xd0, frame + 0xf0))
+            else if (!strcmp(value, value2))
             {
                 int i = n2 + 32;
                 int readBuffer = self->readBuffer;
@@ -1695,7 +1680,7 @@ namespace dc::game
                     {
                         if (int8_t(i2) != int8_t(*Pointer<uint8_t>(i)))
                         {
-                            printf(int(0x29e830 /* "save data break!!!\n" */), i2, i3);
+                            printf(0x29e830 /* "save data break!!!\n" */, i2, i3);
                             n = 0;
                             break;
                         }
@@ -1706,7 +1691,7 @@ namespace dc::game
             }
             if (!n)
                 return -1;
-            memcpy(w.saveDataPtr.address, self->readBuffer, 0x131c0);
+            memcpy(w.saveDataPtr, self->readBuffer, 0x131c0);
             Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr))->cardSlot = a1;
             return 1;
         }
@@ -1718,7 +1703,7 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 99); i++)
         {
-            memset((SaveFileInfo + i * 64).address, 0, 64);
+            memset(SaveFileInfo + i * 64, 0, 64);
             SaveFileInfo[i * 64 + 32] = 0;
         }
     }
@@ -1863,24 +1848,9 @@ namespace dc::game
     DC_FUNCTION(0x20c070, "DrawMenuNothing__FiiiiPcii", void, DrawMenuNothing, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
     {
         Frame<0x1e0> frame;
-        Pointer<IntRect> intRect(frame + 0xc0);
-        Pointer<IntRect> intRect2(frame + 0xd0);
-        Pointer<IntRect> intRect3(frame + 0xe0);
-        Pointer<IntRect> intRect4(frame + 0xf0);
-        Pointer<IntRect> intRect5(frame + 0x100);
-        Pointer<IntRect> intRect6(frame + 0x110);
-        Pointer<IntRect> intRect7(frame + 0x120);
-        Pointer<IntRect> intRect8(frame + 0x130);
-        Pointer<IntRect> intRect9(frame + 0x140);
-        Pointer<IntRect> intRect10(frame + 0x150);
-        Pointer<IntRect> intRect11(frame + 0x160);
-        Pointer<IntRect> intRect12(frame + 0x170);
-        Pointer<IntRect> intRect13(frame + 0x180);
-        Pointer<IntRect> intRect14(frame + 0x190);
-        Pointer<IntRect> intRect15(frame + 0x1a0);
-        Pointer<IntRect> intRect16(frame + 0x1b0);
-        Pointer<IntRect> intRect17(frame + 0x1c0);
-        Pointer<IntRect> intRect18(frame + 0x1d0);
+        Pointer<IntRect> intRect(frame + 0x110);
+        Pointer<IntRect> intRect2(frame + 0x160);
+        Pointer<IntRect> intRect3(frame + 0x170);
         int texture2 = CTextureManager_GetTexture2(TexManager, a4, -1);
         int n = a2 - 36;
         int n2 = a3 - 36;
@@ -1891,89 +1861,23 @@ namespace dc::game
             n3 = 212;
             n4 = 345;
         }
-        intRect2->x = n3;
-        intRect2->y = n4;
+        DrawMenu2DSprite(texture2, Rect(a0, a1, 18, 18), Rect(n3, n4, 18, 18), a6);
+        DrawMenu2DSprite(texture2, Rect(a0 + 18, a1, n, 18), Rect(n3 + 16, n4, 4, 18), a6);
+        *intRect = {n3 + 18, n4, 18, 18};
+        uint32_t n5 = a0 + 18 + n;
+        DrawMenu2DSprite(texture2, Rect(n5, a1, 18, 18), intRect, a6);
+        DrawMenu2DSprite(texture2, Rect(a0, a1 + 18, 18, n2), Rect(n3, n4 + 14, 18, 4), a6);
+        DrawMenu2DSprite(texture2, Rect(n5, a1 + 18, 18, n2), Rect(n3 + 18, n4 + 14, 18, 4), a6);
+        *intRect3 = {n3, n4 + 18, 18, 18};
+        intRect2->x = a0;
+        int n6 = a1 + 18 + n2;
+        intRect2->y = n6;
         intRect2->w = 18;
         intRect2->h = 18;
-        intRect->x = a0;
-        intRect->y = a1;
-        intRect->w = 18;
-        intRect->h = 18;
-        DrawMenu2DSprite(texture2, intRect, intRect2, a6);
-        intRect4->x = n3 + 16;
-        intRect4->y = n4;
-        intRect4->w = 4;
-        intRect4->h = 18;
-        intRect3->x = a0 + 18;
-        intRect3->y = a1;
-        intRect3->w = n;
-        intRect3->h = 18;
-        DrawMenu2DSprite(texture2, intRect3, intRect4, a6);
-        intRect6->x = n3 + 18;
-        intRect6->y = n4;
-        intRect6->w = 18;
-        intRect6->h = 18;
-        uint32_t n5 = a0 + 18 + n;
-        intRect5->x = n5;
-        intRect5->y = a1;
-        intRect5->w = 18;
-        intRect5->h = 18;
-        DrawMenu2DSprite(texture2, intRect5, intRect6, a6);
-        intRect8->x = n3;
-        intRect8->y = n4 + 14;
-        intRect8->w = 18;
-        intRect8->h = 4;
-        intRect7->x = a0;
-        intRect7->y = a1 + 18;
-        intRect7->w = 18;
-        intRect7->h = n2;
-        DrawMenu2DSprite(texture2, intRect7, intRect8, a6);
-        intRect10->x = n3 + 18;
-        intRect10->y = n4 + 14;
-        intRect10->w = 18;
-        intRect10->h = 4;
-        intRect9->x = n5;
-        intRect9->y = a1 + 18;
-        intRect9->w = 18;
-        intRect9->h = n2;
-        DrawMenu2DSprite(texture2, intRect9, intRect10, a6);
-        intRect12->x = n3;
-        intRect12->y = n4 + 18;
-        intRect12->w = 18;
-        intRect12->h = 18;
-        intRect11->x = a0;
-        int n6 = a1 + 18 + n2;
-        intRect11->y = n6;
-        intRect11->w = 18;
-        intRect11->h = 18;
-        DrawMenu2DSprite(texture2, intRect11, intRect12, a6);
-        intRect14->x = n3 + 16;
-        intRect14->y = n4 + 18;
-        intRect14->w = 4;
-        intRect14->h = 18;
-        intRect13->x = a0 + 18;
-        intRect13->y = n6;
-        intRect13->w = n;
-        intRect13->h = 18;
-        DrawMenu2DSprite(texture2, intRect13, intRect14, a6);
-        intRect16->x = n3 + 18;
-        intRect16->y = n4 + 18;
-        intRect16->w = 18;
-        intRect16->h = 18;
-        intRect15->x = n5;
-        intRect15->y = n6;
-        intRect15->w = 18;
-        intRect15->h = 18;
-        DrawMenu2DSprite(texture2, intRect15, intRect16, a6);
-        intRect18->x = 250;
-        intRect18->y = 466;
-        intRect18->w = 134;
-        intRect18->h = 34;
-        intRect17->x = a0 - 51 + (n >> 1);
-        intRect17->y = a1 - 1 + (n2 >> 1);
-        intRect17->w = 134;
-        intRect17->h = 34;
-        DrawMenu2DSprite(texture2, intRect17, intRect18, a6);
+        DrawMenu2DSprite(texture2, intRect2, intRect3, a6);
+        DrawMenu2DSprite(texture2, Rect(a0 + 18, n6, n, 18), Rect(n3 + 16, n4 + 18, 4, 18), a6);
+        DrawMenu2DSprite(texture2, Rect(n5, n6, 18, 18), Rect(n3 + 18, n4 + 18, 18, 18), a6);
+        DrawMenu2DSprite(texture2, Rect(a0 - 51 + (n >> 1), a1 - 1 + (n2 >> 1), 134, 34), Rect(250, 466, 134, 34), a6);
     }
 
     // GetEditMenuMax(): it calls GetGameFlagForManualMenu.
@@ -1998,9 +1902,9 @@ namespace dc::game
     {
         for (int i = 0; turn(i < 99); i++)
         {
-            if (!strcmp(a0, (SaveFileInfo + (i * 64 + 32)).address))
+            if (!strcmp(a0, SaveFileInfo + (i * 64 + 32)))
             {
-                printf(int(0x29e4b0 /* "same file existed!!!!!!\n" */));
+                printf(0x29e4b0 /* "same file existed!!!!!!\n" */);
                 return 1;
             }
         }
@@ -2015,22 +1919,22 @@ namespace dc::game
         InitSaveFileInfoTbl();
         if (sceMcInit2 == -121)
         {
-            printf(int(0x29e5c0 /* "mcman.irx is old file \n" */));
+            printf(0x29e5c0 /* "mcman.irx is old file \n" */);
             return 1;
         }
         if (sceMcInit2 == -120)
         {
-            printf(int(0x29e5a0 /* "mcserv.irx is old file\n" */));
+            printf(0x29e5a0 /* "mcserv.irx is old file\n" */);
             return 1;
         }
         if (sceMcInit2 == -101)
         {
-            printf(int(0x29e580 /* "Initialized Failed!!\n" */));
+            printf(0x29e580 /* "Initialized Failed!!\n" */);
             return 1;
         }
         if (sceMcInit2)
             return 0;
-        printf(int(0x29e550 /* "Memory Card Initialized Successed!!\n\n\n\n" */));
+        printf(0x29e550 /* "Memory Card Initialized Successed!!\n\n\n\n" */);
         return 0;
     }
 
@@ -2052,7 +1956,7 @@ namespace dc::game
         int step2 = self->step;
         if (step2 == 4)
         {
-            if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+            if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
                 int command = mcSyncCommand->command;
                 if (command == 3 && (command != 3 || mcSyncResult->result >= 0))
@@ -2062,7 +1966,7 @@ namespace dc::game
         }
         else if (step2 == 3)
         {
-            if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+            if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
                 int command = mcSyncCommand->command;
                 if (command != 10 || (command == 10 && mcSyncResult->result < 0))
@@ -2078,12 +1982,12 @@ namespace dc::game
             {
                 if (!step2)
                 {
-                    if (sceMcOpen(port, 1, int(AddressOf(self, gap01C[32]).address), 2))
+                    if (sceMcOpen(port, 1, AddressOf(self, gap01C[32]), 2))
                         return -1;
                     self->step++;
                 }
             }
-            else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+            else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
             {
                 int command = mcSyncCommand->command;
                 if (command != 2 || (command == 2 && mcSyncResult->result < 0))
@@ -2093,13 +1997,13 @@ namespace dc::game
                 self->doneBytes = 0;
                 self->totalBytes = 64;
                 for (int i = 0; turn(i < 18); i++)
-                    printf(int(0x29e650 /* "config%d = %d\n" */), i, int(int8_t(sys_config->gap000[i])));
+                    printf(0x29e650 /* "config%d = %d\n" */, i, int8_t(sys_config->gap000[i]));
                 if (sceMcWrite(self->fd, sys_config.address, self->totalBytes))
                     return -1;
                 self->step++;
             }
         }
-        else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+        else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
         {
             int command = mcSyncCommand->command;
             if (command != 6 || (command == 6 && mcSyncResult->result < 0))
@@ -2119,9 +2023,10 @@ namespace dc::game
     DC_FUNCTION(0x215a30, "GetAllSaveFileInfo__17CMemoryCardAccessFv", int, CMemoryCardAccess_GetAllSaveFileInfo, (Pointer<CMemoryCardAccess> self))
     {
         Frame<0x40> frame;
+        Pointer<uint8_t> bytes(frame + 0x3c);
         if (!self->step)
         {
-            if (!sceMcSync(1, 0, frame + 0x3c))
+            if (!sceMcSync(1, 0, bytes))
                 return 0;
             self->step++;
             memset(self.address + 1308, 0, 672);
@@ -2139,12 +2044,13 @@ namespace dc::game
     DC_FUNCTION(0x215b10, "CheckFileNo__17CMemoryCardAccessFi", int, CMemoryCardAccess_CheckFileNo, (int self, int a1))
     {
         Frame<0x40> frame;
+        Pointer<char> text(frame + 0x20);
         if (a1 < 0)
             return 0;
-        strcpy(frame + 0x20, self + 92);
-        strcat(frame + 0x20, 0x29e6a8 /* "%d" */);
-        sprintf(int(frame + 0x20), int(frame + 0x20), a1);
-        return GetOpenAttribute(frame + 0x20);
+        strcpy(text, self + 92);
+        strcat(text, 0x29e6a8 /* "%d" */);
+        sprintf(text, text, a1);
+        return GetOpenAttribute(text);
     }
 
     // CMemoryCardAccess::SaveToMc(int): it calls strcpy, strcat, sprintf, GetOpenAttribute, sceMcOpen, printf,
@@ -2152,11 +2058,13 @@ namespace dc::game
     DC_FUNCTION(0x215b90, "SaveToMc__17CMemoryCardAccessFi", int, CMemoryCardAccess_SaveToMc, (Pointer<CMemoryCardAccess> self, int a1))
     {
         Frame<0xb0> frame;
+        Pointer<char> text(frame + 0x40);
+        Pointer<uint8_t> bytes(frame + 0x60);
         Pointer<McSyncResult> mcSyncResult(frame + 0xa8);
         Pointer<McSyncCommand> mcSyncCommand(frame + 0xac);
-        strcpy(frame + 0x40, int(AddressOf(self, gap01C[64]).address));
-        strcat(frame + 0x40, 0x29e6a8 /* "%d" */);
-        sprintf(int(frame + 0x40), int(frame + 0x40), a1);
+        strcpy(text, AddressOf(self, gap01C[64]));
+        strcat(text, 0x29e6a8 /* "%d" */);
+        sprintf(text, text, a1);
         int step2 = self->step;
         if (uint32_t(step2) < 11)
         {
@@ -2168,25 +2076,25 @@ namespace dc::game
                 sysConfig().lastSave0 = a1;
                 sysConfig().lastSave1 = a1;
                 sysConfig().lastSave2 = a1;
-                int openAttribute = GetOpenAttribute(frame + 0x40);
+                int openAttribute = GetOpenAttribute(text);
                 int n = 2;
                 if (!openAttribute)
                     n = 514;
-                mcSyncCommand->command = sceMcOpen(self->port, 1, frame + 0x40, n);
+                mcSyncCommand->command = sceMcOpen(self->port, 1, text, n);
                 int command = mcSyncCommand->command;
                 if (command)
                 {
-                    printf(int(0x29e7d8 /* "cmd = %d\n" */), command);
+                    printf(0x29e7d8 /* "cmd = %d\n" */, command);
                     return -1;
                 }
                 self->step++;
                 break;
             }
             case 1:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     if (mcSyncCommand->command != 2)
-                        printf(int(0x29e7e8 /* "fd = %d\n" */), int(mcSyncResult->result));
+                        printf(0x29e7e8 /* "fd = %d\n" */, mcSyncResult->result);
                     else
                     {
                         int result = mcSyncResult->result;
@@ -2202,7 +2110,7 @@ namespace dc::game
                 }
                 break;
             case 2:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 6 || (command == 6 && mcSyncResult->result < 0))
@@ -2217,7 +2125,7 @@ namespace dc::game
                 }
                 break;
             case 3:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 10 || (command == 10 && mcSyncResult->result < 0))
@@ -2228,20 +2136,20 @@ namespace dc::game
                 }
                 break;
             case 4:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 3 || (command == 3 && mcSyncResult->result < 0))
                         return -1;
-                    strcpy(frame + 0x60, int(AddressOf(self, gap01C[64]).address));
-                    strcat(frame + 0x60, 0x29e648);
-                    if (sceMcGetDir(self->port, 1, frame + 0x60, 0, 15, SaveFileInfo.address))
+                    strcpy(bytes, AddressOf(self, gap01C[64]));
+                    strcat(bytes, 0x29e648);
+                    if (sceMcGetDir(self->port, 1, bytes, 0, 15, SaveFileInfo))
                         return -1;
                     self->step++;
                 }
                 break;
             case 5:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 13 || (command == 13 && mcSyncResult->result < 0))
@@ -2251,13 +2159,13 @@ namespace dc::game
                 }
                 break;
             case 6:
-                mcSyncCommand->command = sceMcOpen(self->port, 1, int(AddressOf(self, gap01C[32]).address), 2);
+                mcSyncCommand->command = sceMcOpen(self->port, 1, AddressOf(self, gap01C[32]), 2);
                 if (mcSyncCommand->command)
                     return -1;
                 self->step++;
                 break;
             case 7:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     if (mcSyncCommand->command != 2)
                         return -1;
@@ -2276,7 +2184,7 @@ namespace dc::game
                 }
                 break;
             case 8:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 6 || (command == 6 && mcSyncResult->result < 0))
@@ -2291,7 +2199,7 @@ namespace dc::game
                 }
                 break;
             case 9:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command != 10 || (command == 10 && mcSyncResult->result < 0))
@@ -2302,7 +2210,7 @@ namespace dc::game
                 }
                 break;
             default:
-                if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+                if (sceMcSync(1, mcSyncCommand, mcSyncResult))
                 {
                     int command = mcSyncCommand->command;
                     if (command == 3 && (command != 3 || mcSyncResult->result >= 0))
@@ -2337,25 +2245,25 @@ namespace dc::game
                         self->step++;
                     }
                 }
-                else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address) && mcSyncCommand->command == 16)
+                else if (sceMcSync(1, mcSyncCommand, mcSyncResult) && mcSyncCommand->command == 16)
                 {
                     if (mcSyncResult->result < 0)
                     {
-                        printf(int(0x29e858 /* "format failed\n" */));
+                        printf(0x29e858 /* "format failed\n" */);
                         return -1;
                     }
-                    printf(int(0x29e870 /* "format finished\n" */));
+                    printf(0x29e870 /* "format finished\n" */);
                     self->step++;
                 }
             }
             else
             {
-                if (sceMcGetInfo(port, 1, self.address + port * 36 + 1240, int(AddressOf(self, gap4D8[port * 36 + 20]).address), int(AddressOf(self, gap4D8[port * 36 + 4]).address)))
+                if (sceMcGetInfo(port, 1, self.address + port * 36 + 1240, AddressOf(self, gap4D8[port * 36 + 20]), AddressOf(self, gap4D8[port * 36 + 4])))
                     return -1;
                 self->step++;
             }
         }
-        else if (sceMcSync(1, mcSyncCommand.address, mcSyncResult.address))
+        else if (sceMcSync(1, mcSyncCommand, mcSyncResult))
         {
             if (mcSyncCommand->command != 1)
                 return -1;
@@ -2564,14 +2472,14 @@ namespace dc::game
                     if (result == 1)
                     {
                         CMemoryCardAccess_SetFuncNo(g_McAccess, 4);
-                        mcAccess().wordC4 = *Pointer<uint32_t>(0x1da8294);
+                        mcAccess().wordC4 = *Pointer<uint32_t>(AddressOf(g_McAccess, gap014[0]).address);
                         int savedStep = w.saveMenu.savedStep;
                         if (savedStep >= 0)
                             w.saveMenu.step = savedStep;
                         if (mcAccess().wordC4 >= 50)
                             mcAccess().wordC4 = 0;
                         g_McAccess->result = 0;
-                        *Pointer<uint32_t>(0x1da8298) = 0;
+                        *Pointer<uint32_t>(AddressOf(g_McAccess, gap014[4]).address) = 0;
                     }
                 }
                 else
@@ -2585,7 +2493,7 @@ namespace dc::game
         }
     L1:
         if (CMemoryCardAccess_GetFuncNo(g_McAccess) == 1)
-            callAt<void>(SaveMenuFunc[w.saveMenu.step], int(g_McAccess.address));
+            callAt<void>(SaveMenuFunc[w.saveMenu.step], g_McAccess);
         int saveMenuMsgNo = GetSaveMenuMsgNo();
         if (commonMenuMes2().mesId == saveMenuMsgNo)
             return w.saveMenu.result;
@@ -2596,7 +2504,7 @@ namespace dc::game
         commonMenuMes2().number = n;
         if (saveMenuMsgNo == 299)
             commonMenuMes2().number = mcAccess().messageNumber;
-        printf(int(0x29eb60 /* "msgno = %d\n" */), saveMenuMsgNo);
+        printf(0x29eb60 /* "msgno = %d\n" */, saveMenuMsgNo);
         ClsMes_MakeMesWin(CommonMenuMes2, saveMenuMsgNo);
         return w.saveMenu.result;
     }
@@ -2953,7 +2861,7 @@ namespace dc::game
     {
         if (CMemoryCardAccess_InitForMC(g_McAccess))
         {
-            printf(int(0x29ed00 /* "Memory Card Initialized Failed\n" */));
+            printf(0x29ed00 /* "Memory Card Initialized Failed\n" */);
             return 0;
         }
         for (int i = 0; turn(i < 2); i++)
@@ -2992,8 +2900,7 @@ namespace dc::game
     DC_FUNCTION(0x225420, "DrawEventItemBoard__FiiiiiP8CTexture", void, DrawEventItemBoard, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0x80> frame;
-        Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<IntRect> intRect2(frame + 0x60);
+        Pointer<IntRect> intRect(frame + 0x60);
         Pointer<MenuClipY> menuClipY(frame + 0x74);
         Pointer<MenuClipV> menuClipV(frame + 0x78);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0x7c);
@@ -3010,16 +2917,9 @@ namespace dc::game
         {
             int height = menuClipHeight->height;
             int v = menuClipV->v;
-            intRect2->x = 278;
-            intRect2->y = v;
-            intRect2->w = 40;
-            intRect2->h = height;
+            *intRect = {278, v, 40, height};
             int n = menuClipY->y + 1;
-            intRect->x = i;
-            intRect->y = n;
-            intRect->w = 40;
-            intRect->h = height;
-            DrawMenu2DSprite(a5, intRect, intRect2, a4);
+            DrawMenu2DSprite(a5, Rect(i, n, 40, height), intRect, a4);
             i += 42;
         }
     }
@@ -3095,25 +2995,17 @@ namespace dc::game
     DC_FUNCTION(0x22bd10, "GetNowMapTransAtraMap__Fi", int, GetNowMapTransAtraMap, (int a0))
     {
         Frame<0x70> frame;
+        Pointer<uint16_t> values(frame + 0xa);
+        Pointer<uint32_t> values2(frame + 0x20);
         int n = 0;
-        int i = 0x294490;
-        int i2 = frame + 0x20;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        int n2 = int16_t(*Pointer<uint16_t>(i + 4));
-        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
-        *Pointer<uint16_t>(i2 + 4) = n2;
+        copyBlock(values2, 0x294490, 64, 16);
+        int n2 = int16_t(*Pointer<uint16_t>(0x2944d0 + 4));
+        values2[16] = *Pointer<uint32_t>(0x2944d0);
+        *Pointer<uint16_t>(frame + 0x60 + 4) = n2;
         if (a0 < 5)
             n = a0;
         else if (a0 >= 11 && a0 < 41)
-            n = int16_t(*Pointer<uint16_t>(a0 * 2 + (frame + 0) + 10));
+            n = int16_t(values[a0]);
         else if (a0 >= 200)
             n = a0 - 200;
         if (GetAtoraMaxVillage() - 3 < n)
@@ -3126,13 +3018,17 @@ namespace dc::game
     DC_FUNCTION(0x22bdf0, "MenuWorldTrans__FP7CCamera", void, MenuWorldTrans, (Pointer<decomp::CCamera> a0))
     {
         Frame<0xf0> frame;
+        Pointer<FMatrix> matrix(frame + 0x20);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FMatrix> matrix2(frame + 0x70);
+        Pointer<FMatrix> matrix3(frame + 0xb0);
         MGSetProjection(800.0f);
-        CCamera_GetCameraMatrix(a0, frame + 0x20);
-        callAt<void>(a0->vtable->step, int(a0.address), 1);
-        CCamera_GetPos(a0, frame + 0x60);
-        sceVu0UnitMatrix(frame + 0xb0);
-        sceVu0MulMatrix(frame + 0x70, frame + 0xb0, frame + 0x20);
-        MGSetViewMatrix2(frame + 0x70, frame + 0x60);
+        CCamera_GetCameraMatrix(a0, matrix);
+        callAt<void>(a0->vtable->step, a0, 1);
+        CCamera_GetPos(a0, vector);
+        sceVu0UnitMatrix(matrix3);
+        sceVu0MulMatrix(matrix2, matrix3, matrix);
+        MGSetViewMatrix2(matrix2, vector);
     }
 
     // MenuPolygonDraw(int, void (*)() *): it calls CCamera::SetRef, CCamera::SetPos, MGGetPLight, MGGetAmbient,
@@ -3140,51 +3036,37 @@ namespace dc::game
     DC_FUNCTION(0x22be90, "MenuPolygonDraw__FiPFv_v", void, MenuPolygonDraw, (int a0, int a1))
     {
         Frame<0x190> frame;
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> vector2(frame + 0x40);
         Pointer<FMatrix> matrix(frame + 0x50);
-        Pointer<FVector> vector(frame + 0xe0);
-        Pointer<FVector> vector2(frame + 0x180);
-        *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x2944e0);
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x2944f0);
-        CCamera_SetRef(MenuCamera, frame + 0x30);
-        CCamera_SetPos(MenuCamera, frame + 0x40);
-        int i = 0x294500;
-        int i2 = matrix.address;
-        int i3 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        int i4 = 0x294540;
-        int i5 = frame + 0x90;
-        int i6 = 4;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i4);
-            i4 += 16;
-            i6--;
-            *Pointer<Quad>(i5) = quad;
-            i5 += 16;
-        } while (turn(i6 > 0));
-        MGGetPLight(frame + 0xf0, frame + 0x130);
-        MGGetAmbient(frame + 0xd0);
-        vector->z = 80.0f;
-        vector->y = 80.0f;
-        vector->x = 80.0f;
-        vector->w = Float(a0);
-        *Pointer<Quad>(frame + 0x170) = *Pointer<Quad>(0x294580);
-        sceVu0Normalize(vector2.address, frame + 0x170);
-        matrix->m00 = vector2->x;
-        matrix->m10 = vector2->y;
-        matrix->m20 = vector2->z;
-        MGSetPLight(matrix, frame + 0x90);
-        MGSetAmbient(vector);
+        Pointer<FMatrix> matrix2(frame + 0x90);
+        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FMatrix> matrix3(frame + 0xf0);
+        Pointer<FMatrix> matrix4(frame + 0x130);
+        Pointer<FVector> vector5(frame + 0x170);
+        Pointer<FVector> vector6(frame + 0x180);
+        copyBytes(vector, 0x2944e0, 32);
+        CCamera_SetRef(MenuCamera, vector);
+        CCamera_SetPos(MenuCamera, vector2);
+        copyBlock(matrix, 0x294500, 64, 16);
+        copyBlock(matrix2, 0x294540, 64, 16);
+        MGGetPLight(matrix3, matrix4);
+        MGGetAmbient(vector3);
+        vector4->z = 80.0f;
+        vector4->y = 80.0f;
+        vector4->x = 80.0f;
+        vector4->w = Float(a0);
+        copyBytes(vector5, 0x294580, 16);
+        sceVu0Normalize(vector6, vector5);
+        matrix->m00 = vector6->x;
+        matrix->m10 = vector6->y;
+        matrix->m20 = vector6->z;
+        MGSetPLight(matrix, matrix2);
+        MGSetAmbient(vector4);
         callAt<void>(uint32_t(a1));
-        MGSetPLight(frame + 0xf0, frame + 0x130);
-        MGSetAmbient(frame + 0xd0);
+        MGSetPLight(matrix3, matrix4);
+        MGSetAmbient(vector3);
     }
 
     // ClsMes::AutoSetSub(CCharacter *, CCharacter *, int *): it calls GetScrPosFromChar.
@@ -3215,29 +3097,29 @@ namespace dc::game
         {
             for (int i2 = 0; turn(i2 < 3); i2++)
             {
-                *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 220) = n4;
+                clsMesAutoSetFrame->places[i2 + i * 3].h = n4;
                 if (!i2)
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 208) = 0;
+                    clsMesAutoSetFrame->places[i2 + i * 3].x = 0;
                 else
                 {
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 208) = (i2 * (608 - n3)) >> 1;
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 208) += 16;
+                    clsMesAutoSetFrame->places[i2 + i * 3].x = (i2 * (608 - n3)) >> 1;
+                    clsMesAutoSetFrame->places[i2 + i * 3].x += 16;
                 }
                 if (!i)
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 212) = 0;
+                    clsMesAutoSetFrame->places[i2 + i * 3].y = 0;
                 else
                 {
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 212) = (i * (416 - n4)) >> 1;
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 212) += 16;
+                    clsMesAutoSetFrame->places[i2 + i * 3].y = (i * (416 - n4)) >> 1;
+                    clsMesAutoSetFrame->places[i2 + i * 3].y += 16;
                 }
                 if (i2 && i2 != 2)
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 216) = n3;
+                    clsMesAutoSetFrame->places[i2 + i * 3].w = n3;
                 else
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 216) = n3 + 16;
+                    clsMesAutoSetFrame->places[i2 + i * 3].w = n3 + 16;
                 if (i && i != 2)
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 220) = n4;
+                    clsMesAutoSetFrame->places[i2 + i * 3].h = n4;
                 else
-                    *Pointer<uint32_t>(i2 * 16 + (i * 48 + clsMesAutoSetFrame.address) + 220) = n4 + 16;
+                    clsMesAutoSetFrame->places[i2 + i * 3].h = n4 + 16;
             }
         }
         int n5 = 0;
@@ -3249,7 +3131,7 @@ namespace dc::game
             {
                 for (int i2 = 0; turn(i2 < 3); i2++)
                 {
-                    int n7 = (i2 << 4) + (i * 48 + clsMesAutoSetFrame.address) + 208;
+                    int n7 = int(AddressOf(clsMesAutoSetFrame, places[i2 + i * 3]).address);
                     clsMesAutoSetFrame->holdsPoint[i * 3 + i2] = CheckPosInOutForRect(n7, n, n2);
                     if (!clsMesAutoSetFrame->holdsPoint[i * 3 + i2])
                         clsMesAutoSetFrame->holdsPoint[i * 3 + i2] = CheckPosInOutForRect(n7, clsMesAutoSetFrame->point2X, clsMesAutoSetFrame->point2Y);
@@ -3261,7 +3143,7 @@ namespace dc::game
                 {
                     if (clsMesAutoSetFrame->holdsPoint[i * 3 + i2])
                         clsMesAutoSetFrame->distance[i * 3 + i2] = -1.0f;
-                    clsMesAutoSetFrame->place = (i2 << 4) + (i * 48 + clsMesAutoSetFrame.address) + 208;
+                    clsMesAutoSetFrame->place = int(AddressOf(clsMesAutoSetFrame, places[i2 + i * 3]).address);
                     clsMesAutoSetFrame->distance[i * 3 + i2] = GetDisPosToRect(clsMesAutoSetFrame->place, n, n2);
                     Float disPosToRect = GetDisPosToRect(clsMesAutoSetFrame->place, clsMesAutoSetFrame->point2X, clsMesAutoSetFrame->point2Y);
                     if (disPosToRect < clsMesAutoSetFrame->distance[i * 3 + i2])
@@ -3357,6 +3239,7 @@ namespace dc::game
     DC_FUNCTION(0x177d40, "EditExit__Fv", void, EditExit, ())
     {
         Frame<0x20> frame;
+        Pointer<FVector> vector(frame + 0x10);
         EditSave();
         MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
         StopAllSound();
@@ -3375,8 +3258,8 @@ namespace dc::game
         SndStep();
         MGScisioringForce(0);
         CGamePad_KeyLock(GamePad, 0);
-        EdGetFadeColor(frame + 0x10);
-        MGSetBGColor(frame + 0x10);
+        EdGetFadeColor(vector);
+        MGSetBGColor(vector);
     }
     // It calls SndBgmFadeOutStop, which waits for vblanks (DC_WAITS): so does it.
     DC_WAITS(0x177d40);
@@ -3409,7 +3292,7 @@ namespace dc::game
         self->alphaStep = 3.0f;
         self->active = 1;
         self->frame = Pointer<CFrame>(a4);
-        sceVu0CopyVector(self.address, a1);
+        sceVu0CopyVector(self, a1);
         self->posW = 1.0f;
         if (a3 == -1)
         {
@@ -3514,24 +3397,25 @@ namespace dc::game
     DC_FUNCTION(0x2335d0, "ManualImgLoad__Fv", int, ManualImgLoad, ())
     {
         Frame<0x80> frame;
+        Pointer<char> text(frame + 0x30);
         Pointer<FileSize> fileSize(frame + 0x7c);
         if (ReadBGSync() || manualMenu().imagesEntered)
             BreakReadBG();
-        GetPathReadDifferntLang(frame + 0x30);
-        strcat(frame + 0x30, 0x29f2b8 /* "manual/m%d.pac" */);
+        GetPathReadDifferntLang(text);
+        strcat(text, 0x29f2b8 /* "manual/m%d.pac" */);
         int n = manualMenu().part + 1;
         int n2 = manualMenu().page + n * 10;
-        sprintf(int(frame + 0x30), int(frame + 0x30), n2);
+        sprintf(text, text, n2);
         int menuCalcBufAlignment = MenuCalcBufAlignment(manualMenu().readBuffer);
         StartReadBG();
-        LoadFileBG(frame + 0x30, menuCalcBufAlignment, fileSize);
+        LoadFileBG(text, menuCalcBufAlignment, fileSize);
         int menuCalcBufAlignment2 = MenuCalcBufAlignment(menuCalcBufAlignment + (((fileSize->size >> 4) + 1) << 4));
         if (uint32_t(n2 - 11) < 2 || uint32_t(n2 - 21) < 2 || n2 == 31 || n2 == 42)
         {
-            GetPathReadDifferntLang(frame + 0x30);
-            strcat(frame + 0x30, 0x29f2d0 /* "manual/m%db.pac" */);
-            sprintf(int(frame + 0x30), int(frame + 0x30), n2);
-            LoadFileBG(frame + 0x30, menuCalcBufAlignment2, fileSize);
+            GetPathReadDifferntLang(text);
+            strcat(text, 0x29f2d0 /* "manual/m%db.pac" */);
+            sprintf(text, text, n2);
+            LoadFileBG(text, menuCalcBufAlignment2, fileSize);
         }
         ReadBG();
         manualMenu().imageX = 0;
@@ -3547,68 +3431,46 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x30);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x3c);
+        Pointer<char> text(frame + 0x60);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0x80);
         Pointer<TextureFileEntry> textureFileEntry4(frame + 0x8c);
+        Pointer<char> text2(frame + 0xb0);
+        Pointer<uint32_t> values(frame + 0xd0);
+        Pointer<char> text3(frame + 0xe0);
         if (manualMenu().imagesEntered)
             return manualMenu().imagesEntered;
         if (ReadBGSync())
             return manualMenu().imagesEntered;
-        int i = 0x2956f0;
-        int i2 = textureFileEntry.address;
-        int i3 = 2;
-        do
-        {
-            Quad quad = *Pointer<Quad>(i);
-            i += 16;
-            i3--;
-            *Pointer<Quad>(i2) = quad;
-            i2 += 16;
-        } while (turn(i3 > 0));
-        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        copyBlock(textureFileEntry, 0x2956f0, 36, 16);
         int textureBlock1 = manualMenu().textureBlock1;
         textureFileEntry->slot = textureBlock1;
         textureFileEntry2->slot = textureBlock1;
         Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
-        Quad quad = *Pointer<Quad>(0x295730);
-        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x295720 /* "%d_%d.img" */);
-        *Pointer<Quad>(frame + 0x60 + 16) = quad;
-        sprintf(int(frame + 0x60), int(frame + 0x60), int(manualMenu().part + 1), int(manualMenu().page + 1));
-        textureFileEntry2->name = GetPackFile2(readBGFile->data, frame + 0x60, 0);
+        copyBytes(text, 0x295720 /* "%d_%d.img" */, 32);
+        sprintf(text, text, manualMenu().part + 1, manualMenu().page + 1);
+        textureFileEntry2->name = GetPackFile2(readBGFile->data, text, 0);
         CTextureManager_DeleteTextureBlock(TexManager, manualMenu().textureBlock1);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         Pointer<ReadBGRequest> readBGFile2(GetReadBGFile(1));
         if (readBGFile2)
         {
-            int i4 = 0x295740;
-            int i5 = textureFileEntry3.address;
-            int i6 = 2;
-            do
-            {
-                Quad quad2 = *Pointer<Quad>(i4);
-                i4 += 16;
-                i6--;
-                *Pointer<Quad>(i5) = quad2;
-                i5 += 16;
-            } while (turn(i6 > 0));
-            *Pointer<uint32_t>(i5) = *Pointer<uint32_t>(i4);
+            copyBlock(textureFileEntry3, 0x295740, 36, 16);
             int textureBlock2 = manualMenu().textureBlock2;
             textureFileEntry3->slot = textureBlock2;
             textureFileEntry4->slot = textureBlock2;
-            Quad quad2 = *Pointer<Quad>(0x295780);
-            *Pointer<Quad>(frame + 0xb0) = *Pointer<Quad>(0x295770 /* "%d_%db.img" */);
-            *Pointer<Quad>(frame + 0xb0 + 16) = quad2;
-            sprintf(int(frame + 0xb0), int(frame + 0xb0), int(manualMenu().part + 1), int(manualMenu().page + 1));
-            textureFileEntry4->name = GetPackFile2(readBGFile2->data, frame + 0xb0, 0);
+            copyBytes(text2, 0x295770 /* "%d_%db.img" */, 32);
+            sprintf(text2, text2, manualMenu().part + 1, manualMenu().page + 1);
+            textureFileEntry4->name = GetPackFile2(readBGFile2->data, text2, 0);
             CTextureManager_DeleteTextureBlock(TexManager, manualMenu().textureBlock2);
             CTextureManager_CleanUpTextureList(TexManager);
             CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry3);
         }
         int nowManualPartTgaNum = GetNowManualPartTgaNum();
-        int i4 = 0;
+        int i = 0;
         for (;;)
         {
-            if (i4 >= nowManualPartTgaNum)
+            if (i >= nowManualPartTgaNum)
             {
                 manualMenu().image = 0;
                 manualMenu().pictureIndex = 0;
@@ -3616,12 +3478,12 @@ namespace dc::game
                 return manualMenu().imagesEntered;
             }
             loopTurned();
-            *Pointer<Quad>(frame + 0xd0) = *Pointer<Quad>(0x295790);
-            strcpy(frame + 0xe0, *Pointer<uint32_t>((manualMenu().part << 2) + (frame + 0) + 208));
-            strcat(frame + 0xe0, 0x29f318 /* "%d_%d" */);
-            sprintf(int(frame + 0xe0), int(frame + 0xe0), int(manualMenu().page + 1), int(i4 + 1));
-            Element(ManualTextures, textures, (ManualMenuTex + i4 * 4).address) = Pointer<CTexture>(CTextureManager_GetTexture2(TexManager, frame + 0xe0, -1));
-            i4++;
+            copyBytes(values, 0x295790, 16);
+            strcpy(text3, values[manualMenu().part]);
+            strcat(text3, 0x29f318 /* "%d_%d" */);
+            sprintf(text3, text3, manualMenu().page + 1, i + 1);
+            Element(ManualTextures, textures, (ManualMenuTex + i * 4).address) = Pointer<CTexture>(CTextureManager_GetTexture2(TexManager, text3, -1));
+            i++;
         }
     }
 
@@ -3660,6 +3522,7 @@ namespace dc::game
     {
         Frame<0x120> frame;
         Pointer<CompareBuildUpModelData2Frame> compareBuildUpModelData2Frame(frame + 0x0);
+        Pointer<uint8_t> bytes(frame + 0x0);
         Pointer<WeaponHave> weaponHave(frame + 0x20);
         WeaponAllValueSet(a1, weaponHave, 1);
         *Pointer<uint32_t>(frame + 0x118) = *Pointer<uint32_t>(0x2a21c8);
@@ -3675,12 +3538,12 @@ namespace dc::game
         }
         for (int i = 0; turn(i < 5); i++)
         {
-            if (!BuildMenuCompVolume(Pointer<WeaponHave>(i + a0.address)->elementValues[0], Pointer<CompareBuildUpModelData2Frame>(i + compareBuildUpModelData2Frame.address)->summed.elementValues[0]))
+            if (!BuildMenuCompVolume(Pointer<WeaponHave>(i + a0.address)->elementValues[0], Pointer<CompareBuildUpModelData2Frame>(i + bytes.address)->summed.elementValues[0]))
                 return 0;
         }
         for (int i = 0; turn(i < 10); i++)
         {
-            if (!BuildMenuCompVolume(Pointer<WeaponHave>(i + a0.address)->vsValues[0], Pointer<CompareBuildUpModelData2Frame>(i + compareBuildUpModelData2Frame.address)->summed.vsValues[0]))
+            if (!BuildMenuCompVolume(Pointer<WeaponHave>(i + a0.address)->vsValues[0], Pointer<CompareBuildUpModelData2Frame>(i + bytes.address)->summed.vsValues[0]))
                 return 0;
         }
         return 1;
@@ -3690,17 +3553,18 @@ namespace dc::game
     DC_FUNCTION(0x235210, "IsLastWeapon__Fi", int, IsLastWeapon, (int a0))
     {
         Frame<0x60> frame;
+        Pointer<uint16_t> values(frame + 0x40);
         uint64_t weapons8To11 = lastWeaponTable().weapons8To11;
         Float weapons12To13 = asFloat(lastWeaponTable().weapons12To13);
         int weapon14 = lastWeaponTable().weapon14;
-        *Pointer<Quad>(frame + 0x40) = *Pointer<Quad>(0x295810);
-        *Pointer<uint64_t>(frame + 0x40 + 16) = weapons8To11;
-        *Pointer<uint32_t>(frame + 0x40 + 24) = weapons12To13.bits;
-        *Pointer<uint16_t>(frame + 0x40 + 28) = weapon14;
+        copyBytes(values, 0x295810, 16);
+        *Pointer<uint64_t>(values.address + 16) = weapons8To11;
+        *Pointer<uint32_t>(values.address + 24) = weapons12To13.bits;
+        values[14] = weapon14;
         int i = 0;
         do
         {
-            int transWepNo = TransWepNo(int16_t(*Pointer<uint16_t>(i * 2 + (frame + 0) + 64)));
+            int transWepNo = TransWepNo(int16_t(values[i]));
             if (a0 == transWepNo)
                 return 1;
             i++;
@@ -3742,6 +3606,7 @@ namespace dc::game
     DC_FUNCTION(0x2353a0, "EnableBuildUpModelSpecial__FP16WEP_BUILDUP_INFOP11WEAPON_HAVE", void, EnableBuildUpModelSpecial, (Pointer<WeaponBuildUpList> a0, Pointer<WeaponHave> a1))
     {
         Frame<0x50> frame;
+        Pointer<uint32_t> values(frame + 0x48);
         if (!a1)
             return;
         a0->weaponNo = -1;
@@ -3752,7 +3617,7 @@ namespace dc::game
             a0->buildable = 0;
             a0->weaponNo = a1->weaponId + 1;
             int fishMardanGarayanNum = GetFishMardanGarayanNum();
-            *Pointer<uint64_t>(frame + 0x48) = *Pointer<uint64_t>(0x2a21d0);
+            copyBytes(values, 0x2a21d0, 8);
             if (fishMardanGarayanNum >= int(*Pointer<uint32_t>((a1->weaponId << 2) + (frame + 0) - 1040)))
                 a0->buildable = 1;
         }
@@ -3765,6 +3630,8 @@ namespace dc::game
     DC_FUNCTION(0x235480, "EnableBuildUpModel__FP16WEP_BUILDUP_INFOP11WEAPON_HAVE", void, EnableBuildUpModel, (int a0, Pointer<WeaponHave> a1))
     {
         Frame<0x290> frame;
+        Pointer<uint8_t> bytes(frame + 0x90);
+        Pointer<WeaponHave> weaponHave(frame + 0x190);
         if (!a1)
             return;
         int weaponId = a1->weaponId;
@@ -3774,7 +3641,7 @@ namespace dc::game
             return;
         }
         Pointer<WeaponData> weaponData(GetWeaponData(weaponId));
-        memcpy(frame + 0x90, a1.address, 248);
+        memcpy(bytes, a1, 248);
         int owner = weaponData->owner;
         int defaultWeaponNo = GetDefaultWeaponNo(owner);
         int n = int16_t(MenuCharaWeaponMax[owner]);
@@ -3791,8 +3658,8 @@ namespace dc::game
             if ((i2 >= 21 || weaponData->buildUpBits[0] & (1 << (i2 & 31))) && (i2 < 21 || weaponData->buildUpBits[1] & (1 << ((i2 - 20) & 31))))
             {
                 *Pointer<uint16_t>(a0 + i * 4) = defaultWeaponNo + i2;
-                WepDataListToHaveCopy(int16_t(*Pointer<uint16_t>(a0 + i * 4)), frame + 0x190);
-                if (CompareBuildUpModelData2(frame + 0x190, a1))
+                WepDataListToHaveCopy(int16_t(*Pointer<uint16_t>(a0 + i * 4)), weaponHave);
+                if (CompareBuildUpModelData2(weaponHave, a1))
                     *Pointer<uint16_t>(i * 4 + a0 + 2) = 1;
                 else
                     *Pointer<uint16_t>(i * 4 + a0 + 2) = 0;
@@ -3839,7 +3706,7 @@ namespace dc::game
         Frame<0x80> frame;
         Pointer<AttachMentValuePlusFrame> attachMentValuePlusFrame(frame + 0x0);
         Pointer<WeaponData> weaponData(GetWeaponData(a0->weaponId));
-        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x295840);
+        copyBytes(AddressOf(attachMentValuePlusFrame, caps[0]), 0x295840, 16);
         if (weaponData)
         {
             attachMentValuePlusFrame->caps[0] = weaponData->attackMax;
@@ -3850,7 +3717,7 @@ namespace dc::game
             int fptosi2 = int16_t(fptosi(Float(a1->values[i]) * a2));
             int n = a0->values[i] + fptosi2;
             if (n >= attachMentValuePlusFrame->caps[i])
-                a0->values[i] = *Pointer<uint16_t>(i * 4 + attachMentValuePlusFrame.address + 112);
+                a0->values[i] = *Pointer<uint16_t>(int(AddressOf(attachMentValuePlusFrame, caps[i]).address));
             else
                 a0->values[i] = n;
         }
@@ -3880,8 +3747,8 @@ namespace dc::game
         Pointer<WeaponLevelUpValueCalcFrame> weaponLevelUpValueCalcFrame(frame + 0x0);
         if (!a0)
             return;
-        memset(frame + 0xa0, 0, 32);
-        memset(a1.address, 0, 248);
+        memset(AddressOf(weaponLevelUpValueCalcFrame, total), 0, 32);
+        memset(a1, 0, 248);
         int i = 0;
         int n = 1 | a0->statusFlags;
         Pointer<WeaponData> weaponData(GetWeaponData(a0->weaponId));
@@ -3902,7 +3769,7 @@ namespace dc::game
                     Float f2 = 1.0f;
                     if (a0->attachBytes[i2] == 3)
                         f2 = 2.0f;
-                    AttachMentValuePlus(frame + 0xa0, AddressOf(a0, attach[i2]), f2);
+                    AttachMentValuePlus(AddressOf(weaponLevelUpValueCalcFrame, total), AddressOf(a0, attach[i2]), f2);
                     if (a0->attach[i2].itemId == 90)
                     {
                         i++;
@@ -3912,8 +3779,8 @@ namespace dc::game
                     }
                 }
             }
-            memset(int(AddressOf(a1, attach[0]).address), 0, 192);
-            memcpy(a1.address, a0.address, 248);
+            memset(AddressOf(a1, attach[0]), 0, 192);
+            memcpy(a1, a0, 248);
             a1->attack += weaponLevelUpValueCalcFrame->total.values[0] + 1;
             int attackMax = weaponData->attackMax;
             if (attackMax < a1->attack)
@@ -3930,7 +3797,7 @@ namespace dc::game
                 a1->magic = magicMax;
             for (int i2 = 0; turn(i2 < 5); i2++)
             {
-                int n3 = Pointer<WeaponHave>(i2 + a1.address)->elementValues[0] + int8_t(*Pointer<uint8_t>(i2 + weaponLevelUpValueCalcFrame.address + 176));
+                int n3 = Pointer<WeaponHave>(i2 + a1.address)->elementValues[0] + weaponLevelUpValueCalcFrame->total.elements[i2];
                 if (n3 >= 99)
                     Pointer<WeaponHave>(i2 + a1.address)->elementValues[0] = 99;
                 else
@@ -3939,7 +3806,7 @@ namespace dc::game
             int i2;
             for (i2 = 0; turn(i2 < 10); i2++)
             {
-                int n3 = Pointer<WeaponHave>(i2 + a1.address)->vsValues[0] + int8_t(*Pointer<uint8_t>(i2 + weaponLevelUpValueCalcFrame.address + 181));
+                int n3 = Pointer<WeaponHave>(i2 + a1.address)->vsValues[0] + weaponLevelUpValueCalcFrame->total.vsValues[i2];
                 if (n3 >= 99)
                     Pointer<WeaponHave>(i2 + a1.address)->vsValues[0] = 99;
                 else
@@ -4038,8 +3905,8 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0xd0);
+        Pointer<int> value(frame + 0xe8);
+        Pointer<int> value2(frame + 0xec);
         uint32_t n = a3;
         if (!a2)
             return;
@@ -4060,22 +3927,11 @@ namespace dc::game
         int i4 = a0 + 68 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
         while (turn(i >= 0))
         {
-            int nameTextureInfo = GetNameTextureInfo(n, int16_t(*Pointer<uint16_t>(a2 + i * 2)), frame + 0xe8, frame + 0xec);
-            int n4 = *Pointer<uint32_t>(frame + 0xec);
-            intRect->x = *Pointer<uint32_t>(frame + 0xe8);
-            intRect->y = n4;
-            intRect->w = 22;
-            intRect->h = 23;
-            intRect2->x = i4 + 2;
-            intRect2->y = a1 + 2;
-            intRect2->w = 22;
-            intRect2->h = 21;
-            DrawMenu2DSprite2(nameTextureInfo, intRect2, intRect, 10, 10, 10, a4);
-            intRect3->x = i4;
-            intRect3->y = a1;
-            intRect3->w = 22;
-            intRect3->h = 21;
-            DrawMenu2DSprite(nameTextureInfo, intRect3, intRect, a4);
+            int nameTextureInfo = GetNameTextureInfo(n, int16_t(*Pointer<uint16_t>(a2 + i * 2)), value, value2);
+            int n4 = *value2;
+            *intRect = {*value, n4, 22, 23};
+            DrawMenu2DSprite2(nameTextureInfo, Rect(i4 + 2, a1 + 2, 22, 21), intRect, 10, 10, 10, a4);
+            DrawMenu2DSprite(nameTextureInfo, Rect(i4, a1, 22, 21), intRect, a4);
             int fontLRTumeW = 0;
             if (i >= 0 && n2 == 1)
                 fontLRTumeW = GetFontLRTumeW(i, int16_t(*Pointer<uint16_t>(a2 + i * 2 - 2)), int16_t(*Pointer<uint16_t>(a2 + i * 2)));
@@ -4090,14 +3946,16 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<DrawSaveBoardCharaName2Frame> drawSaveBoardCharaName2Frame(frame + 0x0);
+        Pointer<SpriteRgba> spriteRgba(frame + 0xa8);
+        Pointer<SpriteRgba> spriteRgba2(frame + 0xac);
         Pointer<IntRect> intRect(frame + 0xb0);
-        Pointer<IntRect> intRect2(frame + 0xc0);
-        Pointer<IntRect> intRect3(frame + 0xd0);
-        *Pointer<uint32_t>(frame + 0xa8) = a4;
-        *Pointer<uint32_t>(frame + 0xac) = a5;
-        *Pointer<uint32_t>(frame + 0xe0) = *Pointer<uint32_t>(0x2a2208 /* "\n\n\n" */);
+        Pointer<SpriteRgba> spriteRgba3(frame + 0xe0);
+        Pointer<SpriteRgba> spriteRgba4(frame + 0xe4);
+        *spriteRgba.as<uint32_t>() = a4;
+        *spriteRgba2.as<uint32_t>() = a5;
+        *spriteRgba3 = *Pointer<SpriteRgba>(0x2a2208 /* "\n\n\n" */);
         drawSaveBoardCharaName2Frame->shadow.alpha = drawSaveBoardCharaName2Frame->colour.alpha;
-        *Pointer<uint32_t>(frame + 0xe4) = *Pointer<uint32_t>(0x2a220c /* "\n\n\n" */);
+        *spriteRgba4 = *Pointer<SpriteRgba>(0x2a220c /* "\n\n\n" */);
         drawSaveBoardCharaName2Frame->shadow2.alpha = drawSaveBoardCharaName2Frame->colour2.alpha;
         int i;
         for (i = 9; turn(!*Pointer<uint16_t>(a2 + i * 2) && i > 0); i--)
@@ -4116,22 +3974,11 @@ namespace dc::game
         int i4 = a0 + 54 + (i2 >> 1) - ((i2 / (i + 1)) >> 1);
         while (turn(i >= 0))
         {
-            int nameTextureInfo = GetNameTextureInfo(a3, int16_t(*Pointer<uint16_t>(a2 + i * 2)), frame + 0xe8, frame + 0xec);
+            int nameTextureInfo = GetNameTextureInfo(a3, int16_t(*Pointer<uint16_t>(a2 + i * 2)), AddressOf(drawSaveBoardCharaName2Frame, texX), AddressOf(drawSaveBoardCharaName2Frame, texY));
             int texY = drawSaveBoardCharaName2Frame->texY;
-            intRect->x = drawSaveBoardCharaName2Frame->texX;
-            intRect->y = texY;
-            intRect->w = 22;
-            intRect->h = 23;
-            intRect2->x = i4 + 2;
-            intRect2->y = a1 + 2;
-            intRect2->w = 22;
-            intRect2->h = 21;
-            DrawMenu2DSprite3(nameTextureInfo, intRect2, intRect, frame + 0xe0, frame + 0xe0, frame + 0xe4, frame + 0xe4);
-            intRect3->x = i4;
-            intRect3->y = a1;
-            intRect3->w = 22;
-            intRect3->h = 21;
-            DrawMenu2DSprite3(nameTextureInfo, intRect3, intRect, frame + 0xa8, frame + 0xa8, frame + 0xac, frame + 0xac);
+            *intRect = {drawSaveBoardCharaName2Frame->texX, texY, 22, 23};
+            DrawMenu2DSprite3(nameTextureInfo, Rect(i4 + 2, a1 + 2, 22, 21), intRect, spriteRgba3, spriteRgba3, spriteRgba4, spriteRgba4);
+            DrawMenu2DSprite3(nameTextureInfo, Rect(i4, a1, 22, 21), intRect, spriteRgba, spriteRgba, spriteRgba2, spriteRgba2);
             int fontLRTumeW = 0;
             if (i >= 0 && n == 1)
                 fontLRTumeW = GetFontLRTumeW(i, int16_t(*Pointer<uint16_t>(a2 + i * 2 - 2)), int16_t(*Pointer<uint16_t>(a2 + i * 2)));

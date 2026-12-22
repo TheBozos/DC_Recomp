@@ -44,6 +44,8 @@ add_custom_command(OUTPUT ${dc_images}
   DEPENDS tools/dc_bozo_prepare.py tools/wrap_elf.py tools/symtab_map.py
           ${DC_GAME_DIR}/SCUS_971.11 ${DC_GAME_DIR}/TITLE.BIN ${DC_GAME_DIR}/DUN.BIN recomp/maps/dc_title.csv recomp/maps/dc_dun.csv
   COMMENT "Preparing the resident and overlay ELF images offline")
+# Dark Cloud's decompiled routines (decomp/README.md): an object library, so each routine's self-registration is linked.
+file(GLOB_RECURSE dc_decomp_sources CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/decomp/*.cpp)
 set(dc_externals ${dc_gen}/dc_externals.txt)
 set(dc_overlay_externals ${dc_gen}/dc_overlay_externals.txt)
 add_custom_command(OUTPUT ${dc_externals} ${dc_overlay_externals}
@@ -52,7 +54,7 @@ add_custom_command(OUTPUT ${dc_externals} ${dc_overlay_externals}
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_SOURCE_DIR}/tools/dc_bozo_externals.py ${dc_gen}/native_externals.txt ${dc_externals} ${dc_overlay_externals}
   DEPENDS bozo-externals ${CMAKE_SOURCE_DIR}/tools/dc_bozo_externals.py ${CMAKE_SOURCE_DIR}/runtime/dc_native.cpp
           ${CMAKE_SOURCE_DIR}/runtime/dc_port.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_cheats.cpp
-          ${CMAKE_SOURCE_DIR}/runtime/dc_ingame_cheats.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_warp.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_camera.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_pad.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_sound.cpp ${DC_GAME_DIR}/SCUS_971.11)
+          ${CMAKE_SOURCE_DIR}/runtime/dc_ingame_cheats.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_warp.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_camera.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_pad.cpp ${CMAKE_SOURCE_DIR}/runtime/dc_sound.cpp ${dc_decomp_sources} ${DC_GAME_DIR}/SCUS_971.11)
 set(dc_sources)
 foreach(image dc title dun)
   set(chunks 32)
@@ -121,8 +123,25 @@ target_include_directories(dc_text PUBLIC ${CMAKE_SOURCE_DIR}/runtime)
 target_link_libraries(dc_text PUBLIC bozo_port)
 add_library(dc_sound STATIC runtime/dc_sound.cpp)
 target_link_libraries(dc_sound PUBLIC bozo_host)
+add_library(dc_decomp OBJECT ${dc_decomp_sources})
+target_include_directories(dc_decomp PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
+target_link_libraries(dc_decomp PUBLIC bozo_host bozo_decomp) # bozo_decomp: the shared library routines' binder
+target_compile_options(dc_decomp PRIVATE -fno-strict-aliasing) # views read guest bytes in place
 add_executable(dc-headless runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp)
 target_link_libraries(dc-headless PRIVATE dc_game bozo_host dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
+target_sources(dc-headless PRIVATE $<TARGET_OBJECTS:dc_decomp>)
+# BozoEngine's shared library routines (an OBJECT library: their static registrations linked into the program itself)
+# and their binder, which the decomp objects (install.cpp) call.
+target_link_libraries(dc-headless PRIVATE bozo_decomp bozo_decomp_lib)
+target_include_directories(dc-headless PRIVATE ${CMAKE_SOURCE_DIR}/decomp/include)
+# DC_DECOMP_STUB_SYSCALLS (runtime/dc_coverage_stubs.cpp): what the engine has no service for, stubbed (coverage).
+target_sources(dc-headless PRIVATE runtime/dc_coverage_stubs.cpp)
+# bozo_syscall, bozo_cop0_read/write and bozo_io_read/write, by their mangled names (C++ linkage).
+# uint64_t's letter in a mangled name: unsigned long long (y) on Windows, unsigned long (m) on Linux.
+set(dc_u64_letter $<IF:$<PLATFORM_ID:Windows>,y,m>)
+target_link_options(dc-headless PRIVATE -Wl,--wrap=_Z12bozo_syscallPhP12R5900ContextP7Runtimej
+  -Wl,--wrap=_Z14bozo_cop0_readP12R5900ContextP7Runtimej -Wl,--wrap=_Z15bozo_cop0_writeP12R5900ContextP7Runtimejj
+  -Wl,--wrap=_Z12bozo_io_readP12R5900ContextP7Runtimejj -Wl,--wrap=_Z13bozo_io_writeP12R5900ContextP7Runtimejj${dc_u64_letter})
 if(MINGW)
   target_link_options(dc-headless PRIVATE -static)
 endif()
@@ -158,6 +177,9 @@ add_dependencies(dc-headless dc_native_audio)
 if(DC_WINDOW)
   add_executable(dc runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp runtime/dc_audio.cpp runtime/dc_cheats_ui.cpp $<TARGET_OBJECTS:dc_audio_code>)
   target_link_libraries(dc PRIVATE dc_game bozo_host bozo_app dc_cheats dc_ingame_cheats dc_warp dc_camera dc_pad dc_language dc_text)
+  target_sources(dc PRIVATE $<TARGET_OBJECTS:dc_decomp>)
+  target_link_libraries(dc PRIVATE bozo_decomp bozo_decomp_lib)
+  target_include_directories(dc PRIVATE ${CMAKE_SOURCE_DIR}/decomp/include)
   if(WIN32)
     enable_language(RC)
     string(REPLACE "." "," DC_FILEVERSION "${PROJECT_VERSION}.0")
@@ -199,7 +221,21 @@ option(DC_ENGINE_TESTS "Build BozoEngine's regression suites alongside the port"
 if(DC_ENGINE_TESTS)
   enable_testing()
   set(BOZO_TEST_ELF "${dc_gen}/dc.elf")
+  # The engine's tests name its files by PROJECT_SOURCE_DIR, this project's when they are added from here.
+  set(dc_project_dir "${PROJECT_SOURCE_DIR}")
+  set(PROJECT_SOURCE_DIR "${BOZO_ENGINE_DIR}")
   add_subdirectory("${BOZO_ENGINE_DIR}/tests" engine_tests)
+  set(PROJECT_SOURCE_DIR "${dc_project_dir}")
+  # decomp_lib_tmb checks the engine's library against TMB's executable; BOZO_TEST_ELF is Dark Cloud's here (its
+  # bindings on that one are checked at every start: decomp/core/install.cpp).
+  if(NOT CMAKE_VERSION VERSION_LESS 3.28)
+    set_tests_properties(decomp_lib_tmb DIRECTORY "${CMAKE_BINARY_DIR}/engine_tests" PROPERTIES DISABLED TRUE)
+  endif()
+  # runtime/dc_native.cpp reads the decomp's native state; the tests have no decompiled routines (tests/dc_decomp_stubs.cpp).
+  add_library(dc_decomp_stubs STATIC tests/dc_decomp_stubs.cpp)
+  target_include_directories(dc_decomp_stubs PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
+  target_link_libraries(dc_decomp_stubs PUBLIC bozo_host)
+  link_libraries(dc_decomp_stubs)
   add_executable(dc-cheat-tests tests/dc_cheat_tests.cpp)
   target_link_libraries(dc-cheat-tests PRIVATE dc_game dc_cheats bozo_host)
   if(MINGW)

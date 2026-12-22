@@ -19,6 +19,14 @@ namespace dc::language
             return l;
         }
         const Choice *applied = nullptr;
+        constexpr uint32_t kLanguageCode = 0x2A1E88; // LanguageCode (gp - 0x7968); a native field (world.h) now
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        // LanguageCode where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *language(const uint8_t *ram)
+        {
+            uint8_t *r = const_cast<uint8_t *>(ram);
+            return g_home ? g_home(r, kLanguageCode) : r + kLanguageCode;
+        }
 
         std::string lower(std::string k)
         {
@@ -110,7 +118,7 @@ namespace dc::language
     const Choice *current(const uint8_t *ram)
     {
         uint32_t code = 0;
-        std::memcpy(&code, ram + kLanguageCode, sizeof(code));
+        std::memcpy(&code, language(ram), sizeof(code));
         if (applied && applied->code == code)
             return applied;
         for (const Choice &c : choices())
@@ -121,7 +129,9 @@ namespace dc::language
 
     void apply(uint8_t *ram, const Choice &choice)
     {
-        std::memcpy(ram + kLanguageCode, &choice.code, sizeof(choice.code));
+        std::memcpy(language(ram), &choice.code, sizeof(choice.code));
         applied = &choice;
     }
+
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
 } // namespace dc::language

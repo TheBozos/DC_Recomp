@@ -27,6 +27,7 @@ namespace
 int main(int, char **argv)
 {
     using namespace dc::language;
+    constexpr uint32_t kLanguageCode = 0x2A1E88; // its place in guest RAM (no home set: dc::language::setHome)
     check(choices().size() == 5, "five languages");
     check(find("en") && find("en")->code == 1, "English is the USA disc's own code 1");
     check(find("fr") && find("fr")->code == 3, "French 3");

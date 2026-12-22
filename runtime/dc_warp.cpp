@@ -48,6 +48,8 @@ namespace dc::warp
         constexpr uint32_t kEventNext = 0x01D5676Cu, kEventReload = 0x01D56774u; // BtEventInfo +0x2C, +0x34
         constexpr uint32_t kMonsterUnit = 0x002A34D0u;         // CMonstorUnit * (16 slots)
         constexpr uint32_t kPlayer = 0x01EA1D20u, kCamera = 0x01DC45E0u;
+        constexpr uint32_t kNowDngMap = 0x002A34B8u; // the dungeon's CDungeonMap (gp - 0x6338)
+        constexpr uint32_t kRandomItems = 0x002A34F8u; // the floor's dropped items, CRandomItem (gp - 0x62F8)
         constexpr uint32_t kDunResident = 0x01DB7450u;
         constexpr uint32_t kGameClear = 0x002A2510u;
         constexpr uint32_t kEditPartsLive = 0x01D19BF0u;       // CEditPartsInfo of the loaded town
@@ -62,6 +64,7 @@ namespace dc::warp
         constexpr uint32_t kPartsLoad = 0x0019A3F0u, kEdGetItem = 0x001730A0u, kEquipDefault = 0x0020BFB0u;
         constexpr uint32_t kReturnSentinel = 0x00080000u; // not code: a routine's jr ra lands here
         constexpr uint32_t kRunTownEvent = 0x001779F0u, kTownCamera = 0x002A28F0u; // RunEvent(n, NowCamera), outdoor maps
+        constexpr uint32_t kEventRequest = 0x002A28C0u; // the event EditLoop starts next (-1: none)
 
         const Place kPlaces[] = {
             {0, "Norune Village"}, {1, "Matataki Village"}, {2, "Queens"}, {3, "Muska Lacka"}, {4, "Sun Giant georama"},
@@ -83,12 +86,16 @@ namespace dc::warp
 
         // ---- requests ----
         enum class Kind { Place, Dungeon, Monster, Georama, World, Chapter, Cheat, Flag, IntFlag, Where, Talk, Wait, Peek,
-                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent };
+                          Event, Kill, Party, Item, Slot, Status16, Press, Until, TownEvent, Npc, Shop, Menu, Box, Drop,
+                          Ext, Call, Request, Poke, Edit };
         struct Command
         {
             Kind kind;
             int a = 0, b = 0;
             std::string text;
+            std::vector<int32_t> args; // ext's
+            std::vector<std::string> words; // call's
+            bool chain = false;             // call+, poke+: the next command at once, in the same frame
         };
         std::mutex g_mutex;
         std::deque<Command> g_queue;
@@ -113,7 +120,7 @@ namespace dc::warp
         void push(Command command)
         {
             std::lock_guard<std::mutex> lock(g_mutex);
-            if (command.kind == Kind::Peek || command.kind == Kind::Cheat || command.kind == Kind::Talk)
+            if (command.kind == Kind::Peek || command.kind == Kind::Cheat || command.kind == Kind::Talk || command.kind == Kind::Edit)
                 g_immediate.push_back(std::move(command));
             else
             {
@@ -123,25 +130,36 @@ namespace dc::warp
         }
 
         // ---- guest access ----
+        // A word of the game's state where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        uint8_t *at(const uint8_t *ram, uint32_t address)
+        {
+            uint8_t *const r = const_cast<uint8_t *>(ram);
+            address &= 0x1FFFFFFu;
+            return g_home ? g_home(r, address) : r + address;
+        }
         template <typename T> T rd(const uint8_t *ram, uint32_t address)
         {
             T value;
-            std::memcpy(&value, ram + (address & 0x1FFFFFFu), sizeof(T));
+            std::memcpy(&value, at(ram, address), sizeof(T));
             return value;
         }
         template <typename T> void wr(uint8_t *ram, uint32_t address, T value)
         {
-            std::memcpy(ram + (address & 0x1FFFFFFu), &value, sizeof(T));
+            std::memcpy(at(ram, address), &value, sizeof(T));
         }
-        // A compiled game routine on a copy of the hook's context: its frame below the current stack, its return to a
-        // sentinel; false when it did not come back there (never for the routines called here).
+        // A game routine on a copy of the hook's context, as the game's own call reaches it (its override first: a
+        // decompiled routine, which keeps the native world's words): its frame below the current stack, its return to
+        // a sentinel; false when it did not come back there (never for the routines called here).
         bool call(Runtime *rt, uint8_t *ram, const R5900Context *ctx, uint32_t address, std::initializer_list<uint32_t> ints,
                   std::initializer_list<float> floats = {}, int32_t *result = nullptr)
         {
-            RecompiledFunction routine = rt->functions.generated(address);
+            bool isOverride = false;
+            RecompiledFunction routine = rt->functions.callTarget(address, isOverride);
             if (!routine)
                 return false;
             R5900Context c = *ctx;
+            c.pc = address; // an override reads where it was reached
             int reg = 4;
             for (const uint32_t a : ints)
                 c.r[reg++].ud[0] = uint64_t(int64_t(int32_t(a)));
@@ -216,12 +234,14 @@ namespace dc::warp
 
         // ---- the executor ----
         bool g_active = false;
+        bool g_chainNext = false; // a call+ finished: the next command runs before the frame goes on
         Command g_current;
         int g_phase = 0;
         uint32_t g_waited = 0;
         int g_presetFloor = -1;      // the entrance menu's preset for the warp under way
         bool g_interiorExit = false; // EditInLoop's next call answers 99 (an interior left for the map named)
         int g_nextMonster = 0;
+        int g_nextBox = 0, g_nextDrop = 0;
         // talk 1 (scripts): Cross tapped every 16 frames while a town talk or event (GameMode 2 / 0xE) or a dungeon
         // event (gameTask 0x191) waits, so a scripted run reads through the story; never in free walk or a menu.
         bool g_talk = false;
@@ -370,6 +390,36 @@ namespace dc::warp
             }
         }
 
+        // npc <i>: the town player (0x1D19674's character) put 4 units from villager i (EdSearchNearNPC's: 10 of
+        // 0x14A0 bytes from 0x1D25B90, there while + 0x1444 >= 0 and + 0x146C > 0; talkable once + 0x1470 > 0 too: a
+        // town's walkers show near the player), toward where the player stood: Cross then starts its talk as when
+        // walked there.
+        void teleportToNpc(uint8_t *ram, const R5900Context *ctx, Runtime *rt, int i)
+        {
+            const uint32_t player = rd<uint32_t>(ram, 0x01D19674u) & 0x1FFFFFFu;
+            const uint32_t npc = 0x01D25B90u + static_cast<uint32_t>(i) * 0x14A0u;
+            if (!player || i < 0 || i >= 10)
+                return finish("Villager: no town player, or not 0..9");
+            if (rd<int32_t>(ram, npc + 0x1444u) < 0 || rd<int32_t>(ram, npc + 0x146Cu) <= 0)
+                return finish("Villager " + std::to_string(i) + ": none to talk to (" +
+                              std::to_string(rd<int32_t>(ram, npc + 0x1444u)) + " " +
+                              std::to_string(rd<int32_t>(ram, npc + 0x146Cu)) + " " +
+                              std::to_string(rd<int32_t>(ram, npc + 0x1470u)) + ")");
+            const float nx = rd<float>(ram, npc + 0x10u), ny = rd<float>(ram, npc + 0x14u);
+            const float nz = rd<float>(ram, npc + 0x18u);
+            const float px = rd<float>(ram, player + 0x10u), pz = rd<float>(ram, player + 0x18u);
+            float dx = px - nx, dz = pz - nz;
+            const float length = std::sqrt(dx * dx + dz * dz);
+            if (length > 0.001f)
+                dx /= length, dz /= length;
+            else
+                dx = 0.0f, dz = 1.0f;
+            call(rt, ram, ctx, kSetPosition, {player}, {nx + dx * 4.0f, ny, nz + dz * 4.0f});
+            char text[96];
+            std::snprintf(text, sizeof text, "Next to villager %d at %.0f %.0f %.0f", i, nx, ny, nz);
+            return finish(text);
+        }
+
         // The next live monster of the floor (state 1, HP > 0), cycling; the player put 20 units from it, toward where
         // the player stood, through CCharacter::SetPosition (its attached frames follow), the camera snapped there.
         void teleportToMonster(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
@@ -403,6 +453,76 @@ namespace dc::warp
                 return finish(text);
             }
             finish("No live monster on this floor");
+        }
+
+        // The next treasure box of the floor, cycling: an event of the dungeon map's table (48 of 0x50 bytes from
+        // + 0x8D58: its kind, 2 a box, its place at + 0x08, its reach at + 0x1C) as GetActiveIvent reads it; the player
+        // put within half its reach, toward where the player stood, as for a monster. The action button then opens it.
+        void teleportToBox(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t map = rd<uint32_t>(ram, kNowDngMap) & 0x1FFFFFFu;
+            if (!map)
+                return finish("No dungeon map");
+            for (int k = 0; k < 48; ++k)
+            {
+                const int i = (g_nextBox + k) % 48;
+                const uint32_t event = map + 0x8D58u + static_cast<uint32_t>(i) * 0x50u;
+                if (rd<int32_t>(ram, event) != 2)
+                    continue;
+                const float bx = rd<float>(ram, event + 0x08u), by = rd<float>(ram, event + 0x0Cu);
+                const float bz = rd<float>(ram, event + 0x10u), reach = rd<float>(ram, event + 0x1Cu);
+                const float px = rd<float>(ram, kPlayer + 0x10u), pz = rd<float>(ram, kPlayer + 0x18u);
+                float dx = px - bx, dz = pz - bz;
+                const float length = std::sqrt(dx * dx + dz * dz), away = std::min(8.0f, reach * 0.5f);
+                if (length > 0.001f)
+                    dx /= length, dz /= length;
+                else
+                    dx = 0.0f, dz = 1.0f;
+                const float x = bx + dx * away, z = bz + dz * away;
+                call(rt, ram, ctx, kSetPosition, {kPlayer}, {x, by, z});
+                call(rt, ram, ctx, kSetFollow, {kCamera}, {x, by + 13.0f, z});
+                call(rt, ram, ctx, kCameraStep, {kCamera, 0xFFFFFFFFu});
+                g_nextBox = i + 1;
+                // Its box (the event's + 0x20, 0x40 bytes a box from + 0xB660): + 0x28 set, a small one; else + 0x30
+                // 0, a big one, or another kind.
+                const uint32_t box = map + 0xB660u + (rd<uint32_t>(ram, event + 0x20u) & 63u) * 0x40u;
+                const int small = rd<int32_t>(ram, box + 0x28u), kind = rd<int32_t>(ram, box + 0x30u);
+                char text[128];
+                std::snprintf(text, sizeof text, "Next to treasure box (event %d, %s %d, reach %.0f) at %.0f %.0f %.0f",
+                              i, small ? "small" : kind ? "kind" : "big", kind, reach, bx, by, bz);
+                return finish(text);
+            }
+            finish("No treasure box on this floor");
+        }
+
+        // The next item the floor's monsters dropped (a gate key, an attachment), cycling: CRandomItem's 32 slots
+        // (+ 0x290 -1 for none, the item at + 0x310; its place at + 0x10, CRandomItem::Set's, 1.75 above the ground). A
+        // monster drops the item it carries (CMonstorUnit + 0x1E40C + 0x190 x its index, 0 none; CMonstorUnit::Step's).
+        // The player put on it: the floor's step then picks it up (CRandomItem::checkEvent's pickup, then
+        // BtGetGateKey_Init's or BtGetAttach_Init's message).
+        void teleportToDrop(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
+        {
+            const uint32_t items = rd<uint32_t>(ram, kRandomItems) & 0x1FFFFFFu;
+            if (!items)
+                return finish("No dropped items");
+            for (int k = 0; k < 32; ++k)
+            {
+                const int i = (g_nextDrop + k) % 32;
+                if (rd<int32_t>(ram, items + 0x290u + static_cast<uint32_t>(i) * 4u) < 0)
+                    continue;
+                const int item = rd<int32_t>(ram, items + 0x310u + static_cast<uint32_t>(i) * 4u);
+                const uint32_t place = items + 0x10u + static_cast<uint32_t>(i) * 16u;
+                const float x = rd<float>(ram, place), y = rd<float>(ram, place + 4u) - 1.75f;
+                const float z = rd<float>(ram, place + 8u);
+                call(rt, ram, ctx, kSetPosition, {kPlayer}, {x, y, z});
+                call(rt, ram, ctx, kSetFollow, {kCamera}, {x, y + 13.0f, z});
+                call(rt, ram, ctx, kCameraStep, {kCamera, 0xFFFFFFFFu});
+                g_nextDrop = i + 1;
+                char text[96];
+                std::snprintf(text, sizeof text, "On dropped item %d (slot %d) at %.0f %.0f %.0f", item, i, x, y, z);
+                return finish(text);
+            }
+            finish("No dropped item on this floor");
         }
 
         // Every georama part of every town, as the dungeons' Atla tables give them (AtraAppearData), through the
@@ -545,6 +665,31 @@ namespace dc::warp
             finish(std::string("Story: chapter ") + kChapters[chapter]);
         }
 
+        // edit <what> [value] [count]: the Cheats page's numbers and one-shot edits, as its rows request them; the
+        // game applies the one-shot ones at the party's next step (dc_cheats: its own routines for the level-up and
+        // the spawn).
+        std::string edit(const std::string &what, int value, int count)
+        {
+            namespace c = dc::cheats;
+            const std::string v = std::to_string(value);
+            if (what == "abs") return c::setAbsMultiplier(value), "ABS multiplier " + v;
+            if (what == "damage") return c::setDamageMultiplier(value), "Damage multiplier " + v;
+            if (what == "move") return c::setMovementPercent(value), "Movement " + v + "%";
+            if (what == "gilda") return c::requestGilda(value), "Gilda " + v + " requested";
+            if (what == "bag") return c::requestInventorySize(value), "Bag size " + v + " requested";
+            if (what == "atk") return c::requestWeaponAttack(value), "Weapon ATK " + v + " requested";
+            if (what == "levelup") return c::requestWeaponLevelUp(), std::string("Weapon level-up requested");
+            if (what == "spawn") return c::requestSpawn(value, std::max(1, count)), "Spawn " + v + " x" + std::to_string(std::max(1, count)) + " requested";
+            if (what == "qty")
+            {
+                const auto item = c::activeConsumable(value);
+                if (item.id < 0) return "Active slot " + v + " is empty";
+                c::requestConsumableQuantity(value, count);
+                return "Active slot " + v + " quantity " + std::to_string(count) + " requested";
+            }
+            return "Unknown edit " + what;
+        }
+
         bool setCheat(const std::string &name, bool on)
         {
             using C = dc::cheats::Cheat;
@@ -574,10 +719,19 @@ namespace dc::warp
                     now = g_immediate.front();
                     g_immediate.pop_front();
                 }
-                if (now.kind == Kind::Peek)
+                if (now.kind == Kind::Peek && now.a)
+                {
+                    char text[64];
+                    const uint32_t address = static_cast<uint32_t>(now.a);
+                    std::snprintf(text, sizeof text, "peek 0x%06x: 0x%08x", address, rd<uint32_t>(ram, address));
+                    say(text);
+                }
+                else if (now.kind == Kind::Peek)
                     say(where(ram));
                 else if (now.kind == Kind::Talk)
                     say((g_talk = now.a != 0) ? "Dialogue advance on" : "Dialogue advance off");
+                else if (now.kind == Kind::Edit)
+                    say(edit(now.text, now.a, now.b));
 
                 else
                     say(setCheat(now.text, now.a != 0) ? "Cheat " + now.text + (now.a ? " on" : " off") : "Unknown cheat " + now.text);
@@ -634,6 +788,18 @@ namespace dc::warp
                     teleportToMonster(ram, ctx, rt);
                 else if (mainMode(ram) != 3)
                     finish("Monster teleport: only in a dungeon");
+                return;
+            case Kind::Box:
+                if (dungeonIdle(ram, rt))
+                    teleportToBox(ram, ctx, rt);
+                else if (mainMode(ram) != 3)
+                    finish("Box teleport: only in a dungeon");
+                return;
+            case Kind::Drop:
+                if (dungeonIdle(ram, rt))
+                    teleportToDrop(ram, ctx, rt);
+                else if (mainMode(ram) != 3)
+                    finish("Drop teleport: only in a dungeon");
                 return;
             case Kind::Georama:
                 if (idle)
@@ -708,6 +874,32 @@ namespace dc::warp
                     finish("Party: " + std::to_string(rd<int8_t>(ram, kDngStatusInSave + 5u)));
                 }
                 return;
+            case Kind::Shop:
+                // shop <n>: what TalkMode does when a shopkeeper's talk ends (EdTalkMode answers 2): the shop's number
+                // set (EdSetShopNo), the town's menu asked for (GotoMenu 3) and free walk (GameMode 1); EditLoop opens
+                // the shop's menu at its next frame.
+                if (townIdle(ram))
+                {
+                    call(rt, ram, ctx, 0x00172CC0u, {static_cast<uint32_t>(g_current.a)});
+                    wr<int32_t>(ram, 0x002A2888u, 3);
+                    wr<int32_t>(ram, kTownGameMode, 1);
+                    finish("Shop " + std::to_string(g_current.a) + " opened");
+                }
+                return;
+            case Kind::Menu:
+                // menu <k>: the town's menu of kind k asked for (GotoMenu, EdInitMenu's kind: 1 the georama's edit
+                // menu, 3 a shop, ...) in free walk, as a talk or a key asks for it.
+                if (townIdle(ram))
+                {
+                    wr<int32_t>(ram, 0x002A2888u, g_current.a);
+                    wr<int32_t>(ram, kTownGameMode, 1);
+                    finish("Menu " + std::to_string(g_current.a) + " asked for");
+                }
+                return;
+            case Kind::Npc:
+                if (townIdle(ram))
+                    teleportToNpc(ram, ctx, rt, g_current.a);
+                return;
             case Kind::TownEvent:
                 // townevent <n>: a town or area map's own event (its event.stb), as its triggers run it: RunEvent.
                 if (townIdle(ram))
@@ -715,6 +907,111 @@ namespace dc::warp
                     call(rt, ram, ctx, kRunTownEvent, {static_cast<uint32_t>(g_current.a), rd<uint32_t>(ram, kTownCamera)});
                     finish("Town event " + std::to_string(g_current.a) + " started");
                 }
+                return;
+            case Kind::Request:
+                // request <n>: the town's event n as EditLoop starts a trigger's (its request word, gp - 0x6F30, read
+                // into EdEventInit with the town's event.stb): the talk mode's state set first, as townevent does not.
+                if (townIdle(ram))
+                {
+                    wr<int32_t>(ram, kEventRequest, g_current.a);
+                    finish("Town event " + std::to_string(g_current.a) + " requested");
+                }
+                return;
+            case Kind::Ext:
+                // ext <address> [int...] (a test's tool): a script command (its routine, hex) called as the script VM's
+                // ext calls one, in a town's or a dungeon's free play: its arguments an RS_STACKDATA array (8 bytes
+                // each: kind 0, an int, as GetStackInt reads it), their count, the array below the stack; then the
+                // routine's answer printed.
+                if (idle)
+                {
+                    R5900Context c = *ctx;
+                    const uint32_t sp = c.r[29].uw[0], array = (sp - 0x400u) & ~15u;
+                    for (size_t i = 0; i < g_current.args.size(); ++i)
+                    {
+                        wr<uint32_t>(ram, array + static_cast<uint32_t>(i) * 8u, 0u);
+                        wr<int32_t>(ram, array + static_cast<uint32_t>(i) * 8u + 4u, g_current.args[i]);
+                    }
+                    c.r[29].ud[0] = array - 0x10u;
+                    int32_t answer = 0;
+                    const bool back = call(rt, ram, &c, static_cast<uint32_t>(g_current.a),
+                                           {array, static_cast<uint32_t>(g_current.args.size())}, {}, &answer);
+                    char text[96];
+                    std::snprintf(text, sizeof text, "ext 0x%06x: %s %d", static_cast<uint32_t>(g_current.a),
+                                  back ? "answered" : "did not come back,", answer);
+                    finish(text);
+                }
+                return;
+            case Kind::Call:
+                // call <address> [argument...] (a test's tool): a routine (hex) called with the arguments given, in a
+                // town's or a dungeon's free play: a hex number the next integer register (a0..a3, t0..t3, 64 bits),
+                // f<number> the next float register (f12..), buf[+hex] a scratch buffer below the stack (2 KB: a string
+                // at + 0, sixteen floats 1..16 at + 0x40, the rest zero, written anew for each call), "text a string
+                // put in the buffer from + 0x600 (no spaces; a closing quote dropped), @hex the word at that address
+                // (a pointer the game keeps). Its v0 printed.
+                if (idle)
+                {
+                    R5900Context c = *ctx;
+                    const uint32_t buffer = (c.r[29].uw[0] - 0x1000u) & ~63u;
+                    std::memset(at(ram, buffer), 0, 0x800);
+                    static const char kText[] = "1234.5e2 %d %f %s %e %g";
+                    std::memcpy(at(ram, buffer), kText, sizeof kText);
+                    for (int i = 0; i < 16; ++i)
+                        wr<float>(ram, buffer + 0x40u + static_cast<uint32_t>(i) * 4u, 1.0f + static_cast<float>(i));
+                    int reg = 4, freg = 12;
+                    uint32_t strings = buffer + 0x600u;
+                    for (const std::string &w : g_current.words)
+                    {
+                        if (w[0] == '"')
+                        {
+                            std::string t = w.substr(1);
+                            if (!t.empty() && t.back() == '"')
+                                t.pop_back();
+                            t = t.substr(0, buffer + 0x7f0u - strings);
+                            std::memcpy(at(ram, strings), t.c_str(), t.size() + 1);
+                            c.r[reg++].ud[0] = strings;
+                            strings = (strings + static_cast<uint32_t>(t.size()) + 16u) & ~15u;
+                        }
+                        else if (w[0] == '@')
+                        {
+                            const uint32_t from = static_cast<uint32_t>(std::stoul(w.substr(1), nullptr, 16));
+                            const int32_t value = static_cast<int32_t>(rd<uint32_t>(ram, from));
+                            c.r[reg++].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(value));
+                        }
+                        else if (w.rfind("buf", 0) == 0)
+                            c.r[reg++].ud[0] = buffer + (w.size() > 4 ? std::stoul(w.substr(4), nullptr, 16) : 0u);
+                        else if (w[0] == 'f')
+                            c.f[freg++] = std::stof(w.substr(1));
+                        else
+                            c.r[reg++].ud[0] = std::stoull(w, nullptr, 16);
+                    }
+                    c.r[29].ud[0] = buffer - 0x20u;
+                    bool isOverride = false;
+                    const RecompiledFunction routine =
+                        rt->functions.callTarget(static_cast<uint32_t>(g_current.a), isOverride);
+                    char text[112];
+                    if (routine && reg <= 12)
+                    {
+                        c.pc = static_cast<uint32_t>(g_current.a);
+                        c.r[31].ud[0] = kReturnSentinel;
+                        c.leaving = false;
+                        routine(ram, &c, rt);
+                        const bool back = c.pc == kReturnSentinel && !c.leaving;
+                        std::snprintf(text, sizeof text, "call 0x%06x: %s 0x%llx", static_cast<uint32_t>(g_current.a),
+                                      back ? "answered" : "did not come back,",
+                                      static_cast<unsigned long long>(c.r[2].ud[0]));
+                    }
+                    else
+                        std::snprintf(text, sizeof text, "call 0x%06x: no routine", static_cast<uint32_t>(g_current.a));
+                    finish(text);
+                    g_chainNext = g_current.chain;
+                }
+                return;
+            case Kind::Poke:
+                // poke <address> <value> (hex): a word of the game's state, through its native home if it moved. A
+                // test's tool, at once (no idle wait).
+                wr<uint32_t>(ram, static_cast<uint32_t>(g_current.a), static_cast<uint32_t>(g_current.b));
+                finish("Poked");
+                g_chainNext = g_current.chain;
                 return;
             case Kind::Item:
                 if (idle)
@@ -784,6 +1081,13 @@ namespace dc::warp
         void padUpdateHook(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             stepExecutor(ram, ctx, rt);
+            // call+ and poke+ (a test's tools): the next command at once, before the game's frame goes on (MenuInit, then the
+            // menu's loop, before the town it tears down runs again).
+            for (int chained = 0; g_chainNext && chained < 16; ++chained)
+            {
+                g_chainNext = false;
+                stepExecutor(ram, ctx, rt);
+            }
             const bool tap = g_talk && talking(ram) && (++g_talkClock % 16u) == 0u;
             uint32_t held = tap ? 0x40u : 0u; // Cross, for this frame's read only
             if (g_pressFrames)
@@ -815,6 +1119,10 @@ namespace dc::warp
                 return out.kind = Kind::Dungeon, out.b = std::clamp(out.b - 1, 0, kDungeons[out.a].floors - 1), true;
             if (word == "monster")
                 return out.kind = Kind::Monster, true;
+            if (word == "box")
+                return out.kind = Kind::Box, true;
+            if (word == "drop")
+                return out.kind = Kind::Drop, true;
             if (word == "georama")
                 return out.kind = Kind::Georama, true;
             if (word == "world")
@@ -827,8 +1135,13 @@ namespace dc::warp
                 return out.kind = Kind::IntFlag, true;
             if (word == "where")
                 return out.kind = Kind::Where, true;
-            if (word == "peek")
+            if (word == "peek") // peek [address]: where the game is, or a word of its state (hex, through its home)
+            {
+                uint32_t address = 0;
+                if (in >> std::hex >> address >> std::dec)
+                    out.a = static_cast<int>(address);
                 return out.kind = Kind::Peek, true;
+            }
             if (word == "talk" && (in >> out.a))
                 return out.kind = Kind::Talk, true;
 
@@ -842,8 +1155,52 @@ namespace dc::warp
             }
             if (word == "kill")
                 return out.kind = Kind::Kill, true;
+            if (word == "edit" && (in >> out.text))
+            {
+                in >> out.a >> out.b;
+                return out.kind = Kind::Edit, true;
+            }
+            if (word == "menu" && (in >> out.a))
+                return out.kind = Kind::Menu, true;
+            if (word == "shop" && (in >> out.a))
+                return out.kind = Kind::Shop, true;
+            if (word == "npc" && (in >> out.a))
+                return out.kind = Kind::Npc, true;
             if (word == "townevent" && (in >> out.a))
                 return out.kind = Kind::TownEvent, true;
+            if (word == "request" && (in >> out.a))
+                return out.kind = Kind::Request, true;
+            if (word == "poke" || word == "poke+")
+            {
+                out.chain = word == "poke+";
+                uint32_t address = 0, value = 0;
+                if (in >> std::hex >> address >> value >> std::dec)
+                {
+                    out.a = static_cast<int>(address), out.b = static_cast<int>(value);
+                    return out.kind = Kind::Poke, true;
+                }
+            }
+            if (word == "call" || word == "call+")
+            {
+                out.chain = word == "call+";
+                uint32_t address = 0;
+                if (!(in >> std::hex >> address >> std::dec))
+                    return false;
+                out.a = static_cast<int>(address);
+                for (std::string w; in >> w;)
+                    out.words.push_back(w);
+                return out.kind = Kind::Call, true;
+            }
+            if (word == "ext")
+            {
+                uint32_t address = 0;
+                if (!(in >> std::hex >> address >> std::dec))
+                    return false;
+                out.a = static_cast<int>(address);
+                for (int32_t v = 0; in >> v;)
+                    out.args.push_back(v);
+                return out.kind = Kind::Ext, true;
+            }
             if (word == "party" && (in >> out.a))
                 return out.kind = Kind::Party, true;
             if (word == "item" && (in >> out.a))
@@ -922,10 +1279,13 @@ namespace dc::warp
     bool busy() { return g_busy.load(); }
 
     // The file's lines: "<frame> <command> [args]", '#' starts a comment. Commands: place <map>, dungeon <d> <floor
-    // 1-based>, monster, georama, world, chapter <1..7>, flag <i> <0|1>, intflag <i> <value>, cheat <name> <0|1>
-    // (health durability thirst stamina time fast fishing map onehit nodamage key), where (the state, logged, in turn),
-    // peek (the same at once), talk <0|1>
-    // (Cross tapped through dialogue and events), wait <frames> (the next command that much later).
+    // 1-based>, monster, box (next to the floor's next treasure box), georama, world, chapter <1..7>, flag <i>
+    // <0|1>, intflag <i> <value>, cheat <name> <0|1> (health durability thirst stamina time fast fishing map onehit
+    // nodamage key), where (the state, logged, in turn), peek [address] (the same at once, or a word of the game's
+    // state, hex), poke <address> <value> (hex, at once), talk <0|1> (Cross tapped through dialogue and events),
+    // npc <0..9> (the player next to a town's villager), shop <n> (a shop's menu, as its keeper's talk opens it),
+    // menu <k> (the town's menu of kind k), townevent <n> (a town event run), request <n> (one asked for, as
+    // EditLoop starts a trigger's), item <n> [count], wait <frames> (the next command that much later).
     // Each is queued when the game reaches its frame and carried out when the game is idle, in order.
     bool loadScript(const std::string &path)
     {
@@ -967,13 +1327,17 @@ namespace dc::warp
         }
     }
 
-    void install(Runtime &runtime, bozo::port::Registry &registry)
+    void install(Runtime &runtime, bozo::port::Registry &registry, RecompiledFunction (*original)(Runtime &, uint32_t))
     {
-        if ((g_padUpdate = runtime.functions.generated(kPadUpdate)))
+        const auto resolve = [&](uint32_t a) {
+            return original ? original(runtime, a) : runtime.functions.generated(a);
+        };
+        if ((g_padUpdate = resolve(kPadUpdate)))
             registry.registerFunction(kPadUpdate, &padUpdateHook);
-        if ((g_enterMenu = runtime.functions.generated(kEnterMenu)))
+        if ((g_enterMenu = resolve(kEnterMenu)))
             registry.registerFunction(kEnterMenu, &enterMenuHook);
-        if ((g_interiorLoop = runtime.functions.generated(kInteriorLoop)))
+        if ((g_interiorLoop = resolve(kInteriorLoop)))
             registry.registerFunction(kInteriorLoop, &interiorLoopHook);
     }
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
 }

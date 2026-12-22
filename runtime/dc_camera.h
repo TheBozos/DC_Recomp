@@ -17,5 +17,12 @@ namespace dc::camera
     // <user folder>/camera.ini: read now, written on each change. DC_CAMERA_WALLS=0 / 1 overrides it for a run.
     void setSettingsFile(const std::filesystem::path &file);
 
-    void install(Runtime &runtime, bozo::port::Registry &registry);
+    // original: a hooked routine's original (decomp's portOriginal; null: the recompiled one); routine: a routine it
+    // only calls (decomp's portRoutine; null: the recompiled one).
+    void install(Runtime &runtime, bozo::port::Registry &registry,
+                 RecompiledFunction (*original)(Runtime &, uint32_t) = nullptr,
+                 RecompiledFunction (*routine)(Runtime &, uint32_t) = nullptr);
+    // Where a game word lives (dc::decomp::home): the words that left guest RAM for the native world (main's mode)
+    // are read there. Unset: guest RAM.
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
 }

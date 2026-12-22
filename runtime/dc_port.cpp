@@ -5,6 +5,7 @@
 #include "bozo/port.h"
 #include "dc_sound.h"
 #include "dc_visibility.h"
+#include "dc/decomp/world.h"
 #include <cstring>
 namespace dc::native
 {
@@ -69,7 +70,7 @@ namespace dc
     {
         auto &d = bozo::port::dispatcher(rt);
         const auto count = static_cast<uint32_t>(d.kernel().vblankCount());
-        std::memcpy(ram + 0x2a2400, &count, 4);
+        std::memcpy(dc::decomp::home(ram, 0x2a2400), &count, 4); // vcount (gp - 0x73F0), where it lives now
         dc::native::publish();
         bozo::port::frameEnd(rt, ctx);
         ctx->pc = ctx->r[31].uw[0];

@@ -6,6 +6,7 @@ Mutable image data is never treated as a constant pointer value.
 """
 import collections
 import dataclasses
+import re
 import struct
 
 
@@ -391,7 +392,23 @@ def data_pointer_references(path, regions):
     return found
 
 
-def audit_images(root, images, functions, overrides, replaced_body, image_words, symbols, game=None):
+def decompiled_boundaries(root):
+    """The dispatch boundaries that exist only for the decompiled routines (decomp/src: tools/dc_bozo_externals.py).
+    Those routines do what the original did, call by call (DC_DECOMP=check), so the original's code still states their
+    contract: only an address the port's runtime names too may be a replacement of its own."""
+    found=set()
+    for path in (root/'decomp').rglob('*.cpp'):
+        text=path.read_text(encoding='utf-8')
+        found.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|PROBE|SHARED)\(\s*0x([0-9a-fA-F]+)',text))
+        found.update(int(x,16) for x in re.findall(r'DC_OVERLAY_ROUTINE\(\s*\w+,\s*0x([0-9a-fA-F]+)',text))
+        for args in re.findall(r'DC_(?:SHARED_|OVERLAY_)?RESUMES\(([^)]*)\)',text):
+            found.update(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',args))
+    for path in (root/'runtime').glob('dc_*.cpp'):
+        found.difference_update(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',path.read_text(encoding='utf-8')))
+    return found
+
+
+def audit_images(root, images, functions, overrides, replaced_body, image_words, symbols,game=None):
     """Run the bounded flow over compiled owners, preserving source-image identity."""
     from dc_callee_audit import nested_effect_regions, bulk_effect, contextual_writes, overlay_load_contract
     gp = next(pc for name,pc,_,_,_ in symbols if name=='_gp')
@@ -428,6 +445,7 @@ def audit_images(root, images, functions, overrides, replaced_body, image_words,
                     if any(r['start']<=address<r['end'] for r in (*regions,*objects)):return True
         return False
 
+    decompiled=decompiled_boundaries(root)
     for image, owners in functions.items():
         word=image_words(images/f'{image}.elf',root/f'recomp/{image}_native.patches')
         names={f['start']:f.get('name','') for f in owners}
@@ -438,7 +456,8 @@ def audit_images(root, images, functions, overrides, replaced_body, image_words,
         natives={int(fields[1],16) for line in (images/external_file).read_text().splitlines()
                  if len(fields:=line.split())>=2 and fields[0]=='native'}
         externals={int(fields[1],16):fields[0] for line in (images/external_file).read_text().splitlines()
-                   if len(fields:=line.split())>=2 and fields[0] in ('stub','override')}
+                   if len(fields:=line.split())>=2 and (fields[0]=='stub' or
+                       fields[0]=='override' and int(fields[1],16) not in decompiled)}
         if any(externals.get(pc)!='stub' for pc in NATIVE_BULK):
             raise ValueError('native bulk binding contract changed')
         programs[image]=dict(word=word,functions=owners,facts=facts,names=names,natives=natives,

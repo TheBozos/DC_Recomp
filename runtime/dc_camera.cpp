@@ -46,20 +46,28 @@ namespace dc::camera
             static const bool on = std::getenv("DC_PROBE_CAMERA") != nullptr;
             return on;
         }
+        // A word of the game's state where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        uint8_t *at(const uint8_t *ram, uint32_t address)
+        {
+            uint8_t *const r = const_cast<uint8_t *>(ram);
+            address &= 0x1FFFFFFu;
+            return g_home ? g_home(r, address) : r + address;
+        }
         uint32_t rd32(const uint8_t *ram, uint32_t address)
         {
             uint32_t v;
-            std::memcpy(&v, ram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&v, at(ram, address), 4);
             return v;
         }
         float rdf(const uint8_t *ram, uint32_t address)
         {
             float v;
-            std::memcpy(&v, ram + (address & 0x1FFFFFFu), 4);
+            std::memcpy(&v, at(ram, address), 4);
             return v;
         }
-        void wr32(uint8_t *ram, uint32_t address, uint32_t v) { std::memcpy(ram + (address & 0x1FFFFFFu), &v, 4); }
-        void wrf(uint8_t *ram, uint32_t address, float v) { std::memcpy(ram + (address & 0x1FFFFFFu), &v, 4); }
+        void wr32(uint8_t *ram, uint32_t address, uint32_t v) { std::memcpy(at(ram, address), &v, 4); }
+        void wrf(uint8_t *ram, uint32_t address, float v) { std::memcpy(at(ram, address), &v, 4); }
 
         struct V
         {
@@ -92,15 +100,20 @@ namespace dc::camera
             return t > 0.0f && t <= 1.0f;
         }
 
+        RecompiledFunction g_setCollisionData = nullptr; // install
+
         // A compiled game routine on a copy of the hook's context (its frame below the current stack, its return to a
         // sentinel), as dc_warp.cpp calls them; false when it did not come back there.
         bool call(Runtime *rt, uint8_t *ram, const R5900Context *ctx, uint32_t address, std::initializer_list<uint32_t> ints,
                   std::initializer_list<float> floats, int32_t &result)
         {
             RecompiledFunction routine = rt->functions.generated(address);
+            if (address == kSetCollisionData && g_setCollisionData)
+                routine = g_setCollisionData;
             if (!routine)
                 return false;
             R5900Context c = *ctx;
+            c.pc = address;
             int reg = 4;
             for (const uint32_t a : ints)
                 c.r[reg++].ud[0] = uint64_t(int64_t(int32_t(a)));
@@ -246,11 +259,16 @@ namespace dc::camera
             g_on = std::string(env) == "1";
     }
 
-    void install(Runtime &runtime, bozo::port::Registry &registry)
+    void install(Runtime &runtime, bozo::port::Registry &registry, RecompiledFunction (*original)(Runtime &, uint32_t),
+                 RecompiledFunction (*routine)(Runtime &, uint32_t))
     {
+        // setCollisionData, which it only calls: the decompiled routine once bound (decomp's portRoutine).
+        g_setCollisionData = routine ? routine(runtime, kSetCollisionData) : nullptr;
         if (const char *env = std::getenv("DC_CAMERA_WALLS"))
             g_on = std::string(env) == "1";
-        if ((g_followStep = runtime.functions.generated(kFollowStep)))
+        // Its original: the decompiled routine once bound (decomp's portOriginal), else the recompiled one.
+        if ((g_followStep = original ? original(runtime, kFollowStep) : runtime.functions.generated(kFollowStep)))
             registry.registerFunction(kFollowStep, &followStepHook);
     }
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
 }

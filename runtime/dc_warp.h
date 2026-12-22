@@ -45,5 +45,11 @@ namespace dc::warp
     bool loadScript(const std::string &path);
     void onFrame(uint64_t frame);
 
-    void install(Runtime &runtime, bozo::port::Registry &registry);
+    // original: what the hooks run as the game's own (decomp/README.md: the decompiled routine when there is one);
+    // without it, the recompiled functions.
+    void install(Runtime &runtime, bozo::port::Registry &registry,
+                 RecompiledFunction (*original)(Runtime &, uint32_t) = nullptr);
+    // Where a game word lives (dc::decomp::home): the words that left guest RAM for the native world are read and
+    // written there. Unset: guest RAM.
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address));
 }

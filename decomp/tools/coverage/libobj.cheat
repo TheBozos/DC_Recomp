@@ -1,0 +1,6 @@
+54010 dungeon 0 2
+54600 call 1d4770 @1ec78a8 0
+54604 call 1d49c0 @1ec78a8 0 buf+40 buf+50
+54608 call 236770 1daa8e0
+54612 call 1acb30 @2a34ec
+54712 where

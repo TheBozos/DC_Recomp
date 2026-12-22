@@ -12,6 +12,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <bit>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -70,10 +71,17 @@ namespace dc::cheats
         RecompiledFunction addLife = nullptr, setLife = nullptr, addDrink = nullptr, step = nullptr, wear = nullptr;
         constexpr uint32_t kAddLife = 0x001BE710u, kSetLife = 0x001BE900u, kAddDrink = 0x001BE510u,
                            kStep = 0x001BEA50u, kWear = 0x001B5D90u;
+        // A word of the game's state where it lives now: guest RAM, or the native world it moved to (setHome).
+        uint8_t *(*g_home)(uint8_t *ram, uint32_t address) = nullptr;
+        uint8_t *home(const uint8_t *ram, uint32_t at)
+        {
+            uint8_t *const r = const_cast<uint8_t *>(ram);
+            return g_home ? g_home(r, at) : r + at;
+        }
         template<class T> T read(const uint8_t *ram, uint32_t at)
-        { T value; std::memcpy(&value, ram + at, sizeof(value)); return value; }
+        { T value; std::memcpy(&value, home(ram, at), sizeof(value)); return value; }
         template<class T> void write(uint8_t *ram, uint32_t at, T value)
-        { std::memcpy(ram + at, &value, sizeof(value)); }
+        { std::memcpy(home(ram, at), &value, sizeof(value)); }
         bool validStatus(uint32_t status) { return status != 0 && status <= bozo::kFlatScratchpadOffset - 0x8B14u; }
         uint32_t playerStatus(const uint8_t *ram,const R5900Context *ctx)
         {
@@ -153,10 +161,11 @@ namespace dc::cheats
         // Runs a compiled routine on a copy of the hook's context (its own frame below the current stack, its return to
         // a sentinel). -1 when it did not return there (a routine that blocks or switches threads is never called so).
         bool callGameDone(RecompiledFunction routine,uint8_t *ram,const R5900Context *ctx,Runtime *rt,
-                          std::initializer_list<uint32_t> args,int32_t *result=nullptr)
+                          std::initializer_list<uint32_t> args,int32_t *result=nullptr,uint32_t address=0)
         {
             if(!routine || !ctx || !rt)return false;
             R5900Context call=*ctx;
+            if(address)call.pc=address; // entered at its own address, as the dispatcher would (portRoutine's needs it)
             int reg=4;
             for(const uint32_t a:args)call.r[reg++].ud[0]=uint64_t(int64_t(int32_t(a)));
             call.r[31].ud[0]=kReturnSentinel;
@@ -167,10 +176,10 @@ namespace dc::cheats
             return true;
         }
         int32_t callGame(RecompiledFunction routine,uint8_t *ram,const R5900Context *ctx,Runtime *rt,
-                         std::initializer_list<uint32_t> args)
+                         std::initializer_list<uint32_t> args,uint32_t address=0)
         {
             int32_t result=-1;
-            return callGameDone(routine,ram,ctx,rt,args,&result)?result:-1;
+            return callGameDone(routine,ram,ctx,rt,args,&result,address)?result:-1;
         }
         // DC_PROBE_CHEATS=1: the one-shot edits that call game routines, as they are applied.
         bool probe(){static const bool on=std::getenv("DC_PROBE_CHEATS")!=nullptr;return on;}
@@ -184,7 +193,7 @@ namespace dc::cheats
             // The game's own refusals: default weapons earn no ABS, the Serpent Sword waits for a story flag, 99 is
             // the last level.
             if(defaultWeapon(id) || id==0x10C || level>=99)return;
-            const int32_t needed=callGame(maxExp,ram,ctx,rt,{w});
+            const int32_t needed=callGame(maxExp,ram,ctx,rt,{w},kMaxExp);
             const int before=read<int16_t>(ram,w+0x14);
             if(needed>0 && needed<=999 && before<needed)write<int16_t>(ram,w+0x14,int16_t(needed));
             if(probe())std::fprintf(stderr,"[dc:cheats] level-up: weapon 0x%x level %d ABS %d -> %d (needed %d)\n",id,level,before,
@@ -193,7 +202,7 @@ namespace dc::cheats
         // The game's text: 16-bit codes (0xFD21.. 'A'.., 0xFD3B.. 'a'.., 0xFD6F.. '0'.., 0xFF02 space, 0xFF01 end).
         std::string gameText(const uint8_t *ram,int key)
         {
-            const uint32_t buffer=read<uint32_t>(ram,0x2A2528u)&0x1FFFFFFu; // SystemMes, resident all session
+            const uint32_t buffer=read<uint32_t>(ram,0x2A2528u)&0x1FFFFFFu; // SystemMes (world.h: systemMesEntry)
             if(!buffer || buffer>0x1F00000u)return {};
             const int count=read<int16_t>(ram,buffer);
             if(count<=0 || count>4000)return {};
@@ -273,11 +282,13 @@ namespace dc::cheats
                 {
                     // A weapon goes to its owner, who must have joined (+5: party size), with room left in slots 0..9.
                     const int owner=read<int8_t>(ram,0x275A7Eu+uint32_t(id)*0x4C);
-                    if(owner<0 || owner>=read<int8_t>(ram,s+5) || callGame(checkWeaponRot,ram,ctx,rt,{s,uint32_t(id)})>=9)break;
+                    if(owner<0 || owner>=read<int8_t>(ram,s+5) ||
+                       callGame(checkWeaponRot,ram,ctx,rt,{s,uint32_t(id)},kCheckWeaponRot)>=9)break;
                 }
-                else if(callGame(checkItemGet,ram,ctx,rt,{s,uint32_t(id)})!=0)break; // bag or attachments full
+                else if(callGame(checkItemGet,ram,ctx,rt,{s,uint32_t(id)},kCheckItemGet)!=0)
+                    break; // bag or attachments full
                 // a2 = 1: a stat sphere (0x5B..0x5E) gives its +1 bonus, as when one is found.
-                if(callGame(getItem,ram,ctx,rt,{s,uint32_t(id),1u})<0)break;
+                if(callGame(getItem,ram,ctx,rt,{s,uint32_t(id),1u},kGetItem)<0)break;
             }
             if(probe())std::fprintf(stderr,"[dc:cheats] spawn: item 0x%x, %d of %d given\n",id,given,count);
         }
@@ -386,7 +397,9 @@ namespace dc::cheats
             const uint32_t table=read<uint32_t>(r,(character+0xA0)&0x1FFFFFFu)&0x1FFFFFFu;
             const uint32_t getPosition=table?read<uint32_t>(r,(table+0xA0)&0x1FFFFFFu):0u;
             RecompiledFunction locate=rt->functions.override(getPosition);if(!locate)locate=rt->functions.generated(getPosition);
-            if(!locate || !callGameDone(locate,r,c,rt,{character,scratch}))return;
+            // Entered at its own address: the context copied here is at DrawMapSymbol's return, and a decompiled
+            // routine bound there would take that pc for a resume of its own (decomp/README.md).
+            if(!locate || !callGameDone(locate,r,c,rt,{character,scratch},nullptr,getPosition))return;
             const float scale=read<float>(r,(gp-0x7F80u)&0x1FFFFFFu),x=read<float>(r,scratch),z=read<float>(r,scratch+8);
             if(!std::isfinite(x) || !std::isfinite(z) || !std::isfinite(scale))return;
             // A solid gold square, 10 x 10 around the holder's 8 x 8 icon position, blinking: drawn by the port's native
@@ -581,32 +594,39 @@ namespace dc::cheats
     void requestSpawn(int id,int count){if(spawnable(id))pendingSpawn.store(uint32_t(id)|uint32_t(std::clamp(count,1,10))<<16,std::memory_order_relaxed);}
     void refreshPlayer(const uint8_t *r,const R5900Context *c){publishPlayer(r,playerStatus(r,c));buildSpawnList(r);}
     void applyPlayerEdits(uint8_t *r,const R5900Context *c){editPlayer(r,playerStatus(r,c));}
-    void install(Runtime &runtime, bozo::port::Registry &registry)
+    void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t),
+                 Original (*routine)(Runtime &, uint32_t))
     {
-        addLife = runtime.functions.generated(kAddLife); setLife = runtime.functions.generated(kSetLife);
-        addDrink = runtime.functions.generated(kAddDrink); step = runtime.functions.generated(kStep);
-        wear = runtime.functions.generated(kWear);
+        const auto resolve = [&](uint32_t a) {
+            return original ? original(runtime, a) : runtime.functions.generated(a);
+        };
+        const auto callable = [&](uint32_t a) {
+            return routine ? routine(runtime, a) : runtime.functions.generated(a);
+        };
+        addLife = resolve(kAddLife); setLife = resolve(kSetLife);
+        addDrink = resolve(kAddDrink); step = resolve(kStep);
+        wear = resolve(kWear);
         if (!addLife || !setLife || !addDrink || !step || !wear) throw std::runtime_error("cheats: resource routines unavailable");
         registry.registerFunction(kAddLife, addLifeHook); registry.registerFunction(kSetLife, setLifeHook);
         registry.registerFunction(kAddDrink, addDrinkHook); registry.registerFunction(kStep, stepHook);
         registry.registerFunction(kWear, wearHook);
-        moveCheck=runtime.functions.generated(kMoveCheck);
-        sky=registry.find(kSky);if(!sky)sky=runtime.functions.generated(kSky);
-        light=registry.find(kLight);if(!light)light=runtime.functions.generated(kLight);
+        moveCheck=resolve(kMoveCheck);
+        sky=registry.find(kSky);if(!sky)sky=resolve(kSky);
+        light=registry.find(kLight);if(!light)light=resolve(kLight);
         if(moveCheck)registry.registerFunction(kMoveCheck,moveHook);
         if(sky)registry.registerFunction(kSky,skyHook);
         if(light)registry.registerFunction(kLight,lightHook);
-        randCheck=runtime.functions.generated(kRandCheck);fishStep=runtime.functions.generated(kFishStep);
+        randCheck=resolve(kRandCheck);fishStep=resolve(kFishStep);
         if(randCheck)registry.registerFunction(kRandCheck,randCheckHook);
         if(fishStep)registry.registerFunction(kFishStep,fishStepHook);
-        checkMask=runtime.functions.generated(kCheckMask);flushMask=runtime.functions.generated(kFlushMask);
+        checkMask=resolve(kCheckMask);flushMask=resolve(kFlushMask);
         if(checkMask)registry.registerFunction(kCheckMask,checkMaskHook);
         if(flushMask)registry.registerFunction(kFlushMask,flushMaskHook);
-        maxExp=runtime.functions.generated(kMaxExp);checkItemGet=runtime.functions.generated(kCheckItemGet);
-        checkWeaponRot=runtime.functions.generated(kCheckWeaponRot);getItem=runtime.functions.generated(kGetItem);
-        checkHitUser=runtime.functions.generated(kCheckHitUser);
+        maxExp=callable(kMaxExp);checkItemGet=callable(kCheckItemGet); // called, not hooked
+        checkWeaponRot=callable(kCheckWeaponRot);getItem=callable(kGetItem);
+        checkHitUser=resolve(kCheckHitUser);
         if(checkHitUser)registry.registerFunction(kCheckHitUser,checkHitUserHook);
-        mapSymbols=registry.find(kMapSymbols);if(!mapSymbols)mapSymbols=runtime.functions.generated(kMapSymbols);
+        mapSymbols=registry.find(kMapSymbols);if(!mapSymbols)mapSymbols=resolve(kMapSymbols);
         colourRect=registry.find(kColourRect); // the port's native rectangle drawing (dc_native), installed first
         if(mapSymbols)registry.registerFunction(kMapSymbols,mapSymbolsHook);
         priorInstruction=registry.instructionHandler();registry.nativeGraphics(instruction);
@@ -621,4 +641,48 @@ namespace dc::cheats
         haveHeldTime = false; // freeze time takes the loaded game's time again
         observedGeneration = ~0u;
     }
+
+    // The decompilation's check runs a routine twice from the same state (decomp/core/install.cpp): what the hooks took
+    // or switched the first time is there again the second (a cheat toggled on its page, the multipliers, an edit asked
+    // for once, the held time, the marker's blink).
+    struct EditsCopy
+    {
+        int attack[2], gilda[2], size[2];
+        uint64_t items[2][3];
+        bool level;
+        uint32_t spawn, generation, blink;
+        float time;
+        bool haveTime;
+        std::array<bool, 11> on;
+        int damage, abs, move;
+        uint32_t timeGeneration;
+    };
+    std::shared_ptr<EditsCopy> copyEdits()
+    {
+        auto c = std::make_shared<EditsCopy>(EditsCopy{{currentAttack, pendingAttack}, {currentGilda, pendingGilda},
+            {currentSize, pendingSize}, {}, pendingLevel, pendingSpawn, observedGeneration, markerBlink, heldTime,
+            haveHeldTime, {}, damageRate, absRate, moveRate, timeGeneration});
+        for (size_t i = 0; i < options.size(); ++i)
+            c->on[i] = options[i];
+        for (int i = 0; i < 3; ++i)
+            c->items[0][i] = currentItems[i], c->items[1][i] = pendingItems[i];
+        return c;
+    }
+    void restoreEdits(const EditsCopy &c)
+    {
+        currentAttack = c.attack[0], pendingAttack = c.attack[1];
+        currentGilda = c.gilda[0], pendingGilda = c.gilda[1];
+        currentSize = c.size[0], pendingSize = c.size[1];
+        for (int i = 0; i < 3; ++i)
+            currentItems[i] = c.items[0][i], pendingItems[i] = c.items[1][i];
+        pendingLevel = c.level, pendingSpawn = c.spawn;
+        observedGeneration = c.generation, markerBlink = c.blink;
+        heldTime = c.time, haveHeldTime = c.haveTime;
+        for (size_t i = 0; i < options.size(); ++i)
+            options[i] = c.on[i];
+        damageRate = c.damage, absRate = c.abs, moveRate = c.move, timeGeneration = c.timeGeneration;
+    }
+
+    void setHome(uint8_t *(*home)(uint8_t *ram, uint32_t address)) { g_home = home; }
+    uint8_t *gameHome(const uint8_t *ram, uint32_t address) { return home(ram, address); }
 }

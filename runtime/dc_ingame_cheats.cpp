@@ -14,6 +14,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <iterator>
@@ -78,8 +79,10 @@ std::atomic<bool> quitRequested{false};
 std::atomic<bozo::app::video::Shared (*)()> videoShared{nullptr};
 std::atomic<void (*)(const bozo::app::video::Settings &,bool)> videoPost{nullptr};
 bozo::app::video::Shared windowSettings(){const auto f=videoShared.load(std::memory_order_acquire);return f?f():bozo::app::video::Shared{};}
-template<class T> T read(const uint8_t *r,uint32_t at){T v;std::memcpy(&v,r+at,sizeof(v));return v;}
-template<class T> void write(uint8_t *r,uint32_t at,T v){std::memcpy(r+at,&v,sizeof(v));}
+// The game's bytes where they live now (gameHome: the native blocks and world, else guest RAM).
+template<class T> T read(const uint8_t *r,uint32_t at){T v;std::memcpy(&v,gameHome(r,at),sizeof(v));return v;}
+template<class T> void write(uint8_t *r,uint32_t at,T v){std::memcpy(gameHome(r,at),&v,sizeof(v));}
+uint8_t byteAt(const uint8_t *r,uint32_t at){return *gameHome(r,at);}
 void done(R5900Context *c){setReturnS32(c,0);c->pc=getRegU32(c,31);}
 
 std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
@@ -87,7 +90,9 @@ std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
     const int last=std::clamp(read<int32_t>(ram,0x1c75870),-1,1023);
     for(int i=last;i>=0;--i){
         const uint32_t record=0x1c76968+uint32_t(i)*80;
-        if(std::memcmp(ram+record+8,"ankfnt24",9)!=0)continue;
+        char name[9];
+        for(uint32_t k=0;k<9;++k)name[k]=static_cast<char>(byteAt(ram,record+8+k));
+        if(std::memcmp(name,"ankfnt24",9)!=0)continue;
         const uint32_t w=read<uint32_t>(ram,record)>>16,h=read<uint32_t>(ram,record+4)&65535;
         const uint32_t kind=read<uint32_t>(ram,record+4)>>16,p=read<uint32_t>(ram,record+0x38)&0x1ffffff;
         if(w!=128 || h!=128 || (kind!=3 && kind!=4) || !p || p>0x2000000-w*h*kind || read<uint32_t>(ram,record+0x4c))return {};
@@ -97,8 +102,8 @@ std::shared_ptr<const bozo::render::Texture> fontFromGame(const uint8_t *ram)
         // coverage into alpha once per menu opening, retaining an owned image.
         for(uint32_t n=0;n<w*h;++n){
             const uint32_t at=p+n*kind;
-            uint32_t coverage=std::max({ram[at],ram[at+1],ram[at+2]});
-            if(kind==4)coverage=coverage*std::min(128u,uint32_t(ram[at+3]))/128;
+            uint32_t coverage=std::max({byteAt(ram,at),byteAt(ram,at+1),byteAt(ram,at+2)});
+            if(kind==4)coverage=coverage*std::min(128u,uint32_t(byteAt(ram,at+3)))/128;
             const uint32_t x=n%w,y=n/w,glyphX=x/8,glyphY=y/16;
             const uint32_t destination=(glyphY*18+1+y%16)*font->width+glyphX*10+1+x%8;
             font->rgba[destination]=0x00ffffffu|((coverage*128+127)/255)<<24;
@@ -413,7 +418,9 @@ void key(uint8_t *r,R5900Context *c,Runtime *rt)
         if(pressed&kUp)menu.root=(menu.root+rootCount-1)%rootCount;else if(pressed&kDown)menu.root=(menu.root+1)%rootCount;
         if(pressed&kCross){menu.page=rootPages[menu.root];travel.note="";
             menu.graphics=windowSettings().applied;menu.graphicsRow=0;menu.graphicsStatus="";menu.quitChoice=0;menu.held=menu.ticks=0;menu.attack=std::max(0,equippedWeaponAttack());menu.gold=std::max(0,gilda());menu.capacity=std::clamp(inventorySize(),1,100);menu.quantity=std::max(1,activeConsumable(menu.slot).quantity);menu.queued=false;
-            if(menu.page==Page::Language)openLanguage(r);}
+            if(menu.page==Page::Language)openLanguage(r);
+            // DC_PROBE_CHEATS=1: each page opened, in the log (which ones a scripted or random menu walk reaches).
+            static const bool probe=std::getenv("DC_PROBE_CHEATS")!=nullptr;if(probe)std::fprintf(stderr,"[dc:options] page %d opened\n",int(menu.page));}
     }else if(menu.page==Page::Graphics){
         const video::Shared shared=windowSettings();
         if(shared.open){
@@ -495,13 +502,13 @@ void message(uint8_t *r,R5900Context *c,Runtime *rt){
     if(customPage() && getRegU32(c,31)==0x1F6640u && getRegU32(c,4)==0x1DA2350u)done(c);else originalMessage(r,c,rt);
 }
 }
-void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare)())
+void installIngameMenu(Runtime &rt,bozo::port::Registry &registry,void (*prepare)(),Original (*original)(Runtime &,uint32_t))
 {
-    originalInit=rt.functions.generated(kInit);originalExit=rt.functions.generated(kExit);
-    originalKey=rt.functions.generated(kKey);originalDraw=rt.functions.generated(kDraw);
+    const auto resolve=[&](uint32_t a){return original?original(rt,a):rt.functions.generated(a);};
+    originalInit=resolve(kInit);originalExit=resolve(kExit);originalKey=resolve(kKey);originalDraw=resolve(kDraw);
     if(!originalInit || !originalExit || !originalKey || !originalDraw)throw std::runtime_error("in-game cheats: Options handlers unavailable");
-    originalHelp=registry.find(kHelp);if(!originalHelp)originalHelp=rt.functions.generated(kHelp);
-    originalMessage=registry.find(kMessage);if(!originalMessage)originalMessage=rt.functions.generated(kMessage);
+    originalHelp=registry.find(kHelp);if(!originalHelp)originalHelp=resolve(kHelp);
+    originalMessage=registry.find(kMessage);if(!originalMessage)originalMessage=resolve(kMessage);
     if(originalHelp)registry.registerFunction(kHelp,help);
     if(originalMessage)registry.registerFunction(kMessage,message);
     menu={};prepareScene=prepare;quitRequested.store(false,std::memory_order_relaxed);
@@ -522,6 +529,10 @@ void menuState(bozo::state::Archive &a,const uint8_t *ram)
     if(menu.active && menu.page==Page::Language)openLanguage(ram);
     quitRequested.store(false,std::memory_order_relaxed);
 }
+struct IngameMenuCopy { Menu menu; LanguagePage language; Travel travel; };
+std::shared_ptr<IngameMenuCopy> copyIngameMenu()
+{return std::make_shared<IngameMenuCopy>(IngameMenuCopy{menu,languagePage,travel});}
+void restoreIngameMenu(const IngameMenuCopy &c){menu=c.menu;languagePage=c.language;travel=c.travel;}
 void setLanguageFile(const std::filesystem::path &file){languageFile=file;}
 void setGraphicsAccess(bozo::app::video::Shared (*shared)(),void (*post)(const bozo::app::video::Settings &,bool))
 {videoPost.store(post,std::memory_order_release);videoShared.store(shared,std::memory_order_release);}

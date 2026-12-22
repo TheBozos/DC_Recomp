@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.9.0] - 2026-12-22
+
+### Changed
+- The game's own code is now decompiled: its 3,943 routines are rewritten as readable C++ (`decomp/`) and run in place
+  of the recompiled ones, and the game's own variables live in native structures instead of the emulated PS2 memory.
+  It is meant to play exactly as before: 81 scripted scenarios (towns, dungeons, bosses, shops, georama, fishing,
+  menus, saves) end with the same game memory as the original code. A few routines that no scenario reaches were only
+  compared with the original by reading, so please report anything that behaves differently.
+- BozoEngine 0.7.60 -> 0.7.91. Among its changes: less stutter at high render scales, steadier sound timing, full
+  screen in the monitor's own mode for sizes it does not list, and less GPU work for ordinary draws.
+
+### Save states
+- States made with 0.8.6 (**F5** / **F7**) load in this version. A state made with this version does not load in 0.8.6 or
+  older, which says so and carries on. Memory-card saves work in both.
+
+### Linux
+- Checked on Ubuntu 24.04: prepared by the launcher from the disc, then the same game memory as on Windows after a tour
+  of three towns and the six story dungeons.
+- Known: on a PC with no graphics driver (Mesa's software renderer), parts of the picture close to the camera are drawn
+  too dark. The picture was not compared on a Linux graphics card for this version.
+
 ## [0.8.6] - 2026-12-22
 
 ### Fixed

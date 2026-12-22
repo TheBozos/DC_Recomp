@@ -18,9 +18,18 @@ constexpr uint32_t kReadPad=0x12a900,kStep=0x12b140;
 // The handshake's end as the original leaves it: phase 99 (ready), state 6 (stable), mode IDs 7 (DualShock 2).
 constexpr uint32_t kReady=99,kStable=6,kDualShock=7;
 
-uint32_t rd32(const uint8_t *ram,uint32_t at){uint32_t v;std::memcpy(&v,ram+(at&0x1ffffffu),4);return v;}
-void wr32(uint8_t *ram,uint32_t at,uint32_t v){std::memcpy(ram+(at&0x1ffffffu),&v,4);}
-void wr8(uint8_t *ram,uint32_t at,uint8_t v){ram[at&0x1ffffffu]=v;}
+// CGamePad where it lives now (setHome: its native block, else guest RAM). Its words are 4-aligned: none crosses a
+// block's end.
+uint8_t *(*g_home)(uint8_t *ram,uint32_t address)=nullptr;
+uint8_t *at(const uint8_t *ram,uint32_t a)
+{
+    uint8_t *const r=const_cast<uint8_t *>(ram);
+    a&=0x1ffffffu;
+    return g_home?g_home(r,a):r+a;
+}
+uint32_t rd32(const uint8_t *ram,uint32_t a){uint32_t v;std::memcpy(&v,at(ram,a),4);return v;}
+void wr32(uint8_t *ram,uint32_t a,uint32_t v){std::memcpy(at(ram,a),&v,4);}
+void wr8(uint8_t *ram,uint32_t a,uint8_t v){*at(ram,a)=v;}
 void returnVoid(R5900Context *c){c->pc=c->r[31].uw[0];}
 uint16_t g_extraButtons=0; // dc::pad::press (the cheat script's dialogue advance)
 
@@ -61,13 +70,14 @@ void step(uint8_t *ram,R5900Context *c,Runtime *rt)
     }
     if(rt->port){
         auto &libraries=rt->port->libraries();
-        if(libraries.pad.input)libraries.pad.input->rumble(0,ram[(pad+0x2c)&0x1ffffffu]!=0,ram[(pad+0x2d)&0x1ffffffu]);
+        if(libraries.pad.input)libraries.pad.input->rumble(0,*at(ram,pad+0x2c)!=0,*at(ram,pad+0x2d));
     }
     returnVoid(c);
 }
 }
 
 void press(unsigned buttons){g_extraButtons=static_cast<uint16_t>(buttons);}
+void setHome(uint8_t *(*home)(uint8_t *ram,uint32_t address)){g_home=home;}
 void install(bozo::port::Registry &registry)
 {
     registry.registerFunction(kReadPad,readPad);

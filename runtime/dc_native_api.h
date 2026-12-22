@@ -11,4 +11,9 @@ namespace dc::native
     void setWidescreen(bool on);
     // The host's frame (the one --capture-frame and cheat scripts count), for diagnostic lines. Any thread.
     void setHostFrame(uint64_t frame);
+    // What the HUD hooks run as the game's own (decomp/README.md: the decompiled routine when there is one); unset, the
+    // recompiled functions. Before install.
+    void setOriginal(RecompiledFunction (*original)(Runtime &, uint32_t));
+    // The routines it only calls (SetTextureInfo): the decompiled ones once bound (decomp's portRoutine).
+    void setRoutine(RecompiledFunction (*routine)(Runtime &, uint32_t));
 }

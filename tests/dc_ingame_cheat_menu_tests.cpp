@@ -22,6 +22,7 @@ video::Shared fakeWindow(){
 }
 void fakePost(const video::Settings &settings,bool save){++postCalls;posted=settings;postedSave=save;}
 constexpr uint32_t initPc=0x21e4d0,exitPc=0x21e780,keyPc=0x21e9b0,drawPc=0x21f2b0;
+constexpr uint32_t languageCode=0x2a1e88; // LanguageCode in guest RAM (no home set: dc::language::setHome)
 constexpr uint32_t phase=0x1da8a50,fade=0x1da8a54,loaded=0x1da8ac4,pad=0x1cbc540;
 constexpr uint32_t user=0x400000,gp=0x300000,weapon=user+0x450c,record=0x1c76968,pixels=0x500000;
 int failures=0,initCalls=0,exitCalls=0,keyCalls=0,drawCalls=0,sceneCalls=0;
@@ -151,7 +152,7 @@ int main(){
     const int exitsBefore=exitCalls;tap(*rt,p,0x20);tap(*rt,p,0x20);finishFade(*rt,p);check(exitCalls==exitsBefore+1,"Options still closes after Graphics");
     // Language: the fifth entry. Without game.ini's place (headless) it only explains; with it, Cross saves the choice
     // for the next start and leaves the running game's LanguageCode alone.
-    write<uint32_t>(r,dc::language::kLanguageCode,1);
+    write<uint32_t>(r,languageCode,1);
     call(*rt,p,initPc);finishFade(*rt,p);for(int i=0;i<4;++i)tap(*rt,p,0x4000);tap(*rt,p,0x40); // Root -> Language
     tap(*rt,p,0x4000);tap(*rt,p,0x40);draw(*rt,p);const auto noFile=bozo::render::Renderer::instance().published();
     check(noFile && noFile->batches.size()>=2,"Language without game.ini's place draws its notice");
@@ -159,7 +160,7 @@ int main(){
     dc::cheats::setLanguageFile(ini);tap(*rt,p,0x20);tap(*rt,p,0x40); // back to Root, Language again: opens on English
     tap(*rt,p,0x4000);tap(*rt,p,0x40); // Francais
     check(dc::language::readIni(ini)=="fr","Cross on Francais saves language = fr");
-    check(read<uint32_t>(r,dc::language::kLanguageCode)==1,"the running game keeps its language until it starts again");
+    check(read<uint32_t>(r,languageCode)==1,"the running game keeps its language until it starts again");
     tap(*rt,p,0x20);tap(*rt,p,0x40); // reopened: the cursor is on the saved choice
     tap(*rt,p,0x4000);tap(*rt,p,0x40);check(dc::language::readIni(ini)=="de","the page opens on the saved choice (Down from Francais is Deutsch)");
     draw(*rt,p);const auto langPage=bozo::render::Renderer::instance().published();check(langPage && langPage->batches.size()>=2,"Language page draws native text and board");

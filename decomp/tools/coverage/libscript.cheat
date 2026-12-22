@@ -1,0 +1,7 @@
+54010 place 0
+54600 call 1e6010 buf+400 buf+100 0 0
+54604 call 1e63c0 buf+400 buf+100 0 0
+54608 call 1e6460 buf+400 buf+100 0 0
+54612 call 1e6570 buf+400 buf+100 0 0
+54616 call 1e6630 buf+400 buf+100 0 0
+54620 call 1e6690 buf+400 buf+100 0 0

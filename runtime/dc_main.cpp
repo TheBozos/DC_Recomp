@@ -16,9 +16,12 @@
 #include "dc_camera.h"
 #include <string>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 #include <algorithm>
 #include "dc_native_api.h"
+#include "dc/decomp/record.h"
+#include "dc/decomp/watch.h"
 #include "dun_functions.h"
 #include "title_functions.h"
 #ifdef DC_AUDIT_INDIRECT
@@ -36,6 +39,8 @@
 #include "bozo/app/video_settings.h"
 #include "bozo/app/window.h"
 #endif
+#include "dc/decomp/routine.h"
+#include "dc/decomp/world.h"
 namespace dc
 {
     void installAudio(bozo::libs::Libraries &);
@@ -111,6 +116,8 @@ int main(int argc, char **argv)
             options.saveState = argv[++i];
         else if (a == "--save-state-at" && i + 1 < argc)
             options.saveStateFrame = std::stoul(argv[++i]);
+        else if (a == "--cheat-script" && i + 1 < argc) // travel/progress commands by frame (dc_warp.cpp)
+            cheatScript = argv[++i];
 #ifdef DC_WITH_WINDOW
         else if (a == "--no-vsync")
             windowOptions.vsync = false;
@@ -118,8 +125,6 @@ int main(int argc, char **argv)
             windowOptions.fullscreen = true;
         else if (a == "--hidden") // never shown, and silent; captures read the game's offscreen picture
             windowOptions.hidden = mute = true;
-        else if (a == "--cheat-script" && i + 1 < argc) // travel/progress commands by frame (dc_warp.cpp)
-            cheatScript = argv[++i];
         else if (a == "--mute") // no sound device (a --wav recording still gets every sample)
             mute = true;
         else if (a == "--capture-dir" && i + 1 < argc)
@@ -164,17 +169,57 @@ int main(int argc, char **argv)
     host.libraries().cd.driveTime = false;
     d.setFunctions(dc_function_table, dc_function_count, dc_resume_table, dc_resume_count);
     bozo::port::Registry registry;
+    dc::native::setOriginal(dc::decomp::portOriginal); // its HUD hooks run the decompiled routines once bound
+    dc::native::setRoutine(dc::decomp::portRoutine);   // and the routines it calls (SetTextureInfo)
     dc::install(d.runtime(), registry);
-    dc::cheats::install(d.runtime(), registry);
-    dc::warp::install(d.runtime(), registry);
-    dc::camera::install(d.runtime(), registry);
-    dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu);
+    // The hooks below wrap game functions: theirs run the decompiled routines once bound (below), as the Options do.
+    dc::cheats::install(d.runtime(), registry, dc::decomp::portOriginal, dc::decomp::portRoutine);
+    dc::warp::install(d.runtime(), registry, dc::decomp::portOriginal);
+    dc::camera::install(d.runtime(), registry, dc::decomp::portOriginal, dc::decomp::portRoutine);
+    // The Options handlers it wraps run the decompiled MenuOptionKey and DrawMenuOption once bound (below).
+    dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu, dc::decomp::portOriginal);
     dc::pad::install(registry);
+    // The decompiled routines (decomp/README.md), last: none may replace one of the port's own overrides. The
+    // overlays' tables (registered as modules below) for the routines of theirs that are bound.
+    dc::decomp::install(d.runtime(), registry,
+                        {{"title", title_function_table, title_function_count, title_resume_table, title_resume_count},
+                         {"dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count}},
+                        options.elf); // BozoEngine's shared library routines bind on the ELF's original image
+    dc::warp::setHome(dc::decomp::home); // the warp's reads of the game's state: the words that moved, natively
+    dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
+    dc::cheats::setHome(dc::decomp::home); // the cheats' too (the system message's entry)
+    dc::language::setHome(dc::decomp::home); // LanguageCode, set before the first frame
+    dc::pad::setHome(dc::decomp::home); // CGamePad's PAD_STATUS and motors (its native block)
     // Save states: DC's own part (the engine saves its runtime, libraries and host).
     host.stateSections()->add({"dc", [&](bozo::state::Archive &a) { dc::state::serialize(a, d.runtime()); },
                                [] { return dc::state::unsaveable(); }});
+    // The game state that left guest RAM (decomp/README.md, "Native state"). Optional: a state saved before it existed
+    // takes the world from the guest words it had then. Registered here, at start-up, not by a static initializer.
+    host.stateSections()->add({"dc-world", [&](bozo::state::Archive &a) { dc::decomp::serializeWorld(a, d.runtime().memory.ram()); }, {},
+                               [&] { dc::decomp::adoptWorld(d.runtime().memory.ram()); }});
+    // The host binds the registry's overrides at the externals it is given: the main image's, and the overlays' the
+    // registry answers (the decompiled overlay routines and their labels; without them every call there ran the
+    // original). One there while another overlay is resident runs that overlay's function (decomp/core/install.cpp).
+    std::vector<BozoExternalEntry> externals(dc_external_table, dc_external_table + dc_external_count);
+    // The main image's functions the recompiler left out of its table (the toml's `native` ones: DC's soft-double
+    // libm, libsdr's client side) that the registry answers: an override there too, else the decompiled routine (sqrt)
+    // would never run and its recompiled body would read guest RAM.
+    for (size_t i = 0; i < dc_function_count; ++i)
+        if (registry.find(dc_function_table[i].address))
+            externals.push_back({dc_function_table[i].address, 2u});
+    using Externals = std::pair<const BozoExternalEntry *, size_t>; // (named: GCC 13 deduces the tables' unsized arrays)
+    for (const auto &[table, count] : {Externals{title_external_table, title_external_count},
+                                       Externals{dun_external_table, dun_external_count}})
+        for (size_t i = 0; i < count; ++i)
+            if (registry.find(table[i].address))
+                externals.push_back(table[i]);
+    std::stable_sort(externals.begin(), externals.end(), // the table's own entry first: it stays
+                     [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address < b.address; });
+    externals.erase(std::unique(externals.begin(), externals.end(),
+                                [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address == b.address; }),
+                    externals.end());
     std::string error;
-    if (!host.setUp(d, dc_external_table, dc_external_count, &registry, error))
+    if (!host.setUp(d, externals.data(), externals.size(), &registry, error))
     {
         std::fprintf(stderr, "%s\n", error.c_str());
         return 2;
@@ -292,6 +337,7 @@ int main(int argc, char **argv)
     host.onFrame = [&](uint64_t f, const R5900Context *ctx)
     {
         dc::warp::onFrame(f);
+        dc::decomp::record::frame(f);
         dc::native::setHostFrame(f);
         if (dc::cheats::takeIngameQuitRequest()) host.requestStop();
 #ifdef DC_WITH_WINDOW
@@ -321,7 +367,24 @@ int main(int argc, char **argv)
             pacer.setCap(engineFast ? normalCap : normalCap * static_cast<uint32_t>(dc::cheats::gameSpeedPercent()) / 100u);
         }
         pacer.frameEnd();
-        if (f % 60 == 0)
+        static const unsigned long long every = [] {
+            const char *e = std::getenv("DC_FRAME_EVERY"); // the clock line's interval in frames (60)
+            return e && std::atoi(e) > 0 ? static_cast<unsigned long long>(std::atoi(e)) : 60ull;
+        }();
+        // DC_TRACE_CHECKPOINTS=from[,frames]: the engine's checkpoint trace (every checkpoint's pc and cycle, every
+        // dispatch) over those frames, to find where two runs' clocks part.
+        static const std::pair<unsigned long long, unsigned long long> traced = [] {
+            const char *e = std::getenv("DC_TRACE_CHECKPOINTS");
+            if (!e)
+                return std::pair<unsigned long long, unsigned long long>{~0ull, 0};
+            char *end = nullptr;
+            const unsigned long long from = std::strtoull(e, &end, 10);
+            const unsigned long long frames = *end == ',' ? std::strtoull(end + 1, nullptr, 10) : 1;
+            return std::pair<unsigned long long, unsigned long long>{from, frames};
+        }();
+        if (f + 1 == traced.first || f + 1 == traced.first + traced.second)
+            d.traceCheckpoints = f + 1 == traced.first;
+        if (f % every == 0)
             std::printf("[dc] frame=%llu pc=%x cycles=%llu\n", (unsigned long long)f, ctx->pc,
                         (unsigned long long)d.now());
     };
@@ -359,15 +422,38 @@ int main(int argc, char **argv)
             audio.open();
 #endif
         uint64_t frames = 0;
+        // DC_WATCH=lo-hi: the census of a guest block's readers and writers (decomp/include/dc/decomp/watch.h).
+        dc::decomp::watch::start(d.runtime().memory.ram(), [&d]
+                                 { const auto *frame = d.currentFrame(); return frame ? frame->ctx.pc : 0u; });
+        // The save record's native home (decomp/include/dc/decomp/record.h), while the decompiled routines run.
+        if (dc::decomp::running())
+            dc::decomp::record::start(d.runtime().memory.ram(), [&d]
+                                      {
+                                          const auto *frame = d.currentFrame();
+                                          return frame ? uint64_t(frame->ctx.r[31].uw[0]) << 32 | frame->ctx.pc : 0ull;
+                                      });
+        // The engine's services (its libraries' reads, writes and strings: sprintf, the sound and disc libraries...; its
+        // save states and RAM hashes) reach the native blocks where they live, rather than taking them out of their
+        // homes (an eviction) by touching the guest pages.
+        if (dc::decomp::running())
+            d.runtime().memory.setResolver(
+                [](void *, uint32_t flat, uint32_t size) -> uint8_t * {
+                    return flat < bozo::kRamSize ? dc::decomp::nativeAt(flat, size) : nullptr;
+                },
+                nullptr);
         try
         {
             frames = host.run();
+            dc::decomp::watch::stop();
+            d.runtime().memory.setResolver(nullptr, nullptr);
+            dc::decomp::record::stop();
         }
         catch (const std::exception &e)
         {
             std::fprintf(stderr, "[dc] native failure: %s\n", e.what());
             return 1;
         }
+        dc::decomp::worldLeaving(d.runtime().memory.ram()); // the world, if in its guest home, for the exit's summary
         if (!dumpRam.empty())
             if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
             {
@@ -375,6 +461,9 @@ int main(int argc, char **argv)
                 std::fclose(f);
             }
         std::printf("[dc] frames=%llu end=%s\n", (unsigned long long)frames, host.endReason().c_str());
+        dc::decomp::watch::report([&host](uint32_t pc) { return host.functionAt(pc); });
+        if (dc::decomp::running())
+            dc::decomp::record::report([&host](uint32_t pc) { return host.functionAt(pc); });
         const auto &stats = host.stats();
         std::printf("[dc] compatibility: %llu register accesses, %llu unknown; %llu native VU0 calls\n",
                     (unsigned long long)stats.ioAccesses, (unsigned long long)stats.ioUnknown,

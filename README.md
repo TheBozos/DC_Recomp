@@ -87,7 +87,7 @@ A complete story playthrough and full visual parity remain unverified.
 | New-game opening on the current engine | 🔧 |
 | Scripted run of the whole story: every boss through the game's own fights and scenes, the ending, the cleared save ([docs/playthrough.cheat](docs/playthrough.cheat)) | ✅ |
 | Complete story played by hand, all companions, locations and effects | 🔧 |
-| Linux build: the launcher prepares the game from the disc with the system's tools; it plays as on Windows (the same game memory over a 60,000-frame route; Ubuntu 26.04 under WSL2) | 🧪 |
+| Linux build: the launcher prepares the game from the disc with the system's tools; it plays as on Windows (the same game memory over an 80,000-frame route through three towns and the six story dungeons; Ubuntu 24.04) | 🧪 |
 | Widescreen, with the HUD at the screen's edges | ✅ |
 | French, German and Italian text and menus, from the disc's own European translations | 🔧 |
 | Travel: any town, area, dungeon floor and story chapter (cheats, scripted runs) | ✅ |

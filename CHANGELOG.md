@@ -15,6 +15,12 @@
 - States made with 0.8.6 (**F5** / **F7**) load in this version. A state made with this version does not load in 0.8.6 or
   older, which says so and carries on. Memory-card saves work in both.
 
+### Linux
+- Checked on Ubuntu 24.04: prepared by the launcher from the disc, then the same game memory as on Windows after a tour
+  of three towns and the six story dungeons.
+- Known: on a PC with no graphics driver (Mesa's software renderer), parts of the picture close to the camera are drawn
+  too dark. The picture was not compared on a Linux graphics card for this version.
+
 ## [0.8.6] - 2026-12-22
 
 ### Fixed

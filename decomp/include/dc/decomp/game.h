@@ -1,0 +1,220 @@
+// Dark Cloud decompilation: a routine in its native form, an ordinary C++ function (decomp/README.md, "The native
+// form"): parameters, locals and calls as in any program, no guest register and no label.
+//
+//   // int BtMiniChrSelect_Loop(): one frame of the character select; 1 once it closed.
+//   DC_FUNCTION(0x1d32d0, "BtMiniChrSelect_Loop__Fv", int, BtMiniChrSelect_Loop, ())
+//   {
+//       ...
+//       StartQuickChange(w.readBuffer, 0x17, item, w.btMiniChr);
+//
+// A call goes through the callee's Function object, whatever answers there (a native routine, one still in the register
+// form, the engine's library), and takes the EE time the original's does. When the thread has to stop in one (an event
+// due), the routine's C++ stack is set aside and goes on when the thread does (core/install.cpp).
+#pragma once
+
+#include "dc/decomp/guest.h"
+#include "dc/decomp/ps2float.h"
+#include "dc/decomp/routine.h"
+
+#include <compare>
+#include <cstdint>
+#include <tuple>
+#include <type_traits>
+
+namespace dc::decomp
+{
+    // What the native routines run on: the game's memory and the thread's registers (for the calling convention only).
+    struct Machine
+    {
+        uint8_t *ram = nullptr;
+        R5900Context *ctx = nullptr;
+        Runtime *rt = nullptr;
+        uint32_t site = 0; // where the running routine's calls return to (kNativeSites)
+    };
+    extern Machine g_machine;
+
+    // A float with the PS2's arithmetic (ps2float.h): the FPU's add and sub truncate, there is no infinity or NaN.
+    struct Float
+    {
+        uint32_t bits = 0;
+
+        constexpr Float() = default;
+        constexpr Float(float f) : bits(__builtin_bit_cast(uint32_t, f)) {}
+        constexpr Float(double f) : Float(static_cast<float>(f)) {}
+        Float(int i) : bits(bozo::ps2f::fromInt(static_cast<uint32_t>(i))) {}
+        static constexpr Float raw(uint32_t b)
+        {
+            Float f;
+            f.bits = b;
+            return f;
+        }
+        constexpr explicit operator float() const { return __builtin_bit_cast(float, bits); }
+        explicit operator int() const { return static_cast<int>(bozo::ps2f::toInt(bits)); }
+
+        friend Float operator+(Float a, Float b) { return ps2::add(float(a), float(b)); }
+        friend Float operator-(Float a, Float b) { return ps2::sub(float(a), float(b)); }
+        friend Float operator*(Float a, Float b) { return ps2::mul(float(a), float(b)); }
+        friend Float operator/(Float a, Float b) { return ps2::div(float(a), float(b)); }
+        friend Float operator-(Float a) { return raw(a.bits ^ 0x80000000u); }
+        Float &operator+=(Float b) { return *this = *this + b; }
+        Float &operator-=(Float b) { return *this = *this - b; }
+        Float &operator*=(Float b) { return *this = *this * b; }
+        Float &operator/=(Float b) { return *this = *this / b; }
+        friend bool operator==(Float a, Float b) { return bozo::ps2f::eq(a.bits, b.bits); }
+        friend bool operator!=(Float a, Float b) { return !bozo::ps2f::eq(a.bits, b.bits); }
+        friend bool operator<(Float a, Float b) { return bozo::ps2f::lt(a.bits, b.bits); }
+        friend bool operator<=(Float a, Float b) { return bozo::ps2f::le(a.bits, b.bits); }
+        friend bool operator>(Float a, Float b) { return bozo::ps2f::lt(b.bits, a.bits); }
+        friend bool operator>=(Float a, Float b) { return bozo::ps2f::le(b.bits, a.bits); }
+    };
+
+    // A pointer as the game keeps one: a 32-bit address in its memory, typed.
+    template <typename T>
+    struct Pointer
+    {
+        uint32_t address = 0;
+
+        constexpr Pointer() = default;
+        constexpr Pointer(std::nullptr_t) {}
+        constexpr explicit Pointer(uint32_t a) : address(a) {}
+        T *get() const { return reinterpret_cast<T *>(at(g_machine.ram, address, sizeof(T))); }
+        T *operator->() const { return get(); }
+        T &operator*() const { return *get(); }
+        T &operator[](int i) const { return *(*this + i); }
+        constexpr explicit operator bool() const { return address != 0; }
+        friend constexpr Pointer operator+(Pointer p, int n) { return Pointer(p.address + static_cast<uint32_t>(n) * size()); }
+        friend constexpr Pointer operator-(Pointer p, int n) { return Pointer(p.address - static_cast<uint32_t>(n) * size()); }
+        Pointer &operator++() { return *this = *this + 1; }
+        Pointer &operator+=(int n) { return *this = *this + n; }
+        friend constexpr auto operator<=>(Pointer, Pointer) = default;
+        template <typename U>
+        constexpr Pointer<U> as() const { return Pointer<U>(address); }
+
+    private:
+        static constexpr uint32_t size() { return sizeof(T); }
+    };
+
+    // A local the routine hands out by address: on the thread's own stack in the game's memory, for the routine's time.
+    template <typename T>
+    class Local
+    {
+    public:
+        Local() { g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] - kSize; address_ = g_machine.ctx->r[29].uw[0]; }
+        ~Local() { g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] + kSize; }
+        Local(const Local &) = delete;
+        Local &operator=(const Local &) = delete;
+        Pointer<T> operator&() const { return Pointer<T>(address_); }
+        T *operator->() const { return Pointer<T>(address_).get(); }
+        T &operator*() const { return *Pointer<T>(address_); }
+
+    private:
+        static constexpr int32_t kSize = (sizeof(T) + 15) & ~15;
+        uint32_t address_;
+    };
+
+    // core/install.cpp
+    void callRoutine(uint32_t address); // the arguments in the thread's registers, the result there after it
+    void loopTurned();                  // a loop's turn back: its EE time, and a stop when an event is due
+    void jumpTable();                   // a switch the original makes through a jump table: a jump by a register
+
+    // while (turn(more)): the loop's condition, with the time of the original's branch back when it goes on.
+    inline bool turn(bool more)
+    {
+        if (more)
+            loopTurned();
+        return more;
+    }
+
+    namespace abi
+    {
+        // The calling convention: integers and pointers in a0-a3 then t0-t3, floats in f12 on; v0 or f0 back.
+        inline constexpr int kArg[8] = {4, 5, 6, 7, 8, 9, 10, 11};
+        template <typename T>
+        void put(int &ints, int &floats, T v)
+        {
+            R5900Context *c = g_machine.ctx;
+            if constexpr (std::is_same_v<T, Float>)
+                c->fu[12 + floats++] = v.bits;
+            else if constexpr (requires { v.address; })
+                c->r[kArg[ints++]].sd[0] = static_cast<int32_t>(v.address);
+            else if constexpr (sizeof(T) == 8)
+                c->r[kArg[ints++]].ud[0] = static_cast<uint64_t>(v);
+            else
+                c->r[kArg[ints++]].sd[0] = static_cast<int32_t>(v);
+        }
+        template <typename T>
+        T take(int &ints, int &floats)
+        {
+            const R5900Context *c = g_machine.ctx;
+            if constexpr (std::is_same_v<T, Float>)
+                return Float::raw(c->fu[12 + floats++]);
+            else if constexpr (requires(T t) { t.address; })
+                return T(c->r[kArg[ints++]].uw[0]);
+            else
+                return static_cast<T>(c->r[kArg[ints++]].ud[0]);
+        }
+        template <typename R>
+        R result()
+        {
+            const R5900Context *c = g_machine.ctx;
+            if constexpr (std::is_same_v<R, Float>)
+                return Float::raw(c->fu[0]);
+            else if constexpr (requires(R t) { t.address; })
+                return R(c->r[2].uw[0]);
+            else
+                return static_cast<R>(c->r[2].ud[0]);
+        }
+        template <typename R>
+        void give(R v)
+        {
+            R5900Context *c = g_machine.ctx;
+            if constexpr (std::is_same_v<R, Float>)
+                c->fu[0] = v.bits;
+            else if constexpr (requires { v.address; })
+                c->r[2].sd[0] = static_cast<int32_t>(v.address);
+            else if constexpr (sizeof(R) == 8)
+                c->r[2].ud[0] = static_cast<uint64_t>(v);
+            else
+                c->r[2].sd[0] = static_cast<int32_t>(v);
+        }
+        template <typename R, typename... P>
+        void run(R (*body)(P...))
+        {
+            int ints = 0, floats = 0;
+            std::tuple<P...> args{take<P>(ints, floats)...}; // (braces: in order)
+            if constexpr (std::is_void_v<R>)
+                std::apply(body, args);
+            else
+                give<R>(std::apply(body, args));
+        }
+        template <typename R>
+        constexpr Result kind()
+        {
+            return std::is_void_v<R> ? Result::none : std::is_same_v<R, Float> ? Result::f0 : Result::v0;
+        }
+    }
+
+    // A function of the game, called as one: Function<0x228680, void(uint32_t, int)> StartQuickChange.
+    template <uint32_t Address, typename Signature>
+    struct Function;
+    template <uint32_t Address, typename R, typename... P>
+    struct Function<Address, R(P...)>
+    {
+        R operator()(std::type_identity_t<P>... p) const
+        {
+            [[maybe_unused]] int ints = 0, floats = 0;
+            (abi::put<P>(ints, floats, p), ...);
+            callRoutine(Address);
+            if constexpr (!std::is_void_v<R>)
+                return abi::result<R>();
+        }
+    };
+}
+
+#define DC_FUNCTION(address, symbol, returns, name, parameters)                                                        \
+    static returns DC_DECOMP_CAT(dc_body_, address) parameters;                                                        \
+    static ::dc::decomp::Routine DC_DECOMP_CAT(dc_routine_entry_, address){                                            \
+        address, symbol, ::dc::decomp::Kind::calls, ::dc::decomp::abi::kind<returns>(),                                \
+        [](const ::dc::decomp::Call &) { ::dc::decomp::abi::run(&DC_DECOMP_CAT(dc_body_, address)); }, nullptr};       \
+    static ::dc::decomp::Add DC_DECOMP_CAT(dc_routine_add_, address){DC_DECOMP_CAT(dc_routine_entry_, address), true}; \
+    static returns DC_DECOMP_CAT(dc_body_, address) parameters

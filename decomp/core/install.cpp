@@ -1,5 +1,7 @@
 // Dark Cloud decompilation: binding the decompiled routines, and the differential check (decomp/README.md).
 #include "dc/decomp/routine.h"
+#include "dc/decomp/game.h"
+#include "fiber.h"
 #include "dc/decomp/record.h"
 #include "dc/decomp/world.h"
 #include "pages.h"
@@ -20,6 +22,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -123,6 +126,19 @@ namespace dc::decomp
         // A routine's body: DC's C++, or the shared routine bound there.
         void invoke(const Routine &r, const Call &call)
         {
+            if (r.native)
+            {
+                // Its return address stays here (its own calls write ra), its machine is the context it is called on.
+                const Machine was = std::exchange(g_machine, Machine{call.ram, call.ctx, call.rt});
+                const uint64_t ra = call.ctx->r[31].ud[0];
+                // Not the address it returns to itself: the engine takes a routine that comes back at the return
+                // address it was entered with as one that just returned.
+                g_machine.site = kNativeSites[ra == kNativeSites[0]];
+                r.body(call);
+                call.ctx->r[31].ud[0] = ra;
+                g_machine = was;
+                return;
+            }
             if (!r.shared)
                 return r.body(call);
             bozo::decomp::Call c; // (not an aggregate: its write batch is private)
@@ -652,9 +668,14 @@ namespace dc::decomp
                 report(b, what, o, d);
                 ok = false;
             }
+            // A native routine (DC_FUNCTION) answers for its result and the registers a call preserves, no temporary.
+            const bool native = b.routine->native;
+            const auto answersFor = [&](int r) {
+                return !native || (r >= 16 && r <= 23) || r >= 28 || (r == 2 && b.routine->result == Result::v0);
+            };
             for (int r = 1; r < 32; ++r)
-                for (int half = 0; half < 2; ++half)
-                    if (r != 26 && r != 27 && ctx->r[r].ud[half] != decompiled->r[r].ud[half])
+                for (int half = 0; half < (native && r == 2 ? 1 : 2); ++half)
+                    if (r != 26 && r != 27 && answersFor(r) && ctx->r[r].ud[half] != decompiled->r[r].ud[half])
                     {
                         char what[48];
                         std::snprintf(what, sizeof what, "r%d.ud[%d] (ra 0x%x)", r, half, before->r[31].uw[0]);
@@ -662,17 +683,17 @@ namespace dc::decomp
                         ok = false;
                     }
             for (int f = 0; f < 32; ++f)
-                if (ctx->fu[f] != decompiled->fu[f])
+                if ((!native || f >= 20 || (f == 0 && b.routine->result == Result::f0)) && ctx->fu[f] != decompiled->fu[f])
                 {
                     char what[48];
                     std::snprintf(what, sizeof what, "f%d (ra 0x%x)", f, before->r[31].uw[0]);
                     report(b, what, ctx->fu[f], decompiled->fu[f]);
                     ok = false;
                 }
-            if (ctx->hi != decompiled->hi || ctx->lo != decompiled->lo || ctx->hi1 != decompiled->hi1 ||
-                ctx->lo1 != decompiled->lo1)
+            if (!native && (ctx->hi != decompiled->hi || ctx->lo != decompiled->lo || ctx->hi1 != decompiled->hi1 ||
+                ctx->lo1 != decompiled->lo1))
                 report(b, "hi/lo", ctx->lo, decompiled->lo), ok = false;
-            if (ctx->fcr31 != decompiled->fcr31)
+            if (!native && ctx->fcr31 != decompiled->fcr31)
                 report(b, "fcr31", ctx->fcr31, decompiled->fcr31), ok = false;
             if (ctx->pc != decompiled->pc)
                 report(b, "pc", ctx->pc, decompiled->pc), ok = false;
@@ -728,6 +749,140 @@ namespace dc::decomp
             uint32_t from;
         };
         Running g_running[kRunning];
+
+        // ---- The routines' stacks (decomp/README.md, "The native form") ---------------------------------------------
+        // Every routine the engine enters runs on a C++ stack of its own (a Base), with the routines it calls. One in
+        // the register form leaves at a stop as before: it returns, and the thread runs on at its label from the guest
+        // state. A native one has no label. Its stop sets the whole stack aside (setAside), the callers' part with it;
+        // the engine sees a routine that left, and runs the thread on where the stop says: the callee the thread was
+        // about to enter, or the site itself. Everything comes back at the site (kNativeSites, the return address of
+        // every call a native routine makes), where the stack goes on (entrySite).
+        // The original's functions that were running at a stop return through the dispatcher, one by one, each at its
+        // dispatch's time and with the events due taken: so do ours, those the stack held when it was set aside
+        // (`through`), each on its return (Call::enter).
+        const bool g_traceStacks = std::getenv("DC_TRACE_STACKS") != nullptr; // each stack set aside and gone on
+        struct Base
+        {
+            fiber::Stack *stack = nullptr;
+            fiber::Stack *caller = nullptr; // where it goes when it ends or is set aside
+            // Its task, then its outcome.
+            Bound *bound = nullptr;
+            uint32_t from = 0;
+            uint8_t *ram = nullptr;
+            R5900Context *ctx = nullptr;
+            Runtime *rt = nullptr;
+            bool ended = false;
+            std::exception_ptr thrown; // the host ending the run
+            int depth = 0;             // g_depth where it was entered
+            int through = 0;           // the depth (from there) down to which its routines return through the dispatcher
+            // Set aside: where it goes on, and its own part of g_running.
+            uint32_t site = 0, sp = 0;
+            std::vector<Running> running;
+        };
+        void drop(Base *b)
+        {
+            fiber::destroy(b->stack);
+            delete b;
+        }
+        std::vector<Base *> g_idle;   // stacks to use again
+        std::vector<Base *> g_aside;  // set aside, the innermost of a thread last
+        Base *g_base = nullptr;       // the one that runs
+
+        void baseBody()
+        {
+            for (;;)
+            {
+                Base &b = *g_base;
+                try
+                {
+                    run(b.bound, b.from, b.ram, b.ctx, b.rt, false);
+                }
+                catch (...)
+                {
+                    b.thrown = std::current_exception();
+                }
+                b.ended = true;
+                fiber::switchTo(b.caller);
+            }
+        }
+        // Runs a stack until its routine ends, leaves, or is set aside.
+        void go(Base *b, uint8_t *ram, bool outcall)
+        {
+            NativeHome home(ram); // (outside the stack: it must be undone though the stack is set aside)
+            Base *was = g_base;
+            const Machine machine = g_machine;
+            b->caller = fiber::running();
+            g_base = b;
+            g_entered += outcall;
+            fiber::switchTo(b->stack);
+            g_entered -= outcall;
+            g_base = was;
+            g_machine = machine;
+            if (!b->ended)
+                return;
+            const std::exception_ptr thrown = std::exchange(b->thrown, nullptr);
+            g_idle.push_back(b);
+            if (thrown)
+                std::rethrow_exception(thrown);
+        }
+        // `outcall`: entered as an override (an entry or a label: an out-call of its own), not by a port's override.
+        void begin(Bound *bound, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt, bool outcall)
+        {
+            if (g_mode == Mode::off)
+                return run(bound, from, ram, ctx, rt, outcall); // the originals: nothing to set aside
+            Base *b;
+            if (g_idle.empty())
+                b = new Base, b->stack = fiber::create(baseBody);
+            else
+                b = g_idle.back(), g_idle.pop_back();
+            b->bound = bound, b->from = from, b->ram = ram, b->ctx = ctx, b->rt = rt;
+            b->ended = false, b->depth = g_depth, b->through = 0;
+            go(b, ram, outcall);
+        }
+        // A native routine's stop (ctx->leaving is set, ctx->pc where the thread goes on): back when it is at `site`, sp the native
+        // routine's (its callee may have left with frames of its own on the thread's stack).
+        void setAside(uint32_t site, uint32_t sp)
+        {
+            const Machine self = g_machine;
+            Base &b = *g_base;
+            b.site = site, b.sp = sp, b.ctx = self.ctx;
+            const int levels = g_depth - b.depth;
+            b.through = levels;
+            b.running.assign(g_running + std::min(b.depth, kRunning), g_running + std::min(g_depth, kRunning));
+            g_depth = b.depth;
+            // A stack this thread set aside below this one's sp is dead: its routines were left for good.
+            std::erase_if(g_aside, [&](Base *a) { return a->ctx == b.ctx && a->sp < b.sp && (drop(a), true); });
+            g_aside.push_back(&b);
+            if (g_traceStacks)
+                std::fprintf(stderr, "[dc:decomp] aside: %s at 0x%06x sp 0x%08x pc 0x%06x, %d levels\n", b.bound->routine->symbol, site, b.sp, b.ctx->pc, levels);
+            fiber::switchTo(b.caller);
+            b.depth = g_depth;
+            g_depth += levels;
+            for (size_t i = 0; i < b.running.size() && b.depth + static_cast<int>(i) < kRunning; ++i)
+                g_running[b.depth + i] = b.running[i];
+            g_machine = self;
+        }
+        // The thread at a native routine's site: its stack goes on.
+        void entrySite(uint8_t *ram, R5900Context *ctx, Runtime *)
+        {
+            const uint32_t site = ctx->pc, sp = ctx->r[29].uw[0];
+            if (g_traceStacks)
+                std::fprintf(stderr, "[dc:decomp] back at 0x%06x sp 0x%08x, %zu aside\n", site, sp, g_aside.size());
+            for (size_t i = g_aside.size(); i-- > 0;)
+            {
+                Base *b = g_aside[i];
+                if (b->ctx != ctx || b->site != site || b->sp != sp)
+                    continue;
+                g_aside.erase(g_aside.begin() + static_cast<ptrdiff_t>(i));
+                const uint32_t ra = ctx->r[31].uw[0];
+                go(b, ram, true);
+                if (ctx->pc == 0 && !ctx->leaving) // the bottom of a thread or a handler: as in resume()
+                    ctx->pc = ra;
+                return;
+            }
+            std::fprintf(stderr, "[dc:decomp] no routine to run on at 0x%06x (sp 0x%08x)\n", site, sp);
+            std::abort();
+        }
         void resume(uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void resumeAt(uint8_t *ram, R5900Context *ctx, Runtime *rt);
         void entry(uint8_t *ram, R5900Context *ctx, Runtime *rt)
@@ -751,13 +906,13 @@ namespace dc::decomp
                 std::fprintf(stderr, "[dc:decomp] 0x%06x called with no module resident there\n", ctx->pc);
                 std::abort();
             }
-            run(b, 0, ram, ctx, rt);
+            begin(b, 0, ram, ctx, rt, true);
         }
         // A port override's original (portOriginal): the routine when bound, else the recompiled function.
         void original(uint8_t *ram, R5900Context *ctx, Runtime *rt)
         {
             if (Bound *b = find(ctx->pc))
-                return run(b, 0, ram, ctx, rt, false);
+                return begin(b, 0, ram, ctx, rt, false);
             for (const auto &w : g_wrapped)
                 if (w.first == ctx->pc)
                     return w.second(ram, ctx, rt);
@@ -796,16 +951,16 @@ namespace dc::decomp
             {
                 Bound &b = g_bound[it->bound];
                 if (!b.routine->module)
-                    return run(&b, pc, ram, ctx, rt);
+                    return begin(&b, pc, ram, ctx, rt, true);
                 if (!asked)
                     e = rt->functions.resumeEntry(pc), asked = true;
                 if (e && e->resume == b.originalResume)
-                    return run(&b, pc, ram, ctx, rt);
+                    return begin(&b, pc, ram, ctx, rt, true);
             }
             // A label of one overlay's routine where the resident one's routine starts (12 such addresses between the
             // title and the dungeon): that routine, called.
             if (Bound *b = resident(pc, rt))
-                return run(b, 0, ram, ctx, rt);
+                return begin(b, 0, ram, ctx, rt, true);
             // An overlay routine's label while another module is resident: its function runs on, as unbound.
             if (!asked)
                 e = rt->functions.resumeEntry(pc);
@@ -814,7 +969,6 @@ namespace dc::decomp
             std::fprintf(stderr, "[dc:decomp] resumed at 0x%06x with no module resident there\n", pc);
             std::abort();
         }
-        // `outcall`: entered as an override (an entry or a label: an out-call of its own), not by a port's override.
         void run(Bound *b, uint32_t from, uint8_t *ram, R5900Context *ctx, Runtime *rt, bool outcall)
         {
             if (from)
@@ -980,6 +1134,11 @@ namespace dc::decomp
                 d.updateLimit(ctx);
                 if (!rt->stopDeferred)
                     ctx->pc = ctx->r[31].uw[0];
+                if (g_base && !ctx->leaving && g_base->through > g_depth - g_base->depth)
+                {
+                    g_base->through = g_depth - g_base->depth;
+                    bozo_leave(ram, ctx, rt, site); // the callee ran when the stack was set aside
+                }
             }
             else
                 bozo_call_indirect(ram, ctx, rt, callee);
@@ -1025,6 +1184,40 @@ namespace dc::decomp
         t.pc = site;
         delete copy;
         return false;
+    }
+
+    Machine g_machine;
+    void callRoutine(uint32_t address)
+    {
+        const Call call{g_machine.ram, g_machine.ctx, g_machine.rt};
+        const uint32_t site = g_machine.site, sp = g_machine.ctx->r[29].uw[0];
+        if (call.callGuest(8, address, site))
+            setAside(site, sp);
+    }
+    void loopTurned()
+    {
+        const Call call{g_machine.ram, g_machine.ctx, g_machine.rt};
+        const uint32_t site = g_machine.site, sp = g_machine.ctx->r[29].uw[0];
+        if (call.checkpoint(32, site))
+            setAside(site, sp);
+    }
+    void jumpTable()
+    {
+        const Call call{g_machine.ram, g_machine.ctx, g_machine.rt};
+        const uint32_t site = g_machine.site, sp = g_machine.ctx->r[29].uw[0];
+        call.ctx->r[31].ud[0] = 0; // (the engine takes a jump to ra as a return)
+        if (call.checkpoint(8, site) || call.jump(site))
+            setAside(site, sp);
+    }
+    std::string stacksUnsaveable()
+    {
+        return g_aside.empty() ? std::string{} : "a routine of the game is half-way";
+    }
+    void dropStacks()
+    {
+        for (Base *b : g_aside)
+            drop(b);
+        g_aside.clear();
     }
 
     void worldArrived(uint8_t *ram)
@@ -1074,8 +1267,9 @@ namespace dc::decomp
         return ram + address;
     }
 
-    Add::Add(Routine &routine)
+    Add::Add(Routine &routine, bool native)
     {
+        routine.native = native;
         routine.next = g_routines;
         g_routines = &routine;
     }
@@ -1467,6 +1661,9 @@ namespace dc::decomp
                 registry.registerFunction(g_bound[i].routine->resumes[k], &resume);
             }
         }
+        if (g_mode != Mode::off)
+            for (const uint32_t site : kNativeSites)
+                registry.registerFunction(site, &entrySite);
         std::sort(g_labels.begin(), g_labels.end(), [](const Label &a, const Label &b) { return a.pc < b.pc; });
         std::atexit(summary);
     }

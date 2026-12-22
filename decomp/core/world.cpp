@@ -1,5 +1,6 @@
 // The native world (dc/decomp/world.h).
 #include "dc/decomp/world.h"
+#include "dc/decomp/routine.h"
 #include "dc/decomp/guest.h" // at(): the world's guest home, wherever its native block has it
 
 #include "bozo/state.h"
@@ -1384,6 +1385,8 @@ namespace dc::decomp
         // Each field with its guest home's address and size, so a state stays loadable as fields are added anywhere
         // in kHomes: a field the state lacks is taken from its guest home there, one this build lacks is skipped.
         // A state written before (a count, then the fields in kHomes' order of then) loads by position.
+        if (a.loading())
+            dropStacks();
         constexpr uint32_t kByAddress = 0xFFFFFFFFu;
         auto *w = reinterpret_cast<uint8_t *>(&world());
         if (!a.loading())

@@ -216,7 +216,8 @@ int main(int argc, char **argv)
                                [] { return dc::state::unsaveable(); }});
     // The game state that left guest RAM (decomp/README.md, "Native state"). Optional: a state saved before it existed
     // takes the world from the guest words it had then. Registered here, at start-up, not by a static initializer.
-    host.stateSections()->add({"dc-world", [&](bozo::state::Archive &a) { dc::decomp::serializeWorld(a, d.runtime().memory.ram()); }, {},
+    host.stateSections()->add({"dc-world", [&](bozo::state::Archive &a) { dc::decomp::serializeWorld(a, d.runtime().memory.ram()); },
+                               [] { return dc::decomp::stacksUnsaveable(); },
                                [&] { dc::decomp::adoptWorld(d.runtime().memory.ram()); }});
     // The host binds the registry's overrides at the externals it is given: the main image's, and the overlays' the
     // registry answers (the decompiled overlay routines and their labels; without them every call there ran the
@@ -228,6 +229,9 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < dc_function_count; ++i)
         if (registry.find(dc_function_table[i].address))
             externals.push_back({dc_function_table[i].address, 2u});
+    for (const uint32_t site : dc::decomp::kNativeSites) // where the native routines' calls return
+        if (registry.find(site))
+            externals.push_back({site, 2u});
     using Externals = std::pair<const BozoExternalEntry *, size_t>; // (named: GCC 13 deduces the tables' unsized arrays)
     for (const auto &[table, count] : {Externals{title_external_table, title_external_count},
                                        Externals{dun_external_table, dun_external_count}})

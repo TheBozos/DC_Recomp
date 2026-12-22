@@ -9,7 +9,7 @@ if sys.argv[1]=='--overrides':
     for path in (root/'decomp').rglob('*.cpp'):
         text=path.read_text()
         # And the library functions BozoEngine's shared routines answer (DC_SHARED, decomp/src/shared.cpp).
-        addresses.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|PROBE|SHARED)\(\s*0x([0-9a-fA-F]+)',text))
+        addresses.update(int(x,16) for x in re.findall(r'DC_(?:ROUTINE|FUNCTION|PROBE|SHARED)\(\s*0x([0-9a-fA-F]+)',text))
         # Their resume labels (DC_RESUMES, DC_SHARED_RESUMES): an override there changes no generated code (a branch to
         # it stays a goto), it only binds the label for the dispatcher's resume.
         for args in re.findall(r'DC_(?:SHARED_)?RESUMES\(([^)]*)\)',text):

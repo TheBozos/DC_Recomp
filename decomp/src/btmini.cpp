@@ -11,6 +11,7 @@
 // (world.h: btAtraShortMes, btAtraMesFade). BtGetTreasureboxSmall_Loop opens a small treasure box; its item's scale
 // left guest RAM (world.h: btTreasureScale). BtGetTreasureboxSmall_Init opens it: the item and its count (also an
 // attachment's) left guest RAM (world.h: btItem, btItemCount).
+#include "dc/decomp/game.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -30,6 +31,11 @@ namespace dc::game
         // The escape's allocator, the auto camera's trial, the follow camera.
         constexpr uint32_t kAllocator = 0x1f06850, kAutoCam = 0x1dbe970,
                            kFollow = 0x1dc48e0;
+        constexpr uint32_t kGp = 0x2a97f0;
+        constexpr uint32_t kQuickChangePlace = kGp - 0x7808; // where the quick change opens
+        constexpr uint32_t kItemChoice = kGp - 0x6298;       // the item select's answer, -1 for none
+        constexpr uint32_t kItemSelectTitle = 0x1d5677c;
+        constexpr uint32_t kItemPack = 0x4360; // in the dungeon's status: the items carried
 
         uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
         int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
@@ -39,212 +45,120 @@ namespace dc::game
         uint32_t &gpWord(const Call &call, int16_t off) { return word(call, call.gpRelative(off)); }
     }
 
-    // void BtMiniChrSelect_Init(int chara): the battle unpaused (0x1DC12C0(0)), step 0, the character kept.
-    DC_ROUTINE(0x1d3290, "BtMiniChrSelect_Init__Fi", calls, none)
+    // The battle paused or running again (the dungeon's), and its automatic camera's try.
+    constexpr Function<0x1dc12c0, void(int paused)> SetBattlePause{};
+    constexpr Function<0x1dbe970, void()> AutoCamera{};
+    constexpr Function<0x1dc1300, void()> ChangeSelectedChara{};
+    constexpr Function<0x228680, void(uint32_t buffer, int mode, Pointer<uint64_t> place, int chara)> StartQuickChange{};
+    constexpr Function<0x223c60, void(int mode, Pointer<char> title, uint32_t pack, int x, int y, uint32_t listed, int)>
+        InitEventItemSelect{};
+
+    // The steps of the two selects.
+    enum SelectStep
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        if (call.from == 0x1d32ac)
-            goto paused;
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[4] = {};
-        if (call.callGuest(8, kPause, 0x1d32ac))
-            return;
-    paused:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).pending = 0;
-        world().btMiniChrStep = 0;
-        world().btMiniChr = r[16].uw[0];
-        call.close(0x20, saves);
+        kSelectStart,
+        kSelectWait,
+        kSelectOpen,
+        kSelectClosing,
+    };
+
+    // void BtMiniChrSelect_Init(int chara): the battle runs on until the screen opens; the character kept.
+    DC_FUNCTION(0x1d3290, "BtMiniChrSelect_Init__Fi", void, BtMiniChrSelect_Init, (int chara))
+    {
+        SetBattlePause(0);
+        dngMessMan(g_machine.ram).pending = 0;
+        world().btMiniChrStep = kSelectStart;
+        world().btMiniChr = chara;
     }
-    DC_RESUMES(0x1d3290, 0x1d32ac);
 
     // int BtMiniChrSelect_Loop(): one frame of the character select; 1 once it closed.
-    DC_ROUTINE(0x1d32d0, "BtMiniChrSelect_Loop__Fv", calls, v0)
+    DC_FUNCTION(0x1d32d0, "BtMiniChrSelect_Loop__Fv", int, BtMiniChrSelect_Loop, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        switch (w.btMiniChrStep)
         {
-        case 0x1d3388: goto started;
-        case 0x1d33a4: goto out;
-        case 0x1d33b8: goto unpaused;
-        case 0x1d33d8: goto closed;
-        case 0x1d33e0: goto out;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = {};
-        r[4].ud[0] = sx(w.btMiniChrStep);
-        r[2].ud[0] = 3;
-        if (r[4].ud[0] == 3)
-            goto closing;
-        r[2].ud[0] = 2;
-        if (r[4].ud[0] == 2)
-            goto open;
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == 1)
+        case kSelectStart:
+            w.btMiniChrStep++;
+            w.btMiniChrWait = 0;
+            w.dunPaused = 1;
+            w.dunMenuOpen = 1;
+            return 0;
+
+        case kSelectWait:
+            if (++w.btMiniChrWait >= 2)
+                w.btMiniChrStep++;
+            return 0;
+
+        case kSelectOpen:
         {
-            w.btMiniChrWait = w.btMiniChrWait + 1;
-            r[2].ud[0] = sd(sx(w.btMiniChrWait)) < 2 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-                goto out;
-            r[2].ud[0] = sx(r[4].uw[0] + 1);
-            w.btMiniChrStep = r[2].uw[0];
-            goto out;
+            w.dunMenuOpen = 0;
+            w.dunPaused = 0;
+            Local<uint64_t> place;
+            *place = *Pointer<uint64_t>(kQuickChangePlace);
+            StartQuickChange(w.readBuffer, 0x17, &place, w.btMiniChr);
+            w.dunMenuMode = 5;
+            w.btMiniChrStep++;
+            AutoCamera();
+            return 0;
         }
-        if (r[4].ud[0] != 0)
-            goto out;
-        r[2].ud[0] = sx(r[4].uw[0] + 1);
-        w.btMiniChrStep = r[2].uw[0];
-        w.btMiniChrWait = 0;
-        world().dunPaused = 1;
-        world().dunMenuOpen = 1;
-        goto out;
-    open:
-        world().dunMenuOpen = 0;
-        world().dunPaused = 0;
-        r[6].ud[0] = sx(call.sp() + 0x28);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x7808)};
-        *Ptr<uint64_t>{call.ram, r[6].uw[0]} = r[2].ud[0];
-        r[4].ud[0] = sx(world().readBuffer);
-        r[5].ud[0] = 0x17;
-        r[7].ud[0] = sx(w.btMiniChr);
-        if (call.callGuest(8, 0x228680, 0x1d3388)) // StartQuickChange
-            return;
-    started:
-        r[2].ud[0] = 5;
-        w.dunMenuMode = 5;
-        r[2].ud[0] = sx(w.btMiniChrStep + 1);
-        w.btMiniChrStep = r[2].uw[0];
-        if (call.callGuest(8, 0x1dbe970, 0x1d33a4))
-            return;
-        goto out;
-    closing:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kPause, 0x1d33b8))
-            return;
-    unpaused:
-        r[16].ud[0] = 1;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).pending = 1;
-        r[2].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[2].uw[0]))));
-        world().dunSelectChara = r[2].uw[0];
-        if (call.callGuest(8, 0x1dc1300, 0x1d33d8))
-            return;
-    closed:
-        if (call.callGuest(8, 0x1dbe970, 0x1d33e0))
-            return;
-    out:
-        r[2] = r[16];
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x1d32d0, 0x1d3388, 0x1d33a4, 0x1d33b8, 0x1d33d8, 0x1d33e0);
 
-    // void BtMiniItemSelect(): the battle unpaused, step 0, dunPaused 1.
-    DC_ROUTINE(0x1d3400, "BtMiniItemSelect__Fv", calls, none)
-    {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        if (call.from == 0x1d3414)
-            goto paused;
-        call.open(0x10, saves);
-        r[4] = {};
-        if (call.callGuest(8, kPause, 0x1d3414))
-            return;
-    paused:
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).pending = 0;
-        world().btMiniItemStep = 0;
-        r[3].ud[0] = 1;
-        world().dunPaused = 1;
-        call.close(0x10, saves);
+        case kSelectClosing:
+            SetBattlePause(1);
+            dngMessMan(g_machine.ram).pending = 1;
+            w.dunSelectChara = Pointer<CDngStatusData>(w.dunStatus)->chara;
+            ChangeSelectedChara();
+            AutoCamera();
+            return 1;
+        }
+        return 0;
     }
-    DC_RESUMES(0x1d3400, 0x1d3414);
 
-    // int BtMiniItemSelect_Loop(): one frame of the item select (InitEventItemSelect(0x18, 0x1D5677C, the pack at
-    // dunStatus's + 0x4360, 180, 210, 0x1D567BC's, 0)); on closing the choice (gp - 0x6298) written to 0x1D567C0's
-    // + 4 when there is one. 1 once it closed.
-    DC_ROUTINE(0x1d3440, "BtMiniItemSelect_Loop__Fv", calls, v0)
+    // void BtMiniItemSelect(): the battle runs on until the screen opens.
+    DC_FUNCTION(0x1d3400, "BtMiniItemSelect__Fv", void, BtMiniItemSelect, ())
     {
-        auto &r = call.ctx->r;
+        SetBattlePause(0);
+        dngMessMan(g_machine.ram).pending = 0;
+        world().btMiniItemStep = kSelectStart;
+        world().dunPaused = 1;
+    }
+
+    // int BtMiniItemSelect_Loop(): one frame of the item select; on closing, the choice goes to the event that asked
+    // for it. 1 once it closed.
+    DC_FUNCTION(0x1d3440, "BtMiniItemSelect_Loop__Fv", int, BtMiniItemSelect_Loop, ())
+    {
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        BtEventInfo &event = btEventInfo(g_machine.ram);
+        switch (w.btMiniItemStep)
         {
-        case 0x1d34ec: goto started;
-        case 0x1d3534: goto unpaused;
-        default: break;
+        case kSelectStart:
+            w.btMiniItemStep++;
+            w.dunMenuOpen = 1;
+            return 0;
+
+        case kSelectWait:
+            w.btMiniItemStep++;
+            return 0;
+
+        case kSelectOpen:
+            w.dunMenuOpen = 0;
+            w.dunPaused = 0;
+            *Pointer<int>(kItemChoice) = -1;
+            InitEventItemSelect(0x18, Pointer<char>(kItemSelectTitle), w.dunStatus + kItemPack, 180, 210, event.itemListed, 0);
+            w.dunMenuMode = 3;
+            w.btMiniItemStep++;
+            return 0;
+
+        case kSelectClosing:
+            if (event.itemResultPtr)
+                Pointer<int>(event.itemResultPtr)[1] = *Pointer<int>(kItemChoice);
+            event.itemResultPtr = 0;
+            SetBattlePause(1);
+            dngMessMan(g_machine.ram).pending = 1;
+            return 1;
         }
-        call.open(0x20, saves);
-        r[16] = {};
-        r[4].ud[0] = sx(w.btMiniItemStep);
-        r[2].ud[0] = 3;
-        if (r[4].ud[0] == 3)
-            goto closing;
-        r[2].ud[0] = 2;
-        if (r[4].ud[0] == 2)
-            goto open;
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == 1)
-        {
-            r[2].ud[0] = sx(r[4].uw[0] + 1);
-            w.btMiniItemStep = r[2].uw[0];
-            goto out;
-        }
-        if (r[4].ud[0] != 0)
-            goto out;
-        r[2].ud[0] = sx(r[4].uw[0] + 1);
-        w.btMiniItemStep = r[2].uw[0];
-        world().dunMenuOpen = 1;
-        goto out;
-    open:
-        world().dunMenuOpen = 0;
-        world().dunPaused = 0;
-        r[2].ud[0] = sx(0xffffffff);
-        gpWord(call, -0x6298) = 0xffffffff;
-        r[6].ud[0] = sx(world().dunStatus + 0x4360);
-        r[4].ud[0] = 0x18;
-        r[2].ud[0] = 0x1d50000;
-        r[5].ud[0] = sx(0x1d5677c);
-        r[7].ud[0] = 0xb4;
-        r[8].ud[0] = 0xd2;
-        r[1].ud[0] = 0x1d50000;
-        r[9].ud[0] = sx(btEventInfo(call.ram).itemListed);
-        r[10] = {};
-        if (call.callGuest(8, 0x223c60, 0x1d34ec)) // InitEventItemSelect
-            return;
-    started:
-        r[2].ud[0] = 3;
-        w.dunMenuMode = 3;
-        r[2].ud[0] = sx(w.btMiniItemStep + 1);
-        w.btMiniItemStep = r[2].uw[0];
-        goto out;
-    closing:
-        r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(btEventInfo(call.ram).itemResultPtr);
-        if (r[3].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(gpWord(call, -0x6298));
-            word(call, r[3].uw[0] + 4) = r[2].uw[0];
-        }
-        r[1].ud[0] = 0x1d50000;
-        btEventInfo(call.ram).itemResultPtr = 0;
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kPause, 0x1d3534))
-            return;
-    unpaused:
-        r[16].ud[0] = 1;
-        r[1].ud[0] = 0x1ea0000;
-        dngMessMan(call.ram).pending = 1;
-    out:
-        r[2] = r[16];
-        call.close(0x20, saves);
+        return 0;
     }
-    DC_RESUMES(0x1d3440, 0x1d34ec, 0x1d3534);
+
     // void BtEscape_Init(): the escape effect's allocator (0x1F06850) set over readBuffer's buffer (0x445C0 big,
     // from 0), its read started: "dun/effect/escape.chr" at its top (kept, gp - 0x6B94), the allocator past it
     // (rounded to 64), then sound set 8 read past that and the allocator past it too. The battle unpaused, the

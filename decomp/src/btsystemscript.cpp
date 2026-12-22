@@ -822,7 +822,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
     }
 
     // CWeaponElement::Init_Fire(float *): it calls fptosi, fptodp, dpadd, dptofp, sceVu0CopyVector, rand.
-    DC_FUNCTION(0x1b9ac0, "Init_Fire__14CWeaponElementFPf", int, CWeaponElement_Init_Fire, (Pointer<CWeaponElement> self, int a1))
+    DC_FUNCTION(0x1b9ac0, "Init_Fire__14CWeaponElementFPf", void, CWeaponElement_Init_Fire, (Pointer<CWeaponElement> self, int a1))
     {
         self->count = fptosi(12.0f * asFloat(self->power)) + 2;
         self->emitTime = fptosi(20.0f * asFloat(self->power)) + 10;
@@ -832,7 +832,6 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         uint64_t fptodp2 = fptodp(asFloat(*Pointer<uint32_t>(0x2a1b5c)) * asFloat(self->power));
         Float dptofp2 = dptofp(dpadd(*Pointer<uint64_t>(0x2a1858), fptodp2));
         self->spread = (asFloat(self->spread) * dptofp2).bits;
-        int fptosi2 = 0x3f000000;
         self->sizeScale = (0.5f + asFloat(*Pointer<uint32_t>(0x2a18c4)) * asFloat(self->power)).bits;
         sceVu0CopyVector(self.address + 16, a1);
         for (int i = 0; turn(i < 32); i++)
@@ -845,7 +844,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
         for (;;)
         {
             if (i2 >= int16_t(self->count))
-                return fptosi2;
+                return;
             loopTurned();
             Float f = 2.0f + 6.0f * Float(rand()) / 2.1474836e+09f;
             int n = i2 << 2;
@@ -866,7 +865,7 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
             int n4 = n3 + self.address;
             Member(FVector, z, uint32_t(n4 + 40)) = f3.bits;
             Member(FVector, w, uint32_t(n4 + 44)) = Float(1.0f).bits;
-            fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
+            int fptosi2 = fptosi(5.0f * Float(rand()) / 2.1474836e+09f);
             Pointer<CWeaponElement>(n2 + self.address)->cells[0] = fptosi2 * 48;
             i2++;
         }
@@ -1025,280 +1024,64 @@ DC_FUNCTION(0x1bd010, "_GET_RUBY_ELEMENT__FP12RS_STACKDATAi", int, _GET_RUBY_ELE
 
     // CWeaponElement::Init_Thunder(float *): it calls fptosi, fptodp, dpadd, dptofp, rand, sceVu0Normalize,
     // sceVu0ScaleVectorXYZ.
-    DC_ROUTINE(0x1ba4f0, "Init_Thunder__14CWeaponElementFPf", calls, v0)
+    DC_FUNCTION(0x1ba4f0, "Init_Thunder__14CWeaponElementFPf", void, CWeaponElement_Init_Thunder, (Pointer<CWeaponElement> self, Pointer<FVector> a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xb0> frame;
+        self->count = fptosi(18.0f * asFloat(self->power)) + 6;
+        self->boltCount = fptosi(7.0f * asFloat(self->power)) + 1;
+        uint64_t fptodp2 = fptodp(asFloat(*Pointer<uint32_t>(0x2a1b5c)) * asFloat(self->power));
+        Float dptofp2 = dptofp(dpadd(*Pointer<uint64_t>(0x2a1858), fptodp2));
+        self->spread = (asFloat(self->spread) * dptofp2).bits;
+        for (int i = 0; turn(i < int16_t(self->count)); i++)
         {
-        case 0x1ba538: goto L1ba538;
-        case 0x1ba558: goto L1ba558;
-        case 0x1ba574: goto L1ba574;
-        case 0x1ba584: goto L1ba584;
-        case 0x1ba590: goto L1ba590;
-        case 0x1ba5b0: goto L1ba5b0;
-        case 0x1ba604: goto L1ba604;
-        case 0x1ba654: goto L1ba654;
-        case 0x1ba6b0: goto L1ba6b0;
-        case 0x1ba6c4: goto L1ba6c4;
-        case 0x1ba6cc: goto L1ba6cc;
-        case 0x1ba710: goto L1ba710;
-        case 0x1ba754: goto L1ba754;
-        case 0x1ba7a0: goto L1ba7a0;
-        case 0x1ba7d4: goto L1ba7d4;
-        case 0x1ba7dc: goto L1ba7dc;
-        case 0x1ba834: goto L1ba834;
-        case 0x1ba868: goto L1ba868;
-        case 0x1ba5a8: goto L1ba5a8;
-        case 0x1ba8b4: goto L1ba8b4;
-        case 0x1ba8ec: goto L1ba8ec;
-        case 0x1ba900: goto L1ba900;
-        case 0x1ba938: goto L1ba938;
-        case 0x1ba948: goto L1ba948;
-        case 0x1ba97c: goto L1ba97c;
-        case 0x1ba998: goto L1ba998;
-        case 0x1ba9cc: goto L1ba9cc;
-        case 0x1ba8ac: goto L1ba8ac;
-        default: break;
+            Float f = 8.0f * Float(rand()) / 2.1474836e+09f - 4.0f;
+            int n = i << 4;
+            int n2 = n + self.address;
+            Pointer<FVector>(n2 + 544)->x = f.bits;
+            Float f2 = 4.0f * Float(rand()) / 2.1474836e+09f - 2.0f;
+            int n3 = n + self.address;
+            Member(FVector, y, uint32_t(n3 + 548)) = f2.bits;
+            Float f3 = 8.0f * Float(rand()) / 2.1474836e+09f - 4.0f;
+            int n4 = n + self.address;
+            Member(FVector, z, uint32_t(n4 + 552)) = f3.bits;
+            int n5 = n4 + 544;
+            sceVu0Normalize(frame + 0xa0, n5);
+            sceVu0ScaleVectorXYZ(frame + 0x90, frame + 0xa0, asFloat(self->spread));
+            int rand2 = rand();
+            Pointer<FVector>(n + self.address + 32)->x = (asFloat(a1->x) + asFloat(Pointer<FVector>(n2 + 544)->x) + asFloat(Pointer<FVector>(frame + 0x90)->x) * Float(rand2) / 2.1474836e+09f).bits;
+            int rand3 = rand();
+            Member(FVector, y, uint32_t(n + self.address + 36)) = (asFloat(a1->y) + asFloat(Member(FVector, y, uint32_t(n3 + 548))) + asFloat(Member(FVector, y, frame + 0x94)) * Float(rand3) / 2.1474836e+09f).bits;
+            int rand4 = rand();
+            int n6 = n + self.address;
+            Member(FVector, z, uint32_t(n6 + 40)) = (asFloat(a1->z) + asFloat(Member(FVector, z, uint32_t(n4 + 552))) + asFloat(Member(FVector, z, frame + 0x98)) * Float(rand4) / 2.1474836e+09f).bits;
+            Member(FVector, w, uint32_t(n6 + 44)) = Float(1.0f).bits;
+            int rand5 = rand();
+            sceVu0ScaleVectorXYZ(n5, frame + 0xa0, asFloat(*Pointer<uint32_t>(0x2a1a80)) * Float(rand5) / 2.1474836e+09f);
+            Float f4 = 0.5f + 2.5f * Float(rand()) / 2.1474836e+09f;
+            int n7 = i << 2;
+            Pointer<CWeaponElement> weaponElement(n7 + self.address);
+            weaponElement->sizes[0] = f4.bits;
+            weaponElement->scales[0] = Float(1.0f).bits;
+            Pointer<CWeaponElement>(n7 + self.address)->alphas[0] = (96.0f + Float(fptosi(64.0f * Float(rand()) / 2.1474836e+09f))).bits;
         }
-        call.open(0xb0, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[2].ud[0] = 0x41900000;
-        f[1] = r[2].uw[0];
-        f[0] = DC_FIELD(CWeaponElement, power, call.ram, r[4].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1ba538)) // fptosi
-            return;
-    L1ba538:
-        DC_FIELD(CWeaponElement, count, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0] + 0x6);
-        r[2].ud[0] = 0x40e00000;
-        f[1] = r[2].uw[0];
-        f[0] = DC_FIELD(CWeaponElement, power, call.ram, r[21].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1ba558)) // fptosi
-            return;
-    L1ba558:
-        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        DC_FIELD(CWeaponElement, boltCount, call.ram, r[21].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        f[1] = gpWord(call, -0x7c94);
-        f[0] = DC_FIELD(CWeaponElement, power, call.ram, r[21].uw[0]);
-        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x111240, 0x1ba574)) // fptodp
-            return;
-    L1ba574:
-        r[4].ud[0] = dword(call, call.gpRelative(-0x7f98));
-        r[5] = r[2];
-        if (call.callGuest(8, 0x10fdb8, 0x1ba584)) // dpadd
-            return;
-    L1ba584:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1ba590)) // dptofp
-            return;
-    L1ba590:
-        f[1] = DC_FIELD(CWeaponElement, spread, call.ram, r[21].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-        DC_FIELD(CWeaponElement, spread, call.ram, r[21].uw[0]) = f[0];
-        r[16] = {};
-        goto L1ba890;
+        int i2 = 0;
         for (;;)
         {
-        L1ba5a8:
-            if (call.callGuest(8, 0x1046f8, 0x1ba5b0)) // rand
+            if (i2 >= int16_t(self->boltCount))
                 return;
-        L1ba5b0:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x41000000u, f[1]), 0x4f000000u);
-            f[0] = bozo::fsub(call.ctx, f[1], 0x40800000u);
-            r[17].ud[0] = sx(r[16].uw[0] << 4);
-            r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            r[23].ud[0] = sx(r[2].uw[0] + 0x220);
-            DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x220) = f[0];
-            if (call.callGuest(8, 0x1046f8, 0x1ba604)) // rand
-                return;
-        L1ba604:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40800000u, f[1]), 0x4f000000u);
-            f[0] = bozo::fsub(call.ctx, f[1], 0x40000000u);
-            r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            r[22].ud[0] = sx(r[2].uw[0] + 0x224);
-            DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x224) = f[0];
-            if (call.callGuest(8, 0x1046f8, 0x1ba654)) // rand
-                return;
-        L1ba654:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x41000000u, f[1]), 0x4f000000u);
-            f[0] = bozo::fsub(call.ctx, f[1], 0x40800000u);
-            r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            r[18].ud[0] = sx(r[2].uw[0] + 0x228);
-            DC_MEMBER(FVector, z, call.ram, r[2].uw[0] + 0x228) = f[0];
-            r[19].ud[0] = sx(r[2].uw[0] + 0x220);
-            r[4].ud[0] = sx(call.sp() + 0xa0);
-            r[5] = r[19];
-            if (call.callGuest(8, 0x121648, 0x1ba6b0)) // sceVu0Normalize
-                return;
-        L1ba6b0:
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[5].ud[0] = sx(call.sp() + 0xa0);
-            f[12] = DC_FIELD(CWeaponElement, spread, call.ram, r[21].uw[0]);
-            if (call.callGuest(8, 0x122118, 0x1ba6c4)) // sceVu0ScaleVectorXYZ
-                return;
-        L1ba6c4:
-            if (call.callGuest(8, 0x1046f8, 0x1ba6cc)) // rand
-                return;
-        L1ba6cc:
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90), bozo::ps2f::fromInt(r[2].uw[0]));
-            f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-            f[1] = DC_FIELD(FVector, x, call.ram, r[20].uw[0]);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, r[23].uw[0])), f[2]);
-            r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_MEMBER(FVector, x, call.ram, r[2].uw[0] + 0x20) = f[0];
-            if (call.callGuest(8, 0x1046f8, 0x1ba710)) // rand
-                return;
-        L1ba710:
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94), bozo::ps2f::fromInt(r[2].uw[0]));
-            f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-            f[1] = DC_FIELD(FVector, y, call.ram, r[20].uw[0]);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, r[22].uw[0])), f[2]);
-            r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, r[2].uw[0] + 0x24) = f[0];
-            if (call.callGuest(8, 0x1046f8, 0x1ba754)) // rand
-                return;
-        L1ba754:
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98), bozo::ps2f::fromInt(r[2].uw[0]));
-            f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-            f[1] = DC_FIELD(FVector, z, call.ram, r[20].uw[0]);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[18].uw[0])), f[2]);
-            r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x28) = f[0];
-            r[2].ud[0] = 0x3f800000;
-            DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x2c) = r[2].uw[0];
-            if (call.callGuest(8, 0x1046f8, 0x1ba7a0)) // rand
-                return;
-        L1ba7a0:
-            f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7d70), bozo::ps2f::fromInt(r[2].uw[0]));
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[4] = r[19];
-            r[5].ud[0] = sx(call.sp() + 0xa0);
-            if (call.callGuest(8, 0x122118, 0x1ba7d4)) // sceVu0ScaleVectorXYZ
-                return;
-        L1ba7d4:
-            if (call.callGuest(8, 0x1046f8, 0x1ba7dc)) // rand
-                return;
-        L1ba7dc:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40200000u, f[1]), 0x4f000000u);
-            f[0] = bozo::fadd(call.ctx, 0x3f000000u, f[1]);
-            r[17].ud[0] = sx(r[16].uw[0] << 2);
-            r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_ELEMENT(CWeaponElement, sizes, call.ram, r[3].uw[0] + 0x420) = f[0];
-            r[2].ud[0] = 0x3f800000;
-            DC_ELEMENT(CWeaponElement, scales, call.ram, r[3].uw[0] + 0x4a0) = r[2].uw[0];
-            if (call.callGuest(8, 0x1046f8, 0x1ba834)) // rand
-                return;
-        L1ba834:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x42800000u, f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ba868)) // fptosi
-                return;
-        L1ba868:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[0] = bozo::fadd(call.ctx, 0x42c00000u, f[1]);
-            r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_ELEMENT(CWeaponElement, alphas, call.ram, r[3].uw[0] + 0x520) = f[0];
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1ba890:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, count, call.ram, r[21].uw[0])));
-            r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ba5a8))
-                return;
+            loopTurned();
+            Float f5 = Float(rand());
+            int fptosi2 = fptosi(Float(int16_t(self->count)) * f5 / 2.1474836e+09f);
+            int n8 = i2 << 1;
+            Pointer<CWeaponElement>(n8 + self.address)->boltFrom[0] = fptosi2;
+            Float f6 = Float(rand());
+            Pointer<CWeaponElement>(n8 + self.address)->boltTo[0] = fptosi(Float(int16_t(self->count)) * f6 / 2.1474836e+09f);
+            int fptosi3 = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
+            Pointer<CWeaponElement>(n8 + self.address)->boltTimes[0] = fptosi3 * 3 + 3;
+            Pointer<CWeaponElement>(n8 + self.address)->boltFrames[0] = fptosi(4.0f * Float(rand()) / 2.1474836e+09f);
+            i2++;
         }
-        r[16] = {};
-        goto L1ba9d8;
-        for (;;)
-        {
-        L1ba8ac:
-            if (call.callGuest(8, 0x1046f8, 0x1ba8b4)) // rand
-                return;
-        L1ba8b4:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, count, call.ram, r[21].uw[0])));
-            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ba8ec)) // fptosi
-                return;
-        L1ba8ec:
-            r[17].ud[0] = sx(r[16].uw[0] << 1);
-            r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_ELEMENT(CWeaponElement, boltFrom, call.ram, r[3].uw[0] + 0x73c) = static_cast<uint16_t>(r[2].uw[0]);
-            if (call.callGuest(8, 0x1046f8, 0x1ba900)) // rand
-                return;
-        L1ba900:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, count, call.ram, r[21].uw[0])));
-            f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ba938)) // fptosi
-                return;
-        L1ba938:
-            r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_ELEMENT(CWeaponElement, boltTo, call.ram, r[3].uw[0] + 0x75c) = static_cast<uint16_t>(r[2].uw[0]);
-            if (call.callGuest(8, 0x1046f8, 0x1ba948)) // rand
-                return;
-        L1ba948:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x40c00000u, f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ba97c)) // fptosi
-                return;
-        L1ba97c:
-            r[3].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) + 0x3);
-            r[2].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_ELEMENT(CWeaponElement, boltTimes, call.ram, r[2].uw[0] + 0x77c) = static_cast<uint16_t>(r[3].uw[0]);
-            if (call.callGuest(8, 0x1046f8, 0x1ba998)) // rand
-                return;
-        L1ba998:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x40800000u, f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ba9cc)) // fptosi
-                return;
-        L1ba9cc:
-            r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-            DC_ELEMENT(CWeaponElement, boltFrames, call.ram, r[3].uw[0] + 0x79c) = static_cast<uint16_t>(r[2].uw[0]);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1ba9d8:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CWeaponElement, boltCount, call.ram, r[21].uw[0])));
-            r[3].ud[0] = sd(r[16].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ba8ac))
-                return;
-        }
-    out:
-        call.close(0xb0, saves);
     }
-    DC_RESUMES(0x1ba4f0, 0x1ba538, 0x1ba558, 0x1ba574, 0x1ba584, 0x1ba590, 0x1ba5b0, 0x1ba604, 0x1ba654, 0x1ba6b0,
-               0x1ba6c4, 0x1ba6cc, 0x1ba710, 0x1ba754, 0x1ba7a0, 0x1ba7d4, 0x1ba7dc, 0x1ba834, 0x1ba868, 0x1ba5a8,
-               0x1ba8b4, 0x1ba8ec, 0x1ba900, 0x1ba938, 0x1ba948, 0x1ba97c, 0x1ba998, 0x1ba9cc, 0x1ba8ac);
 
     // CWeaponElement::Step_Thunder(): it calls rand, fptosi.
     DC_FUNCTION(0x1baa20, "Step_Thunder__14CWeaponElementFv", void, CWeaponElement_Step_Thunder, (Pointer<CWeaponElement> self))

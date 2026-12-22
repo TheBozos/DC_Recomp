@@ -1419,301 +1419,157 @@ namespace dc::game
 
     // DrawPersonalBoardBase(int, int, int, int, int, CTexture *, int): it calls MenuTextureClip, GetVif1Packet,
     // set2DSprite.
-    DC_ROUTINE(0x230c00, "DrawPersonalBoardBase__FiiiiiP8CTexturei", calls, v0)
+    DC_FUNCTION(0x230c00, "DrawPersonalBoardBase__FiiiiiP8CTexturei", void, DrawPersonalBoardBase, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0xf0> frame;
+        int i = a0;
+        Member(ArgSpills, r5, frame + 0xbc) = a1;
+        int r5 = Member(ArgSpills, r5, frame + 0xbc);
+        if (r5 < a2 - 39)
+            return;
+        if (a3 - 1 < r5)
+            return;
+        Pointer<MenuClipV>(frame + 0xe0)->v = 20;
+        Pointer<MenuClipHeight>(frame + 0xe4)->height = 40;
+        MenuTextureClip(frame + 0xbc, frame + 0xe0, frame + 0xe4, a2, a3);
+        int i2 = 9;
+        int n = frame + 0xea;
+        Member(SpriteRgba, blue, uint32_t(n)) = 128;
+        int n2 = frame + 0xe9;
+        Member(SpriteRgba, green, uint32_t(n2)) = 128;
+        Pointer<SpriteRgba>(frame + 0xe8)->red = 128;
+        int n3 = frame + 0xee;
+        Member(SpriteRgba, blue, uint32_t(n3)) = 119;
+        int n4 = frame + 0xed;
+        Member(SpriteRgba, green, uint32_t(n4)) = 119;
+        Pointer<SpriteRgba>(frame + 0xec)->red = 119;
+        Member(SpriteRgba, alpha, frame + 0xef) = a6;
+        Member(SpriteRgba, alpha, frame + 0xeb) = a6;
+        int i3 = 0;
+        for (;;)
         {
-        case 0x230ca0: goto L230ca0;
-        case 0x230d24: goto L230d24;
-        case 0x230d54: goto L230d54;
-        case 0x230ce8: goto L230ce8;
-        default: break;
-        }
-        call.open(0xf0, saves);
-        r[18] = r[4];
-        DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xbc) = r[5].uw[0];
-        r[12] = r[6];
-        r[11] = r[7];
-        r[17] = r[8];
-        r[16] = r[9];
-        r[20] = r[10];
-        r[4].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xbc));
-        r[3].ud[0] = sd(r[4].ud[0]) < sd(sx(r[12].uw[0] - 0x27)) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L230c6c;
-        r[3].ud[0] = sx(r[11].uw[0] - 0x1);
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-        L230c6c:
-        }
-        else
-        {
-            DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0xe0) = 0x14;
-            r[2].ud[0] = 0x28;
-            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xe4) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0xbc);
-            r[5].ud[0] = sx(call.sp() + 0xe0);
-            r[6].ud[0] = sx(call.sp() + 0xe4);
-            r[7] = r[12];
-            r[8] = r[11];
-            if (call.callGuest(8, 0x22de80, 0x230ca0)) // MenuTextureClip
+            if (i3 >= a4)
                 return;
-        L230ca0:
-            r[19].ud[0] = 9;
-            r[3].ud[0] = 0x80;
-            r[30].ud[0] = sx(call.sp() + 0xea);
-            DC_MEMBER(SpriteRgba, blue, call.ram, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            r[23].ud[0] = sx(call.sp() + 0xe9);
-            DC_MEMBER(SpriteRgba, green, call.ram, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
-            r[3].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
-            r[21].ud[0] = sx(call.sp() + 0xee);
-            DC_MEMBER(SpriteRgba, blue, call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            r[22].ud[0] = sx(call.sp() + 0xed);
-            DC_MEMBER(SpriteRgba, green, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-            DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
-            DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xef) = static_cast<uint8_t>(r[20].uw[0]);
-            DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0xeb) = static_cast<uint8_t>(r[20].uw[0]);
-            r[20] = {};
-            goto L230d80;
-            for (;;)
-            {
-            L230ce8:
-                r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xe4));
-                r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0xe0));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0x20;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[3].uw[0];
-                r[2].ud[0] = 0x28;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[4].uw[0];
-                r[3].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0xbc));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[18].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[3].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[4].uw[0];
-                if (call.callGuest(8, 0x12e280, 0x230d24)) // GetVif1Packet
-                    return;
-            L230d24:
-                r[3].ud[0] = 1;
-                DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-                r[4] = r[2];
-                r[5] = r[16];
-                r[6].ud[0] = sx(call.sp() + 0xc0);
-                r[7].ud[0] = sx(call.sp() + 0xd0);
-                r[8].ud[0] = sx(call.sp() + 0xe8);
-                r[9].ud[0] = sx(call.sp() + 0xec);
-                r[10] = r[8];
-                r[11] = r[9];
-                if (call.callGuest(8, 0x15c980, 0x230d54)) // set2DSprite
-                    return;
-            L230d54:
-                r[3].ud[0] = DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec);
-                DC_MEMBER(SpriteRgba, blue, call.ram, r[30].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                DC_MEMBER(SpriteRgba, green, call.ram, r[23].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xe8) = static_cast<uint8_t>(r[3].uw[0]);
-                r[3].ud[0] = sx(r[3].uw[0] - r[19].uw[0]);
-                DC_MEMBER(SpriteRgba, blue, call.ram, r[21].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                DC_MEMBER(SpriteRgba, green, call.ram, r[22].uw[0]) = static_cast<uint8_t>(r[3].uw[0]);
-                DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0xec) = static_cast<uint8_t>(r[3].uw[0]);
-                r[19].ud[0] = sx(r[19].uw[0] - 0x1);
-                r[18].ud[0] = sx(r[18].uw[0] + 0x28);
-                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-            L230d80:
-                r[3].ud[0] = sd(r[20].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x230ce8))
-                    return;
-            }
+            loopTurned();
+            int height = Pointer<MenuClipHeight>(frame + 0xe4)->height;
+            int v = Pointer<MenuClipV>(frame + 0xe0)->v;
+            Pointer<IntRect>(frame + 0xd0)->x = Float(Float::raw(0x20)).bits;
+            Member(IntRect, y, frame + 0xd4) = v;
+            Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x28)).bits;
+            Member(IntRect, h, frame + 0xdc) = height;
+            int r52 = Member(ArgSpills, r5, frame + 0xbc);
+            Pointer<IntRect>(frame + 0xc0)->x = i;
+            Member(IntRect, y, frame + 0xc4) = r52;
+            Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x28)).bits;
+            Member(IntRect, h, frame + 0xcc) = height;
+            int vif1Packet = GetVif1Packet();
+            int n5 = frame + 0xe8;
+            int n6 = frame + 0xec;
+            set2DSprite7(vif1Packet, a5, frame + 0xc0, frame + 0xd0, n5, n6, n5, n6, 1);
+            int red = Pointer<SpriteRgba>(frame + 0xec)->red;
+            Member(SpriteRgba, blue, uint32_t(n)) = red;
+            Member(SpriteRgba, green, uint32_t(n2)) = red;
+            Pointer<SpriteRgba>(frame + 0xe8)->red = red;
+            int n7 = red - i2;
+            Member(SpriteRgba, blue, uint32_t(n3)) = n7;
+            Member(SpriteRgba, green, uint32_t(n4)) = n7;
+            Pointer<SpriteRgba>(frame + 0xec)->red = n7;
+            i2--;
+            i += 40;
+            i3++;
         }
-    out:
-        call.close(0xf0, saves);
     }
-    DC_RESUMES(0x230c00, 0x230ca0, 0x230d24, 0x230d54, 0x230ce8);
 
     // DrawPerBoardDraw(int, int, int, int, int, int, CTexture *, int): it calls DrawPersonalBoardBase, MenuTextureClip,
     // GetVif1Packet, set2DSprite.
-    DC_ROUTINE(0x230dc0, "DrawPerBoardDraw__FiiiiiiP8CTexturei", calls, v0)
+    DC_FUNCTION(0x230dc0, "DrawPerBoardDraw__FiiiiiiP8CTexturei", void, DrawPerBoardDraw, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x110> frame;
+        uint32_t n = a2;
+        uint32_t n2 = a6;
+        int i = a3;
+        int i2 = 0;
+        int height;
+        int v;
+        int y2;
+        int vif1Packet;
+        int n4;
+        int n5;
+        int red;
+        int n6;
+        for (;;)
         {
-        case 0x230e38: goto L230e38;
-        case 0x230f08: goto L230f08;
-        case 0x230f8c: goto L230f8c;
-        case 0x230fbc: goto L230fbc;
-        case 0x230f50: goto L230f50;
-        case 0x230e14: goto L230e14;
-        default: break;
-        }
-        call.open(0x110, saves);
-        r[22] = r[4];
-        DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xc0) = r[6].uw[0];
-        r[21] = r[8];
-        r[20] = r[9];
-        DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xbc) = r[10].uw[0];
-        r[19] = r[11];
-        r[16] = r[7];
-        r[17] = {};
-        goto L231018;
-    L230e14:
-        r[4].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xc0));
-        r[5] = r[16];
-        r[6] = r[21];
-        r[7] = r[20];
-        r[8].ud[0] = 5;
-        r[9].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xbc));
-        r[10] = r[19];
-        if (call.callGuest(8, 0x230c00, 0x230e38)) // DrawPersonalBoardBase
-            return;
-    L230e38:
-        r[5] = {};
-        r[4].ud[0] = 2;
-        if (r[22].ud[0] != r[4].ud[0])
-        {
-            r[3].ud[0] = 1;
-            if (r[22].ud[0] != r[3].ud[0])
+            if (i2 >= 26)
+                return;
+            loopTurned();
+            DrawPersonalBoardBase(n, i, a4, a5, 5, n2, a7);
+            int n3 = 0;
+            if (a0 != 2)
             {
-                if (r[22].ud[0] == 0)
-                    goto L230ea4;
-                goto L230ea4;
+                if (a0 == 1 && i2 == 2)
+                    n3 = 1;
             }
-            if (r[17].ud[0] != r[4].ud[0])
-                goto L230ea4;
-            r[5] = r[3];
-        }
-        else
-        {
-            r[3].ud[0] = r[17].ud[0] & 0x1;
-            if (sd(r[17].ud[0]) < 0)
+            else
             {
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x2);
-                }
+                int i3 = i2 & 1;
+                if (i2 < 0 && i3)
+                    i3 -= 2;
+                if (!i3 && i2)
+                    n3 = 1;
             }
-            if (r[3].ud[0] == 0)
+            if (n3)
             {
-                if (r[17].ud[0] != 0)
+                int i4 = n - 4;
+                Pointer<MenuClipY>(frame + 0xfc)->y = i - 8;
+                Pointer<MenuClipV>(frame + 0x100)->v = 60;
+                Pointer<MenuClipHeight>(frame + 0x104)->height = 16;
+                int y = Pointer<MenuClipY>(frame + 0xfc)->y;
+                if (y + 16 >= a4 && y < a5)
                 {
-                    r[5].ud[0] = 1;
-                }
-            }
-        }
-    L230ea4:
-        if (r[5].ud[0] != 0)
-        {
-            r[30].ud[0] = sx(DC_MEMBER(ArgSpills, r6, call.ram, call.sp() + 0xc0) - 0x4);
-            DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xfc) = r[16].uw[0] - 0x8;
-            DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x100) = 0x3c;
-            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x104) = 0x10;
-            r[4].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xfc));
-            r[3].ud[0] = sx(r[4].uw[0] + 0x10);
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(call.sp() + 0xfc);
-                    r[5].ud[0] = sx(call.sp() + 0x100);
-                    r[6].ud[0] = sx(call.sp() + 0x104);
-                    r[7] = r[21];
-                    r[8] = r[20];
-                    if (call.callGuest(8, 0x22de80, 0x230f08)) // MenuTextureClip
-                        return;
-                L230f08:
-                    r[18].ud[0] = 9;
-                    r[4].ud[0] = 0x80;
-                    DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10a) = static_cast<uint8_t>(r[4].uw[0]);
-                    DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0x109) = static_cast<uint8_t>(r[4].uw[0]);
-                    DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x108) = static_cast<uint8_t>(r[4].uw[0]);
-                    r[4].ud[0] = sx(r[4].uw[0] - r[18].uw[0]);
-                    DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10e) = static_cast<uint8_t>(r[4].uw[0]);
-                    r[3].ud[0] = sx(call.sp() + 0x10d);
-                    DC_MEMBER(SpriteRgba, green, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-                    DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x10c) = static_cast<uint8_t>(r[4].uw[0]);
-                    DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x10f) = static_cast<uint8_t>(r[19].uw[0]);
-                    DC_MEMBER(SpriteRgba, alpha, call.ram, call.sp() + 0x10b) = static_cast<uint8_t>(r[19].uw[0]);
-                    r[23] = {};
-                    goto L230ff8;
-                    for (;;)
+                    MenuTextureClip(frame + 0xfc, frame + 0x100, frame + 0x104, a4, a5);
+                    int i5 = 9;
+                    Member(SpriteRgba, blue, frame + 0x10a) = 128;
+                    Member(SpriteRgba, green, frame + 0x109) = 128;
+                    Pointer<SpriteRgba>(frame + 0x108)->red = 128;
+                    Member(SpriteRgba, blue, frame + 0x10e) = 119;
+                    Member(SpriteRgba, green, frame + 0x10d) = 119;
+                    Pointer<SpriteRgba>(frame + 0x10c)->red = 119;
+                    Member(SpriteRgba, alpha, frame + 0x10f) = a7;
+                    Member(SpriteRgba, alpha, frame + 0x10b) = a7;
+                    for (int i6 = 0; turn(i6 < 5); i6++)
                     {
-                    L230f50:
-                        r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x104));
-                        r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x100));
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0x20;
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[3].uw[0];
-                        r[2].ud[0] = 0x28;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[4].uw[0];
-                        r[3].ud[0] = sx(DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0xfc));
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[30].uw[0];
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[3].uw[0];
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[4].uw[0];
-                        if (call.callGuest(8, 0x12e280, 0x230f8c)) // GetVif1Packet
-                            return;
-                    L230f8c:
-                        r[3].ud[0] = 1;
-                        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-                        r[4] = r[2];
-                        r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xbc));
-                        r[6].ud[0] = sx(call.sp() + 0xd0);
-                        r[7].ud[0] = sx(call.sp() + 0xe0);
-                        r[8].ud[0] = sx(call.sp() + 0x108);
-                        r[9].ud[0] = sx(call.sp() + 0x10c);
-                        r[10] = r[8];
-                        r[11] = r[9];
-                        if (call.callGuest(8, 0x15c980, 0x230fbc)) // set2DSprite
-                            return;
-                    L230fbc:
-                        r[4].ud[0] = DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x10c);
-                        DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10a) = static_cast<uint8_t>(r[4].uw[0]);
-                        DC_MEMBER(SpriteRgba, green, call.ram, call.sp() + 0x109) = static_cast<uint8_t>(r[4].uw[0]);
-                        DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x108) = static_cast<uint8_t>(r[4].uw[0]);
-                        r[4].ud[0] = sx(r[4].uw[0] - r[18].uw[0]);
-                        DC_MEMBER(SpriteRgba, blue, call.ram, call.sp() + 0x10e) = static_cast<uint8_t>(r[4].uw[0]);
-                        r[3].ud[0] = sx(call.sp() + 0x10d);
-                        DC_MEMBER(SpriteRgba, green, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-                        DC_MEMBER(SpriteRgba, red, call.ram, call.sp() + 0x10c) = static_cast<uint8_t>(r[4].uw[0]);
-                        r[18].ud[0] = sx(r[18].uw[0] - 0x1);
-                        r[30].ud[0] = sx(r[30].uw[0] + 0x28);
-                        r[23].ud[0] = sx(r[23].uw[0] + 0x1);
-                    L230ff8:
-                        r[3].ud[0] = sd(r[23].ud[0]) < 5 ? 1 : 0;
-                        if (r[3].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x230f50))
-                            return;
+                        height = Pointer<MenuClipHeight>(frame + 0x104)->height;
+                        v = Pointer<MenuClipV>(frame + 0x100)->v;
+                        Pointer<IntRect>(frame + 0xe0)->x = Float(Float::raw(0x20)).bits;
+                        Member(IntRect, y, frame + 0xe4) = v;
+                        Member(IntRect, w, frame + 0xe8) = Float(Float::raw(0x28)).bits;
+                        Member(IntRect, h, frame + 0xec) = height;
+                        y2 = Pointer<MenuClipY>(frame + 0xfc)->y;
+                        Pointer<IntRect>(frame + 0xd0)->x = i4;
+                        Member(IntRect, y, frame + 0xd4) = y2;
+                        Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x28)).bits;
+                        Member(IntRect, h, frame + 0xdc) = height;
+                        vif1Packet = GetVif1Packet();
+                        n4 = frame + 0x108;
+                        n5 = frame + 0x10c;
+                        set2DSprite7(vif1Packet, n2, frame + 0xd0, frame + 0xe0, n4, n5, n4, n5, 1);
+                        red = Pointer<SpriteRgba>(frame + 0x10c)->red;
+                        Member(SpriteRgba, blue, frame + 0x10a) = red;
+                        Member(SpriteRgba, green, frame + 0x109) = red;
+                        Pointer<SpriteRgba>(frame + 0x108)->red = red;
+                        n6 = red - i5;
+                        Member(SpriteRgba, blue, frame + 0x10e) = n6;
+                        Member(SpriteRgba, green, frame + 0x10d) = n6;
+                        Pointer<SpriteRgba>(frame + 0x10c)->red = n6;
+                        i5--;
+                        i4 += 40;
                     }
                 }
             }
+            i += 40;
+            if (a5 < i)
+                return;
+            i2++;
         }
-        r[16].ud[0] = sx(r[16].uw[0] + 0x28);
-        r[3].ud[0] = sd(r[20].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L231018:
-            r[3].ud[0] = sd(r[17].ud[0]) < 26 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x230e14))
-                    return;
-                goto L230e14;
-            }
-        }
-    out:
-        call.close(0x110, saves);
     }
-    DC_RESUMES(0x230dc0, 0x230e38, 0x230f08, 0x230f8c, 0x230fbc, 0x230f50, 0x230e14);
 }

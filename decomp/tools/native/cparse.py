@@ -72,9 +72,12 @@ class Parser:
             self.next()
         while re.match(r'[A-Za-z_]', self.peek() or '0'):
             words.append(self.next())
-            if self.peek() == '<' and words[-1] in ('Ptr', 'Pointer', 'initializer_list'):
+            if self.peek() == '<' and words[-1] in ('Ptr', 'Pointer', 'initializer_list', 'pair'):
                 self.next()
                 words[-1] += '<' + self.type() + '>'
+                while self.peek() == ',':  # (a pair's second)
+                    self.next()
+                    self.type()
                 self.need('>')
             if self.peek() == '::':
                 self.next()
@@ -222,7 +225,11 @@ class Parser:
                         while self.next() != ']':
                             pass
                     else:
-                        params.append((ty, self.next(), None))
+                        n, dflt = self.next(), None
+                        if self.peek() == '=':
+                            self.next()
+                            dflt = ('ast', self.assign())
+                        params.append((ty, n, dflt))
                     if self.peek() == ',':
                         self.next()
                 self.next()
@@ -236,6 +243,9 @@ class Parser:
         if t[:1] == '"':
             self.next()
             return ('s', t)
+        if t[:1] == "'":
+            self.next()
+            return ('n', ord(t[1:-1].encode().decode('unicode_escape')), t)
         if re.match(r'0x|\d|\.\d', t):
             self.next()
             if re.search(r'^\d*\.|\d[eE]', t) and not t.startswith('0x'):

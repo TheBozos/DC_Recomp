@@ -1608,8 +1608,8 @@ namespace dc::game
         self->word30 = 16;
         self->balloon = 1;
         self->balloonShape = 0;
-        self->centerX = 320;
-        self->centerY = 224;
+        self->centerX = Float(Float::raw(0x140)).bits;
+        self->centerY = Float(Float::raw(0xe0)).bits;
         self->frameX = self->x;
         self->frameY = self->y;
         self->frameWidth = self->cellW * self->maxCols;
@@ -1738,8 +1738,7 @@ namespace dc::game
                 anchorMode = self->anchorMode;
                 if (anchorMode > 0)
                 {
-                    Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(int(frame + 0x15c));
-                    GetPos_AbsPosSet(16, 16, 608, 416, n3, n4, anchorMode, frame + 0x158, *Pointer<uint32_t>(frame + 0));
+                    GetPos_AbsPosSet(16, 16, 608, 416, n3, n4, anchorMode, frame + 0x158, frame + 0x15c);
                     self->x = *Pointer<uint32_t>(frame + 0x158) - n + 16;
                     self->y = *Pointer<uint32_t>(frame + 0x15c) - n2 + 14;
                 }
@@ -1832,12 +1831,7 @@ namespace dc::game
                             Member(IntRect, w, frame + 0xe8) = width;
                             Member(IntRect, h, frame + 0xec) = height;
                             if (int16_t(mesWinEntry->code) >= -735)
-                            {
-                                Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(texV);
-                                Member(StackArgs, arg10, frame + 0x8) = uint64_t(width);
-                                Member(StackArgs, arg11, frame + 0x10) = uint64_t(height);
-                                ClsMes_Myset2DSprite_Fuchi(self, 0, texture24, n14, n13 - n11 * self->cellH, width, height, texU, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
-                            }
+                                ClsMes_Myset2DSprite_Fuchi(self, 0, texture24, n14, n13 - n11 * self->cellH, width, height, texU, texV, width, height);
                             cursorLine = self->cursorLine;
                             if (cursorLine < 0)
                             {
@@ -1875,12 +1869,7 @@ namespace dc::game
                     Member(IntRect, w, frame + 0xc8) = width;
                     Member(IntRect, h, frame + 0xcc) = height;
                     if (int16_t(mesWinEntry->code) >= -735)
-                    {
-                        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(texV);
-                        Member(StackArgs, arg10, frame + 0x8) = uint64_t(width);
-                        Member(StackArgs, arg11, frame + 0x10) = uint64_t(height);
-                        ClsMes_Myset2DSprite_Fuchi(self, 0, texture24, n16, n17, width, height, texU, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
-                    }
+                        ClsMes_Myset2DSprite_Fuchi(self, 0, texture24, n16, n17, width, height, texU, texV, width, height);
                     cursorLine2 = self->cursorLine;
                     if (cursorLine2 < 0)
                         ClsMes_DrawGaijiFont(self, texture24, pageStart, frame + 0xc0, frame + 0xb0, 0, n6);
@@ -2468,7 +2457,7 @@ namespace dc::game
                 int fptosi14 = fptosi(f);
                 int fptosi15 = fptosi(f2);
                 Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a2);
-                DrawMaru(a1, fptosi12, fptosi13, fptosi14, fptosi15, frameY, 32, balloonShape2, *Pointer<uint32_t>(frame + 0));
+                DrawMaru(a1, fptosi12, fptosi13, fptosi14, fptosi15, frameY, 32, balloonShape2, *Pointer<uint64_t>(frame + 0));
             }
             else
             {
@@ -2477,14 +2466,14 @@ namespace dc::game
                 int n3 = fptosi(f2) >> 1;
                 int fptosi17 = fptosi(Float(n3) + 1.5f * Float(int(self->cellH)));
                 Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a2);
-                DrawMaru(a1, fptosi12, fptosi13, n2, fptosi17, frameY, 32, 0, *Pointer<uint32_t>(frame + 0));
+                DrawMaru(a1, fptosi12, fptosi13, n2, fptosi17, frameY, 32, 0, *Pointer<uint64_t>(frame + 0));
                 Float f8 = 1.5f * Float(int(self->cellH));
                 int cellW = self->cellW;
                 int fptosi18 = fptosi(Float(fptosi13 + n3) - f8);
                 int n4 = fptosi(f) - cellW;
                 int fptosi19 = fptosi(Float(n3) + f8);
                 Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a2);
-                DrawMaru(a1, fptosi12 + cellW, fptosi18, n4, fptosi19, frameY, 32, 0, *Pointer<uint32_t>(frame + 0));
+                DrawMaru(a1, fptosi12 + cellW, fptosi18, n4, fptosi19, frameY, 32, 0, *Pointer<uint64_t>(frame + 0));
             }
         }
         if (self->tailOn)
@@ -2494,11 +2483,11 @@ namespace dc::game
                 int fptosi20 = fptosi(LinerInterpolation(Float(int(self->centerX)), Float(int(self->tailBaseX + self->tailTipX) >> 1), asFloat(self->fade)));
                 int fptosi21 = fptosi(LinerInterpolation(Float(int(self->centerY)), Float(int(self->tailBaseY + self->tailTipY) >> 1), asFloat(self->fade)));
                 Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a2);
-                DrawMaru(a1, fptosi20 - 10, fptosi21 - 10, 20, 20, frameY, 32, 0, *Pointer<uint32_t>(frame + 0));
+                DrawMaru(a1, fptosi20 - 10, fptosi21 - 10, 20, 20, frameY, 32, 0, *Pointer<uint64_t>(frame + 0));
                 int fptosi22 = fptosi(LinerInterpolation(Float(int(self->centerX)), Float(int(self->tailTipX)), asFloat(self->fade)));
                 int fptosi23 = fptosi(LinerInterpolation(Float(int(self->centerY)), Float(int(self->tailTipY)), asFloat(self->fade)));
                 Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a2);
-                DrawMaru(a1, fptosi22 - 5, fptosi23 - 5, 10, 10, frameY, 32, 0, *Pointer<uint32_t>(frame + 0));
+                DrawMaru(a1, fptosi22 - 5, fptosi23 - 5, 10, 10, frameY, 32, 0, *Pointer<uint64_t>(frame + 0));
             }
             else
             {

@@ -68,288 +68,138 @@ namespace dc::game
     // int CSound::Init(int, int, int, int): the driver started (ezMidiInit, set_spu with the four), its IOP buffer
     // taken once (ezMidi(0x8010, 0x4000)), the MIDI stream's six blocks (0x200 bytes each) and the channels' states
     // set; 1 when sceMSIn_Init fails, else 0. s3..s0 the four.
-    DC_ROUTINE(0x144d60, "Init__6CSoundFiiii", calls, none)
+    DC_FUNCTION(0x144d60, "Init__6CSoundFiiii", void, CSound_Init, (int self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-            {16, 0}};
-        int stage = 0;
-        switch (call.from)
-        {
-        case 0x144db0: goto said;
-        case 0x144db8: goto midiStarted;
-        case 0x144dd0: goto spuSet;
-        case 0x144dec: goto bufferTaken;
-        case 0x144df8: goto flushed;
-        case 0x144e0c: goto stream;
-        case 0x144e78: goto block;
-        case 0x144ed8: goto streamStarted;
-        case 0x144ef0: goto failSaid;
-        default:
-            for (int i = 0; i < kChannelCount; ++i)
-                if (call.from == kChannels[i].head)
-                {
-                    stage = i;
-                    goto channelWord;
-                }
-            break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[5], r[18] = r[6], r[17] = r[7], r[16] = r[8];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.csoundStarted)));
-        if (r[2].ud[0] == 0)
+        static constexpr int kChannelsBase[] = {0x1ce8240, 0x1ce82c0, 0x1ce8340, 0x1ce8440, 0x1ce83c0, 0x1ce84c0,
+            0x1ce8540, 0x1ce85c0};
+        static constexpr int kChannelsClear[] = {0, 0x1ce8298, 0x1ce8318, 0x1ce8398, 0x1ce8498, 0x1ce8418,
+            0x1ce8518, 0x1ce8598};
+        static constexpr int kChannelsSize[] = {0x5010, 0x7d010, 0x7d010, 0x16e900, 0x16e900, 0x16e900, 0x18ae20,
+            0x1b6d40};
+        if (!w.csoundStarted)
         {
             w.csoundFirstWord = 0;
-            r[2].ud[0] = 1;
             w.csoundStarted = 1;
         }
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x299890);
-        if (call.callGuest(8, kPrintf, 0x144db0))
-            return;
-    said:
-        if (call.callGuest(8, kEzMidiInit, 0x144db8))
-            return;
-    midiStarted:
-        r[4] = r[19], r[5] = r[18], r[6] = r[17], r[7] = r[16];
-        if (call.callGuest(8, kSetSpu, 0x144dd0))
-            return;
-    spuSet:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.csoundIopBuffer));
-        if (r[2].ud[0] == 0)
+        printf(int(0x299890), a1, a2, a3, a4);
+        ezMidiInit();
+        set_spu(a1, a2, a3, a4);
+        if (!w.csoundIopBuffer)
         {
-            r[4].ud[0] = 0x8010;
-            r[5].ud[0] = 0x4000;
-            if (call.callGuest(8, kEzMidi, 0x144dec))
-                return;
-        bufferTaken:
-            w.csoundIopBuffer = static_cast<int32_t>(r[2].uw[0]);
-            if (call.callGuest(8, kFlushCache, 0x144df8))
-                return;
-        flushed:
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x2998b0);
-            r[5].ud[0] = sx(static_cast<uint32_t>(w.csoundIopBuffer));
-            if (call.callGuest(8, kPrintf, 0x144e0c))
-                return;
+            w.csoundIopBuffer = ezMidi(32784, 16384);
+            sceSifInitIopHeap();
+            printf(int(0x2998b0), int(w.csoundIopBuffer));
         }
-    stream:
         // The MIDI stream's header (0x1CE7570): 2, its first table (0x1CE7590: 0, 0, 6, the blocks' table).
-        r[1].ud[0] = 0x1ce0000;
-        word(call, kStream + 0x10) = 0;
-        word(call, kStream + 0xc) = 0;
-        word(call, kStream + 8) = 0;
-        r[2].ud[0] = 2;
-        word(call, kStream) = 2;
-        r[2].ud[0] = sx(kStream + 0x20);
-        word(call, kStream + 4) = r[2].uw[0];
-        word(call, kStream + 0x20) = 0;
-        word(call, kStream + 0x24) = 0;
-        r[2].ud[0] = 6;
-        word(call, kStream + 0x28) = 6;
-        r[2].ud[0] = sx(kStream + 0x30);
-        word(call, kStream + 0x2c) = r[2].uw[0];
-        r[2] = r[0];
-        for (;;)
+        *Pointer<uint32_t>(0x1ce7580) = 0;
+        *Pointer<uint32_t>(0x1ce757c) = 0;
+        *Pointer<uint32_t>(0x1ce7578) = 0;
+        *Pointer<uint32_t>(kStream) = 2;
+        *Pointer<uint32_t>(0x1ce7574) = 0x1ce7590;
+        *Pointer<uint32_t>(0x1ce7590) = 0;
+        *Pointer<uint32_t>(0x1ce7594) = 0;
+        *Pointer<uint32_t>(0x1ce7598) = 6;
+        *Pointer<uint32_t>(0x1ce759c) = 0x1ce75a0;
+        for (int i = 0; turn(i < 6); i++)
         {
-            r[3].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x144e78))
-                return;
-        block:
             // Block i: (0, its 0x200 bytes at 0x1CE7600 + i * 0x200), the block's size 0x200 and 0.
-            r[5].ud[0] = sx(r[2].uw[0] << 3);
-            r[3].ud[0] = sx(kStream + 0x30 + r[5].uw[0]);
-            word(call, r[3].uw[0]) = 0;
-            r[3].ud[0] = sx(kBlocks);
-            r[4].ud[0] = sx(r[3].uw[0] + (r[2].uw[0] << 9));
-            r[3].ud[0] = sx(kStream + 0x34 + r[5].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
-            r[3].ud[0] = 0x200;
-            word(call, r[4].uw[0]) = 0x200;
-            word(call, r[4].uw[0] + 4) = 0;
-            r[2].ud[0] = sx(r[2].uw[0] + 1);
+            int n = i << 3;
+            *Pointer<uint32_t>(n + 0x1ce75a0) = 0;
+            int n2 = (i << 9) + kBlocks;
+            *Pointer<uint32_t>(n + 0x1ce75a4) = n2;
+            *Pointer<uint32_t>(n2) = 512;
+            *Pointer<uint32_t>(n2 + 4) = 0;
         }
-        r[2].ud[0] = 0x1ce0000;
-        r[4].ud[0] = sx(kStream);
-        if (call.callGuest(8, kMsInInit, 0x144ed8))
-            return;
-    streamStarted:
-        if (r[2].ud[0] != 0)
+        if (sceMSIn_Init(kStream))
         {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x2998d0);
-            if (call.callGuest(8, kPrintf, 0x144ef0))
-                return;
-        failSaid:
-            r[2].ud[0] = 1;
-            goto out;
+            printf(int(0x2998d0));
+            return;
         }
         w.csoundClearedWord = 0;
-        for (stage = 0; stage < kChannelCount; ++stage)
+        int i2 = 0;
+        for (;;)
         {
+            if (i2 >= 8)
             {
-                const Channel &c = kChannels[stage];
-                r[1].ud[0] = 0x1cf0000;
-                if (c.clear != 0)
-                {
-                    word(call, c.clear) = 0;
-                    word(call, c.clear + 4) = 0;
-                    word(call, c.clear + 0x14) = 0;
-                }
-                word(call, c.base) = 0;
-                r[2].ud[0] = sx(c.size);
-                word(call, c.base + 4) = c.size;
-                r[2] = r[0];
+                *Pointer<uint32_t>(kLastClear) = 0;
+                *Pointer<uint32_t>(0x1ce861c) = 0;
+                *Pointer<uint32_t>(0x1ce862c) = 0;
+                return;
             }
-            for (;;)
+            int n3 = i2;
+            if (kChannelsClear[n3])
             {
-                r[3].ud[0] = sd(r[2].ud[0]) < 10 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, kChannels[stage].head))
-                    return;
-            channelWord:
-                r[4].ud[0] = sx(r[2].uw[0] << 2);
-                r[3].ud[0] = sx(kChannels[stage].base + 8);
-                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                word(call, r[3].uw[0]) = 0;
-                r[2].ud[0] = sx(r[2].uw[0] + 1);
+                *Pointer<uint32_t>(kChannelsClear[n3]) = 0;
+                *Pointer<uint32_t>(kChannelsClear[n3] + 4) = 0;
+                *Pointer<uint32_t>(kChannelsClear[n3] + 20) = 0;
             }
+            *Pointer<uint32_t>(kChannelsBase[n3]) = 0;
+            *Pointer<uint32_t>(kChannelsBase[n3] + 4) = kChannelsSize[n3];
+            for (int i3 = 0; turn(i3 < 10); i3++)
+                *Pointer<uint32_t>(kChannelsBase[i2] + 8 + (i3 << 2)) = 0;
+            i2++;
         }
-        r[1].ud[0] = 0x1cf0000;
-        word(call, kLastClear) = 0;
-        word(call, kLastClear + 4) = 0;
-        word(call, kLastClear + 0x14) = 0;
-        r[2] = r[0];
-    out:
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x144d60, 0x144db0, 0x144db8, 0x144dd0, 0x144dec, 0x144df8, 0x144e0c, 0x144e78, 0x144ed8, 0x144ef0,
-        0x144f20, 0x144f80, 0x144fe0, 0x145040, 0x1450a0, 0x145100, 0x145160, 0x1451c0);
 
     // void CSound::Step(): each channel fading moved a step toward its target (stopped there: the flag cleared) and
     // its volume set (SetVol(this, channel, (int) volume)); then the MIDI stream's blocks with data sent to the IOP
     // buffer (ezTransToIOP, 0x200 bytes each; a failure printed) and emptied. s0 this; s1 the block's count.
-    DC_ROUTINE(0x145f20, "Step__6CSoundFv", calls, none)
+    DC_FUNCTION(0x145f20, "Step__6CSoundFv", void, CSound_Step, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        const auto cond = [&](bool c) { call.leaveCondition(c); return c; };
-        int i = 0;
-        switch (call.from)
+        static constexpr int kFadeListChannel[] = {0, 1, 2, 15, 14, 10, 13, 12, 11};
+        static constexpr int kFadeListFlag[] = {0x1ce829c, 0x1ce839c, 0x1ce849c, 0x1ce832c, 0x1ce84ac, 0x1ce842c,
+            0x1ce852c, 0x1ce85ac, 0x1ce862c};
+        int n2;
+        for (int i = 0; i < 9; i++)
         {
-        case 0x146888: goto block;
-        case 0x1468bc: goto sent;
-        case 0x1468d8: goto emptied;
-        default:
-            for (i = 0; i < kFadeCount; ++i)
+            uint32_t n = kFadeListFlag[i];
+            if (*Pointer<uint32_t>(n))
             {
-                if (call.from == kFadeList[i].converted)
-                    goto converted;
-                if (call.from == kFadeList[i].set)
-                    goto set;
-            }
-            break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        for (i = 0; i < kFadeCount; ++i)
-        {
-            {
-                const uint32_t a = kFadeList[i].flag;
-                r[1].ud[0] = 0x1cf0000;
-                r[3].ud[0] = sx(word(call, a));
-                if (r[3].ud[0] == 0)
-                    continue;
-                word(call, a + 8) = bozo::fadd(call.ctx, word(call, a + 8), word(call, a + 0xc));
+                *Pointer<uint32_t>(n + 8) = (asFloat(*Pointer<uint32_t>(n + 8)) + asFloat(*Pointer<uint32_t>(n + 12))).bits;
                 // Rising: at or past the target, there.
-                f[1] = word(call, a + 0xc);
-                f[0] = 0;
-                if (!cond(bozo::ps2f::le(f[1], f[0])))
+                if (asFloat(*Pointer<uint32_t>(n + 12)) > 0.0f)
                 {
-                    f[1] = word(call, a + 8);
-                    r[2].ud[0] = sx(word(call, a + 4));
-                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    if (!cond(bozo::ps2f::le(f[1], f[0])))
+                    Float f = Float(int(*Pointer<uint32_t>(n + 4)));
+                    if (asFloat(*Pointer<uint32_t>(n + 8)) > f)
                     {
-                        word(call, a + 8) = f[0];
-                        word(call, a) = 0;
+                        *Pointer<uint32_t>(n + 8) = f.bits;
+                        *Pointer<uint32_t>(n) = 0;
                     }
                 }
                 // Falling: below it, there.
-                f[1] = word(call, a + 0xc);
-                f[0] = 0;
-                if (cond(bozo::ps2f::lt(f[1], f[0])))
+                if (asFloat(*Pointer<uint32_t>(n + 12)) < 0.0f)
                 {
-                    f[1] = word(call, a + 8);
-                    r[2].ud[0] = sx(word(call, a + 4));
-                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    if (cond(bozo::ps2f::lt(f[1], f[0])))
+                    Float f2 = Float(int(*Pointer<uint32_t>(n + 4)));
+                    if (asFloat(*Pointer<uint32_t>(n + 8)) < f2)
                     {
-                        word(call, a + 8) = f[0];
-                        word(call, a) = 0;
+                        *Pointer<uint32_t>(n + 8) = f2.bits;
+                        *Pointer<uint32_t>(n) = 0;
                     }
                 }
-                f[12] = word(call, a + 8);
+                int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(n + 8)));
+                if (!kFadeListChannel[i])
+                    n2 = 0;
+                else
+                    n2 = kFadeListChannel[i];
+                CSound_SetVol(self, n2, fptosi2);
             }
-            if (call.callGuest(8, kFptosi, kFadeList[i].converted))
-                return;
-        converted:
-            r[4] = r[16];
-            if (kFadeList[i].channel == 0)
-                r[5] = r[0];
-            else
-                r[5].ud[0] = kFadeList[i].channel;
-            r[6] = r[2];
-            if (call.callGuest(8, kSetVol, kFadeList[i].set))
-                return;
-        set:;
         }
-        r[16] = r[0];
+        int i2 = 0;
         for (;;)
         {
-            r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x146888))
+            if (i2 >= 6)
                 return;
-        block:
-            r[4].ud[0] = sx(r[16].uw[0] << 9);
-            r[3].ud[0] = sx(kBlocks);
-            r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            r[17].ud[0] = sx(r[5].uw[0] + 4);
-            r[3].ud[0] = sx(word(call, r[5].uw[0] + 4));
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(static_cast<uint32_t>(w.csoundIopBuffer));
-                r[4].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                r[6].ud[0] = 0x200;
-                if (call.callGuest(8, kTransToIOP, 0x1468bc))
-                    return;
-            sent:
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = sx(0x2999f0);
-                    r[5].ud[0] = sx(word(call, r[17].uw[0]));
-                    if (call.callGuest(8, kPrintf, 0x1468d8))
-                        return;
-                }
-            }
-        emptied:
-            word(call, r[17].uw[0]) = 0;
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
+            loopTurned();
+            int n3 = i2 << 9;
+            int n4 = n3 + kBlocks;
+            int n5 = n4 + 4;
+            if (*Pointer<uint32_t>(n4 + 4) && ezTransToIOP(world().csoundIopBuffer + n3, n4, 512))
+                printf(int(0x2999f0), int(*Pointer<uint32_t>(n5)));
+            *Pointer<uint32_t>(n5) = 0;
+            i2++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x145f20, 0x146028, 0x14603c, 0x146130, 0x146144, 0x146238, 0x14624c, 0x146340, 0x146354, 0x146448,
-        0x14645c, 0x146550, 0x146564, 0x146658, 0x14666c, 0x146760, 0x146774, 0x146868, 0x14687c, 0x146888, 0x1468bc,
-        0x1468d8);
 
     // int CSound::SE_Play(int, int, int): a sound effect played (its table entry's volume and pan).
     DC_FUNCTION(0x1457c0, "SE_Play__6CSoundFiii", int, CSound_SE_Play, (int self, int a1, int a2, int a3))
@@ -776,10 +626,10 @@ namespace dc::game
     }
 
     // CSound::SQ_RePlay(int): it calls printf, ezMidi.
-    DC_FUNCTION(0x1455a0, "SQ_RePlay__6CSoundFi", int, CSound_SQ_RePlay, (int self, int a1))
+    DC_FUNCTION(0x1455a0, "SQ_RePlay__6CSoundFi", void, CSound_SQ_RePlay, (int self, int a1))
     {
         printf(int(0x299950), a1);
-        return ezMidi(a1, 0);
+        ezMidi(a1, 0);
     }
 
     // CSound::SE_Play(int, int, int, int, int, int, int): it calls sceMSIn_PutMsg, sceMSIn_PutHsMsg.
@@ -1065,10 +915,10 @@ namespace dc::game
     }
 
     // CSound::Stop(int): it calls ezMidi, printf.
-    DC_FUNCTION(0x146910, "Stop__6CSoundFi", int, CSound_Stop, (int self, int a1))
+    DC_FUNCTION(0x146910, "Stop__6CSoundFi", void, CSound_Stop, (int self, int a1))
     {
         ezMidi(a1 + 32, 0);
-        return printf(int(0x299a10), a1);
+        printf(int(0x299a10), a1);
     }
 
     // CSound::SetVol(int, int): it calls ezMidi.

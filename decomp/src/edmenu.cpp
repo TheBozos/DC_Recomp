@@ -235,113 +235,53 @@ namespace dc::game
     // bool EdMenuMode(): a frame of the open menu (the kind's, 0x29A2E0's 11 entries): the battle menu's cursor and
     // draw (its item-over flag cleared when it ends), the shop, the event item select (its result to gp - 0x7090),
     // the naming's keys and draw, the move menu's keys and draw, the fishing exchange or record. True when it ends.
-    DC_ROUTINE(0x172f80, "EdMenuMode__Fv", calls, v0)
+    DC_FUNCTION(0x172f80, "EdMenuMode__Fv", int, EdMenuMode, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        // A menu's result (v0 == 0) as the bool, as the original folds it (sltu, xori, andi).
-        const auto ended = [&] {
-            r[2].ud[0] = 0 < r[2].ud[0] ? 1 : 0;
-            r[2].ud[0] = r[2].ud[0] ^ 1;
-            r[16].ud[0] = r[2].ud[0] & 0xff;
-        };
-        switch (call.from)
+        int edMenuKind = world().edMenuKind;
+        if (uint32_t(edMenuKind) >= 11)
+            return 0;
+        jumpTable();
+        int commonShopLoop;
+        switch (edMenuKind)
         {
-        case 0x172fbc: goto battle;
-        case 0x172fc4: goto battleKeyed;
-        case 0x172fd8: goto battleDrawn;
-        case 0x172ff0: goto shop;
-        case 0x172ff8: case 0x173010: case 0x173064: case 0x173078: goto result;
-        case 0x173004: goto items;
-        case 0x17301c: goto naming;
-        case 0x173024: goto namingKeyed;
-        case 0x173038: goto move;
-        case 0x173040: goto moveKeyed;
-        case 0x17305c: goto exchange;
-        case 0x173070: goto record;
-        case 0x17307c: case 0x172fe8: case 0x173030: case 0x173054: goto out;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = {};
-        r[4].ud[0] = sx(world().edMenuKind);
-        r[1].ud[0] = r[4].ud[0] < 0xb ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto out;
+        case 2:
         {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = sx(0x29a2e0);
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-            const uint32_t target = r[2].uw[0];
-            if (call.checkpoint(8, target))
-                return;
-            if (call.jump(target))
-                return;
-            switch (target)
-            {
-            case 0x172fbc: goto battle;
-            case 0x172ff0: goto shop;
-            case 0x173004: goto items;
-            case 0x17301c: goto naming;
-            case 0x173038: goto move;
-            case 0x17305c: goto exchange;
-            case 0x173070: goto record;
-            default: goto out; // the table is the ELF's own (.rodata): these and 0x17307C
-            }
+            int n = (BattleMenuCursor() != 0 ^ 1) & 255;
+            BattleMenuDraw();
+            if (!n)
+                return n;
+            EdClearItemOverFlag();
+            return n;
         }
-    battle:
-        if (call.callGuest(8, 0x1f6720, 0x172fc4)) // BattleMenuCursor
-            return;
-    battleKeyed:
-        ended();
-        if (call.callGuest(8, 0x1f61e0, 0x172fd8))
-            return;
-    battleDrawn:
-        if (r[16].ud[0] == 0)
-            goto out;
-        if (call.callGuest(8, 0x173240, 0x172fe8)) // EdClearItemOverFlag
-            return;
-        goto out;
-    shop:
-        if (call.callGuest(8, 0x1e7020, 0x172ff8)) // CommonShopLoop
-            return;
-        goto result;
-    items:
-        r[4].ud[0] = sx(call.gpRelative(-0x7090));
-        if (call.callGuest(8, 0x224140, 0x173010)) // EventItemSelectLoop
-            return;
-        goto result;
-    naming:
-        if (call.callGuest(8, 0x23a840, 0x173024)) // NameEnterKey
-            return;
-    namingKeyed:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x239ba0, 0x173030)) // NameEnterDraw
-            return;
-        goto out;
-    move:
-        if (call.callGuest(8, 0x208490, 0x173040)) // MenuMoveKey
-            return;
-    moveKeyed:
-        ended();
-        if (call.callGuest(8, 0x208ff0, 0x173054)) // DrawMenuMove
-            return;
-        goto out;
-    exchange:
-        if (call.callGuest(8, 0x1f2db0, 0x173064)) // FishingExchangeLoop
-            return;
-        goto result;
-    record:
-        if (call.callGuest(8, 0x1f3d60, 0x173078)) // FishRecordViewLoop
-            return;
-    result:
-        r[16] = r[2];
-    out:
-        r[2] = r[16];
-        call.close(0x20, saves);
+        case 3:
+        case 4:
+            commonShopLoop = CommonShopLoop();
+            break;
+        case 5:
+        case 9:
+            commonShopLoop = EventItemSelectLoop(0x2a2760);
+            break;
+        case 6:
+        {
+            int nameEnterKey = NameEnterKey();
+            NameEnterDraw();
+            return nameEnterKey;
+        }
+        case 7:
+        {
+            int n2 = (MenuMoveKey() != 0 ^ 1) & 255;
+            DrawMenuMove();
+            return n2;
+        }
+        case 8:
+            commonShopLoop = FishingExchangeLoop();
+            break;
+        default:
+            commonShopLoop = FishRecordViewLoop();
+            break;
+        }
+        return commonShopLoop;
     }
-    DC_RESUMES(0x172f80, 0x172fbc, 0x172fc4, 0x172fd8, 0x172fe8, 0x172ff0, 0x172ff8, 0x173004, 0x173010, 0x17301c,
-               0x173024, 0x173030, 0x173038, 0x173040, 0x173054, 0x17305c, 0x173064, 0x173070, 0x173078, 0x17307c);
 
     // EnterPartsEffect(CMapParts *, EPARTS_FUNC_DATA *, EDIT_EFFECT_INFO *, int): it calls InitEditEffect.
     DC_FUNCTION(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", void, EnterPartsEffect, (Pointer<CMapParts> a0, int a1, int a2, int a3))

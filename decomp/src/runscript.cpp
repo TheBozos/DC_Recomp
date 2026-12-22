@@ -372,7 +372,7 @@ namespace dc::game
     }
 
     // CRunScript::ext_func(...): a leaf (no calls).
-    DC_FUNCTION(0x23de30, "ext_func__10CRunScriptFPPFP12RS_STACKDATAi_ii", void, CRunScript_ext_func, (Pointer<decomp::CRunScript> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
+    DC_FUNCTION(0x23de30, "ext_func__10CRunScriptFPPFP12RS_STACKDATAi_ii", void, CRunScript_ext_func, (Pointer<decomp::CRunScript> self, int a1, int a2))
     {
         self->extTable = a1;
         self->extCount = a2;

@@ -347,30 +347,30 @@ namespace dc::game
         int statusErrors = dunStatus->statusErrors[int8_t(dunStatus->chara)];
         if (statusErrors & 4)
         {
-            w.statusColor.r = Float(127.5f).bits;
-            w.statusColor.g = Float(127.5f).bits;
-            w.statusColor.b = Float(127.5f).bits;
+            w.statusColor.r = 0x42ff0000;
+            w.statusColor.g = 0x42ff0000;
+            w.statusColor.b = 0x42ff0000;
             n = 1;
         }
         if (statusErrors & 64)
         {
-            w.statusColor.r = Float(50.0f).bits;
-            w.statusColor.g = Float(75.0f).bits;
-            w.statusColor.b = Float(127.5f).bits;
+            w.statusColor.r = 0x42480000;
+            w.statusColor.g = 0x42960000;
+            w.statusColor.b = 0x42ff0000;
             n = 1;
         }
         if (statusErrors & 16)
         {
-            w.statusColor.r = Float(47.0f).bits;
-            w.statusColor.g = Float(0.5f).bits;
-            w.statusColor.b = Float(63.75f).bits;
+            w.statusColor.r = 0x423c0000;
+            w.statusColor.g = 0x3f000000;
+            w.statusColor.b = 0x427f0000;
             n = 1;
         }
         if (!(statusErrors & 8))
             return n;
-        w.statusColor.r = Float(127.5f).bits;
-        w.statusColor.g = Float(80.0f).bits;
-        w.statusColor.b = Float(15.0f).bits;
+        w.statusColor.r = 0x42ff0000;
+        w.statusColor.g = 0x42a00000;
+        w.statusColor.b = 0x41700000;
         return 1;
     }
 
@@ -1252,9 +1252,6 @@ namespace dc::game
         Member(IntRect, y, frame + 0x94) = a2;
         Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x20)).bits;
         Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0x20)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a4);
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(a5);
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n, n3, 19, frame + 0x90, n2, n4, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n, n3, 19, frame + 0x90, n2, n4, 19, a4, a5, 0);
     }
 }

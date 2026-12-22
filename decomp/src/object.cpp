@@ -254,8 +254,9 @@ namespace dc::game
     // game does it; moment and scale keep the w they had.
     DC_FUNCTION(0x157050, "Initialize__7CObjectFf", void, CObject_Initialize, (Pointer<CObject> self, Float mass))
     {
-        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word of the stack there.
-        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(g_machine.ctx->r[29].uw[0] - 4)};
+        // The original copies a CVector3 (0, 0, 0) whose w it never set: the word its stack held.
+        Frame<0x10> frame;
+        const Vec4 zero{0.0f, 0.0f, 0.0f, *Pointer<float>(frame + 0xc)};
         self->mass = float(mass);
         self->moment.x = self->moment.y = self->moment.z = 1.0f;
         self->scale.x = self->scale.y = self->scale.z = 1.0f;

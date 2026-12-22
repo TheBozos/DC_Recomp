@@ -1293,10 +1293,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x84) = n7;
         Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0x8c) = cellHeightA;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightA - titleFace().offsetA));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n, n3, 19, frame + 0x80, n2, n4, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n, n3, 19, frame + 0x80, n2, n4, 19, 0, 128 - cellHeightA - titleFace().offsetA, 0);
         titleFace().faceIndexB = Member(CScriptActor, mouthCell, uint32_t(n5 + 0x1de1b4c));
         int cellHeightB = titleFace().cellHeightB;
         int n8 = titleFace().baseY - cellHeightB * (titleFace().faceIndexB + 1);
@@ -1304,9 +1301,6 @@ namespace dc::game
         Member(IntRect, y, frame + 0x94) = n8;
         Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0x9c) = cellHeightB;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightB - titleFace().offsetB));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n, n3, 19, frame + 0x90, n2, n4, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n, n3, 19, frame + 0x90, n2, n4, 19, 0, 128 - cellHeightB - titleFace().offsetB, 0);
     }
 }

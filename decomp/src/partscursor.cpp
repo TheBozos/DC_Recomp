@@ -107,354 +107,169 @@ namespace dc::game
     // cursor eased towards pos + 50 up. In any other case the cursor is set to pos. Then the part's model (its frame
     // named 0x29B428 kept at 2 while a house's is drawn) moved to `at` and drawn. s2 this, s6 part, s1 pos, s0 cursor,
     // s5 place, s3 the area, s4 the part's data, fp its height, s7 the part under the cursor.
-    DC_ROUTINE(0x1a3f30, "DrawPartsCursor__11CEditGroundFiPfPfiPfi", calls, none)
+    DC_FUNCTION(0x1a3f30, "DrawPartsCursor__11CEditGroundFiPfPfiPfi", void, CEditGround_DrawPartsCursor, (Pointer<CEditGround> self, int part, int pos, int cursor, int place, int at2, int area))
     {
-        auto &r = call.ctx->r;
-        auto &fu = call.ctx->fu;
-        World &wd = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-            {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        const auto sp = [&] { return call.sp(); };
-        const auto arg = [&](uint32_t off) { return sx(word(call, sp() + off)); };
-        switch (call.from)
+        Frame<0x1b0> frame;
+        World &w = world();
+        uint32_t n = at2;
+        uint32_t n2 = area;
+        if (!w.partsCursorStarted)
         {
-        case 0x1a3fb8:
-        case 0x1a3ff0:
-        case 0x1a4080: goto done;
-        case 0x1a3fd8: goto area;
-        case 0x1a4034: goto width;
-        case 0x1a4044: goto height;
-        case 0x1a4068: goto placeable;
-        case 0x1a40a4: goto gridded;
-        case 0x1a40c4: goto checked;
-        case 0x1a40e0: goto searched;
-        case 0x1a4110: goto deletable;
-        case 0x1a4170: goto informed;
-        case 0x1a41a4: goto snapped;
-        case 0x1a421c: goto wide;
-        case 0x1a4268: goto deep;
-        case 0x1a4298: goto colourKept;
-        case 0x1a42a8: goto matrixKept;
-        case 0x1a42c4: goto coloured;
-        case 0x1a42dc: goto unsized;
-        case 0x1a42e8: goto sized;
-        case 0x1a432c: goto cursorDrawn;
-        case 0x1a4340: goto colourBack;
-        case 0x1a4350: goto restored;
-        case 0x1a4378: goto target;
-        case 0x1a4538: goto framed;
-        case 0x1a458c: goto moved;
-        case 0x1a459c: goto placed;
-        case 0x1a45b8: goto turned;
-        case 0x1a45c4: goto drawn;
-        default: break;
+            w.partsCursorWord = -1;
+            w.partsCursorStarted = 1;
         }
-        call.open(0x1b0, saves);
-        r[18] = r[4], r[22] = r[5], r[17] = r[6], r[16] = r[7], r[21] = r[8];
-        word(call, sp() + 0xd0) = r[9].uw[0];
-        word(call, sp() + 0xcc) = r[10].uw[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(wd.partsCursorStarted)));
-        if (r[2].ud[0] == 0)
+        if (part < 0 || part >= 24)
         {
-            r[2].ud[0] = sx(0xffffffffu);
-            wd.partsCursorWord = -1;
-            r[2].ud[0] = 1;
-            wd.partsCursorStarted = 1;
+            sceVu0CopyVector(cursor, pos);
+            return;
         }
-        if (sd(r[22].ud[0]) < 0 || (r[2].ud[0] = sd(r[22].ud[0]) < 24 ? 1 : 0) == 0)
+        uint32_t n3 = pos;
+        int areaCode = CEditGround_GetAreaCode(self, asFloat(*Pointer<uint32_t>(n3)), asFloat(*Pointer<uint32_t>(n3 + 4)), asFloat(*Pointer<uint32_t>(n3 + 8)));
+        if (areaCode < 0)
         {
-            r[4] = r[16], r[5] = r[17];
-            if (call.callGuest(8, kCopyVector, 0x1a3fb8)) // no part: the cursor at pos
-                return;
+            sceVu0CopyVector(cursor, pos);
+            return;
         }
+        int areas = self->areas[areaCode];
+        int n4 = part * 7;
+        Pointer<CMapParts> mapParts(self->partsTable + n4 * 96);
+        uint32_t width = CMapParts_GetWidth(mapParts);
+        int height = CMapParts_GetHeight(mapParts);
+        uint32_t n5 = pos;
+        if (!CEditArea_CheckAreaRect(areas, asFloat(*Pointer<uint32_t>(n5)), asFloat(*Pointer<uint32_t>(n5 + 4)), asFloat(*Pointer<uint32_t>(n5 + 8)), width, height))
+        {
+            sceVu0CopyVector(cursor, pos);
+            return;
+        }
+        uint32_t n6 = pos;
+        CEditArea_GetPos(areas, frame + 0xf0, asFloat(*Pointer<uint32_t>(n6)), asFloat(*Pointer<uint32_t>(n6 + 4)), asFloat(*Pointer<uint32_t>(n6 + 8)));
+        uint32_t n7 = pos;
+        int parts = CEditArea_CheckParts(areas, mapParts, asFloat(*Pointer<uint32_t>(n7)), asFloat(*Pointer<uint32_t>(n7 + 4)), asFloat(*Pointer<uint32_t>(n7 + 8)), place);
+        uint32_t n8 = pos;
+        int partsID = CEditArea_SearchPartsID(areas, asFloat(*Pointer<uint32_t>(n8)), asFloat(*Pointer<uint32_t>(n8 + 4)), asFloat(*Pointer<uint32_t>(n8 + 8)));
+        if (mapParts->partsKind == 5)
+        {
+            // A kind 5 part (deleting): placeable only where CheckDelete finds nothing and over a part of kind 1.
+            uint32_t n9 = pos;
+            if (CheckDelete(areas, mapParts, asFloat(*Pointer<uint32_t>(n9)), asFloat(*Pointer<uint32_t>(n9 + 4)), asFloat(*Pointer<uint32_t>(n9 + 8))))
+                parts = 0;
+            if (partsID >= 0)
+            {
+                int n10 = partsID * 7;
+                if (Pointer<CEditGround>(n10 * 96 + self.address)->parts[0].index != 1)
+                    parts = 0;
+            }
+        }
+        int partsInfo = self->partsInfo;
+        if (partsInfo)
+        {
+            Pointer<EditPartRecord> partsInfo2(CEditPartsInfo_GetPartsInfo(partsInfo, part));
+            if (partsInfo2)
+            {
+                // Placeable only while fewer than its limit are placed.
+                parts = parts & int(partsInfo2->placedCount) < int(partsInfo2->totalCount);
+            }
+        }
+        CEditArea_GetPos2(areas, frame + 0xe0, *Pointer<uint32_t>(frame + 0xf0), *Pointer<uint32_t>(frame + 0xf4), *Pointer<uint32_t>(frame + 0xf8));
+        *Pointer<uint32_t>(pos) = *Pointer<uint32_t>(frame + 0xe0);
+        *Pointer<uint32_t>(pos + 4) = (5.0f + asFloat(*Pointer<uint32_t>(frame + 0xe4))).bits;
+        *Pointer<uint32_t>(pos + 8) = *Pointer<uint32_t>(frame + 0xe8);
+        *Pointer<uint32_t>(pos + 12) = 0;
+        int n11 = *Pointer<uint32_t>(mapParts.address + (parts ? 252 : 256));
+        uint64_t n12 = uint64_t(int(width));
+        uint64_t n13 = uint64_t(int(n12) & 1);
+        if (int64_t(n12) < 0 && n13)
+            n13 = uint64_t(int(uint32_t(n13) - 2));
+        if (n13 == 1)
+        {
+            Float f = 0.5f * CEditArea_GetUnitSize(areas);
+            *Pointer<uint32_t>(pos) = (asFloat(*Pointer<uint32_t>(pos)) + f).bits;
+        }
+        uint64_t n14 = uint64_t(height);
+        uint64_t n15 = uint64_t(int(n14) & 1);
+        if (int64_t(n14) < 0 && n15)
+            n15 = uint64_t(int(uint32_t(n15) - 2));
+        if (n15 == 1)
+        {
+            Float f2 = 0.5f * CEditArea_GetUnitSize(areas);
+            *Pointer<uint32_t>(pos + 8) = (asFloat(*Pointer<uint32_t>(pos + 8)) + f2).bits;
+        }
+        if (!parts)
+        {
+            MGGetAmbient(frame + 0x180);
+            MGGetPLight(frame + 0x100, frame + 0x140);
+            int n16 = frame + 0x190;
+            *Pointer<Quad>(n16) = *Pointer<Quad>(0x26ae80);
+            MGSetAmbient(n16);
+            MGSetPLight(0x1c7a740, 0x1c7a740);
+        }
+        self->word20748 = CEditArea_GetUnitSize(areas).bits;
+        if (self->groundModelState == n2)
+            CPartsCursor_Draw(self.address + 0x20744, pos, width, height);
+        if (!parts)
+        {
+            MGSetAmbient(frame + 0x180);
+            MGSetPLight(frame + 0x100, frame + 0x140);
+        }
+        *Pointer<uint32_t>(pos + 4) = (asFloat(*Pointer<uint32_t>(pos + 4)) + 50.0f).bits;
+        sceVu0CopyVector(frame + 0x1a0, pos);
+        uint32_t n17 = cursor;
+        Float f3 = asFloat(*Pointer<uint32_t>(frame + 0x1a0));
+        Float f4 = f3 - asFloat(*Pointer<uint32_t>(n17));
+        if ((f4 < 0.0f ? -f4 : f4) < 1.0f)
+            *Pointer<uint32_t>(n17) = f3.bits;
         else
+            *Pointer<uint32_t>(n17) = (asFloat(*Pointer<uint32_t>(n17)) + f4 / 8.0f).bits;
+        uint32_t n18 = cursor + 4;
+        Float f5 = asFloat(*Pointer<uint32_t>(frame + 0x1a4));
+        Float f6 = f5 - asFloat(*Pointer<uint32_t>(n18));
+        if ((f6 < 0.0f ? -f6 : f6) < 1.0f)
+            *Pointer<uint32_t>(n18) = f5.bits;
+        else
+            *Pointer<uint32_t>(n18) = (asFloat(*Pointer<uint32_t>(n18)) + f6 / 8.0f).bits;
+        uint32_t n19 = cursor + 8;
+        Float f7 = asFloat(*Pointer<uint32_t>(frame + 0x1a8));
+        Float f8 = f7 - asFloat(*Pointer<uint32_t>(n19));
+        if ((f8 < 0.0f ? -f8 : f8) < 1.0f)
+            *Pointer<uint32_t>(n19) = f7.bits;
+        else
+            *Pointer<uint32_t>(n19) = (asFloat(*Pointer<uint32_t>(n19)) + f8 / 8.0f).bits;
+        // The part's model, when the area is the one shown and the part is one of the placeable kinds.
+        if (mapParts->category != n2)
+            return;
+        int partsKind = mapParts->partsKind;
+        if (!n11)
+            return;
+        if (partsKind == 2)
+            return;
+        if (partsKind == 3)
+            return;
+        int frame2 = 0;
+        uint32_t n20 = 0;
+        if (partsKind == 5)
         {
-            r[4] = r[18];
-            position(call);
-            if (call.callGuest(8, kGetArea, 0x1a3fd8))
-                return;
-        area:
-            if (sd(r[2].ud[0]) < 0)
+            frame2 = CFrame_SearchFrame(n11, 0x29b428);
+            if (frame2)
             {
-                r[4] = r[16], r[5] = r[17];
-                if (call.callGuest(8, kCopyVector, 0x1a3ff0))
-                    return;
-                goto done;
+                n20 = *Pointer<int16_t>(frame2 + 176);
+                *Pointer<uint16_t>(frame2 + 176) = 2;
             }
-            r[19].ud[0] = sx(DC_ELEMENT(CEditGround, areas, call.ram, ((r[2].uw[0] << 2) + r[18].uw[0]) + 4));
-            r[3].ud[0] = sx(entry(call, 22));
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000);
-            r[2].ud[0] = sx(DC_MEMBER(CEditGround, partsTable, call.ram, r[1].uw[0] + 0x5f30));
-            r[20].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4] = r[20];
-            if (call.callGuest(8, kGetWidth, 0x1a4034))
-                return;
-        width:
-            word(call, sp() + 0xac) = r[2].uw[0];
-            r[4] = r[20];
-            if (call.callGuest(8, kGetHeight, 0x1a4044))
-                return;
-        height:
-            r[30] = r[2];
-            r[4] = r[19];
-            position(call);
-            r[5].ud[0] = arg(0xac);
-            r[6] = r[30];
-            if (call.callGuest(8, kCheckAreaRect, 0x1a4068))
-                return;
-        placeable:
-            if (r[2].ud[0] == 0)
+            if (partsID >= 0)
             {
-                r[4] = r[16], r[5] = r[17];
-                if (call.callGuest(8, kCopyVector, 0x1a4080))
-                    return;
-                goto done;
-            }
-            r[4] = r[19];
-            r[5].ud[0] = sx(sp() + 0xf0);
-            position(call);
-            if (call.callGuest(8, kGridPos, 0x1a40a4))
-                return;
-        gridded:
-            r[4] = r[19], r[5] = r[20];
-            position(call);
-            r[6] = r[21];
-            if (call.callGuest(8, kCheckParts, 0x1a40c4))
-                return;
-        checked:
-            r[21] = r[2];
-            r[4] = r[19];
-            position(call);
-            if (call.callGuest(8, kSearchPartsID, 0x1a40e0))
-                return;
-        searched:
-            r[23] = r[2];
-            r[3].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[20].uw[0]));
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                // A kind 5 part (deleting): placeable only where CheckDelete finds nothing and over a part of kind 1.
-                r[4] = r[19], r[5] = r[20];
-                position(call);
-                if (call.callGuest(8, kCheckDelete, 0x1a4110))
-                    return;
-            deletable:
-                if (r[2].ud[0] != 0)
-                    r[21] = r[0];
-                if (sd(r[23].ud[0]) >= 0)
-                {
-                    r[2].ud[0] = sx(entry(call, 23));
-                    r[3].ud[0] = sx(DC_MEMBER(CEditGround, parts[0].index, call.ram, (r[2].uw[0] + r[18].uw[0]) + 0x118));
-                    r[2].ud[0] = 1;
-                    if (r[3].ud[0] != r[2].ud[0])
-                        r[21] = r[0];
-                }
-            }
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000);
-            r[4].ud[0] = sx(DC_MEMBER(CEditGround, partsInfo, call.ram, r[1].uw[0] + 0x5030));
-            if (r[4].ud[0] != 0)
-            {
-                r[5] = r[22];
-                if (call.callGuest(8, kPartsInfo, 0x1a4170))
-                    return;
-            informed:
-                if (r[2].ud[0] != 0)
-                {
-                    // Placeable only while fewer than its limit are placed.
-                    r[3].ud[0] = sx(DC_MEMBER(EditPartRecord, placedCount, call.ram, r[2].uw[0] + 0xc));
-                    r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_MEMBER(EditPartRecord, totalCount, call.ram, r[2].uw[0] + 0x18))) ? 1 : 0;
-                    r[21].ud[0] &= r[2].ud[0];
-                }
-            }
-            r[4] = r[19];
-            r[5].ud[0] = sx(sp() + 0xe0);
-            r[6].ud[0] = arg(0xf0), r[7].ud[0] = arg(0xf4), r[8].ud[0] = arg(0xf8);
-            if (call.callGuest(8, kSnapPos, 0x1a41a4))
-                return;
-        snapped:
-            fu[0] = word(call, sp() + 0xe0);
-            word(call, r[17].uw[0]) = fu[0];
-            r[2].ud[0] = 0x40a00000;
-            fu[1] = 0x40a00000;
-            fu[0] = word(call, sp() + 0xe4);
-            fu[0] = bozo::fadd(call.ctx, fu[1], fu[0]);
-            word(call, r[17].uw[0] + 4) = fu[0];
-            fu[0] = word(call, sp() + 0xe8);
-            word(call, r[17].uw[0] + 8) = fu[0];
-            word(call, r[17].uw[0] + 0xc) = 0;
-            r[22].ud[0] = sx(word(call, r[20].uw[0] + (r[21].ud[0] != 0 ? 0xfc : 0x100))); // the model: placeable or not
-            r[2].ud[0] = arg(0xac);
-            r[3].ud[0] = odd(r[2].ud[0]);
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[4] = r[19];
-                if (call.callGuest(8, kUnitSize, 0x1a421c))
-                    return;
-            wide:
-                halfUnit(call, 0);
-            }
-            r[3].ud[0] = odd(r[30].ud[0]);
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[4] = r[19];
-                if (call.callGuest(8, kUnitSize, 0x1a4268))
-                    return;
-            deep:
-                halfUnit(call, 8);
-            }
-            if (r[21].ud[0] == 0)
-            {
-                r[4].ud[0] = sx(sp() + 0x180);
-                if (call.callGuest(8, kGetColor, 0x1a4298))
-                    return;
-            colourKept:
-                r[4].ud[0] = sx(sp() + 0x100);
-                r[5].ud[0] = sx(sp() + 0x140);
-                if (call.callGuest(8, kGetMatrix, 0x1a42a8))
-                    return;
-            matrixKept:
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x26ae80);
-                r[4].ud[0] = sx(sp() + 0x190);
-                {
-                    const uint32_t from = r[2].uw[0];
-                    lq(call.ram, from, &r[2]);
-                    sq(call.ram, r[4].uw[0], &r[2]);
-                }
-                if (call.callGuest(8, kSetColor, 0x1a42c4))
-                    return;
-            coloured:
-                r[2].ud[0] = 0x1c80000;
-                r[4].ud[0] = sx(0x1c7a740);
-                r[2].ud[0] = 0x1c80000;
-                r[5].ud[0] = sx(0x1c7a740);
-                if (call.callGuest(8, kSetMatrix, 0x1a42dc))
-                    return;
-            }
-        unsized:
-            r[4] = r[19];
-            if (call.callGuest(8, kUnitSize, 0x1a42e8))
-                return;
-        sized:
-            DC_MEMBER(CEditGround, word20748, call.ram, (r[18].uw[0] + 0x20000) + 0x748) = fu[0];
-            r[1].ud[0] = sx(r[18].uw[0] + 0x20000);
-            r[3].ud[0] = sx(DC_MEMBER(CEditGround, groundModelState, call.ram, r[1].uw[0] + 0x744));
-            r[2].ud[0] = arg(0xcc);
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[1].ud[0] = 0x20744;
-                r[4].ud[0] = sx(r[18].uw[0] + r[1].uw[0]);
-                r[5] = r[17];
-                r[6].ud[0] = arg(0xac);
-                r[7] = r[30];
-                if (call.callGuest(8, kCursorDraw, 0x1a432c))
-                    return;
-            }
-        cursorDrawn:
-            if (r[21].ud[0] == 0)
-            {
-                r[4].ud[0] = sx(sp() + 0x180);
-                if (call.callGuest(8, kSetColor, 0x1a4340))
-                    return;
-            colourBack:
-                r[4].ud[0] = sx(sp() + 0x100);
-                r[5].ud[0] = sx(sp() + 0x140);
-                if (call.callGuest(8, kSetMatrix, 0x1a4350))
-                    return;
-            }
-        restored:
-            fu[1] = word(call, r[17].uw[0] + 4);
-            r[2].ud[0] = 0x42480000;
-            fu[0] = 0x42480000;
-            fu[0] = bozo::fadd(call.ctx, fu[1], fu[0]);
-            word(call, r[17].uw[0] + 4) = fu[0];
-            r[4].ud[0] = sx(sp() + 0x1a0);
-            r[5] = r[17];
-            if (call.callGuest(8, kCopyVector, 0x1a4378))
-                return;
-        target:
-            ease(call, 0);
-            ease(call, 4);
-            ease(call, 8);
-            // The part's model, when the area is the one shown and the part is one of the placeable kinds.
-            r[4].ud[0] = sx(DC_FIELD(CMapParts, category, call.ram, r[20].uw[0]));
-            r[3].ud[0] = arg(0xcc);
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[4].ud[0] = sx(DC_FIELD(CMapParts, partsKind, call.ram, r[20].uw[0]));
-                if (r[22].ud[0] != 0)
-                {
-                    r[3].ud[0] = 2;
-                    if (r[4].ud[0] != r[3].ud[0])
-                    {
-                        r[3].ud[0] = 3;
-                        if (r[4].ud[0] != r[3].ud[0])
-                        {
-                            r[17] = r[0];
-                            r[2].ud[0] = 5;
-                            if (r[4].ud[0] == r[2].ud[0])
-                            {
-                                r[4] = r[22];
-                                r[2].ud[0] = 0x2a0000;
-                                r[5].ud[0] = sx(0x29b428);
-                                if (call.callGuest(8, kSearchFrame, 0x1a4538))
-                                    return;
-                            framed:
-                                r[17] = r[2];
-                                if (r[17].ud[0] != 0)
-                                {
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[17].uw[0] + 0xb0}));
-                                    word(call, sp() + 0xb0) = r[2].uw[0];
-                                    r[2].ud[0] = 2;
-                                    *Ptr<uint16_t>{call.ram, r[17].uw[0] + 0xb0} = 2;
-                                }
-                                if (sd(r[23].ud[0]) >= 0)
-                                {
-                                    {
-                                        // The part under the cursor's virtual (vtable + 0x58)(its object at entry + 0x30, at).
-                                        r[2].ud[0] = sx(entry(call, 23));
-                                        r[2].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                                        r[4].ud[0] = sx(r[2].uw[0] + 0x30);
-                                        r[5].ud[0] = arg(0xd0);
-                                        r[25].ud[0] = sx(DC_MEMBER(CObjectFrameVtbl, getRotationPtr, call.ram, DC_MEMBER(CEditGround, parts[0].vtable, call.ram, r[2].uw[0] + 0xd0) + 0x58));
-                                        if (call.callGuest(8, r[25].uw[0], 0x1a458c))
-                                            return;
-                                    }
-                                }
-                            }
-                        moved:
-                            r[4] = r[22], r[5] = r[16];
-                            if (call.callGuest(8, kSetPos, 0x1a459c))
-                                return;
-                        placed:
-                            r[4] = r[22];
-                            r[2].ud[0] = arg(0xd0);
-                            fu[12] = word(call, r[2].uw[0]), fu[13] = word(call, r[2].uw[0] + 4), fu[14] = word(call, r[2].uw[0] + 8);
-                            if (call.callGuest(8, kSetRot, 0x1a45b8))
-                                return;
-                        turned:
-                            r[4] = r[22];
-                            if (call.callGuest(8, kDraw, 0x1a45c4))
-                                return;
-                        drawn:
-                            if (r[17].ud[0] != 0)
-                            {
-                                r[3].ud[0] = arg(0xb0);
-                                *Ptr<uint16_t>{call.ram, r[17].uw[0] + 0xb0} = static_cast<uint16_t>(r[3].uw[0]);
-                            }
-                        }
-                    }
-                }
+                // The part under the cursor's virtual (vtable + 0x58)(its object at entry + 0x30, at).
+                int n21 = partsID * 7;
+                Pointer<CEditGround> editGround(self.address + n21 * 96);
+                callAt<void>(Pointer<CObjectFrameVtbl>(editGround->parts[0].vtable)->getRotationPtr, int(editGround.address + 48), n);
             }
         }
-    done:
-        call.close(0x1b0, saves);
+        CFrame_SetPosition(n11, cursor);
+        int n22 = n;
+        CFrame_SetRotation(n11, asFloat(*Pointer<uint32_t>(n22)), asFloat(*Pointer<uint32_t>(n22 + 4)), asFloat(*Pointer<uint32_t>(n22 + 8)));
+        MGDraw(n11);
+        if (!frame2)
+            return;
+        *Pointer<uint16_t>(frame2 + 176) = n20;
     }
-    DC_RESUMES(0x1a3f30, 0x1a3fb8, 0x1a3fd8, 0x1a3ff0, 0x1a4034, 0x1a4044, 0x1a4068, 0x1a4080, 0x1a40a4, 0x1a40c4,
-        0x1a40e0, 0x1a4110, 0x1a4170, 0x1a41a4, 0x1a421c, 0x1a4268, 0x1a4298, 0x1a42a8, 0x1a42c4, 0x1a42dc, 0x1a42e8,
-        0x1a432c, 0x1a4340, 0x1a4350, 0x1a4378, 0x1a4538, 0x1a458c, 0x1a459c, 0x1a45b8, 0x1a45c4);
 
     // CEditGround::MakePartsBox(): it calls CEditArea::MakePartsBox.
     DC_FUNCTION(0x1a2c10, "MakePartsBox__11CEditGroundFv", void, CEditGround_MakePartsBox, (Pointer<CEditGround> self))

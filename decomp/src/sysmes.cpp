@@ -309,33 +309,31 @@ namespace dc::game
     }
 
     // pretest(float (*)[4], float *): a leaf (no calls).
-    DC_ROUTINE(0x160750, "pretest__FPA4_fPf", leaf, none)
+    DC_FUNCTION(0x160750, "pretest__FPA4_fPf", void, pretest, (int a0, int a1))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &r = call.ctx->r;
-        lq(call.ram, r[4].uw[0], &vf[10]);
-        lq(call.ram, (r[4].uw[0] + 0x10), &vf[11]);
-        lq(call.ram, (r[4].uw[0] + 0x20), &vf[12]);
-        lq(call.ram, (r[4].uw[0] + 0x30), &vf[13]);
-        lq(call.ram, r[5].uw[0], &vf[14]);
-        return;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        loadVector(vf[10], uint32_t(a0));
+        loadVector(vf[11], uint32_t(a0 + 16));
+        loadVector(vf[12], uint32_t(a0 + 32));
+        loadVector(vf[13], uint32_t(a0 + 48));
+        loadVector(vf[14], uint32_t(a1));
     }
 
     // Trans_AddCell(float *, float *): a leaf (no calls).
-    DC_ROUTINE(0x160770, "Trans_AddCell__FPfPf", leaf, none)
+    DC_FUNCTION(0x160770, "Trans_AddCell__FPfPf", void, Trans_AddCell, (int a0, int a1))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &acc = call.ctx->vu0_acc;
-        auto &r = call.ctx->r;
-        lq(call.ram, r[5].uw[0], &vf[16]);
-        bozo::vu0::mul(call.ctx, acc, vf[10], bozo::vu0::bc(vf[16], 0), 15);
-        bozo::vu0::madd(call.ctx, acc, acc, vf[11], bozo::vu0::bc(vf[16], 1), 15);
-        bozo::vu0::madd(call.ctx, acc, acc, vf[12], bozo::vu0::bc(vf[16], 2), 15);
-        bozo::vu0::madd(call.ctx, vf[17], acc, vf[13], bozo::vu0::bc(vf[16], 3), 15);
-        bozo::vu0::add(call.ctx, vf[16], vf[16], vf[14], 10);
-        sq(call.ram, r[4].uw[0], &vf[17]);
-        sq(call.ram, r[5].uw[0], &vf[16]);
-        return;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        auto &acc = ctx->vu0_acc;
+        loadVector(vf[16], uint32_t(a1));
+        vu0::mul(ctx, acc, vf[10], vu0::bc(vf[16], 0), 15);
+        vu0::madd(ctx, acc, acc, vf[11], vu0::bc(vf[16], 1), 15);
+        vu0::madd(ctx, acc, acc, vf[12], vu0::bc(vf[16], 2), 15);
+        vu0::madd(ctx, vf[17], acc, vf[13], vu0::bc(vf[16], 3), 15);
+        vu0::add(ctx, vf[16], vf[16], vf[14], 10);
+        storeVector(vf[17], uint32_t(a0));
+        storeVector(vf[16], uint32_t(a1));
     }
 
     // CWater::SetParam(float, float, float, float): a leaf (no calls).

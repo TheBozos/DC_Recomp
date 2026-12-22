@@ -51,158 +51,66 @@ namespace dc::game
     // the state: 0, once the wait is out, SaveEnableCheck: -1 to state 3, 0 to state 2, 1 gives 1 (done); 2 and 3
     // draw their screen (0x2995A8's or 0x2995B8's texture, 640 x 448, by 0x15BD00), the pad's 0x20 back to 0 with a
     // wait of 3, its 0x40 on to 4; 4 gives 1. Else the wait counts down to 0, and 0.
-    DC_ROUTINE(0x142880, "MemCheckLoop__Fv", calls, v0)
+    DC_FUNCTION(0x142880, "MemCheckLoop__Fv", int, MemCheckLoop, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x40> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        uint32_t rect = 0x20, name = 0x2995a8; // state 2's screen; state 3's at sp + 0x30, 0x2995B8
+        uint32_t n, n2;
+        int saveEnableCheck, vif1Packet;
+        n = 32;
+        n2 = 0x2995a8;
         // A screen's return sites: from 0x12E280, GetTexture, 0x15BD00, the two pad checks.
-        static constexpr uint32_t kScreen2[5] = {0x142980, 0x1429a0, 0x1429bc, 0x1429d0, 0x1429f8};
-        static constexpr uint32_t kScreen3[5] = {0x142a30, 0x142a50, 0x142a6c, 0x142a80, 0x142aa8};
-        const uint32_t *sites = kScreen2;
-        switch (call.from)
-        {
-        case 0x14289c: goto started;
-        case 0x1428b4: goto grouped;
-        case 0x14290c: goto checked;
-        case 0x142980: goto screen1;
-        case 0x1429a0: goto screen2;
-        case 0x1429bc: goto screen3;
-        case 0x1429d0: goto screen4;
-        case 0x1429f8: goto screen5;
-        case 0x142a30: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen1;
-        case 0x142a50: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen2;
-        case 0x142a6c: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen3;
-        case 0x142a80: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen4;
-        case 0x142aa8: sites = kScreen3, rect = 0x30, name = 0x2995b8; goto screen5;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).textLen = 0;
-        if (call.callGuest(8, 0x12e280, 0x14289c))
-            return;
-    started:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5] = r[2];
-        r[6] = {};
-        if (call.callGuest(8, 0x133070, 0x1428b4))
-            return;
-    grouped:
-        r[3].ud[0] = sx(w.memCheckState);
-        switch (r[3].ud[0])
+        menuDebugFont().textLen = 0;
+        CTextureManager_ReloadTexture(kTextures, GetVif1Packet(), 0);
+        switch (uint64_t(int(w.memCheckState)))
         {
         case 4:
-            r[2].ud[0] = 4;
-            r[2].ud[0] = 1;
-            goto out;
+            return 1;
         case 3:
-            r[2].ud[0] = 3;
-            sites = kScreen3, rect = 0x30, name = 0x2995b8;
-            goto screen;
-        case 2:
-            r[2].ud[0] = 2;
-            goto screen;
-        case 1:
-            r[2].ud[0] = 1;
-            goto wait;
-        case 0:
-            r[2].ud[0] = 1;
+            n = 48;
+            n2 = 0x2995b8;
             break;
-        default:
-            r[2].ud[0] = 1;
-            goto wait;
-        }
-        r[2].ud[0] = sx(w.memCheckWait);
-        if (!(static_cast<int64_t>(r[2].ud[0]) > 0))
-        {
-            if (call.callGuest(8, 0x223ac0, 0x14290c)) // SaveEnableCheck
-                return;
-        checked:
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[2].ud[0] == r[3].ud[0])
+        case 2:
+            break;
+        case 0:
+            if (int(w.memCheckWait) > 0)
+                goto L1;
+            saveEnableCheck = SaveEnableCheck();
+            if (saveEnableCheck == -1)
             {
-                r[2].ud[0] = 3;
                 w.memCheckState = 3;
-                goto wait;
+                goto L1;
             }
-            if (r[2].ud[0] == 0)
+            if (!saveEnableCheck)
             {
-                r[2].ud[0] = 2;
                 w.memCheckState = 2;
-                goto wait;
+                goto L1;
             }
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == r[3].ud[0])
-            {
-                r[2] = r[3];
-                goto out;
-            }
-            goto wait;
-        screen:
-            word(call, call.sp() + rect) = 0;
-            word(call, call.sp() + rect + 4) = 0;
-            r[2].ud[0] = 0x280;
-            word(call, call.sp() + rect + 8) = 0x280;
-            r[2].ud[0] = 0x1c0;
-            word(call, call.sp() + rect + 0xc) = 0x1c0;
-            if (call.callGuest(8, 0x12e280, sites[0]))
-                return;
-        screen1:
-            r[16] = r[2];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(name);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, sites[1])) // CTextureManager::GetTexture
-                return;
-        screen2:
-            r[4] = r[16];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + rect);
-            r[7] = {};
-            r[8] = {};
-            if (call.callGuest(8, 0x15bd00, sites[2]))
-                return;
-        screen3:
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(0x1cbc540);
-            r[5].ud[0] = 0x20;
-            if (call.callGuest(8, 0x12b870, sites[3])) // CGamePad::Down
-                return;
-        screen4:
-            if (r[2].ud[0] != 0)
-            {
-                w.memCheckState = 0;
-                r[2].ud[0] = 3;
-                w.memCheckWait = 3;
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(0x1cbc540);
-            r[5].ud[0] = 0x40;
-            if (call.callGuest(8, 0x12b870, sites[4])) // CGamePad::Down
-                return;
-        screen5:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 4;
-                w.memCheckState = 4;
-            }
+            if (saveEnableCheck == 1)
+                return 1;
+            goto L1;
+        default:
+            goto L1;
         }
-    wait:
-        w.memCheckWait = w.memCheckWait - 1;
-        r[2].ud[0] = sx(w.memCheckWait);
-        if (static_cast<int64_t>(r[2].ud[0]) < 0)
+        *Pointer<uint32_t>(frame + 0 + n) = 0;
+        *Pointer<uint32_t>(frame + 0 + n + 4) = 0;
+        *Pointer<uint32_t>(frame + 0 + n + 8) = 640;
+        *Pointer<uint32_t>(frame + 0 + n + 12) = 448;
+        vif1Packet = GetVif1Packet();
+        set2DSprite2(vif1Packet, CTextureManager_GetTexture2(kTextures, n2, -1), frame + 0 + n, 0, 0);
+        if (CGamePad_Down(0x1cbc540, 32))
+        {
+            w.memCheckState = 0;
+            w.memCheckWait = 3;
+        }
+        if (CGamePad_Down(0x1cbc540, 64))
+            w.memCheckState = 4;
+    L1:
+        w.memCheckWait--;
+        if (int(w.memCheckWait) < 0)
             w.memCheckWait = 0;
-        r[2] = {};
-    out:
-        call.close(0x40, saves);
+        return 0;
     }
-    DC_RESUMES(0x142880, 0x14289c, 0x1428b4, 0x14290c, 0x142980, 0x1429a0, 0x1429bc, 0x1429d0, 0x1429f8, 0x142a30,
-               0x142a50, 0x142a6c, 0x142a80, 0x142aa8);
 
     // void InitSave(): the save screen's set-up from the title: the data buffers (InitializeDataBuffer;
     // SetDataBuffer(0x2AB030, 100000); SetPacketReadBuffer(10000, 100000)); the textures (CTextureManager::Initialize
@@ -259,7 +167,7 @@ namespace dc::game
     }
 
     // MAP_NPC_MODEL::__as(const MAP_NPC_MODEL &): it calls CCharacter::__as.
-    DC_FUNCTION(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", int, MAP_NPC_MODEL_assign, (Pointer<MAP_NPC_MODEL> self, Pointer<MAP_NPC_MODEL> a1))
+    DC_FUNCTION(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", void, MAP_NPC_MODEL_assign, (Pointer<MAP_NPC_MODEL> self, Pointer<MAP_NPC_MODEL> a1))
     {
         CCharacter_assign(self, a1);
         self->word11B0 = a1->word11B0;
@@ -302,7 +210,7 @@ namespace dc::game
             if (i6 <= 0)
             {
                 self->word1320 = a1->word1320;
-                return self.address;
+                return;
             }
         } while (turn(true));
     }

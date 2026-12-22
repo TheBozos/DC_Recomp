@@ -32,55 +32,20 @@ namespace dc::game
     // stack copy of its own (doublewords, 5 times 16 bytes), the flag set, the copy then stored as the frame image
     // (quadwords). The registers move as the original's: a0/a2/a3 the first loop's source, count and destination (a1,
     // v1 the doublewords); a2/a0/a1 the second's source, count and destination (v1 the quadword).
-    DC_ROUTINE(0x173e00, "EdSaveFrameImage__F8CTexture", leaf, none)
+    DC_FUNCTION(0x173e00, "EdSaveFrameImage__F8CTexture", void, EdSaveFrameImage, (Address texture))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x173e0c: goto copyIn;
-        case 0x173e48: goto copyOut;
-        default: break;
-        }
-        set(call, 29, call.sp() - 0x50);
-        set(call, 7, call.sp());
-        set(call, 6, 5);
-        for (;;)
-        {
-        copyIn:
-            std::memcpy(&r[5].ud[0], at(call.ram, r[4].uw[0], 8), 8);
-            std::memcpy(&r[3].ud[0], at(call.ram, r[4].uw[0] + 8, 8), 8);
-            set(call, 4, r[4].uw[0] + 16);
-            set(call, 6, r[6].uw[0] - 1);
-            std::memcpy(at(call.ram, r[7].uw[0], 8), &r[5].ud[0], 8);
-            std::memcpy(at(call.ram, r[7].uw[0] + 8, 8), &r[3].ud[0], 8);
-            set(call, 7, r[7].uw[0] + 16);
-            if (!(static_cast<int64_t>(r[6].ud[0]) > 0))
-                break;
-            if (call.checkpoint(32, 0x173e0c))
-                return;
-        }
-        set(call, 3, 1);
+        const Pointer<Quad> from(texture.address), to(0x1d19aa0);
+        Quad image[5];
+        int i = 0;
+        do
+            image[i] = from[i];
+        while (turn(++i < 5));
         world().saveFrameImage = 1;
-        set(call, 6, call.sp());
-        set(call, 3, 0x1d20000);
-        set(call, 5, kFrameImage);
-        set(call, 4, 5);
-        for (;;)
-        {
-        copyOut:
-            std::memcpy(&r[3], at(call.ram, r[6].uw[0] & ~15u, 16), 16);
-            set(call, 6, r[6].uw[0] + 16);
-            set(call, 4, r[4].uw[0] - 1);
-            std::memcpy(at(call.ram, r[5].uw[0] & ~15u, 16), &r[3], 16);
-            set(call, 5, r[5].uw[0] + 16);
-            if (!(static_cast<int64_t>(r[4].ud[0]) > 0))
-                break;
-            if (call.checkpoint(32, 0x173e48))
-                return;
-        }
-        set(call, 29, call.sp() + 0x50);
+        i = 0;
+        do
+            to[i] = image[i];
+        while (turn(++i < 5));
     }
-    DC_RESUMES(0x173e00, 0x173e0c, 0x173e48);
 
     // void EdSaveFrameImageTask(): each frame, while the flag is set, the frame image is saved (0x12F970, guest
     // code, given the image's +0x28 and three zero quadwords) and re-initialized (CTexture::Initialize), the flag then

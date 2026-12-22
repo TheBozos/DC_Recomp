@@ -31,7 +31,8 @@ namespace dc::game
     // int GetMardanGareyanFlag(): the Mardan sword's flag (a word of the save data).
     DC_FUNCTION(0x1f1270, "GetMardanGareyanFlag__Fv", int, GetMardanGareyanFlag, ())
     {
-        return Pointer<CSaveData>(world().saveDataPtr)->mardanCatches;
+        World &w = world();
+        return Field(CSaveData, mardanCatches, w.saveDataPtr);
     }
 
     // int AlreadyGetMardanWeapon(): whether the Mardan sword was got (a game flag and its own flag).
@@ -1977,7 +1978,7 @@ namespace dc::game
 
     // InitFishRecordView(P *, int, int): it calls MenuCalcBufAlignment, StartReadBG, LoadFileBGMenuData,
     // CTextureManager::GetTexture, CGamePad::SetAutoRepeat, CGamePad::MenuModeOn.
-    DC_FUNCTION(0x1f2e80, "InitFishRecordView__FP1Pii", int, InitFishRecordView, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1f2e80, "InitFishRecordView__FP1Pii", void, InitFishRecordView, (int a0, int a1, int a2))
     {
         World &w = world();
         int n = a0;
@@ -1997,7 +1998,6 @@ namespace dc::game
         w.stayTexture = CTextureManager_GetTexture2(0x1c75870, 0x29d160, -1);
         CGamePad_SetAutoRepeat(0x1cbc540, 61440, 30, 5);
         CGamePad_MenuModeOn(0x1cbc540, 120);
-        return 0x1cc0000;
     }
 
     // DrawMenuNothing(int, int, int, int, char *, int, int): it calls CTextureManager::GetTexture, DrawMenu2DSprite.
@@ -2136,83 +2136,31 @@ namespace dc::game
     }
 
     // CMemoryCardAccess::InitForMC(): it calls sceMcInit, CMemoryCardAccess::Initialize, InitSaveFileInfoTbl, printf.
-    DC_ROUTINE(0x213750, "InitForMC__17CMemoryCardAccessFv", calls, v0)
+    DC_FUNCTION(0x213750, "InitForMC__17CMemoryCardAccessFv", int, CMemoryCardAccess_InitForMC, (int self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int sceMcInit2 = sceMcInit();
+        CMemoryCardAccess_Initialize(self);
+        InitSaveFileInfoTbl();
+        if (sceMcInit2 == -121)
         {
-        case 0x213770: goto L213770;
-        case 0x213780: goto L213780;
-        case 0x213788: goto L213788;
-        case 0x2137cc: goto L2137cc;
-        case 0x2137ec: goto L2137ec;
-        case 0x213808: goto L213808;
-        case 0x213824: goto L213824;
-        default: break;
+            printf(int(0x29e5c0));
+            return 1;
         }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        if (call.callGuest(8, 0x11df80, 0x213770)) // sceMcInit
-            return;
-    L213770:
-        r[16] = r[2];
-        r[4] = r[18];
-        if (call.callGuest(8, 0x2135d0, 0x213780)) // CMemoryCardAccess::Initialize
-            return;
-    L213780:
-        if (call.callGuest(8, 0x2134c0, 0x213788)) // InitSaveFileInfoTbl
-            return;
-    L213788:
-        r[2].ud[0] = sx(0xffffff87);
-        if (r[16].ud[0] != r[2].ud[0])
+        if (sceMcInit2 == -120)
         {
-            r[2].ud[0] = sx(0xffffff88);
-            if (r[16].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = sx(0xffffff9b);
-                if (r[16].ud[0] != r[2].ud[0])
-                {
-                    if (r[16].ud[0] != 0)
-                    {
-                        goto L213824;
-                    }
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x29e550;
-                    if (call.callGuest(8, 0x104698, 0x2137cc)) // printf
-                        return;
-                L2137cc:
-                    r[17] = {};
-                    goto L213824;
-                }
-                r[17].ud[0] = 1;
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29e580;
-                if (call.callGuest(8, 0x104698, 0x2137ec)) // printf
-                    return;
-            L2137ec:
-                goto L213824;
-            }
-            r[17].ud[0] = 1;
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29e5a0;
-            if (call.callGuest(8, 0x104698, 0x213808)) // printf
-                return;
-        L213808:
+            printf(int(0x29e5a0));
+            return 1;
         }
-        else
+        if (sceMcInit2 == -101)
         {
-            r[17].ud[0] = 1;
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29e5c0;
-            if (call.callGuest(8, 0x104698, 0x213824)) // printf
-                return;
+            printf(int(0x29e580));
+            return 1;
         }
-    L213824:
-        r[2] = r[17];
-        call.close(0x40, saves);
+        if (sceMcInit2)
+            return 0;
+        printf(int(0x29e550));
+        return 0;
     }
-    DC_RESUMES(0x213750, 0x213770, 0x213780, 0x213788, 0x2137cc, 0x2137ec, 0x213808, 0x213824);
 
     // CMemoryCardAccess::SetIconData(MC_ICON_DATA *): it calls memcpy.
     DC_FUNCTION(0x213990, "SetIconData__17CMemoryCardAccessFP12MC_ICON_DATA", int, CMemoryCardAccess_SetIconData, (int self, int a1))
@@ -2330,537 +2278,171 @@ namespace dc::game
 
     // CMemoryCardAccess::SaveToMc(int): it calls strcpy, strcat, sprintf, GetOpenAttribute, sceMcOpen, printf,
     // sceMcSync, sceMcWrite and others.
-    DC_ROUTINE(0x215b90, "SaveToMc__17CMemoryCardAccessFi", calls, v0)
+    DC_FUNCTION(0x215b90, "SaveToMc__17CMemoryCardAccessFi", int, CMemoryCardAccess_SaveToMc, (Pointer<CMemoryCardAccess> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xb0> frame;
+        strcpy(frame + 0x40, self.address + 92);
+        strcat(frame + 0x40, 0x29e6a8);
+        int n = frame + 0x40;
+        sprintf(n, n, a1);
+        int step = self->step;
+        if (uint32_t(step) < 11)
         {
-        case 0x215bbc: goto L215bbc;
-        case 0x215bd0: goto L215bd0;
-        case 0x215be4: goto L215be4;
-        case 0x215c10: goto L215c10;
-        case 0x215c94: goto L215c94;
-        case 0x215d44: goto L215d44;
-        case 0x215de8: goto L215de8;
-        case 0x215e68: goto L215e68;
-        case 0x215f24: goto L215f24;
-        case 0x215fa0: goto L215fa0;
-        case 0x215fe8: goto L215fe8;
-        case 0x2160a4: goto L2160a4;
-        case 0x216148: goto L216148;
-        case 0x2161c8: goto L2161c8;
-        case 0x215c34: goto L215c34;
-        case 0x215c54: goto L215c54;
-        case 0x215c88: goto L215c88;
-        case 0x215ca8: goto L215ca8;
-        case 0x215cd4: goto L215cd4;
-        case 0x215d1c: goto L215d1c;
-        case 0x215d58: goto L215d58;
-        case 0x215dc0: goto L215dc0;
-        case 0x215dfc: goto L215dfc;
-        case 0x215e40: goto L215e40;
-        case 0x215e7c: goto L215e7c;
-        case 0x215ec4: goto L215ec4;
-        case 0x215ed8: goto L215ed8;
-        case 0x215efc: goto L215efc;
-        case 0x215f38: goto L215f38;
-        case 0x215fb8: goto L215fb8;
-        case 0x215ffc: goto L215ffc;
-        case 0x216054: goto L216054;
-        case 0x21607c: goto L21607c;
-        case 0x2160b8: goto L2160b8;
-        case 0x216120: goto L216120;
-        case 0x21615c: goto L21615c;
-        case 0x2161a0: goto L2161a0;
-        case 0x2161dc: goto L2161dc;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5].ud[0] = sx(r[18].uw[0] + 0x5c);
-        if (call.callGuest(8, 0x105568, 0x215bbc)) // strcpy
-            return;
-    L215bbc:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29e6a8;
-        if (call.callGuest(8, 0x1052f0, 0x215bd0)) // strcat
-            return;
-    L215bd0:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5] = r[4];
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x215be4)) // sprintf
-            return;
-    L215be4:
-        r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]));
-        r[1].ud[0] = r[4].ud[0] < 0xb ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = 0x29e800;
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
+            jumpTable();
+            switch (step)
             {
-                const uint32_t target = r[2].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
+            case 0:
+            {
+                sysConfig().lastSave0 = a1;
+                sysConfig().lastSave1 = a1;
+                sysConfig().lastSave2 = a1;
+                int openAttribute = GetOpenAttribute(frame + 0x40);
+                int n2 = 2;
+                if (!openAttribute)
+                    n2 = 514;
+                Pointer<McSyncCommand>(frame + 0xac)->command = sceMcOpen(self->port, 1, frame + 0x40, n2);
+                int command = Pointer<McSyncCommand>(frame + 0xac)->command;
+                if (command)
                 {
-                case 0x215c10: goto L215c10;
-                case 0x215c94: goto L215c94;
-                case 0x215d44: goto L215d44;
-                case 0x215de8: goto L215de8;
-                case 0x215e68: goto L215e68;
-                case 0x215f24: goto L215f24;
-                case 0x215fa0: goto L215fa0;
-                case 0x215fe8: goto L215fe8;
-                case 0x2160a4: goto L2160a4;
-                case 0x216148: goto L216148;
-                case 0x2161c8: goto L2161c8;
-                default: break;
+                    printf(int(0x29e7d8), command);
+                    return -1;
                 }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
+                self->step++;
+                break;
             }
-        L215c10:
-            r[1].ud[0] = 0x1da0000;
-            sysConfig(call.ram).lastSave0 = static_cast<uint8_t>(r[17].uw[0]);
-            r[1].ud[0] = 0x1da0000;
-            sysConfig(call.ram).lastSave1 = static_cast<uint8_t>(r[17].uw[0]);
-            r[1].ud[0] = 0x1da0000;
-            sysConfig(call.ram).lastSave2 = static_cast<uint8_t>(r[17].uw[0]);
-            r[4].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x213540, 0x215c34)) // GetOpenAttribute
-                return;
-        L215c34:
-            r[7].ud[0] = 2;
-            r[3].ud[0] = 0x202;
-            if (r[2].ud[0] == 0) r[7].ud[0] = r[3].ud[0];
-            r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
-            r[5].ud[0] = 1;
-            r[6].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x11e218, 0x215c54)) // sceMcOpen
-                return;
-        L215c54:
-            DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac) = r[2].uw[0];
-            r[5].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-            if (r[5].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                goto L216220;
-            }
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29e7d8;
-            if (call.callGuest(8, 0x104698, 0x215c88)) // printf
-                return;
-        L215c88:
-            r[2].ud[0] = sx(0xffffffff);
-            goto L216224;
-        L215c94:
-            r[4].ud[0] = 1;
-            r[5].ud[0] = sx(call.sp() + 0xac);
-            r[6].ud[0] = sx(call.sp() + 0xa8);
-            if (call.callGuest(8, 0x11e700, 0x215ca8)) // sceMcSync
-                return;
-        L215ca8:
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] != r[2].ud[0])
+            case 1:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
                 {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x29e7e8;
-                    r[5].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                    if (call.callGuest(8, 0x104698, 0x215cd4)) // printf
-                        return;
-                L215cd4:
-                    goto L216220;
-                }
-                r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                if (sd(r[2].ud[0]) < 0)
-                {
-                    r[2].ud[0] = sx(0xffffffff);
-                    goto L216224;
-                }
-                DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]) = r[2].uw[0];
-                DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]) = 0;
-                r[2].ud[0] = 0x10000;
-                r[2].ud[0] = r[2].ud[0] | 0x36a7;
-                DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[18].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]));
-                r[5].ud[0] = sx(DC_FIELD(CMemoryCardAccess, saveImage, call.ram, r[18].uw[0]));
-                r[6].ud[0] = sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[18].uw[0]));
-                if (call.callGuest(8, 0x11e5c0, 0x215d1c)) // sceMcWrite
-                    return;
-            L215d1c:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                    DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                    goto L216220;
-                }
-                r[2].ud[0] = sx(0xffffffff);
-                goto L216224;
-            L215d44:
-                r[4].ud[0] = 1;
-                r[5].ud[0] = sx(call.sp() + 0xac);
-                r[6].ud[0] = sx(call.sp() + 0xa8);
-                if (call.callGuest(8, 0x11e700, 0x215d58)) // sceMcSync
-                    return;
-            L215d58:
-                if (r[2].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                    r[2].ud[0] = 6;
-                    if (r[3].ud[0] != r[2].ud[0])
-                        goto L215d84;
-                    if (r[3].ud[0] == r[2].ud[0])
+                    if (Pointer<McSyncCommand>(frame + 0xac)->command != 2)
+                        printf(int(0x29e7e8), int(Pointer<McSyncResult>(frame + 0xa8)->result));
+                    else
                     {
-                        r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                        if (sd(r[2].ud[0]) < 0)
-                        {
-                        L215d84:
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L216224;
-                        }
-                    }
-                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]) + DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                    DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]) = r[2].uw[0];
-                    r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]));
-                    r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[18].uw[0]))) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]));
-                        if (call.callGuest(8, 0x11ed38, 0x215dc0)) // sceMcFlush
-                            return;
-                    L215dc0:
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                            DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                            goto L216220;
-                        }
-                        r[2].ud[0] = sx(0xffffffff);
-                        goto L216224;
-                    L215de8:
-                        r[4].ud[0] = 1;
-                        r[5].ud[0] = sx(call.sp() + 0xac);
-                        r[6].ud[0] = sx(call.sp() + 0xa8);
-                        if (call.callGuest(8, 0x11e700, 0x215dfc)) // sceMcSync
-                            return;
-                    L215dfc:
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                            r[2].ud[0] = 0xa;
-                            if (r[3].ud[0] != r[2].ud[0])
-                                goto L215e28;
-                            if (r[3].ud[0] == r[2].ud[0])
-                            {
-                                r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                if (sd(r[2].ud[0]) < 0)
-                                {
-                                L215e28:
-                                    r[2].ud[0] = sx(0xffffffff);
-                                    goto L216224;
-                                }
-                            }
-                            r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]));
-                            if (call.callGuest(8, 0x11e338, 0x215e40)) // sceMcClose
-                                return;
-                        L215e40:
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                goto L216220;
-                            }
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L216224;
-                        L215e68:
-                            r[4].ud[0] = 1;
-                            r[5].ud[0] = sx(call.sp() + 0xac);
-                            r[6].ud[0] = sx(call.sp() + 0xa8);
-                            if (call.callGuest(8, 0x11e700, 0x215e7c)) // sceMcSync
-                                return;
-                        L215e7c:
-                            if (r[2].ud[0] != 0)
-                            {
-                                r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                r[2].ud[0] = 3;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                    goto L215ea8;
-                                if (r[3].ud[0] == r[2].ud[0])
-                                {
-                                    r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                    if (sd(r[2].ud[0]) < 0)
-                                    {
-                                    L215ea8:
-                                        r[2].ud[0] = sx(0xffffffff);
-                                        goto L216224;
-                                    }
-                                }
-                                r[4].ud[0] = sx(call.sp() + 0x60);
-                                r[5].ud[0] = sx(r[18].uw[0] + 0x5c);
-                                if (call.callGuest(8, 0x105568, 0x215ec4)) // strcpy
-                                    return;
-                            L215ec4:
-                                r[4].ud[0] = sx(call.sp() + 0x60);
-                                r[2].ud[0] = 0x2a0000;
-                                r[5].ud[0] = 0x29e648;
-                                if (call.callGuest(8, 0x1052f0, 0x215ed8)) // strcat
-                                    return;
-                            L215ed8:
-                                r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
-                                r[5].ud[0] = 1;
-                                r[6].ud[0] = sx(call.sp() + 0x60);
-                                r[7] = {};
-                                r[8].ud[0] = 0xf;
-                                r[2].ud[0] = 0x1da0000;
-                                r[9].ud[0] = 0x1d9ef80;
-                                if (call.callGuest(8, 0x11e978, 0x215efc)) // sceMcGetDir
-                                    return;
-                            L215efc:
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                    DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                    goto L216220;
-                                }
-                                r[2].ud[0] = sx(0xffffffff);
-                                goto L216224;
-                            L215f24:
-                                r[4].ud[0] = 1;
-                                r[5].ud[0] = sx(call.sp() + 0xac);
-                                r[6].ud[0] = sx(call.sp() + 0xa8);
-                                if (call.callGuest(8, 0x11e700, 0x215f38)) // sceMcSync
-                                    return;
-                            L215f38:
-                                if (r[2].ud[0] != 0)
-                                {
-                                    r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                    r[2].ud[0] = 0xd;
-                                    if (r[3].ud[0] != r[2].ud[0])
-                                        goto L215f64;
-                                    if (r[3].ud[0] == r[2].ud[0])
-                                    {
-                                        r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                        if (sd(r[2].ud[0]) < 0)
-                                        {
-                                        L215f64:
-                                            r[2].ud[0] = sx(0xffffffff);
-                                            goto L216224;
-                                        }
-                                    }
-                                    r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
-                                    r[3].ud[0] = sx(r[18].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 2));
-                                    word(call, r[3].uw[0] + 0x4e4) = 1;
-                                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                    DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                    goto L216220;
-                                L215fa0:
-                                    r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, port, call.ram, r[18].uw[0]));
-                                    r[5].ud[0] = 1;
-                                    r[6].ud[0] = sx(r[18].uw[0] + 0x3c);
-                                    r[7].ud[0] = 2;
-                                    if (call.callGuest(8, 0x11e218, 0x215fb8)) // sceMcOpen
-                                        return;
-                                L215fb8:
-                                    DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac) = r[2].uw[0];
-                                    r[2].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                    if (r[2].ud[0] == 0)
-                                    {
-                                        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                        DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                        goto L216220;
-                                    }
-                                    r[2].ud[0] = sx(0xffffffff);
-                                    goto L216224;
-                                L215fe8:
-                                    r[4].ud[0] = 1;
-                                    r[5].ud[0] = sx(call.sp() + 0xac);
-                                    r[6].ud[0] = sx(call.sp() + 0xa8);
-                                    if (call.callGuest(8, 0x11e700, 0x215ffc)) // sceMcSync
-                                        return;
-                                L215ffc:
-                                    if (r[2].ud[0] != 0)
-                                    {
-                                        r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                        r[2].ud[0] = 2;
-                                        if (r[3].ud[0] != r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = sx(0xffffffff);
-                                            goto L216224;
-                                        }
-                                        r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                        if (sd(r[2].ud[0]) < 0)
-                                        {
-                                            r[2].ud[0] = sx(0xffffffff);
-                                            goto L216224;
-                                        }
-                                        DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                        DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]) = 0;
-                                        r[2].ud[0] = 0x40;
-                                        DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                        r[3] = {};
-                                        goto L216058;
-                                        for (;;)
-                                        {
-                                        L216054:
-                                            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                                        L216058:
-                                            r[2].ud[0] = sd(r[3].ud[0]) < 12 ? 1 : 0;
-                                            if (r[2].ud[0] == 0)
-                                                break;
-                                            if (call.checkpoint(32, 0x216054))
-                                                return;
-                                        }
-                                        r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]));
-                                        r[2].ud[0] = 0x1da0000;
-                                        r[5].ud[0] = 0x1da0880;
-                                        r[6].ud[0] = sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[18].uw[0]));
-                                        if (call.callGuest(8, 0x11e5c0, 0x21607c)) // sceMcWrite
-                                            return;
-                                    L21607c:
-                                        if (r[2].ud[0] == 0)
-                                        {
-                                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                            DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                            goto L216220;
-                                        }
-                                        r[2].ud[0] = sx(0xffffffff);
-                                        goto L216224;
-                                    L2160a4:
-                                        r[4].ud[0] = 1;
-                                        r[5].ud[0] = sx(call.sp() + 0xac);
-                                        r[6].ud[0] = sx(call.sp() + 0xa8);
-                                        if (call.callGuest(8, 0x11e700, 0x2160b8)) // sceMcSync
-                                            return;
-                                    L2160b8:
-                                        if (r[2].ud[0] != 0)
-                                        {
-                                            r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                            r[2].ud[0] = 6;
-                                            if (r[3].ud[0] != r[2].ud[0])
-                                                goto L2160e4;
-                                            if (r[3].ud[0] == r[2].ud[0])
-                                            {
-                                                r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                                if (sd(r[2].ud[0]) < 0)
-                                                {
-                                                L2160e4:
-                                                    r[2].ud[0] = sx(0xffffffff);
-                                                    goto L216224;
-                                                }
-                                            }
-                                            r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]) + r[2].uw[0]);
-                                            DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                            r[3].ud[0] = sx(DC_FIELD(CMemoryCardAccess, doneBytes, call.ram, r[18].uw[0]));
-                                            r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, totalBytes, call.ram, r[18].uw[0]));
-                                            r[2].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                                            if (r[2].ud[0] == 0)
-                                            {
-                                                r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]));
-                                                if (call.callGuest(8, 0x11ed38, 0x216120)) // sceMcFlush
-                                                    return;
-                                            L216120:
-                                                if (r[2].ud[0] == 0)
-                                                {
-                                                    r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                                    DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                                    goto L216220;
-                                                }
-                                                r[2].ud[0] = sx(0xffffffff);
-                                                goto L216224;
-                                            L216148:
-                                                r[4].ud[0] = 1;
-                                                r[5].ud[0] = sx(call.sp() + 0xac);
-                                                r[6].ud[0] = sx(call.sp() + 0xa8);
-                                                if (call.callGuest(8, 0x11e700, 0x21615c)) // sceMcSync
-                                                    return;
-                                            L21615c:
-                                                if (r[2].ud[0] != 0)
-                                                {
-                                                    r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                                    r[2].ud[0] = 0xa;
-                                                    if (r[3].ud[0] != r[2].ud[0])
-                                                        goto L216188;
-                                                    if (r[3].ud[0] == r[2].ud[0])
-                                                    {
-                                                        r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                                        if (sd(r[2].ud[0]) < 0)
-                                                        {
-                                                        L216188:
-                                                            r[2].ud[0] = sx(0xffffffff);
-                                                            goto L216224;
-                                                        }
-                                                    }
-                                                    r[4].ud[0] = sx(DC_FIELD(CMemoryCardAccess, fd, call.ram, r[18].uw[0]));
-                                                    if (call.callGuest(8, 0x11e338, 0x2161a0)) // sceMcClose
-                                                        return;
-                                                L2161a0:
-                                                    if (r[2].ud[0] == 0)
-                                                    {
-                                                        r[2].ud[0] = sx(DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) + 0x1);
-                                                        DC_FIELD(CMemoryCardAccess, step, call.ram, r[18].uw[0]) = r[2].uw[0];
-                                                        goto L216220;
-                                                    }
-                                                    r[2].ud[0] = sx(0xffffffff);
-                                                    goto L216224;
-                                                L2161c8:
-                                                    r[4].ud[0] = 1;
-                                                    r[5].ud[0] = sx(call.sp() + 0xac);
-                                                    r[6].ud[0] = sx(call.sp() + 0xa8);
-                                                    if (call.callGuest(8, 0x11e700, 0x2161dc)) // sceMcSync
-                                                        return;
-                                                L2161dc:
-                                                    if (r[2].ud[0] != 0)
-                                                    {
-                                                        r[3].ud[0] = sx(DC_MEMBER(McSyncCommand, command, call.ram, call.sp() + 0xac));
-                                                        r[2].ud[0] = 3;
-                                                        if (r[3].ud[0] != r[2].ud[0])
-                                                            goto L216208;
-                                                        if (r[3].ud[0] == r[2].ud[0])
-                                                        {
-                                                            r[2].ud[0] = sx(DC_MEMBER(McSyncResult, result, call.ram, call.sp() + 0xa8));
-                                                            if (sd(r[2].ud[0]) < 0)
-                                                            {
-                                                            L216208:
-                                                                r[2].ud[0] = sx(0xffffffff);
-                                                                goto L216224;
-                                                            }
-                                                        }
-                                                        r[2].ud[0] = 1;
-                                                        goto L216224;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        int result = Pointer<McSyncResult>(frame + 0xa8)->result;
+                        if (result < 0)
+                            return -1;
+                        self->fd = result;
+                        self->doneBytes = 0;
+                        self->totalBytes = 0x136a7;
+                        if (sceMcWrite(self->fd, self->saveImage, self->totalBytes))
+                            return -1;
+                        self->step++;
                     }
                 }
+                break;
+            case 2:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command2 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command2 != 6 || (command2 == 6 && int(Pointer<McSyncResult>(frame + 0xa8)->result) < 0))
+                        return -1;
+                    self->doneBytes += Pointer<McSyncResult>(frame + 0xa8)->result;
+                    if (int(self->doneBytes) >= int(self->totalBytes))
+                    {
+                        if (sceMcFlush(self->fd))
+                            return -1;
+                        self->step++;
+                    }
+                }
+                break;
+            case 3:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command3 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command3 != 10 || (command3 == 10 && int(Pointer<McSyncResult>(frame + 0xa8)->result) < 0))
+                        return -1;
+                    if (sceMcClose(self->fd))
+                        return -1;
+                    self->step++;
+                }
+                break;
+            case 4:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command4 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command4 != 3 || (command4 == 3 && int(Pointer<McSyncResult>(frame + 0xa8)->result) < 0))
+                        return -1;
+                    strcpy(frame + 0x60, self.address + 92);
+                    strcat(frame + 0x60, 0x29e648);
+                    if (sceMcGetDir(self->port, 1, frame + 0x60, 0, 15, 0x1d9ef80))
+                        return -1;
+                    self->step++;
+                }
+                break;
+            case 5:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command5 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command5 != 13 || (command5 == 13 && int(Pointer<McSyncResult>(frame + 0xa8)->result) < 0))
+                        return -1;
+                    int port = self->port;
+                    *Pointer<uint32_t>(self.address + port * 36 + 1252) = 1;
+                    self->step++;
+                }
+                break;
+            case 6:
+                Pointer<McSyncCommand>(frame + 0xac)->command = sceMcOpen(self->port, 1, self.address + 60, 2);
+                if (Pointer<McSyncCommand>(frame + 0xac)->command)
+                    return -1;
+                self->step++;
+                break;
+            case 7:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    if (Pointer<McSyncCommand>(frame + 0xac)->command != 2)
+                        return -1;
+                    int result2 = Pointer<McSyncResult>(frame + 0xa8)->result;
+                    if (result2 < 0)
+                        return -1;
+                    self->fd = result2;
+                    self->doneBytes = 0;
+                    self->totalBytes = 64;
+                    for (int i = 0; turn(i < 12); i++)
+                    {
+                    }
+                    if (sceMcWrite(self->fd, 0x1da0880, self->totalBytes))
+                        return -1;
+                    self->step++;
+                }
+                break;
+            case 8:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command6 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command6 != 6 || (command6 == 6 && int(Pointer<McSyncResult>(frame + 0xa8)->result) < 0))
+                        return -1;
+                    self->doneBytes += Pointer<McSyncResult>(frame + 0xa8)->result;
+                    if (int(self->doneBytes) >= int(self->totalBytes))
+                    {
+                        if (sceMcFlush(self->fd))
+                            return -1;
+                        self->step++;
+                    }
+                }
+                break;
+            case 9:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command7 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command7 != 10 || (command7 == 10 && int(Pointer<McSyncResult>(frame + 0xa8)->result) < 0))
+                        return -1;
+                    if (sceMcClose(self->fd))
+                        return -1;
+                    self->step++;
+                }
+                break;
+            default:
+                if (sceMcSync(1, frame + 0xac, frame + 0xa8))
+                {
+                    int command8 = Pointer<McSyncCommand>(frame + 0xac)->command;
+                    if (command8 == 3 && (command8 != 3 || int(Pointer<McSyncResult>(frame + 0xa8)->result) >= 0))
+                        return 1;
+                    return -1;
+                }
+                break;
             }
         }
-    L216220:
-        r[2] = r[16];
-    L216224:
-        call.close(0xb0, saves);
+        return 0;
     }
-    DC_RESUMES(0x215b90, 0x215bbc, 0x215bd0, 0x215be4, 0x215c10, 0x215c94, 0x215d44, 0x215de8, 0x215e68, 0x215f24,
-               0x215fa0, 0x215fe8, 0x2160a4, 0x216148, 0x2161c8, 0x215c34, 0x215c54, 0x215c88, 0x215ca8, 0x215cd4,
-               0x215d1c, 0x215d58, 0x215dc0, 0x215dfc, 0x215e40, 0x215e7c, 0x215ec4, 0x215ed8, 0x215efc, 0x215f38,
-               0x215fb8, 0x215ffc, 0x216054, 0x21607c, 0x2160b8, 0x216120, 0x21615c, 0x2161a0, 0x2161dc);
 
     // CMemoryCardAccess::FormatForMc(): it calls sceMcFormat, sceMcSync, printf, sceMcGetInfo.
     DC_FUNCTION(0x216650, "FormatForMc__17CMemoryCardAccessFv", int, CMemoryCardAccess_FormatForMc, (Pointer<CMemoryCardAccess> self))

@@ -6080,8 +6080,7 @@ namespace dc::game
                     Pointer<CWeaponEffect> weaponEffect2(n2 + self.address);
                     self->color2Alpha = fptoui(asFloat(weaponEffect2->pairFades[0]));
                     self->color3Alpha = fptoui(asFloat(weaponEffect2->pairFades[0]));
-                    Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(int(self.address + 1308));
-                    set3DColSprite(0, frame + 0x70, frame + 0x90, frame + 0x80, frame + 0xa0, self.address + 1296, self.address + 1304, self.address + 1300, *Pointer<uint32_t>(frame + 0));
+                    set3DColSprite(0, frame + 0x70, frame + 0x90, frame + 0x80, frame + 0xa0, self.address + 1296, self.address + 1304, self.address + 1300, self.address + 1308);
                 }
             }
             i++;

@@ -137,107 +137,44 @@ namespace dc::game
     // alpha down to 0 and ends (dir 0), a fade out (-1) steps it up to 128 (dir stays); both mark it done. Then the
     // screen covered: 640x224 in 64x32 tiles (0x12FA70 with the rectangle at sp + 0x70: x, y, 0x400, 0x200 and the
     // colour). s4 x, s5 y.
-    DC_ROUTINE(0x189860, "EdFadeInOut__Fv", calls, none)
+    DC_FUNCTION(0x189860, "EdFadeInOut__Fv", void, EdFadeInOut, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        static constexpr uint32_t kByte[] = {0x18989c, 0x1898b0, 0x1898c4, 0x1898d8};
-        uint32_t channel = 0;
-        auto cond = [&](bool c) { call.leaveCondition(c); return c; };
-        switch (call.from)
+        if (!w.edFadeDir)
+            return;
+        const Pointer<float> colour(0x1d3d1c0); // red, green, blue, alpha: 0..128
+        const int red = fptosi(colour[0]);
+        const int green = fptosi(colour[1]);
+        const int blue = fptosi(colour[2]);
+        const int alpha = fptosi(colour[3]);
+        if (w.edFadeDir > 0)
         {
-        case 0x18989c: channel = 0; goto byte;
-        case 0x1898b0: channel = 1; goto byte;
-        case 0x1898c4: channel = 2; goto byte;
-        case 0x1898d8: channel = 3; goto byte;
-        case 0x189980: goto column;
-        case 0x18998c: goto tile;
-        case 0x1899c8: goto drawn;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[20].ud[0] = get(w.edFadeDir);
-        if (r[20].ud[0] == 0)
-            goto done;
-        for (; channel < 4; ++channel)
-        {
-            r[1].ud[0] = 0x1d40000;
-            f[12] = word(call, kFadeColour + 4 * channel);
-            if (call.callGuest(8, 0x1110b0, kByte[channel])) // fptosi
-                return;
-        byte:
-            r[16 + channel] = r[2];
-        }
-        r[1].ud[0] = 0x1d40000;
-        f[1] = fadeColour(call.ram).alpha;
-        f[0] = w.edFadeStep;
-        if (sd(r[20].ud[0]) > 0)
-        {
-            f[1] = fsub(f[1], f[0]);
-            fadeColour(call.ram).alpha = f[1];
-            f[0] = 0;
-            if (cond(bozo::ps2f::le(f[1], f[0])))
+            colour[3] = float(Float(colour[3]) - asFloat(w.edFadeStep));
+            if (Float(colour[3]) <= 0.0f)
             {
-                fadeColour(call.ram).alpha = 0;
+                colour[3] = 0;
                 w.edFadeDir = 0;
-                r[3].ud[0] = 1;
                 w.edFadeDone = 1;
             }
         }
         else
         {
-            f[1] = fadd(f[1], f[0]);
-            fadeColour(call.ram).alpha = f[1];
-            r[3].ud[0] = kOpaque;
-            f[0] = kOpaque;
-            if (!cond(bozo::ps2f::lt(f[1], f[0])))
+            colour[3] = float(Float(colour[3]) + asFloat(w.edFadeStep));
+            if (!(Float(colour[3]) < 128.0f))
             {
-                fadeColour(call.ram).alpha = kOpaque;
-                r[3].ud[0] = 1;
+                colour[3] = 128.0f;
                 w.edFadeDone = 1;
             }
         }
-        r[20] = {};
-        for (;;)
-        {
-            r[3].ud[0] = sd(r[20].ud[0]) < 640 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x189980))
-                return;
-        column:
-            r[21] = {};
-            for (;;)
+        // The screen in tiles, 64 x 32 each (in sixteenths of a pixel).
+        Local<IntRect> tile;
+        for (int x = 0; turn(x < 640); x += 64)
+            for (int y = 0; turn(y < 224); y += 32)
             {
-                r[3].ud[0] = sd(r[21].ud[0]) < 224 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x18998c))
-                    return;
-            tile:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[20].uw[0] << 4;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[21].uw[0] << 4;
-                r[2].ud[0] = 0x400;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = 0x400;
-                r[2].ud[0] = 0x200;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = 0x200;
-                r[5].ud[0] = r[16].ud[0] & 0xff, r[6].ud[0] = r[17].ud[0] & 0xff;
-                r[7].ud[0] = r[18].ud[0] & 0xff, r[8].ud[0] = r[19].ud[0] & 0xff;
-                r[4].ud[0] = sx(call.sp() + 0x70);
-                if (call.callGuest(8, 0x12fa70, 0x1899c8))
-                    return;
-            drawn:
-                r[21].ud[0] = sx(r[21].uw[0] + 0x20);
+                *tile = IntRect{uint32_t(x << 4), uint32_t(y << 4), 1024, 512};
+                MGFillBox(&tile, red & 255, green & 255, blue & 255, alpha & 255);
             }
-            r[20].ud[0] = sx(r[20].uw[0] + 0x40);
-        }
-    done:
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x189860, 0x18989c, 0x1898b0, 0x1898c4, 0x1898d8, 0x189980, 0x18998c, 0x1899c8);
 
     // The opened item box: frame (the box) posed at the position and rotation EdSetOpenItemBox copies, its "FUTA"
     // (lid, 0x29A310) swung open over the last 20 of 40 frames; frame2 drawn with the ambient raised while it opens.

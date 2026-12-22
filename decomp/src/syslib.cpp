@@ -482,12 +482,11 @@ namespace dc::game
     DC_REPLACED(0x120750); // the port's native renderer builds its packets
 
     // sceGifPkReset(): a leaf (no calls).
-    DC_FUNCTION(0x120760, "sceGifPkReset", int, sceGifPkReset, (int a0))
+    DC_FUNCTION(0x120760, "sceGifPkReset", void, sceGifPkReset, (int a0))
     {
         int n = *Pointer<uint32_t>(a0 + 4);
         *Pointer<uint32_t>(a0 + 8) = 0;
         *Pointer<uint32_t>(a0) = n;
-        return n;
     }
     DC_REPLACED(0x120760); // the port's native renderer builds its packets
 
@@ -623,7 +622,7 @@ namespace dc::game
 
     // sceGifPkRefLoadImage(): it calls sceGifPkCnt, sceGifPkOpenGifTag, sceGifPkAddGsAD, sceGifPkCloseGifTag,
     // sceGifPkReserve, sceGifPkRef.
-    DC_ROUTINE(0x120a48, "sceGifPkRefLoadImage", calls, v0)
+    DC_ROUTINE(0x120a48, "sceGifPkRefLoadImage", calls, none)
     {
         auto &r = call.ctx->r;
         static constexpr std::initializer_list<Call::Save> saves = {};
@@ -870,7 +869,7 @@ namespace dc::game
     DC_REPLACED(0x120de0); // the port's native renderer builds its packets
 
     // sceVif1PkOpenDirectCode(): it calls sceVif1PkAlign.
-    DC_FUNCTION(0x120e38, "sceVif1PkOpenDirectCode", int, sceVif1PkOpenDirectCode, (int a0, int a1))
+    DC_FUNCTION(0x120e38, "sceVif1PkOpenDirectCode", void, sceVif1PkOpenDirectCode, (int a0, int a1))
     {
         sceVif1PkAlign(a0, 2, 3);
         int n = *Pointer<uint32_t>(a0);
@@ -881,7 +880,6 @@ namespace dc::game
         *Pointer<uint32_t>(a0) = n3;
         *Pointer<uint32_t>(a0 + 12) = n;
         *Pointer<uint32_t>(n) = n2;
-        return 0xd0000000;
     }
     DC_REPLACED(0x120e38); // the port's native renderer builds its packets
 

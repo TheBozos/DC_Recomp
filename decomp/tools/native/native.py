@@ -64,7 +64,23 @@ def hands():
 
 
 def read(p):
-    return open(p, encoding='utf-8', errors='surrogateescape', newline='').read().replace('\r\n', '\n')
+    s = open(p, encoding='utf-8', errors='surrogateescape', newline='').read().replace('\r\n', '\n')
+    if os.path.dirname(os.path.abspath(p)) == os.path.abspath(SRC):
+        for f, where, old, new in FIXES:
+            if f == os.path.basename(p):
+                i = s.index(old, s.index(where))
+                s = s[:i] + new + s[i + len(old):]
+        n = 1
+        while n:  # a long name written in pieces
+            s, n = re.subn(r'(DC_(?:OVERLAY_)?ROUTINE\([^")]*"[^"]*)"\s*\n\s*"', r'\1', s)
+    return s
+
+
+FIXES = {}
+if os.path.exists(os.path.join(ROOT, '..', 'build', 'pending', 'hand', 'fixes.py')):
+    exec(open(os.path.join(ROOT, '..', 'build', 'pending', 'hand', 'fixes.py'), encoding='utf-8').read(), FIXES)
+NO_RESULT = FIXES.get('NO_RESULT', ())
+FIXES = FIXES.get('FIXES', ())
 
 
 HAND = hands()
@@ -113,7 +129,8 @@ def demangle(sym):
         if c == 'F':  # a function: its parameters, then its result
             d, i = 1, i + 1
             while i < len(s) and s[i] != '_':
-                i += 1
+                d = re.match(r'\d+', s[i:])  # (a class's name may hold a _)
+                i += len(d[0]) + int(d[0]) if d and i + len(d[0]) + int(d[0]) <= len(s) else 1
             i += 1
             while i < len(s) and s[i] in 'PCU':
                 i += 1
@@ -293,6 +310,8 @@ def tables(g, image):
         for i in range(4096):
             w = image.word((base & 0xffffffff) + 4 * i)
             if w not in by:
+                if t[3] is not None and min(by) - 0x400 < w < max(by) + 0x400:  # (the source's default: the way out)
+                    continue
                 break
             cases.append((i, by[w]))
         if not cases:
@@ -325,7 +344,7 @@ def stacked(target, sigs, module):
     """The words of the frame's bottom a call to a function of more than eight arguments passes."""
     s = sigs.find(target[2], module) if target[0] == 'k' else None
     n = sum(t != 'f' for t in s['params'] or []) if s else 0
-    return tuple(('mem', 'u32', ('lv', 'u32', ('at', 'u32', ('sp', 'u32', 8 * i)), ())) for i in range(max(0, n - 8)))
+    return tuple(('mem', 'u64', ('lv', 'u64', ('at', 'u64', ('sp', 'u32', 8 * i)), ())) for i in range(max(0, n - 8)))
 
 
 def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
@@ -797,7 +816,12 @@ def signatures(gen):
                             break
     taken = addresses(gen)
     # one leaves a result on every way out, unless it leaves what its caller, or a call that gives none, had there
-    every = [{kk for kk, s in t.items() if s['ret'] not in (('v', 'f') if q == 0 else ('v', 'i', 'l')) and (not s.get('gives') or s['gives'][q][2])} & given[q] for q in (0, 1)]
+    every = [{kk for kk, s in t.items() if s['ret'] not in (('v', 'f') if q == 0 else ('v', 'l')) and (not s.get('gives') or s['gives'][q][2])} & given[q] for q in (0, 1)]
+    for kk, s in t.items():
+        if s['sym'] in NO_RESULT:
+            rets.pop(kk, None)
+            for q in (0, 1):
+                given[q].discard(kk), every[q].discard(kk)
     for q in (0, 1):
         change = True
         while change:
@@ -939,9 +963,10 @@ def convert_file(args):
         if m[3] in waits:
             bad.append((os.path.basename(path), m[4], 'waits for a frame'))
             continue
-        if m[4] in HAND:
+        hand = HAND.get(f"{m[4]}@{m[3]}") or HAND.get(m[4])
+        if hand:
             own = sigs.find(int(m[3], 16), m[2] or '')
-            rt, ps, body = HAND[m[4]]
+            rt, ps, body = hand
             new = f'DC_{m[1] or ""}FUNCTION({m[2] + ", " if m[2] else ""}{m[3]}, "{m[4]}", {rt}, {own["name"]}, ({ps}))\n    {{\n{body}\n    }}'
             end = find_brace(text, m.end())
             r = re.compile(r'\s*DC_(?:OVERLAY_)?RESUMES\((?:\w+, )?' + m[3] + r',[^)]*\);').match(text, end)
@@ -984,7 +1009,7 @@ def convert_file(args):
         except Unsupported as x:
             bad.append((os.path.basename(path), m[4], str(x), str(Lower.last)[:260]))
         except Exception as x:
-            f = traceback.extract_tb(x.__traceback__)[-1]
+            f = traceback.extract_tb(x.__traceback__)[-1]; os.environ.get("TB") and traceback.print_exc()
             bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}', str(Lower.last)[:260]))
     shown = [e[2] for e in edits]
     taken = {e[0] for e in edits}

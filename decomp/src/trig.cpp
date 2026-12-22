@@ -118,48 +118,16 @@ namespace dc::game
     // void RotMatrixY(float m[4][4], float angle): the rotation about y (m[0][0] = m[2][2] = cos, m[2][0] = sin,
     // m[0][2] = -sin), from the unit matrix the original builds in vf1-vf3 (left there). s0 the matrix, f20 the angle
     // (saved by a 32-bit store at the frame's bottom).
-    DC_ROUTINE(0x123650, "RotMatrixY__FPA4_ff", calls, none)
+    DC_FUNCTION(0x123650, "RotMatrixY__FPA4_ff", void, RotMatrixY, (Pointer<Mat4> m, Float angle))
     {
-        auto &r = call.ctx->r;
-        auto word = [&](uint32_t o) -> uint32_t & { return *Ptr<uint32_t>{call.ram, r[16].uw[0] + o}; };
-        switch (call.from)
-        {
-        case 0x12368c: goto cosine;
-        case 0x1236a0: goto sine;
-        default: break;
-        }
-        {
-            call.open(0x30, {{31, 0x20}, {16, 0x10}});
-            *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-            r[16] = r[4];
-            call.ctx->fu[20] = call.ctx->fu[12];
-            const Vec4 unit[4] = {{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
-            for (int i = 1; i <= 3; ++i)
-                call.leaveVf(i, &unit[3 - i]);
-            *Ptr<Mat4>{call.ram, r[16].uw[0] & ~15u} = Mat4{{unit[0], unit[1], unit[2], unit[3]}};
-            if (call.callSite(8, 0x123f00, 0x12368c))
-                return;
-            cosine(call, 0);
-            if (call.left())
-                return;
-        }
-    cosine:
-        word(0x28) = call.ctx->fu[0];
-        word(0) = call.ctx->fu[0];
-        call.ctx->fu[12] = call.ctx->fu[20];
-        if (call.callSite(8, 0x123e40, 0x1236a0))
-            return;
-        sine(call, 0);
-        if (call.left())
-            return;
-    sine:
-        word(0x20) = call.ctx->fu[0];
-        call.ctx->fu[0] ^= 0x80000000u;
-        word(0x8) = call.ctx->fu[0];
-        call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp()};
-        call.close(0x30, {{31, 0x20}, {16, 0x10}});
+        *Pointer<Mat4>(m.address & ~15u) = Mat4{{{1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}};
+        const Float cosine = Cosf(angle);
+        m->row[2].z = float(cosine);
+        m->row[0].x = float(cosine);
+        const Float sine = Sinf(angle);
+        m->row[2].x = float(sine);
+        m->row[0].z = float(-sine);
     }
-    DC_RESUMES(0x123650, 0x12368c, 0x1236a0);
 
     // LookAtMatrixZ(float (*)[4], float *): it calls sceVu0UnitMatrix, sceVu0CopyMatrix, sceVu0Normalize,
     // sceVu0CopyVector, DistVector, MulMatrix.

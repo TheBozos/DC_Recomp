@@ -151,7 +151,7 @@ namespace dc::game
         Member(IntRect, h, frame + 0x8c) = Float(Float::raw(0x40)).bits;
         for (uint32_t n7 = 0; n7 < 3; n7++)
             *Pointer<uint64_t>(frame + 0 + 8 * n7) = 0;
-        MoveImageTest(0, n5, n6, 0, frame + 0x80, n2, n3, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n5, n6, 0, frame + 0x80, n2, n3, 0, *Pointer<uint64_t>(frame + 0), *Pointer<uint64_t>(frame + 0x8), *Pointer<uint64_t>(frame + 0x10));
         Float f = asFloat(w.titleTexAnimePhase) + 0.5f;
         w.titleTexAnimePhase = f.bits;
         if (f <= 7.0f)
@@ -227,10 +227,7 @@ namespace dc::game
             Member(IntRect, y, frame + 0x84) = cloudScrollLine;
             Member(IntRect, w, frame + 0x88) = Float(Float::raw(0x80)).bits;
             Member(IntRect, h, frame + 0x8c) = 128 - cloudScrollLine;
-            *Pointer<uint64_t>(frame + 0) = 0;
-            *Pointer<uint64_t>(frame + 0x8) = 0;
-            *Pointer<uint64_t>(frame + 0x10) = 0;
-            MoveImageTest(0, n2, n4, 0, frame + 0x80, n, n3, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+            MoveImageTest(0, n2, n4, 0, frame + 0x80, n, n3, 0, 0, 0, 0);
         }
         int cloudScrollLine2 = w.cloudScrollLine;
         if (!cloudScrollLine2)
@@ -239,10 +236,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0x94) = 0;
         Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0x9c) = cloudScrollLine2;
-        *Pointer<uint64_t>(frame + 0) = 0;
-        *Pointer<uint64_t>(frame + 0x8) = uint64_t(128 - cloudScrollLine2);
-        *Pointer<uint64_t>(frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 0, frame + 0x90, n, n3, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 0, frame + 0x90, n, n3, 0, 0, 128 - cloudScrollLine2, 0);
     }
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
@@ -275,10 +269,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0xa4) = baseY - n9;
         Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0xac) = cellHeightA;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightA - Member(Face, offsetA, uint32_t(n + 0x1dd77c8))));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 19, frame + 0xa0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 19, frame + 0xa0, n3, n5, 19, 0, 128 - cellHeightA - Member(Face, offsetA, uint32_t(n + 0x1dd77c8)), 0);
         int n10 = n6 + 0x1de1b50;
         Float talkTime = asFloat(Member(CScriptActor, talkTime, uint32_t(n10)));
         Float motionSpeed = asFloat(opScript().motionSpeed);
@@ -307,9 +298,6 @@ namespace dc::game
         Member(IntRect, y, frame + 0xb4) = n12;
         Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0xbc) = cellHeightB;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightB - Member(Face, offsetB, uint32_t(n + 0x1dd77d0))));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 19, frame + 0xb0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 19, frame + 0xb0, n3, n5, 19, 0, 128 - cellHeightB - Member(Face, offsetB, uint32_t(n + 0x1dd77d0)), 0);
     }
 }

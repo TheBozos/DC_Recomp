@@ -284,37 +284,35 @@ namespace dc::game
     }
 
     // vu_maxmin3(float *, float *, float *, float *, float *): a leaf (no calls).
-    DC_ROUTINE(0x124cf0, "vu_maxmin3__FPfPfPfPfPf", leaf, none)
+    DC_FUNCTION(0x124cf0, "vu_maxmin3__FPfPfPfPfPf", void, vu_maxmin3, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &r = call.ctx->r;
-        lq(call.ram, r[6].uw[0], &vf[15]);
-        lq(call.ram, r[7].uw[0], &vf[16]);
-        lq(call.ram, r[8].uw[0], &vf[17]);
-        bozo::vu0::max(vf[18], vf[15], vf[16], 15);
-        bozo::vu0::mini(vf[20], vf[15], vf[16], 15);
-        bozo::vu0::max(vf[19], vf[18], vf[17], 15);
-        bozo::vu0::mini(vf[21], vf[20], vf[17], 15);
-        sq(call.ram, r[4].uw[0], &vf[19]);
-        sq(call.ram, r[5].uw[0], &vf[21]);
-        return;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        loadVector(vf[15], uint32_t(a2));
+        loadVector(vf[16], uint32_t(a3));
+        loadVector(vf[17], uint32_t(a4));
+        vu0::max(vf[18], vf[15], vf[16], 15);
+        vu0::mini(vf[20], vf[15], vf[16], 15);
+        vu0::max(vf[19], vf[18], vf[17], 15);
+        vu0::mini(vf[21], vf[20], vf[17], 15);
+        storeVector(vf[19], uint32_t(a0));
+        storeVector(vf[21], uint32_t(a1));
     }
 
     // vu_normal(float *, float *, float *, float *): a leaf (no calls).
-    DC_ROUTINE(0x124d20, "vu_normal__FPfPfPfPf", leaf, none)
+    DC_FUNCTION(0x124d20, "vu_normal__FPfPfPfPf", void, vu_normal, (int a0, int a1, int a2, int a3))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &acc = call.ctx->vu0_acc;
-        auto &r = call.ctx->r;
-        lq(call.ram, r[5].uw[0], &vf[15]);
-        lq(call.ram, r[6].uw[0], &vf[16]);
-        lq(call.ram, r[7].uw[0], &vf[17]);
-        bozo::vu0::sub(call.ctx, vf[10], vf[16], vf[15], 15);
-        bozo::vu0::sub(call.ctx, vf[11], vf[17], vf[15], 15);
-        bozo::vu0::opmula(call.ctx, acc, vf[10], vf[11]);
-        bozo::vu0::opmsub(call.ctx, vf[12], acc, vf[11], vf[10]);
-        sq(call.ram, r[4].uw[0], &vf[12]);
-        return;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        auto &acc = ctx->vu0_acc;
+        loadVector(vf[15], uint32_t(a1));
+        loadVector(vf[16], uint32_t(a2));
+        loadVector(vf[17], uint32_t(a3));
+        vu0::sub(ctx, vf[10], vf[16], vf[15], 15);
+        vu0::sub(ctx, vf[11], vf[17], vf[15], 15);
+        vu0::opmula(ctx, acc, vf[10], vf[11]);
+        vu0::opmsub(ctx, vf[12], acc, vf[11], vf[10]);
+        storeVector(vf[12], uint32_t(a0));
     }
 
     // CCollision::CreateBBox(): the bounding box (min/max x, y, z) of the points its virtual + 0x10 gives (their

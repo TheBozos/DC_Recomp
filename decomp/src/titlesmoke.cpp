@@ -164,125 +164,69 @@ namespace dc::game
     // void SmokeProcess() (the first): every 8th frame a puff from 0x1DD6670 (or 0x1DD6680 when 0x1DE1B00 is 0x13)
     // into the group at gp - 0x6728, which is stepped and drawn; on those frames a second puff from 0x1DD6690 after
     // the draw, drawn again.
-    DC_OVERLAY_ROUTINE(title, 0x1db6940, "SmokeProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1db6940, "SmokeProcess__Fv", void, SmokeProcess, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x140> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        // The puff (sp + 0x20 of its frame): the frame opened first on a call, opened before on a resume.
-        const uint32_t group = call.gpRelative(-0x6728);
-        uint32_t p = call.sp() + 0x20;
-        switch (call.from)
+        if (!w.titleSmokeStarted)
         {
-        case 0x1db69a4: goto initialized;
-        case 0x1db69f8: goto placed;
-        case 0x1db6a10: goto placed;
-        case 0x1db6a20: goto first;
-        case 0x1db6a58: goto second;
-        case 0x1db6ab8: goto third;
-        case 0x1db6b20: goto textured;
-        case 0x1db6b6c: goto entered;
-        case 0x1db6b7c: goto stepped;
-        case 0x1db6b88: goto drawn;
-        case 0x1db6bb4: goto placedAgain;
-        case 0x1db6bc4: goto enteredAgain;
-        case 0x1db6bd0: goto out;
-        default: break;
+            w.titleSmokeCount = 0;
+            w.titleSmokeStarted = 1;
         }
-        call.open(0x140, saves);
-        p = call.sp() + 0x20;
-        countFrame(call, w.titleSmokeCount, w.titleSmokeStarted);
-        puffClear(call, p);
-        if (call.callGuest(8, kParamInit, 0x1db69a4))
-            return;
-    initialized:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.titleSmokeCount));
-        if (r[2].ud[0] != 0)
-            goto entered;
-        r[5].ud[0] = sx(call.sp() + 0x100);
-        copy128(call, 2, 0x1dd6670, call.sp() + 0x100);
-        r[6].ud[0] = sx(call.sp() + 0x110);
-        copy128(call, 2, 0x1dd6680, call.sp() + 0x110);
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).step);
-        r[2].ud[0] = 0x13;
-        r[4].ud[0] = sx(p + 0x20);
-        if (r[3].ud[0] == r[2].ud[0])
+        w.titleSmokeCount++;
+        if (w.titleSmokeCount >= 8)
+            w.titleSmokeCount = 0;
+        *Pointer<uint32_t>(frame + 0xec) = 0;
+        *Pointer<uint32_t>(frame + 0xe8) = 0;
+        *Pointer<uint32_t>(frame + 0xe4) = 0;
+        int n = frame + 0xe0;
+        *Pointer<uint32_t>(frame + 0xe0) = 0;
+        CEffectParam_Initialize(frame + 0x20);
+        if (!w.titleSmokeCount)
         {
-            r[5] = r[6];
-            if (call.callGuest(8, kCopyVector, 0x1db6a10))
-                return;
+            int n2 = frame + 0x100;
+            *Pointer<Quad>(frame + 0x100) = *Pointer<Quad>(0x1dd6670);
+            int n3 = frame + 0x110;
+            *Pointer<Quad>(frame + 0x110) = *Pointer<Quad>(0x1dd6680);
+            int n4 = frame + 0x40;
+            if (opScript().step == 19)
+                sceVu0CopyVector(n4, n3);
+            else
+                sceVu0CopyVector(n4, n2);
+            *Pointer<uint32_t>(frame + 0x24) = 1;
+            Member(CEffectParam, waveAmpX, frame + 0x70) = (0.5f * Float(rand()) / 2.1474836e+09f).bits;
+            int rand2 = rand();
+            Member(CEffectParam, waveFreqX, frame + 0x80) = (asFloat(*Pointer<uint32_t>(0x2a18a0)) / (20.0f + Float(rand2 * 10) / 2.1474836e+09f)).bits;
+            Member(CEffectParam, fadeMode, frame + 0xd0) = 2;
+            Member(CEffectParam, blend, frame + 0xd4) = 2;
+            Member(CEffectParam, alpha, frame + 0xd8) = *Pointer<uint32_t>(0x2a1bd8);
+            int rand3 = rand();
+            Member(CEffectParam, velY, frame + 0x54) = (1.5f + asFloat(*Pointer<uint32_t>(0x2a1a8c)) * Float(rand3) / 2.1474836e+09f).bits;
+            Float f = asFloat(*Pointer<uint32_t>(0x2a19f4));
+            Member(CEffectParam, scaleVelX, frame + 0xa0) = f.bits;
+            Member(CEffectParam, scaleVelY, frame + 0xa4) = f.bits;
+            Pointer<CEffectParam>(frame + 0x20)->life = 120;
+            *Pointer<uint32_t>(frame + 0xdc) = CTextureManager_GetTexture2(kTextures, 0x1ddddb8, -1);
+            Pointer<IntRect>(frame + 0x130)->x = 0;
+            Member(IntRect, y, frame + 0x134) = 0;
+            Member(IntRect, w, frame + 0x138) = Float(Float::raw(0x80)).bits;
+            Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x80)).bits;
+            *Pointer<Quad>(n) = *Pointer<Quad>(frame + 0x130);
+            *Pointer<uint32_t>(frame + 0x28) = 0x41f00000;
+            *Pointer<uint32_t>(frame + 0x2c) = 0x41500000;
+            Member(CEffectParam, texAnimeLoop, frame + 0xf4) = 60;
+            CEffectGroup_EnterEffect(2765000, frame + 0x20);
         }
-        else if (call.callGuest(8, kCopyVector, 0x1db69f8))
-            return;
-    placed:
-        r[2].ud[0] = 1;
-        word(call, p + 4) = 1;
-        if (call.callGuest(8, kRand, 0x1db6a20))
-            return;
-    first:
-        puffFirst(call, p);
-        if (call.callGuest(8, kRand, 0x1db6a58))
-            return;
-    second:
-        puffSecond(call, p, 2, -0x7c18);
-        if (call.callGuest(8, kRand, 0x1db6ab8))
-            return;
-    third:
-        puffThird(call, p, 0x1ddddb8);
-        if (call.callGuest(8, kGetTexture, 0x1db6b20))
-            return;
-    textured:
-        word(call, p + 0xbc) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = 0;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = 0x80;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = 0x80;
-        r[2].ud[0] = sx(call.sp() + 0x130);
-        copy128(call, 2, call.sp() + 0x130, r[16].uw[0]);
-        r[2].ud[0] = 0x41f00000;
-        word(call, p + 8) = 0x41f00000; // 30.0f
-        r[2].ud[0] = 0x41500000;
-        word(call, p + 0xc) = 0x41500000; // 13.0f
-        r[2].ud[0] = 0x3c;
-        DC_MEMBER(CEffectParam, texAnimeLoop, call.ram, p + 0xd4) = 0x3c;
-        r[4].ud[0] = sx(group);
-        r[5].ud[0] = sx(p);
-        if (call.callGuest(8, kEnter, 0x1db6b6c))
-            return;
-    entered:
-        r[4].ud[0] = sx(group);
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, kStep, 0x1db6b7c))
-            return;
-    stepped:
-        r[4].ud[0] = sx(group);
-        if (call.callGuest(8, kDraw, 0x1db6b88))
-            return;
-    drawn:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.titleSmokeCount));
-        if (r[2].ud[0] == 0)
+        CEffectGroup_Step(2765000, 1);
+        CEffectGroup_Draw(2765000);
+        if (!w.titleSmokeCount)
         {
-            r[5].ud[0] = sx(call.sp() + 0x120);
-            copy128(call, 2, 0x1dd6690, call.sp() + 0x120);
-            r[4].ud[0] = sx(p + 0x20);
-            if (call.callGuest(8, kCopyVector, 0x1db6bb4))
-                return;
-        placedAgain:
-            r[4].ud[0] = sx(group);
-            r[5].ud[0] = sx(p);
-            if (call.callGuest(8, kEnter, 0x1db6bc4))
-                return;
+            *Pointer<Quad>(frame + 0x120) = *Pointer<Quad>(0x1dd6690);
+            sceVu0CopyVector(frame + 0x40, frame + 0x120);
+            CEffectGroup_EnterEffect(2765000, frame + 0x20);
         }
-    enteredAgain:
-        r[4].ud[0] = sx(group);
-        if (call.callGuest(8, kDraw, 0x1db6bd0))
-            return;
-    out:
-        call.close(0x140, saves);
+        CEffectGroup_Draw(2765000);
     }
-    DC_OVERLAY_RESUMES(title, 0x1db6940, 0x1db69a4, 0x1db69f8, 0x1db6a10, 0x1db6a20, 0x1db6a58, 0x1db6ab8, 0x1db6b20,
-                       0x1db6b6c, 0x1db6b7c, 0x1db6b88, 0x1db6bb4, 0x1db6bc4, 0x1db6bd0);
 
     // The scroll's two image moves: the source texture's rows from offset (moved by 128 - offset), then the rest.
     // Arguments of MoveImageTest(0, dst base, dst width, psm, rect, src base, src width, psm): the bases and widths in
@@ -315,153 +259,57 @@ namespace dc::game
     // void setTexScroll() (the first): the scroll position steps down by 0.5 from 126 to 0 and wraps; the texture
     // 0x1DDDF80 names is copied into 0x1DDDF88's, its rows from the position first. The packet-building tail after the
     // jump is never run (resume-only, as the original has it).
-    DC_OVERLAY_ROUTINE(title, 0x1db82d0, "setTexScroll__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1db82d0, "setTexScroll__Fv", void, setTexScroll, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {
-            {31, 0x60}, {19, 0x50}, {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        switch (call.from)
-        {
-        case 0x1db833c: goto dead1;
-        case 0x1db834c: goto dead2;
-        case 0x1db8360: goto dead3;
-        case 0x1db8374: goto dead4;
-        case 0x1db8380: goto dead5;
-        case 0x1db838c: goto dead6;
-        case 0x1db8398: goto scroll;
-        case 0x1db83e4: goto rounded;
-        case 0x1db8404: goto source;
-        case 0x1db8424: goto destination;
-        case 0x1db84cc: goto moved;
-        case 0x1db8524: goto out;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[2].ud[0] = sbyte(w.titleScrollOffsetStarted);
-        if (r[2].ud[0] == 0)
+        if (!w.titleScrollOffsetStarted)
         {
             w.titleScrollOffset = 0;
-            r[2].ud[0] = 1;
             w.titleScrollOffsetStarted = 1;
         }
-        r[2].ud[0] = sbyte(w.titleScrollStarted);
-        if (r[2].ud[0] == 0)
+        if (!w.titleScrollStarted)
         {
             w.titleScroll = 0;
-            r[2].ud[0] = 1;
             w.titleScrollStarted = 1;
         }
-        r[2].ud[0] = sx(0x1dd67c0);
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        copy128(call, 2, 0x1dd67c0, call.sp() + 0x70);
-        goto scroll;
-        // Never run (the jump above skips it): a VIF1 packet for the copy (sceVif1Pk*, which the port retires: reaching
-        // one throws), kept only for the resumes.
-        if (call.callGuest(8, 0x120c80, 0x1db833c)) // sceVif1PkCnt
-            return;
-    dead1:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = r[0];
-        if (call.callGuest(8, 0x120e38, 0x1db834c)) // sceVif1PkOpenDirectCode
-            return;
-    dead2:
-        r[2].ud[0] = sx(call.sp() + 0x70);
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        for (uint32_t i = 0; i < 4; ++i)
-            r[5].uw[i] = word(call, call.sp() + 0x70 + i * 4);
-        if (call.callGuest(8, 0x120ec0, 0x1db8360)) // sceVif1PkOpenGifTag
-            return;
-    dead3:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = r[0];
-        if (call.callGuest(8, 0x121028, 0x1db8374)) // sceVif1PkAddGsAD
-            return;
-    dead4:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1db8380)) // sceVif1PkCloseGifTag
-            return;
-    dead5:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x1db838c)) // sceVif1PkCloseDirectCode
-            return;
-    dead6:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120c28, 0x1db8398)) // sceVif1PkTerminate
-            return;
-    scroll:
-        f[1] = w.titleScroll;
-        f[0] = 0;
-        call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
-        if (bozo::ps2f::le(f[1], f[0]))
-        {
-            r[2].ud[0] = 0x42fc0000;
-            w.titleScroll = 0x42fc0000; // 126.0f
-        }
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd67c0);
+        Float titleScroll = asFloat(w.titleScroll);
+        if (titleScroll <= 0.0f)
+            w.titleScroll = Float(126.0f).bits;
         else
+            w.titleScroll = (titleScroll - 0.5f).bits;
+        w.titleScrollOffset = fptosi(asFloat(w.titleScroll));
+        int texture2 = CTextureManager_GetTexture2(kTextures, 0x1dddf80, -1);
+        int texture22 = CTextureManager_GetTexture2(kTextures, 0x1dddf88, -1);
+        if (!texture2)
+            return;
+        if (!texture22)
+            return;
+        uint32_t n = texture2;
+        int n2 = *Pointer<uint32_t>(n + 40) & 16383;
+        int n3 = int(*Pointer<uint64_t>(n + 40) >> 14) & 63;
+        uint32_t n4 = texture22;
+        int n5 = *Pointer<uint32_t>(n4 + 40) & 16383;
+        int n6 = int(*Pointer<uint64_t>(n4 + 40) >> 14) & 63;
+        int titleScrollOffset = w.titleScrollOffset;
+        if (titleScrollOffset != 128)
         {
-            r[2].ud[0] = 0x3f000000;
-            f[0] = bozo::fsub(call.ctx, f[1], 0x3f000000u);
-            w.titleScroll = f[0];
+            Member(TexScrollFrame, lower.x, frame + 0x80) = 0;
+            Member(TexScrollFrame, lower.y, frame + 0x84) = titleScrollOffset;
+            Member(TexScrollFrame, lower.w, frame + 0x88) = Float(Float::raw(0x80)).bits;
+            Member(TexScrollFrame, lower.h, frame + 0x8c) = 128 - titleScrollOffset;
+            MoveImageTest(0, n5, n6, 0, frame + 0x80, n2, n3, 0, 0, 0, 0);
         }
-        f[12] = w.titleScroll;
-        if (call.callGuest(8, kFptosi, 0x1db83e4))
+        int titleScrollOffset2 = w.titleScrollOffset;
+        if (!titleScrollOffset2)
             return;
-    rounded:
-        w.titleScrollOffset = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0x1dddf80);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x1db8404))
-            return;
-    source:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0x1dddf88);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x1db8424))
-            return;
-    destination:
-        if (r[16].ud[0] == 0 || r[2].ud[0] == 0)
-            goto out;
-        texture(call, r[16].uw[0], 17, 16);
-        texture(call, r[2].uw[0], 18, 19);
-        r[4].ud[0] = sx(static_cast<uint32_t>(w.titleScrollOffset));
-        r[3].ud[0] = 0x80;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto moved;
-        r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        DC_MEMBER(TexScrollFrame, lower.x, call.ram, call.sp() + 0x80) = 0;
-        DC_MEMBER(TexScrollFrame, lower.y, call.ram, call.sp() + 0x84) = r[4].uw[0];
-        DC_MEMBER(TexScrollFrame, lower.w, call.ram, call.sp() + 0x88) = r[3].uw[0];
-        DC_MEMBER(TexScrollFrame, lower.h, call.ram, call.sp() + 0x8c) = r[2].uw[0];
-        stacked(call, 0);
-        moveImage(call, 0x80, 0);
-        if (call.callGuest(8, kMoveImage, 0x1db84cc))
-            return;
-    moved:
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.titleScrollOffset));
-        if (r[3].ud[0] == 0)
-            goto out;
-        DC_MEMBER(TexScrollFrame, upper.x, call.ram, call.sp() + 0x90) = 0;
-        DC_MEMBER(TexScrollFrame, upper.y, call.ram, call.sp() + 0x94) = 0;
-        DC_MEMBER(TexScrollFrame, upper.w, call.ram, call.sp() + 0x98) = 0x80;
-        DC_MEMBER(TexScrollFrame, upper.h, call.ram, call.sp() + 0x9c) = r[3].uw[0];
-        r[2].ud[0] = sx(0x80u - r[3].uw[0]);
-        stacked(call, 0);
-        *Ptr<uint64_t>{call.ram, call.sp() + 8} = r[2].ud[0];
-        moveImage(call, 0x90, 0);
-        if (call.callGuest(8, kMoveImage, 0x1db8524))
-            return;
-    out:
-        call.close(0xa0, saves);
+        Member(TexScrollFrame, upper.x, frame + 0x90) = 0;
+        Member(TexScrollFrame, upper.y, frame + 0x94) = 0;
+        Member(TexScrollFrame, upper.w, frame + 0x98) = Float(Float::raw(0x80)).bits;
+        Member(TexScrollFrame, upper.h, frame + 0x9c) = titleScrollOffset2;
+        MoveImageTest(0, n5, n6, 0, frame + 0x90, n2, n3, 0, 0, 128 - titleScrollOffset2, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1db82d0, 0x1db833c, 0x1db834c, 0x1db8360, 0x1db8374, 0x1db8380, 0x1db838c, 0x1db8398,
-                       0x1db83e4, 0x1db8404, 0x1db8424, 0x1db84cc, 0x1db8524);
 
     // void SmokeProcess() (the second): every 8th frame two puffs into the group at gp - 0x6618, from 0x1DDA9B0's
     // point and from (-550, 0, 300), each a random colour; the group is stepped and drawn every frame.
@@ -582,117 +430,31 @@ namespace dc::game
     // void setTexScroll() (the second): the scroll position steps up by 0.5 from 0 below 126, then back to 0; the
     // texture 0x1DDF9D8 names is copied into 0x1DDF9E0's (pixel format 0x13, both rectangles' fields set at sp + 0x90
     // and + 0x98 as the original does, though they are unused), its columns from the position first.
-    DC_OVERLAY_ROUTINE(title, 0x1dc3880, "setTexScroll__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc3880, "setTexScroll__Fv", void, setTexScroll_title, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {
-            {31, 0x60}, {19, 0x50}, {18, 0x40}, {17, 0x30}, {16, 0x20}};
-        // A 64-bit word's base (bits 0..13) and width (14..19) fields set from a texture's, at sp + at.
-        const auto fields = [&](uint32_t at, int base, int width) {
-            auto half = Ptr<uint16_t>{call.ram, call.sp() + at};
-            r[3].ud[0] = *half;
-            r[4].ud[0] = r[base].ud[0] & 0x3fff;
-            r[9].ud[0] = sx(0xffffc000);
-            r[3].ud[0] &= r[9].ud[0];
-            r[3].ud[0] |= r[4].ud[0];
-            *half = static_cast<uint16_t>(r[3].uw[0]);
-            auto dword = Ptr<uint64_t>{call.ram, call.sp() + at};
-            r[5].ud[0] = *dword;
-            r[3].ud[0] = r[width].ud[0] & 0x3f;
-            r[4].ud[0] = r[3].ud[0] << 14;
-            r[3].ud[0] = 0xfffffffffff00000ull;
-            r[8].ud[0] = r[3].ud[0] | 0x3fff;
-            r[3].ud[0] = r[5].ud[0] & r[8].ud[0];
-            r[3].ud[0] |= r[4].ud[0];
-            *dword = r[3].ud[0];
-            auto format = Ptr<uint16_t>{call.ram, call.sp() + at + 2};
-            r[3].ud[0] = *format;
-            r[7].ud[0] = 0x130;
-            r[6].ud[0] = sx(0xfffffc0f);
-            r[3].ud[0] &= r[6].ud[0];
-            r[3].ud[0] |= r[7].ud[0];
-            *format = static_cast<uint16_t>(r[3].uw[0]);
-        };
-        switch (call.from)
+        const Float position = asFloat(w.titleScroll2);
+        w.titleScroll2 = position < 126.0f ? (position + 0.5f).bits : 0;
+        w.titleScroll2Offset = fptosi(asFloat(w.titleScroll2));
+        const Pointer<CTexture> source(CTextureManager_GetTexture2(kTextures, 0x1ddf9d8, -1));
+        const Pointer<CTexture> target(CTextureManager_GetTexture2(kTextures, 0x1ddf9e0, -1));
+        if (!source || !target)
+            return;
+        const auto base = [](Pointer<CTexture> t) { return int(t->tex0 & 0x3fff); };
+        const auto width = [](Pointer<CTexture> t) { return int(t->tex0 >> 14 & 0x3f); };
+        const int fromBase = base(source), fromWidth = width(source), toBase = base(target), toWidth = width(target);
+        Local<IntRect> columns;
+        if (const uint32_t x = w.titleScroll2Offset; x != 128)
         {
-        case 0x1dc38e4: goto rounded;
-        case 0x1dc3904: goto source;
-        case 0x1dc3924: goto destination;
-        case 0x1dc3a58: goto moved;
-        case 0x1dc3ab0: goto out;
-        default: break;
+            *columns = {x, 0, 128 - x, 128};
+            MoveImageTest(0, toBase, toWidth, 0x13, &columns, fromBase, fromWidth, 0x13, 0, 0, 0);
         }
-        call.open(0xa0, saves);
-        f[1] = w.titleScroll2;
-        r[2].ud[0] = 0x42fc0000;
-        f[0] = 0x42fc0000; // 126.0f
-        call.leaveCondition(bozo::ps2f::lt(f[1], f[0]));
-        if (bozo::ps2f::lt(f[1], f[0]))
+        if (const uint32_t x = w.titleScroll2Offset; x != 0)
         {
-            r[2].ud[0] = 0x3f000000;
-            f[0] = bozo::fadd(call.ctx, f[1], 0x3f000000u);
-            w.titleScroll2 = f[0];
+            *columns = {0, 0, x, 128};
+            MoveImageTest(0, toBase, toWidth, 0x13, &columns, fromBase, fromWidth, 0x13, 128 - x, 0, 0);
         }
-        else
-            w.titleScroll2 = 0;
-        f[12] = w.titleScroll2;
-        if (call.callGuest(8, kFptosi, 0x1dc38e4))
-            return;
-    rounded:
-        w.titleScroll2Offset = static_cast<int32_t>(r[2].uw[0]);
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0x1ddf9d8);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x1dc3904))
-            return;
-    source:
-        r[16] = r[2];
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0x1ddf9e0);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x1dc3924))
-            return;
-    destination:
-        if (r[16].ud[0] == 0 || r[2].ud[0] == 0)
-            goto out;
-        texture(call, r[16].uw[0], 17, 16);
-        texture(call, r[2].uw[0], 18, 19);
-        fields(0x90, 17, 16);
-        fields(0x98, 18, 19);
-        r[4].ud[0] = sx(static_cast<uint32_t>(w.titleScroll2Offset));
-        r[3].ud[0] = 0x80;
-        if (r[4].ud[0] == r[3].ud[0])
-            goto moved;
-        r[2].ud[0] = sx(r[3].uw[0] - r[4].uw[0]);
-        DC_MEMBER(TexScroll2Frame, right.x, call.ram, call.sp() + 0x70) = r[4].uw[0];
-        DC_MEMBER(TexScroll2Frame, right.y, call.ram, call.sp() + 0x74) = 0;
-        DC_MEMBER(TexScroll2Frame, right.w, call.ram, call.sp() + 0x78) = r[2].uw[0];
-        DC_MEMBER(TexScroll2Frame, right.h, call.ram, call.sp() + 0x7c) = r[3].uw[0];
-        stacked(call, 0);
-        moveImage(call, 0x70, 0x13);
-        if (call.callGuest(8, kMoveImage, 0x1dc3a58))
-            return;
-    moved:
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.titleScroll2Offset));
-        if (r[3].ud[0] == 0)
-            goto out;
-        DC_MEMBER(TexScroll2Frame, left.x, call.ram, call.sp() + 0x80) = 0;
-        DC_MEMBER(TexScroll2Frame, left.y, call.ram, call.sp() + 0x84) = 0;
-        DC_MEMBER(TexScroll2Frame, left.w, call.ram, call.sp() + 0x88) = r[3].uw[0];
-        DC_MEMBER(TexScroll2Frame, left.h, call.ram, call.sp() + 0x8c) = 0x80;
-        r[2].ud[0] = sx(0x80u - r[3].uw[0]);
-        stacked(call, r[2].ud[0]);
-        moveImage(call, 0x80, 0x13);
-        if (call.callGuest(8, kMoveImage, 0x1dc3ab0))
-            return;
-    out:
-        call.close(0xa0, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc3880, 0x1dc38e4, 0x1dc3904, 0x1dc3924, 0x1dc3a58, 0x1dc3ab0);
 
     // WaterProcess(): it calls setTexScroll, setTexAnim, MGGetFBuffTex, CTextureManager::GetTexture, MGMoveImage,
     // CCamera::GetRef, CFrame::SetPosition, MGSetGsZBUF and others.

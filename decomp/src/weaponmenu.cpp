@@ -2992,14 +2992,12 @@ namespace dc::game
         DrawMenuColorGradation(frame + 0xc0, frame + 0xb0, frame + 0xb4, frame + 0xb8, frame + 0xbc);
         fptosi(Float(int(*Pointer<uint32_t>(a2 + 8) * a1)) / Float(int(*Pointer<uint32_t>(a2))));
         fptosi(1.5f * Float(a4));
-        if (a5 != 1 || a6 <= 0)
+        if (a5 == 1 && a6 > 0)
         {
-            DrawMenuNumber(*Pointer<uint32_t>(a2 + 4), Member(WepStatusVolumeDrawFrame, rect.x, frame + 0xa0) + Member(WepStatusVolumeDrawFrame, rect.width, frame + 0xa8), y2 + Member(WepStatusVolumeDrawFrame, rect.height, frame + 0xac), w.wepStatusTexture, 0x293070, 2, a4);
+            DrawMenuNumber3(*Pointer<uint32_t>(a2 + 4), Member(WepStatusVolumeDrawFrame, rect.x, frame + 0xa0) + Member(WepStatusVolumeDrawFrame, rect.width, frame + 0xa8), y2 + Member(WepStatusVolumeDrawFrame, rect.height, frame + 0xac), 0x293070, w.wepStatusTexture, 2, 220, 0, 0, a4);
             return;
         }
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(a4);
-        DrawMenuNumber3(*Pointer<uint32_t>(a2 + 4), Member(WepStatusVolumeDrawFrame, rect.x, frame + 0xa0) + Member(WepStatusVolumeDrawFrame, rect.width, frame + 0xa8), y2 + Member(WepStatusVolumeDrawFrame, rect.height, frame + 0xac), 0x293070, w.wepStatusTexture, 2, 220, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
+        DrawMenuNumber(*Pointer<uint32_t>(a2 + 4), Member(WepStatusVolumeDrawFrame, rect.x, frame + 0xa0) + Member(WepStatusVolumeDrawFrame, rect.width, frame + 0xa8), y2 + Member(WepStatusVolumeDrawFrame, rect.height, frame + 0xac), w.wepStatusTexture, 0x293070, 2, a4);
     }
 
     // void DrawLimmitMax(int, int, int): a value's limit mark drawn.

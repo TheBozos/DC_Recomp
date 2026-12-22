@@ -166,7 +166,6 @@ namespace dc::game
                 r[3].ud[0] = sx(word(call, r[18].uw[0] + 0x2c + 4 * k));
                 f[1] = gpWord(call, -0x7f50); // pi
                 f[0] = bozo::fmul(call.ctx, f[1], word(call, r[3].uw[0]));
-                if (k == 0)
                 {
                     r[3].ud[0] = 0x43340000;
                     f[2] = 0x43340000; // 180.0f
@@ -268,6 +267,7 @@ namespace dc::game
             auto &r = call.ctx->r;
             const World &w = world();
             r[17] = r[4];
+            r[5] = {};
             r[4].ud[0] = get(w.editMapPeople);
             r[1].ud[0] = w.editMapPeople < 16 ? 1 : 0;
             if (r[1].ud[0] == 0)
@@ -754,25 +754,79 @@ namespace dc::game
     }
 
     // void CommandGROUND(void **args): the next model (0x2D8 bytes at +0x25A0), kind 1.
-    DC_ROUTINE(0x1753f0, "CommandGROUND__FPPv", calls, none)
+    DC_FUNCTION(0x1753f0, "CommandGROUND__FPPv", void, CommandGROUND, (int args))
     {
-        modelCommand(call, 1, 0x175434, 0x17546c);
+        World &w = world();
+        int n = w.editMapInfo + w.editMapModels * 728;
+        int n2 = n + 9632;
+        *Pointer<uint32_t>(n + 10216) = 1;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            int n3 = *Pointer<uint32_t>(args + (i << 2));
+            if (!*Pointer<uint8_t>(n3))
+                *Pointer<uint8_t>(n2 + (i << 6)) = 0;
+            else
+                sprintf(int(n2 + (i << 6)), kPathFormat, kMapDir, n3);
+        }
+        for (uint32_t n4 = 0; n4 < 3; n4++)
+            *Pointer<uint32_t>(n2 + 588 + 4 * n4) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 32 + 4 * n4));
+        for (uint32_t n5 = 0; n5 < 3; n5++)
+            *Pointer<uint32_t>(n2 + 600 + 4 * n5) = (asFloat(*Pointer<uint32_t>(0x2a18a0)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(args + 44 + 4 * n5))) / 180.0f).bits;
+        w.editMapSky = 0;
+        w.editMapModel = n2;
+        w.editMapPart = 0;
+        w.editMapModels++;
     }
-    DC_RESUMES(0x1753f0, 0x175434, 0x17546c);
 
     // void CommandBUILD(void **args): the next model, kind 2.
-    DC_ROUTINE(0x175540, "CommandBUILD__FPPv", calls, none)
+    DC_FUNCTION(0x175540, "CommandBUILD__FPPv", void, CommandBUILD, (int args))
     {
-        modelCommand(call, 2, 0x175584, 0x1755bc);
+        World &w = world();
+        int n = w.editMapInfo + w.editMapModels * 728;
+        int n2 = n + 9632;
+        *Pointer<uint32_t>(n + 10216) = 2;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            int n3 = *Pointer<uint32_t>(args + (i << 2));
+            if (!*Pointer<uint8_t>(n3))
+                *Pointer<uint8_t>(n2 + (i << 6)) = 0;
+            else
+                sprintf(int(n2 + (i << 6)), kPathFormat, kMapDir, n3);
+        }
+        for (uint32_t n4 = 0; n4 < 3; n4++)
+            *Pointer<uint32_t>(n2 + 588 + 4 * n4) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 32 + 4 * n4));
+        for (uint32_t n5 = 0; n5 < 3; n5++)
+            *Pointer<uint32_t>(n2 + 600 + 4 * n5) = (asFloat(*Pointer<uint32_t>(0x2a18a0)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(args + 44 + 4 * n5))) / 180.0f).bits;
+        w.editMapSky = 0;
+        w.editMapModel = n2;
+        w.editMapPart = 0;
+        w.editMapModels++;
     }
-    DC_RESUMES(0x175540, 0x175584, 0x1755bc);
 
     // void CommandWATER(void **args): the next model, kind 0x15.
-    DC_ROUTINE(0x175690, "CommandWATER__FPPv", calls, none)
+    DC_FUNCTION(0x175690, "CommandWATER__FPPv", void, CommandWATER, (int args))
     {
-        modelCommand(call, 0x15, 0x1756d4, 0x17570c);
+        World &w = world();
+        int n = w.editMapInfo + w.editMapModels * 728;
+        int n2 = n + 9632;
+        *Pointer<uint32_t>(n + 10216) = 21;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            int n3 = *Pointer<uint32_t>(args + (i << 2));
+            if (!*Pointer<uint8_t>(n3))
+                *Pointer<uint8_t>(n2 + (i << 6)) = 0;
+            else
+                sprintf(int(n2 + (i << 6)), kPathFormat, kMapDir, n3);
+        }
+        for (uint32_t n4 = 0; n4 < 3; n4++)
+            *Pointer<uint32_t>(n2 + 588 + 4 * n4) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 32 + 4 * n4));
+        for (uint32_t n5 = 0; n5 < 3; n5++)
+            *Pointer<uint32_t>(n2 + 600 + 4 * n5) = (asFloat(*Pointer<uint32_t>(0x2a18a0)) * asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(args + 44 + 4 * n5))) / 180.0f).bits;
+        w.editMapSky = 0;
+        w.editMapModel = n2;
+        w.editMapPart = 0;
+        w.editMapModels++;
     }
-    DC_RESUMES(0x175690, 0x1756d4, 0x17570c);
 
     // void CommandWATER_SURFACE(void **args): the next of 8 water surfaces (192 bytes at +0x17CD0): its name, two
     // ints, three vectors (w 1.0), a fourth, six ints; the current parts number noted (+0x18); the last surface kept.
@@ -1360,54 +1414,41 @@ namespace dc::game
 
     // void CommandPEOPLE(void **args): the next of 16 people (144 bytes at +0x18400): its number, name, four ints, a
     // float, its place (w 1.0), 0, a float, 0.
-    DC_ROUTINE(0x176cf0, "CommandPEOPLE__FPPv", calls, none)
+    DC_FUNCTION(0x176cf0, "CommandPEOPLE__FPPv", void, CommandPEOPLE, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from == 0x176d48)
-            goto named;
-        call.open(0x30, saves);
-        if (!personHead(call))
-            goto done;
-        if (call.callGuest(8, kStrcpy, 0x176d48))
-            return;
-    named:
-    {
-        struct Field { uint32_t from, to; bool isInt; };
-        static constexpr Field kFields[8] = {{0x4, 0x48, true},   {0x8, 0x4c, true},   {0xc, 0x50, true},
-                                             {0x10, 0x54, true},  {0x14, 0x58, false}, {0x18, 0x70, false},
-                                             {0x1c, 0x74, false}, {0x20, 0x78, false}};
-        const uint32_t p = r[16].uw[0];
-        for (const Field &field : kFields)
+        int n = 0;
+        int editMapPeople = w.editMapPeople;
+        bool c;
+        int n2 = 0;
+        if (w.editMapPeople >= 16)
+            c = false;
+        else
         {
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + field.from));
-            if (field.isInt)
-            {
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
-                word(call, p + field.to) = r[3].uw[0];
-            }
-            else
-            {
-                f[0] = word(call, r[3].uw[0]);
-                word(call, p + field.to) = f[0];
-            }
+            n2 = w.editMapInfo + editMapPeople * 144 + 0x18400;
+            *Pointer<uint32_t>(n2 + 68) = editMapPeople;
+            n = *Pointer<uint32_t>(args);
+            editMapPeople = n2;
+            c = true;
         }
-        r[3].ud[0] = 0x3f800000;
-        DC_MEMBER(VillagerInfo, pos.w, call.ram, p + 0x7c) = 0x3f800000; // 1.0f
-        DC_MEMBER(VillagerInfo, rot.x, call.ram, p + 0x80) = 0;
-        r[3].ud[0] = sx(word(call, r[17].uw[0] + 0x24));
-        f[0] = word(call, r[3].uw[0]);
-        DC_MEMBER(VillagerInfo, rot.y, call.ram, p + 0x84) = f[0];
-        DC_MEMBER(VillagerInfo, rot.z, call.ram, p + 0x88) = 0;
-        ++w.editMapPeople;
-        r[3].ud[0] = get(w.editMapPeople);
+        if (!c)
+            return;
+        strcpy(editMapPeople, n);
+        uint32_t n3 = n2;
+        *Pointer<uint32_t>(n3 + 72) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
+        *Pointer<uint32_t>(n3 + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        *Pointer<uint32_t>(n3 + 80) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        *Pointer<uint32_t>(n3 + 84) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 16));
+        *Pointer<uint32_t>(n3 + 88) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 20));
+        *Pointer<uint32_t>(n3 + 112) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 24));
+        *Pointer<uint32_t>(n3 + 116) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 28));
+        *Pointer<uint32_t>(n3 + 120) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 32));
+        Pointer<VillagerInfo>(n3)->pos.w = Float(1.0f).bits;
+        Pointer<VillagerInfo>(n3)->rot.x = 0;
+        Pointer<VillagerInfo>(n3)->rot.y = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 36));
+        Pointer<VillagerInfo>(n3)->rot.z = 0;
+        w.editMapPeople++;
     }
-    done:
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x176cf0, 0x176d48);
 
     // void CommandTIME_TABLE_NO(void **args): the timetable the next TIME_TABLEs fill (0..6, else 0).
     DC_FUNCTION(0x176df0, "CommandTIME_TABLE_NO__FPPv", void, CommandTIME_TABLE_NO, (Pointer<InfoArgs> args))
@@ -1571,49 +1612,44 @@ namespace dc::game
 
     // void CommandPEOPLE2(void **args): the next person, the talking kind: its name, -1 -1, two ints, a float, its
     // place 0 (w 1.0), no talk event (-1, 0); made the talker TALK_EVENT / TALK_ROT / TALK_DIR set.
-    DC_ROUTINE(0x177330, "CommandPEOPLE2__FPPv", calls, none)
+    DC_FUNCTION(0x177330, "CommandPEOPLE2__FPPv", void, CommandPEOPLE23, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from == 0x177388)
-            goto named;
-        call.open(0x30, saves);
-        if (!personHead(call))
-            goto done;
-        if (call.callGuest(8, kStrcpy, 0x177388))
+        int n = 0;
+        int editMapPeople = w.editMapPeople;
+        bool c;
+        int n2 = 0;
+        if (w.editMapPeople >= 16)
+            c = false;
+        else
+        {
+            n2 = w.editMapInfo + editMapPeople * 144 + 0x18400;
+            *Pointer<uint32_t>(n2 + 68) = editMapPeople;
+            n = *Pointer<uint32_t>(args);
+            editMapPeople = n2;
+            c = true;
+        }
+        if (!c)
             return;
-    named:
-    {
-        const uint32_t p = r[16].uw[0];
-        r[4].ud[0] = sx(0xffffffffu);
-        DC_MEMBER(VillagerInfo, partsNo, call.ram, p + 0x48) = 0xffffffff;
-        DC_MEMBER(VillagerInfo, partsEntry, call.ram, p + 0x4c) = 0xffffffff;
-        r[3].ud[0] = sx(arg(call, r[17].uw[0], 1));
-        DC_MEMBER(VillagerInfo, word50, call.ram, p + 0x50) = r[3].uw[0];
-        r[3].ud[0] = sx(arg(call, r[17].uw[0], 2));
-        DC_MEMBER(VillagerInfo, walks, call.ram, p + 0x54) = r[3].uw[0];
-        f[0] = word(call, word(call, r[17].uw[0] + 0xc));
-        DC_MEMBER(VillagerInfo, walkSpeed, call.ram, p + 0x58) = f[0];
-        DC_MEMBER(VillagerInfo, pos.x, call.ram, p + 0x70) = 0;
-        DC_MEMBER(VillagerInfo, pos.y, call.ram, p + 0x74) = 0;
-        DC_MEMBER(VillagerInfo, pos.z, call.ram, p + 0x78) = 0;
-        r[3].ud[0] = 0x3f800000;
-        DC_MEMBER(VillagerInfo, pos.w, call.ram, p + 0x7c) = 0x3f800000; // 1.0f
-        DC_MEMBER(VillagerInfo, rot.x, call.ram, p + 0x80) = 0;
-        DC_MEMBER(VillagerInfo, rot.y, call.ram, p + 0x84) = 0;
-        DC_MEMBER(VillagerInfo, rot.z, call.ram, p + 0x88) = 0;
-        DC_MEMBER(VillagerInfo, talkEvent, call.ram, p + 0x60) = 0xffffffff;
-        DC_MEMBER(VillagerInfo, talkEventOn, call.ram, p + 0x64) = 0;
-        w.editMapTalker = p;
-        ++w.editMapPeople;
-        r[3].ud[0] = get(w.editMapPeople);
+        strcpy(editMapPeople, n);
+        uint32_t n3 = n2;
+        Pointer<VillagerInfo>(n3)->partsNo = -1;
+        Pointer<VillagerInfo>(n3)->partsEntry = -1;
+        Pointer<VillagerInfo>(n3)->word50 = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
+        Pointer<VillagerInfo>(n3)->walks = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        Pointer<VillagerInfo>(n3)->walkSpeed = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        Pointer<VillagerInfo>(n3)->pos.x = 0;
+        Pointer<VillagerInfo>(n3)->pos.y = 0;
+        Pointer<VillagerInfo>(n3)->pos.z = 0;
+        Pointer<VillagerInfo>(n3)->pos.w = Float(1.0f).bits;
+        Pointer<VillagerInfo>(n3)->rot.x = 0;
+        Pointer<VillagerInfo>(n3)->rot.y = 0;
+        Pointer<VillagerInfo>(n3)->rot.z = 0;
+        Pointer<VillagerInfo>(n3)->talkEvent = -1;
+        Pointer<VillagerInfo>(n3)->talkEventOn = 0;
+        w.editMapTalker = n3;
+        w.editMapPeople++;
     }
-    done:
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x177330, 0x177388);
 
     // void CommandSE_AMBIENT_OFF(void **args): the map's ambient sound off (+0x44).
     DC_FUNCTION(0x177410, "CommandSE_AMBIENT_OFF__FPPv", void, CommandSE_AMBIENT_OFF, (int args))

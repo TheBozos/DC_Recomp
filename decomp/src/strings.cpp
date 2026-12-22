@@ -109,8 +109,49 @@ namespace dc::game
         r[2].ud[0] = 1;
     }
 
-    DC_ROUTINE(0x1285f0, "StrCmp__FPcPc", leaf, v0) { strCmp(call, call.from); }
-    DC_RESUMES(0x1285f0, 0x128608, 0x128644, 0x128698);
+    DC_FUNCTION(0x1285f0, "StrCmp__FPcPc", int, StrCmp, (int a0, int a1))
+    {
+        int i = a0;
+        int i2 = a1;
+        int i3 = 0;
+        int i4 = 0;
+        for (;;)
+        {
+            int n = int8_t(*Pointer<uint8_t>(i));
+            if (!n)
+                break;
+            loopTurned();
+            if (int8_t(n) == 95 && int8_t(*Pointer<uint8_t>(i + 1)) == 95)
+                break;
+            i3++;
+            i++;
+        }
+        for (;;)
+        {
+            int n2 = int8_t(*Pointer<uint8_t>(i2));
+            if (!n2)
+                break;
+            loopTurned();
+            if (int8_t(n2) == 95 && int8_t(*Pointer<uint8_t>(i2 + 1)) == 95)
+                break;
+            i4++;
+            i2++;
+        }
+        if (i3 != i4)
+            return 0;
+        int i5 = 0;
+        for (;;)
+        {
+            if (i5 >= i3)
+                return 1;
+            loopTurned();
+            if (int8_t(*Pointer<uint8_t>(a0)) != int8_t(*Pointer<uint8_t>(a1)))
+                return 0;
+            a0++;
+            a1++;
+            i5++;
+        }
+    }
 
     namespace
     {

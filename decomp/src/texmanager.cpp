@@ -144,327 +144,152 @@ namespace dc::game
 
     // int CTextureManager::EnterTextureEX(int, char *, unsigned char *, ...): a texture entered at a given record: its
     // name, size, kind, pixels and palette, and its GS place.
-    DC_ROUTINE(0x131b60, "EnterTextureEX__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", calls, none)
+    DC_FUNCTION(0x131b60, "EnterTextureEX__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTextureEX, (Pointer<CTextureManager> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, uint64_t a13, int a14))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        uint32_t n = a7;
+        if (!*Pointer<uint8_t>(a2))
+            return;
+        Pointer<CTexture> texture(CTextureManager_SearchTexture(self, a2));
+        if (!a3 || !a10)
+            a9 = 0;
+        int n2;
+        if (a6 != 4)
         {
-        case 0x131bc4: goto L131bc4;
-        case 0x131c4c: goto L131c4c;
-        case 0x131c70: goto L131c70;
-        case 0x131c9c: goto L131c9c;
-        case 0x131cc0: goto L131cc0;
-        case 0x131ff8: goto L131ff8;
-        case 0x132010: goto L132010;
-        case 0x132028: goto L132028;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[23] = r[6];
-        r[20] = r[7];
-        r[19] = r[8];
-        r[18] = r[9];
-        r[17] = r[10];
-        DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xac) = r[11].uw[0];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[6].uw[0])));
-        if (r[3].ud[0] != 0)
-        {
-            r[5] = r[23];
-            if (call.callGuest(8, 0x131320, 0x131bc4)) // CTextureManager::SearchTexture
-                return;
-        L131bc4:
-            r[16] = r[2];
-            if (r[20].ud[0] == 0)
-                goto L131bdc;
-            r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg11, call.ram, call.sp() + 0xc0));
-            if (r[3].ud[0] == 0)
+            if (a6 != 3)
             {
-            L131bdc:
-                DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xb8) = 0;
+                if (a6 != 1)
+                    return;
+                n2 = 19;
             }
-            r[3].ud[0] = 4;
-            if (r[17].ud[0] != r[3].ud[0])
+            else
+                n2 = 1;
+        }
+        else
+            n2 = 0;
+        int i = 0;
+        int i2 = 0;
+        int n3 = a4;
+        while (turn(n3 >= 2))
+        {
+            n3 = n3 >> 1;
+            i++;
+        }
+        int n4 = 1;
+        for (int i3 = 0; turn(i3 < i); i3++)
+            n4 = n4 << 1;
+        if (a4 != n4)
+            i++;
+        int n5 = a5;
+        while (turn(n5 >= 2))
+        {
+            n5 = n5 >> 1;
+            i2++;
+        }
+        int n6 = 1;
+        for (int i4 = 0; turn(i4 < i2); i4++)
+            n6 = n6 << 1;
+        if (a5 != n6)
+            i2++;
+        uint64_t n7 = uint64_t(a4 >> 6);
+        if (int64_t(n7) <= 0)
+            n7 = 1;
+        int n8 = 0;
+        int n9 = 0;
+        uint64_t n10 = uint64_t((a6 * (a4 * a5)) >> 8);
+        int n11 = a1 * 60 + self.address;
+        int n12 = n11 + 56;
+        int vramStart = Member(CTextureBlock, vramStart, uint32_t(n11 + 56));
+        int n13 = n11 + 60;
+        int vramEnd = Member(CTextureBlock, vramEnd, uint32_t(n11 + 60));
+        Member(CTextureBlock, exEntered, uint32_t(n11 + 68)) = 1;
+        if (n2 == 19 || !n2 || n2 == 1)
+        {
+            n8 = vramEnd;
+            if (!a3)
             {
-                r[3].ud[0] = 3;
-                if (r[17].ud[0] != r[3].ud[0])
+                vramStart += int(uint32_t(n10));
+                vramEnd = vramStart;
+                if (n2 == 19)
                 {
-                    r[3].ud[0] = 1;
-                    if (r[17].ud[0] != r[3].ud[0])
-                    {
-                        goto L131c30;
-                    }
-                    r[2].ud[0] = 0x13;
-                    goto L131c38;
+                    n9 = vramStart;
+                    vramStart += 4;
+                    vramEnd = vramStart;
                 }
-                r[2].ud[0] = 1;
+                else
+                    n9 = 0;
             }
             else
             {
-                r[2] = {};
-                goto L131c38;
-            L131c30:
-                goto L1320a8;
-            }
-        L131c38:
-            r[3] = {};
-            r[4] = {};
-            r[6] = r[19];
-            goto L131c54;
-            for (;;)
-            {
-            L131c4c:
-                r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0]) >> 1));
-                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            L131c54:
-                r[1].ud[0] = sd(r[6].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x131c4c))
-                    return;
-            }
-            r[6].ud[0] = 1;
-            r[7] = {};
-            goto L131c78;
-            for (;;)
-            {
-            L131c70:
-                r[6].ud[0] = sx(r[6].uw[0] << 1);
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L131c78:
-                r[5].ud[0] = sd(r[7].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                if (r[5].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x131c70))
-                    return;
-            }
-            if (r[19].ud[0] != r[6].ud[0])
-            {
-                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            }
-            r[6] = r[18];
-            goto L131ca4;
-            for (;;)
-            {
-            L131c9c:
-                r[6].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[6].uw[0]) >> 1));
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L131ca4:
-                r[1].ud[0] = sd(r[6].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x131c9c))
-                    return;
-            }
-            r[6].ud[0] = 1;
-            r[7] = {};
-            goto L131cc8;
-            for (;;)
-            {
-            L131cc0:
-                r[6].ud[0] = sx(r[6].uw[0] << 1);
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L131cc8:
-                r[5].ud[0] = sd(r[7].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                if (r[5].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x131cc0))
-                    return;
-            }
-            if (r[18].ud[0] != r[6].ud[0])
-            {
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            }
-            r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[19].uw[0]) >> 6));
-            if (sd(r[5].ud[0]) <= 0)
-            {
-                r[5].ud[0] = 1;
-            }
-            r[6] = {};
-            r[7] = {};
-            r[8].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[18].uw[0]);
-            r[8].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[8].uw[0]);
-            r[8].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[8].uw[0]) >> 8));
-            r[12].ud[0] = sx((((r[21].uw[0] << 4) - r[21].uw[0]) << 2) + r[22].uw[0]);
-            r[11].ud[0] = sx(r[12].uw[0] + 0x38);
-            r[9].ud[0] = sx(DC_MEMBER(CTextureBlock, vramStart, call.ram, r[12].uw[0] + 0x38));
-            r[30].ud[0] = sx(r[12].uw[0] + 0x3c);
-            r[10].ud[0] = sx(DC_MEMBER(CTextureBlock, vramEnd, call.ram, r[12].uw[0] + 0x3c));
-            r[13].ud[0] = 1;
-            DC_MEMBER(CTextureBlock, exEntered, call.ram, r[12].uw[0] + 0x44) = r[13].uw[0];
-            r[12].ud[0] = 0x13;
-            if (r[2].ud[0] != r[12].ud[0])
-            {
-                if (r[2].ud[0] != 0)
+                texture->pixels = a3;
+                vramEnd += int(uint32_t(n10));
+                if (a9)
                 {
-                    if (r[2].ud[0] != r[13].ud[0])
-                    {
-                        goto L131eb8;
-                    }
+                    texture->pixels1 = a10;
+                    int n14 = int(uint32_t(n10)) >> 2;
+                    texture->pixels2 = a11;
+                    vramEnd = vramEnd + n14 + (n14 >> 2);
+                }
+                if (n2 == 19)
+                {
+                    n9 = vramEnd;
+                    texture->palette = n;
+                    vramEnd += 4;
+                    n10 = (uint64_t(n9) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14)))) | 0x400000000) | 0x2000000000000000;
+                    texture->tex0 = n10;
+                }
+                else
+                {
+                    texture->palette = 0;
+                    n10 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14)))) | 0x400000000;
+                    texture->tex0 = n10;
                 }
             }
-            r[6] = r[10];
-            if (r[20].ud[0] == 0)
+        }
+        if (!a3)
+        {
+            n10 = 19;
+            if (n2 != 19)
             {
-                r[9].ud[0] = sx(r[9].uw[0] + r[8].uw[0]);
-                r[10] = r[9];
-                r[7].ud[0] = 0x13;
-                if (r[2].ud[0] == r[7].ud[0])
-                {
-                    r[7] = r[9];
-                    r[9].ud[0] = sx(r[9].uw[0] + 0x4);
-                    r[10] = r[9];
-                    goto L131eb8;
-                }
-                r[7] = {};
+                n8 = n8;
+                n7 = (uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14));
+                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n7) | 0x400000000;
             }
             else
             {
-                DC_FIELD(CTexture, pixels, call.ram, r[16].uw[0]) = r[20].uw[0];
-                r[10].ud[0] = sx(r[10].uw[0] + r[8].uw[0]);
-                r[12].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xb8));
-                if (r[12].ud[0] != 0)
-                {
-                    DC_FIELD(CTexture, pixels1, call.ram, r[16].uw[0]) = DC_MEMBER(StackArgWords, arg11, call.ram, call.sp() + 0xc0);
-                    r[12].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[8].uw[0]) >> 2));
-                    DC_FIELD(CTexture, pixels2, call.ram, r[16].uw[0]) = DC_MEMBER(StackArgWords, arg12, call.ram, call.sp() + 0xc8);
-                    r[8].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[12].uw[0]) >> 2));
-                    r[10].ud[0] = sx((r[10].uw[0] + r[12].uw[0]) + r[8].uw[0]);
-                }
-                r[8].ud[0] = 0x13;
-                if (r[2].ud[0] == r[8].ud[0])
-                {
-                    r[7] = r[10];
-                    DC_FIELD(CTexture, palette, call.ram, r[16].uw[0]) = DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xac);
-                    r[10].ud[0] = sx(r[10].uw[0] + 0x4);
-                    r[8].ud[0] = static_cast<uint64_t>(sd(r[5].ud[0] << 32) >> 32) << 14;
-                    r[12].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0] << 32) >> 32) | r[8].ud[0];
-                    r[8].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32) << 26;
-                    r[12].ud[0] = r[8].ud[0] | ((static_cast<uint64_t>(sd(r[2].ud[0] << 32) >> 32) << 20) | r[12].ud[0]);
-                    r[8].ud[0] = 4;
-                    r[12].ud[0] = ((static_cast<uint64_t>(sd(r[4].ud[0] << 32) >> 32) << 30) | r[12].ud[0]) | (r[8].ud[0] << 32);
-                    r[12].ud[0] = (static_cast<uint64_t>(sd(r[7].ud[0] << 32) >> 32) << 37) | r[12].ud[0];
-                    r[8].ud[0] = 0x20000000;
-                    r[8].ud[0] = r[12].ud[0] | (r[8].ud[0] << 32);
-                    DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[8].ud[0];
-                    goto L131eb8;
-                }
-                DC_FIELD(CTexture, palette, call.ram, r[16].uw[0]) = 0;
-                r[12].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0] << 32) >> 32) | (static_cast<uint64_t>(sd(r[5].ud[0] << 32) >> 32) << 14);
-                r[8].ud[0] = static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32) << 26;
-                r[12].ud[0] = r[8].ud[0] | ((static_cast<uint64_t>(sd(r[2].ud[0] << 32) >> 32) << 20) | r[12].ud[0]);
-                r[12].ud[0] = (static_cast<uint64_t>(sd(r[4].ud[0] << 32) >> 32) << 30) | r[12].ud[0];
-                r[8].ud[0] = 4;
-                r[8].ud[0] = r[12].ud[0] | (r[8].ud[0] << 32);
-                DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[8].ud[0];
+                n8 = n8;
+                n7 = (uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14));
+                texture->tex0 = (uint64_t(n9) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n7) | 0x400000000) | 0x2000000000000000;
             }
-        L131eb8:
-            if (r[20].ud[0] == 0)
-            {
-                r[8].ud[0] = 0x13;
-                if (r[2].ud[0] != r[8].ud[0])
-                {
-                    r[6].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0] << 32) >> 32);
-                    r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 32) >> 32) << 20;
-                    r[5].ud[0] = r[2].ud[0] | (r[6].ud[0] | (static_cast<uint64_t>(sd(r[5].ud[0] << 32) >> 32) << 14));
-                    r[2].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 32) >> 32) << 30;
-                    r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32) << 26) | r[5].ud[0]);
-                    r[2].ud[0] = 4;
-                    r[2].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                    DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[2].ud[0];
-                    goto L131fa0;
-                }
-                r[6].ud[0] = static_cast<uint64_t>(sd(r[6].ud[0] << 32) >> 32);
-                r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 32) >> 32) << 20;
-                r[5].ud[0] = r[2].ud[0] | (r[6].ud[0] | (static_cast<uint64_t>(sd(r[5].ud[0] << 32) >> 32) << 14));
-                r[2].ud[0] = static_cast<uint64_t>(sd(r[4].ud[0] << 32) >> 32) << 30;
-                r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[3].ud[0] << 32) >> 32) << 26) | r[5].ud[0]);
-                r[2].ud[0] = 4;
-                r[3].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                r[3].ud[0] = (static_cast<uint64_t>(sd(r[7].ud[0] << 32) >> 32) << 37) | r[3].ud[0];
-                r[2].ud[0] = 0x20000000;
-                r[2].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[2].ud[0];
-            }
-        L131fa0:
-            r[3].ud[0] = r[10].ud[0] & 0x1f;
-            if (sd(r[10].ud[0]) < 0)
-            {
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x20);
-                }
-            }
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0x20u - r[3].uw[0]);
-                r[10].ud[0] = sx(r[10].uw[0] + r[2].uw[0]);
-            }
-            DC_MEMBER(CTextureBlock, vramStart, call.ram, r[11].uw[0]) = r[9].uw[0];
-            DC_MEMBER(CTextureBlock, vramEnd, call.ram, r[30].uw[0]) = r[10].uw[0];
-            r[3].ud[0] = sx(DC_MEMBER(CTextureBlock, vramEnd, call.ram, r[30].uw[0]));
-            r[2].ud[0] = sx(DC_FIELD(CTextureManager, vramLimit, call.ram, r[22].uw[0]));
-            r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x298ed0;
-                if (call.callGuest(8, 0x104698, 0x131ff8)) // printf
-                    return;
-            L131ff8:
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x298ee8;
-                r[5] = r[23];
-                r[6].ud[0] = sx(DC_MEMBER(CTextureBlock, vramEnd, call.ram, r[30].uw[0]));
-                if (call.callGuest(8, 0x104698, 0x132010)) // printf
-                    return;
-            L132010:
-                if (call.checkpoint(32, 0x132010))
-                    return;
-                goto L132010;
-            }
-            r[4].ud[0] = sx(r[16].uw[0] + 0x8);
-            r[5] = r[23];
-            if (call.callGuest(8, 0x105568, 0x132028)) // strcpy
-                return;
-        L132028:
-            DC_FIELD(CTexture, width, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[19].uw[0]);
-            DC_FIELD(CTexture, height, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[18].uw[0]);
-            DC_FIELD(CTexture, kind, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[17].uw[0]);
-            DC_FIELD(CTexture, group, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[21].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg15, call.ram, call.sp() + 0xe0));
-            DC_FIELD(CTexture, preSwizzled, call.ram, r[16].uw[0]) = r[3].uw[0];
-            if (sd(r[17].ud[0]) > 0)
-            {
-                r[3].ud[0] = sx(DC_MEMBER(StackArgWords, arg10, call.ram, call.sp() + 0xb8));
-                if (r[3].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(0xffffff88) << 32;
-                    r[3].ud[0] = 0x368;
-                    DC_FIELD(CTexture, tex1, call.ram, r[16].uw[0]) = r[3].ud[0] | r[4].ud[0];
-                    r[3].ud[0] = dword(call, call.sp() + 0xd8);
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[5].ud[0] = sx(call.sp() + 0xd8);
-                        r[3].ud[0] = byte(call, r[5].uw[0] + 0x2);
-                        r[4].ud[0] = (((r[3].ud[0] << 59) >> 62) << 19) | 0x368;
-                        r[3].ud[0] = half(call, r[5].uw[0] + 0x4);
-                        r[3].ud[0] = r[4].ud[0] | ((r[3].ud[0] & 0xfff) << 32);
-                        DC_FIELD(CTexture, tex1, call.ram, r[16].uw[0]) = r[3].ud[0];
-                    }
-                }
-            }
-            r[3].ud[0] = 0xc3;
-            DC_FIELD(CTextureManager, lastRecord, call.ram, r[22].uw[0]) = r[3].uw[0];
         }
-    L1320a8:
-        call.close(0xb0, saves);
+        int i5 = vramEnd & 31;
+        if (vramEnd < 0 && i5)
+            i5 -= 32;
+        if (i5)
+            vramEnd += 32 - i5;
+        Member(CTextureBlock, vramStart, uint32_t(n12)) = vramStart;
+        Member(CTextureBlock, vramEnd, uint32_t(n13)) = vramEnd;
+        if (int(self->vramLimit) < int(Member(CTextureBlock, vramEnd, uint32_t(n13))))
+        {
+            printf(int(0x298ed0), n7, n8, n9, n10, vramStart, vramEnd, n12);
+            printf(int(0x298ee8), a2, int(Member(CTextureBlock, vramEnd, uint32_t(n13))));
+            do
+            {
+            } while (turn(true));
+        }
+        strcpy(texture.address + 8, a2);
+        texture->width = a4;
+        texture->height = a5;
+        texture->kind = a6;
+        texture->group = a1;
+        texture->preSwizzled = a14;
+        if (a6 > 0 && a9)
+        {
+            texture->tex1 = 0xffffff8800000368ull;
+            if (a13)
+                texture->tex1 = (((uint64_t(int(a13 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a13 >> 32) & 65535 & 4095) << 32);
+        }
+        self->lastRecord = 195;
     }
-    DC_RESUMES(0x131b60, 0x131bc4, 0x131c4c, 0x131c70, 0x131c9c, 0x131cc0, 0x131ff8, 0x132010, 0x132028);
 
     // int CTextureManager::EnterIMGFile(unsigned char *, int, int, int): the textures of a picture file (IMG) entered,
     // each by its header.
@@ -543,7 +368,7 @@ namespace dc::game
                     Member(StackArgs, arg13, frame + 0x20) = uint64_t(int(Member(EnterIMGFileFrame, mipImages[3], frame + 0xdc)));
                     Member(StackArgs, arg14, frame + 0x28) = *Pointer<uint64_t>(n2 + 32);
                     Member(StackArgs, arg15, frame + 0x30) = uint64_t(n);
-                    CTextureManager_EnterTexture(self, a2, i, n5, imageWidth, imageHeight, n3, n4, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10), *Pointer<uint32_t>(frame + 0x18), *Pointer<uint32_t>(frame + 0x20), uint64_t(*Pointer<uint32_t>(frame + 0x28)), *Pointer<uint32_t>(frame + 0x30));
+                    CTextureManager_EnterTexture(self, a2, i, n5, imageWidth, imageHeight, n3, n4, *Pointer<uint64_t>(frame + 0), *Pointer<uint64_t>(frame + 0x8), int(*Pointer<uint64_t>(frame + 0x10)), int(*Pointer<uint64_t>(frame + 0x18)), int(*Pointer<uint64_t>(frame + 0x20)), *Pointer<uint64_t>(frame + 0x28), *Pointer<uint64_t>(frame + 0x30));
                 }
                 else
                 {
@@ -553,7 +378,7 @@ namespace dc::game
                     Member(StackArgs, arg12, frame + 0x18) = uint64_t(int(Member(EnterIMGFileFrame, mipImages[3], frame + 0xdc)));
                     Member(StackArgs, arg13, frame + 0x20) = *Pointer<uint64_t>(n2 + 32);
                     Member(StackArgs, arg14, frame + 0x28) = uint64_t(n);
-                    CTextureManager_EnterFixTexture(self, i, n5, imageWidth, imageHeight, n3, n4, Member(Tim2Header, clutColors, uint32_t(n2 + 14)), *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10), *Pointer<uint32_t>(frame + 0x18), uint64_t(*Pointer<uint32_t>(frame + 0x20)), *Pointer<uint32_t>(frame + 0x28));
+                    CTextureManager_EnterFixTexture(self, i, n5, imageWidth, imageHeight, n3, n4, Member(Tim2Header, clutColors, uint32_t(n2 + 14)), *Pointer<uint64_t>(frame + 0), int(*Pointer<uint64_t>(frame + 0x8)), int(*Pointer<uint64_t>(frame + 0x10)), int(*Pointer<uint64_t>(frame + 0x18)), *Pointer<uint64_t>(frame + 0x20), *Pointer<uint64_t>(frame + 0x28));
                 }
             }
             else if (a2 >= 0)
@@ -565,7 +390,7 @@ namespace dc::game
                 Member(StackArgs, arg13, frame + 0x20) = uint64_t(int(Member(EnterIMGFileFrame, mipImages[3], frame + 0xdc)));
                 Member(StackArgs, arg14, frame + 0x28) = *Pointer<uint64_t>(n2 + 32);
                 Member(StackArgs, arg15, frame + 0x30) = uint64_t(n);
-                CTextureManager_EnterTextureEX(self, a2, i, n5, imageWidth, imageHeight, n3, n4, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10), *Pointer<uint32_t>(frame + 0x18), *Pointer<uint32_t>(frame + 0x20), uint64_t(*Pointer<uint32_t>(frame + 0x28)), *Pointer<uint32_t>(frame + 0x30));
+                CTextureManager_EnterTextureEX(self, a2, i, n5, imageWidth, imageHeight, n3, n4, *Pointer<uint64_t>(frame + 0), *Pointer<uint64_t>(frame + 0x8), int(*Pointer<uint64_t>(frame + 0x10)), int(*Pointer<uint64_t>(frame + 0x18)), int(*Pointer<uint64_t>(frame + 0x20)), *Pointer<uint64_t>(frame + 0x28), *Pointer<uint64_t>(frame + 0x30));
             }
             i += 48;
         L1:
@@ -784,16 +609,7 @@ namespace dc::game
                         Member(LoadTextureBlockEXFrame, dummyHeight, frame + 0xd8) = 32;
                         Member(LoadTextureBlockEXFrame, dummyKind, frame + 0xdc) = 4;
                         if (GetDummyInfo(textureFileEntry->name, frame + 0xb0, frame + 0xd4, frame + 0xd8, frame + 0xdc))
-                        {
-                            Pointer<StackArgs>(frame + 0)->arg9 = 0;
-                            Member(StackArgs, arg10, frame + 0x8) = 0;
-                            Member(StackArgs, arg11, frame + 0x10) = 0;
-                            Member(StackArgs, arg12, frame + 0x18) = 0;
-                            Member(StackArgs, arg13, frame + 0x20) = 0;
-                            Member(StackArgs, arg14, frame + 0x28) = 0;
-                            Member(StackArgs, arg15, frame + 0x30) = 0;
-                            CTextureManager_EnterTextureEX(0x1c75870, textureFileEntry->slot, frame + 0xb0, 0, Member(LoadTextureBlockEXFrame, dummyWidth, frame + 0xd4), Member(LoadTextureBlockEXFrame, dummyHeight, frame + 0xd8), Member(LoadTextureBlockEXFrame, dummyKind, frame + 0xdc), 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10), *Pointer<uint32_t>(frame + 0x18), *Pointer<uint32_t>(frame + 0x20), uint64_t(*Pointer<uint32_t>(frame + 0x28)), *Pointer<uint32_t>(frame + 0x30));
-                        }
+                            CTextureManager_EnterTextureEX(0x1c75870, textureFileEntry->slot, frame + 0xb0, 0, Member(LoadTextureBlockEXFrame, dummyWidth, frame + 0xd4), Member(LoadTextureBlockEXFrame, dummyHeight, frame + 0xd8), Member(LoadTextureBlockEXFrame, dummyKind, frame + 0xdc), 0, 0, 0, 0, 0, 0, 0, 0);
                         else
                             CTextureManager_EnterIMGFile(self, textureFileEntry->name, textureFileEntry->slot, textureFileEntry->value, 1);
                     }
@@ -835,16 +651,7 @@ namespace dc::game
                         Member(LoadTextureBlockFrame, dummyHeight, frame + 0xe8) = 32;
                         Member(LoadTextureBlockFrame, dummyKind, frame + 0xec) = 4;
                         if (GetDummyInfo(textureFileEntry->name, frame + 0xc0, frame + 0xe4, frame + 0xe8, frame + 0xec))
-                        {
-                            Pointer<StackArgs>(frame + 0)->arg9 = 0;
-                            Member(StackArgs, arg10, frame + 0x8) = 0;
-                            Member(StackArgs, arg11, frame + 0x10) = 0;
-                            Member(StackArgs, arg12, frame + 0x18) = 0;
-                            Member(StackArgs, arg13, frame + 0x20) = 0;
-                            Member(StackArgs, arg14, frame + 0x28) = 0;
-                            Member(StackArgs, arg15, frame + 0x30) = 0;
-                            CTextureManager_EnterTexture(0x1c75870, textureFileEntry->slot, frame + 0xc0, 0, Member(LoadTextureBlockFrame, dummyWidth, frame + 0xe4), Member(LoadTextureBlockFrame, dummyHeight, frame + 0xe8), Member(LoadTextureBlockFrame, dummyKind, frame + 0xec), 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10), *Pointer<uint32_t>(frame + 0x18), *Pointer<uint32_t>(frame + 0x20), uint64_t(*Pointer<uint32_t>(frame + 0x28)), *Pointer<uint32_t>(frame + 0x30));
-                        }
+                            CTextureManager_EnterTexture(0x1c75870, textureFileEntry->slot, frame + 0xc0, 0, Member(LoadTextureBlockFrame, dummyWidth, frame + 0xe4), Member(LoadTextureBlockFrame, dummyHeight, frame + 0xe8), Member(LoadTextureBlockFrame, dummyKind, frame + 0xec), 0, 0, 0, 0, 0, 0, 0, 0);
                         else if (LoadFile2(textureFileEntry->name, a3, 0, 0))
                             CTextureManager_EnterIMGFile(self, a3, textureFileEntry->slot, textureFileEntry->value, 0);
                     }
@@ -885,16 +692,7 @@ namespace dc::game
                         Member(LoadTextureBlock2Frame, dummyHeight, frame + 0xd8) = 32;
                         Member(LoadTextureBlock2Frame, dummyKind, frame + 0xdc) = 4;
                         if (GetDummyInfo(textureFileEntry->name, frame + 0xb0, frame + 0xd4, frame + 0xd8, frame + 0xdc))
-                        {
-                            Pointer<StackArgs>(frame + 0)->arg9 = 0;
-                            Member(StackArgs, arg10, frame + 0x8) = 0;
-                            Member(StackArgs, arg11, frame + 0x10) = 0;
-                            Member(StackArgs, arg12, frame + 0x18) = 0;
-                            Member(StackArgs, arg13, frame + 0x20) = 0;
-                            Member(StackArgs, arg14, frame + 0x28) = 0;
-                            Member(StackArgs, arg15, frame + 0x30) = 0;
-                            CTextureManager_EnterTexture(0x1c75870, textureFileEntry->slot, frame + 0xb0, 0, Member(LoadTextureBlock2Frame, dummyWidth, frame + 0xd4), Member(LoadTextureBlock2Frame, dummyHeight, frame + 0xd8), Member(LoadTextureBlock2Frame, dummyKind, frame + 0xdc), 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10), *Pointer<uint32_t>(frame + 0x18), *Pointer<uint32_t>(frame + 0x20), uint64_t(*Pointer<uint32_t>(frame + 0x28)), *Pointer<uint32_t>(frame + 0x30));
-                        }
+                            CTextureManager_EnterTexture(0x1c75870, textureFileEntry->slot, frame + 0xb0, 0, Member(LoadTextureBlock2Frame, dummyWidth, frame + 0xd4), Member(LoadTextureBlock2Frame, dummyHeight, frame + 0xd8), Member(LoadTextureBlock2Frame, dummyKind, frame + 0xdc), 0, 0, 0, 0, 0, 0, 0, 0);
                         else
                             CTextureManager_EnterIMGFile(self, textureFileEntry->name, textureFileEntry->slot, textureFileEntry->value, 0);
                     }
@@ -1719,526 +1517,163 @@ namespace dc::game
     // CTextureManager::EnterFixTexture(char *, unsigned char *, int, int, int, unsigned char *, int, int, unsigned char
     // *, unsigned char *, unsigned char *, unsigned long, int): it calls CTextureManager::SearchTexture, sceGifPkInit,
     // sceDmaGetChan, sceGifPkReset, sceGifPkRefLoadImage, sceGifPkCnt, sceGifPkOpenGifTag, sceGifPkAddGsAD and others.
-    DC_ROUTINE(0x1320e0, "EnterFixTexture__15CTextureManagerFPcPUciiiPUciiPUcPUcPUcUli", calls, none)
+    DC_FUNCTION(0x1320e0, "EnterFixTexture__15CTextureManagerFPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterFixTexture, (Pointer<CTextureManager> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, uint64_t a12, int a13))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x190> frame;
+        uint32_t n = a1;
+        uint32_t n2 = a2;
+        uint32_t n3 = a3;
+        uint32_t n4 = a4;
+        uint32_t n5 = a6;
+        if (!*Pointer<uint8_t>(a1))
+            return;
+        Pointer<CTexture> texture(CTextureManager_SearchTexture(self, a1));
+        if (!n2 || !a9)
+            a8 = 0;
+        int n6;
+        if (a5 != 4)
         {
-        case 0x13213c: goto L13213c;
-        case 0x1321c8: goto L1321c8;
-        case 0x1321ec: goto L1321ec;
-        case 0x13221c: goto L13221c;
-        case 0x132240: goto L132240;
-        case 0x132378: goto L132378;
-        case 0x132384: goto L132384;
-        case 0x1323ac: goto L1323ac;
-        case 0x13246c: goto L13246c;
-        case 0x1324b0: goto L1324b0;
-        case 0x132518: goto L132518;
-        case 0x132578: goto L132578;
-        case 0x1325d0: goto L1325d0;
-        case 0x1327ac: goto L1327ac;
-        case 0x1327c4: goto L1327c4;
-        case 0x1327d8: goto L1327d8;
-        case 0x1327e4: goto L1327e4;
-        case 0x1327fc: goto L1327fc;
-        case 0x132808: goto L132808;
-        case 0x132814: goto L132814;
-        case 0x132850: goto L132850;
-        case 0x132860: goto L132860;
-        case 0x132870: goto L132870;
-        default: break;
-        }
-        call.open(0x190, saves);
-        r[22] = r[4];
-        DC_MEMBER(EnterFixTextureFrame, name, call.ram, call.sp() + 0x17c) = r[5].uw[0];
-        DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178) = r[6].uw[0];
-        DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174) = r[7].uw[0];
-        DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170) = r[8].uw[0];
-        r[23] = r[9];
-        DC_MEMBER(EnterFixTextureFrame, clut, call.ram, call.sp() + 0x16c) = r[10].uw[0];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[5].uw[0])));
-        if (r[3].ud[0] != 0)
-        {
-            if (call.callGuest(8, 0x131320, 0x13213c)) // CTextureManager::SearchTexture
-                return;
-        L13213c:
-            r[16] = r[2];
-            r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178));
-            if (r[3].ud[0] == 0)
-                goto L132158;
-            r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip1Image, call.ram, call.sp() + 0x198));
-            if (r[3].ud[0] == 0)
+            if (a5 != 3)
             {
-            L132158:
-                DC_MEMBER(EnterFixTextureFrame, mipmaps, call.ram, call.sp() + 0x190) = 0;
+                if (a5 != 1)
+                    return;
+                n6 = 19;
             }
-            r[3].ud[0] = 4;
-            if (r[23].ud[0] != r[3].ud[0])
+            else
+                n6 = 1;
+        }
+        else
+            n6 = 0;
+        int i = 0;
+        int i2 = 0;
+        int n7 = n3;
+        while (turn(n7 >= 2))
+        {
+            n7 = n7 >> 1;
+            i++;
+        }
+        int n8 = 1;
+        for (int i3 = 0; turn(i3 < i); i3++)
+            n8 = n8 << 1;
+        if (n3 != n8)
+            i++;
+        int n9 = n4;
+        while (turn(n9 >= 2))
+        {
+            n9 = n9 >> 1;
+            i2++;
+        }
+        int n10 = 1;
+        for (int i4 = 0; turn(i4 < i2); i4++)
+            n10 = n10 << 1;
+        if (n4 != n10)
+            i2++;
+        uint32_t n11 = int(n3) >> 1;
+        uint32_t n12 = int(n4) >> 1;
+        uint32_t n13 = int(n11) >> 1;
+        uint32_t n14 = int(n12) >> 1;
+        int n15 = int(n3) >> 6;
+        if (n15 <= 0)
+            n15 = 1;
+        uint32_t n16 = n15 >> 1;
+        int n17 = n16;
+        uint32_t n18 = n17;
+        if (n17 <= 0)
+            n18 = 1;
+        uint32_t n19 = int(n18) >> 1;
+        if (int(n19) <= 0)
+            n19 = 1;
+        uint32_t n20 = 0;
+        uint32_t fixVramTop = 0;
+        uint32_t n21 = a5 * (n3 * n4);
+        int i5 = int(n21) >> 8;
+        if (a8)
+        {
+            int n22 = i5 >> 2;
+            i5 = (n22 >> 2) + (i5 + n22);
+        }
+        int i6 = i5 & 31;
+        if (i5 < 0 && i6)
+            i6 -= 32;
+        if (i6)
+            i5 += 32 - i6;
+        self->fixVramTop -= i5;
+        int fixVramTop2 = self->fixVramTop;
+        sceGifPkInit(frame + 0x180, 0x1c7a830);
+        uint32_t sceDmaGetChan2 = sceDmaGetChan(2);
+        sceGifPkReset(frame + 0x180);
+        if (n6 == 19 || !n6 || n6 == 1)
+        {
+            n20 = fixVramTop2;
+            if (!n2)
             {
-                r[3].ud[0] = 3;
-                if (r[23].ud[0] != r[3].ud[0])
+                if (n6)
                 {
-                    r[3].ud[0] = 1;
-                    if (r[23].ud[0] != r[3].ud[0])
-                    {
-                        goto L1321ac;
-                    }
-                    r[17].ud[0] = 0x13;
-                    goto L1321b4;
+                    fixVramTop = self->fixVramTop;
+                    self->fixVramTop = fixVramTop - 32;
                 }
-                r[17].ud[0] = 1;
+                else
+                    fixVramTop = 0;
             }
             else
             {
-                r[17] = {};
-                goto L1321b4;
-            L1321ac:
-                goto L1328f4;
-            }
-        L1321b4:
-            r[18] = {};
-            r[19] = {};
-            r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174));
-            goto L1321d0;
-            for (;;)
-            {
-            L1321c8:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 1));
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1321d0:
-                r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x1321c8))
-                    return;
-            }
-            r[3].ud[0] = 1;
-            r[4] = {};
-            goto L1321f4;
-            for (;;)
-            {
-            L1321ec:
-                r[3].ud[0] = sx(r[3].uw[0] << 1);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1321f4:
-                r[2].ud[0] = sd(r[4].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1321ec))
-                    return;
-            }
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174));
-            if (r[2].ud[0] != r[3].ud[0])
-            {
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            }
-            r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170));
-            goto L132224;
-            for (;;)
-            {
-            L13221c:
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 1));
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            L132224:
-                r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x13221c))
-                    return;
-            }
-            r[3].ud[0] = 1;
-            r[4] = {};
-            goto L132248;
-            for (;;)
-            {
-            L132240:
-                r[3].ud[0] = sx(r[3].uw[0] << 1);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L132248:
-                r[2].ud[0] = sd(r[4].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x132240))
-                    return;
-            }
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170));
-            if (r[2].ud[0] != r[3].ud[0])
-            {
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            }
-            DC_MEMBER(EnterFixTextureFrame, mip1Width, call.ram, call.sp() + 0x130) = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174)) >> 1);
-            DC_MEMBER(EnterFixTextureFrame, mip1Height, call.ram, call.sp() + 0x120) = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170)) >> 1);
-            DC_MEMBER(EnterFixTextureFrame, mip2Width, call.ram, call.sp() + 0xb0) = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EnterFixTextureFrame, mip1Width, call.ram, call.sp() + 0x130)) >> 1);
-            DC_MEMBER(EnterFixTextureFrame, mip2Height, call.ram, call.sp() + 0xc0) = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EnterFixTextureFrame, mip1Height, call.ram, call.sp() + 0x120)) >> 1);
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174));
-            r[30].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 6));
-            if (sd(r[30].ud[0]) <= 0)
-            {
-                r[30].ud[0] = 1;
-            }
-            DC_MEMBER(EnterFixTextureFrame, halfBufferWidth, call.ram, call.sp() + 0x150) = static_cast<uint32_t>(static_cast<int32_t>(r[30].uw[0]) >> 1);
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, halfBufferWidth, call.ram, call.sp() + 0x150));
-            DC_MEMBER(EnterFixTextureFrame, mip1BufferWidth, call.ram, call.sp() + 0xd0) = r[2].uw[0];
-            if (sd(r[2].ud[0]) <= 0)
-            {
-                r[2].ud[0] = 1;
-                DC_MEMBER(EnterFixTextureFrame, mip1BufferWidth, call.ram, call.sp() + 0xd0) = r[2].uw[0];
-            }
-            DC_MEMBER(EnterFixTextureFrame, mip2BufferWidth, call.ram, call.sp() + 0xe0) = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EnterFixTextureFrame, mip1BufferWidth, call.ram, call.sp() + 0xd0)) >> 1);
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip2BufferWidth, call.ram, call.sp() + 0xe0));
-            if (sd(r[2].ud[0]) <= 0)
-            {
-                r[2].ud[0] = 1;
-                DC_MEMBER(EnterFixTextureFrame, mip2BufferWidth, call.ram, call.sp() + 0xe0) = r[2].uw[0];
-            }
-            DC_MEMBER(EnterFixTextureFrame, vramAddress, call.ram, call.sp() + 0xfc) = 0;
-            DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100) = 0;
-            r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174));
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170));
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[23].uw[0], r[2].uw[0]);
-            DC_MEMBER(EnterFixTextureFrame, imageBytes, call.ram, call.sp() + 0x140) = r[2].uw[0];
-            r[20].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(EnterFixTextureFrame, imageBytes, call.ram, call.sp() + 0x140)) >> 8));
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mipmaps, call.ram, call.sp() + 0x190));
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 2));
-                r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 2));
-                r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                r[20].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-            }
-            r[3].ud[0] = r[20].ud[0] & 0x1f;
-            if (sd(r[20].ud[0]) < 0)
-            {
-                if (r[3].ud[0] != 0)
+                if (n6 == 19 && a13)
+                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, 0, uint16_t(n16), n2, int(n21) >> 4, 0, 0, n11, n12);
+                else
+                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, n6 & 255, n15 & 65535, n2, int(n21) >> 4, 0, 0, n3, n4);
+                int n23 = fixVramTop2 + i5;
+                if (a8)
                 {
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x20);
+                    if (a9)
+                        sceGifPkRefLoadImage(frame + 0x180, n23 & 65535, n6 & 255, uint16_t(n18), a9, (int(a5 * (n11 * n12))) >> 4, 0, 0, n11, n12);
+                    int n24 = n23 + (i5 >> 2);
+                    if (a10)
+                        sceGifPkRefLoadImage(frame + 0x180, n24 & 65535, n6 & 255, uint16_t(n19), a10, (int(a5 * (n13 * n14))) >> 4, 0, 0, n13, n14);
+                }
+                if (n6 == 19)
+                {
+                    self->fixVramTop -= 32;
+                    fixVramTop = self->fixVramTop;
+                    sceGifPkRefLoadImage(frame + 0x180, uint16_t(fixVramTop), 0, 1, n5, 64, 0, 0, 16, 16);
+                    texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000) | 0x2000000000000000;
+                }
+                else
+                {
+                    texture->palette = 0;
+                    texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000;
                 }
             }
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0x20u - r[3].uw[0]);
-                r[20].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-            }
-            r[2].ud[0] = sx(DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]) - r[20].uw[0]);
-            DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]) = r[2].uw[0];
-            r[21].ud[0] = sx(DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]));
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            r[2].ud[0] = 0x1c80000;
-            r[5].ud[0] = 0x1c7a830;
-            if (call.callGuest(8, 0x120750, 0x132378)) // sceGifPkInit
-                return;
-        L132378:
-            r[4].ud[0] = 2;
-            if (call.callGuest(8, 0x10c3a8, 0x132384)) // sceDmaGetChan
-                return;
-        L132384:
-            DC_MEMBER(EnterFixTextureFrame, dmaChannel, call.ram, call.sp() + 0x11c) = r[2].uw[0];
-            r[5].ud[0] = 0;
-            r[4].ud[0] = 0 + 0x40;
-            r[3].ud[0] = (r[5].ud[0] & sx(0xffffffbf)) | r[4].ud[0];
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            if (call.callGuest(8, 0x120760, 0x1323ac)) // sceGifPkReset
-                return;
-        L1323ac:
-            r[2].ud[0] = 0x13;
-            if (r[17].ud[0] != r[2].ud[0])
-            {
-                if (r[17].ud[0] != 0)
-                {
-                    r[2].ud[0] = 1;
-                    if (r[17].ud[0] != r[2].ud[0])
-                    {
-                        goto L1326a8;
-                    }
-                }
-            }
-            DC_MEMBER(EnterFixTextureFrame, vramAddress, call.ram, call.sp() + 0xfc) = r[21].uw[0];
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178));
-            if (r[2].ud[0] == 0)
-            {
-                if (r[17].ud[0] != 0)
-                {
-                    DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100) = DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]);
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100) - 0x20);
-                    DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]) = r[2].uw[0];
-                    goto L1326a8;
-                }
-                DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100) = 0;
-            }
-            else
-            {
-                r[2].ud[0] = 0x13;
-                if (r[17].ud[0] == r[2].ud[0])
-                {
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, upload32, call.ram, call.sp() + 0x1b8));
-                    if (r[2].ud[0] != 0)
-                    {
-                        DC_MEMBER(EnterFixTextureFrame, loadWidth, call.ram, call.sp()) = sx(DC_MEMBER(EnterFixTextureFrame, mip1Width, call.ram, call.sp() + 0x130));
-                        DC_MEMBER(EnterFixTextureFrame, loadHeight, call.ram, call.sp() + 0x8) = sx(DC_MEMBER(EnterFixTextureFrame, mip1Height, call.ram, call.sp() + 0x120));
-                        r[5].ud[0] = r[21].ud[0] & 0xffff;
-                        r[2].ud[0] = static_cast<uint16_t>(DC_MEMBER(EnterFixTextureFrame, halfBufferWidth, call.ram, call.sp() + 0x150));
-                        r[7] = r[2];
-                        r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, imageBytes, call.ram, call.sp() + 0x140));
-                        r[9].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-                        r[4].ud[0] = sx(call.sp() + 0x180);
-                        r[6] = {};
-                        r[8].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178));
-                        r[10] = {};
-                        r[11] = {};
-                        if (call.callGuest(8, 0x120a48, 0x13246c)) // sceGifPkRefLoadImage
-                            return;
-                    L13246c:
-                        goto L1324b0;
-                    }
-                }
-                DC_MEMBER(EnterFixTextureFrame, loadWidth, call.ram, call.sp()) = sx(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174));
-                DC_MEMBER(EnterFixTextureFrame, loadHeight, call.ram, call.sp() + 0x8) = sx(DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170));
-                r[5].ud[0] = r[21].ud[0] & 0xffff;
-                r[6].ud[0] = r[17].ud[0] & 0xff;
-                r[7].ud[0] = r[30].ud[0] & 0xffff;
-                r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, imageBytes, call.ram, call.sp() + 0x140));
-                r[9].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-                r[4].ud[0] = sx(call.sp() + 0x180);
-                r[8].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178));
-                r[10] = {};
-                r[11] = {};
-                if (call.callGuest(8, 0x120a48, 0x1324b0)) // sceGifPkRefLoadImage
-                    return;
-            L1324b0:
-                r[21].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
-                r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mipmaps, call.ram, call.sp() + 0x190));
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip1Image, call.ram, call.sp() + 0x198));
-                    if (r[2].ud[0] != 0)
-                    {
-                        DC_MEMBER(EnterFixTextureFrame, loadWidth, call.ram, call.sp()) = sx(DC_MEMBER(EnterFixTextureFrame, mip1Width, call.ram, call.sp() + 0x130));
-                        DC_MEMBER(EnterFixTextureFrame, loadHeight, call.ram, call.sp() + 0x8) = sx(DC_MEMBER(EnterFixTextureFrame, mip1Height, call.ram, call.sp() + 0x120));
-                        r[5].ud[0] = r[21].ud[0] & 0xffff;
-                        r[6].ud[0] = r[17].ud[0] & 0xff;
-                        r[2].ud[0] = static_cast<uint16_t>(DC_MEMBER(EnterFixTextureFrame, mip1BufferWidth, call.ram, call.sp() + 0xd0));
-                        r[7] = r[2];
-                        r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip1Width, call.ram, call.sp() + 0x130));
-                        r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip1Height, call.ram, call.sp() + 0x120));
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[23].uw[0], r[2].uw[0]);
-                        r[9].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-                        r[4].ud[0] = sx(call.sp() + 0x180);
-                        r[8].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip1Image, call.ram, call.sp() + 0x198));
-                        r[10] = {};
-                        r[11] = {};
-                        if (call.callGuest(8, 0x120a48, 0x132518)) // sceGifPkRefLoadImage
-                            return;
-                    }
-                L132518:
-                    r[21].ud[0] = sx(r[21].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(r[20].uw[0]) >> 2));
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip2Image, call.ram, call.sp() + 0x1a0));
-                    if (r[2].ud[0] != 0)
-                    {
-                        DC_MEMBER(EnterFixTextureFrame, loadWidth, call.ram, call.sp()) = sx(DC_MEMBER(EnterFixTextureFrame, mip2Width, call.ram, call.sp() + 0xb0));
-                        DC_MEMBER(EnterFixTextureFrame, loadHeight, call.ram, call.sp() + 0x8) = sx(DC_MEMBER(EnterFixTextureFrame, mip2Height, call.ram, call.sp() + 0xc0));
-                        r[5].ud[0] = r[21].ud[0] & 0xffff;
-                        r[6].ud[0] = r[17].ud[0] & 0xff;
-                        r[2].ud[0] = static_cast<uint16_t>(DC_MEMBER(EnterFixTextureFrame, mip2BufferWidth, call.ram, call.sp() + 0xe0));
-                        r[7] = r[2];
-                        r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip2Width, call.ram, call.sp() + 0xb0));
-                        r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip2Height, call.ram, call.sp() + 0xc0));
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[23].uw[0], r[2].uw[0]);
-                        r[9].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-                        r[4].ud[0] = sx(call.sp() + 0x180);
-                        r[8].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mip2Image, call.ram, call.sp() + 0x1a0));
-                        r[10] = {};
-                        r[11] = {};
-                        if (call.callGuest(8, 0x120a48, 0x132578)) // sceGifPkRefLoadImage
-                            return;
-                    }
-                }
-            L132578:
-                r[2].ud[0] = 0x13;
-                if (r[17].ud[0] == r[2].ud[0])
-                {
-                    r[2].ud[0] = sx(DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]) - 0x20);
-                    DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]) = r[2].uw[0];
-                    DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100) = DC_FIELD(CTextureManager, fixVramTop, call.ram, r[22].uw[0]);
-                    r[2].ud[0] = 0x10;
-                    DC_MEMBER(EnterFixTextureFrame, loadWidth, call.ram, call.sp()) = r[2].ud[0];
-                    DC_MEMBER(EnterFixTextureFrame, loadHeight, call.ram, call.sp() + 0x8) = r[2].ud[0];
-                    r[2].ud[0] = static_cast<uint16_t>(DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100));
-                    r[5] = r[2];
-                    r[4].ud[0] = sx(call.sp() + 0x180);
-                    r[6] = {};
-                    r[7].ud[0] = 1;
-                    r[8].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, clut, call.ram, call.sp() + 0x16c));
-                    r[9].ud[0] = 0x40;
-                    r[10] = {};
-                    r[11] = {};
-                    if (call.callGuest(8, 0x120a48, 0x1325d0)) // sceGifPkRefLoadImage
-                        return;
-                L1325d0:
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, vramAddress, call.ram, call.sp() + 0xfc));
-                    r[3] = r[2];
-                    r[2].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) << 20;
-                    r[3].ud[0] = r[2].ud[0] | (r[3].ud[0] | (static_cast<uint64_t>(sd(r[30].ud[0] << 32) >> 32) << 14));
-                    r[2].ud[0] = static_cast<uint64_t>(sd(r[19].ud[0] << 32) >> 32) << 30;
-                    r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[18].ud[0] << 32) >> 32) << 26) | r[3].ud[0]);
-                    r[2].ud[0] = 4;
-                    r[3].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100));
-                    r[2] = r[2];
-                    r[3].ud[0] = (r[2].ud[0] << 37) | r[3].ud[0];
-                    r[2].ud[0] = 0x20000000;
-                    r[2].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                    DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[2].ud[0];
-                    goto L1326a8;
-                }
-                DC_FIELD(CTexture, palette, call.ram, r[16].uw[0]) = 0;
-                r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, vramAddress, call.ram, call.sp() + 0xfc));
-                r[3] = r[2];
-                r[2].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) << 20;
-                r[3].ud[0] = r[2].ud[0] | (r[3].ud[0] | (static_cast<uint64_t>(sd(r[30].ud[0] << 32) >> 32) << 14));
-                r[2].ud[0] = static_cast<uint64_t>(sd(r[19].ud[0] << 32) >> 32) << 30;
-                r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[18].ud[0] << 32) >> 32) << 26) | r[3].ud[0]);
-                r[2].ud[0] = 4;
-                r[2].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[2].ud[0];
-            }
-        L1326a8:
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x13;
-                if (r[17].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, vramAddress, call.ram, call.sp() + 0xfc));
-                    r[3] = r[2];
-                    r[2].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) << 20;
-                    r[3].ud[0] = r[2].ud[0] | (r[3].ud[0] | (static_cast<uint64_t>(sd(r[30].ud[0] << 32) >> 32) << 14));
-                    r[2].ud[0] = static_cast<uint64_t>(sd(r[19].ud[0] << 32) >> 32) << 30;
-                    r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[18].ud[0] << 32) >> 32) << 26) | r[3].ud[0]);
-                    r[2].ud[0] = 4;
-                    r[2].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                    DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[2].ud[0];
-                    goto L132794;
-                }
-                r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, vramAddress, call.ram, call.sp() + 0xfc));
-                r[3] = r[2];
-                r[2].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) << 20;
-                r[3].ud[0] = r[2].ud[0] | (r[3].ud[0] | (static_cast<uint64_t>(sd(r[30].ud[0] << 32) >> 32) << 14));
-                r[2].ud[0] = static_cast<uint64_t>(sd(r[19].ud[0] << 32) >> 32) << 30;
-                r[3].ud[0] = r[2].ud[0] | ((static_cast<uint64_t>(sd(r[18].ud[0] << 32) >> 32) << 26) | r[3].ud[0]);
-                r[2].ud[0] = 4;
-                r[3].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, clutAddress, call.ram, call.sp() + 0x100));
-                r[2] = r[2];
-                r[3].ud[0] = (r[2].ud[0] << 37) | r[3].ud[0];
-                r[2].ud[0] = 0x20000000;
-                r[2].ud[0] = r[3].ud[0] | (r[2].ud[0] << 32);
-                DC_FIELD(CTexture, tex0, call.ram, r[16].uw[0]) = r[2].ud[0];
-            }
-        L132794:
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            r[5] = {};
-            r[6] = {};
-            r[7] = {};
-            if (call.callGuest(8, 0x1207c8, 0x1327ac)) // sceGifPkCnt
-                return;
-        L1327ac:
-            r[2].ud[0] = 0x1c70000;
-            r[2].ud[0] = 0x1c752c0;
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            lq(call.ram, r[2].uw[0], &r[5]);
-            if (call.callGuest(8, 0x120968, 0x1327c4)) // sceGifPkOpenGifTag
-                return;
-        L1327c4:
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            r[5].ud[0] = 0x3f;
-            r[6] = {};
-            if (call.callGuest(8, 0x120a20, 0x1327d8)) // sceGifPkAddGsAD
-                return;
-        L1327d8:
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            if (call.callGuest(8, 0x120980, 0x1327e4)) // sceGifPkCloseGifTag
-                return;
-        L1327e4:
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            r[5] = {};
-            r[6] = {};
-            r[7] = {};
-            if (call.callGuest(8, 0x1208d8, 0x1327fc)) // sceGifPkEnd
-                return;
-        L1327fc:
-            r[4].ud[0] = sx(call.sp() + 0x180);
-            if (call.callGuest(8, 0x120770, 0x132808)) // sceGifPkTerminate
-                return;
-        L132808:
-            r[4] = {};
-            if (call.callGuest(8, 0x1145a0, 0x132814)) // FlushCache
-                return;
-        L132814:
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, dmaChannel, call.ram, call.sp() + 0x11c));
-            r[4].ud[0] = 0;
-            r[3].ud[0] = 0 + 0x40;
-            r[3].ud[0] = (r[4].ud[0] & sx(0xffffffbf)) | r[3].ud[0];
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, dmaChannel, call.ram, call.sp() + 0x11c));
-            r[2].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, image, call.ram, call.sp() + 0x178));
-            if (r[2].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, packet.base, call.ram, call.sp() + 0x184));
-                r[4].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, dmaChannel, call.ram, call.sp() + 0x11c));
-                if (call.callGuest(8, 0x10c6f8, 0x132850)) // sceDmaSend
-                    return;
-            }
-        L132850:
-            r[4] = {};
-            r[5] = {};
-            if (call.callGuest(8, 0x112f98, 0x132860)) // sceGsSyncPath
-                return;
-        L132860:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x8);
-            r[5].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, name, call.ram, call.sp() + 0x17c));
-            if (call.callGuest(8, 0x105568, 0x132870)) // strcpy
-                return;
-        L132870:
-            DC_FIELD(CTexture, width, call.ram, r[16].uw[0]) = static_cast<uint16_t>(DC_MEMBER(EnterFixTextureFrame, width, call.ram, call.sp() + 0x174));
-            DC_FIELD(CTexture, height, call.ram, r[16].uw[0]) = static_cast<uint16_t>(DC_MEMBER(EnterFixTextureFrame, height, call.ram, call.sp() + 0x170));
-            DC_FIELD(CTexture, kind, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[23].uw[0]);
-            r[3].ud[0] = sx(0xffffffff);
-            DC_FIELD(CTexture, group, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            if (sd(r[23].ud[0]) > 0)
-            {
-                r[3].ud[0] = sx(DC_MEMBER(EnterFixTextureFrame, mipmaps, call.ram, call.sp() + 0x190));
-                if (r[3].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(0xffffff88) << 32;
-                    r[3].ud[0] = 0x368;
-                    DC_FIELD(CTexture, tex1, call.ram, r[16].uw[0]) = r[3].ud[0] | r[4].ud[0];
-                    r[3].ud[0] = DC_MEMBER(EnterFixTextureFrame, tex1, call.ram, call.sp() + 0x1b0);
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[5].ud[0] = sx(call.sp() + 0x1b0);
-                        r[3].ud[0] = byte(call, r[5].uw[0] + 0x2);
-                        r[4].ud[0] = (((r[3].ud[0] << 59) >> 62) << 19) | 0x368;
-                        r[3].ud[0] = half(call, r[5].uw[0] + 0x4);
-                        r[3].ud[0] = r[4].ud[0] | ((r[3].ud[0] & 0xfff) << 32);
-                        DC_FIELD(CTexture, tex1, call.ram, r[16].uw[0]) = r[3].ud[0];
-                    }
-                }
-            }
-            r[3].ud[0] = 0xc3;
-            DC_FIELD(CTextureManager, lastRecord, call.ram, r[22].uw[0]) = r[3].uw[0];
         }
-    L1328f4:
-        call.close(0x190, saves);
+        if (!n2)
+        {
+            if (n6 != 19)
+                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000;
+            else
+                texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000) | 0x2000000000000000;
+        }
+        sceGifPkCnt(frame + 0x180, 0, 0, 0);
+        sceGifPkOpenGifTag(frame + 0x180, *Pointer<Quad>(0x1c752c0));
+        sceGifPkAddGsAD(frame + 0x180, 63, 0);
+        sceGifPkCloseGifTag(frame + 0x180);
+        sceGifPkEnd(frame + 0x180, 0, 0, 0);
+        sceGifPkTerminate(frame + 0x180);
+        FlushCache();
+        if (n2)
+            sceDmaSend(sceDmaGetChan2, Member(EnterFixTextureFrame, packet.base, frame + 0x184));
+        sceGsSyncPath(0);
+        strcpy(texture.address + 8, n);
+        texture->width = n3;
+        texture->height = n4;
+        texture->kind = a5;
+        texture->group = 65535;
+        if (a5 > 0 && a8)
+        {
+            texture->tex1 = 0xffffff8800000368ull;
+            if (a12)
+                texture->tex1 = (((uint64_t(int(a12 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a12 >> 32) & 65535 & 4095) << 32);
+        }
+        self->lastRecord = 195;
     }
-    DC_RESUMES(0x1320e0, 0x13213c, 0x1321c8, 0x1321ec, 0x13221c, 0x132240, 0x132378, 0x132384, 0x1323ac, 0x13246c,
-               0x1324b0, 0x132518, 0x132578, 0x1325d0, 0x1327ac, 0x1327c4, 0x1327d8, 0x1327e4, 0x1327fc, 0x132808,
-               0x132814, 0x132850, 0x132860, 0x132870);
     DC_REPLACED(0x1320e0);
 
     // CTextureManager::EnterFixTextureZ(unsigned char *): it calls CTextureManager::SearchTexture, strcpy,
@@ -2269,12 +1704,8 @@ namespace dc::game
         sceGifPkInit(frame + 0x90, 0x1c7a830);
         int sceDmaGetChan2 = sceDmaGetChan(2);
         sceGifPkReset(frame + 0x90);
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(n4);
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(n5);
-        sceGifPkRefLoadImage(frame + 0x90, 4480, 27, 10, n6, (n4 * n5) >> 4, 0, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
-        Pointer<StackArgs>(frame + 0)->arg9 = 16;
-        Member(StackArgs, arg10, frame + 0x8) = 16;
-        sceGifPkRefLoadImage(frame + 0x90, 16352, 0, 1, n7, 64, 0, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
+        sceGifPkRefLoadImage(frame + 0x90, 4480, 27, 10, n6, (n4 * n5) >> 4, 0, 0, n4, n5);
+        sceGifPkRefLoadImage(frame + 0x90, 16352, 0, 1, n7, 64, 0, 0, 16, 16);
         sceGifPkCnt(frame + 0x90, 0, 0, 0);
         sceGifPkOpenGifTag(frame + 0x90, *Pointer<Quad>(0x1c752c0));
         sceGifPkAddGsAD(frame + 0x90, 63, 0);
@@ -2424,11 +1855,7 @@ namespace dc::game
                         }
                         int palette = texture->palette;
                         if (palette)
-                        {
-                            Pointer<StackArgs>(frame + 0)->arg9 = 16;
-                            Member(StackArgs, arg10, frame + 0x8) = 16;
-                            current += LoadImage(current, (Member(ReloadTextureFrame, tex0, frame + 0x108) << 13) >> 50, (uint64_t(*Pointer<uint8_t>(frame + 0x10e)) << 57) >> 60, 1, palette, 64, 0, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8)) << 2;
-                        }
+                            current += LoadImage(current, (Member(ReloadTextureFrame, tex0, frame + 0x108) << 13) >> 50, (uint64_t(*Pointer<uint8_t>(frame + 0x10e)) << 57) >> 60, 1, palette, 64, 0, 0, 16, 16) << 2;
                     }
                     for (uint32_t n8 = 0; turn(int(n8) < 4); n8++)
                     {
@@ -2439,10 +1866,8 @@ namespace dc::game
                         tex02 = Member(ReloadTextureFrame, tex0, frame + 0x108);
                         if (!((tex02 << 44) >> 58))
                             Member(ReloadTextureFrame, tex0, frame + 0x108) = (tex02 & 0xfffffffffff03fffull) | 16384;
-                        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(width);
-                        Member(StackArgs, arg10, frame + 0x8) = uint64_t(height);
                         n11 = width * height;
-                        current += LoadImage(current, uint16_t(Member(ReloadTextureFrame, tex0, frame + 0x108)) & 16383, (uint64_t(*Pointer<uint16_t>(frame + 0x10a)) << 54) >> 58, (Member(ReloadTextureFrame, tex0, frame + 0x108) << 44) >> 58, *Pointer<uint32_t>(n10), int(kind * n11) >> 4, 0, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8)) << 2;
+                        current += LoadImage(current, uint16_t(Member(ReloadTextureFrame, tex0, frame + 0x108)) & 16383, (uint64_t(*Pointer<uint16_t>(frame + 0x10a)) << 54) >> 58, (Member(ReloadTextureFrame, tex0, frame + 0x108) << 44) >> 58, *Pointer<uint32_t>(n10), int(kind * n11) >> 4, 0, 0, width, height) << 2;
                         tex03 = uint16_t(Member(ReloadTextureFrame, tex0, frame + 0x108));
                         *Pointer<uint16_t>(frame + 0x108) = (tex03 & -16384) | ((tex03 & 16383) + ((int(n11) >> 6) & 65535) & 16383);
                         tex04 = Member(ReloadTextureFrame, tex0, frame + 0x108);

@@ -414,7 +414,7 @@ namespace dc::game
         if (int(y + *Pointer<uint32_t>(frame + 0x108)) < top)
             return;
         *Pointer<uint64_t>(frame + 0) = uint64_t(alpha);
-        DrawMenuNumber2(btGetFloorLevel, n5, y, n6, w.dunEnterFloorTexture, 0, top, bottom, *Pointer<uint32_t>(frame + 0));
+        DrawMenuNumber2(btGetFloorLevel, n5, y, n6, w.dunEnterFloorTexture, 0, top, bottom, *Pointer<uint64_t>(frame + 0));
     }
 
     // void DunEnterBoardWaku(int, int, int): the dungeon entry board's frame drawn.

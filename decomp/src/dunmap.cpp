@@ -691,7 +691,7 @@ namespace dc::game
                                         if (Member(DungeonDrawMapFrame, markerDrawn, frame + 0xf0))
                                         {
                                             Pointer<StackArgs>(frame + 0)->arg9 = 64;
-                                            setColSprite(0, frame + 0x1f0, frame + 0x200, frame + 0x210, frame + 0x220, 128, 0, 0, *Pointer<uint32_t>(frame + 0));
+                                            setColSprite(0, frame + 0x1f0, frame + 0x200, frame + 0x210, frame + 0x220, 128, 0, 0, *Pointer<uint64_t>(frame + 0));
                                         }
                                     }
                                 }
@@ -729,460 +729,127 @@ namespace dc::game
     }
 
     // void CDungeonMap::buildEventData(int, int, int): the floor's events built (by dunNumber).
-    DC_ROUTINE(0x1c8540, "buildEventData__11CDungeonMapFiii", calls, none)
+    DC_FUNCTION(0x1c8540, "buildEventData__11CDungeonMapFiii", void, CDungeonMap_buildEventData, (Pointer<DngMap> self, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xe0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n, i, n2, n3, n4, fptosi2, n5, i2, n6, i3;
+        int btAtraFloorCyoice, n7, n8, i4, n9 = 0, n10, n11;
+        if (a2 != 1)
+            return;
+        n = 0;
+        if (!a3)
+            n = 1;
+        i = 0;
+        n2 = fptosi(4.0f * Float(rand()) / 2.1474836e+09f) + 1;
+        while (turn(i < n2 + 3))
         {
-        case 0x1c85a0: goto L1c85a0;
-        case 0x1c85d4: goto L1c85d4;
-        case 0x1c8604: goto L1c8604;
-        case 0x1c8620: goto L1c8620;
-        case 0x1c8644: goto L1c8644;
-        case 0x1c8668: goto L1c8668;
-        case 0x1c8684: goto L1c8684;
-        case 0x1c86f0: goto L1c86f0;
-        case 0x1c8708: goto L1c8708;
-        case 0x1c873c: goto L1c873c;
-        case 0x1c8770: goto L1c8770;
-        case 0x1c8794: goto L1c8794;
-        case 0x1c87e0: goto L1c87e0;
-        case 0x1c85e0: goto L1c85e0;
-        case 0x1c8800: goto L1c8800;
-        case 0x1c8814: goto L1c8814;
-        case 0x1c8848: goto L1c8848;
-        case 0x1c8878: goto L1c8878;
-        case 0x1c8894: goto L1c8894;
-        case 0x1c88b8: goto L1c88b8;
-        case 0x1c88dc: goto L1c88dc;
-        case 0x1c8900: goto L1c8900;
-        case 0x1c880c: goto L1c880c;
-        case 0x1c8930: goto L1c8930;
-        case 0x1c8960: goto L1c8960;
-        case 0x1c897c: goto L1c897c;
-        case 0x1c89a0: goto L1c89a0;
-        case 0x1c89c4: goto L1c89c4;
-        case 0x1c8a00: goto L1c8a00;
-        case 0x1c8a7c: goto L1c8a7c;
-        case 0x1c8ad0: goto L1c8ad0;
-        case 0x1c8adc: goto L1c8adc;
-        case 0x1c8b4c: goto L1c8b4c;
-        case 0x1c893c: goto L1c893c;
-        default: break;
-        }
-        call.open(0xe0, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[7];
-        r[3].ud[0] = 1;
-        if (r[6].ud[0] == r[3].ud[0])
-        {
-            r[19] = {};
-            if (r[16].ud[0] == 0)
+            SearchiDoPutArea(self.address + 40016, 0, 0, 20, 20, frame + 0xa0);
+            n3 = 1;
+            if (!CDungeonMap_CheckTreasureBox(self, frame + 0xa0, 20.0f))
+                n3 = 0;
+            if (!CDungeonMap_CheckAtra(self, frame + 0xa0, 20.0f))
+                n3 = 0;
+            if (CDungeonMap_CheckTrapCircle(self, frame + 0xa0, 20.0f))
+                n3 = 0;
+            if (n3)
             {
-                r[19] = r[3];
-            }
-            r[20] = {};
-            if (call.callGuest(8, 0x1046f8, 0x1c85a0)) // rand
-                return;
-        L1c85a0:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x40800000u, f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1c85d4)) // fptosi
-                return;
-        L1c85d4:
-            r[23].ud[0] = sx(r[2].uw[0] + 0x1);
-            goto L1c87e4;
-            for (;;)
-            {
-            L1c85e0:
-                r[4].ud[0] = sx((r[18].uw[0] + 0x1c58) + 0x7ff8);
-                r[5] = {};
-                r[6] = {};
-                r[7].ud[0] = 0x14;
-                r[8] = r[7];
-                r[9].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x1c03c0, 0x1c8604)) // SearchiDoPutArea
-                    return;
-            L1c8604:
-                r[21].ud[0] = 1;
-                r[2].ud[0] = 0x41a00000;
-                f[12] = r[2].uw[0];
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x1c7ee0, 0x1c8620)) // CDungeonMap::CheckTreasureBox
-                    return;
-            L1c8620:
-                if (r[2].ud[0] == 0)
+                if (100.0f * Float(rand()) / 2.1474836e+09f >= 88.0f && i >= 2)
                 {
-                    r[21] = {};
-                }
-                r[2].ud[0] = 0x41a00000;
-                f[12] = r[2].uw[0];
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x1c7fa0, 0x1c8644)) // CDungeonMap::CheckAtra
-                    return;
-            L1c8644:
-                if (r[2].ud[0] == 0)
-                {
-                    r[21] = {};
-                }
-                r[2].ud[0] = 0x41a00000;
-                f[12] = r[2].uw[0];
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x1c79f0, 0x1c8668)) // CDungeonMap::CheckTrapCircle
-                    return;
-            L1c8668:
-                if (r[2].ud[0] != 0)
-                {
-                    r[21] = {};
-                }
-                if (r[21].ud[0] != 0)
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x1c8684)) // rand
-                        return;
-                L1c8684:
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, f[1]), 0x4f000000u);
-                    r[2].ud[0] = 0x42b00000;
-                    f[0] = r[2].uw[0];
+                    n4 = PresetSmallItemNo_Get(w.dunNumber, a1, n, 0);
+                    if (n4 != -1)
                     {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1c877c;
-                    }
-                    r[2].ud[0] = sd(r[20].ud[0]) < 2 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sx(w.dunNumber);
-                        r[5] = r[17];
-                        r[6] = r[19];
-                        r[7] = {};
-                        if (call.callGuest(8, 0x1bfef0, 0x1c86f0)) // PresetSmallItemNo_Get
-                            return;
-                    L1c86f0:
-                        r[21] = r[2];
-                        r[2].ud[0] = sx(0xffffffff);
-                        if (r[21].ud[0] == r[2].ud[0])
-                            goto L1c87e4;
-                        if (call.callGuest(8, 0x1046f8, 0x1c8708)) // rand
-                            return;
-                    L1c8708:
-                        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                        f[1] = bozo::fmul(call.ctx, 0x40c00000u, f[1]);
-                        r[2].ud[0] = 0x4f000000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                        if (call.callGuest(8, 0x1110b0, 0x1c873c)) // fptosi
-                            return;
-                    L1c873c:
-                        if (sd(r[2].ud[0]) < 0)
-                            goto L1c8750;
-                        r[3].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-                        if (r[3].ud[0] == 0)
-                        {
-                        L1c8750:
-                            r[2].ud[0] = 1;
-                        }
-                        r[4] = r[18];
-                        r[5].ud[0] = sx(call.sp() + 0xa0);
-                        r[6] = r[21];
-                        r[7] = {};
-                        r[8] = r[2];
-                        if (call.callGuest(8, 0x1c8240, 0x1c8770)) // CDungeonMap::SetTreasureBox
-                            return;
-                    L1c8770:
-                        r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                        goto L1c87e4;
-                    }
-                L1c877c:
-                    r[4].ud[0] = sx(w.dunNumber);
-                    r[5] = r[17];
-                    r[6] = r[19];
-                    r[7].ud[0] = 1;
-                    if (call.callGuest(8, 0x1bfef0, 0x1c8794)) // PresetSmallItemNo_Get
-                        return;
-                L1c8794:
-                    if (r[16].ud[0] != 0)
-                    {
-                        if (r[20].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0xe9;
-                        }
-                        r[3].ud[0] = 1;
-                        if (r[20].ud[0] == r[3].ud[0])
-                        {
-                            r[2].ud[0] = 0xea;
-                        }
-                    }
-                    r[3].ud[0] = sx(0xffffffff);
-                    if (r[2].ud[0] != r[3].ud[0])
-                    {
-                        r[4] = r[18];
-                        r[5].ud[0] = sx(call.sp() + 0xa0);
-                        r[6] = r[2];
-                        r[7].ud[0] = 1;
-                        r[8] = {};
-                        if (call.callGuest(8, 0x1c8240, 0x1c87e0)) // CDungeonMap::SetTreasureBox
-                            return;
-                    L1c87e0:
-                        r[20].ud[0] = sx(r[20].uw[0] + 0x1);
+                        fptosi2 = fptosi(6.0f * Float(rand()) / 2.1474836e+09f);
+                        if (fptosi2 < 0 || fptosi2 >= 6)
+                            fptosi2 = 1;
+                        CDungeonMap_SetTreasureBox(self, frame + 0xa0, n4, 0, fptosi2);
+                        i++;
                     }
                 }
-            L1c87e4:
-                r[2].ud[0] = sd(r[20].ud[0]) < sd(sx(r[23].uw[0] + 0x3)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c85e0))
-                    return;
-            }
-            r[4] = r[18];
-            if (call.callGuest(8, 0x1c79b0, 0x1c8800)) // CDungeonMap::initTrapCircle
-                return;
-        L1c8800:
-            r[19] = {};
-            goto L1c8904;
-            for (;;)
-            {
-            L1c880c:
-                if (call.callGuest(8, 0x1046f8, 0x1c8814)) // rand
-                    return;
-            L1c8814:
-                f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-                r[2].ud[0] = 0x4f000000;
-                f[0] = r[2].uw[0];
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1c8848)) // fptosi
-                    return;
-            L1c8848:
-                r[1].ud[0] = sd(r[2].ud[0]) < 21 ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                else
                 {
-                    r[4].ud[0] = sx((r[18].uw[0] + 0x1c58) + 0x7ff8);
-                    r[5] = {};
-                    r[6] = {};
-                    r[7].ud[0] = 0x14;
-                    r[8] = r[7];
-                    r[9].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c03c0, 0x1c8878)) // SearchiDoPutArea
-                        return;
-                L1c8878:
-                    r[21].ud[0] = 1;
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c7ee0, 0x1c8894)) // CDungeonMap::CheckTreasureBox
-                        return;
-                L1c8894:
-                    if (r[2].ud[0] == 0)
+                    n5 = PresetSmallItemNo_Get(w.dunNumber, a1, n, 1);
+                    if (a3)
                     {
-                        r[21] = {};
+                        if (!i)
+                            n5 = 233;
+                        if (i == 1)
+                            n5 = 234;
                     }
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c7fa0, 0x1c88b8)) // CDungeonMap::CheckAtra
-                        return;
-                L1c88b8:
-                    if (r[2].ud[0] == 0)
+                    if (n5 != -1)
                     {
-                        r[21] = {};
+                        CDungeonMap_SetTreasureBox(self, frame + 0xa0, n5, 1, 0);
+                        i++;
                     }
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c79f0, 0x1c88dc)) // CDungeonMap::CheckTrapCircle
-                        return;
-                L1c88dc:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[21] = {};
-                    }
-                    if (r[21].ud[0] != 0)
-                    {
-                        r[4] = r[18];
-                        r[5].ud[0] = sx(call.sp() + 0xb0);
-                        if (call.callGuest(8, 0x1c7ab0, 0x1c8900)) // CDungeonMap::SetupTrapCircle
-                            return;
-                    }
-                }
-            L1c8900:
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            L1c8904:
-                r[3].ud[0] = sd(r[19].ud[0]) < 3 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c880c))
-                    return;
-            }
-            if (r[16].ud[0] != 0)
-            {
-                r[20] = {};
-                r[4].ud[0] = sx(w.dunNumber);
-                r[5] = r[17];
-                r[6].ud[0] = sx(call.sp() + 0xc0);
-                if (call.callGuest(8, 0x1c0d20, 0x1c8930)) // BtAtraFloorCyoice
-                    return;
-            L1c8930:
-                r[16] = r[2];
-                goto L1c8b80;
-                for (;;)
-                {
-                L1c893c:
-                    r[4].ud[0] = sx((r[18].uw[0] + 0x1c58) + 0x7ff8);
-                    r[5] = {};
-                    r[6] = {};
-                    r[7].ud[0] = 0x14;
-                    r[8] = r[7];
-                    r[9].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c03c0, 0x1c8960)) // SearchiDoPutArea
-                        return;
-                L1c8960:
-                    r[21].ud[0] = 1;
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c7ee0, 0x1c897c)) // CDungeonMap::CheckTreasureBox
-                        return;
-                L1c897c:
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[21] = {};
-                    }
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c7fa0, 0x1c89a0)) // CDungeonMap::CheckAtra
-                        return;
-                L1c89a0:
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[21] = {};
-                    }
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x1c79f0, 0x1c89c4)) // CDungeonMap::CheckTrapCircle
-                        return;
-                L1c89c4:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[21] = {};
-                    }
-                    if (r[21].ud[0] != 0)
-                    {
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx(r[18].uw[0] + (DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5));
-                        r[4].ud[0] = sx((r[2].uw[0] + 0x3c88) + 0x7ff8);
-                        r[5].ud[0] = sx(call.sp() + 0xb0);
-                        if (call.callGuest(8, 0x121830, 0x1c8a00)) // sceVu0CopyVector
-                            return;
-                    L1c8a00:
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        DC_MEMBER(DngAtlaBall, bob, call.ram, r[1].uw[0] - 0x4368) = 0;
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        DC_MEMBER(DngAtlaBall, atlaNo, call.ram, r[1].uw[0] - 0x4370) = DC_ELEMENT(BuildEventDataFrame, atlaNos, call.ram, ((r[20].uw[0] << 2) + call.sp()) + 0xc0);
-                        r[3].ud[0] = 1;
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx((DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) << 5) + r[18].uw[0]);
-                        r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                        DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c) = r[3].uw[0];
-                        r[4] = {};
-                        goto L1c8ab4;
-                    L1c8a7c:
-                        r[1].ud[0] = sx(((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[18].uw[0]) + 0x10000u);
-                        r[3].ud[0] = sx(DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8));
-                        r[2].ud[0] = sx(0xffffffff);
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[22] = r[4];
-                        }
-                        else
-                        {
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                        L1c8ab4:
-                            r[2].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
-                            if (r[2].ud[0] != 0)
-                            {
-                                if (call.checkpoint(32, 0x1c8a7c))
-                                    return;
-                                goto L1c8a7c;
-                            }
-                            r[2].ud[0] = 0x2a0000;
-                            r[4].ud[0] = 0x29bec0;
-                            if (call.callGuest(8, 0x104698, 0x1c8ad0)) // printf
-                                return;
-                        L1c8ad0:
-                            r[4].ud[0] = sx(0xffffffff);
-                            if (call.callGuest(8, 0x101770, 0x1c8adc)) // exit
-                                return;
-                        }
-                    L1c8adc:
-                        r[17].ud[0] = sx(((r[22].uw[0] << 2) + r[22].uw[0]) << 4);
-                        r[3].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = 3;
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        DC_MEMBER(DngEvent, word0C, call.ram, r[1].uw[0] - 0x72a4) = 0;
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        DC_MEMBER(DngEvent, cellX, call.ram, r[1].uw[0] - 0x72b0) = r[30].uw[0];
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        DC_MEMBER(DngEvent, cellZ, call.ram, r[1].uw[0] - 0x72ac) = r[30].uw[0];
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280));
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        DC_MEMBER(DngEvent, index, call.ram, r[1].uw[0] - 0x7288) = r[2].uw[0];
-                        r[4].ud[0] = sx((r[3].uw[0] + 0xd68) + 0x7ff8);
-                        r[5].ud[0] = sx(call.sp() + 0xb0);
-                        if (call.callGuest(8, 0x121830, 0x1c8b4c)) // sceVu0CopyVector
-                            return;
-                    L1c8b4c:
-                        r[4].ud[0] = 0x41500000;
-                        r[1].ud[0] = sx((r[17].uw[0] + r[18].uw[0]) + 0x10000u);
-                        DC_MEMBER(DngEvent, radius, call.ram, r[1].uw[0] - 0x728c) = r[4].uw[0];
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) + 0x1);
-                        r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-                        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = r[3].uw[0];
-                        r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                    }
-                L1c8b80:
-                    r[3].ud[0] = sd(r[20].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1c893c))
-                        return;
                 }
             }
         }
-        call.close(0xe0, saves);
+        CDungeonMap_initTrapCircle(self);
+        for (i2 = 0; turn(i2 < 3); i2++)
+        {
+            if (fptosi(100.0f * Float(rand()) / 2.1474836e+09f) < 21)
+            {
+                SearchiDoPutArea(self.address + 40016, 0, 0, 20, 20, frame + 0xb0);
+                n6 = 1;
+                if (!CDungeonMap_CheckTreasureBox(self, frame + 0xb0, 20.0f))
+                    n6 = 0;
+                if (!CDungeonMap_CheckAtra(self, frame + 0xb0, 20.0f))
+                    n6 = 0;
+                if (CDungeonMap_CheckTrapCircle(self, frame + 0xb0, 20.0f))
+                    n6 = 0;
+                if (n6)
+                    CDungeonMap_SetupTrapCircle(self, frame + 0xb0);
+            }
+        }
+        if (!a3)
+            return;
+        i3 = 0;
+        btAtraFloorCyoice = BtAtraFloorCyoice(w.dunNumber, a1, frame + 0xc0);
+        for (;;)
+        {
+            if (i3 >= btAtraFloorCyoice)
+                return;
+            loopTurned();
+            SearchiDoPutArea(self.address + 40016, 0, 0, 20, 20, frame + 0xb0);
+            n7 = 1;
+            if (!CDungeonMap_CheckTreasureBox(self, frame + 0xb0, 20.0f))
+                n7 = 0;
+            if (!CDungeonMap_CheckAtra(self, frame + 0xb0, 20.0f))
+                n7 = 0;
+            if (CDungeonMap_CheckTrapCircle(self, frame + 0xb0, 20.0f))
+                n7 = 0;
+            if (n7)
+            {
+                n8 = frame + 0xb0;
+                sceVu0CopyVector(self.address + (self->atlaBallCount << 5) + 48256, n8);
+                Member(DngAtlaBall, bob, uint32_t((self->atlaBallCount << 5) + self.address + 48280)) = 0;
+                Member(DngAtlaBall, atlaNo, uint32_t((self->atlaBallCount << 5) + self.address + 48272)) = Pointer<BuildEventDataFrame>(frame + 0)->atlaNos[i3];
+                Member(DngAtlaBall, active, uint32_t((self->atlaBallCount << 5) + self.address + 48276)) = 1;
+                for (i4 = 0; turn(i4 < 48); i4++)
+                {
+                    if (Member(DngEvent, kind, uint32_t(i4 * 80 + self.address + 36184)) == 0xffffffff)
+                        goto L1;
+                }
+                printf(int(0x29bec0), n8);
+                game_exit2(-1);
+                goto L2;
+            L1:
+                n9 = i4;
+            L2:
+                n10 = n9 * 80;
+                n11 = n10 + self.address;
+                Member(DngEvent, kind, uint32_t(n11 + 36184)) = 3;
+                Member(DngEvent, word0C, uint32_t(n11 + 36188)) = 0;
+                Pointer<DngEvent>(n11 + 36176)->cellX = 0;
+                Member(DngEvent, cellZ, uint32_t(n11 + 36180)) = 0;
+                Member(DngEvent, index, uint32_t(n11 + 36216)) = self->atlaBallCount;
+                sceVu0CopyVector(n11 + 36192, frame + 0xb0);
+                Member(DngEvent, radius, uint32_t(n10 + self.address + 36212)) = Float(13.0f).bits;
+                self->atlaBallCount++;
+                i3++;
+            }
+        }
     }
-    DC_RESUMES(0x1c8540, 0x1c85a0, 0x1c85d4, 0x1c8604, 0x1c8620, 0x1c8644, 0x1c8668, 0x1c8684, 0x1c86f0, 0x1c8708,
-               0x1c873c, 0x1c8770, 0x1c8794, 0x1c87e0, 0x1c85e0, 0x1c8800, 0x1c8814, 0x1c8848, 0x1c8878, 0x1c8894,
-               0x1c88b8, 0x1c88dc, 0x1c8900, 0x1c880c, 0x1c8930, 0x1c8960, 0x1c897c, 0x1c89a0, 0x1c89c4, 0x1c8a00,
-               0x1c8a7c, 0x1c8ad0, 0x1c8adc, 0x1c8b4c, 0x1c893c);
 
     // void CDungeonMap::GetRoomLinkInfo(): the rooms' links read.
     DC_FUNCTION(0x1c95d0, "GetRoomLinkInfo__11CDungeonMapFv", void, CDungeonMap_GetRoomLinkInfo, (Pointer<DngMap> self))
@@ -2567,482 +2234,267 @@ namespace dc::game
     }
 
     // joinRoom(int, int): it calls copyMapInfo.
-    DC_ROUTINE(0x1c61c0, "joinRoom__Fii", calls, none)
+    DC_FUNCTION(0x1c61c0, "joinRoom__Fii", void, joinRoom, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        int i = 0;
+        copyMapInfo(0x1d5e460, 0x1d56da0);
+        int n = a0 << 4;
+        int x = Pointer<RoomRect>(n + 0x1d65b20)->x;
+        int n2 = a1 << 4;
+        int x2 = Pointer<RoomRect>(n2 + 0x1d65b20)->x;
+        int n3 = x - x2;
+        int z = Member(RoomRect, z, uint32_t(n + 0x1d65b24));
+        int z2 = Member(RoomRect, z, uint32_t(n2 + 0x1d65b24));
+        int n4 = z - z2;
+        int n5;
+        if (n4 * n4 < n3 * n3)
         {
-        case 0x1c61e8: goto L1c61e8;
-        case 0x1c677c: goto L1c677c;
-        case 0x1c68a8: goto L1c68a8;
-        case 0x1c65bc: goto L1c65bc;
-        case 0x1c6a24: goto L1c6a24;
-        default: break;
+            if (n3 < 0)
+                n5 = 2;
+            else
+                n5 = 4;
         }
-        call.open(0x10, saves);
-        r[12] = r[4];
-        r[14] = r[5];
-        r[3].ud[0] = 0x1d60000;
-        r[4].ud[0] = 0x1d5e460;
-        r[3].ud[0] = 0x1d50000;
-        r[5].ud[0] = 0x1d56da0;
-        if (call.callGuest(8, 0x1c6130, 0x1c61e8)) // copyMapInfo
-            return;
-    L1c61e8:
-        r[7].ud[0] = sx(r[12].uw[0] << 4);
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b20u + r[7].uw[0]);
-        r[4].ud[0] = sx(DC_FIELD(RoomRect, x, call.ram, r[3].uw[0]));
-        r[5].ud[0] = sx(r[14].uw[0] << 4);
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b20u + r[5].uw[0]);
-        r[10].ud[0] = sx(DC_FIELD(RoomRect, x, call.ram, r[3].uw[0]));
-        r[14].ud[0] = sx(r[4].uw[0] - r[10].uw[0]);
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b24u + r[7].uw[0]);
-        r[8].ud[0] = sx(DC_MEMBER(RoomRect, z, call.ram, r[3].uw[0]));
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b24u + r[5].uw[0]);
-        r[9].ud[0] = sx(DC_MEMBER(RoomRect, z, call.ram, r[3].uw[0]));
-        r[15].ud[0] = sx(r[8].uw[0] - r[9].uw[0]);
-        r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[14].uw[0], r[14].uw[0]);
-        r[3].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[15].uw[0], r[15].uw[0]);
-        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            if (sd(r[14].ud[0]) < 0)
-            {
-                r[6].ud[0] = 2;
-                goto L1c6284;
-            }
-            r[6].ud[0] = 4;
-        }
+        else if (n4 < 0)
+            n5 = 8;
         else
+            n5 = 1;
+        int i2 = 0;
+        int n10 = 0;
+        if (n5 != 4)
         {
-            if (sd(r[15].ud[0]) < 0)
+            if (n5 != 2)
             {
-                r[6].ud[0] = 8;
-                goto L1c6284;
-            }
-            r[6].ud[0] = 1;
-        }
-    L1c6284:
-        r[3].ud[0] = 4;
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = 2;
-            if (r[6].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 8;
-                if (r[6].ud[0] != r[3].ud[0])
+                if (n5 != 8)
                 {
-                    r[3].ud[0] = 1;
-                    if (r[6].ud[0] != r[3].ud[0])
+                    if (n5 == 1)
                     {
-                        goto L1c6500;
+                        i = x + (int(Member(RoomRect, width, uint32_t(n + 0x1d65b28))) >> 1);
+                        i2 = z - 1;
+                        int n6 = i2 + 1;
+                        int n7 = i + n6 * 20;
+                        int n8 = n7 * 76;
+                        int n9 = n8 + 0x1d5e4a8;
+                        Member(BuildMapCell, flags, uint32_t(n9)) |= 4;
+                        Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n8 + 0x1d5e468))) = 1;
+                        n10 = z - (z2 + Member(RoomRect, depth, uint32_t(n2 + 0x1d65b2c)));
                     }
-                    r[2].ud[0] = 0x1d60000;
-                    r[2].ud[0] = sx(0x1d65b28u + r[7].uw[0]);
-                    r[11].ud[0] = sx(r[4].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(RoomRect, width, call.ram, r[2].uw[0])) >> 1));
-                    r[2].ud[0] = sx(r[8].uw[0] - 0x1);
-                    r[13].ud[0] = sx(r[2].uw[0] + 0x1);
-                    r[13].ud[0] = sx(r[11].uw[0] + (((r[13].uw[0] << 2) + r[13].uw[0]) << 2));
-                    r[14].ud[0] = sx(((((r[13].uw[0] << 3) + r[13].uw[0]) << 1) + r[13].uw[0]) << 2);
-                    r[4].ud[0] = 0x1d60000;
-                    r[13].ud[0] = sx(0x1d5e4a8u + r[14].uw[0]);
-                    r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0])) | 0x4;
-                    DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0]) = r[4].uw[0];
-                    r[4].ud[0] = 0x1d60000;
-                    r[13].ud[0] = sx(0x1d5e468u + r[14].uw[0]);
-                    r[4].ud[0] = sx((r[12].uw[0] << 2) + r[13].uw[0]);
-                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[4].uw[0]) = r[3].uw[0];
-                    r[3].ud[0] = 0x1d60000;
-                    r[3].ud[0] = sx(0x1d65b2cu + r[5].uw[0]);
-                    r[3].ud[0] = sx(r[9].uw[0] + DC_MEMBER(RoomRect, depth, call.ram, r[3].uw[0]));
-                    r[13].ud[0] = sx(r[8].uw[0] - r[3].uw[0]);
-                    goto L1c6500;
-                }
-                r[2].ud[0] = 0x1d60000;
-                r[2].ud[0] = sx(0x1d65b28u + r[7].uw[0]);
-                r[11].ud[0] = sx(r[4].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(RoomRect, width, call.ram, r[2].uw[0])) >> 1));
-                r[2].ud[0] = 0x1d60000;
-                r[2].ud[0] = sx(0x1d65b2cu + r[7].uw[0]);
-                r[2].ud[0] = sx(r[8].uw[0] + DC_MEMBER(RoomRect, depth, call.ram, r[2].uw[0]));
-                r[4].ud[0] = sx(r[2].uw[0] - 0x1);
-                r[4].ud[0] = sx(r[11].uw[0] + (((r[4].uw[0] << 2) + r[4].uw[0]) << 2));
-                r[14].ud[0] = sx(((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2);
-                r[3].ud[0] = 0x1d60000;
-                r[4].ud[0] = sx(0x1d5e4a8u + r[14].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0])) | 0x4;
-                DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0]) = r[3].uw[0];
-                r[3].ud[0] = 0x1d60000;
-                r[4].ud[0] = sx(0x1d5e468u + r[14].uw[0]);
-                r[3].ud[0] = sx((r[12].uw[0] << 2) + r[4].uw[0]);
-                DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = 1;
-                r[13].ud[0] = sx(r[9].uw[0] - r[2].uw[0]);
-                goto L1c6500;
-            }
-            r[2].ud[0] = 0x1d60000;
-            r[2].ud[0] = sx(0x1d65b28u + r[7].uw[0]);
-            r[11].ud[0] = sx(r[4].uw[0] + DC_MEMBER(RoomRect, width, call.ram, r[2].uw[0]));
-            r[2].ud[0] = 0x1d60000;
-            r[2].ud[0] = sx(0x1d65b2cu + r[7].uw[0]);
-            r[2].ud[0] = sx(r[8].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(RoomRect, depth, call.ram, r[2].uw[0])) >> 1));
-            r[4].ud[0] = sx(r[11].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
-            r[14].ud[0] = sx(((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2);
-            r[3].ud[0] = 0x1d60000;
-            r[4].ud[0] = sx(0x1d5e45cu + r[14].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0])) | 0x4;
-            DC_MEMBER(BuildMapCell, flags, call.ram, r[4].uw[0]) = r[3].uw[0];
-            r[3].ud[0] = 0x1d60000;
-            r[4].ud[0] = sx(0x1d5e41cu + r[14].uw[0]);
-            r[3].ud[0] = sx((r[12].uw[0] << 2) + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 1;
-            r[13].ud[0] = sx(r[10].uw[0] - r[11].uw[0]);
-        }
-        else
-        {
-            r[11].ud[0] = sx(r[4].uw[0] - 0x1);
-            r[2].ud[0] = 0x1d60000;
-            r[2].ud[0] = sx(0x1d65b2cu + r[7].uw[0]);
-            r[2].ud[0] = sx(r[8].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(RoomRect, depth, call.ram, r[2].uw[0])) >> 1));
-            r[13].ud[0] = sx(r[11].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
-            r[15].ud[0] = sx(((((r[13].uw[0] << 3) + r[13].uw[0]) << 1) + r[13].uw[0]) << 2);
-            r[3].ud[0] = 0x1d60000;
-            r[13].ud[0] = sx(0x1d5e4f4u + r[15].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0])) | 0x4;
-            DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0]) = r[3].uw[0];
-            r[14].ud[0] = 1;
-            r[3].ud[0] = 0x1d60000;
-            r[13].ud[0] = sx(0x1d5e4b4u + r[15].uw[0]);
-            word(call, (r[12].uw[0] << 2) + r[13].uw[0]) = r[14].uw[0];
-            r[3].ud[0] = 0x1d60000;
-            r[3].ud[0] = sx(0x1d65b28u + r[5].uw[0]);
-            r[3].ud[0] = sx(r[10].uw[0] + DC_MEMBER(RoomRect, width, call.ram, r[3].uw[0]));
-            r[13].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-        }
-    L1c6500:
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b28u + r[5].uw[0]);
-        r[4].ud[0] = sx(r[10].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(RoomRect, width, call.ram, r[3].uw[0])) >> 1));
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b2cu + r[5].uw[0]);
-        r[10].ud[0] = sx(DC_MEMBER(RoomRect, depth, call.ram, r[3].uw[0]));
-        r[5].ud[0] = sx(r[9].uw[0] + static_cast<uint32_t>(static_cast<int32_t>(r[10].uw[0]) >> 1));
-        r[13].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[13].uw[0]) >> 1) + 0x1);
-        r[3].ud[0] = sx(r[9].uw[0] + r[10].uw[0]);
-        if (r[8].ud[0] == r[3].ud[0])
-        {
-            r[3].ud[0] = 1;
-            if (r[6].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 8;
-                if (r[6].ud[0] != r[3].ud[0])
-                    goto L1c656c;
-            }
-            r[1].ud[0] = sd(r[13].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[13].ud[0] = 2;
-            }
-        }
-    L1c656c:
-        r[3].ud[0] = 0x1d60000;
-        r[3].ud[0] = sx(0x1d65b2cu + r[7].uw[0]);
-        r[3].ud[0] = sx(r[8].uw[0] + DC_MEMBER(RoomRect, depth, call.ram, r[3].uw[0]));
-        if (r[9].ud[0] == r[3].ud[0])
-        {
-            r[3].ud[0] = 1;
-            if (r[6].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 8;
-                if (r[6].ud[0] != r[3].ud[0])
-                    goto L1c65b0;
-            }
-            r[1].ud[0] = sd(r[13].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[13].ud[0] = 2;
-            }
-        }
-    L1c65b0:
-        r[3] = {};
-        goto L1c6a04;
-        for (;;)
-        {
-        L1c65bc:
-            if (r[13].ud[0] != 0)
-            {
-                r[8].ud[0] = sx(r[11].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
-                r[7].ud[0] = sx(((((r[8].uw[0] << 3) + r[8].uw[0]) << 1) + r[8].uw[0]) << 2);
-                r[8].ud[0] = 0x1d60000;
-                r[10].ud[0] = sx(0x1d5e460u + r[7].uw[0]);
-                r[9].ud[0] = sx(DC_FIELD(BuildMapCell, kind, call.ram, r[10].uw[0]));
-                r[8].ud[0] = sx(0xffffffff);
-                if (r[9].ud[0] == r[8].ud[0])
-                {
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[10].uw[0]) = r[12].uw[0];
-                    r[10].ud[0] = 1;
-                    r[8].ud[0] = 0x1d60000;
-                    r[9].ud[0] = sx(0x1d5e468u + r[7].uw[0]);
-                    DC_ELEMENT(BuildMapCell, rooms, call.ram, (r[12].uw[0] << 2) + r[9].uw[0]) = r[10].uw[0];
-                    r[8].ud[0] = 0x1d60000;
-                    r[8].ud[0] = sx(0x1d5e4a8u + r[7].uw[0]);
-                    r[7].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[8].uw[0])) | 0x2;
-                    DC_MEMBER(BuildMapCell, flags, call.ram, r[8].uw[0]) = r[7].uw[0];
-                    r[13].ud[0] = sx(r[13].uw[0] - 0x1);
-                    if (r[13].ud[0] == 0)
-                        goto L1c6a04;
-                    r[7].ud[0] = 4;
-                    if (r[6].ud[0] != r[7].ud[0])
-                    {
-                        r[7].ud[0] = 2;
-                        if (r[6].ud[0] != r[7].ud[0])
-                        {
-                            r[7].ud[0] = 8;
-                            if (r[6].ud[0] != r[7].ud[0])
-                            {
-                                if (r[6].ud[0] != r[10].ud[0])
-                                {
-                                    goto L1c6a04;
-                                }
-                                r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                                goto L1c6a04;
-                            }
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                            goto L1c6a04;
-                        }
-                        r[11].ud[0] = sx(r[11].uw[0] + 0x1);
-                        goto L1c6a04;
-                    }
-                    r[11].ud[0] = sx(r[11].uw[0] - 0x1);
-                    goto L1c6a04;
-                }
-                r[3].ud[0] = 0x1d60000;
-                r[10].ud[0] = sx(0x1d5e4a8u + r[7].uw[0]);
-                r[9].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[10].uw[0]));
-                r[3].ud[0] = r[9].ud[0] & 0x1;
-                r[8].ud[0] = 1;
-                if (r[3].ud[0] == r[8].ud[0])
-                {
-                    r[3].ud[0] = r[9].ud[0] | 0x4;
-                    DC_MEMBER(BuildMapCell, flags, call.ram, r[10].uw[0]) = r[3].uw[0];
-                    r[3].ud[0] = 0x1d60000;
-                    r[7].ud[0] = sx(0x1d5e468u + r[7].uw[0]);
-                    r[3].ud[0] = sx((r[12].uw[0] << 2) + r[7].uw[0]);
-                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[8].uw[0];
                 }
                 else
                 {
-                    r[3].ud[0] = 0x1d60000;
-                    r[7].ud[0] = sx(0x1d5e468u + r[7].uw[0]);
-                    r[3].ud[0] = sx((r[12].uw[0] << 2) + r[7].uw[0]);
-                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[8].uw[0];
+                    i = x + (int(Member(RoomRect, width, uint32_t(n + 0x1d65b28))) >> 1);
+                    i2 = z + Member(RoomRect, depth, uint32_t(n + 0x1d65b2c));
+                    int n11 = i2 - 1;
+                    int n12 = i + n11 * 20;
+                    int n13 = n12 * 76;
+                    int n14 = n13 + 0x1d5e4a8;
+                    Member(BuildMapCell, flags, uint32_t(n14)) |= 4;
+                    Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n13 + 0x1d5e468))) = 1;
+                    n10 = z2 - i2;
                 }
-                r[3].ud[0] = 1;
             }
             else
             {
-                r[7].ud[0] = 4;
-                if (r[6].ud[0] != r[7].ud[0])
+                i = x + Member(RoomRect, width, uint32_t(n + 0x1d65b28));
+                i2 = z + (int(Member(RoomRect, depth, uint32_t(n + 0x1d65b2c))) >> 1);
+                int n15 = i + i2 * 20;
+                int n16 = n15 * 76;
+                int n17 = n16 + 0x1d5e45c;
+                Member(BuildMapCell, flags, uint32_t(n17)) |= 4;
+                *Pointer<uint32_t>((a0 << 2) + (n16 + 0x1d5e41c)) = 1;
+                n10 = x2 - i;
+            }
+        }
+        else
+        {
+            i = x - 1;
+            i2 = z + (int(Member(RoomRect, depth, uint32_t(n + 0x1d65b2c))) >> 1);
+            int n18 = i + i2 * 20;
+            int n19 = n18 * 76;
+            int n20 = n19 + 0x1d5e4f4;
+            Member(BuildMapCell, flags, uint32_t(n20)) |= 4;
+            *Pointer<uint32_t>((a0 << 2) + (n19 + 0x1d5e4b4)) = 1;
+            n10 = x - (x2 + Member(RoomRect, width, uint32_t(n2 + 0x1d65b28)));
+        }
+        int n21 = x2 + (int(Member(RoomRect, width, uint32_t(n2 + 0x1d65b28))) >> 1);
+        int depth = Member(RoomRect, depth, uint32_t(n2 + 0x1d65b2c));
+        int n22 = z2 + (depth >> 1);
+        int i3 = (n10 >> 1) + 1;
+        if (z == z2 + depth && (n5 == 1 || n5 == 8) && i3 < 2)
+            i3 = 2;
+        if (z2 == z + Member(RoomRect, depth, uint32_t(n + 0x1d65b2c)) && (n5 == 1 || n5 == 8) && i3 < 2)
+            i3 = 2;
+        int n23 = 0;
+        int n28;
+        int n29;
+        int n30;
+        Pointer<BuildMapCell> buildMapCell2;
+        int n31;
+        int n32;
+        int flags2;
+        int n33;
+        int n34;
+        int n35;
+        Pointer<BuildMapCell> buildMapCell3;
+        int n36;
+        int n37;
+        int flags3;
+        for (;;)
+        {
+            if (n23)
+            {
+                copyMapInfo(0x1d56da0, 0x1d5e460);
+                return;
+            }
+            loopTurned();
+            if (i3)
+            {
+                int n24 = i + i2 * 20;
+                int n25 = n24 * 76;
+                Pointer<BuildMapCell> buildMapCell(n25 + 0x1d5e460);
+                if (buildMapCell->kind == 0xffffffff)
                 {
-                    r[7].ud[0] = 2;
-                    if (r[6].ud[0] != r[7].ud[0])
+                    buildMapCell->kind = a0;
+                    Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n25 + 0x1d5e468))) = 1;
+                    int n26 = n25 + 0x1d5e4a8;
+                    Member(BuildMapCell, flags, uint32_t(n26)) |= 2;
+                    i3--;
+                    if (i3)
                     {
-                        r[7].ud[0] = 8;
-                        if (r[6].ud[0] != r[7].ud[0])
+                        if (n5 != 4)
                         {
-                            r[7].ud[0] = 1;
-                            if (r[6].ud[0] != r[7].ud[0])
+                            if (n5 != 2)
                             {
-                                goto L1c69a0;
+                                if (n5 != 8)
+                                {
+                                    if (n5 == 1)
+                                        i2--;
+                                }
+                                else
+                                    i2++;
                             }
-                        }
-                        r[7].ud[0] = sx(r[4].uw[0] - r[11].uw[0]);
-                        if (sd(r[7].ud[0]) < 0)
-                        {
-                            r[7].ud[0] = sx(0 - r[7].uw[0]);
-                            r[8].ud[0] = sx(0xffffffff);
+                            else
+                                i++;
                         }
                         else
+                            i--;
+                    }
+                }
+                else
+                {
+                    int n27 = n25 + 0x1d5e4a8;
+                    int flags = Member(BuildMapCell, flags, uint32_t(n27));
+                    if ((flags & 1) == 1)
+                    {
+                        Member(BuildMapCell, flags, uint32_t(n27)) = flags | 4;
+                        Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n25 + 0x1d5e468))) = 1;
+                    }
+                    else
+                        Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n25 + 0x1d5e468))) = 1;
+                    n23 = 1;
+                }
+            }
+            else
+            {
+                if (n5 != 4 && n5 != 2)
+                {
+                    if (n5 == 8 || n5 == 1)
+                    {
+                        int i4 = n21 - i;
+                        if (i4 < 0)
                         {
-                            r[8].ud[0] = 1;
+                            i4 = 0 - i4;
+                            n28 = -1;
                         }
-                        r[9] = {};
-                        goto L1c6868;
-                        for (;;)
+                        else
+                            n28 = 1;
+                        for (int i5 = 0; turn(i5 < i4); i5++)
                         {
-                        L1c677c:
-                            r[11].ud[0] = sx(r[11].uw[0] + r[8].uw[0]);
-                            r[13].ud[0] = sx(r[11].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
-                            r[10].ud[0] = sx(((((r[13].uw[0] << 3) + r[13].uw[0]) << 1) + r[13].uw[0]) << 2);
-                            r[13].ud[0] = 0x1d60000;
-                            r[15].ud[0] = sx(0x1d5e460u + r[10].uw[0]);
-                            r[14].ud[0] = sx(DC_FIELD(BuildMapCell, kind, call.ram, r[15].uw[0]));
-                            r[13].ud[0] = sx(0xffffffff);
-                            if (r[14].ud[0] == r[13].ud[0])
+                            i += n28;
+                            n29 = i + i2 * 20;
+                            n30 = n29 * 76;
+                            buildMapCell2 = Pointer<BuildMapCell>(n30 + 0x1d5e460);
+                            if (buildMapCell2->kind == 0xffffffff)
                             {
-                                DC_FIELD(BuildMapCell, kind, call.ram, r[15].uw[0]) = r[12].uw[0];
-                                r[15].ud[0] = 1;
-                                r[13].ud[0] = 0x1d60000;
-                                r[14].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
-                                DC_ELEMENT(BuildMapCell, rooms, call.ram, (r[12].uw[0] << 2) + r[14].uw[0]) = r[15].uw[0];
-                                r[13].ud[0] = 0x1d60000;
-                                r[13].ud[0] = sx(0x1d5e4a8u + r[10].uw[0]);
-                                r[10].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0])) | 0x2;
-                                DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0]) = r[10].uw[0];
+                                buildMapCell2->kind = a0;
+                                Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n30 + 0x1d5e468))) = 1;
+                                n31 = n30 + 0x1d5e4a8;
+                                Member(BuildMapCell, flags, uint32_t(n31)) |= 2;
                             }
                             else
                             {
-                                r[3].ud[0] = 0x1d60000;
-                                r[15].ud[0] = sx(0x1d5e4a8u + r[10].uw[0]);
-                                r[14].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]));
-                                r[3].ud[0] = r[14].ud[0] & 0x1;
-                                r[13].ud[0] = 1;
-                                if (r[3].ud[0] == r[13].ud[0])
+                                n32 = n30 + 0x1d5e4a8;
+                                flags2 = Member(BuildMapCell, flags, uint32_t(n32));
+                                if ((flags2 & 1) == 1)
                                 {
-                                    r[3].ud[0] = r[14].ud[0] | 0x4;
-                                    DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]) = r[3].uw[0];
-                                    r[3].ud[0] = 0x1d60000;
-                                    r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
-                                    r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
+                                    Member(BuildMapCell, flags, uint32_t(n32)) = flags2 | 4;
+                                    Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n30 + 0x1d5e468))) = 1;
                                 }
                                 else
-                                {
-                                    r[3].ud[0] = 0x1d60000;
-                                    r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
-                                    r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                                    DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
-                                }
-                                r[3].ud[0] = 1;
+                                    Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n30 + 0x1d5e468))) = 1;
+                                n23 = 1;
                             }
-                            r[9].ud[0] = sx(r[9].uw[0] + 0x1);
-                        L1c6868:
-                            r[10].ud[0] = sd(r[9].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-                            if (r[10].ud[0] == 0)
-                                break;
-                            if (call.checkpoint(32, 0x1c677c))
-                                return;
                         }
-                        goto L1c69a0;
                     }
-                }
-                r[7].ud[0] = sx(r[5].uw[0] - r[2].uw[0]);
-                if (sd(r[7].ud[0]) < 0)
-                {
-                    r[7].ud[0] = sx(0 - r[7].uw[0]);
-                    r[8].ud[0] = sx(0xffffffff);
                 }
                 else
                 {
-                    r[8].ud[0] = 1;
-                }
-                r[9] = {};
-                goto L1c6994;
-                for (;;)
-                {
-                L1c68a8:
-                    r[2].ud[0] = sx(r[2].uw[0] + r[8].uw[0]);
-                    r[13].ud[0] = sx(r[11].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2));
-                    r[10].ud[0] = sx(((((r[13].uw[0] << 3) + r[13].uw[0]) << 1) + r[13].uw[0]) << 2);
-                    r[13].ud[0] = 0x1d60000;
-                    r[15].ud[0] = sx(0x1d5e460u + r[10].uw[0]);
-                    r[14].ud[0] = sx(DC_FIELD(BuildMapCell, kind, call.ram, r[15].uw[0]));
-                    r[13].ud[0] = sx(0xffffffff);
-                    if (r[14].ud[0] == r[13].ud[0])
+                    int i6 = n22 - i2;
+                    if (i6 < 0)
                     {
-                        DC_FIELD(BuildMapCell, kind, call.ram, r[15].uw[0]) = r[12].uw[0];
-                        r[15].ud[0] = 1;
-                        r[13].ud[0] = 0x1d60000;
-                        r[14].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
-                        DC_ELEMENT(BuildMapCell, rooms, call.ram, (r[12].uw[0] << 2) + r[14].uw[0]) = r[15].uw[0];
-                        r[13].ud[0] = 0x1d60000;
-                        r[13].ud[0] = sx(0x1d5e4a8u + r[10].uw[0]);
-                        r[10].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0])) | 0x2;
-                        DC_MEMBER(BuildMapCell, flags, call.ram, r[13].uw[0]) = r[10].uw[0];
+                        i6 = 0 - i6;
+                        n33 = -1;
                     }
                     else
+                        n33 = 1;
+                    for (int i7 = 0; turn(i7 < i6); i7++)
                     {
-                        r[3].ud[0] = 0x1d60000;
-                        r[15].ud[0] = sx(0x1d5e4a8u + r[10].uw[0]);
-                        r[14].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]));
-                        r[3].ud[0] = r[14].ud[0] & 0x1;
-                        r[13].ud[0] = 1;
-                        if (r[3].ud[0] == r[13].ud[0])
+                        i2 += n33;
+                        n34 = i + i2 * 20;
+                        n35 = n34 * 76;
+                        buildMapCell3 = Pointer<BuildMapCell>(n35 + 0x1d5e460);
+                        if (buildMapCell3->kind == 0xffffffff)
                         {
-                            r[3].ud[0] = r[14].ud[0] | 0x4;
-                            DC_MEMBER(BuildMapCell, flags, call.ram, r[15].uw[0]) = r[3].uw[0];
-                            r[3].ud[0] = 0x1d60000;
-                            r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
-                            r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                            DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
+                            buildMapCell3->kind = a0;
+                            Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n35 + 0x1d5e468))) = 1;
+                            n36 = n35 + 0x1d5e4a8;
+                            Member(BuildMapCell, flags, uint32_t(n36)) |= 2;
                         }
                         else
                         {
-                            r[3].ud[0] = 0x1d60000;
-                            r[10].ud[0] = sx(0x1d5e468u + r[10].uw[0]);
-                            r[3].ud[0] = sx((r[12].uw[0] << 2) + r[10].uw[0]);
-                            DC_ELEMENT(BuildMapCell, rooms, call.ram, r[3].uw[0]) = r[13].uw[0];
-                        }
-                        r[3].ud[0] = 1;
-                    }
-                    r[9].ud[0] = sx(r[9].uw[0] + 0x1);
-                L1c6994:
-                    r[10].ud[0] = sd(r[9].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-                    if (r[10].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1c68a8))
-                        return;
-                }
-            L1c69a0:
-                r[7].ud[0] = 4;
-                if (r[6].ud[0] != r[7].ud[0])
-                {
-                    r[7].ud[0] = 2;
-                    if (r[6].ud[0] != r[7].ud[0])
-                    {
-                        r[7].ud[0] = 8;
-                        if (r[6].ud[0] != r[7].ud[0])
-                        {
-                            r[7].ud[0] = 1;
-                            if (r[6].ud[0] != r[7].ud[0])
+                            n37 = n35 + 0x1d5e4a8;
+                            flags3 = Member(BuildMapCell, flags, uint32_t(n37));
+                            if ((flags3 & 1) == 1)
                             {
-                                goto L1c6a00;
+                                Member(BuildMapCell, flags, uint32_t(n37)) = flags3 | 4;
+                                Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n35 + 0x1d5e468))) = 1;
                             }
-                            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                            goto L1c6a00;
+                            else
+                                Element(BuildMapCell, rooms, uint32_t((a0 << 2) + (n35 + 0x1d5e468))) = 1;
+                            n23 = 1;
                         }
-                        r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        goto L1c6a00;
                     }
-                    r[11].ud[0] = sx(r[11].uw[0] + 0x1);
+                }
+                if (n5 != 4)
+                {
+                    if (n5 != 2)
+                    {
+                        if (n5 != 8)
+                        {
+                            if (n5 == 1)
+                                i2--;
+                        }
+                        else
+                            i2++;
+                    }
+                    else
+                        i++;
                 }
                 else
-                {
-                    r[11].ud[0] = sx(r[11].uw[0] - 0x1);
-                }
-            L1c6a00:
-                r[13].ud[0] = 0x3e7;
+                    i--;
+                i3 = 999;
             }
-        L1c6a04:
-            if (r[3].ud[0] != 0)
-                break;
-            if (call.checkpoint(32, 0x1c65bc))
-                return;
         }
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d56da0;
-        r[2].ud[0] = 0x1d60000;
-        r[5].ud[0] = 0x1d5e460;
-        if (call.callGuest(8, 0x1c6130, 0x1c6a24)) // copyMapInfo
-            return;
-    L1c6a24:
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
     }
-    DC_RESUMES(0x1c61c0, 0x1c61e8, 0x1c677c, 0x1c68a8, 0x1c65bc, 0x1c6a24);
 
     // setUnderDungeonStart(): it calls rand, fptosi, printf.
     DC_FUNCTION(0x1c72a0, "setUnderDungeonStart__Fv", void, setUnderDungeonStart, ())

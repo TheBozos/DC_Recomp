@@ -99,9 +99,30 @@ namespace dc::game
         call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp()};
         call.close(0x100, kInsideSaves);
     }
-    DC_ROUTINE(0x123380, "Check_Point_Poly3_XYZ__FPfPfPfPfPf", calls, v0) { insidePoly3(call, call.from); }
-    DC_RESUMES(0x123380, 0x1233cc, 0x1233e0, 0x1233f4, 0x123408, 0x12341c, 0x123430, 0x123444, 0x123458, 0x12346c,
-               0x12347c, 0x123490, 0x1234a4);
+    DC_FUNCTION(0x123380, "Check_Point_Poly3_XYZ__FPfPfPfPfPf", int, Check_Point_Poly3_XYZ, (int p, int a, int b, int c, int normal))
+    {
+        // Seen along the normal, the three edges' cross products with p all point its way, or all the other
+        // (a zero counts for both).
+        Frame<0x100> frame;
+        const int fromA = frame + 0x70, fromB = frame + 0x80, fromC = frame + 0x90;
+        const int ab = frame + 0xa0, bc = frame + 0xb0, ca = frame + 0xc0;
+        const int crossA = frame + 0xd0, crossB = frame + 0xe0, crossC = frame + 0xf0;
+        sceVu0SubVector(fromA, p, a);
+        sceVu0SubVector(fromB, p, b);
+        sceVu0SubVector(fromC, p, c);
+        sceVu0SubVector(ab, b, a);
+        sceVu0SubVector(bc, c, b);
+        sceVu0SubVector(ca, a, c);
+        sceVu0OuterProduct(crossA, ab, fromA);
+        sceVu0OuterProduct(crossB, bc, fromB);
+        sceVu0OuterProduct(crossC, ca, fromC);
+        const Float sideA = sceVu0InnerProduct(crossA, normal);
+        const Float sideB = sceVu0InnerProduct(crossB, normal);
+        const Float sideC = sceVu0InnerProduct(crossC, normal);
+        if (!(sideA < 0.0f) && !(sideB < 0.0f) && !(sideC < 0.0f))
+            return 1;
+        return sideA <= 0.0f && sideB <= 0.0f && sideC <= 0.0f;
+    }
 
     namespace
     {
@@ -125,50 +146,23 @@ namespace dc::game
     // bool IntersectionPoint_line_poly3(float *p, float *q, float *a, float *b, float *c, float *normal, float *out):
     // where the line from p through q meets the triangle's plane (out = p + (q - p) * t, t = n.(a - p) / n.(q - p);
     // none when the line is parallel: v0 cleared whole, f1 0), then whether that point is inside the triangle.
-    DC_ROUTINE(0x123230, "IntersectionPoint_line_poly3__FPfPfPfPfPfPfPf", calls, v0)
+    DC_FUNCTION(0x123230, "IntersectionPoint_line_poly3__FPfPfPfPfPfPfPf", int, IntersectionPoint_line_poly3, (int p, int q, int a, int b, int c, int normal, int out))
     {
-        auto &r = call.ctx->r;
-        const uint32_t from = call.from;
-        const bool meeting = from <= 0x1232dc; // from 0, or from one of kMeet's calls
-        if (from != 0x123348)
-        {
-            if (from == 0)
-            {
-                call.open(0xc0, kMeetSaves);
-                *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-                r[21] = r[4], r[20] = r[6], r[19] = r[7], r[18] = r[8], r[17] = r[9], r[16] = r[10];
-            }
-            if (meeting)
-            {
-                if (!chain(call, kMeet, from))
-                    return;
-                const float along = ps2::value(call.ctx->fu[0]); // n.(q - p)
-                call.leaveFBits(1, 0);
-                const bool parallel = ps2::equal(0.0f, along);
-                call.leaveCondition(parallel);
-                if (parallel)
-                {
-                    r[2] = {};
-                    goto done;
-                }
-                const uint32_t toPlane = call.ctx->fu[20] ^ 0x80000000u; // n.(a - p)
-                call.leaveFBits(1, toPlane);
-                call.leaveF(12, ps2::div(ps2::value(toPlane), along));
-            }
-            if (!chain(call, kMeetPoint, meeting ? 0 : from))
-                return;
-            args(call, {16, 20, 19, 18, 17}); // Check_Point_Poly3_XYZ(out, a, b, c, normal)
-            if (call.callSite(8, 0x123380, 0x123348))
-                return;
-            insidePoly3(call, 0);
-            if (call.left())
-                return;
-        }
-    done:
-        call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp()};
-        call.close(0xc0, kMeetSaves);
+        // out = p + (q - p) * t, where t = n.(a - p) / n.(q - p); a parallel line meets nothing.
+        Frame<0xc0> frame;
+        const int direction = frame + 0x80, toA = frame + 0x90, toB = frame + 0xa0, toC = frame + 0xb0;
+        sceVu0SubVector(direction, q, p);
+        sceVu0SubVector(toA, a, p);
+        sceVu0SubVector(toB, b, p);
+        sceVu0SubVector(toC, c, p);
+        const Float toPlane = -sceVu0InnerProduct(normal, toA);
+        const Float along = sceVu0InnerProduct(normal, direction);
+        if (along == 0.0f)
+            return 0;
+        sceVu0ScaleVector(out, direction, -toPlane / along);
+        sceVu0AddVector(out, out, p);
+        return Check_Point_Poly3_XYZ(out, a, b, c, normal);
     }
-    DC_RESUMES(0x123230, 0x12327c, 0x123290, 0x1232a4, 0x1232b8, 0x1232c8, 0x1232dc, 0x123318, 0x12332c, 0x123348);
 
     // ReflectionPlane(float *, float *, float *, float *): it calls DistPlanePoint, sceVu0ScaleVector, sceVu0SubVector.
     DC_FUNCTION(0x123180, "ReflectionPlane__FPfPfPfPf", int, ReflectionPlane, (int a0, int a1, int a2, int a3))

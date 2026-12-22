@@ -114,7 +114,7 @@ namespace dc::game
 
     // float setUnitDamageColor(int start): a unit's damage flash, its colour 128 + 80 sin(phase) while it runs
     // (started by start, the phase stepping by 0x2A1DC4's float to 0x2A1DC8's), back to 128 after.
-    DC_OVERLAY_FUNCTION(dun, 0x1dc0f20, "setUnitDamageColor__Fi", Float, setUnitDamageColor, (int start))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc0f20, "setUnitDamageColor__Fi", void, setUnitDamageColor, (int start))
     {
         World &w = world();
         if (!w.damageColorStarted)
@@ -133,15 +133,14 @@ namespace dc::game
             w.damagePhase = 0;
         }
         if (!w.damageOn)
-            return asFloat(w.damageColor);
+            return;
         Float f = asFloat(w.damagePhase) + asFloat(*Pointer<uint32_t>(0x2a1dc4));
         w.damagePhase = f.bits;
         w.damageColor = (128.0f + 80.0f * sinf(f)).bits;
         if (asFloat(w.damagePhase) < asFloat(*Pointer<uint32_t>(0x2a1dc8)))
-            return asFloat(w.damageColor);
+            return;
         w.damageOn = 0;
         w.damageColor = Float(128.0f).bits;
-        return asFloat(w.damageColor);
     }
 
     // void RsetUnitAmbientAnime(): the pulse off.

@@ -351,8 +351,35 @@ namespace dc::game
             i2++;
         }
     }
-    DC_ROUTINE(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", calls, v0) { sub(call, kItemSub); }
-    DC_RESUMES(0x231920, 0x23194c, 0x2319a0, 0x2319ac, 0x2319cc, 0x2319e8);
+    DC_FUNCTION(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", int, SeitonItemBoardSub, (Pointer<ItemPack> a0))
+    {
+        int seitonItem = world().seitonItem;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            *Pointer<uint32_t>((seitonItem << 2) + 0x2955f0) = i;
+            seitonItem++;
+            if (seitonItem >= 9)
+                seitonItem = 0;
+        }
+        *Pointer<uint32_t>(0x2955f0) = 9;
+        int n = 0;
+        int i2 = 0;
+        for (;;)
+        {
+            if (i2 >= *Pointer<int8_t>(a0.address) - 1)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < *Pointer<int8_t>(a0.address)); i3++)
+            {
+                if (CompItem(int16_t(a0->items[i2]), int16_t(a0->items[i3])) > 0)
+                {
+                    SwapItem(a0, i2, i3);
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
     DC_FUNCTION(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", int, SeitonShopAttachBoardSub, (int a0))
     {
         int seitonShopAttach = world().seitonShopAttach;
@@ -387,14 +414,140 @@ namespace dc::game
             i2++;
         }
     }
-    DC_ROUTINE(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kAttachSub); }
-    DC_RESUMES(0x231c70, 0x231ca4, 0x231cf8, 0x231d04, 0x231d24, 0x231d3c);
-    DC_ROUTINE(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", calls, v0) { sub(call, kChargeItemSub); }
-    DC_RESUMES(0x23fb40, 0x23fb74, 0x23fbc8, 0x23fbd4, 0x23fbf4, 0x23fc0c, 0x23fc1c);
-    DC_ROUTINE(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", calls, v0) { sub(call, kChargeAttachSub); }
-    DC_RESUMES(0x23fdf0, 0x23fe24, 0x23fe78, 0x23fe84, 0x23fea4, 0x23febc);
-    DC_ROUTINE(0x21c160, "SeitonAtoraTipBoardSub__Fv", calls, v0) { sub(call, kTipSub); }
-    DC_RESUMES(0x21c160, 0x21c184, 0x21c1e0, 0x21c1ec, 0x21c20c, 0x21c224);
+    DC_FUNCTION(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub, (int a0))
+    {
+        int seitonAttach = world().seitonAttach;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            *Pointer<uint32_t>((seitonAttach << 2) + 0x295620) = i;
+            seitonAttach++;
+            if (seitonAttach >= 5)
+                seitonAttach = 0;
+        }
+        *Pointer<uint32_t>(0x295620) = 5;
+        int n = 0;
+        int i2 = 0;
+        int n2;
+        int n3;
+        for (;;)
+        {
+            if (i2 >= 39)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < 40); i3++)
+            {
+                n2 = a0 + (i2 << 5);
+                n3 = a0 + (i3 << 5);
+                if (CompAttach(n2, n3) > 0)
+                {
+                    MenuDataSwap5(n2, n3);
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
+    DC_FUNCTION(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", int, CStockItem_SeitonChargeItemBoardSub, (int self))
+    {
+        int seitonChargeItem = world().seitonChargeItem;
+        for (int i = 0; turn(i < 9); i++)
+        {
+            *Pointer<uint32_t>((seitonChargeItem << 2) + 0x295ff0) = i;
+            seitonChargeItem++;
+            if (seitonChargeItem >= 9)
+                seitonChargeItem = 0;
+        }
+        *Pointer<uint32_t>(0x295ff0) = 9;
+        int n = 0;
+        int i2 = 0;
+        int n2;
+        int n3;
+        for (;;)
+        {
+            if (i2 >= 59)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < 60); i3++)
+            {
+                n2 = self + (i2 << 5);
+                n3 = self + (i3 << 5);
+                if (CompChargeItem(n2, n3) > 0)
+                {
+                    MenuDataSwap2(n2, n3);
+                    MenuDataSwap2(n2 + 120, n3 + 120);
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
+    DC_FUNCTION(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub2, (int a0))
+    {
+        int seitonChargeAttach = world().seitonChargeAttach;
+        for (int i = 0; turn(i < 5); i++)
+        {
+            *Pointer<uint32_t>((seitonChargeAttach << 2) + 0x296020) = i;
+            seitonChargeAttach++;
+            if (seitonChargeAttach >= 5)
+                seitonChargeAttach = 0;
+        }
+        *Pointer<uint32_t>(0x296020) = 5;
+        int n = 0;
+        int i2 = 0;
+        int n2;
+        int n3;
+        for (;;)
+        {
+            if (i2 >= 29)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < 30); i3++)
+            {
+                n2 = a0 + (i2 << 5);
+                n3 = a0 + (i3 << 5);
+                if (CompChargeAttach(n2, n3) > 0)
+                {
+                    MenuDataSwap5(n2, n3);
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
+    DC_FUNCTION(0x21c160, "SeitonAtoraTipBoardSub__Fv", int, SeitonAtoraTipBoardSub, ())
+    {
+        int seitonAtoraTip = world().seitonAtoraTip;
+        for (int i = 0; turn(i < 3); i++)
+        {
+            *Pointer<uint32_t>((seitonAtoraTip << 2) + 0x293eb0) = i;
+            seitonAtoraTip++;
+            if (seitonAtoraTip >= 3)
+                seitonAtoraTip = 0;
+        }
+        *Pointer<uint32_t>(0x293eb0) = 3;
+        int n = 0;
+        int tipList = menuAtoraSel().tipList;
+        int i2 = 0;
+        int n2;
+        int n3;
+        for (;;)
+        {
+            if (i2 >= 119)
+                return n;
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < 120); i3++)
+            {
+                n2 = tipList + (i2 << 1);
+                n3 = tipList + (i3 << 1);
+                if (CompTip(int16_t(*Pointer<uint16_t>(n2)), int16_t(*Pointer<uint16_t>(n3))) > 0)
+                {
+                    MenuDataSwap2(n2, n3);
+                    n = 1;
+                }
+            }
+            i2++;
+        }
+    }
 
     DC_FUNCTION(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", void, SeitonShopItemBoard, (int a0))
     {

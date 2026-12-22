@@ -63,46 +63,15 @@ namespace dc::game
 
     // void EffectMacroStep(float *pos): the effects' origin copied (0x266920), the frame counted, and the three
     // textures found (GetTexture(name, -1)).
-    DC_ROUTINE(0x164b30, "EffectMacroStep__FPf", calls, none)
+    DC_FUNCTION(0x164b30, "EffectMacroStep__FPf", void, EffectMacroStep, (Address position))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        static constexpr uint32_t kName[3] = {0x29a108, 0x29a110, 0x29a118}, kSite[3] = {0x164b74, 0x164b94, 0x164bb4};
-        int32_t World::*const kTexture[3] = {&World::effectSmokeTex, &World::effectSprayTex, &World::effectHamonTex};
-        int i = 0;
-        switch (call.from)
-        {
-        case 0x164b4c: goto copied;
-        case 0x164b74: i = 0; goto found;
-        case 0x164b94: i = 1; goto found;
-        case 0x164bb4: i = 2; goto found;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[5] = r[4];
-        r[2].ud[0] = 0x260000;
-        r[4].ud[0] = sx(0x266920);
-        if (call.callGuest(8, kCopyVector, 0x164b4c))
-            return;
-    copied:
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.effectFrame) + 1);
-        w.effectFrame = as(r[2].uw[0]);
-        for (; i < 3; ++i)
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(kName[i]);
-            r[6].ud[0] = sx(0xffffffffu);
-            if (call.callGuest(8, kGetTexture, kSite[i])) // CTextureManager::GetTexture
-                return;
-        found:
-            w.*kTexture[i] = as(r[2].uw[0]);
-        }
-        call.close(0x10, saves);
+        sceVu0CopyVector(0x266920, int(position.address));
+        ++w.effectFrame;
+        w.effectSmokeTex = CTextureManager_GetTexture2(0x1c75870, 0x29a108, -1);
+        w.effectSprayTex = CTextureManager_GetTexture2(0x1c75870, 0x29a110, -1);
+        w.effectHamonTex = CTextureManager_GetTexture2(0x1c75870, 0x29a118, -1);
     }
-    DC_RESUMES(0x164b30, 0x164b4c, 0x164b74, 0x164b94, 0x164bb4);
 
     namespace
     {

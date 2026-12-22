@@ -133,386 +133,199 @@ namespace dc::game
     // its blocks in the manager's tables (this + 0x38 + id * 0x34), the name and sizes, the mip registers. Kinds: 4
     // PSMCT32, 3 PSMCT24, 1 PSMT8 (0x13); any other: nothing. A buffer overflow prints and stops for good, as the
     // original does. The word set once at the first call (0x3E80) and its flag left guest RAM for the native world.
-    DC_ROUTINE(0x1313b0, "EnterTexture__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", calls, none)
+    DC_FUNCTION(0x1313b0, "EnterTexture__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTexture, (Pointer<CTextureManager> self, int id, int name, int image, int w, int h, int kind, int clut, int a8, int a9, int mip1, int mip2, int a12, uint64_t a13, int raw))
     {
-        auto &r = call.ctx->r;
-        World &wd = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-            {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        const auto sp = [&] { return call.sp(); };
-        const auto arg = [&](uint32_t off) { return sx(word(call, sp() + off)); };
-        switch (call.from)
-        {
-        case 0x131414: goto found;
-        case 0x1314a4: goto wideHalve;
-        case 0x1314c8: goto wideDouble;
-        case 0x1314f4: goto highHalve;
-        case 0x131518: goto highDouble;
-        case 0x131680:
-        case 0x13169c: goto imageCopied;
-        case 0x131700:
-        case 0x131720: goto mip1Copied;
-        case 0x131784:
-        case 0x1317a4: goto mip2Copied;
-        case 0x1317fc: goto clutCopied;
-        case 0x131a40: goto fullHalt;
-        case 0x131a70: goto oversizeSaid;
-        case 0x131a8c: goto oversizeHalt;
-        case 0x131aa4: goto named;
-        default: break;
-        }
-        call.open(0x150, saves);
-        r[16] = r[4];
-        word(call, sp() + 0x14c) = r[5].uw[0];
-        word(call, sp() + 0x148) = r[6].uw[0];
-        word(call, sp() + 0x144) = r[7].uw[0];
-        r[23] = r[8];
-        r[30] = r[9];
-        word(call, sp() + 0x140) = r[10].uw[0];
-        word(call, sp() + 0x13c) = r[11].uw[0];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int8_t>{call.ram, r[6].uw[0]}));
-        if (r[3].ud[0] == 0)
-            goto done;
-        r[5].ud[0] = arg(0x148);
-        if (call.callGuest(8, kSearch, 0x131414))
+        uint32_t n = id;
+        uint32_t n2 = name;
+        uint32_t n3 = image;
+        uint32_t n4 = kind;
+        uint32_t n5 = clut;
+        if (!*Pointer<int8_t>(name))
             return;
-    found:
-        r[17] = r[2];
-        r[3].ud[0] = arg(0x144);
-        if (r[3].ud[0] == 0 || (r[3].ud[0] = arg(0x160)) == 0)
-            word(call, sp() + 0x158) = 0; // no image or no first mip: no mips
-        r[4].ud[0] = 4;
-        r[3].ud[0] = arg(0x140);
-        if (r[3].ud[0] == r[4].ud[0])
-            r[18] = r[0]; // PSMCT32
-        else if (r[4].ud[0] = 3, r[3].ud[0] == r[4].ud[0])
-            r[18].ud[0] = 1; // PSMCT24
-        else if (r[4].ud[0] = 1, r[3].ud[0] == r[4].ud[0])
-            r[18].ud[0] = 0x13; // PSMT8
+        int texture = CTextureManager_SearchTexture(self, n2);
+        if (!n3 || !mip1)
+            a9 = 0;
+        int n6 = n4;
+        int n7;
+        if (n6 == 4)
+            n7 = 0;
+        else if (n6 == 3)
+            n7 = 1;
         else
-            goto done;
-        // log2 of w (rounded up) in s3, of h in s4.
-        r[19] = r[0];
-        r[20] = r[0];
-        r[3] = r[23];
-        goto wideTest;
-        for (;;)
         {
-        wideHalve:
-            r[3].ud[0] = sx(asr(r[3].uw[0], 1));
-            r[19].ud[0] = sx(r[19].uw[0] + 1);
-        wideTest:
-            r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                break;
-            if (call.checkpoint(32, 0x1314a4))
+            if (n6 != 1)
                 return;
+            n7 = 19;
         }
-        r[3].ud[0] = 1;
-        r[4] = r[0];
-        goto wideCount;
-        for (;;)
+        int i = 0;
+        int i2 = 0;
+        int n8 = w;
+        while (turn(n8 >= 2))
         {
-        wideDouble:
-            r[3].ud[0] = sx(r[3].uw[0] << 1);
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        wideCount:
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1314c8))
-                return;
+            n8 = n8 >> 1;
+            i++;
         }
-        if (r[23].ud[0] != r[3].ud[0])
-            r[19].ud[0] = sx(r[19].uw[0] + 1);
-        r[3] = r[30];
-        goto highTest;
-        for (;;)
+        int n9 = 1;
+        for (int i3 = 0; turn(i3 < i); i3++)
+            n9 = n9 << 1;
+        if (w != n9)
+            i++;
+        int n10 = h;
+        while (turn(n10 >= 2))
         {
-        highHalve:
-            r[3].ud[0] = sx(asr(r[3].uw[0], 1));
-            r[20].ud[0] = sx(r[20].uw[0] + 1);
-        highTest:
-            r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                break;
-            if (call.checkpoint(32, 0x1314f4))
-                return;
+            n10 = n10 >> 1;
+            i2++;
         }
-        r[3].ud[0] = 1;
-        r[4] = r[0];
-        goto highCount;
-        for (;;)
+        int n11 = 1;
+        for (int i4 = 0; turn(i4 < i2); i4++)
+            n11 = n11 << 1;
+        if (h != n11)
+            i2++;
+        uint32_t n12 = w >> 1;
+        uint32_t n13 = h >> 1;
+        uint32_t n14 = w >> 6;
+        if (int(n14) <= 0)
+            n14 = 1;
+        uint32_t n15 = 0;
+        uint32_t n16 = 0;
+        if (!world().textureEnterStarted)
         {
-        highDouble:
-            r[3].ud[0] = sx(r[3].uw[0] << 1);
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        highCount:
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x131518))
-                return;
+            world().textureEnterBase = 16000;
+            world().textureEnterStarted = 1;
         }
-        if (r[30].ud[0] != r[3].ud[0])
-            r[20].ud[0] = sx(r[20].uw[0] + 1);
-
-        // The mips' sizes, the buffer width, the image's size in bytes (sp + 0xF0) and quadwords (sp + 0xC0).
-        r[2].ud[0] = sx(asr(r[23].uw[0], 1));
-        word(call, sp() + 0xd0) = r[2].uw[0];
-        r[2].ud[0] = sx(asr(r[30].uw[0], 1));
-        word(call, sp() + 0xe0) = r[2].uw[0];
-        r[2].ud[0] = sx(asr(r[23].uw[0], 6));
-        word(call, sp() + 0xa0) = r[2].uw[0];
-        r[2].ud[0] = arg(0xa0);
-        if (sd(r[2].ud[0]) <= 0)
+        uint32_t n17 = n4 * (w * h);
+        uint32_t n18 = int(n17) >> 8;
+        uint32_t n19 = self.address;
+        int n20 = *Pointer<uint32_t>(n19 + 20024) + (*Pointer<uint32_t>(n19 + 20028) << 4);
+        int n21 = n;
+        int n22 = n21 * 60 + self.address;
+        uint32_t n23 = n22 + 56;
+        int vramStart = Member(CTextureBlock, vramStart, uint32_t(n22 + 56));
+        uint32_t n24 = n22 + 60;
+        int vramEnd = Member(CTextureBlock, vramEnd, uint32_t(n22 + 60));
+        if (n7 == 19 || !n7 || n7 == 1)
         {
-            r[2].ud[0] = 1;
-            word(call, sp() + 0xa0) = 1;
-        }
-        word(call, sp() + 0xb8) = 0;
-        word(call, sp() + 0xbc) = 0;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(wd.textureEnterStarted)));
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x3e80;
-            wd.textureEnterBase = 0x3e80;
-            r[2].ud[0] = 1;
-            wd.textureEnterStarted = 1;
-        }
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[23].uw[0], r[30].uw[0]);
-        r[2].ud[0] = arg(0x140);
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-        word(call, sp() + 0xf0) = r[2].uw[0];
-        r[2].ud[0] = arg(0xf0);
-        r[2].ud[0] = sx(asr(r[2].uw[0], 8));
-        word(call, sp() + 0xc0) = r[2].uw[0];
-        next(call, 7);
-        // The id's slot in the manager's tables: its first block (s5, at sp+0x110) and its end (s6, at sp+0x120).
-        r[2].ud[0] = arg(0x14c);
-        r[3].ud[0] = sx((((r[2].uw[0] << 4) - r[2].uw[0]) << 2) + r[16].uw[0]);
-        word(call, sp() + 0x110) = r[3].uw[0] + 0x38;
-        r[21].ud[0] = sx(DC_MEMBER(CTextureBlock, vramStart, call.ram, r[3].uw[0] + 0x38));
-        word(call, sp() + 0x120) = r[3].uw[0] + 0x3c;
-        r[22].ud[0] = sx(DC_MEMBER(CTextureBlock, vramEnd, call.ram, r[3].uw[0] + 0x3c));
-        r[2].ud[0] = 0x13;
-        if (!(r[18].ud[0] != r[2].ud[0] && r[18].ud[0] != 0 && (r[2].ud[0] = 1, r[18].ud[0] != r[2].ud[0])))
-        {
-            word(call, sp() + 0xb8) = r[22].uw[0];
-            r[2].ud[0] = arg(0x144);
-            if (r[2].ud[0] == 0)
+            n15 = vramEnd;
+            if (!n3)
             {
-                // No image: only the blocks reserved (and the CLUT's after them for PSMT8).
-                r[2].ud[0] = arg(0xc0);
-                r[21].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                r[22] = r[21];
-                r[2].ud[0] = 0x13;
-                if (r[18].ud[0] != r[2].ud[0])
-                    word(call, sp() + 0xbc) = 0;
+                vramStart += int(n18);
+                vramEnd = vramStart;
+                if (n7 != 19)
+                    n16 = 0;
                 else
                 {
-                    word(call, sp() + 0xbc) = r[21].uw[0];
-                    r[21].ud[0] = sx(r[21].uw[0] + 4);
-                    r[22] = r[21];
+                    n16 = vramStart;
+                    vramStart += 4;
+                    vramEnd = vramStart;
                 }
-                goto registers;
-            }
-            word(call, r[17].uw[0] + 0x38) = r[7].uw[0];
-            r[2].ud[0] = 0x13;
-            if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
-            {
-                r[4] = r[23];
-                r[5] = r[30];
-                r[6].ud[0] = arg(0x144);
-                if (call.callGuest(8, kConv8to32, 0x131680))
-                    return;
             }
             else
             {
-                r[4] = r[7];
-                r[5].ud[0] = arg(0x144);
-                r[6].ud[0] = arg(0xf0);
-                if (call.callGuest(8, kMemcpy, 0x13169c))
-                    return;
-            }
-        imageCopied:
-            r[2].ud[0] = arg(0xc0);
-            r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            use(call);
-            r[2].ud[0] = arg(0x158);
-            if (r[2].ud[0] != 0)
-            {
-                next(call, 7);
-                word(call, r[17].uw[0] + 0x3c) = r[7].uw[0];
-                r[2].ud[0] = 0x13;
-                if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
+                *Pointer<uint32_t>(texture + 56) = n20;
+                if (n7 == 19 && !raw)
+                    Conv8to32(w, h, n3, n20);
+                else
+                    memcpy(n20, n3, n17);
+                int n25 = n18;
+                vramEnd += n25;
+                uint32_t n26 = self.address;
+                *Pointer<uint32_t>(n26 + 20028) += n25 << 4;
+                if (a9)
                 {
-                    r[4].ud[0] = arg(0xd0);
-                    r[5].ud[0] = arg(0xe0);
-                    r[6].ud[0] = arg(0x160);
-                    if (call.callGuest(8, kConv8to32, 0x131700))
-                        return;
+                    uint32_t n27 = self.address;
+                    int n28 = *Pointer<uint32_t>(n27 + 20024) + (*Pointer<uint32_t>(n27 + 20028) << 4);
+                    *Pointer<uint32_t>(texture + 60) = n28;
+                    if (n7 == 19 && !raw)
+                        Conv8to32(n12, n13, mip1, n28);
+                    else
+                        memcpy(n28, mip1, int(n17) >> 2);
+                    uint32_t n29 = int(n18) >> 2;
+                    int n30 = n29;
+                    int n31 = vramEnd + n30;
+                    uint32_t n32 = self.address;
+                    *Pointer<uint32_t>(n32 + 20028) += n30 << 4;
+                    uint32_t n33 = self.address;
+                    int n34 = *Pointer<uint32_t>(n33 + 20024) + (*Pointer<uint32_t>(n33 + 20028) << 4);
+                    *Pointer<uint32_t>(texture + 64) = n34;
+                    if (n7 == 19 && !raw)
+                        Conv8to32(w >> 2, h >> 2, mip2, n34);
+                    else
+                        memcpy(n34, mip2, int(n17) >> 4);
+                    int n35 = int(n29) >> 2;
+                    vramEnd = n31 + n35;
+                    uint32_t n36 = self.address;
+                    *Pointer<uint32_t>(n36 + 20028) += n35 << 4;
+                }
+                if (n7 != 19)
+                {
+                    *Pointer<uint32_t>(texture + 72) = 0;
+                    *Pointer<uint64_t>(texture + 40) = 0x400000000 | (uint64_t(int(n15)) | (uint64_t(int(n14)) << 14) | (uint64_t(n7) << 20) | (uint64_t(i) << 26) | (uint64_t(i2) << 30));
                 }
                 else
                 {
-                    r[2].ud[0] = arg(0xf0);
-                    r[6].ud[0] = sx(asr(r[2].uw[0], 2));
-                    r[4] = r[7];
-                    r[5].ud[0] = arg(0x160);
-                    if (call.callGuest(8, kMemcpy, 0x131720))
-                        return;
+                    *Pointer<uint32_t>(texture + 76) = 1;
+                    n16 = vramEnd;
+                    uint32_t n37 = self.address;
+                    int n38 = *Pointer<uint32_t>(n37 + 20024) + (*Pointer<uint32_t>(n37 + 20028) << 4);
+                    *Pointer<uint32_t>(texture + 72) = n38;
+                    memcpy(n38, n5, 1024);
+                    vramEnd += 4;
+                    self->bufUsed += 64;
+                    *Pointer<uint64_t>(texture + 40) = 0x2000000000000000 | (uint64_t(int(n15)) | (uint64_t(int(n14)) << 14) | (uint64_t(n7) << 20) | (uint64_t(i) << 26) | (uint64_t(i2) << 30) | 0x400000000 | (uint64_t(int(n16)) << 37));
                 }
-            mip1Copied:
-                r[2].ud[0] = arg(0xc0);
-                r[2].ud[0] = sx(asr(r[2].uw[0], 2));
-                word(call, sp() + 0x100) = r[2].uw[0];
-                r[2].ud[0] = arg(0x100);
-                r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                use(call);
-                next(call, 7);
-                word(call, r[17].uw[0] + 0x40) = r[7].uw[0];
-                r[2].ud[0] = 0x13;
-                if (r[18].ud[0] == r[2].ud[0] && (r[2].ud[0] = arg(0x180)) == 0)
-                {
-                    r[4].ud[0] = sx(asr(r[23].uw[0], 2));
-                    r[5].ud[0] = sx(asr(r[30].uw[0], 2));
-                    r[6].ud[0] = arg(0x168);
-                    if (call.callGuest(8, kConv8to32, 0x131784))
-                        return;
-                }
-                else
-                {
-                    r[2].ud[0] = arg(0xf0);
-                    r[6].ud[0] = sx(asr(r[2].uw[0], 4));
-                    r[4] = r[7];
-                    r[5].ud[0] = arg(0x168);
-                    if (call.callGuest(8, kMemcpy, 0x1317a4))
-                        return;
-                }
-            mip2Copied:
-                r[2].ud[0] = arg(0x100);
-                r[2].ud[0] = sx(asr(r[2].uw[0], 2));
-                r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                use(call);
             }
-            r[2].ud[0] = 0x13;
-            if (r[18].ud[0] != r[2].ud[0])
-            {
-                word(call, r[17].uw[0] + 0x48) = 0;
-                tex0(call, false);
-                goto registers;
-            }
-            r[2].ud[0] = 1;
-            word(call, r[17].uw[0] + 0x4c) = 1;
-            word(call, sp() + 0xbc) = r[22].uw[0];
-            next(call, 4);
-            word(call, r[17].uw[0] + 0x48) = r[4].uw[0];
-            r[5].ud[0] = arg(0x13c);
-            r[6].ud[0] = 0x400;
-            if (call.callGuest(8, kMemcpy, 0x1317fc))
-                return;
-        clutCopied:
-            r[22].ud[0] = sx(r[22].uw[0] + 4);
-            r[2].ud[0] = sx(DC_FIELD(CTextureManager, bufUsed, call.ram, r[16].uw[0]) + 0x40);
-            DC_FIELD(CTextureManager, bufUsed, call.ram, r[16].uw[0]) = r[2].uw[0];
-            tex0(call, true);
         }
-    registers:
-        r[2].ud[0] = arg(0x144);
-        if (r[2].ud[0] == 0)
+        if (!n3)
         {
-            r[2].ud[0] = 0x13;
-            tex0(call, r[18].ud[0] == r[2].ud[0]);
+            uint64_t n39 = uint64_t(int(n15)) | (uint64_t(int(n14)) << 14) | (uint64_t(n7) << 20) | (uint64_t(i) << 26) | (uint64_t(i2) << 30);
+            uint64_t n40 = 0x400000000;
+            if (n7 == 19)
+            {
+                n39 = n39 | 0x400000000 | (uint64_t(int(n16)) << 37);
+                n40 = 0x2000000000000000;
+            }
+            *Pointer<uint64_t>(texture + 40) = n40 | n39;
         }
         // The blocks' end rounded up to a page (32 blocks), the slot's first and end blocks stored.
-        r[3].ud[0] = r[22].ud[0] & 0x1f;
-        if (sd(r[22].ud[0]) < 0 && r[3].ud[0] != 0)
-            r[3].ud[0] = sx(r[3].uw[0] - 32);
-        if (r[3].ud[0] != 0)
+        int i5 = vramEnd & 31;
+        if (vramEnd < 0 && i5)
+            i5 -= 32;
+        if (i5)
         {
-            r[2].ud[0] = sx(0x20u - r[3].uw[0]);
-            r[22].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            use(call);
+            int n41 = 32 - i5;
+            vramEnd += n41;
+            uint32_t n42 = self.address;
+            *Pointer<uint32_t>(n42 + 20028) += n41 << 4;
         }
-        r[2].ud[0] = arg(0x110);
-        word(call, r[2].uw[0]) = r[21].uw[0];
-        r[2].ud[0] = arg(0x120);
-        word(call, r[2].uw[0]) = r[22].uw[0];
-        r[3].ud[0] = sx(DC_FIELD(CTextureManager, bufUsed, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(CTextureManager, bufSize, call.ram, r[16].uw[0]))) ? 1 : 0;
-        if (r[2].ud[0] == 0)
+        *Pointer<uint32_t>(n23) = vramStart;
+        *Pointer<uint32_t>(n24) = vramEnd;
+        if (int(self->bufUsed) >= int(self->bufSize))
         {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x298eb0); // the buffer's full
-            if (call.callGuest(8, kPrintf, 0x131a40))
-                return;
-        fullHalt:
-            if (call.checkpoint(32, 0x131a40))
-                return;
-            goto fullHalt;
+            printf(int(0x298eb0));
+            do
+            {
+            } while (turn(true));
         }
-        r[2].ud[0] = arg(0x120);
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(CTextureManager, vramLimit, call.ram, r[16].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        if (int(self->vramLimit) < int(*Pointer<uint32_t>(n24)))
         {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x298ed0); // past VRAM's end
-            if (call.callGuest(8, kPrintf, 0x131a70))
-                return;
-        oversizeSaid:
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x298ee8);
-            r[5].ud[0] = arg(0x148);
-            r[2].ud[0] = arg(0x120);
-            r[6].ud[0] = sx(word(call, r[2].uw[0]));
-            if (call.callGuest(8, kPrintf, 0x131a8c))
-                return;
-        oversizeHalt:
-            if (call.checkpoint(32, 0x131a8c))
-                return;
-            goto oversizeHalt;
+            printf(int(0x298ed0));
+            printf(int(0x298ee8), n2, int(*Pointer<uint32_t>(n24)));
+            do
+            {
+            } while (turn(true));
         }
-        r[4].ud[0] = sx(r[17].uw[0] + 8);
-        r[5].ud[0] = arg(0x148);
-        if (call.callGuest(8, kStrcpy, 0x131aa4))
-            return;
-    named:
-        *Ptr<uint16_t>{call.ram, r[17].uw[0] + 2} = static_cast<uint16_t>(r[23].uw[0]);
-        *Ptr<uint16_t>{call.ram, r[17].uw[0] + 4} = static_cast<uint16_t>(r[30].uw[0]);
-        r[3].ud[0] = arg(0x140);
-        *Ptr<uint16_t>{call.ram, r[17].uw[0] + 6} = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = arg(0x14c);
-        *Ptr<uint16_t>{call.ram, r[17].uw[0]} = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = arg(0x140);
-        if (sd(r[3].ud[0]) > 0 && (r[3].ud[0] = arg(0x158)) != 0)
+        strcpy(texture + 8, n2);
+        *Pointer<uint16_t>(texture + 2) = w;
+        *Pointer<uint16_t>(texture + 4) = h;
+        *Pointer<uint16_t>(texture + 6) = n4;
+        *Pointer<uint16_t>(texture) = n;
+        if (int(n4) > 0 && a9)
         {
             // MIPTBP1 at +0x30: the mips' blocks, or the caller's when it gives them (its bits 3-4 and 32-43).
-            r[4].ud[0] = sx(0xffffff88u) << 32;
-            r[3].ud[0] = 0x368;
-            r[3].ud[0] |= r[4].ud[0];
-            *Ptr<uint64_t>{call.ram, r[17].uw[0] + 0x30} = r[3].ud[0];
-            r[3].ud[0] = *Ptr<uint64_t>{call.ram, sp() + 0x178};
-            if (r[3].ud[0] != 0)
-            {
-                r[5].ud[0] = sx(sp() + 0x178);
-                r[3].ud[0] = *Ptr<uint8_t>{call.ram, r[5].uw[0] + 2};
-                r[3].ud[0] = (r[3].ud[0] << 59) >> 62;
-                r[3].ud[0] <<= 19;
-                r[4].ud[0] = r[3].ud[0] | 0x368;
-                r[3].ud[0] = *Ptr<uint16_t>{call.ram, r[5].uw[0] + 4};
-                r[3].ud[0] &= 0xfff;
-                r[3].ud[0] <<= 32;
-                r[3].ud[0] = r[4].ud[0] | r[3].ud[0];
-                *Ptr<uint64_t>{call.ram, r[17].uw[0] + 0x30} = r[3].ud[0];
-            }
+            *Pointer<uint64_t>(texture + 48) = 0xffffff8800000368ull;
+            if (a13)
+                *Pointer<uint64_t>(texture + 48) = (((uint64_t(int(a13 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a13 >> 32) & 65535 & 4095) << 32);
         }
-        r[3].ud[0] = 0xc3;
-        DC_FIELD(CTextureManager, lastRecord, call.ram, r[16].uw[0]) = 0xc3;
-    done:
-        call.close(0x150, saves);
+        self->lastRecord = 195;
     }
-    DC_RESUMES(0x1313b0, 0x131414, 0x1314a4, 0x1314c8, 0x1314f4, 0x131518, 0x131680, 0x13169c, 0x131700, 0x131720,
-        0x131784, 0x1317a4, 0x1317fc, 0x131a40, 0x131a70, 0x131a8c, 0x131aa4);
 }

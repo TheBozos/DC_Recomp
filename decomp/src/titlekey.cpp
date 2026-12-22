@@ -116,202 +116,71 @@ namespace dc::game
     // 0x67FC, 0x11B0 bytes each from 0x1E09BC0) kept in opMotionEnd. Paused: START resumes (the channels back to
     // 0x100, 0x1455A0 with 1 when 0x1DE1B18 is set and 0 unless opBgmStop is -1); the cross ends the demo (the
     // background reads waited out, opEnding set, a fade out over one second).
-    DC_OVERLAY_ROUTINE(title, 0x1dafc50, "PauseProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dafc50, "PauseProcess__Fv", void, PauseProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        constexpr uint32_t kFade = 0x1e0e5b0;
-        const uint32_t sound = call.gpRelative(-0x72c4);
-        // 0x146960(sound, channel, volume): the four channels 15 to 12, from step `from` (0 to 3).
-        const auto channels = [&](uint32_t volume, uint32_t step, const uint32_t (&sites)[4]) {
-            for (; step < 4; ++step)
-            {
-                r[4].ud[0] = sx(sound);
-                r[5].ud[0] = 0xf - step;
-                if (volume == 0)
-                    r[6] = {};
-                else
-                    r[6].ud[0] = volume;
-                if (call.callGuest(8, 0x146960, sites[step]))
-                    return true;
-            }
-            return false;
-        };
-        static constexpr uint32_t kMuted[4] = {0x1dafd28, 0x1dafd3c, 0x1dafd50, 0x1dafd64};
-        static constexpr uint32_t kRestored[4] = {0x1dafddc, 0x1dafdf0, 0x1dafe04, 0x1dafe18};
-        switch (call.from)
-        {
-        case 0x1dafc80: goto rate;
-        case 0x1dafc8c: goto widened;
-        case 0x1dafc9c: goto compared;
-        case 0x1dafcdc: goto start;
-        case 0x1dafcf4: goto stopped;
-        case 0x1dafd14: goto stopped2;
-        case 0x1dafd28: if (channels(0, 1, kMuted)) return; goto muted;
-        case 0x1dafd3c: if (channels(0, 2, kMuted)) return; goto muted;
-        case 0x1dafd50: if (channels(0, 3, kMuted)) return; goto muted;
-        case 0x1dafd64: goto muted;
-        case 0x1dafdb8: goto resume;
-        case 0x1dafddc: if (channels(0x100, 1, kRestored)) return; goto restored;
-        case 0x1dafdf0: if (channels(0x100, 2, kRestored)) return; goto restored;
-        case 0x1dafe04: if (channels(0x100, 3, kRestored)) return; goto restored;
-        case 0x1dafe18: goto restored;
-        case 0x1dafe38: goto restarted;
-        case 0x1dafe58: case 0x1dafeb0: goto out;
-        case 0x1dafe74: goto cross;
-        case 0x1dafe7c: goto sync;
-        case 0x1dafe84: goto synced;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titlePauseStarted)));
-        if (r[2].ud[0] == 0)
+        if (!w.titlePauseStarted)
         {
             w.titlePause = 0;
-            r[2].ud[0] = 1;
             w.titlePauseStarted = 1;
         }
-        r[2].ud[0] = 0x1e10000;
-        r[4].ud[0] = sx(kFade);
-        if (call.callGuest(8, 0x1dad240, 0x1dafc80)) // CDispFade::GetRate
+        if (game_dpfne(0, fptodp(CDispFade_GetRate(0x1e0e5b0))))
             return;
-    rate:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x111240, 0x1dafc8c)) // fptodp
-            return;
-    widened:
-        r[4] = {};
-        r[5] = r[2];
-        if (call.callGuest(8, 0x1000f0, 0x1dafc9c)) // the double compare (the rate against 0)
-            return;
-    compared:
-        if (r[2].ud[0] != 0)
-            goto out;
-        r[3].ud[0] = sx(w.titlePause);
-        if (r[3].ud[0] != 0)
+        if (w.titlePause)
         {
             w.titlePause = 0;
-            world().opPause = 0;
-            goto out;
+            w.opPause = 0;
+            return;
         }
-        r[3].ud[0] = w.opEnding;
-        if (r[3].ud[0] != 0)
-            goto out;
-        r[4].ud[0] = sx(world().opPause);
-        if (r[4].ud[0] == 0)
+        if (w.opEnding)
+            return;
+        int opPause = w.opPause;
+        if (!opPause)
         {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(kPad);
-            r[5].ud[0] = 0x800;
-            if (call.callGuest(8, 0x12b870, 0x1dafcdc)) // CGamePad::Down
+            if (!CGamePad_Down(kPad, 2048))
                 return;
-        start:
-            if (r[2].ud[0] == 0)
-                goto out;
-            r[4].ud[0] = sx(sound);
-            r[5] = {};
-            if (call.callGuest(8, 0x146910, 0x1dafcf4))
-                return;
-        stopped:
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(opScript(call.ram).act);
-            if (r[2].ud[0] != 0)
+            CSound_Stop(0x2a252c, 0);
+            if (opScript().act)
+                CSound_Stop(0x2a252c, 1);
+            uint32_t n = 0;
+            for (;;)
             {
-                r[4].ud[0] = sx(sound);
-                r[5].ud[0] = 1;
-                if (call.callGuest(8, 0x146910, 0x1dafd14))
+                if (n >= 4)
+                {
+                    w.opPause = 1;
+                    w.titlePause = 0;
+                    w.opMotionEnd = *Pointer<uint32_t>(w.opDancerScene * 4528 + kScenes);
                     return;
+                }
+                CSound_SetVol(0x2a252c, 15 - n, 0);
+                n++;
             }
-        stopped2:
-            if (channels(0, 0, kMuted))
-                return;
-        muted:
-            r[3].ud[0] = 1;
-            world().opPause = 1;
-            w.titlePause = 0;
-            r[4].ud[0] = sx(world().opDancerScene);
-            r[3].ud[0] = 0x11b0;
-            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-            r[3].ud[0] = 0x1e10000;
-            r[3].ud[0] = sx(kScenes);
-            r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            f[0] = word(call, r[3].uw[0]);
-            w.opMotionEnd = f[0];
-            goto out;
         }
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-            goto out;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = sx(kPad);
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x12b870, 0x1dafdb8)) // CGamePad::Down
+        if (opPause != 1)
             return;
-    resume:
-        if (r[2].ud[0] == 0)
+        if (!CGamePad_Down(kPad, 32))
         {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(kPad);
-            r[5].ud[0] = 0x40;
-            if (call.callGuest(8, 0x12b870, 0x1dafe74)) // CGamePad::Down
+            if (!CGamePad_Down(kPad, 64))
                 return;
-            goto cross;
+            do
+            {
+                if (!ReadBGSync())
+                {
+                    w.opEnding = 1;
+                    CDispFade_FadeOutStart(0x1e0e5b0, 1.0f, 0);
+                    return;
+                }
+            } while (turn(true));
         }
-        r[2].ud[0] = 1;
         w.titlePause = 1;
-        if (channels(0x100, 0, kRestored))
+        for (uint32_t n2 = 0; n2 < 4; n2++)
+            CSound_SetVol(0x2a252c, 15 - n2, 256);
+        if (opScript().act)
+            CSound_SQ_RePlay(0x2a252c, 1);
+        if (w.opBgmStop == -1)
             return;
-    restored:
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).act);
-        if (r[3].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(sound);
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x1455a0, 0x1dafe38))
-                return;
-        }
-    restarted:
-        r[4].ud[0] = sx(world().opBgmStop);
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] == r[3].ud[0])
-            goto out;
-        r[4].ud[0] = sx(sound);
-        r[5] = {};
-        if (call.callGuest(8, 0x1455a0, 0x1dafe58))
-            return;
-        goto out;
-    cross:
-        if (r[2].ud[0] == 0)
-            goto out;
-        for (;;)
-        {
-        sync:
-            if (call.callGuest(8, 0x13ee30, 0x1dafe84)) // ReadBGSync
-                return;
-        synced:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dafe7c))
-                return;
-        }
-        r[2].ud[0] = 1;
-        w.opEnding = 1;
-        r[2].ud[0] = 0x3f800000;
-        f[12] = 0x3f800000; // 1
-        r[2].ud[0] = 0x1e10000;
-        r[4].ud[0] = sx(kFade);
-        r[5] = {};
-        if (call.callGuest(8, 0x1dad1e0, 0x1dafeb0)) // CDispFade::FadeOutStart
-            return;
-    out:
-        call.close(0x10, saves);
+        CSound_SQ_RePlay(0x2a252c, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dafc50, 0x1dafc80, 0x1dafc8c, 0x1dafc9c, 0x1dafcdc, 0x1dafcf4, 0x1dafd14, 0x1dafd28,
-                       0x1dafd3c, 0x1dafd50, 0x1dafd64, 0x1dafdb8, 0x1dafddc, 0x1dafdf0, 0x1dafe04, 0x1dafe18,
-                       0x1dafe38, 0x1dafe58, 0x1dafe74, 0x1dafe7c, 0x1dafe84, 0x1dafeb0);
 
     // SoundStop(): it calls SndStopAllSe, CSound::Stop, CSound::StopVoice.
     DC_OVERLAY_FUNCTION(title, 0x1dafed0, "SoundStop__Fv", void, SoundStop, ())

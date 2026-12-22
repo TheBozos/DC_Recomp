@@ -4180,7 +4180,7 @@ namespace dc::game
                 Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n2 = frame + 0x460;
                 int n3 = frame + 0x464;
-                set2DSprite7(vif1Packet, w.statusTexture, frame + 0x280, frame + 0x290, n2, n2, n3, n3, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(vif1Packet, w.statusTexture, frame + 0x280, frame + 0x290, n2, n2, n3, n3, *Pointer<uint64_t>(frame + 0));
             }
             MenuTextureReload(w.battleMenuReadBlock);
             CharaStatusMsgDraw(a0 + 110, a1 + 20, a2, 0, a3);

@@ -492,70 +492,42 @@ namespace dc::game
     // "btstatus2", "wepicon" (any), "itemicon", "perbrd", "wepstatus", "vilname" and "viltag" (any); all left
     // guest RAM (world.h: charaFaceTexture, btStatus2Texture, weaponIconTexture, itemIconTexture, perBrdTexture,
     // wepStatusTexture, atoraVilName, atoraVilTag).
-    DC_ROUTINE(0x1f58a0, "BtlMenuTexBlockEnter__Fv", calls, none)
+    DC_FUNCTION(0x1f58a0, "BtlMenuTexBlockEnter__Fv", void, BtlMenuTexBlockEnter, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        struct Named
-        {
-            uint32_t name;
-            bool any;
-            int16_t gp; // 0: native
-            uint32_t ret;
-        };
-        static constexpr Named kNamed[8] = {
-            {0x29d4f8, false, 0, 0x1f58c4},        {0x29d508, false, 0, 0x1f58e4},
-            {0x29d518, true, 0, 0x1f5904},        {0x29d520, false, 0, 0x1f5924},
-            {0x29d530, false, 0, 0x1f5944},        {0x29d538, false, 0, 0x1f5964},
-            {0x29d548, true, 0, 0x1f5984},        {0x29d550, true, 0, 0x1f59a4},
-        };
-        // The texture got (v0) kept native (world.h: charaFaceTexture, btStatus2Texture, weaponIconTexture,
+        World &w = world();
+        static constexpr uint32_t kNamedAny[] = {0, 0, 1, 0, 0, 0, 1, 1};
+        static constexpr int kNamedGp[] = {0, 0, 0, 0, 0, 0, 0, 0};
+        static constexpr int kNamedName[] = {0x29d4f8, 0x29d508, 0x29d518, 0x29d520, 0x29d530, 0x29d538, 0x29d548,
+            0x29d550};
         // itemIconTexture, perBrdTexture, wepStatusTexture, atoraVilName, atoraVilTag).
-        const auto store = [&](int i) {
-            if (kNamed[i].gp != 0)
-                gpWord(call, kNamed[i].gp) = r[2].uw[0];
-            else if (i == 0)
-                world().charaFaceTexture = r[2].uw[0];
-            else if (i == 1)
-                world().btStatus2Texture = r[2].uw[0];
-            else if (i == 2)
-                world().weaponIconTexture = r[2].uw[0];
-            else if (i == 3)
-                world().itemIconTexture = r[2].uw[0];
-            else if (i == 4)
-                world().perBrdTexture = r[2].uw[0];
-            else if (i == 5)
-                world().wepStatusTexture = r[2].uw[0];
-            else if (i == 6)
-                world().atoraVilName = r[2].uw[0];
-            else
-                world().atoraVilTag = r[2].uw[0];
-        };
-        int i = 0;
-        for (; i < 8; ++i)
-            if (call.from == kNamed[i].ret)
-                goto got;
-        call.open(0x10, saves);
-        i = -1;
-    got:
-        if (i >= 0)
+        int i = -1;
+        for (;;)
         {
-            store(i);
-        }
-        while (++i < 8)
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(kNamed[i].name);
-            r[6].ud[0] = kNamed[i].any ? sx(0xffffffff) : sx(world().battleMenuReadBlock);
-            if (call.callGuest(8, 0x1312d0, kNamed[i].ret)) // CTextureManager::GetTexture
+            i++;
+            if (i >= 8)
                 return;
-            store(i);
+            int texture2 = CTextureManager_GetTexture2(kTextures, kNamedName[i], kNamedAny[i] ? -1 : int(w.battleMenuReadBlock));
+            int n = i;
+            if (kNamedGp[n])
+                *Pointer<uint32_t>(uint32_t(int16_t(kNamedGp[n])) + 0x2a97f0) = texture2;
+            else if (!n)
+                w.charaFaceTexture = texture2;
+            else if (n == 1)
+                w.btStatus2Texture = texture2;
+            else if (n == 2)
+                w.weaponIconTexture = texture2;
+            else if (n == 3)
+                w.itemIconTexture = texture2;
+            else if (n == 4)
+                w.perBrdTexture = texture2;
+            else if (n == 5)
+                w.wepStatusTexture = texture2;
+            else if (n == 6)
+                w.atoraVilName = texture2;
+            else
+                w.atoraVilTag = texture2;
         }
-        call.close(0x10, saves);
     }
-    DC_RESUMES(0x1f58a0, 0x1f58c4, 0x1f58e4, 0x1f5904, 0x1f5924, 0x1f5944, 0x1f5964, 0x1f5984, 0x1f59a4);
 
     namespace
     {
@@ -2750,49 +2722,13 @@ namespace dc::game
 
     // void DrawMenu2DSprite(CTexture *, CRect<int>, CRect<int>, spRGBA *, spRGBA *, spRGBA *, spRGBA *): a menu sprite
     // (its corners' colours).
-    DC_ROUTINE(0x22d030, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBA", calls, v0)
+    DC_FUNCTION(0x22d030, "DrawMenu2DSprite__FP8CTexture8CRect<i>8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBA", void, DrawMenu2DSprite3, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x22d080: goto L22d080;
-        case 0x22d0b0: goto L22d0b0;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[20] = r[4];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[16] = r[10];
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[5].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[3].ud[0] = sx(call.sp() + 0x80);
-        lq(call.ram, r[6].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        if (call.callGuest(8, 0x12e280, 0x22d080)) // GetVif1Packet
-            return;
-    L22d080:
-        r[3].ud[0] = 1;
-        DC_MEMBER(StackArgs, arg9, call.ram, call.sp()) = r[3].ud[0];
-        r[4] = r[2];
-        r[5] = r[20];
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        r[7].ud[0] = sx(call.sp() + 0x80);
-        r[8] = r[19];
-        r[9] = r[18];
-        r[10] = r[17];
-        r[11] = r[16];
-        if (call.callGuest(8, 0x15c980, 0x22d0b0)) // set2DSprite
-            return;
-    L22d0b0:
-    out:
-        call.close(0x90, saves);
+        Frame<0x90> frame;
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(a1);
+        *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(a2);
+        set2DSprite7(GetVif1Packet(), a0, frame + 0x70, frame + 0x80, a3, a4, a5, a6, 1);
     }
-    DC_RESUMES(0x22d030, 0x22d080, 0x22d0b0);
 
     // void FadeTexX(int, int, int, int, char *, int): a texture drawn fading in along x (the menus' titles), by
     // sprites.
@@ -2854,10 +2790,9 @@ namespace dc::game
             Member(IntRect, w, frame + 0xe8) = a0;
             Member(IntRect, h, frame + 0xec) = Float(Float::raw(0x1c0)).bits;
             int vif1Packet = GetVif1Packet();
-            Pointer<StackArgs>(frame + 0)->arg9 = 1;
             int n5 = frame + 0x168;
             int n6 = frame + 0x16c;
-            set2DSprite7(vif1Packet, frame + 0x90, frame + 0xe0, frame + 0xf0, n5, n6, n5, n6, *Pointer<uint32_t>(frame + 0));
+            set2DSprite7(vif1Packet, frame + 0x90, frame + 0xe0, frame + 0xf0, n5, n6, n5, n6, 1);
         }
         int n7 = frame + 0x16b;
         Member(SpriteRgba, alpha, uint32_t(n7)) = 128;
@@ -2874,10 +2809,9 @@ namespace dc::game
         Member(IntRect, w, frame + 0x108) = a1;
         Member(IntRect, h, frame + 0x10c) = Float(Float::raw(0x1c0)).bits;
         int vif1Packet2 = GetVif1Packet();
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n9 = frame + 0x168;
         int n10 = frame + 0x16c;
-        set2DSprite7(vif1Packet2, frame + 0x90, frame + 0x100, frame + 0x110, n9, n10, n9, n10, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(vif1Packet2, frame + 0x90, frame + 0x100, frame + 0x110, n9, n10, n9, n10, 1);
         Member(SpriteRgba, alpha, uint32_t(n7)) = 0;
         Member(SpriteRgba, alpha, uint32_t(n8)) = 128;
         if (a5 == 1)
@@ -2891,10 +2825,9 @@ namespace dc::game
         Member(IntRect, w, frame + 0x128) = a3;
         Member(IntRect, h, frame + 0x12c) = Float(Float::raw(0x1c0)).bits;
         int vif1Packet3 = GetVif1Packet();
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n11 = frame + 0x168;
         int n12 = frame + 0x16c;
-        set2DSprite7(vif1Packet3, frame + 0x90, frame + 0x120, frame + 0x130, n11, n12, n11, n12, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(vif1Packet3, frame + 0x90, frame + 0x120, frame + 0x130, n11, n12, n11, n12, 1);
         if (a3)
         {
             Member(SpriteRgba, alpha, uint32_t(n8)) = 128;
@@ -2910,10 +2843,9 @@ namespace dc::game
             Member(IntRect, w, frame + 0x148) = n14;
             Member(IntRect, h, frame + 0x14c) = Float(Float::raw(0x1c0)).bits;
             int vif1Packet4 = GetVif1Packet();
-            Pointer<StackArgs>(frame + 0)->arg9 = 1;
             int n15 = frame + 0x168;
             int n16 = frame + 0x16c;
-            set2DSprite7(vif1Packet4, frame + 0x90, frame + 0x140, frame + 0x150, n15, n16, n15, n16, *Pointer<uint32_t>(frame + 0));
+            set2DSprite7(vif1Packet4, frame + 0x90, frame + 0x140, frame + 0x150, n15, n16, n15, n16, 1);
         }
         MGSetGsTEXA(0);
     }
@@ -3086,7 +3018,7 @@ namespace dc::game
 
     // void BattleMenuDraw(): the menu drawn by its mode: the main page and every sub-menu (items, weapons, the Atla,
     // options, save, the manual, characters), its fade.
-    DC_FUNCTION(0x1f61e0, "BattleMenuDraw__Fv", int, BattleMenuDraw, ())
+    DC_FUNCTION(0x1f61e0, "BattleMenuDraw__Fv", void, BattleMenuDraw, ())
     {
         Frame<0x90> frame;
         World &w = world();
@@ -3122,7 +3054,7 @@ namespace dc::game
         Member(CTexture, palette, frame + 0x78) = texture2->palette;
         Member(CTexture, preSwizzled, frame + 0x7c) = texture2->preSwizzled;
         if (!(frame + 0x30))
-            return texture2.address;
+            return;
         *Pointer<uint8_t>(n3 + 4) &= -5;
         int fptosi2 = 64;
         int battleMenuFlag = w.battleMenuFlag;
@@ -3235,17 +3167,15 @@ namespace dc::game
             CWeaponLevelUp_Step(0x1daa8e0);
             CWeaponLevelUp_Draw(0x1daa8e0);
         }
-        int interiorOutFlag = GetInteriorOutFlag();
-        if (interiorOutFlag)
+        if (GetInteriorOutFlag())
         {
             w.battleEffectCount = (asFloat(w.battleEffectCount) + 1.0f).bits;
             int fptosi5 = fptosi(3.0f * asFloat(w.battleEffectCount));
             if (fptosi5 >= 129)
                 fptosi5 = 128;
-            interiorOutFlag = AllFadeForMenu(fptosi5);
+            AllFadeForMenu(fptosi5);
         }
         setbilinear(1);
-        return interiorOutFlag;
     }
 
     // GetMenuIconPos(int, int *): a leaf (no calls).
@@ -3745,9 +3675,8 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x184) = n16;
                 Member(IntRect, w, frame + 0x188) = fptosi4;
                 Member(IntRect, h, frame + 0x18c) = fptosi5;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n17 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x180, frame + 0x190, n17, n17, n17, n17, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x180, frame + 0x190, n17, n17, n17, n17, 1);
             }
             Float f = Float(int(self->frameY));
             Float f2 = Float(int(self->frameWidth));
@@ -3789,9 +3718,8 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x1a4) = n19;
                 Member(IntRect, w, frame + 0x1a8) = n22;
                 Member(IntRect, h, frame + 0x1ac) = n24;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n32 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x1a0, frame + 0x1b0, n32, n32, n32, frame + 0x2e8, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x1a0, frame + 0x1b0, n32, n32, n32, frame + 0x2e8, 1);
                 Pointer<IntRect>(frame + 0x1d0)->x = fptosi10;
                 Member(IntRect, y, frame + 0x1d4) = n27;
                 Member(IntRect, w, frame + 0x1d8) = fptosi12;
@@ -3800,10 +3728,9 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x1c4) = n19;
                 Member(IntRect, w, frame + 0x1c8) = fptosi12;
                 Member(IntRect, h, frame + 0x1cc) = n24;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n33 = frame + 0x2ec;
                 int n34 = frame + 0x2e8;
-                set2DSprite7(0, a1, frame + 0x1c0, frame + 0x1d0, n33, n33, n34, n34, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x1c0, frame + 0x1d0, n33, n33, n34, n34, 1);
                 Pointer<IntRect>(frame + 0x1f0)->x = n18;
                 Member(IntRect, y, frame + 0x1f4) = n27;
                 Member(IntRect, w, frame + 0x1f8) = n23;
@@ -3812,9 +3739,8 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x1e4) = n19;
                 Member(IntRect, w, frame + 0x1e8) = n23;
                 Member(IntRect, h, frame + 0x1ec) = n24;
-                Pointer<StackArgs>(frame + 0)->arg9 = 0;
                 int n35 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x1e0, frame + 0x1f0, n35, n35, frame + 0x2e8, n35, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x1e0, frame + 0x1f0, n35, n35, frame + 0x2e8, n35, 0);
                 Pointer<IntRect>(frame + 0x210)->x = fptosi6;
                 Member(IntRect, y, frame + 0x214) = n28;
                 Member(IntRect, w, frame + 0x218) = n22;
@@ -3823,10 +3749,9 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x204) = n20;
                 Member(IntRect, w, frame + 0x208) = n22;
                 Member(IntRect, h, frame + 0x20c) = fptosi13;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n36 = frame + 0x2ec;
                 int n37 = frame + 0x2e8;
-                set2DSprite7(0, a1, frame + 0x200, frame + 0x210, n36, n37, n36, n37, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x200, frame + 0x210, n36, n37, n36, n37, 1);
                 Pointer<IntRect>(frame + 0x230)->x = fptosi10;
                 Member(IntRect, y, frame + 0x234) = n28;
                 Member(IntRect, w, frame + 0x238) = fptosi12;
@@ -3835,9 +3760,8 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x224) = n20;
                 Member(IntRect, w, frame + 0x228) = fptosi12;
                 Member(IntRect, h, frame + 0x22c) = fptosi13;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n38 = frame + 0x2e8;
-                set2DSprite7(0, a1, frame + 0x220, frame + 0x230, n38, n38, n38, n38, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x220, frame + 0x230, n38, n38, n38, n38, 1);
                 int n39 = n18;
                 Pointer<IntRect>(frame + 0x250)->x = n39;
                 Member(IntRect, y, frame + 0x254) = n28;
@@ -3847,10 +3771,9 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x244) = n20;
                 Member(IntRect, w, frame + 0x248) = n23;
                 Member(IntRect, h, frame + 0x24c) = fptosi13;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n40 = frame + 0x2e8;
                 int n41 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x240, frame + 0x250, n40, n41, n40, n41, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x240, frame + 0x250, n40, n41, n40, n41, 1);
                 Pointer<IntRect>(frame + 0x270)->x = fptosi6;
                 Member(IntRect, y, frame + 0x274) = n29;
                 Member(IntRect, w, frame + 0x278) = n22;
@@ -3859,9 +3782,8 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x264) = n21;
                 Member(IntRect, w, frame + 0x268) = n22;
                 Member(IntRect, h, frame + 0x26c) = n25;
-                Pointer<StackArgs>(frame + 0)->arg9 = 0;
                 int n42 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x260, frame + 0x270, n42, frame + 0x2e8, n42, n42, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x260, frame + 0x270, n42, frame + 0x2e8, n42, n42, 0);
                 Pointer<IntRect>(frame + 0x290)->x = fptosi10;
                 Member(IntRect, y, frame + 0x294) = n29;
                 Member(IntRect, w, frame + 0x298) = fptosi12;
@@ -3870,10 +3792,9 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x284) = n21;
                 Member(IntRect, w, frame + 0x288) = fptosi12;
                 Member(IntRect, h, frame + 0x28c) = n25;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n43 = frame + 0x2e8;
                 int n44 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x280, frame + 0x290, n43, n43, n44, n44, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x280, frame + 0x290, n43, n43, n44, n44, 1);
                 Pointer<IntRect>(frame + 0x2b0)->x = n18;
                 Member(IntRect, y, frame + 0x2b4) = n29;
                 Member(IntRect, w, frame + 0x2b8) = n23;
@@ -3882,9 +3803,8 @@ namespace dc::game
                 Member(IntRect, y, frame + 0x2a4) = n21;
                 Member(IntRect, w, frame + 0x2a8) = n23;
                 Member(IntRect, h, frame + 0x2ac) = n25;
-                Pointer<StackArgs>(frame + 0)->arg9 = 1;
                 int n45 = frame + 0x2ec;
-                set2DSprite7(0, a1, frame + 0x2a0, frame + 0x2b0, frame + 0x2e8, n45, n45, n45, *Pointer<uint32_t>(frame + 0));
+                set2DSprite7(0, a1, frame + 0x2a0, frame + 0x2b0, frame + 0x2e8, n45, n45, n45, 1);
             }
         }
     }

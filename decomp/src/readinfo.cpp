@@ -381,6 +381,8 @@ namespace dc::game
     DC_FUNCTION(0x13a6e0, "CommandMOTION_END__FPPv", void, CommandMOTION_END, (int args))
     {
         World &w = world();
+        // A motion type pointed at the keys.
+        // The key slot past the last one.
         int infoMotion = w.infoMotion;
         if (infoMotion < 0)
             return;

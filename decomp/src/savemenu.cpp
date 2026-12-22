@@ -231,10 +231,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x64) = i;
         *Pointer<uint32_t>(frame + 0x68) = 16;
         *Pointer<uint32_t>(frame + 0x6c) = 15;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n3 = frame + 0x188;
         int n4 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0x60, frame + 0x70, n3, n3, n4, n4, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0x60, frame + 0x70, n3, n3, n4, n4, 1);
         *Pointer<uint32_t>(frame + 0x90) = 320;
         *Pointer<uint32_t>(frame + 0x94) = 136;
         *Pointer<uint32_t>(frame + 0x98) = 16;
@@ -243,10 +242,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x84) = i;
         *Pointer<uint32_t>(frame + 0x88) = 16;
         *Pointer<uint32_t>(frame + 0x8c) = 15;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n5 = frame + 0x188;
         int n6 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0x80, frame + 0x90, n5, n5, n6, n6, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0x80, frame + 0x90, n5, n5, n6, n6, 1);
         *Pointer<uint32_t>(frame + 0xb0) = 304;
         *Pointer<uint32_t>(frame + 0xb4) = 136;
         *Pointer<uint32_t>(frame + 0xb8) = 16;
@@ -255,10 +253,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0xa4) = i;
         *Pointer<uint32_t>(frame + 0xa8) = 352;
         *Pointer<uint32_t>(frame + 0xac) = 15;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n7 = frame + 0x188;
         int n8 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0xa0, frame + 0xb0, n7, n7, n8, n8, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0xa0, frame + 0xb0, n7, n7, n8, n8, 1);
         GetSaveBoardAlphaInfo(i + 120, 16, frame + 0x180, frame + 0x184, 128);
         *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
         *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
@@ -270,10 +267,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0xc4) = i + 120;
         *Pointer<uint32_t>(frame + 0xc8) = 16;
         *Pointer<uint32_t>(frame + 0xcc) = 15;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n9 = frame + 0x188;
         int n10 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0xc0, frame + 0xd0, n9, n9, n10, n10, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0xc0, frame + 0xd0, n9, n9, n10, n10, 1);
         *Pointer<uint32_t>(frame + 0xf0) = 320;
         *Pointer<uint32_t>(frame + 0xf4) = 168;
         *Pointer<uint32_t>(frame + 0xf8) = 16;
@@ -282,10 +278,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0xe4) = i + 120;
         *Pointer<uint32_t>(frame + 0xe8) = 16;
         *Pointer<uint32_t>(frame + 0xec) = 15;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n11 = frame + 0x188;
         int n12 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0xe0, frame + 0xf0, n11, n11, n12, n12, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0xe0, frame + 0xf0, n11, n11, n12, n12, 1);
         *Pointer<uint32_t>(frame + 0x110) = 304;
         *Pointer<uint32_t>(frame + 0x114) = 168;
         *Pointer<uint32_t>(frame + 0x118) = 16;
@@ -294,10 +289,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x104) = i + 120;
         *Pointer<uint32_t>(frame + 0x108) = 352;
         *Pointer<uint32_t>(frame + 0x10c) = 15;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n13 = frame + 0x188;
         int n14 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0x100, frame + 0x110, n13, n13, n14, n14, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0x100, frame + 0x110, n13, n13, n14, n14, 1);
         GetSaveBoardAlphaInfo(i + 16, 104, frame + 0x180, frame + 0x184, 128);
         *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
         *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
@@ -309,10 +303,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x124) = i + 15;
         *Pointer<uint32_t>(frame + 0x128) = 16;
         *Pointer<uint32_t>(frame + 0x12c) = 105;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n15 = frame + 0x188;
         int n16 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0x120, frame + 0x130, n15, n15, n16, n16, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0x120, frame + 0x130, n15, n15, n16, n16, 1);
         *Pointer<uint32_t>(frame + 0x150) = 320;
         *Pointer<uint32_t>(frame + 0x154) = 152;
         *Pointer<uint32_t>(frame + 0x158) = 16;
@@ -321,10 +314,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x144) = i + 15;
         *Pointer<uint32_t>(frame + 0x148) = 16;
         *Pointer<uint32_t>(frame + 0x14c) = 105;
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n17 = frame + 0x188;
         int n18 = frame + 0x18c;
-        set2DSprite7(0, w.saveTexture, frame + 0x140, frame + 0x150, n17, n17, n18, n18, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, w.saveTexture, frame + 0x140, frame + 0x150, n17, n17, n18, n18, 1);
         GetSaveBoardAlphaInfo(i + 53, 30, frame + 0x180, frame + 0x184, 128);
         *Pointer<uint8_t>(n) = *Pointer<uint8_t>(frame + 0x180);
         *Pointer<uint8_t>(n2) = *Pointer<uint8_t>(frame + 0x184);
@@ -337,10 +329,9 @@ namespace dc::game
         *Pointer<uint32_t>(frame + 0x168) = 116;
         *Pointer<uint32_t>(frame + 0x16c) = 30;
         int vif1Packet = GetVif1Packet();
-        *Pointer<uint64_t>(frame + 0) = 1;
         int n19 = frame + 0x188;
         int n20 = frame + 0x18c;
-        set2DSprite7(vif1Packet, w.saveTexture, frame + 0x160, frame + 0x170, n19, n19, n20, n20, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(vif1Packet, w.saveTexture, frame + 0x160, frame + 0x170, n19, n19, n20, n20, 1);
     }
 
     // void DrawSaveBoard(SAVEDATA_INFO *info, CTexture **textures, int x, int y, int unused, int alpha): a saved game's

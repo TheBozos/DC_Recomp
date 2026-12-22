@@ -305,7 +305,7 @@ namespace dc::game
         int i = a2 & 31;
         if (a2 < 0 && i)
             i -= 32;
-        return (self->mapInitFlags[a1 * 16 + n] & (1 << (i & 31))) != 0;
+        return (Field(CSaveData, mapInitFlags[a1 * 16 + n], self.address) & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapInitFlag(int, int, int): a map-init flag set or cleared.
@@ -384,10 +384,10 @@ namespace dc::game
     {
         if (a1 == 6)
         {
-            self->demonShaftQuest += a2;
-            if (int(self->demonShaftQuest) >= 10000)
-                self->demonShaftQuest = 9999;
-            return self->demonShaftQuest;
+            Field(CSaveData, demonShaftQuest, self.address) += a2;
+            if (int(Field(CSaveData, demonShaftQuest, self.address)) >= 10000)
+                Field(CSaveData, demonShaftQuest, self.address) = 9999;
+            return Field(CSaveData, demonShaftQuest, self.address);
         }
         if (a1 < 0 || a1 >= 6)
             return 0;

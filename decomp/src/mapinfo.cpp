@@ -426,7 +426,7 @@ namespace dc::game
     }
 
     // LoadPTS(CMapParts *, unsigned int *): it calls LoadMDSFile, CObjectFrame::SetFrame, LoadCollisionFile.
-    DC_FUNCTION(0x19f6f0, "LoadPTS__FP9CMapPartsPUi", void, LoadPTS2, (Pointer<CMapParts> a0, Pointer<PtsPart> a1))
+    DC_FUNCTION(0x19f6f0, "LoadPTS__FP9CMapPartsPUi", void, LoadPTS, (Pointer<CMapParts> a0, Pointer<PtsPart> a1))
     {
         Frame<0x70> frame;
         Pointer<PtsInfo> ptsInfo(a1.address + a1->infoOffset);

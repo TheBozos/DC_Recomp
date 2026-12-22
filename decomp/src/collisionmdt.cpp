@@ -64,152 +64,64 @@ namespace dc::game
     }
 
     // int CCollisionMDT::PickUpNearPoly(CCPoly *, const CBoxVu0 &): the polygons a box reaches gathered.
-    DC_ROUTINE(0x1256c0, "PickUpNearPoly__13CCollisionMDTFP6CCPolyRC7CBoxVu0", leaf, v0)
+    DC_FUNCTION(0x1256c0, "PickUpNearPoly__13CCollisionMDTFP6CCPolyRC7CBoxVu0", int, CCollisionMDT_PickUpNearPoly2, (Pointer<CCollisionMDT> self, int a1, Pointer<BoxCorners> a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x1257ec: goto L1257ec;
-        default: break;
-        }
-        call.open(0x20, saves);
-        f[1] = DC_FIELD(BoxCorners, minX, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(CCollisionMDT, bbox.maxX, call.ram, r[4].uw[0]);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1256e8;
-        }
-        r[2] = {};
-        goto L125898;
-    L1256e8:
-        f[1] = DC_FIELD(BoxCorners, minY, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(CCollisionMDT, bbox.maxY, call.ram, r[4].uw[0]);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L12570c;
-        }
-        r[2] = {};
-        goto L125898;
-    L12570c:
-        f[1] = DC_FIELD(BoxCorners, minZ, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(CCollisionMDT, bbox.maxZ, call.ram, r[4].uw[0]);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L125730;
-        }
-        r[2] = {};
-        goto L125898;
-    L125730:
-        f[2] = DC_FIELD(BoxCorners, maxX, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(CCollisionMDT, bbox.minX, call.ram, r[4].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L125754;
-        }
-        r[2] = {};
-        goto L125898;
-    L125754:
-        f[1] = DC_FIELD(BoxCorners, maxY, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(CCollisionMDT, bbox.minY, call.ram, r[4].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L125778;
-        }
-        r[2] = {};
-        goto L125898;
-    L125778:
-        f[1] = DC_FIELD(BoxCorners, maxZ, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(CCollisionMDT, bbox.minZ, call.ram, r[4].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L12579c;
-        }
-        r[2] = {};
-        goto L125898;
-    L12579c:
-        r[2] = {};
-        word(call, call.sp()) = f[2];
-        word(call, call.sp() + 0x4) = DC_FIELD(BoxCorners, maxY, call.ram, r[6].uw[0]);
-        word(call, call.sp() + 0x8) = DC_FIELD(BoxCorners, maxZ, call.ram, r[6].uw[0]);
-        word(call, call.sp() + 0x10) = DC_FIELD(BoxCorners, minX, call.ram, r[6].uw[0]);
-        word(call, call.sp() + 0x14) = DC_FIELD(BoxCorners, minY, call.ram, r[6].uw[0]);
-        f[0] = DC_FIELD(BoxCorners, minZ, call.ram, r[6].uw[0]);
-        word(call, call.sp() + 0x18) = f[0];
-        r[6].ud[0] = sx(call.sp() + 0x0);
-        r[3].ud[0] = sx(call.sp() + 0x10);
-        lq(call.ram, r[6].uw[0], &call.ctx->vu0_vf[10]);
-        lq(call.ram, r[3].uw[0], &call.ctx->vu0_vf[11]);
-        r[7].ud[0] = sx(DC_FIELD(CCollisionMDT, polyList, call.ram, r[4].uw[0]));
-        r[6] = {};
-        goto L125888;
+        Frame<0x20> frame;
+        R5900Context *ctx = g_machine.ctx;
+        if (asFloat(a2->minX) > asFloat(self->bbox.maxX))
+            return 0;
+        if (asFloat(a2->minY) > asFloat(self->bbox.maxY))
+            return 0;
+        if (asFloat(a2->minZ) > asFloat(self->bbox.maxZ))
+            return 0;
+        Float maxX = asFloat(a2->maxX);
+        if (maxX < asFloat(self->bbox.minX))
+            return 0;
+        if (asFloat(a2->maxY) < asFloat(self->bbox.minY))
+            return 0;
+        if (asFloat(a2->maxZ) < asFloat(self->bbox.minZ))
+            return 0;
+        int i = 0;
+        *Pointer<uint32_t>(frame + 0) = maxX.bits;
+        *Pointer<uint32_t>(frame + 0x4) = a2->maxY;
+        *Pointer<uint32_t>(frame + 0x8) = a2->maxZ;
+        *Pointer<uint32_t>(frame + 0x10) = a2->minX;
+        *Pointer<uint32_t>(frame + 0x14) = a2->minY;
+        *Pointer<uint32_t>(frame + 0x18) = a2->minZ;
+        loadVector(ctx->vu0_vf[10], frame + 0);
+        loadVector(ctx->vu0_vf[11], frame + 0x10);
+        int polyList = self->polyList;
+        int i2 = 0;
         for (;;)
         {
-        L1257ec:
-            r[8].ud[0] = sx(r[7].uw[0] + 0x50);
-            r[3].ud[0] = sx(r[7].uw[0] + 0x60);
-            lq(call.ram, r[8].uw[0], &call.ctx->vu0_vf[12]);
-            lq(call.ram, r[3].uw[0], &call.ctx->vu0_vf[13]);
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            bozo::vu0::writeControl(call.ctx, call.rt, 16, 0);
-            bozo::vu0::sub(call.ctx, call.ctx->vu0_vf[25], call.ctx->vu0_vf[10], call.ctx->vu0_vf[13], 14);
-            bozo::vu0::sub(call.ctx, call.ctx->vu0_vf[25], call.ctx->vu0_vf[12], call.ctx->vu0_vf[11], 14);
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            r[3].ud[0] = sx(bozo::vu0::readControl(call.ctx, call.rt, 16));
-            r[3].ud[0] = r[3].ud[0] & 0xc0;
-            if (r[3].ud[0] == 0)
+            if (i2 >= int(self->polyCount))
+                return i;
+            loopTurned();
+            loadVector(ctx->vu0_vf[12], uint32_t(polyList + 80));
+            loadVector(ctx->vu0_vf[13], uint32_t(polyList + 96));
+            vu0::writeControl(ctx, g_machine.rt, 16, 0);
+            vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[10], ctx->vu0_vf[13], 14);
+            vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[12], ctx->vu0_vf[11], 14);
+            if (!(vu0::readControl(ctx, g_machine.rt, 16) & 192))
             {
-                lq(call.ram, r[7].uw[0], &r[3]);
-                sq(call.ram, r[5].uw[0], &r[3]);
-                lq(call.ram, (r[7].uw[0] + 0x10), &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x10), &r[3]);
-                lq(call.ram, (r[7].uw[0] + 0x20), &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x20), &r[3]);
-                f[3] = word(call, r[7].uw[0] + 0x40);
-                f[2] = word(call, r[7].uw[0] + 0x44);
-                f[1] = word(call, r[7].uw[0] + 0x48);
-                f[0] = word(call, r[7].uw[0] + 0x4c);
-                word(call, r[5].uw[0] + 0x40) = f[3];
-                word(call, r[5].uw[0] + 0x44) = f[2];
-                word(call, r[5].uw[0] + 0x48) = f[1];
-                word(call, r[5].uw[0] + 0x4c) = f[0];
-                lq(call.ram, (r[7].uw[0] + 0x30), &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x30), &r[3]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x50);
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
+                *Pointer<Quad>(a1) = *Pointer<Quad>(polyList);
+                *Pointer<Quad>(a1 + 16) = *Pointer<Quad>(polyList + 16);
+                *Pointer<Quad>(a1 + 32) = *Pointer<Quad>(polyList + 32);
+                Float f = asFloat(*Pointer<uint32_t>(polyList + 68));
+                Float f2 = asFloat(*Pointer<uint32_t>(polyList + 72));
+                Float f3 = asFloat(*Pointer<uint32_t>(polyList + 76));
+                *Pointer<uint32_t>(a1 + 64) = *Pointer<uint32_t>(polyList + 64);
+                *Pointer<uint32_t>(a1 + 68) = f.bits;
+                *Pointer<uint32_t>(a1 + 72) = f2.bits;
+                *Pointer<uint32_t>(a1 + 76) = f3.bits;
+                *Pointer<Quad>(a1 + 48) = *Pointer<Quad>(polyList + 48);
+                a1 += 80;
+                i++;
             }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x70);
-        L125888:
-            r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(DC_FIELD(CCollisionMDT, polyCount, call.ram, r[4].uw[0]))) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1257ec))
-                return;
+            i2++;
+            polyList += 112;
         }
-    L125898:
-        call.close(0x20, saves);
     }
-    DC_RESUMES(0x1256c0, 0x1257ec);
 
     // int CCollisionMDT::PickUpNearPoly(CCPoly *): all the model's polygons gathered.
     DC_FUNCTION(0x1258b0, "PickUpNearPoly__13CCollisionMDTFP6CCPoly", int, CCollisionMDT_PickUpNearPoly, (Pointer<CCollisionMDT> self, int a1))

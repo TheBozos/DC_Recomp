@@ -504,6 +504,8 @@ int main(int argc, char **argv)
         }
         try
         {
+            if (const char *e = std::getenv("DC_TRACE_CHECKPOINTS"); e && std::strtoull(e, nullptr, 10) == 0)
+                d.traceCheckpoints = true; // (from the start: before a frame ends)
             frames = host.run();
             dc::decomp::watch::stop();
             d.runtime().memory.setResolver(nullptr, nullptr);

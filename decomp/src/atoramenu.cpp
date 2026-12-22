@@ -1420,10 +1420,9 @@ namespace dc::game
         Member(IntRect, y, frame + 0x94) = 0;
         Member(IntRect, w, frame + 0x98) = Float(Float::raw(0x140)).bits;
         Member(IntRect, h, frame + 0x9c) = Float(Float::raw(0x1)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n7 = frame + 0x158;
         int n8 = frame + 0x15c;
-        set2DSprite7(0, frame + 0x40, frame + 0x90, frame + 0xa0, n7, n7, n8, n8, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, frame + 0x40, frame + 0x90, frame + 0xa0, n7, n7, n8, n8, 1);
         Pointer<IntRect>(frame + 0xc0)->x = 0;
         Member(IntRect, y, frame + 0xc4) = 0;
         Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x140)).bits;
@@ -1432,10 +1431,9 @@ namespace dc::game
         Member(IntRect, y, frame + 0xb4) = Float(Float::raw(0x1)).bits;
         Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x140)).bits;
         Member(IntRect, h, frame + 0xbc) = Float(Float::raw(0x3c)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n9 = frame + 0x158;
         int n10 = frame + 0x15c;
-        set2DSprite7(0, frame + 0x40, frame + 0xb0, frame + 0xc0, n9, n9, n10, n10, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, frame + 0x40, frame + 0xb0, frame + 0xc0, n9, n9, n10, n10, 1);
         Member(SpriteRgba, alpha, uint32_t(n6)) = 128;
         Member(SpriteRgba, alpha, uint32_t(n5)) = 0;
         Pointer<IntRect>(frame + 0xe0)->x = 0;
@@ -1446,10 +1444,9 @@ namespace dc::game
         Member(IntRect, y, frame + 0xd4) = Float(Float::raw(0x3d)).bits;
         Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x140)).bits;
         Member(IntRect, h, frame + 0xdc) = Float(Float::raw(0x3b)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n11 = frame + 0x158;
         int n12 = frame + 0x15c;
-        set2DSprite7(0, frame + 0x40, frame + 0xd0, frame + 0xe0, n11, n11, n12, n12, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, frame + 0x40, frame + 0xd0, frame + 0xe0, n11, n11, n12, n12, 1);
         Member(SpriteRgba, alpha, uint32_t(n6)) = 0;
         Member(SpriteRgba, alpha, uint32_t(n5)) = 128;
         Pointer<IntRect>(frame + 0x100)->x = 0;
@@ -1460,10 +1457,9 @@ namespace dc::game
         Member(IntRect, y, frame + 0xf4) = Float(Float::raw(0x115)).bits;
         Member(IntRect, w, frame + 0xf8) = Float(Float::raw(0x140)).bits;
         Member(IntRect, h, frame + 0xfc) = Float(Float::raw(0x59)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n13 = frame + 0x158;
         int n14 = frame + 0x15c;
-        set2DSprite7(0, frame + 0x40, frame + 0xf0, frame + 0x100, n13, n13, n14, n14, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, frame + 0x40, frame + 0xf0, frame + 0x100, n13, n13, n14, n14, 1);
         Member(SpriteRgba, alpha, uint32_t(n5)) = 128;
         Member(SpriteRgba, alpha, uint32_t(n6)) = 128;
         Pointer<IntRect>(frame + 0x120)->x = 0;
@@ -1474,10 +1470,9 @@ namespace dc::game
         Member(IntRect, y, frame + 0x114) = Float(Float::raw(0x16e)).bits;
         Member(IntRect, w, frame + 0x118) = Float(Float::raw(0x140)).bits;
         Member(IntRect, h, frame + 0x11c) = Float(Float::raw(0x1)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n15 = frame + 0x158;
         int n16 = frame + 0x15c;
-        set2DSprite7(0, frame + 0x40, frame + 0x110, frame + 0x120, n15, n15, n16, n16, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, frame + 0x40, frame + 0x110, frame + 0x120, n15, n15, n16, n16, 1);
         Pointer<IntRect>(frame + 0x140)->x = 0;
         Member(IntRect, y, frame + 0x144) = Float(Float::raw(0x16e)).bits;
         Member(IntRect, w, frame + 0x148) = Float(Float::raw(0x140)).bits;
@@ -1486,10 +1481,9 @@ namespace dc::game
         Member(IntRect, y, frame + 0x134) = Float(Float::raw(0x16f)).bits;
         Member(IntRect, w, frame + 0x138) = Float(Float::raw(0x140)).bits;
         Member(IntRect, h, frame + 0x13c) = Float(Float::raw(0x51)).bits;
-        Pointer<StackArgs>(frame + 0)->arg9 = 1;
         int n17 = frame + 0x158;
         int n18 = frame + 0x15c;
-        set2DSprite7(0, frame + 0x40, frame + 0x130, frame + 0x140, n17, n17, n18, n18, *Pointer<uint32_t>(frame + 0));
+        set2DSprite7(0, frame + 0x40, frame + 0x130, frame + 0x140, n17, n17, n18, n18, 1);
         MGSetGsTEXA(0);
     }
 }

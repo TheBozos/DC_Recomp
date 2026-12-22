@@ -53,6 +53,8 @@ def exprs(s):
         return out
     if s[0] == 'call':
         return [s[1]] + list(s[2])
+    if s[0] == 'do':
+        return list(s[2])
     return []
 
 
@@ -67,6 +69,8 @@ def remap(s, f):
         return ('store', lsubs(s[1], f), f(s[2]))
     if s[0] == 'call':
         return ('call', f(s[1]), tuple(f(x) for x in s[2])) + s[3:]
+    if s[0] == 'do':
+        return ('do', s[1], tuple(f(x) for x in s[2]))
     return s
 
 
@@ -202,6 +206,15 @@ class Webs:
     def slots(self):
         """The frame's words no address of which leaves the routine become variables; an escape keeps the rest."""
         g, esc, acc = self.g, [], {}
+        # A call's ninth argument on, as this routine stores it: a slot of eight bytes, or its low word alone.
+        words = {}
+        for b in g.b.values():
+            for s in b.s:
+                if s[0] == 'store' and self.direct(s[1]) is not None:
+                    words.setdefault(self.direct(s[1]), set()).add(SIZE[s[1][1]])
+        low32 = lambda e: ('mem', 'u32', ('lv', 'u32', ('at', 'u32', e[2][2][2]), ())) if words.get(self.direct(e[2])) == {4} else e
+        for b in g.b.values():
+            b.s = [('call', s[1], tuple(low32(e) for e in s[2]), s[3]) if s[0] == 'call' and s[2] else s for s in b.s]
 
         def scan(e, top=False):
             if e[0] == 'sp':
@@ -259,16 +272,25 @@ class Webs:
                 o = self.direct(e[2])
                 if o is not None and o >= self.L.frame:
                     l = ('sa', 8 + (o - self.L.frame >> 3))
-                    if o - self.L.frame & 7 or l not in self.own or SIZE[e[1]] > 4:
-                        raise Unsupported('stack arguments')
-                    return conv(('loc', 'i32', l), e[1])
+                    if o - self.L.frame & 7 or l not in self.own or SIZE[e[1]] > (8 if self.own[l] == 'l' else 4):
+                        raise Unsupported(f'stack argument {l} read as {e[1]}, {self.own.get(l)}')
+                    return conv(('loc', 'u64' if self.own[l] == 'l' else 'i32', l), e[1])
             return subs(e, passed)
-        if any(o >= self.L.frame for o in reads) and not any(o >= self.L.frame for o in list(sets) + esc):
+        def changed(s):  # a parameter given another value
+            o = self.direct(s[1]) if s[0] == 'store' else None
+            if o is None or o < self.L.frame:
+                return remap(s, passed)
+            l = ('sa', 8 + (o - self.L.frame >> 3))
+            t = 'u64' if self.own.get(l) == 'l' else 'i32'
+            if o - self.L.frame & 7 or l not in self.own or SIZE[s[1][1]] != SIZE[t]:
+                raise Unsupported(f'stack argument {l} set as {s[1][1]}, {self.own.get(l)}')
+            return 'set', l, conv(subs(('cv', t, s[2]), passed)[2], t)
+        if any(o >= self.L.frame for o in list(reads) + list(sets)) and not any(o >= self.L.frame for o in esc):
             for b in g.b.values():
-                b.s, b.t = [remap(s, passed) for s in b.s], tremap(b.t, passed)
+                b.s, b.t = [changed(s) for s in b.s], tremap(b.t, passed)
             acc = {o: t for o, t in acc.items() if o < self.L.frame}
         if any(o >= self.L.frame for o in acc) or any(o >= self.L.frame for o in esc):
-            raise Unsupported('stack arguments')
+            raise Unsupported('stack arguments ' + ' '.join(f'{o - self.L.frame:#x}' for o in list(acc) + esc if o >= self.L.frame))
 
         def fix(e):
             if e[0] == 'mem':
@@ -647,7 +669,7 @@ class Webs:
                     if s[1][1] == 'q' and e[1] != 'q' and e[0] != 'k':
                         raise Unsupported('half a quad stored')
                     s = ('store', lsubs(s[1], self.retype), e if s[1][1] in ('f32',) else conv(e, s[1][1]))
-                elif s[0] == 'call':
+                elif s[0] in ('call', 'do'):
                     s = remap(s, self.retype)
                 out.append(s)
             b.s, b.t = out, tremap(b.t, self.retype)
@@ -729,7 +751,7 @@ class Webs:
             if u.get(w):
                 l = self.info.get(w)
                 own = any(e is not None for e in d.get(w, []))
-                if own and l and (keeps(l) or self.left.get(w) == {'entry'} and not argument(l)):
+                if own and l and (l[0] == 's' or keeps(l) or self.left.get(w) == {'entry'} and not argument(l)):  # (a frame starts from 0)
                     self.maybe.add(w)  # set on some of the ways here only, in the original too
                     continue
                 if l in (('r', 2), ('f', 0)) and self.left.get(w) == {'entry'} and not self.elsewhere(w):
@@ -844,6 +866,8 @@ class Webs:
             if call or cx:
                 return None
             if q[0] in ('set', 'call') and (q[1] if q[0] == 'set' else q[4]) in ls:
+                return None
+            if q[0] in ('call', 'do') and "('vu', 'u32'" in str(e) or q[0] == 'do' and ms:
                 return None
             if q[0] in ('call', 'turn', 'jt') and (ms or q[0] == 'call' and False):
                 return None

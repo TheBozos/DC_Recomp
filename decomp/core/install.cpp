@@ -155,13 +155,15 @@ namespace dc::decomp
             uint64_t hi, lo, hi1, lo1;
         };
 
+        bool g_selfCall = false; // the call being made is a native routine's to itself
         void invoke(const Routine &r, const Call &call)
         {
             if (r.native)
             {
                 g_nativeRan = true;
+                Machine::Level level{r.address, std::exchange(g_selfCall, false), g_machine.level};
                 // Its return address stays here (its own calls write ra), its machine is the context it is called on.
-                const Machine was = std::exchange(g_machine, Machine{call.ram, call.ctx, call.rt});
+                const Machine was = std::exchange(g_machine, Machine{call.ram, call.ctx, call.rt, 0, &level});
                 const uint64_t ra = call.ctx->r[31].ud[0];
                 const Temporaries kept(*call.ctx);
                 // Not the address it returns to itself: the engine takes a routine that comes back at the return
@@ -171,6 +173,8 @@ namespace dc::decomp
                 call.ctx->r[31].ud[0] = ra;
                 kept.back(*call.ctx, r.result);
                 g_machine = was;
+                if (level.recursed && !level.inner)
+                    call.recursedReturn(true, {});
                 return;
             }
             if (!r.shared)
@@ -816,6 +820,7 @@ namespace dc::decomp
             // Set aside: where it goes on, and its own part of g_running.
             uint32_t site = 0, sp = 0;
             uint64_t stop = 0; // g_ran at that stop
+            Machine::Level *outer = nullptr; // the native routine under its own
             std::vector<Running> running;
         };
         void drop(Base *b)
@@ -877,7 +882,7 @@ namespace dc::decomp
             else
                 b = g_idle.back(), g_idle.pop_back();
             b->bound = bound, b->from = from, b->ram = ram, b->ctx = ctx, b->rt = rt;
-            b->ended = false, b->depth = g_depth, b->through = 0;
+            b->ended = false, b->depth = g_depth, b->through = 0, b->outer = g_machine.level;
             go(b, ram, outcall);
         }
         // A native routine's stop (ctx->leaving is set, ctx->pc where the thread goes on): back when it is at `site`, sp the native
@@ -903,6 +908,8 @@ namespace dc::decomp
             for (size_t i = 0; i < b.running.size() && b.depth + static_cast<int>(i) < kRunning; ++i)
                 g_running[b.depth + i] = b.running[i];
             g_machine = self;
+            for (Machine::Level *l = self.level; l != b.outer; l = l->up)
+                l->recursed = false;
         }
         // The thread at a native routine's site: its stack goes on.
         void entrySite(uint8_t *ram, R5900Context *ctx, Runtime *)
@@ -1229,11 +1236,31 @@ namespace dc::decomp
     }
 
     Machine g_machine;
-    void callRoutine(uint32_t address)
+
+    void fillFrame(uint8_t *ram, uint32_t sp, uint32_t size)
+    {
+        for (uint32_t i = 0; i < size; i += 4)
+            std::memcpy(at(ram, sp + i, 4), g_junk, 4);
+    }
+    // (read once, as the program starts)
+    [[maybe_unused]] const bool g_junkRead = [] {
+        static uint32_t word;
+        if (const char *e = std::getenv("DC_STACK_JUNK"))
+            word = static_cast<uint32_t>(std::strtoul(e, nullptr, 16)), g_junk = &word;
+        return true;
+    }();
+
+    void callRoutine(uint32_t address, bool named)
     {
         const Call call{g_machine.ram, g_machine.ctx, g_machine.rt};
         const uint32_t site = g_machine.site, sp = g_machine.ctx->r[29].uw[0];
+        const bool self = named && g_machine.level->address == address;
+        if (self)
+            g_machine.level->recursed = g_selfCall = true;
         if (call.callGuest(8, address, site))
+            setAside(site, sp);
+        g_selfCall = false;
+        if (self && call.recursionReturned(site))
             setAside(site, sp);
     }
     void loopTurned()

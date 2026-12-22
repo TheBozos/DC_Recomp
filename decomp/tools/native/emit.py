@@ -17,6 +17,11 @@ static struct switch template this throw true try typedef union unsigned using v
 near far min max abs at turn world word'''.split())
 
 
+# Members reached alone: the save record's end is on a host page the sound driver's buffers share, which stays in guest
+# RAM (record.cpp), so a pointer to the whole of it does not reach them.
+TAIL = {'CSaveData': {'mapInitFlags', 'mapVisits', 'dungeonQuests', 'mardanCatches', 'demonShaftQuest', 'gap12F9C'}}
+
+
 class Emit:
     def __init__(self, W, sig, names, callees, text_names, strings, floats):
         self.strings, self.floats = strings, floats
@@ -312,6 +317,8 @@ class Emit:
         return f'{v & 0xffffffff:#x}'
 
     def e(self, e):
+        if e[0] == 'vu':
+            return self.vector(e[2], e[3:]), 20
         op, t = e[0], e[1]
         if op == 'k':
             if e[2] in self.strings and t in ('i32', 'u32', 'u64'):
@@ -594,6 +601,9 @@ class Emit:
                 n, idx = f'Pointer<{c}>({self.ex(a)})', None
             if idx is not None:
                 s = f'{n}[{self.ex(idx)}]'
+            elif path and path[0][0] == '.' and path[0][1] in TAIL.get(T, ()):
+                rest = ''.join('.' + x[1] if x[0] == '.' else f'[{self.ex(x[1])}]' for x in path)
+                return f'Field({T}, {rest[1:]}, {self.ex(a)})'
             elif path and path[0][0] == '.':
                 rest = ''.join('.' + x[1] if x[0] == '.' else f'[{self.ex(x[1])}]' for x in path)
                 return f'{n}->{rest[1:]}'
@@ -705,6 +715,11 @@ class Emit:
             or e[0] in '^&' and e[3][0] == 'k' and e[3][2] & 0xffffffff == {'^': 0x80000000, '&': 0x7fffffff}[e[0]] and self.floaty(e[2]) \
             or e[0] == '?' and (self.floaty(e[3]) or self.floaty(e[4]))
 
+    def vector(self, text, es):
+        """An operation of the vector unit's: its names are declared at the routine's top."""
+        self.vu |= {n for n in ('ctx', 'vf', 'acc') if re.search(rf'\b{n}\b', text)}
+        return text.format(*(self.ex(e) for e in es))
+
     def float_member(self, l):
         from native import field
         return field(l, self.T) in self.floats
@@ -726,6 +741,8 @@ class Emit:
             return 'jumpTable();'
         if s[0] == 'eval':
             return self.ex(s[1]) + ';'
+        if s[0] == 'do':
+            return self.vector(s[1], s[2])
         raise Unsupported('statement ' + s[0])
 
     def run(self, body, indent):
@@ -763,10 +780,13 @@ class Emit:
                 for i in range(0, len(ns), 10):
                     lines.append(f'{c} {", ".join(ns[i:i + 10])};')
             lines = ['    ' * indent + x for x in lines]
-        self.tables = {}
+        self.tables, self.vu = {}, set()
         lines += self.block(body, indent)
         import textwrap
         heads = []
+        if self.vu:  # (the vector unit's registers are the machine's still)
+            heads.append(' ' * 4 * indent + 'R5900Context *ctx = g_machine.ctx;')
+            heads += [' ' * 4 * indent + f'auto &{n} = ctx->vu0_{n};' for n in ('vf', 'acc') if n in self.vu]
         for n, (t, vs) in sorted(self.tables.items()):
             heads += [' ' * 4 * indent + x if not i else ' ' * 4 * (indent + 1) + x for i, x in
                       enumerate(textwrap.wrap(f'static constexpr {CT[t]} {n}[] = {{{vs}}};', 116 - 4 * indent))]

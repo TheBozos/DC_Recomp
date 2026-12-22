@@ -111,156 +111,53 @@ namespace dc::game
     }
 
     // int _CHK_USER_INNER_PRODUCT(RS_STACKDATA *, int): the monster script's CHK_USER_INNER_PRODUCT.
-    DC_ROUTINE(0x1e2220, "_CHK_USER_INNER_PRODUCT__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x1e2220, "_CHK_USER_INNER_PRODUCT__FP12RS_STACKDATAi", int, _CHK_USER_INNER_PRODUCT, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x130> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        int currentUnit = Pointer<CMonstorUnit>(w.nowMonstorUnit)->currentUnit;
+        int n = 0;
+        int n2 = a0 + 8;
+        int stackInt3 = GetStackInt3(a0);
+        Float f = 1.0f - asFloat(*Pointer<uint32_t>(0x2a198c)) * Float(stackInt3);
+        Float stackFloat3 = Float(100000);
+        if (a1 == 3)
         {
-        case 0x1e225c: goto L1e225c;
-        case 0x1e22b0: goto L1e22b0;
-        case 0x1e22c8: goto L1e22c8;
-        case 0x1e22f8: goto L1e22f8;
-        case 0x1e2320: goto L1e2320;
-        case 0x1e2340: goto L1e2340;
-        case 0x1e2354: goto L1e2354;
-        case 0x1e2368: goto L1e2368;
-        case 0x1e2378: goto L1e2378;
-        case 0x1e23b4: goto L1e23b4;
-        case 0x1e23c4: goto L1e23c4;
-        case 0x1e23e4: goto L1e23e4;
-        case 0x1e2408: goto L1e2408;
-        default: break;
+            int n3 = n2;
+            n2 = n3 + 8;
+            stackFloat3 = GetStackFloat3(n3);
         }
-        call.open(0x130, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[18] = r[5];
-        r[2].ud[0] = sx(w.nowMonstorUnit);
-        r[17].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[2].uw[0]));
-        r[16] = {};
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        if (call.callGuest(8, 0x1e1640, 0x1e225c)) // GetStackInt
-            return;
-    L1e225c:
-        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7e64), bozo::ps2f::fromInt(r[2].uw[0]));
-        f[20] = bozo::fsub(call.ctx, 0x3f800000u, f[1]);
-        r[2].ud[0] = 0x10000;
-        r[2].ud[0] = r[2].ud[0] | 0x86a0;
-        f[0] = r[2].uw[0];
-        f[21] = bozo::ps2f::fromInt(f[0]);
-        r[2].ud[0] = 3;
-        if (r[18].ud[0] == r[2].ud[0])
+        sceVu0CopyVector(frame + 0x80, 0x1ea1d30);
+        int n4 = currentUnit * 13584;
+        Pointer<MonsterModel> monsterModel(w.nowMonstorUnit + n4 + 0x1fcd0);
+        callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x60));
+        Pointer<MonsterModel> monsterModel2(w.nowMonstorUnit + n4 + 0x1fcd0);
+        callAt<void>(Pointer<CCharacterVtbl>(monsterModel2->charas[0].vtable)->getRotationPtr, int(monsterModel2.address), int(frame + 0x70));
+        *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x291830);
+        sceVu0UnitMatrix(frame + 0xb0);
+        sceVu0RotMatrixY(frame + 0xf0, frame + 0xb0, asFloat(*Pointer<uint32_t>(frame + 0x74)));
+        int n5 = frame + 0xa0;
+        sceVu0ApplyMatrix(n5, frame + 0xf0, n5);
+        int n6 = frame + 0xa0;
+        sceVu0Normalize(n6, n6);
+        Pointer<FVector>(frame + 0x90)->x = (asFloat(Pointer<FVector>(frame + 0x60)->x) - asFloat(Pointer<FVector>(frame + 0x80)->x)).bits;
+        Member(FVector, z, frame + 0x98) = (asFloat(Member(FVector, z, frame + 0x68)) - asFloat(Member(FVector, z, frame + 0x88))).bits;
+        Member(FVector, y, frame + 0x94) = 0;
+        Member(FVector, w, frame + 0x9c) = Float(1.0f).bits;
+        int n7 = frame + 0x90;
+        sceVu0Normalize(n7, n7);
+        Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0xa0, frame + 0x90);
+        int n8 = sceVu0InnerProduct2.bits;
+        if (sceVu0InnerProduct2 >= f)
         {
-            r[4] = r[19];
-            r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-            if (call.callGuest(8, 0x1e1690, 0x1e22b0)) // GetStackFloat
-                return;
-        L1e22b0:
-            f[21] = f[0];
+            Float distVector2 = DistVector2(frame + 0x60, frame + 0x80);
+            n8 = distVector2.bits;
+            if (distVector2 < stackFloat3)
+                n = 1;
         }
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1e22c8)) // sceVu0CopyVector
-            return;
-    L1e22c8:
-        r[2].ud[0] = 0x3510;
-        r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(w.nowMonstorUnit + r[17].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x1e22f8))
-            return;
-    L1e22f8:
-        r[2].ud[0] = sx(w.nowMonstorUnit + r[17].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x58));
-        if (call.callGuest(8, r[25].uw[0], 0x1e2320))
-            return;
-    L1e2320:
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x291830;
-        r[3].ud[0] = sx(call.sp() + 0xa0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x1218a8, 0x1e2340)) // sceVu0UnitMatrix
-            return;
-    L1e2340:
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        f[12] = word(call, call.sp() + 0x74);
-        if (call.callGuest(8, 0x121a98, 0x1e2354)) // sceVu0RotMatrixY
-            return;
-    L1e2354:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x1e2368)) // sceVu0ApplyMatrix
-            return;
-    L1e2368:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x1e2378)) // sceVu0Normalize
-            return;
-    L1e2378:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80));
-        f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68);
-        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88));
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[0];
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94) = 0;
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x1e23b4)) // sceVu0Normalize
-            return;
-    L1e23b4:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x121620, 0x1e23c4)) // sceVu0InnerProduct
-            return;
-    L1e23c4:
-        {
-            const bool c = bozo::ps2f::lt(f[0], f[20]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1e23f8;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x123590, 0x1e23e4)) // DistVector
-            return;
-    L1e23e4:
-        {
-            const bool c = bozo::ps2f::lt(f[0], f[21]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1e23f8;
-        }
-        r[16].ud[0] = 1;
-    L1e23f8:
-        r[4] = r[19];
-        r[5] = r[16];
-        if (call.callGuest(8, 0x1e16d0, 0x1e2408)) // SetStack
-            return;
-    L1e2408:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x130, saves);
+        SetStack5(n2, n);
+        return n8;
     }
-    DC_RESUMES(0x1e2220, 0x1e225c, 0x1e22b0, 0x1e22c8, 0x1e22f8, 0x1e2320, 0x1e2340, 0x1e2354, 0x1e2368, 0x1e2378,
-               0x1e23b4, 0x1e23c4, 0x1e23e4, 0x1e2408);
 
     // int _DEL_LOOP_SND(RS_STACKDATA *, int): the monster script's DEL_LOOP_SND.
     DC_FUNCTION(0x1e47b0, "_DEL_LOOP_SND__FP12RS_STACKDATAi", int, _DEL_LOOP_SND, (int a0, int a1))
@@ -447,128 +344,45 @@ namespace dc::game
     }
 
     // int _GET_NEAR_MONSTER(RS_STACKDATA *, int): the monster script's GET_NEAR_MONSTER.
-    DC_ROUTINE(0x1e5e20, "_GET_NEAR_MONSTER__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x1e5e20, "_GET_NEAR_MONSTER__FP12RS_STACKDATAi", int, _GET_NEAR_MONSTER, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Pointer<CMonstorUnit> nowMonstorUnit(w.nowMonstorUnit);
+        int currentUnit = nowMonstorUnit->currentUnit;
+        Float f = 240.0f;
+        int n = -1;
+        Pointer<MonsterModel> monsterModel(nowMonstorUnit.address + currentUnit * 13584 + 0x1fcd0);
+        int n2 = callAt<int>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x60));
+        for (int i = 0; turn(i < 16); i++)
         {
-        case 0x1e5e84: goto L1e5e84;
-        case 0x1e5ef8: goto L1e5ef8;
-        case 0x1e5f08: goto L1e5f08;
-        case 0x1e5f2c: goto L1e5f2c;
-        case 0x1e5e90: goto L1e5e90;
-        case 0x1e5f58: goto L1e5f58;
-        case 0x1e5f6c: goto L1e5f6c;
-        case 0x1e5f80: goto L1e5f80;
-        case 0x1e5f90: goto L1e5f90;
-        default: break;
-        }
-        call.open(0x90, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[19] = r[4];
-        r[3].ud[0] = sx(w.nowMonstorUnit);
-        r[18].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[3].uw[0]));
-        f[20] = 0x43700000;
-        r[16].ud[0] = sx(0xffffffff);
-        r[2].ud[0] = 0x3510;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x1e5e84))
-            return;
-    L1e5e84:
-        r[17] = {};
-        goto L1e5f38;
-        for (;;)
-        {
-        L1e5e90:
-            if (r[17].ud[0] != r[18].ud[0])
+            if (i != currentUnit)
             {
-                r[5].ud[0] = sx(w.nowMonstorUnit);
-                r[4].ud[0] = sx((r[17].uw[0] << 2) + r[17].uw[0]);
-                r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[5].uw[0]) + 0x20000u);
-                r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] == r[3].ud[0])
+                int nowMonstorUnit2 = w.nowMonstorUnit;
+                int n3 = i * 5;
+                if (Pointer<MonsterSlot>(n3 * 80 + nowMonstorUnit2 + 0x1e3d0)->state == 2)
                 {
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x1e5ef8))
-                        return;
-                L1e5ef8:
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x123590, 0x1e5f08)) // DistVector
-                        return;
-                L1e5f08:
-                    f[21] = f[0];
+                    Pointer<MonsterModel> monsterModel2(nowMonstorUnit2 + i * 13584 + 0x1fcd0);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel2->charas[0].vtable)->getPositionPtr, int(monsterModel2.address), int(frame + 0x70));
+                    Float distVector2 = DistVector2(frame + 0x60, frame + 0x70);
+                    n2 = distVector2.bits;
+                    if (distVector2 < f)
                     {
-                        const bool c = bozo::ps2f::lt(f[21], f[20]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1e5f34;
+                        sceVu0CopyVector(frame + 0x80, frame + 0x70);
+                        f = distVector2;
+                        n = i;
                     }
-                    r[4].ud[0] = sx(call.sp() + 0x80);
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x121830, 0x1e5f2c)) // sceVu0CopyVector
-                        return;
-                L1e5f2c:
-                    f[20] = f[21];
-                    r[16] = r[17];
                 }
             }
-        L1e5f34:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1e5f38:
-            r[3].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1e5e90))
-                return;
         }
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
-        if (call.callGuest(8, 0x1e16f0, 0x1e5f58)) // SetStack
-            return;
-    L1e5f58:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84);
-        if (call.callGuest(8, 0x1e16f0, 0x1e5f6c)) // SetStack
-            return;
-    L1e5f6c:
-        r[4] = r[19];
-        r[19].ud[0] = sx(r[4].uw[0] + 0x8);
-        f[12] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
-        if (call.callGuest(8, 0x1e16f0, 0x1e5f80)) // SetStack
-            return;
-    L1e5f80:
-        r[4] = r[19];
-        r[5] = r[16];
-        if (call.callGuest(8, 0x1e16d0, 0x1e5f90)) // SetStack
-            return;
-    L1e5f90:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x90, saves);
+        int n4 = a0 + 8;
+        SetStack6(a0, asFloat(Pointer<FVector>(frame + 0x80)->x));
+        int n5 = n4 + 8;
+        SetStack6(n4, asFloat(Member(FVector, y, frame + 0x84)));
+        SetStack6(n5, asFloat(Member(FVector, z, frame + 0x88)));
+        SetStack5(n5 + 8, n);
+        return n2;
     }
-    DC_RESUMES(0x1e5e20, 0x1e5e84, 0x1e5ef8, 0x1e5f08, 0x1e5f2c, 0x1e5e90, 0x1e5f58, 0x1e5f6c, 0x1e5f80, 0x1e5f90);
 
     // int _GET_OBJ_POS(RS_STACKDATA *, int): the monster script's GET_OBJ_POS.
     DC_FUNCTION(0x1e5240, "_GET_OBJ_POS__FP12RS_STACKDATAi", int, _GET_OBJ_POS2, (int a0, int a1))
@@ -2134,52 +1948,10 @@ namespace dc::game
 
     // BtSetEventScript(CRunScript *, char *, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CRunScript::load,
     // CRunScript::ext_func.
-    DC_ROUTINE(0x1e66f0, "BtSetEventScript__FP10CRunScriptPcP14CDataAlloc2<1>", calls, none)
+    DC_FUNCTION(0x1e66f0, "BtSetEventScript__FP10CRunScriptPcP14CDataAlloc2<1>", void, BtSetEventScript, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e6724: goto L1e6724;
-        case 0x1e6738: goto L1e6738;
-        case 0x1e6758: goto L1e6758;
-        case 0x1e6770: goto L1e6770;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[4] = r[17];
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x1278a0, 0x1e6724)) // CDataAlloc2_1_::Alloc
-            return;
-    L1e6724:
-        r[16] = r[2];
-        r[4] = r[17];
-        r[5].ud[0] = 0x180;
-        if (call.callGuest(8, 0x1278a0, 0x1e6738)) // CDataAlloc2_1_::Alloc
-            return;
-    L1e6738:
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6] = r[16];
-        r[7].ud[0] = 0x80;
-        r[8] = r[2];
-        r[9].ud[0] = 0x200;
-        if (call.callGuest(8, 0x23ddc0, 0x1e6758)) // CRunScript::load
-            return;
-    L1e6758:
-        r[4] = r[19];
-        r[2].ud[0] = 0x1d90000;
-        r[5].ud[0] = 0x1d8fcb0;
-        r[6].ud[0] = 0x100;
-        if (call.callGuest(8, 0x23de30, 0x1e6770)) // CRunScript::ext_func
-            return;
-    L1e6770:
-        r[2].ud[0] = 1;
-        call.close(0x50, saves);
+        int n1_Alloc = CDataAlloc2_1_Alloc(a2, 64);
+        CRunScript_load(a0, a1, n1_Alloc, 128, CDataAlloc2_1_Alloc(a2, 384), 512);
+        CRunScript_ext_func(a0, 0x1d8fcb0, 256);
     }
-    DC_RESUMES(0x1e66f0, 0x1e6724, 0x1e6738, 0x1e6758, 0x1e6770);
 }

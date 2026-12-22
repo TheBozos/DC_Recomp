@@ -1752,9 +1752,7 @@ namespace dc::game
                         else
                         {
                             vif1Packet2 = GetVif1Packet();
-                            Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(uint8_t(sprite->blue));
-                            Member(StackArgs, arg10, frame + 0x8) = uint64_t(uint8_t(sprite->alpha));
-                            set2DSpriteRot2(vif1Packet2, sprite.address + 56, frame + 0xb0, frame + 0xc0, int16_t(sprite->pivotX), int16_t(sprite->pivotY), asFloat(sprite->angle), uint8_t(sprite->red), uint8_t(sprite->green), *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
+                            set2DSpriteRot2(vif1Packet2, sprite.address + 56, frame + 0xb0, frame + 0xc0, int16_t(sprite->pivotX), int16_t(sprite->pivotY), asFloat(sprite->angle), uint8_t(sprite->red), uint8_t(sprite->green), uint8_t(sprite->blue), uint8_t(sprite->alpha));
                         }
                     }
                 }

@@ -4,6 +4,7 @@
 // turning toward it, fading as they rise and starting again from the bottom; two more such objects fly on every page;
 // page 6 adds one sprite. Its 22 statics and their first-call bytes left guest RAM for the native world (world.h:
 // setsumei...); this is their only reader and writer.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -159,576 +160,147 @@ namespace dc::game
     }
 
     // void Setsumei()
-    DC_OVERLAY_ROUTINE(title, 0x1dc6e70, "Setsumei__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc6e70, "Setsumei__Fv", void, Setsumei, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        int32_t *const alphas[] = {&w.setsumeiAlphaA, &w.setsumeiAlphaB, &w.setsumeiAlphaC0, &w.setsumeiAlphaC1,
-                                   &w.setsumeiAlphaC2};
-        int i = 0, end = 0, k = 0, step = -1;
-        uint32_t at = 0;
-        bool c = false;
-
-        // Resuming: which sprite, object and step the return address belongs to.
-        for (int s = 0; s < kPage6 && step < 0; ++s)
-            for (int n = 0; n < 3; ++n)
-                if (call.from == kSprites[s].ret + (n == 0 ? 0 : n == 1 ? 0x20 : 0x3c))
-                {
-                    i = s;
-                    end = s < kEvery ? kEvery : s < kPage5 ? kPage5 : kPage6;
-                    step = n;
-                    break;
-                }
-        if (step >= 0)
-        {
-            at = kSprites[i].at;
-            switch (step)
+        const auto start = [](uint8_t &started, auto &field, uint32_t value) {
+            if (!started)
             {
-            case 0: goto packet;
-            case 1: goto texture;
-            default: goto drawn;
+                field = value;
+                started = 1;
             }
-        }
-        for (int j = 0; j < 3 && step < 0; ++j)
-            for (int s = 0; s < 18; ++s)
-                if (call.from == homingRet(j, s))
-                {
-                    k = j;
-                    step = s;
-                    break;
-                }
-        if (step >= 0)
-        {
-            at = kHoming[k].at;
-            switch (step)
+        };
+        // A blink clock: count to 31, then the next step of steps.
+        const auto blink = [](int32_t &count, int32_t &step, int steps) {
+            if (++count >= 31)
             {
-            case 0: goto h0;
-            case 1: goto h1;
-            case 2: goto h2;
-            case 3: goto h3;
-            case 4: goto h4;
-            case 5: goto h5;
-            case 6: goto h6;
-            case 7: goto h7;
-            case 8: goto h8;
-            case 9: goto h9;
-            case 10: goto h10;
-            case 11: goto h11;
-            case 12: goto h12;
-            case 13: goto h13;
-            case 14: goto h14;
-            case 15: goto h15;
-            case 16: goto h16;
-            default: goto h17;
+                count = 0;
+                if (++step >= steps)
+                    step = 0;
             }
-        }
-        for (int j = 0; j < 2 && step < 0; ++j)
-            for (int s = 0; s < 17; ++s)
-                if (call.from == flyingRet(j, s))
-                {
-                    k = j;
-                    step = s;
-                    break;
-                }
-        if (step >= 0)
+        };
+        const auto fade = [](int32_t &alpha) {
+            if (alpha > 0)
+                alpha -= 8;
+        };
+        start(w.setsumeiBlinkAStarted, w.setsumeiBlinkA, 0);
+        start(w.setsumeiBlinkAStepStarted, w.setsumeiBlinkAStep, 0);
+        blink(w.setsumeiBlinkA, w.setsumeiBlinkAStep, 2);
+        start(w.setsumeiBlinkBStarted, w.setsumeiBlinkB, 0);
+        start(w.setsumeiBlinkBStepStarted, w.setsumeiBlinkBStep, 0);
+        blink(w.setsumeiBlinkB, w.setsumeiBlinkBStep, 3);
+        start(w.setsumeiAlphaAStarted, w.setsumeiAlphaA, 128);
+        start(w.setsumeiAlphaBStarted, w.setsumeiAlphaB, 0);
+        (w.setsumeiBlinkAStep == 0 ? w.setsumeiAlphaA : w.setsumeiAlphaB) = 128;
+        fade(w.setsumeiBlinkAStep == 0 ? w.setsumeiAlphaB : w.setsumeiAlphaA);
+        start(w.setsumeiAlphaC0Started, w.setsumeiAlphaC0, 128);
+        start(w.setsumeiAlphaC1Started, w.setsumeiAlphaC1, 0);
+        start(w.setsumeiAlphaC2Started, w.setsumeiAlphaC2, 0);
+        int32_t *const group[] = {&w.setsumeiAlphaC0, &w.setsumeiAlphaC1, &w.setsumeiAlphaC2};
+        for (int i = 0; i < 3; ++i)
         {
-            at = kFlying[k].at;
-            switch (step)
-            {
-            case 0: goto o0;
-            case 1: goto o1;
-            case 2: goto o2;
-            case 3: goto o3;
-            case 4: goto o4;
-            case 5: goto o5;
-            case 6: goto o6;
-            case 7: goto o7;
-            case 8: goto o8;
-            case 9: goto o9;
-            case 10: goto o10;
-            case 11: goto o11;
-            case 12: goto o12;
-            case 13: goto o13;
-            case 14: goto o14;
-            case 15: goto o15;
-            default: goto o16;
-            }
+            if (i == w.setsumeiBlinkBStep)
+                *group[i] = 128;
+            else
+                fade(*group[i]);
         }
 
-        call.open(0x320, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        first(call, w.setsumeiBlinkAStarted, w.setsumeiBlinkA, 0);
-        first(call, w.setsumeiBlinkAStepStarted, w.setsumeiBlinkAStep, 0);
-        blink(call, w.setsumeiBlinkA, w.setsumeiBlinkAStep, 2);
-        first(call, w.setsumeiBlinkBStarted, w.setsumeiBlinkB, 0);
-        first(call, w.setsumeiBlinkBStepStarted, w.setsumeiBlinkBStep, 0);
-        blink(call, w.setsumeiBlinkB, w.setsumeiBlinkBStep, 3);
-        first(call, w.setsumeiAlphaAStarted, w.setsumeiAlphaA, 0x80);
-        first(call, w.setsumeiAlphaBStarted, w.setsumeiAlphaB, 0);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.setsumeiBlinkAStep));
-        if (r[2].ud[0] == 0)
-        {
-            lit(call, w.setsumeiAlphaA);
-            fade(call, w.setsumeiAlphaB);
-        }
-        else
-        {
-            lit(call, w.setsumeiAlphaB);
-            fade(call, w.setsumeiAlphaA);
-        }
-        first(call, w.setsumeiAlphaC0Started, w.setsumeiAlphaC0, 0x80);
-        first(call, w.setsumeiAlphaC1Started, w.setsumeiAlphaC1, 0);
-        first(call, w.setsumeiAlphaC2Started, w.setsumeiAlphaC2, 0);
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.setsumeiBlinkBStep));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == 2)
-        {
-            lit(call, w.setsumeiAlphaC2);
-            fade(call, w.setsumeiAlphaC0);
-            fade(call, w.setsumeiAlphaC1);
-        }
-        else if (r[2].ud[0] = 1, r[3].ud[0] == 1)
-        {
-            lit(call, w.setsumeiAlphaC1);
-            fade(call, w.setsumeiAlphaC0);
-            fade(call, w.setsumeiAlphaC2);
-        }
-        else if (r[3].ud[0] == 0)
-        {
-            lit(call, w.setsumeiAlphaC0);
-            fade(call, w.setsumeiAlphaC1);
-            fade(call, w.setsumeiAlphaC2);
-        }
-        i = 0;
-        end = kEvery;
-
-        // The fixed sprites i..end - 1.
-    sprites:
-        for (; i < end; ++i)
-        {
+        // The rectangles: on the screen, and in the texture.
+        Local<IntRect> screen, picture;
+        const auto draw = [&](uint32_t name, int alpha) {
+            const int packet = GetVif1Packet();
+            const int texture = CTextureManager_GetTexture2(kTextures, name, -1);
+            set2DSprite3(packet, texture, &screen, &picture, alpha);
+        };
+        const auto sprites = [&](int from, int to) {
+            const int32_t *const alphas[] = {&w.setsumeiAlphaA, &w.setsumeiAlphaB, group[0], group[1], group[2]};
+            for (int i = from; i < to; ++i)
             {
                 const Sprite &s = kSprites[i];
-                at = s.at;
-                for (uint32_t n = 0; n < 8; ++n)
-                    word(call, call.sp() + at + (n < 4 ? n * 4 : 0x10 + (n - 4) * 4)) = s.words[n];
-                if (s.r2 != kKeep)
-                    r[2].ud[0] = sx(static_cast<uint32_t>(s.r2));
-                if (s.r3 != kKeep)
-                    r[3].ud[0] = sx(static_cast<uint32_t>(s.r3));
-                if (s.r4 != kKeep)
-                    r[4].ud[0] = sx(static_cast<uint32_t>(s.r4));
-                if (call.callGuest(8, kPacket, s.ret))
-                    return;
+                *screen = {s.words[0], s.words[1], s.words[2], s.words[3]};
+                *picture = {s.words[4], s.words[5], s.words[6], s.words[7]};
+                draw(s.name, s.alpha ? *alphas[s.alpha - 1] & 0xff : 128);
             }
-        packet:
-            r[16] = r[2];
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = sx(kSprites[i].name);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, kGetTexture, kSprites[i].ret + 0x20))
-                return;
-        texture:
-            r[8].ud[0] = kSprites[i].alpha ? static_cast<uint32_t>(*alphas[kSprites[i].alpha - 1]) & 0xff : 0x80;
-            r[4] = r[16];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + at);
-            r[7].ud[0] = sx(call.sp() + at + 0x10);
-            if (call.callGuest(8, kSet2DSprite, kSprites[i].ret + 0x3c))
-                return;
-        drawn:;
-        }
-        if (end != kPage5)
+        };
+        // The sine or the cosine of an angle, `far` times.
+        const auto along = [](auto wave, Float angle, uint64_t far) { return dptofp(dpmul(far, wave(fptodp(angle)))); };
+        sprites(0, kEvery);
+        if (opScript().cue == 5)
+            sprites(kEvery, kPage5);
+        else
         {
-            if (end == kPage6)
-                goto out;
-
-            r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(opScript(call.ram).cue);
-            r[2].ud[0] = 5;
-            if (r[3].ud[0] == r[2].ud[0])
+            start(w.setsumeiX1Started, w.setsumeiX1, 0x40c00000); // 6
+            start(w.setsumeiY1Started, w.setsumeiY1, 0x43650000); // 229
+            start(w.setsumeiAngle1Started, w.setsumeiAngle1, *Pointer<uint32_t>(0x2a1c10));
+            start(w.setsumeiX2Started, w.setsumeiX2, 0x43380000); // 184
+            start(w.setsumeiY2Started, w.setsumeiY2, 0x43650000);
+            start(w.setsumeiAngle2Started, w.setsumeiAngle2, *Pointer<uint32_t>(0x2a1c14));
+            start(w.setsumeiX3Started, w.setsumeiX3, 0x43b50000); // 362
+            start(w.setsumeiY3Started, w.setsumeiY3, 0x43650000);
+            start(w.setsumeiAngle3Started, w.setsumeiAngle3, *Pointer<uint32_t>(0x2a1c14));
+            for (const Homing &o : kHoming)
             {
-                i = kEvery;
-                end = kPage5;
-                goto sprites;
+                uint32_t &x = w.*o.x, &y = w.*o.y, &angle = w.*o.angle;
+                // It turns toward its point by a step, and goes on by 4.
+                const Float turned = asFloat(*Pointer<uint32_t>(0x2a1bd0)), toward = atan2f(asFloat(o.target) - asFloat(x), Float(-100.0f) - asFloat(y));
+                if (toward < asFloat(angle))
+                    angle = (asFloat(angle) - turned).bits;
+                if (toward > asFloat(angle))
+                    angle = (asFloat(angle) + turned).bits;
+                x = (asFloat(x) + along(sin, asFloat(angle), 0x4010000000000000)).bits;
+                y = (asFloat(y) + along(cos, asFloat(angle), 0x4010000000000000)).bits;
+                // Its alpha: down by 4 a line above line 32. Off the top it starts again.
+                int alpha = 128;
+                if (asFloat(y) < 32.0f)
+                    alpha = fptosi(Float(128.0f) - Float(4.0f) * (Float(32.0f) - asFloat(y)));
+                if (alpha < 0)
+                    alpha = 0;
+                if (asFloat(y) <= 0.0f)
+                {
+                    x = o.start;
+                    y = 0x43650000;
+                }
+                const int cut = fptosi((Float(229.0f) - asFloat(y)) / 2.0f);
+                *picture = {0xd2, 0, 0xb2, 0xb2};
+                fptosi(asFloat(y));
+                fptosi(asFloat(x));
+                screen->x = fptosi(asFloat(x));
+                screen->y = fptosi(asFloat(y));
+                screen->w = screen->h = 0xb2 - cut;
+                draw(kSheet, alpha & 0xff);
             }
-
-            // The homing objects.
-            first(call, w.setsumeiX1Started, w.setsumeiX1, 0x40c00000);       // 6
-            first(call, w.setsumeiY1Started, w.setsumeiY1, 0x43650000);       // 229
-            if (!w.setsumeiAngle1Started)
-                f[0] = word(call, call.gpRelative(-0x7be0));
-            first(call, w.setsumeiAngle1Started, w.setsumeiAngle1, f[0]);
-            first(call, w.setsumeiX2Started, w.setsumeiX2, 0x43380000);       // 184
-            first(call, w.setsumeiY2Started, w.setsumeiY2, 0x43650000);
-            if (!w.setsumeiAngle2Started)
-                f[0] = word(call, call.gpRelative(-0x7bdc));
-            first(call, w.setsumeiAngle2Started, w.setsumeiAngle2, f[0]);
-            first(call, w.setsumeiX3Started, w.setsumeiX3, 0x43b50000);       // 362
-            first(call, w.setsumeiY3Started, w.setsumeiY3, 0x43650000);
-            if (!w.setsumeiAngle3Started)
-                f[0] = word(call, call.gpRelative(-0x7bdc));
-            first(call, w.setsumeiAngle3Started, w.setsumeiAngle3, f[0]);
-            for (k = 0; k < 3; ++k)
-            {
-                at = kHoming[k].at;
-                r[2].ud[0] = sx(kHoming[k].target);
-                f[0] = w.*kHoming[k].x;
-                f[12] = bozo::fsub(call.ctx, r[2].uw[0], f[0]);
-                r[2].ud[0] = sx(0xc2c80000); // -100
-                f[1] = r[2].uw[0];
-                f[0] = w.*kHoming[k].y;
-                f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (call.callGuest(8, kAtan2f, homingRet(k, 0)))
-                    return;
-            h0: // Turn toward the point by gp - 0x7C20's step.
-                f[2] = w.*kHoming[k].angle;
-                c = bozo::ps2f::lt(f[0], f[2]);
-                call.leaveCondition(c);
-                if (c)
-                {
-                    f[1] = bozo::fsub(call.ctx, f[2], word(call, call.gpRelative(-0x7c20)));
-                    w.*kHoming[k].angle = f[1];
-                }
-                f[1] = w.*kHoming[k].angle;
-                c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                {
-                    f[0] = bozo::fadd(call.ctx, f[1], word(call, call.gpRelative(-0x7c20)));
-                    w.*kHoming[k].angle = f[0];
-                }
-                f[12] = w.*kHoming[k].angle;
-                if (call.callGuest(8, kFpToDp, homingRet(k, 1)))
-                    return;
-            h1: // x += 4 sin(angle)
-                r[4] = r[2];
-                if (call.callGuest(8, kSin, homingRet(k, 2)))
-                    return;
-            h2:
-                times(call, 0x40100000);
-                if (call.callGuest(8, kDpMul, homingRet(k, 3)))
-                    return;
-            h3:
-                r[4] = r[2];
-                if (call.callGuest(8, kDpToFp, homingRet(k, 4)))
-                    return;
-            h4:
-                f[1] = w.*kHoming[k].x;
-                f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                w.*kHoming[k].x = f[0];
-                f[12] = w.*kHoming[k].angle;
-                if (call.callGuest(8, kFpToDp, homingRet(k, 5)))
-                    return;
-            h5: // y += 4 cos(angle)
-                r[4] = r[2];
-                if (call.callGuest(8, kCos, homingRet(k, 6)))
-                    return;
-            h6:
-                times(call, 0x40100000);
-                if (call.callGuest(8, kDpMul, homingRet(k, 7)))
-                    return;
-            h7:
-                r[4] = r[2];
-                if (call.callGuest(8, kDpToFp, homingRet(k, 8)))
-                    return;
-            h8: // Its alpha: 128 - 4 (32 - y) above y 32, else 128.
-                f[1] = w.*kHoming[k].y;
-                f[20] = bozo::fadd(call.ctx, f[1], f[0]);
-                w.*kHoming[k].y = f[20];
-                r[2].ud[0] = 0x42000000;
-                f[0] = 0x42000000;
-                c = bozo::ps2f::lt(f[20], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                {
-                    r[2].ud[0] = 0x80;
-                }
-                else
-                {
-                    r[2].ud[0] = 0x40800000;
-                    f[1] = bozo::fmul(call.ctx, 0x40800000u, bozo::fsub(call.ctx, f[0], f[20]));
-                    r[2].ud[0] = 0x43000000;
-                    f[0] = 0x43000000;
-                    f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, kFptosi, homingRet(k, 9)))
-                        return;
-                }
-            h9:
-                r[16] = r[2];
-                if (sd(r[16].ud[0]) < 0)
-                    r[16] = r[0];
-                f[0] = 0;
-                c = bozo::ps2f::le(f[20], f[0]);
-                call.leaveCondition(c);
-                if (c) // Off the top: start again.
-                {
-                    r[2].ud[0] = sx(kHoming[k].start);
-                    w.*kHoming[k].x = kHoming[k].start;
-                    r[2].ud[0] = 0x43650000;
-                    w.*kHoming[k].y = 0x43650000;
-                }
-                r[2].ud[0] = 0x43650000;
-                f[20] = w.*kHoming[k].y;
-                f[1] = bozo::fsub(call.ctx, 0x43650000u, f[20]);
-                r[2].ud[0] = 0x40000000;
-                f[0] = 0x40000000;
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]); // its height cut: (229 - y) / 2
-                if (call.callGuest(8, kFptosi, homingRet(k, 10)))
-                    return;
-            h10:
-                r[17] = r[2];
-                r[2].ud[0] = 0xd2;
-                word(call, call.sp() + at + 0x10) = 0xd2;
-                word(call, call.sp() + at + 0x14) = 0;
-                r[2].ud[0] = 0xb2;
-                word(call, call.sp() + at + 0x18) = 0xb2;
-                word(call, call.sp() + at + 0x1c) = 0xb2;
-                f[12] = f[20];
-                if (call.callGuest(8, kFptosi, homingRet(k, 11)))
-                    return;
-            h11:
-                f[21] = w.*kHoming[k].x;
-                f[12] = f[21];
-                if (call.callGuest(8, kFptosi, homingRet(k, 12)))
-                    return;
-            h12:
-                f[12] = f[21];
-                if (call.callGuest(8, kFptosi, homingRet(k, 13)))
-                    return;
-            h13:
-                word(call, call.sp() + at) = r[2].uw[0];
-                f[12] = f[20];
-                if (call.callGuest(8, kFptosi, homingRet(k, 14)))
-                    return;
-            h14:
-                word(call, call.sp() + at + 4) = r[2].uw[0];
-                r[2].ud[0] = sx(0xb2u - r[17].uw[0]);
-                word(call, call.sp() + at + 8) = r[2].uw[0];
-                word(call, call.sp() + at + 0xc) = r[2].uw[0];
-                if (call.callGuest(8, kPacket, homingRet(k, 15)))
-                    return;
-            h15:
-                r[17] = r[2];
-                r[2].ud[0] = 0x1de0000;
-                r[4].ud[0] = sx(kTextures);
-                r[5].ud[0] = sx(kSheet);
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, kGetTexture, homingRet(k, 16)))
-                    return;
-            h16:
-                r[8].ud[0] = r[16].ud[0] & 0xff;
-                r[4] = r[17];
-                r[5] = r[2];
-                r[6].ud[0] = sx(call.sp() + at);
-                r[7].ud[0] = sx(call.sp() + at + 0x10);
-                if (call.callGuest(8, kSet2DSprite, homingRet(k, 17)))
-                    return;
-            h17:;
-            }
-
-            // The flying objects.
         }
-        first(call, w.setsumeiX4Started, w.setsumeiX4, 0x43d50000); // 426
-        first(call, w.setsumeiY4Started, w.setsumeiY4, 0xc34e0000); // -206
-        if (!w.setsumeiX5Started)
+        start(w.setsumeiX4Started, w.setsumeiX4, 0x43d50000); // 426
+        start(w.setsumeiY4Started, w.setsumeiY4, 0xc34e0000); // -206
+        start(w.setsumeiX5Started, w.setsumeiX5, Float(726).bits);
+        start(w.setsumeiY5Started, w.setsumeiY5, 0xc3990000); // -306
+        for (const Flying &o : kFlying)
         {
-            r[2].ud[0] = 0x2d6;
-            f[0] = bozo::ps2f::fromInt(0x2d6u); // 726
+            uint32_t &x = w.*o.x, &y = w.*o.y;
+            const Float angle = atan2f(asFloat(o.toX) - asFloat(x), asFloat(o.toY) - asFloat(y));
+            x = (asFloat(x) + along(sin, angle, 0x4008000000000000)).bits; // 3 a frame
+            y = (asFloat(y) + along(cos, angle, 0x4008000000000000)).bits;
+            // Its alpha: down by 4 a line below line 148. Past line 178 it starts again.
+            int alpha = 128;
+            if (asFloat(y) > 148.0f)
+                alpha = fptosi(Float(128.0f) - Float(4.0f) * (asFloat(y) - 148.0f));
+            if (alpha < 0)
+                alpha = 0;
+            if (asFloat(y) >= 178.0f)
+            {
+                x = &o == kFlying ? 0x43d50000 : Float(726).bits;
+                y = &o == kFlying ? 0xc34e0000 : 0xc3990000;
+            }
+            *picture = {0, 0, 0xd2, 0xce};
+            fptosi(asFloat(y));
+            fptosi(asFloat(x));
+            screen->x = fptosi(asFloat(x));
+            screen->y = fptosi(asFloat(y));
+            screen->w = 0xd2;
+            screen->h = 0xce;
+            draw(kSheet, alpha & 0xff);
         }
-        first(call, w.setsumeiX5Started, w.setsumeiX5, f[0]);
-        first(call, w.setsumeiY5Started, w.setsumeiY5, 0xc3990000); // -306
-        for (k = 0; k < 2; ++k)
-        {
-            {
-                const Flying &o = kFlying[k];
-                at = o.at;
-                const auto toY = [&] {
-                    r[2].ud[0] = sx(o.toY);
-                    f[1] = o.toY;
-                    f[0] = w.*o.y;
-                    f[13] = bozo::fsub(call.ctx, f[1], f[0]);
-                };
-                if (o.yFirst)
-                    toY();
-                r[2].ud[0] = sx(o.toX);
-                f[1] = o.toX;
-                f[0] = w.*o.x;
-                f[12] = bozo::fsub(call.ctx, f[1], f[0]);
-                if (!o.yFirst)
-                    toY();
-                if (call.callGuest(8, kAtan2f, flyingRet(k, 0)))
-                    return;
-            }
-        o0:
-            f[20] = f[0];
-            f[12] = f[20];
-            if (call.callGuest(8, kFpToDp, flyingRet(k, 1)))
-                return;
-        o1: // x += 3 sin(angle)
-            r[4] = r[2];
-            if (call.callGuest(8, kSin, flyingRet(k, 2)))
-                return;
-        o2:
-            times(call, 0x40080000);
-            if (call.callGuest(8, kDpMul, flyingRet(k, 3)))
-                return;
-        o3:
-            r[4] = r[2];
-            if (call.callGuest(8, kDpToFp, flyingRet(k, 4)))
-                return;
-        o4:
-            f[1] = w.*kFlying[k].x;
-            f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-            w.*kFlying[k].x = f[0];
-            f[12] = f[20];
-            if (call.callGuest(8, kFpToDp, flyingRet(k, 5)))
-                return;
-        o5: // y += 3 cos(angle)
-            r[4] = r[2];
-            if (call.callGuest(8, kCos, flyingRet(k, 6)))
-                return;
-        o6:
-            times(call, 0x40080000);
-            if (call.callGuest(8, kDpMul, flyingRet(k, 7)))
-                return;
-        o7:
-            r[4] = r[2];
-            if (call.callGuest(8, kDpToFp, flyingRet(k, 8)))
-                return;
-        o8: // Its alpha: 128 - 4 (y - 148) below y 148, else 128.
-            f[1] = w.*kFlying[k].y;
-            f[20] = bozo::fadd(call.ctx, f[1], f[0]);
-            w.*kFlying[k].y = f[20];
-            r[2].ud[0] = 0x43140000;
-            f[0] = 0x43140000;
-            c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-            {
-                r[16].ud[0] = 0x80;
-            }
-            else
-            {
-                r[2].ud[0] = 0x40800000;
-                f[1] = bozo::fmul(call.ctx, 0x40800000u, bozo::fsub(call.ctx, f[20], f[0]));
-                r[2].ud[0] = 0x43000000;
-                f[0] = 0x43000000;
-                f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-                if (call.callGuest(8, kFptosi, flyingRet(k, 9)))
-                    return;
-            o9:
-                r[16] = r[2];
-                if (sd(r[16].ud[0]) < 0)
-                    r[16] = r[0];
-            }
-            r[2].ud[0] = 0x43320000;
-            f[0] = 0x43320000;
-            c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c) // Past y 178: start again.
-            {
-                if (k == 0)
-                {
-                    r[2].ud[0] = 0x43d50000;
-                    w.setsumeiX4 = 0x43d50000;
-                    r[2].ud[0] = sx(0xc34e0000);
-                    w.setsumeiY4 = 0xc34e0000;
-                }
-                else
-                {
-                    r[2].ud[0] = 0x2d6;
-                    f[0] = bozo::ps2f::fromInt(0x2d6u);
-                    w.setsumeiX5 = f[0];
-                    r[2].ud[0] = sx(0xc3990000);
-                    w.setsumeiY5 = 0xc3990000;
-                }
-            }
-            at = kFlying[k].at;
-            word(call, call.sp() + at + 0x10) = 0;
-            word(call, call.sp() + at + 0x14) = 0;
-            r[2].ud[0] = 0xd2;
-            word(call, call.sp() + at + 0x18) = 0xd2;
-            r[2].ud[0] = 0xce;
-            word(call, call.sp() + at + 0x1c) = 0xce;
-            f[21] = w.*kFlying[k].y;
-            f[12] = f[21];
-            if (call.callGuest(8, kFptosi, flyingRet(k, 10)))
-                return;
-        o10:
-            f[20] = w.*kFlying[k].x;
-            f[12] = f[20];
-            if (call.callGuest(8, kFptosi, flyingRet(k, 11)))
-                return;
-        o11:
-            f[12] = f[20];
-            if (call.callGuest(8, kFptosi, flyingRet(k, 12)))
-                return;
-        o12:
-            word(call, call.sp() + at) = r[2].uw[0];
-            f[12] = f[21];
-            if (call.callGuest(8, kFptosi, flyingRet(k, 13)))
-                return;
-        o13:
-            word(call, call.sp() + at + 4) = r[2].uw[0];
-            r[2].ud[0] = 0xd2;
-            word(call, call.sp() + at + 8) = 0xd2;
-            r[2].ud[0] = 0xce;
-            word(call, call.sp() + at + 0xc) = 0xce;
-            if (call.callGuest(8, kPacket, flyingRet(k, 14)))
-                return;
-        o14:
-            r[17] = r[2];
-            r[2].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(kTextures);
-            r[5].ud[0] = sx(kSheet);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, kGetTexture, flyingRet(k, 15)))
-                return;
-        o15:
-            r[8].ud[0] = r[16].ud[0] & 0xff;
-            r[4] = r[17];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + at);
-            r[7].ud[0] = sx(call.sp() + at + 0x10);
-            if (call.callGuest(8, kSet2DSprite, flyingRet(k, 16)))
-                return;
-        o16:;
-        }
-
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).cue);
-        r[3].ud[0] = 6;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            i = kPage5;
-            end = kPage6;
-            goto sprites;
-        }
-    out:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x320, saves);
+        if (opScript().cue == 6)
+            sprites(kPage5, kPage6);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc6e70, 0x1dc7130, 0x1dc7150, 0x1dc716c, 0x1dc71ac, 0x1dc71cc, 0x1dc71e8, 0x1dc7224,
-                       0x1dc7244, 0x1dc7260, 0x1dc729c, 0x1dc72bc, 0x1dc72d8, 0x1dc7314, 0x1dc7334, 0x1dc7350,
-                       0x1dc738c, 0x1dc73ac, 0x1dc73c8, 0x1dc7408, 0x1dc7428, 0x1dc7444, 0x1dc7484, 0x1dc74a4,
-                       0x1dc74c0, 0x1dc7500, 0x1dc7520, 0x1dc753c, 0x1dc7578, 0x1dc7598, 0x1dc75b4, 0x1dc75f0,
-                       0x1dc7610, 0x1dc762c, 0x1dc7678, 0x1dc7698, 0x1dc76b4, 0x1dc76ec, 0x1dc770c, 0x1dc7728,
-                       0x1dc7760, 0x1dc7780, 0x1dc779c, 0x1dc77d4, 0x1dc77f4, 0x1dc7810, 0x1dc7848, 0x1dc7868,
-                       0x1dc7884, 0x1dc78bc, 0x1dc78dc, 0x1dc78f8, 0x1dc7a1c, 0x1dc7a68, 0x1dc7a74, 0x1dc7a88,
-                       0x1dc7a94, 0x1dc7aac, 0x1dc7ab8, 0x1dc7acc, 0x1dc7ad8, 0x1dc7b2c, 0x1dc7b98, 0x1dc7bc0,
-                       0x1dc7bd0, 0x1dc7bdc, 0x1dc7bec, 0x1dc7c08, 0x1dc7c28, 0x1dc7c44, 0x1dc7c6c, 0x1dc7cb8,
-                       0x1dc7cc4, 0x1dc7cd8, 0x1dc7ce4, 0x1dc7cfc, 0x1dc7d08, 0x1dc7d1c, 0x1dc7d28, 0x1dc7d7c,
-                       0x1dc7de8, 0x1dc7e10, 0x1dc7e20, 0x1dc7e2c, 0x1dc7e3c, 0x1dc7e58, 0x1dc7e78, 0x1dc7e94,
-                       0x1dc7ebc, 0x1dc7f08, 0x1dc7f14, 0x1dc7f28, 0x1dc7f34, 0x1dc7f4c, 0x1dc7f58, 0x1dc7f6c,
-                       0x1dc7f78, 0x1dc7fcc, 0x1dc8038, 0x1dc8060, 0x1dc8070, 0x1dc807c, 0x1dc808c, 0x1dc80a8,
-                       0x1dc80c8, 0x1dc80e4, 0x1dc8188, 0x1dc8198, 0x1dc81a4, 0x1dc81b8, 0x1dc81c4, 0x1dc81dc,
-                       0x1dc81e8, 0x1dc81fc, 0x1dc8208, 0x1dc825c, 0x1dc82cc, 0x1dc82dc, 0x1dc82e8, 0x1dc82f8,
-                       0x1dc8314, 0x1dc8334, 0x1dc8350, 0x1dc8378, 0x1dc8388, 0x1dc8394, 0x1dc83a8, 0x1dc83b4,
-                       0x1dc83cc, 0x1dc83d8, 0x1dc83ec, 0x1dc83f8, 0x1dc844c, 0x1dc84c8, 0x1dc84d8, 0x1dc84e4,
-                       0x1dc84f4, 0x1dc8510, 0x1dc8530, 0x1dc854c, 0x1dc85a0, 0x1dc85c0, 0x1dc85dc);
 }

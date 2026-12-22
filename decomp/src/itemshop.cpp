@@ -571,7 +571,7 @@ namespace dc::game
     }
 
     // int ShopNoInput(int *, int, int): whether the shop takes no input this frame (shopNoInput).
-    DC_FUNCTION(0x1e6f40, "ShopNoInput__FPiii", int, ShopNoInput, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1e6f40, "ShopNoInput__FPiii", void, ShopNoInput, (int a0, int a1, int a2))
     {
         World &w = world();
         if (a1 < 0 || a1 >= 201)
@@ -582,14 +582,13 @@ namespace dc::game
                 a1 = 0;
             InitItemShop2(a0, a1, a2);
             w.shopNoInput = 1;
-            return 1;
+            return;
         }
         int n = a1 - 100;
         if (n >= 6)
             n = 0;
         InitChargeShop(a0, n, a2);
         w.shopNoInput = 0;
-        return 1;
     }
 
     // void InitAllHaveData(): the had data cleared.
@@ -603,18 +602,15 @@ namespace dc::game
     }
 
     // void CommonShopLoop(): the shop's frame by its kind (the charge shop or the item shop).
-    DC_FUNCTION(0x1e7020, "CommonShopLoop__Fv", void, CommonShopLoop, ())
+    DC_FUNCTION(0x1e7020, "CommonShopLoop__Fv", int, CommonShopLoop, ())
     {
         shopMenu().keyHandled = 0;
         int shopNoInput = world().shopNoInput;
         if (shopNoInput == 1)
-        {
-            ItemShopLoop2();
-            return;
-        }
+            return ItemShopLoop2();
         if (shopNoInput)
-            return;
-        ChargeShopLoop();
+            return 0;
+        return ChargeShopLoop();
     }
 
     // int IsEnableCharge(int): whether a weapon can be charged.
@@ -3470,14 +3466,15 @@ namespace dc::game
     }
 
     // ChargeShopLoop(): it calls ReadBG, ChargeShopKey, DrawChargeShop, ExitChargeShop.
-    DC_FUNCTION(0x1e88c0, "ChargeShopLoop__Fv", void, ChargeShopLoop, ())
+    DC_FUNCTION(0x1e88c0, "ChargeShopLoop__Fv", int, ChargeShopLoop, ())
     {
         ReadBG();
         int chargeShopKey = ChargeShopKey();
         DrawChargeShop();
         if (!chargeShopKey)
-            return;
+            return chargeShopKey;
         ExitChargeShop();
+        return chargeShopKey;
     }
 
     // CalItemMoney(int, int): it calls GetItemMoney.
@@ -3512,14 +3509,15 @@ namespace dc::game
     }
 
     // ItemShopLoop2(): it calls ReadBG, ItemShopKey2, ItemShopDraw2, ExitItemShop2.
-    DC_FUNCTION(0x1ec120, "ItemShopLoop2__Fv", void, ItemShopLoop2, ())
+    DC_FUNCTION(0x1ec120, "ItemShopLoop2__Fv", int, ItemShopLoop2, ())
     {
         ReadBG();
         int itemShopKey2 = ItemShopKey2();
         ItemShopDraw2();
         if (!itemShopKey2)
-            return;
+            return itemShopKey2;
         ExitItemShop2();
+        return itemShopKey2;
     }
 
     // GetNowMasterMsgNo2(int, int): it calls CheckBuyItemFunc2.

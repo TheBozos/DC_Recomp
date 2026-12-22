@@ -197,7 +197,7 @@ namespace dc::game
             Member(FVector, y, uint32_t(n13)) = (asFloat(Member(FVector, y, uint32_t(n13))) + asFloat(Member(FVector, y, uint32_t(n14)))).bits;
             Member(FVector, z, frame + 0x138) = (asFloat(Member(FVector, z, frame + 0x138)) + asFloat(Member(FVector, z, frame + 0x128))).bits;
             Pointer<StackArgs>(frame + 0)->arg9 = 0;
-            int hits = CheckHits(n1_Alloc, i, frame + 0x120, frame + 0x130, 32, frame + 0x160, frame + 0x1e0, 1, *Pointer<uint32_t>(frame + 0));
+            int hits = CheckHits(n1_Alloc, i, frame + 0x120, frame + 0x130, 32, frame + 0x160, frame + 0x1e0, 1, *Pointer<uint64_t>(frame + 0));
             w.camTrialDistance = Float(80.0f).bits;
             if (hits > 0)
                 w.camTrialDistance = DistVector2(frame + 0x120, frame + 0x1e0).bits;

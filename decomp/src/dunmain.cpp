@@ -6161,845 +6161,334 @@ namespace dc::game
     }
 
     // void BtCleatRandomMap(): a random floor built: its map, rooms, monsters, items and the free map's texture.
-    DC_OVERLAY_ROUTINE(dun, 0x1db8790, "BtCleatRandomMap__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1db8790, "BtCleatRandomMap__Fv", void, BtCleatRandomMap, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        w.nowDngMap = 0x1dc4be0;
+        w.dunEventMan = 0x1df36b0;
+        CDngStatusData_LostGateKey(w.dunStatus);
+        int dunEventMan = w.dunEventMan;
+        for (int i = 0; turn(i < 96); i++)
         {
-        case 0x1db87bc: goto L1db87bc;
-        case 0x1db87cc: goto L1db87cc;
-        case 0x1db880c: goto L1db880c;
-        case 0x1db8854: goto L1db8854;
-        case 0x1db88a8: goto L1db88a8;
-        case 0x1db88e4: goto L1db88e4;
-        case 0x1db8920: goto L1db8920;
-        case 0x1db897c: goto L1db897c;
-        case 0x1db89ec: goto L1db89ec;
-        case 0x1db8a10: goto L1db8a10;
-        case 0x1db8a1c: goto L1db8a1c;
-        case 0x1db8a34: goto L1db8a34;
-        case 0x1db8a50: goto L1db8a50;
-        case 0x1db8a9c: goto L1db8a9c;
-        case 0x1db8ad4: goto L1db8ad4;
-        case 0x1db8b08: goto L1db8b08;
-        case 0x1db8b4c: goto L1db8b4c;
-        case 0x1db8b84: goto L1db8b84;
-        case 0x1db8c14: goto L1db8c14;
-        case 0x1db8c4c: goto L1db8c4c;
-        case 0x1db8c84: goto L1db8c84;
-        case 0x1db8cbc: goto L1db8cbc;
-        case 0x1db8cf4: goto L1db8cf4;
-        case 0x1db8d2c: goto L1db8d2c;
-        case 0x1db8d74: goto L1db8d74;
-        case 0x1db8e2c: goto L1db8e2c;
-        case 0x1db8e94: goto L1db8e94;
-        case 0x1db8ee0: goto L1db8ee0;
-        case 0x1db8ef8: goto L1db8ef8;
-        case 0x1db8f10: goto L1db8f10;
-        case 0x1db8f28: goto L1db8f28;
-        case 0x1db8f3c: goto L1db8f3c;
-        case 0x1db8f74: goto L1db8f74;
-        case 0x1db8fa4: goto L1db8fa4;
-        case 0x1db8fe8: goto L1db8fe8;
-        case 0x1db9034: goto L1db9034;
-        case 0x1db908c: goto L1db908c;
-        case 0x1db90c4: goto L1db90c4;
-        case 0x1db9108: goto L1db9108;
-        case 0x1db912c: goto L1db912c;
-        case 0x1db913c: goto L1db913c;
-        case 0x1db9154: goto L1db9154;
-        case 0x1db9174: goto L1db9174;
-        case 0x1db9198: goto L1db9198;
-        default: break;
+            int n = dunEventMan + (i << 6);
+            Pointer<CDungeonEventData>(n + 4096)->event = 0;
+            Member(CDungeonEventData, active, uint32_t(n + 4148)) = 0;
+            Member(CDungeonEventData, used, uint32_t(n + 4152)) = 0;
+            Member(CDungeonEventData, word30, uint32_t(n + 4144)) = 0;
+            Member(CDungeonEventData, word3C, uint32_t(n + 4156)) = -1;
         }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1dc0000;
-        world().nowDngMap = 0x1dc4be0;
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1df36b0;
-        world().dunEventMan = r[2].uw[0];
-        r[4].ud[0] = sx(world().dunStatus);
-        if (call.callGuest(8, 0x1bdbc0, 0x1db87bc)) // CDngStatusData::LostGateKey
-            return;
-    L1db87bc:
-        r[5].ud[0] = sx(world().dunEventMan);
-        r[4] = {};
-        goto L1db87f0;
-        for (;;)
+        Pointer<DngMap> nowDngMap(w.nowDngMap);
+        for (int i2 = 0; turn(i2 < 48); i2++)
         {
-        L1db87cc:
-            r[3].ud[0] = sx(r[5].uw[0] + (r[4].uw[0] << 6));
-            DC_MEMBER(CDungeonEventData, event, call.ram, r[3].uw[0] + 0x1000) = 0;
-            DC_MEMBER(CDungeonEventData, active, call.ram, r[3].uw[0] + 0x1034) = 0;
-            DC_MEMBER(CDungeonEventData, used, call.ram, r[3].uw[0] + 0x1038) = 0;
-            DC_MEMBER(CDungeonEventData, word30, call.ram, r[3].uw[0] + 0x1030) = 0;
-            r[2].ud[0] = sx(0xffffffff);
-            DC_MEMBER(CDungeonEventData, word3C, call.ram, r[3].uw[0] + 0x103c) = r[2].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db87f0:
-            r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db87cc))
-                return;
+            int n2 = i2 * 80 + nowDngMap.address;
+            Member(DngEvent, kind, uint32_t(n2 + 36184)) = -1;
+            Member(DngEvent, word2C, uint32_t(n2 + 36220)) = 0;
         }
-        r[5].ud[0] = sx(world().nowDngMap);
-        r[4] = {};
-        goto L1db883c;
-        for (;;)
+        for (int i3 = 0; turn(i3 < 24); i3++)
         {
-        L1db880c:
-            r[3].ud[0] = sx(0xffffffff);
-            r[2].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 4) + r[5].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngEvent, kind, call.ram, r[1].uw[0] - 0x72a8) = r[3].uw[0];
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngEvent, word2C, call.ram, r[1].uw[0] - 0x7284) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db883c:
-            r[2].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db880c))
-                return;
+            int n3 = (i3 << 6) + nowDngMap.address;
+            Pointer<DngTreasureBox>(n3 + 46688)->used = 0;
+            Member(DngTreasureBox, angle, uint32_t(n3 + 46732)) = 0;
+            Member(DngTreasureBox, itemTrap, uint32_t(n3 + 46736)) = 0;
         }
-        r[4] = {};
-        goto L1db8884;
-        for (;;)
+        nowDngMap->treasureBoxCount = 0;
+        for (int i4 = 0; turn(i4 < 8); i4++)
+            Member(DngAtlaBall, active, uint32_t((i4 << 5) + nowDngMap.address + 48276)) = 0;
+        nowDngMap->atlaBallCount = 0;
+        for (int i5 = 0; turn(i5 < 4); i5++)
+            Member(DngRoomLink, boxSet, uint32_t(i5 * 24 + nowDngMap.address + 48540)) = 0;
+        int dunFreeMapTexture = w.dunFreeMapTexture;
+        for (int i6 = 0; turn(i6 < 32); i6++)
         {
-        L1db8854:
-            r[2].ud[0] = sx((r[4].uw[0] << 6) + r[5].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0) = 0;
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974) = 0;
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngTreasureBox, itemTrap, call.ram, r[1].uw[0] - 0x4970) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db8884:
-            r[2].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db8854))
-                return;
+            int n4 = i6 << 2;
+            Element(CRandomItem, kinds, uint32_t(n4 + 0x1ea7950)) = -1;
+            Element(CRandomItem, pendingItems, uint32_t(n4 + 0x1ea7b54)) = -1;
+            Element(CRandomItem, getErrors, uint32_t(n4 + 0x1ea7bd4)) = 0;
         }
-        r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-        DC_MEMBER(DngMap, treasureBoxCount, call.ram, r[1].uw[0] - 0x43a0) = 0;
-        r[4] = {};
-        goto L1db88c0;
-        for (;;)
+        mainRandomItem().freeMapTexture = dunFreeMapTexture;
+        for (int i7 = 0; turn(i7 < 32); i7++)
         {
-        L1db88a8:
-            r[2].ud[0] = sx((r[4].uw[0] << 5) + r[5].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db88c0:
-            r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db88a8))
-                return;
+            int n5 = i7 << 2;
+            Element(CRandomItem, kinds, uint32_t(n5 + 0x1ea7f70)) = -1;
+            Element(CRandomItem, pendingItems, uint32_t(n5 + 0x1ea8174)) = -1;
+            Element(CRandomItem, getErrors, uint32_t(n5 + 0x1ea81f4)) = 0;
         }
-        r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-        DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280) = 0;
-        r[4] = {};
-        goto L1db8904;
-        for (;;)
+        subRandomItem().freeMapTexture = dunFreeMapTexture;
+        w.dunRandomItem = 0x1ea76c0;
+        CDungeonMap_buildRandomMap(w.nowDngMap, 6, 1);
+        Pointer<DngMap> nowDngMap2(w.nowDngMap);
+        CDungeonMap_buildEventData(nowDngMap2, int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor), nowDngMap2->mapNumber, 1);
+        CDungeonMap_FlushCheckMask(w.nowDngMap);
+        Pointer<DngMap> nowDngMap3(w.nowDngMap);
+        CDungeonMap_DrawMapCalc(nowDngMap3, nowDngMap3->mapNumber);
+        Pointer<DngMap> nowDngMap4(w.nowDngMap);
+        CDungeonEventMan_SetupEvent(w.dunEventMan, nowDngMap4, nowDngMap4->mapNumber);
+        w.nowDngMap = 0x1dd56f0;
+        w.dunEventMan = 0x1df5eb0;
+        uraDungeonMap().word00 = mainDungeonMap().word00;
+        uraDungeonMap().word04 = mainDungeonMap().word04;
+        int i8 = 0x1dc4be8;
+        int i9 = 0x1dd56f8;
+        int i10 = 8;
+        do
         {
-        L1db88e4:
-            r[2].ud[0] = sx((((r[4].uw[0] << 1) + r[4].uw[0]) << 3) + r[5].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            DC_MEMBER(DngRoomLink, boxSet, call.ram, r[1].uw[0] - 0x4264) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db8904:
-            r[2].ud[0] = sd(r[4].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db88e4))
-                return;
-        }
-        r[2].ud[0] = sx(w.dunFreeMapTexture);
-        r[5] = {};
-        goto L1db895c;
-        for (;;)
+            int n6 = *Pointer<uint32_t>(i8);
+            int n7 = *Pointer<uint32_t>(i8 + 4);
+            i8 += 8;
+            i10--;
+            *Pointer<uint32_t>(i9) = n6;
+            *Pointer<uint32_t>(i9 + 4) = n7;
+            i9 += 8;
+        } while (turn(i10 > 0));
+        int i11 = 0x1dc4c30;
+        int i12 = 0x1dd5740;
+        int i13 = 4;
+        do
         {
-        L1db8920:
-            r[4].ud[0] = sx(0xffffffff);
-            r[6].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = 0x1ea0000;
-            r[3].ud[0] = sx(0x1ea7950u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, kinds, call.ram, r[3].uw[0]) = r[4].uw[0];
-            r[3].ud[0] = 0x1ea0000;
-            r[3].ud[0] = sx(0x1ea7b54u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[3].uw[0]) = r[4].uw[0];
-            r[3].ud[0] = 0x1ea0000;
-            r[3].ud[0] = sx(0x1ea7bd4u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1db895c:
-            r[3].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db8920))
-                return;
-        }
-        r[1].ud[0] = 0x1ea0000;
-        mainRandomItem(call.ram).freeMapTexture = r[2].uw[0];
-        r[5] = {};
-        goto L1db89b8;
-        for (;;)
+            Quad quad = *Pointer<Quad>(i11);
+            i11 += 16;
+            i13--;
+            *Pointer<Quad>(i12) = quad;
+            i12 += 16;
+        } while (turn(i13 > 0));
+        CWater_assign(0x1dd5780, 0x1dc4c70);
+        uraDungeonMap().viewLevel = mainDungeonMap().viewLevel;
+        uraDungeonMap().bgModelCount = mainDungeonMap().bgModelCount;
+        uraDungeonMap().dummyModelCount = mainDungeonMap().dummyModelCount;
+        int i14 = 0x1dc4fa0;
+        int i15 = 0x1dd5ab0;
+        int i16 = 16;
+        do
         {
-        L1db897c:
-            r[4].ud[0] = sx(0xffffffff);
-            r[6].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = 0x1ea0000;
-            r[3].ud[0] = sx(0x1ea7f70u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, kinds, call.ram, r[3].uw[0]) = r[4].uw[0];
-            r[3].ud[0] = 0x1eb0000;
-            r[3].ud[0] = sx(0x1ea8174u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[3].uw[0]) = r[4].uw[0];
-            r[3].ud[0] = 0x1eb0000;
-            r[3].ud[0] = sx(0x1ea81f4u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1db89b8:
-            r[3].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db897c))
-                return;
-        }
-        r[1].ud[0] = 0x1ea0000;
-        subRandomItem(call.ram).freeMapTexture = r[2].uw[0];
-        r[2].ud[0] = 0x1ea0000;
-        r[2].ud[0] = 0x1ea76c0;
-        world().dunRandomItem = r[2].uw[0];
-        r[4].ud[0] = sx(world().nowDngMap);
-        r[5].ud[0] = 6;
-        r[6].ud[0] = 1;
-        if (call.callGuest(8, 0x1cb670, 0x1db89ec)) // CDungeonMap::buildRandomMap
-            return;
-    L1db89ec:
-        r[4].ud[0] = sx(world().nowDngMap);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
-        r[2].ud[0] = sx(world().dunStatus);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[2].uw[0])));
-        r[7].ud[0] = 1;
-        if (call.callGuest(8, 0x1c8540, 0x1db8a10)) // CDungeonMap::buildEventData
-            return;
-    L1db8a10:
-        r[4].ud[0] = sx(world().nowDngMap);
-        if (call.callGuest(8, 0x1c3c00, 0x1db8a1c)) // CDungeonMap::FlushCheckMask
-            return;
-    L1db8a1c:
-        r[4].ud[0] = sx(world().nowDngMap);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
-        if (call.callGuest(8, 0x1c24c0, 0x1db8a34)) // CDungeonMap::DrawMapCalc
-            return;
-    L1db8a34:
-        r[5].ud[0] = sx(world().nowDngMap);
-        r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(DngMap, mapNumber, call.ram, r[1].uw[0] - 0x4214));
-        r[4].ud[0] = sx(world().dunEventMan);
-        if (call.callGuest(8, 0x1ccf40, 0x1db8a50)) // CDungeonEventMan::SetupEvent
-            return;
-    L1db8a50:
-        r[2].ud[0] = 0x1dd0000;
-        world().nowDngMap = 0x1dd56f0;
-        r[2].ud[0] = 0x1df0000;
-        world().dunEventMan = 0x1df5eb0;
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).word00);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).word00 = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).word04);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).word04 = r[2].uw[0];
-        r[2].ud[0] = 0x1dc0000;
-        r[6].ud[0] = 0x1dc4be8;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd56f8;
-        r[4].ud[0] = 8;
-        for (;;)
+            int n8 = *Pointer<uint32_t>(i14);
+            int n9 = *Pointer<uint32_t>(i14 + 4);
+            i14 += 8;
+            i16--;
+            *Pointer<uint32_t>(i15) = n8;
+            *Pointer<uint32_t>(i15 + 4) = n9;
+            i15 += 8;
+        } while (turn(i16 > 0));
+        int i17 = 0x1dc5020;
+        int i18 = 0x1dd5b30;
+        int i19 = 4;
+        do
         {
-        L1db8a9c:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8a9c))
-                return;
-        }
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = 0x1dc4c30;
-        r[2].ud[0] = 0x1dd0000;
-        r[4].ud[0] = 0x1dd5740;
-        r[3].ud[0] = 4;
-        for (;;)
+            int n10 = *Pointer<uint32_t>(i17);
+            int n11 = *Pointer<uint32_t>(i17 + 4);
+            i17 += 8;
+            i19--;
+            *Pointer<uint32_t>(i18) = n10;
+            *Pointer<uint32_t>(i18 + 4) = n11;
+            i18 += 8;
+        } while (turn(i19 > 0));
+        uraDungeonMap().dummyCount = mainDungeonMap().dummyCount;
+        uraDungeonMap().gateKeyNo = mainDungeonMap().gateKeyNo;
+        uraDungeonMap().randomSeed = mainDungeonMap().randomSeed;
+        Float dummyModels = asFloat(Member(DngMap, dummyModels[1], 0x1dc5050));
+        Float dummyModels2 = asFloat(Member(DngMap, dummyModels[2], 0x1dc5054));
+        uraDungeonMap().dummyModels[0] = Member(DngMap, dummyModels[0], 0x1dc504c);
+        uraDungeonMap().dummyModels[1] = dummyModels.bits;
+        uraDungeonMap().dummyModels[2] = dummyModels2.bits;
+        int i20 = 0x1dc5058;
+        int i21 = 0x1dd5b68;
+        int i22 = 3;
+        do
         {
-        L1db8ad4:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8ad4))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[4].ud[0] = 0x1dd5780;
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = 0x1dc4c70;
-        if (call.callGuest(8, 0x143260, 0x1db8b08)) // CWater::__as
-            return;
-    L1db8b08:
-        r[1].ud[0] = 0x1dc0000;
-        f[0] = mainDungeonMap(call.ram).viewLevel;
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).viewLevel = f[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).bgModelCount);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).bgModelCount = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).dummyModelCount);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).dummyModelCount = r[2].uw[0];
-        r[2].ud[0] = 0x1dc0000;
-        r[6].ud[0] = 0x1dc4fa0;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd5ab0;
-        r[4].ud[0] = 0x10;
-        for (;;)
+            int n12 = *Pointer<uint32_t>(i20);
+            int n13 = *Pointer<uint32_t>(i20 + 4);
+            i20 += 8;
+            i22--;
+            *Pointer<uint32_t>(i21) = n12;
+            *Pointer<uint32_t>(i21 + 4) = n13;
+            i21 += 8;
+        } while (turn(i22 > 0));
+        int i23 = 0x1dc5070;
+        int i24 = 0x1dd5b80;
+        int i25 = 4176;
+        do
         {
-        L1db8b4c:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8b4c))
-                return;
-        }
-        r[2].ud[0] = 0x1dc0000;
-        r[6].ud[0] = 0x1dc5020;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd5b30;
-        r[4].ud[0] = 4;
-        for (;;)
+            int n14 = *Pointer<uint32_t>(i23);
+            int n15 = *Pointer<uint32_t>(i23 + 4);
+            i23 += 8;
+            i25--;
+            *Pointer<uint32_t>(i24) = n14;
+            *Pointer<uint32_t>(i24 + 4) = n15;
+            i24 += 8;
+        } while (turn(i25 > 0));
+        int i26 = 0x1dcd2f0;
+        int i27 = 0x1ddde00;
+        int i28 = 200;
+        do
         {
-        L1db8b84:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8b84))
-                return;
-        }
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).dummyCount);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).dummyCount = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).gateKeyNo);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).gateKeyNo = r[2].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).randomSeed);
-        r[1].ud[0] = 0x1dd0000;
-        uraDungeonMap(call.ram).randomSeed = r[2].uw[0];
-        r[2].ud[0] = 0x1dc0000;
-        r[3].ud[0] = 0x1dc504c;
-        r[2].ud[0] = 0x1dd0000;
-        f[2] = DC_MEMBER(DngMap, dummyModels[0], call.ram, r[3].uw[0]);
-        f[1] = mainDungeonMap(call.ram).dummyModel1;
-        f[0] = mainDungeonMap(call.ram).dummyModel2;
-        uraDungeonMap(call.ram).dummyModels[0] = f[2];
-        uraDungeonMap(call.ram).dummyModels[1] = f[1];
-        uraDungeonMap(call.ram).dummyModels[2] = f[0];
-        r[2].ud[0] = 0x1dc0000;
-        r[6].ud[0] = 0x1dc5058;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd5b68;
-        r[4].ud[0] = 3;
-        for (;;)
+            int n16 = *Pointer<uint32_t>(i26);
+            int n17 = *Pointer<uint32_t>(i26 + 4);
+            i26 += 8;
+            i28--;
+            *Pointer<uint32_t>(i27) = n16;
+            *Pointer<uint32_t>(i27 + 4) = n17;
+            i27 += 8;
+        } while (turn(i28 > 0));
+        int i29 = 0x1dcd930;
+        int i30 = 0x1dde440;
+        int i31 = 480;
+        do
         {
-        L1db8c14:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8c14))
-                return;
-        }
-        r[2].ud[0] = 0x1dc0000;
-        r[6].ud[0] = 0x1dc5070;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd5b80;
-        r[4].ud[0] = 0x1050;
-        for (;;)
+            int n18 = *Pointer<uint32_t>(i29);
+            int n19 = *Pointer<uint32_t>(i29 + 4);
+            i29 += 8;
+            i31--;
+            *Pointer<uint32_t>(i30) = n18;
+            *Pointer<uint32_t>(i30 + 4) = n19;
+            i30 += 8;
+        } while (turn(i31 > 0));
+        int i32 = 0x1dce830;
+        int i33 = 0x1ddf340;
+        int i34 = 800;
+        do
         {
-        L1db8c4c:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8c4c))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dcd2f0;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddde00;
-        r[4].ud[0] = 0xc8;
-        for (;;)
+            int n20 = *Pointer<uint32_t>(i32);
+            int n21 = *Pointer<uint32_t>(i32 + 4);
+            i32 += 8;
+            i34--;
+            *Pointer<uint32_t>(i33) = n20;
+            *Pointer<uint32_t>(i33 + 4) = n21;
+            i33 += 8;
+        } while (turn(i34 > 0));
+        int i35 = 0x1dd0130;
+        int i36 = 0x1de0c40;
+        int i37 = 32;
+        do
         {
-        L1db8c84:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8c84))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dcd930;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1dde440;
-        r[4].ud[0] = 0x1e0;
-        for (;;)
+            int n22 = *Pointer<uint32_t>(i35);
+            int n23 = *Pointer<uint32_t>(i35 + 4);
+            i35 += 8;
+            i37--;
+            *Pointer<uint32_t>(i36) = n22;
+            *Pointer<uint32_t>(i36 + 4) = n23;
+            i36 += 8;
+        } while (turn(i37 > 0));
+        uraDungeonMap().roomCount = mainDungeonMap().roomCount;
+        int i38 = 0x1dd0240;
+        int i39 = 0x1de0d50;
+        int i40 = 192;
+        do
         {
-        L1db8cbc:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8cbc))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dce830;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddf340;
-        r[4].ud[0] = 0x320;
-        for (;;)
+            int n24 = *Pointer<uint32_t>(i38);
+            int n25 = *Pointer<uint32_t>(i38 + 4);
+            i38 += 8;
+            i40--;
+            *Pointer<uint32_t>(i39) = n24;
+            *Pointer<uint32_t>(i39 + 4) = n25;
+            i39 += 8;
+        } while (turn(i40 > 0));
+        uraDungeonMap().treasureBoxCount = mainDungeonMap().treasureBoxCount;
+        uraDungeonMap().treasureBoxTop0 = mainDungeonMap().treasureBoxTop0;
+        uraDungeonMap().treasureBoxModel0 = mainDungeonMap().treasureBoxModel0;
+        uraDungeonMap().treasureBoxCollision = mainDungeonMap().treasureBoxCollision;
+        uraDungeonMap().treasureBoxTop1 = mainDungeonMap().treasureBoxTop1;
+        uraDungeonMap().treasureBoxModel1 = mainDungeonMap().treasureBoxModel1;
+        uraDungeonMap().treasureBoxCollision1 = mainDungeonMap().treasureBoxCollision1;
+        uraDungeonMap().nearWaterModel = mainDungeonMap().nearWaterModel;
+        int i41 = 0x1dd0860;
+        int i42 = 0x1de1370;
+        int i43 = 32;
+        do
         {
-        L1db8cf4:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8cf4))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd0130;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0c40;
-        r[4].ud[0] = 0x20;
-        for (;;)
+            int n26 = *Pointer<uint32_t>(i41);
+            int n27 = *Pointer<uint32_t>(i41 + 4);
+            i41 += 8;
+            i43--;
+            *Pointer<uint32_t>(i42) = n26;
+            *Pointer<uint32_t>(i42 + 4) = n27;
+            i42 += 8;
+        } while (turn(i43 > 0));
+        uraDungeonMap().atlaBallCount = mainDungeonMap().atlaBallCount;
+        uraDungeonMap().atlaBallModel = mainDungeonMap().atlaBallModel;
+        uraDungeonMap().atlaBallCollision = mainDungeonMap().atlaBallCollision;
+        int i44 = 0x1dd096c;
+        int i45 = 0x1de147c;
+        int i46 = 12;
+        do
         {
-        L1db8d2c:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8d2c))
-                return;
-        }
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).roomCount);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).roomCount = r[2].uw[0];
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd0240;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de0d50;
-        r[4].ud[0] = 0xc0;
-        for (;;)
+            int n28 = *Pointer<uint32_t>(i44);
+            int n29 = *Pointer<uint32_t>(i44 + 4);
+            i44 += 8;
+            i46--;
+            *Pointer<uint32_t>(i45) = n28;
+            *Pointer<uint32_t>(i45 + 4) = n29;
+            i45 += 8;
+        } while (turn(i46 > 0));
+        uraDungeonMap().mapNumber = mainDungeonMap().mapNumber;
+        MAP_NPC_MODEL_assign(0x1de14e0, 0x1dd09d0);
+        MAP_NPC_MODEL_assign(0x1de2810, 0x1dd1d00);
+        MAP_NPC_MODEL_assign(0x1de3b40, 0x1dd3030);
+        MAP_NPC_MODEL_assign(0x1de4e70, 0x1dd4360);
+        int i47 = 0x1dd5690;
+        int i48 = 0x1de61a0;
+        int i49 = 12;
+        do
         {
-        L1db8d74:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8d74))
-                return;
-        }
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxCount);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxCount = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxTop0);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxTop0 = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxModel0);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxModel0 = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxCollision);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxCollision = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxTop1);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxTop1 = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxModel1);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxModel1 = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).treasureBoxCollision1);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxCollision1 = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).nearWaterModel);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).nearWaterModel = r[2].uw[0];
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd0860;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de1370;
-        r[4].ud[0] = 0x20;
-        for (;;)
+            int n30 = *Pointer<uint32_t>(i47);
+            int n31 = *Pointer<uint32_t>(i47 + 4);
+            i47 += 8;
+            i49--;
+            *Pointer<uint32_t>(i48) = n30;
+            *Pointer<uint32_t>(i48 + 4) = n31;
+            i48 += 8;
+        } while (turn(i49 > 0));
+        int i50 = 0x1df36b0;
+        int i51 = 0x1df5eb0;
+        int i52 = 320;
+        do
         {
-        L1db8e2c:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8e2c))
-                return;
-        }
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).atlaBallCount);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).atlaBallCount = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).atlaBallModel);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).atlaBallModel = r[2].uw[0];
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).atlaBallCollision);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).atlaBallCollision = r[2].uw[0];
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd096c;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de147c;
-        r[4].ud[0] = 0xc;
-        for (;;)
+            Quad quad2 = *Pointer<Quad>(i50);
+            Quad quad3 = *Pointer<Quad>(i50 + 16);
+            i50 += 32;
+            i52--;
+            *Pointer<Quad>(i51) = quad2;
+            *Pointer<Quad>(i51 + 16) = quad3;
+            i51 += 32;
+        } while (turn(i52 > 0));
+        for (int i53 = 0; turn(i53 < 96); i53++)
         {
-        L1db8e94:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8e94))
-                return;
+            int n32 = (i53 << 6) + 0x1df5eb0;
+            Pointer<CDungeonEventData>(n32 + 4096)->event = 0;
+            Member(CDungeonEventData, active, uint32_t(n32 + 4148)) = 0;
+            Member(CDungeonEventData, used, uint32_t(n32 + 4152)) = 0;
+            Member(CDungeonEventData, word30, uint32_t(n32 + 4144)) = 0;
+            Member(CDungeonEventData, word3C, uint32_t(n32 + 4156)) = -1;
         }
-        r[1].ud[0] = 0x1dd0000;
-        r[2].ud[0] = sx(mainDungeonMap(call.ram).mapNumber);
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).mapNumber = r[2].uw[0];
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de14e0;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd09d0;
-        if (call.callGuest(8, 0x142c90, 0x1db8ee0)) // MAP_NPC_MODEL::__as
-            return;
-    L1db8ee0:
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de2810;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd1d00;
-        if (call.callGuest(8, 0x142c90, 0x1db8ef8)) // MAP_NPC_MODEL::__as
-            return;
-    L1db8ef8:
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de3b40;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd3030;
-        if (call.callGuest(8, 0x142c90, 0x1db8f10)) // MAP_NPC_MODEL::__as
-            return;
-    L1db8f10:
-        r[2].ud[0] = 0x1de0000;
-        r[4].ud[0] = 0x1de4e70;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd4360;
-        if (call.callGuest(8, 0x142c90, 0x1db8f28)) // MAP_NPC_MODEL::__as
-            return;
-    L1db8f28:
-        r[2].ud[0] = 0x1dd0000;
-        r[6].ud[0] = 0x1dd5690;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1de61a0;
-        r[4].ud[0] = 0xc;
-        for (;;)
+        for (int i54 = 0; turn(i54 < 48); i54++)
         {
-        L1db8f3c:
-            r[3].ud[0] = sx(word(call, r[6].uw[0]));
-            r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-            r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            word(call, r[5].uw[0]) = r[3].uw[0];
-            word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8f3c))
-                return;
+            int n33 = i54 * 80;
+            Member(DngEvent, kind, uint32_t(n33 + 0x1dde448)) = -1;
+            Member(DngEvent, word2C, uint32_t(n33 + 0x1dde46c)) = 0;
         }
-        r[2].ud[0] = 0x1df0000;
-        r[6].ud[0] = 0x1df36b0;
-        r[2].ud[0] = 0x1df0000;
-        r[5].ud[0] = 0x1df5eb0;
-        r[4].ud[0] = 0x140;
-        for (;;)
+        for (int i55 = 0; turn(i55 < 24); i55++)
         {
-        L1db8f74:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1db8f74))
-                return;
+            int n34 = i55 << 6;
+            Pointer<DngTreasureBox>(n34 + 0x1de0d50)->used = 0;
+            Member(DngTreasureBox, angle, uint32_t(n34 + 0x1de0d7c)) = 0;
+            Member(DngTreasureBox, itemTrap, uint32_t(n34 + 0x1de0d80)) = 0;
         }
-        r[4] = {};
-        goto L1db8fd0;
-        for (;;)
-        {
-        L1db8fa4:
-            r[2].ud[0] = 0x1df0000;
-            r[3].ud[0] = sx(0x1df5eb0u + (r[4].uw[0] << 6));
-            DC_MEMBER(CDungeonEventData, event, call.ram, r[3].uw[0] + 0x1000) = 0;
-            DC_MEMBER(CDungeonEventData, active, call.ram, r[3].uw[0] + 0x1034) = 0;
-            DC_MEMBER(CDungeonEventData, used, call.ram, r[3].uw[0] + 0x1038) = 0;
-            DC_MEMBER(CDungeonEventData, word30, call.ram, r[3].uw[0] + 0x1030) = 0;
-            r[2].ud[0] = sx(0xffffffff);
-            DC_MEMBER(CDungeonEventData, word3C, call.ram, r[3].uw[0] + 0x103c) = r[2].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db8fd0:
-            r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db8fa4))
-                return;
-        }
-        r[2] = {};
-        goto L1db901c;
-        for (;;)
-        {
-        L1db8fe8:
-            r[4].ud[0] = sx(0xffffffff);
-            r[5].ud[0] = sx(((r[2].uw[0] << 2) + r[2].uw[0]) << 4);
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1dde448u + r[5].uw[0]);
-            DC_MEMBER(DngEvent, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1dde46cu + r[5].uw[0]);
-            DC_MEMBER(DngEvent, word2C, call.ram, r[3].uw[0]) = 0;
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        L1db901c:
-            r[3].ud[0] = sd(r[2].ud[0]) < 48 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db8fe8))
-                return;
-        }
-        r[2] = {};
-        goto L1db906c;
-        for (;;)
-        {
-        L1db9034:
-            r[4].ud[0] = sx(r[2].uw[0] << 6);
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1de0d50u + r[4].uw[0]);
-            DC_MEMBER(DngTreasureBox, used, call.ram, r[3].uw[0]) = 0;
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1de0d7cu + r[4].uw[0]);
-            DC_MEMBER(DngTreasureBox, angle, call.ram, r[3].uw[0]) = 0;
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1de0d80u + r[4].uw[0]);
-            DC_MEMBER(DngTreasureBox, itemTrap, call.ram, r[3].uw[0]) = 0;
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        L1db906c:
-            r[3].ud[0] = sd(r[2].ud[0]) < 24 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db9034))
-                return;
-        }
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).treasureBoxCount = 0;
-        r[2] = {};
-        goto L1db90a4;
-        for (;;)
-        {
-        L1db908c:
-            r[4].ud[0] = sx(r[2].uw[0] << 5);
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1de1384u + r[4].uw[0]);
-            DC_MEMBER(DngAtlaBall, active, call.ram, r[3].uw[0]) = 0;
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        L1db90a4:
-            r[3].ud[0] = sd(r[2].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db908c))
-                return;
-        }
-        r[1].ud[0] = 0x1de0000;
-        uraDungeonMap(call.ram).atlaBallCount = 0;
-        r[2] = {};
-        goto L1db90e4;
-        for (;;)
-        {
-        L1db90c4:
-            r[4].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 3);
-            r[3].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(0x1de148cu + r[4].uw[0]);
-            DC_MEMBER(DngRoomLink, boxSet, call.ram, r[3].uw[0]) = 0;
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        L1db90e4:
-            r[3].ud[0] = sd(r[2].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db90c4))
-                return;
-        }
-        r[2].ud[0] = 0x1dd0000;
-        r[4].ud[0] = 0x1dd56f0;
-        r[5].ud[0] = 6;
-        r[6] = {};
-        if (call.callGuest(8, 0x1cb670, 0x1db9108)) // CDungeonMap::buildRandomMap
-            return;
-    L1db9108:
-        r[1].ud[0] = 0x1de0000;
-        r[6].ud[0] = sx(uraDungeonMap(call.ram).mapNumber);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-        r[2].ud[0] = 0x1dd0000;
-        r[4].ud[0] = 0x1dd56f0;
-        r[7] = {};
-        if (call.callGuest(8, 0x1c8540, 0x1db912c)) // CDungeonMap::buildEventData
-            return;
-    L1db912c:
-        r[2].ud[0] = 0x1dd0000;
-        r[4].ud[0] = 0x1dd56f0;
-        if (call.callGuest(8, 0x1c3c00, 0x1db913c)) // CDungeonMap::FlushCheckMask
-            return;
-    L1db913c:
-        r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(uraDungeonMap(call.ram).mapNumber);
-        r[2].ud[0] = 0x1dd0000;
-        r[4].ud[0] = 0x1dd56f0;
-        if (call.callGuest(8, 0x1c24c0, 0x1db9154)) // CDungeonMap::DrawMapCalc
-            return;
-    L1db9154:
-        r[1].ud[0] = 0x1de0000;
-        r[6].ud[0] = sx(uraDungeonMap(call.ram).mapNumber);
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df5eb0;
-        r[2].ud[0] = 0x1dd0000;
-        r[5].ud[0] = 0x1dd56f0;
-        if (call.callGuest(8, 0x1ccf40, 0x1db9174)) // CDungeonEventMan::SetupEvent
-            return;
-    L1db9174:
-        r[2].ud[0] = 0x1dc0000;
-        world().nowDngMap = 0x1dc4be0;
-        r[2].ud[0] = 0x1df0000;
-        r[2].ud[0] = 0x1df36b0;
-        world().dunEventMan = r[2].uw[0];
-        r[4].ud[0] = sx(world().dunStatus);
-        if (call.callGuest(8, 0x1bdb20, 0x1db9198)) // CUserStatus::ClearEventFlag
-            return;
-    L1db9198:
-        world().btUraDungeon = 0;
-        world().dunMapReady = 0;
-        world().equipMasuisyou = 0;
-        call.close(0x10, saves);
+        uraDungeonMap().treasureBoxCount = 0;
+        for (int i56 = 0; turn(i56 < 8); i56++)
+            Member(DngAtlaBall, active, uint32_t((i56 << 5) + 0x1de1384)) = 0;
+        uraDungeonMap().atlaBallCount = 0;
+        for (int i57 = 0; turn(i57 < 4); i57++)
+            Member(DngRoomLink, boxSet, uint32_t(i57 * 24 + 0x1de148c)) = 0;
+        CDungeonMap_buildRandomMap(0x1dd56f0, 6, 0);
+        CDungeonMap_buildEventData(0x1dd56f0, int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor), uraDungeonMap().mapNumber, 0);
+        CDungeonMap_FlushCheckMask(0x1dd56f0);
+        CDungeonMap_DrawMapCalc(0x1dd56f0, uraDungeonMap().mapNumber);
+        CDungeonEventMan_SetupEvent(0x1df5eb0, 0x1dd56f0, uraDungeonMap().mapNumber);
+        w.nowDngMap = 0x1dc4be0;
+        w.dunEventMan = 0x1df36b0;
+        CUserStatus_ClearEventFlag(w.dunStatus);
+        w.btUraDungeon = 0;
+        w.dunMapReady = 0;
+        w.equipMasuisyou = 0;
     }
-    DC_OVERLAY_RESUMES(dun, 0x1db8790, 0x1db87bc, 0x1db87cc, 0x1db880c, 0x1db8854, 0x1db88a8, 0x1db88e4, 0x1db8920,
-                            0x1db897c, 0x1db89ec, 0x1db8a10, 0x1db8a1c, 0x1db8a34, 0x1db8a50, 0x1db8a9c, 0x1db8ad4,
-                            0x1db8b08, 0x1db8b4c, 0x1db8b84, 0x1db8c14, 0x1db8c4c, 0x1db8c84, 0x1db8cbc, 0x1db8cf4,
-                            0x1db8d2c, 0x1db8d74, 0x1db8e2c, 0x1db8e94, 0x1db8ee0, 0x1db8ef8, 0x1db8f10, 0x1db8f28,
-                            0x1db8f3c, 0x1db8f74, 0x1db8fa4, 0x1db8fe8, 0x1db9034, 0x1db908c, 0x1db90c4, 0x1db9108,
-                            0x1db912c, 0x1db913c, 0x1db9154, 0x1db9174, 0x1db9198);
 
     // void BtCleatFreeMap(): a fixed (free) floor built.
     DC_OVERLAY_FUNCTION(dun, 0x1db91c0, "BtCleatFreeMap__Fv", void, BtCleatFreeMap, ())

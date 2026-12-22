@@ -67,26 +67,11 @@ namespace dc::game
     {
         world().playTimeCounting = on;
     }
-    DC_ROUTINE(0x140f30, "PlayTimeCount__Fi", calls, none)
+    DC_FUNCTION(0x140f30, "PlayTimeCount__Fi", void, PlayTimeCount, (int))
     {
-        if (call.from == 0x140f54) // run on after AddPlayTime
-            return call.close(0x10, {{31, 0}});
-        const uint32_t counting = world().playTimeCounting;
-        call.open(0x10, {{31, 0}});
-        call.leave(3, counting);
-        if (counting)
-        {
-            const uint32_t saveData = world().saveDataPtr;
-            call.leave(4, saveData), call.leave(5, 1);
-            if (call.callSite(8, 0x157b90, 0x140f54))
-                return;
-            uint32_t &playTime = *Ptr<uint32_t>{call.ram, saveData + 0x1d4};
-            playTime += 1;
-            call.leave(3, playTime);
-        }
-        call.close(0x10, {{31, 0}});
+        if (world().playTimeCounting)
+            CSaveData_AddPlayTime(world().saveDataPtr, 1);
     }
-    DC_RESUMES(0x140f30, 0x140f54);
 
     // The menu's character effect: whether it is loaded (Set/Get), and the last kind asked for (written only).
     DC_FUNCTION(0x20d050, "SetMenuCharaEffectReadFlag__Fi", void, SetMenuCharaEffectReadFlag, (int a0))
@@ -281,59 +266,15 @@ namespace dc::game
     }
 
     // LoadSndTxt(): it calls CSound::LoadSeInf, CSound::LoadSqInf, SndInitSeTable.
-    DC_ROUTINE(0x140e90, "LoadSndTxt__Fv", calls, none)
+    DC_FUNCTION(0x140e90, "LoadSndTxt__Fv", void, LoadSndTxt, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x140ee8: goto L140ee8;
-        case 0x140f00: goto L140f00;
-        case 0x140f08: goto L140f08;
-        default: break;
-        }
-        call.open(0x3ba8, saves);
-        r[29].ud[0] = sx(call.sp() + 0xffff8008);
-        sq(call.ram, (call.sp() + 0x10), &r[31]);
-        sq(call.ram, call.sp(), &r[16]);
-        r[16].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = r[16].ud[0] & 0x3f;
-        if (sd(r[16].ud[0]) < 0)
-        {
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[3].uw[0] - 0x40);
-            }
-        }
-        if (r[3].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(0x40u - r[3].uw[0]);
-            r[16].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-        }
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x299360;
-        r[6] = r[16];
-        if (call.callGuest(8, 0x144bc0, 0x140ee8)) // CSound::LoadSeInf
-            return;
-    L140ee8:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x299380;
-        r[6] = r[16];
-        if (call.callGuest(8, 0x144a90, 0x140f00)) // CSound::LoadSqInf
-            return;
-    L140f00:
-        if (call.callGuest(8, 0x159390, 0x140f08)) // SndInitSeTable
-            return;
-    L140f08:
-        lq(call.ram, (call.sp() + 0x10), &r[31]);
-        lq(call.ram, call.sp(), &r[16]);
-        r[29].ud[0] = sx(call.sp() + 0x7ff8);
-    out:
-        call.close(0x3ba8, saves);
+        const int sound = 0x2a252c;
+        Frame<0xbba0> frame;
+        const int buffer = (frame + 0x20 + 63) & ~63;
+        CSound_LoadSeInf(sound, 0x299360, buffer);
+        CSound_LoadSqInf(sound, 0x299380, buffer);
+        SndInitSeTable();
     }
-    DC_RESUMES(0x140e90, 0x140ee8, 0x140f00, 0x140f08);
 
     // EdGetRXf(int): it calls check_key_mode, CGamePad::GetRXf.
     DC_FUNCTION(0x169800, "EdGetRXf__Fi", Float, EdGetRXf, (int a0))

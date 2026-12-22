@@ -36,6 +36,9 @@ namespace dc::decomp
                 // (else only the block's whole pages move, and the bytes on its partial pages stay in guest RAM).
                 bool head;
                 int chunks = 1; // its blocks: equal whole host pages each (the last one shorter)
+                // Its last host page taken whole too, for an object that ends there: the overlays' first text after it is
+                // only written, as one loads.
+                bool tail = false;
             };
             constexpr Spec kSpecs[] = {
                 // The main program's .bss after the data arena, to the overlays (0x1C74990..0x1DABD00), in chunks:
@@ -53,17 +56,16 @@ namespace dc::decomp
                 // reach it every frame: the sound driver's buffers (msinCtx..transData, 0x1CE7570..0x1CECF00:
                 // ezTransToIOP sends them), but for its sequence and sound effect tables (sq_inf_tbl, se_inf_tbl:
                 // GetSeNo's) between them.
-                {"bss a", 0x1C74990u, 0x48020u, false, 4},   // to RunScript, GamePad last
-                {"bss b", 0x1CBC9B0u, 0x2ABC0u, false, 3},   // RunScript to msinCtx
+                {"bss a", 0x1C74990u, 0x72BE0u, false, 7},   // to msinCtx
                 {"sound tables", 0x1CE8640u, 0x4800u, false},
-                {"bss c", 0x1CECF00u, 0xBEE00u, false, 14}, // def_vrtx to the overlays
+                {"bss c", 0x1CECF00u, 0xBEE00u, false, 14, true}, // def_vrtx to the overlays
                 // The overlays' data: the dungeon overlay's .bss (_dun_bss_start..its end, 0x1DC4414..0x1F06B00: its
                 // shot effects, ShotEffect, monsters, MainMonstorUnit, the characters' effects, CharaMainEffect and
                 // CharaMainEffectCrash, the map field, DranMapField, the NPCs, NPCUnit, the hit marks, HitMark, the
                 // collision data, CColData, and the rest), where the title overlay, loaded at the same addresses, has
                 // its .data and .bss. Both reach them only through their decompiled routines; loading an overlay
                 // (sceCdRead) takes its chunks out once. Its text, before, stays in guest RAM.
-                {"overlay", 0x1DC4414u, 0x1426ECu, false, 10},
+                {"overlay", 0x1DC4414u, 0x1426ECu, true, 10},
                 // GlobalDataBuffer: the data arena (CDataAlloc<1, 0x1690000> and the allocators InitializeDataBuffer
                 // carves after it: models, textures, motions, maps, scripts), in 22 blocks of equal whole
                 // host pages: the engine's file reads into it and its sound transfers from it take one chunk out.
@@ -222,7 +224,7 @@ namespace dc::decomp
                 for (const Spec &o : kSpecs)
                     abuts |= o.lo == s.lo + s.size && (arenaOn || std::strcmp(o.name, "arena") != 0);
                 const uintptr_t pageLo = s.head ? from & ~uintptr_t(0xfff) : (from + 0xfff) & ~uintptr_t(0xfff);
-                const uintptr_t pageHi = abuts ? (to + 0xfff) & ~uintptr_t(0xfff) : to & ~uintptr_t(0xfff);
+                const uintptr_t pageHi = abuts || s.tail ? (to + 0xfff) & ~uintptr_t(0xfff) : to & ~uintptr_t(0xfff);
                 if (pageHi <= pageLo)
                     continue;
                 // Its chunks: blocks of equal whole pages (the last one shorter), each native in the spec's pool at its

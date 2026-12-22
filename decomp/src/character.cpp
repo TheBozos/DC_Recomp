@@ -329,130 +329,62 @@ namespace dc::game
     }
 
     // void CCharacter::ShadowStep(): its shadow placed under it.
-    DC_ROUTINE(0x138c90, "ShadowStep__10CCharacterFv", calls, none)
+    DC_FUNCTION(0x138c90, "ShadowStep__10CCharacterFv", void, CCharacter_ShadowStep, (Pointer<CCharacter> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        int motionNo = self->motionNo;
+        if (motionNo < 0)
+            return;
+        int n = -1;
+        Pointer<MotionSlot> shadowMotionTypes(nullptr);
+        Pointer<MotionSlot> motionSlot(nullptr);
+        for (int i = 0; turn(i < 8); i++)
         {
-        case 0x138cc4: goto L138cc4;
-        case 0x138e20: goto L138e20;
-        default: break;
-        }
-        call.open(0x40, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[9].ud[0] = sx(DC_FIELD(CCharacter, motionNo, call.ram, r[4].uw[0]));
-        if (sd(r[9].ud[0]) >= 0)
-        {
-            r[6].ud[0] = sx(0xffffffff);
-            r[16] = {};
-            r[7] = {};
-            goto L138d08;
-            for (;;)
+            Pointer<CCharacter> character((i << 2) + self.address);
+            int motionTypes = character->motionTypes[0];
+            if (motionTypes)
             {
-            L138cc4:
-                r[3].ud[0] = sx(r[7].uw[0] << 2);
-                r[5].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                r[11].ud[0] = sx(DC_ELEMENT(CCharacter, motionTypes, call.ram, r[5].uw[0] + 0xc20));
-                if (r[11].ud[0] != 0)
+                int motionKeyStart = character->motionKeyStart[0];
+                if (motionNo >= motionKeyStart && motionNo < int(character->motionKeyEnd[0]))
                 {
-                    r[10].ud[0] = sx(DC_ELEMENT(CCharacter, motionKeyStart, call.ram, r[5].uw[0] + 0x3e0));
-                    r[1].ud[0] = sd(r[9].ud[0]) < sd(r[10].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                    {
-                        r[3].ud[0] = sx(DC_ELEMENT(CCharacter, motionKeyEnd, call.ram, r[5].uw[0] + 0x400));
-                        r[1].ud[0] = sd(r[9].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[6].ud[0] = sx(r[9].uw[0] - r[10].uw[0]);
-                            r[16].ud[0] = sx(DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[5].uw[0] + 0xc40));
-                            r[8] = r[11];
-                        }
-                    }
-                }
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L138d08:
-                r[3].ud[0] = sd(r[7].ud[0]) < 8 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x138cc4))
-                    return;
-            }
-            if (r[16].ud[0] != 0)
-            {
-                if (sd(r[6].ud[0]) >= 0)
-                {
-                    r[3].ud[0] = sx(DC_FIELD(MotionSlot, motionInfo, call.ram, r[8].uw[0]));
-                    if (r[3].ud[0] == 0)
-                        goto L138d3c;
-                    r[5].ud[0] = sx(DC_FIELD(MotionSlot, motionInfo, call.ram, r[16].uw[0]));
-                    if (r[5].ud[0] == 0)
-                    {
-                    L138d3c:
-                        goto L138e2c;
-                    }
-                    r[17].ud[0] = sx(r[6].uw[0] << 4);
-                    f[20] = DC_MEMBER(MotionInfo, step, call.ram, (r[17].uw[0] + r[3].uw[0]) + 0x8);
-                    r[3].ud[0] = sx(DC_FIELD(CCharacter, motionFlags, call.ram, r[4].uw[0])) & 0x1;
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[3].ud[0] = sx(w.charaStepHold);
-                        if (r[3].ud[0] == 0)
-                            goto L138d74;
-                    }
-                    r[3].ud[0] = sx(r[17].uw[0] + r[5].uw[0]);
-                    DC_FIELD(MotionInfo, step, call.ram, r[3].uw[0]) = 0;
-                L138d74:
-                    r[3].ud[0] = sx(DC_FIELD(CCharacter, motionFlags, call.ram, r[4].uw[0])) & 0x2;
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx(r[17].uw[0] + DC_FIELD(MotionSlot, motionInfo, call.ram, r[16].uw[0]));
-                        f[2] = bozo::ps2f::fromInt(word(call, r[3].uw[0] + 0x4));
-                        f[1] = bozo::fadd(call.ctx, DC_FIELD(MotionSlot, state.time, call.ram, r[16].uw[0]), f[20]);
-                        f[0] = bozo::fadd(call.ctx, gpWord(call, -0x7f5c), f[1]);
-                        {
-                            const bool c = bozo::ps2f::lt(f[0], f[2]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L138db8;
-                        }
-                        word(call, r[3].uw[0] + 0x8) = 0;
-                    }
-                L138db8:
-                    r[3].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[4].uw[0]));
-                    if (r[3].ud[0] != 0)
-                    {
-                        DC_FIELD(MotionSlot, state.time, call.ram, r[16].uw[0]) = DC_FIELD(MotionSlot, state.time, call.ram, r[8].uw[0]);
-                        DC_FIELD(MotionSlot, state.nextKey, call.ram, r[16].uw[0]) = DC_FIELD(MotionSlot, state.nextKey, call.ram, r[8].uw[0]);
-                        DC_FIELD(MotionSlot, state.motion, call.ram, r[16].uw[0]) = DC_FIELD(MotionSlot, state.motion, call.ram, r[8].uw[0]);
-                        DC_FIELD(MotionSlot, state.blend, call.ram, r[16].uw[0]) = DC_FIELD(MotionSlot, state.blend, call.ram, r[8].uw[0]);
-                        f[0] = DC_FIELD(MotionSlot, state.blendStep, call.ram, r[8].uw[0]);
-                        DC_FIELD(MotionSlot, state.blendStep, call.ram, r[16].uw[0]) = f[0];
-                        DC_FIELD(MotionSlot, state.nextKey, call.ram, r[16].uw[0]) = DC_FIELD(MotionSlot, state.nextKey, call.ram, r[8].uw[0]);
-                        DC_FIELD(MotionSlot, state.motionPlaying, call.ram, r[16].uw[0]) = DC_FIELD(MotionSlot, state.motionPlaying, call.ram, r[8].uw[0]);
-                        r[2].ud[0] = sx(DC_FIELD(MotionSlot, state.blending, call.ram, r[8].uw[0]));
-                        DC_FIELD(MotionSlot, state.blending, call.ram, r[16].uw[0]) = r[2].uw[0];
-                        r[4].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[4].uw[0]));
-                        r[5] = r[16];
-                        r[6].ud[0] = sx(DC_FIELD(MotionSlot, motionInfo, call.ram, r[16].uw[0]));
-                        r[7].ud[0] = sx(r[16].uw[0] + 0x10);
-                        r[8].ud[0] = sx(DC_FIELD(MotionSlot, frameInf, call.ram, r[16].uw[0]));
-                        if (call.callGuest(8, 0x148d00, 0x138e20)) // SetMotionEX
-                            return;
-                    L138e20:
-                        r[3].ud[0] = sx(r[17].uw[0] + DC_FIELD(MotionSlot, motionInfo, call.ram, r[16].uw[0]));
-                        word(call, r[3].uw[0] + 0x8) = f[20];
-                    }
+                    n = motionNo - motionKeyStart;
+                    shadowMotionTypes = Pointer<MotionSlot>(character->shadowMotionTypes[0]);
+                    motionSlot = Pointer<MotionSlot>(motionTypes);
                 }
             }
         }
-    L138e2c:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x40, saves);
+        if (!shadowMotionTypes)
+            return;
+        if (n < 0)
+            return;
+        int motionInfo = motionSlot->motionInfo;
+        if (!motionInfo)
+            return;
+        int motionInfo2 = shadowMotionTypes->motionInfo;
+        if (!motionInfo2)
+            return;
+        int n2 = n << 4;
+        Float step = asFloat(Pointer<MotionInfo>(n2 + motionInfo)->step);
+        if (self->motionFlags & 1 || world().charaStepHold)
+            Pointer<MotionInfo>(n2 + motionInfo2)->step = 0;
+        if (self->motionFlags & 2)
+        {
+            int n3 = n2 + shadowMotionTypes->motionInfo;
+            if (asFloat(*Pointer<uint32_t>(0x2a1894)) + (asFloat(shadowMotionTypes->state.time) + step) >= Float(int(*Pointer<uint32_t>(n3 + 4))))
+                *Pointer<uint32_t>(n3 + 8) = 0;
+        }
+        if (!self->partFrame)
+            return;
+        shadowMotionTypes->state.time = motionSlot->state.time;
+        shadowMotionTypes->state.nextKey = motionSlot->state.nextKey;
+        shadowMotionTypes->state.motion = motionSlot->state.motion;
+        shadowMotionTypes->state.blend = motionSlot->state.blend;
+        shadowMotionTypes->state.blendStep = motionSlot->state.blendStep;
+        shadowMotionTypes->state.nextKey = motionSlot->state.nextKey;
+        shadowMotionTypes->state.motionPlaying = motionSlot->state.motionPlaying;
+        shadowMotionTypes->state.blending = motionSlot->state.blending;
+        SetMotionEX(self->partFrame, shadowMotionTypes, shadowMotionTypes->motionInfo, shadowMotionTypes.address + 16, shadowMotionTypes->frameInf);
+        *Pointer<uint32_t>(n2 + shadowMotionTypes->motionInfo + 8) = step.bits;
     }
-    DC_RESUMES(0x138c90, 0x138cc4, 0x138e20);
 
     // void CCharacter::ClothStep(int): its cloth stepped.
     DC_FUNCTION(0x138e50, "ClothStep__10CCharacterFi", void, CCharacter_ClothStep, (Pointer<CCharacter> self, int a1))
@@ -1761,30 +1693,21 @@ namespace dc::game
     // ReadInfo.
     DC_FUNCTION(0x139820, "LoadPackData__10CCharacterFPUiPcP14CDataAlloc2<1>P14CDataAlloc2<1>P14CDataAlloc2<1>", void, CCharacter_LoadPackData2, (int self, int a1, int a2, int a3, int a4, int a5))
     {
-        Frame<0x20> frame;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = 0;
-        ReadInfo(self, a1, a2, a3, a4, a5, 0, 0, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
+        ReadInfo(self, a1, a2, a3, a4, a5, 0, 0, 0, 0);
     }
 
     // CCharacter::LoadPackData2(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int): it calls
     // ReadInfo.
     DC_FUNCTION(0x139850, "LoadPackData2__10CCharacterFPUiPcP14CDataAlloc2<1>iP14CDataAlloc2<1>i", void, CCharacter_LoadPackData23, (int self, int a1, int a2, int a3, int a4, int a5, int a6))
     {
-        Frame<0x20> frame;
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a6);
-        Member(StackArgs, arg10, frame + 0x8) = 0;
-        ReadInfo(self, a1, a2, a3, a3, a3, a4, a5, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
+        ReadInfo(self, a1, a2, a3, a3, a3, a4, a5, a6, 0);
     }
 
     // CCharacter::LoadPackData3(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int, int): it calls
     // ReadInfo.
     DC_FUNCTION(0x139890, "LoadPackData3__10CCharacterFPUiPcP14CDataAlloc2<1>iP14CDataAlloc2<1>ii", void, CCharacter_LoadPackData3, (int self, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        Frame<0x20> frame;
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a7);
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(a6);
-        ReadInfo(self, a1, a2, a3, a3, a3, a4, a5, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8));
+        ReadInfo(self, a1, a2, a3, a3, a3, a4, a5, a7, a6);
     }
 
     // CActionSeq::Play(): it calls DeleteSeq, sceVu0CopyVector, sceVu0SubVector, sceVu0ScaleVector, sceVu0AddVector,

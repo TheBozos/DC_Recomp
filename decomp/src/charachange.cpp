@@ -619,9 +619,7 @@ namespace dc::game
                 *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x2942b0);
                 int nowItemNum = GetNowItemNum(174, w.ccStatus + 17248);
                 int numberKeta = GetNumberKeta(nowItemNum);
-                int n11 = (int(Member(ScreenRect, width, frame + 0x98)) >> 1) * numberKeta + 290;
-                Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(n);
-                DrawMenuNumber2(nowItemNum, n11, 344, frame + 0x90, w.stayTexture, 0, 0, 448, *Pointer<uint32_t>(frame + 0));
+                DrawMenuNumber2(nowItemNum, (int(Member(ScreenRect, width, frame + 0x98)) >> 1) * numberKeta + 290, 344, frame + 0x90, w.stayTexture, 0, 0, 448, n);
             }
             int step4 = int8_t(changeMenu().step);
             if (step4 != 6 && step4 != 5 && step4 != 3 && step4 != 4)

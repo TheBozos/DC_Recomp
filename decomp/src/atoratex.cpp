@@ -96,134 +96,50 @@ namespace dc::game
     }
 
     // void AtoraTexInfoGet(): the eight textures named again.
-    DC_ROUTINE(0x21a960, "AtoraTexInfoGet__Fv", calls, none)
+    DC_FUNCTION(0x21a960, "AtoraTexInfoGet__Fv", void, AtoraTexInfoGet, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        static constexpr uint32_t kSites[8] = {0x21a984, 0x21a9a4, 0x21a9c4, 0x21a9e4,
-                                               0x21aa04, 0x21aa24, 0x21aa44, 0x21aa64};
-        int i = 0;
-        switch (call.from)
-        {
-        case 0x21a984: i = 0; goto named;
-        case 0x21a9a4: i = 1; goto named;
-        case 0x21a9c4: i = 2; goto named;
-        case 0x21a9e4: i = 3; goto named;
-        case 0x21aa04: i = 4; goto named;
-        case 0x21aa24: i = 5; goto named;
-        case 0x21aa44: i = 6; goto named;
-        case 0x21aa64: i = 7; goto named;
-        default: break;
-        }
-        call.open(0x10, saves);
-    name:
-        nameArgs(call, i);
-        if (call.callGuest(8, kGetTexture, kSites[i])) // CTextureManager::GetTexture
-            return;
-    named:
-        keep(call, i, r[2].uw[0]);
-        if (++i < 8)
-            goto name;
-        call.close(0x10, saves);
+        World &w = world();
+        const int textures = 0x1c75870, any = -1;
+        w.atoraCompleteTexture = CTextureManager_GetTexture2(textures, 0x29ea08, any);
+        w.atoraPlateTexture = CTextureManager_GetTexture2(textures, 0x29ea18, w.atoraPartsBlock);
+        w.atoraHoleGray = CTextureManager_GetTexture2(textures, 0x29ea20, w.atoraPartsBlock);
+        w.atoraHoleGold = CTextureManager_GetTexture2(textures, 0x29ea30, w.atoraPartsBlock);
+        w.atoraTipTexture = CTextureManager_GetTexture2(textures, 0x29ea40, w.atoraPartsBlock);
+        w.atoraPersonTexture = CTextureManager_GetTexture2(textures, 0x29ea48, w.atoraPartsBlock);
+        w.atoraVilTag = CTextureManager_GetTexture2(textures, 0x29ea58, w.atoraVillageBlock);
+        w.atoraVilName = CTextureManager_GetTexture2(textures, 0x29ea60, w.atoraVillageBlock);
     }
-    DC_RESUMES(0x21a960, 0x21a984, 0x21a9a4, 0x21a9c4, 0x21a9e4, 0x21aa04, 0x21aa24, 0x21aa44, 0x21aa64);
 
     // int AtoraTextureEnter(): the town's part images (a<town + 1>.img in the first BG file's pack, by 0x293E70's
     // load record, into block atoraPartsBlock after it is freed) loaded and the first six textures named: 1.
-    DC_ROUTINE(0x21be70, "AtoraTextureEnter__Fv", calls, v0)
+    DC_FUNCTION(0x21be70, "AtoraTextureEnter__Fv", int, AtoraTextureEnter, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        static constexpr uint32_t kSites[6] = {0x21bf58, 0x21bf78, 0x21bf98, 0x21bfb8, 0x21bfd8, 0x21bff8};
+        World &w = world();
+        const int textures = 0x1c75870;
+        Frame<0x60> frame;
+        // The load record (its two entries' block numbers and the first's data filled in), then the file's name.
+        const Pointer<Quad> record(frame + 0x20), from(0x293e70);
         int i = 0;
-        switch (call.from)
-        {
-        case 0x21be8c: goto copy;
-        case 0x21bec8: goto file;
-        case 0x21bef8: goto named;
-        case 0x21bf0c: goto packed;
-        case 0x21bf24: goto freed;
-        case 0x21bf3c: goto loaded;
-        case 0x21bf58: i = 0; goto texture;
-        case 0x21bf78: i = 1; goto texture;
-        case 0x21bf98: i = 2; goto texture;
-        case 0x21bfb8: i = 3; goto texture;
-        case 0x21bfd8: i = 4; goto texture;
-        case 0x21bff8: i = 5; goto texture;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x293e70);
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        copy:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (!(static_cast<int64_t>(r[3].ud[0]) > 0))
-                break;
-            if (call.checkpoint(32, 0x21be8c))
-                return;
-        }
-        call.ctx->fu[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = call.ctx->fu[2];
-        r[2].ud[0] = sx(world().atoraPartsBlock);
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x24) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x30) = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, 0x13ec60, 0x21bec8)) // GetReadBGFile
-            return;
-    file:
-        r[16] = r[2];
-        r[2].ud[0] = sx(0x293ea0);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, kTown}));
-        r[6].ud[0] = sx(r[2].uw[0] + 1);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x105058, 0x21bef8)) // sprintf, over its own format
-            return;
-    named:
-        r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[6] = {};
-        if (call.callGuest(8, 0x13f720, 0x21bf0c)) // GetPackFile
-            return;
-    packed:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x2c) = r[2].uw[0];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(world().atoraPartsBlock);
-        if (call.callGuest(8, 0x133700, 0x21bf24)) // CTextureManager::DeleteTextureBlock
-            return;
-    freed:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0xffffffffu);
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1340c0, 0x21bf3c)) // CTextureManager::LoadTextureBlockEX
-            return;
-    loaded:
-    name:
-        nameArgs(call, i);
-        if (call.callGuest(8, kGetTexture, kSites[i]))
-            return;
-    texture:
-        keep(call, i, r[2].uw[0]);
-        if (++i < 6)
-            goto name;
-        r[2].ud[0] = 1;
-        call.close(0x60, saves);
+        do
+            record[i] = from[i];
+        while (turn(++i < 2));
+        *Pointer<uint32_t>(frame + 0x40) = *Pointer<uint32_t>(0x293e90);
+        Member(TextureFileEntry, slot, frame + 0x24) = w.atoraPartsBlock;
+        Member(TextureFileEntry, slot, frame + 0x30) = w.atoraPartsBlock;
+        const Pointer<ReadBGRequest> file(GetReadBGFile(0));
+        *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x293ea0);
+        sprintf(int(frame + 0x50), int(frame + 0x50), *Pointer<int16_t>(kTown) + 1);
+        Member(TextureFileEntry, name, frame + 0x2c) = GetPackFile2(file->data, frame + 0x50, 0);
+        CTextureManager_DeleteTextureBlock(textures, w.atoraPartsBlock);
+        CTextureManager_LoadTextureBlockEX(textures, -1, frame + 0x20);
+        w.atoraCompleteTexture = CTextureManager_GetTexture2(textures, 0x29ea08, -1);
+        w.atoraPlateTexture = CTextureManager_GetTexture2(textures, 0x29ea18, w.atoraPartsBlock);
+        w.atoraHoleGray = CTextureManager_GetTexture2(textures, 0x29ea20, w.atoraPartsBlock);
+        w.atoraHoleGold = CTextureManager_GetTexture2(textures, 0x29ea30, w.atoraPartsBlock);
+        w.atoraTipTexture = CTextureManager_GetTexture2(textures, 0x29ea40, w.atoraPartsBlock);
+        w.atoraPersonTexture = CTextureManager_GetTexture2(textures, 0x29ea48, w.atoraPartsBlock);
+        return 1;
     }
-    DC_RESUMES(0x21be70, 0x21be8c, 0x21bec8, 0x21bef8, 0x21bf0c, 0x21bf24, 0x21bf3c, 0x21bf58, 0x21bf78, 0x21bf98,
-               0x21bfb8, 0x21bfd8, 0x21bff8);
 
     // DrawMenuNumber(int, int, int, RECT, CTexture *, int, int, int, int): it calls GetNumberKeta, MenuTextureClip,
     // DrawMenu2DSprite.

@@ -676,83 +676,39 @@ namespace dc::game
     }
 
     // PickUpNearPoly(CCPoly *, CBoxVu0, CCPoly *, int): it calls VectorMaxMin, memcpy.
-    DC_ROUTINE(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", calls, v0)
+    DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x149ca4: goto L149ca4;
-        case 0x149d04: goto L149d04;
-        case 0x149c88: goto L149c88;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[16] = r[7];
-        r[7].ud[0] = sx(call.sp() + 0x60);
-        lq(call.ram, r[5].uw[0], &r[3]);
-        lq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-        sq(call.ram, r[7].uw[0], &r[3]);
-        sq(call.ram, (r[7].uw[0] + 0x10), &r[2]);
-        r[17] = {};
-        r[2].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[7].uw[0], &call.ctx->vu0_vf[10]);
-        lq(call.ram, r[2].uw[0], &call.ctx->vu0_vf[11]);
-        r[19] = r[6];
-        r[20] = r[4];
-        r[18] = {};
-        goto L149d14;
+        Frame<0xa0> frame;
+        R5900Context *ctx = g_machine.ctx;
+        int n = frame + 0x60;
+        Quad quad = *Pointer<Quad>(a1 + 16);
+        *Pointer<Quad>(n) = *Pointer<Quad>(a1);
+        *Pointer<Quad>(n + 16) = quad;
+        int i = 0;
+        loadVector(ctx->vu0_vf[10], uint32_t(n));
+        loadVector(ctx->vu0_vf[11], frame + 0x70);
+        int i2 = a2;
+        int i3 = a0;
+        int i4 = 0;
         for (;;)
         {
-        L149c88:
-            r[4].ud[0] = sx(call.sp() + 0x80);
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            r[6] = r[19];
-            r[7].ud[0] = sx(r[19].uw[0] + 0x10);
-            r[8].ud[0] = sx(r[19].uw[0] + 0x20);
-            if (call.callGuest(8, 0x123090, 0x149ca4)) // VectorMaxMin
-                return;
-        L149ca4:
-            r[3].ud[0] = sx(call.sp() + 0x80);
-            r[2].ud[0] = sx(call.sp() + 0x90);
-            lq(call.ram, r[3].uw[0], &call.ctx->vu0_vf[12]);
-            lq(call.ram, r[2].uw[0], &call.ctx->vu0_vf[13]);
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            bozo::vu0::writeControl(call.ctx, call.rt, 16, 0);
-            bozo::vu0::sub(call.ctx, call.ctx->vu0_vf[25], call.ctx->vu0_vf[10], call.ctx->vu0_vf[13], 14);
-            bozo::vu0::sub(call.ctx, call.ctx->vu0_vf[25], call.ctx->vu0_vf[12], call.ctx->vu0_vf[11], 14);
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            /* vnop */
-            r[2].ud[0] = sx(bozo::vu0::readControl(call.ctx, call.rt, 16));
-            r[2].ud[0] = r[2].ud[0] & 0xc0;
-            if (r[2].ud[0] == 0)
+            if (i4 >= a3)
+                return i;
+            loopTurned();
+            VectorMaxMin2(frame + 0x80, frame + 0x90, i2, i2 + 16, i2 + 32);
+            loadVector(ctx->vu0_vf[12], frame + 0x80);
+            loadVector(ctx->vu0_vf[13], frame + 0x90);
+            vu0::writeControl(ctx, g_machine.rt, 16, 0);
+            vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[10], ctx->vu0_vf[13], 14);
+            vu0::sub(ctx, ctx->vu0_vf[25], ctx->vu0_vf[12], ctx->vu0_vf[11], 14);
+            if (!(vu0::readControl(ctx, g_machine.rt, 16) & 192))
             {
-                r[4] = r[20];
-                r[5] = r[19];
-                r[6].ud[0] = 0x50;
-                if (call.callGuest(8, 0x1033b0, 0x149d04)) // memcpy
-                    return;
-            L149d04:
-                r[20].ud[0] = sx(r[20].uw[0] + 0x50);
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
+                memcpy(i3, i2, 80);
+                i3 += 80;
+                i++;
             }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            r[19].ud[0] = sx(r[19].uw[0] + 0x50);
-        L149d14:
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x149c88))
-                return;
+            i4++;
+            i2 += 80;
         }
-        r[2] = r[17];
-        call.close(0xa0, saves);
     }
-    DC_RESUMES(0x149c30, 0x149ca4, 0x149d04, 0x149c88);
 }

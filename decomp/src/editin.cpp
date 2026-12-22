@@ -469,7 +469,7 @@ namespace dc::game
                 break;
             int n = i2 * 7;
             Pointer<CMapParts> mapParts(n * 96 + 0x1d4d5f0);
-            LoadPTS2(mapParts, pTS2);
+            LoadPTS(mapParts, pTS2);
             mapParts->index = i2;
             mapParts->category = 15;
             int mapRecordCount = w.mapRecordCount;

@@ -21,6 +21,10 @@
 #include <tuple>
 #include <type_traits>
 
+namespace bozo::vu0
+{
+}
+
 namespace dc::decomp
 {
     // A float with the PS2's arithmetic (ps2float.h): the FPU's add and sub truncate, there is no infinity or NaN.
@@ -84,12 +88,22 @@ namespace dc::decomp
         static constexpr uint32_t size() { return sizeof(T); }
     };
 
+    // A frame on the game's stack, from 0: the original reads some values it never set (a chest's height as it looks for
+    // a free place), whatever its stack held. (DC_STACK_JUNK, a test's: from that word.)
+    inline void cleared(uint32_t sp, uint32_t size)
+    {
+        if (g_junk) [[unlikely]]
+            fillFrame(g_machine.ram, sp, size);
+        else
+            std::memset(at(g_machine.ram, sp, size), 0, size);
+    }
+
     // A local the routine hands out by address: on the thread's own stack in the game's memory, for the routine's time.
     template <typename T>
     class Local
     {
     public:
-        Local() { g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] - kSize; address_ = g_machine.ctx->r[29].uw[0]; }
+        Local() { g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] - kSize; address_ = g_machine.ctx->r[29].uw[0]; cleared(address_, kSize); }
         ~Local() { g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] + kSize; }
         Local(const Local &) = delete;
         Local &operator=(const Local &) = delete;
@@ -121,12 +135,30 @@ namespace dc::decomp
         uint64_t low = 0, high = 0;
     };
 
+    // The vector unit's registers (R5900Context::vu0_vf), where the original computes with them: a vector to one and
+    // back. The operations are the engine's (vu0::mul...).
+    namespace vu0 = bozo::vu0;
+    template <typename Vector>
+    void loadVector(Vector &v, Address from)
+    {
+        std::memcpy(&v, Pointer<Quad>(from.address & ~15u).get(), sizeof(Quad));
+    }
+    template <typename Vector>
+    void storeVector(const Vector &v, Address to)
+    {
+        std::memcpy(Pointer<Quad>(to.address & ~15u).get(), &v, sizeof(Quad));
+    }
+
     // The routine's locals it hands out by address, as the original lays them out: `frame + 0x20` is one's address.
     template <uint32_t Size>
     class Frame
     {
     public:
-        Frame() { move(-static_cast<int32_t>(Size)); }
+        Frame()
+        {
+            move(-static_cast<int32_t>(Size));
+            cleared(g_machine.ctx->r[29].uw[0], Size);
+        }
         ~Frame() { move(static_cast<int32_t>(Size)); }
         Frame(const Frame &) = delete;
         Frame &operator=(const Frame &) = delete;
@@ -142,7 +174,9 @@ namespace dc::decomp
     constexpr int highProduct(int a, int b) { return static_cast<int>((static_cast<int64_t>(a) * b) >> 32); }
 
     // core/install.cpp
-    void callRoutine(uint32_t address); // the arguments in the thread's registers, the result there after it
+    // The arguments in the thread's registers, the result there after it. `named`: called by name, not by a computed
+    // address (a routine that calls itself so returns as the generated code's do: Machine::Level).
+    void callRoutine(uint32_t address, bool named = false);
     void loopTurned();                  // a loop's turn back: its EE time, and a stop when an event is due
     void jumpTable();                   // a switch the original makes through a jump table: a jump by a register
 
@@ -244,19 +278,24 @@ namespace dc::decomp
         }
     }
 
-    // A call to an address the program computes (a virtual method, a table's function).
-    template <typename R, typename... P>
-    R callAt(uint32_t address, P... p)
+    template <bool Named, typename R, typename... P>
+    R callWith(uint32_t address, P... p)
     {
         constexpr int words = (0 + ... + (std::is_same_v<P, Float> ? 0 : 1)) - 8;
         constexpr int32_t room = words > 0 ? (words * 8 + 15) & ~15 : 0;
         [[maybe_unused]] int ints = 0, floats = 0;
         g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] - room;
         (abi::put<P>(ints, floats, p), ...);
-        callRoutine(address);
+        callRoutine(address, Named);
         g_machine.ctx->r[29].sd[0] = g_machine.ctx->r[29].sw[0] + room;
         if constexpr (!std::is_void_v<R>)
             return abi::result<R>();
+    }
+    // A call to an address the program computes (a virtual method, a table's function).
+    template <typename R, typename... P>
+    R callAt(uint32_t address, P... p)
+    {
+        return callWith<false, R, P...>(address, p...);
     }
 
     // A function that takes any arguments after its own (printf).
@@ -280,7 +319,7 @@ namespace dc::decomp
     {
         R operator()(std::type_identity_t<P>... p) const
         {
-            return callAt<R, P...>(Address, p...);
+            return callWith<true, R, P...>(Address, p...);
         }
     };
 }
@@ -288,6 +327,11 @@ namespace dc::decomp
 // A member at its own address where the code has no pointer to its object: Member(CObject, position.x, address).
 #define Member(T, f, a) DC_MEMBER(T, f, ::dc::decomp::g_machine.ram, a)
 #define Element(T, f, a) DC_ELEMENT(T, f, ::dc::decomp::g_machine.ram, a)
+// A member of the object at `base`, reached alone: the save record's last ones (their page is not the record's alone).
+#define Field(T, f, base)                                                                                              \
+    (*::dc::decomp::Pointer<std::remove_reference_t<decltype(std::declval<::dc::decomp::T &>().f)>>(                                  \
+        ::dc::decomp::Address(base).address +                                                                          \
+        static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&reinterpret_cast<::dc::decomp::T *>(uintptr_t{0x10000})->f) - 0x10000)))
 
 #define DC_FUNCTION(address, symbol, returns, name, parameters)                                                        \
     static returns DC_DECOMP_CAT(dc_body_, address) parameters;                                                        \

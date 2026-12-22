@@ -254,8 +254,11 @@ def idioms(s):
     """The few ways of writing the sources have that the parser is spared."""
     R = r'(?:call\.ctx->)?r\[(\w+)\]\.uw\[i\]'
     s = re.sub(r'for \(uint32_t i = 0; i < 4; \+\+i\)\s*' + R + r' = word\(call, ([^;]*?) \+ i \* 4\);', r'load128(call, \1, \2);', s)
-    s = re.sub(r'for \(uint32_t i = 0; i < 4; \+\+i\)\s*word\(call, ([^;]*?) \+ i \* 4\) = ' + R + ';', r'store128(call, \2, \1);', s)
+    s = re.sub(r'for \(uint32_t i = 0; i < 4; \+\+i\)\s*word\(call, ([^;]*?) \+ i \* 4\) = ' + R + ';', r'store128(call, \1, \2);', s)
     s = s.replace('[[fallthrough]];', '')
+    s = re.sub(r'using bozo::vu0::bc;', '', s)
+    s = s.replace('sites = kScreen3, ', '')  # (return addresses)
+    s = re.sub(r'using ps2::\w+(?:, ps2::\w+)*;', '', s)
     s = re.sub(r'\bnB\(call, ([\w().]+)\)', r'\1', s)
     s = re.sub(r'bozo::fcompare\(call\.ctx, ([^;]*)\);(\s*)([^;{}]*)bozo::fcond\(call\.ctx\)', r'\2\3\1', s)
     # two arrays in one declaration
@@ -480,8 +483,17 @@ class Lower:
 
     def lval(self, a):
         op = a[0]
+        if op == '?':
+            c = self.ev(a[1])
+            if c[0] != 'k':
+                raise Unsupported('conditional lvalue')
+            return self.lval(a[2] if c[2] else a[3])
+        if op == 'u' and a[1] == '*' and a[2][0] == 'id' and (self.look(a[2][1]) or ('',))[0] == 'at':
+            return self.look(a[2][1])[1]
         if op == '.*':
             m = self.ev(a[2])
+            if m[0] == 'k' and not m[2]:  # (none: in a branch never taken)
+                m = ('mptr', 'mptr', 'shopItemFlags')
             if m[0] != 'mptr':
                 raise Unsupported('member pointer')
             b = self.lval(a[1])
@@ -799,8 +811,16 @@ class Lower:
                     return conv(self.ev(a[3]), 'b') if bool(x[2]) == (o == '&&') else x
                 n = len(self.cur.s), self.cur
                 y = conv(self.ev(a[3]), 'b')
-                if (len(self.cur.s), self.cur) != n:
-                    raise Unsupported('effect in a condition')
+                if (len(self.cur.s), self.cur) != n:  # what the second does belongs to it alone
+                    head = n[1]
+                    del head.s[n[0]:]
+                    v, more, out = self.fresh('b'), self.block(), self.block()
+                    head.s.append(('set', v, x))
+                    head.t = ('if', x, more.n, out.n) if o == '&&' else ('if', x, out.n, more.n)
+                    self.cur = more
+                    self.put('set', v, conv(self.ev(a[3]), 'b'))
+                    self.go(out)
+                    return ('loc', 'b', v)
                 return (o, 'b', x, y) if y[0] != 'k' else (x if bool(y[2]) == (o == '&&') else y)
             x, y = self.ev(a[2]), self.ev(a[3])
             if o in CMP:
@@ -815,8 +835,6 @@ class Lower:
             n, head = len(self.cur.s), self.cur
             x, y = self.ev(a[2]), self.ev(a[3])
             if (len(self.cur.s), self.cur) != (n, head):  # what either side does belongs to it alone
-                if self.cur is not head:
-                    raise Unsupported('effect in a conditional')
                 del head.s[n:]
                 yes, no, out = self.block(), self.block(), self.block()
                 head.t = ('if', c, yes.n, no.n)
@@ -836,7 +854,16 @@ class Lower:
             if t == 'f32':
                 return asf(('?', 'u32', c, bits(x), bits(y)))
             return ('?', t, c, conv(x, t), conv(y, t))
+        if op in ('[]', '.') and self.vector(a):
+            text, es = self.vtext(a)
+            return ('vu', 'u32', text) + tuple(es)
         if op == '=':
+            if self.vector(a[2]):
+                if a[1] != '=':
+                    raise Unsupported('a vector register changed')
+                (l, x), (e, y) = self.vtext(a[2]), self.vtext(a[3])
+                self.put('do', f'{l} = {e};', tuple(x + y))
+                return k('b', 0)
             if a[2][0] == 'call' and a[2][1] in (('id', 'world'),):
                 raise Unsupported('world assigned')
             e = self.ev(a[3])
@@ -856,6 +883,48 @@ class Lower:
         if op == 'lambda':
             return ('fn', 'fn', a)
         raise Unsupported('expression ' + op)
+
+    def vector(self, a):
+        """An expression of the vector unit's registers."""
+        while a[0] in ('[]', '.'):
+            if a[0] == '.' and a[2].startswith('vu0_') and a[1] in (('id', 'ctx'), ('.', ('id', 'call'), 'ctx')):
+                return True
+            a = a[1]
+        if a[0] != 'id':
+            return False
+        v = self.look(a[1])
+        return bool(v) and v[0] == 'vu'
+
+    def vtext(self, a):
+        """(its text, the values it holds) of an operation or operand of the vector unit's."""
+        if a in (('id', 'ctx'), ('.', ('id', 'call'), 'ctx')):
+            return 'ctx', []
+        if a == ('.', ('id', 'call'), 'rt'):
+            return 'g_machine.rt', []
+        if a[0] == 'id':
+            v = self.look(a[1])
+            if v and v[0] == 'vu':
+                return v[1], []
+        if a[0] == '[]' and self.vector(a):
+            t, es = self.vtext(a[1])
+            i = self.ev(a[2])
+            if i[0] == 'k':
+                return f'{t}[{i[2]}]', es
+            return f'{t}[{{}}]', es + [conv(i, 'i32')]
+        if a[0] == '.' and self.vector(a):
+            t, es = self.vtext(a[1])
+            return f'{t}.{a[2]}'.replace('ctx.', 'ctx->'), es
+        if a[0] == 'call' and a[1][0] == 'id' and (a[1][1].startswith('bozo::vu0::') or a[1][1] == 'bc'):
+            ts, es = [], []
+            for x in a[2]:
+                t, e = self.vtext(x)
+                ts.append(t)
+                es += e
+            return f"vu0::{a[1][1].split('::')[-1]}({', '.join(ts)})", es
+        e = self.ev(a)
+        if e[0] == 'k':
+            return str(e[2]), []
+        return '{}', [conv(e, 'u32')]
 
     def target(self, a):
         e = conv(self.ev(a), 'u32')
@@ -926,7 +995,7 @@ class Lower:
         h = self.look(n)
         if h is None and n in self.funcs:
             h = self.funcs[n]
-        if n in ('load128', 'store128') and h:  # a register's 16 bytes, word by word
+        if n in ('load128', 'store128'):  # a register's 16 bytes, word by word
             r = self.ev(args[1 if n == 'load128' else 2])
             if r[0] != 'k':
                 raise Unsupported(n)
@@ -956,6 +1025,10 @@ class Lower:
         if n == 'gpWord':
             return self.load(self.raw(n, args))
         if n in ('lq', 'sq'):
+            if args[2][0] == 'u' and args[2][1] == '&' and self.vector(args[2][2]):
+                (r, x), a = self.vtext(args[2][2]), conv(self.ev(args[1]), 'u32')
+                self.put('do', f"{'load' if n == 'lq' else 'store'}Vector({r}, {{}});", tuple(x) + (a,))
+                return k('b', 0)
             p = self.ev(args[2])
             if p[0] != 'regptr' or p[2][0] != 'r':
                 raise Unsupported('quad to memory')
@@ -966,6 +1039,12 @@ class Lower:
                 self.put('set', p[2], ('mem', 'q', l))
             else:
                 self.put('store', l, self.zero(p[2], 'q'))
+            return k('b', 0)
+        if n.startswith('bozo::vu0::'):
+            text, es = self.vtext(('call', f, args))
+            if s == 'readControl':
+                return ('vu', 'u32', text) + tuple(es)
+            self.put('do', text + ';', tuple(es))
             return k('b', 0)
         if n.startswith('bozo::vu0') or n.startswith('bozo::mmi') and s != 'paddub':
             raise Unsupported(n)
@@ -1055,7 +1134,10 @@ class Lower:
 
     def raw(self, n, args):
         if n == 'gpWord':
-            return self.at('u32', k('u32', self.image.gp + wrap(self.ev(args[1])[2], 'i16')))
+            e = self.ev(args[1])
+            if e[0] != 'k':
+                raise NonConst('gp word')
+            return self.at('u32', k('u32', self.image.gp + wrap(e[2], 'i16')))
         return self.at({'word': 'u32', 'half': 'u16', 'byte': 'u8', 'dword': 'u64'}[n], conv(self.ev(args[1]), 'u32'))
 
     def need(self, a, v):
@@ -1081,7 +1163,7 @@ class Lower:
             if i >= len(args):
                 if dflt is None:
                     raise Unsupported('helper arguments ' + name)
-                a = Parser(dflt).expr()
+                a = dflt[1] if isinstance(dflt, tuple) else Parser(dflt).expr()
             else:
                 a = args[i]
             if t.replace('decomp::', '') in ('Call', 'Call&', 'uint8_t*', 'R5900Context*'):
@@ -1113,7 +1195,8 @@ class Lower:
                 if t not in INT:
                     raise Unsupported('helper parameter ' + t)
                 e = asf(e) if INT[t] == 'f32' and e[1] == 'f32' else conv(e, INT[t]) if INT[t] != 'f32' else e
-            if e[0] in ('k', 'sp'):
+            changed = {repr(('u', o, ('id', n))) for o in ('++', '--')} | {repr(('post', o, ('id', n))) for o in ('++', '--')}
+            if e[0] in ('k', 'sp') and not any(c in repr(body) for c in changed):
                 scope[n] = ('const', e)
             else:
                 v = self.fresh(e[1])
@@ -1303,7 +1386,13 @@ class Lower:
             out = self.block()
             i = s[2][1].index(has[0])
             self.brk.append(out)
-            self.body([x for x in s[2][1][i + 1:] if x[0] not in ('case', 'default')])
+            way = []
+            for x in s[2][1][i + 1:]:
+                if x[0] not in ('case', 'default'):
+                    way.append(x)
+                if x[0] in ('ret', 'break', 'goto'):  # (the next cases are another way)
+                    break
+            self.body(way)
             self.brk.pop()
             self.go(out)
             return
@@ -1401,6 +1490,11 @@ class Lower:
                 self.turn_of(body, out)
                 self.env.pop()
                 continue
+            if ty.endswith('*') and x[0] == 'u' and x[1] == '&':
+                self.env[-1][name] = ('at', self.lval(x[2]))
+                self.turn_of(body, out)
+                self.env.pop()
+                continue
             e = self.table(of, x[2]) if x[0] == '{}' and of in self.funcs['#structs'] else self.ev(x)
             if INT.get(ty):
                 e = conv(e, INT[ty])
@@ -1431,6 +1525,9 @@ class Lower:
             return
         if ty == 'auto&' and init[0] == '.' and init[2] in ('r', 'fu', 'f'):
             env[name] = ('regs', {'r': 'r', 'fu': 'f', 'f': 'fh'}[init[2]])
+            return
+        if ty == 'auto&' and self.vector(init):
+            env[name] = ('vu', self.vtext(init)[0].replace('ctx->vu0_', ''))
             return
         if ty.endswith('[]'):
             if init[0] != '{}':

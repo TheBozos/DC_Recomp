@@ -251,8 +251,7 @@ namespace dc::game
         screenRect->y = a4->y;
         screenRect->width = a4->width;
         screenRect->height = a4->height;
-        Pointer<StackArgs>(frame + 0)->arg9 = uint64_t(a6);
-        return DrawMenuNumber2(a0, a1, a2, screenRect, a3, a5, 0, 448, *Pointer<uint32_t>(frame + 0));
+        return DrawMenuNumber2(a0, a1, a2, screenRect, a3, a5, 0, 448, a6);
     }
 
     // DrawMenuNumber(int, int, int, RECT, CTexture *, int, unsigned char, unsigned char, unsigned char, int): it calls

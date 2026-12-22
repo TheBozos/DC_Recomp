@@ -2775,7 +2775,7 @@ namespace dc::game
             mapParts->liftY = mapPartsInfo->float264;
             mapParts->word114 = mapPartsInfo->arg240;
             if (Member(LoadObjectPartsFrame, hasPts, frame + 0xf0))
-                loadPTS3 = LoadPTS3(mapParts.address, pTS, mapPartsInfo.address, Member(LoadObjectPartsFrame, objAnimes, frame + 0xa0), Member(LoadObjectPartsFrame, partsEffects, frame + 0xb0), Member(LoadObjectPartsFrame, objTimers, frame + 0xc0), Member(LoadObjectPartsFrame, eventPoints, frame + 0xd0), Member(LoadObjectPartsFrame, parentParts, frame + 0xe0));
+                loadPTS3 = LoadPTS3(mapParts, pTS, mapPartsInfo, Member(LoadObjectPartsFrame, objAnimes, frame + 0xa0), Member(LoadObjectPartsFrame, partsEffects, frame + 0xb0), Member(LoadObjectPartsFrame, objTimers, frame + 0xc0), Member(LoadObjectPartsFrame, eventPoints, frame + 0xd0), Member(LoadObjectPartsFrame, parentParts, frame + 0xe0));
             else
             {
                 if (partsInfo)
@@ -2783,7 +2783,7 @@ namespace dc::game
                     loadPTS3 = ePartsInfoBuff().base + (ePartsInfoBuff().used << 4);
                     CDataAlloc2_1_Alloc(0x1d331b0, (EdInitToEPInfo(w.editMapList + i6 * 292 + 0x12150, loadPTS3) >> 4) + 1);
                 }
-                LoadPTS(mapParts.address, mapPartsInfo.address);
+                LoadPTS2(mapParts, mapPartsInfo, Member(LoadObjectPartsFrame, objAnimes, frame + 0xa0), Member(LoadObjectPartsFrame, partsEffects, frame + 0xb0), Member(LoadObjectPartsFrame, objTimers, frame + 0xc0), Member(LoadObjectPartsFrame, eventPoints, frame + 0xd0));
             }
             if (partsInfo)
                 CEditPartsInfo_Initialize2(0x1d19bf0, i6, loadPTS3);

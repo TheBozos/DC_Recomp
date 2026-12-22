@@ -130,7 +130,7 @@ namespace dc::game
     // growing down from tree + size; add_tree); the last's file header (20 bytes after the nodes, copy_data_head).
     // The bytes left are printed. fp the record, s7 index, s6 the parent, s5 tree, s4 the node, s3 the path, s2 the
     // record's number, s1 the names' end, s0 the next node; the name at sp + 0xB0, size at sp + 0xAC.
-    DC_FUNCTION(0x13efd0, "create_word_tree__FPciPc", int, create_word_tree, (int index, int size, int tree))
+    DC_FUNCTION(0x13efd0, "create_word_tree__FPciPc", void, create_word_tree, (int index, int size, int tree))
     {
         Frame<0x1b0> frame;
         World &w = world();
@@ -154,7 +154,7 @@ namespace dc::game
             if (i3 >= w.fileCount)
             {
                 printf(int(0x2990d0), int(n - (i - i2)));
-                return tree;
+                return;
             }
             loopTurned();
             n3 = index + (i3 << 5);
@@ -219,112 +219,36 @@ namespace dc::game
     // error), its first sector noted; DATA.HD2 read whole into the frame (sp + 0x30; sceOpen, its size from sceLseek,
     // sceRead) and its tree built at 0x1C7B0C0 (0x40000 bytes); no pack loaded. s1 the index's size, s0 the file; the
     // sceCdlFILE at sp + 0x4B030.
-    DC_ROUTINE(0x13f210, "InitCDFile__Fv", calls, none)
+    DC_FUNCTION(0x13f210, "InitCDFile__Fv", void, InitCDFile, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x13f22c: goto search;
-        case 0x13f248: goto searched;
-        case 0x13f25c: goto synced;
-        case 0x13f264: goto idle;
-        case 0x13f290: goto opened;
-        case 0x13f2ac: goto printed;
-        case 0x13f2c8: goto good;
-        case 0x13f2dc: goto end;
-        case 0x13f2f4: goto start;
-        case 0x13f308: goto read;
-        case 0x13f314: goto closed;
-        case 0x13f32c: goto built;
-        default: break;
-        }
-        call.open(0x4b050, saves);
-        r[1].ud[0] = 0xfffffffffffb4fb0ull;
-        world().filePack = 0;
+        Frame<0x4b050> frame;
+        World &w = world();
+        w.filePack = 0;
         for (;;)
         {
-        search:
-            r[1].ud[0] = 0x4b030;
-            r[4].ud[0] = sx(call.sp() + 0x4b030);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(0x2990e8); // "\DATA.DAT;1"
-            if (call.callGuest(8, 0x109ca8, 0x13f248)) // sceCdSearchFile
-                return;
-        searched:
-            if (r[2].ud[0] == 0)
+            if (!sceCdSearchFile(frame + 0x4b030, 0x2990e8 /* "\DATA.DAT;1" */))
+                loopTurned();
+            else
             {
-                if (call.checkpoint(32, 0x13f22c))
-                    return;
-                continue;
+                at_10ad98(0);
+                if (!sceCdGetError())
+                    break;
+                loopTurned();
             }
-            r[4] = r[0];
-            if (call.callGuest(8, kCdSync, 0x13f25c))
-                return;
-        synced:
-            if (call.callGuest(8, kCdGetError, 0x13f264))
-                return;
-        idle:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13f22c))
-                return;
         }
-        r[1].ud[0] = sx(call.sp() + 0x50000);
-        world().fileDataSector = as(DC_MEMBER(InitCDFileFrame, dataFileLsn, call.ram, r[1].uw[0] - 0x4fd0));
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x299100); // DATA.HD2's path
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x117e18, 0x13f290)) // sceOpen
-            return;
-    opened:
-        r[16] = r[2];
-        if (sd(r[16].ud[0]) < 0)
+        w.fileDataSector = Member(InitCDFileFrame, dataFileLsn, frame + 0x4b030);
+        int sceOpen2 = sceOpen(int(0x299100), 1);
+        if (sceOpen2 < 0)
         {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x299120);
-            if (call.callGuest(8, kPrintf, 0x13f2ac))
-                return;
-        printed:
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x299138);
-            r[5].ud[0] = 0x22c;
-            r[6].ud[0] = sx(0x299140);
-            if (call.callGuest(8, 0x1001e0, 0x13f2c8)) // __assert
-                return;
+            printf(int(0x299120));
+            game_assert(0x299138, 556);
         }
-    good:
-        r[4] = r[16], r[5] = r[0], r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x1180d0, 0x13f2dc)) // sceLseek(fd, 0, SEEK_END)
-            return;
-    end:
-        r[17] = r[2];
-        r[4] = r[16], r[5] = r[0], r[6] = r[0];
-        if (call.callGuest(8, 0x1180d0, 0x13f2f4)) // sceLseek(fd, 0, SEEK_SET)
-            return;
-    start:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6] = r[17];
-        if (call.callGuest(8, 0x1182b8, 0x13f308)) // sceRead
-            return;
-    read:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x117fd8, 0x13f314)) // sceClose
-            return;
-    closed:
-        r[2].ud[0] = 0x1c80000;
-        r[6].ud[0] = sx(0x1c7b0c0);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = 0x40000;
-        if (call.callGuest(8, 0x13efd0, 0x13f32c)) // create_word_tree
-            return;
-    built:
-        call.close(0x4b050, saves);
-        r[1].ud[0] = 0x4b050;
+        int at_1180d02 = at_1180d0(sceOpen2, 0, 2);
+        at_1180d0(sceOpen2, 0, 0);
+        sceRead(sceOpen2, frame + 0x30, at_1180d02);
+        sceClose(sceOpen2);
+        create_word_tree(frame + 0x30, 0x40000, 0x1c7b0c0);
     }
-    DC_RESUMES(0x13f210, 0x13f22c, 0x13f248, 0x13f25c, 0x13f264, 0x13f290, 0x13f2ac, 0x13f2c8, 0x13f2dc, 0x13f2f4,
-               0x13f308, 0x13f314, 0x13f32c);
 
     // int CDRead(char *path, void *dest, int *size): the file read now (sceCdRead from its sector, again until the
     // drive takes it and ends with no error; the mode at sp + 0x4C: 0 tries, 1 speed, 0 pattern), its size given

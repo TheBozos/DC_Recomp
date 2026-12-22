@@ -64,418 +64,166 @@ namespace dc::game
     // fading out (alpha - 2), then the next page (MakeMesWin(0x64 + page)) and step 1; 3, a button (pad 0x40) for
     // the next page, after the tenth step 4; 4, the last fade out, then the name entry set up (step 5); 5, the name
     // entered (NameEnterKey's answer returned). 0 otherwise.
-    DC_ROUTINE(0x23cf10, "OpeningBookKey__Fv", calls, v0)
+    DC_FUNCTION(0x23cf10, "OpeningBookKey__Fv", int, OpeningBookKey, ())
     {
-        auto &r = call.ctx->r;
-        auto &fu = call.ctx->fu;
-        World &wd = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        const auto sp = [&] { return call.sp(); };
-        switch (call.from)
+        Frame<0x70> frame;
+        World &w = world();
+        ReadBG();
+        int step = w.openBook.step;
+        if (uint32_t(step) >= 6)
+            return 0;
+        jumpTable();
+        switch (step)
         {
-        case 0x23cf2c: goto served;
-        case 0x23cf60: goto reading;
-        case 0x23cf78: goto synced;
-        case 0x23cf90: goto copy;
-        case 0x23cfd0: goto file;
-        case 0x23cfec: goto texture;
-        case 0x23d008: goto deleted;
-        case 0x23d018: goto synced2;
-        case 0x23d030: goto loaded;
-        case 0x23d058: goto aligned;
-        case 0x23d074: goto message;
-        case 0x23d104: goto tabled;
-        case 0x23d150: goto clearA;
-        case 0x23d184: goto clearB;
-        case 0x23d204: goto clearC;
-        case 0x23d250: goto bubbled;
-        case 0x23d294: goto language;
-        case 0x23d2e4: goto buffered;
-        case 0x23d35c: goto made;
-        case 0x23d3c4: goto fadeIn;
-        case 0x23d414: goto fadeOut;
-        case 0x23d470: goto turned;
-        case 0x23d484: goto waiting;
-        case 0x23d498: goto pushed;
-        case 0x23d4d4: goto closing;
-        case 0x23d534: goto named;
-        case 0x23d548: goto naming;
-        case 0x23d550: goto entered;
-        default: break;
-        }
-        call.open(0x70, saves);
-        if (call.callGuest(8, kReadBG, 0x23cf2c))
-            return;
-    served:
-        r[16] = r[0];
-        r[4].ud[0] = sh(half1(call, kStep));
-        r[1].ud[0] = r[4].ud[0] < 6 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
+        case 0:
+            if (!w.openBook.shown && !ReadBGSync())
             {
-                r[2].ud[0] = 0x2a0000;
-                r[3].ud[0] = sx(0x29f720);
-                r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-                const uint32_t target = r[2].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
+                int i = 0x295fc0;
+                int i2 = frame + 0x40;
+                int i3 = 2;
+                do
                 {
-                case 0x23cf60: goto reading;
-                case 0x23d3c4: goto fadeIn;
-                case 0x23d484: goto waiting;
-                case 0x23d414: goto fadeOut;
-                case 0x23d4d4: goto closing;
-                case 0x23d548: goto naming;
-                default: goto done; // the table is the ELF's own (.rodata): these six
-                }
-            }
-
-        reading:
-            r[2].ud[0] = sh(half1(call, kMade));
-            if (r[2].ud[0] == 0)
-            {
-                if (call.callGuest(8, kReadBGSync, 0x23cf78))
-                    return;
-            synced:
-                if (r[2].ud[0] == 0)
+                    Quad quad = *Pointer<Quad>(i);
+                    i += 16;
+                    i3--;
+                    *Pointer<Quad>(i2) = quad;
+                    i2 += 16;
+                } while (turn(i3 > 0));
+                *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+                int textureBlock = w.openBook.textureBlock;
+                *Pointer<uint32_t>(frame + 0x44) = textureBlock;
+                *Pointer<uint32_t>(frame + 0x50) = textureBlock;
+                Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+                *Pointer<uint32_t>(frame + 0x4c) = GetPackFile2(readBGFile->data, 0x29f6f8, 0);
+                CTextureManager_DeleteTextureBlock(0x1c75870, w.openBook.textureBlock);
+                CTextureManager_CleanUpTextureList(0x1c75870);
+                CTextureManager_LoadTextureBlockEX(0x1c75870, -1, frame + 0x40);
+                // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
+                w.openingBookBuffer = readBGFile->data + ((int(readBGFile->size) >> 4) << 4) + 16;
+                w.openingBookBuffer = MenuCalcBufAlignment(w.openingBookBuffer);
+                int packFile2 = GetPackFile2(readBGFile->data, 0x29f708, 0);
+                // The message window: its place, size and defaults.
+                *Pointer<uint32_t>(0x1da2368) = 70;
+                *Pointer<uint32_t>(0x1da236c) = 10;
+                *Pointer<uint32_t>(0x1da2370) = 0;
+                *Pointer<uint32_t>(0x1da2374) = 0;
+                *Pointer<uint32_t>(0x1da2378) = 0;
+                *Pointer<uint32_t>(0x1da23e0) = 0;
+                *Pointer<uint32_t>(0x1da23e4) = 1;
+                *Pointer<uint32_t>(0x1da23f4) = *Pointer<uint32_t>(0x1da23f8);
+                *Pointer<uint32_t>(0x1da23fc) = 0;
+                *Pointer<uint32_t>(0x1da2404) = 0;
+                *Pointer<uint32_t>(0x1da2408) = 0;
+                *Pointer<uint32_t>(0x1da240c) = 0;
+                *Pointer<uint32_t>(0x1da2410) = 0;
+                ClsMes_InitMesWinTbl(0x1da2350);
+                *Pointer<uint32_t>(0x1da39fc) = *Pointer<uint32_t>(0x1da39f8);
+                *Pointer<uint32_t>(0x1da3a00) = 0;
+                *Pointer<uint32_t>(0x1da3a04) = 0;
+                *Pointer<uint32_t>(0x1da3a08) = 0;
+                *Pointer<uint32_t>(0x1da3a0c) = -1;
+                *Pointer<uint32_t>(0x1da3a24) = 128;
+                for (int i4 = 0; turn(i4 < 10); i4++)
+                    *Pointer<uint32_t>((i4 << 2) + 0x1da3a30) = -1;
+                for (int i5 = 0; turn(i5 < 8); i5++)
+                    *Pointer<uint32_t>((i5 << 2) + 0x1da3a58) = 0;
+                *Pointer<uint32_t>(0x1da3a78) = 0;
+                *Pointer<uint32_t>(0x1da3a7c) = 0;
+                *Pointer<uint32_t>(0x1da3a80) = 1;
+                *Pointer<uint32_t>(0x1da3a84) = 0;
+                *Pointer<uint32_t>(0x1da3a88) = -1;
+                *Pointer<uint32_t>(0x1da3a8c) = -1;
+                *Pointer<uint32_t>(0x1da3a90) = -1;
+                *Pointer<uint32_t>(0x1da3a94) = 0;
+                *Pointer<uint32_t>(0x1da3a98) = 0;
+                for (int i6 = 0; turn(i6 < 10); i6++)
                 {
-                    // The texture load's info (36 bytes from 0x295FC0) at sp + 0x40, its file the book's.
-                    r[2].ud[0] = 0x290000;
-                    r[5].ud[0] = sx(0x295fc0);
-                    r[4].ud[0] = sx(sp() + 0x40);
-                    r[3].ud[0] = 2;
-                    for (;;)
-                    {
-                    copy:
-                        lq(call.ram, r[5].uw[0], &r[2]);
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                        r[3].ud[0] = sx(r[3].uw[0] - 1);
-                        sq(call.ram, r[4].uw[0], &r[2]);
-                        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                        if (sd(r[3].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x23cf90))
-                            return;
-                    }
-                    fu[2] = word(call, r[5].uw[0]);
-                    word(call, r[4].uw[0]) = fu[2];
-                    r[2].ud[0] = sh(half1(call, kFile));
-                    word(call, sp() + 0x44) = r[2].uw[0];
-                    word(call, sp() + 0x50) = r[2].uw[0];
-                    r[4] = r[0];
-                    if (call.callGuest(8, kGetReadBGFile, 0x23cfd0))
-                        return;
-                file:
-                    r[17] = r[2];
-                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = sx(0x29f6f8);
-                    r[6] = r[0];
-                    if (call.callGuest(8, kGetPackFile, 0x23cfec))
-                        return;
-                texture:
-                    word(call, sp() + 0x4c) = r[2].uw[0];
-                    r[5].ud[0] = sh(half1(call, kFile));
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(0x1c75870);
-                    if (call.callGuest(8, kDeleteTextureBlock, 0x23d008))
-                        return;
-                deleted:
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(0x1c75870);
-                    if (call.callGuest(8, kTextureBlockSync, 0x23d018))
-                        return;
-                synced2:
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(0x1c75870);
-                    r[5].ud[0] = sx(0xffffffffu);
-                    r[6].ud[0] = sx(sp() + 0x40);
-                    if (call.callGuest(8, kLoadTextureBlockEX, 0x23d030))
-                        return;
-                loaded:
-                    // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[17].uw[0])) >> 4) << 4);
-                    r[2].ud[0] = sx((DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]) + r[3].uw[0]) + 0x10);
-                    wd.openingBookBuffer = static_cast<int32_t>(r[2].uw[0]);
-                    r[4].ud[0] = sx(static_cast<uint32_t>(wd.openingBookBuffer));
-                    if (call.callGuest(8, kMenuCalcBufAlignment, 0x23d058))
-                        return;
-                aligned:
-                    wd.openingBookBuffer = static_cast<int32_t>(r[2].uw[0]);
-                    r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[17].uw[0]));
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = sx(0x29f708);
-                    r[6] = r[0];
-                    if (call.callGuest(8, kGetPackFile, 0x23d074))
-                        return;
-                message:
-                    // The message window: its place, size and defaults.
-                    r[17] = r[2];
-                    word1(call, kMes, 0x2368) = 0x46u;
-                    word1(call, kMes, 0x236c) = 0xau;
-                    word1(call, kMes, 0x2370) = 0;
-                    word1(call, kMes, 0x2374) = 0;
-                    word1(call, kMes, 0x2378) = 0;
-                    word1(call, kMes, 0x23e0) = 0;
-                    word1(call, kMes, 0x23e4) = 1u;
-                    fu[0] = word1(call, kMes, 0x23f8);
-                    word1(call, kMes, 0x23f4) = fu[0];
-                    word1(call, kMes, 0x23fc) = 0;
-                    word1(call, kMes, 0x2404) = 0;
-                    word1(call, kMes, 0x2408) = 0;
-                    word1(call, kMes, 0x240c) = 0;
-                    word1(call, kMes, 0x2410) = 0;
-                    r[2].ud[0] = kMes;
-                    r[4].ud[0] = sx(kMes + 0x2350);
-                    if (call.callGuest(8, kInitMesWinTbl, 0x23d104))
-                        return;
-                tabled:
-                    r[2].ud[0] = sx(word1(call, kMes, 0x39f8));
-                    word1(call, kMes, 0x39fc) = r[2].uw[0];
-                    word1(call, kMes, 0x3a00) = 0;
-                    word1(call, kMes, 0x3a04) = 0;
-                    word1(call, kMes, 0x3a08) = 0;
-                    r[2].ud[0] = sx(0xffffffffu);
-                    word1(call, kMes, 0x3a0c) = r[2].uw[0];
-                    r[2].ud[0] = 0x80;
-                    word1(call, kMes, 0x3a24) = r[2].uw[0];
-                    r[5] = r[0];
-                    for (;;)
-                    {
-                        r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x23d150))
-                            return;
-                    clearA:
-                        r[4].ud[0] = sx(0xffffffffu);
-                        r[3].ud[0] = sx(r[5].uw[0] << 2);
-                        r[2].ud[0] = kMes;
-                        r[2].ud[0] = sx(kMes + 0x3a30);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = r[4].uw[0];
-                        r[5].ud[0] = sx(r[5].uw[0] + 1);
-                    }
-                    r[4] = r[0];
-                    for (;;)
-                    {
-                        r[2].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x23d184))
-                            return;
-                    clearB:
-                        r[3].ud[0] = sx(r[4].uw[0] << 2);
-                        r[2].ud[0] = kMes;
-                        r[2].ud[0] = sx(kMes + 0x3a58);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        word(call, r[2].uw[0]) = 0;
-                        r[4].ud[0] = sx(r[4].uw[0] + 1);
-                    }
-                    word1(call, kMes, 0x3a78) = 0;
-                    word1(call, kMes, 0x3a7c) = 0;
-                    word1(call, kMes, 0x3a80) = 1u;
-                    word1(call, kMes, 0x3a84) = 0;
-                    r[2].ud[0] = sx(0xffffffffu);
-                    word1(call, kMes, 0x3a88) = r[2].uw[0];
-                    word1(call, kMes, 0x3a8c) = r[2].uw[0];
-                    word1(call, kMes, 0x3a90) = r[2].uw[0];
-                    word1(call, kMes, 0x3a94) = 0;
-                    word1(call, kMes, 0x3a98) = 0;
-                    r[4] = r[0];
-                    for (;;)
-                    {
-                        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x23d204))
-                            return;
-                    clearC:
-                        r[3].ud[0] = sx(0xffffffffu);
-                        r[5].ud[0] = sx(r[4].uw[0] << 3);
-                        r[2].ud[0] = kMes;
-                        r[2].ud[0] = sx(kMes + 0x3aa0);
-                        word(call, r[2].uw[0] + r[5].uw[0]) = r[3].uw[0];
-                        r[2].ud[0] = kMes;
-                        r[2].ud[0] = sx(kMes + 0x3aa4);
-                        r[2].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
-                        word(call, r[2].uw[0]) = r[3].uw[0];
-                        r[4].ud[0] = sx(r[4].uw[0] + 1);
-                    }
-                    r[2].ud[0] = kMes;
-                    r[4].ud[0] = sx(kMes + 0x2350);
-                    r[5].ud[0] = 4;
-                    if (call.callGuest(8, kSetMesFukidashi, 0x23d250))
-                        return;
-                bubbled:
-                    word1(call, kMes, 0x23f4) = 0;
-                    word1(call, kMes, 0x23f8) = 0;
-                    r[2].ud[0] = 1;
-                    word1(call, kMes, 0x3a14) = r[2].uw[0];
-                    word1(call, kMes, 0x3a1c) = r[2].uw[0];
-                    word1(call, kMes, 0x2360) = 0x28u;
-                    r[2].ud[0] = 3;
-                    word1(call, kMes, 0x2364) = r[2].uw[0];
-                    if (call.callGuest(8, kGetMenuLangFlag, 0x23d294))
-                        return;
-                language:
-                    r[18] = r[2];
-                    if (sd(r[18].ud[0]) > 0)
-                    {
-                        r[2].ud[0] = sx(word1(call, kMes, 0x2358));
-                        r[2].ud[0] = sx(r[2].uw[0] - 1);
-                        word1(call, kMes, 0x2358) = r[2].uw[0];
-                    }
-                    word1(call, kMes, 0x3a9c) = 0x1au;
-                    r[2].ud[0] = 0x1d00000;
-                    word1(call, kMes, 0x3b00) = 0x1cf8c40u;
-                    r[2].ud[0] = kMes;
-                    r[4].ud[0] = sx(kMes + 0x2350);
-                    r[5] = r[17];
-                    if (call.callGuest(8, kSetBuff, 0x23d2e4))
-                        return;
-                buffered:
-                    r[2].ud[0] = sh(half1(call, kAlpha));
-                    word1(call, kMes, 0x3a24) = r[2].uw[0];
-                    r[2].ud[0] = 1;
-                    half1(call, kMade) = 1;
-                    r[2].ud[0] = 0x80;
-                    half1(call, kTimer) = 0x80;
-                    // The language's line spacing: a 7-byte table (gp - 0x75E0) on the stack, its entry + 300.
-                    r[4].ud[0] = sx(sp() + 0x68);
-                    fu[0] = word(call, call.gpRelative(-0x75e0));
-                    r[3].ud[0] = sh(*Ptr<int16_t>{call.ram, call.gpRelative(-0x75dc)});
-                    r[2].ud[0] = *at(call.ram, call.gpRelative(-0x75da), 1);
-                    word(call, r[4].uw[0]) = fu[0];
-                    *Ptr<uint16_t>{call.ram, r[4].uw[0] + 4} = static_cast<uint16_t>(r[3].uw[0]);
-                    *at(call.ram, r[4].uw[0] + 6, 1) = static_cast<uint8_t>(r[2].uw[0]);
-                    r[2].ud[0] = sx(r[18].uw[0] + sp());
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, r[2].uw[0] + 0x68, 1))));
-                    word1(call, kMes, 0x2354) = r[2].uw[0] + 0x12c;
-                    r[2].ud[0] = sx(0xffffffffu);
-                    word1(call, kMes, 0x3a0c) = r[2].uw[0];
-                    r[2].ud[0] = kMes;
-                    r[4].ud[0] = sx(kMes + 0x2350);
-                    r[5].ud[0] = 0x64;
-                    if (call.callGuest(8, kMakeMesWin, 0x23d35c))
-                        return;
+                    int n = i6 << 3;
+                    *Pointer<uint32_t>(n + 0x1da3aa0) = -1;
+                    *Pointer<uint32_t>(n + 0x1da3aa4) = -1;
                 }
+                ClsMes_SetMesFukidashi(0x1da2350, 4);
+                *Pointer<uint32_t>(0x1da23f4) = 0;
+                *Pointer<uint32_t>(0x1da23f8) = 0;
+                *Pointer<uint32_t>(0x1da3a14) = 1;
+                *Pointer<uint32_t>(0x1da3a1c) = 1;
+                *Pointer<uint32_t>(0x1da2360) = 40;
+                *Pointer<uint32_t>(0x1da2364) = 3;
+                int menuLangFlag = GetMenuLangFlag();
+                if (menuLangFlag > 0)
+                    --*Pointer<uint32_t>(0x1da2358);
+                *Pointer<uint32_t>(0x1da3a9c) = 26;
+                *Pointer<uint32_t>(0x1da3b00) = 0x1cf8c40;
+                ClsMes_SetBuff(0x1da2350, packFile2);
+                *Pointer<uint32_t>(0x1da3a24) = w.openBook.windowWord;
+                w.openBook.shown = 1;
+                w.openBook.fade = 128;
+                int n2 = frame + 0x68;
+                int n3 = *Pointer<int16_t>(0x2a2214);
+                int n4 = *Pointer<uint8_t>(0x2a2216);
+                *Pointer<uint32_t>(n2) = *Pointer<uint32_t>(0x2a2210);
+                *Pointer<uint16_t>(n2 + 4) = n3;
+                *Pointer<uint8_t>(n2 + 6) = n4;
+                *Pointer<uint32_t>(0x1da2354) = int8_t(*Pointer<uint8_t>(menuLangFlag + (frame + 0) + 104)) + 300;
+                *Pointer<uint32_t>(0x1da3a0c) = -1;
+                ClsMes_MakeMesWin(0x1da2350, 100);
             }
-        made:
             // Made: the timer down to 0, then step 1 (alpha from 0).
-            r[2].ud[0] = sh(half1(call, kMade));
-            if (r[2].ud[0] != 0)
+            if (w.openBook.shown)
             {
-                r[2].ud[0] = sh(half1(call, kTimer));
-                half1(call, kTimer) = static_cast<int16_t>(r[2].uw[0] - 1);
-                r[2].ud[0] = sh(half1(call, kTimer));
-                if (sd(r[2].ud[0]) <= 0)
-                    half1(call, kTimer) = 0;
+                w.openBook.fade--;
+                if (w.openBook.fade <= 0)
+                    w.openBook.fade = 0;
             }
-            r[2].ud[0] = sh(half1(call, kTimer));
-            if (sd(r[2].ud[0]) <= 0)
-            {
-                r[2].ud[0] = 1;
-                half1(call, kStep) = 1;
-                half1(call, kAlpha) = 0;
-                goto done;
-
-            fadeIn:
-                r[2].ud[0] = sh(half1(call, kAlpha));
-                half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0] + 2);
-                r[2].ud[0] = sd(sh(half1(call, kAlpha))) < 128 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x80;
-                    half1(call, kAlpha) = 0x80;
-                    r[2].ud[0] = 2;
-                    half1(call, kStep) = 2;
-                    half1(call, kTimer) = 0;
-                    goto done;
-
-                fadeOut:
-                    r[2].ud[0] = sh(half1(call, kAlpha));
-                    half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0] - 2);
-                    r[2].ud[0] = sh(half1(call, kAlpha));
-                    if (sd(r[2].ud[0]) <= 0)
-                    {
-                        half1(call, kAlpha) = 0;
-                        r[2].ud[0] = sh(half1(call, kPage));
-                        half1(call, kPage) = static_cast<int16_t>(r[2].uw[0] + 1);
-                        r[2].ud[0] = sh(half1(call, kPage));
-                        r[5].ud[0] = sx(r[2].uw[0] + 0x64);
-                        r[2].ud[0] = kMes;
-                        r[4].ud[0] = sx(kMes + 0x2350);
-                        if (call.callGuest(8, kMakeMesWin, 0x23d470))
-                            return;
-                    turned:
-                        r[2].ud[0] = 1;
-                        half1(call, kStep) = 1;
-                        goto done;
-
-                    waiting:
-                        r[2].ud[0] = 0x1cc0000;
-                        r[4].ud[0] = sx(0x1cbc540);
-                        r[5].ud[0] = 0x40;
-                        if (call.callGuest(8, kPadPushed, 0x23d498))
-                            return;
-                    pushed:
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[2].ud[0] = 3;
-                            half1(call, kStep) = 3;
-                            r[2].ud[0] = sd(sh(half1(call, kPage))) < 11 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = 4;
-                                half1(call, kStep) = 4;
-                                goto done;
-
-                            closing:
-                                r[2].ud[0] = sh(half1(call, kAlpha));
-                                r[2].ud[0] = sx(r[2].uw[0] - 1);
-                                half1(call, kAlpha) = static_cast<int16_t>(r[2].uw[0]);
-                                r[4].ud[0] = sh(half1(call, kAlpha));
-                                if (sd(r[4].ud[0]) <= 0)
-                                {
-                                    r[3].ud[0] = sh(half1(call, kStep));
-                                    r[2].ud[0] = 4;
-                                    if (!(r[3].ud[0] != r[2].ud[0] || sd(r[4].ud[0]) > 0))
-                                    {
-                                        word1(call, kMes, 0x3a14) = 0;
-                                        r[5].ud[0] = sh(half1(call, kName));
-                                        r[4] = r[0];
-                                        r[6].ud[0] = sx(static_cast<uint32_t>(wd.openingBookBuffer));
-                                        if (call.callGuest(8, kInitNameRegist, 0x23d534))
-                                            return;
-                                    named:
-                                        r[2].ud[0] = 5;
-                                        half1(call, kStep) = 5;
-                                        goto done;
-
-                                    naming:
-                                        if (call.callGuest(8, kNameEnterKey, 0x23d550))
-                                            return;
-                                    entered:
-                                        r[16] = r[2];
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            if (w.openBook.fade > 0)
+                return 0;
+            w.openBook.step = 1;
+            w.openBook.windowWord = 0;
+            return 0;
+        case 1:
+            w.openBook.windowWord += 2;
+            if (w.openBook.windowWord < 128)
+                return 0;
+            w.openBook.windowWord = 128;
+            w.openBook.step = 2;
+            w.openBook.fade = 0;
+            return 0;
+        case 2:
+            if (!CGamePad_Down(0x1cbc540, 64))
+                return 0;
+            w.openBook.step = 3;
+            if (w.openBook.page < 11)
+                return 0;
+            w.openBook.step = 4;
+            return 0;
+        case 3:
+            w.openBook.windowWord -= 2;
+            if (w.openBook.windowWord > 0)
+                return 0;
+            w.openBook.windowWord = 0;
+            w.openBook.page++;
+            ClsMes_MakeMesWin(0x1da2350, w.openBook.page + 100);
+            w.openBook.step = 1;
+            return 0;
+        case 4:
+        {
+            w.openBook.windowWord--;
+            int windowWord = w.openBook.windowWord;
+            if (windowWord > 0)
+                return 0;
+            if (w.openBook.step != 4)
+                return 0;
+            if (windowWord > 0)
+                return 0;
+            *Pointer<uint32_t>(0x1da3a14) = 0;
+            InitNameRegist(0, w.openBook.nameKind, w.openingBookBuffer);
+            w.openBook.step = 5;
+            return 0;
         }
-    done:
-        r[2] = r[16];
-        call.close(0x70, saves);
+        default:
+            return NameEnterKey();
+        }
     }
-    DC_RESUMES(0x23cf10, 0x23cf2c, 0x23cf60, 0x23cf78, 0x23cf90, 0x23cfd0, 0x23cfec, 0x23d008, 0x23d018, 0x23d030,
-        0x23d058, 0x23d074, 0x23d104, 0x23d150, 0x23d184, 0x23d204, 0x23d250, 0x23d294, 0x23d2e4, 0x23d35c, 0x23d3c4,
-        0x23d414, 0x23d470, 0x23d484, 0x23d498, 0x23d4d4, 0x23d534, 0x23d548, 0x23d550);
 
     // void InitOpeningBook(...): the opening book set up (its pages read).
     DC_FUNCTION(0x23ce60, "InitOpeningBook__FP1Pi", void, InitOpeningBook, (int a0, int a1))

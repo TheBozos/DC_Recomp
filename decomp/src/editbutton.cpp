@@ -180,62 +180,20 @@ namespace dc::game
     // void EBInitIntro(): the buttons' texture (0x29A1D0) and the OK's (0x29A1D8) found, else nothing;
     // then the intro's frame cleared, the intro on and the screen's rectangle (640 x 448, as 0x280, 0, 0, 0x1C0) to
     // 0x1D18F60.
-    DC_ROUTINE(0x168200, "EBInitIntro__Fv", calls, none)
+    DC_FUNCTION(0x168200, "EBInitIntro__Fv", void, EBInitIntro, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x168224: goto buttons;
-        case 0x168250: goto ok;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29a1d0);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x168224))
+        const int textures = 0x1c75870;
+        w.editButtonTexture = CTextureManager_GetTexture2(textures, 0x29a1d0, -1);
+        if (!w.editButtonTexture)
             return;
-    buttons:
-        w.editButtonTexture = r[2].uw[0];
-        r[3].ud[0] = sx(w.editButtonTexture);
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = sx(0x29a1d8);
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, kGetTexture, 0x168250))
+        w.ebOkTexture = CTextureManager_GetTexture2(textures, 0x29a1d8, -1);
+        if (!w.ebOkTexture)
             return;
-    ok:
-        w.ebOkTexture = r[2].uw[0];
-        r[3].ud[0] = sx(w.ebOkTexture);
-        if (r[3].ud[0] == 0)
-            goto out;
         w.ebIntroFrame = 0;
-        r[3].ud[0] = 1;
         w.ebIntro = 1;
-        r[3].ud[0] = 0x280;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x10) = 0x280;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x14) = 0;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x18) = 0;
-        r[3].ud[0] = 0x1c0;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x1c) = 0x1c0;
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        r[3].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(0x1d18f60);
-        for (uint32_t i = 0; i < 4; ++i)
-            r[3].uw[i] = word(call, r[5].uw[0] + i * 4);
-        for (uint32_t i = 0; i < 4; ++i)
-            word(call, r[4].uw[0] + i * 4) = r[3].uw[i];
-    out:
-        call.close(0x20, saves);
+        *Pointer<IntRect>(0x1d18f60) = IntRect{640, 0, 0, 448};
     }
-    DC_RESUMES(0x168200, 0x168224, 0x168250);
 
     // void DrawButtonSub(int x, int y, int u, int v, float scale): a 32 x 32 button (from (u, v) in the buttons'
     // texture) drawn 32 x scale big, centred where the 32-pixel one would be at (x, y), by 0x15C000.

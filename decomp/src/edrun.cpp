@@ -245,162 +245,55 @@ namespace dc::game
     // the table at 0x269C50 (function, number pairs, to the first null): a number already used prints 0x29B140 and
     // stops there for good; one out of range prints 0x29B160. The table set (CRunScript::ext_func), the event not
     // ended (simpleEvent): true.
-    DC_ROUTINE(0x196cf0, "EdSetEventScript__FPcPcP14CDataAlloc2<1>", calls, none)
+    DC_FUNCTION(0x196cf0, "EdSetEventScript__FPcPcP14CDataAlloc2<1>", void, EdSetEventScript, (int script, int messages, int alloc))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        constexpr uint32_t kRunner = 0x1d4a430, kExternals = 0x1d4a630, kTable = 0x269c50, kPrintf = 0x104698;
-        switch (call.from)
-        {
-        case 0x196d44: goto stack;
-        case 0x196d58: goto calls;
-        case 0x196d7c: goto loaded;
-        case 0x196da8: goto messages;
-        case 0x196db4: goto clear;
-        case 0x196ddc: goto entry;
-        case 0x196e04: goto check;
-        case 0x196e40: goto stuck;
-        case 0x196e8c: goto next;
-        case 0x196ed0: goto set;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        if (r[19].ud[0] == 0)
+        int n, n1_Alloc, mesWin, i, i2, n2, n3, i3, n4;
+        n = messages;
+        if (!script)
         {
             w.edEventScriptSet = 0;
-            r[2] = {};
-            goto out;
+            return;
         }
-        r[2].ud[0] = 1;
         w.edEventScriptSet = 1;
-        r[4] = r[17];
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x1278a0, 0x196d44)) // CDataAlloc2<1>::Alloc
-            return;
-    stack:
-        r[16] = r[2];
-        r[4] = r[17];
-        r[5].ud[0] = 0x180;
-        if (call.callGuest(8, 0x1278a0, 0x196d58))
-            return;
-    calls:
-        r[3].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(kRunner);
-        r[5] = r[19];
-        r[6] = r[16];
-        r[7].ud[0] = 0x80;
-        r[8] = r[2];
-        r[9].ud[0] = 0x200;
-        if (call.callGuest(8, 0x23ddc0, 0x196d7c)) // CRunScript::load
-            return;
-    loaded:
-        if (r[18].ud[0] == 0)
+        n1_Alloc = CDataAlloc2_1_Alloc(alloc, 64);
+        CRunScript_load(0x1d4a430, script, n1_Alloc, 128, CDataAlloc2_1_Alloc(alloc, 384), 512);
+        if (!n)
+            n = script + *Pointer<uint32_t>(script + 20);
+        mesWin = edEventInfo().mesWin[1];
+        if (mesWin)
+            ClsMes_SetBuff(mesWin, n);
+        for (i = 0; turn(i < 1500); i++)
+            *Pointer<uint32_t>((i << 2) + 0x1d4a630) = 0;
+        i2 = 0;
+        do
         {
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + 0x14));
-            r[18].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-        }
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).mesWin[1]);
-        if (r[4].ud[0] != 0)
-        {
-            r[5] = r[18];
-            if (call.callGuest(8, 0x14da00, 0x196da8)) // ClsMes::SetBuff
-                return;
-        }
-    messages:
-        r[16] = {};
-        goto clearTest;
-        for (;;)
-        {
-        clear:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(kExternals + r[3].uw[0]);
-            word(call, r[2].uw[0]) = 0;
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        clearTest:
-            r[2].ud[0] = static_cast<int64_t>(r[16].ud[0]) < 1500 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x196db4))
-                return;
-        }
-        r[16] = {};
-    entry:
-        r[6].ud[0] = sx(r[16].uw[0] << 3);
-        r[2].ud[0] = sx(kTable + r[6].uw[0]);
-        r[7].ud[0] = sx(word(call, r[2].uw[0]));
-        if (r[7].ud[0] == 0)
-            goto table;
-        r[5] = {};
-        goto checkTest;
-        for (;;)
-        {
-        check:
-            r[2].ud[0] = sx(kTable + 4 + r[6].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
-            r[3].ud[0] = sx(r[5].uw[0] << 3);
-            r[2].ud[0] = sx(kTable + 4 + r[3].uw[0]);
-            r[2].ud[0] = sx(word(call, r[2].uw[0]));
-            if (r[4].ud[0] == r[2].ud[0])
+            n2 = i2 << 3;
+            n3 = *Pointer<uint32_t>(n2 + 0x269c50);
+            if (!n3)
             {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = sx(0x29b140);
-                if (call.callGuest(8, kPrintf, 0x196e40))
-                    return;
-            stuck: // the original stops here for good
-                if (call.checkpoint(32, 0x196e40))
-                    return;
-                goto stuck;
+                CRunScript_ext_func(0x1d4a430, 0x1d4a630, 1500);
+                w.simpleEvent = 0;
+                return;
             }
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        checkTest:
-            r[2].ud[0] = static_cast<int64_t>(r[5].ud[0]) < static_cast<int64_t>(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x196e04))
-                return;
-        }
-        r[2].ud[0] = sx(kTable + 4 + r[6].uw[0]);
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = static_cast<int64_t>(r[3].ud[0]) < 1500 ? 1 : 0;
-        if (static_cast<int64_t>(r[3].ud[0]) < 0 || r[2].ud[0] == 0)
+            for (i3 = 0; turn(i3 < i2); i3++)
+            {
+                if (*Pointer<uint32_t>(n2 + 0x269c54) == *Pointer<uint32_t>((i3 << 3) + 0x269c54))
+                    goto L1;
+            }
+            n4 = *Pointer<uint32_t>(n2 + 0x269c54);
+            if (n4 >= 0 && n4 < 1500)
+                *Pointer<uint32_t>((n4 << 2) + 0x1d4a630) = n3;
+            else
+                printf(int(0x29b160), i3, n2, n3);
+            i2++;
+        } while (turn(true));
+    L1:
+        printf(int(0x29b140), i3, n2, n3);
+        do
         {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(0x29b160);
-            if (call.callGuest(8, kPrintf, 0x196e8c))
-                return;
-        }
-        else
-        {
-            r[3].ud[0] = sx(r[3].uw[0] << 2);
-            r[2].ud[0] = sx(kExternals + r[3].uw[0]);
-            word(call, r[2].uw[0]) = r[7].uw[0];
-        }
-    next:
-        r[16].ud[0] = sx(r[16].uw[0] + 1);
-        if (call.checkpoint(32, 0x196ddc))
-            return;
-        goto entry;
-    table:
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = sx(kRunner);
-        r[5].ud[0] = sx(kExternals);
-        r[6].ud[0] = 0x5dc;
-        if (call.callGuest(8, 0x23de30, 0x196ed0)) // CRunScript::ext_func
-            return;
-    set:
-        world().simpleEvent = 0;
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x50, saves);
+        } while (turn(true));
     }
-    DC_RESUMES(0x196cf0, 0x196d44, 0x196d58, 0x196d7c, 0x196da8, 0x196db4, 0x196ddc, 0x196e04, 0x196e40, 0x196e8c,
-               0x196ed0);
 
     // int _SKIP(RS_STACKDATA *args, int count): the script's skip count (its int) kept; 1.
     DC_FUNCTION(0x18bf40, "_SKIP__FP12RS_STACKDATAi", int, _SKIP, (int args, int count))

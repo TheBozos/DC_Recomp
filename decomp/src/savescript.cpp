@@ -288,7 +288,8 @@ namespace dc::game
     // save data's flag).
     DC_FUNCTION(0x1bd400, "_CHECK_MARDAN__FP12RS_STACKDATAi", int, _CHECK_MARDAN, (int a0, int a1))
     {
-        SetStack3(a0, Pointer<CSaveData>(world().saveDataPtr)->mardanCatches);
+        World &w = world();
+        SetStack3(a0, Field(CSaveData, mardanCatches, w.saveDataPtr));
         return 1;
     }
 

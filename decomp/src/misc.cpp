@@ -754,17 +754,16 @@ namespace dc::game
     }
 
     // CWind::Step(): it calls rand.
-    DC_FUNCTION(0x13b530, "Step__5CWindFv", int, CWind_Step, (Pointer<CWind> self))
+    DC_FUNCTION(0x13b530, "Step__5CWindFv", void, CWind_Step, (Pointer<CWind> self))
     {
-        int rand2 = rand();
-        Float f = asFloat(self->gust) + asFloat(*Pointer<uint32_t>(0x2a188c)) * (Float(rand2) / 2.1474836e+09f - 0.5f);
-        self->gust = f.bits;
-        if (f < 0.0f)
+        Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
+        Float f2 = asFloat(self->gust) + asFloat(*Pointer<uint32_t>(0x2a188c)) * f;
+        self->gust = f2.bits;
+        if (f2 < 0.0f)
             self->gust = 0;
         if (asFloat(self->gust) <= 1.0f)
-            return rand2;
+            return;
         self->gust = Float(1.0f).bits;
-        return rand2;
     }
 
     // CCloth::Draw(): it calls CFrameVu1::CFrameVu1, CFrameVu1::SetVisual, CFrameAttr::CFrameAttr, CFrame::SetAttr,
@@ -838,833 +837,354 @@ namespace dc::game
 
     // CCloth::Step(int): it calls CCloth::Clear, CFrame::GetLWMatrix, sceVu0ApplyMatrix, sceVu0SubVector, vuabs,
     // StretchBind2, sceVu0CopyVector, CBound::UpDate and others.
-    DC_ROUTINE(0x13b8a0, "Step__6CClothFi", calls, none)
+    DC_FUNCTION(0x13b8a0, "Step__6CClothFi", void, CCloth_Step, (Pointer<CCloth> self, int a1))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &acc = call.ctx->vu0_acc;
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
-                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x13b8e8: goto L13b8e8;
-        case 0x13b918: goto L13b918;
-        case 0x13b90c: goto L13b90c;
-        case 0x13b97c: goto L13b97c;
-        case 0x13b990: goto L13b990;
-        case 0x13b9a4: goto L13b9a4;
-        case 0x13b9b0: goto L13b9b0;
-        case 0x13ba60: goto L13ba60;
-        case 0x13ba54: goto L13ba54;
-        case 0x13bbcc: goto L13bbcc;
-        case 0x13bca8: goto L13bca8;
-        case 0x13bcec: goto L13bcec;
-        case 0x13bc54: goto L13bc54;
-        case 0x13bc48: goto L13bc48;
-        case 0x13bd48: goto L13bd48;
-        case 0x13bd24: goto L13bd24;
-        case 0x13bc3c: goto L13bc3c;
-        case 0x13bda4: goto L13bda4;
-        case 0x13be34: goto L13be34;
-        case 0x13be60: goto L13be60;
-        case 0x13bde0: goto L13bde0;
-        case 0x13bdbc: goto L13bdbc;
-        case 0x13bdb0: goto L13bdb0;
-        case 0x13bf48: goto L13bf48;
-        case 0x13bf5c: goto L13bf5c;
-        case 0x13bfec: goto L13bfec;
-        case 0x13c00c: goto L13c00c;
-        case 0x13c02c: goto L13c02c;
-        case 0x13bf68: goto L13bf68;
-        case 0x13bf30: goto L13bf30;
-        case 0x13c278: goto L13c278;
-        case 0x13c2a0: goto L13c2a0;
-        case 0x13c2c4: goto L13c2c4;
-        case 0x13c2e8: goto L13c2e8;
-        case 0x13c2fc: goto L13c2fc;
-        case 0x13c310: goto L13c310;
-        case 0x13c324: goto L13c324;
-        case 0x13c338: goto L13c338;
-        case 0x13c34c: goto L13c34c;
-        case 0x13c360: goto L13c360;
-        case 0x13c374: goto L13c374;
-        case 0x13c388: goto L13c388;
-        case 0x13c3a8: goto L13c3a8;
-        case 0x13c200: goto L13c200;
-        case 0x13c1f4: goto L13c1f4;
-        case 0x13c3e8: goto L13c3e8;
-        case 0x13c3dc: goto L13c3dc;
-        default: break;
-        }
-        call.open(0x1d0, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        if (sd(r[5].ud[0]) < 0)
-        {
-            if (call.callGuest(8, 0x13b7a0, 0x13b8e8)) // CCloth::Clear
-                return;
-        L13b8e8:
-        }
+        Frame<0x1d0> frame;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        auto &acc = ctx->vu0_acc;
+        if (a1 < 0)
+            CCloth_Clear(self);
         else
         {
-            r[22] = {};
-            f[20] = DC_FIELD(CCloth, floorY, call.ram, r[21].uw[0]);
-            r[18].ud[0] = 0x70000000;
-            r[19] = r[18];
-            r[16] = {};
-            goto L13b950;
-            for (;;)
+            int n = 0;
+            Float floorY = asFloat(self->floorY);
+            int n2;
+            int n3;
+            for (int i = 0; turn(i < int(self->rows)); i++)
             {
-            L13b90c:
-                r[17] = {};
-                goto L13b93c;
-                for (;;)
+                for (int i2 = 0; turn(i2 < int(self->columns)); i2++)
                 {
-                L13b918:
-                    r[6].ud[0] = sx(r[16].uw[0] << 8);
-                    r[5].ud[0] = sx(r[17].uw[0] << 4);
-                    r[3].ud[0] = sx((r[21].uw[0] + r[6].uw[0]) + r[5].uw[0]);
-                    lq(call.ram, (r[3].uw[0] + 0x1110), &r[4]);
-                    r[3].ud[0] = sx((r[19].uw[0] + r[6].uw[0]) + r[5].uw[0]);
-                    sq(call.ram, r[3].uw[0], &r[4]);
-                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                L13b93c:
-                    r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13b918))
-                        return;
+                    n2 = i << 8;
+                    n3 = i2 << 4;
+                    *Pointer<Quad>(n2 + 0x70000000 + n3) = *Pointer<Quad>(self.address + n2 + n3 + 4368);
                 }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L13b950:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13b90c))
-                    return;
             }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1000);
-            r[4].ud[0] = sx(DC_FIELD(CCloth, anchorFrame, call.ram, r[21].uw[0]));
-            if (r[4].ud[0] != 0)
+            int anchorFrame = self->anchorFrame;
+            if (anchorFrame)
             {
-                r[5].ud[0] = sx(call.sp() + 0xc0);
-                if (call.callGuest(8, 0x1281b0, 0x13b97c)) // C::GetLWMatrix
-                    return;
-            L13b97c:
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[5].ud[0] = sx(call.sp() + 0xc0);
-                r[6].ud[0] = sx(r[21].uw[0] + 0x100);
-                if (call.callGuest(8, 0x121588, 0x13b990)) // sceVu0ApplyMatrix
-                    return;
-            L13b990:
-                r[4].ud[0] = sx(call.sp() + 0xb0);
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                r[6].ud[0] = sx(r[21].uw[0] + 0xf0);
-                if (call.callGuest(8, 0x1217b8, 0x13b9a4)) // sceVu0SubVector
-                    return;
-            L13b9a4:
-                r[4].ud[0] = sx(call.sp() + 0xb0);
-                if (call.callGuest(8, 0x13b450, 0x13b9b0)) // vuabs
-                    return;
-            L13b9b0:
-                r[3].ud[0] = 0x41200000;
-                f[1] = r[3].uw[0];
+                CFrame_GetLWMatrix(anchorFrame, frame + 0xc0);
+                sceVu0ApplyMatrix(frame + 0xa0, frame + 0xc0, self.address + 256);
+                sceVu0SubVector(frame + 0xb0, frame + 0xa0, self.address + 240);
+                if (vuabs(frame + 0xb0) <= 10.0f && !self->followFull)
                 {
-                    const bool c = bozo::ps2f::le(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L13b9d8;
-                }
-                r[3].ud[0] = sx(DC_FIELD(CCloth, followFull, call.ram, r[21].uw[0]));
-                if (r[3].ud[0] != 0)
-                {
-                L13b9d8:
-                    r[22].ud[0] = 1;
+                    Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xb0)->x) * asFloat(self->followX)).bits;
+                    Member(FVector, y, frame + 0xb4) = (asFloat(Member(FVector, y, frame + 0xb4)) * asFloat(self->followY)).bits;
+                    Member(FVector, z, frame + 0xb8) = (asFloat(Member(FVector, z, frame + 0xb8)) * asFloat(self->followZ)).bits;
                 }
                 else
-                {
-                    f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0), DC_FIELD(CCloth, followX, call.ram, r[21].uw[0]));
-                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = f[0];
-                    f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4), DC_FIELD(CCloth, followY, call.ram, r[21].uw[0]));
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4) = f[0];
-                    f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
-                    f[0] = bozo::fmul(call.ctx, f[1], DC_FIELD(CCloth, followZ, call.ram, r[21].uw[0]));
-                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8) = f[0];
-                }
-                DC_FIELD(CCloth, anchorX, call.ram, r[21].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xa0);
-                DC_FIELD(CCloth, anchorY, call.ram, r[21].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xa4);
-                f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xa8);
-                DC_FIELD(CCloth, anchorZ, call.ram, r[21].uw[0]) = f[0];
+                    n = 1;
+                self->anchorX = Pointer<FVector>(frame + 0xa0)->x;
+                self->anchorY = Member(FVector, y, frame + 0xa4);
+                self->anchorZ = Member(FVector, z, frame + 0xa8);
             }
-            r[4].ud[0] = sx(call.sp() + 0xc0);
-            r[3].ud[0] = sx(r[21].uw[0] + 0xe0);
-            lq(call.ram, r[4].uw[0], &vf[1]);
-            lq(call.ram, (r[4].uw[0] + 0x10), &vf[2]);
-            lq(call.ram, (r[4].uw[0] + 0x20), &vf[3]);
-            lq(call.ram, (r[4].uw[0] + 0x30), &vf[4]);
-            lq(call.ram, r[3].uw[0], &vf[5]);
-            r[17] = {};
-            goto L13bb78;
-            for (;;)
+            int n4 = frame + 0xc0;
+            loadVector(vf[1], uint32_t(n4));
+            loadVector(vf[2], uint32_t(n4 + 16));
+            loadVector(vf[3], uint32_t(n4 + 32));
+            loadVector(vf[4], uint32_t(n4 + 48));
+            loadVector(vf[5], uint32_t(self.address + 224));
+            int n5;
+            int n6;
+            Pointer<FVector> fVector;
+            int n7;
+            Pointer<FVector> fVector2;
+            for (int i3 = 0; turn(i3 < int(self->columns)); i3++)
             {
-            L13ba54:
-                r[16] = {};
-                goto L13bb64;
-                for (;;)
+                for (int i4 = 0; turn(i4 < int(self->rows)); i4++)
                 {
-                L13ba60:
-                    r[5].ud[0] = sx(r[16].uw[0] << 8);
-                    r[4].ud[0] = sx(r[17].uw[0] << 4);
-                    r[7].ud[0] = sx((r[19].uw[0] + r[5].uw[0]) + r[4].uw[0]);
-                    r[3].ud[0] = sx(r[21].uw[0] + r[5].uw[0]);
-                    r[4].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                    r[6].ud[0] = sx(r[4].uw[0] + 0x4110);
-                    if (r[22].ud[0] != 0)
+                    n5 = i4 << 8;
+                    n6 = i3 << 4;
+                    fVector = Pointer<FVector>(n5 + 0x70000000 + n6);
+                    n7 = self.address + n5 + n6;
+                    fVector2 = Pointer<FVector>(n7 + 16656);
+                    if (n)
                     {
-                        DC_FIELD(FVector, x, call.ram, r[7].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[7].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0));
-                        DC_FIELD(FVector, y, call.ram, r[7].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[7].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4));
-                        f[1] = DC_FIELD(FVector, z, call.ram, r[7].uw[0]);
-                        f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8));
-                        DC_FIELD(FVector, z, call.ram, r[7].uw[0]) = f[0];
+                        fVector->x = (asFloat(fVector->x) + asFloat(Pointer<FVector>(frame + 0xb0)->x)).bits;
+                        fVector->y = (asFloat(fVector->y) + asFloat(Member(FVector, y, frame + 0xb4))).bits;
+                        fVector->z = (asFloat(fVector->z) + asFloat(Member(FVector, z, frame + 0xb8))).bits;
+                    }
+                    else if (self->anchorFrame)
+                    {
+                        loadVector(vf[13], uint32_t(n7 + 272));
+                        loadVector(vf[10], uint32_t(fVector.address));
+                        loadVector(vf[11], uint32_t(fVector2.address));
+                        loadVector(vf[12], frame + 0xb0);
+                        vu0::mul(ctx, acc, vf[1], vu0::bc(vf[13], 0), 15);
+                        vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[13], 1), 15);
+                        vu0::madd(ctx, acc, acc, vf[3], vu0::bc(vf[13], 2), 15);
+                        vu0::madd(ctx, vf[23], acc, vf[4], vu0::bc(vf[13], 3), 15);
+                        vu0::add(ctx, vf[10], vf[0], vu0::bc(vf[0], 0), 1);
+                        vu0::add(ctx, vf[11], vf[0], vu0::bc(vf[0], 0), 1);
+                        storeVector(vf[23], uint32_t(n7 + 30032));
+                        vu0::sub(ctx, vf[20], vf[23], vf[10], 15);
+                        vu0::mul(ctx, acc, vf[12], vu0::bc(vf[0], 3), 15);
+                        vu0::madd(ctx, vf[26], acc, vf[20], vf[5], 15);
+                        vu0::mul(ctx, acc, vf[10], vu0::bc(vf[0], 3), 15);
+                        vu0::madd(ctx, acc, acc, vf[11], vu0::bc(vf[0], 3), 15);
+                        vu0::madd(ctx, vf[10], acc, vf[26], vu0::bc(vf[0], 3), 14);
+                        vu0::mul(ctx, acc, vf[0], vu0::bc(vf[0], 0), 15);
+                        vu0::msub(ctx, vf[11], acc, vf[26], vu0::bc(vf[0], 3), 14);
+                        storeVector(vf[10], uint32_t(fVector.address));
+                        storeVector(vf[11], uint32_t(fVector2.address));
                     }
                     else
                     {
-                        r[3].ud[0] = sx(DC_FIELD(CCloth, anchorFrame, call.ram, r[21].uw[0]));
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[5].ud[0] = sx(r[4].uw[0] + 0x7550);
-                            r[4].ud[0] = sx(r[4].uw[0] + 0x110);
-                            r[3].ud[0] = sx(call.sp() + 0xb0);
-                            lq(call.ram, r[4].uw[0], &vf[13]);
-                            lq(call.ram, r[7].uw[0], &vf[10]);
-                            lq(call.ram, r[6].uw[0], &vf[11]);
-                            lq(call.ram, r[3].uw[0], &vf[12]);
-                            bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[13], 0), 15);
-                            bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[13], 1), 15);
-                            bozo::vu0::madd(call.ctx, acc, acc, vf[3], bozo::vu0::bc(vf[13], 2), 15);
-                            bozo::vu0::madd(call.ctx, vf[23], acc, vf[4], bozo::vu0::bc(vf[13], 3), 15);
-                            bozo::vu0::add(call.ctx, vf[10], vf[0], bozo::vu0::bc(vf[0], 0), 1);
-                            bozo::vu0::add(call.ctx, vf[11], vf[0], bozo::vu0::bc(vf[0], 0), 1);
-                            sq(call.ram, r[5].uw[0], &vf[23]);
-                            bozo::vu0::sub(call.ctx, vf[20], vf[23], vf[10], 15);
-                            bozo::vu0::mul(call.ctx, acc, vf[12], bozo::vu0::bc(vf[0], 3), 15);
-                            bozo::vu0::madd(call.ctx, vf[26], acc, vf[20], vf[5], 15);
-                            bozo::vu0::mul(call.ctx, acc, vf[10], bozo::vu0::bc(vf[0], 3), 15);
-                            bozo::vu0::madd(call.ctx, acc, acc, vf[11], bozo::vu0::bc(vf[0], 3), 15);
-                            bozo::vu0::madd(call.ctx, vf[10], acc, vf[26], bozo::vu0::bc(vf[0], 3), 14);
-                            bozo::vu0::mul(call.ctx, acc, vf[0], bozo::vu0::bc(vf[0], 0), 15);
-                            bozo::vu0::msub(call.ctx, vf[11], acc, vf[26], bozo::vu0::bc(vf[0], 3), 14);
-                            sq(call.ram, r[7].uw[0], &vf[10]);
-                            sq(call.ram, r[6].uw[0], &vf[11]);
-                            goto L13bb60;
-                        }
-                        DC_FIELD(FVector, x, call.ram, r[7].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[7].uw[0]), DC_MEMBER(FVector, x, call.ram, r[6].uw[0]));
-                        DC_FIELD(FVector, y, call.ram, r[7].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[7].uw[0]), DC_MEMBER(FVector, y, call.ram, r[6].uw[0] + 0x4));
-                        f[1] = DC_MEMBER(FVector, z, call.ram, r[6].uw[0] + 0x8);
-                        f[0] = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[7].uw[0]), f[1]);
-                        DC_FIELD(FVector, z, call.ram, r[7].uw[0]) = f[0];
+                        fVector->x = (asFloat(fVector->x) + asFloat(fVector2->x)).bits;
+                        fVector->y = (asFloat(fVector->y) + asFloat(fVector2->y)).bits;
+                        fVector->z = (asFloat(fVector->z) + asFloat(fVector2->z)).bits;
                     }
-                L13bb60:
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L13bb64:
-                    r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13ba60))
-                        return;
                 }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L13bb78:
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13ba54))
-                    return;
             }
-            r[3].ud[0] = 0x250000;
-            r[3].ud[0] = 0x2514c0;
-            r[4].ud[0] = sx(call.sp() + 0x110);
-            lq(call.ram, r[3].uw[0], &r[3]);
-            sq(call.ram, r[4].uw[0], &r[3]);
-            r[23] = r[18];
-            r[18].ud[0] = sx(r[18].uw[0] + (((DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]) << 4) >> 2) << 2));
-            r[3].ud[0] = 0x3f000000;
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x104) = r[3].uw[0];
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x108) = r[3].uw[0];
-            r[17] = {};
-            goto L13bc1c;
-            for (;;)
+            *Pointer<Quad>(frame + 0x110) = *Pointer<Quad>(0x2514c0);
+            int n8 = ((self->columns << 4 >> 2) << 2) + 0x70001000;
+            Member(FVector, y, frame + 0x104) = Float(0.5f).bits;
+            Member(FVector, z, frame + 0x108) = Float(0.5f).bits;
+            for (int i5 = 0; turn(i5 < int(self->columns - 1)); i5++)
             {
-            L13bbcc:
-                f[0] = bozo::ps2f::fromInt(r[17].uw[0]);
-                f[1] = bozo::fdiv(call.ctx, f[0], bozo::ps2f::fromInt(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0])));
-                f[0] = bozo::fadd(call.ctx, gpWord(call, -0x7f84), bozo::fmul(call.ctx, gpWord(call, -0x7f64), f[1]));
-                r[4].ud[0] = sx((r[17].uw[0] << 4) + r[23].uw[0]);
-                DC_FIELD(FVector, y, call.ram, r[4].uw[0]) = f[0];
-                f[1] = f[0];
-                r[3].ud[0] = 0x3f800000;
-                f[0] = bozo::fsub(call.ctx, r[3].uw[0], f[1]);
-                DC_FIELD(FVector, z, call.ram, r[4].uw[0]) = f[0];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L13bc1c:
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]) - 0x1)) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13bbcc))
-                    return;
+                Float f = asFloat(*Pointer<uint32_t>(0x2a186c)) + asFloat(*Pointer<uint32_t>(0x2a188c)) * (Float(i5) / Float(int(self->columns)));
+                Pointer<FVector> fVector3((i5 << 4) + 0x70001000);
+                fVector3->y = f.bits;
+                fVector3->z = (1.0f - f).bits;
             }
-            r[20] = {};
-            goto L13bd7c;
-        L13bc3c:
-            r[17] = {};
-            goto L13bd04;
-            for (;;)
+            int i8;
+            int n9;
+            int n10;
+            int n11;
+            int n12;
+            int n13;
+            int n14;
+            int n15;
+            int n16;
+            for (int i6 = 0; turn(i6 < 4 && !n); i6++)
             {
-            L13bc48:
-                r[16] = {};
-                goto L13bcf0;
-                for (;;)
+                for (int i7 = 0; turn(i7 < int(self->columns - 1)); i7++)
                 {
-                L13bc54:
-                    r[1].ud[0] = sd(r[16].ud[0]) < 2 ? 1 : 0;
-                    if (r[1].ud[0] == 0)
+                    for (i8 = 0; turn(i8 < int(self->rows)); i8++)
                     {
-                        r[6].ud[0] = sx(r[16].uw[0] << 8);
-                        r[5].ud[0] = sx(r[17].uw[0] << 4);
-                        f[1] = 0x40000000;
-                        f[0] = bozo::fmul(call.ctx, f[1], word(call, (r[5].uw[0] + (r[6].uw[0] + r[21].uw[0])) + 0x3110));
-                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = f[0];
-                        r[4].ud[0] = sx((r[19].uw[0] + r[6].uw[0]) + r[5].uw[0]);
-                        r[3].ud[0] = sx(r[19].uw[0] + ((r[16].uw[0] - 0x2) << 8));
-                        r[5].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x100);
-                        if (call.callGuest(8, 0x13b3e0, 0x13bca8)) // StretchBind2
-                            return;
-                    L13bca8:
+                        if (i8 >= 2)
+                        {
+                            n9 = i8 << 8;
+                            n10 = i7 << 4;
+                            Pointer<FVector>(frame + 0x100)->x = (2.0f * asFloat(*Pointer<uint32_t>(n10 + (n9 + self.address) + 12560))).bits;
+                            StretchBind2(n9 + 0x70000000 + n10, ((i8 - 2) << 8) + 0x70000000 + n10, frame + 0x100);
+                        }
+                        else
+                            Pointer<FVector>(frame + 0x100)->x = 0;
+                        n11 = i8 << 8;
+                        n12 = i7 << 4;
+                        n13 = n12 + 0x70001000;
+                        *Pointer<uint32_t>(n13) = *Pointer<uint32_t>(n12 + (n11 + self.address) + 12564);
+                        n14 = n11 + 0x70000000;
+                        StretchBind2(n14 + n12, n14 + ((i7 + 1) << 4), n13);
+                    }
+                }
+                for (int i9 = 0; turn(i9 < int(self->rows)); i9++)
+                {
+                    if (!self->anchorFrame)
+                    {
+                        n15 = i9 << 8;
+                        sceVu0CopyVector(n15 + 0x70000000, self.address + n15 + 272);
                     }
                     else
                     {
-                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = 0;
+                        n16 = i9 << 8;
+                        *Pointer<Quad>(n16 + 0x70000000) = *Pointer<Quad>(self.address + n16 + 30032);
                     }
-                    r[5].ud[0] = sx(r[16].uw[0] << 8);
-                    r[4].ud[0] = sx(r[17].uw[0] << 4);
-                    f[0] = word(call, (r[4].uw[0] + (r[5].uw[0] + r[21].uw[0])) + 0x3114);
-                    r[6].ud[0] = sx(r[23].uw[0] + r[4].uw[0]);
-                    word(call, r[6].uw[0]) = f[0];
-                    r[5].ud[0] = sx(r[19].uw[0] + r[5].uw[0]);
-                    r[4].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
-                    r[3].ud[0] = sx((r[17].uw[0] + 0x1) << 4);
-                    r[5].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
-                    if (call.callGuest(8, 0x13b3e0, 0x13bcec)) // StretchBind2
-                        return;
-                L13bcec:
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L13bcf0:
-                    r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13bc54))
-                        return;
-                }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L13bd04:
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]) - 0x1)) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13bc48))
-                    return;
-            }
-            r[17] = {};
-            goto L13bd68;
-            for (;;)
-            {
-            L13bd24:
-                r[3].ud[0] = sx(DC_FIELD(CCloth, anchorFrame, call.ram, r[21].uw[0]));
-                if (r[3].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(r[17].uw[0] << 8);
-                    r[4].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    r[2].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x110);
-                    if (call.callGuest(8, 0x121830, 0x13bd48)) // sceVu0CopyVector
-                        return;
-                L13bd48:
-                }
-                else
-                {
-                    r[5].ud[0] = sx(r[17].uw[0] << 8);
-                    r[3].ud[0] = sx(r[21].uw[0] + r[5].uw[0]);
-                    lq(call.ram, (r[3].uw[0] + 0x7550), &r[4]);
-                    r[3].ud[0] = sx(r[19].uw[0] + r[5].uw[0]);
-                    sq(call.ram, r[3].uw[0], &r[4]);
-                }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L13bd68:
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13bd24))
-                    return;
-            }
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L13bd7c:
-            r[1].ud[0] = sd(r[20].ud[0]) < 4 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (r[22].ud[0] == 0)
-                {
-                    if (call.checkpoint(32, 0x13bc3c))
-                        return;
-                    goto L13bc3c;
                 }
             }
-            r[4].ud[0] = sx(DC_FIELD(CCloth, bounds, call.ram, r[21].uw[0]));
-            if (r[4].ud[0] != 0)
+            int bounds = self->bounds;
+            if (bounds)
+                CBound_UpDate(bounds);
+            int bounds2;
+            int n17;
+            Float f2;
+            Float f3;
+            int n18;
+            int n19;
+            int n20;
+            Pointer<FVector> fVector4;
+            for (int i10 = 1; turn(i10 < int(self->columns)); i10++)
             {
-                if (call.callGuest(8, 0x13dc70, 0x13bda4)) // CBound::UpDate
-                    return;
-            }
-        L13bda4:
-            r[17].ud[0] = 1;
-            goto L13bf00;
-            for (;;)
-            {
-            L13bdb0:
-                r[16] = {};
-                goto L13beec;
-                for (;;)
+                for (int i11 = 0; turn(i11 < int(self->rows)); i11++)
                 {
-                L13bdbc:
-                    r[20].ud[0] = sx(DC_FIELD(CCloth, bounds, call.ram, r[21].uw[0]));
-                    r[23] = {};
-                    f[21] = 0;
-                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128) = 0;
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124) = 0;
-                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120) = 0;
-                    f[22] = f[21];
-                    goto L13be74;
-                    for (;;)
+                    bounds2 = self->bounds;
+                    n17 = 0;
+                    f2 = 0.0f;
+                    Member(FVector, z, frame + 0x128) = 0;
+                    Member(FVector, y, frame + 0x124) = 0;
+                    Pointer<FVector>(frame + 0x120)->x = 0;
+                    f3 = 0.0f;
+                    while (turn(bounds2))
                     {
-                    L13bde0:
-                        r[5].ud[0] = sx((r[17].uw[0] << 2) + ((r[16].uw[0] << 6) + r[21].uw[0]));
-                        r[4].ud[0] = sx(1u << (word(call, r[20].uw[0] + 0x4) & 31));
-                        r[3].ud[0] = sx(word(call, r[5].uw[0] + 0x7150)) & r[4].ud[0];
-                        if (r[3].ud[0] != 0)
+                        if (*Pointer<uint32_t>((i10 << 2) + ((i11 << 6) + self.address) + 29008) & (1 << (*Pointer<uint32_t>(bounds2 + 4) & 31)) && callAt<int>(*Pointer<uint32_t>(*Pointer<uint32_t>(bounds2 + 296) + 12), bounds2, int((i11 << 8) + 0x70000000 + (i10 << 4)), n8))
                         {
-                            r[3].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 8));
-                            r[2].ud[0] = sx(r[17].uw[0] << 4);
-                            r[5].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                            r[4] = r[20];
-                            r[6] = r[18];
-                            r[25].ud[0] = sx(word(call, word(call, r[20].uw[0] + 0x128) + 0xc));
-                            if (call.callGuest(8, r[25].uw[0], 0x13be34))
-                                return;
-                        L13be34:
-                            if (r[2].ud[0] != 0)
-                            {
-                                r[2].ud[0] = 0x3f800000;
-                                f[0] = r[2].uw[0];
-                                f[21] = bozo::fadd(call.ctx, f[21], f[0]);
-                                r[4].ud[0] = sx(call.sp() + 0x120);
-                                r[5] = r[4];
-                                r[6] = r[18];
-                                if (call.callGuest(8, 0x1217a0, 0x13be60)) // sceVu0AddVector
-                                    return;
-                            L13be60:
-                                f[0] = word(call, r[20].uw[0] + 0x30);
-                                f[22] = bozo::fadd(call.ctx, f[22], f[0]);
-                                r[23].ud[0] = 1;
-                            }
+                            f2 += 1.0f;
+                            n18 = frame + 0x120;
+                            sceVu0AddVector(n18, n18, n8);
+                            f3 += asFloat(*Pointer<uint32_t>(bounds2 + 48));
+                            n17 = 1;
                         }
-                        r[20].ud[0] = sx(word(call, r[20].uw[0]));
-                    L13be74:
-                        if (r[20].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x13bde0))
-                            return;
+                        bounds2 = *Pointer<uint32_t>(bounds2);
                     }
-                    if (r[23].ud[0] != 0)
+                    if (n17)
                     {
-                        r[5].ud[0] = sx(r[16].uw[0] << 8);
-                        r[4].ud[0] = sx(r[17].uw[0] << 4);
-                        r[3].ud[0] = sx((r[19].uw[0] + r[5].uw[0]) + r[4].uw[0]);
-                        DC_FIELD(FVector, x, call.ram, r[3].uw[0]) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120), f[21]);
-                        DC_FIELD(FVector, y, call.ram, r[3].uw[0]) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124), f[21]);
-                        DC_FIELD(FVector, z, call.ram, r[3].uw[0]) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128), f[21]);
-                        f[0] = bozo::fdiv(call.ctx, f[22], f[21]);
-                        r[3].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] + r[21].uw[0]));
-                        DC_MEMBER(CCloth, links[0].points[0].w, call.ram, r[3].uw[0] + 0x311c) = f[0];
+                        n19 = i11 << 8;
+                        n20 = i10 << 4;
+                        fVector4 = Pointer<FVector>(n19 + 0x70000000 + n20);
+                        fVector4->x = (asFloat(Pointer<FVector>(frame + 0x120)->x) / f2).bits;
+                        fVector4->y = (asFloat(Member(FVector, y, frame + 0x124)) / f2).bits;
+                        fVector4->z = (asFloat(Member(FVector, z, frame + 0x128)) / f2).bits;
+                        Pointer<CCloth>(n20 + n19 + self.address)->links[0].points[0].w = (f3 / f2).bits;
+                    }
+                    else
+                        Member(FVector, w, uint32_t((i10 << 4) + ((i11 << 8) + self.address) + 12572)) = Float(-1.0f).bits;
+                }
+            }
+            *Pointer<Quad>(frame + 0x130) = *Pointer<Quad>(0x2514d0);
+            int n22;
+            int n23;
+            Pointer<FVector> fVector5;
+            Pointer<CCloth> cloth;
+            Float sceVu0InnerProduct2;
+            Float f4;
+            int n24;
+            Float w;
+            int n25;
+            int n26;
+            Pointer<FVector> fVector6;
+            Pointer<CCloth> cloth2;
+            for (int i12 = 0; turn(i12 < int(self->rows)); i12++)
+            {
+                int wind = self->wind;
+                if (wind)
+                {
+                    CWind_GetWindNoise(wind, frame + 0x130);
+                    int n21 = frame + 0x130;
+                    sceVu0ScaleVector(n21, n21, asFloat(self->windScale));
+                }
+                for (int i13 = 0; turn(i13 < int(self->columns)); i13++)
+                {
+                    n22 = i12 << 8;
+                    n23 = i13 << 4;
+                    fVector5 = Pointer<FVector>(n22 + 0x70000000 + n23);
+                    cloth = Pointer<CCloth>(n23 + (n22 + self.address));
+                    cloth->vel[0].points[0].x = (asFloat(cloth->vel[0].points[0].x) + (asFloat(self->forceX) + (asFloat(fVector5->x) - asFloat(cloth->prev[0].points[0].x)))).bits;
+                    cloth->vel[0].points[0].y = (asFloat(cloth->vel[0].points[0].y) + (asFloat(self->forceY) + (asFloat(fVector5->y) - asFloat(cloth->prev[0].points[0].y)))).bits;
+                    cloth->vel[0].points[0].z = (asFloat(cloth->vel[0].points[0].z) + (asFloat(self->forceZ) + (asFloat(fVector5->z) - asFloat(cloth->prev[0].points[0].z)))).bits;
+                    sceVu0CopyVector(cloth.address + 8464, fVector5.address);
+                    sceVu0Normalize(frame + 0x100, self.address + (i12 << 8) + (i13 << 4) + 16656);
+                    sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x100, self.address + (i12 << 8) + (i13 << 4) + 20752);
+                    if (sceVu0InnerProduct2 < 0.0f)
+                        sceVu0InnerProduct2 *= -1.0f;
+                    f4 = asFloat(*Pointer<uint32_t>(0x2a1890)) + (1.0f - sceVu0InnerProduct2);
+                    if (f4 > 1.0f)
+                        f4 = 1.0f;
+                    n24 = (i13 << 4) + ((i12 << 8) + self.address);
+                    Pointer<FVector>(n24 + 16656)->x = (asFloat(Pointer<FVector>(n24 + 16656)->x) + sceVu0InnerProduct2 * asFloat(Pointer<FVector>(frame + 0x130)->x)).bits;
+                    Member(FVector, y, uint32_t(n24 + 16660)) = (asFloat(Member(FVector, y, uint32_t(n24 + 16660))) + sceVu0InnerProduct2 * asFloat(Member(FVector, y, frame + 0x134))).bits;
+                    Member(FVector, z, uint32_t(n24 + 16664)) = (asFloat(Member(FVector, z, uint32_t(n24 + 16664))) + sceVu0InnerProduct2 * asFloat(Member(FVector, z, frame + 0x138))).bits;
+                    Pointer<FVector>(n24 + 16656)->x = (asFloat(Pointer<FVector>(n24 + 16656)->x) * f4).bits;
+                    Member(FVector, y, uint32_t(n24 + 16660)) = (asFloat(Member(FVector, y, uint32_t(n24 + 16660))) * f4).bits;
+                    Member(FVector, z, uint32_t(n24 + 16664)) = (asFloat(Member(FVector, z, uint32_t(n24 + 16664))) * f4).bits;
+                    if (n)
+                    {
+                        Pointer<FVector>(n24 + 16656)->x = 0;
+                        Member(FVector, y, uint32_t(n24 + 16660)) = 0;
+                        Member(FVector, z, uint32_t(n24 + 16664)) = 0;
                     }
                     else
                     {
-                        r[5].ud[0] = 0xffffffffbf800000ull;
-                        r[4].ud[0] = sx((r[16].uw[0] << 8) + r[21].uw[0]);
-                        r[3].ud[0] = sx((r[17].uw[0] << 4) + r[4].uw[0]);
-                        DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x311c) = r[5].uw[0];
-                    }
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L13beec:
-                    r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13bdbc))
-                        return;
-                }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L13bf00:
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13bdb0))
-                    return;
-            }
-            r[3].ud[0] = 0x250000;
-            r[3].ud[0] = 0x2514d0;
-            r[4].ud[0] = sx(call.sp() + 0x130);
-            lq(call.ram, r[3].uw[0], &r[3]);
-            sq(call.ram, r[4].uw[0], &r[3]);
-            r[16] = {};
-            goto L13c1c8;
-            for (;;)
-            {
-            L13bf30:
-                r[4].ud[0] = sx(DC_FIELD(CCloth, wind, call.ram, r[21].uw[0]));
-                if (r[4].ud[0] != 0)
-                {
-                    r[5].ud[0] = sx(call.sp() + 0x130);
-                    if (call.callGuest(8, 0x13b4f0, 0x13bf48)) // CWind::GetWindNoise
-                        return;
-                L13bf48:
-                    r[4].ud[0] = sx(call.sp() + 0x130);
-                    r[5] = r[4];
-                    f[12] = DC_FIELD(CCloth, windScale, call.ram, r[21].uw[0]);
-                    if (call.callGuest(8, 0x1217e8, 0x13bf5c)) // sceVu0ScaleVector
-                        return;
-                }
-            L13bf5c:
-                r[17] = {};
-                goto L13c1b4;
-                for (;;)
-                {
-                L13bf68:
-                    r[4].ud[0] = sx(r[16].uw[0] << 8);
-                    r[3].ud[0] = sx(r[17].uw[0] << 4);
-                    r[5].ud[0] = sx((r[19].uw[0] + r[4].uw[0]) + r[3].uw[0]);
-                    r[2].ud[0] = sx(r[3].uw[0] + (r[4].uw[0] + r[21].uw[0]));
-                    f[0] = DC_FIELD(CCloth, forceX, call.ram, r[21].uw[0]);
-                    f[1] = bozo::fadd(call.ctx, f[0], bozo::fsub(call.ctx, DC_FIELD(FVector, x, call.ram, r[5].uw[0]), DC_MEMBER(CCloth, prev[0].points[0].x, call.ram, r[2].uw[0] + 0x2110)));
-                    DC_MEMBER(CCloth, vel[0].points[0].x, call.ram, r[2].uw[0] + 0x4110) = bozo::fadd(call.ctx, DC_MEMBER(CCloth, vel[0].points[0].x, call.ram, r[2].uw[0] + 0x4110), f[1]);
-                    f[0] = DC_FIELD(CCloth, forceY, call.ram, r[21].uw[0]);
-                    f[1] = bozo::fadd(call.ctx, f[0], bozo::fsub(call.ctx, DC_FIELD(FVector, y, call.ram, r[5].uw[0]), DC_MEMBER(CCloth, prev[0].points[0].y, call.ram, r[2].uw[0] + 0x2114)));
-                    DC_MEMBER(CCloth, vel[0].points[0].y, call.ram, r[2].uw[0] + 0x4114) = bozo::fadd(call.ctx, DC_MEMBER(CCloth, vel[0].points[0].y, call.ram, r[2].uw[0] + 0x4114), f[1]);
-                    f[0] = DC_FIELD(CCloth, forceZ, call.ram, r[21].uw[0]);
-                    f[1] = bozo::fadd(call.ctx, f[0], bozo::fsub(call.ctx, DC_FIELD(FVector, z, call.ram, r[5].uw[0]), DC_MEMBER(CCloth, prev[0].points[0].z, call.ram, r[2].uw[0] + 0x2118)));
-                    f[0] = bozo::fadd(call.ctx, DC_MEMBER(CCloth, vel[0].points[0].z, call.ram, r[2].uw[0] + 0x4118), f[1]);
-                    DC_MEMBER(CCloth, vel[0].points[0].z, call.ram, r[2].uw[0] + 0x4118) = f[0];
-                    r[4].ud[0] = sx(r[2].uw[0] + 0x2110);
-                    if (call.callGuest(8, 0x121830, 0x13bfec)) // sceVu0CopyVector
-                        return;
-                L13bfec:
-                    r[3].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 8));
-                    r[2].ud[0] = sx(r[3].uw[0] + (r[17].uw[0] << 4));
-                    r[4].ud[0] = sx(call.sp() + 0x100);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x4110);
-                    if (call.callGuest(8, 0x121648, 0x13c00c)) // sceVu0Normalize
-                        return;
-                L13c00c:
-                    r[3].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 8));
-                    r[2].ud[0] = sx(r[3].uw[0] + (r[17].uw[0] << 4));
-                    r[4].ud[0] = sx(call.sp() + 0x100);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x5110);
-                    if (call.callGuest(8, 0x121620, 0x13c02c)) // sceVu0InnerProduct
-                        return;
-                L13c02c:
-                    f[1] = 0;
-                    {
-                        const bool c = bozo::ps2f::lt(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L13c054;
-                    }
-                    r[3].ud[0] = 0xffffffffbf800000ull;
-                    f[1] = r[3].uw[0];
-                    f[0] = bozo::fmul(call.ctx, f[0], f[1]);
-                L13c054:
-                    r[3].ud[0] = 0x3f800000;
-                    f[2] = r[3].uw[0];
-                    f[1] = bozo::fsub(call.ctx, f[2], f[0]);
-                    f[3] = bozo::fadd(call.ctx, gpWord(call, -0x7f60), f[1]);
-                    {
-                        const bool c = bozo::ps2f::le(f[3], f[2]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L13c080;
-                    }
-                    f[3] = f[2];
-                L13c080:
-                    r[4].ud[0] = sx((r[16].uw[0] << 8) + r[21].uw[0]);
-                    r[3].ud[0] = sx((r[17].uw[0] << 4) + r[4].uw[0]);
-                    f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110), bozo::fmul(call.ctx, f[0], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130)));
-                    DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110) = f[1];
-                    f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114), bozo::fmul(call.ctx, f[0], DC_MEMBER(FVector, y, call.ram, call.sp() + 0x134)));
-                    DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114) = f[1];
-                    f[2] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118);
-                    f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138);
-                    DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118) = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, f[0], f[1]));
-                    DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110), f[3]);
-                    DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114) = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114), f[3]);
-                    f[0] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118), f[3]);
-                    DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118) = f[0];
-                    if (r[22].ud[0] != 0)
-                    {
-                        DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110) = 0;
-                        DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114) = 0;
-                        DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118) = 0;
-                    }
-                    else
-                    {
-                        f[1] = DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x311c);
-                        f[0] = 0;
+                        w = asFloat(Member(FVector, w, uint32_t(n24 + 12572)));
+                        if (w > 0.0f)
                         {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L13c154;
+                            Pointer<FVector>(n24 + 16656)->x = (asFloat(Pointer<FVector>(n24 + 16656)->x) * w).bits;
+                            Member(FVector, y, uint32_t(n24 + 16660)) = (asFloat(Member(FVector, y, uint32_t(n24 + 16660))) * asFloat(Member(FVector, w, uint32_t(n24 + 12572)))).bits;
+                            Member(FVector, z, uint32_t(n24 + 16664)) = (asFloat(Member(FVector, z, uint32_t(n24 + 16664))) * asFloat(Member(FVector, w, uint32_t(n24 + 12572)))).bits;
                         }
-                        DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110) = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x4110), f[1]);
-                        DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114) = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4114), DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x311c));
-                        f[1] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118);
-                        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x311c));
-                        DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x4118) = f[0];
-                    L13c154:
-                        r[6].ud[0] = sx(r[16].uw[0] << 8);
-                        r[3].ud[0] = sx(r[6].uw[0] + r[19].uw[0]);
-                        r[5].ud[0] = sx(r[17].uw[0] << 4);
-                        r[4].ud[0] = sx(r[5].uw[0] + r[3].uw[0]);
-                        f[0] = DC_FIELD(FVector, y, call.ram, r[4].uw[0]);
+                        n25 = i12 << 8;
+                        n26 = i13 << 4;
+                        fVector6 = Pointer<FVector>(n26 + (n25 + 0x70000000));
+                        if (asFloat(fVector6->y) <= floorY && self->floorOn)
                         {
-                            const bool c = bozo::ps2f::le(f[0], f[20]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L13c1b0;
-                        }
-                        r[3].ud[0] = sx(DC_FIELD(CCloth, floorOn, call.ram, r[21].uw[0]));
-                        if (r[3].ud[0] != 0)
-                        {
-                            DC_FIELD(FVector, y, call.ram, r[4].uw[0]) = f[20];
-                            r[3].ud[0] = sx(r[5].uw[0] + (r[6].uw[0] + r[21].uw[0]));
-                            DC_MEMBER(CCloth, vel[0].points[0].x, call.ram, r[3].uw[0] + 0x4110) = bozo::fmul(call.ctx, DC_MEMBER(CCloth, vel[0].points[0].x, call.ram, r[3].uw[0] + 0x4110), gpWord(call, -0x7f78));
-                            f[1] = DC_MEMBER(CCloth, vel[0].points[0].z, call.ram, r[3].uw[0] + 0x4118);
-                            f[0] = bozo::fmul(call.ctx, f[1], gpWord(call, -0x7f78));
-                            DC_MEMBER(CCloth, vel[0].points[0].z, call.ram, r[3].uw[0] + 0x4118) = f[0];
+                            fVector6->y = floorY.bits;
+                            cloth2 = Pointer<CCloth>(n26 + (n25 + self.address));
+                            cloth2->vel[0].points[0].x = (asFloat(cloth2->vel[0].points[0].x) * asFloat(*Pointer<uint32_t>(0x2a1878))).bits;
+                            cloth2->vel[0].points[0].z = (asFloat(cloth2->vel[0].points[0].z) * asFloat(*Pointer<uint32_t>(0x2a1878))).bits;
                         }
                     }
-                L13c1b0:
-                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                L13c1b4:
-                    r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13bf68))
-                        return;
                 }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L13c1c8:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13bf30))
-                    return;
             }
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x18c) = 0;
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x188) = 0;
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x184) = 0;
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x180) = 0;
-            r[17] = {};
-            goto L13c3c0;
-            for (;;)
+            Member(FVector, w, frame + 0x18c) = 0;
+            Member(FVector, z, frame + 0x188) = 0;
+            Member(FVector, y, frame + 0x184) = 0;
+            Pointer<FVector>(frame + 0x180)->x = 0;
+            int n27;
+            int n28;
+            int n29;
+            int n30;
+            int rows;
+            int columns;
+            int n31;
+            int n32;
+            int n33;
+            int n34;
+            int n35;
+            int n36;
+            int n37;
+            for (int i14 = 0; turn(i14 < int(self->columns)); i14++)
             {
-            L13c1f4:
-                r[16] = {};
-                goto L13c3ac;
-                for (;;)
+                for (int i15 = 0; turn(i15 < int(self->rows)); i15++)
                 {
-                L13c200:
-                    r[4].ud[0] = sx(r[16].uw[0] + 0x1);
-                    r[22].ud[0] = sx(r[16].uw[0] - 0x1);
-                    r[18].ud[0] = sx(r[17].uw[0] - 0x1);
-                    r[20].ud[0] = sx(r[17].uw[0] + 0x1);
-                    if (sd(r[22].ud[0]) < 0)
-                    {
-                        r[22] = {};
-                    }
-                    if (sd(r[18].ud[0]) < 0)
-                    {
-                        r[18] = {};
-                    }
-                    r[3].ud[0] = sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sx(r[3].uw[0] - 0x1);
-                    }
-                    r[3].ud[0] = sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = sd(r[20].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[20].ud[0] = sx(r[3].uw[0] - 0x1);
-                    }
-                    r[3].ud[0] = sx(r[17].uw[0] << 4);
-                    r[5].ud[0] = sx((r[19].uw[0] + (r[4].uw[0] << 8)) + r[3].uw[0]);
-                    r[2].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 8));
-                    r[6].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0x140);
-                    if (call.callGuest(8, 0x1217b8, 0x13c278)) // sceVu0SubVector
-                        return;
-                L13c278:
-                    r[3].ud[0] = sx(r[17].uw[0] << 4);
-                    r[5].ud[0] = sx((r[19].uw[0] + (r[22].uw[0] << 8)) + r[3].uw[0]);
-                    r[2].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 8));
-                    r[6].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0x150);
-                    if (call.callGuest(8, 0x1217b8, 0x13c2a0)) // sceVu0SubVector
-                        return;
-                L13c2a0:
-                    r[3].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 8));
-                    r[5].ud[0] = sx(r[3].uw[0] + (r[18].uw[0] << 4));
-                    r[2].ud[0] = sx(r[17].uw[0] << 4);
-                    r[6].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0x160);
-                    if (call.callGuest(8, 0x1217b8, 0x13c2c4)) // sceVu0SubVector
-                        return;
-                L13c2c4:
-                    r[3].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 8));
-                    r[5].ud[0] = sx(r[3].uw[0] + (r[20].uw[0] << 4));
-                    r[2].ud[0] = sx(r[17].uw[0] << 4);
-                    r[6].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0x170);
-                    if (call.callGuest(8, 0x1217b8, 0x13c2e8)) // sceVu0SubVector
-                        return;
-                L13c2e8:
-                    r[4].ud[0] = sx(call.sp() + 0x190);
-                    r[5].ud[0] = sx(call.sp() + 0x170);
-                    r[6].ud[0] = sx(call.sp() + 0x140);
-                    if (call.callGuest(8, 0x121600, 0x13c2fc)) // sceVu0OuterProduct
-                        return;
-                L13c2fc:
-                    r[4].ud[0] = sx(call.sp() + 0x1a0);
-                    r[5].ud[0] = sx(call.sp() + 0x150);
-                    r[6].ud[0] = sx(call.sp() + 0x170);
-                    if (call.callGuest(8, 0x121600, 0x13c310)) // sceVu0OuterProduct
-                        return;
-                L13c310:
-                    r[4].ud[0] = sx(call.sp() + 0x1b0);
-                    r[5].ud[0] = sx(call.sp() + 0x160);
-                    r[6].ud[0] = sx(call.sp() + 0x150);
-                    if (call.callGuest(8, 0x121600, 0x13c324)) // sceVu0OuterProduct
-                        return;
-                L13c324:
-                    r[4].ud[0] = sx(call.sp() + 0x1c0);
-                    r[5].ud[0] = sx(call.sp() + 0x140);
-                    r[6].ud[0] = sx(call.sp() + 0x160);
-                    if (call.callGuest(8, 0x121600, 0x13c338)) // sceVu0OuterProduct
-                        return;
-                L13c338:
-                    r[4].ud[0] = sx(call.sp() + 0x180);
-                    r[5].ud[0] = sx(call.sp() + 0x190);
-                    r[6].ud[0] = sx(call.sp() + 0x1a0);
-                    if (call.callGuest(8, 0x1217a0, 0x13c34c)) // sceVu0AddVector
-                        return;
-                L13c34c:
-                    r[4].ud[0] = sx(call.sp() + 0x180);
-                    r[5] = r[4];
-                    r[6].ud[0] = sx(call.sp() + 0x1b0);
-                    if (call.callGuest(8, 0x1217a0, 0x13c360)) // sceVu0AddVector
-                        return;
-                L13c360:
-                    r[4].ud[0] = sx(call.sp() + 0x180);
-                    r[5] = r[4];
-                    r[6].ud[0] = sx(call.sp() + 0x1c0);
-                    if (call.callGuest(8, 0x1217a0, 0x13c374)) // sceVu0AddVector
-                        return;
-                L13c374:
-                    r[4].ud[0] = sx(call.sp() + 0x180);
-                    r[5] = r[4];
-                    f[12] = DC_FIELD(CCloth, normalScale, call.ram, r[21].uw[0]);
-                    if (call.callGuest(8, 0x1217e8, 0x13c388)) // sceVu0ScaleVector
-                        return;
-                L13c388:
-                    r[3].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 8));
-                    r[2].ud[0] = sx(r[3].uw[0] + (r[17].uw[0] << 4));
-                    r[4].ud[0] = sx(r[2].uw[0] + 0x5110);
-                    r[5].ud[0] = sx(call.sp() + 0x180);
-                    if (call.callGuest(8, 0x121648, 0x13c3a8)) // sceVu0Normalize
-                        return;
-                L13c3a8:
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L13c3ac:
-                    r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13c200))
-                        return;
+                    n27 = i15 + 1;
+                    n28 = i15 - 1;
+                    n29 = i14 - 1;
+                    n30 = i14 + 1;
+                    if (n28 < 0)
+                        n28 = 0;
+                    if (n29 < 0)
+                        n29 = 0;
+                    rows = self->rows;
+                    if (n27 >= rows)
+                        n27 = rows - 1;
+                    columns = self->columns;
+                    if (n30 >= columns)
+                        n30 = columns - 1;
+                    n31 = i14 << 4;
+                    sceVu0SubVector(frame + 0x140, (n27 << 8) + 0x70000000 + n31, (i15 << 8) + 0x70000000 + n31);
+                    n32 = i14 << 4;
+                    sceVu0SubVector(frame + 0x150, (n28 << 8) + 0x70000000 + n32, (i15 << 8) + 0x70000000 + n32);
+                    n33 = (i15 << 8) + 0x70000000;
+                    sceVu0SubVector(frame + 0x160, n33 + (n29 << 4), n33 + (i14 << 4));
+                    n34 = (i15 << 8) + 0x70000000;
+                    sceVu0SubVector(frame + 0x170, n34 + (n30 << 4), n34 + (i14 << 4));
+                    sceVu0OuterProduct(frame + 0x190, frame + 0x170, frame + 0x140);
+                    sceVu0OuterProduct(frame + 0x1a0, frame + 0x150, frame + 0x170);
+                    sceVu0OuterProduct(frame + 0x1b0, frame + 0x160, frame + 0x150);
+                    sceVu0OuterProduct(frame + 0x1c0, frame + 0x140, frame + 0x160);
+                    sceVu0AddVector(frame + 0x180, frame + 0x190, frame + 0x1a0);
+                    n35 = frame + 0x180;
+                    sceVu0AddVector(n35, n35, frame + 0x1b0);
+                    n36 = frame + 0x180;
+                    sceVu0AddVector(n36, n36, frame + 0x1c0);
+                    n37 = frame + 0x180;
+                    sceVu0ScaleVector(n37, n37, asFloat(self->normalScale));
+                    sceVu0Normalize(self.address + (i15 << 8) + (i14 << 4) + 20752, frame + 0x180);
                 }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L13c3c0:
-                r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13c1f4))
-                    return;
             }
-            r[16] = {};
-            goto L13c420;
-            for (;;)
+            int n38;
+            int n39;
+            for (int i16 = 0; turn(i16 < int(self->rows)); i16++)
             {
-            L13c3dc:
-                r[17] = {};
-                goto L13c40c;
-                for (;;)
+                for (int i17 = 0; turn(i17 < int(self->columns)); i17++)
                 {
-                L13c3e8:
-                    r[6].ud[0] = sx(r[16].uw[0] << 8);
-                    r[5].ud[0] = sx(r[17].uw[0] << 4);
-                    r[3].ud[0] = sx((r[19].uw[0] + r[6].uw[0]) + r[5].uw[0]);
-                    lq(call.ram, r[3].uw[0], &r[4]);
-                    r[3].ud[0] = sx((r[21].uw[0] + r[6].uw[0]) + r[5].uw[0]);
-                    sq(call.ram, (r[3].uw[0] + 0x1110), &r[4]);
-                    r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                L13c40c:
-                    r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[21].uw[0]))) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x13c3e8))
-                        return;
+                    n38 = i16 << 8;
+                    n39 = i17 << 4;
+                    *Pointer<Quad>(self.address + n38 + n39 + 4368) = *Pointer<Quad>(n38 + 0x70000000 + n39);
                 }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L13c420:
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13c3dc))
-                    return;
             }
         }
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x1d0, saves);
     }
-    DC_RESUMES(0x13b8a0, 0x13b8e8, 0x13b918, 0x13b90c, 0x13b97c, 0x13b990, 0x13b9a4, 0x13b9b0, 0x13ba60, 0x13ba54,
-               0x13bbcc, 0x13bca8, 0x13bcec, 0x13bc54, 0x13bc48, 0x13bd48, 0x13bd24, 0x13bc3c, 0x13bda4, 0x13be34,
-               0x13be60, 0x13bde0, 0x13bdbc, 0x13bdb0, 0x13bf48, 0x13bf5c, 0x13bfec, 0x13c00c, 0x13c02c, 0x13bf68,
-               0x13bf30, 0x13c278, 0x13c2a0, 0x13c2c4, 0x13c2e8, 0x13c2fc, 0x13c310, 0x13c324, 0x13c338, 0x13c34c,
-               0x13c360, 0x13c374, 0x13c388, 0x13c3a8, 0x13c200, 0x13c1f4, 0x13c3e8, 0x13c3dc);
 
     // CCloth::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // CCloth::CreateVUData, CVisualVu1::DrawVu1.
@@ -1689,7 +1209,7 @@ namespace dc::game
         self->word40 = 0;
         self->word00 = 0;
         self->wind = 0;
-        self->windScale = 0x3f800000;
+        self->windScale = Float(1.0f).bits;
         self->floorY = 0;
         self->anchorX = 0;
         self->anchorY = 0;
@@ -1704,7 +1224,7 @@ namespace dc::game
         self->forceX = 0;
         self->forceY = *Pointer<uint32_t>(0x2a187c);
         self->forceZ = 0;
-        self->normalScale = 0x3f800000;
+        self->normalScale = Float(1.0f).bits;
         self->followFull = 0;
         self->floorOn = 1;
         *Pointer<Quad>(frame + 0x50) = *Pointer<Quad>(0x251530);
@@ -3331,337 +2851,132 @@ namespace dc::game
 
     // CCloth::Initialize(CDataAlloc2<1> *): it calls CDataAlloc2_1_::Align64, CCloth::CreateVUData,
     // CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Alloc64, sceVu0CopyVector, sceVu0AddVector, sceVu0SubVector, vuabs.
-    DC_ROUTINE(0x13cbf0, "Initialize__6CClothFP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x13cbf0, "Initialize__6CClothFP14CDataAlloc2<1>", void, CCloth_Initialize, (Pointer<CCloth> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xb0> frame;
+        Pointer<CDataAlloc2> dataAlloc2(a1);
+        if (!dataAlloc2)
+            dataAlloc2 = Pointer<CDataAlloc2>(0x2ab010);
+        CDataAlloc2_1_Align64(dataAlloc2);
+        self->word24 = dataAlloc2->base + (dataAlloc2->used << 4);
+        self->vuDataQwords = CCloth_CreateVUData(self, self->word24);
+        CDataAlloc2_1_Alloc(dataAlloc2, self->vuDataQwords);
+        self->word28 = CDataAlloc2_1_Alloc64(dataAlloc2, self->vuDataQwords);
+        self->vuDataQwords = CCloth_CreateVUData(self, self->word28);
+        int n;
+        int n2;
+        int n3;
+        int n4;
+        int n5;
+        for (int i = 0; turn(i < int(self->rows)); i++)
         {
-        case 0x13cc38: goto L13cc38;
-        case 0x13cc5c: goto L13cc5c;
-        case 0x13cc70: goto L13cc70;
-        case 0x13cc80: goto L13cc80;
-        case 0x13cc94: goto L13cc94;
-        case 0x13ccec: goto L13ccec;
-        case 0x13ccfc: goto L13ccfc;
-        case 0x13cd0c: goto L13cd0c;
-        case 0x13cd1c: goto L13cd1c;
-        case 0x13ccbc: goto L13ccbc;
-        case 0x13cca4: goto L13cca4;
-        case 0x13cd94: goto L13cd94;
-        case 0x13cda4: goto L13cda4;
-        case 0x13cd70: goto L13cd70;
-        case 0x13cd64: goto L13cd64;
-        case 0x13ce08: goto L13ce08;
-        case 0x13cdec: goto L13cdec;
-        case 0x13cec4: goto L13cec4;
-        case 0x13cf08: goto L13cf08;
-        case 0x13cf40: goto L13cf40;
-        case 0x13cf4c: goto L13cf4c;
-        case 0x13cf8c: goto L13cf8c;
-        case 0x13cfb8: goto L13cfb8;
-        case 0x13cfdc: goto L13cfdc;
-        case 0x13cfe8: goto L13cfe8;
-        case 0x13ce7c: goto L13ce7c;
-        case 0x13ce70: goto L13ce70;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[16] = r[4];
-        r[17] = r[5];
-        if (r[17].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2b0000;
-            r[17].ud[0] = 0x2ab010;
-        }
-        r[4] = r[17];
-        if (call.callGuest(8, 0x127980, 0x13cc38)) // CDataAlloc2_1_::Align64
-            return;
-    L13cc38:
-        r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, used, call.ram, r[17].uw[0]) << 4);
-        r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[17].uw[0]) + r[3].uw[0]);
-        DC_FIELD(CCloth, word24, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(DC_FIELD(CCloth, word24, call.ram, r[16].uw[0]));
-        if (call.callGuest(8, 0x13c5f0, 0x13cc5c)) // CCloth::CreateVUData
-            return;
-    L13cc5c:
-        DC_FIELD(CCloth, vuDataQwords, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[5].ud[0] = sx(DC_FIELD(CCloth, vuDataQwords, call.ram, r[16].uw[0]));
-        r[4] = r[17];
-        if (call.callGuest(8, 0x1278a0, 0x13cc70)) // CDataAlloc2_1_::Alloc
-            return;
-    L13cc70:
-        r[5].ud[0] = sx(DC_FIELD(CCloth, vuDataQwords, call.ram, r[16].uw[0]));
-        r[4] = r[17];
-        if (call.callGuest(8, 0x127900, 0x13cc80)) // CDataAlloc2_1_::Alloc64
-            return;
-    L13cc80:
-        DC_FIELD(CCloth, word28, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(DC_FIELD(CCloth, word28, call.ram, r[16].uw[0]));
-        if (call.callGuest(8, 0x13c5f0, 0x13cc94)) // CCloth::CreateVUData
-            return;
-    L13cc94:
-        DC_FIELD(CCloth, vuDataQwords, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[17] = {};
-        goto L13cd48;
-        for (;;)
-        {
-        L13cca4:
-            r[3].ud[0] = sx((r[17].uw[0] << 2) + r[16].uw[0]);
-            word(call, r[3].uw[0] + 0x7110) = 0;
-            r[18] = {};
-            goto L13cd34;
-            for (;;)
+            *Pointer<uint32_t>((i << 2) + self.address + 28944) = 0;
+            for (int i2 = 0; turn(i2 < int(self->columns)); i2++)
             {
-            L13ccbc:
-                r[2].ud[0] = 0x250000;
-                r[2].ud[0] = 0x251540;
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                lq(call.ram, r[2].uw[0], &r[2]);
-                sq(call.ram, r[5].uw[0], &r[2]);
-                r[20].ud[0] = sx(r[18].uw[0] << 8);
-                r[2].ud[0] = sx(r[16].uw[0] + r[20].uw[0]);
-                r[19].ud[0] = sx(r[17].uw[0] << 4);
-                r[21].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-                r[4].ud[0] = sx(r[21].uw[0] + 0x2110);
-                if (call.callGuest(8, 0x121830, 0x13ccec)) // sceVu0CopyVector
-                    return;
-            L13ccec:
-                r[4].ud[0] = sx(r[21].uw[0] + 0x4110);
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                if (call.callGuest(8, 0x121830, 0x13ccfc)) // sceVu0CopyVector
-                    return;
-            L13ccfc:
-                r[4].ud[0] = sx(r[21].uw[0] + 0x5110);
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                if (call.callGuest(8, 0x121830, 0x13cd0c)) // sceVu0CopyVector
-                    return;
-            L13cd0c:
-                r[4].ud[0] = sx(r[21].uw[0] + 0x3110);
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                if (call.callGuest(8, 0x121830, 0x13cd1c)) // sceVu0CopyVector
-                    return;
-            L13cd1c:
-                r[4].ud[0] = 0x3f800000;
-                r[3].ud[0] = sx(r[19].uw[0] + (r[20].uw[0] + r[16].uw[0]));
-                word(call, r[3].uw[0] + 0x111c) = r[4].uw[0];
-                word(call, r[3].uw[0] + 0x211c) = r[4].uw[0];
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L13cd34:
-                r[3].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[16].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13ccbc))
-                    return;
+                n = frame + 0x80;
+                *Pointer<Quad>(n) = *Pointer<Quad>(0x251540);
+                n2 = i2 << 8;
+                n3 = i << 4;
+                n4 = self.address + n2 + n3;
+                sceVu0CopyVector(n4 + 8464, n);
+                sceVu0CopyVector(n4 + 16656, frame + 0x80);
+                sceVu0CopyVector(n4 + 20752, frame + 0x80);
+                sceVu0CopyVector(n4 + 12560, frame + 0x80);
+                n5 = n3 + (n2 + self.address);
+                *Pointer<uint32_t>(n5 + 4380) = 0x3f800000;
+                *Pointer<uint32_t>(n5 + 8476) = 0x3f800000;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L13cd48:
-            r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0]))) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13cca4))
-                return;
         }
-        r[17] = {};
-        goto L13cdbc;
-        for (;;)
+        int n6;
+        int n7;
+        for (int i3 = 0; turn(i3 < int(self->columns)); i3++)
         {
-        L13cd64:
-            r[18] = {};
-            goto L13cda8;
-            for (;;)
+            for (int i4 = 0; turn(i4 < int(self->rows)); i4++)
             {
-            L13cd70:
-                r[3].ud[0] = sx(r[16].uw[0] + (r[18].uw[0] << 8));
-                r[2].ud[0] = sx(r[17].uw[0] << 4);
-                r[19].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                r[20].ud[0] = sx(r[19].uw[0] + 0x1110);
-                r[4].ud[0] = sx(r[19].uw[0] + 0x2110);
-                r[5] = r[20];
-                if (call.callGuest(8, 0x121830, 0x13cd94)) // sceVu0CopyVector
-                    return;
-            L13cd94:
-                r[4].ud[0] = sx(r[19].uw[0] + 0x110);
-                r[5] = r[20];
-                if (call.callGuest(8, 0x121830, 0x13cda4)) // sceVu0CopyVector
-                    return;
-            L13cda4:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L13cda8:
-                r[3].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13cd70))
-                    return;
+                n6 = self.address + (i4 << 8) + (i3 << 4);
+                n7 = n6 + 4368;
+                sceVu0CopyVector(n6 + 8464, n7);
+                sceVu0CopyVector(n6 + 272, n7);
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L13cdbc:
-            r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[16].uw[0]))) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13cd64))
-                return;
         }
-        r[3].ud[0] = 0x250000;
-        r[3].ud[0] = 0x251550;
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[17] = {};
-        goto L13ce0c;
+        *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x251550);
+        int i5 = 0;
+        int rows;
         for (;;)
         {
-        L13cdec:
-            r[2].ud[0] = sx(r[16].uw[0] + (r[17].uw[0] << 4));
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[5] = r[4];
-            r[6].ud[0] = sx(r[2].uw[0] + 0x110);
-            if (call.callGuest(8, 0x1217a0, 0x13ce08)) // sceVu0AddVector
-                return;
-        L13ce08:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L13ce0c:
-            r[4].ud[0] = sx(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sd(r[17].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            rows = self->rows;
+            if (i5 >= rows)
                 break;
-            if (call.checkpoint(32, 0x13cdec))
-                return;
+            loopTurned();
+            int n8 = frame + 0x90;
+            sceVu0AddVector(n8, n8, self.address + (i5 << 4) + 272);
+            i5++;
         }
-        DC_FIELD(CCloth, anchorLocalX, call.ram, r[16].uw[0]) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90), bozo::ps2f::fromInt(r[4].uw[0]));
-        f[0] = bozo::fdiv(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94), bozo::ps2f::fromInt(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0])));
-        DC_FIELD(CCloth, anchorLocalY, call.ram, r[16].uw[0]) = f[0];
-        f[1] = bozo::ps2f::fromInt(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0]));
-        f[0] = bozo::fdiv(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98), f[1]);
-        DC_FIELD(CCloth, anchorLocalZ, call.ram, r[16].uw[0]) = f[0];
-        r[3].ud[0] = 0x3f800000;
-        DC_FIELD(CCloth, anchorLocalW, call.ram, r[16].uw[0]) = r[3].uw[0];
-        r[17] = {};
-        goto L13d00c;
+        self->anchorLocalX = (asFloat(Pointer<FVector>(frame + 0x90)->x) / Float(rows)).bits;
+        self->anchorLocalY = (asFloat(Member(FVector, y, frame + 0x94)) / Float(int(self->rows))).bits;
+        self->anchorLocalZ = (asFloat(Member(FVector, z, frame + 0x98)) / Float(int(self->rows))).bits;
+        self->anchorLocalW = 0x3f800000;
+        int i6 = 0;
+        int rows2;
+        int n9;
+        int n10;
+        int n11;
+        int n12;
+        int n13;
+        int n14;
+        int n15;
+        Float vuabs2;
+        int n16;
+        int n17;
+        int n18;
+        int n19;
         for (;;)
         {
-        L13ce70:
-            r[18] = {};
-            goto L13cff8;
+            if (i6 >= int(self->columns))
+                return;
+            loopTurned();
+            int i7 = 0;
             for (;;)
             {
-            L13ce7c:
-                r[4].ud[0] = sx(r[18].uw[0] + 0x1);
-                r[5].ud[0] = sx(r[18].uw[0] - 0x1);
-                r[19].ud[0] = sx(r[17].uw[0] - 0x1);
-                r[20].ud[0] = sx(r[17].uw[0] + 0x1);
-                if (sd(r[5].ud[0]) > 0)
+                rows2 = self->rows;
+                if (i7 >= rows2)
+                    break;
+                loopTurned();
+                n9 = i7 + 1;
+                n10 = i7 - 1;
+                n11 = i6 - 1;
+                n12 = i6 + 1;
+                if (n10 > 0)
                 {
-                    r[4].ud[0] = sx(r[17].uw[0] << 4);
-                    r[3].ud[0] = sx((r[16].uw[0] + (r[18].uw[0] << 8)) + r[4].uw[0]);
-                    r[2].ud[0] = sx((r[16].uw[0] + (r[5].uw[0] << 8)) + r[4].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[5].ud[0] = sx(r[3].uw[0] + 0x1110);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x1110);
-                    if (call.callGuest(8, 0x1217b8, 0x13cec4)) // sceVu0SubVector
-                        return;
-                L13cec4:
+                    n13 = i6 << 4;
+                    sceVu0SubVector(frame + 0xa0, self.address + (i7 << 8) + n13 + 4368, self.address + (n10 << 8) + n13 + 4368);
+                }
+                else if (n9 >= rows2)
+                {
+                    n14 = i6 << 4;
+                    sceVu0SubVector(frame + 0xa0, self.address + (i7 << 8) + n14 + 4368, self.address + (n10 << 8) + n14 + 4368);
                 }
                 else
                 {
-                    r[2].ud[0] = sd(r[4].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4].ud[0] = sx(r[17].uw[0] << 4);
-                        r[3].ud[0] = sx((r[16].uw[0] + (r[18].uw[0] << 8)) + r[4].uw[0]);
-                        r[2].ud[0] = sx((r[16].uw[0] + (r[5].uw[0] << 8)) + r[4].uw[0]);
-                        r[4].ud[0] = sx(call.sp() + 0xa0);
-                        r[5].ud[0] = sx(r[3].uw[0] + 0x1110);
-                        r[6].ud[0] = sx(r[2].uw[0] + 0x1110);
-                        if (call.callGuest(8, 0x1217b8, 0x13cf08)) // sceVu0SubVector
-                            return;
-                    L13cf08:
-                        goto L13cf40;
-                    }
-                    r[5].ud[0] = sx(r[17].uw[0] << 4);
-                    r[3].ud[0] = sx((r[16].uw[0] + (r[18].uw[0] << 8)) + r[5].uw[0]);
-                    r[2].ud[0] = sx((r[16].uw[0] + (r[4].uw[0] << 8)) + r[5].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[5].ud[0] = sx(r[3].uw[0] + 0x1110);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x1110);
-                    if (call.callGuest(8, 0x1217b8, 0x13cf40)) // sceVu0SubVector
-                        return;
+                    n15 = i6 << 4;
+                    sceVu0SubVector(frame + 0xa0, self.address + (i7 << 8) + n15 + 4368, self.address + (n9 << 8) + n15 + 4368);
                 }
-            L13cf40:
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x13b450, 0x13cf4c)) // vuabs
-                    return;
-            L13cf4c:
-                r[21].ud[0] = sx(r[18].uw[0] << 8);
-                r[4].ud[0] = sx(r[21].uw[0] + r[16].uw[0]);
-                r[22].ud[0] = sx(r[17].uw[0] << 4);
-                r[3].ud[0] = sx(r[22].uw[0] + r[4].uw[0]);
-                DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x3110) = f[0];
-                r[2].ud[0] = sd(r[20].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[16].uw[0]))) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(r[4].uw[0] + (r[19].uw[0] << 4));
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[5].ud[0] = sx(r[3].uw[0] + 0x1110);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x1110);
-                    if (call.callGuest(8, 0x1217b8, 0x13cf8c)) // sceVu0SubVector
-                        return;
-                L13cf8c:
-                }
+                vuabs2 = vuabs(frame + 0xa0);
+                n16 = i7 << 8;
+                n17 = n16 + self.address;
+                n18 = i6 << 4;
+                n19 = n18 + n17;
+                Pointer<FVector>(n19 + 12560)->x = vuabs2.bits;
+                if (n12 >= int(self->columns))
+                    sceVu0SubVector(frame + 0xa0, n19 + 4368, n17 + (n11 << 4) + 4368);
                 else
-                {
-                    if (sd(r[19].ud[0]) < 0)
-                    {
-                        r[2].ud[0] = sx(r[4].uw[0] + (r[20].uw[0] << 4));
-                        r[4].ud[0] = sx(call.sp() + 0xa0);
-                        r[5].ud[0] = sx(r[3].uw[0] + 0x1110);
-                        r[6].ud[0] = sx(r[2].uw[0] + 0x1110);
-                        if (call.callGuest(8, 0x1217b8, 0x13cfb8)) // sceVu0SubVector
-                            return;
-                    L13cfb8:
-                        goto L13cfdc;
-                    }
-                    r[2].ud[0] = sx(r[4].uw[0] + (r[20].uw[0] << 4));
-                    r[4].ud[0] = sx(call.sp() + 0xa0);
-                    r[5].ud[0] = sx(r[3].uw[0] + 0x1110);
-                    r[6].ud[0] = sx(r[2].uw[0] + 0x1110);
-                    if (call.callGuest(8, 0x1217b8, 0x13cfdc)) // sceVu0SubVector
-                        return;
-                }
-            L13cfdc:
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x13b450, 0x13cfe8)) // vuabs
-                    return;
-            L13cfe8:
-                r[3].ud[0] = sx(r[22].uw[0] + (r[21].uw[0] + r[16].uw[0]));
-                word(call, r[3].uw[0] + 0x3114) = f[0];
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L13cff8:
-                r[6].ud[0] = sx(DC_FIELD(CCloth, rows, call.ram, r[16].uw[0]));
-                r[3].ud[0] = sd(r[18].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13ce7c))
-                    return;
+                    sceVu0SubVector(frame + 0xa0, n19 + 4368, n17 + (n12 << 4) + 4368);
+                *Pointer<uint32_t>(n18 + (n16 + self.address) + 12564) = vuabs(frame + 0xa0).bits;
+                i7++;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L13d00c:
-            r[3].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_FIELD(CCloth, columns, call.ram, r[16].uw[0]))) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13ce70))
-                return;
+            i6++;
         }
-    out:
-        call.close(0xb0, saves);
     }
-    DC_RESUMES(0x13cbf0, 0x13cc38, 0x13cc5c, 0x13cc70, 0x13cc80, 0x13cc94, 0x13ccec, 0x13ccfc, 0x13cd0c, 0x13cd1c,
-               0x13ccbc, 0x13cca4, 0x13cd94, 0x13cda4, 0x13cd70, 0x13cd64, 0x13ce08, 0x13cdec, 0x13cec4, 0x13cf08,
-               0x13cf40, 0x13cf4c, 0x13cf8c, 0x13cfb8, 0x13cfdc, 0x13cfe8, 0x13ce7c, 0x13ce70);
 
     // CCloth::Initialize(MDT_HEADER *, CDataAlloc2<1> *): it calls sceVu0CopyVector, memcpy.
     DC_FUNCTION(0x13d050, "Initialize__6CClothFP10MDT_HEADERP14CDataAlloc2<1>", void, CCloth_Initialize2, (Pointer<CCloth> self, Pointer<MdtHeader> a1, int a2))

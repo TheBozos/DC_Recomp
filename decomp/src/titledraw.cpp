@@ -41,147 +41,51 @@ namespace dc::game
     // its position at + 0x220), 12 higher; the light's direction is that, normalized and scaled by 500 / d^2 (d at
     // least 10), set into the point light (0x251B80) with a colour of (0.836, 0.977, 0.660, 0.5) x the pulse, which
     // rises by 2 a frame; then MGSetPLight.
-    DC_OVERLAY_ROUTINE(title, 0x1dcd1d0, "AtraLight__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dcd1d0, "AtraLight__Fv", void, AtraLight, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1dcd220: goto found;
-        case 0x1dcd23c: goto copied;
-        case 0x1dcd268: goto positioned;
-        case 0x1dcd288: goto camera;
-        case 0x1dcd2f4: goto toDouble;
-        case 0x1dcd300: goto root;
-        case 0x1dcd30c: goto distance;
-        case 0x1dcd360: goto normalized;
-        case 0x1dcd440: goto out;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[1].ud[0] = 0x1df0000;
-        f[1] = opChara(call.ram, 2).motionFrame;
-        r[3].ud[0] = 0x42200000;
-        f[0] = 0x42200000; // 40
-        call.leaveCondition(bozo::ps2f::lt(f[1], f[0]));
-        if (bozo::ps2f::lt(f[1], f[0]))
-            goto out;
-        r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(opChara(call.ram, 2).rootFrame);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1de0498);
-        if (call.callGuest(8, 0x128700, 0x1dcd220)) // CFrame::SearchFrame
+        CCharacter &atra = opChara(g_machine.ram, 2);
+        if (asFloat(atra.motionFrame) < 40.0f)
             return;
-    found:
-        r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto out;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5].ud[0] = sx(r[16].uw[0] + 0x1d0);
-        if (call.callGuest(8, 0x121840, 0x1dcd23c)) // sceVu0CopyMatrix
+        const Pointer<CFrame> frame(CFrame_SearchFrame(atra.rootFrame, 0x1de0498));
+        if (!frame)
             return;
-    copied:
-        for (uint32_t i = 0; i < 12; i += 4)
-        {
-            f[0] = word(call, call.sp() + 0xb0 + i);
-            word(call, call.sp() + 0x40 + i) = f[0];
-        }
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[6].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x128d60, 0x1dcd268)) // CFrame::GetWorldPosition
-            return;
-    positioned:
-        r[1].ud[0] = 0x1df0000;
-        world().titleCamera = opChara(call.ram, 0).rootFrame;
-        r[2].ud[0] = sx(world().titleCamera);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1dcd288)) // sceVu0CopyVector
-            return;
-    camera:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50));
-        r[2].ud[0] = 0x41400000;
-        f[0] = 0x41400000; // 12
-        f[0] = bozo::fsub(call.ctx, bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54)), f[0]);
-        r[16].ud[0] = sx(call.sp() + 0x64);
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = f[0];
-        r[17].ud[0] = sx(call.sp() + 0x68);
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78), DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58));
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        f[1] = bozo::fmul(call.ctx, f[0], f[0]);
-        f[0] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[0], f[0]);
-        call.ctx->facc = bozo::fadd(call.ctx, f[1], f[0]);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-        f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
-        if (call.callGuest(8, 0x111240, 0x1dcd2f4)) // fptodp
-            return;
-    toDouble:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x11db30, 0x1dcd300)) // sqrt
-            return;
-    root:
-        r[4] = r[2];
-        if (call.callGuest(8, 0x110648, 0x1dcd30c)) // dptofp
-            return;
-    distance:
-        r[2].ud[0] = 0x41200000;
-        f[1] = 0x41200000; // 10
-        call.leaveCondition(bozo::ps2f::le(f[0], f[1]));
-        if (bozo::ps2f::le(f[0], f[1]))
-            f[0] = f[1];
-        f[1] = bozo::fmul(call.ctx, f[0], f[0]);
-        r[2].ud[0] = 0x42c80000;
-        f[0] = 0x42c80000; // 100
-        f[1] = bozo::fdiv(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 0x40a00000;
-        f[0] = 0x40a00000; // 5
-        f[20] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x1dcd360)) // sceVu0Normalize
-            return;
-    normalized:
-        for (const uint32_t a : {call.sp() + 0x60, r[16].uw[0], r[17].uw[0]})
-        {
-            f[0] = bozo::fmul(call.ctx, word(call, a), f[20]);
-            word(call, a) = f[0];
-        }
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = 0;
-        r[1].ud[0] = 0x250000;
-        titleLightMatrix(call.ram).m03 = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        titleLightMatrix(call.ram).m13 = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-        titleLightMatrix(call.ram).m23 = f[0];
-        titleLightMatrix(call.ram).m33 = 0;
-        f[1] = w.atraLightPhase;
-        for (const auto [scale, at] : {std::pair{0x3f560000u, 0x251bf0u}, {0x3f7a0000u, 0x251bf4u},
-                                       {0x3f290000u, 0x251bf8u}, {0x3f000000u, 0x251bfcu}})
-        {
-            r[2].ud[0] = scale;
-            f[0] = scale;
-            f[0] = bozo::fmul(call.ctx, f[0], f[1]);
-            word(call, at) = f[0];
-        }
-        r[2].ud[0] = 0x40000000;
-        f[0] = 0x40000000; // 2
-        f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-        w.atraLightPhase = f[0];
-        r[2].ud[0] = 0x250000;
-        r[4].ud[0] = sx(0x251b80);
-        r[5].ud[0] = sx(0x251bc0);
-        if (call.callGuest(8, 0x12dc20, 0x1dcd440)) // MGSetPLight
-            return;
-    out:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xc0, saves);
+        // The light: Atla's place less the camera's (12 lower), as long as 500 / the distance squared (10 at least).
+        Local<FMatrix> placed;
+        Local<FVector> own, at, camera, light;
+        sceVu0CopyMatrix((&placed).address, frame.address + 0x1d0);
+        own->x = placed->m30;
+        own->y = placed->m31;
+        own->z = placed->m32;
+        CFrame_GetWorldPosition(frame.address, &at, &own);
+        w.titleCamera = opChara(g_machine.ram, 0).rootFrame;
+        sceVu0CopyVector((&camera).address, w.titleCamera + 0x220);
+        const Float x = asFloat(at->x) - asFloat(camera->x);
+        const Float y = asFloat(at->y) - asFloat(camera->y) - 12.0f;
+        const Float z = asFloat(at->z) - asFloat(camera->z);
+        light->x = x.bits;
+        light->y = y.bits;
+        light->z = z.bits;
+        Float distance = dptofp(sqrt(fptodp(x * x + y * y + z * z)));
+        if (distance <= 10.0f)
+            distance = 10.0f;
+        const Float strength = Float(5.0f) * (Float(100.0f) / (distance * distance));
+        sceVu0Normalize((&light).address, (&light).address);
+        FMatrix &direction = titleLightMatrix();
+        direction.m03 = (asFloat(light->x) * strength).bits;
+        direction.m13 = (asFloat(light->y) * strength).bits;
+        direction.m23 = (asFloat(light->z) * strength).bits;
+        direction.m33 = 0;
+        // Its colour, pulsing.
+        const Float phase = asFloat(w.atraLightPhase);
+        const Pointer<uint32_t> colour(0x251bf0);
+        colour[0] = (asFloat(0x3f560000) * phase).bits;
+        colour[1] = (asFloat(0x3f7a0000) * phase).bits;
+        colour[2] = (asFloat(0x3f290000) * phase).bits;
+        colour[3] = (Float(0.5f) * phase).bits;
+        w.atraLightPhase = (phase + 2.0f).bits;
+        MGSetPLight(0x251b80, 0x251bc0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dcd1d0, 0x1dcd220, 0x1dcd23c, 0x1dcd268, 0x1dcd288, 0x1dcd2f4, 0x1dcd300, 0x1dcd30c,
-                       0x1dcd360, 0x1dcd440);
 
     // void DrawProcTitle(): the textures reloaded (ReloadTexture(packet 0, 1)); the ring (0x1DE0BD8), its 768 x 768
     // centred at (320, 224), at 384 x 384, turned by the spin, which steps back by gp - 0x7E0C (0.0005) a frame; the

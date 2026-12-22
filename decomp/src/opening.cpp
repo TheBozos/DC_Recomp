@@ -487,356 +487,101 @@ namespace dc::game
     // count at 0x1DFB2B0 at 135 / 145: SE 0x20 / 0x21 at 50, 300; 5 frames' rest), and the fire's pan (0x1DFAFD0, 100,
     // 200, SE 14 / 40 / 39). The two rests (function statics, each with its started byte) left guest RAM for the
     // native world (world.h: opBSwingRest, opBCryRest).
-    DC_OVERLAY_ROUTINE(title, 0x1dbad20, "OpB_SoundProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbad20, "OpB_SoundProcess__Fv", void, OpB_SoundProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        constexpr uint32_t kOpPlayVolPanSE = 0x1db0f40, kOpSetVolPanSE = 0x1db10a0, kOpGetVolSQ = 0x1db12f0,
-                           kLitodp = 0x1103f0, kDpmul = 0x10fe78, kDptofp = 0x110648, kFptosi = 0x1110b0,
-                           kSetVol = 0x146960, kCopy = 0x121830;
-        // f12, f13 (the first set first), the point and the three ints (a3 ~0: a copy of a2's whole register).
-        const auto se = [&](uint32_t first, uint32_t second, bool f12First, uint32_t point, uint32_t a1, uint32_t a2,
-                            uint32_t a3, uint32_t callee, uint32_t site) {
-            r[2].ud[0] = sx(first);
-            (f12First ? f[12] : f[13]) = first;
-            r[2].ud[0] = sx(second);
-            (f12First ? f[13] : f[12]) = second;
-            r[4].ud[0] = sx(call.sp() + point);
-            r[5].ud[0] = a1;
-            r[6].ud[0] = a2;
-            if (a3 == ~0u)
-                r[7] = r[6];
-            else
-                r[7].ud[0] = a3;
-            return call.callGuest(8, callee, site);
-        };
-        const auto loadDouble = [&](int16_t off) { r[4].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(off)}; };
-        switch (call.from)
+        int act, fptosi2, opBSwingRest, fptosi3, opBCryRest;
+        Float motionFrame;
+        int64_t n, n2;
+        uint64_t litodp2, litodp3;
+        act = opScript().act;
+        if (act == 1)
         {
-        case 0x1dbad94: goto swingPoint;
-        case 0x1dbada4: goto swingCount;
-        case 0x1dbae10: case 0x1dbae40: goto swingRest;
-        case 0x1dbaeb0: case 0x1dbaee0: goto swingRest2;
-        case 0x1dbaf30: goto out;
-        case 0x1dbaf60: goto vol0;
-        case 0x1dbaf6c: goto vol0d;
-        case 0x1dbaf78: goto vol0f;
-        case 0x1dbaf84: goto vol0i;
-        case 0x1dbaf98: goto vol1Get;
-        case 0x1dbafa4: goto vol1;
-        case 0x1dbafb0: goto vol1d;
-        case 0x1dbafc0: goto vol1m;
-        case 0x1dbafcc: goto vol1f;
-        case 0x1dbafd8: goto vol1i;
-        case 0x1dbafec: goto kind;
-        case 0x1dbb00c: goto half0;
-        case 0x1dbb018: goto half0d;
-        case 0x1dbb02c: goto half0m;
-        case 0x1dbb038: goto half0f;
-        case 0x1dbb044: goto half0i;
-        case 0x1dbb058: goto half1Get;
-        case 0x1dbb064: goto half1;
-        case 0x1dbb070: goto half1d;
-        case 0x1dbb080: goto half1m;
-        case 0x1dbb08c: goto half1f;
-        case 0x1dbb098: goto half1i;
-        case 0x1dbb0ac: goto cries;
-        case 0x1dbb100: goto cryPoint;
-        case 0x1dbb110: goto cryCount;
-        case 0x1dbb15c: case 0x1dbb1ac: goto cryRest;
-        case 0x1dbb1d8: goto firePoint;
-        case 0x1dbb200: goto out;
-        default: break;
-        }
-        call.open(0x60, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[1].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(opScript(call.ram).act);
-        r[4].ud[0] = 1;
-        if (r[5].ud[0] != 1)
-            goto second;
-        r[3].ud[0] = sx(world().opDancerScene);
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        f[20] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[3].uw[0]);
-        r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(opScript(call.ram).actors[9].motion);
-        if (r[2].ud[0] != 0)
-            goto wind;
-        r[2].ud[0] = sx(w.opBSwingRestStarted);
-        if (r[2].ud[0] == 0)
-        {
-            w.opBSwingRest = 0;
-            w.opBSwingRestStarted = 1;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[2].ud[0] = 0x1e00000;
-        r[5].ud[0] = sx(0x1df9e20);
-        if (call.callGuest(8, kCopy, 0x1dbad94)) // sceVu0CopyVector
-            return;
-    swingPoint:
-        r[1].ud[0] = 0x1e00000;
-        f[12] = opChara(call.ram, 9).motionFrame;
-        if (call.callGuest(8, kFptosi, 0x1dbada4))
-            return;
-    swingCount:
-    {
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.opBSwingRest));
-        if (r[3].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(r[3].uw[0] - 1);
-            w.opBSwingRest = static_cast<int32_t>(r[2].uw[0]);
-            goto wind;
-        }
-        const int64_t n = static_cast<int64_t>(r[2].ud[0]);
-        r[1].ud[0] = n < 29 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[1].ud[0] = n < 30 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            motionFrame = asFloat(Member(CCharacter, motionFrame, uint32_t(w.opDancerScene * 4528 + 0x1e09bc0)));
+            if (!opScript().actors[9].motion)
             {
-                r[2].ud[0] = 0x183;
-                f[0] = bozo::ps2f::fromInt(0x183);
-                const bool lt = bozo::ps2f::lt(f[20], f[0]);
-                call.leaveCondition(lt);
-                if (lt)
+                if (!w.opBSwingRestStarted)
                 {
-                    if (se(0x41200000, 0x43c80000, true, 0x20, 0xe, 0x15, 0x14, kOpPlayVolPanSE, 0x1dbae10))
-                        return;
+                    w.opBSwingRest = 0;
+                    w.opBSwingRestStarted = 1;
                 }
-                else if (se(0x43c80000, 0x41200000, false, 0x20, 0xe, 0x15, 0x20, kOpPlayVolPanSE, 0x1dbae40))
-                    return;
-                goto swingRest;
+                sceVu0CopyVector(frame + 0x20, 0x1df9e20);
+                fptosi2 = fptosi(asFloat(opChara(g_machine.ram, 9).motionFrame));
+                opBSwingRest = w.opBSwingRest;
+                if (opBSwingRest)
+                    w.opBSwingRest = opBSwingRest - 1;
+                else
+                {
+                    n = int64_t(fptosi2);
+                    if (n >= 29 && n < 30)
+                    {
+                        if (motionFrame < Float(387))
+                            OpPlayVolPanSE(frame + 0x20, 10.0f, 400.0f, 14, 21, 20);
+                        else
+                            OpPlayVolPanSE(frame + 0x20, 10.0f, 400.0f, 14, 21, 32);
+                    }
+                    else
+                    {
+                        if (n < 39 || n >= 40)
+                            goto L1;
+                        if (motionFrame < Float(387))
+                            OpPlayVolPanSE(frame + 0x20, 10.0f, 400.0f, 14, 21, 21);
+                        else
+                            OpPlayVolPanSE(frame + 0x20, 10.0f, 400.0f, 14, 21, 33);
+                    }
+                    w.opBSwingRest = 4;
+                }
             }
+        L1:
+            *Pointer<Quad>(frame + 0x30) = *Pointer<Quad>(0x1dd77a0);
+            OpSetVolPanSE(frame + 0x30, 100.0f, 400.0f, 15, 16, 21);
+            return;
         }
-        r[1].ud[0] = n < 39 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto wind;
-        r[1].ud[0] = n < 40 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto wind;
-        r[2].ud[0] = 0x183;
-        f[0] = bozo::ps2f::fromInt(0x183);
-        const bool lt = bozo::ps2f::lt(f[20], f[0]);
-        call.leaveCondition(lt);
-        if (lt)
+        if (act != 2)
+            return;
+        if (opScript().cue == 1)
         {
-            if (se(0x41200000, 0x43c80000, true, 0x20, 0xe, 0x15, ~0u, kOpPlayVolPanSE, 0x1dbaeb0))
-                return;
+            CSound_SetVol(0x2a252c, 0, fptosi(dptofp(litodp(OpGetVolSQ(0)))));
+            litodp2 = litodp(OpGetVolSQ(1));
+            CSound_SetVol(0x2a252c, 1, fptosi(dptofp(dpmul(*Pointer<uint64_t>(0x2a1838), litodp2))));
         }
-        else if (se(0x43c80000, 0x41200000, false, 0x20, 0xe, 0x15, 0x21, kOpPlayVolPanSE, 0x1dbaee0))
-            return;
-        goto swingRest2;
-    }
-    swingRest:
-    swingRest2:
-        r[2].ud[0] = 4;
-        w.opBSwingRest = 4;
-    wind:
-        r[2].ud[0] = sx(0x1dd77a0);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        if (se(0x42c80000, 0x43c80000, true, 0x30, 0xf, 0x10, 0x15, kOpSetVolPanSE, 0x1dbaf30))
-            return;
-        goto out;
-    second:
-        r[3].ud[0] = 2;
-        if (r[5].ud[0] != 2)
-            goto out;
-        r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = sx(opScript(call.ram).cue);
-        if (r[2].ud[0] != r[4].ud[0])
-            goto kind;
-        r[4] = {};
-        if (call.callGuest(8, kOpGetVolSQ, 0x1dbaf60))
-            return;
-    vol0:
-        r[4] = r[2];
-        if (call.callGuest(8, kLitodp, 0x1dbaf6c))
-            return;
-    vol0d:
-        r[4] = r[2];
-        if (call.callGuest(8, kDptofp, 0x1dbaf78))
-            return;
-    vol0f:
-        f[12] = f[0];
-        if (call.callGuest(8, kFptosi, 0x1dbaf84))
-            return;
-    vol0i:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        r[6] = r[2];
-        if (call.callGuest(8, kSetVol, 0x1dbaf98)) // CSound::SetVol
-            return;
-    vol1Get:
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, kOpGetVolSQ, 0x1dbafa4))
-            return;
-    vol1:
-        r[4] = r[2];
-        if (call.callGuest(8, kLitodp, 0x1dbafb0))
-            return;
-    vol1d:
-        loadDouble(-0x7fb8);
-        r[5] = r[2];
-        if (call.callGuest(8, kDpmul, 0x1dbafc0))
-            return;
-    vol1m:
-        r[4] = r[2];
-        if (call.callGuest(8, kDptofp, 0x1dbafcc))
-            return;
-    vol1f:
-        f[12] = f[0];
-        if (call.callGuest(8, kFptosi, 0x1dbafd8))
-            return;
-    vol1i:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5].ud[0] = 1;
-        r[6] = r[2];
-        if (call.callGuest(8, kSetVol, 0x1dbafec))
-            return;
-    kind:
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).step);
-        r[2].ud[0] = 0x37;
-        if (r[3].ud[0] == 0x37)
+        if (opScript().step == 55)
         {
-            r[4] = {};
-            if (call.callGuest(8, kOpGetVolSQ, 0x1dbb00c))
-                return;
-        half0:
-            r[4] = r[2];
-            if (call.callGuest(8, kLitodp, 0x1dbb018))
-                return;
-        half0d:
-            r[3].ud[0] = 0x3fe00000;
-            r[4].ud[0] = r[3].ud[0] << 32; // 0.5
-            r[5] = r[2];
-            if (call.callGuest(8, kDpmul, 0x1dbb02c))
-                return;
-        half0m:
-            r[4] = r[2];
-            if (call.callGuest(8, kDptofp, 0x1dbb038))
-                return;
-        half0f:
-            f[12] = f[0];
-            if (call.callGuest(8, kFptosi, 0x1dbb044))
-                return;
-        half0i:
-            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-            r[5] = {};
-            r[6] = r[2];
-            if (call.callGuest(8, kSetVol, 0x1dbb058))
-                return;
-        half1Get:
-            r[4].ud[0] = 1;
-            if (call.callGuest(8, kOpGetVolSQ, 0x1dbb064))
-                return;
-        half1:
-            r[4] = r[2];
-            if (call.callGuest(8, kLitodp, 0x1dbb070))
-                return;
-        half1d:
-            loadDouble(-0x7fc0);
-            r[5] = r[2];
-            if (call.callGuest(8, kDpmul, 0x1dbb080))
-                return;
-        half1m:
-            r[4] = r[2];
-            if (call.callGuest(8, kDptofp, 0x1dbb08c))
-                return;
-        half1f:
-            f[12] = f[0];
-            if (call.callGuest(8, kFptosi, 0x1dbb098))
-                return;
-        half1i:
-            r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-            r[5].ud[0] = 1;
-            r[6] = r[2];
-            if (call.callGuest(8, kSetVol, 0x1dbb0ac))
-                return;
+            CSound_SetVol(0x2a252c, 0, fptosi(dptofp(dpmul(0x3fe0000000000000, litodp(OpGetVolSQ(0))))));
+            litodp3 = litodp(OpGetVolSQ(1));
+            CSound_SetVol(0x2a252c, 1, fptosi(dptofp(dpmul(*Pointer<uint64_t>(0x2a1830), litodp3))));
         }
-    cries:
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).step);
-        r[2].ud[0] = 0x37;
-        if (r[3].ud[0] != 0x37)
-            goto fire;
-        r[3].ud[0] = sx(opScript(call.ram).actors[10].motion);
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] != 6)
-            goto fire;
-        r[2].ud[0] = sx(w.opBCryRestStarted);
-        if (r[2].ud[0] == 0)
+        if (opScript().step == 55 && opScript().actors[10].motion == 6)
         {
-            w.opBCryRest = 0;
-            r[2].ud[0] = 1;
-            w.opBCryRestStarted = 1;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x1e00000;
-        r[5].ud[0] = sx(0x1df9e20);
-        if (call.callGuest(8, kCopy, 0x1dbb100))
-            return;
-    cryPoint:
-        r[1].ud[0] = 0x1e00000;
-        f[12] = opChara(call.ram, 10).motionFrame;
-        if (call.callGuest(8, kFptosi, 0x1dbb110))
-            return;
-    cryCount:
-    {
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.opBCryRest));
-        if (r[3].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(r[3].uw[0] - 1);
-            w.opBCryRest = static_cast<int32_t>(r[2].uw[0]);
-            goto fire;
-        }
-        const int64_t n = static_cast<int64_t>(r[2].ud[0]);
-        r[1].ud[0] = n < 135 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[1].ud[0] = n < 136 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            if (!w.opBCryRestStarted)
             {
-                if (se(0x42480000, 0x43960000, true, 0x40, 0xe, 0x15, 0x20, kOpPlayVolPanSE, 0x1dbb15c))
-                    return;
-                goto cryRest;
+                w.opBCryRest = 0;
+                w.opBCryRestStarted = 1;
+            }
+            sceVu0CopyVector(frame + 0x40, 0x1df9e20);
+            fptosi3 = fptosi(asFloat(opChara(g_machine.ram, 10).motionFrame));
+            opBCryRest = w.opBCryRest;
+            if (opBCryRest)
+                w.opBCryRest = opBCryRest - 1;
+            else
+            {
+                n2 = int64_t(fptosi3);
+                if (n2 >= 135 && n2 < 136)
+                    OpPlayVolPanSE(frame + 0x40, 50.0f, 300.0f, 14, 21, 32);
+                else
+                {
+                    if (n2 < 145 || n2 >= 146)
+                        goto L2;
+                    OpPlayVolPanSE(frame + 0x40, 50.0f, 300.0f, 14, 21, 33);
+                }
+                w.opBCryRest = 5;
             }
         }
-        r[1].ud[0] = n < 145 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-            goto fire;
-        r[1].ud[0] = n < 146 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto fire;
-        if (se(0x43960000, 0x42480000, false, 0x40, 0xe, 0x15, 0x21, kOpPlayVolPanSE, 0x1dbb1ac))
-            return;
+    L2:
+        sceVu0CopyVector(frame + 0x50, 0x1dfafd0);
+        OpSetVolPanSE(frame + 0x50, 100.0f, 200.0f, 14, 40, 39);
     }
-    cryRest:
-        r[2].ud[0] = 5;
-        w.opBCryRest = 5;
-    fire:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = 0x1e00000;
-        r[5].ud[0] = sx(0x1dfafd0);
-        if (call.callGuest(8, kCopy, 0x1dbb1d8))
-            return;
-    firePoint:
-        if (se(0x42c80000, 0x43480000, true, 0x50, 0xe, 0x28, 0x27, kOpSetVolPanSE, 0x1dbb200))
-            return;
-    out:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x60, saves);
-    }
-    DC_OVERLAY_RESUMES(title, 0x1dbad20, 0x1dbad94, 0x1dbada4, 0x1dbae10, 0x1dbae40, 0x1dbaeb0, 0x1dbaee0, 0x1dbaf30,
-                       0x1dbaf60, 0x1dbaf6c, 0x1dbaf78, 0x1dbaf84, 0x1dbaf98, 0x1dbafa4, 0x1dbafb0, 0x1dbafc0,
-                       0x1dbafcc, 0x1dbafd8, 0x1dbafec, 0x1dbb00c, 0x1dbb018, 0x1dbb02c, 0x1dbb038, 0x1dbb044,
-                       0x1dbb058, 0x1dbb064, 0x1dbb070, 0x1dbb080, 0x1dbb08c, 0x1dbb098, 0x1dbb0ac, 0x1dbb100,
-                       0x1dbb110, 0x1dbb15c, 0x1dbb1ac, 0x1dbb1d8, 0x1dbb200);
 
     // void LoadMessage(): the subtitles' window (0x1E0CDF0) preset (ClsMes::Preset, 2) and placed (90, 350; scale
     // 1; 26 lines; font 0x1CF8B40; ...), its file for the language (gp - 0x7968, 0..6: a jump table at 0x1DDC040
@@ -1666,409 +1411,270 @@ namespace dc::game
     // only reset; at kind 44, once the dancer's frame (by opDancerScene) passes 249, the next scene's file read once
     // (8: the file named at 0x1DDDF50 into readBuffer's buffer, the background synced first); at kind 14 once (9) the
     // sound stopped, a reverb, the next sound file (0x1DDDF70) loaded and the music played.
-    DC_OVERLAY_ROUTINE(title, 0x1db7b90, "OpA_SoundProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1db7b90, "OpA_SoundProcess__Fv", void, OpA_SoundProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        constexpr uint32_t kOpPlayVolPanSE = 0x1db0f40, kOpSetVolPanSE = 0x1db10a0, kOpBgmPlay = 0x1db0eb0,
-                           kFptosi = 0x1110b0, kStep = 0x1de1bd0;
-        constexpr int16_t kSound = -0x72c4;
-        // A static's first use (its word 0, or init; its guard 1) through register reg.
-        const auto guard = [&](int i, int reg, uint32_t init = 0) {
-            r[reg].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opASoundStarted[i])));
-            if (r[reg].ud[0] == 0)
-            {
-                if (init != 0)
-                    r[reg].ud[0] = init;
-                w.opASound[i] = init;
-                r[reg].ud[0] = 1;
-                w.opASoundStarted[i] = 1;
-            }
-        };
-        // OpPlayVolPanSE(sp + 0x30, 100, 500 (f13 first when !f12First), 0xE, 0x15, pan).
-        const auto step = [&](bool f12First, uint32_t pan, uint32_t ret) {
-            if (f12First)
-            {
-                r[2].ud[0] = 0x42c80000;
-                f[12] = 0x42c80000; // 100.0f
-                r[2].ud[0] = 0x43fa0000;
-                f[13] = 0x43fa0000; // 500.0f
-            }
-            else
-            {
-                r[2].ud[0] = 0x43fa0000;
-                f[13] = 0x43fa0000;
-                r[2].ud[0] = 0x42c80000;
-                f[12] = 0x42c80000;
-            }
-            r[4].ud[0] = sx(call.sp() + 0x30);
-            r[5].ud[0] = 0xe;
-            r[6].ud[0] = 0x15;
-            r[7].ud[0] = pan;
-            return call.callGuest(8, kOpPlayVolPanSE, ret);
-        };
-        // The frame (r2) at the given step (at): the float at frame truncated.
-        const auto atStep = [&](uint32_t at, uint32_t value) {
-            r[1].ud[0] = 0x1de0000;
-            r[3].ud[0] = sx(word(call, at));
-            r[2].ud[0] = value;
-            return r[3].ud[0] == r[2].ud[0];
-        };
-        const auto frame = [&](uint32_t at, uint32_t ret) {
-            r[1].ud[0] = 0x1df0000;
-            f[12] = word(call, at);
-            return call.callGuest(8, kFptosi, ret);
-        };
-        // r2 == value (r1 the second slti).
-        const auto at = [&](int64_t value) {
-            r[1].ud[0] = sd(r[2].ud[0]) < value ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                return false;
-            r[1].ud[0] = sd(r[2].ud[0]) < value + 1 ? 1 : 0;
-            return r[1].ud[0] != 0;
-        };
-        // The rest counted down: true when it is still resting.
-        const auto resting = [&](int i) {
-            r[3].ud[0] = sx(w.opASound[i]);
-            if (r[3].ud[0] == 0)
-                return false;
-            r[2].ud[0] = sx(r[3].uw[0] - 1);
-            w.opASound[i] = r[2].uw[0];
-            return true;
-        };
-        const auto rest = [&](int i, uint32_t frames) {
-            r[2].ud[0] = frames;
-            w.opASound[i] = frames;
-        };
-        const auto copyPoint = [&](uint32_t from, uint32_t to) {
-            r[2].ud[0] = 0x1dd0000;
-            r[2].ud[0] = sx(from);
-            r[4].ud[0] = sx(call.sp() + to);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[4].uw[0], &r[2]);
-        };
-        switch (call.from)
+        int fptosi2, opASound, fptosi3, opASound2, fptosi4, opASound3, fptosi5, opASound4, n, n2;
+        bool c, c2, c3, c4, c5, c6, c7, c8, c9, c10;
+        bool c11, c12, c13;
+        uint64_t fptodp2;
+        if (!w.opASoundStarted[0])
         {
-        case 0x1db7bec: goto played;
-        case 0x1db7c14: goto pointCopied;
-        case 0x1db7c28: goto position;
-        case 0x1db7c4c: goto frameA;
-        case 0x1db7cb0: case 0x1db7d00: goto steppedA;
-        case 0x1db7d3c: goto frameB;
-        case 0x1db7da0: case 0x1db7df0: goto steppedB;
-        case 0x1db7e2c: goto frameC;
-        case 0x1db7e90: case 0x1db7ee0: goto steppedC;
-        case 0x1db7f1c: goto frameD;
-        case 0x1db7f80: case 0x1db7fd0: case 0x1db8020: goto steppedD;
-        case 0x1db8070: goto wind;
-        case 0x1db80f0: goto sePlayed;
-        case 0x1db814c: goto fire;
-        case 0x1db81b4: goto fixed;
-        case 0x1db81c4: goto limit;
-        case 0x1db81d4: goto compared;
-        case 0x1db81e8: goto sync;
-        case 0x1db81f0: goto synced;
-        case 0x1db8210: goto read;
-        case 0x1db826c: goto stopped;
-        case 0x1db8284: goto reverb;
-        case 0x1db829c: goto soundLoaded;
-        case 0x1db82a8: goto bgm;
-        default: break;
+            w.opASound[0] = 0;
+            w.opASoundStarted[0] = 1;
         }
-        call.open(0x60, saves);
-        guard(0, 2);
-        f[1] = w.opAExtraFrames;
-        r[2].ud[0] = 0x40a00000;
-        f[0] = 0x40a00000; // 5.0f
-        {
-            const bool le = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(le);
-            if (le)
-            {
-                w.opASound[0] = 0;
-                goto point;
-            }
-        }
-        r[2].ud[0] = sx(w.opASound[0]);
-        if (r[2].ud[0] == 0)
+        if (asFloat(w.opAExtraFrames) <= 5.0f)
+            w.opASound[0] = 0;
+        else if (!w.opASound[0])
         {
             w.opBgmStop = 0;
-            if (call.callGuest(8, kOpBgmPlay, 0x1db7bec)) // OpBgmPlay
-                return;
-        played:
-            r[2].ud[0] = 1;
+            OpBgmPlay();
             w.opASound[0] = 1;
         }
-    point:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[2].ud[0] = 0x1df0000;
-        r[5].ud[0] = sx(0x1df3400);
-        if (call.callGuest(8, 0x121830, 0x1db7c14)) // sceVu0CopyVector
-            return;
-    pointCopied:
-        r[2].ud[0] = 0x1e10000;
-        r[4].ud[0] = sx(0x1e095e0);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x124670, 0x1db7c28)) // CCamera::GetPos
-            return;
-    position:
-        if (atStep(kStep, 1))
+        sceVu0CopyVector(frame + 0x30, 0x1df3400);
+        CCamera_GetPos(0x1e095e0, frame + 0x20);
+        if (*Pointer<uint32_t>(0x1de1bd0) == 1)
         {
-            if (frame(0x1df36e0, 0x1db7c4c))
-                return;
-        frameA:
-            guard(1, 3);
-            if (!resting(1))
+            fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(0x1df36e0)));
+            if (!w.opASoundStarted[1])
             {
-                if (at(39))
+                w.opASound[1] = 0;
+                w.opASoundStarted[1] = 1;
+            }
+            opASound = w.opASound[1];
+            if (!opASound)
+                c = false;
+            else
+            {
+                fptosi2 = opASound - 1;
+                w.opASound[1] = fptosi2;
+                c = true;
+            }
+            if (!c)
+            {
+                if (fptosi2 < 39)
+                    c2 = false;
+                else
+                    c2 = fptosi2 < 40;
+                if (c2)
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 28);
+                else
                 {
-                    if (step(false, 0x1c, 0x1db7cb0))
-                        return;
-                    goto steppedA;
+                    if (fptosi2 < 49)
+                        c3 = false;
+                    else
+                        c3 = fptosi2 < 50;
+                    if (!c3)
+                        goto L1;
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 29);
                 }
-                if (at(49))
-                {
-                    if (step(true, 0x1d, 0x1db7d00))
-                        return;
-                steppedA:
-                    rest(1, 0xa);
-                }
+                w.opASound[1] = 10;
             }
         }
-        if (atStep(kStep, 4))
+    L1:
+        if (*Pointer<uint32_t>(0x1de1bd0) == 4)
         {
-            if (frame(0x1df36e0, 0x1db7d3c))
-                return;
-        frameB:
-            guard(2, 3);
-            if (!resting(2))
+            fptosi3 = fptosi(asFloat(*Pointer<uint32_t>(0x1df36e0)));
+            if (!w.opASoundStarted[2])
             {
-                if (at(99))
+                w.opASound[2] = 0;
+                w.opASoundStarted[2] = 1;
+            }
+            opASound2 = w.opASound[2];
+            if (!opASound2)
+                c4 = false;
+            else
+            {
+                fptosi3 = opASound2 - 1;
+                w.opASound[2] = fptosi3;
+                c4 = true;
+            }
+            if (!c4)
+            {
+                if (fptosi3 < 99)
+                    c5 = false;
+                else
+                    c5 = fptosi3 < 100;
+                if (c5)
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 28);
+                else
                 {
-                    if (step(true, 0x1c, 0x1db7da0))
-                        return;
-                    goto steppedB;
+                    if (fptosi3 < 109)
+                        c6 = false;
+                    else
+                        c6 = fptosi3 < 110;
+                    if (!c6)
+                        goto L2;
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 29);
                 }
-                if (at(109))
-                {
-                    if (step(false, 0x1d, 0x1db7df0))
-                        return;
-                steppedB:
-                    rest(2, 0xa);
-                }
+                w.opASound[2] = 10;
             }
         }
-        if (atStep(kStep, 0xa))
+    L2:
+        if (*Pointer<uint32_t>(0x1de1bd0) == 10)
         {
-            if (frame(0x1df36e0, 0x1db7e2c))
-                return;
-        frameC:
-            guard(3, 3);
-            if (!resting(3))
+            fptosi4 = fptosi(asFloat(*Pointer<uint32_t>(0x1df36e0)));
+            if (!w.opASoundStarted[3])
             {
-                if (at(229))
+                w.opASound[3] = 0;
+                w.opASoundStarted[3] = 1;
+            }
+            opASound3 = w.opASound[3];
+            if (!opASound3)
+                c7 = false;
+            else
+            {
+                fptosi4 = opASound3 - 1;
+                w.opASound[3] = fptosi4;
+                c7 = true;
+            }
+            if (!c7)
+            {
+                if (fptosi4 < 229)
+                    c8 = false;
+                else
+                    c8 = fptosi4 < 230;
+                if (c8)
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 28);
+                else
                 {
-                    if (step(true, 0x1c, 0x1db7e90))
-                        return;
-                    goto steppedC;
+                    if (fptosi4 < 239)
+                        c9 = false;
+                    else
+                        c9 = fptosi4 < 240;
+                    if (!c9)
+                        goto L3;
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 29);
                 }
-                if (at(239))
-                {
-                    if (step(true, 0x1d, 0x1db7ee0))
-                        return;
-                steppedC:
-                    rest(3, 0xa);
-                }
+                w.opASound[3] = 10;
             }
         }
-        if (atStep(0x1de1b9c, 0xe))
+    L3:
+        if (*Pointer<uint32_t>(0x1de1b9c) == 14)
         {
-            if (frame(0x1df2530, 0x1db7f1c))
-                return;
-        frameD:
-            guard(4, 3);
-            if (!resting(4))
+            fptosi5 = fptosi(asFloat(*Pointer<uint32_t>(0x1df2530)));
+            if (!w.opASoundStarted[4])
             {
-                if (at(296))
+                w.opASound[4] = 0;
+                w.opASoundStarted[4] = 1;
+            }
+            opASound4 = w.opASound[4];
+            if (!opASound4)
+                c10 = false;
+            else
+            {
+                fptosi5 = opASound4 - 1;
+                w.opASound[4] = fptosi5;
+                c10 = true;
+            }
+            if (!c10)
+            {
+                if (fptosi5 < 296)
+                    c11 = false;
+                else
+                    c11 = fptosi5 < 297;
+                if (c11)
+                    OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 28);
+                else
                 {
-                    if (step(true, 0x1c, 0x1db7f80))
-                        return;
-                    goto steppedD;
+                    if (fptosi5 < 299)
+                        c12 = false;
+                    else
+                        c12 = fptosi5 < 300;
+                    if (c12)
+                        OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 29);
+                    else
+                    {
+                        if (fptosi5 < 302)
+                            c13 = false;
+                        else
+                            c13 = fptosi5 < 303;
+                        if (!c13)
+                            goto L4;
+                        OpPlayVolPanSE(frame + 0x30, 100.0f, 500.0f, 14, 21, 28);
+                    }
                 }
-                if (at(299))
-                {
-                    if (step(true, 0x1d, 0x1db7fd0))
-                        return;
-                    goto steppedD;
-                }
-                if (at(302))
-                {
-                    if (step(true, 0x1c, 0x1db8020))
-                        return;
-                steppedD:
-                    rest(4, 5);
-                }
+                w.opASound[4] = 5;
             }
         }
-        copyPoint(0x1dd67a0, 0x40);
-        r[2].ud[0] = 0x43480000;
-        f[12] = 0x43480000; // 200.0f
-        r[2].ud[0] = 0x43fa0000;
-        f[13] = 0x43fa0000; // 500.0f
-        r[5].ud[0] = 0xf;
-        r[6].ud[0] = 0x10;
-        r[7].ud[0] = 0x14;
-        if (call.callGuest(8, kOpSetVolPanSE, 0x1db8070)) // OpSetVolPanSE
-            return;
-    wind:
-        guard(5, 3);
-        guard(6, 3);
-        guard(7, 3, 0x43000000); // 128.0f
-        r[6].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleCloudUp)));
-        r[3].ud[0] = 1;
-        if (r[6].ud[0] != r[3].ud[0])
+    L4:
+        n = frame + 0x40;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x1dd67a0);
+        OpSetVolPanSE(n, 200.0f, 500.0f, 15, 16, 20);
+        if (!w.opASoundStarted[5])
+        {
+            w.opASound[5] = 0;
+            w.opASoundStarted[5] = 1;
+        }
+        if (!w.opASoundStarted[6])
+        {
+            w.opASound[6] = 0;
+            w.opASoundStarted[6] = 1;
+        }
+        if (!w.opASoundStarted[7])
+        {
+            w.opASound[7] = 0x43000000;
+            w.opASoundStarted[7] = 1;
+        }
+        if (int8_t(w.titleCloudUp) != 1)
         {
             w.opASound[5] = 0;
             w.opASound[6] = 0;
-            r[3].ud[0] = 0x43000000;
             w.opASound[7] = 0x43000000;
         }
-        else
+        else if (!w.opASound[5])
         {
-            r[3].ud[0] = sx(w.opASound[5]);
-            if (r[3].ud[0] == 0)
-            {
-                r[4].ud[0] = 0xf;
-                r[5].ud[0] = 0x10;
-                r[6].ud[0] = 0x1c;
-                f[12] = gpWord(call, -0x7c24);
-                if (call.callGuest(8, 0x1db1210, 0x1db80f0)) // OpPlayVolSE
-                    return;
-                goto sePlayed;
-            }
-            r[1].ud[0] = 0x1de0000;
-            r[6].ud[0] = sx(opScript(call.ram).step);
-            r[3].ud[0] = 0x2c;
-            if (r[6].ud[0] != r[3].ud[0])
-            {
-                copyPoint(0x1dd67b0, 0x50);
-                r[2].ud[0] = 0x42c80000;
-                f[12] = 0x42c80000; // 100.0f
-                r[2].ud[0] = 0x43c80000;
-                f[13] = 0x43c80000; // 400.0f
-                r[5].ud[0] = 0xf;
-                r[6].ud[0] = 0x10;
-                r[7].ud[0] = 0x1c;
-                if (call.callGuest(8, kOpSetVolPanSE, 0x1db814c))
-                    return;
-            fire:
-                goto scene;
-            sePlayed:
-                r[3].ud[0] = 1;
-                w.opASound[5] = 1;
-            }
+            OpPlayVolSE(15, 16, 28, asFloat(*Pointer<uint32_t>(0x2a1bcc)));
+            w.opASound[5] = 1;
         }
-    scene:
-        guard(8, 3);
-        r[1].ud[0] = 0x1de0000;
-        r[6].ud[0] = sx(opScript(call.ram).step);
-        r[3].ud[0] = 0x2c;
-        if (r[6].ud[0] == r[3].ud[0])
+        else if (opScript().step != 44)
         {
-            r[3].ud[0] = sx(world().opDancerScene);
-            r[2].ud[0] = 0x11b0;
-            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = 0x1e10000;
-            r[2].ud[0] = sx(0x1e09bc0u + r[3].uw[0]);
-            f[12] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[2].uw[0]);
-            if (call.callGuest(8, 0x111240, 0x1db81b4)) // __fptodp
-                return;
-        fixed:
-            r[16] = r[2];
-            r[4].ud[0] = 0xf9;
-            if (call.callGuest(8, 0x1103f0, 0x1db81c4)) // __litodp (249)
-                return;
-        limit:
-            r[4] = r[16];
-            r[5] = r[2];
-            if (call.callGuest(8, 0x100160, 0x1db81d4)) // __dpfgt
-                return;
-        compared:
-            if (r[2].ud[0] != 0)
+            n2 = frame + 0x50;
+            *Pointer<Quad>(n2) = *Pointer<Quad>(0x1dd67b0);
+            OpSetVolPanSE(n2, 100.0f, 400.0f, 15, 16, 28);
+        }
+        if (!w.opASoundStarted[8])
+        {
+            w.opASound[8] = 0;
+            w.opASoundStarted[8] = 1;
+        }
+        if (opScript().step == 44)
+        {
+            fptodp2 = fptodp(asFloat(Member(CCharacter, motionFrame, uint32_t(w.opDancerScene * 4528 + 0x1e09bc0))));
+            if (game_dpfgt(fptodp2, litodp(249)))
             {
-                r[3].ud[0] = sx(w.opASound[8]);
-                if (r[3].ud[0] != 0)
-                    goto kind;
-            sync:
-                if (call.callGuest(8, 0x13ee30, 0x1db81f0)) // ReadBGSync
-                    return;
-            synced:
-                if (r[2].ud[0] != 0)
+                if (w.opASound[8])
+                    goto L5;
+                do
                 {
-                    if (call.checkpoint(32, 0x1db81e8))
-                        return;
-                    goto sync;
-                }
-                r[5].ud[0] = sx(world().readBuffer);
-                r[2].ud[0] = 0x1de0000;
-                r[4].ud[0] = sx(0x1dddf50);
-                r[6] = {};
-                if (call.callGuest(8, 0x13eab0, 0x1db8210)) // LoadFileBG
-                    return;
-            read:
-                r[3].ud[0] = 1;
+                } while (turn(ReadBGSync()));
+                LoadFileBG(0x1dddf50, w.readBuffer, 0);
                 w.opASound[8] = 1;
-                goto kind;
+                goto L5;
             }
         }
         w.opASound[8] = 0;
-    kind:
-        guard(9, 3);
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).step);
-        r[3].ud[0] = 0xe;
-        if (r[4].ud[0] != r[3].ud[0])
+    L5:
+        if (!w.opASoundStarted[9])
         {
             w.opASound[9] = 0;
-            goto out;
+            w.opASoundStarted[9] = 1;
         }
-        r[3].ud[0] = sx(w.opASound[9]);
-        if (r[3].ud[0] != 0)
-            goto out;
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[5] = {};
-        if (call.callGuest(8, 0x146910, 0x1db826c)) // CSound::Stop
+        if (opScript().step != 14)
+        {
+            w.opASound[9] = 0;
             return;
-    stopped:
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[5] = {};
-        r[6].ud[0] = 4;
-        r[7].ud[0] = 0x32;
-        if (call.callGuest(8, 0x143c50, 0x1db8284)) // CSound::SetReverb
+        }
+        if (w.opASound[9])
             return;
-    reverb:
-        r[4].ud[0] = sx(call.gpRelative(kSound));
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1dddf70);
-        r[6].ud[0] = sx(world().readBuffer);
-        if (call.callGuest(8, 0x1440d0, 0x1db829c)) // CSound::LoadSoundFileFromPack
-            return;
-    soundLoaded:
+        CSound_Stop(0x2a252c, 0);
+        CSound_SetReverb(0x2a252c, 0, 4, 50);
+        CSound_LoadSoundFileFromPack(0x2a252c, 0x1dddf70, w.readBuffer);
         w.opBgmStop = 0;
-        if (call.callGuest(8, kOpBgmPlay, 0x1db82a8))
-            return;
-    bgm:
-        r[3].ud[0] = 1;
+        OpBgmPlay();
         w.opASound[9] = 1;
-    out:
-        call.close(0x60, saves);
     }
-    DC_OVERLAY_RESUMES(title, 0x1db7b90, 0x1db7bec, 0x1db7c14, 0x1db7c28, 0x1db7c4c, 0x1db7cb0, 0x1db7d00, 0x1db7d3c,
-                       0x1db7da0, 0x1db7df0, 0x1db7e2c, 0x1db7e90, 0x1db7ee0, 0x1db7f1c, 0x1db7f80, 0x1db7fd0,
-                       0x1db8020, 0x1db8070, 0x1db80f0, 0x1db814c, 0x1db81b4, 0x1db81c4, 0x1db81d4, 0x1db81e8,
-                       0x1db81f0, 0x1db8210, 0x1db826c, 0x1db8284, 0x1db829c, 0x1db82a8);
 
     // void OpB_InitProcess2(): scene B's set-up once its first part is read: the 15 texture entries (0x1DD76A0)
     // with 14 of their files from the pack (GetPackFile, readBuffer) and the textures loaded (block 0x3FE0); the
@@ -2719,575 +2325,193 @@ namespace dc::game
     // camera's sway: at kinds 0x60, 0x61 and 0x64 the wind's speed (opCAnimes' second's z speed), at 0x64 by the dancer's frame the
     // reference point shaken (rand % 10 over 2's scale, which grows by 0.5 to 100) and the glow (1) set into three
     // places; then the majin loaded while 0x1DE1C28 is not -1.
-    DC_OVERLAY_ROUTINE(title, 0x1dbf300, "OpC_MotionProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dbf300, "OpC_MotionProcess__Fv", void, OpC_MotionProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x140> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        constexpr uint32_t kSearch = 0x128700, kMatrix = 0x1281b0, kNormalize = 0x121648, kPosition = 0x138fb0,
-                           kRotation = 0x139150, kCloth = 0x138e50, kObjAnime = 0x1661e0,
-                           kWind = 0x1e2ac90;
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
-        // A static's first use (its word 0, or init; its guard 1) through r3.
-        const auto guard = [&](int i, uint32_t init = 0) {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.opCMotionStarted[i])));
-            if (r[3].ud[0] == 0)
-            {
-                if (init != 0)
-                    r[3].ud[0] = init;
-                w.opCMotion[i] = init;
-                r[3].ud[0] = 1;
-                w.opCMotionStarted[i] = 1;
-            }
-        };
-        // r[to] = 52 x r[i] (shifts and adds through r[tmp], as the original).
-        const auto stride = [&](int tmp, int i, int to) {
-            r[tmp].ud[0] = sx(r[i].uw[0] << 1);
-            r[tmp].ud[0] = sx(r[tmp].uw[0] + r[i].uw[0]);
-            r[tmp].ud[0] = sx(r[tmp].uw[0] << 2);
-            r[tmp].ud[0] = sx(r[tmp].uw[0] + r[i].uw[0]);
-            r[to].ud[0] = sx(r[tmp].uw[0] << 2);
-        };
-        const auto anime = [&](uint32_t seq, uint32_t ret) {
-            r[2].ud[0] = 0x1e30000;
-            r[4].ud[0] = sx(seq);
-            return call.callGuest(8, kObjAnime, ret);
-        };
-        // The object animation s0 (0x1E2ACF0, 144 bytes each) played.
-        const auto objects = [&](uint32_t ret) {
-            r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1e30000;
-            r[2].ud[0] = sx(0x1e2acf0);
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            return call.callGuest(8, kObjAnime, ret);
-        };
-        const auto cloth = [&](uint64_t arg, uint32_t ret) {
-            r[2].ud[0] = 0x1e00000;
-            r[4].ud[0] = sx(0x1dfc170);
-            r[5].ud[0] = arg;
-            return call.callGuest(8, kCloth, ret); // CCharacter::ClothStep
-        };
-        const auto normalize = [&](uint32_t at, uint32_t ret) {
-            r[4].ud[0] = sx(call.sp() + at);
-            r[5] = r[4];
-            return call.callGuest(8, kNormalize, ret); // sceVu0Normalize
-        };
-        switch (call.from)
+        for (int i = 0; turn(i < 23); i++)
         {
-        case 0x1dbf320: goto motion;
-        case 0x1dbf470: goto copy;
-        case 0x1dbf4a0: goto chara;
-        case 0x1dbf4fc: goto found;
-        case 0x1dbf514: goto matrix;
-        case 0x1dbf528: goto angle;
-        case 0x1dbf554: goto rotated;
-        case 0x1dbf56c: goto charaNext;
-        case 0x1dbf5a4: goto clothFound;
-        case 0x1dbf5bc: goto clothMatrix;
-        case 0x1dbf5cc: goto norm1;
-        case 0x1dbf5dc: goto norm2;
-        case 0x1dbf5ec: goto norm3;
-        case 0x1dbf60c: goto clothPlaced;
-        case 0x1dbf62c: goto clothRotated;
-        case 0x1dbf640: goto wind;
-        case 0x1dbf66c: goto windDir;
-        case 0x1dbf680: goto windSpeed;
-        case 0x1dbf6a0: goto windStepped;
-        case 0x1dbf728: goto clothed;
-        case 0x1dbf734: goto clothLoop;
-        case 0x1dbf748: goto clothNext;
-        case 0x1dbf7bc: goto anime1;
-        case 0x1dbf7e0: goto animes;
-        case 0x1dbf80c: goto animes;
-        case 0x1dbf838: goto obj5;
-        case 0x1dbf858: goto obj5Next;
-        case 0x1dbf878: goto sway;
-        case 0x1dbf88c: goto obj9;
-        case 0x1dbf8ac: goto obj9Next;
-        case 0x1dbfa10: goto refGot;
-        case 0x1dbfa4c: goto randed;
-        case 0x1dbfa94: goto refSet;
-        case 0x1dbfaec: goto out;
-        default: break;
-        }
-        call.open(0x140, saves);
-        local(0) = f[20];
-        r[2] = {};
-        goto motionTest;
-    motion:
-        stride(3, 2, 3);
-        r[4].ud[0] = 0x1de0000;
-        r[4].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1de1b30 + r[3].uw[0]);
-        if (r[4].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(0x1de1b38 + r[3].uw[0]);
-            r[8].ud[0] = sx(DC_MEMBER(CScriptActor, nextMotion, call.ram, r[4].uw[0]));
-            r[5].ud[0] = sx(0xffffffff);
-            if (r[8].ud[0] != r[5].ud[0])
+            int n = i * 52;
+            if (Pointer<CScriptActor>(n + 0x1de1b30)->on)
             {
-                r[5].ud[0] = 0x11b0;
-                r[7].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[5].uw[0]);
-                r[6].ud[0] = sx(DC_MEMBER(CCharacter, keyData, call.ram, 0x1df0224 + r[7].uw[0]));
-                r[9].ud[0] = sx(0x1de1b34 + r[3].uw[0]);
-                f[1] = bozo::ps2f::fromInt(DC_MEMBER(MotionInfo, endFrame, call.ram, ((DC_MEMBER(CScriptActor, motion, call.ram, r[9].uw[0]) << 4) + r[6].uw[0]) + 4) - 1);
-                r[5].ud[0] = sx(0x1df01d0 + r[7].uw[0]);
-                f[0] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[5].uw[0]);
-                const bool le = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(le);
-                r[5].ud[0] = 1;
-                if (le)
-                    r[5] = {};
-                if (r[5].ud[0] != 0)
+                int n2 = n + 0x1de1b38;
+                int nextMotion = Member(CScriptActor, nextMotion, uint32_t(n2));
+                if (nextMotion != -1)
                 {
-                    word(call, r[9].uw[0]) = r[8].uw[0];
-                    r[5].ud[0] = sx(0xffffffff);
-                    word(call, r[4].uw[0]) = 0xffffffff;
+                    int n3 = i * 4528;
+                    int n4 = n + 0x1de1b34;
+                    int n5 = 1;
+                    if (asFloat(Member(CCharacter, motionFrame, uint32_t(n3 + 0x1df01d0))) <= Float(int(Pointer<MotionInfo>((Member(CScriptActor, motion, uint32_t(n4)) << 4) + Member(CCharacter, keyData, uint32_t(n3 + 0x1df0224)))->endFrame - 1)))
+                        n5 = 0;
+                    if (n5)
+                    {
+                        *Pointer<uint32_t>(n4) = nextMotion;
+                        *Pointer<uint32_t>(n2) = -1;
+                    }
+                }
+                int n6 = i * 4528;
+                Member(CCharacter, motionSpeed, uint32_t(n6 + 0x1df01d8)) = Member(CScriptActor, motionSpeed, uint32_t(n + 0x1de1b60));
+                Member(CCharacter, motionNo, uint32_t(n6 + 0x1df0b48)) = Member(CScriptActor, motion, uint32_t(n + 0x1de1b34));
+                Member(CCharacter, motionFlags, uint32_t(n6 + 0x1df0b44)) = 0;
+                Member(CCharacter, motionOverride, uint32_t(n6 + 0x1df0b40)) = Float(-1.0f).bits;
+            }
+        }
+        int i2 = 0x1dda4b0;
+        int i3 = frame + 0x40;
+        int i4 = 5;
+        do
+        {
+            Quad quad = *Pointer<Quad>(i2);
+            i2 += 16;
+            i4--;
+            *Pointer<Quad>(i3) = quad;
+            i3 += 16;
+        } while (turn(i4 > 0));
+        *Pointer<uint32_t>(i3) = *Pointer<uint32_t>(i2);
+        for (int i5 = 0; turn(i5 < 23); i5++)
+        {
+            if (Pointer<CScriptActor>(i5 * 52 + 0x1de1b30)->on)
+            {
+                int frame2 = CFrame_SearchFrame(Member(CCharacter, rootFrame, uint32_t(w.opDancerScene * 4528 + 0x1e0998c)), *Pointer<uint32_t>((i5 << 2) + (frame + 0) + 64));
+                if (frame2)
+                {
+                    CFrame_GetLWMatrix(frame2, frame + 0xa0);
+                    Float atan2f2 = atan2f(asFloat(*Pointer<uint32_t>(frame + 0xc0)), asFloat(*Pointer<uint32_t>(frame + 0xc8)));
+                    int n7 = i5 * 4528 + 0x1defee0;
+                    CCharacter_SetRotation3(n7, 0.0f, atan2f2, 0.0f);
+                    CCharacter_SetPosition3(n7, asFloat(*Pointer<uint32_t>(frame + 0xd0)), asFloat(*Pointer<uint32_t>(frame + 0xd4)), asFloat(*Pointer<uint32_t>(frame + 0xd8)));
                 }
             }
-            f[0] = DC_MEMBER(CScriptActor, motionSpeed, call.ram, 0x1de1b60 + r[3].uw[0]);
-            r[4].ud[0] = 0x11b0;
-            r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);
-            DC_MEMBER(CCharacter, motionSpeed, call.ram, 0x1df01d8 + r[5].uw[0]) = f[0];
-            r[4].ud[0] = sx(DC_MEMBER(CScriptActor, motion, call.ram, 0x1de1b34 + r[3].uw[0]));
-            DC_MEMBER(CCharacter, motionNo, call.ram, 0x1df0b48 + r[5].uw[0]) = r[4].uw[0];
-            DC_MEMBER(CCharacter, motionFlags, call.ram, 0x1df0b44 + r[5].uw[0]) = 0;
-            r[4].ud[0] = sx(0xbf800000);
-            r[3].ud[0] = sx(0x1df0b40 + r[5].uw[0]);
-            DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0]) = 0xbf800000; // -1.0f
         }
-        r[2].ud[0] = sx(r[2].uw[0] + 1);
-    motionTest:
-        r[3].ud[0] = sd(r[2].ud[0]) < 23 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        if (*Pointer<uint8_t>(0x1de1b64))
         {
-            if (call.checkpoint(32, 0x1dbf320))
-                return;
-            goto motion;
-        }
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1dda4b0);
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[3].ud[0] = 5;
-    copy:
-        lq(call.ram, r[5].uw[0], &r[2]);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-        r[3].ud[0] = sx(r[3].uw[0] - 1);
-        sq(call.ram, r[4].uw[0], &r[2]);
-        r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-        if (sd(r[3].ud[0]) > 0)
-        {
-            if (call.checkpoint(32, 0x1dbf470))
-                return;
-            goto copy;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[16] = {};
-        goto charaTest;
-        for (;;)
-        {
-        chara:
-            stride(2, 16, 3);
-            r[2].ud[0] = 0x1de0000;
-            r[2].ud[0] = DC_MEMBER(CScriptActor, on, call.ram, 0x1de1b30 + r[3].uw[0]);
-            if (r[2].ud[0] != 0)
+            int frame3 = CFrame_SearchFrame(opChara(g_machine.ram, 1).rootFrame, 0x1ddf900);
+            if (frame3)
             {
-                r[3].ud[0] = sx(world().opDancerScene);
-                r[2].ud[0] = 0x11b0;
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                r[2].ud[0] = 0x1e10000;
-                r[3].ud[0] = sx(0x1e0998cu + r[3].uw[0]);
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0]));
-                r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x40));
-                if (call.callGuest(8, kSearch, 0x1dbf4fc)) // CFrame::SearchFrame
-                    return;
-            found:
-                if (r[2].ud[0] != 0)
-                {
-                    r[4] = r[2];
-                    r[5].ud[0] = sx(call.sp() + 0xa0);
-                    if (call.callGuest(8, kMatrix, 0x1dbf514)) // CFrame::GetLWMatrix
-                        return;
-                matrix:
-                    f[20] = 0;
-                    f[12] = local(0xc0);
-                    f[13] = local(0xc8);
-                    if (call.callGuest(8, 0x11dd40, 0x1dbf528)) // atan2f
-                        return;
-                angle:
-                    f[14] = f[20];
-                    r[2].ud[0] = 0x11b0;
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(0x1defee0);
-                    r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[4] = r[17];
-                    f[12] = f[20];
-                    f[13] = f[0];
-                    if (call.callGuest(8, kRotation, 0x1dbf554)) // CCharacter::SetRotation
-                        return;
-                rotated:
-                    f[12] = local(0xd0);
-                    f[13] = local(0xd4);
-                    f[14] = local(0xd8);
-                    r[4] = r[17];
-                    if (call.callGuest(8, kPosition, 0x1dbf56c)) // CCharacter::SetPosition
-                        return;
-                }
-            }
-        charaNext:
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        charaTest:
-            r[2].ud[0] = sd(r[16].ud[0]) < 23 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1dbf4a0))
-                return;
-        }
-        r[1].ud[0] = 0x1de0000;
-        r[2].ud[0] = byte(call, 0x1de1b64);
-        if (r[2].ud[0] == 0)
-            goto wind;
-        r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(opChara(call.ram, 1).rootFrame);
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddf900);
-        if (call.callGuest(8, kSearch, 0x1dbf5a4))
-            return;
-    clothFound:
-        if (r[2].ud[0] == 0)
-            goto wind;
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, kMatrix, 0x1dbf5bc))
-            return;
-    clothMatrix:
-        if (normalize(0xe0, 0x1dbf5cc))
-            return;
-    norm1:
-        if (normalize(0xf0, 0x1dbf5dc))
-            return;
-    norm2:
-        if (normalize(0x100, 0x1dbf5ec))
-            return;
-    norm3:
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(0x1df33f0);
-        if (call.callGuest(8, kPosition, 0x1dbf60c))
-            return;
-    clothPlaced:
-        f[12] = 0;
-        f[13] = f[12];
-        f[14] = f[12];
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(0x1df33f0);
-        if (call.callGuest(8, kRotation, 0x1dbf62c))
-            return;
-    clothRotated:
-        r[1].ud[0] = 0x1df0000;
-        r[4].ud[0] = sx(opChara(call.ram, 3).rootFrame);
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x128560, 0x1dbf640)) // CFrame::SetTransMatrix
-            return;
-    wind:
-        local(0x120) = gpWord(call, -0x7c34);
-        f[0] = gpWord(call, -0x7f80);
-        local(0x128) = f[0];
-        local(0x124) = 0;
-        local(0x12c) = 0;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kWind);
-        r[5].ud[0] = sx(call.sp() + 0x120);
-        if (call.callGuest(8, 0x13b480, 0x1dbf66c)) // CWind::SetDir
-            return;
-    windDir:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kWind);
-        f[12] = gpWord(call, -0x7d64);
-        if (call.callGuest(8, 0x13b4b0, 0x1dbf680)) // CWind::SetVelocity
-            return;
-    windSpeed:
-        r[2].ud[0] = 0x1e30000;
-        r[2].ud[0] = sx(kWind);
-        r[1].ud[0] = 0x1e00000;
-        opChara(call.ram, 11).clothWind = kWind;
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kWind);
-        if (call.callGuest(8, 0x13b530, 0x1dbf6a0)) // CWind::Step
-            return;
-    windStepped:
-        guard(0);
-        r[3].ud[0] = sx(w.opCMotion[0]);
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).step);
-        if (r[3].ud[0] != r[4].ud[0])
-        {
-            w.opCMotion[0] = r[4].uw[0];
-            r[3].ud[0] = 0x4d;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = 0x420c0000;
-                r[1].ud[0] = 0x1df0000;
-                opChara(call.ram, 1).motionFrame = 0x420c0000; // 35.0f
-                goto objectsStart;
-            }
-            r[3].ud[0] = 0x4c;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = 0x40a00000;
-                r[1].ud[0] = 0x1df0000;
-                opChara(call.ram, 4).motionFrame = 0x40a00000; // 5.0f
-                r[3].ud[0] = 0x420c0000;
-                r[1].ud[0] = 0x1df0000;
-                opChara(call.ram, 1).motionFrame = 0x420c0000;
-                goto objectsStart;
-            }
-            r[3].ud[0] = 0x4b;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[3].ud[0] = 0x40a00000;
-                r[1].ud[0] = 0x1df0000;
-                opChara(call.ram, 4).motionFrame = 0x40a00000;
-                goto objectsStart;
-            }
-            r[3].ud[0] = 0x5f;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 0x3b;
-                if (r[4].ud[0] != r[3].ud[0])
-                    goto objectsStart;
-            }
-            if (cloth(0xffffffffffffffffull, 0x1dbf728))
-                return;
-        clothed:
-            r[16] = {};
-            goto clothTest;
-            for (;;)
-            {
-            clothLoop:
-                if (cloth(0, 0x1dbf748))
-                    return;
-            clothNext:
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-            clothTest:
-                r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dbf734))
-                    return;
+                CFrame_GetLWMatrix(frame3, frame + 0xe0);
+                int n8 = frame + 0xe0;
+                sceVu0Normalize(n8, n8);
+                int n9 = frame + 0xf0;
+                sceVu0Normalize(n9, n9);
+                int n10 = frame + 0x100;
+                sceVu0Normalize(n10, n10);
+                CCharacter_SetPosition3(0x1df33f0, 0.0f, 0.0f, 0.0f);
+                CCharacter_SetRotation3(0x1df33f0, 0.0f, 0.0f, 0.0f);
+                CFrame_SetTransMatrix(opChara(g_machine.ram, 3).rootFrame, frame + 0xe0);
             }
         }
-    objectsStart:
-        r[3].ud[0] = sx(world().opPause);
-        if (r[3].ud[0] != 0)
-            goto animes;
-        if (anime(0x1e2ab70, 0x1dbf7bc))
-            return;
-    anime1:
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).act);
-        r[3].ud[0] = 7;
-        if (r[4].ud[0] != r[3].ud[0])
+        *Pointer<uint32_t>(frame + 0x120) = *Pointer<uint32_t>(0x2a1bbc);
+        *Pointer<uint32_t>(frame + 0x128) = *Pointer<uint32_t>(0x2a1870);
+        *Pointer<uint32_t>(frame + 0x124) = 0;
+        *Pointer<uint32_t>(frame + 0x12c) = 0;
+        CWind_SetDir(0x1e2ac90, frame + 0x120);
+        CWind_SetVelocity(0x1e2ac90, asFloat(*Pointer<uint32_t>(0x2a1a8c)));
+        opChara(g_machine.ram, 11).clothWind = 0x1e2ac90;
+        CWind_Step(0x1e2ac90);
+        if (!w.opCMotionStarted[0])
         {
-            if (anime(0x1e2ac00, 0x1dbf7e0))
-                return;
-            goto animes;
+            w.opCMotion[0] = 0;
+            w.opCMotionStarted[0] = 1;
         }
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).step);
-        r[1].ud[0] = sd(r[3].ud[0]) < 35 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        int step = opScript().step;
+        if (w.opCMotion[0] != step)
         {
-            if (anime(0x1e2ac00, 0x1dbf80c))
-                return;
-        }
-    animes:
-        r[3].ud[0] = sx(world().opPause);
-        if (r[3].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x1de0000;
-            r[4].ud[0] = sx(opScript(call.ram).act);
-            r[3].ud[0] = 7;
-            if (r[4].ud[0] != r[3].ud[0])
+            w.opCMotion[0] = step;
+            if (step == 77)
+                opChara(g_machine.ram, 1).motionFrame = Float(35.0f).bits;
+            else if (step == 76)
             {
-                r[16] = {};
+                opChara(g_machine.ram, 4).motionFrame = Float(5.0f).bits;
+                opChara(g_machine.ram, 1).motionFrame = Float(35.0f).bits;
+            }
+            else if (step == 75)
+                opChara(g_machine.ram, 4).motionFrame = Float(5.0f).bits;
+            else if (step == 95 || step == 59)
+            {
+                CCharacter_ClothStep(0x1dfc170, -1);
+                for (int i6 = 0; turn(i6 < 10); i6++)
+                    CCharacter_ClothStep(0x1dfc170, 0);
+            }
+        }
+        if (!w.opPause)
+        {
+            ObjAnimePlay(0x1e2ab70);
+            if (opScript().act != 7)
+                ObjAnimePlay(0x1e2ac00);
+            else if (int(opScript().step) >= 35)
+                ObjAnimePlay(0x1e2ac00);
+        }
+        if (!w.opPause)
+        {
+            if (opScript().act != 7)
+            {
+                for (int i7 = 0; turn(i7 < 9); i7++)
+                    ObjAnimePlay(i7 * 144 + 0x1e2acf0);
             }
             else
             {
-                r[16] = {};
-                goto obj5Test;
-                for (;;)
-                {
-                obj5:
-                    if (objects(0x1dbf858))
-                        return;
-                obj5Next:
-                    r[16].ud[0] = sx(r[16].uw[0] + 1);
-                obj5Test:
-                    r[2].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1dbf838))
-                        return;
-                }
-                if (anime(0x1e2b170, 0x1dbf878))
-                    return;
-                goto sway;
-            obj9:
-                if (objects(0x1dbf8ac))
-                    return;
-            obj9Next:
-                r[16].ud[0] = sx(r[16].uw[0] + 1);
-            }
-            r[3].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1dbf88c))
-                    return;
-                goto obj9;
+                for (int i8 = 0; turn(i8 < 5); i8++)
+                    ObjAnimePlay(i8 * 144 + 0x1e2acf0);
+                ObjAnimePlay(0x1e2b170);
             }
         }
-    sway:
-        guard(1, 0x3f000000);
-        guard(2, 0x40000000);
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).step);
-        r[3].ud[0] = 0x64;
-        if (r[4].ud[0] != r[3].ud[0])
+        if (!w.opCMotionStarted[1])
         {
-            r[3].ud[0] = 0x61;
-            if (r[4].ud[0] == r[3].ud[0])
+            w.opCMotion[1] = Float(0.5f).bits;
+            w.opCMotionStarted[1] = 1;
+        }
+        if (!w.opCMotionStarted[2])
+        {
+            w.opCMotion[2] = Float(2.0f).bits;
+            w.opCMotionStarted[2] = 1;
+        }
+        int step2 = opScript().step;
+        if (step2 != 100)
+        {
+            if (step2 == 97)
             {
-                r[3].ud[0] = 0x40000000;
-                w.opCMotion[2] = 0x40000000; // 2.0f
-                f[0] = gpWord(call, -0x7c2c);
-                r[1].ud[0] = 0x1e30000;
-                opCAnimes(call.ram, 1).speed[2] = f[0];
-                goto majin;
+                w.opCMotion[2] = Float(2.0f).bits;
+                opCAnimes(g_machine.ram, 1).speed[2] = *Pointer<uint32_t>(0x2a1bc4);
             }
-            r[3].ud[0] = 0x60;
-            if (r[4].ud[0] != r[3].ud[0])
-                goto majin;
-            f[0] = gpWord(call, -0x7c30);
-            r[1].ud[0] = 0x1e30000;
-            opCAnimes(call.ram, 1).speed[2] = f[0];
+            else if (step2 == 96)
+                opCAnimes(g_machine.ram, 1).speed[2] = *Pointer<uint32_t>(0x2a1bc0);
         }
         else
         {
-            r[4].ud[0] = sx(world().opDancerScene);
-            r[3].ud[0] = 0x11b0;
-            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-            r[3].ud[0] = 0x1e10000;
-            f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, 0x1e09bc0 + r[4].uw[0]);
-            r[3].ud[0] = 0x43810000;
-            f[0] = 0x43810000; // 258.0f
+            Float motionFrame = asFloat(Member(CCharacter, motionFrame, uint32_t(w.opDancerScene * 4528 + 0x1e09bc0)));
+            if (motionFrame < 258.0f)
             {
-                const bool lt = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(lt);
-                if (!lt)
-                    goto late;
-            }
-            w.opCMotion[1] = gpWord(call, -0x7d98);
-            r[1].ud[0] = 0x1e30000;
-            opCAnimes(call.ram, 1).speed[2] = gpWord(call, -0x7c28);
-            f[1] = w.opCGlow;
-            r[3].ud[0] = 0x3f800000;
-            f[0] = 0x3f800000; // 1.0f
-            {
-                const bool lt = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(lt);
-                if (!lt)
+                w.opCMotion[1] = *Pointer<uint32_t>(0x2a1a58);
+                opCAnimes(g_machine.ram, 1).speed[2] = *Pointer<uint32_t>(0x2a1bc8);
+                if (asFloat(w.opCGlow) >= 1.0f)
                     w.opCGlow = 0;
+                w.opCGlow = (asFloat(w.opCGlow) + asFloat(*Pointer<uint32_t>(0x2a1870))).bits;
             }
-            f[1] = w.opCGlow;
-            f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7f80));
-            w.opCGlow = f[0];
-            goto glow;
-        late:
-            r[3].ud[0] = 0x43870000;
-            f[0] = 0x43870000; // 270.0f
+            else
             {
-                const bool lt = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(lt);
-                if (!lt)
-                    goto refSet;
-            }
-            r[2].ud[0] = 0x1e10000;
-            r[4].ud[0] = sx(0x1e095e0);
-            r[5].ud[0] = sx(call.sp() + 0x130);
-            if (call.callGuest(8, 0x1246a0, 0x1dbfa10)) // CCamera::GetRef
-                return;
-        refGot:
-            f[1] = w.opCMotion[2];
-            r[2].ud[0] = 0x42c80000;
-            f[0] = 0x42c80000; // 100.0f
-            {
-                const bool lt = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(lt);
-                if (lt)
+                if (motionFrame < 270.0f)
                 {
-                    r[2].ud[0] = 0x3f000000;
-                    f[0] = 0x3f000000; // 0.5f
-                    f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                    w.opCMotion[2] = f[0];
+                    CCamera_GetRef(0x1e095e0, frame + 0x130);
+                    Float opCMotion = asFloat(w.opCMotion[2]);
+                    if (opCMotion < 100.0f)
+                        w.opCMotion[2] = (opCMotion + 0.5f).bits;
+                    int rand2 = rand();
+                    *Pointer<uint32_t>(frame + 0x134) = (asFloat(*Pointer<uint32_t>(frame + 0x134)) + Float(rand2 % 10) / asFloat(w.opCMotion[2])).bits;
+                    CCamera_SetRef(0x1e095e0, frame + 0x130);
                 }
+                w.opCMotion[1] = Float(0.5f).bits;
+                opCAnimes(g_machine.ram, 1).speed[2] = Float(-10.0f).bits;
+                w.opCGlow = Float(1.0f).bits;
             }
-            if (call.callGuest(8, 0x1046f8, 0x1dbfa4c)) // rand
-                return;
-        randed:
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            r[2].ud[0] = call.ctx->hi;
-            f[0] = w.opCMotion[2];
-            f[1] = bozo::fdiv(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[0]);
-            f[0] = local(0x134);
-            f[0] = bozo::fadd(call.ctx, f[0], f[1]);
-            local(0x134) = f[0];
-            r[2].ud[0] = 0x1e10000;
-            r[4].ud[0] = sx(0x1e095e0);
-            r[5].ud[0] = sx(call.sp() + 0x130);
-            if (call.callGuest(8, 0x124310, 0x1dbfa94)) // CCamera::SetRef
-                return;
-        refSet:
-            r[3].ud[0] = 0x3f000000;
-            w.opCMotion[1] = 0x3f000000; // 0.5f
-            r[3].ud[0] = sx(0xc1200000);
-            r[1].ud[0] = 0x1e30000;
-            opCAnimes(call.ram, 1).speed[2] = 0xc1200000; // -10.0f
-            r[3].ud[0] = 0x3f800000;
-            w.opCGlow = 0x3f800000;
-        glow:
-            f[0] = w.opCMotion[1];
-            r[1].ud[0] = 0x1e10000;
-            opMotionInfo(call.ram).speed = f[0];
-            r[1].ud[0] = 0x1de0000;
-            opScript(call.ram).motionSpeed = f[0];
-            r[1].ud[0] = 0x1e00000;
-            r[3].ud[0] = sx(opChara(call.ram, 11).keyData);
-            word(call, r[3].uw[0] + 0x58) = f[0];
+            Float opCMotion2 = asFloat(w.opCMotion[1]);
+            opMotionInfo().speed = opCMotion2.bits;
+            opScript().motionSpeed = opCMotion2.bits;
+            *Pointer<uint32_t>(opChara(g_machine.ram, 11).keyData + 88) = opCMotion2.bits;
         }
-    majin:
-        r[1].ud[0] = 0x1de0000;
-        r[4].ud[0] = sx(opScript(call.ram).actors[4].loadPack);
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            if (call.callGuest(8, 0x1dbfb10, 0x1dbfaec)) // LoadCharaMajin
-                return;
-        }
-    out:
-        f[20] = local(0);
-        call.close(0x140, saves);
+        if (opScript().actors[4].loadPack == 0xffffffff)
+            return;
+        LoadCharaMajin();
     }
-    DC_OVERLAY_RESUMES(title, 0x1dbf300, 0x1dbf320, 0x1dbf470, 0x1dbf4a0, 0x1dbf4fc, 0x1dbf514, 0x1dbf528, 0x1dbf554,
-                       0x1dbf56c, 0x1dbf5a4, 0x1dbf5bc, 0x1dbf5cc, 0x1dbf5dc, 0x1dbf5ec, 0x1dbf60c, 0x1dbf62c,
-                       0x1dbf640, 0x1dbf66c, 0x1dbf680, 0x1dbf6a0, 0x1dbf728, 0x1dbf734, 0x1dbf748, 0x1dbf7bc,
-                       0x1dbf7e0, 0x1dbf80c, 0x1dbf838, 0x1dbf858, 0x1dbf878, 0x1dbf88c, 0x1dbf8ac, 0x1dbfa10,
-                       0x1dbfa4c, 0x1dbfa94, 0x1dbfaec);
 
     // void OpD_DrawProcess(): scene D's draw. The dancer's model (0x1E0998C + 0x11B0 x gp - 0x67FC) kept at gp -
     // 0x673C; the render info's depth by the kind (0x1DE1B00: 20.0 / 1.0 / 8.0). Before kind 115 the fog texture (11)
@@ -9792,10 +9016,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0xc4) = baseY - n14;
         Member(IntRect, w, frame + 0xc8) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0xcc) = cellHeightA;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(88 - Member(Face, offsetA, uint32_t(n + 0x1dd67f8))));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 19, frame + 0xc0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 19, frame + 0xc0, n3, n5, 19, 0, 88 - Member(Face, offsetA, uint32_t(n + 0x1dd67f8)), 0);
         int opPause = w.opPause;
         if (!opPause)
         {
@@ -9840,10 +9061,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0xd4) = n17;
         Member(IntRect, w, frame + 0xd8) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0xdc) = cellHeightB;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(88 - Member(Face, offsetB, uint32_t(n + 0x1dd6800))));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 19, frame + 0xd0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 19, frame + 0xd0, n3, n5, 19, 0, 88 - Member(Face, offsetB, uint32_t(n + 0x1dd6800)), 0);
         if (w.opPause)
             return;
         if (opScript().actors[2].mouthCell != 4)
@@ -9880,10 +9098,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0xa4) = baseY - n9;
         Member(IntRect, w, frame + 0xa8) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0xac) = cellHeightA;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightA - Member(Face, offsetA, uint32_t(n + 0x1dda9c8))));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 19, frame + 0xa0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 19, frame + 0xa0, n3, n5, 19, 0, 128 - cellHeightA - Member(Face, offsetA, uint32_t(n + 0x1dda9c8)), 0);
         if (!world().opPause)
         {
             int n10 = n6 + 0x1de1b50;
@@ -9915,10 +9130,7 @@ namespace dc::game
         Member(IntRect, y, frame + 0xb4) = n12;
         Member(IntRect, w, frame + 0xb8) = Float(Float::raw(0x80)).bits;
         Member(IntRect, h, frame + 0xbc) = cellHeightB;
-        Pointer<StackArgs>(frame + 0)->arg9 = 0;
-        Member(StackArgs, arg10, frame + 0x8) = uint64_t(int(128 - cellHeightB - Member(Face, offsetB, uint32_t(n + 0x1dda9d0))));
-        Member(StackArgs, arg11, frame + 0x10) = 0;
-        MoveImageTest(0, n2, n4, 19, frame + 0xb0, n3, n5, 19, *Pointer<uint32_t>(frame + 0), *Pointer<uint32_t>(frame + 0x8), *Pointer<uint32_t>(frame + 0x10));
+        MoveImageTest(0, n2, n4, 19, frame + 0xb0, n3, n5, 19, 0, 128 - cellHeightB - Member(Face, offsetB, uint32_t(n + 0x1dda9d0)), 0);
     }
 
     // void CBombEffect::Step(): the opening's bomb effect stepped.

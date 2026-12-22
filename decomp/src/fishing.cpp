@@ -318,282 +318,69 @@ namespace dc::game
     // fish's kind drawn by the pond and the time of day (EdGetTime: 50, 20, 35 or 25, else 30 frames' odds) and loaded
     // (LoadFish). The texture group left guest RAM for the native world (world.h: fishingTextureGroup). s6 the pond,
     // s5 alloc, s4 the group, s0 the odds, s2 the fish, s1 0 then 1 (the first loads the file), s3 the kind.
-    DC_ROUTINE(0x1a88f0, "FishingLoadFish__FiP14CDataAlloc2<1>i", calls, none)
+    DC_FUNCTION(0x1a88f0, "FishingLoadFish__FiP14CDataAlloc2<1>i", void, FishingLoadFish, (int spot, Address alloc, int textureGroup))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        // HI of v0 / b (b never 0 here).
-        auto rem = [&](uint32_t b) {
-            bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], b);
-            return call.ctx->hi;
-        };
-        // The first kind whose bound v0 is below (at1 the last test); s3 kept past them all.
-        auto pick = [&](std::initializer_list<std::pair<int64_t, uint64_t>> kinds) {
-            for (const auto &[below, kind] : kinds)
+        w.fishDrawAll = spot != 3;
+        w.fishingFish = game_construct_new_array(operator_new_array(0xd870, CDataAlloc2_1_Alloc(alloc, 0xd8c)), 0x1a8dc0, 0, 0x2410, 6);
+        w.fishingTextureGroup = textureGroup;
+        w.fishingFishCount = spot == 0 || spot == 4 ? 4 : 5;
+        // The rare fish: one draw in so many, by the time of day.
+        int rare = 30;
+        switch (EdGetTime(CSaveData_GetNowTime(w.saveDataPtr)))
+        {
+        case 0: rare = 50; break;
+        case 1: rare = 20; break;
+        case 2: rare = 35; break;
+        case 3: rare = 25; break;
+        }
+        LoadFile(0x29b4a0, w.readBuffer, 0); // "chara/f00s.chr"
+        for (int i = 0; turn(i < w.fishingFishCount); ++i)
+        {
+            int kind = -1;
+            const int drawn = rand();
+            switch (spot)
             {
-                r[1].ud[0] = sd(r[2].ud[0]) < below ? 1 : 0;
-                if (r[1].ud[0] != 0)
+            case 0:
+                switch (fptosi(*Pointer<float>(0x2a1914) * rnd()))
                 {
-                    r[19].ud[0] = kind;
-                    return;
+                case 0: kind = 1; break;
+                case 1: kind = 2; break;
+                case 2: kind = 6; break;
+                case 3: kind = 7; break;
                 }
-            }
-        };
-        switch (call.from)
-        {
-        case 0x1a8948: goto allocated;
-        case 0x1a8958: goto arrayAllocated;
-        case 0x1a8978: goto made;
-        case 0x1a89b8: goto now;
-        case 0x1a89c4: goto timed;
-        case 0x1a8a3c: goto loaded;
-        case 0x1a8a48: goto fish;
-        case 0x1a8a54: goto drawn;
-        case 0x1a8a9c: goto rnd0;
-        case 0x1a8aac: goto kind0;
-        case 0x1a8b08: goto rnd1;
-        case 0x1a8b20: goto kind1;
-        case 0x1a8ba4: goto rare2;
-        case 0x1a8cc0: goto rare4;
-        case 0x1a8d78: goto next;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[2].ud[0] = 1;
-        world().fishDrawAll = 1;
-        r[2].ud[0] = 3;
-        if (r[22].ud[0] == r[2].ud[0])
-            world().fishDrawAll = 0;
-        r[4] = r[21];
-        r[5].ud[0] = 0xd8c;
-        if (call.callGuest(8, 0x1278a0, 0x1a8948)) // CDataAlloc2<1>::Alloc
-            return;
-    allocated:
-        r[4].ud[0] = 0xd870;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x127b90, 0x1a8958)) // operator new[]
-            return;
-    arrayAllocated:
-        r[4] = r[2];
-        r[2].ud[0] = 0x1b0000;
-        r[5].ud[0] = sx(0x1a8dc0); // CFish::CFish
-        r[6] = {};
-        r[7].ud[0] = 0x2410;
-        r[8].ud[0] = 6;
-        if (call.callGuest(8, 0x122400, 0x1a8978)) // __construct_new_array
-            return;
-    made:
-        w.fishingFish = r[2].uw[0];
-        w.fishingTextureGroup = static_cast<int32_t>(r[20].uw[0]);
-        r[2].ud[0] = 5;
-        w.fishingFishCount = 5;
-        if (r[22].ud[0] == 0)
-        {
-            r[2].ud[0] = 4;
-            w.fishingFishCount = 4;
-        }
-        r[2].ud[0] = 4;
-        if (r[22].ud[0] == r[2].ud[0])
-            w.fishingFishCount = 4;
-        r[16].ud[0] = 0x1e;
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157bd0, 0x1a89b8)) // CSaveData::GetNowTime
-            return;
-    now:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x187e60, 0x1a89c4)) // EdGetTime
-            return;
-    timed:
-        r[3].ud[0] = 3;
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            r[16].ud[0] = 0x19;
-        }
-        else
-        {
-            r[3].ud[0] = 2;
-            if (r[2].ud[0] == r[3].ud[0])
+                break;
+            case 1:
             {
-                r[16].ud[0] = 0x23;
-                goto odds;
+                const int percent = fptosi(100.0f * rnd());
+                kind = percent < 35 ? 1 : percent < 70 ? 4 : percent < 80 ? 9 : percent < 100 ? 10 : -1;
+                break;
             }
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == r[3].ud[0])
+            case 2:
+                if (drawn % rare)
+                    kind = drawn % 3 == 0 ? 2 : drawn % 3 == 1 ? 4 : 6;
+                else
+                    kind = rand() % 5 == 0 ? 17 : 5;
+                break;
+            case 3:
             {
-                r[16].ud[0] = 0x14;
-                goto odds;
+                const int percent = drawn % 100;
+                kind = percent < 20 ? 0 : percent < 40 ? 3 : percent < 60 ? 11 : percent < 80 ? 12 : 13;
+                break;
             }
-            if (r[2].ud[0] == 0)
-                r[16].ud[0] = 0x32;
-        }
-    odds:
-        r[17] = {};
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29b4a0); // "chara/f00s.chr"
-        r[5].ud[0] = sx(world().readBuffer);
-        r[6] = {};
-        if (call.callGuest(8, 0x13f360, 0x1a8a3c)) // LoadFile
-            return;
-    loaded:
-        r[18] = {};
-        goto test;
-    fish:
-        r[19].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1046f8, 0x1a8a54)) // rand
-            return;
-    drawn:
-        r[3].ud[0] = 4;
-        if (r[22].ud[0] != r[3].ud[0])
-        {
-            r[4].ud[0] = 3;
-            if (r[22].ud[0] != r[4].ud[0])
-            {
-                r[3].ud[0] = 2;
-                if (r[22].ud[0] != r[3].ud[0])
+            case 4:
+                if (drawn % rare)
                 {
-                    r[2].ud[0] = 1;
-                    if (r[22].ud[0] != r[2].ud[0])
-                    {
-                        if (r[22].ud[0] != 0)
-                            goto load;
-                        if (call.callGuest(8, 0x123cb0, 0x1a8a9c)) // rnd
-                            return;
-                    rnd0:
-                        f[1] = gpWord(call, -0x7edc); // 3.99998f
-                        f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                        if (call.callGuest(8, 0x1110b0, 0x1a8aac)) // __fixsfsi
-                            return;
-                    kind0:
-                        r[3].ud[0] = 3;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[19].ud[0] = 7;
-                            goto load;
-                        }
-                        r[4].ud[0] = 2;
-                        if (r[2].ud[0] == r[4].ud[0])
-                        {
-                            r[19].ud[0] = 6;
-                            goto load;
-                        }
-                        r[3].ud[0] = 1;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[19] = r[4];
-                            goto load;
-                        }
-                        if (r[2].ud[0] == 0)
-                            r[19].ud[0] = r[3].ud[0];
-                        goto load;
-                    }
-                    if (call.callGuest(8, 0x123cb0, 0x1a8b08)) // rnd
-                        return;
-                rnd1:
-                    r[2].ud[0] = 0x42c80000;
-                    f[1] = 0x42c80000; // 100.0f
-                    f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                    if (call.callGuest(8, 0x1110b0, 0x1a8b20)) // __fixsfsi
-                        return;
-                kind1:
-                    pick({{35, 1}, {70, 4}, {80, 9}, {100, 10}});
-                    goto load;
+                    const int percent = drawn % 100;
+                    kind = percent < 40 ? 14 : percent < 70 ? 15 : 16;
                 }
-                r[3].ud[0] = rem(r[16].uw[0]);
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = 3;
-                    r[2].ud[0] = rem(3);
-                    if (r[2].ud[0] == 0)
-                        r[19].ud[0] = 2;
-                    r[3].ud[0] = 1;
-                    if (r[2].ud[0] == r[3].ud[0])
-                        r[19].ud[0] = 4;
-                    r[3].ud[0] = 2;
-                    if (r[2].ud[0] == r[3].ud[0])
-                        r[19].ud[0] = 6;
-                    goto load;
-                }
-                if (call.callGuest(8, 0x1046f8, 0x1a8ba4)) // rand
-                    return;
-            rare2:
-                r[19].ud[0] = 5;
-                r[2].ud[0] = rem(5);
-                if (r[2].ud[0] == 0)
-                    r[19].ud[0] = 0x11;
-                goto load;
+                else
+                    kind = rand() % 5 == 0 ? 17 : 5;
+                break;
             }
-            r[3].ud[0] = 0x64;
-            r[2].ud[0] = rem(0x64);
-            r[1].ud[0] = sd(r[2].ud[0]) < 20 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[19] = {};
-                goto load;
-            }
-            r[1].ud[0] = sd(r[2].ud[0]) < 40 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[19] = r[4];
-                goto load;
-            }
-            r[1].ud[0] = sd(r[2].ud[0]) < 60 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[19].ud[0] = 0xb;
-                goto load;
-            }
-            r[1].ud[0] = sd(r[2].ud[0]) < 80 ? 1 : 0;
-            r[19].ud[0] = r[1].ud[0] != 0 ? 0xc : 0xd;
+            LoadFish(w.fishingFish + i * 0x2410, kind, textureGroup, alloc, i > 0);
         }
-        else
-        {
-            r[3].ud[0] = rem(r[16].uw[0]);
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = 0x64;
-                r[2].ud[0] = rem(0x64);
-                pick({{40, 0xe}, {70, 0xf}, {100, 0x10}});
-                goto load;
-            }
-            if (call.callGuest(8, 0x1046f8, 0x1a8cc0)) // rand
-                return;
-        rare4:
-            r[19].ud[0] = 5;
-            r[2].ud[0] = rem(5);
-            if (r[2].ud[0] == 0)
-                r[19].ud[0] = 0x11;
-        }
-    load:
-        r[3].ud[0] = sx(r[18].uw[0] * 0x2410u);
-        r[2].ud[0] = sx(world().fishingFish);
-        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[5] = r[19];
-        r[6] = r[20];
-        r[7] = r[21];
-        r[8] = r[17];
-        if (call.callGuest(8, 0x2411e0, 0x1a8d78)) // LoadFish
-            return;
-    next:
-        r[17].ud[0] = 1;
-        r[18].ud[0] = sx(r[18].uw[0] + 1);
-    test:
-        r[3].ud[0] = sd(r[18].ud[0]) < sd(sx(static_cast<uint32_t>(world().fishingFishCount))) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1a8a48))
-                return;
-            goto fish;
-        }
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1a88f0, 0x1a8948, 0x1a8958, 0x1a8978, 0x1a89b8, 0x1a89c4, 0x1a8a3c, 0x1a8a48, 0x1a8a54, 0x1a8a9c,
-               0x1a8aac, 0x1a8b08, 0x1a8b20, 0x1a8ba4, 0x1a8cc0, 0x1a8d78);
 
     // void FishingInitFish(CBoxVu0 box): the pond's box kept (0x1D549F0) and each fish set at its middle, 12 under
     // the water's height (fishWaterLevel), on the pond's collision (fishPolys, fishPolyCount). Nothing without fish.

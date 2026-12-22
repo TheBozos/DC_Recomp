@@ -236,41 +236,28 @@ namespace dc::game
 
     // void SndInitialize(int, int, int, int): the read buffer the loader's (readBuffer); the music, ambience and SE
     // sequences reset; no set, voice, SP SE or table loaded, no background read (their names emptied).
-    DC_ROUTINE(0x159200, "SndInitialize__Fiiii", calls, none)
+    DC_FUNCTION(0x159200, "SndInitialize__Fiiii", void, SndInitialize, (int, int, int, int))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        switch (call.from)
+        w.sndReadBuffer = w.readBuffer;
+        SndBgmInit();
+        SndAmbientInit();
+        SndSeSeqInit();
+        w.sndSetNo = -1;
+        w.sndVoiceNo = -1;
+        w.sndSetDirty = 0;
+        w.ambientNo = -1;
+        w.ambientVol = -1;
+        w.sndSPSeNo = -1;
+        w.sndSeMapTable = -1;
+        w.sndSeBankTable = -1;
+        for (const Bank *bank : {&kBgm, &kSet, &kVoice})
         {
-        case 0x159218: goto bgm;
-        case 0x159220: goto ambient;
-        case 0x159228: goto sequences;
-        default: break;
+            w.*bank->bgNo = -1;
+            w.*bank->bgTo = 0;
+            *Pointer<char>(bank->name) = 0;
         }
-        call.open(0x10, {{31, 0}});
-        r[2].ud[0] = sx(world().readBuffer);
-        w.sndReadBuffer = as(r[2].uw[0]);
-        if (call.callGuest(8, 0x159930, 0x159218)) // SndBgmInit
-            return;
-    bgm:
-        if (call.callGuest(8, 0x15b0f0, 0x159220)) // SndAmbientInit
-            return;
-    ambient:
-        if (call.callGuest(8, 0x15aed0, 0x159228)) // SndSeSeqInit
-            return;
-    sequences:
-        r[3].ud[0] = sx(0xffffffffu);
-        w.sndSetNo = -1, w.sndVoiceNo = -1, w.sndSetDirty = 0, w.ambientNo = -1, w.ambientVol = -1;
-        w.sndSPSeNo = -1, w.sndSeMapTable = -1, w.sndSeBankTable = -1;
-        r[1].ud[0] = 0x1d00000;
-        for (const Bank *b : {&kBgm, &kSet, &kVoice})
-        {
-            w.*b->bgNo = -1, w.*b->bgTo = 0;
-            *at(call.ram, b->name, 1) = 0;
-        }
-        call.close(0x10, {{31, 0}});
     }
-    DC_RESUMES(0x159200, 0x159218, 0x159220, 0x159228);
 
     // void SndSetReadBuffer(unsigned *buffer): the read buffer, rounded up to 64 bytes. a1 the remainder (made
     // negative for a negative address), v1 the step.
@@ -301,100 +288,41 @@ namespace dc::game
     // (SetVol 0x100: 15, 14, 10, 13, 12), the set noted, the ambience forgotten, every SE stopped; then its info file
     // (the name up to its '.' + 0x299F80's extension) looked up in the pack and, when there, read (LoadSoundInfo, at
     // sp + 0x80): its reverb set, its SE tables noted. s2 no, s1 data, s0 name.
-    DC_ROUTINE(0x15a2c0, "SetSoundFile__FiPUiPc", calls, none)
+    DC_FUNCTION(0x15a2c0, "SetSoundFile__FiPUiPc", void, SetSoundFile, (int no, Address pack, Pointer<signed char> name))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        static constexpr Step kHand[] = {
-            {kLoadSoundFileFromPack, 0x15a2f4,
-             [](const Call &c) {
-                 c.ctx->r[4].ud[0] = sound(c);
-                 c.ctx->r[5] = c.ctx->r[16], c.ctx->r[6] = c.ctx->r[17];
-             }},
-            {kSetVol, 0x15a308, setVol<0xf>},
-            {kSetVol, 0x15a31c, setVol<0xe>},
-            {kSetVol, 0x15a330, setVol<0xa>},
-            {kSetVol, 0x15a344, setVol<0xd>},
-            {kSetVol, 0x15a358, setVol<0xc>},
-        };
-        const uint32_t from = call.from;
-        switch (from)
-        {
-        case 0x15a370: goto stopped;
-        case 0x15a37c: goto copy;
-        case 0x15a3c0: goto named;
-        case 0x15a3d4: goto found;
-        case 0x15a3f0: goto info;
-        case 0x15a408: goto reverb;
-        case 0:
-            call.open(0xa0, saves);
-            r[18] = r[4], r[17] = r[5], r[16] = r[6];
-            break;
-        default: break; // after one of the hand-over's calls
-        }
-        if (!chain(call, kHand, from))
-            return;
-        w.sndSetNo = as(r[18].uw[0]);
+        const int sound = 0x2a252c;
+        CSound_LoadSoundFileFromPack(sound, name, pack);
+        for (int channel : {15, 14, 10, 13, 12})
+            CSound_SetVol(sound, channel, 256);
+        w.sndSetNo = no;
         w.sndSetDirty = 0;
-        r[2].ud[0] = sx(0xffffffffu);
         w.ambientNo = -1;
-        if (call.callGuest(8, 0x15a450, 0x15a370)) // SndStopAllSe
-            return;
-    stopped:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        for (;;)
+        SndStopAllSe();
+        // The info file's name: the set's, its extension replaced.
+        Local<SetSoundFileFrame> frame;
+        const uint32_t infoName = (&frame).address + uint32_t(offsetof(SetSoundFileFrame, infoName));
+        const uint32_t infoSize = (&frame).address + uint32_t(offsetof(SetSoundFileFrame, infoSize));
+        const uint32_t soundInfo = (&frame).address + uint32_t(offsetof(SetSoundFileFrame, info));
+        Pointer<signed char> to(infoName);
+        while (turn(*name != 0))
         {
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(*at(call.ram, r[16].uw[0], 1))));
-            if (r[5].ud[0] == 0)
+            if (*name == '.')
                 break;
-            if (call.checkpoint(32, 0x15a37c))
-                return;
-        copy:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(r[5].ud[0])));
-            r[2].ud[0] = 0x2e;
-            if (r[3].ud[0] == 0x2e)
-                break;
-            *at(call.ram, r[4].uw[0], 1) = static_cast<uint8_t>(r[5].uw[0]);
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
+            *to = *name;
+            ++name;
+            ++to;
         }
-        *at(call.ram, r[4].uw[0], 1) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x299f80;
-        if (call.callGuest(8, 0x1052f0, 0x15a3c0)) // strcat
+        *to = 0;
+        strcat(infoName, 0x299f80);
+        const int info = GetPackFile2(pack, infoName, infoSize);
+        if (!info)
             return;
-    named:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[6].ud[0] = sx(call.sp() + 0x9c);
-        if (call.callGuest(8, 0x13f720, 0x15a3d4)) // GetPackFile
-            return;
-    found:
-        r[5] = r[2];
-        if (r[5].ud[0] == 0)
-            goto done;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, infoSize, call.ram, call.sp() + 0x9c));
-        if (call.callGuest(8, 0x15bab0, 0x15a3f0)) // LoadSoundInfo
-            return;
-    info:
-        r[4].ud[0] = sound(call);
-        r[5].ud[0] = 1;
-        r[6].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, info.reverbMode, call.ram, call.sp() + 0x80));
-        r[7].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, info.reverbDepth, call.ram, call.sp() + 0x84));
-        if (call.callGuest(8, 0x143c50, 0x15a408)) // CSound::SetReverb
-            return;
-    reverb:
-        w.sndSeBankTable = as(DC_MEMBER(SetSoundFileFrame, info.seBankTable, call.ram, call.sp() + 0x88));
-        r[3].ud[0] = sx(DC_MEMBER(SetSoundFileFrame, info.seMapTable, call.ram, call.sp() + 0x8c));
-        w.sndSeMapTable = as(r[3].uw[0]);
-    done:
-        call.close(0xa0, saves);
+        LoadSoundInfo(soundInfo, info, frame->infoSize);
+        CSound_SetReverb(sound, 1, frame->info.reverbMode, frame->info.reverbDepth);
+        w.sndSeBankTable = frame->info.seBankTable;
+        w.sndSeMapTable = frame->info.seMapTable;
     }
-    DC_RESUMES(0x15a2c0, 0x15a2f4, 0x15a308, 0x15a31c, 0x15a330, 0x15a344, 0x15a358, 0x15a370, 0x15a37c, 0x15a3c0,
-               0x15a3d4, 0x15a3f0, 0x15a408);
 
     // int SndGetNowSetNo(): the loaded sound set.
     DC_FUNCTION(0x15a440, "SndGetNowSetNo__Fv", int, SndGetNowSetNo, ())

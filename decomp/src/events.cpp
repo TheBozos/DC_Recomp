@@ -68,30 +68,18 @@ namespace dc::game
 
     // void CHitPointMark::Step(): while shown (+ 0x18), blink (+ 0x14 toggled every fourth frame) and count down
     // (+ 0x10), hidden at zero.
-    DC_ROUTINE(0x1b3710, "Step__13CHitPointMarkFv", leaf, none)
+    DC_FUNCTION(0x1b3710, "Step__13CHitPointMarkFv", void, CHitPointMark_Step, (Address self))
     {
-        const uint32_t self = call.arg(0);
-        uint32_t &shown = *Ptr<uint32_t>{call.ram, self + 0x18}, &blink = *Ptr<uint32_t>{call.ram, self + 0x14};
-        uint32_t &timer = *Ptr<uint32_t>{call.ram, self + 0x10};
-        call.leave(3, shown);
+        int &shown = *Pointer<int>(self.address + 0x18), &blink = *Pointer<int>(self.address + 0x14);
+        int &timer = *Pointer<int>(self.address + 0x10);
         if (!shown)
             return;
-        const int32_t t = static_cast<int32_t>(timer);
-        call.leave(5, timer);
-        int32_t phase = static_cast<int32_t>(t & 3);
-        if (t < 0 && phase != 0)
-            phase -= 4;
-        call.leave(3, static_cast<uint32_t>(phase));
-        if (phase == 0)
-        {
+        if (timer % 4 == 0)
             blink ^= 1;
-            call.leave(3, blink);
-        }
-        call.leave(3, timer);
         if (timer == 0)
             shown = 0;
         else
-            timer -= 1, call.leave(3, timer);
+            --timer;
     }
 
     // void MGGetAmbient(float *color): the scene's ambient colour copied out (sceVu0CopyVector).
@@ -125,94 +113,53 @@ namespace dc::game
     // the hour inside its window (+ 0x40, + 0x44, EdCheckTime); a kind-2 point also wants the dungeon reached far
     // enough: the map's dungeon (the map number folded to 0..4) floor count (GetDngStatus + 0x42BF + map) + 1 at
     // least the point's (+ 0x24, when > 0). 1, or v0 cleared whole. s1 the point, s0 the dungeon, f20 now.
-    DC_ROUTINE(0x183a60, "CheckEventPoint__FP14ED_EVENT_POINTf", calls, v0)
+    DC_FUNCTION(0x183a60, "CheckEventPoint__FP14ED_EVENT_POINTf", int, CheckEventPoint, (int point, Float now))
     {
-        auto &r = call.ctx->r;
-        auto word = [&](uint32_t o) { return sx(*Ptr<uint32_t>{call.ram, r[17].uw[0] + o}); };
-        switch (call.from)
+        World &w = world();
+        int n, n2, mapNo, n3;
+        Pointer<CDngStatusData> dngStatusData;
+        if (point && *Pointer<uint32_t>(point) && int(*Pointer<uint32_t>(point + 16)) > 0)
         {
-        case 0x183ad4: goto mapFlag;
-        case 0x183b24: goto timed;
-        case 0x183be4: goto status;
-        default: break;
-        }
-        call.open(0x40, kEventSaves);
-        *Ptr<uint32_t>{call.ram, call.sp()} = call.ctx->fu[20];
-        r[17] = r[4], call.ctx->fu[20] = call.ctx->fu[12];
-        if (r[17].ud[0] == 0)
-            goto no;
-        r[2].ud[0] = word(0);
-        if (r[2].ud[0] == 0)
-            goto no;
-        r[2].ud[0] = word(0x10);
-        if (sd(r[2].ud[0]) <= 0)
-            goto no;
-        r[4].ud[0] = word(8);
-        if (sd(r[4].ud[0]) > 0)
-        {
-            if (call.callGuest(8, 0x178050, 0x183ad4)) // EdGetMapFlag(flag)
-                return;
-        mapFlag:
-            if (r[2].ud[0] != 0)
-                goto no;
-        }
-        r[2].ud[0] = word(0x18);
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, r[2].uw[0] + 0xb0})) & 1;
-            if (r[2].ud[0] == 0)
-                goto no;
-        }
-        call.ctx->fu[12] = call.ctx->fu[20];
-        call.ctx->fu[13] = static_cast<uint32_t>(word(0x40));
-        call.ctx->fu[14] = static_cast<uint32_t>(word(0x44));
-        if (call.callGuest(8, 0x187dd0, 0x183b24)) // EdCheckTime(now, from, to)
-            return;
-    timed:
-        if (r[2].ud[0] == 0)
-            goto no;
-        r[3].ud[0] = word(0x10);
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == 2)
-        {
-            r[16].ud[0] = sx(static_cast<uint32_t>(world().mapNo));
-            using Fold = std::pair<uint32_t, uint32_t>; // map number, its dungeon
-            for (const auto [map, dungeon] : {Fold{0xb, 1}, Fold{0xd, 1}, Fold{0x21, 1}, Fold{0x13, 2}, Fold{0x2a, 3},
-                                              Fold{0x17, 4}, Fold{0x26, 5}, Fold{0x28, 5}})
+            n = *Pointer<uint32_t>(point + 8);
+            if (n <= 0 || !EdGetMapFlag(n))
             {
-                r[2].ud[0] = map;
-                if (r[16].ud[0] == map)
-                    r[16].ud[0] = dungeon;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(world().saveDataPtr);
-                if (call.callGuest(8, 0x1581e0, 0x183be4)) // GetDngStatus()
-                    return;
-            status:
-                r[2].ud[0] = sx(r[16].uw[0] + r[2].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_ELEMENT(CDngStatusData, deepestFloors, call.ram, r[2].uw[0] + 0x42bf))));
-                r[2].ud[0] = sx(r[2].uw[0] + 1);
-                r[3].ud[0] = word(0x24);
-                if (sd(r[3].ud[0]) > 0)
+                n2 = *Pointer<uint32_t>(point + 24);
+                if ((!n2 || *Pointer<int16_t>(n2 + 176) & 1) && EdCheckTime(now, asFloat(*Pointer<uint32_t>(point + 64)), asFloat(*Pointer<uint32_t>(point + 68))))
                 {
-                    r[1].ud[0] = sd(r[2].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    if (*Pointer<uint32_t>(point + 16) == 2)
                     {
-                    no:
-                        r[2] = {};
-                        goto done;
+                        mapNo = w.mapNo;
+                        if (mapNo == 11)
+                            mapNo = 1;
+                        if (mapNo == 13)
+                            mapNo = 1;
+                        if (mapNo == 33)
+                            mapNo = 1;
+                        if (mapNo == 19)
+                            mapNo = 2;
+                        if (mapNo == 42)
+                            mapNo = 3;
+                        if (mapNo == 23)
+                            mapNo = 4;
+                        if (mapNo == 38)
+                            mapNo = 5;
+                        if (mapNo == 40)
+                            mapNo = 5;
+                        if (mapNo < 5)
+                        {
+                            dngStatusData = Pointer<CDngStatusData>(mapNo + CSaveData_GetDngStatus(w.saveDataPtr));
+                            n3 = *Pointer<uint32_t>(point + 36);
+                            if (n3 > 0 && int8_t(dngStatusData->deepestFloors[0]) + 1 < n3)
+                                goto L1;
+                        }
                     }
+                    return 1;
                 }
             }
         }
-        r[2].ud[0] = 1;
-    done:
-        call.ctx->fu[20] = *Ptr<uint32_t>{call.ram, call.sp()};
-        call.close(0x40, kEventSaves);
+    L1:
+        return 0;
     }
-    DC_RESUMES(0x183a60, 0x183ad4, 0x183b24, 0x183be4);
 
     // CDungeonMap::initalize(): it calls CDungeonParts::initalize.
     DC_FUNCTION(0x1cc490, "initalize__11CDungeonMapFv", void, CDungeonMap_initalize, (Pointer<DngMap> self))
@@ -460,7 +407,7 @@ namespace dc::game
     // EdInitEventPoint(CMapParts *, short *, EPARTS_FUNC_DATA *, int, ED_EVENT_POINT *, int): it calls
     // sceVu0CopyVector, fptosi, ConvertTime, sceVu0UnitMatrix, sceVu0RotMatrixY, sceVu0ApplyMatrix, sceVu0AddVector,
     // GetNewEventPoint.
-    DC_FUNCTION(0x183d50, "EdInitEventPoint__FP9CMapPartsPsP16EPARTS_FUNC_DATAiP14ED_EVENT_POINTi", void, EdInitEventPoint, (Pointer<CMapParts> a0, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x183d50, "EdInitEventPoint__FP9CMapPartsPsP16EPARTS_FUNC_DATAiP14ED_EVENT_POINTi", int, EdInitEventPoint, (Pointer<CMapParts> a0, int a1, int a2, int a3, int a4, int a5))
     {
         Frame<0x130> frame;
         uint32_t n, n3, n4, n7;
@@ -544,7 +491,7 @@ namespace dc::game
         for (;;)
         {
             if (i3 >= a3)
-                return;
+                return n7;
             loopTurned();
             newEventPoint2 = nullptr;
             kind3 = editPartFunction2->kind;
@@ -943,7 +890,7 @@ namespace dc::game
         Float f5 = farDist - nearDist;
         Member(FMatrix, m22, frame + 0x48) = ((farDist + nearDist) / f5).bits;
         Member(FMatrix, m32, frame + 0x58) = (-2.0f * (farDist * nearDist) / f5).bits;
-        Member(FMatrix, m23, frame + 0x4c) = Float(1.0f).bits;
+        Member(FMatrix, m23, frame + 0x4c) = 0x3f800000;
         Member(FMatrix, m33, frame + 0x5c) = 0;
         sceVu0CopyMatrix(0x1c75750, frame + 0x20);
         sceVu0UnitMatrix(0x1c75790);
@@ -992,7 +939,7 @@ namespace dc::game
         Member(FMatrix, m33, frame + 0xdc) = 0;
         Member(FMatrix, m21, frame + 0xc4) = Float(2048.0f).bits;
         Member(FMatrix, m20, frame + 0xc0) = Float(2048.0f).bits;
-        Member(FMatrix, m23, frame + 0xcc) = Float(1.0f).bits;
+        Member(FMatrix, m23, frame + 0xcc) = 0x3f800000;
         Member(FMatrix, m32, frame + 0xd8) = mgRenderInfo().depthScale;
         MulMatrix(0x1c755f0, frame + 0xa0, 0x1c75530);
         sceVu0CopyMatrix(0x1c75570, frame + 0xa0);
@@ -1354,51 +1301,33 @@ namespace dc::game
     }
 
     // MGCalcColor(float *, float *): a leaf (no calls).
-    DC_ROUTINE(0x12e990, "MGCalcColor__FPfPf", leaf, none)
+    DC_FUNCTION(0x12e990, "MGCalcColor__FPfPf", void, MGCalcColor, (int a0, int a1))
     {
-        auto &vf = call.ctx->vu0_vf;
-        auto &acc = call.ctx->vu0_acc;
-        auto &r = call.ctx->r;
-        word(call, r[4].uw[0]) = 0x437f0000;
-        r[3].ud[0] = 0x1c70000;
-        r[7].ud[0] = 0x1c75630;
-        r[3].ud[0] = 0x1c70000;
-        r[6].ud[0] = 0x1c75670;
-        r[3].ud[0] = 0x1c70000;
-        r[3].ud[0] = 0x1c756b0;
-        lq(call.ram, r[4].uw[0], &vf[20]);
-        lq(call.ram, r[5].uw[0], &vf[10]);
-        lq(call.ram, r[7].uw[0], &vf[1]);
-        lq(call.ram, (0x1c75640), &vf[2]);
-        lq(call.ram, (0x1c75650), &vf[3]);
-        lq(call.ram, r[6].uw[0], &vf[5]);
-        lq(call.ram, (0x1c75680), &vf[6]);
-        lq(call.ram, (0x1c75690), &vf[7]);
-        lq(call.ram, (0x1c756a0), &vf[8]);
-        lq(call.ram, r[3].uw[0], &vf[9]);
-        bozo::vu0::mul(call.ctx, acc, vf[1], bozo::vu0::bc(vf[10], 0), 15);
-        bozo::vu0::madd(call.ctx, acc, acc, vf[2], bozo::vu0::bc(vf[10], 1), 15);
-        bozo::vu0::madd(call.ctx, vf[11], acc, vf[3], bozo::vu0::bc(vf[10], 2), 15);
-        /* vnop */
-        /* vnop */
-        /* vnop */
-        bozo::vu0::max(vf[12], vf[11], bozo::vu0::bc(vf[0], 0), 15);
-        /* vnop */
-        /* vnop */
-        bozo::vu0::mul(call.ctx, acc, vf[9], bozo::vu0::bc(vf[0], 3), 15);
-        bozo::vu0::madd(call.ctx, acc, acc, vf[5], bozo::vu0::bc(vf[12], 0), 15);
-        bozo::vu0::madd(call.ctx, acc, acc, vf[6], bozo::vu0::bc(vf[12], 1), 15);
-        bozo::vu0::madd(call.ctx, acc, acc, vf[7], bozo::vu0::bc(vf[12], 2), 15);
-        bozo::vu0::madd(call.ctx, vf[13], acc, vf[8], bozo::vu0::bc(vf[12], 3), 15);
-        /* vnop */
-        /* vnop */
-        /* vnop */
-        bozo::vu0::mini(vf[14], vf[13], bozo::vu0::bc(vf[20], 0), 15);
-        /* vnop */
-        /* vnop */
-        /* vnop */
-        sq(call.ram, r[4].uw[0], &vf[14]);
-        return;
+        R5900Context *ctx = g_machine.ctx;
+        auto &vf = ctx->vu0_vf;
+        auto &acc = ctx->vu0_acc;
+        *Pointer<uint32_t>(a0) = 0x437f0000;
+        loadVector(vf[20], uint32_t(a0));
+        loadVector(vf[10], uint32_t(a1));
+        loadVector(vf[1], 0x1c75630);
+        loadVector(vf[2], 0x1c75640);
+        loadVector(vf[3], 0x1c75650);
+        loadVector(vf[5], 0x1c75670);
+        loadVector(vf[6], 0x1c75680);
+        loadVector(vf[7], 0x1c75690);
+        loadVector(vf[8], 0x1c756a0);
+        loadVector(vf[9], 0x1c756b0);
+        vu0::mul(ctx, acc, vf[1], vu0::bc(vf[10], 0), 15);
+        vu0::madd(ctx, acc, acc, vf[2], vu0::bc(vf[10], 1), 15);
+        vu0::madd(ctx, vf[11], acc, vf[3], vu0::bc(vf[10], 2), 15);
+        vu0::max(vf[12], vf[11], vu0::bc(vf[0], 0), 15);
+        vu0::mul(ctx, acc, vf[9], vu0::bc(vf[0], 3), 15);
+        vu0::madd(ctx, acc, acc, vf[5], vu0::bc(vf[12], 0), 15);
+        vu0::madd(ctx, acc, acc, vf[6], vu0::bc(vf[12], 1), 15);
+        vu0::madd(ctx, acc, acc, vf[7], vu0::bc(vf[12], 2), 15);
+        vu0::madd(ctx, vf[13], acc, vf[8], vu0::bc(vf[12], 3), 15);
+        vu0::mini(vf[14], vf[13], vu0::bc(vf[20], 0), 15);
+        storeVector(vf[14], uint32_t(a0));
     }
 
     // MGClipBox(CBoxVu0 *): it calls MGClipVertex.
@@ -2025,7 +1954,7 @@ namespace dc::game
 
     // MGSetGsTEXA(sceGsTexa *): it calls GetVif1Packet, sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x12f060, "MGSetGsTEXA__FP9sceGsTexa", int, MGSetGsTEXA, (Pointer<GsTexaReg> a0))
+    DC_FUNCTION(0x12f060, "MGSetGsTEXA__FP9sceGsTexa", void, MGSetGsTEXA, (Pointer<GsTexaReg> a0))
     {
         int vif1Packet = GetVif1Packet();
         sceVif1PkCnt(vif1Packet, 0);
@@ -2036,7 +1965,7 @@ namespace dc::game
         else
             sceVif1PkAddGsAD(vif1Packet, 59, *Pointer<uint64_t>(0x2a23f0));
         sceVif1PkCloseGifTag(vif1Packet);
-        return sceVif1PkCloseDirectCode(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x12f060);
 

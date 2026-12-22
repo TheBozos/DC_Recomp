@@ -15,6 +15,7 @@
 // set_spu and CSound::SetReverb) is compiled with work in its delay slots: there each jal is a nop and the native site
 // is the delay slot's instruction, which the handler does first, so the order is the original's.
 #include "dc_sound.h"
+#include "bozo/ram_size.h"
 #include "bozo/libs/guest.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
@@ -28,8 +29,8 @@ uint32_t reg(const R5900Context *c,int r){return c->r[r].uw[0];}
 // the port's resolver first (a decompilation's native block), else guest RAM.
 void wr32(uint8_t *ram,Runtime *rt,uint32_t at,uint32_t v)
 {
-    uint8_t *p=rt?rt->memory.hostPointer(at&0x1ffffffu,4):nullptr;
-    std::memcpy(p?p:ram+(at&0x1ffffffu),&v,4);
+    uint8_t *p=rt?rt->memory.hostPointer(at&bozo::kRamMask,4):nullptr;
+    std::memcpy(p?p:ram+(at&bozo::kRamMask),&v,4);
 }
 void setV0(R5900Context *c,int32_t v){c->r[2].ud[0]=static_cast<uint64_t>(static_cast<int64_t>(v));}
 // What the call's checkpoint charged (bozo::checkpoint's accounting; the next checkpoint takes any event due).

@@ -1,6 +1,8 @@
 // Session-only cheat options. The UI touches atomic options; only the game
 // thread accesses guest state, at the actual resource-update boundaries.
 #include "dc_cheats.h"
+#include "bozo/ram_size.h"
+#include "bozo/net/rules.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
 #include <array>
@@ -202,7 +204,7 @@ namespace dc::cheats
         // The game's text: 16-bit codes (0xFD21.. 'A'.., 0xFD3B.. 'a'.., 0xFD6F.. '0'.., 0xFF02 space, 0xFF01 end).
         std::string gameText(const uint8_t *ram,int key)
         {
-            const uint32_t buffer=read<uint32_t>(ram,0x2A2528u)&0x1FFFFFFu; // SystemMes (world.h: systemMesEntry)
+            const uint32_t buffer=read<uint32_t>(ram,0x2A2528u)&bozo::kRamMask; // SystemMes (world.h: systemMesEntry)
             if(!buffer || buffer>0x1F00000u)return {};
             const int count=read<int16_t>(ram,buffer);
             if(count<=0 || count>4000)return {};
@@ -378,8 +380,8 @@ namespace dc::cheats
             mapSymbols(r,c,rt);
             if(!enabled(Cheat::KeyFinder) || from!=kMapSymbolsReturn || c->pc!=from || !rt->functions.generated(kDunResident) ||
                !colourRect)return;
-            const uint32_t gp=getRegU32(c,28),unit=read<uint32_t>(r,(gp-0x6320u)&0x1FFFFFFu)&0x1FFFFFFu;
-            const uint32_t map=read<uint32_t>(r,(gp-0x6338u)&0x1FFFFFFu)&0x1FFFFFFu;
+            const uint32_t gp=getRegU32(c,28),unit=read<uint32_t>(r,(gp-0x6320u)&bozo::kRamMask)&bozo::kRamMask;
+            const uint32_t map=read<uint32_t>(r,(gp-0x6338u)&bozo::kRamMask)&bozo::kRamMask;
             if(!unit || unit>0x1F00000u)return;
             const int wanted=map && map<0x1F00000u ? read<int32_t>(r,map+0x464) : -1;
             int holder=-1;
@@ -394,13 +396,13 @@ namespace dc::cheats
             const uint32_t scratch=(getRegU32(c,29)-0x200u)&~15u;
             const uint32_t character=unit+uint32_t(holder)*0x3510+0x1FCD0u;
             // Its position through its own virtual GetPosition (vtable at +0xA0, slot +0xA0), as DrawMapSymbol asks.
-            const uint32_t table=read<uint32_t>(r,(character+0xA0)&0x1FFFFFFu)&0x1FFFFFFu;
-            const uint32_t getPosition=table?read<uint32_t>(r,(table+0xA0)&0x1FFFFFFu):0u;
+            const uint32_t table=read<uint32_t>(r,(character+0xA0)&bozo::kRamMask)&bozo::kRamMask;
+            const uint32_t getPosition=table?read<uint32_t>(r,(table+0xA0)&bozo::kRamMask):0u;
             RecompiledFunction locate=rt->functions.override(getPosition);if(!locate)locate=rt->functions.generated(getPosition);
             // Entered at its own address: the context copied here is at DrawMapSymbol's return, and a decompiled
             // routine bound there would take that pc for a resume of its own (decomp/README.md).
             if(!locate || !callGameDone(locate,r,c,rt,{character,scratch},nullptr,getPosition))return;
-            const float scale=read<float>(r,(gp-0x7F80u)&0x1FFFFFFu),x=read<float>(r,scratch),z=read<float>(r,scratch+8);
+            const float scale=read<float>(r,(gp-0x7F80u)&bozo::kRamMask),x=read<float>(r,scratch),z=read<float>(r,scratch+8);
             if(!std::isfinite(x) || !std::isfinite(z) || !std::isfinite(scale))return;
             // A solid gold square, 10 x 10 around the holder's 8 x 8 icon position, blinking: drawn by the port's native
             // colour-rectangle routine (set2DSpriteC4), like the game's own map rectangles.
@@ -559,7 +561,8 @@ namespace dc::cheats
             returnVoid(ctx);
         }
     }
-    bool enabled(Cheat cheat) { return options[static_cast<size_t>(cheat)].load(std::memory_order_relaxed); }
+    // Online co-op: every cheat rests on both machines (they must compute the same game); the choices come back after.
+    bool enabled(Cheat cheat) { return !bozo::net::live() && options[static_cast<size_t>(cheat)].load(std::memory_order_relaxed); }
     void setEnabled(Cheat cheat, bool on) {
         if(options[static_cast<size_t>(cheat)].exchange(on,std::memory_order_relaxed)!=on && cheat==Cheat::FreezeTimeOfDay)
             timeGeneration.fetch_add(1,std::memory_order_relaxed);
@@ -593,7 +596,7 @@ namespace dc::cheats
     SpawnItem spawnItem(int index){std::lock_guard lock(spawnMutex);return index>=0 && index<int(spawnList.size())?spawnList[size_t(index)]:SpawnItem{};}
     void requestSpawn(int id,int count){if(spawnable(id))pendingSpawn.store(uint32_t(id)|uint32_t(std::clamp(count,1,10))<<16,std::memory_order_relaxed);}
     void refreshPlayer(const uint8_t *r,const R5900Context *c){publishPlayer(r,playerStatus(r,c));buildSpawnList(r);}
-    void applyPlayerEdits(uint8_t *r,const R5900Context *c){editPlayer(r,playerStatus(r,c));}
+    void applyPlayerEdits(uint8_t *r,const R5900Context *c){if(!bozo::net::live())editPlayer(r,playerStatus(r,c));}
     void install(Runtime &runtime, bozo::port::Registry &registry, Original (*original)(Runtime &, uint32_t),
                  Original (*routine)(Runtime &, uint32_t))
     {

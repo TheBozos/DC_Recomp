@@ -13,6 +13,8 @@
 #include "dc_warp.h"
 #include "dc_cheats.h"
 #include "dc_pad.h"
+#include "bozo/ram_size.h"
+#include "bozo/net/rules.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -135,7 +137,7 @@ namespace dc::warp
         uint8_t *at(const uint8_t *ram, uint32_t address)
         {
             uint8_t *const r = const_cast<uint8_t *>(ram);
-            address &= 0x1FFFFFFu;
+            address &= bozo::kRamMask;
             return g_home ? g_home(r, address) : r + address;
         }
         template <typename T> T rd(const uint8_t *ram, uint32_t address)
@@ -188,11 +190,11 @@ namespace dc::warp
             return mainMode(ram) == 2 && rd<int32_t>(ram, kTownGameMode) == 0xC && rd<int32_t>(ram, kInnerGameMode) == 0 &&
                    rd<int32_t>(ram, kFadeInOut) == 0;
         }
-        uint32_t userStatus(const uint8_t *ram) { return rd<uint32_t>(ram, kUserStatus) & 0x1FFFFFFu; }
+        uint32_t userStatus(const uint8_t *ram) { return rd<uint32_t>(ram, kUserStatus) & bozo::kRamMask; }
         bool dungeonIdle(const uint8_t *ram, Runtime *rt)
         {
             const uint32_t s = userStatus(ram);
-            return mainMode(ram) == 3 && rt->functions.generated(kDunResident) && s != 0u && s < 0x2000000u &&
+            return mainMode(ram) == 3 && rt->functions.generated(kDunResident) && s != 0u && s < bozo::kRamSize &&
                    rd<int32_t>(ram, kBtGameMode) == 1 && rd<int32_t>(ram, kGameTask) == 0 && rd<int32_t>(ram, kBtEventMode) == 0 &&
                    rd<int32_t>(ram, kExistFlag) == 0 && rd<int32_t>(ram, kFadeInOut) == 0 && rd<int32_t>(ram, kBtUra) == 0 &&
                    rd<int32_t>(ram, kBtMapJumpFloor) == -1 && rd<int32_t>(ram, kBtActBusy) == 0;
@@ -218,7 +220,7 @@ namespace dc::warp
                               rd<int32_t>(ram, kBtMapJumpFloor), rd<int32_t>(ram, kBtActBusy), rd<int8_t>(ram, userStatus(ram) + 4u));
                 out += line;
                 // The floor's monsters: slot:HP for each one present (-1 empty slots left out).
-                const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+                const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
                 out += " monsters";
                 for (uint32_t i = 0; unit && i < 16u; ++i)
                     if (rd<int32_t>(ram, unit + 0x1E3D0u + i * 400u) != -1)
@@ -396,7 +398,7 @@ namespace dc::warp
         // walked there.
         void teleportToNpc(uint8_t *ram, const R5900Context *ctx, Runtime *rt, int i)
         {
-            const uint32_t player = rd<uint32_t>(ram, 0x01D19674u) & 0x1FFFFFFu;
+            const uint32_t player = rd<uint32_t>(ram, 0x01D19674u) & bozo::kRamMask;
             const uint32_t npc = 0x01D25B90u + static_cast<uint32_t>(i) * 0x14A0u;
             if (!player || i < 0 || i >= 10)
                 return finish("Villager: no town player, or not 0..9");
@@ -424,7 +426,7 @@ namespace dc::warp
         // the player stood, through CCharacter::SetPosition (its attached frames follow), the camera snapped there.
         void teleportToMonster(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
         {
-            const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+            const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
             if (!unit)
                 return finish("No monster unit");
             for (int k = 0; k < 16; ++k)
@@ -460,7 +462,7 @@ namespace dc::warp
         // put within half its reach, toward where the player stood, as for a monster. The action button then opens it.
         void teleportToBox(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
         {
-            const uint32_t map = rd<uint32_t>(ram, kNowDngMap) & 0x1FFFFFFu;
+            const uint32_t map = rd<uint32_t>(ram, kNowDngMap) & bozo::kRamMask;
             if (!map)
                 return finish("No dungeon map");
             for (int k = 0; k < 48; ++k)
@@ -502,7 +504,7 @@ namespace dc::warp
         // BtGetGateKey_Init's or BtGetAttach_Init's message).
         void teleportToDrop(uint8_t *ram, const R5900Context *ctx, Runtime *rt)
         {
-            const uint32_t items = rd<uint32_t>(ram, kRandomItems) & 0x1FFFFFFu;
+            const uint32_t items = rd<uint32_t>(ram, kRandomItems) & bozo::kRamMask;
             if (!items)
                 return finish("No dropped items");
             for (int k = 0; k < 32; ++k)
@@ -534,7 +536,7 @@ namespace dc::warp
             int parts = 0, chips = 0;
             for (uint32_t t = 0; t < 6u; ++t)
             {
-                const uint32_t rows = rd<uint32_t>(ram, kAtlaRows + t * 4u) & 0x1FFFFFFu;
+                const uint32_t rows = rd<uint32_t>(ram, kAtlaRows + t * 4u) & bozo::kRamMask;
                 if (!rows)
                     continue;
                 std::vector<int> wanted(60, 0);
@@ -835,14 +837,14 @@ namespace dc::warp
                 // its scene, or the story may pass through another map on the way.
                 if (mainMode(ram) == 3 && rt->functions.generated(kDunResident) && rd<int32_t>(ram, kGameTask) == 0 &&
                     [&] {
-                        const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+                        const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
                         for (uint32_t i = 0; unit && i < 16u; ++i)
                             if (rd<int32_t>(ram, unit + 0x1E3D0u + i * 400u) != -1 && rd<int32_t>(ram, unit + 0x1E3F4u + i * 400u) > 0)
                                 return true;
                         return false;
                     }())
                 {
-                    const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & 0x1FFFFFFu;
+                    const uint32_t unit = rd<uint32_t>(ram, kMonsterUnit) & bozo::kRamMask;
                     int poisoned = 0;
                     for (uint32_t i = 0; unit && i < 16u; ++i)
                     {
@@ -1261,16 +1263,47 @@ namespace dc::warp
         return kShort[std::clamp(chapter, 1, 7)];
     }
 
-    void requestPlace(int map) { push({Kind::Place, map}); }
+    // A travel asked on one machine would take only that player's game away: not during online co-op. (A --cheat-script
+    // still runs: given to both machines, it moves both games on the same frame.)
+    bool online()
+    {
+        if (!bozo::net::live())
+            return false;
+        say("travel is off during online co-op");
+        return true;
+    }
+    void requestPlace(int map)
+    {
+        if (!online())
+            push({Kind::Place, map});
+    }
     void requestDungeon(int d, int floor)
     {
+        if (online())
+            return;
         d = std::clamp(d, 0, dungeonCount() - 1);
         push({Kind::Dungeon, d, std::clamp(floor, 0, kDungeons[d].floors - 1)});
     }
-    void requestMonster() { push({Kind::Monster}); }
-    void requestGeorama() { push({Kind::Georama}); }
-    void requestWorld() { push({Kind::World}); }
-    void requestChapter(int chapter) { push({Kind::Chapter, chapter}); }
+    void requestMonster()
+    {
+        if (!online())
+            push({Kind::Monster});
+    }
+    void requestGeorama()
+    {
+        if (!online())
+            push({Kind::Georama});
+    }
+    void requestWorld()
+    {
+        if (!online())
+            push({Kind::World});
+    }
+    void requestChapter(int chapter)
+    {
+        if (!online())
+            push({Kind::Chapter, chapter});
+    }
     std::string status()
     {
         std::lock_guard<std::mutex> lock(g_mutex);

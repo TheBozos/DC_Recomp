@@ -2,6 +2,7 @@
 #include "bozo/audio/wav.h"
 #include "bozo/ee/dispatcher.h"
 #include "bozo/host/free_host.h"
+#include "bozo/net/lockstep.h"
 #include "bozo/port.h"
 #include "dc_functions.h"
 #include "dc_cheats.h"
@@ -14,6 +15,7 @@
 #include "dc_state.h"
 #include "dc_warp.h"
 #include "dc_camera.h"
+#include "dc_coop.h"
 #include <string>
 #include <cstdlib>
 #include <utility>
@@ -38,7 +40,9 @@
 #include "bozo/app/device_pad.h"
 #include "bozo/app/video_settings.h"
 #include "bozo/app/window.h"
+#include "bozo/net/netplay_tab.h"
 #endif
+#include "dc/decomp/guest.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 namespace dc
@@ -72,13 +76,24 @@ int main(int argc, char **argv)
     std::string wav, livePad, assetDir, dumpRam, language; // language: --language, else game.ini's
     std::string exportText, translationDir; // --export-text LANGUAGE FILE; --translations DIR (docs/TRANSLATIONS.md)
     std::string exportLanguage;
+    // Online co-op (BozoEngine's lockstep, its docs/netplay.md): --net-host [port], --net-invite [file] (host with an
+    // invite code), --net-join <addr:port or code>, --net-delay n ...
+    bozo::net::CommandLine net;
     for (int i = 1; i < argc; ++i)
     {
         const std::string a = argv[i];
+        const auto value = [&]() -> std::string { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
         if (a == "--frames" && i + 1 < argc)
             options.frames = std::stoul(argv[++i]);
         else if (a == "--pad-script" && i + 1 < argc)
-            options.padScript = argv[++i];
+        {
+            // FILE for player 1; N=FILE for player N (2-4: the co-op probe's player 2, dc_coop.h).
+            const std::string v = argv[++i];
+            if (v.size() > 2 && v[1] == '=' && v[0] >= '1' && v[0] <= '4')
+                (v[0] == '1' ? options.padScript : options.playerScripts[static_cast<size_t>(v[0] - '2')]) = v.substr(2);
+            else
+                options.padScript = v;
+        }
         else if (a == "--live-pad" && i + 1 < argc)
             livePad = argv[++i];
         else if (a == "--card-dir" && i + 1 < argc)
@@ -104,6 +119,9 @@ int main(int argc, char **argv)
         }
         else if (a == "--headless")
             window = false;
+        else if (a.rfind("--net-", 0) == 0 && net.consume(a, value))
+        {
+        }
         else if (a == "--profile-io")
             options.profileIo = true;
         else if (a == "--dump-ram" && i + 1 < argc)
@@ -176,6 +194,7 @@ int main(int argc, char **argv)
     dc::cheats::install(d.runtime(), registry, dc::decomp::portOriginal, dc::decomp::portRoutine);
     dc::warp::install(d.runtime(), registry, dc::decomp::portOriginal);
     dc::camera::install(d.runtime(), registry, dc::decomp::portOriginal, dc::decomp::portRoutine);
+    dc::coop::install(d.runtime(), registry, dc::decomp::portOriginal);
     // The Options handlers it wraps run the decompiled MenuOptionKey and DrawMenuOption once bound (below).
     dc::cheats::installIngameMenu(d.runtime(), registry, dc::native::finishSceneForMenu, dc::decomp::portOriginal);
     dc::pad::install(registry);
@@ -186,6 +205,7 @@ int main(int argc, char **argv)
                          {"dun", dun_function_table, dun_function_count, dun_resume_table, dun_resume_count}},
                         options.elf); // BozoEngine's shared library routines bind on the ELF's original image
     dc::warp::setHome(dc::decomp::home); // the warp's reads of the game's state: the words that moved, natively
+    dc::coop::setHome(dc::decomp::home, dc::decomp::nativeAt); // co-op reads and swaps the player's and monsters' data
     dc::camera::setHome(dc::decomp::home); // the dungeon camera's too (main's mode)
     dc::cheats::setHome(dc::decomp::home); // the cheats' too (the system message's entry)
     dc::language::setHome(dc::decomp::home); // LanguageCode, set before the first frame
@@ -218,6 +238,34 @@ int main(int argc, char **argv)
     externals.erase(std::unique(externals.begin(), externals.end(),
                                 [](const BozoExternalEntry &a, const BozoExternalEntry &b) { return a.address == b.address; }),
                     externals.end());
+    // Online co-op: off until a player starts a session (F2's Online co-op tab, or --net-host / --net-join). Both
+    // machines run the game from the host's state on the same inputs; EE RAM is compared every second.
+    bozo::net::NetplayOptions netOptions;
+    netOptions.gameTag = options.gameTag;
+    netOptions.portVersion = DC_PORT_VERSION;
+    netOptions.maxPlayers = 4; // co-op: player 1 and three more (dc_coop)
+    netOptions.cardFolder = options.cardDir;
+    netOptions.hold = net.hold;
+    netOptions.holdPlayers = net.holdPlayers;
+    netOptions.notify = [window](const std::string &line)
+    {
+#ifdef DC_WITH_WINDOW
+        if (window)
+        {
+            bozo::app::notify(line);
+            return;
+        }
+#endif
+        std::fprintf(stderr, "[dc:net] %s\n", line.c_str());
+    };
+    bozo::net::Lockstep lockstep(host, netOptions);
+    // Online, each PC's picture follows its own player: the session's pad slot this PC plays (dc_coop).
+    static bozo::net::Lockstep *s_lockstep = nullptr;
+    s_lockstep = &lockstep;
+    dc::coop::setLocalPlayer([] {
+        const bozo::net::LockstepStatus status = s_lockstep->status();
+        return status.live ? static_cast<int>(status.session.localSlot) : -1;
+    });
     std::string error;
     if (!host.setUp(d, externals.data(), externals.size(), &registry, error))
     {
@@ -441,6 +489,11 @@ int main(int argc, char **argv)
                     return flat < bozo::kRamSize ? dc::decomp::nativeAt(flat, size) : nullptr;
                 },
                 nullptr);
+        if (std::string error; !net.start(lockstep, error))
+        {
+            std::fprintf(stderr, "[dc:net] %s\n", error.c_str());
+            return 2;
+        }
         try
         {
             frames = host.run();
@@ -453,11 +506,12 @@ int main(int argc, char **argv)
             std::fprintf(stderr, "[dc] native failure: %s\n", e.what());
             return 1;
         }
+        lockstep.finish();
         dc::decomp::worldLeaving(d.runtime().memory.ram()); // the world, if in its guest home, for the exit's summary
         if (!dumpRam.empty())
             if (FILE *f = std::fopen(dumpRam.c_str(), "wb"))
             {
-                std::fwrite(d.runtime().memory.ram(), 1, 0x2000000u, f);
+                std::fwrite(d.runtime().memory.ram(), 1, bozo::kRamSize, f);
                 std::fclose(f);
             }
         std::printf("[dc] frames=%llu end=%s\n", (unsigned long long)frames, host.endReason().c_str());
@@ -494,6 +548,7 @@ int main(int argc, char **argv)
     if (window)
     {
         dc::cheats::registerMenu();
+        bozo::net::registerNetplayTab(lockstep); // F2's Online co-op tab
         // video.ini (the launcher's Settings, the F2 Video tab and the in-game Graphics page) over the defaults, and the
         // environment over the file; --fullscreen keeps its meaning, the monitor as it is.
         bozo::app::video::loadAtStartup(windowOptions.width, windowOptions.height);

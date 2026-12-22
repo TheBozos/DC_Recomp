@@ -199,11 +199,11 @@ int main(int argc,char **argv)
     word(ram,palette+4,0x80008000);
     check(firstTexel()==0x80008000,"palette-only edit remains visible on the next lookup");
     // Guest physical addresses retain their RAM alias/wrap semantics in the hash.
-    picture(duplicate,"floor",0x1fffff0,0x80000080);
+    picture(duplicate,"floor",bozo::kRamSize-0x10u,0x80000080);
     word(ram,duplicate,4u<<16);word(ram,duplicate+4,(4u<<16)|2u);
     const uint64_t wrapped=0x500u|(uint64_t(2)<<26)|(uint64_t(1)<<30)|(uint64_t(1)<<34);
     std::memcpy(ram+duplicate+0x28,&wrapped,8);
-    for(unsigned i=0;i<8;++i)word(ram,(0x1fffff0+i*4)&0x1ffffff,0x80000080);
+    for(unsigned i=0;i<8;++i)word(ram,(bozo::kRamSize-0x10u+i*4)&bozo::kRamMask,0x80000080);
     build(*rt,registry);draw(*rt,registry);word(ram,12,0x80008000);draw(*rt,registry);
     check(bozo::render::Renderer::instance().published()->batches[0].texture->rgba.back()==0x80008000,
           "texture validation observes writes past the RAM wrap boundary");

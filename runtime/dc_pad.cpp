@@ -7,6 +7,7 @@
 // engine's PadInput (the window's devices, or a script in checks) and its rumble goes back to it. CGamePad::Init's
 // scePadInit and scePadPortOpen calls are retired by guarded patches (recomp/dc_native.patches).
 #include "dc_pad.h"
+#include "bozo/ram_size.h"
 #include "bozo/libs/libraries.h"
 #include "bozo/port.h"
 #include "bozo/runtime.h"
@@ -24,7 +25,7 @@ uint8_t *(*g_home)(uint8_t *ram,uint32_t address)=nullptr;
 uint8_t *at(const uint8_t *ram,uint32_t a)
 {
     uint8_t *const r=const_cast<uint8_t *>(ram);
-    a&=0x1ffffffu;
+    a&=bozo::kRamMask;
     return g_home?g_home(r,a):r+a;
 }
 uint32_t rd32(const uint8_t *ram,uint32_t a){uint32_t v;std::memcpy(&v,at(ram,a),4);return v;}

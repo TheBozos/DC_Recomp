@@ -1532,13 +1532,17 @@ namespace dc::native
                 }
             }
             DrawSetup setup;
-            setup.clip = mul(mul(load(rdram, renderInfo + 0x230u), load(rdram, renderInfo + 0x10u)), ownView(rdram, renderInfo, localToWorld));
+            const Matrix seen = ownView(rdram, renderInfo, localToWorld);
+            const bool moved = std::memcmp(seen.m, localToWorld.m, sizeof seen.m) != 0;
+            setup.clip = mul(mul(load(rdram, renderInfo + 0x230u), load(rdram, renderInfo + 0x10u)), seen);
             setup.toScreen = mul(load(rdram, renderInfo + 0x270u), setup.clip);
             setup.lighting = lightingFor(g_lights, localToWorld);
             setup.uvScale = g_lights.uvScale;
             setup.textureMapped = rd32(rdram, renderInfo + 0x320u) == 0u && rd32(rdram, renderInfo + 0x340u) == 0u;
             static const bool s_noGuard = [] { const char *e = std::getenv("DC_NO_GUARD"); return e && e[0] == '1'; }();
-            setup.guard = !s_noGuard && !g_toggles.noGuard && (rd32(rdram, renderInfo + 0x310u) & 2u) == 0u;
+            // Not from a player's own eye (online co-op): nearer to the ground than the game's camera comes, whose large
+            // triangles would go missing at the picture's edge. They are clipped (clipDepth), as every triangle here.
+            setup.guard = !s_noGuard && !moved && !g_toggles.noGuard && (rd32(rdram, renderInfo + 0x310u) & 2u) == 0u;
             for (uint32_t c = 0; c < 4u; ++c)
             {
                 const float a = rdf(rdram, renderInfo + 0x210u + c * 4u), b = rdf(rdram, renderInfo + 0x220u + c * 4u);

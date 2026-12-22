@@ -447,6 +447,20 @@ A typed view's field is checked the same way: `shopMenu(call.ram).tab` (or an el
 is its instance's base, element and offset, read from records.h, and the original must form that address (all 6,959
 uses do; a view's base moved by 0x100 gives 90 findings).
 
+### Co-op
+
+`runtime/dc_coop.cpp` (players 2 to 4, `DC_COOP=1` or an online session) wraps game routines and swaps the player's data,
+so it is checked on both codes. `tools/coop.sh <exe> <tag>` runs the eight scenarios of `tools/coop` (four players
+fighting, knocked out and helped up, two floor changes, food, cures, a Limited Zone, back to town) in none and on: the
+masked RAM hash and the hash of the memory past 32 MB, where those players live, must both match. `tools/coop_net.sh`
+runs one of them online, two to four copies on one PC: every copy must end on the same 64 MB, with 0 desyncs
+(`DC_NET_LATE=4`: the guests' games were elsewhere when the host took them in). The session compares the native world
+too, not only EE RAM: `netOptions.hashSections` in `runtime/dc_main.cpp`.
+
+Co-op reaches the game's bytes through its own `at`, `get`, `put` and `fill`: a variable of the small data through
+`home` only (a range there, taken from its block with `nativeAt`, is a dead copy: the pause flag written that way left
+players 2 to 4 moving while the game stood still), any other range through `nativeAt`, looked up again after every call.
+
 ## Speed
 
 Headless, deterministic, from the reference state (medians of three alternating rounds, start-up of about 3.3 s

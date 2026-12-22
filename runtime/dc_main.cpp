@@ -243,6 +243,8 @@ int main(int argc, char **argv)
     bozo::net::NetplayOptions netOptions;
     netOptions.gameTag = options.gameTag;
     netOptions.portVersion = DC_PORT_VERSION;
+    // The game's variables are no longer in EE RAM: hashed with it (their bytes and addresses, no pointers or padding).
+    netOptions.hashSections = {"dc-world"};
     netOptions.maxPlayers = 4; // co-op: player 1 and three more (dc_coop)
     netOptions.cardFolder = options.cardDir;
     netOptions.hold = net.hold;

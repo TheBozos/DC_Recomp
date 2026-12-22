@@ -219,7 +219,16 @@ option(DC_ENGINE_TESTS "Build BozoEngine's regression suites alongside the port"
 if(DC_ENGINE_TESTS)
   enable_testing()
   set(BOZO_TEST_ELF "${dc_gen}/dc.elf")
+  # The engine's tests name its files by PROJECT_SOURCE_DIR, this project's when they are added from here.
+  set(dc_project_dir "${PROJECT_SOURCE_DIR}")
+  set(PROJECT_SOURCE_DIR "${BOZO_ENGINE_DIR}")
   add_subdirectory("${BOZO_ENGINE_DIR}/tests" engine_tests)
+  set(PROJECT_SOURCE_DIR "${dc_project_dir}")
+  # runtime/dc_native.cpp reads the decomp's native state; the tests have no decompiled routines (tests/dc_decomp_stubs.cpp).
+  add_library(dc_decomp_stubs STATIC tests/dc_decomp_stubs.cpp)
+  target_include_directories(dc_decomp_stubs PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
+  target_link_libraries(dc_decomp_stubs PUBLIC bozo_host)
+  link_libraries(dc_decomp_stubs)
   add_executable(dc-cheat-tests tests/dc_cheat_tests.cpp)
   target_link_libraries(dc-cheat-tests PRIVATE dc_game dc_cheats bozo_host)
   if(MINGW)

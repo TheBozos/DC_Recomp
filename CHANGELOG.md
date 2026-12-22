@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Widescreen: the towns' day clock no longer jumps to the left for a frame now and then while you walk (its face, or its
+  hand alone), nor do the dungeon's attack gauge and the rest of its HUD.
+
 ## [0.8.5] - 2026-12-14
 
 ### Added

@@ -2,6 +2,7 @@
 // + 0x04 the read under way, + 0x08 done, + 0x0C the name, + 0x8C the destination, + 0x90 the size, + 0x94 the first
 // sector, + 0x98 the sector count), served one at a time, once a frame. The frame noted and a frame count left guest
 // RAM for the native world (world.h: readBg...).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -22,29 +23,23 @@ namespace dc::game
     }
 
     // void InitReadBG(): every request free; no frame served yet. a1 the request, v1 its address (i * 39 * 4).
-    DC_ROUTINE(0x13ea50, "InitReadBG__Fv", leaf, none)
+    DC_FUNCTION(0x13ea50, "InitReadBG__Fv", void, InitReadBG, ())
     {
-        auto &r = call.ctx->r;
-        if (call.from == 0x13ea5c)
-            goto clear;
-        r[5] = {};
+        World &w = world();
+        int i = 0;
         for (;;)
         {
-            r[3].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13ea5c))
+            if (i >= 32)
+            {
+                w.readBgFrame = -1;
+                w.readBgFrames = 0;
                 return;
-        clear:
-            r[4].ud[0] = sx(r[5].uw[0] * kRequestSize);
-            r[3].ud[0] = sx(kRequests + r[4].uw[0]);
-            DC_FIELD(ReadBGRequest, busy, call.ram, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
+            }
+            loopTurned();
+            Pointer<ReadBGRequest>(i * kRequestSize + kRequests)->busy = 0;
+            i++;
         }
-        r[3].ud[0] = sx(0xffffffffu);
-        world().readBgFrame = -1, world().readBgFrames = 0;
     }
-    DC_RESUMES(0x13ea50, 0x13ea5c);
 
     // void ReadBG(): once a vsync (MGGetVSyncCount): the first request in use and not done (s0) either started
     // (sceCdRead(first sector, sectors, destination, mode at sp + 0x2C: 0, 1, 0), the read's id kept) or, under way,
@@ -148,40 +143,19 @@ namespace dc::game
     DC_RESUMES(0x13ece0, 0x13ecf4, 0x13ed34, 0x13edb4, 0x13edd4, 0x13ede4, 0x13ee00);
 
     // GetReadBGFile(int): a leaf (no calls).
-    DC_ROUTINE(0x13ec60, "GetReadBGFile__Fi", leaf, v0)
+    DC_FUNCTION(0x13ec60, "GetReadBGFile__Fi", int, GetReadBGFile, (int a0))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) >= 0)
-        {
-            r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-                goto L13ec80;
-        }
-        r[2] = {};
-        goto L13ecb0;
-    L13ec80:
-        r[2].ud[0] = 0x1cc0000;
-        r[2].ud[0] = sx(0x1cbb0c0u + (((((r[4].uw[0] << 2) + r[4].uw[0]) << 3) - r[4].uw[0]) << 2));
-        r[3].ud[0] = sx(DC_FIELD(ReadBGRequest, busy, call.ram, r[2].uw[0]));
-        if (r[3].ud[0] == 0) r[2].ud[0] = 0;
-    L13ecb0:
-        return;
+        if (a0 < 0 || a0 >= 32)
+            return 0;
+        Pointer<ReadBGRequest> readBGRequest((((((a0 << 2) + a0) << 3) - a0) << 2) + 0x1cbb0c0);
+        if (!readBGRequest->busy)
+            return 0;
+        return readBGRequest.address;
     }
 
     // StartReadBG(): it calls InitReadBG.
-    DC_ROUTINE(0x13ecc0, "StartReadBG__Fv", calls, v0)
+    DC_FUNCTION(0x13ecc0, "StartReadBG__Fv", void, StartReadBG, ())
     {
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x13ecd0: goto L13ecd0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x13ea50, 0x13ecd0)) // InitReadBG
-            return;
-    L13ecd0:
-        call.close(0x10, saves);
+        InitReadBG();
     }
-    DC_RESUMES(0x13ecc0, 0x13ecd0);
 }

@@ -5,6 +5,7 @@
 // to sell (1) move into the holding list and leave the bag, the shop's goods marked bought (2) go back into the bag
 // where GetBoardSpace finds room (their kind's flag set to 2), and the held goods fill the shop's free slots (marked
 // 1). The holding list's pointer left guest RAM for the native world (world.h: itemShopHeld).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -32,82 +33,21 @@ namespace dc::game
     }
 
     // void ItemShopMemoryAlloc().
-    DC_ROUTINE(0x1edbf0, "ItemShopMemoryAlloc__Fv", calls, none)
+    DC_FUNCTION(0x1edbf0, "ItemShopMemoryAlloc__Fv", void, ItemShopMemoryAlloc, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        // CDataAlloc2<1>::Alloc(the shop's allocator, size).
-        const auto alloc = [&](uint32_t size, uint32_t ret) {
-            r[2].ud[0] = 0x1d90000;
-            r[4].ud[0] = sx(0x1d900b0);
-            r[5].ud[0] = size;
-            return call.callGuest(8, 0x1278a0, ret);
-        };
-        const auto clear = [&](uint32_t at, uint32_t size, uint32_t ret) {
-            r[4].ud[0] = sx(at);
-            r[5] = {};
-            r[6].ud[0] = size;
-            return call.callGuest(8, kMemset, ret);
-        };
-        switch (call.from)
-        {
-        case 0x1edc0c: goto shopFlags;
-        case 0x1edc24: goto itemFlags;
-        case 0x1edc3c: goto weaponFlags;
-        case 0x1edc54: goto attachFlags;
-        case 0x1edc6c: goto clear1;
-        case 0x1edc80: goto clear2;
-        case 0x1edc94: goto clear3;
-        case 0x1edca8: goto clear4;
-        case 0x1edcbc: goto shopList;
-        case 0x1edcd4: goto shopCleared;
-        case 0x1edce8: goto held;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (alloc(0x78, 0x1edc0c))
-            return;
-    shopFlags:
-        world().shopFlags = r[2].uw[0];
-        if (alloc(0x190, 0x1edc24))
-            return;
-    itemFlags:
-        world().shopItemFlags = r[2].uw[0];
-        if (alloc(0xf0, 0x1edc3c))
-            return;
-    weaponFlags:
-        world().shopWeaponFlags = r[2].uw[0];
-        if (alloc(0xa0, 0x1edc54))
-            return;
-    attachFlags:
-        world().shopAttachFlags = r[2].uw[0];
-        if (clear(world().shopFlags, 0x78, 0x1edc6c))
-            return;
-    clear1:
-        if (clear(world().shopItemFlags, 0x190, 0x1edc80))
-            return;
-    clear2:
-        if (clear(world().shopWeaponFlags, 0xf0, 0x1edc94))
-            return;
-    clear3:
-        if (clear(world().shopAttachFlags, 0xa0, 0x1edca8))
-            return;
-    clear4:
-        if (alloc(0x1d88, 0x1edcbc))
-            return;
-    shopList:
-        world().shopList = r[2].uw[0];
-        if (clear(world().shopList, 0x1d88, 0x1edcd4))
-            return;
-    shopCleared:
-        if (alloc(0x1d88, 0x1edce8))
-            return;
-    held:
-        world().itemShopHeld = r[2].uw[0];
-        call.close(0x10, saves);
+        World &w = world();
+        w.shopFlags = CDataAlloc2_1_Alloc(0x1d900b0, 120);
+        w.shopItemFlags = CDataAlloc2_1_Alloc(0x1d900b0, 400);
+        w.shopWeaponFlags = CDataAlloc2_1_Alloc(0x1d900b0, 240);
+        w.shopAttachFlags = CDataAlloc2_1_Alloc(0x1d900b0, 160);
+        at_103568(w.shopFlags, 0, 120);
+        at_103568(w.shopItemFlags, 0, 400);
+        at_103568(w.shopWeaponFlags, 0, 240);
+        at_103568(w.shopAttachFlags, 0, 160);
+        w.shopList = CDataAlloc2_1_Alloc(0x1d900b0, 7560);
+        at_103568(w.shopList, 0, 7560);
+        w.itemShopHeld = CDataAlloc2_1_Alloc(0x1d900b0, 7560);
     }
-    DC_RESUMES(0x1edbf0, 0x1edc0c, 0x1edc24, 0x1edc3c, 0x1edc54, 0x1edc6c, 0x1edc80, 0x1edc94, 0x1edca8, 0x1edcbc,
-               0x1edcd4, 0x1edce8);
 
     // void ShopCancelGoodReturn2(): s0 the held goods (from -1), s6 the bag's attachments (party + 0x84FC), sp + 0xA0
     // the bag's items (party + 0x4360, ids at + 0xE and counts at + 0xDC, halves), sp + 0xBC GetBoardSpace's kind.
@@ -412,243 +352,85 @@ namespace dc::game
     // deleted and the list cleaned; four textures by name kept (the shop's, the board's, the weapon and the item icons,
     // world.h: shopTexture, perBrdTexture, weaponIconTexture, itemIconTexture); 0x1D90258 set; two message files from
     // the pack: the menu's messages (2) and the help window's (0x1DA3B10).
-    DC_ROUTINE(0x1e7cd0, "ShopTextureLoadFix__Fv", calls, none)
+    DC_FUNCTION(0x1e7cd0, "ShopTextureLoadFix__Fv", void, ShopTextureLoadFix, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        constexpr uint32_t kTextures = 0x1c75870, kGetTexture = 0x1312d0, kPackFile = 0x13f720;
-        const auto local = [&](uint32_t off) -> uint32_t & { return word(call, call.sp() + off); };
         // GetPackFile(the background pack, name, 0).
-        const auto packFile = [&](uint32_t name, uint32_t ret) {
-            r[4].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[16].uw[0]));
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(name);
-            r[6] = {};
-            return call.callGuest(8, kPackFile, ret);
-        };
         // CTextureManager::GetTexture(the textures, name, the block).
-        const auto texture = [&](uint32_t name, uint32_t ret) {
-            r[1].ud[0] = 0x1d90000;
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(kTextures);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = sx(name);
-            return call.callGuest(8, kGetTexture, ret);
-        };
-        switch (call.from)
+        int i = 0x2926e0;
+        int i2 = frame + 0x30;
+        int i3 = 2;
+        do
         {
-        case 0x1e7cf0: goto copy;
-        case 0x1e7d30: goto bgFile;
-        case 0x1e7d4c: goto file;
-        case 0x1e7d68: goto deleted;
-        case 0x1e7d78: goto cleaned;
-        case 0x1e7d90: goto loaded;
-        case 0x1e7db0: goto tex1;
-        case 0x1e7dd4: goto tex2;
-        case 0x1e7df8: goto tex3;
-        case 0x1e7e1c: goto tex4;
-        case 0x1e7e44: goto mes;
-        case 0x1e7e60: goto help;
-        case 0x1e7e74: goto set;
-        case 0x1e7e88: goto out;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = sx(0x2926e0);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        copy:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1e7cf0))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
-        local(0x34) = r[2].uw[0];
-        local(0x40) = r[2].uw[0];
-        r[4] = {};
-        if (call.callGuest(8, 0x13ec60, 0x1e7d30)) // GetReadBGFile
-            return;
-    bgFile:
-        r[16] = r[2];
-        if (packFile(0x29d190, 0x1e7d4c))
-            return;
-    file:
-        local(0x3c) = r[2].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, 0x133700, 0x1e7d68)) // CTextureManager::DeleteTextureBlock
-            return;
-    deleted:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        if (call.callGuest(8, 0x133a60, 0x1e7d78)) // CTextureManager::CleanUpTextureList
-            return;
-    cleaned:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1340c0, 0x1e7d90)) // CTextureManager::LoadTextureBlockEX
-            return;
-    loaded:
-        if (texture(0x29d1a0, 0x1e7db0))
-            return;
-    tex1:
-        world().shopTexture = r[2].uw[0];
-        if (texture(0x29d1a8, 0x1e7dd4))
-            return;
-    tex2:
-        world().perBrdTexture = r[2].uw[0];
-        if (texture(0x29d1b0, 0x1e7df8))
-            return;
-    tex3:
-        world().weaponIconTexture = r[2].uw[0];
-        if (texture(0x29d1b8, 0x1e7e1c)) // "itemicon"
-            return;
-    tex4:
-        w.itemIconTexture = r[2].uw[0];
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).texturesLoaded = 1;
-        if (packFile(0x29d1c8, 0x1e7e44))
-            return;
-    mes:
-        r[17] = r[2];
-        if (packFile(0x29d1d8, 0x1e7e60))
-            return;
-    help:
-        r[16] = r[2];
-        r[4].ud[0] = 2;
-        r[5] = r[17];
-        if (call.callGuest(8, 0x22c140, 0x1e7e74)) // InitMenuMesSet
-            return;
-    set:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(0x1da3b10);
-        r[5] = r[16];
-        if (call.callGuest(8, 0x14da00, 0x1e7e88)) // ClsMes::SetBuff
-            return;
-    out:
-        call.close(0x60, saves);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        int townBlock = int16_t(shopMenu().townBlock);
+        *Pointer<uint32_t>(frame + 0x34) = townBlock;
+        *Pointer<uint32_t>(frame + 0x40) = townBlock;
+        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        *Pointer<uint32_t>(frame + 0x3c) = GetPackFile2(readBGFile->data, 0x29d190, 0);
+        CTextureManager_DeleteTextureBlock(0x1c75870, int16_t(shopMenu().townBlock));
+        CTextureManager_CleanUpTextureList(0x1c75870);
+        CTextureManager_LoadTextureBlockEX(0x1c75870, -1, frame + 0x30);
+        w.shopTexture = CTextureManager_GetTexture2(0x1c75870, 0x29d1a0, int16_t(shopMenu().townBlock));
+        w.perBrdTexture = CTextureManager_GetTexture2(0x1c75870, 0x29d1a8, int16_t(shopMenu().townBlock));
+        w.weaponIconTexture = CTextureManager_GetTexture2(0x1c75870, 0x29d1b0, int16_t(shopMenu().townBlock));
+        w.itemIconTexture = CTextureManager_GetTexture2(0x1c75870, 0x29d1b8, int16_t(shopMenu().townBlock));
+        shopMenu().texturesLoaded = 1;
+        int packFile2 = GetPackFile2(readBGFile->data, 0x29d1c8, 0);
+        int packFile22 = GetPackFile2(readBGFile->data, 0x29d1d8, 0);
+        InitMenuMesSet(2, packFile2);
+        ClsMes_SetBuff(0x1da3b10, packFile22);
     }
-    DC_RESUMES(0x1e7cd0, 0x1e7cf0, 0x1e7d30, 0x1e7d4c, 0x1e7d68, 0x1e7d78, 0x1e7d90, 0x1e7db0, 0x1e7dd4, 0x1e7df8,
-               0x1e7e1c, 0x1e7e44, 0x1e7e60, 0x1e7e74, 0x1e7e88);
 
     // void ChargeShopLRDraw(int): the charge shop's L / R marks drawn.
-    DC_ROUTINE(0x1e7320, "ChargeShopLRDraw__Fi", calls, none)
+    DC_FUNCTION(0x1e7320, "ChargeShopLRDraw__Fi", void, ChargeShopLRDraw, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n = -1;
+        int n2 = -1;
+        int focus = int16_t(shopMenu().focus);
+        if (focus != 1)
         {
-        case 0x1e7404: goto L1e7404;
-        case 0x1e742c: goto L1e742c;
-        case 0x1e7460: goto L1e7460;
-        case 0x1e74a4: goto L1e74a4;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[21] = r[4];
-        r[16].ud[0] = sx(0xffffffff);
-        r[17] = r[16];
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).focus));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            if (r[4].ud[0] != 0)
+            if (!focus)
             {
-                goto L1e7388;
+                n = 56;
+                n2 = 216;
             }
-            r[16].ud[0] = 0x38;
-            r[17].ud[0] = 0xd8;
         }
         else
         {
-            r[16].ud[0] = 0x146;
-            r[17].ud[0] = 0xe6;
+            n = 326;
+            n2 = 230;
         }
-    L1e7388:
-        r[1].ud[0] = sd(r[0].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0x62;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0x14;
-            r[20].ud[0] = sx(call.sp() + 0x78);
-            DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]) = 0x1a;
-            r[19].ud[0] = sx(call.sp() + 0x7c);
-            DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]) = 0x18;
-            r[3].ud[0] = sx(world().cursorVibeCnt);
-            r[2].ud[0] = 0x4f;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = call.ctx->hi;
-            f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), bozo::ps2f::fromInt(r[2].uw[0] - 0x28));
-            r[2].ud[0] = 0x42200000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x11d8a0, 0x1e7404)) // sinf
-                return;
-        L1e7404:
-            f[1] = bozo::fmul(call.ctx, 0x40800000u, f[0]);
-            r[2].ud[0] = 0x42840000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x1e742c)) // fptosi
-                return;
-        L1e742c:
-            r[18] = r[2];
-            r[3].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]));
-            r[2].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[3].uw[0];
-            r[4].ud[0] = sx(w.perBrdTexture);
-            r[5].ud[0] = sx(call.sp() + 0x80);
-            r[6].ud[0] = sx(call.sp() + 0x70);
-            r[7] = r[21];
-            if (call.callGuest(8, 0x22cf20, 0x1e7460)) // DrawMenu2DSprite
-                return;
-        L1e7460:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) + DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]));
-            r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
-            r[2].ud[0] = sx(r[16].uw[0] + r[17].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[4].uw[0];
-            r[4].ud[0] = sx(w.perBrdTexture);
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            r[6].ud[0] = sx(call.sp() + 0x70);
-            r[7] = r[21];
-            if (call.callGuest(8, 0x22cf20, 0x1e74a4)) // DrawMenu2DSprite
-                return;
-        }
-    L1e74a4:
-        call.close(0xa0, saves);
+        if (n <= 0)
+            return;
+        Pointer<IntRect>(frame + 0x70)->x = 98;
+        Member(IntRect, y, frame + 0x74) = 20;
+        int n3 = frame + 0x78;
+        Member(IntRect, w, uint32_t(n3)) = 26;
+        int n4 = frame + 0x7c;
+        Member(IntRect, h, uint32_t(n4)) = 24;
+        int fptosi2 = fptosi(66.0f + 4.0f * sinf(asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(int(w.cursorVibeCnt) % 79 - 40) / 40.0f));
+        Pointer<IntRect>(frame + 0x80)->x = n;
+        Member(IntRect, y, frame + 0x84) = fptosi2;
+        Member(IntRect, w, frame + 0x88) = Member(IntRect, w, uint32_t(n3));
+        Member(IntRect, h, frame + 0x8c) = Member(IntRect, h, uint32_t(n4));
+        DrawMenu2DSprite(w.perBrdTexture, frame + 0x80, frame + 0x70, a0);
+        Pointer<IntRect>(frame + 0x70)->x += Member(IntRect, w, uint32_t(n3));
+        Pointer<IntRect>(frame + 0x90)->x = n + n2;
+        Member(IntRect, y, frame + 0x94) = fptosi2;
+        Member(IntRect, w, frame + 0x98) = Member(IntRect, w, uint32_t(n3));
+        Member(IntRect, h, frame + 0x9c) = Member(IntRect, h, uint32_t(n4));
+        DrawMenu2DSprite(w.perBrdTexture, frame + 0x90, frame + 0x70, a0);
     }
-    DC_RESUMES(0x1e7320, 0x1e7404, 0x1e742c, 0x1e7460, 0x1e74a4);
 
     // void ItemShopDraw2(): the item shop drawn.
     DC_ROUTINE(0x1f0800, "ItemShopDraw2__Fv", calls, none)
@@ -1654,486 +1436,158 @@ namespace dc::game
                0x1e6cbc, 0x1e6d08, 0x1e6d78, 0x1e6dd4);
 
     // int ShopNoInput(int *, int, int): whether the shop takes no input this frame (shopNoInput).
-    DC_ROUTINE(0x1e6f40, "ShopNoInput__FPiii", calls, v0)
+    DC_FUNCTION(0x1e6f40, "ShopNoInput__FPiii", int, ShopNoInput, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        if (a1 < 0 || a1 >= 201)
+            a1 = 0;
+        if (a1 < 100)
         {
-        case 0x1e6f84: goto L1e6f84;
-        case 0x1e6fb0: goto L1e6fb0;
-        default: break;
+            if (a1 >= 21)
+                a1 = 0;
+            InitItemShop2(a0, a1, a2);
+            w.shopNoInput = 1;
+            return 1;
         }
-        call.open(0x10, saves);
-        if (sd(r[5].ud[0]) < 0)
-            goto L1e6f5c;
-        r[1].ud[0] = sd(r[5].ud[0]) < 201 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-        L1e6f5c:
-            r[5] = {};
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < 100 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[1].ud[0] = sd(r[5].ud[0]) < 21 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[5] = {};
-            }
-            if (call.callGuest(8, 0x1ee0f0, 0x1e6f84)) // InitItemShop2
-                return;
-        L1e6f84:
-            r[2].ud[0] = 1;
-            w.shopNoInput = static_cast<int16_t>(r[2].uw[0]);
-        }
-        else
-        {
-            r[5].ud[0] = sx(r[5].uw[0] - 0x64);
-            r[1].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[5] = {};
-            }
-            if (call.callGuest(8, 0x1e8490, 0x1e6fb0)) // InitChargeShop
-                return;
-        L1e6fb0:
-            w.shopNoInput = static_cast<int16_t>(0);
-        }
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
+        int n = a1 - 100;
+        if (n >= 6)
+            n = 0;
+        InitChargeShop(a0, n, a2);
+        w.shopNoInput = 0;
+        return 1;
     }
-    DC_RESUMES(0x1e6f40, 0x1e6f84, 0x1e6fb0);
 
     // void InitAllHaveData(): the had data cleared.
-    DC_ROUTINE(0x1e6fd0, "InitAllHaveData__Fv", calls, none)
+    DC_FUNCTION(0x1e6fd0, "InitAllHaveData__Fv", void, InitAllHaveData, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1e6fe4: goto L1e6fe4;
-        case 0x1e6ff0: goto L1e6ff0;
-        case 0x1e6ffc: goto L1e6ffc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[4].ud[0] = sx(w.shopHaveItems);
-        if (call.callGuest(8, 0x22e440, 0x1e6fe4)) // InitHaveData
-            return;
-    L1e6fe4:
-        r[4].ud[0] = sx(w.shopHaveWeapons);
-        if (call.callGuest(8, 0x22e470, 0x1e6ff0)) // InitHaveWep
-            return;
-    L1e6ff0:
-        r[4].ud[0] = sx(w.shopHaveAttach);
-        if (call.callGuest(8, 0x22e4b0, 0x1e6ffc)) // InitHaveAttach
-            return;
-    L1e6ffc:
-        r[3].ud[0] = sx(w.shopHaveItems);
-        DC_FIELD(HaveItem, source, call.ram, r[3].uw[0]) = 0;
-        call.close(0x10, saves);
+        InitHaveData(w.shopHaveItems);
+        InitHaveWep(w.shopHaveWeapons);
+        InitHaveAttach(w.shopHaveAttach);
+        Pointer<HaveItem>(w.shopHaveItems)->source = 0;
     }
-    DC_RESUMES(0x1e6fd0, 0x1e6fe4, 0x1e6ff0, 0x1e6ffc);
 
     // void CommonShopLoop(): the shop's frame by its kind (the charge shop or the item shop).
-    DC_ROUTINE(0x1e7020, "CommonShopLoop__Fv", calls, none)
+    DC_FUNCTION(0x1e7020, "CommonShopLoop__Fv", void, CommonShopLoop, ())
     {
-        auto &r = call.ctx->r;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        shopMenu().keyHandled = 0;
+        int shopNoInput = world().shopNoInput;
+        if (shopNoInput == 1)
         {
-        case 0x1e705c: goto L1e705c;
-        case 0x1e706c: goto L1e706c;
-        default: break;
+            ItemShopLoop2();
+            return;
         }
-        call.open(0x10, saves);
-        r[2] = {};
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).keyHandled = static_cast<uint16_t>(0);
-        r[4].ud[0] = static_cast<uint64_t>(w.shopNoInput);
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            if (r[4].ud[0] != 0)
-            {
-                goto L1e706c;
-            }
-            if (call.callGuest(8, 0x1e88c0, 0x1e705c)) // ChargeShopLoop
-                return;
-        L1e705c:
-        }
-        else
-        {
-            if (call.callGuest(8, 0x1ec120, 0x1e706c)) // ItemShopLoop2
-                return;
-        }
-    L1e706c:
-        call.close(0x10, saves);
+        if (shopNoInput)
+            return;
+        ChargeShopLoop();
     }
-    DC_RESUMES(0x1e7020, 0x1e705c, 0x1e706c);
 
     // int IsEnableCharge(int): whether a weapon can be charged.
-    DC_ROUTINE(0x1e7840, "IsEnableCharge__Fi", calls, v0)
+    DC_FUNCTION(0x1e7840, "IsEnableCharge__Fi", int, IsEnableCharge, (int a0))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n, whoIsWeaponEquip, defaultWeaponNo, i, weaponId;
+        Pointer<WeaponHave> weaponHave;
+        n = 0;
+        if (a0 < 257)
         {
-        case 0x1e786c: goto L1e786c;
-        case 0x1e7890: goto L1e7890;
-        case 0x1e789c: goto L1e789c;
-        default: break;
+            if (a0 == 242)
+                return 0;
+            return 1;
         }
-        call.open(0x40, saves);
-        r[16] = {};
-        r[2].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
-        if (r[2].ud[0] != 0)
-            goto L1e7918;
-        if (call.callGuest(8, 0x231e90, 0x1e786c)) // WhoIsWeaponEquip
-            return;
-    L1e786c:
-        r[17] = r[2];
-        r[3].ud[0] = sx(w.shopParty);
-        r[2].ud[0] = 0xaa8;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-        r[18].ud[0] = sx(r[2].uw[0] + 0x450c);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x1f3da0, 0x1e7890)) // GetDefaultWeaponNo
-            return;
-    L1e7890:
-        r[5] = {};
-        goto L1e78d4;
+        whoIsWeaponEquip = WhoIsWeaponEquip(a0);
+        weaponHave = Pointer<WeaponHave>(w.shopParty + whoIsWeaponEquip * 2728 + 17676);
+        defaultWeaponNo = GetDefaultWeaponNo(whoIsWeaponEquip);
+        i = 0;
         for (;;)
         {
-        L1e789c:
-            r[3].ud[0] = sx(r[18].uw[0] + (((r[5].uw[0] << 5) - r[5].uw[0]) << 3));
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[3].uw[0])));
-            if (r[4].ud[0] != r[2].ud[0])
-            {
-                r[3].ud[0] = sx(r[2].uw[0] + 0x1);
-                if (r[4].ud[0] != r[3].ud[0])
-                    goto L1e78d0;
-            }
-            r[16].ud[0] = 1;
-            goto L1e78e0;
-        L1e78d0:
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1e78d4:
-            r[3].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            if (i >= 10)
+                goto L1;
+            loopTurned();
+            weaponId = int16_t(weaponHave[i].weaponId);
+            if (weaponId == defaultWeaponNo || weaponId == defaultWeaponNo + 1)
                 break;
-            if (call.checkpoint(32, 0x1e789c))
-                return;
+            i++;
         }
-    L1e78e0:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, partySize, call.ram, w.shopParty)));
-        r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[16].ud[0] = 1;
-        }
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(shopMenu(call.ram).heldGoods);
-        if (sd(r[2].ud[0]) >= 0)
-        {
-            r[16] = {};
-            goto L1e792c;
-        L1e7918:
-            r[16].ud[0] = 1;
-            r[2].ud[0] = 0xf2;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[16] = {};
-            }
-        }
-    L1e792c:
-        r[2] = r[16];
-        call.close(0x40, saves);
+        n = 1;
+    L1:
+        if (int8_t(Pointer<CDngStatusData>(w.shopParty)->partySize) - 1 < whoIsWeaponEquip)
+            n = 1;
+        if (int(shopMenu().heldGoods) >= 0)
+            return 0;
+        return n;
     }
-    DC_RESUMES(0x1e7840, 0x1e786c, 0x1e7890, 0x1e789c);
 
     // void ShopMenuInit(int *, int, int): the shop opened: its had data (shopHaveItems, shopHaveWeapons,
     // shopHaveAttach), the pad's repeat and menu mode.
-    DC_ROUTINE(0x1e7950, "ShopMenuInit__FPiii", calls, none)
+    DC_FUNCTION(0x1e7950, "ShopMenuInit__FPiii", void, ShopMenuInit, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e7980: goto L1e7980;
-        case 0x1e7990: goto L1e7990;
-        case 0x1e79c4: goto L1e79c4;
-        case 0x1e79d0: goto L1e79d0;
-        case 0x1e79e0: goto L1e79e0;
-        case 0x1e79f4: goto L1e79f4;
-        case 0x1e7a0c: goto L1e7a0c;
-        case 0x1e7a74: goto L1e7a74;
-        case 0x1e7ad8: goto L1e7ad8;
-        case 0x1e7aec: goto L1e7aec;
-        case 0x1e7b38: goto L1e7b38;
-        case 0x1e7b48: goto L1e7b48;
-        case 0x1e7b64: goto L1e7b64;
-        case 0x1e7b78: goto L1e7b78;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x22bbb0, 0x1e7980)) // BtlMenuBufferSet
-            return;
-    L1e7980:
-        r[19] = r[2];
-        r[4] = r[19];
-        if (call.callGuest(8, 0x22bc00, 0x1e7990)) // MenuCalcBufAlignment
-            return;
-    L1e7990:
-        r[19] = r[2];
-        r[1].ud[0] = 0x1d20000;
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(edMenuBuffer(call.ram).size) >> 1));
-        r[1].ud[0] = 0x1d90000;
-        shopCashBuffer(call.ram).base = r[19].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        shopCashBuffer(call.ram).size = r[2].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        shopCashBuffer(call.ram).used = 0;
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x1581e0, 0x1e79c4)) // CSaveData::GetDngStatus
-            return;
-    L1e79c4:
-        w.shopParty = r[2].uw[0];
-        if (call.callGuest(8, 0x22ba00, 0x1e79d0)) // GetMenuLangFlag
-            return;
-    L1e79d0:
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).language = static_cast<uint16_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x13ecc0, 0x1e79e0)) // StartReadBG
-            return;
-    L1e79e0:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29d150;
-        r[5] = r[19];
-        if (call.callGuest(8, 0x22bab0, 0x1e79f4)) // LoadFileBGMenuData
-            return;
-    L1e79f4:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4) + 0x102);
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d900b0;
-        if (call.callGuest(8, 0x1278a0, 0x1e7a0c)) // CDataAlloc2_1_::Alloc
-            return;
-    L1e7a0c:
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).shopId = static_cast<uint16_t>(r[17].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).initArg = static_cast<uint16_t>(r[16].uw[0]);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0])));
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).townBlock = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).texturesLoaded = static_cast<uint16_t>(0);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[18].uw[0] + 0x4)));
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).keeperBlock = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).keeperState = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).fadeLevel = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).focus = static_cast<uint16_t>(r[2].uw[0]);
-        r[4].ud[0] = sx(w.shopParty);
-        r[2].ud[0] = 0x1d90000;
-        r[5].ud[0] = 0x1d900d8;
-        r[6] = {};
-        r[7] = {};
-        if (call.callGuest(8, 0x22e740, 0x1e7a74)) // InitPersonalBoardMode
-            return;
-    L1e7a74:
-        r[2].ud[0] = 0x1d90000;
+        int menuCalcBufAlignment = MenuCalcBufAlignment(BtlMenuBufferSet(a2));
+        shopCashBuffer().base = menuCalcBufAlignment;
+        shopCashBuffer().size = int(edMenuBuffer().size) >> 1;
+        shopCashBuffer().used = 0;
+        w.shopParty = CSaveData_GetDngStatus(w.saveDataPtr);
+        shopMenu().language = GetMenuLangFlag();
+        StartReadBG();
+        CDataAlloc2_1_Alloc(0x1d900b0, (LoadFileBGMenuData(0x29d150, menuCalcBufAlignment) >> 4) + 258);
+        shopMenu().shopId = a1;
+        shopMenu().initArg = a2;
+        shopMenu().townBlock = *Pointer<uint16_t>(a0);
+        shopMenu().texturesLoaded = 0;
+        shopMenu().keeperBlock = *Pointer<uint16_t>(a0 + 4);
+        shopMenu().keeperState = 1;
+        shopMenu().fadeLevel = 0;
+        shopMenu().focus = 1;
+        InitPersonalBoardMode(w.shopParty, 0x1d900d8, 0, 0);
         w.shopHaveItems = 0x1d90108;
-        r[2].ud[0] = 0x1d90000;
         w.shopHaveWeapons = 0x1d9011c;
-        r[2].ud[0] = 0x1d90000;
         w.shopHaveAttach = 0x1d90214;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).goodsFirstRow = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).half174 = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).phaseFrames = 0;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).phase = static_cast<uint16_t>(1);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29d160;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1e7ad8)) // CTextureManager::GetTexture
-            return;
-    L1e7ad8:
-        world().stayTexture = r[2].uw[0];
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1dabc10;
-        if (call.callGuest(8, 0x235720, 0x1e7aec)) // CMenuItemStep::CheckItemVolume
-            return;
-    L1e7aec:
-        r[2].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1d90000;
-        shopDataMove(call.ram).half02 = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopDataMove(call.ram).destSlot = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopDataMove(call.ram).boardSlot = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopDataMove(call.ram).item = static_cast<uint16_t>(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopDataMove(call.ram).y = 0;
-        r[1].ud[0] = 0x1d90000;
-        shopDataMove(call.ram).x = 0;
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90294;
-        r[5] = {};
-        r[6].ud[0] = 0xf8;
-        if (call.callGuest(8, 0x103568, 0x1e7b38)) // memset
-            return;
-    L1e7b38:
-        r[2].ud[0] = sx(w.shopParty);
-        r[4].ud[0] = sx(r[2].uw[0] + 0x4360);
-        if (call.callGuest(8, 0x22e660, 0x1e7b48)) // SetMenuTrushMark
-            return;
-    L1e7b48:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0xf000;
-        r[6].ud[0] = 0x1e;
-        r[7].ud[0] = 5;
-        if (call.callGuest(8, 0x12b560, 0x1e7b64)) // CGamePad::SetAutoRepeat
-            return;
-    L1e7b64:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x78;
-        if (call.callGuest(8, 0x12b920, 0x1e7b78)) // CGamePad::MenuModeOn
-            return;
-    L1e7b78:
-        call.close(0x50, saves);
+        shopMenu().goodsFirstRow = 0;
+        shopMenu().half174 = 0;
+        shopMenu().phaseFrames = 0;
+        shopMenu().phase = 1;
+        w.stayTexture = CTextureManager_GetTexture2(0x1c75870, 0x29d160, -1);
+        CMenuItemStep_CheckItemVolume(0x1dabc10);
+        shopDataMove().half02 = 65535;
+        shopDataMove().destSlot = 65535;
+        shopDataMove().boardSlot = 65535;
+        shopDataMove().item = 65535;
+        shopDataMove().y = 0;
+        shopDataMove().x = 0;
+        at_103568(0x1d90294, 0, 248);
+        SetMenuTrushMark(w.shopParty + 17248);
+        CGamePad_SetAutoRepeat(0x1cbc540, 61440, 30, 5);
+        CGamePad_MenuModeOn(0x1cbc540, 120);
     }
-    DC_RESUMES(0x1e7950, 0x1e7980, 0x1e7990, 0x1e79c4, 0x1e79d0, 0x1e79e0, 0x1e79f4, 0x1e7a0c, 0x1e7a74, 0x1e7ad8,
-               0x1e7aec, 0x1e7b38, 0x1e7b48, 0x1e7b64, 0x1e7b78);
 
     // void ShopMenuExit(): the shop closed: the pad's menu mode off.
-    DC_ROUTINE(0x1e7ba0, "ShopMenuExit__Fv", calls, none)
+    DC_FUNCTION(0x1e7ba0, "ShopMenuExit__Fv", void, ShopMenuExit, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        Pointer<CDngStatusData> shopParty(w.shopParty);
+        int n = shopParty.address + 17248;
+        shopParty->byte4361 = 0;
+        for (int i = 0; turn(i < 3); i++)
         {
-        case 0x1e7bc0: goto L1e7bc0;
-        case 0x1e7c04: goto L1e7c04;
-        case 0x1e7c44: goto L1e7c44;
-        case 0x1e7c74: goto L1e7c74;
-        case 0x1e7c8c: goto L1e7c8c;
-        case 0x1e7c9c: goto L1e7c9c;
-        case 0x1e7cac: goto L1e7cac;
-        case 0x1e7cbc: goto L1e7cbc;
-        default: break;
+            int n2 = (i << 1) + n;
+            if (int16_t(Element(CDngStatusData, slotItems, uint32_t(n2 + 2))) >= 132)
+                Member(CDngStatusData, byte4361, uint32_t(n + 1)) += int8_t(uint8_t(Element(CDngStatusData, slotCounts, uint32_t(n2 + 8))));
         }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(w.shopParty);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x4360);
-        DC_FIELD(CDngStatusData, byte4361, call.ram, r[2].uw[0]) = static_cast<uint8_t>(0);
-        r[4] = {};
-        goto L1e7bec;
-        for (;;)
+        for (int i2 = 0; turn(i2 < int8_t(Member(CDngStatusData, packSize, uint32_t(n)))); i2++)
         {
-        L1e7bc0:
-            r[3].ud[0] = sx((r[4].uw[0] << 1) + r[5].uw[0]);
-            r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, r[3].uw[0] + 0x2)))) < 132 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(static_cast<uint8_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[3].uw[0] + 0x8))));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1)));
-                r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
-            }
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1e7bec:
-            r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1e7bc0))
-                return;
+            if (int16_t(Element(CDngStatusData, items, uint32_t((i2 << 1) + n + 14))) >= 132)
+                Member(CDngStatusData, byte4361, uint32_t(n + 1))++;
         }
-        r[3] = {};
-        goto L1e7c2c;
-        for (;;)
-        {
-        L1e7c04:
-            r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, ((r[3].uw[0] << 1) + r[5].uw[0]) + 0xe)))) < 132 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1)));
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                DC_MEMBER(CDngStatusData, byte4361, call.ram, r[5].uw[0] + 0x1) = static_cast<uint8_t>(r[2].uw[0]);
-            }
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1e7c2c:
-            r[2].ud[0] = sd(r[3].ud[0]) < sd(static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, packSize, call.ram, r[5].uw[0])))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1e7c04))
-                return;
-        }
-        if (call.callGuest(8, 0x22e710, 0x1e7c44)) // DeleteMenuTrushMark
-            return;
-    L1e7c44:
-        r[1].ud[0] = 0x1da0000;
-        commonMenuMes3(call.ram).anchorMode = 0xffffffff;
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).maxRows = 4;
-        r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).townBlock));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133700, 0x1e7c74)) // CTextureManager::DeleteTextureBlock
-            return;
-    L1e7c74:
-        r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperBlock));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133700, 0x1e7c8c)) // CTextureManager::DeleteTextureBlock
-            return;
-    L1e7c8c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133a60, 0x1e7c9c)) // CTextureManager::CleanUpTextureList
-            return;
-    L1e7c9c:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b8f0, 0x1e7cac)) // CGamePad::AutoRepeatOff
-            return;
-    L1e7cac:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b930, 0x1e7cbc)) // CGamePad::MenuModeOff
-            return;
-    L1e7cbc:
-        call.close(0x10, saves);
+        DeleteMenuTrushMark();
+        commonMenuMes3().anchorMode = -1;
+        atoraNameMes().maxRows = 4;
+        CTextureManager_DeleteTextureBlock(0x1c75870, int16_t(shopMenu().townBlock));
+        CTextureManager_DeleteTextureBlock(0x1c75870, int16_t(shopMenu().keeperBlock));
+        CTextureManager_CleanUpTextureList(0x1c75870);
+        CGamePad_AutoRepeatOff(0x1cbc540);
+        CGamePad_MenuModeOff(0x1cbc540);
     }
-    DC_RESUMES(0x1e7ba0, 0x1e7bc0, 0x1e7c04, 0x1e7c44, 0x1e7c74, 0x1e7c8c, 0x1e7c9c, 0x1e7cac, 0x1e7cbc);
 
     // void InitChargeShop(int *, int, int): the charge shop set up.
     DC_ROUTINE(0x1e8490, "InitChargeShop__FPiii", calls, none)
@@ -4510,1116 +3964,426 @@ namespace dc::game
                0x1ea760, 0x1ea774, 0x1ea780);
 
     // int BuyMoneyCheck2(): whether the money pays for the goods.
-    DC_ROUTINE(0x1eb3a0, "BuyMoneyCheck2__Fv", calls, v0)
+    DC_FUNCTION(0x1eb3a0, "BuyMoneyCheck2__Fv", int, BuyMoneyCheck2, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x20> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        int i = 0;
+        int n = frame + 0x10;
+        Float word08 = asFloat(buyMoneyCheckTable().word08);
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x2927a0);
+        *Pointer<uint32_t>(n + 8) = word08.bits;
+        Pointer<ItemPack> itemPack(w.shopParty + 17248);
+        for (int i2 = 0; turn(i2 < 100); i2++)
         {
-        case 0x1eb410: goto L1eb410;
-        case 0x1eb3dc: goto L1eb3dc;
-        case 0x1eb49c: goto L1eb49c;
-        case 0x1eb4ac: goto L1eb4ac;
-        case 0x1eb43c: goto L1eb43c;
-        case 0x1eb430: goto L1eb430;
-        case 0x1eb514: goto L1eb514;
-        case 0x1eb4e8: goto L1eb4e8;
-        default: break;
+            if (*Pointer<uint32_t>(w.shopItemFlags + (i2 << 2)) == 1)
+                i += CalItemMoney(int16_t(itemPack->items[i2]), 0);
         }
-        call.open(0x20, saves);
-        r[9] = {};
-        r[2].ud[0] = 0x290000;
-        r[4].ud[0] = 0x2927a0;
-        r[3].ud[0] = sx(call.sp() + 0x10);
-        f[0] = buyMoneyCheckTable(call.ram).word08;
-        dword(call, r[3].uw[0]) = dword(call, r[4].uw[0]);
-        word(call, r[3].uw[0] + 0x8) = f[0];
-        r[2].ud[0] = sx(w.shopParty);
-        r[6].ud[0] = sx(r[2].uw[0] + 0x4360);
-        r[10] = {};
-        goto L1eb418;
-        for (;;)
+        Pointer<WeaponHave> weaponHave;
+        int n2;
+        for (int i3 = 0; turn(i3 < 6); i3++)
         {
-        L1eb3dc:
-            r[3].ud[0] = sx(word(call, w.shopItemFlags + (r[10].uw[0] << 2)));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
+            for (int i4 = 0; turn(i4 < 10); i4++)
             {
-                r[2].ud[0] = sx((r[10].uw[0] << 1) + r[6].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[2].uw[0] + 0xe)));
-                r[5] = {};
-                if (call.callGuest(8, 0x1eb2d0, 0x1eb410)) // CalItemMoney
-                    return;
-            L1eb410:
-                r[9].ud[0] = sx(r[9].uw[0] + r[2].uw[0]);
-            }
-            r[10].ud[0] = sx(r[10].uw[0] + 0x1);
-        L1eb418:
-            r[2].ud[0] = sd(r[10].ud[0]) < 100 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb3dc))
-                return;
-        }
-        r[11] = {};
-        goto L1eb4c4;
-        for (;;)
-        {
-        L1eb430:
-            r[10] = {};
-            goto L1eb4b4;
-            for (;;)
-            {
-            L1eb43c:
-                r[3].ud[0] = sx(word(call, (w.shopWeaponFlags + (((r[11].uw[0] << 2) + r[11].uw[0]) << 3)) + (r[10].uw[0] << 2)));
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] == r[2].ud[0])
+                if (*Pointer<uint32_t>(w.shopWeaponFlags + (((i3 << 2) + i3) << 3) + (i4 << 2)) == 1)
                 {
-                    r[3].ud[0] = sx(w.shopParty);
-                    r[2].ud[0] = 0xaa8;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[11].uw[0], r[2].uw[0]);
-                    r[3].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) + 0x450c);
-                    r[2].ud[0] = sx(((r[10].uw[0] << 5) - r[10].uw[0]) << 3);
-                    r[6].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[6].uw[0])));
-                    r[5] = {};
-                    if (call.callGuest(8, 0x1eb2d0, 0x1eb49c)) // CalItemMoney
-                        return;
-                L1eb49c:
-                    r[9].ud[0] = sx(r[9].uw[0] + r[2].uw[0]);
-                    r[4] = r[6];
-                    if (call.callGuest(8, 0x1eb310, 0x1eb4ac)) // WeaponCalMoney
-                        return;
-                L1eb4ac:
-                    r[9].ud[0] = sx(r[9].uw[0] + r[2].uw[0]);
+                    weaponHave = Pointer<WeaponHave>(w.shopParty + i3 * 2728 + 17676 + (((i4 << 5) - i4) << 3));
+                    n2 = i + CalItemMoney(int16_t(weaponHave->weaponId), 0);
+                    i = n2 + WeaponCalMoney(weaponHave, 0);
                 }
-                r[10].ud[0] = sx(r[10].uw[0] + 0x1);
-            L1eb4b4:
-                r[2].ud[0] = sd(r[10].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1eb43c))
-                    return;
             }
-            r[11].ud[0] = sx(r[11].uw[0] + 0x1);
-        L1eb4c4:
-            r[2].ud[0] = sd(r[11].ud[0]) < 6 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb430))
-                return;
         }
-        r[2].ud[0] = sx(w.shopParty);
-        r[6].ud[0] = sx((r[2].uw[0] + 0x504) + 0x7ff8);
-        r[10] = {};
-        goto L1eb520;
+        int i5 = w.shopParty + 34044;
+        int i6 = 0;
         for (;;)
         {
-        L1eb4e8:
-            r[3].ud[0] = sx(word(call, w.shopAttachFlags + (r[10].uw[0] << 2)));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[6].uw[0])));
-                r[5] = {};
-                if (call.callGuest(8, 0x1eb2d0, 0x1eb514)) // CalItemMoney
-                    return;
-            L1eb514:
-                r[9].ud[0] = sx(r[9].uw[0] + r[2].uw[0]);
-            }
-            r[10].ud[0] = sx(r[10].uw[0] + 0x1);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-        L1eb520:
-            r[2].ud[0] = sd(r[10].ud[0]) < 40 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb4e8))
-                return;
+            if (i6 >= 40)
+                return i;
+            loopTurned();
+            if (*Pointer<uint32_t>(w.shopAttachFlags + (i6 << 2)) == 1)
+                i += CalItemMoney(int16_t(*Pointer<uint16_t>(i5)), 0);
+            i6++;
+            i5 += 32;
         }
-        r[2] = r[9];
-        call.close(0x20, saves);
     }
-    DC_RESUMES(0x1eb3a0, 0x1eb410, 0x1eb3dc, 0x1eb49c, 0x1eb4ac, 0x1eb43c, 0x1eb430, 0x1eb514, 0x1eb4e8);
 
     // int SellMoneyCheck2(): the money got for the goods sold.
-    DC_ROUTINE(0x1eb540, "SellMoneyCheck2__Fv", calls, v0)
+    DC_FUNCTION(0x1eb540, "SellMoneyCheck2__Fv", int, SellMoneyCheck2, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1eb5a4: goto L1eb5a4;
-        case 0x1eb5c8: goto L1eb5c8;
-        case 0x1eb558: goto L1eb558;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[9] = {};
-        r[10] = {};
-        goto L1eb5d4;
+        int i = 0;
+        int i2 = 0;
         for (;;)
         {
-        L1eb558:
-            r[3].ud[0] = sx(word(call, w.shopFlags + (r[10].uw[0] << 2)));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (i2 >= 30)
+                return i;
+            loopTurned();
+            if (*Pointer<uint32_t>(w.shopFlags + (i2 << 2)) == 2)
             {
-                r[6].ud[0] = sx(((r[10].uw[0] << 6) - r[10].uw[0]) << 2);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(ShopGood, item, call.ram, w.shopList + r[6].uw[0])));
-                r[2].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-                if (r[2].ud[0] == 0)
+                int n = ((i2 << 6) - i2) << 2;
+                int item = int16_t(Pointer<ShopGood>(w.shopList + n)->item);
+                if (item >= 81)
                 {
-                    r[5].ud[0] = 1;
-                    if (call.callGuest(8, 0x1eb2d0, 0x1eb5a4)) // CalItemMoney
-                        return;
-                L1eb5a4:
-                    r[11] = r[2];
-                    r[2].ud[0] = sd(r[4].ud[0]) < 257 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = sx(w.shopList + r[6].uw[0]);
-                        r[4].ud[0] = sx(r[2].uw[0] + 0x4);
-                        if (call.callGuest(8, 0x1eb310, 0x1eb5c8)) // WeaponCalMoney
-                            return;
-                    L1eb5c8:
-                        r[11].ud[0] = sx(r[11].uw[0] + r[2].uw[0]);
-                    }
-                    r[9].ud[0] = sx(r[9].uw[0] + r[11].uw[0]);
+                    int calItemMoney = CalItemMoney(item, 1);
+                    if (item >= 257)
+                        calItemMoney += WeaponCalMoney(w.shopList + n + 4, 1);
+                    i += calItemMoney;
                 }
             }
-            r[10].ud[0] = sx(r[10].uw[0] + 0x1);
-        L1eb5d4:
-            r[2].ud[0] = sd(r[10].ud[0]) < 30 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb558))
-                return;
+            i2++;
         }
-        r[2] = r[9];
-        call.close(0x10, saves);
     }
-    DC_RESUMES(0x1eb540, 0x1eb5a4, 0x1eb5c8, 0x1eb558);
 
     // void IncludeBuyItem2(): the goods bought put in the bag.
-    DC_ROUTINE(0x1eb600, "IncludeBuyItem2__Fv", calls, none)
+    DC_FUNCTION(0x1eb600, "IncludeBuyItem2__Fv", void, IncludeBuyItem2, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int buyMoneyCheck2 = BuyMoneyCheck2();
+        int n = SellMoneyCheck2() - buyMoneyCheck2;
+        for (int i = 0; turn(i < 30); i++)
         {
-        case 0x1eb618: goto L1eb618;
-        case 0x1eb624: goto L1eb624;
-        case 0x1eb678: goto L1eb678;
-        case 0x1eb634: goto L1eb634;
-        case 0x1eb694: goto L1eb694;
-        case 0x1eb6d4: goto L1eb6d4;
-        case 0x1eb714: goto L1eb714;
-        case 0x1eb784: goto L1eb784;
-        case 0x1eb78c: goto L1eb78c;
-        default: break;
-        }
-        call.open(0x30, saves);
-        if (call.callGuest(8, 0x1eb3a0, 0x1eb618)) // BuyMoneyCheck2
-            return;
-    L1eb618:
-        r[12] = r[2];
-        if (call.callGuest(8, 0x1eb540, 0x1eb624)) // SellMoneyCheck2
-            return;
-    L1eb624:
-        r[16].ud[0] = sx(r[2].uw[0] - r[12].uw[0]);
-        r[17] = {};
-        goto L1eb67c;
-        for (;;)
-        {
-        L1eb634:
-            r[4].ud[0] = sx(w.shopFlags + (r[17].uw[0] << 2));
-            r[3].ud[0] = sx(word(call, r[4].uw[0]));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
+            int n2 = w.shopFlags + (i << 2);
+            if (*Pointer<uint32_t>(n2) == 2)
             {
-                word(call, r[4].uw[0]) = 0;
-                r[3].ud[0] = sx(((r[17].uw[0] << 6) - r[17].uw[0]) << 2);
-                r[2].ud[0] = sx(w.shopList);
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[5] = {};
-                r[6].ud[0] = 0xfc;
-                if (call.callGuest(8, 0x103568, 0x1eb678)) // memset
-                    return;
+                *Pointer<uint32_t>(n2) = 0;
+                at_103568(w.shopList + (((i << 6) - i) << 2), 0, 252);
             }
-        L1eb678:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1eb67c:
-            r[2].ud[0] = sd(r[17].ud[0]) < 30 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb634))
-                return;
         }
-        r[4] = {};
-        goto L1eb6bc;
-        for (;;)
+        for (int i2 = 0; turn(i2 < 100); i2++)
         {
-        L1eb694:
-            r[5].ud[0] = sx(w.shopItemFlags + (r[4].uw[0] << 2));
-            r[3].ud[0] = sx(word(call, r[5].uw[0]));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = 2;
-                word(call, r[5].uw[0]) = r[2].uw[0];
-            }
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1eb6bc:
-            r[2].ud[0] = sd(r[4].ud[0]) < 100 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb694))
-                return;
+            int n3 = w.shopItemFlags + (i2 << 2);
+            if (*Pointer<uint32_t>(n3) == 1)
+                *Pointer<uint32_t>(n3) = 2;
         }
-        r[17] = {};
-        goto L1eb6fc;
-        for (;;)
+        for (int i3 = 0; turn(i3 < 60); i3++)
         {
-        L1eb6d4:
-            r[4].ud[0] = sx(w.shopWeaponFlags + (r[17].uw[0] << 2));
-            r[3].ud[0] = sx(word(call, r[4].uw[0]));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = 2;
-                word(call, r[4].uw[0]) = r[2].uw[0];
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1eb6fc:
-            r[2].ud[0] = sd(r[17].ud[0]) < 60 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb6d4))
-                return;
+            int n4 = w.shopWeaponFlags + (i3 << 2);
+            if (*Pointer<uint32_t>(n4) == 1)
+                *Pointer<uint32_t>(n4) = 2;
         }
-        r[17] = {};
-        goto L1eb73c;
-        for (;;)
+        for (int i4 = 0; turn(i4 < 40); i4++)
         {
-        L1eb714:
-            r[4].ud[0] = sx(w.shopAttachFlags + (r[17].uw[0] << 2));
-            r[3].ud[0] = sx(word(call, r[4].uw[0]));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[2].ud[0] = 2;
-                word(call, r[4].uw[0]) = r[2].uw[0];
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1eb73c:
-            r[2].ud[0] = sd(r[17].ud[0]) < 40 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eb714))
-                return;
+            int n5 = w.shopAttachFlags + (i4 << 2);
+            if (*Pointer<uint32_t>(n5) == 1)
+                *Pointer<uint32_t>(n5) = 2;
         }
-        r[5].ud[0] = sx(w.shopParty);
-        r[2].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]);
-        r[4].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-        r[3].ud[0] = 0xffff;
-        r[2].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        }
+        Pointer<CDngStatusData> shopParty(w.shopParty);
+        int n6 = shopParty->money + n;
+        if (n6 >= 65535)
+            shopParty->money = 65535;
         else
-        {
-            DC_FIELD(CDngStatusData, money, call.ram, r[5].uw[0]) = static_cast<uint16_t>(r[4].uw[0]);
-        }
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).shopId));
-        if (call.callGuest(8, 0x1edea0, 0x1eb784)) // ItemShopGoodInitialize
-            return;
-    L1eb784:
-        if (call.callGuest(8, 0x1edd00, 0x1eb78c)) // ItemPosInfoInit
-            return;
-    L1eb78c:
-        call.close(0x30, saves);
+            shopParty->money = n6;
+        ItemShopGoodInitialize(int16_t(shopMenu().shopId));
+        ItemPosInfoInit();
     }
-    DC_RESUMES(0x1eb600, 0x1eb618, 0x1eb624, 0x1eb678, 0x1eb634, 0x1eb694, 0x1eb6d4, 0x1eb714, 0x1eb784, 0x1eb78c);
 
     // int CheckBuyItemFunc2(): whether the goods can be bought (room in the bag).
-    DC_ROUTINE(0x1eb7b0, "CheckBuyItemFunc2__Fv", leaf, v0)
+    DC_FUNCTION(0x1eb7b0, "CheckBuyItemFunc2__Fv", int, CheckBuyItemFunc2, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x20> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {};
-        switch (call.from)
-        {
-        case 0x1eb7c4: goto L1eb7c4;
-        case 0x1eb814: goto L1eb814;
-        case 0x1eb850: goto L1eb850;
-        case 0x1eb8e8: goto L1eb8e8;
-        case 0x1eb8dc: goto L1eb8dc;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 1;
-        r[5] = {};
-        goto L1eb7f0;
-    L1eb7c4:
-        r[4].ud[0] = sx(word(call, w.shopFlags + (r[5].uw[0] << 2)));
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[2].ud[0] = r[2].ud[0] | 0x2;
-        }
-        else
-        {
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1eb7f0:
-            r[3].ud[0] = sd(r[5].ud[0]) < 30 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1eb7c4))
-                    return;
-                goto L1eb7c4;
-            }
-        }
-        r[3] = {};
-        r[4].ud[0] = sx(w.shopParty);
-        r[7].ud[0] = sx(r[4].uw[0] + 0x4360);
-        r[6] = {};
-        goto L1eb838;
+        int n, i, i2, n2, i3, n3, i4, packSize, n4, i5;
+        int i6, n5;
+        Pointer<CheckBuyItemFunc2Frame> checkBuyItemFunc2Frame;
+        Float attachCount, attachFlags;
+        n = 1;
+        i = 0;
         for (;;)
         {
-        L1eb814:
-            r[5].ud[0] = sx((r[6].uw[0] << 1) + r[7].uw[0]);
-            r[4].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotItems, call.ram, r[5].uw[0] + 0x2)))) < 132 ? 1 : 0;
-            if (r[4].ud[0] == 0)
-            {
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, slotCounts, call.ram, r[5].uw[0] + 0x8)));
-                r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-            }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1eb838:
-            r[4].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
-            if (r[4].ud[0] == 0)
+            if (i >= 30)
+                goto L1;
+            loopTurned();
+            if (*Pointer<uint32_t>(w.shopFlags + (i << 2)) == 2)
                 break;
-            if (call.checkpoint(32, 0x1eb814))
-                return;
+            i++;
         }
-        r[6] = {};
-        goto L1eb870;
+        n = 3;
+    L1:
+        i2 = 0;
+        n2 = w.shopParty + 17248;
+        for (i3 = 0; turn(i3 < 3); i3++)
+        {
+            n3 = (i3 << 1) + n2;
+            if (int16_t(Element(CDngStatusData, slotItems, uint32_t(n3 + 2))) >= 132)
+                i2 += int16_t(Element(CDngStatusData, slotCounts, uint32_t(n3 + 8)));
+        }
+        i4 = 0;
         for (;;)
         {
-        L1eb850:
-            r[4].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, ((r[6].uw[0] << 1) + r[7].uw[0]) + 0xe)))) < 132 ? 1 : 0;
-            if (r[4].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1eb870:
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CDngStatusData, packSize, call.ram, r[7].uw[0])));
-            r[5].ud[0] = sd(r[6].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[5].ud[0] == 0)
+            packSize = int8_t(Member(CDngStatusData, packSize, uint32_t(n2)));
+            if (i4 >= packSize)
                 break;
-            if (call.checkpoint(32, 0x1eb850))
-                return;
+            loopTurned();
+            if (int16_t(Element(CDngStatusData, items, uint32_t((i4 << 1) + n2 + 14))) >= 132)
+                i2++;
+            i4++;
         }
-        r[5].ud[0] = 0x290000;
-        r[6].ud[0] = sx(call.sp() + 0x0);
-        f[0] = shopFlagCounts(call.ram).attachCount;
-        dword(call, r[6].uw[0]) = dword(call, 0x2927b0u);
-        DC_MEMBER(CheckBuyItemFunc2Frame, flagCounts[2], call.ram, r[6].uw[0] + 0x8) = f[0];
-        r[5].ud[0] = 0x290000;
-        r[7].ud[0] = 0x2927c0;
-        r[6].ud[0] = sx(call.sp() + 0x10);
-        f[0] = shopFlagLists(call.ram).attachFlags;
-        dword(call, r[6].uw[0]) = dword(call, r[7].uw[0]);
-        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[2], call.ram, r[6].uw[0] + 0x8) = f[0];
-        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[0], call.ram, call.sp() + 0x10) = w.shopItemFlags;
-        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[1], call.ram, call.sp() + 0x14) = w.shopWeaponFlags;
-        r[5].ud[0] = sx(w.shopAttachFlags);
-        DC_MEMBER(CheckBuyItemFunc2Frame, flagLists[2], call.ram, call.sp() + 0x18) = r[5].uw[0];
-        r[7] = {};
-        goto L1eb940;
-    L1eb8dc:
-        r[8] = {};
-        goto L1eb918;
-    L1eb8e8:
-        r[5].ud[0] = sx(r[6].uw[0] + call.sp());
-        r[6].ud[0] = sx(word(call, DC_ELEMENT(CheckBuyItemFunc2Frame, flagLists, call.ram, r[5].uw[0] + 0x10) + (r[8].uw[0] << 2)));
-        r[5].ud[0] = 1;
-        if (r[6].ud[0] == r[5].ud[0])
+        checkBuyItemFunc2Frame = Pointer<CheckBuyItemFunc2Frame>(frame + 0);
+        attachCount = asFloat(shopFlagCounts().attachCount);
+        *Pointer<uint64_t>(checkBuyItemFunc2Frame.address) = *Pointer<uint64_t>(0x2927b0);
+        checkBuyItemFunc2Frame->flagCounts[2] = attachCount.bits;
+        n4 = frame + 0x10;
+        attachFlags = asFloat(shopFlagLists().attachFlags);
+        *Pointer<uint64_t>(n4) = *Pointer<uint64_t>(0x2927c0);
+        Member(CheckBuyItemFunc2Frame, flagLists[2], uint32_t(n4 + 8)) = attachFlags.bits;
+        Member(CheckBuyItemFunc2Frame, flagLists[0], frame + 0x10) = w.shopItemFlags;
+        Member(CheckBuyItemFunc2Frame, flagLists[1], frame + 0x14) = w.shopWeaponFlags;
+        Member(CheckBuyItemFunc2Frame, flagLists[2], frame + 0x18) = w.shopAttachFlags;
+        for (i5 = 0; turn(i5 < 3); i5++)
         {
-            r[2].ud[0] = r[2].ud[0] | 0x4;
-        }
-        else
-        {
-            r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-        L1eb918:
-            r[6].ud[0] = sx(r[7].uw[0] << 2);
-            r[5].ud[0] = sd(r[8].ud[0]) < sd(sx(DC_ELEMENT(CheckBuyItemFunc2Frame, flagCounts, call.ram, r[6].uw[0] + call.sp()))) ? 1 : 0;
-            if (r[5].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1eb8e8))
-                    return;
-                goto L1eb8e8;
-            }
-        }
-        r[5].ud[0] = r[2].ud[0] & 0x4;
-        if (r[5].ud[0] == 0)
-        {
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L1eb940:
-            r[5].ud[0] = sd(r[7].ud[0]) < 3 ? 1 : 0;
-            if (r[5].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1eb8dc))
-                    return;
-                goto L1eb8dc;
-            }
-        }
-        r[5].ud[0] = r[2].ud[0] & 0x4;
-        if (r[5].ud[0] != 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 8;
-            }
-        }
-        call.close(0x20, saves);
-    }
-    DC_RESUMES(0x1eb7b0, 0x1eb7c4, 0x1eb814, 0x1eb850, 0x1eb8e8, 0x1eb8dc);
-
-    // void ShopSpecialFunc(): the shop's special goods set.
-    DC_ROUTINE(0x1eba20, "ShopSpecialFunc__Fv", calls, none)
-    {
-        auto &r = call.ctx->r;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1eba58: goto L1eba58;
-        case 0x1ebb10: goto L1ebb10;
-        case 0x1ebac0: goto L1ebac0;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).shopId));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[5] = {};
-            r[3].ud[0] = sx(w.shopParty);
-            r[7].ud[0] = sx(r[3].uw[0] + 0x450c);
-            r[6] = {};
-            goto L1eba88;
-        L1eba58:
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[7].uw[0] + (((r[6].uw[0] << 5) - r[6].uw[0]) << 3))));
-            r[3].ud[0] = 5;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[5].ud[0] = 1;
-            }
-            else
-            {
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            L1eba88:
-                r[3].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x1eba58))
-                        return;
-                    goto L1eba58;
-                }
-            }
-            r[1].ud[0] = 0x1d90000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopDataMove(call.ram).item));
-            r[3].ud[0] = 5;
-            if (r[4].ud[0] == r[3].ud[0])
-            {
-                r[5].ud[0] = 1;
-            }
-            if (r[5].ud[0] != 0)
-            {
-                r[6] = {};
-                goto L1ebb28;
-                for (;;)
-                {
-                L1ebac0:
-                    r[4].ud[0] = sx(w.shopList + (((r[6].uw[0] << 6) - r[6].uw[0]) << 2));
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopGood, item, call.ram, r[4].uw[0])));
-                    r[3].ud[0] = 5;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[16].ud[0] = sx(r[6].uw[0] << 2);
-                        r[5].ud[0] = sx(word(call, w.shopFlags + r[16].uw[0]));
-                        r[3].ud[0] = 1;
-                        if (r[5].ud[0] == r[3].ud[0])
-                        {
-                            r[5] = {};
-                            r[6].ud[0] = 0xfc;
-                            if (call.callGuest(8, 0x103568, 0x1ebb10)) // memset
-                                return;
-                        L1ebb10:
-                            r[3].ud[0] = sx(w.shopFlags + r[16].uw[0]);
-                            word(call, r[3].uw[0]) = 0;
-                            goto L1ebb34;
-                        }
-                    }
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                L1ebb28:
-                    r[3].ud[0] = sd(r[6].ud[0]) < 30 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ebac0))
-                        return;
-                }
-            }
-        }
-    L1ebb34:
-        call.close(0x20, saves);
-    }
-    DC_RESUMES(0x1eba20, 0x1eba58, 0x1ebb10, 0x1ebac0);
-
-    // int CheckSideKey2(): the item shop's side keys.
-    DC_ROUTINE(0x1ec170, "CheckSideKey2__Fv", calls, v0)
-    {
-        auto &r = call.ctx->r;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ec190: goto L1ec190;
-        case 0x1ec1e0: goto L1ec1e0;
-        case 0x1ec21c: goto L1ec21c;
-        case 0x1ec240: goto L1ec240;
-        case 0x1ec268: goto L1ec268;
-        case 0x1ec274: goto L1ec274;
-        case 0x1ec294: goto L1ec294;
-        case 0x1ec2c0: goto L1ec2c0;
-        case 0x1ec2dc: goto L1ec2dc;
-        case 0x1ec2fc: goto L1ec2fc;
-        case 0x1ec308: goto L1ec308;
-        case 0x1ec31c: goto L1ec31c;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x9000;
-        if (call.callGuest(8, 0x12b870, 0x1ec190)) // CGamePad::Down
-            return;
-    L1ec190:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).focus = static_cast<uint16_t>(0);
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).sideColumn = 1;
-            r[1].ud[0] = 0x1d90000;
-            r[2].ud[0] = shopMenu(call.ram).goodsFirstRow;
-            r[3].ud[0] = sx(r[2].uw[0] + 0x3);
-            r[2].ud[0] = sx(((r[3].uw[0] << 2) + r[3].uw[0]) + 0x3);
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).cursor = r[2].uw[0];
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x1ec1e0)) // CGamePad::Down
-            return;
-    L1ec1e0:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).keyHandled = static_cast<uint16_t>(1);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(HaveItem, itemId, call.ram, w.shopHaveItems)));
-            r[2].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                r[16].ud[0] = 2;
-            }
-            else
-            {
-                if (call.callGuest(8, 0x1eb7b0, 0x1ec21c)) // CheckBuyItemFunc2
-                    return;
-            L1ec21c:
-                r[12] = r[2];
-                r[2].ud[0] = r[2].ud[0] & 0x1;
-                if (r[2].ud[0] != 0)
-                {
-                    r[16].ud[0] = 2;
-                    r[4].ud[0] = 0x17;
-                    r[5].ud[0] = 1;
-                    if (call.callGuest(8, 0x1e71d0, 0x1ec240)) // SetItemShopTalkMode
-                        return;
-                }
-            L1ec240:
-                r[2].ud[0] = r[12].ud[0] & 0x2;
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = r[12].ud[0] & 0x4;
-                    if (r[2].ud[0] == 0)
-                        goto L1ec2e0;
-                }
-                r[2].ud[0] = sx(w.shopParty);
-                r[14].ud[0] = DC_FIELD(CDngStatusData, money, call.ram, r[2].uw[0]);
-                if (call.callGuest(8, 0x1eb3a0, 0x1ec268)) // BuyMoneyCheck2
-                    return;
-            L1ec268:
-                r[13] = r[2];
-                if (call.callGuest(8, 0x1eb540, 0x1ec274)) // SellMoneyCheck2
-                    return;
-            L1ec274:
-                r[2].ud[0] = sx(r[14].uw[0] + (r[2].uw[0] - r[13].uw[0]));
-                if (sd(r[2].ud[0]) < 0)
-                {
-                    r[4].ud[0] = 0x15;
-                    r[5].ud[0] = 1;
-                    if (call.callGuest(8, 0x1e71d0, 0x1ec294)) // SetItemShopTalkMode
-                        return;
-                L1ec294:
-                    r[16].ud[0] = 2;
-                }
-                else
-                {
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = sd(r[2].ud[0]) < sd(r[1].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                    {
-                        r[4].ud[0] = 0x16;
-                        r[5].ud[0] = 1;
-                        if (call.callGuest(8, 0x1e71d0, 0x1ec2c0)) // SetItemShopTalkMode
-                            return;
-                    L1ec2c0:
-                        r[16].ud[0] = 2;
-                        goto L1ec2e0;
-                    }
-                    r[4].ud[0] = 0xc;
-                    r[5].ud[0] = 1;
-                    if (call.callGuest(8, 0x1e71d0, 0x1ec2dc)) // SetItemShopTalkMode
-                        return;
-                L1ec2dc:
-                    r[16] = r[5];
-                }
-            L1ec2e0:
-                r[2].ud[0] = r[12].ud[0] & 0x8;
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = 0xa;
-                    r[5].ud[0] = 1;
-                    if (call.callGuest(8, 0x1e71d0, 0x1ec2fc)) // SetItemShopTalkMode
-                        return;
-                }
-            }
-        L1ec2fc:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x22cef0, 0x1ec308)) // ComMenuSePlay
-                return;
-        }
-    L1ec308:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x2000;
-        if (call.callGuest(8, 0x12b870, 0x1ec31c)) // CGamePad::Down
-            return;
-    L1ec31c:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).focus = static_cast<uint16_t>(1);
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = sx(shopMenu(call.ram).bagFirstRow + 0x3);
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).cursor = r[2].uw[0];
-        }
-        r[2] = {};
-        call.close(0x20, saves);
-    }
-    DC_RESUMES(0x1ec170, 0x1ec190, 0x1ec1e0, 0x1ec21c, 0x1ec240, 0x1ec268, 0x1ec274, 0x1ec294, 0x1ec2c0, 0x1ec2dc,
-               0x1ec2fc, 0x1ec308, 0x1ec31c);
-
-    // void ItemPosInfoInit(): the goods' places set.
-    DC_ROUTINE(0x1edd00, "ItemPosInfoInit__Fv", leaf, none)
-    {
-        auto &r = call.ctx->r;
-        World &w = world();
-        switch (call.from)
-        {
-        case 0x1edd14: goto L1edd14;
-        case 0x1edd94: goto L1edd94;
-        case 0x1edd74: goto L1edd74;
-        case 0x1ede38: goto L1ede38;
-        default: break;
-        }
-        r[3].ud[0] = sx(w.shopParty);
-        r[7].ud[0] = sx(r[3].uw[0] + 0x4360);
-        r[3] = {};
-        goto L1edd5c;
-        for (;;)
-        {
-        L1edd14:
-            r[4].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, items, call.ram, ((r[3].uw[0] << 1) + r[7].uw[0]) + 0xe)))) < 132 ? 1 : 0;
-            if (r[4].ud[0] == 0)
-            {
-                r[6].ud[0] = 2;
-                r[5].ud[0] = sx(r[3].uw[0] << 2);
-                r[4].ud[0] = sx(w.shopItemFlags + r[5].uw[0]);
-                word(call, r[4].uw[0]) = r[6].uw[0];
-            }
-            else
-            {
-                r[5].ud[0] = sx(r[3].uw[0] << 2);
-                r[4].ud[0] = sx(w.shopItemFlags + r[5].uw[0]);
-                word(call, r[4].uw[0]) = 0;
-            }
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1edd5c:
-            r[4].ud[0] = sd(r[3].ud[0]) < 100 ? 1 : 0;
-            if (r[4].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1edd14))
-                return;
-        }
-        r[3] = {};
-        goto L1ede14;
-        for (;;)
-        {
-        L1edd74:
-            r[5].ud[0] = sx(w.shopParty);
-            r[4].ud[0] = 0xaa8;
-            r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[4].uw[0]);
-            r[4].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
-            r[5].ud[0] = sx(r[4].uw[0] + 0x450c);
-            r[4] = {};
-            goto L1ede04;
+            i6 = 0;
             for (;;)
             {
-            L1edd94:
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, weaponId, call.ram, r[5].uw[0] + (((r[4].uw[0] << 5) - r[4].uw[0]) << 3))));
-                r[6].ud[0] = sd(r[6].ud[0]) < 257 ? 1 : 0;
-                if (r[6].ud[0] == 0)
-                {
-                    r[8].ud[0] = 2;
-                    r[7].ud[0] = sx(w.shopWeaponFlags + (((r[3].uw[0] << 2) + r[3].uw[0]) << 3));
-                    r[6].ud[0] = sx(r[7].uw[0] + (r[4].uw[0] << 2));
-                    word(call, r[6].uw[0]) = r[8].uw[0];
-                }
-                else
-                {
-                    r[7].ud[0] = sx(w.shopWeaponFlags + (((r[3].uw[0] << 2) + r[3].uw[0]) << 3));
-                    r[6].ud[0] = sx(r[7].uw[0] + (r[4].uw[0] << 2));
-                    word(call, r[6].uw[0]) = 0;
-                }
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1ede04:
-                r[6].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                if (r[6].ud[0] == 0)
+                n5 = i5 << 2;
+                if (i6 >= int(Pointer<CheckBuyItemFunc2Frame>(n5 + (frame + 0))->flagCounts[0]))
+                    goto L2;
+                loopTurned();
+                if (*Pointer<uint32_t>(Pointer<CheckBuyItemFunc2Frame>(n5 + (frame + 0))->flagLists[0] + (i6 << 2)) == 1)
                     break;
-                if (call.checkpoint(32, 0x1edd94))
-                    return;
+                i6++;
             }
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1ede14:
-            r[4].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-            if (r[4].ud[0] == 0)
+            n = n | 4;
+        L2:
+            if (n & 4)
                 break;
-            if (call.checkpoint(32, 0x1edd74))
-                return;
         }
-        r[3].ud[0] = sx(w.shopParty);
-        r[7].ud[0] = sx((r[3].uw[0] + 0x504) + 0x7ff8);
-        r[3] = {};
-        goto L1ede80;
+        if (!(n & 4))
+            return n;
+        if (packSize < i2)
+            return 8;
+        return n;
+    }
+
+    // void ShopSpecialFunc(): the shop's special goods set.
+    DC_FUNCTION(0x1eba20, "ShopSpecialFunc__Fv", void, ShopSpecialFunc, ())
+    {
+        World &w = world();
+        int n, n2, i, i2, n3;
+        Pointer<ShopGood> shopGood;
+        if (int16_t(shopMenu().shopId) != 1)
+            return;
+        n = 0;
+        n2 = w.shopParty + 17676;
+        i = 0;
         for (;;)
         {
-        L1ede38:
-            r[4].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(AttachList, itemId, call.ram, r[7].uw[0] + (r[3].uw[0] << 5))))) < 81 ? 1 : 0;
-            if (r[4].ud[0] == 0)
+            if (i >= 10)
+                goto L1;
+            loopTurned();
+            if (int16_t(*Pointer<uint16_t>(n2 + (((i << 5) - i) << 3))) == 5)
+                break;
+            i++;
+        }
+        n = 1;
+    L1:
+        if (int16_t(shopDataMove().item) == 5)
+            n = 1;
+        if (!n)
+            return;
+        i2 = 0;
+        for (;;)
+        {
+            if (i2 >= 30)
+                return;
+            loopTurned();
+            shopGood = Pointer<ShopGood>(w.shopList + (((i2 << 6) - i2) << 2));
+            if (int16_t(shopGood->item) == 5)
             {
-                r[6].ud[0] = 2;
-                r[5].ud[0] = sx(r[3].uw[0] << 2);
-                r[4].ud[0] = sx(w.shopAttachFlags + r[5].uw[0]);
-                word(call, r[4].uw[0]) = r[6].uw[0];
+                n3 = i2 << 2;
+                if (*Pointer<uint32_t>(w.shopFlags + n3) == 1)
+                {
+                    at_103568(shopGood.address, 0, 252);
+                    *Pointer<uint32_t>(w.shopFlags + n3) = 0;
+                    return;
+                }
             }
+            i2++;
+        }
+    }
+
+    // int CheckSideKey2(): the item shop's side keys.
+    DC_FUNCTION(0x1ec170, "CheckSideKey2__Fv", int, CheckSideKey2, ())
+    {
+        World &w = world();
+        if (CGamePad_Down(0x1cbc540, 36864))
+        {
+            shopMenu().focus = 0;
+            shopMenu().sideColumn = 1;
+            int n = shopMenu().goodsFirstRow + 3;
+            shopMenu().cursor = (n << 2) + n + 3;
+        }
+        if (CGamePad_Down(0x1cbc540, 64))
+        {
+            shopMenu().keyHandled = 1;
+            int n2 = 0;
+            if (int16_t(Pointer<HaveItem>(w.shopHaveItems)->itemId) >= 81)
+                n2 = 2;
             else
             {
-                r[5].ud[0] = sx(r[3].uw[0] << 2);
-                r[4].ud[0] = sx(w.shopAttachFlags + r[5].uw[0]);
-                word(call, r[4].uw[0]) = 0;
+                int buyItemFunc2 = CheckBuyItemFunc2();
+                if (buyItemFunc2 & 1)
+                {
+                    n2 = 2;
+                    SetItemShopTalkMode(23, 1);
+                }
+                if (buyItemFunc2 & 2 || buyItemFunc2 & 4)
+                {
+                    int money = Pointer<CDngStatusData>(w.shopParty)->money;
+                    int buyMoneyCheck2 = BuyMoneyCheck2();
+                    int n3 = money + (SellMoneyCheck2() - buyMoneyCheck2);
+                    if (n3 < 0)
+                    {
+                        SetItemShopTalkMode(21, 1);
+                        n2 = 2;
+                    }
+                    else if (n3 >= 0x10000)
+                    {
+                        SetItemShopTalkMode(22, 1);
+                        n2 = 2;
+                    }
+                    else
+                    {
+                        SetItemShopTalkMode(12, 1);
+                        n2 = 1;
+                    }
+                }
+                if (buyItemFunc2 & 8)
+                    SetItemShopTalkMode(10, 1);
             }
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1ede80:
-            r[4].ud[0] = sd(r[3].ud[0]) < 40 ? 1 : 0;
-            if (r[4].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ede38))
-                return;
+            ComMenuSePlay(n2);
         }
-        return;
+        if (!CGamePad_Down(0x1cbc540, 8192))
+            return 0;
+        shopMenu().focus = 1;
+        int n4 = shopMenu().bagFirstRow + 3;
+        shopMenu().cursor = (n4 << 2) + n4;
+        return 0;
     }
-    DC_RESUMES(0x1edd00, 0x1edd14, 0x1edd94, 0x1edd74, 0x1ede38);
+
+    // void ItemPosInfoInit(): the goods' places set.
+    DC_FUNCTION(0x1edd00, "ItemPosInfoInit__Fv", void, ItemPosInfoInit, ())
+    {
+        World &w = world();
+        int n = w.shopParty + 17248;
+        for (int i = 0; turn(i < 100); i++)
+        {
+            if (int16_t(Element(CDngStatusData, items, uint32_t((i << 1) + n + 14))) >= 132)
+                *Pointer<uint32_t>(w.shopItemFlags + (i << 2)) = 2;
+            else
+                *Pointer<uint32_t>(w.shopItemFlags + (i << 2)) = 0;
+        }
+        for (int i2 = 0; turn(i2 < 6); i2++)
+        {
+            Pointer<WeaponHave> weaponHave(w.shopParty + i2 * 2728 + 17676);
+            for (int i3 = 0; turn(i3 < 10); i3++)
+            {
+                if (int16_t(weaponHave[i3].weaponId) >= 257)
+                    *Pointer<uint32_t>(w.shopWeaponFlags + (((i2 << 2) + i2) << 3) + (i3 << 2)) = 2;
+                else
+                    *Pointer<uint32_t>(w.shopWeaponFlags + (((i2 << 2) + i2) << 3) + (i3 << 2)) = 0;
+            }
+        }
+        Pointer<AttachList> attachList(w.shopParty + 34044);
+        int i4 = 0;
+        for (;;)
+        {
+            if (i4 >= 40)
+                return;
+            loopTurned();
+            if (int16_t(attachList[i4].itemId) >= 81)
+                *Pointer<uint32_t>(w.shopAttachFlags + (i4 << 2)) = 2;
+            else
+                *Pointer<uint32_t>(w.shopAttachFlags + (i4 << 2)) = 0;
+            i4++;
+        }
+    }
 
     // void ItemShopGoodInitialize(int): the item shop's goods set up.
-    DC_ROUTINE(0x1edea0, "ItemShopGoodInitialize__Fi", calls, none)
+    DC_FUNCTION(0x1edea0, "ItemShopGoodInitialize__Fi", void, ItemShopGoodInitialize, (int a0))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int itemShopList = GetItemShopList(a0);
+        for (int i = 0; turn(i < 20); i++)
         {
-        case 0x1edec0: goto L1edec0;
-        case 0x1edef4: goto L1edef4;
-        case 0x1edf40: goto L1edf40;
-        case 0x1edf6c: goto L1edf6c;
-        case 0x1edfb0: goto L1edfb0;
-        case 0x1edff4: goto L1edff4;
-        case 0x1ee04c: goto L1ee04c;
-        case 0x1eded0: goto L1eded0;
-        case 0x1ee0ac: goto L1ee0ac;
-        case 0x1ee078: goto L1ee078;
-        case 0x1ee0c4: goto L1ee0c4;
-        case 0x1ee0cc: goto L1ee0cc;
-        default: break;
-        }
-        call.open(0x50, saves);
-        if (call.callGuest(8, 0x1e68d0, 0x1edec0)) // GetItemShopList
-            return;
-    L1edec0:
-        r[16] = r[2];
-        r[17] = {};
-        goto L1ee060;
-        for (;;)
-        {
-        L1eded0:
-            r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[16].uw[0] + (r[17].uw[0] << 1))));
-            r[2].ud[0] = sd(r[18].ud[0]) < 81 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            int n = int16_t(*Pointer<uint16_t>(itemShopList + (i << 1)));
+            if (n >= 81)
             {
-                r[4] = r[18];
-                if (call.callGuest(8, 0x231e20, 0x1edef4)) // WhatIsKindofItem
-                    return;
-            L1edef4:
-                if (r[2].ud[0] == 0)
-                    goto L1edfa4;
-                r[3].ud[0] = 2;
-                if (r[2].ud[0] != r[3].ud[0])
+                int whatIsKindofItem = WhatIsKindofItem(n);
+                if (!whatIsKindofItem)
                 {
-                    r[3].ud[0] = 1;
-                    if (r[2].ud[0] != r[3].ud[0])
-                    {
-                        goto L1edfd0;
-                    }
-                    r[3].ud[0] = sx(((r[17].uw[0] << 6) - r[17].uw[0]) << 2);
-                    r[2].ud[0] = sx(w.shopList + r[3].uw[0]);
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x4);
-                    if (call.callGuest(8, 0x232490, 0x1edf40)) // WepDataListToHaveCopy
-                        return;
-                L1edf40:
+                    int itemDataToHaveCopy = ItemDataToHaveCopy(n);
+                    Pointer<ShopGood>((((i << 6) - i) << 2) + w.shopList)->count = itemDataToHaveCopy;
+                }
+                else if (whatIsKindofItem != 2)
+                {
+                    if (whatIsKindofItem != 1)
+                        at_103568(w.shopList + (((i << 6) - i) << 2), 0, 252);
+                    else
+                        WepDataListToHaveCopy(n, w.shopList + (((i << 6) - i) << 2) + 4);
                 }
                 else
                 {
-                    r[19].ud[0] = sx(((r[17].uw[0] << 6) - r[17].uw[0]) << 2);
-                    r[2].ud[0] = sx(w.shopList + r[19].uw[0]);
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x4);
-                    if (call.callGuest(8, 0x232650, 0x1edf6c)) // AttachDataListToHaveCopy
-                        return;
-                L1edf6c:
-                    r[2].ud[0] = sd(r[18].ud[0]) < 91 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sd(r[18].ud[0]) < 95 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[4].ud[0] = 1;
-                            r[3].ud[0] = sx(r[19].uw[0] + w.shopList);
-                            r[2].ud[0] = sx((r[18].uw[0] << 1) + r[3].uw[0]);
-                            DC_ELEMENT(AttachList, values, call.ram, r[2].uw[0] - 0xaa) = static_cast<uint16_t>(r[4].uw[0]);
-                            goto L1edff4;
-                        L1edfa4:
-                            r[4] = r[18];
-                            if (call.callGuest(8, 0x2326c0, 0x1edfb0)) // ItemDataToHaveCopy
-                                return;
-                        L1edfb0:
-                            r[4].ud[0] = sx(w.shopList);
-                            r[3].ud[0] = sx((((r[17].uw[0] << 6) - r[17].uw[0]) << 2) + r[4].uw[0]);
-                            DC_FIELD(ShopGood, count, call.ram, r[3].uw[0]) = r[2].uw[0];
-                            goto L1edff4;
-                        L1edfd0:
-                            r[3].ud[0] = sx(((r[17].uw[0] << 6) - r[17].uw[0]) << 2);
-                            r[2].ud[0] = sx(w.shopList);
-                            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                            r[5] = {};
-                            r[6].ud[0] = 0xfc;
-                            if (call.callGuest(8, 0x103568, 0x1edff4)) // memset
-                                return;
-                        }
-                    }
+                    int n2 = ((i << 6) - i) << 2;
+                    AttachDataListToHaveCopy(n, w.shopList + n2 + 4);
+                    if (n >= 91 && n < 95)
+                        Pointer<AttachList>(n2 + w.shopList)->values[n - 89] = 1;
                 }
-            L1edff4:
-                DC_MEMBER(ShopGood, item, call.ram, w.shopList + (((r[17].uw[0] << 6) - r[17].uw[0]) << 2)) = static_cast<uint16_t>(r[18].uw[0]);
-                r[4].ud[0] = 1;
-                r[3].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(w.shopFlags + r[3].uw[0]);
-                word(call, r[2].uw[0]) = r[4].uw[0];
+                Pointer<ShopGood>(w.shopList + (((i << 6) - i) << 2))->item = n;
+                *Pointer<uint32_t>(w.shopFlags + (i << 2)) = 1;
             }
             else
             {
-                r[3].ud[0] = sx(((r[17].uw[0] << 6) - r[17].uw[0]) << 2);
-                r[2].ud[0] = sx(w.shopList);
-                r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[5] = {};
-                r[6].ud[0] = 0xfc;
-                if (call.callGuest(8, 0x103568, 0x1ee04c)) // memset
-                    return;
-            L1ee04c:
-                r[3].ud[0] = sx(r[17].uw[0] << 2);
-                r[2].ud[0] = sx(w.shopFlags + r[3].uw[0]);
-                word(call, r[2].uw[0]) = 0;
+                at_103568(w.shopList + (((i << 6) - i) << 2), 0, 252);
+                *Pointer<uint32_t>(w.shopFlags + (i << 2)) = 0;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1ee060:
-            r[2].ud[0] = sd(r[17].ud[0]) < 20 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1eded0))
-                return;
         }
-        r[16].ud[0] = 0x14;
-        goto L1ee0b0;
+        int i2 = 20;
         for (;;)
         {
-        L1ee078:
-            word(call, w.shopFlags + (r[16].uw[0] << 2)) = 0;
-            r[3].ud[0] = sx(((r[16].uw[0] << 6) - r[16].uw[0]) << 2);
-            r[2].ud[0] = sx(w.shopList);
-            r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[5] = {};
-            r[6].ud[0] = 0xfc;
-            if (call.callGuest(8, 0x103568, 0x1ee0ac)) // memset
+            if (i2 >= 30)
+            {
+                ShopSpecialFunc();
+                InitAllHaveData();
                 return;
-        L1ee0ac:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1ee0b0:
-            r[2].ud[0] = sd(r[16].ud[0]) < 30 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ee078))
-                return;
+            }
+            loopTurned();
+            *Pointer<uint32_t>(w.shopFlags + (i2 << 2)) = 0;
+            at_103568(w.shopList + (((i2 << 6) - i2) << 2), 0, 252);
+            i2++;
         }
-        if (call.callGuest(8, 0x1eba20, 0x1ee0c4)) // ShopSpecialFunc
-            return;
-    L1ee0c4:
-        if (call.callGuest(8, 0x1e6fd0, 0x1ee0cc)) // InitAllHaveData
-            return;
-    L1ee0cc:
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x1edea0, 0x1edec0, 0x1edef4, 0x1edf40, 0x1edf6c, 0x1edfb0, 0x1edff4, 0x1ee04c, 0x1eded0, 0x1ee0ac,
-               0x1ee078, 0x1ee0c4, 0x1ee0cc);
 
     // void InitItemShop2(int *, int, int): the item shop set up.
-    DC_ROUTINE(0x1ee0f0, "InitItemShop2__FPiii", calls, none)
+    DC_FUNCTION(0x1ee0f0, "InitItemShop2__FPiii", void, InitItemShop2, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ee108: goto L1ee108;
-        case 0x1ee110: goto L1ee110;
-        case 0x1ee11c: goto L1ee11c;
-        case 0x1ee124: goto L1ee124;
-        case 0x1ee12c: goto L1ee12c;
-        case 0x1ee26c: goto L1ee26c;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1e7950, 0x1ee108)) // ShopMenuInit
-            return;
-    L1ee108:
-        if (call.callGuest(8, 0x1edbf0, 0x1ee110)) // ItemShopMemoryAlloc
-            return;
-    L1ee110:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1edea0, 0x1ee11c)) // ItemShopGoodInitialize
-            return;
-    L1ee11c:
-        if (call.callGuest(8, 0x1edd00, 0x1ee124)) // ItemPosInfoInit
-            return;
-    L1ee124:
-        if (call.callGuest(8, 0x1e6fd0, 0x1ee12c)) // InitAllHaveData
-            return;
-    L1ee12c:
-        DC_FIELD(HaveItem, source, call.ram, w.shopHaveItems) = 0;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).cursor = 0;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).focus = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).goodsFirstRow = static_cast<uint8_t>(0);
-        f[1] = 0x42e40000;
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = shopMenu(call.ram).goodsFirstRow;
-        if (sd(r[2].ud[0]) >= 0)
-        {
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        }
+        ShopMenuInit(a0, a1, a2);
+        ItemShopMemoryAlloc();
+        ItemShopGoodInitialize(a1);
+        ItemPosInfoInit();
+        InitAllHaveData();
+        Pointer<HaveItem>(world().shopHaveItems)->source = 0;
+        shopMenu().cursor = 0;
+        shopMenu().focus = 0;
+        shopMenu().goodsFirstRow = 0;
+        int goodsFirstRow = shopMenu().goodsFirstRow;
+        Float f;
+        if (goodsFirstRow >= 0)
+            f = Float(goodsFirstRow);
         else
         {
-            r[3].ud[0] = sx(r[2].uw[0] >> 1);
-            r[2].ud[0] = r[2].ud[0] & 0x1;
-            r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-            f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[0], f[0]);
+            Float f2 = Float(int((uint32_t(goodsFirstRow) >> 1) | (goodsFirstRow & 1)));
+            f = f2 + f2;
         }
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        f[1] = bozo::fdiv(call.ctx, f[1], 0x40c00000u);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).scrollBarPos = bozo::fadd(call.ctx, 0x430e0000u, f[1]);
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = shopMenu(call.ram).goodsFirstRow;
-        r[2].ud[0] = sx(0x7eu - (((r[3].uw[0] << 2) + r[3].uw[0]) << 3));
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).goodsScrollY = f[0];
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).cursorX = 0x42ac0000;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).cursorY = 0x43180000;
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(shopMenu(call.ram).cursor);
-        r[2].ud[0] = 5;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        f[0] = bozo::ps2f::fromInt((((r[3].uw[0] << 2) + r[3].uw[0]) << 3) + 0x154);
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).cursorX = f[0];
-        r[2].ud[0] = 0x42f00000;
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).cursorY = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6b58));
-        r[5].ud[0] = sx(call.gpRelative(-0x6b54));
-        r[6].ud[0] = sx(call.gpRelative(-0x6b4c));
-        r[7].ud[0] = sx(call.gpRelative(-0x6b50));
-        if (call.callGuest(8, 0x22e310, 0x1ee26c)) // GetMainMenuRightHelpWinLangOffset
-            return;
-    L1ee26c:
-        call.close(0x20, saves);
+        shopMenu().scrollBarPos = (142.0f + 114.0f * f / 6.0f).bits;
+        int goodsFirstRow2 = shopMenu().goodsFirstRow;
+        shopMenu().goodsScrollY = Float(126 - (((goodsFirstRow2 << 2) + goodsFirstRow2) << 3)).bits;
+        shopMenu().cursorX = Float(86.0f).bits;
+        shopMenu().cursorY = 0x43180000;
+        int n = int(shopMenu().cursor) % 5;
+        shopMenu().cursorX = Float((((n << 2) + n) << 3) + 340).bits;
+        shopMenu().cursorY = 0x42f00000;
+        GetMainMenuRightHelpWinLangOffset(0x2a2c98, 0x2a2c9c, 0x2a2ca4, 0x2a2ca0);
     }
-    DC_RESUMES(0x1ee0f0, 0x1ee108, 0x1ee110, 0x1ee11c, 0x1ee124, 0x1ee12c, 0x1ee26c);
 
     // void ItemShopSelectKey2(): the item shop's selection keys.
     DC_ROUTINE(0x1ee280, "ItemShopSelectKey2__Fv", calls, none)
@@ -8486,365 +7250,150 @@ namespace dc::game
                0x1f0528, 0x1f05c8, 0x1f05ec, 0x1f06e0, 0x1f0700, 0x1f071c);
 
     // GetItemShopList(int): a leaf (no calls).
-    DC_ROUTINE(0x1e68d0, "GetItemShopList__Fi", leaf, v0)
+    DC_FUNCTION(0x1e68d0, "GetItemShopList__Fi", int, GetItemShopList, (int a0))
     {
-        auto &r = call.ctx->r;
-        r[3].ud[0] = sx(((r[4].uw[0] << 2) + r[4].uw[0]) << 3);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x292020u + r[3].uw[0]);
-        return;
+        return (((a0 << 2) + a0) << 3) + 0x292020;
     }
 
     // InitShopItemListData(SHOP_ITEMLIST *): it calls memset.
-    DC_ROUTINE(0x1e68f0, "InitShopItemListData__FP13SHOP_ITEMLIST", calls, v0)
+    DC_FUNCTION(0x1e68f0, "InitShopItemListData__FP13SHOP_ITEMLIST", void, InitShopItemListData, (Pointer<ShopListItem> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1e6918: goto L1e6918;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (r[4].ud[0] != 0)
-        {
-            DC_FIELD(ShopListItem, itemId, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x4);
-            r[5] = {};
-            r[6].ud[0] = 0xf8;
-            if (call.callGuest(8, 0x103568, 0x1e6918)) // memset
-                return;
-        }
-    L1e6918:
-    out:
-        call.close(0x10, saves);
+        if (!a0)
+            return;
+        a0->itemId = 0;
+        at_103568(a0.address + 4, 0, 248);
     }
-    DC_RESUMES(0x1e68f0, 0x1e6918);
 
     // ShopIconMove::IconMoveTarSet(int, int, int, MENU_ITEMDATA *, float, float, int): it calls memcpy.
-    DC_ROUTINE(0x1e6930, "IconMoveTarSet__12ShopIconMoveFiiiP13MENU_ITEMDATAffi", calls, v0)
+    DC_FUNCTION(0x1e6930, "IconMoveTarSet__12ShopIconMoveFiiiP13MENU_ITEMDATAffi", int, ShopIconMove_IconMoveTarSet, (Pointer<ShopIconMove> self, int a1, int a2, int a3, int a4, Float a5, Float a6, int a7))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1e6974: goto L1e6974;
-        default: break;
-        }
-        call.open(0x30, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        f[21] = f[12];
-        f[20] = f[13];
-        DC_FIELD(ShopIconMove, toBag, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[9].uw[0]);
-        DC_FIELD(ShopIconMove, item, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[7].uw[0]);
-        DC_FIELD(ShopIconMove, slot, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[5].uw[0]);
-        DC_FIELD(ShopIconMove, cell, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[6].uw[0]);
-        r[4].ud[0] = sx(r[16].uw[0] + 0x14);
-        r[5] = r[8];
-        r[6].ud[0] = 0xf8;
-        if (call.callGuest(8, 0x1033b0, 0x1e6974)) // memcpy
-            return;
-    L1e6974:
-        DC_FIELD(ShopIconMove, x, call.ram, r[16].uw[0]) = f[21];
-        DC_FIELD(ShopIconMove, y, call.ram, r[16].uw[0]) = f[20];
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x30, saves);
+        self->toBag = a7;
+        self->item = a3;
+        self->slot = a1;
+        self->cell = a2;
+        int at_1033b02 = at_1033b0(self.address + 20, a4, 248);
+        self->x = a5.bits;
+        self->y = a6.bits;
+        return at_1033b02;
     }
-    DC_RESUMES(0x1e6930, 0x1e6974);
 
     // ShopIconMove::IconAutoMoveDraw(): it calls WhatIsKindofItem, fptosi, DrawIconParts.
-    DC_ROUTINE(0x1e6e00, "IconAutoMoveDraw__12ShopIconMoveFv", calls, v0)
+    DC_FUNCTION(0x1e6e00, "IconAutoMoveDraw__12ShopIconMoveFv", void, ShopIconMove_IconAutoMoveDraw, (Pointer<ShopIconMove> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e6e34: goto L1e6e34;
-        case 0x1e6e94: goto L1e6e94;
-        case 0x1e6ea4: goto L1e6ea4;
-        case 0x1e6ec8: goto L1e6ec8;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[16] = r[4];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[4].uw[0])));
-        r[3].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x231e20, 0x1e6e34)) // WhatIsKindofItem
-                return;
-        L1e6e34:
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = sx(shopMenu(call.ram).bagTab);
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[18] = {};
-                r[19].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, item, call.ram, r[16].uw[0])));
-                r[2].ud[0] = 0x5a;
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ShopIconMove, data.level, call.ram, r[16].uw[0])));
-                }
-                r[2].ud[0] = sd(r[19].ud[0]) < 91 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[1].ud[0] = sd(r[19].ud[0]) < 95 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx((r[19].uw[0] << 1) + r[16].uw[0]);
-                        r[18].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(AttachList, values, call.ram, r[2].uw[0] - 0x9a)));
-                    }
-                }
-                f[12] = DC_FIELD(ShopIconMove, x, call.ram, r[16].uw[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1e6e94)) // fptosi
-                    return;
-            L1e6e94:
-                r[17] = r[2];
-                f[12] = DC_FIELD(ShopIconMove, y, call.ram, r[16].uw[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1e6ea4)) // fptosi
-                    return;
-            L1e6ea4:
-                r[4] = r[19];
-                r[5] = r[17];
-                r[6] = r[2];
-                r[7] = {};
-                r[8].ud[0] = 0x280;
-                r[9].ud[0] = 0x80;
-                r[10] = r[18];
-                if (call.callGuest(8, 0x22d5a0, 0x1e6ec8)) // DrawIconParts
-                    return;
-            }
-        }
-    L1e6ec8:
-    out:
-        call.close(0x50, saves);
+        int item = int16_t(self->item);
+        if (item < 81)
+            return;
+        int whatIsKindofItem = WhatIsKindofItem(item);
+        if (shopMenu().bagTab != whatIsKindofItem)
+            return;
+        int level = 0;
+        int item2 = int16_t(self->item);
+        if (item2 == 90)
+            level = int16_t(self->data.level);
+        if (item2 >= 91 && item2 < 95)
+            level = int16_t(Pointer<AttachList>(self.address)->values[item2 - 81]);
+        int fptosi2 = fptosi(asFloat(self->x));
+        DrawIconParts(item2, fptosi2, fptosi(asFloat(self->y)), 0, 640, 128, level);
     }
-    DC_RESUMES(0x1e6e00, 0x1e6e34, 0x1e6e94, 0x1e6ea4, 0x1e6ec8);
 
     // GetItemMoney(int, int): a leaf (no calls).
-    DC_ROUTINE(0x1e6ef0, "GetItemMoney__Fii", leaf, v0)
+    DC_FUNCTION(0x1e6ef0, "GetItemMoney__Fii", int, GetItemMoney, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        if (r[5].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x291a3eu + r[3].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-        }
-        else
-        {
-            r[3].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x291a3cu + r[3].uw[0]);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-        }
-        return;
+        if (a1)
+            return int16_t(*Pointer<uint16_t>((a0 << 2) + 0x291a3e));
+        return int16_t(*Pointer<uint16_t>((a0 << 2) + 0x291a3c));
     }
 
     // ShopPolySetInit(int, int): it calls CCharacter::SetPosition, CCharacter::SetScale, CCharacter::SetRotation.
-    DC_ROUTINE(0x1e7080, "ShopPolySetInit__Fii", calls, v0)
+    DC_FUNCTION(0x1e7080, "ShopPolySetInit__Fii", int, ShopPolySetInit, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        Frame<0x430> frame;
+        int i = 0x2922f0;
+        int i2 = frame + 0x10;
+        int i3 = 27;
+        do
         {
-        case 0x1e7098: goto L1e7098;
-        case 0x1e70c4: goto L1e70c4;
-        case 0x1e7138: goto L1e7138;
-        case 0x1e7198: goto L1e7198;
-        case 0x1e71ac: goto L1e71ac;
-        case 0x1e71c0: goto L1e71c0;
-        default: break;
-        }
-        call.open(0x430, saves);
-        r[2].ud[0] = 0x290000;
-        r[7].ud[0] = 0x2922f0;
-        r[6].ud[0] = sx(call.sp() + 0x10);
-        r[3].ud[0] = 0x1b;
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        int i4 = 0x2924a0;
+        int i5 = frame + 0x1c0;
+        int i6 = 18;
+        do
+        {
+            Quad quad2 = *Pointer<Quad>(i4);
+            Quad quad3 = *Pointer<Quad>(i4 + 16);
+            i4 += 32;
+            i6--;
+            *Pointer<Quad>(i5) = quad2;
+            *Pointer<Quad>(i5 + 16) = quad3;
+            i5 += 32;
+        } while (turn(i6 > 0));
+        int n = (a0 << 3) + a0;
+        int n2 = ((n << 2) - n) << 3;
+        int n3 = ((a1 << 1) + a1) << 2;
+        int n4 = n3 + (n2 + (frame + 0));
+        Pointer<FVector>(frame + 0x400)->x = *Pointer<uint32_t>(n4 + 16);
+        Member(FVector, y, frame + 0x404) = *Pointer<uint32_t>(n4 + 20);
+        Member(FVector, z, frame + 0x408) = Float(1.0f).bits;
+        Member(FVector, w, frame + 0x40c) = 0;
+        int i7 = 0;
         for (;;)
         {
-        L1e7098:
-            lq(call.ram, r[7].uw[0], &r[2]);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[6].uw[0], &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1e7098))
-                return;
+            if (i7 >= 4)
+            {
+                CCharacter_SetPosition(0x1d90480, frame + 0x400);
+                CCharacter_SetScale(0x1d90480, frame + 0x410);
+                CCharacter_SetRotation(0x1d90480, frame + 0x420);
+                return 0x1d90000;
+            }
+            loopTurned();
+            int n5 = i7 << 2;
+            int n6 = n5 + (frame + 0);
+            *Pointer<uint32_t>(n6 + 1040) = *Pointer<uint32_t>(n3 + (n2 + (frame + 0)) + 24);
+            *Pointer<uint32_t>(n6 + 1056) = *Pointer<uint32_t>(n5 + ((a1 << 4) + ((((a0 << 3) + a0) << 5) + (frame + 0))) + 448);
+            i7++;
         }
-        r[2].ud[0] = 0x290000;
-        r[8].ud[0] = 0x2924a0;
-        r[7].ud[0] = sx(call.sp() + 0x1c0);
-        r[6].ud[0] = 0x12;
-        for (;;)
-        {
-        L1e70c4:
-            lq(call.ram, r[8].uw[0], &r[3]);
-            lq(call.ram, (r[8].uw[0] + 0x10), &r[2]);
-            r[8].ud[0] = sx(r[8].uw[0] + 0x20);
-            r[6].ud[0] = sx(r[6].uw[0] - 0x1);
-            sq(call.ram, r[7].uw[0], &r[3]);
-            sq(call.ram, (r[7].uw[0] + 0x10), &r[2]);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x20);
-            if (sd(r[6].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1e70c4))
-                return;
-        }
-        r[3].ud[0] = sx((r[4].uw[0] << 3) + r[4].uw[0]);
-        r[9].ud[0] = sx(((r[3].uw[0] << 2) - r[3].uw[0]) << 3);
-        r[3].ud[0] = sx(r[9].uw[0] + call.sp());
-        r[8].ud[0] = sx(((r[5].uw[0] << 1) + r[5].uw[0]) << 2);
-        r[2].ud[0] = sx(r[8].uw[0] + r[3].uw[0]);
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x400) = word(call, r[2].uw[0] + 0x10);
-        f[0] = word(call, r[2].uw[0] + 0x14);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x404) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x408) = r[2].uw[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x40c) = 0;
-        r[7] = {};
-        goto L1e7178;
-        for (;;)
-        {
-        L1e7138:
-            r[10].ud[0] = sx(r[7].uw[0] << 2);
-            r[6].ud[0] = sx(r[10].uw[0] + call.sp());
-            word(call, r[6].uw[0] + 0x410) = word(call, (r[8].uw[0] + (r[9].uw[0] + call.sp())) + 0x18);
-            r[3].ud[0] = sx((((r[4].uw[0] << 3) + r[4].uw[0]) << 5) + call.sp());
-            r[2].ud[0] = sx(r[10].uw[0] + ((r[5].uw[0] << 4) + r[3].uw[0]));
-            f[0] = word(call, r[2].uw[0] + 0x1c0);
-            word(call, r[6].uw[0] + 0x420) = f[0];
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L1e7178:
-            r[2].ud[0] = sd(r[7].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1e7138))
-                return;
-        }
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5].ud[0] = sx(call.sp() + 0x400);
-        if (call.callGuest(8, 0x1390e0, 0x1e7198)) // CCharacter::SetPosition
-            return;
-    L1e7198:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5].ud[0] = sx(call.sp() + 0x410);
-        if (call.callGuest(8, 0x1392e0, 0x1e71ac)) // CCharacter::SetScale
-            return;
-    L1e71ac:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5].ud[0] = sx(call.sp() + 0x420);
-        if (call.callGuest(8, 0x1391e0, 0x1e71c0)) // CCharacter::SetRotation
-            return;
-    L1e71c0:
-    out:
-        call.close(0x430, saves);
     }
-    DC_RESUMES(0x1e7080, 0x1e7098, 0x1e70c4, 0x1e7138, 0x1e7198, 0x1e71ac, 0x1e71c0);
 
     // SetItemShopTalkMode(int, int): a leaf (no calls).
-    DC_ROUTINE(0x1e71d0, "SetItemShopTalkMode__Fii", leaf, v0)
+    DC_FUNCTION(0x1e71d0, "SetItemShopTalkMode__Fii", void, SetItemShopTalkMode, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) >= 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).phase = static_cast<uint16_t>(r[4].uw[0]);
-        }
-        if (sd(r[5].ud[0]) >= 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).talkPhase = static_cast<uint16_t>(r[5].uw[0]);
-        }
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).talkPhase));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[3].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes3(call.ram).mesId = r[3].uw[0];
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).messageNo = static_cast<uint16_t>(r[3].uw[0]);
-        }
-        return;
+        if (a0 >= 0)
+            shopMenu().phase = a0;
+        if (a1 >= 0)
+            shopMenu().talkPhase = a1;
+        if (int16_t(shopMenu().talkPhase) != 1)
+            return;
+        commonMenuMes3().mesId = -1;
+        shopMenu().messageNo = 65535;
     }
 
     // ShopIconDraw(short *, unsigned char *, int, int, int, int, int, int): it calls DrawIconParts.
-    DC_ROUTINE(0x1e7220, "ShopIconDraw__FPsPUciiiiii", calls, v0)
+    DC_FUNCTION(0x1e7220, "ShopIconDraw__FPsPUciiiiii", void, ShopIconDraw, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e72ac: goto L1e72ac;
-        case 0x1e727c: goto L1e727c;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[23] = r[9];
-        r[30] = r[10];
-        DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xac) = r[11].uw[0];
-        r[16] = r[19];
-        r[17] = r[8];
-        r[18] = {};
-        goto L1e72dc;
+        uint32_t n = a7;
+        int i = a3;
+        int i2 = a4;
+        int i3 = 0;
         for (;;)
         {
-        L1e727c:
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + (r[18].uw[0] << 1))));
-            r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-            r[10].ud[0] = byte(call, r[2].uw[0]);
-            r[5] = r[16];
-            r[6] = r[17];
-            r[7] = r[23];
-            r[8] = r[30];
-            r[9].ud[0] = sx(DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xac));
-            if (call.callGuest(8, 0x22d5a0, 0x1e72ac)) // DrawIconParts
+            if (i3 >= a2)
                 return;
-        L1e72ac:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x28);
-            r[3].ud[0] = 5;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[18].uw[0], r[3].uw[0]);
-            r[4].ud[0] = call.ctx->hi;
-            r[3].ud[0] = 4;
-            if (r[4].ud[0] == r[3].ud[0])
+            loopTurned();
+            DrawIconParts(int16_t(*Pointer<uint16_t>(a0 + (i3 << 1))), i, i2, a5, a6, n, *Pointer<uint8_t>(a1 + i3));
+            i += 40;
+            if (i3 % 5 == 4)
             {
-                r[16] = r[19];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x28);
+                i = a3;
+                i2 += 40;
             }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L1e72dc:
-            r[3].ud[0] = sd(r[18].ud[0]) < sd(r[20].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1e727c))
-                return;
+            i3++;
         }
-    out:
-        call.close(0xb0, saves);
     }
-    DC_RESUMES(0x1e7220, 0x1e72ac, 0x1e727c);
 
     // ShopCurDraw(int, int, int, int, int, int, int): it calls fptosi, DrawMenuWaku, DrawMenuVibeItem,
     // DrawMenuObjectVibe.
@@ -9034,503 +7583,157 @@ namespace dc::game
                0x1e775c, 0x1e7774);
 
     // ShopFadeoutDraw(): it calls FrameImageDraw.
-    DC_ROUTINE(0x1e7ea0, "ShopFadeoutDraw__Fv", calls, v0)
+    DC_FUNCTION(0x1e7ea0, "ShopFadeoutDraw__Fv", int, ShopFadeoutDraw, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        int n = 0;
+        int phase = int16_t(shopMenu().phase);
+        if (phase != 2)
         {
-        case 0x1e7f30: goto L1e7f30;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[5] = {};
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).phase));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] != r[2].ud[0])
+            if (phase == 1)
             {
-                goto L1e7f08;
+                int phaseFrames = shopMenu().phaseFrames;
+                n = 128 - ((phaseFrames << 1) + phaseFrames);
             }
-            r[4].ud[0] = 0x80;
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = sx(shopMenu(call.ram).phaseFrames);
-            r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
-            r[5].ud[0] = sx(r[4].uw[0] - r[2].uw[0]);
         }
         else
         {
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = sx(shopMenu(call.ram).phaseFrames);
-            r[2].ud[0] = sx((r[3].uw[0] << 1) + r[3].uw[0]);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x40);
+            int phaseFrames2 = shopMenu().phaseFrames;
+            n = (phaseFrames2 << 1) + phaseFrames2 + 64;
         }
-    L1e7f08:
-        if (sd(r[5].ud[0]) < 0)
+        if (n < 0)
+            n = 0;
+        if (n >= 129)
+            n = 128;
+        int frameImageDraw = FrameImageDraw(64, n);
+        int phase2 = int16_t(shopMenu().phase);
+        if (phase2 == 25 || !phase2)
         {
-            r[5] = {};
+            shopMenu().phaseFrames = 0;
+            return frameImageDraw;
         }
-        r[1].ud[0] = sd(r[5].ud[0]) < 129 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[5].ud[0] = 0x80;
-        }
-        r[4].ud[0] = 0x40;
-        if (call.callGuest(8, 0x22d2b0, 0x1e7f30)) // FrameImageDraw
-            return;
-    L1e7f30:
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).phase));
-        r[3].ud[0] = 0x19;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            if (r[4].ud[0] != 0)
-            {
-                goto L1e7f64;
-            }
-        }
-        r[1].ud[0] = 0x1d90000;
-        shopMenu(call.ram).phaseFrames = 0;
-        goto L1e7f88;
-    L1e7f64:
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).texturesLoaded));
-        if (r[3].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = sx(shopMenu(call.ram).phaseFrames + 0x1);
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).phaseFrames = r[3].uw[0];
-        }
-    L1e7f88:
-    out:
-        call.close(0x10, saves);
+        if (!shopMenu().texturesLoaded)
+            return frameImageDraw;
+        shopMenu().phaseFrames++;
+        return frameImageDraw;
     }
-    DC_RESUMES(0x1e7ea0, 0x1e7f30);
 
     // ShopPersonReadStart(int, int): it calls ItemShopGetPacFileName, MenuCalcBufAlignment, StartReadBG, LoadFileBG,
     // ReadBG.
-    DC_ROUTINE(0x1e7fa0, "ShopPersonReadStart__Fii", calls, v0)
+    DC_FUNCTION(0x1e7fa0, "ShopPersonReadStart__Fii", int, ShopPersonReadStart, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e7fb8: goto L1e7fb8;
-        case 0x1e7fdc: goto L1e7fdc;
-        case 0x1e7fe8: goto L1e7fe8;
-        case 0x1e7ffc: goto L1e7ffc;
-        case 0x1e8018: goto L1e8018;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1eda80, 0x1e7fb8)) // ItemShopGetPacFileName
-            return;
-    L1e7fb8:
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(shopCashBuffer(call.ram).used << 4);
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(shopCashBuffer(call.ram).base);
-        r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x22bc00, 0x1e7fdc)) // MenuCalcBufAlignment
-            return;
-    L1e7fdc:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x13ecc0, 0x1e7fe8)) // StartReadBG
-            return;
-    L1e7fe8:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x6c);
-        if (call.callGuest(8, 0x13eab0, 0x1e7ffc)) // LoadFileBG
-            return;
-    L1e7ffc:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            if (call.callGuest(8, 0x13ece0, 0x1e8018)) // ReadBG
-                return;
-        L1e8018:
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).keeperState = static_cast<uint16_t>(0);
-            r[2].ud[0] = 1;
-        }
-    out:
-        call.close(0x70, saves);
+        Frame<0x70> frame;
+        ItemShopGetPacFileName(a0, a1, frame + 0x20);
+        int menuCalcBufAlignment = MenuCalcBufAlignment(shopCashBuffer().base + (shopCashBuffer().used << 4));
+        StartReadBG();
+        if (!LoadFileBG(frame + 0x20, menuCalcBufAlignment, frame + 0x6c))
+            return 0;
+        ReadBG();
+        shopMenu().keeperState = 0;
+        return 1;
     }
-    DC_RESUMES(0x1e7fa0, 0x1e7fb8, 0x1e7fdc, 0x1e7fe8, 0x1e7ffc, 0x1e8018);
 
     // ShopPersonBuild(int, int): it calls ReadBGSync, ItemShopGetImgFileName, GetReadBGFile, GetPackFile,
     // CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX, CCharacter::Initialize,
     // CCharacter::LoadPackData and others.
-    DC_ROUTINE(0x1e8040, "ShopPersonBuild__Fii", calls, v0)
+    DC_FUNCTION(0x1e8040, "ShopPersonBuild__Fii", int, ShopPersonBuild, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xe0> frame;
+        if (!shopMenu().keeperState && ReadBGSync())
+            return 0;
+        ItemShopGetImgFileName(a0, a1, frame + 0x50);
+        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        int data = readBGFile->data;
+        int n = data + (((int(readBGFile->size) >> 4) + 1) << 4);
+        int i = 0x292710;
+        int i2 = frame + 0x90;
+        int i3 = 2;
+        do
         {
-        case 0x1e8078: goto L1e8078;
-        case 0x1e80a0: goto L1e80a0;
-        case 0x1e80ac: goto L1e80ac;
-        case 0x1e80d4: goto L1e80d4;
-        case 0x1e811c: goto L1e811c;
-        case 0x1e8138: goto L1e8138;
-        case 0x1e8150: goto L1e8150;
-        case 0x1e8194: goto L1e8194;
-        case 0x1e81c4: goto L1e81c4;
-        case 0x1e81e8: goto L1e81e8;
-        case 0x1e81f8: goto L1e81f8;
-        case 0x1e8218: goto L1e8218;
-        case 0x1e8260: goto L1e8260;
-        case 0x1e827c: goto L1e827c;
-        default: break;
-        }
-        call.open(0xe0, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperState));
-        if (r[2].ud[0] == 0)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint32_t>(i2) = *Pointer<uint32_t>(i);
+        int keeperBlock = int16_t(shopMenu().keeperBlock);
+        Member(TextureFileEntry, slot, frame + 0x94) = keeperBlock;
+        Member(TextureFileEntry, slot, frame + 0xa0) = keeperBlock;
+        Pointer<TextureFileEntry>(frame + 0x9c)->name = GetPackFile2(data, frame + 0x50, frame + 0xdc);
+        CTextureManager_DeleteTextureBlock(0x1c75870, int16_t(shopMenu().keeperBlock));
+        CTextureManager_LoadTextureBlockEX(0x1c75870, -1, frame + 0x90);
+        Member(ShopPersonBuildFrame, buffer2Size, frame + 0xdc) = edMenuBuffer().size - shopCashBuffer().size;
+        int buffer2Size = Member(ShopPersonBuildFrame, buffer2Size, frame + 0xdc);
+        shopCashBuffer2().base = n;
+        shopCashBuffer2().size = buffer2Size;
+        shopCashBuffer2().used = 0;
+        CCharacter_Initialize(0x1d90480);
+        CCharacter_LoadPackData2(0x1d90480, data, 0x29d210, 0x1d900c0, 0x1d900c0, 0);
+        int n2 = frame + 0xc0;
+        *Pointer<Quad>(n2) = *Pointer<Quad>(0x292740);
+        CCharacter_SetPosition(0x1d90480, n2);
+        ShopPolySetInit(a0, a1);
+        if (!menuCharaFrame().rootFrame)
         {
-            if (call.callGuest(8, 0x13ee30, 0x1e8078)) // ReadBGSync
-                return;
-        L1e8078:
-            if (r[2].ud[0] != 0)
-            {
-                r[2] = {};
-                goto L1e8288;
-            }
+            at_104698(0x29d220);
+            return 0;
         }
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1edb60, 0x1e80a0)) // ItemShopGetImgFileName
-            return;
-    L1e80a0:
-        r[4] = {};
-        if (call.callGuest(8, 0x13ec60, 0x1e80ac)) // GetReadBGFile
-            return;
-    L1e80ac:
-        r[16].ud[0] = sx(DC_FIELD(ReadBGRequest, data, call.ram, r[2].uw[0]));
-        r[17].ud[0] = sx(r[16].uw[0] + ((static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(ReadBGRequest, size, call.ram, r[2].uw[0])) >> 4) + 0x1) << 4));
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x292710;
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        L1e80d4:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1e80d4))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperBlock));
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x94) = r[2].uw[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0xa0) = r[2].uw[0];
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[6].ud[0] = sx(call.sp() + 0xdc);
-        if (call.callGuest(8, 0x13f720, 0x1e811c)) // GetPackFile
-            return;
-    L1e811c:
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperBlock));
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133700, 0x1e8138)) // CTextureManager::DeleteTextureBlock
-            return;
-    L1e8138:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x1340c0, 0x1e8150)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L1e8150:
-        r[1].ud[0] = 0x1d90000;
-        r[1].ud[0] = 0x1d20000;
-        r[3].ud[0] = sx(edMenuBuffer(call.ram).size);
-        DC_MEMBER(ShopPersonBuildFrame, buffer2Size, call.ram, call.sp() + 0xdc) = r[3].uw[0] - shopCashBuffer(call.ram).size;
-        r[2].ud[0] = sx(DC_MEMBER(ShopPersonBuildFrame, buffer2Size, call.ram, call.sp() + 0xdc));
-        r[1].ud[0] = 0x1d90000;
-        shopCashBuffer2(call.ram).base = r[17].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        shopCashBuffer2(call.ram).size = r[2].uw[0];
-        r[1].ud[0] = 0x1d90000;
-        shopCashBuffer2(call.ram).used = 0;
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        if (call.callGuest(8, 0x1399d0, 0x1e8194)) // CCharacter::Initialize
-            return;
-    L1e8194:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5] = r[16];
-        r[2].ud[0] = 0x2a0000;
-        r[6].ud[0] = 0x29d210;
-        r[2].ud[0] = 0x1d90000;
-        r[7].ud[0] = 0x1d900c0;
-        r[2].ud[0] = 0x1d90000;
-        r[8].ud[0] = 0x1d900c0;
-        r[9] = {};
-        if (call.callGuest(8, 0x139820, 0x1e81c4)) // CCharacter::LoadPackData
-            return;
-    L1e81c4:
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x292740;
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        if (call.callGuest(8, 0x1390e0, 0x1e81e8)) // CCharacter::SetPosition
-            return;
-    L1e81e8:
-        r[4] = r[19];
-        r[5] = r[18];
-        if (call.callGuest(8, 0x1e7080, 0x1e81f8)) // ShopPolySetInit
-            return;
-    L1e81f8:
-        r[1].ud[0] = 0x1d90000;
-        r[2].ud[0] = sx(menuCharaFrame(call.ram).rootFrame);
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29d220;
-            if (call.callGuest(8, 0x104698, 0x1e8218)) // printf
-                return;
-        L1e8218:
-            r[2] = {};
-        }
-        else
-        {
-            r[4].ud[0] = 3;
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).keeperMotion = static_cast<uint16_t>(r[4].uw[0]);
-            r[1].ud[0] = 0x1d90000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperMotion));
-            r[1].ud[0] = 0x1d90000;
-            menuCharaFrame(call.ram).motionNo = r[2].uw[0];
-            r[1].ud[0] = 0x1d90000;
-            menuCharaFrame(call.ram).motionFlags = 0;
-            r[2].ud[0] = 0xffffffffbf800000ull;
-            r[1].ud[0] = 0x1d90000;
-            menuCharaFrame(call.ram).motionOverride = r[2].uw[0];
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x1e71d0, 0x1e8260)) // SetItemShopTalkMode
-                return;
-        L1e8260:
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).idleFrames = 0;
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).messageNo = static_cast<uint16_t>(0);
-            r[4] = {};
-            if (call.callGuest(8, 0x1e83b0, 0x1e827c)) // ShopMasterVectorSet
-                return;
-        L1e827c:
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).keeperFrames = 0;
-            r[2].ud[0] = 2;
-        }
-    L1e8288:
-    out:
-        call.close(0xe0, saves);
+        shopMenu().keeperMotion = 3;
+        menuCharaFrame().motionNo = int16_t(shopMenu().keeperMotion);
+        menuCharaFrame().motionFlags = 0;
+        menuCharaFrame().motionOverride = Float(-1.0f).bits;
+        SetItemShopTalkMode(3, 1);
+        shopMenu().idleFrames = 0;
+        shopMenu().messageNo = 0;
+        ShopMasterVectorSet(0);
+        shopMenu().keeperFrames = 0;
+        return 2;
     }
-    DC_RESUMES(0x1e8040, 0x1e8078, 0x1e80a0, 0x1e80ac, 0x1e80d4, 0x1e811c, 0x1e8138, 0x1e8150, 0x1e8194, 0x1e81c4,
-               0x1e81e8, 0x1e81f8, 0x1e8218, 0x1e8260, 0x1e827c);
 
     // LocalShopPersonDraw(): it calls CCamera::SetRef, CCamera::SetPos, ShopMasterVectorSet, CCharacter::Step,
     // CCharacter::Draw.
-    DC_ROUTINE(0x1e82b0, "LocalShopPersonDraw__Fv", calls, v0)
+    DC_FUNCTION(0x1e82b0, "LocalShopPersonDraw__Fv", void, LocalShopPersonDraw, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        Frame<0x30> frame;
+        int n = frame + 0x10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x292750);
+        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x292760);
+        CCamera_SetRef(0x1da08d0, n);
+        CCamera_SetPos(0x1da08d0, frame + 0x20);
+        ShopMasterVectorSet(0);
+        CCharacter_Step(0x1d90480);
+        int keeperFrames = shopMenu().keeperFrames;
+        if (keeperFrames < 4)
         {
-        case 0x1e82f0: goto L1e82f0;
-        case 0x1e8304: goto L1e8304;
-        case 0x1e8310: goto L1e8310;
-        case 0x1e8320: goto L1e8320;
-        case 0x1e8358: goto L1e8358;
-        default: break;
+            shopMenu().keeperFrames = keeperFrames + 1;
+            return;
         }
-        call.open(0x30, saves);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x292750;
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[5].uw[0], &r[2]);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x292760;
-        r[3].ud[0] = sx(call.sp() + 0x20);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da08d0;
-        if (call.callGuest(8, 0x124310, 0x1e82f0)) // CCamera::SetRef
-            return;
-    L1e82f0:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da08d0;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x124290, 0x1e8304)) // CCamera::SetPos
-            return;
-    L1e8304:
-        r[4] = {};
-        if (call.callGuest(8, 0x1e83b0, 0x1e8310)) // ShopMasterVectorSet
-            return;
-    L1e8310:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        if (call.callGuest(8, 0x138530, 0x1e8320)) // CCharacter::Step
-            return;
-    L1e8320:
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = sx(shopMenu(call.ram).keeperFrames);
-        r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            r[1].ud[0] = 0x1d90000;
-            shopMenu(call.ram).keeperFrames = r[3].uw[0];
-        }
-        else
-        {
-            r[2].ud[0] = 0x1d90000;
-            r[4].ud[0] = 0x1d90480;
-            if (call.callGuest(8, 0x139310, 0x1e8358)) // CCharacter::Draw
-                return;
-        }
-    L1e8358:
-    out:
-        call.close(0x30, saves);
+        CCharacter_Draw(0x1d90480);
     }
-    DC_RESUMES(0x1e82b0, 0x1e82f0, 0x1e8304, 0x1e8310, 0x1e8320, 0x1e8358);
 
     // ShopPersonDraw(int): it calls MenuTextureReload, MenuPolygonDraw.
-    DC_ROUTINE(0x1e8370, "ShopPersonDraw__Fi", calls, v0)
+    DC_FUNCTION(0x1e8370, "ShopPersonDraw__Fi", void, ShopPersonDraw, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1e8388: goto L1e8388;
-        case 0x1e839c: goto L1e839c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperBlock));
-        if (call.callGuest(8, 0x22d0e0, 0x1e8388)) // MenuTextureReload
-            return;
-    L1e8388:
-        r[4].ud[0] = 0x80;
-        r[2].ud[0] = 0x1f0000;
-        r[5].ud[0] = 0x1e82b0;
-        if (call.callGuest(8, 0x22be90, 0x1e839c)) // MenuPolygonDraw
-            return;
-    L1e839c:
-    out:
-        call.close(0x10, saves);
+        MenuTextureReload(int16_t(shopMenu().keeperBlock));
+        MenuPolygonDraw(128, 0x1e82b0);
     }
-    DC_RESUMES(0x1e8370, 0x1e8388, 0x1e839c);
 
     // ShopMasterVectorSet(int): it calls CCamera::GetPos, sceVu0CopyVector, CObject::GetRotation, sceVu0SubVector,
     // atan2f, AngleInterpolate, CCharacter::SetRotation.
-    DC_ROUTINE(0x1e83b0, "ShopMasterVectorSet__Fi", calls, v0)
+    DC_FUNCTION(0x1e83b0, "ShopMasterVectorSet__Fi", int, ShopMasterVectorSet, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e83ec: goto L1e83ec;
-        case 0x1e8400: goto L1e8400;
-        case 0x1e8414: goto L1e8414;
-        case 0x1e8428: goto L1e8428;
-        case 0x1e8440: goto L1e8440;
-        case 0x1e845c: goto L1e845c;
-        case 0x1e8474: goto L1e8474;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] != r[2].ud[0])
-        {
-            if (r[4].ud[0] != 0)
-            {
-                goto L1e83ec;
-            }
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da08d0;
-            r[5].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x124670, 0x1e83ec)) // CCamera::GetPos
-                return;
-        }
-    L1e83ec:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[2].ud[0] = 0x1d90000;
-        r[5].ud[0] = 0x1d90490;
-        if (call.callGuest(8, 0x121830, 0x1e8400)) // sceVu0CopyVector
-            return;
-    L1e8400:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x156ef0, 0x1e8414)) // CObject::GetRotation
-            return;
-    L1e8414:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1217b8, 0x1e8428)) // sceVu0SubVector
-            return;
-    L1e8428:
-        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) ^ 0x80000000;
-        f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x58);
-        f[13] = f[0] ^ 0x80000000;
-        if (call.callGuest(8, 0x11dd40, 0x1e8440)) // atan2f
-            return;
-    L1e8440:
-        r[16].ud[0] = sx(call.sp() + 0x44);
-        f[12] = word(call, r[16].uw[0]);
-        f[13] = f[0];
-        f[14] = gpWord(call, -0x7f80);
-        r[4] = {};
-        if (call.callGuest(8, 0x1239d0, 0x1e845c)) // AngleInterpolate
-            return;
-    L1e845c:
-        word(call, r[16].uw[0]) = f[0];
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1391e0, 0x1e8474)) // CCharacter::SetRotation
-            return;
-    L1e8474:
-    out:
-        call.close(0x60, saves);
+        Frame<0x60> frame;
+        if (a0 != 1 && !a0)
+            CCamera_GetPos(0x1da08d0, frame + 0x20);
+        sceVu0CopyVector(frame + 0x30, 0x1d90490);
+        CObject_GetRotation2(0x1d90480, frame + 0x40);
+        sceVu0SubVector(frame + 0x50, frame + 0x30, frame + 0x20);
+        Float atan2f2 = atan2f(-asFloat(Pointer<FVector>(frame + 0x50)->x), -asFloat(Member(FVector, z, frame + 0x58)));
+        int n = frame + 0x44;
+        *Pointer<uint32_t>(n) = AngleInterpolate(asFloat(*Pointer<uint32_t>(n)), atan2f2, asFloat(*Pointer<uint32_t>(0x2a1870)), 0).bits;
+        CCharacter_SetRotation(0x1d90480, frame + 0x40);
+        return 0x1d90000;
     }
-    DC_RESUMES(0x1e83b0, 0x1e83ec, 0x1e8400, 0x1e8414, 0x1e8428, 0x1e8440, 0x1e845c, 0x1e8474);
 
     // ChargeShopLimmitCheck(): a leaf (no calls).
     DC_ROUTINE(0x1e8620, "ChargeShopLimmitCheck__Fv", leaf, v0)
@@ -9691,738 +7894,268 @@ namespace dc::game
     DC_RESUMES(0x1e8620, 0x1e8698, 0x1e87c8);
 
     // ExitChargeShop(): it calls ShopMenuExit.
-    DC_ROUTINE(0x1e88a0, "ExitChargeShop__Fv", calls, v0)
+    DC_FUNCTION(0x1e88a0, "ExitChargeShop__Fv", void, ExitChargeShop, ())
     {
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1e88b0: goto L1e88b0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x1e7ba0, 0x1e88b0)) // ShopMenuExit
-            return;
-    L1e88b0:
-    out:
-        call.close(0x10, saves);
+        ShopMenuExit();
     }
-    DC_RESUMES(0x1e88a0, 0x1e88b0);
 
     // ChargeShopLoop(): it calls ReadBG, ChargeShopKey, DrawChargeShop, ExitChargeShop.
-    DC_ROUTINE(0x1e88c0, "ChargeShopLoop__Fv", calls, v0)
+    DC_FUNCTION(0x1e88c0, "ChargeShopLoop__Fv", int, ChargeShopLoop, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1e88d4: goto L1e88d4;
-        case 0x1e88dc: goto L1e88dc;
-        case 0x1e88e8: goto L1e88e8;
-        case 0x1e88f8: goto L1e88f8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (call.callGuest(8, 0x13ece0, 0x1e88d4)) // ReadBG
-            return;
-    L1e88d4:
-        if (call.callGuest(8, 0x1e8910, 0x1e88dc)) // ChargeShopKey
-            return;
-    L1e88dc:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1ea7a0, 0x1e88e8)) // DrawChargeShop
-            return;
-    L1e88e8:
-        if (r[16].ud[0] != 0)
-        {
-            if (call.callGuest(8, 0x1e88a0, 0x1e88f8)) // ExitChargeShop
-                return;
-        }
-    L1e88f8:
-        r[2] = r[16];
-    out:
-        call.close(0x20, saves);
+        ReadBG();
+        int chargeShopKey = ChargeShopKey();
+        DrawChargeShop();
+        if (!chargeShopKey)
+            return chargeShopKey;
+        ExitChargeShop();
+        return chargeShopKey;
     }
-    DC_RESUMES(0x1e88c0, 0x1e88d4, 0x1e88dc, 0x1e88e8, 0x1e88f8);
 
     // CalItemMoney(int, int): it calls GetItemMoney.
-    DC_ROUTINE(0x1eb2d0, "CalItemMoney__Fii", calls, v0)
+    DC_FUNCTION(0x1eb2d0, "CalItemMoney__Fii", int, CalItemMoney, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1eb2f8: goto L1eb2f8;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            if (call.callGuest(8, 0x1e6ef0, 0x1eb2f8)) // GetItemMoney
-                return;
-        L1eb2f8:
-            r[2].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
-        }
-    out:
-        call.close(0x10, saves);
+        if (a0 < 81)
+            return 0;
+        return int16_t(GetItemMoney(a0, a1));
     }
-    DC_RESUMES(0x1eb2d0, 0x1eb2f8);
 
     // WeaponCalMoney(WEAPON_HAVE *, int): it calls CalItemMoney.
-    DC_ROUTINE(0x1eb310, "WeaponCalMoney__FP11WEAPON_HAVEi", calls, v0)
+    DC_FUNCTION(0x1eb310, "WeaponCalMoney__FP11WEAPON_HAVEi", int, WeaponCalMoney, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        if (!a0)
+            return 0;
+        int i = 0;
+        int i2 = 0;
+        for (;;)
         {
-        case 0x1eb36c: goto L1eb36c;
-        case 0x1eb340: goto L1eb340;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[8] = r[4];
-        if (r[8].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[6] = {};
-            r[7] = {};
-            goto L1eb374;
-            for (;;)
+            if (i2 >= 6)
+                return i;
+            loopTurned();
+            int n = a0 + (i2 << 5) + 40;
+            if (n)
             {
-            L1eb340:
-                r[2].ud[0] = sx((r[8].uw[0] + (r[7].uw[0] << 5)) + 0x28);
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(WeaponHave, attach[0].itemId, call.ram, r[2].uw[0])));
-                    r[2].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        if (call.callGuest(8, 0x1eb2d0, 0x1eb36c)) // CalItemMoney
-                            return;
-                    L1eb36c:
-                        r[6].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-                    }
-                }
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L1eb374:
-                r[2].ud[0] = sd(r[7].ud[0]) < 6 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1eb340))
-                    return;
+                int itemId = int16_t(Member(WeaponHave, attach[0].itemId, uint32_t(n)));
+                if (itemId >= 81)
+                    i += CalItemMoney(itemId, a1);
             }
-            r[2] = r[6];
+            i2++;
         }
-    out:
-        call.close(0x10, saves);
     }
-    DC_RESUMES(0x1eb310, 0x1eb36c, 0x1eb340);
 
     // ItemShopLoop2(): it calls ReadBG, ItemShopKey2, ItemShopDraw2, ExitItemShop2.
-    DC_ROUTINE(0x1ec120, "ItemShopLoop2__Fv", calls, v0)
+    DC_FUNCTION(0x1ec120, "ItemShopLoop2__Fv", int, ItemShopLoop2, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ec134: goto L1ec134;
-        case 0x1ec13c: goto L1ec13c;
-        case 0x1ec148: goto L1ec148;
-        case 0x1ec158: goto L1ec158;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (call.callGuest(8, 0x13ece0, 0x1ec134)) // ReadBG
-            return;
-    L1ec134:
-        if (call.callGuest(8, 0x1eed70, 0x1ec13c)) // ItemShopKey2
-            return;
-    L1ec13c:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1f0800, 0x1ec148)) // ItemShopDraw2
-            return;
-    L1ec148:
-        if (r[16].ud[0] != 0)
-        {
-            if (call.callGuest(8, 0x1eb980, 0x1ec158)) // ExitItemShop2
-                return;
-        }
-    L1ec158:
-        r[2] = r[16];
-    out:
-        call.close(0x20, saves);
+        ReadBG();
+        int itemShopKey2 = ItemShopKey2();
+        ItemShopDraw2();
+        if (!itemShopKey2)
+            return itemShopKey2;
+        ExitItemShop2();
+        return itemShopKey2;
     }
-    DC_RESUMES(0x1ec120, 0x1ec134, 0x1ec13c, 0x1ec148, 0x1ec158);
 
     // GetNowMasterMsgNo2(int, int): it calls CheckBuyItemFunc2.
-    DC_ROUTINE(0x1ed470, "GetNowMasterMsgNo2__Fii", calls, v0)
+    DC_FUNCTION(0x1ed470, "GetNowMasterMsgNo2__Fii", int, GetNowMasterMsgNo2, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        int n = ((((a0 << 5) - a0) << 2) + a0) << 4;
+        int n2 = (a1 << 2) + a1;
+        int n3 = (n2 + (n2 << 2)) << 2;
+        int n4 = n + 2000 + n3;
+        int phase = int16_t(shopMenu().phase);
+        if (!phase)
         {
-        case 0x1ed5f4: goto L1ed5f4;
-        default: break;
+            int focus = int16_t(shopMenu().focus);
+            if (focus == 2)
+                return n4 + 60;
+            if (focus != 1)
+            {
+                if (focus)
+                    return n4;
+                return n4 + 20;
+            }
+            if (shopMenu().sideColumn == 2)
+                return n4 + 40;
+            return n4 + 30;
         }
-        call.open(0x10, saves);
-        r[10].ud[0] = sx(((((r[4].uw[0] << 5) - r[4].uw[0]) << 2) + r[4].uw[0]) << 4);
-        r[4].ud[0] = sx(r[10].uw[0] + 0x7d0);
-        r[3].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] + (r[3].uw[0] << 2));
-        r[11].ud[0] = sx(r[2].uw[0] << 2);
-        r[9].ud[0] = sx(r[4].uw[0] + r[11].uw[0]);
-        r[1].ud[0] = 0x1d90000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).phase));
-        if (r[3].ud[0] == 0)
-            goto L1ed65c;
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1ed650;
-        r[2].ud[0] = 0x19;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1ed650;
-        r[2].ud[0] = 0x18;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1ed644;
-        r[2].ud[0] = 0x14;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L1ed638;
-        r[2].ud[0] = 0xc;
-        if (r[3].ud[0] != r[2].ud[0])
+        if (phase == 2 || phase == 25)
+            return n4 + 91;
+        if (phase == 24)
+            return n4 + 90;
+        if (phase == 20)
+            return n4 + 75;
+        if (phase == 12)
         {
-            r[2].ud[0] = 6;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 0xa;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 0xb;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = 8;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 5;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = 4;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    r[2].ud[0] = 0x17;
-                                    if (r[3].ud[0] != r[2].ud[0])
-                                    {
-                                        r[2].ud[0] = 0x16;
-                                        if (r[3].ud[0] != r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = 0x15;
-                                            if (r[3].ud[0] != r[2].ud[0])
-                                            {
-                                                r[2].ud[0] = 7;
-                                                if (r[3].ud[0] != r[2].ud[0])
-                                                {
-                                                    r[2].ud[0] = 3;
-                                                    if (r[3].ud[0] == r[2].ud[0])
-                                                        goto L1ed6c4;
-                                                    goto L1ed6c4;
-                                                }
-                                                r[9].ud[0] = sx(r[9].uw[0] + 0x32);
-                                                goto L1ed6c4;
-                                            }
-                                            r[9].ud[0] = sx(r[9].uw[0] + 0x34);
-                                            goto L1ed6c4;
-                                        }
-                                        r[9].ud[0] = sx(r[9].uw[0] + 0x38);
-                                        goto L1ed6c4;
-                                    }
-                                    r[9].ud[0] = sx(r[9].uw[0] + 0x33);
-                                    goto L1ed6c4;
-                                }
-                                r[9].ud[0] = sx(r[9].uw[0] + 0x36);
-                                goto L1ed6c4;
-                            }
-                            r[9].ud[0] = sx(r[9].uw[0] + 0x35);
-                            goto L1ed6c4;
-                        }
-                        r[9].ud[0] = sx(r[9].uw[0] + 0x3a);
-                        goto L1ed6c4;
-                    }
-                }
-                r[9].ud[0] = sx(r[9].uw[0] + 0x37);
-                goto L1ed6c4;
-            }
-            r[9].ud[0] = sx(r[9].uw[0] + 0x41);
+            int buyItemFunc2 = CheckBuyItemFunc2();
+            if (buyItemFunc2 & 2)
+                n4 = n + 2070 + n3;
+            if (buyItemFunc2 & 4)
+                n4 = n + 2071 + n3;
+            if (buyItemFunc2 & 6)
+                return n + 2072 + n3;
+            return n4;
         }
-        else
-        {
-            if (call.callGuest(8, 0x1eb7b0, 0x1ed5f4)) // CheckBuyItemFunc2
-                return;
-        L1ed5f4:
-            r[3].ud[0] = r[2].ud[0] & 0x2;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[10].uw[0] + 0x816);
-                r[9].ud[0] = sx(r[3].uw[0] + r[11].uw[0]);
-            }
-            r[3].ud[0] = r[2].ud[0] & 0x4;
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[10].uw[0] + 0x817);
-                r[9].ud[0] = sx(r[3].uw[0] + r[11].uw[0]);
-            }
-            r[2].ud[0] = r[2].ud[0] & 0x6;
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(r[10].uw[0] + 0x818);
-                r[9].ud[0] = sx(r[2].uw[0] + r[11].uw[0]);
-                goto L1ed6c4;
-            L1ed638:
-                r[9].ud[0] = sx(r[9].uw[0] + 0x4b);
-                goto L1ed6c4;
-            L1ed644:
-                r[9].ud[0] = sx(r[9].uw[0] + 0x5a);
-                goto L1ed6c4;
-            L1ed650:
-                r[9].ud[0] = sx(r[9].uw[0] + 0x5b);
-                goto L1ed6c4;
-            L1ed65c:
-                r[1].ud[0] = 0x1d90000;
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).focus));
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] != r[3].ud[0])
-                {
-                    r[2].ud[0] = 1;
-                    if (r[4].ud[0] != r[2].ud[0])
-                    {
-                        if (r[4].ud[0] != 0)
-                        {
-                            goto L1ed6c4;
-                        }
-                        r[9].ud[0] = sx(r[9].uw[0] + 0x14);
-                        goto L1ed6c4;
-                    }
-                    r[1].ud[0] = 0x1d90000;
-                    r[2].ud[0] = sx(shopMenu(call.ram).sideColumn);
-                    if (r[2].ud[0] == r[3].ud[0])
-                    {
-                        r[9].ud[0] = sx(r[9].uw[0] + 0x28);
-                        goto L1ed6c4;
-                    }
-                    r[9].ud[0] = sx(r[9].uw[0] + 0x1e);
-                    goto L1ed6c4;
-                }
-                r[9].ud[0] = sx(r[9].uw[0] + 0x3c);
-            }
-        }
-    L1ed6c4:
-        r[2] = r[9];
-    out:
-        call.close(0x10, saves);
+        if (phase == 6)
+            return n4 + 65;
+        if (phase == 10 || phase == 11)
+            return n4 + 55;
+        if (phase == 8)
+            return n4 + 58;
+        if (phase == 5)
+            return n4 + 53;
+        if (phase == 4)
+            return n4 + 54;
+        if (phase == 23)
+            return n4 + 51;
+        if (phase == 22)
+            return n4 + 56;
+        if (phase == 21)
+            return n4 + 52;
+        if (phase != 7)
+            return n4;
+        return n4 + 50;
     }
-    DC_RESUMES(0x1ed470, 0x1ed5f4);
 
     // ShopModelMsgFunc(int): it calls CGamePad::AllOn, GetNowMasterMsgNo2, CGamePad::Down, ClsMes::MakeMesWin,
     // SetShopTalkMsgPos, ClsMes::Step, ClsMes::DrawMesWin, setbilinear and others.
-    DC_ROUTINE(0x1ed6e0, "ShopModelMsgFunc__Fi", calls, v0)
+    DC_FUNCTION(0x1ed6e0, "ShopModelMsgFunc__Fi", void, ShopModelMsgFunc, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (int16_t(shopMenu().keeperState) != 2)
+            return;
+        int keeperMotion = int16_t(shopMenu().keeperMotion);
+        int talkPhase = int16_t(shopMenu().talkPhase);
+        if (talkPhase == 1)
         {
-        case 0x1ed748: goto L1ed748;
-        case 0x1ed7c8: goto L1ed7c8;
-        case 0x1ed818: goto L1ed818;
-        case 0x1ed840: goto L1ed840;
-        case 0x1ed874: goto L1ed874;
-        case 0x1ed8b8: goto L1ed8b8;
-        case 0x1ed8e0: goto L1ed8e0;
-        case 0x1ed904: goto L1ed904;
-        case 0x1ed910: goto L1ed910;
-        case 0x1ed920: goto L1ed920;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[1].ud[0] = 0x1d90000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperState));
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[1].ud[0] = 0x1d90000;
-            r[16].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperMotion));
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).talkPhase));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-                goto L1ed7a0;
-            if (r[3].ud[0] != 0)
+            if (shopMenu().phase)
+                keeperMotion = 3;
+            else if (CGamePad_AllOn(0x1cbc540))
             {
+                shopMenu().talkPhase = 0;
+                shopMenu().idleFrames = 0;
+                keeperMotion = 0;
             }
+        }
+        else if (!talkPhase)
+        {
+            keeperMotion = 0;
+            if (CGamePad_AllOn(0x1cbc540))
+                shopMenu().idleFrames = 0;
             else
             {
-                r[16] = {};
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = 0x1cbc540;
-                if (call.callGuest(8, 0x12b430, 0x1ed748)) // CGamePad::AllOn
-                    return;
-            L1ed748:
-                if (r[2].ud[0] != 0)
+                shopMenu().idleFrames++;
+                if (int(shopMenu().idleFrames) >= 320)
                 {
-                    r[1].ud[0] = 0x1d90000;
-                    shopMenu(call.ram).idleFrames = 0;
-                    goto L1ed7f0;
+                    shopMenu().talkPhase = 1;
+                    keeperMotion = 3;
                 }
-                r[1].ud[0] = 0x1d90000;
-                r[1].ud[0] = 0x1d90000;
-                shopMenu(call.ram).idleFrames = shopMenu(call.ram).idleFrames + 0x1;
-                r[1].ud[0] = 0x1d90000;
-                r[2].ud[0] = sd(sx(shopMenu(call.ram).idleFrames)) < 320 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 1;
-                    r[1].ud[0] = 0x1d90000;
-                    shopMenu(call.ram).talkPhase = static_cast<uint16_t>(r[2].uw[0]);
-                    r[16].ud[0] = 3;
-                    goto L1ed7f0;
-                L1ed7a0:
-                    r[1].ud[0] = 0x1d90000;
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).phase));
-                    if (r[2].ud[0] != 0)
-                    {
-                        goto L1ed7ec;
-                    }
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    if (call.callGuest(8, 0x12b430, 0x1ed7c8)) // CGamePad::AllOn
-                        return;
-                L1ed7c8:
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[1].ud[0] = 0x1d90000;
-                        shopMenu(call.ram).talkPhase = static_cast<uint16_t>(0);
-                        r[1].ud[0] = 0x1d90000;
-                        shopMenu(call.ram).idleFrames = 0;
-                        r[16] = {};
-                        goto L1ed7f0;
-                    L1ed7ec:
-                        r[16].ud[0] = 3;
-                    }
-                }
-            }
-        L1ed7f0:
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).talkPhase));
-            r[2].ud[0] = 1;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[1].ud[0] = 0x1d90000;
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).shopId));
-                r[4] = r[17];
-                if (call.callGuest(8, 0x1ed470, 0x1ed818)) // GetNowMasterMsgNo2
-                    return;
-            L1ed818:
-                r[17] = r[2];
-                r[1].ud[0] = 0x1d90000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).messageNo));
-                if (r[2].ud[0] == r[17].ud[0])
-                {
-                    r[2].ud[0] = 0x1cc0000;
-                    r[4].ud[0] = 0x1cbc540;
-                    r[5].ud[0] = 0x60;
-                    if (call.callGuest(8, 0x12b870, 0x1ed840)) // CGamePad::Down
-                        return;
-                L1ed840:
-                    if (r[2].ud[0] == 0)
-                        goto L1ed878;
-                }
-                r[1].ud[0] = 0x1d90000;
-                shopMenu(call.ram).messageNo = static_cast<uint16_t>(r[17].uw[0]);
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes3(call.ram).mesId = 0xffffffff;
-                r[1].ud[0] = 0x1d90000;
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).messageNo));
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da3b10;
-                if (call.callGuest(8, 0x150550, 0x1ed874)) // ClsMes::MakeMesWin
-                    return;
-            L1ed874:
-                r[16].ud[0] = 3;
-            L1ed878:
-                r[1].ud[0] = 0x1d90000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).phase));
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 2;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        r[1].ud[0] = 0x1d90000;
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperState));
-                        if (r[2].ud[0] != 0)
-                        {
-                            if (call.callGuest(8, 0x1ed9c0, 0x1ed8b8)) // SetShopTalkMsgPos
-                                return;
-                        L1ed8b8:
-                            r[1].ud[0] = 0x1da0000;
-                            commonMenuMes3(call.ram).tailOn = 1;
-                            r[1].ud[0] = 0x1da0000;
-                            commonMenuMes3(call.ram).anchorMode = 8;
-                            r[2].ud[0] = 0x1da0000;
-                            r[4].ud[0] = 0x1da3b10;
-                            if (call.callGuest(8, 0x14dd90, 0x1ed8e0)) // ClsMes::Step
-                                return;
-                        L1ed8e0:
-                            r[1].ud[0] = 0x1d90000;
-                            r[2].ud[0] = sd(sx(shopMenu(call.ram).keeperFrames)) < 4 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = 0x1da0000;
-                                r[4].ud[0] = 0x1da3b10;
-                                if (call.callGuest(8, 0x153310, 0x1ed904)) // ClsMes::DrawMesWin
-                                    return;
-                            }
-                        L1ed904:
-                            r[4] = {};
-                            if (call.callGuest(8, 0x15bc10, 0x1ed910)) // setbilinear
-                                return;
-                        }
-                    }
-                }
-            }
-        L1ed910:
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da3b10;
-            if (call.callGuest(8, 0x14e080, 0x1ed920)) // ClsMes::State
-                return;
-        L1ed920:
-            r[3].ud[0] = 2;
-            if (r[2].ud[0] != r[3].ud[0])
-            {
-                r[3].ud[0] = 1;
-                if (r[2].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 4;
-                    if (r[2].ud[0] != r[3].ud[0])
-                    {
-                        if (r[2].ud[0] != 0)
-                        {
-                            goto L1ed964;
-                        }
-                    }
-                    r[16] = {};
-                    goto L1ed964;
-                }
-            }
-            r[16].ud[0] = 3;
-        L1ed964:
-            r[1].ud[0] = 0x1d90000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperMotion));
-            if (r[3].ud[0] != r[16].ud[0])
-            {
-                r[1].ud[0] = 0x1d90000;
-                shopMenu(call.ram).keeperMotion = static_cast<uint16_t>(r[16].uw[0]);
-                r[1].ud[0] = 0x1d90000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(shopMenu(call.ram).keeperMotion));
-                r[1].ud[0] = 0x1d90000;
-                menuCharaFrame(call.ram).motionNo = r[3].uw[0];
-                r[1].ud[0] = 0x1d90000;
-                menuCharaFrame(call.ram).motionFlags = 0;
-                r[3].ud[0] = 0xffffffffbf800000ull;
-                r[1].ud[0] = 0x1d90000;
-                menuCharaFrame(call.ram).motionOverride = r[3].uw[0];
             }
         }
-    out:
-        call.close(0x30, saves);
+        if (int16_t(shopMenu().talkPhase) == 1)
+        {
+            int nowMasterMsgNo2 = GetNowMasterMsgNo2(a0, int16_t(shopMenu().shopId));
+            if (int16_t(shopMenu().messageNo) != nowMasterMsgNo2 || CGamePad_Down(0x1cbc540, 96))
+            {
+                shopMenu().messageNo = nowMasterMsgNo2;
+                commonMenuMes3().mesId = -1;
+                ClsMes_MakeMesWin(0x1da3b10, int16_t(shopMenu().messageNo));
+                keeperMotion = 3;
+            }
+            int phase = int16_t(shopMenu().phase);
+            if (phase != 1 && phase != 2 && shopMenu().keeperState)
+            {
+                SetShopTalkMsgPos();
+                commonMenuMes3().tailOn = 1;
+                commonMenuMes3().anchorMode = 8;
+                ClsMes_Step(0x1da3b10);
+                if (int(shopMenu().keeperFrames) >= 4)
+                    ClsMes_DrawMesWin(0x1da3b10);
+                setbilinear(0);
+            }
+        }
+        int state = ClsMes_State(0x1da3b10);
+        if (state != 2 && state != 1)
+        {
+            if (state == 4 || !state)
+                keeperMotion = 0;
+        }
+        else
+            keeperMotion = 3;
+        if (int16_t(shopMenu().keeperMotion) == keeperMotion)
+            return;
+        shopMenu().keeperMotion = keeperMotion;
+        menuCharaFrame().motionNo = int16_t(shopMenu().keeperMotion);
+        menuCharaFrame().motionFlags = 0;
+        menuCharaFrame().motionOverride = Float(-1.0f).bits;
     }
-    DC_RESUMES(0x1ed6e0, 0x1ed748, 0x1ed7c8, 0x1ed818, 0x1ed840, 0x1ed874, 0x1ed8b8, 0x1ed8e0, 0x1ed904, 0x1ed910,
-               0x1ed920);
 
     // SetShopTalkMsgPos(): it calls sceVu0CopyVector, CObject::GetScale, MGRotTransPers2D, ClsMes::AutoSet.
-    DC_ROUTINE(0x1ed9c0, "SetShopTalkMsgPos__Fv", calls, v0)
+    DC_FUNCTION(0x1ed9c0, "SetShopTalkMsgPos__Fv", int, SetShopTalkMsgPos, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1ed9dc: goto L1ed9dc;
-        case 0x1ed9f0: goto L1ed9f0;
-        case 0x1eda40: goto L1eda40;
-        case 0x1eda64: goto L1eda64;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[2].ud[0] = 0x1d90000;
-        r[5].ud[0] = 0x1d90490;
-        if (call.callGuest(8, 0x121830, 0x1ed9dc)) // sceVu0CopyVector
-            return;
-    L1ed9dc:
-        r[2].ud[0] = 0x1d90000;
-        r[4].ud[0] = 0x1d90480;
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x156ff0, 0x1ed9f0)) // CObject::GetScale
-            return;
-    L1ed9f0:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x10) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x10), 0x40000000u);
-        f[2] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x14);
-        f[1] = gpWord(call, -0x7e90);
-        r[1].ud[0] = 0x1d90000;
-        f[0] = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, f[1], menuCharaFrame(call.ram).shopTalkScale));
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x14) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x1c) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        r[6] = {};
-        if (call.callGuest(8, 0x12e4e0, 0x1eda40)) // MGRotTransPers2D
-            return;
-    L1eda40:
-        DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x38) = DC_MEMBER(IntPoint, x, call.ram, call.sp() + 0x20);
-        DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x3c) = DC_MEMBER(IntPoint, y, call.ram, call.sp() + 0x24);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da3b10;
-        r[5].ud[0] = sx(call.sp() + 0x38);
-        if (call.callGuest(8, 0x14d030, 0x1eda64)) // ClsMes::AutoSet
-            return;
-    L1eda64:
-    out:
-        call.close(0x50, saves);
+        Frame<0x50> frame;
+        sceVu0CopyVector(frame + 0x10, 0x1d90490);
+        CObject_GetScale(0x1d90480, frame + 0x40);
+        Pointer<FVector>(frame + 0x10)->x = (asFloat(Pointer<FVector>(frame + 0x10)->x) - 2.0f).bits;
+        Member(FVector, y, frame + 0x14) = (asFloat(Member(FVector, y, frame + 0x14)) + asFloat(*Pointer<uint32_t>(0x2a1960)) * asFloat(menuCharaFrame().shopTalkScale)).bits;
+        Member(FVector, w, frame + 0x1c) = Float(1.0f).bits;
+        MGRotTransPers2D(frame + 0x20, frame + 0x10, 0);
+        Pointer<IntPoint>(frame + 0x38)->x = Pointer<IntPoint>(frame + 0x20)->x;
+        Member(IntPoint, y, frame + 0x3c) = Member(IntPoint, y, frame + 0x24);
+        return ClsMes_AutoSet(0x1da3b10, frame + 0x38);
     }
-    DC_RESUMES(0x1ed9c0, 0x1ed9dc, 0x1ed9f0, 0x1eda40, 0x1eda64);
 
     // ItemShopGetPacFileName(int, int, char *): it calls strcpy, strcat.
-    DC_ROUTINE(0x1eda80, "ItemShopGetPacFileName__FiiPc", calls, v0)
+    DC_FUNCTION(0x1eda80, "ItemShopGetPacFileName__FiiPc", int, ItemShopGetPacFileName, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x110> frame;
+        int i = 0x292850;
+        int i2 = frame + 0x20;
+        int i3 = 9;
+        do
         {
-        case 0x1edaa0: goto L1edaa0;
-        case 0x1edae4: goto L1edae4;
-        case 0x1edaf8: goto L1edaf8;
-        case 0x1edb08: goto L1edb08;
-        case 0x1edb34: goto L1edb34;
-        case 0x1edb44: goto L1edb44;
-        default: break;
-        }
-        call.open(0x110, saves);
-        r[16] = r[6];
-        r[2].ud[0] = 0x290000;
-        r[7].ud[0] = 0x292850;
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 9;
-        for (;;)
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        at_105568(frame + 0xb0);
+        strcat(frame + 0xb0, 0x29d2d8);
+        int i4 = 0x2928e0;
+        int i5 = frame + 0xd0;
+        int i6 = 4;
+        while (turn(true))
         {
-        L1edaa0:
-            lq(call.ram, r[7].uw[0], &r[2]);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[6].uw[0], &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1edaa0))
-                return;
+            Quad quad2 = *Pointer<Quad>(i4);
+            i4 += 16;
+            i6--;
+            *Pointer<Quad>(i5) = quad2;
+            i5 += 16;
+            if (i6 <= 0)
+            {
+                strcat(frame + 0xd0, frame + 0xb0);
+                return at_105568(a2);
+            }
         }
-        r[3].ud[0] = sx((((r[4].uw[0] << 3) + r[4].uw[0]) << 3) + call.sp());
-        r[2].ud[0] = sx((r[5].uw[0] << 2) + r[3].uw[0]);
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
-        if (call.callGuest(8, 0x105568, 0x1edae4)) // strcpy
-            return;
-    L1edae4:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29d2d8;
-        if (call.callGuest(8, 0x1052f0, 0x1edaf8)) // strcat
-            return;
-    L1edaf8:
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x2928e0;
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[3].ud[0] = 4;
-        for (;;)
-        {
-        L1edb08:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1edb08))
-                return;
-        }
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x1052f0, 0x1edb34)) // strcat
-            return;
-    L1edb34:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x105568, 0x1edb44)) // strcpy
-            return;
-    L1edb44:
-    out:
-        call.close(0x110, saves);
     }
-    DC_RESUMES(0x1eda80, 0x1edaa0, 0x1edae4, 0x1edaf8, 0x1edb08, 0x1edb34, 0x1edb44);
 
     // ItemShopGetImgFileName(int, int, char *): it calls strcpy, strcat.
-    DC_ROUTINE(0x1edb60, "ItemShopGetImgFileName__FiiPc", calls, v0)
+    DC_FUNCTION(0x1edb60, "ItemShopGetImgFileName__FiiPc", int, ItemShopGetImgFileName, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xb0> frame;
+        int i = 0x292920;
+        int i2 = frame + 0x20;
+        int i3 = 9;
+        while (turn(true))
         {
-        case 0x1edb80: goto L1edb80;
-        case 0x1edbc4: goto L1edbc4;
-        case 0x1edbd8: goto L1edbd8;
-        default: break;
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+            if (i3 <= 0)
+            {
+                at_105568(a2);
+                return strcat(a2, 0x29d368);
+            }
         }
-        call.open(0xb0, saves);
-        r[16] = r[6];
-        r[2].ud[0] = 0x290000;
-        r[7].ud[0] = 0x292920;
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 9;
-        for (;;)
-        {
-        L1edb80:
-            lq(call.ram, r[7].uw[0], &r[2]);
-            r[7].ud[0] = sx(r[7].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[6].uw[0], &r[2]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1edb80))
-                return;
-        }
-        r[3].ud[0] = sx((((r[4].uw[0] << 3) + r[4].uw[0]) << 3) + call.sp());
-        r[2].ud[0] = sx((r[5].uw[0] << 2) + r[3].uw[0]);
-        r[4] = r[16];
-        r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x20));
-        if (call.callGuest(8, 0x105568, 0x1edbc4)) // strcpy
-            return;
-    L1edbc4:
-        r[4] = r[16];
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29d368;
-        if (call.callGuest(8, 0x1052f0, 0x1edbd8)) // strcat
-            return;
-    L1edbd8:
-    out:
-        call.close(0xb0, saves);
     }
-    DC_RESUMES(0x1edb60, 0x1edb80, 0x1edbc4, 0x1edbd8);
 }

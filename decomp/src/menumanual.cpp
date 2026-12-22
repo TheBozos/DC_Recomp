@@ -4,6 +4,7 @@
 // (world.h: manualMes); these are its only readers and writers. The manual's own state (0x1DAA870.., halfwords and
 // words below kB) and the second message object (0x1DA3B10) stay in guest memory.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -122,176 +123,80 @@ namespace dc::game
     // 0x80, or 0x50 on the contents, cursor -1) stepped and drawn; then the second window's message: the part's
     // title (1000 * part + 1000, at 0x86, 0xEE) on the contents, the page's text (1000 * part + 1100 + 10 * (page
     // + 1) + image, at 0x78, 0x158) in step 4, made when it changed, hidden for none.
-    DC_ROUTINE(0x233be0, "DrawManualMsg__Fv", calls, none)
+    DC_FUNCTION(0x233be0, "DrawManualMsg__Fv", void, DrawManualMsg, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x233c0c: goto framed;
-        case 0x233c68: goto stepped;
-        case 0x233c74: goto second;
-        case 0x233d88: goto made;
-        case 0x233da8: goto stepped2;
-        case 0x233db8: goto out;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[3].ud[0] = sh(hB(call, kLoaded));
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[4].ud[0] = sx(wA(call, 0x525c));
-        if (call.callGuest(8, kMenuWindow, 0x233c0c))
+        World &w = world();
+        if (!*Pointer<int16_t>(0x1daa876))
             return;
-    framed:
-        r[3].ud[0] = 0x86;
-        mes(call, 2);
-        word(call, r[2].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = 0x46;
-        mes(call, 2);
-        DC_FIELD(ClsMes, y, call.ram, r[2].uw[0]) = r[3].uw[0];
-        mes(call, 4);
-        r[3].ud[0] = sh(hB(call, kCursor));
-        if (sd(r[3].ud[0]) < 0)
+        MenuTextureReload(*Pointer<uint32_t>(0x1da525c));
+        *Pointer<uint32_t>(w.manualMes) = 134;
+        Pointer<ClsMes>(w.manualMes)->y = 70;
+        int manualMes = w.manualMes;
+        int n = *Pointer<int16_t>(0x1daa87a);
+        if (n < 0)
         {
-            r[2].ud[0] = r[3].ud[0] != sx(0xffffffff) ? 0x80 : 0x50;
-            word(call, r[4].uw[0] + 0x16d4) = r[2].uw[0];
-            mes(call, 4);
-            if (call.callGuest(8, kStep_, 0x233c68))
-                return;
-        stepped:
-            mes(call, 4);
-            if (call.callGuest(8, kDraw, 0x233c74))
-                return;
+            *Pointer<uint32_t>(manualMes + 5844) = n != -1 ? 128 : 80;
+            ClsMes_Step(w.manualMes);
+            ClsMes_DrawMesWin(w.manualMes);
         }
-    second:
-        r[16] = r[0];
-        r[3].ud[0] = sh(hB(call, kCursor));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] == r[2].ud[0])
+        int n2 = 0;
+        if (*Pointer<int16_t>(0x1daa87a) == -1)
         {
-            wA(call, 0x3b64) = r[2].uw[0];
-            thousand(call);
-            r[16].ud[0] = sx(r[2].uw[0] + 0x3e8);
-            r[2].ud[0] = 1;
-            wA(call, 0x3ba8) = 1;
-            r[2].ud[0] = 0x86;
-            wA(call, 0x3b10) = 0x86;
-            r[2].ud[0] = 0xee;
-            wA(call, 0x3b14) = 0xee;
+            *Pointer<uint32_t>(0x1da3b64) = -1;
+            int n3 = *Pointer<uint32_t>(0x1daa880);
+            n2 = (((((n3 << 5) - n3) << 2) + n3) << 3) + 1000;
+            *Pointer<uint32_t>(0x1da3ba8) = 1;
+            *Pointer<uint32_t>(0x1da3b10) = 134;
+            *Pointer<uint32_t>(0x1da3b14) = 238;
         }
-        r[3].ud[0] = sh(hB(call, kStep));
-        r[2].ud[0] = 4;
-        if (r[3].ud[0] == r[2].ud[0])
+        if (*Pointer<int16_t>(0x1daa87c) == 4)
         {
-            r[2].ud[0] = 1;
-            wA(call, 0x3ba8) = 1;
-            r[2].ud[0] = 8;
-            wA(call, 0x3b64) = 8;
-            thousand(call);
-            r[4].ud[0] = sx(r[2].uw[0] + 0x44c);
-            r[2].ud[0] = sx(wB(call, kPage));
-            r[3].ud[0] = sx(r[2].uw[0] + 1);
-            r[3].ud[0] = sx(r[4].uw[0] + (((r[3].uw[0] << 2) + r[3].uw[0]) << 1));
-            r[2].ud[0] = sh(hB(call, kImage));
-            r[16].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[2].ud[0] = 0x78;
-            wA(call, 0x3b10) = 0x78;
-            r[2].ud[0] = 0x158;
-            wA(call, 0x3b14) = 0x158;
+            *Pointer<uint32_t>(0x1da3ba8) = 1;
+            *Pointer<uint32_t>(0x1da3b64) = 8;
+            int n4 = *Pointer<uint32_t>(0x1daa880);
+            int n5 = *Pointer<uint32_t>(0x1daa884) + 1;
+            n2 = *Pointer<int16_t>(0x1daa894) + ((((((n4 << 5) - n4) << 2) + n4) << 3) + 1100 + (((n5 << 2) + n5) << 1));
+            *Pointer<uint32_t>(0x1da3b10) = 120;
+            *Pointer<uint32_t>(0x1da3b14) = 344;
         }
-        r[2].ud[0] = sx(wA(call, 0x51cc));
-        if (r[2].ud[0] != r[16].ud[0])
-        {
-            mes2(call);
-            r[5] = r[16];
-            if (call.callGuest(8, kMakeMesWin, 0x233d88))
-                return;
-        }
-    made:
-        if (sd(r[16].ud[0]) <= 0)
-            wA(call, 0x3ba8) = 0;
-        mes2(call);
-        if (call.callGuest(8, kStep_, 0x233da8))
-            return;
-    stepped2:
-        mes2(call);
-        if (call.callGuest(8, kDraw, 0x233db8))
-            return;
-    out:
-        call.close(0x20, saves);
+        if (*Pointer<uint32_t>(0x1da51cc) != n2)
+            ClsMes_MakeMesWin(kMes2, n2);
+        if (n2 <= 0)
+            *Pointer<uint32_t>(0x1da3ba8) = 0;
+        ClsMes_Step(kMes2);
+        ClsMes_DrawMesWin(kMes2);
     }
-    DC_RESUMES(0x233be0, 0x233c0c, 0x233c68, 0x233c74, 0x233d88, 0x233da8, 0x233db8);
 
     // void InitMenuManual(int *textures, int buffer): the menu buffer placed (aligned), the manual's file read
     // (0x29F330, in the background), its three textures kept, its state cleared (cursor -2), its message object set
     // (0x1DA9080: alpha 0, 16 x 16 characters) and the menu's texts and height kept.
-    DC_ROUTINE(0x233dd0, "InitMenuManual__FPiP1", calls, none)
+    DC_FUNCTION(0x233dd0, "InitMenuManual__FPiP1", void, InitMenuManual, (int textures, int buffer))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x233dfc: goto aligned;
-        case 0x233e14: goto started;
-        case 0x233e28: goto loading;
-        case 0x233e30: goto read;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        wB(call, kBuffer) = r[5].uw[0];
-        r[4].ud[0] = sx(wB(call, kBuffer));
-        if (call.callGuest(8, kMenuCalcBufAlignment, 0x233dfc))
-            return;
-    aligned:
-        wB(call, kBuffer) = r[2].uw[0];
-        r[16].ud[0] = sx(wB(call, kBuffer));
-        if (call.callGuest(8, kStartReadBG, 0x233e14))
-            return;
-    started:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = sx(0x29f330);
-        r[5] = r[16];
-        if (call.callGuest(8, kLoadFileBGMenuData, 0x233e28))
-            return;
-    loading:
-        if (call.callGuest(8, kReadBG, 0x233e30))
-            return;
-    read:
-        hB(call, kLoaded) = 0;
-        hB(call, kWaiting) = 0;
-        r[3].ud[0] = sh(*Ptr<int16_t>{call.ram, r[17].uw[0]});
-        hB(call, kTex0) = static_cast<int16_t>(r[3].uw[0]);
-        r[3].ud[0] = sh(*Ptr<int16_t>{call.ram, r[17].uw[0] + 4});
-        hB(call, kTex1) = static_cast<int16_t>(r[3].uw[0]);
-        r[3].ud[0] = sh(*Ptr<int16_t>{call.ram, r[17].uw[0] + 8});
-        hB(call, kTex2) = static_cast<int16_t>(r[3].uw[0]);
-        hB(call, kStep) = 0;
-        wB(call, kPart) = 0;
-        r[3].ud[0] = sx(0xfffffffe);
-        hB(call, kCursor) = -2;
-        wB(call, kPage) = 0;
-        wB(call, kTimer) = 0;
-        r[3].ud[0] = kB;
-        r[3].ud[0] = sx(kMes);
-        world().manualMes = r[3].uw[0];
-        mes(call, 3);
-        DC_FIELD(ClsMes, alpha, call.ram, r[3].uw[0]) = 0;
-        r[4].ud[0] = 0x10;
-        mes(call, 3);
-        DC_FIELD(ClsMes, word2C, call.ram, r[3].uw[0]) = 0x10;
-        mes(call, 3);
-        DC_FIELD(ClsMes, word30, call.ram, r[3].uw[0]) = 0x10;
-        r[3].ud[0] = sx(wA(call, 0x52b0));
-        wB(call, kText) = r[3].uw[0];
-        r[3].ud[0] = sx(wA(call, 0x2330));
-        wB(call, kText2) = r[3].uw[0];
-        r[3].ud[0] = sh(hA(call, 0x3b18));
-        hB(call, kSavedHeight) = static_cast<int16_t>(r[3].uw[0]);
-        call.close(0x30, saves);
+        World &w = world();
+        *Pointer<uint32_t>(0x1daa8a0) = buffer;
+        *Pointer<uint32_t>(0x1daa8a0) = MenuCalcBufAlignment(*Pointer<uint32_t>(0x1daa8a0));
+        int n = *Pointer<uint32_t>(0x1daa8a0);
+        StartReadBG();
+        LoadFileBGMenuData(0x29f330, n);
+        ReadBG();
+        *Pointer<int16_t>(0x1daa876) = 0;
+        *Pointer<int16_t>(0x1daa878) = 0;
+        *Pointer<int16_t>(0x1daa870) = *Pointer<int16_t>(textures);
+        *Pointer<int16_t>(0x1daa872) = *Pointer<int16_t>(textures + 4);
+        *Pointer<int16_t>(0x1daa874) = *Pointer<int16_t>(textures + 8);
+        *Pointer<int16_t>(0x1daa87c) = 0;
+        *Pointer<uint32_t>(0x1daa880) = 0;
+        *Pointer<int16_t>(0x1daa87a) = -2;
+        *Pointer<uint32_t>(0x1daa884) = 0;
+        *Pointer<uint32_t>(0x1daa888) = 0;
+        w.manualMes = kMes;
+        Pointer<ClsMes>(w.manualMes)->alpha = 0;
+        Pointer<ClsMes>(w.manualMes)->word2C = 16;
+        Pointer<ClsMes>(w.manualMes)->word30 = 16;
+        *Pointer<uint32_t>(0x1daa898) = *Pointer<uint32_t>(0x1da52b0);
+        *Pointer<uint32_t>(0x1daa89c) = *Pointer<uint32_t>(0x1da2330);
+        *Pointer<int16_t>(0x1daa87e) = *Pointer<int16_t>(0x1da3b18);
     }
-    DC_RESUMES(0x233dd0, 0x233dfc, 0x233e14, 0x233e28, 0x233e30);
 
     // int SetManualMsgBuffer(): once the manual's file is read, its texture block (the first texture's, from the
     // file's pack) loaded, the menu buffer placed after the file, the manual's message object reset (windows, its
@@ -1228,349 +1133,116 @@ namespace dc::game
         0x2345e4, 0x234bec, 0x2348e4, 0x234c5c);
 
     // DrawPrevNextCursor(): it calls CTextureManager::GetTexture, GetNowManualPartTgaNum, DrawMenu2DSprite.
-    DC_ROUTINE(0x233a90, "DrawPrevNextCursor__Fv", calls, v0)
+    DC_FUNCTION(0x233a90, "DrawPrevNextCursor__Fv", void, DrawPrevNextCursor, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x233acc: goto L233acc;
-        case 0x233b10: goto L233b10;
-        case 0x233b98: goto L233b98;
-        case 0x233b20: goto L233b20;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f320;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x233acc)) // CTextureManager::GetTexture
+        Frame<0xa0> frame;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29f320, -1);
+        if (!texture2)
             return;
-    L233acc:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
+        Pointer<IntRect>(frame + 0x70)->x = 64;
+        int n = frame + 0x74;
+        Member(IntRect, y, uint32_t(n)) = 0;
+        int n2 = frame + 0x78;
+        Member(IntRect, w, uint32_t(n2)) = 32;
+        int n3 = frame + 0x7c;
+        Member(IntRect, h, uint32_t(n3)) = 32;
+        *Pointer<uint64_t>(frame + 0x98) = *Pointer<uint64_t>(0x2a21c0);
+        int nowManualPartTgaNum = GetNowManualPartTgaNum();
+        int i = 0;
+        for (;;)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0x40;
-            r[21].ud[0] = sx(call.sp() + 0x74);
-            DC_MEMBER(IntRect, y, call.ram, r[21].uw[0]) = 0;
-            r[2].ud[0] = 0x20;
-            r[20].ud[0] = sx(call.sp() + 0x78);
-            DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]) = r[2].uw[0];
-            r[19].ud[0] = sx(call.sp() + 0x7c);
-            DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]) = r[2].uw[0];
-            r[3].ud[0] = sx(call.sp() + 0x98);
-            r[2].ud[0] = dword(call, call.gpRelative(-0x7630));
-            dword(call, r[3].uw[0]) = r[2].ud[0];
-            if (call.callGuest(8, 0x233520, 0x233b10)) // GetNowManualPartTgaNum
+            if (i >= 2)
                 return;
-        L233b10:
-            r[17] = r[2];
-            r[18] = {};
-            goto L233ba8;
-            for (;;)
+            loopTurned();
+            if (i || manualMenu().pictureIndex)
             {
-            L233b20:
-                if (r[18].ud[0] == 0)
-                {
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
-                    if (r[3].ud[0] == 0)
-                        goto L233b98;
-                }
-                r[3].ud[0] = 1;
-                if (r[18].ud[0] == r[3].ud[0])
-                {
-                    r[1].ud[0] = 0x1db0000;
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
-                    r[3].ud[0] = sx(r[17].uw[0] - 0x1);
-                    if (r[4].ud[0] == r[3].ud[0])
-                        goto L233bb4;
-                }
-                r[4].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[19].uw[0]));
-                r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[20].uw[0]));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = DC_ELEMENT(DrawPrevNextCursorFrame, cursorXs, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x98);
-                r[2].ud[0] = 0x106;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[2].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[4].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0x80);
-                r[6].ud[0] = sx(call.sp() + 0x70);
-                r[7].ud[0] = 0x80;
-                if (call.callGuest(8, 0x22cf20, 0x233b98)) // DrawMenu2DSprite
+                if (i == 1 && int16_t(manualMenu().pictureIndex) == nowManualPartTgaNum - 1)
                     return;
-            L233b98:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                r[3].ud[0] = sx(DC_MEMBER(IntRect, y, call.ram, r[21].uw[0]) + 0x20);
-                DC_MEMBER(IntRect, y, call.ram, r[21].uw[0]) = r[3].uw[0];
-            L233ba8:
-                r[3].ud[0] = sd(r[18].ud[0]) < 2 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x233b20))
-                    return;
+                Pointer<IntRect>(frame + 0x80)->x = Pointer<DrawPrevNextCursorFrame>(frame + 0)->cursorXs[i];
+                Member(IntRect, y, frame + 0x84) = 262;
+                Member(IntRect, w, frame + 0x88) = Member(IntRect, w, uint32_t(n2));
+                Member(IntRect, h, frame + 0x8c) = Member(IntRect, h, uint32_t(n3));
+                DrawMenu2DSprite(texture2, frame + 0x80, frame + 0x70, 128);
             }
+            i++;
+            Member(IntRect, y, uint32_t(n)) += 32;
         }
-    L233bb4:
-    out:
-        call.close(0xa0, saves);
     }
-    DC_RESUMES(0x233a90, 0x233acc, 0x233b10, 0x233b98, 0x233b20);
 
     // GetNowManualMenuMode(): a leaf (no calls).
-    DC_ROUTINE(0x234520, "GetNowManualMenuMode__Fv", leaf, v0)
+    DC_FUNCTION(0x234520, "GetNowManualMenuMode__Fv", int, GetNowManualMenuMode, ())
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
-        return;
+        return int16_t(manualMenu().step);
     }
 
     // MenuManualDraw(): it calls MenuTextureReload, GetNowManualPartTgaNum, fptosi, abs, litodp, _dpfle,
     // MenuTextureClip, GetVif1Packet and others.
-    DC_ROUTINE(0x234cd0, "MenuManualDraw__Fv", calls, v0)
+    DC_FUNCTION(0x234cd0, "MenuManualDraw__Fv", void, MenuManualDraw, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x90> frame;
+        int step = int16_t(manualMenu().step);
+        if (step >= 3 && step < 6 && manualMenu().imagesEntered)
         {
-        case 0x234d2c: goto L234d2c;
-        case 0x234d34: goto L234d34;
-        case 0x234d80: goto L234d80;
-        case 0x234da0: goto L234da0;
-        case 0x234dac: goto L234dac;
-        case 0x234db8: goto L234db8;
-        case 0x234dcc: goto L234dcc;
-        case 0x234e0c: goto L234e0c;
-        case 0x234e40: goto L234e40;
-        case 0x234ebc: goto L234ebc;
-        case 0x234ee4: goto L234ee4;
-        case 0x234ef8: goto L234ef8;
-        case 0x234f30: goto L234f30;
-        case 0x234f58: goto L234f58;
-        case 0x234df0: goto L234df0;
-        case 0x234f7c: goto L234f7c;
-        case 0x234f84: goto L234f84;
-        case 0x234fb0: goto L234fb0;
-        default: break;
-        }
-        call.open(0x90, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
-        r[3].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            MenuTextureReload(int16_t(manualMenu().textureBlock1));
+            int nowManualPartTgaNum = GetNowManualPartTgaNum();
+            int pictureIndex = int16_t(manualMenu().pictureIndex);
+            int n = 0 - (((pictureIndex << 2) + pictureIndex) << 7);
+            Float f = Float(int(n - manualMenu().imageX));
+            int fptosi2 = fptosi(f / 4.0f);
+            manualMenu().imageX += fptosi2;
+            if (game_dpfle(litodp(abs(fptosi(f))), 0x4008000000000000))
+                manualMenu().imageX = n;
+            int imageX = manualMenu().imageX;
+            int i = 0;
+            while (turn(i < nowManualPartTgaNum))
             {
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).imagesEntered));
-                if (r[3].ud[0] != 0)
+                if (i == 3)
+                    MenuTextureReload(int16_t(manualMenu().textureBlock2));
+                Pointer<MenuClipV>(frame + 0x84)->v = 0;
+                Pointer<MenuClipY>(frame + 0x88)->y = imageX;
+                if (imageX >= 641)
+                    break;
+                Pointer<MenuClipHeight>(frame + 0x8c)->height = 640;
+                MenuTextureClip(frame + 0x88, frame + 0x84, frame + 0x8c, 0, 640);
+                if (int(Pointer<MenuClipHeight>(frame + 0x8c)->height) >= 641)
+                    Pointer<MenuClipHeight>(frame + 0x8c)->height = 640;
+                if (int(Pointer<MenuClipHeight>(frame + 0x8c)->height) < 0)
+                    Pointer<MenuClipHeight>(frame + 0x8c)->height = 0;
+                int height = Pointer<MenuClipHeight>(frame + 0x8c)->height;
+                Pointer<IntRect>(frame + 0x60)->x = Pointer<MenuClipY>(frame + 0x88)->y;
+                Member(IntRect, y, frame + 0x64) = 0;
+                Member(IntRect, w, frame + 0x68) = height;
+                Member(IntRect, h, frame + 0x6c) = 448;
+                Pointer<IntRect>(frame + 0x70)->x = Pointer<MenuClipV>(frame + 0x84)->v;
+                Member(IntRect, y, frame + 0x74) = 0;
+                Member(IntRect, w, frame + 0x78) = height;
+                Member(IntRect, h, frame + 0x7c) = 448;
+                int textures = Element(ManualTextures, textures, uint32_t((i << 2) + 0x1daa8b0));
+                if (textures)
+                    set2DSprite6(GetVif1Packet(), textures, frame + 0x60, frame + 0x70, 100, 100, 100, 128);
+                else
                 {
-                    r[1].ud[0] = 0x1db0000;
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).textureBlock1));
-                    if (call.callGuest(8, 0x22d0e0, 0x234d2c)) // MenuTextureReload
-                        return;
-                L234d2c:
-                    if (call.callGuest(8, 0x233520, 0x234d34)) // GetNowManualPartTgaNum
-                        return;
-                L234d34:
-                    r[16] = r[2];
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).pictureIndex));
-                    r[17].ud[0] = sx(0 - (((r[3].uw[0] << 2) + r[3].uw[0]) << 7));
-                    r[1].ud[0] = 0x1db0000;
-                    f[20] = bozo::ps2f::fromInt(r[17].uw[0] - manualMenu(call.ram).imageX);
-                    r[2].ud[0] = 0x40800000;
-                    f[0] = r[2].uw[0];
-                    f[12] = bozo::fdiv(call.ctx, f[20], f[0]);
-                    if (call.callGuest(8, 0x1110b0, 0x234d80)) // fptosi
-                        return;
-                L234d80:
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(manualMenu(call.ram).imageX);
-                    r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                    r[1].ud[0] = 0x1db0000;
-                    manualMenu(call.ram).imageX = r[2].uw[0];
-                    f[12] = f[20];
-                    if (call.callGuest(8, 0x1110b0, 0x234da0)) // fptosi
-                        return;
-                L234da0:
-                    r[4] = r[2];
-                    if (call.callGuest(8, 0x1001c8, 0x234dac)) // abs
-                        return;
-                L234dac:
-                    r[4] = r[2];
-                    if (call.callGuest(8, 0x1103f0, 0x234db8)) // litodp
-                        return;
-                L234db8:
-                    r[3].ud[0] = 0x40080000;
-                    r[5].ud[0] = r[3].ud[0] << 32;
-                    r[4] = r[2];
-                    if (call.callGuest(8, 0x100130, 0x234dcc)) // _dpfle
-                        return;
-                L234dcc:
-                    if (r[2].ud[0] != 0)
+                    int i2 = i - 1;
+                    do
                     {
-                        r[1].ud[0] = 0x1db0000;
-                        manualMenu(call.ram).imageX = r[17].uw[0];
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    r[17].ud[0] = sx(manualMenu(call.ram).imageX);
-                    r[18] = {};
-                    goto L234f60;
-                L234df0:
-                    r[2].ud[0] = 3;
-                    if (r[18].ud[0] == r[2].ud[0])
-                    {
-                        r[1].ud[0] = 0x1db0000;
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).textureBlock2));
-                        if (call.callGuest(8, 0x22d0e0, 0x234e0c)) // MenuTextureReload
-                            return;
-                    }
-                L234e0c:
-                    DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x84) = 0;
-                    DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0x88) = r[17].uw[0];
-                    r[1].ud[0] = sd(r[17].ud[0]) < 641 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[8].ud[0] = 0x280;
-                        DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x8c) = r[8].uw[0];
-                        r[4].ud[0] = sx(call.sp() + 0x88);
-                        r[5].ud[0] = sx(call.sp() + 0x84);
-                        r[6].ud[0] = sx(call.sp() + 0x8c);
-                        r[7] = {};
-                        if (call.callGuest(8, 0x22de80, 0x234e40)) // MenuTextureClip
-                            return;
-                    L234e40:
-                        r[2].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x8c));
-                        r[1].ud[0] = sd(r[2].ud[0]) < 641 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0x280;
-                            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x8c) = r[2].uw[0];
-                        }
-                        r[2].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x8c));
-                        if (sd(r[2].ud[0]) < 0)
-                        {
-                            DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x8c) = 0;
-                        }
-                        r[3].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0x8c));
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = DC_MEMBER(MenuClipY, y, call.ram, call.sp() + 0x88);
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = 0;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[3].uw[0];
-                        r[2].ud[0] = 0x1c0;
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-                        r[4].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0x84));
-                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[4].uw[0];
-                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0;
-                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
-                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[2].uw[0];
-                        r[3].ud[0] = sx(r[18].uw[0] << 2);
-                        r[2].ud[0] = 0x1db0000;
-                        r[2].ud[0] = sx(0x1daa8b0u + r[3].uw[0]);
-                        r[19].ud[0] = sx(DC_ELEMENT(ManualTextures, textures, call.ram, r[2].uw[0]));
-                        if (r[19].ud[0] != 0)
-                        {
-                            if (call.callGuest(8, 0x12e280, 0x234ebc)) // GetVif1Packet
-                                return;
-                        L234ebc:
-                            r[4] = r[2];
-                            r[5] = r[19];
-                            r[6].ud[0] = sx(call.sp() + 0x60);
-                            r[7].ud[0] = sx(call.sp() + 0x70);
-                            r[8].ud[0] = 0x64;
-                            r[9] = r[8];
-                            r[10] = r[8];
-                            r[11].ud[0] = 0x80;
-                            if (call.callGuest(8, 0x15c630, 0x234ee4)) // set2DSprite
-                                return;
-                        L234ee4:
-                        }
-                        else
-                        {
-                            r[4].ud[0] = sx(r[18].uw[0] - 0x1);
-                            goto L234f04;
-                        L234ef8:
-                            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                            if (sd(r[4].ud[0]) > 0)
-                            {
-                            L234f04:
-                                r[3].ud[0] = sx(r[4].uw[0] << 2);
-                                r[2].ud[0] = 0x1db0000;
-                                r[2].ud[0] = sx(0x1daa8b0u + r[3].uw[0]);
-                                r[2].ud[0] = sx(DC_ELEMENT(ManualTextures, textures, call.ram, r[2].uw[0]));
-                                if (r[2].ud[0] == 0)
-                                {
-                                    if (call.checkpoint(32, 0x234ef8))
-                                        return;
-                                    goto L234ef8;
-                                }
-                            }
-                            if (sd(r[4].ud[0]) >= 0)
-                            {
-                                if (call.callGuest(8, 0x12e280, 0x234f30)) // GetVif1Packet
-                                    return;
-                            L234f30:
-                                r[4] = r[2];
-                                r[5] = r[19];
-                                r[6].ud[0] = sx(call.sp() + 0x60);
-                                r[7].ud[0] = sx(call.sp() + 0x70);
-                                r[8].ud[0] = 0x50;
-                                r[9] = r[8];
-                                r[10] = r[8];
-                                r[11].ud[0] = 0x80;
-                                if (call.callGuest(8, 0x15c630, 0x234f58)) // set2DSprite
-                                    return;
-                            }
-                        }
-                    L234f58:
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x280);
-                    L234f60:
-                        r[2].ud[0] = sd(r[18].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                        if (r[2].ud[0] != 0)
-                        {
-                            if (call.checkpoint(32, 0x234df0))
-                                return;
-                            goto L234df0;
-                        }
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).textureBlock0));
-                    if (call.callGuest(8, 0x22d0e0, 0x234f7c)) // MenuTextureReload
-                        return;
-                L234f7c:
-                    if (call.callGuest(8, 0x233a90, 0x234f84)) // DrawPrevNextCursor
-                        return;
+                        if (Element(ManualTextures, textures, uint32_t((i2 << 2) + 0x1daa8b0)))
+                            break;
+                        loopTurned();
+                        i2--;
+                    } while (i2 > 0);
+                    if (i2 >= 0)
+                        set2DSprite6(GetVif1Packet(), textures, frame + 0x60, frame + 0x70, 80, 80, 80, 128);
                 }
+                i++;
+                imageX += 640;
             }
+            MenuTextureReload(int16_t(manualMenu().textureBlock0));
+            DrawPrevNextCursor();
         }
-    L234f84:
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).loaded));
-        if (r[3].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(manualMenu(call.ram).step));
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                if (call.callGuest(8, 0x233be0, 0x234fb0)) // DrawManualMsg
-                    return;
-            }
-        }
-    L234fb0:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x90, saves);
+        if (!manualMenu().loaded)
+            return;
+        if (int16_t(manualMenu().step) == 1)
+            return;
+        DrawManualMsg();
     }
-    DC_RESUMES(0x234cd0, 0x234d2c, 0x234d34, 0x234d80, 0x234da0, 0x234dac, 0x234db8, 0x234dcc, 0x234e0c, 0x234e40,
-               0x234ebc, 0x234ee4, 0x234ef8, 0x234f30, 0x234f58, 0x234df0, 0x234f7c, 0x234f84, 0x234fb0);
 }

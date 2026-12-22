@@ -3,6 +3,7 @@
 // (world.h: openingBookBuffer); this routine is its only reader and writer. The book's own state (0x1DABC70..7C,
 // halfwords) is the typed record world().openBook (half1 reaches it as the original does); the message object (ClsMes at 0x1DA2350) stays in guest memory.
 #include "dc/decomp/records.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -477,57 +478,21 @@ namespace dc::game
         0x23d414, 0x23d470, 0x23d484, 0x23d498, 0x23d4d4, 0x23d534, 0x23d548, 0x23d550);
 
     // void InitOpeningBook(...): the opening book set up (its pages read).
-    DC_ROUTINE(0x23ce60, "InitOpeningBook__FP1Pi", calls, none)
+    DC_FUNCTION(0x23ce60, "InitOpeningBook__FP1Pi", void, InitOpeningBook, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23ce94: goto L23ce94;
-        case 0x23cea0: goto L23cea0;
-        case 0x23ceb4: goto L23ceb4;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[5];
-        r[16] = r[4];
-        if (r[4].ud[0] == 0)
-        {
-            r[16].ud[0] = sx(w.readBuffer);
-        }
-        r[4] = r[16];
-        if (call.callGuest(8, 0x22bc00, 0x23ce94)) // MenuCalcBufAlignment
-            return;
-    L23ce94:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x13ecc0, 0x23cea0)) // StartReadBG
-            return;
-    L23cea0:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f6c8;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x22bab0, 0x23ceb4)) // LoadFileBGMenuData
-            return;
-    L23ceb4:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0])));
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.textureBlock = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[17].uw[0] + 0x4)));
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.nameKind = static_cast<uint16_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.shown = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.step = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.page = static_cast<uint16_t>(0);
-        r[3].ud[0] = 0x80;
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.fade = static_cast<uint16_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1db0000;
-        world().openBook.windowWord = static_cast<uint16_t>(0);
-        call.close(0x30, saves);
+        int readBuffer = a0;
+        if (!a0)
+            readBuffer = w.readBuffer;
+        int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer);
+        StartReadBG();
+        LoadFileBGMenuData(0x29f6c8, menuCalcBufAlignment);
+        w.openBook.textureBlock = *Pointer<uint16_t>(a1);
+        w.openBook.nameKind = *Pointer<uint16_t>(a1 + 4);
+        w.openBook.shown = 0;
+        w.openBook.step = 0;
+        w.openBook.page = 0;
+        w.openBook.fade = 128;
+        w.openBook.windowWord = 0;
     }
-    DC_RESUMES(0x23ce60, 0x23ce94, 0x23cea0, 0x23ceb4);
 }

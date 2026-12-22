@@ -24,7 +24,9 @@ def tokens(text):
             raise Unsupported('token ' + text[i:i + 20])
         t = m[0]
         if t.startswith('//'):
-            out.append(('#', t[2:].strip()))
+            line = text.rfind('\n', 0, i) + 1
+            if not text[line:i].strip() and not re.search(r'\b(r\d+|f\d+|[atsv]\d|sp|ra|gp|frame|fcr31|label|resume|register|registers|stop|checkpoint)\b', t):
+                out.append(('#', t[2:].strip()))
         elif not t[0].isspace() and not t.startswith('/*'):
             out.append((t, None))
         i = m.end()
@@ -191,8 +193,28 @@ class Parser:
         if t == '{':
             self.next()
             return ('{}', None, self.args('}'))
-        if t == '[':
-            raise Unsupported('lambda')
+        if t == '[':  # a lambda: (parameters, body); it captures by reference
+            while self.peek() != ']':
+                self.next()
+            self.next()
+            params = []
+            if self.peek() == '(':
+                self.next()
+                while self.peek() != ')':
+                    while self.peek() in ('const',):
+                        self.next()
+                    ty = self.type()
+                    params.append((ty, self.next(), None))
+                    if self.peek() == ',':
+                        self.next()
+                self.next()
+            if self.peek() == '->':
+                self.next()
+                self.type()
+            self.need('{')
+            body = self.statements('}')
+            self.need('}')
+            return ('lambda', params, body)
         if t[:1] == '"':
             self.next()
             return ('s', t)
@@ -268,6 +290,19 @@ class Parser:
             self.next()
             self.need('(')
             init = None
+            at = self.i
+            try:  # for (const T x : values)
+                while self.peek() == 'const':
+                    self.next()
+                ty, name = self.type(), self.next()
+                if self.peek() != ':':
+                    raise Unsupported('')
+                self.next()
+                seq = self.expr()
+                self.need(')')
+                return ('for', ('range', ty, name, seq), None, None, self.statement())
+            except Unsupported:
+                self.i = at
             if self.peek() != ';':
                 init = self.declaration() if self.is_decl() else ('x', self.expr())
             if self.t[self.i - 1] != ';' or init is None:
@@ -342,6 +377,13 @@ class Parser:
         out = []
         while True:
             name = self.next()
+            arr = ''
+            while self.peek() == '[':
+                self.next()
+                while self.peek() != ']':
+                    self.next()
+                self.next()
+                arr += '[]'
             if self.peek() == '=':
                 self.next()
                 init = self.assign()
@@ -351,7 +393,7 @@ class Parser:
                 init = None
             else:
                 raise Unsupported('declaration of ' + name)
-            out.append(('decl', ty, name, init))
+            out.append(('decl', ty + arr, name, init))
             if self.peek() != ',':
                 break
             self.next()

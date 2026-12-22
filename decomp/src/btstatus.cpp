@@ -7,6 +7,7 @@
 // world (world.h: healWater..., btAlarmPhase, btErrFrames, waterSplashTimer); the alarm's alpha
 // is native too (btAlarmAlpha); its colour table (gp - 0x6C58..) stays in guest RAM (the status draw reads it).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -47,117 +48,40 @@ namespace dc::game
     // life the halves at + 6 / + 0x12 + 2 * chara); 0x1EC5050 the effect's busy flag, CHealEffect at 0x1EC4B40 placed
     // at the character (0x121830 from 0x1EA1D30 into sp + 0x20), sound 0x1B8; setUnitAmbientAnime(60, 1, 0, 122, 208)
     // when it ends.
-    DC_ROUTINE(0x1af980, "HealingWater__Fv", calls, none)
+    DC_FUNCTION(0x1af980, "HealingWater__Fv", void, HealingWater, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x30> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1af994: goto zone;
-        case 0x1af9a4: goto water;
-        case 0x1af9d8: goto hp;
-        case 0x1af9f4: goto wp;
-        case 0x1afa50: goto placed;
-        case 0x1afa64: goto set;
-        case 0x1afa78: goto sounded;
-        case 0x1afac0: goto pulsed;
-        default: break;
-        }
-        call.open(0x30, saves);
-        if (call.callGuest(8, 0x1af6e0, 0x1af994)) // CheckHealZone
+        if (!CheckHealZone() && !CheckHealingWater())
             return;
-    zone:
-        if (r[2].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x1af3b0, 0x1af9a4)) // CheckHealingWater
-                return;
-        water:
-            if (r[2].ud[0] == 0)
-                goto out;
-        }
-        r[3].ud[0] = sx(w.healWaterTime);
-        if (sd(r[3].ud[0]) > 0)
-        {
-            r[3].ud[0] = sx(r[3].uw[0] - 1);
-            w.healWaterTime = r[3].uw[0];
-        }
+        int healWaterTime = w.healWaterTime;
+        if (healWaterTime > 0)
+            w.healWaterTime = healWaterTime - 1;
         else
         {
-            r[4].ud[0] = sx(world().dunStatus);
-            r[16].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0]))));
-            r[2].ud[0] = 0x437f0000;
-            f[12] = 0x437f0000; // 255.0f
-            r[5] = r[16];
-            r[6].ud[0] = 0xff;
-            if (call.callGuest(8, 0x1be510, 0x1af9d8))
-                return;
-        hp:
-            r[2].ud[0] = 0x437f0000;
-            f[12] = 0x437f0000;
-            r[4].ud[0] = sx(world().dunStatus);
-            r[5] = r[16];
-            r[6].ud[0] = 0xff;
-            if (call.callGuest(8, 0x1be710, 0x1af9f4))
-                return;
-        wp:
-            r[3].ud[0] = 10;
+            Pointer<CDngStatusData> dunStatus(w.dunStatus);
+            int chara = int8_t(dunStatus->chara);
+            CUserStatus_AddDrink(dunStatus, chara, 255, 255.0f);
+            CUserStatus_AddNowLife(w.dunStatus, chara, 255, 255.0f);
             w.healWaterTime = 10;
         }
-        r[1].ud[0] = 0x1ec0000;
-        r[3].ud[0] = sx(healEffect(call.ram).busy);
-        if (r[3].ud[0] == 0)
+        if (healEffect().busy)
         {
-            r[4].ud[0] = sx(world().dunStatus);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0]))));
-            r[3].ud[0] = sx((r[3].uw[0] << 1) + r[4].uw[0]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hpMax, call.ram, r[3].uw[0] + 0x6))));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_ELEMENT(CDngStatusData, hp, call.ram, r[3].uw[0] + 0x12))));
-            if (r[3].ud[0] == r[4].ud[0])
-                goto out;
-            r[4].ud[0] = sx(call.sp() + 0x20);
-            r[2].ud[0] = 0x1ea0000;
-            r[5].ud[0] = sx(0x1ea1d30);
-            if (call.callGuest(8, 0x121830, 0x1afa50))
+            if (!w.healWaterOn)
                 return;
-        placed:
-            r[2].ud[0] = 0x1ec0000;
-            r[4].ud[0] = sx(0x1ec4b40);
-            r[5].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x1b2900, 0x1afa64)) // CHealEffect::Set
-                return;
-        set:
-            r[4].ud[0] = 0x1b8;
-            r[5].ud[0] = sx(0xffffffff);
-            r[6] = {};
-            if (call.callGuest(8, 0x15a6b0, 0x1afa78))
-                return;
-        sounded:
-            r[3].ud[0] = 1;
-            w.healWaterOn = 1;
-            goto out;
-        }
-        r[3].ud[0] = sx(w.healWaterOn);
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = 0x42700000;
-        f[12] = 0x42700000; // 60
-        r[2].ud[0] = 0x3f800000;
-        f[13] = 0x3f800000; // 1
-        f[14] = 0;
-        r[2].ud[0] = 0x42f40000;
-        f[15] = 0x42f40000; // 122
-        r[2].ud[0] = 0x43500000;
-        f[16] = 0x43500000; // 208
-        if (call.callGuest(8, 0x1dc1000, 0x1afac0)) // setUnitAmbientAnime
+            setUnitAmbientAnime(60.0f, 1.0f, 0.0f, 122.0f, 208.0f);
+            w.healWaterOn = 0;
             return;
-    pulsed:
-        w.healWaterOn = 0;
-    out:
-        call.close(0x30, saves);
+        }
+        Pointer<CDngStatusData> dunStatus2(w.dunStatus);
+        Pointer<CDngStatusData> dngStatusData((int8_t(dunStatus2->chara) << 1) + dunStatus2.address);
+        if (int16_t(dngStatusData->hp[0]) == int16_t(dngStatusData->hpMax[0]))
+            return;
+        sceVu0CopyVector(frame + 0x20, 0x1ea1d30);
+        CHealEffect_Set(0x1ec4b40, frame + 0x20);
+        SndSePlay(440, -1, 0);
+        w.healWaterOn = 1;
     }
-    DC_RESUMES(0x1af980, 0x1af994, 0x1af9a4, 0x1af9d8, 0x1af9f4, 0x1afa50, 0x1afa64, 0x1afa78, 0x1afac0);
 
     // void BtStatusAlarmInit(): the alpha 0x80, the phase 0, the colour table's 32 bytes (gp - 0x6C58..).
     DC_ROUTINE(0x1b0260, "BtStatusAlarmInit__Fv", leaf, none)
@@ -177,63 +101,17 @@ namespace dc::game
 
     // void BtStatusAlarmAnime(): the phase on by gp - 0x7A58's (wrapped at gp - 0x7F50's, 2 pi); the alpha and the
     // table's byte 0x0F (gp - 0x6C49) 0xC0 - (int)(2 * 64 * sin(phase)).
-    DC_ROUTINE(0x1b0320, "BtStatusAlarmAnime__Fv", calls, none)
+    DC_FUNCTION(0x1b0320, "BtStatusAlarmAnime__Fv", void, BtStatusAlarmAnime, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1b0364: goto sine1;
-        case 0x1b038c: goto alpha;
-        case 0x1b03a4: goto sine2;
-        case 0x1b03cc: goto colour;
-        default: break;
-        }
-        call.open(0x10, saves);
-        f[0] = bozo::fadd(call.ctx, w.btAlarmPhase, gpWord(call, -0x7a58));
-        w.btAlarmPhase = f[0];
-        f[1] = gpWord(call, -0x7f50);
-        call.leaveCondition(bozo::ps2f::lt(f[0], f[1]));
-        if (!bozo::ps2f::lt(f[0], f[1]))
-        {
-            f[0] = bozo::fsub(call.ctx, w.btAlarmPhase, f[1]);
-            w.btAlarmPhase = f[0];
-        }
-        f[12] = w.btAlarmPhase;
-        if (call.callGuest(8, kSinf, 0x1b0364))
-            return;
-    sine1:
-        r[2].ud[0] = 0x42800000;
-        f[1] = 0x42800000; // 64
-        f[1] = bozo::fmul(call.ctx, f[1], f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = 0x40000000; // 2
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, kFptosi, 0x1b038c))
-            return;
-    alpha:
-        r[3].ud[0] = 0xc0;
-        r[2].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-        world().btAlarmAlpha = r[2].uw[0];
-        f[12] = w.btAlarmPhase;
-        if (call.callGuest(8, kSinf, 0x1b03a4))
-            return;
-    sine2:
-        r[2].ud[0] = 0x42800000;
-        f[1] = bozo::fmul(call.ctx, 0x42800000u, f[0]);
-        r[2].ud[0] = 0x40000000;
-        f[0] = 0x40000000;
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, kFptosi, 0x1b03cc))
-            return;
-    colour:
-        r[3].ud[0] = sx(0xc0u - r[2].uw[0]);
-        *Ptr<uint8_t>{call.ram, call.gpRelative(-0x6c49)} = static_cast<uint8_t>(r[3].uw[0]);
-        call.close(0x10, saves);
+        Float f = asFloat(w.btAlarmPhase) + asFloat(*Pointer<uint32_t>(0x2a1d98));
+        w.btAlarmPhase = f.bits;
+        Float f2 = asFloat(*Pointer<uint32_t>(0x2a18a0));
+        if (f >= f2)
+            w.btAlarmPhase = (asFloat(w.btAlarmPhase) - f2).bits;
+        w.btAlarmAlpha = 192 - fptosi(2.0f * (64.0f * sinf(asFloat(w.btAlarmPhase))));
+        *Pointer<uint8_t>(0x2a2ba7) = 192 - fptosi(2.0f * (64.0f * sinf(asFloat(w.btAlarmPhase))));
     }
-    DC_RESUMES(0x1b0320, 0x1b0364, 0x1b038c, 0x1b03a4, 0x1b03cc);
 
     // void BtStatusErrStep(): with the active character's status 0x10 (its word at battle + 0x42C8 + 4 * chara), every
     // 180 frames its life down by its max life (the half at + 6 + 2 * chara) times gp - 0x7F90's double 0.04 (litodp,
@@ -331,129 +209,73 @@ namespace dc::game
     DC_RESUMES(0x1b1a50, 0x1b1ac0, 0x1b1ad0, 0x1b1adc, 0x1b1b08, 0x1b1b6c, 0x1b1b88);
     // void WaterSplash_Init(): the splashes off (btWaterSplashed, 0x1D564F0) and the six cleared (32 bytes each from
     // 0x1D56500: their life at + 0x14), the spawn timer 0.
-    DC_ROUTINE(0x1af360, "WaterSplash_Init__Fv", leaf, none)
+    DC_FUNCTION(0x1af360, "WaterSplash_Init__Fv", void, WaterSplash_Init, ())
     {
-        auto &r = call.ctx->r;
-        if (call.from != 0x1af378)
+        World &w = world();
+        w.btWaterSplashed = 0;
+        checkWaterInfo().inWater = 0;
+        int i = 0;
+        for (;;)
         {
-            world().btWaterSplashed = 0;
-            r[1].ud[0] = 0x1d50000;
-            checkWaterInfo(call.ram).inWater = 0;
-            r[5] = {};
-        }
-        else
-        {
-        clear:
-            r[4].ud[0] = sx(r[5].uw[0] << 5);
-            r[3].ud[0] = 0x1d50000;
-            r[3].ud[0] = sx(0x1d56514u + r[4].uw[0]);
-            DC_MEMBER(WaterLing, life, call.ram, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        }
-        r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x1af378))
+            if (i >= 6)
+            {
+                w.waterSplashTimer = 0;
                 return;
-            goto clear;
+            }
+            loopTurned();
+            Member(WaterLing, life, uint32_t((i << 5) + 0x1d56514)) = 0;
+            i++;
         }
-        world().waterSplashTimer = 0;
     }
-    DC_RESUMES(0x1af360, 0x1af378);
 
     // void StepWaterLing(): while the splashes are on, every 20 frames the first free one (life 0) starts at the
     // character (0x121830 from 0x1D564E0 into its place), its size 2, life 45; each live one grows by gp - 0x7AE4's
     // and ages.
-    DC_ROUTINE(0x1afd60, "StepWaterLing__Fv", calls, none)
+    DC_FUNCTION(0x1afd60, "StepWaterLing__Fv", void, StepWaterLing, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int i, n, n2, i2, n3, n4, n5;
+        if (checkWaterInfo().inWater)
         {
-        case 0x1afdac: goto spawn;
-        case 0x1afde4: goto placed;
-        case 0x1afe24: goto age;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[1].ud[0] = 0x1d50000;
-        r[3].ud[0] = sx(checkWaterInfo(call.ram).inWater);
-        if (r[3].ud[0] != 0)
-        {
-            w.waterSplashTimer = w.waterSplashTimer + 1;
-            r[3].ud[0] = sd(sx(w.waterSplashTimer)) < 20 ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            w.waterSplashTimer++;
+            if (int(w.waterSplashTimer) >= 20)
             {
                 w.waterSplashTimer = 0;
-                r[4] = {};
-                goto spawnTest;
+                i = 0;
                 for (;;)
                 {
-                spawn:
-                    r[16].ud[0] = sx(r[4].uw[0] << 5);
-                    r[3].ud[0] = 0x1d50000;
-                    r[17].ud[0] = sx(0x1d56514u + r[16].uw[0]);
-                    r[3].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[17].uw[0]));
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[2].ud[0] = 0x1d50000;
-                        r[4].ud[0] = sx(0x1d56500u + r[16].uw[0]);
-                        r[2].ud[0] = 0x1d50000;
-                        r[5].ud[0] = sx(0x1d564e0);
-                        if (call.callGuest(8, 0x121830, 0x1afde4))
-                            return;
-                    placed:
-                        r[4].ud[0] = 0x40000000;
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56510u + r[16].uw[0]);
-                        DC_MEMBER(WaterLing, size, call.ram, r[3].uw[0]) = 0x40000000; // 2.0f
-                        r[3].ud[0] = 0x2d;
-                        DC_MEMBER(WaterLing, life, call.ram, r[17].uw[0]) = 0x2d;
-                        goto ages;
-                    }
-                    r[4].ud[0] = sx(r[4].uw[0] + 1);
-                spawnTest:
-                    r[3].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
+                    if (i >= 6)
+                        goto L1;
+                    loopTurned();
+                    n = i << 5;
+                    n2 = n + 0x1d56514;
+                    if (!Member(WaterLing, life, uint32_t(n2)))
                         break;
-                    if (call.checkpoint(32, 0x1afdac))
-                        return;
+                    i++;
                 }
+                sceVu0CopyVector(n + 0x1d56500, 0x1d564e0);
+                Member(WaterLing, size, uint32_t(n + 0x1d56510)) = Float(2.0f).bits;
+                Member(WaterLing, life, uint32_t(n2)) = 45;
             }
         }
-    ages:
-        r[4] = {};
-        goto ageTest;
+    L1:
+        i2 = 0;
         for (;;)
         {
-        age:
-            r[5].ud[0] = sx(r[4].uw[0] << 5);
-            r[3].ud[0] = 0x1d50000;
-            r[6].ud[0] = sx(0x1d56514u + r[5].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[6].uw[0]));
-            if (sd(r[3].ud[0]) > 0)
-            {
-                r[3].ud[0] = 0x1d50000;
-                r[3].ud[0] = sx(0x1d56510u + r[5].uw[0]);
-                f[1] = DC_MEMBER(WaterLing, size, call.ram, r[3].uw[0]);
-                f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7ae4));
-                DC_MEMBER(WaterLing, size, call.ram, r[3].uw[0]) = f[0];
-                r[3].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[6].uw[0]) - 1);
-                DC_MEMBER(WaterLing, life, call.ram, r[6].uw[0]) = r[3].uw[0];
-            }
-            r[4].ud[0] = sx(r[4].uw[0] + 1);
-        ageTest:
-            r[3].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1afe24))
+            if (i2 >= 6)
                 return;
+            loopTurned();
+            n3 = i2 << 5;
+            n4 = n3 + 0x1d56514;
+            if (int(Member(WaterLing, life, uint32_t(n4))) > 0)
+            {
+                n5 = n3 + 0x1d56510;
+                Member(WaterLing, size, uint32_t(n5)) = (asFloat(Member(WaterLing, size, uint32_t(n5))) + asFloat(*Pointer<uint32_t>(0x2a1d0c))).bits;
+                Member(WaterLing, life, uint32_t(n4))--;
+            }
+            i2++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1afd60, 0x1afdac, 0x1afde4, 0x1afe24);
 
     // int CheckHealingWater(): the player's place (0x1EA1D30) against the floor's 16 x 16 cells (the map at
     // nowDngMap, each cell's part + 0x10000 - 0x63B0, -1 none; a part with water: + 0x520): the nearest water within
@@ -462,625 +284,263 @@ namespace dc::game
     // btWaterSplashed nor 0x1D564F0 set, from more than 0.5 above) the splash: the character at 0x1EB0020 placed
     // there, its motion 6 from -1, sound 0x223, btWaterSplashed set; 0x1D564F0 set, 1. Else the place kept at
     // 0x1D564D0, 0x1D564F0 cleared, 0.
-    DC_ROUTINE(0x1af3b0, "CheckHealingWater__Fv", calls, v0)
+    DC_FUNCTION(0x1af3b0, "CheckHealingWater__Fv", int, CheckHealingWater, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {21, 0x60}, {20, 0x50}, {19, 0x40},
-                                                                    {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Float f, distVector2, x = 0, y = 0, z = 0, x2, z2;
+        int i, i2, nowDngMap, part, n, n2, n3, n4, n5 = 0, n6;
+        int n7;
+        f = 160.0f;
+        sceVu0CopyVector(frame + 0x80, 0x1ea1d30);
+        for (i = 0; turn(i < 16); i++)
         {
-        case 0x1af3fc: goto L1af3fc;
-        case 0x1af4c4: goto L1af4c4;
-        case 0x1af414: goto L1af414;
-        case 0x1af408: goto L1af408;
-        case 0x1af5c0: goto L1af5c0;
-        case 0x1af630: goto L1af630;
-        case 0x1af664: goto L1af664;
-        case 0x1af694: goto L1af694;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[20] = 0x43200000;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1af3fc)) // sceVu0CopyVector
-            return;
-    L1af3fc:
-        r[17] = {};
-        goto L1af500;
-        for (;;)
-        {
-        L1af408:
-            r[18] = {};
-            goto L1af4f0;
-            for (;;)
+            for (i2 = 0; turn(i2 < 16); i2++)
             {
-            L1af414:
-                r[4].ud[0] = sx(world().nowDngMap);
-                r[1].ud[0] = sx((((r[18].uw[0] + (((r[17].uw[0] << 2) + r[17].uw[0]) << 2)) << 4) + r[4].uw[0]) + 0x10000u);
-                r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] != r[2].ud[0])
+                nowDngMap = w.nowDngMap;
+                part = Pointer<DngCell>(((i2 + (((i << 2) + i) << 2)) << 4) + nowDngMap + 40016)->part;
+                if (part != -1)
                 {
-                    r[2].ud[0] = sx(r[4].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
-                    r[3].ud[0] = sx(r[2].uw[0] + 0x490);
-                    r[19].ud[0] = sx(r[3].uw[0] + 0x90);
-                    r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, waterSet, call.ram, r[2].uw[0] + 0x520));
-                    if (r[2].ud[0] != 0)
+                    n = nowDngMap + (((((part << 3) - part) << 2) + part) << 4);
+                    n2 = n + 1312;
+                    if (Member(CDungeonParts, waterSet, uint32_t(n + 1312)))
                     {
-                        r[2].ud[0] = 0x43200000;
-                        f[1] = r[2].uw[0];
-                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[18].uw[0]));
-                        r[20].ud[0] = sx(call.sp() + 0x94);
-                        DC_MEMBER(FVector, y, call.ram, r[20].uw[0]) = DC_MEMBER(CDungeonParts, waterCorners[0].y, call.ram, r[19].uw[0] + 0x14);
-                        f[0] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[17].uw[0]));
-                        r[21].ud[0] = sx(call.sp() + 0x98);
-                        DC_MEMBER(FVector, z, call.ram, r[21].uw[0]) = f[0];
-                        r[4].ud[0] = sx(call.sp() + 0x80);
-                        r[5].ud[0] = sx(call.sp() + 0x90);
-                        if (call.callGuest(8, 0x123590, 0x1af4c4)) // DistVector
-                            return;
-                    L1af4c4:
+                        Pointer<FVector>(frame + 0x90)->x = (160.0f * Float(i2)).bits;
+                        n3 = frame + 0x94;
+                        Member(FVector, y, uint32_t(n3)) = Member(CDungeonParts, waterCorners[0].y, uint32_t(n2 + 20));
+                        n4 = frame + 0x98;
+                        Member(FVector, z, uint32_t(n4)) = (160.0f * Float(i)).bits;
+                        distVector2 = DistVector2(frame + 0x80, frame + 0x90);
+                        if (distVector2 < f)
                         {
-                            const bool c = bozo::ps2f::lt(f[0], f[20]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1af4ec;
+                            n5 = n2;
+                            f = distVector2;
+                            x = asFloat(Pointer<FVector>(frame + 0x90)->x);
+                            y = asFloat(Member(FVector, y, uint32_t(n3)));
+                            z = asFloat(Member(FVector, z, uint32_t(n4)));
                         }
-                        r[16] = r[19];
-                        f[20] = f[0];
-                        f[21] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90);
-                        f[22] = DC_MEMBER(FVector, y, call.ram, r[20].uw[0]);
-                        f[23] = DC_MEMBER(FVector, z, call.ram, r[21].uw[0]);
                     }
                 }
-            L1af4ec:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1af4f0:
-                r[2].ud[0] = sd(r[18].ud[0]) < 16 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1af414))
-                    return;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1af500:
-            r[2].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1af408))
-                return;
         }
-        r[2].ud[0] = 0x43200000;
-        f[0] = r[2].uw[0];
+        if (f < 160.0f)
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1af680;
-        }
-        f[0] = bozo::fadd(call.ctx, f[21], DC_MEMBER(CDungeonParts, waterCorners[0].x, call.ram, r[16].uw[0] + 0x10));
-        f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1af680;
-        }
-        f[0] = bozo::fadd(call.ctx, f[21], DC_MEMBER(CDungeonParts, waterCorners[3].x, call.ram, r[16].uw[0] + 0x40));
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1af680;
-        }
-        f[0] = bozo::fadd(call.ctx, f[23], DC_MEMBER(CDungeonParts, waterCorners[0].z, call.ram, r[16].uw[0] + 0x18));
-        f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1af680;
-        }
-        f[0] = bozo::fadd(call.ctx, f[23], DC_MEMBER(CDungeonParts, waterCorners[3].z, call.ram, r[16].uw[0] + 0x48));
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1af680;
-        }
-        r[2].ud[0] = sx(call.sp() + 0x84);
-        f[0] = DC_MEMBER(FVector, y, call.ram, r[2].uw[0]);
-        {
-            const bool c = bozo::ps2f::lt(f[0], f[22]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1af680;
-        }
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = f[22];
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d564e0;
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x121830, 0x1af5c0)) // sceVu0CopyVector
-            return;
-    L1af5c0:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).inHealZone = static_cast<uint16_t>(1);
-        r[2].ud[0] = sx(w.btWaterSplashed);
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x1d50000;
-            r[2].ud[0] = sx(checkWaterInfo(call.ram).inWater);
-            if (r[2].ud[0] == 0)
+            x2 = asFloat(Pointer<FVector>(frame + 0x80)->x);
+            if (x2 >= x + asFloat(Member(CDungeonParts, waterCorners[0].x, uint32_t(n5 + 16))) && x2 < x + asFloat(Member(CDungeonParts, waterCorners[3].x, uint32_t(n5 + 64))))
             {
-                r[1].ud[0] = 0x1d50000;
-                r[1].ud[0] = 0x1d50000;
-                f[1] = bozo::fsub(call.ctx, checkWaterInfo(call.ram).dryY, checkWaterInfo(call.ram).waterY);
-                r[2].ud[0] = 0x3f000000;
-                f[0] = r[2].uw[0];
+                z2 = asFloat(Member(FVector, z, frame + 0x88));
+                if (z2 >= z + asFloat(Member(CDungeonParts, waterCorners[0].z, uint32_t(n5 + 24))) && z2 < z + asFloat(Member(CDungeonParts, waterCorners[3].z, uint32_t(n5 + 72))))
                 {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1af66c;
+                    n6 = frame + 0x84;
+                    if (asFloat(Member(FVector, y, uint32_t(n6))) < y)
+                    {
+                        Member(FVector, y, uint32_t(n6)) = y.bits;
+                        sceVu0CopyVector(0x1d564e0, frame + 0x80);
+                        btActStatus().inHealZone = 1;
+                        if (!w.btWaterSplashed && !checkWaterInfo().inWater && asFloat(checkWaterInfo().dryY) - asFloat(checkWaterInfo().waterY) > 0.5f)
+                        {
+                            CCharacter_SetPosition(0x1eb0020, 0x1d564e0);
+                            waterSplash().motionNo = 0;
+                            waterSplash().motionFlags = 6;
+                            waterSplash().motionOverride = Float(-1.0f).bits;
+                            SndSePlay(547, -1, 0);
+                            w.btWaterSplashed = 1;
+                        }
+                        n7 = 1;
+                        checkWaterInfo().inWater = 1;
+                        goto L1;
+                    }
                 }
-                r[2].ud[0] = 0x1eb0000;
-                r[4].ud[0] = 0x1eb0020;
-                r[2].ud[0] = 0x1d50000;
-                r[5].ud[0] = 0x1d564e0;
-                if (call.callGuest(8, 0x1390e0, 0x1af630)) // CCharacter::SetPosition
-                    return;
-            L1af630:
-                r[1].ud[0] = 0x1eb0000;
-                waterSplash(call.ram).motionNo = 0;
-                r[1].ud[0] = 0x1eb0000;
-                waterSplash(call.ram).motionFlags = 6;
-                r[2].ud[0] = 0xffffffffbf800000ull;
-                r[1].ud[0] = 0x1eb0000;
-                waterSplash(call.ram).motionOverride = r[2].uw[0];
-                r[4].ud[0] = 0x223;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x1af664)) // SndSePlay
-                    return;
-            L1af664:
-                r[2].ud[0] = 1;
-                w.btWaterSplashed = r[2].uw[0];
             }
         }
-    L1af66c:
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1d50000;
-        checkWaterInfo(call.ram).inWater = r[2].uw[0];
-        goto L1af6a0;
-    L1af680:
-        r[2].ud[0] = 0x1d50000;
-        r[4].ud[0] = 0x1d564d0;
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x121830, 0x1af694)) // sceVu0CopyVector
-            return;
-    L1af694:
-        r[1].ud[0] = 0x1d50000;
-        checkWaterInfo(call.ram).inWater = 0;
-        r[2] = {};
-    L1af6a0:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xa0, saves);
+        sceVu0CopyVector(0x1d564d0, frame + 0x80);
+        checkWaterInfo().inWater = 0;
+        n7 = 0;
+    L1:
+        return n7;
     }
-    DC_RESUMES(0x1af3b0, 0x1af3fc, 0x1af4c4, 0x1af414, 0x1af408, 0x1af5c0, 0x1af630, 0x1af664, 0x1af694);
 
     // float SetBattleStyle(int, int): the battle's music and ambience by the nearest monster's distance.
-    DC_ROUTINE(0x1afe90, "SetBattleStyle__Fii", calls, f0)
+    DC_FUNCTION(0x1afe90, "SetBattleStyle__Fii", Float, SetBattleStyle, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x90> frame;
+        World &w = world();
+        Float f = Float(10000);
+        sceVu0CopyVector(frame + 0x70, 0x1ea1d30);
+        int mimicState = 0;
+        for (int i = 0; turn(i < 16); i++)
         {
-        case 0x1afed8: goto L1afed8;
-        case 0x1aff70: goto L1aff70;
-        case 0x1aff80: goto L1aff80;
-        case 0x1afee4: goto L1afee4;
-        case 0x1afff0: goto L1afff0;
-        case 0x1b0018: goto L1b0018;
-        case 0x1b002c: goto L1b002c;
-        case 0x1b0038: goto L1b0038;
-        default: break;
-        }
-        call.open(0x90, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[19] = r[4];
-        r[18] = r[5];
-        f[0] = 0x2710;
-        f[20] = bozo::ps2f::fromInt(f[0]);
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1afed8)) // sceVu0CopyVector
-            return;
-    L1afed8:
-        r[16] = {};
-        goto L1aff98;
-        for (;;)
-        {
-        L1afee4:
-            r[5].ud[0] = sx(world().nowMonstorUnit);
-            r[3].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
-            r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[5].uw[0]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[2].ud[0])
+            int nowMonstorUnit = w.nowMonstorUnit;
+            int n = (i << 2) + i;
+            int n2 = ((n + (n << 2)) << 4) + nowMonstorUnit;
+            if (Pointer<MonsterSlot>(n2 + 0x1e3d0)->state != 0xffffffff)
             {
-                if (sd(r[16].ud[0]) >= 0)
+                if (i >= 0 && i < 17)
+                    mimicState = int16_t(Member(MonsterSlot, mimicState, uint32_t(n2 + 0x1e4a4)));
+                if (mimicState)
                 {
-                    r[1].ud[0] = sd(r[16].ud[0]) < 17 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                        r[17].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                    }
-                }
-                if (r[17].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[5].uw[0] + r[2].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x1aff70))
-                        return;
-                L1aff70:
-                    r[4].ud[0] = sx(call.sp() + 0x70);
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    if (call.callGuest(8, 0x123590, 0x1aff80)) // DistVector
-                        return;
-                L1aff80:
-                    {
-                        const bool c = bozo::ps2f::lt(f[0], f[20]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1aff94;
-                    }
-                    f[20] = f[0];
+                    Pointer<MonsterModel> monsterModel(nowMonstorUnit + i * 13584 + 0x1fcd0);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x60));
+                    Float distVector2 = DistVector2(frame + 0x70, frame + 0x60);
+                    if (distVector2 < f)
+                        f = distVector2;
                 }
             }
-        L1aff94:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1aff98:
-            r[2].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1afee4))
-                return;
         }
-        r[2].ud[0] = 5;
-        if (r[19].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 0x270000;
-            r[2].ud[0] = sx(0x26b000u + (r[19].uw[0] << 2));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-            r[2].ud[0] = sx(DC_ELEMENT(DunStatusTables, floorCounts, call.ram, r[2].uw[0]) - 0x1);
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                f[12] = f[20];
-                r[4].ud[0] = sx(call.sp() + 0x88);
-                r[5].ud[0] = sx(call.sp() + 0x8c);
-                if (call.callGuest(8, 0x1b7690, 0x1afff0)) // BtBattleMusic_Excg
-                    return;
-            L1afff0:
-                f[1] = DC_MEMBER(SetBattleStyleFrame, ambience, call.ram, call.sp() + 0x8c);
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1b0018;
-                }
-                r[4] = {};
-                if (call.callGuest(8, 0x15b110, 0x1b0018)) // SndAmbientPlay
-                    return;
-            L1b0018:
-                if (r[18].ud[0] == 0)
-                {
-                    f[12] = DC_MEMBER(SetBattleStyleFrame, music, call.ram, call.sp() + 0x88);
-                    if (call.callGuest(8, 0x159d90, 0x1b002c)) // SndSetBgmVolf
-                        return;
-                }
-            L1b002c:
-                f[12] = DC_MEMBER(SetBattleStyleFrame, ambience, call.ram, call.sp() + 0x8c);
-                if (call.callGuest(8, 0x15b240, 0x1b0038)) // SndAmbientSetVolf
-                    return;
-            }
-        }
-    L1b0038:
-        f[0] = f[20];
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x90, saves);
+        if (a0 == 5)
+            return f;
+        if (int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor) >= int(Element(DunStatusTables, floorCounts, uint32_t((a0 << 2) + 0x26b000)) - 1))
+            return f;
+        BtBattleMusic_Excg(f, frame + 0x88, frame + 0x8c);
+        if (asFloat(Member(SetBattleStyleFrame, ambience, frame + 0x8c)) > 0.0f)
+            SndAmbientPlay(0);
+        if (!a1)
+            SndSetBgmVolf(asFloat(Member(SetBattleStyleFrame, music, frame + 0x88)));
+        SndAmbientSetVolf(asFloat(Member(SetBattleStyleFrame, ambience, frame + 0x8c)));
+        return f;
     }
-    DC_RESUMES(0x1afe90, 0x1afed8, 0x1aff70, 0x1aff80, 0x1afee4, 0x1afff0, 0x1b0018, 0x1b002c, 0x1b0038);
 
     // int BtStatusErrColorSet(): the status error's colour by the active character's ailment.
-    DC_ROUTINE(0x1b1960, "BtStatusErrColorSet__Fv", leaf, v0)
+    DC_FUNCTION(0x1b1960, "BtStatusErrColorSet__Fv", int, BtStatusErrColorSet, ())
     {
-        auto &r = call.ctx->r;
-        r[2] = {};
-        r[4].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-        r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, ((r[3].uw[0] << 2) + r[4].uw[0]) + 0x42c8));
-        r[3].ud[0] = r[4].ud[0] & 0x4;
-        if (r[3].ud[0] != 0)
+        World &w = world();
+        int n = 0;
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int statusErrors = dunStatus->statusErrors[int8_t(dunStatus->chara)];
+        if (statusErrors & 4)
         {
-            r[2].ud[0] = 0x42ff0000;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.r = r[2].uw[0];
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.g = r[2].uw[0];
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.b = r[2].uw[0];
-            r[2].ud[0] = 1;
+            w.statusColor.r = 0x42ff0000;
+            w.statusColor.g = 0x42ff0000;
+            w.statusColor.b = 0x42ff0000;
+            n = 1;
         }
-        r[3].ud[0] = r[4].ud[0] & 0x40;
-        if (r[3].ud[0] != 0)
+        if (statusErrors & 64)
         {
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.r = 0x42480000u;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.g = 0x42960000u;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.b = 0x42ff0000u;
-            r[2].ud[0] = 1;
+            w.statusColor.r = 0x42480000;
+            w.statusColor.g = 0x42960000;
+            w.statusColor.b = 0x42ff0000;
+            n = 1;
         }
-        r[3].ud[0] = r[4].ud[0] & 0x10;
-        if (r[3].ud[0] != 0)
+        if (statusErrors & 16)
         {
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.r = 0x423c0000u;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.g = 0x3f000000u;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.b = 0x427f0000u;
-            r[2].ud[0] = 1;
+            w.statusColor.r = 0x423c0000;
+            w.statusColor.g = 0x3f000000;
+            w.statusColor.b = 0x427f0000;
+            n = 1;
         }
-        r[3].ud[0] = r[4].ud[0] & 0x8;
-        if (r[3].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.r = 0x42ff0000u;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.g = 0x42a00000u;
-            r[1].ud[0] = 0x1d50000;
-            world().statusColor.b = 0x41700000u;
-            r[2].ud[0] = 1;
-        }
-        return;
+        if (!(statusErrors & 8))
+            return n;
+        w.statusColor.r = 0x42ff0000;
+        w.statusColor.g = 0x42a00000;
+        w.statusColor.b = 0x41700000;
+        return 1;
     }
 
     // int BtSetStatusErr(int): a status ailment set on the active character, its sound played.
-    DC_ROUTINE(0x1b1bb0, "BtSetStatusErr__Fi", calls, v0)
+    DC_FUNCTION(0x1b1bb0, "BtSetStatusErr__Fi", void, BtSetStatusErr, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        World &w = world();
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int chara = int8_t(dunStatus->chara);
+        if (a0 == 64)
         {
-        case 0x1b1c58: goto L1b1c58;
-        case 0x1b1cf8: goto L1b1cf8;
-        case 0x1b1d28: goto L1b1d28;
-        case 0x1b1d6c: goto L1b1d6c;
-        default: break;
+            Pointer<CDngStatusData> dngStatusData((chara << 2) + dunStatus.address);
+            int n = dngStatusData.address + 17096;
+            if (dngStatusData->statusErrors[0] & 28)
+                return;
+            Element(CDngStatusData, statusErrors, uint32_t(n)) |= a0;
+            SndSePlay(107, -1, 0);
+            return;
         }
-        call.open(0x10, saves);
-        r[6].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[6].uw[0])));
-        r[5].ud[0] = 0x40;
-        if (r[4].ud[0] == r[5].ud[0])
-            goto L1b1d30;
-        r[5].ud[0] = 0x20;
-        if (r[4].ud[0] == r[5].ud[0])
-            goto L1b1d00;
-        r[5].ud[0] = 0x10;
-        if (r[4].ud[0] != r[5].ud[0])
+        if (a0 == 32)
         {
-            r[5].ud[0] = 8;
-            if (r[4].ud[0] != r[5].ud[0])
-            {
-                r[5].ud[0] = 4;
-                if (r[4].ud[0] != r[5].ud[0])
-                {
-                    goto L1b1d6c;
-                }
-                r[7].ud[0] = sx(r[3].uw[0] << 2);
-                r[5].ud[0] = sx(r[7].uw[0] + r[6].uw[0]);
-                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) | r[4].ud[0];
-                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8) = r[2].uw[0];
-                r[5].ud[0] = sx(r[7].uw[0] + world().dunStatus);
-                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) & sx(0xffffffa7);
-                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8) = r[2].uw[0];
-                r[2].ud[0] = sx((r[3].uw[0] << 1) + world().dunStatus);
-                DC_ELEMENT(CDngStatusData, statusTimers, call.ram, r[2].uw[0] + 0x42e0) = static_cast<uint16_t>(0x12c);
-                r[4].ud[0] = 0x6b;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x1b1c58)) // SndSePlay
-                    return;
-            L1b1c58:
-                goto L1b1d6c;
-            }
-            r[5].ud[0] = sx((r[3].uw[0] << 2) + r[6].uw[0]);
-            r[6].ud[0] = sx(r[5].uw[0] + 0x42c8);
-            r[5].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0] + 0x42c8)) & 0x4;
-            if (r[5].ud[0] != 0)
-                goto L1b1d6c;
-            r[4].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[6].uw[0])) | r[4].ud[0];
-            DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[6].uw[0]) = r[4].uw[0];
-            r[5].ud[0] = 0x708;
-            r[4].ud[0] = sx(world().dunStatus);
-            r[3].ud[0] = sx((r[3].uw[0] << 1) + r[4].uw[0]);
-            DC_ELEMENT(CDngStatusData, statusTimers, call.ram, r[3].uw[0] + 0x42e0) = static_cast<uint16_t>(r[5].uw[0]);
+            Pointer<CDngStatusData> dngStatusData2((chara << 2) + dunStatus.address);
+            dngStatusData2->statusErrors[0] |= a0;
+            SndSePlay(107, -1, 0);
+            return;
         }
-        else
+        if (a0 == 16)
         {
-            r[7].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = sx(r[7].uw[0] + r[6].uw[0]);
-            r[5].ud[0] = sx(r[3].uw[0] + 0x42c8);
-            r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) & 0xc;
-            if (r[3].ud[0] == 0)
-            {
-                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0])) | r[4].ud[0];
-                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(r[7].uw[0] + world().dunStatus);
-                r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0] + 0x42c8));
-                r[2].ud[0] = r[3].ud[0] & sx(0xffffffbf);
-                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[4].uw[0] + 0x42c8) = r[2].uw[0];
-                r[4].ud[0] = 0x6b;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x1b1cf8)) // SndSePlay
-                    return;
-            L1b1cf8:
-                goto L1b1d6c;
-            L1b1d00:
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[6].uw[0]);
-                r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) | r[4].ud[0];
-                DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8) = r[2].uw[0];
-                r[4].ud[0] = 0x6b;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6] = {};
-                if (call.callGuest(8, 0x15a6b0, 0x1b1d28)) // SndSePlay
-                    return;
-            L1b1d28:
-                goto L1b1d6c;
-            L1b1d30:
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[6].uw[0]);
-                r[5].ud[0] = sx(r[3].uw[0] + 0x42c8);
-                r[3].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8)) & 0x1c;
-                if (r[3].ud[0] == 0)
-                {
-                    r[2].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0])) | r[4].ud[0];
-                    DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[5].uw[0]) = r[2].uw[0];
-                    r[4].ud[0] = 0x6b;
-                    r[5].ud[0] = sx(0xffffffff);
-                    r[6] = {};
-                    if (call.callGuest(8, 0x15a6b0, 0x1b1d6c)) // SndSePlay
-                        return;
-                }
-            }
+            int n2 = chara << 2;
+            Pointer<CDngStatusData> dngStatusData3(n2 + dunStatus.address);
+            int n3 = dngStatusData3.address + 17096;
+            if (dngStatusData3->statusErrors[0] & 12)
+                return;
+            Element(CDngStatusData, statusErrors, uint32_t(n3)) |= a0;
+            Pointer<CDngStatusData> dngStatusData4(n2 + w.dunStatus);
+            dngStatusData4->statusErrors[0] &= -65;
+            SndSePlay(107, -1, 0);
+            return;
         }
-    L1b1d6c:
-        call.close(0x10, saves);
+        if (a0 == 8)
+        {
+            Pointer<CDngStatusData> dngStatusData5((chara << 2) + dunStatus.address);
+            int n4 = dngStatusData5.address + 17096;
+            if (dngStatusData5->statusErrors[0] & 4)
+                return;
+            Element(CDngStatusData, statusErrors, uint32_t(n4)) |= a0;
+            Pointer<CDngStatusData>(w.dunStatus)->statusTimers[chara] = 1800;
+            return;
+        }
+        if (a0 != 4)
+            return;
+        int n5 = chara << 2;
+        Pointer<CDngStatusData> dngStatusData6(n5 + dunStatus.address);
+        dngStatusData6->statusErrors[0] |= a0;
+        Pointer<CDngStatusData> dngStatusData7(n5 + w.dunStatus);
+        dngStatusData7->statusErrors[0] &= -89;
+        Pointer<CDngStatusData>(w.dunStatus)->statusTimers[chara] = 300;
+        SndSePlay(107, -1, 0);
     }
-    DC_RESUMES(0x1b1bb0, 0x1b1c58, 0x1b1cf8, 0x1b1d28, 0x1b1d6c);
 
     // void BtStatusErrDraw(int): the status ailment's icon drawn.
-    DC_ROUTINE(0x1b1d80, "BtStatusErrDraw__Fi", calls, none)
+    DC_FUNCTION(0x1b1d80, "BtStatusErrDraw__Fi", void, BtStatusErrDraw, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xc0> frame;
+        World &w = world();
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b550, -1);
+        int n = frame + 0x50;
+        Float bit4 = asFloat(statusErrBits().bit4);
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x26b070);
+        Member(BtStatusErrDrawFrame, errBits[4], uint32_t(n + 16)) = bit4.bits;
+        int i = 0x26b090;
+        int i2 = frame + 0x70;
+        int i3 = 2;
+        do
         {
-        case 0x1b1db8: goto L1b1db8;
-        case 0x1b1de8: goto L1b1de8;
-        case 0x1b1ec0: goto L1b1ec0;
-        case 0x1b1e2c: goto L1b1e2c;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        r[19] = r[4];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29b550;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1b1db8)) // CTextureManager::GetTexture
-            return;
-    L1b1db8:
-        r[16] = r[2];
-        r[3].ud[0] = 0x270000;
-        r[3].ud[0] = 0x26b070;
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        lq(call.ram, r[3].uw[0], &r[4]);
-        f[3] = statusErrBits(call.ram).bit4;
-        sq(call.ram, r[5].uw[0], &r[4]);
-        DC_MEMBER(BtStatusErrDrawFrame, errBits[4], call.ram, r[5].uw[0] + 0x10) = f[3];
-        r[3].ud[0] = 0x270000;
-        r[6].ud[0] = 0x26b090;
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[4].ud[0] = 2;
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
+        Pointer<CDngStatusData> dunStatus(w.dunStatus);
+        int statusErrors = dunStatus->statusErrors[int8_t(dunStatus->chara)];
+        int i4 = 4;
         for (;;)
         {
-        L1b1de8:
-            lq(call.ram, r[6].uw[0], &r[3]);
-            r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-            r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-            sq(call.ram, r[5].uw[0], &r[3]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            if (sd(r[4].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1b1de8))
+            if (i4 < 0)
                 return;
-        }
-        dword(call, r[5].uw[0]) = dword(call, r[6].uw[0]);
-        r[4].ud[0] = sx(world().dunStatus);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[4].uw[0])));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-        r[17].ud[0] = sx(DC_ELEMENT(CDngStatusData, statusErrors, call.ram, r[3].uw[0] + 0x42c8));
-        r[18].ud[0] = 4;
-        goto L1b1ec4;
-        for (;;)
-        {
-        L1b1e2c:
-            r[3].ud[0] = r[17].ud[0] & sx(DC_ELEMENT(BtStatusErrDrawFrame, errBits, call.ram, ((r[18].uw[0] << 2) + call.sp()) + 0x50));
-            if (r[3].ud[0] != 0)
+            loopTurned();
+            if (statusErrors & Pointer<BtStatusErrDrawFrame>(frame + 0)->errBits[i4])
             {
-                r[4].ud[0] = sx((r[18].uw[0] << 3) + call.sp());
-                r[3].ud[0] = sx(DC_MEMBER(BtStatusErrDrawFrame, cells[0].y, call.ram, r[4].uw[0] + 0x74));
-                r[5].ud[0] = sx((((r[3].uw[0] << 3) + r[3].uw[0]) << 2) + 0x54);
-                r[3].ud[0] = sx(DC_MEMBER(BtStatusErrDrawFrame, cells[0].x, call.ram, r[4].uw[0] + 0x70));
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = (((r[3].uw[0] << 5) - r[3].uw[0]) << 1) + 0x84;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[5].uw[0];
-                r[3].ud[0] = 0x3e;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = 0x24;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0x1ae;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[19].uw[0] - 0xa;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[3].uw[0];
-                r[2].ud[0] = 0x23;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[2].uw[0];
-                r[4].ud[0] = 0;
-                r[5] = r[16];
-                r[6].ud[0] = sx(call.sp() + 0xa0);
-                r[7].ud[0] = sx(call.sp() + 0xb0);
-                if (call.callGuest(8, 0x15c000, 0x1b1ec0)) // set2DSprite
-                    return;
+                Pointer<BtStatusErrDrawFrame> btStatusErrDrawFrame((i4 << 3) + (frame + 0));
+                int y = btStatusErrDrawFrame->cells[0].y;
+                int x = btStatusErrDrawFrame->cells[0].x;
+                Pointer<IntRect>(frame + 0xb0)->x = (((x << 5) - x) << 1) + 132;
+                Member(IntRect, y, frame + 0xb4) = (((y << 3) + y) << 2) + 84;
+                Member(IntRect, w, frame + 0xb8) = 62;
+                Member(IntRect, h, frame + 0xbc) = 36;
+                Pointer<IntRect>(frame + 0xa0)->x = 430;
+                Member(IntRect, y, frame + 0xa4) = a0 - 10;
+                Member(IntRect, w, frame + 0xa8) = 62;
+                Member(IntRect, h, frame + 0xac) = 35;
+                set2DSprite(0, texture2, frame + 0xa0, frame + 0xb0);
             }
-        L1b1ec0:
-            r[18].ud[0] = sx(r[18].uw[0] - 0x1);
-        L1b1ec4:
-            if (sd(r[18].ud[0]) < 0)
-                break;
-            if (call.checkpoint(32, 0x1b1e2c))
-                return;
+            i4--;
         }
-        call.close(0xc0, saves);
     }
-    DC_RESUMES(0x1b1d80, 0x1b1db8, 0x1b1de8, 0x1b1ec0, 0x1b1e2c);
 
     // void topStatusInfo(int, int, int): the dungeon's status display: the characters' life and water bars, the
     // ailments, the alarm, the weapon, the map's marks (the status at dunStatus).
@@ -2383,158 +1843,45 @@ namespace dc::game
                0x1b18e8);
 
     // int CheckHealZone(): whether the player stands in a heal zone of the floor map.
-    DC_ROUTINE(0x1af6e0, "CheckHealZone__Fv", calls, v0)
+    DC_FUNCTION(0x1af6e0, "CheckHealZone__Fv", int, CheckHealZone, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0x90> frame;
+        sceVu0CopyVector(frame + 0x50, 0x1ea1d30);
+        btActStatus().inHealZone = 0;
+        int fptosi2 = fptosi((80.0f + asFloat(Pointer<FVector>(frame + 0x50)->x)) / 160.0f);
+        int n = frame + 0x58;
+        int fptosi3 = fptosi((80.0f + asFloat(Member(FVector, z, uint32_t(n)))) / 160.0f);
+        int nowDngMap = world().nowDngMap;
+        int part = Pointer<DngCell>(((fptosi2 + (((fptosi3 << 2) + fptosi3) << 2)) << 4) + nowDngMap + 40016)->part;
+        if (part == -1)
+            return 0;
+        int n2 = nowDngMap + (((((part << 3) - part) << 2) + part) << 4);
+        int n3 = n2 + 1568;
+        if (!Member(CDungeonParts, hasHealZone, uint32_t(n2 + 1592)))
+            return 0;
+        sceVu0CopyVector(frame + 0x60, n3);
+        Pointer<FVector>(frame + 0x60)->x = (asFloat(Pointer<FVector>(frame + 0x60)->x) + 160.0f * Float(fptosi2)).bits;
+        Member(FVector, z, frame + 0x68) = (asFloat(Member(FVector, z, frame + 0x68)) + 160.0f * Float(fptosi3)).bits;
+        sceVu0CopyVector(frame + 0x70, frame + 0x60);
+        sceVu0CopyVector(frame + 0x80, frame + 0x60);
+        Pointer<FVector>(frame + 0x70)->x = (asFloat(Pointer<FVector>(frame + 0x70)->x) - asFloat(Member(CDungeonParts, healZoneWidth, uint32_t(n3 + 16))) / 2.0f).bits;
+        int n4 = frame + 0x78;
+        Member(FVector, z, uint32_t(n4)) = (asFloat(Member(FVector, z, uint32_t(n4))) - asFloat(Member(CDungeonParts, healZoneDepth, uint32_t(n3 + 20))) / 2.0f).bits;
+        Pointer<FVector>(frame + 0x80)->x = (asFloat(Pointer<FVector>(frame + 0x80)->x) + asFloat(Member(CDungeonParts, healZoneWidth, uint32_t(n3 + 16))) / 2.0f).bits;
+        int n5 = frame + 0x88;
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n5))) + asFloat(Member(CDungeonParts, healZoneDepth, uint32_t(n3 + 20))) / 2.0f).bits;
+        Float x = asFloat(Pointer<FVector>(frame + 0x50)->x);
+        if (x >= asFloat(Pointer<FVector>(frame + 0x70)->x) && x <= asFloat(Pointer<FVector>(frame + 0x80)->x))
         {
-        case 0x1af70c: goto L1af70c;
-        case 0x1af73c: goto L1af73c;
-        case 0x1af76c: goto L1af76c;
-        case 0x1af7f8: goto L1af7f8;
-        case 0x1af848: goto L1af848;
-        case 0x1af858: goto L1af858;
-        default: break;
+            Float z = asFloat(Member(FVector, z, uint32_t(n)));
+            if (z >= asFloat(Member(FVector, z, uint32_t(n4))) && z < asFloat(Member(FVector, z, uint32_t(n5))) && asFloat(Member(FVector, y, frame + 0x54)) < asFloat(Member(FVector, y, frame + 0x64)))
+            {
+                btActStatus().inHealZone = 1;
+                return 1;
+            }
         }
-        call.open(0x90, saves);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1af70c)) // sceVu0CopyVector
-            return;
-    L1af70c:
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).inHealZone = static_cast<uint16_t>(0);
-        f[1] = bozo::fadd(call.ctx, 0x42a00000u, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50));
-        r[2].ud[0] = 0x43200000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1af73c)) // fptosi
-            return;
-    L1af73c:
-        r[16] = r[2];
-        r[19].ud[0] = sx(call.sp() + 0x58);
-        f[1] = bozo::fadd(call.ctx, 0x42a00000u, DC_MEMBER(FVector, z, call.ram, r[19].uw[0]));
-        r[2].ud[0] = 0x43200000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1af76c)) // fptosi
-            return;
-    L1af76c:
-        r[17] = r[2];
-        r[4].ud[0] = sx(w.nowDngMap);
-        r[1].ud[0] = sx((((r[16].uw[0] + (((r[2].uw[0] << 2) + r[2].uw[0]) << 2)) << 4) + r[4].uw[0]) + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[1].uw[0] - 0x63b0));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = sx(r[4].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
-            r[3].ud[0] = sx(r[2].uw[0] + 0x490);
-            r[18].ud[0] = sx(r[3].uw[0] + 0x190);
-            r[2].ud[0] = sx(DC_MEMBER(CDungeonParts, hasHealZone, call.ram, r[2].uw[0] + 0x638));
-            if (r[2].ud[0] == 0)
-            {
-                r[2] = {};
-                goto L1af95c;
-            }
-            r[4].ud[0] = sx(call.sp() + 0x60);
-            r[5] = r[18];
-            if (call.callGuest(8, 0x121830, 0x1af7f8)) // sceVu0CopyVector
-                return;
-        L1af7f8:
-            r[2].ud[0] = 0x43200000;
-            f[2] = r[2].uw[0];
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60), bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(r[16].uw[0])));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = f[0];
-            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68);
-            f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], bozo::ps2f::fromInt(r[17].uw[0])));
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-            r[4].ud[0] = sx(call.sp() + 0x70);
-            r[5].ud[0] = sx(call.sp() + 0x60);
-            if (call.callGuest(8, 0x121830, 0x1af848)) // sceVu0CopyVector
-                return;
-        L1af848:
-            r[4].ud[0] = sx(call.sp() + 0x80);
-            r[5].ud[0] = sx(call.sp() + 0x60);
-            if (call.callGuest(8, 0x121830, 0x1af858)) // sceVu0CopyVector
-                return;
-        L1af858:
-            f[2] = 0x40000000;
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneWidth, call.ram, r[18].uw[0] + 0x10), f[2]));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = f[0];
-            r[2].ud[0] = sx(call.sp() + 0x78);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[2].uw[0]), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneDepth, call.ram, r[18].uw[0] + 0x14), f[2]));
-            DC_MEMBER(FVector, z, call.ram, r[2].uw[0]) = f[0];
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneWidth, call.ram, r[18].uw[0] + 0x10), f[2]));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80) = f[0];
-            r[3].ud[0] = sx(call.sp() + 0x88);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[3].uw[0]), bozo::fdiv(call.ctx, DC_MEMBER(CDungeonParts, healZoneDepth, call.ram, r[18].uw[0] + 0x14), f[2]));
-            DC_MEMBER(FVector, z, call.ram, r[3].uw[0]) = f[0];
-            f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50);
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1af93c;
-            }
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80);
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1af93c;
-            }
-            f[1] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[2].uw[0]);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1af93c;
-            }
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0]);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1af93c;
-            }
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54);
-            f[0] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1af93c;
-            }
-            r[2].ud[0] = 1;
-            r[1].ud[0] = 0x1dc0000;
-            btActStatus(call.ram).inHealZone = static_cast<uint16_t>(r[2].uw[0]);
-            goto L1af95c;
-        L1af93c:
-            if (r[18].ud[0] == 0)
-            {
-                r[2] = {};
-                goto L1af95c;
-            }
-            r[3].ud[0] = sx(DC_MEMBER(CDungeonParts, hasHealZone, call.ram, r[18].uw[0] + 0x18));
-            r[2] = {};
-            if (r[3].ud[0] == 0) r[2].ud[0] = 0;
-        }
-    L1af95c:
-    out:
-        call.close(0x90, saves);
+        return 0;
     }
-    DC_RESUMES(0x1af6e0, 0x1af70c, 0x1af73c, 0x1af76c, 0x1af7f8, 0x1af848, 0x1af858);
 
     // void ValuePrint(int, int, int, int, unsigned char): a number drawn with the status font, digit by digit.
     DC_ROUTINE(0x1b0060, "ValuePrint__FiiiiUc", calls, v0)
@@ -2653,376 +2000,161 @@ namespace dc::game
     DC_RESUMES(0x1b0060, 0x1b00b8, 0x1b013c, 0x1b01c0, 0x1b0224);
 
     // CSHOT_FIREBAR::Draw(): it calls CTextureManager::ReloadTexture, fptosi, set3DCellModel.
-    DC_ROUTINE(0x1af1e0, "Draw__13CSHOT_FIREBARFv", calls, v0)
+    DC_FUNCTION(0x1af1e0, "Draw__13CSHOT_FIREBARFv", void, CSHOT_FIREBAR_Draw, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1af24c: goto L1af24c;
-        case 0x1af2f4: goto L1af2f4;
-        case 0x1af328: goto L1af328;
-        case 0x1af214: goto L1af214;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[21] = r[4];
-        r[16] = {};
-        r[19] = {};
-        goto L1af32c;
+        int n = 0;
+        int i = 0;
+        int n3;
+        int n4;
         for (;;)
         {
-        L1af214:
-            r[20].ud[0] = sx(r[19].uw[0] << 2);
-            r[6].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0xc00));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[6].ud[0] != r[3].ud[0])
+            if (i >= 24)
+                return;
+            loopTurned();
+            int n2 = i << 2;
+            if (Pointer<CSHOT_FIREBAR>(n2 + self)->state[0] != 0xffffffff)
             {
-                if (r[16].ud[0] == 0)
+                if (!n)
                 {
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[5].ud[0] = 0;
-                    r[6].ud[0] = 0x46;
-                    if (call.callGuest(8, 0x133070, 0x1af24c)) // CTextureManager::ReloadTexture
-                        return;
-                L1af24c:
-                    r[16].ud[0] = 1;
+                    CTextureManager_ReloadTexture(0x1c75870, 0, 70);
+                    n = 1;
                 }
-                r[3].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, kind, call.ram, (r[20].uw[0] + r[21].uw[0]) + 0xb00));
-                r[2].ud[0] = 4;
-                if (r[3].ud[0] != r[2].ud[0])
+                int kind = Pointer<CSHOT_FIREBAR>(n2 + self)->kind[0];
+                if (kind != 4)
                 {
-                    r[2].ud[0] = 3;
-                    if (r[3].ud[0] != r[2].ud[0])
+                    if (kind != 3)
                     {
-                        r[2].ud[0] = 2;
-                        if (r[3].ud[0] != r[2].ud[0])
+                        if (kind != 2)
                         {
-                            r[18].ud[0] = 1;
-                            if (r[3].ud[0] != r[18].ud[0])
-                            {
-                                if (r[3].ud[0] != 0)
-                                {
-                                    goto L1af2e0;
-                                }
-                                r[17] = {};
-                                goto L1af2e4;
-                            }
-                            r[17] = r[18];
-                            goto L1af2e4;
+                            n3 = 1;
+                            if (kind != 1)
+                                n4 = 0;
+                            else
+                                n4 = 1;
                         }
-                        r[17].ud[0] = 1;
-                        r[18] = {};
-                        goto L1af2e4;
+                        else
+                        {
+                            n4 = 1;
+                            n3 = 0;
+                        }
                     }
-                    r[17] = {};
-                    r[18] = {};
+                    else
+                    {
+                        n4 = 0;
+                        n3 = 0;
+                    }
                 }
                 else
                 {
-                    r[17].ud[0] = 2;
-                    r[18].ud[0] = 1;
-                    goto L1af2e4;
-                L1af2e0:
-                    r[17] = {};
+                    n4 = 2;
+                    n3 = 1;
                 }
-            L1af2e4:
-                r[2].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                f[12] = DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[2].uw[0] + 0x900);
-                if (call.callGuest(8, 0x1110b0, 0x1af2f4)) // fptosi
-                    return;
-            L1af2f4:
-                r[10].ud[0] = r[2].ud[0] & 0xff;
-                r[4].ud[0] = sx(r[21].uw[0] + (r[19].uw[0] << 4));
-                r[3].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                r[6].ud[0] = sx(r[17].uw[0] << 7);
-                r[7].ud[0] = sx(r[18].uw[0] << 7);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29b530;
-                f[12] = DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[3].uw[0] + 0x800);
-                r[8].ud[0] = 0x80;
-                r[9] = r[8];
-                if (call.callGuest(8, 0x1abb00, 0x1af328)) // set3DCellModel
-                    return;
+                int n5 = fptosi(asFloat(Pointer<CSHOT_FIREBAR>(n2 + self)->fade[0])) & 255;
+                set3DCellModel2(self + (i << 4), 0x29b530, asFloat(Pointer<CSHOT_FIREBAR>(n2 + self)->turn[0]), n4 << 7, n3 << 7, 128, 128, n5);
             }
-        L1af328:
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1af32c:
-            r[3].ud[0] = sd(r[19].ud[0]) < 24 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1af214))
-                return;
+            i++;
         }
-    out:
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1af1e0, 0x1af24c, 0x1af2f4, 0x1af328, 0x1af214);
 
     // DrawWaterLing(): it calls CTextureManager::GetTexture, MGSetGsALPHA, MGSetGsZBUF, MGRotTransPers, fptoui,
     // set3DSprite.
-    DC_ROUTINE(0x1afae0, "DrawWaterLing__Fv", calls, v0)
+    DC_FUNCTION(0x1afae0, "DrawWaterLing__Fv", int, DrawWaterLing, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1afb18: goto L1afb18;
-        case 0x1afb90: goto L1afb90;
-        case 0x1afbbc: goto L1afbbc;
-        case 0x1afc98: goto L1afc98;
-        case 0x1afc74: goto L1afc74;
-        case 0x1afce8: goto L1afce8;
-        case 0x1afd10: goto L1afd10;
-        case 0x1afbc8: goto L1afbc8;
-        case 0x1afd2c: goto L1afd2c;
-        case 0x1afd38: goto L1afd38;
-        default: break;
-        }
-        call.open(0x100, saves);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29b538;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1afb18)) // CTextureManager::GetTexture
-            return;
-    L1afb18:
-        r[16] = r[2];
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        DC_FIELD(GsAlphaReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[3].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0);
-        r[6].ud[0] = 0 & 0x3;
-        r[2].ud[0] = (r[3].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0);
-        r[3].ud[0] = 0 + 0x8;
-        r[2].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[3].ud[0];
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0);
-        r[2].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
-        r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0);
-        r[3].ud[0] = 0 + 0x40;
-        r[2].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0xf0) = static_cast<uint8_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x12ef90, 0x1afb90)) // MGSetGsALPHA
-            return;
-    L1afb90:
-        r[4].ud[0] = sx(call.sp() + 0xf8);
-        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0xfc);
-        r[3].ud[0] = 0 + 0x1;
-        r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0xfc) = static_cast<uint8_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x12eec0, 0x1afbbc)) // MGSetGsZBUF
-            return;
-    L1afbbc:
-        r[17] = {};
-        goto L1afd14;
+        Frame<0x100> frame;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b538, -1);
+        Pointer<GsAlphaReg> gsAlphaReg(frame + 0xf0);
+        gsAlphaReg->value = *Pointer<uint64_t>(0x2a23e8);
+        Pointer<GsAlphaFields>(frame + 0xf0)->blend &= -4;
+        Pointer<GsAlphaFields>(frame + 0xf0)->blend = (Pointer<GsAlphaFields>(frame + 0xf0)->blend & -13) | 8;
+        Pointer<GsAlphaFields>(frame + 0xf0)->blend &= -49;
+        Pointer<GsAlphaFields>(frame + 0xf0)->blend = (Pointer<GsAlphaFields>(frame + 0xf0)->blend & -193) | 64;
+        MGSetGsALPHA(gsAlphaReg);
+        Pointer<GsZbufReg> gsZbufReg(frame + 0xf8);
+        gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
+        Member(GsZbufFields, mask, frame + 0xfc) = (Member(GsZbufFields, mask, frame + 0xfc) & -2) | 1;
+        MGSetGsZBUF(gsZbufReg);
+        int i = 0;
+        Pointer<DrawWaterLingFrame> drawWaterLingFrame;
         for (;;)
         {
-        L1afbc8:
-            r[3].ud[0] = sx(r[17].uw[0] << 5);
-            r[2].ud[0] = 0x1d50000;
-            r[20].ud[0] = sx(0x1d56514u + r[3].uw[0]);
-            r[2].ud[0] = sx(DC_MEMBER(WaterLing, life, call.ram, r[20].uw[0]));
-            if (sd(r[2].ud[0]) > 0)
+            if (i >= 6)
             {
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = sx(0x1d56510u + r[3].uw[0]);
-                f[0] = DC_MEMBER(WaterLing, size, call.ram, r[2].uw[0]);
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = sx(0x1d56500u + r[3].uw[0]);
-                f[1] = DC_FIELD(WaterLing, pos.x, call.ram, r[2].uw[0]);
-                f[4] = bozo::fsub(call.ctx, f[1], f[0]);
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = f[4];
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = sx(0x1d56504u + r[3].uw[0]);
-                f[2] = DC_MEMBER(WaterLing, pos.y, call.ram, r[2].uw[0]);
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = f[2];
-                r[2].ud[0] = 0x1d50000;
-                r[2].ud[0] = sx(0x1d56508u + r[3].uw[0]);
-                f[5] = DC_MEMBER(WaterLing, pos.z, call.ram, r[2].uw[0]);
-                f[3] = bozo::fsub(call.ctx, f[5], f[0]);
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[3];
-                f[1] = bozo::fadd(call.ctx, f[0], f[1]);
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = f[1];
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74) = f[2];
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78) = f[3];
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x80) = f[4];
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x84) = f[2];
-                f[0] = bozo::fadd(call.ctx, f[0], f[5]);
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x88) = f[0];
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = f[1];
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94) = f[2];
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[0];
-                r[18].ud[0] = 1;
-                r[19] = {};
-                goto L1afca8;
-                for (;;)
+                MGSetGsALPHA(0);
+                return MGSetGsZBUF(0);
+            }
+            loopTurned();
+            int n = i << 5;
+            int n2 = n + 0x1d56514;
+            if (int(Member(WaterLing, life, uint32_t(n2))) > 0)
+            {
+                Float size = asFloat(Member(WaterLing, size, uint32_t(n + 0x1d56510)));
+                Float x = asFloat(Pointer<WaterLing>(n + 0x1d56500)->pos.x);
+                Float f = x - size;
+                Pointer<FVector>(frame + 0x60)->x = f.bits;
+                Float y = asFloat(Member(WaterLing, pos.y, uint32_t(n + 0x1d56504)));
+                Member(FVector, y, frame + 0x64) = y.bits;
+                Float z = asFloat(Member(WaterLing, pos.z, uint32_t(n + 0x1d56508)));
+                Float f2 = z - size;
+                Member(FVector, z, frame + 0x68) = f2.bits;
+                Float f3 = size + x;
+                Pointer<FVector>(frame + 0x70)->x = f3.bits;
+                Member(FVector, y, frame + 0x74) = y.bits;
+                Member(FVector, z, frame + 0x78) = f2.bits;
+                Pointer<FVector>(frame + 0x80)->x = f.bits;
+                Member(FVector, y, frame + 0x84) = y.bits;
+                Float f4 = size + z;
+                Member(FVector, z, frame + 0x88) = f4.bits;
+                Pointer<FVector>(frame + 0x90)->x = f3.bits;
+                Member(FVector, y, frame + 0x94) = y.bits;
+                Member(FVector, z, frame + 0x98) = f4.bits;
+                int n3 = 1;
+                for (int i2 = 0; turn(i2 < 4); i2++)
                 {
-                L1afc74:
-                    r[3].ud[0] = 0x3f800000;
-                    r[2].ud[0] = sx((r[19].uw[0] << 4) + call.sp());
-                    DC_MEMBER(DrawWaterLingFrame, corners[0].w, call.ram, r[2].uw[0] + 0x6c) = r[3].uw[0];
-                    r[4].ud[0] = sx(r[2].uw[0] + 0xa0);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x60);
-                    r[6] = {};
-                    if (call.callGuest(8, 0x12e290, 0x1afc98)) // MGRotTransPers
-                        return;
-                L1afc98:
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[18] = {};
-                    }
-                    r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                L1afca8:
-                    r[2].ud[0] = sd(r[19].ud[0]) < 4 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1afc74))
-                        return;
+                    drawWaterLingFrame = Pointer<DrawWaterLingFrame>((i2 << 4) + (frame + 0));
+                    drawWaterLingFrame->corners[0].w = Float(1.0f).bits;
+                    if (!MGRotTransPers(drawWaterLingFrame.address + 160, drawWaterLingFrame.address + 96, 0))
+                        n3 = 0;
                 }
-                if (r[18].ud[0] != 0)
+                if (n3)
                 {
-                    f[1] = bozo::ps2f::fromInt(DC_MEMBER(WaterLing, life, call.ram, r[20].uw[0]));
-                    f[0] = gpWord(call, -0x7a1c);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = 0;
-                    r[2].ud[0] = 0x40;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[2].uw[0];
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
-                    if (call.callGuest(8, 0x111140, 0x1afce8)) // fptoui
-                        return;
-                L1afce8:
-                    r[4].ud[0] = 0;
-                    r[5] = r[16];
-                    r[6].ud[0] = sx(call.sp() + 0xe0);
-                    r[7].ud[0] = sx(call.sp() + 0xa0);
-                    r[8].ud[0] = sx(call.sp() + 0xb0);
-                    r[9].ud[0] = sx(call.sp() + 0xc0);
-                    r[10].ud[0] = sx(call.sp() + 0xd0);
-                    r[11] = r[2];
-                    if (call.callGuest(8, 0x15d470, 0x1afd10)) // set3DSprite
-                        return;
+                    Float f5 = asFloat(*Pointer<uint32_t>(0x2a1dd4)) * Float(int(Member(WaterLing, life, uint32_t(n2))));
+                    Pointer<IntRect>(frame + 0xe0)->x = 0;
+                    Member(IntRect, y, frame + 0xe4) = 64;
+                    Member(IntRect, w, frame + 0xe8) = 64;
+                    Member(IntRect, h, frame + 0xec) = 64;
+                    set3DSprite2(0, texture2, frame + 0xe0, frame + 0xa0, frame + 0xb0, frame + 0xc0, frame + 0xd0, fptoui(f5));
                 }
             }
-        L1afd10:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1afd14:
-            r[2].ud[0] = sd(r[17].ud[0]) < 6 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1afbc8))
-                return;
+            i++;
         }
-        r[4] = {};
-        if (call.callGuest(8, 0x12ef90, 0x1afd2c)) // MGSetGsALPHA
-            return;
-    L1afd2c:
-        r[4] = {};
-        if (call.callGuest(8, 0x12eec0, 0x1afd38)) // MGSetGsZBUF
-            return;
-    L1afd38:
-    out:
-        call.close(0x100, saves);
     }
-    DC_RESUMES(0x1afae0, 0x1afb18, 0x1afb90, 0x1afbbc, 0x1afc98, 0x1afc74, 0x1afce8, 0x1afd10, 0x1afbc8, 0x1afd2c,
-               0x1afd38);
 
     // BtGetStatusPal(int, float, float): a leaf (no calls).
-    DC_ROUTINE(0x1b03f0, "BtGetStatusPal__Fiff", leaf, v0)
+    DC_FUNCTION(0x1b03f0, "BtGetStatusPal__Fiff", int, BtGetStatusPal, (int a0, Float a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7ae4), f[12]);
+        if (a2 <= asFloat(*Pointer<uint32_t>(0x2a1d0c)) * a1)
         {
-            const bool c = bozo::ps2f::le(f[13], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b0428;
+            if (a2 <= asFloat(*Pointer<uint32_t>(0x2a1a80)) * a1 && a2 > asFloat(*Pointer<uint32_t>(0x2a1a38)) * a1)
+                return 0x2a2ba0;
+            return 0x2a2ba4;
         }
-        if (r[4].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(call.gpRelative(-0x6c58));
-        }
-        else
-        {
-            r[2].ud[0] = sx(call.gpRelative(-0x6c54));
-        }
-        goto L1b0468;
-    L1b0428:
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[12]);
-        {
-            const bool c = bozo::ps2f::le(f[13], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b0464;
-        }
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7db8), f[12]);
-        {
-            const bool c = bozo::ps2f::le(f[13], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b0464;
-        }
-        r[2].ud[0] = sx(call.gpRelative(-0x6c50));
-        goto L1b0468;
-    L1b0464:
-        r[2].ud[0] = sx(call.gpRelative(-0x6c4c));
-    L1b0468:
-        return;
+        if (!a0)
+            return 0x2a2b98;
+        return 0x2a2b9c;
     }
 
     // BtGetStatusPal2(int, float, float): a leaf (no calls).
-    DC_ROUTINE(0x1b0470, "BtGetStatusPal2__Fiff", leaf, v0)
+    DC_FUNCTION(0x1b0470, "BtGetStatusPal2__Fiff", int, BtGetStatusPal2, (int a0, Float a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7ae4), f[12]);
+        if (a2 <= asFloat(*Pointer<uint32_t>(0x2a1d0c)) * a1)
         {
-            const bool c = bozo::ps2f::le(f[13], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b04a8;
+            if (a2 <= asFloat(*Pointer<uint32_t>(0x2a1a80)) * a1 && a2 > asFloat(*Pointer<uint32_t>(0x2a1a38)) * a1)
+                return 0x2a2bb0;
+            return 0x2a2bb4;
         }
-        if (r[4].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(call.gpRelative(-0x6c48));
-        }
-        else
-        {
-            r[2].ud[0] = sx(call.gpRelative(-0x6c44));
-        }
-        goto L1b04e8;
-    L1b04a8:
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[12]);
-        {
-            const bool c = bozo::ps2f::le(f[13], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1b04e4;
-        }
-        f[0] = bozo::fmul(call.ctx, gpWord(call, -0x7db8), f[12]);
-        {
-            const bool c = bozo::ps2f::le(f[13], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1b04e4;
-        }
-        r[2].ud[0] = sx(call.gpRelative(-0x6c40));
-        goto L1b04e8;
-    L1b04e4:
-        r[2].ud[0] = sx(call.gpRelative(-0x6c3c));
-    L1b04e8:
-        return;
+        if (!a0)
+            return 0x2a2ba8;
+        return 0x2a2bac;
     }
 
     // setItemToReserved(char *, int, int, char *, int, int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode,

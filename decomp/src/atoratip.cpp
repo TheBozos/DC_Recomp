@@ -3,6 +3,7 @@
 // draws a small mark (shifted by the count's last digit, blinking on a 460-frame cycle) and, from ten, a large one. The
 // cycle's frame count and its first-call byte left guest RAM for the native world (world.h: atoraTip...), and
 // DrawAtora's frame count (world.h: atoraFrame).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -31,134 +32,74 @@ namespace dc::game
     // and 10 high past frame 200 of the 460-frame cycle, for a count of 1 to 49; from ten the large one (from 0xDC,
     // 0x15A, 36 x 37, 35 high) at (x, y); both from gp - 0x694C's texture. The cycle counts on, back to 0 at a
     // million.
-    DC_ROUTINE(0x218960, "AtoraTipRelationDraw__FiiP14EDITPARTS_INFOiii", calls, none)
+    DC_FUNCTION(0x218960, "AtoraTipRelationDraw__FiiP14EDITPARTS_INFOiii", void, AtoraTipRelationDraw, (int x, int y, int info, int a3, int count, int alpha))
     {
-        auto &r = call.ctx->r;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x218aac: goto smallDrawn;
-        case 0x218b04: goto largeDrawn;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[8];
-        r[16] = r[9];
-        if (r[6].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.atoraTipStarted)));
-        if (r[3].ud[0] == 0)
+        int n = y;
+        if (!info)
+            return;
+        if (!w.atoraTipStarted)
         {
             w.atoraTipFrame = 0;
-            r[3].ud[0] = 1;
             w.atoraTipStarted = 1;
         }
-        r[7].ud[0] = 0xac;
-        r[8].ud[0] = 0x186;
-        r[9].ud[0] = 0xe;
-        if (sd(r[17].ud[0]) > 0)
+        int n2 = 172;
+        int n3 = 390;
+        int n4 = 14;
+        if (count > 0)
         {
-            r[3].ud[0] = 0xa;
-            bozo::div(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[3].uw[0]);
-            r[4].ud[0] = call.ctx->hi;
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] == r[3].ud[0])
+            int n5 = count % 10;
+            if (n5 == 2)
             {
-                r[5].ud[0] = 0xc;
-                r[6].ud[0] = sx(0xfffffff4);
+                y = 12;
+                info = -12;
             }
-            else
+            else if (n5 == 1)
             {
-                r[3].ud[0] = 1;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[5].ud[0] = sx(0xfffffff6);
-                    r[6].ud[0] = 8;
-                    r[7].ud[0] = sx(r[7].uw[0] + 0xc);
-                }
+                y = -10;
+                info = 8;
+                n2 = 184;
             }
         }
-        r[4].ud[0] = sx(w.atoraTipFrame);
-        r[3].ud[0] = 0x1cc;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        r[1].ud[0] = sd(r[3].ud[0]) < 201 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        if (int(w.atoraTipFrame) % 460 >= 201)
         {
-            r[6].ud[0] = sx(r[6].uw[0] + 3);
-            r[8].ud[0] = sx(r[8].uw[0] + 0xe);
-            r[9].ud[0] = 0xa;
+            info += 3;
+            n3 = 404;
+            n4 = 10;
         }
-        r[1].ud[0] = sd(r[17].ud[0]) < 49 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        if (count < 49 && count >= 20)
+            return;
+        if (count < 50 && count > 0)
         {
-            r[1].ud[0] = sd(r[17].ud[0]) < 20 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                goto out;
+            Pointer<IntRect>(frame + 0x60)->x = n2;
+            Member(IntRect, y, frame + 0x64) = n3;
+            Member(IntRect, w, frame + 0x68) = 12;
+            Member(IntRect, h, frame + 0x6c) = n4;
+            Pointer<IntRect>(frame + 0x50)->x = x + y;
+            Member(IntRect, y, frame + 0x54) = n + info;
+            Member(IntRect, w, frame + 0x58) = 12;
+            Member(IntRect, h, frame + 0x5c) = n4;
+            DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x50, frame + 0x60, alpha);
         }
-        r[1].ud[0] = sd(r[17].ud[0]) < 50 ? 1 : 0;
-        if (!(r[1].ud[0] == 0 || sd(r[17].ud[0]) <= 0))
+        if (count >= 10)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[7].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[8].uw[0];
-            r[3].ud[0] = 0xc;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = 0xc;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[9].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = r[19].uw[0] + r[5].uw[0];
-            r[2].ud[0] = sx(r[18].uw[0] + r[6].uw[0]);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = 0xc;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x5c) = r[9].uw[0];
-            r[4].ud[0] = sx(w.atoraPlateTexture);
-            r[5].ud[0] = sx(call.sp() + 0x50);
-            r[6].ud[0] = sx(call.sp() + 0x60);
-            r[7] = r[16];
-            if (call.callGuest(8, 0x22cf20, 0x218aac)) // DrawMenu2DSprite
-                return;
+            Pointer<IntRect>(frame + 0x80)->x = 220;
+            Member(IntRect, y, frame + 0x84) = 346;
+            Member(IntRect, w, frame + 0x88) = 36;
+            Member(IntRect, h, frame + 0x8c) = 37;
+            Pointer<IntRect>(frame + 0x70)->x = x;
+            Member(IntRect, y, frame + 0x74) = n;
+            Member(IntRect, w, frame + 0x78) = 36;
+            Member(IntRect, h, frame + 0x7c) = 35;
+            DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x70, frame + 0x80, alpha);
         }
-    smallDrawn:
-        r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[2].ud[0] = 0xdc;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0xdc;
-            r[2].ud[0] = 0x15a;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = 0x15a;
-            r[3].ud[0] = 0x24;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = 0x24;
-            r[2].ud[0] = 0x25;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = 0x25;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[19].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[18].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = 0x24;
-            r[2].ud[0] = 0x23;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = 0x23;
-            r[4].ud[0] = sx(w.atoraPlateTexture);
-            r[5].ud[0] = sx(call.sp() + 0x70);
-            r[6].ud[0] = sx(call.sp() + 0x80);
-            r[7] = r[16];
-            if (call.callGuest(8, 0x22cf20, 0x218b04)) // DrawMenu2DSprite
-                return;
-        }
-    largeDrawn:
-        w.atoraTipFrame = w.atoraTipFrame + 1;
-        r[3].ud[0] = sx(w.atoraTipFrame);
-        if (sd(r[3].ud[0]) >= 0)
-        {
-            r[1].ud[0] = 0xf4240;
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[1].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                goto out;
-        }
+        w.atoraTipFrame++;
+        int atoraTipFrame = w.atoraTipFrame;
+        if (atoraTipFrame >= 0 && atoraTipFrame < 1000000)
+            return;
         w.atoraTipFrame = 0;
-    out:
-        call.close(0x90, saves);
     }
-    DC_RESUMES(0x218960, 0x218aac, 0x218b04);
 
     // void DrawAtora(int x, int y, int part, int alpha): the town editor's Atla plate for a part, at (x, y) while y is
     // -100..460. Its info (CEditPartsInfo, edPartsInfo), its Atla data, whether it is complete and all its tips got,
@@ -748,408 +689,174 @@ namespace dc::game
     DC_RESUMES(0x219210, 0x2192b8, 0x2192d0);
 
     // void DrawAtoraNothing(int x, int y, int alpha): the empty plate: nine sprites from atoraPlateTexture.
-    DC_ROUTINE(0x219cc0, "DrawAtoraNothing__Fiii", calls, none)
+    DC_FUNCTION(0x219cc0, "DrawAtoraNothing__Fiii", void, DrawAtoraNothing, (int x, int y, int alpha))
     {
-        auto &r = call.ctx->r;
+        Frame<0x160> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x219d24: goto L219d24;
-        case 0x219d74: goto L219d74;
-        case 0x219dbc: goto L219dbc;
-        case 0x219e0c: goto L219e0c;
-        case 0x219e60: goto L219e60;
-        case 0x219ea8: goto L219ea8;
-        case 0x219efc: goto L219efc;
-        case 0x219f48: goto L219f48;
-        case 0x219f98: goto L219f98;
-        default: break;
-        }
-        call.open(0x160, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = 0xb8;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = 0x15a;
-        r[2].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x5c) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x40) = r[18].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x44) = r[17].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x48) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4c) = r[2].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219d24)) // DrawMenu2DSprite
-            return;
-    L219d24:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0xc8;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0x15a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = 4;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[18].uw[0] + 0x12;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[17].uw[0];
-        r[2].ud[0] = 0xdc;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[3].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219d74)) // DrawMenu2DSprite
-            return;
-    L219d74:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = 0xca;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = 0x15a;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[3].uw[0];
-        r[2].ud[0] = sx(r[18].uw[0] + 0xee);
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[2].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[17].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[3].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219dbc)) // DrawMenu2DSprite
-            return;
-    L219dbc:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = 0xb8;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = 0x168;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = 4;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = r[18].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = r[17].uw[0] + 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[3].uw[0];
-        r[2].ud[0] = 0x54;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[2].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        r[6].ud[0] = sx(call.sp() + 0xb0);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219e0c)) // DrawMenu2DSprite
-            return;
-    L219e0c:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = 0xca;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = 0x168;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = 4;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[18].uw[0] + 0xee;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[17].uw[0] + 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[3].uw[0];
-        r[2].ud[0] = 0x54;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[6].ud[0] = sx(call.sp() + 0xd0);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219e60)) // DrawMenu2DSprite
-            return;
-    L219e60:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = 0xb8;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = 0x16c;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[18].uw[0];
-        r[2].ud[0] = sx(r[17].uw[0] + 0x66);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[3].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        r[6].ud[0] = sx(call.sp() + 0xf0);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219ea8)) // DrawMenu2DSprite
-            return;
-    L219ea8:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = 0xc8;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = 0x16c;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = 4;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = r[18].uw[0] + 0x12;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = r[17].uw[0] + 0x66;
-        r[2].ud[0] = 0xdc;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = r[3].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x100);
-        r[6].ud[0] = sx(call.sp() + 0x110);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219efc)) // DrawMenu2DSprite
-            return;
-    L219efc:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = 0xca;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = 0x16c;
-        r[3].ud[0] = 0x12;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = r[18].uw[0] + 0xee;
-        r[2].ud[0] = sx(r[17].uw[0] + 0x66);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[3].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x120);
-        r[6].ud[0] = sx(call.sp() + 0x130);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219f48)) // DrawMenu2DSprite
-            return;
-    L219f48:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = 0x7c;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = 0x1a2;
-        r[4].ud[0] = 0x84;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[4].uw[0];
-        r[3].ud[0] = 0x1e;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = r[3].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = r[18].uw[0] + 0x40;
-        r[2].ud[0] = sx(r[17].uw[0] + 0x2c);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = r[2].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[4].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[3].uw[0];
-        r[4].ud[0] = sx(w.atoraPlateTexture);
-        r[5].ud[0] = sx(call.sp() + 0x140);
-        r[6].ud[0] = sx(call.sp() + 0x150);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x219f98)) // DrawMenu2DSprite
-            return;
-    L219f98:
-        call.close(0x160, saves);
+        Pointer<IntRect>(frame + 0x50)->x = 184;
+        Member(IntRect, y, frame + 0x54) = 346;
+        Member(IntRect, w, frame + 0x58) = 18;
+        Member(IntRect, h, frame + 0x5c) = 18;
+        Pointer<IntRect>(frame + 0x40)->x = x;
+        Member(IntRect, y, frame + 0x44) = y;
+        Member(IntRect, w, frame + 0x48) = 18;
+        Member(IntRect, h, frame + 0x4c) = 18;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x40, frame + 0x50, alpha);
+        Pointer<IntRect>(frame + 0x70)->x = 200;
+        Member(IntRect, y, frame + 0x74) = 346;
+        Member(IntRect, w, frame + 0x78) = 4;
+        Member(IntRect, h, frame + 0x7c) = 18;
+        Pointer<IntRect>(frame + 0x60)->x = x + 18;
+        Member(IntRect, y, frame + 0x64) = y;
+        Member(IntRect, w, frame + 0x68) = 220;
+        Member(IntRect, h, frame + 0x6c) = 18;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x60, frame + 0x70, alpha);
+        Pointer<IntRect>(frame + 0x90)->x = 202;
+        Member(IntRect, y, frame + 0x94) = 346;
+        Member(IntRect, w, frame + 0x98) = 18;
+        Member(IntRect, h, frame + 0x9c) = 18;
+        Pointer<IntRect>(frame + 0x80)->x = x + 238;
+        Member(IntRect, y, frame + 0x84) = y;
+        Member(IntRect, w, frame + 0x88) = 18;
+        Member(IntRect, h, frame + 0x8c) = 18;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x80, frame + 0x90, alpha);
+        Pointer<IntRect>(frame + 0xb0)->x = 184;
+        Member(IntRect, y, frame + 0xb4) = 360;
+        Member(IntRect, w, frame + 0xb8) = 18;
+        Member(IntRect, h, frame + 0xbc) = 4;
+        Pointer<IntRect>(frame + 0xa0)->x = x;
+        Member(IntRect, y, frame + 0xa4) = y + 18;
+        Member(IntRect, w, frame + 0xa8) = 18;
+        Member(IntRect, h, frame + 0xac) = 84;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0xa0, frame + 0xb0, alpha);
+        Pointer<IntRect>(frame + 0xd0)->x = 202;
+        Member(IntRect, y, frame + 0xd4) = 360;
+        Member(IntRect, w, frame + 0xd8) = 18;
+        Member(IntRect, h, frame + 0xdc) = 4;
+        Pointer<IntRect>(frame + 0xc0)->x = x + 238;
+        Member(IntRect, y, frame + 0xc4) = y + 18;
+        Member(IntRect, w, frame + 0xc8) = 18;
+        Member(IntRect, h, frame + 0xcc) = 84;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0xc0, frame + 0xd0, alpha);
+        Pointer<IntRect>(frame + 0xf0)->x = 184;
+        Member(IntRect, y, frame + 0xf4) = 364;
+        Member(IntRect, w, frame + 0xf8) = 18;
+        Member(IntRect, h, frame + 0xfc) = 18;
+        Pointer<IntRect>(frame + 0xe0)->x = x;
+        Member(IntRect, y, frame + 0xe4) = y + 102;
+        Member(IntRect, w, frame + 0xe8) = 18;
+        Member(IntRect, h, frame + 0xec) = 18;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0xe0, frame + 0xf0, alpha);
+        Pointer<IntRect>(frame + 0x110)->x = 200;
+        Member(IntRect, y, frame + 0x114) = 364;
+        Member(IntRect, w, frame + 0x118) = 4;
+        Member(IntRect, h, frame + 0x11c) = 18;
+        Pointer<IntRect>(frame + 0x100)->x = x + 18;
+        Member(IntRect, y, frame + 0x104) = y + 102;
+        Member(IntRect, w, frame + 0x108) = 220;
+        Member(IntRect, h, frame + 0x10c) = 18;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x100, frame + 0x110, alpha);
+        Pointer<IntRect>(frame + 0x130)->x = 202;
+        Member(IntRect, y, frame + 0x134) = 364;
+        Member(IntRect, w, frame + 0x138) = 18;
+        Member(IntRect, h, frame + 0x13c) = 18;
+        Pointer<IntRect>(frame + 0x120)->x = x + 238;
+        Member(IntRect, y, frame + 0x124) = y + 102;
+        Member(IntRect, w, frame + 0x128) = 18;
+        Member(IntRect, h, frame + 0x12c) = 18;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x120, frame + 0x130, alpha);
+        Pointer<IntRect>(frame + 0x150)->x = 124;
+        Member(IntRect, y, frame + 0x154) = 418;
+        Member(IntRect, w, frame + 0x158) = 132;
+        Member(IntRect, h, frame + 0x15c) = 30;
+        Pointer<IntRect>(frame + 0x140)->x = x + 64;
+        Member(IntRect, y, frame + 0x144) = y + 44;
+        Member(IntRect, w, frame + 0x148) = 132;
+        Member(IntRect, h, frame + 0x14c) = 30;
+        DrawMenu2DSprite(w.atoraPlateTexture, frame + 0x140, frame + 0x150, alpha);
     }
-    DC_RESUMES(0x219cc0, 0x219d24, 0x219d74, 0x219dbc, 0x219e0c, 0x219e60, 0x219ea8, 0x219efc, 0x219f48, 0x219f98);
 
     // int SearchAtoraInfo(int atla): the part of the parts info (edPartsInfo) holding this Atla, or 0.
-    DC_ROUTINE(0x218470, "SearchAtoraInfo__Fi", calls, v0)
+    DC_FUNCTION(0x218470, "SearchAtoraInfo__Fi", int, SearchAtoraInfo, (int atla))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int nextParts = CEditPartsInfo_GetNextParts(w.edPartsInfo, -1);
+        int i = -1;
+        for (;;)
         {
-        case 0x218494: goto L218494;
-        case 0x2184bc: goto L2184bc;
-        case 0x2184d4: goto L2184d4;
-        case 0x2184a0: goto L2184a0;
-        default: break;
+            if (nextParts == -1)
+                return 0;
+            loopTurned();
+            i++;
+            if (atla == i)
+                return CEditPartsInfo_GetPartsInfo(w.edPartsInfo, nextParts);
+            nextParts = CEditPartsInfo_GetNextParts(w.edPartsInfo, nextParts);
         }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[4].ud[0] = sx(w.edPartsInfo);
-        r[5].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x19a210, 0x218494)) // CEditPartsInfo::GetNextParts
-            return;
-    L218494:
-        r[16].ud[0] = sx(0xffffffff);
-        goto L2184d4;
-    L2184a0:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        if (r[17].ud[0] == r[16].ud[0])
-        {
-            r[4].ud[0] = sx(w.edPartsInfo);
-            r[5] = r[2];
-            if (call.callGuest(8, 0x199fd0, 0x2184bc)) // CEditPartsInfo::GetPartsInfo
-                return;
-        L2184bc:
-        }
-        else
-        {
-            r[4].ud[0] = sx(w.edPartsInfo);
-            r[5] = r[2];
-            if (call.callGuest(8, 0x19a210, 0x2184d4)) // CEditPartsInfo::GetNextParts
-                return;
-        L2184d4:
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[2].ud[0] != r[3].ud[0])
-            {
-                if (call.checkpoint(32, 0x2184a0))
-                    return;
-                goto L2184a0;
-            }
-            r[2] = {};
-        }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x218470, 0x218494, 0x2184bc, 0x2184d4, 0x2184a0);
 
     // int AtoraAllTipGet(int atla): whether every tip of this Atla is found.
-    DC_ROUTINE(0x218500, "AtoraAllTipGet__Fi", calls, v0)
+    DC_FUNCTION(0x218500, "AtoraAllTipGet__Fi", int, AtoraAllTipGet, (int atla))
     {
-        auto &r = call.ctx->r;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        int partsInfo, n, i;
+        Pointer<EditPartPiece> editPartPiece;
+        partsInfo = CEditPartsInfo_GetPartsInfo(world().edPartsInfo, atla);
+        if (!partsInfo)
+            return 0;
+        n = 1;
+        i = 0;
+        for (;;)
         {
-        case 0x218518: goto L218518;
-        case 0x21853c: goto L21853c;
-        default: break;
+            if (i >= 6)
+                goto L1;
+            loopTurned();
+            editPartPiece = Pointer<EditPartPiece>(partsInfo + (i << 5) + 36);
+            if (!editPartPiece)
+                goto L1;
+            if (int(editPartPiece->tipId) >= 0 && !editPartPiece->got)
+                break;
+            i++;
         }
-        call.open(0x10, saves);
-        r[5] = r[4];
-        r[4].ud[0] = sx(w.edPartsInfo);
-        if (call.callGuest(8, 0x199fd0, 0x218518)) // CEditPartsInfo::GetPartsInfo
-            return;
-    L218518:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[4].ud[0] = 1;
-            r[5] = {};
-            goto L21857c;
-        L21853c:
-            r[3].ud[0] = sx(r[2].uw[0] + (r[5].uw[0] << 5));
-            r[6].ud[0] = sx(r[3].uw[0] + 0x24);
-            if (r[6].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[6].uw[0]));
-                r[1].ud[0] = sd(r[3].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[3].ud[0] = sx(DC_MEMBER(EditPartPiece, got, call.ram, r[6].uw[0] + 0x8));
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[4] = {};
-                        goto L218588;
-                    }
-                }
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L21857c:
-                r[3].ud[0] = sd(r[5].ud[0]) < 6 ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x21853c))
-                        return;
-                    goto L21853c;
-                }
-            }
-        L218588:
-            r[2] = r[4];
-        }
-        call.close(0x10, saves);
+        n = 0;
+    L1:
+        return n;
     }
-    DC_RESUMES(0x218500, 0x218518, 0x21853c);
 
     // int AtoraCompOrEvent(EDITPARTS_INFO *): whether the part's Atla is complete or tied to an event.
-    DC_ROUTINE(0x218610, "AtoraCompOrEvent__FP14EDITPARTS_INFO", calls, v0)
+    DC_FUNCTION(0x218610, "AtoraCompOrEvent__FP14EDITPARTS_INFO", int, AtoraCompOrEvent, (Pointer<EditPartRecord> a0))
     {
-        auto &r = call.ctx->r;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int editAtraPartsData = GetEditAtraPartsData(int16_t(menuAtoraSel().village), a0->partNo);
+        if (!editAtraPartsData)
+            return 0;
+        if (!*Pointer<uint32_t>(editAtraPartsData + 16))
+            return 0;
+        int complete = CEditPartsInfo_CheckComplete(world().edPartsInfo, a0->partNo);
+        int n = 0;
+        int n2 = 1;
+        int n3 = 0;
+        if (a0)
         {
-        case 0x218648: goto L218648;
-        case 0x218684: goto L218684;
-        case 0x2186f4: goto L2186f4;
-        case 0x2186bc: goto L2186bc;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[21] = r[4];
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-        r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[21].uw[0]));
-        if (call.callGuest(8, 0x158e00, 0x218648)) // GetEditAtraPartsData
-            return;
-    L218648:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x10));
-            if (r[2].ud[0] == 0)
+            if (a0->placedCount == a0->totalCount)
+                n = 1;
+            for (int i = 0; turn(i < 6); i++)
             {
-                r[2] = {};
-                goto L21874c;
+                int n4 = a0.address + (i << 5);
+                int tipId = Pointer<EditPartPiece>(n4 + 36)->tipId;
+                if (tipId >= 40 && int(Member(EditPartPiece, person, uint32_t(n4 + 64))) >= 0 && !AlreadyPeopleTalk(int16_t(menuAtoraSel().village), tipId))
+                    n2 = 0;
             }
-            r[4].ud[0] = sx(w.edPartsInfo);
-            r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[21].uw[0]));
-            if (call.callGuest(8, 0x19a020, 0x218684)) // CEditPartsInfo::CheckComplete
-                return;
-        L218684:
-            r[16] = r[2];
-            r[17] = {};
-            r[18].ud[0] = 1;
-            r[19] = {};
-            if (r[21].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_FIELD(EditPartRecord, placedCount, call.ram, r[21].uw[0]));
-                r[2].ud[0] = sx(DC_FIELD(EditPartRecord, totalCount, call.ram, r[21].uw[0]));
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[17] = r[18];
-                }
-                r[20] = {};
-                goto L218704;
-                for (;;)
-                {
-                L2186bc:
-                    r[2].ud[0] = sx(r[21].uw[0] + (r[20].uw[0] << 5));
-                    r[3].ud[0] = sx(r[2].uw[0] + 0x24);
-                    r[5].ud[0] = sx(DC_MEMBER(EditPartPiece, tipId, call.ram, r[2].uw[0] + 0x24));
-                    r[2].ud[0] = sd(r[5].ud[0]) < 40 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[2].ud[0] = sx(DC_MEMBER(EditPartPiece, person, call.ram, r[3].uw[0] + 0x1c));
-                        if (sd(r[2].ud[0]) >= 0)
-                        {
-                            r[1].ud[0] = 0x1db0000;
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-                            if (call.callGuest(8, 0x2185a0, 0x2186f4)) // AlreadyPeopleTalk
-                                return;
-                        L2186f4:
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[18] = {};
-                            }
-                        }
-                    }
-                    r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                L218704:
-                    r[2].ud[0] = sd(r[20].ud[0]) < 6 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x2186bc))
-                        return;
-                }
-                r[2].ud[0] = sx(DC_FIELD(EditPartRecord, flags, call.ram, r[21].uw[0])) & 0x1;
-                if (r[2].ud[0] != 0)
-                {
-                    r[19].ud[0] = 1;
-                }
-            }
-            r[2] = {};
-            if (r[16].ud[0] != 0)
-            {
-                if (r[17].ud[0] != 0)
-                {
-                    if (r[18].ud[0] != 0)
-                    {
-                        if (r[19].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 1;
-                        }
-                    }
-                }
-            }
+            if (a0->flags & 1)
+                n3 = 1;
         }
-    L21874c:
-        call.close(0x70, saves);
+        if (!complete)
+            return 0;
+        if (!n)
+            return 0;
+        if (!n2)
+            return 0;
+        if (!n3)
+            return 1;
+        return 0;
     }
-    DC_RESUMES(0x218610, 0x218648, 0x218684, 0x2186f4, 0x2186bc);
 
     // DrawAtraBuildNum(EDITPARTS_INFO *, int, int, int): it calls DrawMenuNumber, DrawMenu2DSprite.
     DC_ROUTINE(0x2192f0, "DrawAtraBuildNum__FP14EDITPARTS_INFOiii", calls, v0)

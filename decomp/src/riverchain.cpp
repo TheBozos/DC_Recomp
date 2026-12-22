@@ -2,6 +2,7 @@
 // target square, by a flood over the 16x16 grid. The kind of part last looked at (and its first-call flag) left guest
 // RAM for the native world (world.h: riverPartExtra...); this routine is their only reader and writer. The grid's
 // visited marks (this + 0x1C28, a word a square) stay in guest memory.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -157,270 +158,114 @@ namespace dc::game
     DC_RESUMES(0x16fd00, 0x16fdc0, 0x16fe30, 0x16fe60, 0x16fe90, 0x16fec0);
 
     // CEditArea::PickUpPoly(CCPoly *, CBoxVu0): it calls CEditArea::GetPos, CEditArea::PickUpPoly.
-    DC_ROUTINE(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", calls, v0)
+    DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (int self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x16fac0: goto L16fac0;
-        case 0x16fae8: goto L16fae8;
-        case 0x16fb2c: goto L16fb2c;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        lq(call.ram, r[6].uw[0], &r[3]);
-        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-        sq(call.ram, r[5].uw[0], &r[3]);
-        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        f[12] = word(call, call.sp() + 0x70);
-        f[13] = word(call, call.sp() + 0x74);
-        f[14] = word(call, call.sp() + 0x78);
-        if (call.callGuest(8, 0x16d880, 0x16fac0)) // CEditArea::GetPos
-            return;
-    L16fac0:
-        r[18].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80));
-        r[20].ud[0] = sx(call.sp() + 0x88);
-        r[19].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[20].uw[0]));
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        f[12] = word(call, call.sp() + 0x60);
-        f[13] = word(call, call.sp() + 0x64);
-        f[14] = word(call, call.sp() + 0x68);
-        if (call.callGuest(8, 0x16d880, 0x16fae8)) // CEditArea::GetPos
-            return;
-    L16fae8:
-        r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80));
-        r[4].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, r[20].uw[0]));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[18].uw[0] - 0x1;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[19].uw[0] - 0x1;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = (r[3].uw[0] - r[18].uw[0]) + 0x2;
-        r[2].ud[0] = sx((r[4].uw[0] - r[19].uw[0]) + 0x2);
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[2].uw[0];
-        r[4] = r[17];
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x16f730, 0x16fb2c)) // CEditArea::PickUpPoly
-            return;
-    L16fb2c:
-    out:
-        call.close(0xa0, saves);
+        Frame<0xa0> frame;
+        int n = frame + 0x60;
+        Quad quad = *Pointer<Quad>(a2 + 16);
+        *Pointer<Quad>(n) = *Pointer<Quad>(a2);
+        *Pointer<Quad>(n + 16) = quad;
+        CEditArea_GetPos(self, frame + 0x80, asFloat(*Pointer<uint32_t>(frame + 0x70)), asFloat(*Pointer<uint32_t>(frame + 0x74)), asFloat(*Pointer<uint32_t>(frame + 0x78)));
+        int x = Pointer<IntVector>(frame + 0x80)->x;
+        int n2 = frame + 0x88;
+        int z = Member(IntVector, z, uint32_t(n2));
+        CEditArea_GetPos(self, frame + 0x80, asFloat(*Pointer<uint32_t>(frame + 0x60)), asFloat(*Pointer<uint32_t>(frame + 0x64)), asFloat(*Pointer<uint32_t>(frame + 0x68)));
+        int x2 = Pointer<IntVector>(frame + 0x80)->x;
+        int z2 = Member(IntVector, z, uint32_t(n2));
+        Pointer<IntRect>(frame + 0x90)->x = x - 1;
+        Member(IntRect, y, frame + 0x94) = z - 1;
+        Member(IntRect, w, frame + 0x98) = x2 - x + 2;
+        Member(IntRect, h, frame + 0x9c) = z2 - z + 2;
+        return CEditArea_PickUpPoly(self, a1, frame + 0x90);
     }
-    DC_RESUMES(0x16fa70, 0x16fac0, 0x16fae8, 0x16fb2c);
 
     // CEditArea::ChainWorkClear(): a leaf (no calls).
-    DC_ROUTINE(0x16fca0, "ChainWorkClear__9CEditAreaFv", leaf, v0)
+    DC_FUNCTION(0x16fca0, "ChainWorkClear__9CEditAreaFv", void, CEditArea_ChainWorkClear, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x16fcb8: goto L16fcb8;
-        case 0x16fcac: goto L16fcac;
-        default: break;
-        }
-        r[6] = {};
-        goto L16fce0;
+        int i = 0;
         for (;;)
         {
-        L16fcac:
-            r[7] = {};
-            goto L16fcd0;
-            for (;;)
-            {
-            L16fcb8:
-                r[5].ud[0] = sx((r[6].uw[0] << 6) + r[4].uw[0]);
-                r[3].ud[0] = sx((r[7].uw[0] << 2) + r[5].uw[0]);
-                word(call, r[3].uw[0] + 0x1c28) = 0;
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L16fcd0:
-                r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x16fcb8))
-                    return;
-            }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L16fce0:
-            r[3].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x16fcac))
+            if (i >= 16)
                 return;
+            loopTurned();
+            for (int i2 = 0; turn(i2 < 16); i2++)
+                *Pointer<uint32_t>((i2 << 2) + ((i << 6) + self) + 7208) = 0;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x16fca0, 0x16fcb8, 0x16fcac);
 
     // CEditArea::DrawGrid(): it calls CEditArea::RemakeGrid, CFrame::SetPosition, MGDraw.
-    DC_ROUTINE(0x16fef0, "DrawGrid__9CEditAreaFv", calls, v0)
+    DC_FUNCTION(0x16fef0, "DrawGrid__9CEditAreaFv", void, CEditArea_DrawGrid, (Pointer<CEditArea> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x30> frame;
+        self->gridRemakeFrames--;
+        if (self->gridChanged)
+            self->gridRemakeFrames = 2;
+        if (int(self->gridRemakeFrames) > 0)
         {
-        case 0x16ff38: goto L16ff38;
-        case 0x16ffa0: goto L16ffa0;
-        case 0x16ffac: goto L16ffac;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[4].uw[0]) = DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[4].uw[0]) - 0x1;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridChanged, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 2;
-            DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]) = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]));
-        if (sd(r[2].ud[0]) > 0)
-        {
-            r[4] = r[16];
-            if (call.callGuest(8, 0x16ecf0, 0x16ff38)) // CEditArea::RemakeGrid
-                return;
-        L16ff38:
-            r[2].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
-            if (r[2].ud[0] == 0)
-                goto L16ff64;
-            DC_FIELD(CFrame, attr.boxTest, call.ram, r[2].uw[0]) = static_cast<uint8_t>(0);
+            CEditArea_RemakeGrid(self);
+            Pointer<CFrame> gridFrame(self->gridFrame);
+            if (gridFrame)
+                gridFrame->attr.boxTest = 0;
         }
         else
         {
-            r[3].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                DC_FIELD(CFrame, attr.boxTest, call.ram, r[3].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-            }
+            Pointer<CFrame> gridFrame2(self->gridFrame);
+            if (gridFrame2)
+                gridFrame2->attr.boxTest = 1;
         }
-    L16ff64:
-        DC_FIELD(CEditArea, gridChanged, call.ram, r[16].uw[0]) = 0;
-        r[2].ud[0] = sx(DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]));
-        if (sd(r[2].ud[0]) < 0)
-        {
-            DC_FIELD(CEditArea, gridRemakeFrames, call.ram, r[16].uw[0]) = 0;
-        }
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = DC_FIELD(CEditArea, offsetX, call.ram, r[16].uw[0]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = DC_FIELD(CEditArea, offsetY, call.ram, r[16].uw[0]);
-        f[0] = DC_FIELD(CEditArea, offsetZ, call.ram, r[16].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28) = f[0];
-        r[4].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x127ee0, 0x16ffa0)) // CFrame::SetPosition
-            return;
-    L16ffa0:
-        r[4].ud[0] = sx(DC_FIELD(CEditArea, gridFrame, call.ram, r[16].uw[0]));
-        if (call.callGuest(8, 0x12ed80, 0x16ffac)) // MGDraw
-            return;
-    L16ffac:
-    out:
-        call.close(0x30, saves);
+        self->gridChanged = 0;
+        if (int(self->gridRemakeFrames) < 0)
+            self->gridRemakeFrames = 0;
+        Pointer<FVector>(frame + 0x20)->x = self->offsetX;
+        Member(FVector, y, frame + 0x24) = self->offsetY;
+        Member(FVector, z, frame + 0x28) = self->offsetZ;
+        CFrame_SetPosition(self->gridFrame, frame + 0x20);
+        MGDraw(self->gridFrame);
     }
-    DC_RESUMES(0x16fef0, 0x16ff38, 0x16ffa0, 0x16ffac);
 
     // CEditArea::GetPartsRect(CRect<i> &, int *, int): it calls CEditArea::GetPartsID.
-    DC_ROUTINE(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", calls, v0)
+    DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (int self, Pointer<IntRect> a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x16fbc0: goto L16fbc0;
-        case 0x16fbf8: goto L16fbf8;
-        case 0x16fba0: goto L16fba0;
-        case 0x16fb94: goto L16fb94;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = {};
-        r[16].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[5].uw[0]));
-        goto L16fc58;
+        int i = 0;
+        int x = a1->x;
+        int partsID;
+        int n;
+        int i2;
         for (;;)
         {
-        L16fb94:
-            r[17].ud[0] = sx(DC_FIELD(IntRect, y, call.ram, r[21].uw[0]));
-            goto L16fc3c;
-        L16fba0:
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
+            if (x >= int(a1->x + a1->w))
+                return i;
+            loopTurned();
+            for (int y = a1->y; turn(y < int(a1->y + a1->h)); y++)
             {
-                r[4] = r[22];
-                r[5] = r[16];
-                r[6] = r[17];
-                if (call.callGuest(8, 0x16db50, 0x16fbc0)) // CEditArea::GetPartsID
-                    return;
-            L16fbc0:
-                if (sd(r[2].ud[0]) >= 0)
+                if (i >= a3)
+                    break;
+                partsID = CEditArea_GetPartsID(self, x, y);
+                if (partsID >= 0)
                 {
-                    if (r[18].ud[0] == 0)
+                    if (!i)
                     {
-                        r[3].ud[0] = sx(r[20].uw[0] + (r[18].uw[0] << 2));
-                        word(call, r[3].uw[0]) = r[2].uw[0];
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                        goto L16fc38;
+                        *Pointer<uint32_t>(a2 + (i << 2)) = partsID;
+                        i++;
                     }
-                    r[4] = {};
-                    r[5] = {};
-                    goto L16fc14;
-                    for (;;)
+                    else
                     {
-                    L16fbf8:
-                        r[3].ud[0] = sx(word(call, r[20].uw[0] + (r[5].uw[0] << 2)));
-                        if (r[2].ud[0] == r[3].ud[0])
+                        n = 0;
+                        for (i2 = 0; turn(i2 < i); i2++)
                         {
-                            r[4].ud[0] = 1;
+                            if (partsID == *Pointer<uint32_t>(a2 + (i2 << 2)))
+                                n = 1;
                         }
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-                    L16fc14:
-                        r[3].ud[0] = sd(r[5].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-                        if (r[3].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x16fbf8))
-                            return;
+                        if (!n)
+                        {
+                            *Pointer<uint32_t>(a2 + (i << 2)) = partsID;
+                            i++;
+                        }
                     }
-                    if (r[4].ud[0] == 0)
-                    {
-                        r[3].ud[0] = sx(r[20].uw[0] + (r[18].uw[0] << 2));
-                        word(call, r[3].uw[0]) = r[2].uw[0];
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                    }
-                }
-            L16fc38:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L16fc3c:
-                r[3].ud[0] = sx(DC_FIELD(IntRect, y, call.ram, r[21].uw[0]));
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(r[3].uw[0] + DC_FIELD(IntRect, h, call.ram, r[21].uw[0]))) ? 1 : 0;
-                if (r[2].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x16fba0))
-                        return;
-                    goto L16fba0;
                 }
             }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L16fc58:
-            r[3].ud[0] = sx(DC_FIELD(IntRect, x, call.ram, r[21].uw[0]));
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(r[3].uw[0] + DC_FIELD(IntRect, w, call.ram, r[21].uw[0]))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x16fb94))
-                return;
+            x++;
         }
-        r[2] = r[18];
-    out:
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x16fb50, 0x16fbc0, 0x16fbf8, 0x16fba0, 0x16fb94);
 }

@@ -1,6 +1,7 @@
 // The game's string routines: StrCmp (names up to "__"), search_tree (a NAME_TREE by name).
 #include "strings.h"
 
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 
 #include <cstdint>
@@ -172,78 +173,28 @@ namespace dc::game
     DC_RESUMES(0x13eef0, 0x13ef14, 0x13ef34, 0x13ef44);
 
     // ReadBGSync(): it calls ReadBG.
-    DC_ROUTINE(0x13ee30, "ReadBGSync__Fv", calls, v0)
+    DC_FUNCTION(0x13ee30, "ReadBGSync__Fv", int, ReadBGSync, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        ReadBG();
+        int i = 0x1cbb0c0;
+        int i2 = 0;
+        while (turn(i2 < 32))
         {
-        case 0x13ee40: goto L13ee40;
-        case 0x13ee54: goto L13ee54;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x13ece0, 0x13ee40)) // ReadBG
-            return;
-    L13ee40:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbb0c0;
-        r[3] = {};
-        goto L13ee80;
-        for (;;)
-        {
-        L13ee54:
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-                if (r[2].ud[0] == 0)
-                    goto L13ee8c;
-                r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-                if (r[2].ud[0] == 0)
-                    goto L13ee8c;
-            }
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x9c);
-        L13ee80:
-            r[2].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            if (*Pointer<uint32_t>(i) && (!*Pointer<uint32_t>(i + 4) || !*Pointer<uint32_t>(i + 8)))
                 break;
-            if (call.checkpoint(32, 0x13ee54))
-                return;
+            i2++;
+            i += 156;
         }
-    L13ee8c:
-        r[2].ud[0] = 0x20;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = 1;
-        }
-        call.close(0x10, saves);
+        if (i2 == 32)
+            return 0;
+        return 1;
     }
-    DC_RESUMES(0x13ee30, 0x13ee40, 0x13ee54);
 
     // BreakReadBG(): it calls sceCdBreak, InitReadBG.
-    DC_ROUTINE(0x13eec0, "BreakReadBG__Fv", calls, v0)
+    DC_FUNCTION(0x13eec0, "BreakReadBG__Fv", int, BreakReadBG, ())
     {
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x13eed0: goto L13eed0;
-        case 0x13eed8: goto L13eed8;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x10b4f0, 0x13eed0)) // sceCdBreak
-            return;
-    L13eed0:
-        if (call.callGuest(8, 0x13ea50, 0x13eed8)) // InitReadBG
-            return;
-    L13eed8:
-        call.close(0x10, saves);
+        int at_10b4f02 = at_10b4f0();
+        InitReadBG();
+        return at_10b4f02;
     }
-    DC_RESUMES(0x13eec0, 0x13eed0, 0x13eed8);
 }

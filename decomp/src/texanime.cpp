@@ -4,6 +4,7 @@
 // native world (world.h: texAnime...), so the loader and every handler that reads them are here, written register by
 // register and resumable at each of their calls. The anime (CTextureAnime) and the textures stay the original's.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -55,63 +56,24 @@ namespace dc::game
     // void CTextureAnime::LoadCFGFile(char *text, int size): every slot disabled (DisableAll), then the text's tags
     // run one by one (GetNextTAG) through their handlers (given the interpreter's arguments at sp + 0x454), the
     // anime and group 0 noted for them. The interpreter at sp + 0x30. s1 text, s0 size.
-    DC_ROUTINE(0x167bc0, "LoadCFGFile__13CTextureAnimeFPci", calls, none)
+    DC_FUNCTION(0x167bc0, "LoadCFGFile__13CTextureAnimeFPci", void, CTextureAnime_LoadCFGFile, (int self, int text, int size))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x8c0> frame;
+        World &w = world();
+        w.texAnime = self;
+        w.texAnimeGroup = 0;
+        CTextureAnime_DisableAll(self);
+        CScriptInterpreter_construct(frame + 0x30);
+        CScriptInterpreter_SetScript(frame + 0x30, text, size);
+        CScriptInterpreter_SetTAG(frame + 0x30, 0x266970, 5);
+        while (turn(true))
         {
-        case 0x167be8: goto disabled;
-        case 0x167bf4: goto made;
-        case 0x167c08: goto set;
-        case 0x167c20: goto tag;
-        case 0x167c2c: goto next;
-        case 0x167c54: goto handled;
-        default: break;
+            int nextTAG = CScriptInterpreter_GetNextTAG(frame + 0x30);
+            if (nextTAG < 0)
+                return;
+            callAt<void>(*Pointer<uint32_t>((nextTAG << 2) + 0x266b70), int(frame + 0x454));
         }
-        call.open(0x8c0, saves);
-        r[17] = r[5], r[16] = r[6];
-        world().texAnime = as(r[4].uw[0]);
-        world().texAnimeGroup = 0;
-        if (call.callGuest(8, 0x167ae0, 0x167be8)) // DisableAll
-            return;
-    disabled:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x15f2b0, 0x167bf4)) // CScriptInterpreter::CScriptInterpreter
-            return;
-    made:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5] = r[17], r[6] = r[16];
-        if (call.callGuest(8, 0x15f270, 0x167c08)) // SetScript
-            return;
-    set:
-        r[2].ud[0] = 0x260000;
-        r[5].ud[0] = sx(0x266970);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[6].ud[0] = 5;
-        if (call.callGuest(8, 0x15f250, 0x167c20)) // SetTAG
-            return;
-        for (;;)
-        {
-        tag:
-            r[4].ud[0] = sx(call.sp() + 0x30);
-            if (call.callGuest(8, 0x15f100, 0x167c2c)) // GetNextTAG
-                return;
-        next:
-            if (static_cast<int64_t>(r[2].ud[0]) < 0)
-                break;
-            r[4].ud[0] = sx(call.sp() + 0x454);
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(word(call, 0x266b70 + r[3].uw[0]));
-            if (call.callGuest(8, r[2].uw[0], 0x167c54)) // the tag's handler
-                return;
-        handled:
-            if (call.checkpoint(32, 0x167c20))
-                return;
-        }
-        call.close(0x8c0, saves);
     }
-    DC_RESUMES(0x167bc0, 0x167be8, 0x167bf4, 0x167c08, 0x167c20, 0x167c2c, 0x167c54);
 
     // TEX_ANIME group on: the group the next data fill; the group's slot enabled or disabled.
     DC_ROUTINE(0x167c80, "CommandTEX_ANIME__FPPv", calls, none)
@@ -141,90 +103,42 @@ namespace dc::game
     // both textures found (GetTexture(name, -1)), copies of them made at sp + 0x58 and + 0x70 (each cleared, its
     // first half -1), and the data entered in the anime; + 4 is -1 for a looping one. s3/s2 the copies, s1 args then
     // the first texture, s0 the second's name then the texture.
-    DC_ROUTINE(0x167ce0, "CommandTEX_ANIME_DATA__FPPv", calls, none)
+    DC_FUNCTION(0x167ce0, "CommandTEX_ANIME_DATA__FPPv", void, CommandTEX_ANIME_DATA, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x167d08: goto made;
-        case 0x167da0: goto first;
-        case 0x167dbc: goto second;
-        case 0x167dd8: goto cleared;
-        case 0x167df8: goto cleared2;
-        case 0x167e20: goto copied;
-        case 0x167e30: goto copied2;
-        case 0x167e40: goto done;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[17] = r[4];
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, kTexAnimeData, 0x167d08)) // CTexAnimeData::CTexAnimeData
+        Frame<0xb0> frame;
+        World &w = world();
+        CTexAnimeData_construct(frame + 0x50);
+        uint32_t n = a0;
+        *Pointer<uint16_t>(frame + 0x50) = 0;
+        uint32_t n2 = a0;
+        *Pointer<uint16_t>(frame + 0x52) = w.texAnimeGroup;
+        int n3 = *Pointer<uint32_t>(n2);
+        *Pointer<uint16_t>(frame + 0x88) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 4));
+        *Pointer<uint16_t>(frame + 0x8a) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 8));
+        *Pointer<uint16_t>(frame + 0x8c) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 12));
+        *Pointer<uint16_t>(frame + 0x8e) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 16));
+        int n4 = *Pointer<uint32_t>(n2 + 20);
+        *Pointer<uint16_t>(frame + 0x90) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 24));
+        *Pointer<uint16_t>(frame + 0x92) = *Pointer<uint16_t>(*Pointer<uint32_t>(n2 + 28));
+        *Pointer<uint16_t>(frame + 0x54) = *Pointer<uint16_t>(*Pointer<uint32_t>(n + 32));
+        if (*Pointer<uint32_t>(*Pointer<uint32_t>(n + 36)))
+            *Pointer<uint16_t>(frame + 0x54) = 65535;
+        int texture2 = CTextureManager_GetTexture2(kTextures, n3, -1);
+        int texture22 = CTextureManager_GetTexture2(kTextures, n4, -1);
+        int n5 = frame + 0x58;
+        at_103568(n5, 0, 24);
+        *Pointer<uint16_t>(n5) = 65535;
+        int n6 = frame + 0x70;
+        at_103568(n6, 0, 24);
+        *Pointer<uint16_t>(n6) = 65535;
+        if (!texture2)
             return;
-    made:
-    {
-        const uint32_t data = call.sp() + 0x50, args = r[17].uw[0];
-        half(call, data) = 0;
-        head(call, data);
-        r[2].ud[0] = sh(half(call, word(call, args + 0x20)));
-        r[3].ud[0] = sx(data + 4);
-        half(call, data + 4) = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = sx(word(call, word(call, args + 0x24)));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(0xffffffffu);
-            half(call, data + 4) = 0xffff;
-        }
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[6].ud[0] = sx(0xffffffffu);
-        if (call.callGuest(8, kGetTexture, 0x167da0)) // CTextureManager::GetTexture(from, -1)
+        if (!texture22)
             return;
+        CTextureTexAnime_Copy(n5, texture2);
+        CTextureTexAnime_Copy(n6, texture22);
+        CTextureAnime_EnterTexAnime(w.texAnime, frame + 0x50);
     }
-    first:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(kTextures);
-        r[5] = r[16];
-        r[6].ud[0] = sx(0xffffffffu);
-        if (call.callGuest(8, kGetTexture, 0x167dbc)) // CTextureManager::GetTexture(to, -1)
-            return;
-    second:
-        r[16] = r[2];
-        r[18].ud[0] = sx(call.sp() + 0x58);
-        r[4] = r[18], r[5] = r[0], r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x103568, 0x167dd8)) // memset
-            return;
-    cleared:
-        r[2].ud[0] = sx(0xffffffffu);
-        half(call, r[18].uw[0]) = 0xffff;
-        r[19].ud[0] = sx(call.sp() + 0x70);
-        r[4] = r[19], r[5] = r[0], r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x103568, 0x167df8)) // memset
-            return;
-    cleared2:
-        r[3].ud[0] = sx(0xffffffffu);
-        half(call, r[19].uw[0]) = 0xffff;
-        if (r[17].ud[0] == 0 || r[16].ud[0] == 0)
-            goto done;
-        r[4] = r[18], r[5] = r[17];
-        if (call.callGuest(8, kCopy, 0x167e20)) // CTextureTexAnime::Copy
-            return;
-    copied:
-        r[4] = r[19], r[5] = r[16];
-        if (call.callGuest(8, kCopy, 0x167e30))
-            return;
-    copied2:
-        r[4].ud[0] = get(world().texAnime);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, kEnter, 0x167e40)) // EnterTexAnime
-            return;
-    done:
-        call.close(0xb0, saves);
-    }
-    DC_RESUMES(0x167ce0, 0x167d08, 0x167da0, 0x167dbc, 0x167dd8, 0x167df8, 0x167e20, 0x167e30, 0x167e40);
 
     namespace
     {
@@ -362,874 +276,394 @@ namespace dc::game
     DC_RESUMES(0x167fa0, 0x167fc0, 0x168074, 0x168090, 0x1680b4, 0x1680c4, 0x1680d4);
 
     // void CTexAnimeData::Initialize(): a texture animation's data reset.
-    DC_ROUTINE(0x1670d0, "Initialize__13CTexAnimeDataFv", calls, none)
+    DC_FUNCTION(0x1670d0, "Initialize__13CTexAnimeDataFv", void, CTexAnimeData_Initialize, (Pointer<CTexAnimeData> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x167104: goto L167104;
-        case 0x167120: goto L167120;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[2].ud[0] = sx(0xffffffff);
-        DC_FIELD(CTexAnimeData, kind, call.ram, r[4].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        DC_FIELD(CTexAnimeData, group, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, duration, call.ram, r[4].uw[0]) = static_cast<uint16_t>(0);
-        r[4].ud[0] = sx(r[16].uw[0] + 0x8);
-        r[5] = {};
-        r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x103568, 0x167104)) // memset
-            return;
-    L167104:
-        r[2].ud[0] = sx(0xffffffff);
-        DC_FIELD(CTexAnimeData, srcGroup, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        r[4].ud[0] = sx(r[16].uw[0] + 0x20);
-        r[5] = {};
-        r[6].ud[0] = 0x18;
-        if (call.callGuest(8, 0x103568, 0x167120)) // memset
-            return;
-    L167120:
-        r[3].ud[0] = sx(0xffffffff);
-        DC_FIELD(CTexAnimeData, dstGroup, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_FIELD(CTexAnimeData, srcH, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, srcW, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, srcY, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, srcX, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, dstY, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, dstX, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CTexAnimeData, scrollV, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CTexAnimeData, scrollU, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CTexAnimeData, next, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        call.close(0x20, saves);
+        self->kind = 65535;
+        self->group = 0;
+        self->duration = 0;
+        at_103568(self.address + 8, 0, 24);
+        self->srcGroup = 65535;
+        at_103568(self.address + 32, 0, 24);
+        self->dstGroup = 65535;
+        self->srcH = 0;
+        self->srcW = 0;
+        self->srcY = 0;
+        self->srcX = 0;
+        self->dstY = 0;
+        self->dstX = 0;
+        self->scrollOffV = 0;
+        self->scrollOffU = 0;
+        self->scrollV = 0;
+        self->scrollU = 0;
+        self->next = 0;
+        self->enableSlot = 65535;
     }
-    DC_RESUMES(0x1670d0, 0x167104, 0x167120);
 
     // void CTextureAnime::Initialize(CTexAnimeData *, int): a texture animation bound to its data.
-    DC_ROUTINE(0x167820, "Initialize__13CTextureAnimeFP13CTexAnimeDatai", leaf, none)
+    DC_FUNCTION(0x167820, "Initialize__13CTextureAnimeFP13CTexAnimeDatai", void, CTextureAnime_Initialize, (Pointer<CTextureAnime> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x167834: goto L167834;
-        default: break;
-        }
-        DC_FIELD(CTextureAnime, animeData, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(CTextureAnime, animeDataCount, call.ram, r[4].uw[0]) = r[6].uw[0];
-        r[5] = {};
-        goto L167854;
+        self->animeData = a1;
+        self->animeDataCount = a2;
+        int i = 0;
         for (;;)
         {
-        L167834:
-            r[3].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
-            DC_ELEMENT(CTextureAnime, first, call.ram, r[3].uw[0] + 0x60) = 0;
-            DC_ELEMENT(CTextureAnime, current, call.ram, r[3].uw[0] + 0x120) = 0;
-            DC_ELEMENT(CTextureAnime, last, call.ram, r[3].uw[0] + 0xc0) = 0;
-            DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180) = 0;
-            DC_ELEMENT(CTextureAnime, enabled, call.ram, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L167854:
-            r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x167834))
+            if (i >= 24)
                 return;
+            loopTurned();
+            Pointer<CTextureAnime> textureAnime((i << 2) + self.address);
+            textureAnime->first[0] = 0;
+            textureAnime->current[0] = 0;
+            textureAnime->last[0] = 0;
+            textureAnime->frames[0] = 0;
+            textureAnime->enabled[0] = 0;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x167820, 0x167834);
 
     // void CTextureAnime::Enable(int): a slot (0..23) on (its flag at + slot x 4). (The port's probe hook
     // (DC_PROBE_COPIES) wraps it and runs it as its original.)
-    DC_ROUTINE(0x167b40, "Enable__13CTextureAnimeFi", leaf, none)
+    DC_FUNCTION(0x167b40, "Enable__13CTextureAnimeFi", void, CTextureAnime_Enable, (Pointer<CTextureAnime> self, int a1))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[5].ud[0]) < 0)
-            goto L167b54;
-        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-        L167b54:
-        }
-        else
-        {
-            r[6].ud[0] = 1;
-            r[3].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 2));
-            DC_ELEMENT(CTextureAnime, enabled, call.ram, r[3].uw[0]) = r[6].uw[0];
-        }
-        return;
+        if (a1 < 0)
+            return;
+        if (a1 >= 24)
+            return;
+        self->enabled[a1] = 1;
     }
 
     // void CTextureAnime::Disable(int): a slot (0..23) off: its flag cleared, its current key back to its first (+
     // 0x120 from + 0x60), its frame count (+ 0x180) cleared. (The port's probe hook (DC_PROBE_COPIES) wraps it and runs
     // it as its original.)
-    DC_ROUTINE(0x167b80, "Disable__13CTextureAnimeFi", leaf, none)
+    DC_FUNCTION(0x167b80, "Disable__13CTextureAnimeFi", void, CTextureAnime_Disable, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[5].ud[0]) < 0)
-            goto L167b94;
-        r[3].ud[0] = sd(r[5].ud[0]) < 24 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-        L167b94:
-        }
-        else
-        {
-            r[4].ud[0] = sx(r[4].uw[0] + (r[5].uw[0] << 2));
-            DC_ELEMENT(CTextureAnime, enabled, call.ram, r[4].uw[0]) = 0;
-            r[3].ud[0] = sx(DC_ELEMENT(CTextureAnime, first, call.ram, r[4].uw[0] + 0x60));
-            DC_ELEMENT(CTextureAnime, current, call.ram, r[4].uw[0] + 0x120) = r[3].uw[0];
-            DC_ELEMENT(CTextureAnime, frames, call.ram, r[4].uw[0] + 0x180) = 0;
-        }
-        return;
+        if (a1 < 0)
+            return;
+        if (a1 >= 24)
+            return;
+        Pointer<CTextureAnime> textureAnime(self + (a1 << 2));
+        textureAnime->enabled[0] = 0;
+        textureAnime->current[0] = textureAnime->first[0];
+        textureAnime->frames[0] = 0;
     }
 
     // void CTextureAnime::DisableAll(): every slot stopped. (The port's probe hook (DC_PROBE_COPIES) wraps it and runs
     // it as its original.)
-    DC_ROUTINE(0x167ae0, "DisableAll__13CTextureAnimeFv", calls, none)
+    DC_FUNCTION(0x167ae0, "DisableAll__13CTextureAnimeFv", void, CTextureAnime_DisableAll, (int self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x167b10: goto L167b10;
-        case 0x167b00: goto L167b00;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16] = {};
-        goto L167b14;
+        int i = 0;
         for (;;)
         {
-        L167b00:
-            r[4] = r[17];
-            r[5] = r[16];
-            if (call.callGuest(8, 0x167b80, 0x167b10)) // CTextureAnime::Disable
+            if (i >= 24)
                 return;
-        L167b10:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L167b14:
-            r[3].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x167b00))
-                return;
+            loopTurned();
+            CTextureAnime_Disable(self, i);
+            i++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x167ae0, 0x167b10, 0x167b00);
 
     // CTexAnimeData *CTextureAnime::NewTexAnimeData(): a free texture animation data entry, taken.
-    DC_ROUTINE(0x1678a0, "NewTexAnimeData__13CTextureAnimeFv", leaf, v0)
+    DC_FUNCTION(0x1678a0, "NewTexAnimeData__13CTextureAnimeFv", int, CTextureAnime_NewTexAnimeData, (Pointer<CTextureAnime> self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int animeData = self->animeData;
+        if (!animeData)
+            return 0;
+        int i = 0;
+        for (;;)
         {
-        case 0x1678c4: goto L1678c4;
-        default: break;
+            if (i >= int(self->animeDataCount))
+                return 0;
+            loopTurned();
+            if (int16_t(*Pointer<uint16_t>(animeData)) == -1)
+                return animeData;
+            i++;
+            animeData += 88;
         }
-        r[2].ud[0] = sx(DC_FIELD(CTextureAnime, animeData, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[6] = {};
-            goto L1678e4;
-            for (;;)
-            {
-            L1678c4:
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-                r[3].ud[0] = sx(0xffffffff);
-                if (r[5].ud[0] == r[3].ud[0])
-                {
-                    goto L1678f8;
-                }
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                r[2].ud[0] = sx(r[2].uw[0] + 0x58);
-            L1678e4:
-                r[3].ud[0] = sd(r[6].ud[0]) < sd(sx(DC_FIELD(CTextureAnime, animeDataCount, call.ram, r[4].uw[0]))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1678c4))
-                    return;
-            }
-            r[2] = {};
-        }
-    L1678f8:
-        return;
     }
-    DC_RESUMES(0x1678a0, 0x1678c4);
 
     // int CTextureAnime::NewTexAnimeGroupData(int): a group's data, taken.
-    DC_ROUTINE(0x167900, "NewTexAnimeGroupData__13CTextureAnimeFi", calls, v0)
+    DC_FUNCTION(0x167900, "NewTexAnimeGroupData__13CTextureAnimeFi", int, CTextureAnime_NewTexAnimeGroupData, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x167944: goto L167944;
-        case 0x167968: goto L167968;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[16] = r[4];
-        r[18] = r[5];
-        if (sd(r[18].ud[0]) >= 0)
-        {
-            r[2].ud[0] = sd(r[18].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-                goto L16793c;
-        }
-        r[2] = {};
-        goto L1679c0;
-    L16793c:
-        if (call.callGuest(8, 0x1678a0, 0x167944)) // CTextureAnime::NewTexAnimeData
-            return;
-    L167944:
-        r[17] = r[2];
-        if (r[17].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[4] = r[17];
-            if (call.callGuest(8, 0x1670d0, 0x167968)) // CTexAnimeData::Initialize
-                return;
-        L167968:
-            r[4].ud[0] = sx(r[18].uw[0] << 2);
-            r[2].ud[0] = sx(r[4].uw[0] + r[16].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] + 0xc0);
-            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, last, call.ram, r[2].uw[0] + 0xc0));
-            if (r[2].ud[0] != 0)
-            {
-                DC_FIELD(CTexAnimeData, next, call.ram, r[2].uw[0]) = r[17].uw[0];
-            }
-            DC_ELEMENT(CTextureAnime, last, call.ram, r[3].uw[0]) = r[17].uw[0];
-            word(call, r[17].uw[0] + 0x54) = 0;
-            r[2].ud[0] = sx(r[4].uw[0] + r[16].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] + 0x120);
-            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, current, call.ram, r[2].uw[0] + 0x120));
-            if (r[2].ud[0] == 0)
-            {
-                DC_ELEMENT(CTextureAnime, current, call.ram, r[3].uw[0]) = r[17].uw[0];
-            }
-            r[2].ud[0] = sx(r[4].uw[0] + r[16].uw[0]);
-            r[3].ud[0] = sx(r[2].uw[0] + 0x60);
-            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, first, call.ram, r[2].uw[0] + 0x60));
-            if (r[2].ud[0] == 0)
-            {
-                DC_ELEMENT(CTextureAnime, first, call.ram, r[3].uw[0]) = r[17].uw[0];
-            }
-            r[2] = r[17];
-        }
-    L1679c0:
-        call.close(0x40, saves);
+        if (a1 < 0 || a1 >= 24)
+            return 0;
+        int newTexAnimeData = CTextureAnime_NewTexAnimeData(self);
+        if (!newTexAnimeData)
+            return 0;
+        CTexAnimeData_Initialize(newTexAnimeData);
+        int n = a1 << 2;
+        Pointer<CTextureAnime> textureAnime(n + self);
+        int n2 = textureAnime.address + 192;
+        Pointer<CTexAnimeData> last(textureAnime->last[0]);
+        if (last)
+            last->next = newTexAnimeData;
+        Element(CTextureAnime, last, uint32_t(n2)) = newTexAnimeData;
+        *Pointer<uint32_t>(newTexAnimeData + 84) = 0;
+        Pointer<CTextureAnime> textureAnime2(n + self);
+        int n3 = textureAnime2.address + 288;
+        if (!textureAnime2->current[0])
+            Element(CTextureAnime, current, uint32_t(n3)) = newTexAnimeData;
+        Pointer<CTextureAnime> textureAnime3(n + self);
+        int n4 = textureAnime3.address + 96;
+        if (!textureAnime3->first[0])
+            Element(CTextureAnime, first, uint32_t(n4)) = newTexAnimeData;
+        return newTexAnimeData;
     }
-    DC_RESUMES(0x167900, 0x167944, 0x167968);
 
     // int CTextureAnime::EnterTexAnime(CTexAnimeData *): an animation entered in its group and slot.
-    DC_ROUTINE(0x1679e0, "EnterTexAnime__13CTextureAnimeFP13CTexAnimeData", calls, v0)
+    DC_FUNCTION(0x1679e0, "EnterTexAnime__13CTextureAnimeFP13CTexAnimeData", int, CTextureAnime_EnterTexAnime, (int self, Pointer<CTexAnimeData> a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1679fc: goto L1679fc;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[5];
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, group, call.ram, r[5].uw[0])));
-        if (call.callGuest(8, 0x167900, 0x1679fc)) // CTextureAnime::NewTexAnimeGroupData
-            return;
-    L1679fc:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, kind, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, group, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, group, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, duration, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, duration, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[4].ud[0] = DC_FIELD(CTexAnimeData, srcTex0, call.ram, r[16].uw[0]);
-            r[3].ud[0] = DC_FIELD(CTexAnimeData, srcMipTbp1, call.ram, r[16].uw[0]);
-            dword(call, r[2].uw[0] + 0x8) = dword(call, r[16].uw[0] + 0x8);
-            DC_FIELD(CTexAnimeData, srcTex0, call.ram, r[2].uw[0]) = r[4].ud[0];
-            DC_FIELD(CTexAnimeData, srcMipTbp1, call.ram, r[2].uw[0]) = r[3].ud[0];
-            r[5].ud[0] = dword(call, r[16].uw[0] + 0x20);
-            r[4].ud[0] = DC_FIELD(CTexAnimeData, dstTex0, call.ram, r[16].uw[0]);
-            r[3].ud[0] = DC_FIELD(CTexAnimeData, dstMipTbp1, call.ram, r[16].uw[0]);
-            dword(call, r[2].uw[0] + 0x20) = r[5].ud[0];
-            DC_FIELD(CTexAnimeData, dstTex0, call.ram, r[2].uw[0]) = r[4].ud[0];
-            DC_FIELD(CTexAnimeData, dstMipTbp1, call.ram, r[2].uw[0]) = r[3].ud[0];
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, srcX, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcHeight, call.ram, r[2].uw[0])));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[16].uw[0])));
-            r[4].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, srcY, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[4].uw[0] - r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, srcW, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, srcH, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[16].uw[0])));
-            DC_FIELD(CTexAnimeData, dstX, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstHeight, call.ram, r[2].uw[0])));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[16].uw[0])));
-            r[4].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[16].uw[0])));
-            r[3].ud[0] = sx(r[4].uw[0] - r[3].uw[0]);
-            DC_FIELD(CTexAnimeData, dstY, call.ram, r[2].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            DC_FIELD(CTexAnimeData, scrollU, call.ram, r[2].uw[0]) = DC_FIELD(CTexAnimeData, scrollU, call.ram, r[16].uw[0]);
-            f[0] = DC_FIELD(CTexAnimeData, scrollV, call.ram, r[16].uw[0]);
-            DC_FIELD(CTexAnimeData, scrollV, call.ram, r[2].uw[0]) = f[0];
-            r[2].ud[0] = 1;
-        }
-        call.close(0x20, saves);
+        Pointer<CTexAnimeData> newTexAnimeGroupData(CTextureAnime_NewTexAnimeGroupData(self, int16_t(a1->group)));
+        if (!newTexAnimeGroupData)
+            return 0;
+        newTexAnimeGroupData->kind = a1->kind;
+        newTexAnimeGroupData->group = a1->group;
+        newTexAnimeGroupData->duration = a1->duration;
+        newTexAnimeGroupData->enableSlot = a1->enableSlot;
+        uint64_t srcTex0 = a1->srcTex0;
+        uint64_t srcMipTbp1 = a1->srcMipTbp1;
+        *Pointer<uint64_t>(newTexAnimeGroupData.address + 8) = *Pointer<uint64_t>(a1.address + 8);
+        newTexAnimeGroupData->srcTex0 = srcTex0;
+        newTexAnimeGroupData->srcMipTbp1 = srcMipTbp1;
+        uint64_t dstTex0 = a1->dstTex0;
+        uint64_t dstMipTbp1 = a1->dstMipTbp1;
+        *Pointer<uint64_t>(newTexAnimeGroupData.address + 32) = *Pointer<uint64_t>(a1.address + 32);
+        newTexAnimeGroupData->dstTex0 = dstTex0;
+        newTexAnimeGroupData->dstMipTbp1 = dstMipTbp1;
+        newTexAnimeGroupData->srcX = a1->srcX;
+        newTexAnimeGroupData->srcY = int16_t(newTexAnimeGroupData->srcHeight) - int16_t(a1->srcY) - int16_t(a1->srcH);
+        newTexAnimeGroupData->srcW = a1->srcW;
+        newTexAnimeGroupData->srcH = a1->srcH;
+        newTexAnimeGroupData->dstX = a1->dstX;
+        newTexAnimeGroupData->dstY = int16_t(newTexAnimeGroupData->dstHeight) - int16_t(a1->dstY) - int16_t(a1->srcH);
+        newTexAnimeGroupData->scrollU = a1->scrollU;
+        newTexAnimeGroupData->scrollV = a1->scrollV;
+        return 1;
     }
-    DC_RESUMES(0x1679e0, 0x1679fc);
 
     // void CTextureAnime::TexAnime(int): the texture animations stepped: each slot's frame moved into its texture's
     // place in GS memory (MGMoveImage; the port moves it natively) and its packet built (sceVif1Pk*: the VIF/GS packet
     // the original writes in RAM).
-    DC_ROUTINE(0x167170, "TexAnime__13CTextureAnimeFi", calls, v0)
+    DC_FUNCTION(0x167170, "TexAnime__13CTextureAnimeFi", int, CTextureAnime_TexAnime, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0x100> frame;
+        World &w = world();
+        for (int i = 0; turn(i < 24); i++)
         {
-        case 0x1671b0: goto L1671b0;
-        case 0x1671c0: goto L1671c0;
-        case 0x1671d8: goto L1671d8;
-        case 0x1671ec: goto L1671ec;
-        case 0x1671f8: goto L1671f8;
-        case 0x167204: goto L167204;
-        case 0x16724c: goto L16724c;
-        case 0x167210: goto L167210;
-        case 0x1672f0: goto L1672f0;
-        case 0x167414: goto L167414;
-        case 0x167430: goto L167430;
-        case 0x167440: goto L167440;
-        case 0x1674a4: goto L1674a4;
-        case 0x167504: goto L167504;
-        case 0x167564: goto L167564;
-        case 0x1675c0: goto L1675c0;
-        case 0x1672a4: goto L1672a4;
-        case 0x167268: goto L167268;
-        case 0x16779c: goto L16779c;
-        case 0x1677ac: goto L1677ac;
-        case 0x1677c4: goto L1677c4;
-        case 0x1677d8: goto L1677d8;
-        case 0x1677e4: goto L1677e4;
-        case 0x1677f0: goto L1677f0;
-        default: break;
-        }
-        call.open(0x100, saves);
-        r[21] = r[4];
-        r[23] = r[5];
-        r[5] = {};
-        goto L167204;
-        if (call.callGuest(8, 0x120c80, 0x1671b0)) // sceVif1PkCnt
-            return;
-    L1671b0:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1671c0)) // sceVif1PkOpenDirectCode
-            return;
-    L1671c0:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1671d8)) // sceVif1PkOpenGifTag
-            return;
-    L1671d8:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = {};
-        if (call.callGuest(8, 0x121028, 0x1671ec)) // sceVif1PkAddGsAD
-            return;
-    L1671ec:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1671f8)) // sceVif1PkCloseGifTag
-            return;
-    L1671f8:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x167204)) // sceVif1PkCloseDirectCode
-            return;
-    L167204:
-        r[16] = {};
-        goto L167250;
-        for (;;)
-        {
-        L167210:
-            r[3].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 2));
-            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, enabled, call.ram, r[3].uw[0]));
-            if (r[2].ud[0] != 0)
+            Pointer<CTextureAnime> textureAnime(self + (i << 2));
+            if (textureAnime->enabled[0])
             {
-                r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, current, call.ram, r[3].uw[0] + 0x120));
-                if (r[2].ud[0] != 0)
+                Pointer<CTexAnimeData> current(textureAnime->current[0]);
+                if (current)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, enableSlot, call.ram, r[2].uw[0])));
-                    if (sd(r[2].ud[0]) >= 0)
-                    {
-                        r[4] = r[21];
-                        r[5] = r[2];
-                        if (call.callGuest(8, 0x167b40, 0x16724c)) // CTextureAnime::Enable
-                            return;
-                    }
+                    int enableSlot = int16_t(current->enableSlot);
+                    if (enableSlot >= 0)
+                        CTextureAnime_Enable(self, enableSlot);
                 }
             }
-        L16724c:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L167250:
-            r[2].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x167210))
-                return;
         }
-        r[22] = {};
-        goto L167780;
+        int i2 = 0;
+        int srcH;
+        int srcW;
+        int srcY;
+        int fptosi2;
+        int fptosi3;
+        int n4;
+        int n5;
+        int n6;
+        int n7;
+        int dstX;
+        int dstY;
+        int n8;
+        int srcY2;
+        int n9;
+        int dstX2;
+        int n10;
+        int srcX;
+        int n11;
+        int n12;
+        int n13;
+        int dstY2;
+        int srcX2;
+        int srcY3;
+        int n14;
+        int n15;
+        Float scrollU;
+        Float f;
+        Float f2;
+        Float scrollOffU;
+        Float scrollV;
+        Float f3;
+        Float f4;
+        Float scrollOffV;
+        int next;
         for (;;)
         {
-        L167268:
-            r[18].ud[0] = sx(r[22].uw[0] << 2);
-            r[3].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, enabled, call.ram, r[3].uw[0]));
-            if (r[2].ud[0] != 0)
+            int n = i2 < 24;
+            if (!n)
+                return n;
+            loopTurned();
+            int n2 = i2 << 2;
+            Pointer<CTextureAnime> textureAnime2(self + n2);
+            if (textureAnime2->enabled[0])
             {
-                r[20].ud[0] = sx(r[3].uw[0] + 0x120);
-                r[19].ud[0] = sx(DC_ELEMENT(CTextureAnime, current, call.ram, r[3].uw[0] + 0x120));
-                if (r[19].ud[0] != 0)
+                int n3 = textureAnime2.address + 288;
+                Pointer<CTexAnimeData> current2(textureAnime2->current[0]);
+                if (current2 && int16_t(current2->srcGroup) == a1 && int16_t(current2->dstGroup) == a1)
                 {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcGroup, call.ram, r[19].uw[0])));
-                    if (r[2].ud[0] == r[23].ud[0])
+                    while (turn(true))
                     {
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstGroup, call.ram, r[19].uw[0])));
-                        if (r[2].ud[0] == r[23].ud[0])
+                        if (!current2->kind)
                         {
-                        L1672a4:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[19].uw[0])));
-                            if (r[2].ud[0] == 0)
+                            srcH = int16_t(current2->srcH);
+                            srcW = int16_t(current2->srcW);
+                            srcY = int16_t(current2->srcY);
+                            Pointer<IntRect>(frame + 0x90)->x = int16_t(current2->srcX);
+                            Member(IntRect, y, frame + 0x94) = srcY;
+                            Member(IntRect, w, frame + 0x98) = srcW;
+                            Member(IntRect, h, frame + 0x9c) = srcH;
+                            MGMoveImage(current2.address + 16, frame + 0x90, current2.address + 40, int16_t(current2->dstX), int16_t(current2->dstY), 0);
+                            if (int16_t(current2->srcW) == int16_t(current2->srcWidth) && int16_t(current2->srcH) == int16_t(current2->srcHeight) && int16_t(current2->srcKind) == 1)
                             {
-                                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
-                                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[2].uw[0];
-                                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[3].uw[0];
-                                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[4].uw[0];
-                                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[5].uw[0];
-                                r[4].ud[0] = sx(r[19].uw[0] + 0x10);
-                                r[6].ud[0] = sx(r[19].uw[0] + 0x28);
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
-                                r[5].ud[0] = sx(call.sp() + 0x90);
-                                r[9] = {};
-                                if (call.callGuest(8, 0x12f210, 0x1672f0)) // MGMoveImage
-                                    return;
-                            L1672f0:
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcWidth, call.ram, r[19].uw[0])));
-                                if (r[3].ud[0] == r[2].ud[0])
-                                {
-                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcHeight, call.ram, r[19].uw[0])));
-                                    if (r[3].ud[0] == r[2].ud[0])
-                                    {
-                                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcKind, call.ram, r[19].uw[0])));
-                                        r[2].ud[0] = 1;
-                                        if (r[3].ud[0] == r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = half(call, call.sp() + 0xf0);
-                                            r[5].ud[0] = sx(0xffffc000);
-                                            r[2].ud[0] = (r[2].ud[0] & r[5].ud[0]) | (((DC_FIELD(CTexAnimeData, srcTex0, call.ram, r[19].uw[0]) << 13) >> 50) & 0x3fff);
-                                            half(call, call.sp() + 0xf0) = static_cast<uint16_t>(r[2].uw[0]);
-                                            r[2].ud[0] = 0 + 0x1;
-                                            r[4].ud[0] = r[2].ud[0] << 14;
-                                            r[2].ud[0] = 0xfffffffffff00000ull;
-                                            r[3].ud[0] = r[2].ud[0] | 0x3fff;
-                                            dword(call, call.sp() + 0xf0) = (dword(call, call.sp() + 0xf0) & r[3].ud[0]) | r[4].ud[0];
-                                            r[2].ud[0] = byte(call, r[19].uw[0] + 0x16);
-                                            r[6].ud[0] = half(call, call.sp() + 0xf2);
-                                            r[2].ud[0] = ((r[2].ud[0] << 57) >> 60) & 0x3f;
-                                            r[7].ud[0] = sx(r[2].uw[0] << 4);
-                                            r[2].ud[0] = sx(0xfffffc0f);
-                                            r[6].ud[0] = (r[6].ud[0] & r[2].ud[0]) | r[7].ud[0];
-                                            half(call, call.sp() + 0xf2) = static_cast<uint16_t>(r[6].uw[0]);
-                                            r[7].ud[0] = half(call, call.sp() + 0xf8);
-                                            r[5].ud[0] = (r[7].ud[0] & r[5].ud[0]) | (((DC_FIELD(CTexAnimeData, dstTex0, call.ram, r[19].uw[0]) << 13) >> 50) & 0x3fff);
-                                            half(call, call.sp() + 0xf8) = static_cast<uint16_t>(r[5].uw[0]);
-                                            dword(call, call.sp() + 0xf8) = (dword(call, call.sp() + 0xf8) & r[3].ud[0]) | r[4].ud[0];
-                                            r[3].ud[0] = byte(call, r[19].uw[0] + 0x2e);
-                                            r[4].ud[0] = half(call, call.sp() + 0xfa);
-                                            r[3].ud[0] = ((r[3].ud[0] << 57) >> 60) & 0x3f;
-                                            r[3].ud[0] = sx(r[3].uw[0] << 4);
-                                            r[2].ud[0] = (r[4].ud[0] & r[2].ud[0]) | r[3].ud[0];
-                                            half(call, call.sp() + 0xfa) = static_cast<uint16_t>(r[2].uw[0]);
-                                            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0;
-                                            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = 0;
-                                            r[2].ud[0] = 0x10;
-                                            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-                                            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[2].uw[0];
-                                            r[4].ud[0] = sx(call.sp() + 0xf0);
-                                            r[5].ud[0] = sx(call.sp() + 0xa0);
-                                            r[6].ud[0] = sx(call.sp() + 0xf8);
-                                            r[7] = {};
-                                            r[8] = {};
-                                            r[9] = {};
-                                            if (call.callGuest(8, 0x12f210, 0x167414)) // MGMoveImage
-                                                return;
-                                        }
-                                    }
-                                }
+                                *Pointer<uint16_t>(frame + 0xf0) = (*Pointer<uint16_t>(frame + 0xf0) & -16384) | (int((current2->srcTex0 << 13) >> 50) & 16383);
+                                *Pointer<uint64_t>(frame + 0xf0) = (*Pointer<uint64_t>(frame + 0xf0) & 0xfffffffffff03fffull) | 16384;
+                                *Pointer<uint16_t>(frame + 0xf2) = (*Pointer<uint16_t>(frame + 0xf2) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current2.address + 22)) << 57) >> 60) & 63) << 4);
+                                *Pointer<uint16_t>(frame + 0xf8) = (*Pointer<uint16_t>(frame + 0xf8) & -16384) | (int((current2->dstTex0 << 13) >> 50) & 16383);
+                                *Pointer<uint64_t>(frame + 0xf8) = (*Pointer<uint64_t>(frame + 0xf8) & 0xfffffffffff03fffull) | 16384;
+                                *Pointer<uint16_t>(frame + 0xfa) = (*Pointer<uint16_t>(frame + 0xfa) & -1009) | ((int((uint64_t(*Pointer<uint8_t>(current2.address + 46)) << 57) >> 60) & 63) << 4);
+                                Pointer<IntRect>(frame + 0xa0)->x = 0;
+                                Member(IntRect, y, frame + 0xa4) = 0;
+                                Member(IntRect, w, frame + 0xa8) = 16;
+                                Member(IntRect, h, frame + 0xac) = 16;
+                                MGMoveImage(frame + 0xf0, frame + 0xa0, frame + 0xf8, 0, 0, 0);
                             }
-                        L167414:
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[19].uw[0])));
-                            r[2].ud[0] = 1;
-                            if (r[3].ud[0] == r[2].ud[0])
+                        }
+                        if (int16_t(current2->kind) == 1)
+                        {
+                            fptosi2 = fptosi(asFloat(current2->scrollOffU));
+                            fptosi3 = fptosi(asFloat(current2->scrollOffV));
+                            n4 = int16_t(current2->srcX) + fptosi2;
+                            n5 = int16_t(current2->srcY) + fptosi3;
+                            n6 = int16_t(current2->srcW) - fptosi2;
+                            n7 = int16_t(current2->srcH) - fptosi3;
+                            dstX = int16_t(current2->dstX);
+                            dstY = int16_t(current2->dstY);
+                            if (n6 > 0 && n7 > 0)
                             {
-                                f[12] = DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]);
-                                if (call.callGuest(8, 0x1110b0, 0x167430)) // fptosi
-                                    return;
-                            L167430:
-                                r[16] = r[2];
-                                f[12] = DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]);
-                                if (call.callGuest(8, 0x1110b0, 0x167440)) // fptosi
-                                    return;
-                            L167440:
-                                r[17] = r[2];
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
-                                r[3].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
-                                r[11].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                r[10].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                r[9].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
-                                if (sd(r[10].ud[0]) > 0)
-                                {
-                                    if (sd(r[9].ud[0]) > 0)
-                                    {
-                                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[3].uw[0];
-                                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[11].uw[0];
-                                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[10].uw[0];
-                                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[9].uw[0];
-                                        r[4].ud[0] = sx(r[19].uw[0] + 0x10);
-                                        r[6].ud[0] = sx(r[19].uw[0] + 0x28);
-                                        r[5].ud[0] = sx(call.sp() + 0xb0);
-                                        r[9] = {};
-                                        if (call.callGuest(8, 0x12f210, 0x1674a4)) // MGMoveImage
-                                            return;
-                                    }
-                                }
-                            L1674a4:
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
-                                r[3].ud[0] = sx(r[2].uw[0] + r[16].uw[0]);
-                                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                r[10].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-                                r[8].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                                if (sd(r[10].ud[0]) > 0)
-                                {
-                                    if (sd(r[17].ud[0]) > 0)
-                                    {
-                                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[3].uw[0];
-                                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[9].uw[0];
-                                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[10].uw[0];
-                                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[17].uw[0];
-                                        r[4].ud[0] = sx(r[19].uw[0] + 0x10);
-                                        r[6].ud[0] = sx(r[19].uw[0] + 0x28);
-                                        r[5].ud[0] = sx(call.sp() + 0xc0);
-                                        r[9] = {};
-                                        if (call.callGuest(8, 0x12f210, 0x167504)) // MGMoveImage
-                                            return;
-                                    }
-                                }
-                            L167504:
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
-                                r[11].ud[0] = sx(r[2].uw[0] + r[17].uw[0]);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                r[9].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstX, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                r[7].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                                r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
-                                if (sd(r[16].ud[0]) > 0)
-                                {
-                                    if (sd(r[9].ud[0]) > 0)
-                                    {
-                                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[6].uw[0];
-                                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[11].uw[0];
-                                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[16].uw[0];
-                                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[9].uw[0];
-                                        r[4].ud[0] = sx(r[19].uw[0] + 0x10);
-                                        r[6].ud[0] = sx(r[19].uw[0] + 0x28);
-                                        r[5].ud[0] = sx(call.sp() + 0xd0);
-                                        r[9] = {};
-                                        if (call.callGuest(8, 0x12f210, 0x167564)) // MGMoveImage
-                                            return;
-                                    }
-                                }
-                            L167564:
-                                r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcX, call.ram, r[19].uw[0])));
-                                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcY, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                r[7].ud[0] = sx((r[9].uw[0] + r[2].uw[0]) - r[16].uw[0]);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, dstY, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                r[2].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                                r[8].ud[0] = sx(r[2].uw[0] - r[17].uw[0]);
-                                if (sd(r[16].ud[0]) > 0)
-                                {
-                                    if (sd(r[17].ud[0]) > 0)
-                                    {
-                                        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[9].uw[0];
-                                        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[6].uw[0];
-                                        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[16].uw[0];
-                                        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[17].uw[0];
-                                        r[4].ud[0] = sx(r[19].uw[0] + 0x10);
-                                        r[6].ud[0] = sx(r[19].uw[0] + 0x28);
-                                        r[5].ud[0] = sx(call.sp() + 0xe0);
-                                        r[9] = {};
-                                        if (call.callGuest(8, 0x12f210, 0x1675c0)) // MGMoveImage
-                                            return;
-                                    }
-                                }
+                                Pointer<IntRect>(frame + 0xb0)->x = n4;
+                                Member(IntRect, y, frame + 0xb4) = n5;
+                                Member(IntRect, w, frame + 0xb8) = n6;
+                                Member(IntRect, h, frame + 0xbc) = n7;
+                                MGMoveImage(current2.address + 16, frame + 0xb0, current2.address + 40, dstX, dstY, 0);
                             }
-                        L1675c0:
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, kind, call.ram, r[19].uw[0])));
-                            r[2].ud[0] = 1;
-                            if (r[3].ud[0] == r[2].ud[0])
+                            n8 = int16_t(current2->srcX) + fptosi2;
+                            srcY2 = int16_t(current2->srcY);
+                            n9 = int16_t(current2->srcW) - fptosi2;
+                            dstX2 = int16_t(current2->dstX);
+                            n10 = int16_t(current2->dstY) + int16_t(current2->srcH) - fptosi3;
+                            if (n9 > 0 && fptosi3 > 0)
                             {
-                                r[2].ud[0] = sx(world().texAnimeStopped);
-                                if (r[2].ud[0] == 0)
-                                {
-                                    f[1] = DC_FIELD(CTexAnimeData, scrollU, call.ram, r[19].uw[0]);
-                                    f[0] = 0;
-                                    {
-                                        const bool c = bozo::ps2f::eq(f[0], f[1]);
-                                        call.leaveCondition(c);
-                                        if (c)
-                                            goto L167660;
-                                    }
-                                    f[1] = bozo::fadd(call.ctx, DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]), f[1]);
-                                    DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]) = f[1];
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                                    {
-                                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                        call.leaveCondition(c);
-                                        if (c)
-                                            goto L16762c;
-                                    }
-                                    f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                                    DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]) = f[0];
-                                L16762c:
-                                    f[1] = DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]);
-                                    f[0] = 0;
-                                    {
-                                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                        call.leaveCondition(c);
-                                        if (!c)
-                                            goto L167660;
-                                    }
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcW, call.ram, r[19].uw[0])));
-                                    f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[1]);
-                                    DC_FIELD(CTexAnimeData, scrollOffU, call.ram, r[19].uw[0]) = f[0];
-                                L167660:
-                                    f[1] = DC_FIELD(CTexAnimeData, scrollV, call.ram, r[19].uw[0]);
-                                    f[0] = 0;
-                                    {
-                                        const bool c = bozo::ps2f::eq(f[0], f[1]);
-                                        call.leaveCondition(c);
-                                        if (c)
-                                            goto L1676e4;
-                                    }
-                                    f[1] = bozo::fadd(call.ctx, DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]), f[1]);
-                                    DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]) = f[1];
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                                    {
-                                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                        call.leaveCondition(c);
-                                        if (c)
-                                            goto L1676b0;
-                                    }
-                                    f[0] = bozo::fsub(call.ctx, f[1], f[0]);
-                                    DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]) = f[0];
-                                L1676b0:
-                                    f[1] = DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]);
-                                    f[0] = 0;
-                                    {
-                                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                                        call.leaveCondition(c);
-                                        if (!c)
-                                            goto L1676e4;
-                                    }
-                                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, srcH, call.ram, r[19].uw[0])));
-                                    f[0] = bozo::fadd(call.ctx, bozo::ps2f::fromInt(r[2].uw[0]), f[1]);
-                                    DC_FIELD(CTexAnimeData, scrollOffV, call.ram, r[19].uw[0]) = f[0];
-                                }
+                                Pointer<IntRect>(frame + 0xc0)->x = n8;
+                                Member(IntRect, y, frame + 0xc4) = srcY2;
+                                Member(IntRect, w, frame + 0xc8) = n9;
+                                Member(IntRect, h, frame + 0xcc) = fptosi3;
+                                MGMoveImage(current2.address + 16, frame + 0xc0, current2.address + 40, dstX2, n10, 0);
                             }
-                        L1676e4:
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, duration, call.ram, r[19].uw[0])));
-                            if (r[2].ud[0] == 0)
+                            srcX = int16_t(current2->srcX);
+                            n11 = int16_t(current2->srcY) + fptosi3;
+                            n12 = int16_t(current2->srcH) - fptosi3;
+                            n13 = int16_t(current2->dstX) + int16_t(current2->srcW) - fptosi2;
+                            dstY2 = int16_t(current2->dstY);
+                            if (fptosi2 > 0 && n12 > 0)
                             {
-                                r[2].ud[0] = sx(DC_FIELD(CTexAnimeData, next, call.ram, r[19].uw[0]));
-                                if (r[2].ud[0] != 0)
-                                {
-                                    r[19] = r[2];
-                                    if (call.checkpoint(32, 0x1672a4))
-                                        return;
-                                    goto L1672a4;
-                                }
+                                Pointer<IntRect>(frame + 0xd0)->x = srcX;
+                                Member(IntRect, y, frame + 0xd4) = n11;
+                                Member(IntRect, w, frame + 0xd8) = fptosi2;
+                                Member(IntRect, h, frame + 0xdc) = n12;
+                                MGMoveImage(current2.address + 16, frame + 0xd0, current2.address + 40, n13, dstY2, 0);
                             }
-                            r[2].ud[0] = sx(world().texAnimeStopped);
-                            if (r[2].ud[0] == 0)
+                            srcX2 = int16_t(current2->srcX);
+                            srcY3 = int16_t(current2->srcY);
+                            n14 = srcX2 + int16_t(current2->srcW) - fptosi2;
+                            n15 = int16_t(current2->dstY) + int16_t(current2->srcH) - fptosi3;
+                            if (fptosi2 > 0 && fptosi3 > 0)
                             {
-                                r[3].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                                r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180) + 0x1);
-                                DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180) = r[2].uw[0];
+                                Pointer<IntRect>(frame + 0xe0)->x = srcX2;
+                                Member(IntRect, y, frame + 0xe4) = srcY3;
+                                Member(IntRect, w, frame + 0xe8) = fptosi2;
+                                Member(IntRect, h, frame + 0xec) = fptosi3;
+                                MGMoveImage(current2.address + 16, frame + 0xe0, current2.address + 40, n14, n15, 0);
                             }
-                            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexAnimeData, duration, call.ram, r[19].uw[0])));
-                            if (sd(r[6].ud[0]) < 0)
+                        }
+                        if (int16_t(current2->kind) == 1 && !w.texAnimeStopped)
+                        {
+                            scrollU = asFloat(current2->scrollU);
+                            if (0.0f != scrollU)
                             {
-                                r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                                DC_ELEMENT(CTextureAnime, frames, call.ram, r[2].uw[0] + 0x180) = 0;
-                                goto L16777c;
+                                f = asFloat(current2->scrollOffU) + scrollU;
+                                current2->scrollOffU = f.bits;
+                                f2 = Float(int16_t(current2->srcW));
+                                if (f >= f2)
+                                    current2->scrollOffU = (f - f2).bits;
+                                scrollOffU = asFloat(current2->scrollOffU);
+                                if (scrollOffU < 0.0f)
+                                    current2->scrollOffU = (Float(int16_t(current2->srcW)) + scrollOffU).bits;
                             }
-                            r[3].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                            r[7].ud[0] = sx(r[3].uw[0] + 0x180);
-                            r[2].ud[0] = sx(DC_ELEMENT(CTextureAnime, frames, call.ram, r[3].uw[0] + 0x180));
-                            r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                            if (r[1].ud[0] != 0)
+                            scrollV = asFloat(current2->scrollV);
+                            if (0.0f != scrollV)
                             {
-                                word(call, r[7].uw[0]) = 0;
-                                word(call, r[20].uw[0]) = word(call, word(call, r[20].uw[0]) + 0x54);
-                                r[2].ud[0] = sx(word(call, r[20].uw[0]));
-                                if (r[2].ud[0] == 0)
-                                {
-                                    r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x60));
-                                    word(call, r[20].uw[0]) = r[2].uw[0];
-                                }
+                                f3 = asFloat(current2->scrollOffV) + scrollV;
+                                current2->scrollOffV = f3.bits;
+                                f4 = Float(int16_t(current2->srcH));
+                                if (f3 >= f4)
+                                    current2->scrollOffV = (f3 - f4).bits;
+                                scrollOffV = asFloat(current2->scrollOffV);
+                                if (scrollOffV < 0.0f)
+                                    current2->scrollOffV = (Float(int16_t(current2->srcH)) + scrollOffV).bits;
                             }
+                        }
+                        if (current2->duration)
+                            break;
+                        next = current2->next;
+                        if (!next)
+                            break;
+                        current2 = Pointer<CTexAnimeData>(next);
+                    }
+                    if (!w.texAnimeStopped)
+                    {
+                        Pointer<CTextureAnime> textureAnime3(n2 + self);
+                        textureAnime3->frames[0]++;
+                    }
+                    int duration = int16_t(current2->duration);
+                    if (duration < 0)
+                        Pointer<CTextureAnime>(n2 + self)->frames[0] = 0;
+                    else
+                    {
+                        Pointer<CTextureAnime> textureAnime4(n2 + self);
+                        int n16 = textureAnime4.address + 384;
+                        if (duration < int(textureAnime4->frames[0]))
+                        {
+                            *Pointer<uint32_t>(n16) = 0;
+                            *Pointer<uint32_t>(n3) = *Pointer<uint32_t>(*Pointer<uint32_t>(n3) + 84);
+                            if (!*Pointer<uint32_t>(n3))
+                                *Pointer<uint32_t>(n3) = *Pointer<uint32_t>(textureAnime4.address + 96);
                         }
                     }
                 }
             }
-        L16777c:
-            r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-        L167780:
-            r[2].ud[0] = sd(r[22].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x167268))
-                return;
+            i2++;
         }
-        r[5] = {};
-        goto L1677f0;
-        if (call.callGuest(8, 0x120c80, 0x16779c)) // sceVif1PkCnt
-            return;
-    L16779c:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1677ac)) // sceVif1PkOpenDirectCode
-            return;
-    L1677ac:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1677c4)) // sceVif1PkOpenGifTag
-            return;
-    L1677c4:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x3f;
-        r[6] = {};
-        if (call.callGuest(8, 0x121028, 0x1677d8)) // sceVif1PkAddGsAD
-            return;
-    L1677d8:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x1677e4)) // sceVif1PkCloseGifTag
-            return;
-    L1677e4:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x1677f0)) // sceVif1PkCloseDirectCode
-            return;
-    L1677f0:
-        call.close(0x100, saves);
     }
-    DC_RESUMES(0x167170, 0x1671b0, 0x1671c0, 0x1671d8, 0x1671ec, 0x1671f8, 0x167204, 0x16724c, 0x167210, 0x1672f0,
-               0x167414, 0x167430, 0x167440, 0x1674a4, 0x167504, 0x167564, 0x1675c0, 0x1672a4, 0x167268, 0x16779c,
-               0x1677ac, 0x1677c4, 0x1677d8, 0x1677e4, 0x1677f0);
 
     // CTexAnimeData::CTexAnimeData(): it calls CTexAnimeData::Initialize.
-    DC_ROUTINE(0x1670a0, "__ct__13CTexAnimeDataFv", calls, v0)
+    DC_FUNCTION(0x1670a0, "__ct__13CTexAnimeDataFv", int, CTexAnimeData_construct, (int self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1670b8: goto L1670b8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x1670d0, 0x1670b8)) // CTexAnimeData::Initialize
-            return;
-    L1670b8:
-        r[2] = r[16];
-        call.close(0x20, saves);
+        CTexAnimeData_Initialize(self);
+        return self;
     }
-    DC_RESUMES(0x1670a0, 0x1670b8);
 
     // CTextureAnime::CTextureAnime(CTexAnimeData *, int): it calls CTextureAnime::Initialize.
-    DC_ROUTINE(0x167870, "__ct__13CTextureAnimeFP13CTexAnimeDatai", calls, v0)
+    DC_FUNCTION(0x167870, "__ct__13CTextureAnimeFP13CTexAnimeDatai", int, CTextureAnime_construct2, (int self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x167888: goto L167888;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x167820, 0x167888)) // CTextureAnime::Initialize
-            return;
-    L167888:
-        r[2] = r[16];
-        call.close(0x20, saves);
+        CTextureAnime_Initialize(self, a1, a2);
+        return self;
     }
-    DC_RESUMES(0x167870, 0x167888);
 }

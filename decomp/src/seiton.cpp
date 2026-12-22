@@ -4,6 +4,7 @@
 // and writers. A sub fills its order table (the orders from the current one, the table's first word their count),
 // then bubble-sorts the list by comparing pairs, swapping the ones out of order (and the shop's price table with
 // them); it answers whether anything moved. The board tries the orders in turn until one moves something.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -369,156 +370,54 @@ namespace dc::game
     DC_RESUMES(0x21c270, 0x21c288, 0x21c290);
 
     // CompItem1(int, int): it calls GetItemData.
-    DC_ROUTINE(0x1ebb50, "CompItem1__Fii", calls, v0)
+    DC_FUNCTION(0x1ebb50, "CompItem1__Fii", int, CompItem1, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ebb74: goto L1ebb74;
-        case 0x1ebb84: goto L1ebb84;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d0e80, 0x1ebb74)) // GetItemData
-            return;
-    L1ebb74:
-        r[18] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1d0e80, 0x1ebb84)) // GetItemData
-            return;
-    L1ebb84:
-        r[4] = {};
-        r[5] = {};
-        if (r[18].ud[0] != 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
-            r[4].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = sx(0x2927d0u + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[3].uw[0]));
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2927d0u + r[3].uw[0]);
-            r[5].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        }
-        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L1ebc50;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L1ebc50;
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L1ebc50;
-        }
-    L1ebc50:
-    out:
-        call.close(0x40, saves);
+        Pointer<UseItemData> itemData(GetItemData(a0));
+        Pointer<UseItemData> itemData2(GetItemData(a1));
+        int rank = 0;
+        int rank2 = 0;
+        if (itemData)
+            rank = Pointer<SortRank>((int16_t(itemData->type) << 2) + 0x2927d0)->rank;
+        if (itemData2)
+            rank2 = Pointer<SortRank>((int16_t(itemData2->type) << 2) + 0x2927d0)->rank;
+        if (a0 < 132)
+            rank = 9;
+        if (a1 < 132)
+            rank2 = 9;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (a1 < a0)
+            return 1;
+        if (a0 >= a1)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x1ebb50, 0x1ebb74, 0x1ebb84);
 
     // CompAttach1(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_ROUTINE(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach1, (Pointer<AttachList> a0, Pointer<AttachList> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ebe68: goto L1ebe68;
-        case 0x1ebe88: goto L1ebe88;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x1ebe68)) // GetAttachKind
-            return;
-    L1ebe68:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x292800u + r[3].uw[0]);
-        r[18].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x1ebe88)) // GetAttachKind
-            return;
-    L1ebe88:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x292800u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[18].ud[0] = 5;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 5;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L1ebf20;
-            }
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L1ebf20;
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L1ebf20;
-        }
-    L1ebf20:
-    out:
-        call.close(0x40, saves);
+        Pointer<SortRank> sortRank((GetAttachKind(int16_t(a0->itemId)) << 2) + 0x292800);
+        int rank = sortRank->rank;
+        Pointer<SortRank> sortRank2((GetAttachKind(int16_t(a1->itemId)) << 2) + 0x292800);
+        int rank2 = sortRank2->rank;
+        int itemId = int16_t(a0->itemId);
+        if (itemId < 81)
+            rank = 5;
+        int itemId2 = int16_t(a1->itemId);
+        if (itemId2 < 81)
+            rank2 = 5;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (itemId2 < itemId)
+            return 1;
+        if (itemId >= itemId2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x1ebe40, 0x1ebe68, 0x1ebe88);
 
     // GetTipKind(int): a leaf (no calls).
     DC_ROUTINE(0x21c020, "GetTipKind__Fi", leaf, v0)
@@ -554,519 +453,179 @@ namespace dc::game
     }
 
     // CompTip(int, int): it calls GetTipKind.
-    DC_ROUTINE(0x21c090, "CompTip__Fii", calls, v0)
+    DC_FUNCTION(0x21c090, "CompTip__Fii", int, CompTip, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x21c0a4: goto L21c0a4;
-        case 0x21c0c4: goto L21c0c4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[7] = r[4];
-        if (call.callGuest(8, 0x21c020, 0x21c0a4)) // GetTipKind
-            return;
-    L21c0a4:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x293eb0u + r[3].uw[0]);
-        r[6].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4] = r[5];
-        if (call.callGuest(8, 0x21c020, 0x21c0c4)) // GetTipKind
-            return;
-    L21c0c4:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x293eb0u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        if (sd(r[7].ud[0]) < 0)
-        {
-            r[6].ud[0] = 3;
-        }
-        if (sd(r[5].ud[0]) < 0)
-        {
-            r[2].ud[0] = 3;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[6].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L21c14c;
-            }
-            r[1].ud[0] = sd(r[5].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L21c14c;
-            }
-            r[1].ud[0] = sd(r[7].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L21c14c;
-        }
-    L21c14c:
-    out:
-        call.close(0x10, saves);
+        Pointer<SortRank> sortRank((GetTipKind(a0) << 2) + 0x293eb0);
+        int rank = sortRank->rank;
+        Pointer<SortRank> sortRank2((GetTipKind(a1) << 2) + 0x293eb0);
+        int rank2 = sortRank2->rank;
+        if (a0 < 0)
+            rank = 3;
+        if (a1 < 0)
+            rank2 = 3;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (a1 < a0)
+            return 1;
+        if (a0 >= a1)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x21c090, 0x21c0a4, 0x21c0c4);
 
     // SwapItem(ITEM_PACK *, int, int): a leaf (no calls).
-    DC_ROUTINE(0x2317c0, "SwapItem__FP9ITEM_PACKii", leaf, v0)
+    DC_FUNCTION(0x2317c0, "SwapItem__FP9ITEM_PACKii", void, SwapItem, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        r[8].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
-        r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[8].uw[0] + 0xe)));
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[8].uw[0] + 0xdc)));
-        r[4].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, items, call.ram, r[4].uw[0] + 0xe)));
-        DC_ELEMENT(ItemPack, items, call.ram, r[8].uw[0] + 0xe) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(ItemPack, counts, call.ram, r[4].uw[0] + 0xdc)));
-        DC_ELEMENT(ItemPack, counts, call.ram, r[8].uw[0] + 0xdc) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_ELEMENT(ItemPack, items, call.ram, r[4].uw[0] + 0xe) = static_cast<uint16_t>(r[7].uw[0]);
-        DC_ELEMENT(ItemPack, counts, call.ram, r[4].uw[0] + 0xdc) = static_cast<uint16_t>(r[5].uw[0]);
-        return;
+        Pointer<ItemPack> itemPack((a1 << 1) + a0);
+        int items = int16_t(itemPack->items[0]);
+        int counts = int16_t(itemPack->counts[0]);
+        Pointer<ItemPack> itemPack2((a2 << 1) + a0);
+        itemPack->items[0] = itemPack2->items[0];
+        itemPack->counts[0] = itemPack2->counts[0];
+        itemPack2->items[0] = items;
+        itemPack2->counts[0] = counts;
     }
 
     // CompItem(int, int): it calls GetItemData.
-    DC_ROUTINE(0x231800, "CompItem__Fii", calls, v0)
+    DC_FUNCTION(0x231800, "CompItem__Fii", int, CompItem, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x231824: goto L231824;
-        case 0x231834: goto L231834;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d0e80, 0x231824)) // GetItemData
-            return;
-    L231824:
-        r[18] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1d0e80, 0x231834)) // GetItemData
-            return;
-    L231834:
-        r[4] = {};
-        r[5] = {};
-        if (r[18].ud[0] != 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
-            r[4].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = sx(0x2955f0u + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[3].uw[0]));
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x2955f0u + r[3].uw[0]);
-            r[5].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        }
-        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L231900;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L231900;
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L231900;
-        }
-    L231900:
-    out:
-        call.close(0x40, saves);
+        Pointer<UseItemData> itemData(GetItemData(a0));
+        Pointer<UseItemData> itemData2(GetItemData(a1));
+        int rank = 0;
+        int rank2 = 0;
+        if (itemData)
+            rank = Pointer<SortRank>((int16_t(itemData->type) << 2) + 0x2955f0)->rank;
+        if (itemData2)
+            rank2 = Pointer<SortRank>((int16_t(itemData2->type) << 2) + 0x2955f0)->rank;
+        if (a0 < 132)
+            rank = 9;
+        if (a1 < 132)
+            rank2 = 9;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (a1 < a0)
+            return 1;
+        if (a0 >= a1)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x231800, 0x231824, 0x231834);
 
     // GetAttachKind(int): a leaf (no calls).
-    DC_ROUTINE(0x231ad0, "GetAttachKind__Fi", leaf, v0)
+    DC_FUNCTION(0x231ad0, "GetAttachKind__Fi", int, GetAttachKind, (int a0))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 91 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 91 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 2;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 96 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 110 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 3;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 111 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < 122 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 4;
-                goto L231b64;
-            }
-        }
-        r[2].ud[0] = 5;
-    L231b64:
-        return;
+        if (a0 >= 81 && a0 < 91)
+            return 1;
+        if (a0 >= 91 && a0 < 96)
+            return 2;
+        if (a0 >= 96 && a0 < 110)
+            return 3;
+        if (a0 >= 111 && a0 < 122)
+            return 4;
+        return 5;
     }
 
     // CompAttach(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_ROUTINE(0x231b70, "CompAttach__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x231b70, "CompAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach, (Pointer<AttachList> a0, Pointer<AttachList> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x231b98: goto L231b98;
-        case 0x231bb8: goto L231bb8;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x231b98)) // GetAttachKind
-            return;
-    L231b98:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x295620u + r[3].uw[0]);
-        r[18].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x231bb8)) // GetAttachKind
-            return;
-    L231bb8:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x295620u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(SortRank, rank, call.ram, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[18].ud[0] = 5;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 5;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L231c50;
-            }
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L231c50;
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L231c50;
-        }
-    L231c50:
-    out:
-        call.close(0x40, saves);
+        Pointer<SortRank> sortRank((GetAttachKind(int16_t(a0->itemId)) << 2) + 0x295620);
+        int rank = sortRank->rank;
+        Pointer<SortRank> sortRank2((GetAttachKind(int16_t(a1->itemId)) << 2) + 0x295620);
+        int rank2 = sortRank2->rank;
+        int itemId = int16_t(a0->itemId);
+        if (itemId < 81)
+            rank = 5;
+        int itemId2 = int16_t(a1->itemId);
+        if (itemId2 < 81)
+            rank2 = 5;
+        if (rank2 < rank)
+            return 1;
+        if (rank < rank2)
+            return -1;
+        if (itemId2 < itemId)
+            return 1;
+        if (itemId >= itemId2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x231b70, 0x231b98, 0x231bb8);
 
     // WhatIsKindofItem(int): it calls GetCommonItemInfo.
-    DC_ROUTINE(0x231e20, "WhatIsKindofItem__Fi", calls, v0)
+    DC_FUNCTION(0x231e20, "WhatIsKindofItem__Fi", int, WhatIsKindofItem, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x231e30: goto L231e30;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (call.callGuest(8, 0x1d0dd0, 0x231e30)) // GetCommonItemInfo
-            return;
-    L231e30:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            r[3].ud[0] = 0x290000;
-            r[5].ud[0] = 0x295638;
-            r[4].ud[0] = sx(call.sp() + 0x10);
-            r[3].ud[0] = dword(call, r[5].uw[0]);
-            f[0] = itemKindTable(call.ram).kind2;
-            dword(call, r[4].uw[0]) = r[3].ud[0];
-            DC_MEMBER(WhatIsKindofItemFrame, kinds[2], call.ram, r[4].uw[0] + 0x8) = f[0];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
-            r[2].ud[0] = sx(DC_ELEMENT(WhatIsKindofItemFrame, kinds, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0x10));
-        }
-    out:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
+        if (!commonItemInfo)
+            return -1;
+        int n = frame + 0x10;
+        Float kind2 = asFloat(itemKindTable().kind2);
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x295638);
+        Member(WhatIsKindofItemFrame, kinds[2], uint32_t(n + 8)) = kind2.bits;
+        return Pointer<WhatIsKindofItemFrame>(frame + 0)->kinds[int8_t(commonItemInfo->kind)];
     }
-    DC_RESUMES(0x231e20, 0x231e30);
 
     // WhoIsWeaponEquip(int): it calls GetCommonItemInfo, GetWeaponDataInfo.
-    DC_ROUTINE(0x231e90, "WhoIsWeaponEquip__Fi", calls, v0)
+    DC_FUNCTION(0x231e90, "WhoIsWeaponEquip__Fi", int, WhoIsWeaponEquip, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x231ea0: goto L231ea0;
-        case 0x231edc: goto L231edc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x1d0dd0, 0x231ea0)) // GetCommonItemInfo
-            return;
-    L231ea0:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ItemInfo, kind, call.ram, r[2].uw[0])));
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L231ef4;
-            }
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, index, call.ram, r[2].uw[0])));
-            if (call.callGuest(8, 0x1d0d90, 0x231edc)) // GetWeaponDataInfo
-                return;
-        L231edc:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponData, owner, call.ram, r[2].uw[0])));
-                goto L231ef4;
-            }
-            r[2].ud[0] = sx(0xffffffff);
-        }
-    L231ef4:
-    out:
-        call.close(0x10, saves);
+        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
+        if (!commonItemInfo)
+            return -1;
+        if (int8_t(commonItemInfo->kind) != 2)
+            return -1;
+        Pointer<WeaponData> weaponDataInfo(GetWeaponDataInfo(int16_t(commonItemInfo->index)));
+        if (weaponDataInfo)
+            return int8_t(weaponDataInfo->owner);
+        return -1;
     }
-    DC_RESUMES(0x231e90, 0x231ea0, 0x231edc);
 
     // CompChargeItem(int, int): it calls GetItemData.
-    DC_ROUTINE(0x23fa20, "CompChargeItem__Fii", calls, v0)
+    DC_FUNCTION(0x23fa20, "CompChargeItem__Fii", int, CompChargeItem, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23fa44: goto L23fa44;
-        case 0x23fa54: goto L23fa54;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x1d0e80, 0x23fa44)) // GetItemData
-            return;
-    L23fa44:
-        r[18] = r[2];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x1d0e80, 0x23fa54)) // GetItemData
-            return;
-    L23fa54:
-        r[4] = {};
-        r[5] = {};
-        if (r[18].ud[0] != 0)
-        {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[18].uw[0])));
-            r[4].ud[0] = sx(r[3].uw[0] << 2);
-            r[3].ud[0] = 0x290000;
-            r[3].ud[0] = sx(0x295ff0u + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(ItemTypeSortOrder, ranks, call.ram, r[3].uw[0]));
-        }
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(UseItemData, type, call.ram, r[2].uw[0])));
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = 0x290000;
-            r[2].ud[0] = sx(0x295ff0u + r[3].uw[0]);
-            r[5].ud[0] = sx(DC_ELEMENT(ItemTypeSortOrder, ranks, call.ram, r[2].uw[0]));
-        }
-        r[1].ud[0] = sd(r[17].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[16].ud[0]) < 132 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[1].ud[0] = sd(r[5].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L23fb20;
-            }
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L23fb20;
-            }
-            r[1].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L23fb20;
-        }
-    L23fb20:
-    out:
-        call.close(0x40, saves);
+        Pointer<UseItemData> itemData(GetItemData(a0));
+        Pointer<UseItemData> itemData2(GetItemData(a1));
+        int ranks = 0;
+        int ranks2 = 0;
+        if (itemData)
+            ranks = Element(ItemTypeSortOrder, ranks, uint32_t((int16_t(itemData->type) << 2) + 0x295ff0));
+        if (itemData2)
+            ranks2 = Element(ItemTypeSortOrder, ranks, uint32_t((int16_t(itemData2->type) << 2) + 0x295ff0));
+        if (a0 < 132)
+            ranks = 9;
+        if (a1 < 132)
+            ranks2 = 9;
+        if (ranks2 < ranks)
+            return 1;
+        if (ranks < ranks2)
+            return -1;
+        if (a1 < a0)
+            return 1;
+        if (a0 >= a1)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x23fa20, 0x23fa44, 0x23fa54);
 
     // CompChargeAttach(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_ROUTINE(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", calls, v0)
+    DC_FUNCTION(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompChargeAttach, (Pointer<AttachList> a0, Pointer<AttachList> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23fd18: goto L23fd18;
-        case 0x23fd38: goto L23fd38;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[4].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x23fd18)) // GetAttachKind
-            return;
-    L23fd18:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x296020u + r[3].uw[0]);
-        r[18].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        if (call.callGuest(8, 0x231ad0, 0x23fd38)) // GetAttachKind
-            return;
-    L23fd38:
-        r[3].ud[0] = sx(r[2].uw[0] << 2);
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = sx(0x296020u + r[3].uw[0]);
-        r[2].ud[0] = sx(word(call, r[2].uw[0]));
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[17].uw[0])));
-        r[1].ud[0] = sd(r[4].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[18].ud[0] = 5;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(AttachList, itemId, call.ram, r[16].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 81 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 5;
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[18].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(0xffffffff);
-                goto L23fdd0;
-            }
-            r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                goto L23fdd0;
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[1].ud[0] == 0) r[2].ud[0] = 0;
-            goto L23fdd0;
-        }
-    L23fdd0:
-    out:
-        call.close(0x40, saves);
+        int n = (GetAttachKind(int16_t(a0->itemId)) << 2) + 0x296020;
+        int n2 = *Pointer<uint32_t>(n);
+        int n3 = (GetAttachKind(int16_t(a1->itemId)) << 2) + 0x296020;
+        int n4 = *Pointer<uint32_t>(n3);
+        int itemId = int16_t(a0->itemId);
+        if (itemId < 81)
+            n2 = 5;
+        int itemId2 = int16_t(a1->itemId);
+        if (itemId2 < 81)
+            n4 = 5;
+        if (n4 < n2)
+            return 1;
+        if (n2 < n4)
+            return -1;
+        if (itemId2 < itemId)
+            return 1;
+        if (itemId >= itemId2)
+            return 0;
+        return -1;
     }
-    DC_RESUMES(0x23fcf0, 0x23fd18, 0x23fd38);
 }

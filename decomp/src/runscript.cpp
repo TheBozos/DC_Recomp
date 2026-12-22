@@ -1,5 +1,6 @@
 // CRunScript: the script VM's value stack (methods at 0x23d980.. in SCUS_971.11) and the stack slots' helpers.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -194,573 +195,205 @@ namespace dc::game
     // int CRunScript::ext(RS_STACKDATA *args, int count): calls script extension args[0].value (a function of the
     // table at this + 4, this + 0 of them) with the rest of the arguments (args + 1, count - 1); an unknown number or
     // an empty slot prints an error (printf, guest code), a failed call another. s0 args.
-    DC_ROUTINE(0x23dd00, "ext__10CRunScriptFP12RS_STACKDATAi", calls, none)
+    DC_FUNCTION(0x23dd00, "ext__10CRunScriptFP12RS_STACKDATAi", void, CRunScript_ext, (Pointer<decomp::CRunScript> self, Pointer<ScriptStackData> args, int count))
     {
-        auto &r = call.ctx->r;
-        auto sxw = [](uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); };
-        switch (call.from)
+        int value = args->value;
+        if (value < 0 || value >= int(self->extCount))
         {
-        case 0x23dd3c:
-        case 0x23dd6c:
-        case 0x23dda0: goto done;
-        case 0x23dd84: goto called;
-        default: break;
-        }
-        call.open(0x20, {{31, 0x10}, {16, 0}});
-        r[16] = r[5];
-        r[5].ud[0] = sxw(DC_FIELD(ScriptStackData, value, call.ram, r[5].uw[0]));
-        if (static_cast<int64_t>(r[5].ud[0]) >= 0)
-        {
-            r[2].ud[0] = sxw(DC_FIELD(CRunScript, extCount, call.ram, r[4].uw[0]));
-            r[2].ud[0] = static_cast<int64_t>(r[5].ud[0]) < static_cast<int64_t>(r[2].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sxw(r[5].uw[0] << 2);
-                r[2].ud[0] = sxw(DC_FIELD(CRunScript, extTable, call.ram, r[4].uw[0]));
-                r[2].ud[0] = sxw(r[2].uw[0] + r[3].uw[0]);
-                r[2].ud[0] = sxw(*Ptr<uint32_t>{call.ram, r[2].uw[0]});
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x29f840;
-                    if (call.callGuest(8, 0x104698, 0x23dd6c))
-                        return;
-                    goto done;
-                }
-                r[5].ud[0] = sxw(r[6].uw[0] - 1);
-                r[4].ud[0] = sxw(r[16].uw[0] + 8);
-                if (call.callGuest(8, r[2].uw[0], 0x23dd84))
-                    return;
-                goto called;
-            }
-        }
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f840;
-        if (call.callGuest(8, 0x104698, 0x23dd3c))
+            at_104698(0x29f840);
             return;
-        goto done;
-    called:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29f860;
-            r[5].ud[0] = sxw(DC_FIELD(ScriptStackData, value, call.ram, r[16].uw[0]));
-            if (call.callGuest(8, 0x104698, 0x23dda0))
-                return;
         }
-    done:
-        call.close(0x20, {{31, 0x10}, {16, 0}});
+        int n = *Pointer<uint32_t>(self->extTable + (value << 2));
+        if (!n)
+        {
+            at_104698(0x29f840);
+            return;
+        }
+        if (callAt<int>(uint32_t(n), int(args.address + 8), int(count - 1), count))
+            return;
+        at_104698(0x29f860);
     }
-    DC_RESUMES(0x23dd00, 0x23dd3c, 0x23dd6c, 0x23dd84, 0x23dda0);
 
     // GetStackInt(RS_STACKDATA *): it calls fptosi.
-    DC_ROUTINE(0x1e1640, "GetStackInt__FP12RS_STACKDATA", calls, v0)
+    DC_FUNCTION(0x1e1640, "GetStackInt__FP12RS_STACKDATA", int, GetStackInt3, (Pointer<ScriptStackData> a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1e1664: goto L1e1664;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            f[12] = DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1e1664)) // fptosi
-                return;
-        L1e1664:
-        }
-        else
-        {
-            r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-        }
-        call.close(0x10, saves);
+        if (a0->type == 1)
+            return fptosi(asFloat(a0->value));
+        return a0->value;
     }
-    DC_RESUMES(0x1e1640, 0x1e1664);
 
     // GetStackString(RS_STACKDATA *): a leaf (no calls).
-    DC_ROUTINE(0x1e16c0, "GetStackString__FP12RS_STACKDATA", leaf, v0)
+    DC_FUNCTION(0x1e16c0, "GetStackString__FP12RS_STACKDATA", int, GetStackString3, (Pointer<ScriptStackData> a0))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-        return;
+        return a0->value;
     }
 
     // SetStack(RS_STACKDATA *, int): a leaf (no calls).
-    DC_ROUTINE(0x1e16d0, "SetStack__FP12RS_STACKDATAi", leaf, v0)
+    DC_FUNCTION(0x1e16d0, "SetStack__FP12RS_STACKDATAi", void, SetStack5, (Pointer<ScriptStackData> a0, int a1))
     {
-        auto &r = call.ctx->r;
-        r[6].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[4].uw[0]));
-        r[3].ud[0] = 3;
-        if (r[6].ud[0] == r[3].ud[0])
-        {
-            r[3].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]));
-            DC_MEMBER(ScriptStackData, value, call.ram, r[3].uw[0] + 0x4) = r[5].uw[0];
-        }
-        return;
+        if (a0->type != 3)
+            return;
+        Pointer<ScriptStackData>(a0->value)->value = a1;
     }
 
     // print(RS_STACKDATA *, int): it calls printf, fptodp, fflush.
-    DC_ROUTINE(0x23d850, "print__FP12RS_STACKDATAi", calls, v0)
+    DC_FUNCTION(0x23d850, "print__FP12RS_STACKDATAi", void, print2, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23d898: goto L23d898;
-        case 0x23d8c0: goto L23d8c0;
-        case 0x23d8e0: goto L23d8e0;
-        case 0x23d8f4: goto L23d8f4;
-        case 0x23d908: goto L23d908;
-        case 0x23d878: goto L23d878;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = {};
-        goto L23d910;
+        Pointer<ScriptStackData> scriptStackData(a0);
+        int i = 0;
         for (;;)
         {
-        L23d878:
-            r[3].ud[0] = sx(DC_FIELD(ScriptStackData, type, call.ram, r[18].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29f7f0;
-                r[5].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]));
-                if (call.callGuest(8, 0x104698, 0x23d898)) // printf
-                    return;
-            L23d898:
-            }
-            else
-            {
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[2].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x29f7f8;
-                    r[5].ud[0] = sx(DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]));
-                    if (call.callGuest(8, 0x104698, 0x23d8c0)) // printf
-                        return;
-                L23d8c0:
-                    goto L23d8f4;
-                }
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    f[12] = DC_FIELD(ScriptStackData, value, call.ram, r[18].uw[0]);
-                    if (call.callGuest(8, 0x111240, 0x23d8e0)) // fptodp
-                        return;
-                L23d8e0:
-                    r[3].ud[0] = 0x2a0000;
-                    r[4].ud[0] = 0x29f800;
-                    r[5] = r[2];
-                    if (call.callGuest(8, 0x104698, 0x23d8f4)) // printf
-                        return;
-                }
-            }
-        L23d8f4:
-            r[1].ud[0] = 0x250000;
-            r[2].ud[0] = sx(impurePtr(call.ram).reent);
-            r[4].ud[0] = sx(DC_MEMBER(Reent, stdoutFile, call.ram, r[2].uw[0] + 0x8));
-            if (call.callGuest(8, 0x101820, 0x23d908)) // fflush
+            if (i >= a1)
                 return;
-        L23d908:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            r[18].ud[0] = sx(r[18].uw[0] + 0x8);
-        L23d910:
-            r[3].ud[0] = sd(r[16].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x23d878))
-                return;
+            loopTurned();
+            int type = scriptStackData->type;
+            if (!type)
+                at_104698(0x29f7f0);
+            else if (type == 2)
+                at_104698(0x29f7f8);
+            else if (type == 1)
+            {
+                fptodp(asFloat(scriptStackData->value));
+                at_104698(0x29f800);
+            }
+            fflush(Pointer<Reent>(impurePtr().reent)->stdoutFile);
+            i++;
+            scriptStackData = Pointer<ScriptStackData>(scriptStackData.address + 8);
         }
-        call.close(0x40, saves);
     }
-    DC_RESUMES(0x23d850, 0x23d898, 0x23d8c0, 0x23d8e0, 0x23d8f4, 0x23d908, 0x23d878);
 
     // OpeningBookDraw(): it calls setbilinear, AllFadeForMenu, MenuTextureReload, CTextureManager::GetTexture,
     // DrawFullSizePicture, GetMenuCommonPutXY, ClsMes::Step, ClsMes::DrawMesWin and others.
-    DC_ROUTINE(0x23d580, "OpeningBookDraw__Fv", calls, v0)
+    DC_FUNCTION(0x23d580, "OpeningBookDraw__Fv", void, OpeningBookDraw, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23d594: goto L23d594;
-        case 0x23d5a0: goto L23d5a0;
-        case 0x23d5c0: goto L23d5c0;
-        case 0x23d5dc: goto L23d5dc;
-        case 0x23d5f4: goto L23d5f4;
-        case 0x23d624: goto L23d624;
-        case 0x23d69c: goto L23d69c;
-        case 0x23d634: goto L23d634;
-        case 0x23d664: goto L23d664;
-        case 0x23d674: goto L23d674;
-        case 0x23d684: goto L23d684;
-        case 0x23d694: goto L23d694;
-        case 0x23d6a4: goto L23d6a4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[4] = {};
-        if (call.callGuest(8, 0x15bc10, 0x23d594)) // setbilinear
+        World &w = world();
+        setbilinear(0);
+        AllFadeForMenu(128);
+        if (!w.openBook.shown)
             return;
-    L23d594:
-        r[4].ud[0] = 0x80;
-        if (call.callGuest(8, 0x22d280, 0x23d5a0)) // AllFadeForMenu
+        MenuTextureReload(w.openBook.textureBlock);
+        DrawFullSizePicture(CTextureManager_GetTexture2(0x1c75870, 0x29f738, -1), 0, 0, 128);
+        int step = w.openBook.step;
+        if (uint32_t(step) >= 7)
             return;
-    L23d5a0:
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.shown));
-        if (r[3].ud[0] != 0)
+        jumpTable();
+        switch (step)
         {
-            r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.textureBlock));
-            if (call.callGuest(8, 0x22d0e0, 0x23d5c0)) // MenuTextureReload
-                return;
-        L23d5c0:
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29f738;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x23d5dc)) // CTextureManager::GetTexture
-                return;
-        L23d5dc:
-            r[4] = r[2];
-            r[5] = {};
-            r[6] = {};
-            r[7].ud[0] = 0x80;
-            if (call.callGuest(8, 0x2327d0, 0x23d5f4)) // DrawFullSizePicture
-                return;
-        L23d5f4:
-            r[1].ud[0] = 0x1db0000;
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.step));
-            r[1].ud[0] = r[5].ud[0] < 0x7 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[3].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29f750;
-                r[3].ud[0] = sx(word(call, (r[5].uw[0] << 2) + r[4].uw[0]));
-                {
-                    const uint32_t target = r[3].uw[0];
-                    if (call.checkpoint(8, target))
-                        return;
-                    if (call.jump(target))
-                        return;
-                    switch (target)
-                    {
-                    case 0x23d624: goto L23d624;
-                    case 0x23d69c: goto L23d69c;
-                    default: break;
-                    }
-                    call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                    return;
-                }
-            L23d624:
-                r[1].ud[0] = 0x1da0000;
-                r[4].ud[0] = sx(commonMenuMes2(call.ram).fontTexture);
-                if (call.callGuest(8, 0x22d0e0, 0x23d634)) // MenuTextureReload
-                    return;
-            L23d634:
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.windowWord));
-                r[1].ud[0] = 0x1da0000;
-                commonMenuMes2(call.ram).alpha = r[2].uw[0];
-                r[3].ud[0] = 0x14c;
-                r[1].ud[0] = 0x1da0000;
-                r[5].ud[0] = sx(r[3].uw[0] - commonMenuMes2(call.ram).cellW);
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da2350;
-                if (call.callGuest(8, 0x22c0d0, 0x23d664)) // GetMenuCommonPutXY
-                    return;
-            L23d664:
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da2350;
-                if (call.callGuest(8, 0x14dd90, 0x23d674)) // ClsMes::Step
-                    return;
-            L23d674:
-                r[2].ud[0] = 0x1da0000;
-                r[4].ud[0] = 0x1da2350;
-                if (call.callGuest(8, 0x153310, 0x23d684)) // ClsMes::DrawMesWin
-                    return;
-            L23d684:
-                r[1].ud[0] = 0x1db0000;
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().openBook.fade));
-                if (call.callGuest(8, 0x22d280, 0x23d694)) // AllFadeForMenu
-                    return;
-            L23d694:
-                goto L23d6a4;
-            L23d69c:
-                if (call.callGuest(8, 0x239ba0, 0x23d6a4)) // NameEnterDraw
-                    return;
-            }
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            MenuTextureReload(commonMenuMes2().fontTexture);
+            commonMenuMes2().alpha = w.openBook.windowWord;
+            GetMenuCommonPutXY(0x1da2350, 332 - commonMenuMes2().cellW);
+            ClsMes_Step(0x1da2350);
+            ClsMes_DrawMesWin(0x1da2350);
+            AllFadeForMenu(w.openBook.fade);
+            return;
+        default:
+            NameEnterDraw();
+            return;
         }
-    L23d6a4:
-        call.close(0x10, saves);
     }
-    DC_RESUMES(0x23d580, 0x23d594, 0x23d5a0, 0x23d5c0, 0x23d5dc, 0x23d5f4, 0x23d624, 0x23d69c, 0x23d634, 0x23d664,
-               0x23d674, 0x23d684, 0x23d694, 0x23d6a4);
 
     // runerror(const char *): it calls fprintf, exit.
-    DC_ROUTINE(0x23d6c0, "runerror__FPCc", calls, v0)
+    DC_FUNCTION(0x23d6c0, "runerror__FPCc", int, runerror, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23d6e8: goto L23d6e8;
-        case 0x23d6f4: goto L23d6f4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[6] = r[4];
-        r[1].ud[0] = 0x250000;
-        r[2].ud[0] = sx(impurePtr(call.ram).reent);
-        r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f770;
-        if (call.callGuest(8, 0x101bb8, 0x23d6e8)) // fprintf
-            return;
-    L23d6e8:
-        r[4].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x101770, 0x23d6f4)) // exit
-            return;
-    L23d6f4:
-        call.close(0x10, saves);
+        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f770), a0);
+        return game_exit2(-1);
     }
-    DC_RESUMES(0x23d6c0, 0x23d6e8, 0x23d6f4);
 
     // stkoverflow(): it calls runerror.
-    DC_ROUTINE(0x23d710, "stkoverflow__Fv", calls, v0)
+    DC_FUNCTION(0x23d710, "stkoverflow__Fv", int, stkoverflow, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23d728: goto L23d728;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f788;
-        if (call.callGuest(8, 0x23d6c0, 0x23d728)) // runerror
-            return;
-    L23d728:
-        call.close(0x10, saves);
+        return runerror(0x29f788);
     }
-    DC_RESUMES(0x23d710, 0x23d728);
 
     // chk_int(RS_STACKDATA, funcdata *): it calls fprintf, exit.
-    DC_ROUTINE(0x23d740, "chk_int__F12RS_STACKDATAP8funcdata", calls, v0)
+    DC_FUNCTION(0x23d740, "chk_int__F12RS_STACKDATAP8funcdata", int, chk_int, (int a0, Pointer<ScriptFunction> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23d788: goto L23d788;
-        case 0x23d794: goto L23d794;
-        default: break;
-        }
-        call.open(0x20, saves);
-        DC_MEMBER(ScriptStackValue, packed, call.ram, call.sp() + 0x18) = r[4].ud[0];
-        r[6] = r[5];
-        r[2].ud[0] = sx(DC_MEMBER(ScriptStackData, value, call.ram, call.sp() + 0x1c));
-        r[3].ud[0] = sx(DC_MEMBER(ScriptStackData, type, call.ram, call.sp() + 0x18));
-        if (r[3].ud[0] == 0)
-        {
-        }
-        else
-        {
-            r[1].ud[0] = 0x250000;
-            r[2].ud[0] = sx(impurePtr(call.ram).reent);
-            r[4].ud[0] = sx(DC_MEMBER(Reent, stderrFile, call.ram, r[2].uw[0] + 0xc));
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29f7a0;
-            r[6].ud[0] = sx(DC_FIELD(ScriptFunction, name, call.ram, r[6].uw[0]));
-            if (call.callGuest(8, 0x101bb8, 0x23d788)) // fprintf
-                return;
-        L23d788:
-            r[4].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x101770, 0x23d794)) // exit
-                return;
-        L23d794:
-            r[2] = {};
-        }
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        Pointer<ScriptStackValue>(frame + 0x18)->packed = uint64_t(a0);
+        int value = Member(ScriptStackData, value, frame + 0x1c);
+        if (!Pointer<ScriptStackData>(frame + 0x18)->type)
+            return value;
+        fprintf(int(Pointer<Reent>(impurePtr().reent)->stderrFile), int(0x29f7a0), int(a1->name));
+        game_exit2(-1);
+        return 0;
     }
-    DC_RESUMES(0x23d740, 0x23d788, 0x23d794);
 
     // divby0error(): it calls runerror.
-    DC_ROUTINE(0x23d7f0, "divby0error__Fv", calls, v0)
+    DC_FUNCTION(0x23d7f0, "divby0error__Fv", int, divby0error, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23d808: goto L23d808;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f7d0;
-        if (call.callGuest(8, 0x23d6c0, 0x23d808)) // runerror
-            return;
-    L23d808:
-        call.close(0x10, saves);
+        return runerror(0x29f7d0);
     }
-    DC_RESUMES(0x23d7f0, 0x23d808);
 
     // modby0error(): it calls runerror.
-    DC_ROUTINE(0x23d820, "modby0error__Fv", calls, v0)
+    DC_FUNCTION(0x23d820, "modby0error__Fv", int, modby0error, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x23d838: goto L23d838;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f7e0;
-        if (call.callGuest(8, 0x23d6c0, 0x23d838)) // runerror
-            return;
-    L23d838:
-        call.close(0x10, saves);
+        return runerror(0x29f7e0);
     }
-    DC_RESUMES(0x23d820, 0x23d838);
 
     // CRunScript::push_str(char *): it calls CRunScript::check_stack.
-    DC_ROUTINE(0x23da60, "push_str__10CRunScriptFPc", calls, v0)
+    DC_FUNCTION(0x23da60, "push_str__10CRunScriptFPc", void, CRunScript_push_str, (Pointer<decomp::CRunScript> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x23da80: goto L23da80;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        if (call.callGuest(8, 0x23d980, 0x23da80)) // CRunScript::check_stack
-            return;
-    L23da80:
-        DC_FIELD(ScriptStackData, type, call.ram, DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0])) = 2;
-        r[4].ud[0] = sx(DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]));
-        r[3].ud[0] = sx(r[4].uw[0] + 0x8);
-        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[3].uw[0];
-        DC_FIELD(ScriptStackData, value, call.ram, r[4].uw[0]) = r[16].uw[0];
-        call.close(0x30, saves);
+        CRunScript_check_stack(self);
+        Pointer<ScriptStackData>(self->stackTop)->type = 2;
+        Pointer<ScriptStackData> stackTop(self->stackTop);
+        self->stackTop = stackTop.address + 8;
+        stackTop->value = a1;
     }
-    DC_RESUMES(0x23da60, 0x23da80);
 
     // CRunScript::call_func(funcdata *, vmcode_t *): it calls printf, exit, memset, CRunScript::check_stack.
-    DC_ROUTINE(0x23dbb0, "call_func__10CRunScriptFP8funcdataP8vmcode_t", calls, v0)
+    DC_FUNCTION(0x23dbb0, "call_func__10CRunScriptFP8funcdataP8vmcode_t", int, CRunScript_call_func, (Pointer<decomp::CRunScript> self, Pointer<ScriptFunction> a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (self->callStackTop >= self->callStackLimit)
         {
-        case 0x23dbf4: goto L23dbf4;
-        case 0x23dc00: goto L23dc00;
-        case 0x23dc84: goto L23dc84;
-        case 0x23dc90: goto L23dc90;
-        default: break;
+            at_104698(0x29f810);
+            game_exit2(-2);
         }
-        call.open(0x40, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[18] = r[6];
-        r[3].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]));
-        r[2].ud[0] = r[3].ud[0] < sx(DC_FIELD(CRunScript, callStackLimit, call.ram, r[4].uw[0])) ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29f810;
-            if (call.callGuest(8, 0x104698, 0x23dbf4)) // printf
-                return;
-        L23dbf4:
-            r[4].ud[0] = sx(0xfffffffe);
-            if (call.callGuest(8, 0x101770, 0x23dc00)) // exit
-                return;
-        }
-    L23dc00:
-        DC_MEMBER(RsCallData, returnCode, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0])) = r[18].uw[0];
-        DC_MEMBER(RsCallData, func, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]) + 0x8) = DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]);
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]));
-        DC_FIELD(RsCallData, frameBase, call.ram, r[2].uw[0]) = DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]);
-        r[2].ud[0] = sx(DC_FIELD(ScriptFunction, argCount, call.ram, r[16].uw[0]) << 3);
-        DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) = DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) - r[2].uw[0];
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]));
-        r[2].ud[0] = sx(r[2].uw[0] + (DC_FIELD(ScriptFunction, frameSlots, call.ram, r[16].uw[0]) << 3));
-        DC_FIELD(CRunScript, stackTop, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]) = r[16].uw[0];
-        DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]) = DC_FIELD(CRunScript, callStackTop, call.ram, r[17].uw[0]) + 0xc;
-        r[5].ud[0] = sx(DC_FIELD(CRunScript, curFunc, call.ram, r[17].uw[0]));
-        r[6].ud[0] = sx(DC_FIELD(ScriptFunction, argCount, call.ram, r[5].uw[0]));
-        r[3].ud[0] = sx(r[6].uw[0] << 3);
-        r[4].ud[0] = sx(DC_FIELD(CRunScript, frameBase, call.ram, r[17].uw[0]) + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_FIELD(ScriptFunction, frameSlots, call.ram, r[5].uw[0]) - r[6].uw[0]);
-        r[6].ud[0] = sx(r[2].uw[0] << 3);
-        r[5] = {};
-        if (call.callGuest(8, 0x103568, 0x23dc84)) // memset
-            return;
-    L23dc84:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x23d980, 0x23dc90)) // CRunScript::check_stack
-            return;
-    L23dc90:
-        r[3].ud[0] = sx(DC_FIELD(ScriptFunction, codeOffset, call.ram, r[16].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(CRunScript, code, call.ram, r[17].uw[0]) + r[3].uw[0]);
-        call.close(0x40, saves);
+        Pointer<RsCallData>(self->callStackTop)->returnCode = a2;
+        Pointer<RsCallData>(self->callStackTop)->func = self->curFunc;
+        Pointer<RsCallData>(self->callStackTop)->frameBase = self->frameBase;
+        self->frameBase = self->stackTop - (a1->argCount << 3);
+        self->stackTop = self->frameBase + (a1->frameSlots << 3);
+        self->curFunc = a1.address;
+        self->callStackTop += 12;
+        Pointer<ScriptFunction> curFunc(self->curFunc);
+        int argCount = curFunc->argCount;
+        at_103568(self->frameBase + (argCount << 3), 0, (curFunc->frameSlots - argCount) << 3);
+        CRunScript_check_stack(self);
+        return self->code + a1->codeOffset;
     }
-    DC_RESUMES(0x23dbb0, 0x23dbf4, 0x23dc00, 0x23dc84, 0x23dc90);
 
     // CRunScript::ret_func(): a leaf (no calls).
-    DC_ROUTINE(0x23dcc0, "ret_func__10CRunScriptFv", leaf, v0)
+    DC_FUNCTION(0x23dcc0, "ret_func__10CRunScriptFv", int, CRunScript_ret_func, (Pointer<decomp::CRunScript> self))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) - 0xc;
-        DC_FIELD(CRunScript, frameBase, call.ram, r[4].uw[0]) = DC_MEMBER(RsCallData, frameBase, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) + 0x4);
-        DC_FIELD(CRunScript, curFunc, call.ram, r[4].uw[0]) = DC_MEMBER(RsCallData, func, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) + 0x8);
-        r[2].ud[0] = sx(DC_MEMBER(RsCallData, returnCode, call.ram, DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0])));
-        return;
+        self->callStackTop -= 12;
+        self->frameBase = Pointer<RsCallData>(self->callStackTop)->frameBase;
+        self->curFunc = Pointer<RsCallData>(self->callStackTop)->func;
+        return Pointer<RsCallData>(self->callStackTop)->returnCode;
     }
 
     // CRunScript::load(RS_PROG_HEADER *, RS_STACKDATA *, int, RS_CALLDATA *, int): a leaf (no calls).
-    DC_ROUTINE(0x23ddc0, "load__10CRunScriptFP14RS_PROG_HEADERP12RS_STACKDATAiP11RS_CALLDATAi", leaf, v0)
+    DC_FUNCTION(0x23ddc0, "load__10CRunScriptFP14RS_PROG_HEADERP12RS_STACKDATAiP11RS_CALLDATAi", void, CRunScript_load, (Pointer<decomp::CRunScript> self, Pointer<ScriptProgramHeader> a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CRunScript, stackBase, call.ram, r[4].uw[0]) = r[6].uw[0];
-        DC_FIELD(CRunScript, stackSize, call.ram, r[4].uw[0]) = r[7].uw[0];
-        DC_FIELD(CRunScript, callStackBase, call.ram, r[4].uw[0]) = r[8].uw[0];
-        DC_FIELD(CRunScript, callStackSize, call.ram, r[4].uw[0]) = r[9].uw[0];
-        DC_FIELD(CRunScript, stackLimit, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, stackBase, call.ram, r[4].uw[0]) + (r[7].uw[0] << 3);
-        r[6].ud[0] = sx(((r[9].uw[0] << 1) + r[9].uw[0]) << 2);
-        DC_FIELD(CRunScript, callStackLimit, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, callStackBase, call.ram, r[4].uw[0]) + r[6].uw[0];
-        DC_FIELD(CRunScript, program, call.ram, r[4].uw[0]) = r[5].uw[0];
-        r[3].ud[0] = sx(r[5].uw[0] + DC_FIELD(ScriptProgramHeader, codeOffset, call.ram, r[5].uw[0]));
-        DC_FIELD(CRunScript, code, call.ram, r[4].uw[0]) = r[3].uw[0];
-        return;
+        self->stackBase = a2;
+        self->stackSize = a3;
+        self->callStackBase = a4;
+        self->callStackSize = a5;
+        self->stackLimit = self->stackBase + (a3 << 3);
+        self->callStackLimit = self->callStackBase + (((a5 << 1) + a5) << 2);
+        self->program = a1.address;
+        self->code = a1.address + a1->codeOffset;
     }
 
     // CRunScript::reload(RS_PROG_HEADER *): a leaf (no calls).
-    DC_ROUTINE(0x23de10, "reload__10CRunScriptFP14RS_PROG_HEADER", leaf, v0)
+    DC_FUNCTION(0x23de10, "reload__10CRunScriptFP14RS_PROG_HEADER", void, CRunScript_reload, (Pointer<decomp::CRunScript> self, Pointer<ScriptProgramHeader> a1))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CRunScript, program, call.ram, r[4].uw[0]) = r[5].uw[0];
-        r[3].ud[0] = sx(r[5].uw[0] + DC_FIELD(ScriptProgramHeader, codeOffset, call.ram, r[5].uw[0]));
-        DC_FIELD(CRunScript, code, call.ram, r[4].uw[0]) = r[3].uw[0];
-        return;
+        self->program = a1.address;
+        self->code = a1.address + a1->codeOffset;
     }
 
     // CRunScript::ext_func(...): a leaf (no calls).
@@ -884,42 +517,22 @@ namespace dc::game
     DC_WAITS_FOR(0x23de70, kEdEventScript);
 
     // CRunScript::check_program(int): a leaf (no calls).
-    DC_ROUTINE(0x23dff0, "check_program__10CRunScriptFi", leaf, v0)
+    DC_FUNCTION(0x23dff0, "check_program__10CRunScriptFi", int, CRunScript_check_program, (Pointer<decomp::CRunScript> self, int a1))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        Pointer<ScriptProgramHeader> program(self->program);
+        Pointer<ScriptFuncEntry> scriptFuncEntry(program.address + program->funcTableOffset);
+        int i = 0;
+        for (;;)
         {
-        case 0x23e008: goto L23e008;
-        default: break;
+            if (i >= int(program->funcCount))
+                return 0;
+            loopTurned();
+            if (scriptFuncEntry->id == a1)
+                return 1;
+            i++;
+            scriptFuncEntry = Pointer<ScriptFuncEntry>(scriptFuncEntry.address + 8);
         }
-        r[6].ud[0] = sx(DC_FIELD(CRunScript, program, call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(DC_FIELD(ScriptProgramHeader, funcTableOffset, call.ram, r[6].uw[0]));
-        r[3].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-        r[4] = {};
-        goto L23e028;
-    L23e008:
-        r[2].ud[0] = sx(DC_FIELD(ScriptFuncEntry, id, call.ram, r[3].uw[0]));
-        if (r[2].ud[0] == r[5].ud[0])
-        {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            r[3].ud[0] = sx(r[3].uw[0] + 0x8);
-        L23e028:
-            r[2].ud[0] = sd(r[4].ud[0]) < sd(sx(DC_FIELD(ScriptProgramHeader, funcCount, call.ram, r[6].uw[0]))) ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x23e008))
-                    return;
-                goto L23e008;
-            }
-            r[2] = {};
-        }
-        return;
     }
-    DC_RESUMES(0x23dff0, 0x23e008);
 
     // CRunScript::skip(): it calls CRunScript::resume.
     DC_ROUTINE(0x23e050, "skip__10CRunScriptFv", calls, v0)
@@ -2732,19 +2345,17 @@ namespace dc::game
     DC_WAITS_FOR(0x23de40, kEdEventScript);
 
     // CRunScript::CRunScript(): a leaf (no calls).
-    DC_ROUTINE(0x23d940, "__ct__10CRunScriptFv", leaf, v0)
+    DC_FUNCTION(0x23d940, "__ct__10CRunScriptFv", int, CRunScript_construct, (Pointer<decomp::CRunScript> self))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CRunScript, stackTop, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, stackBase, call.ram, r[4].uw[0]);
-        DC_FIELD(CRunScript, stackLimit, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, stackBase, call.ram, r[4].uw[0]);
-        DC_FIELD(CRunScript, callStackTop, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, callStackBase, call.ram, r[4].uw[0]);
-        DC_FIELD(CRunScript, callStackLimit, call.ram, r[4].uw[0]) = DC_FIELD(CRunScript, callStackBase, call.ram, r[4].uw[0]);
-        DC_FIELD(CRunScript, pc, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CRunScript, extCount, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CRunScript, stackSize, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CRunScript, callStackSize, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CRunScript, skipping, call.ram, r[4].uw[0]) = 0;
-        r[2] = r[4];
-        return;
+        self->stackTop = self->stackBase;
+        self->stackLimit = self->stackBase;
+        self->callStackTop = self->callStackBase;
+        self->callStackLimit = self->callStackBase;
+        self->pc = 0;
+        self->extCount = 0;
+        self->stackSize = 0;
+        self->callStackSize = 0;
+        self->skipping = 0;
+        return self.address;
     }
 }

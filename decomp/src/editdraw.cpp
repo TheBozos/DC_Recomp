@@ -1,6 +1,7 @@
 // The town editor's drawing (MainDraw): the map's two flags, the black frame flag and a word main also clears left
 // guest RAM for the native world (world.h: edMapFlag, edBlackFrame, mainClearedWord).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -1490,1419 +1491,391 @@ namespace dc::game
     // (edPaused, which EdEventMode sets), a dark box over the screen (MGFillBox, alpha 0x40) and the "pause" sprite
     // (.sdata gp - 0x7878, 128 x 40 at 256, 204) with the filter off. Its texture reload, MGFillBox, GetVif1Packet and
     // set2DSprite are GS-era calls the port runs natively.
-    DC_ROUTINE(0x17d9f0, "DrawSysGra__Fv", calls, none)
+    DC_FUNCTION(0x17d9f0, "DrawSysGra__Fv", void, DrawSysGra, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x17da20: goto L17da20;
-        case 0x17da3c: goto L17da3c;
-        case 0x17da44: goto L17da44;
-        case 0x17da5c: goto L17da5c;
-        case 0x17da64: goto L17da64;
-        case 0x17dacc: goto L17dacc;
-        case 0x17dad8: goto L17dad8;
-        case 0x17db10: goto L17db10;
-        case 0x17db2c: goto L17db2c;
-        case 0x17db48: goto L17db48;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[3].ud[0] = sx(gpWord(call, -0x70bc));
-        if (r[3].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = 0;
-            r[6].ud[0] = 0x14;
-            if (call.callGuest(8, 0x133070, 0x17da20)) // CTextureManager::ReloadTexture
-                return;
-        L17da20:
-            r[2].ud[0] = sx(world().editMapList);
-            r[1].ud[0] = 0x20000;
-            r[1].ud[0] = r[1].ud[0] | 0x3260;
-            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[5].ud[0] = 0x100;
-            if (call.callGuest(8, 0x17cbf0, 0x17da3c)) // EdDrawSysCursor
-                return;
-        L17da3c:
-            if (call.callGuest(8, 0x1775c0, 0x17da44)) // FishingDrawCheck
-                return;
-        L17da44:
-            if (r[2].ud[0] == 0)
-            {
-                r[4] = {};
-                r[5] = {};
-                if (call.callGuest(8, 0x17db60, 0x17da5c)) // EdDrawClock
-                    return;
-            }
-        L17da5c:
-            if (call.callGuest(8, 0x17d040, 0x17da64)) // DrawDay
-                return;
-        L17da64:
-            r[4].ud[0] = sx(call.sp() + 0x58);
-            f[0] = gpWord(call, -0x7878);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.gpRelative(-0x7874))));
-            word(call, r[4].uw[0]) = f[0];
-            half(call, r[4].uw[0] + 0x4) = static_cast<uint16_t>(r[3].uw[0]);
-            r[3].ud[0] = sx(world().gameMode);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x9);
-            r[1].ud[0] = r[3].ud[0] < 0x2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(w.edPaused);
-                if (r[3].ud[0] == 0)
-                    goto L17db48;
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x20) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x24) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x28) = 0x2800;
-            r[2].ud[0] = 0xe00;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2c) = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x20);
-            r[5] = {};
-            r[6] = {};
-            r[7] = {};
-            r[8].ud[0] = 0x40;
-            if (call.callGuest(8, 0x12fa70, 0x17dacc)) // MGFillBox
-                return;
-        L17dacc:
-            r[4] = {};
-            if (call.callGuest(8, 0x15bc10, 0x17dad8)) // setbilinear
-                return;
-        L17dad8:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x40) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x44) = 0;
-            r[4].ud[0] = 0x80;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x48) = r[4].uw[0];
-            r[3].ud[0] = 0x28;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x4c) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x30) = 0x100;
-            r[2].ud[0] = 0xcc;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x34) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x38) = r[4].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x3c) = r[3].uw[0];
-            if (call.callGuest(8, 0x12e280, 0x17db10)) // GetVif1Packet
-                return;
-        L17db10:
-            r[16] = r[2];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = sx(call.sp() + 0x58);
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x17db2c)) // CTextureManager::GetTexture
-                return;
-        L17db2c:
-            r[4] = r[16];
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + 0x30);
-            r[7].ud[0] = sx(call.sp() + 0x40);
-            r[8].ud[0] = 0x80;
-            if (call.callGuest(8, 0x15c310, 0x17db48)) // set2DSprite
-                return;
-        }
-    L17db48:
-        call.close(0x60, saves);
+        if (*Pointer<uint32_t>(0x2a2734))
+            return;
+        CTextureManager_ReloadTexture(0x1c75870, 0, 20);
+        EdDrawSysCursor(w.editMapList + 0x23260, 256);
+        if (!FishingDrawCheck())
+            EdDrawClock(0, 0);
+        DrawDay();
+        int n = frame + 0x58;
+        int n2 = int16_t(*Pointer<uint16_t>(0x2a1f7c));
+        *Pointer<uint32_t>(n) = *Pointer<uint32_t>(0x2a1f78);
+        *Pointer<uint16_t>(n + 4) = n2;
+        if (uint32_t(w.gameMode - 9) >= 2 && !w.edPaused)
+            return;
+        Pointer<IntRect>(frame + 0x20)->x = 0;
+        Member(IntRect, y, frame + 0x24) = 0;
+        Member(IntRect, w, frame + 0x28) = 10240;
+        Member(IntRect, h, frame + 0x2c) = 3584;
+        MGFillBox(frame + 0x20, 0, 0, 0, 64);
+        setbilinear(0);
+        Pointer<IntRect>(frame + 0x40)->x = 0;
+        Member(IntRect, y, frame + 0x44) = 0;
+        Member(IntRect, w, frame + 0x48) = 128;
+        Member(IntRect, h, frame + 0x4c) = 40;
+        Pointer<IntRect>(frame + 0x30)->x = 256;
+        Member(IntRect, y, frame + 0x34) = 204;
+        Member(IntRect, w, frame + 0x38) = 128;
+        Member(IntRect, h, frame + 0x3c) = 40;
+        int vif1Packet = GetVif1Packet();
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(0x1c75870, frame + 0x58, -1), frame + 0x30, frame + 0x40, 128);
     }
-    DC_RESUMES(0x17d9f0, 0x17da20, 0x17da3c, 0x17da44, 0x17da5c, 0x17da64, 0x17dacc, 0x17dad8, 0x17db10, 0x17db2c,
-               0x17db48);
 
     // void EdDrawOffAll(): the town's drawing off (edDrawOff: MainDraw, the interior's and EditInit's read it).
-    DC_ROUTINE(0x178120, "EdDrawOffAll__Fv", leaf, none)
+    DC_FUNCTION(0x178120, "EdDrawOffAll__Fv", void, EdDrawOffAll, ())
     {
-        call.ctx->r[3].ud[0] = 1;
         world().edDrawOff = 1;
     }
 
     // void EdDrawOnAll(): the town's drawing back on.
-    DC_ROUTINE(0x178130, "EdDrawOnAll__Fv", leaf, none) { world().edDrawOff = 0; }
+    DC_FUNCTION(0x178130, "EdDrawOnAll__Fv", void, EdDrawOnAll, ())
+    {
+        world().edDrawOff = 0;
+    }
 
     // void CheckKeyLock(): an event started by the run check locks the keys (edEventLock): the key mode 0 while an
     // event runs or the town state is 2 and up.
-    DC_ROUTINE(0x177f40, "CheckKeyLock__Fv", calls, none)
+    DC_FUNCTION(0x177f40, "CheckKeyLock__Fv", void, CheckKeyLock, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x177f50: goto L177f50;
-        case 0x177f88: goto L177f88;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x177ec0, 0x177f50)) // run_event_check
+        if (run_event_check())
+            w.edEventLock = 1;
+        if (!w.edEventLock && w.edFrames >= 2)
             return;
-    L177f50:
-        if (r[2].ud[0] != 0)
-        {
-            r[3].ud[0] = 1;
-            w.edEventLock = r[3].uw[0];
-        }
-        r[3].ud[0] = sx(w.edEventLock);
-        if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(world().edFrames);
-            r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                goto L177f88;
-        }
-        r[4] = {};
-        if (call.callGuest(8, 0x1697f0, 0x177f88)) // EdSetKeyMode
-            return;
-    L177f88:
-        call.close(0x10, saves);
+        EdSetKeyMode(0);
     }
-    DC_RESUMES(0x177f40, 0x177f50, 0x177f88);
 
     // void EdSetFlag(): the town's flags for the frame from its state, the event lock and the menus.
-    DC_ROUTINE(0x177fa0, "EdSetFlag__Fv", calls, none)
+    DC_FUNCTION(0x177fa0, "EdSetFlag__Fv", void, EdSetFlag, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x177fb4: goto L177fb4;
-        case 0x177fdc: goto L177fdc;
-        case 0x177ff0: goto L177ff0;
-        case 0x17801c: goto L17801c;
-        default: break;
-        }
-        call.open(0x10, saves);
         w.edEventLock = 0;
-        if (call.callGuest(8, 0x177ec0, 0x177fb4)) // run_event_check
-            return;
-    L177fb4:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-            w.edEventLock = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(w.edEventLock);
-        if (r[2].ud[0] != 0)
-        {
-            r[4] = {};
-            if (call.callGuest(8, 0x1697f0, 0x177fdc)) // EdSetKeyMode
-                return;
-        L177fdc:
-        }
+        if (run_event_check())
+            w.edEventLock = 1;
+        if (w.edEventLock)
+            EdSetKeyMode(0);
         else
-        {
-            r[4].ud[0] = 0xffff;
-            if (call.callGuest(8, 0x1697f0, 0x177ff0)) // EdSetKeyMode
-                return;
-        }
-    L177ff0:
-        r[2].ud[0] = (sx(world().gameMode) ^ 0x1) < 0x1 ? 1 : 0;
-        world().drawNpcCursor = r[2].uw[0];
-        r[2].ud[0] = sx(w.edEventLock);
-        if (r[2].ud[0] != 0)
-        {
-            world().drawNpcCursor = 0;
-        }
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157b30, 0x17801c)) // CSaveData::GetConfigData
+            EdSetKeyMode(65535);
+        w.drawNpcCursor = uint32_t(w.gameMode ^ 1) < 1;
+        if (w.edEventLock)
+            w.drawNpcCursor = 0;
+        Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
+        w.drawClock = (configData->clockOption ^ 1) & 255;
+        if (!w.edEventLock)
             return;
-    L17801c:
-        r[3].ud[0] = 0 < sx(DC_FIELD(CSaveData, clockOption, call.ram, r[2].uw[0])) ? 1 : 0;
-        r[3].ud[0] = (r[3].ud[0] ^ 0x1) & 0xff;
-        world().drawClock = r[3].uw[0];
-        r[3].ud[0] = sx(w.edEventLock);
-        if (r[3].ud[0] != 0)
-        {
-            world().drawClock = 0;
-        }
-        call.close(0x10, saves);
+        w.drawClock = 0;
     }
-    DC_RESUMES(0x177fa0, 0x177fb4, 0x177fdc, 0x177ff0, 0x17801c);
 
     // void EdDrawSky(float, CFrameVu1 **, CFrame **, CFrameVu1 *, CCamera *, int *): the town's sky drawn by the time
     // of day (its models' place, scale and turn, the sun and the clouds, their ambient light).
-    DC_ROUTINE(0x187f90, "EdDrawSky__FfPP9CFrameVu1PP6CFrameP9CFrameVu1P7CCameraPi", calls, v0)
+    DC_FUNCTION(0x187f90, "EdDrawSky__FfPP9CFrameVu1PP6CFrameP9CFrameVu1P7CCameraPi", void, EdDrawSky, (Float a0, int a1, Pointer<CFrame> a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x160> frame;
+        Float f = a0;
+        sceVu0UnitMatrix(frame + 0x100);
+        Member(FMatrix, m31, frame + 0x134) = Float(2100).bits;
+        uint32_t fptosi2 = fptosi(f / 3.0f);
+        int n = fptosi2 + 1;
+        if (Pointer<EditMapInfo>(world().editMapList)->timeStop)
         {
-        case 0x187ff0: goto L187ff0;
-        case 0x18801c: goto L18801c;
-        case 0x1880b0: goto L1880b0;
-        case 0x1880f0: goto L1880f0;
-        case 0x18812c: goto L18812c;
-        case 0x188154: goto L188154;
-        case 0x188160: goto L188160;
-        case 0x188178: goto L188178;
-        case 0x1881a4: goto L1881a4;
-        case 0x1881b0: goto L1881b0;
-        case 0x1881c4: goto L1881c4;
-        case 0x1881d4: goto L1881d4;
-        case 0x1884d8: goto L1884d8;
-        case 0x188500: goto L188500;
-        case 0x188524: goto L188524;
-        case 0x188540: goto L188540;
-        case 0x188550: goto L188550;
-        case 0x18855c: goto L18855c;
-        case 0x188584: goto L188584;
-        case 0x188590: goto L188590;
-        case 0x1885ac: goto L1885ac;
-        case 0x1885bc: goto L1885bc;
-        case 0x1885c8: goto L1885c8;
-        case 0x1885ec: goto L1885ec;
-        case 0x188618: goto L188618;
-        case 0x188624: goto L188624;
-        case 0x18879c: goto L18879c;
-        case 0x1887b4: goto L1887b4;
-        case 0x1887d0: goto L1887d0;
-        case 0x1887dc: goto L1887dc;
-        case 0x1887ec: goto L1887ec;
-        case 0x188808: goto L188808;
-        case 0x188824: goto L188824;
-        case 0x188830: goto L188830;
-        case 0x18883c: goto L18883c;
-        case 0x18887c: goto L18887c;
-        case 0x188890: goto L188890;
-        case 0x1888b0: goto L1888b0;
-        case 0x188980: goto L188980;
-        case 0x188990: goto L188990;
-        case 0x1889ac: goto L1889ac;
-        case 0x1889bc: goto L1889bc;
-        case 0x1889c8: goto L1889c8;
-        case 0x1889d4: goto L1889d4;
-        default: break;
+            f = 0.0f;
+            fptosi2 = 0;
+            n = 0;
         }
-        call.open(0x160, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[23] = f[12];
-        r[18] = r[4];
-        r[20] = r[5];
-        r[21] = r[6];
-        r[17] = r[7];
-        r[16] = r[8];
-        r[4].ud[0] = sx(call.sp() + 0x100);
-        if (call.callGuest(8, 0x1218a8, 0x187ff0)) // sceVu0UnitMatrix
-            return;
-    L187ff0:
-        DC_MEMBER(FMatrix, m31, call.ram, call.sp() + 0x134) = bozo::ps2f::fromInt(0x834u);
-        r[2].ud[0] = 0x40400000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[23], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x18801c)) // fptosi
-            return;
-    L18801c:
-        DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc));
-        r[30].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[3].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, world().editMapList));
-        if (r[2].ud[0] != 0)
+        if (n >= 4)
+            n = 0;
+        uint32_t n2 = *Pointer<uint32_t>(a1 + (fptosi2 << 2));
+        uint32_t n3 = *Pointer<uint32_t>(a1 + (n << 2));
+        CCamera_GetPos(a4, frame + 0x140);
+        if (!*Pointer<uint32_t>(a5))
+            Pointer<FVector>(frame + 0x140)->x = 0;
+        if (!*Pointer<uint32_t>(a5 + 4))
+            Member(FVector, y, frame + 0x144) = 0;
+        if (!*Pointer<uint32_t>(a5 + 8))
+            Member(FVector, z, frame + 0x148) = 0;
+        sceVu0CopyVector(frame + 0x150, frame + 0x140);
+        Member(FVector, y, frame + 0x154) = (asFloat(Member(FVector, y, frame + 0x154)) - 50.0f).bits;
+        mgRenderInfo().skyFlag = 1;
+        if (a3)
+            CFrame_SetPosition(a3, frame + 0x150);
+        if (a3)
+            CFrame_SetScale2(a3, 1.0f, 1.0f, 1.0f);
+        MGDraw(a3);
+        if (a3)
+            CFrame_SetPosition(a3, frame + 0x150);
+        if (a3)
+            CFrame_SetScale2(a3, 1.0f, -1.0f, 1.0f);
+        MGDraw(a3);
+        mgRenderInfo().skyFlag = 0;
+        MGGetAmbient(frame + 0xf0);
+        sceVu0CopyVector(frame + 0xe0, frame + 0xf0);
+        int n4 = 0;
+        int n5 = 2;
+        if (f >= 9.0f && f < 12.0f)
+            n5 = 3;
+        if (f >= 0.0f && f < 3.5f)
+            n5 = 0;
+        if (f >= 3.5f && f < 5.5f)
+            n5 = 1;
+        int n6 = n5 + 1;
+        if (n6 >= 4)
+            n6 = 0;
+        int n7 = *Pointer<uint32_t>(a2.address + (n5 << 2));
+        int collisionFlags = *Pointer<uint32_t>(a2.address + (n6 << 2));
+        int n8 = *Pointer<uint32_t>(a2.address + 8);
+        if (Pointer<EditMapInfo>(world().editMapList)->timeStop)
         {
-            f[23] = 0;
-            DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) = 0;
-            r[30] = {};
-            r[3] = {};
+            n6 = 0;
+            n5 = 0;
+            collisionFlags = a2->collisionFlags;
+            n7 = collisionFlags;
+            n8 = collisionFlags;
         }
-        r[1].ud[0] = sd(r[30].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        if (f > 11.5f && f < 12.0f)
         {
-            r[30] = {};
+            Member(FVector, w, frame + 0xec) = (2.0f * (128.0f * (12.0f - f))).bits;
+            n4 = 1;
         }
-        if (sd(r[3].ud[0]) >= 0)
-            goto L188064;
-    L188064:
-        DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0) = word(call, r[18].uw[0] + (DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) << 2));
-        DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0) = word(call, r[18].uw[0] + (r[30].uw[0] << 2));
-        r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0));
-        if (r[2].ud[0] != 0)
+        if (f > 3.0f && f < 3.5f)
         {
-            r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0));
-            if (r[2].ud[0] != 0)
-                goto L1880a0;
+            Member(FVector, w, frame + 0xec) = (2.0f * (128.0f * (3.5f - f))).bits;
+            n4 = 1;
         }
-    L1880a0:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x140);
-        if (call.callGuest(8, 0x124670, 0x1880b0)) // CCamera::GetPos
-            return;
-    L1880b0:
-        r[2].ud[0] = sx(word(call, r[16].uw[0]));
-        if (r[2].ud[0] == 0)
+        int n9 = frame + 0xec;
+        Float w = asFloat(Member(FVector, w, uint32_t(n9)));
+        Float f2 = f;
+        if (f > 10.0f)
+            f2 = f - 12.0f;
+        Float f3 = asFloat(*Pointer<uint32_t>(0x2a1918));
+        Float f4 = f3 * ((2.0f + f2) / 6.0f) - asFloat(*Pointer<uint32_t>(0x2a18b8));
+        if (f4 > f3)
+            f4 -= asFloat(*Pointer<uint32_t>(0x2a1b28));
+        Float f5 = asFloat(*Pointer<uint32_t>(0x2a1af8)) * (asFloat(*Pointer<uint32_t>(0x2a1918)) * ((f - 4.0f) / 6.0f) - asFloat(*Pointer<uint32_t>(0x2a18b8)));
+        if (n5 != 2)
         {
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140) = 0;
-        }
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x4));
-        if (r[2].ud[0] == 0)
-        {
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x144) = 0;
-        }
-        r[2].ud[0] = sx(word(call, r[16].uw[0] + 0x8));
-        if (r[2].ud[0] == 0)
-        {
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x148) = 0;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x150);
-        r[5].ud[0] = sx(call.sp() + 0x140);
-        if (call.callGuest(8, 0x121830, 0x1880f0)) // sceVu0CopyVector
-            return;
-    L1880f0:
-        f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x154);
-        f[0] = bozo::fsub(call.ctx, f[1], 0x42480000u);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x154) = f[0];
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).skyFlag = r[2].uw[0];
-        if (r[21].ud[0] != 0)
-        {
-            r[4] = r[21];
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x127ee0, 0x18812c)) // CFrame::SetPosition
-                return;
-        }
-    L18812c:
-        if (r[21].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x3f800000;
-            f[12] = r[2].uw[0];
-            f[13] = f[12];
-            f[14] = f[12];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x127f50, 0x188154)) // CFrame::SetScale
-                return;
-        }
-    L188154:
-        r[4] = r[21];
-        if (call.callGuest(8, 0x12ed80, 0x188160)) // MGDraw
-            return;
-    L188160:
-        if (r[21].ud[0] != 0)
-        {
-            r[4] = r[21];
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x127ee0, 0x188178)) // CFrame::SetPosition
-                return;
-        }
-    L188178:
-        if (r[21].ud[0] != 0)
-        {
-            f[14] = 0x3f800000;
-            f[12] = f[14];
-            r[2].ud[0] = 0xffffffffbf800000ull;
-            f[13] = r[2].uw[0];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x127f50, 0x1881a4)) // CFrame::SetScale
-                return;
-        }
-    L1881a4:
-        r[4] = r[21];
-        if (call.callGuest(8, 0x12ed80, 0x1881b0)) // MGDraw
-            return;
-    L1881b0:
-        r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).skyFlag = 0;
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x12dd30, 0x1881c4)) // MGGetAmbient
-            return;
-    L1881c4:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x121830, 0x1881d4)) // sceVu0CopyVector
-            return;
-    L1881d4:
-        r[16] = {};
-        r[18].ud[0] = 2;
-        r[2].ud[0] = 0x41100000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L188218;
-        }
-        r[2].ud[0] = 0x41400000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L188218;
-        }
-        r[18].ud[0] = 3;
-    L188218:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L188250;
-        }
-        r[2].ud[0] = 0x40600000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L188250;
-        }
-        r[18] = {};
-    L188250:
-        r[2].ud[0] = 0x40600000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L18828c;
-        }
-        r[2].ud[0] = 0x40b00000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L18828c;
-        }
-        r[18].ud[0] = 1;
-    L18828c:
-        r[23].ud[0] = sx(r[18].uw[0] + 0x1);
-        r[1].ud[0] = sd(r[23].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[23] = {};
-        }
-        r[22].ud[0] = sx(word(call, r[20].uw[0] + (r[18].uw[0] << 2)));
-        r[19].ud[0] = sx(word(call, r[20].uw[0] + (r[23].uw[0] << 2)));
-        r[17].ud[0] = sx(word(call, r[20].uw[0] + 0x8));
-        r[2].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, world().editMapList));
-        if (r[2].ud[0] != 0)
-        {
-            r[23] = {};
-            r[18] = {};
-            r[19].ud[0] = sx(DC_FIELD(CFrame, collisionFlags, call.ram, r[20].uw[0]));
-            r[22] = r[19];
-            r[17] = r[19];
-        }
-        if (r[22].ud[0] != 0)
-        {
-            if (r[19].ud[0] != 0)
+            Float f6;
+            if (f4 < 0.0f)
+                f6 = -f4;
+            else
+                f6 = f4;
+            if (f6 < asFloat(*Pointer<uint32_t>(0x2a1904)))
             {
-                if (r[17].ud[0] != 0)
-                    goto L1882f8;
-            }
-        }
-    L1882f8:
-        r[2].ud[0] = 0x41380000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L18835c;
-        }
-        r[2].ud[0] = 0x41400000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L18835c;
-        }
-        f[1] = bozo::fmul(call.ctx, 0x43000000u, bozo::fsub(call.ctx, f[0], f[23]));
-        r[2].ud[0] = 0x40000000;
-        f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xec) = f[0];
-        r[16].ud[0] = 1;
-    L18835c:
-        r[2].ud[0] = 0x40400000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1883c0;
-        }
-        r[2].ud[0] = 0x40600000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1883c0;
-        }
-        f[1] = bozo::fmul(call.ctx, 0x43000000u, bozo::fsub(call.ctx, f[0], f[23]));
-        r[2].ud[0] = 0x40000000;
-        f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xec) = f[0];
-        r[16].ud[0] = 1;
-    L1883c0:
-        r[20].ud[0] = sx(call.sp() + 0xec);
-        f[20] = DC_MEMBER(FVector, w, call.ram, r[20].uw[0]);
-        f[1] = f[23];
-        r[2].ud[0] = 0x41200000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1883f8;
-        }
-        r[2].ud[0] = 0x41400000;
-        f[0] = r[2].uw[0];
-        f[1] = bozo::fsub(call.ctx, f[23], f[0]);
-    L1883f8:
-        r[2].ud[0] = 0x40c00000;
-        f[2] = gpWord(call, -0x7ed8);
-        f[1] = bozo::fmul(call.ctx, f[2], bozo::fdiv(call.ctx, bozo::fadd(call.ctx, 0x40000000u, f[1]), r[2].uw[0]));
-        f[0] = gpWord(call, -0x7f38);
-        f[21] = bozo::fsub(call.ctx, f[1], f[0]);
-        {
-            const bool c = bozo::ps2f::le(f[21], f[2]);
-            call.leaveCondition(c);
-            if (c)
-                goto L188440;
-        }
-        f[0] = gpWord(call, -0x7cc8);
-        f[21] = bozo::fsub(call.ctx, f[21], f[0]);
-    L188440:
-        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7ed8), bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[23], 0x40800000u), 0x40c00000u));
-        f[1] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7f38));
-        f[0] = gpWord(call, -0x7cf8);
-        f[22] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[2].ud[0] = 2;
-        if (r[18].ud[0] != r[2].ud[0])
-        {
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[21], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1884a8;
-            }
-            f[1] = f[21] ^ 0x80000000;
-            goto L1884ac;
-        L1884a8:
-            f[1] = f[21];
-        L1884ac:
-            f[0] = gpWord(call, -0x7eec);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1885c8;
-            }
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = 0;
-            r[6].ud[0] = 7;
-            if (call.callGuest(8, 0x133070, 0x1884d8)) // CTextureManager::ReloadTexture
-                return;
-        L1884d8:
-            if (r[16].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x43000000;
-                f[0] = bozo::fsub(call.ctx, r[2].uw[0], f[20]);
-                DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-                r[4].ud[0] = sx(call.sp() + 0xe0);
-                if (call.callGuest(8, 0x12dd00, 0x188500)) // MGSetAmbient
-                    return;
-            L188500:
-                r[2].ud[0] = 2;
-                if (r[23].ud[0] != r[2].ud[0])
+                CTextureManager_ReloadTexture(0x1c75870, 0, 7);
+                if (n4)
                 {
-                    if (r[19].ud[0] != 0)
+                    Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f - w).bits;
+                    MGSetAmbient(frame + 0xe0);
+                    if (n6 != 2 && collisionFlags)
                     {
-                        r[4] = r[19];
-                        r[5].ud[0] = sx(call.sp() + 0x100);
-                        if (call.callGuest(8, 0x128560, 0x188524)) // C::SetTransMatrix
-                            return;
-                    L188524:
-                        f[13] = 0;
-                        f[12] = f[13];
-                        r[4] = r[19];
-                        f[14] = f[21];
-                        if (call.callGuest(8, 0x128dc0, 0x188540)) // CFrame::SetRotation
-                            return;
-                    L188540:
-                        r[4] = r[19];
-                        r[5].ud[0] = sx(call.sp() + 0x140);
-                        if (call.callGuest(8, 0x127ee0, 0x188550)) // CFrame::SetPosition
-                            return;
-                    L188550:
-                        r[4] = r[19];
-                        if (call.callGuest(8, 0x12ed80, 0x18855c)) // MGDraw
-                            return;
+                        CFrame_SetTransMatrix(collisionFlags, frame + 0x100);
+                        CFrame_SetRotation(collisionFlags, 0.0f, 0.0f, f4);
+                        CFrame_SetPosition(collisionFlags, frame + 0x140);
+                        MGDraw(collisionFlags);
                     }
                 }
-            }
-        L18855c:
-            DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[20];
-            r[2].ud[0] = 2;
-            if (r[18].ud[0] != r[2].ud[0])
-            {
-                if (r[22].ud[0] != 0)
+                Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = w.bits;
+                if (n5 != 2 && n7)
                 {
-                    r[4] = r[22];
-                    r[5].ud[0] = sx(call.sp() + 0x100);
-                    if (call.callGuest(8, 0x128560, 0x188584)) // C::SetTransMatrix
-                        return;
-                L188584:
-                    r[4].ud[0] = sx(call.sp() + 0xe0);
-                    if (call.callGuest(8, 0x12dd00, 0x188590)) // MGSetAmbient
-                        return;
-                L188590:
-                    f[13] = 0;
-                    f[12] = f[13];
-                    r[4] = r[22];
-                    f[14] = f[21];
-                    if (call.callGuest(8, 0x128dc0, 0x1885ac)) // CFrame::SetRotation
-                        return;
-                L1885ac:
-                    r[4] = r[22];
-                    r[5].ud[0] = sx(call.sp() + 0x140);
-                    if (call.callGuest(8, 0x127ee0, 0x1885bc)) // CFrame::SetPosition
-                        return;
-                L1885bc:
-                    r[4] = r[22];
-                    if (call.callGuest(8, 0x12ed80, 0x1885c8)) // MGDraw
-                        return;
+                    CFrame_SetTransMatrix(n7, frame + 0x100);
+                    MGSetAmbient(frame + 0xe0);
+                    CFrame_SetRotation(n7, 0.0f, 0.0f, f4);
+                    CFrame_SetPosition(n7, frame + 0x140);
+                    MGDraw(n7);
                 }
             }
         }
-    L1885c8:
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).skyFlag = r[2].uw[0];
-        if (r[21].ud[0] != 0)
+        mgRenderInfo().skyFlag = 1;
+        if (a3)
+            CFrame_SetPosition(a3, frame + 0x150);
+        if (a3)
+            CFrame_SetScale2(a3, 1.0f, -1.0f, 1.0f);
+        MGDraw(a3);
+        mgRenderInfo().skyFlag = 0;
+        Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = Float(128.0f).bits;
+        int n10 = 0;
+        if (f > 2.0f && f < 3.0f)
         {
-            r[4] = r[21];
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x127ee0, 0x1885ec)) // CFrame::SetPosition
-                return;
+            Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f * (3.0f - f)).bits;
+            n10 = 1;
         }
-    L1885ec:
-        if (r[21].ud[0] != 0)
+        if (f > 5.0f && f < 6.0f)
         {
-            r[2].ud[0] = 0xffffffffbf800000ull;
-            f[13] = r[2].uw[0];
-            r[2].ud[0] = 0x3f800000;
-            f[12] = r[2].uw[0];
-            f[14] = f[12];
-            r[4] = r[21];
-            if (call.callGuest(8, 0x127f50, 0x188618)) // CFrame::SetScale
-                return;
+            Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f * (6.0f - f)).bits;
+            n10 = 1;
         }
-    L188618:
-        r[4] = r[21];
-        if (call.callGuest(8, 0x12ed80, 0x188624)) // MGDraw
-            return;
-    L188624:
-        r[1].ud[0] = 0x1c70000;
-        mgRenderInfo(call.ram).skyFlag = 0;
-        r[3].ud[0] = 0x43000000;
-        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = r[3].uw[0];
-        r[16] = {};
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
+        if (f > 8.0f && f < 9.0f)
         {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L188688;
+            Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f * (9.0f - f)).bits;
+            n10 = 1;
         }
-        r[2].ud[0] = 0x40400000;
-        f[0] = r[2].uw[0];
+        if (f > 11.0f)
         {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L188688;
+            Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f * (12.0f - f)).bits;
+            n10 = 1;
         }
-        f[1] = r[3].uw[0];
-        f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, f[0], f[23]));
-        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-        r[16].ud[0] = 1;
-    L188688:
-        r[2].ud[0] = 0x40a00000;
-        f[0] = r[2].uw[0];
+        Float w2 = asFloat(Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)));
+        if (n10)
         {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1886dc;
+            Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f - w2).bits;
+            MGSetAmbient(frame + 0xe0);
+            CTextureManager_ReloadTexture(0x1c75870, 0, n + 3);
+            int n11 = n3;
+            if (n11)
+                CFrame_SetPosition(n11, frame + 0x140);
+            MGDraw(n3);
         }
-        r[2].ud[0] = 0x40c00000;
-        f[0] = r[2].uw[0];
+        Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = w2.bits;
+        MGSetAmbient(frame + 0xe0);
+        CTextureManager_ReloadTexture(0x1c75870, 0, fptosi2 + 3);
+        int n12 = n2;
+        if (n12)
+            CFrame_SetPosition(n12, frame + 0x140);
+        MGDraw(n2);
+        MGSetAmbient(frame + 0xf0);
+        if (n5 == 2 && n8)
         {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1886dc;
-        }
-        r[2].ud[0] = 0x43000000;
-        f[1] = r[2].uw[0];
-        f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, f[0], f[23]));
-        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-        r[16].ud[0] = 1;
-    L1886dc:
-        r[2].ud[0] = 0x41000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L188730;
-        }
-        r[2].ud[0] = 0x41100000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[23], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L188730;
-        }
-        r[2].ud[0] = 0x43000000;
-        f[1] = r[2].uw[0];
-        f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, f[0], f[23]));
-        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-        r[16].ud[0] = 1;
-    L188730:
-        r[2].ud[0] = 0x41300000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[23], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L188770;
-        }
-        f[1] = 0x43000000;
-        r[2].ud[0] = 0x41400000;
-        f[0] = bozo::fmul(call.ctx, f[1], bozo::fsub(call.ctx, r[2].uw[0], f[23]));
-        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-        r[16].ud[0] = 1;
-    L188770:
-        f[20] = DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]);
-        if (r[16].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x43000000;
-            f[0] = bozo::fsub(call.ctx, r[2].uw[0], f[20]);
-            DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            if (call.callGuest(8, 0x12dd00, 0x18879c)) // MGSetAmbient
-                return;
-        L18879c:
-            r[6].ud[0] = sx(r[30].uw[0] + 0x3);
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = 0;
-            if (call.callGuest(8, 0x133070, 0x1887b4)) // CTextureManager::ReloadTexture
-                return;
-        L1887b4:
-            r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0));
-            if (r[2].ud[0] != 0)
+            Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = 0;
+            if (f > 5.5f && game_dpflt(fptodp(f), 0x4022000000000000))
             {
-                r[4] = r[2];
-                r[5].ud[0] = sx(call.sp() + 0x140);
-                if (call.callGuest(8, 0x127ee0, 0x1887d0)) // CFrame::SetPosition
-                    return;
-            }
-        L1887d0:
-            r[4].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNext, call.ram, call.sp() + 0xc0));
-            if (call.callGuest(8, 0x12ed80, 0x1887dc)) // MGDraw
-                return;
-        }
-    L1887dc:
-        DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[20];
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x12dd00, 0x1887ec)) // MGSetAmbient
-            return;
-    L1887ec:
-        r[6].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, period, call.ram, call.sp() + 0xdc) + 0x3);
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        if (call.callGuest(8, 0x133070, 0x188808)) // CTextureManager::ReloadTexture
-            return;
-    L188808:
-        r[2].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0));
-        if (r[2].ud[0] != 0)
-        {
-            r[4] = r[2];
-            r[5].ud[0] = sx(call.sp() + 0x140);
-            if (call.callGuest(8, 0x127ee0, 0x188824)) // CFrame::SetPosition
-                return;
-        }
-    L188824:
-        r[4].ud[0] = sx(DC_MEMBER(EdDrawSkyFrame, skyNow, call.ram, call.sp() + 0xb0));
-        if (call.callGuest(8, 0x12ed80, 0x188830)) // MGDraw
-            return;
-    L188830:
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x12dd00, 0x18883c)) // MGSetAmbient
-            return;
-    L18883c:
-        r[2].ud[0] = 2;
-        if (r[18].ud[0] == r[2].ud[0])
-        {
-            if (r[17].ud[0] != 0)
-            {
-                DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = 0;
-                r[2].ud[0] = 0x40b00000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[23], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1889c8;
-                }
-                f[12] = f[23];
-                if (call.callGuest(8, 0x111240, 0x18887c)) // fptodp
-                    return;
-            L18887c:
-                r[3].ud[0] = 0x40220000;
-                r[5].ud[0] = r[3].ud[0] << 32;
-                r[4] = r[2];
-                if (call.callGuest(8, 0x100110, 0x188890)) // _dpflt
-                    return;
-            L188890:
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[5].ud[0] = 0;
-                    r[6].ud[0] = 7;
-                    if (call.callGuest(8, 0x133070, 0x1888b0)) // CTextureManager::ReloadTexture
-                        return;
-                L1888b0:
-                    r[3].ud[0] = 0x43000000;
-                    DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = r[3].uw[0];
-                    r[2].ud[0] = 0x40b00000;
-                    f[0] = r[2].uw[0];
-                    {
-                        const bool c = bozo::ps2f::le(f[23], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L188914;
-                    }
-                    r[2].ud[0] = 0x40c00000;
-                    f[0] = r[2].uw[0];
-                    {
-                        const bool c = bozo::ps2f::lt(f[23], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L188914;
-                    }
-                    f[2] = r[3].uw[0];
-                    f[1] = bozo::fmul(call.ctx, f[2], bozo::fsub(call.ctx, f[0], f[23]));
-                    r[2].ud[0] = 0x40000000;
-                    f[0] = bozo::fsub(call.ctx, f[2], bozo::fmul(call.ctx, r[2].uw[0], f[1]));
-                    DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-                L188914:
-                    r[2].ud[0] = 0x41080000;
-                    f[0] = r[2].uw[0];
-                    {
-                        const bool c = bozo::ps2f::le(f[23], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L188974;
-                    }
-                    r[2].ud[0] = 0x41100000;
-                    f[0] = r[2].uw[0];
-                    {
-                        const bool c = bozo::ps2f::lt(f[23], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L188974;
-                    }
-                    f[1] = bozo::fmul(call.ctx, 0x43000000u, bozo::fsub(call.ctx, f[0], f[23]));
-                    r[2].ud[0] = 0x40000000;
-                    f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                    DC_MEMBER(EdDrawSkyFrame, ambient.w, call.ram, r[20].uw[0]) = f[0];
-                L188974:
-                    r[4].ud[0] = sx(call.sp() + 0xe0);
-                    if (call.callGuest(8, 0x12dd00, 0x188980)) // MGSetAmbient
-                        return;
-                L188980:
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(call.sp() + 0x100);
-                    if (call.callGuest(8, 0x128560, 0x188990)) // C::SetTransMatrix
-                        return;
-                L188990:
-                    f[13] = 0;
-                    f[12] = f[13];
-                    r[4] = r[17];
-                    f[14] = f[22];
-                    if (call.callGuest(8, 0x128dc0, 0x1889ac)) // CFrame::SetRotation
-                        return;
-                L1889ac:
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(call.sp() + 0x140);
-                    if (call.callGuest(8, 0x127ee0, 0x1889bc)) // CFrame::SetPosition
-                        return;
-                L1889bc:
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x12ed80, 0x1889c8)) // MGDraw
-                        return;
-                }
+                CTextureManager_ReloadTexture(0x1c75870, 0, 7);
+                Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = Float(128.0f).bits;
+                if (f > 5.5f && f < 6.0f)
+                    Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (128.0f - 2.0f * (128.0f * (6.0f - f))).bits;
+                if (f > 8.5f && f < 9.0f)
+                    Member(EdDrawSkyFrame, ambient.w, uint32_t(n9)) = (2.0f * (128.0f * (9.0f - f))).bits;
+                MGSetAmbient(frame + 0xe0);
+                CFrame_SetTransMatrix(n8, frame + 0x100);
+                CFrame_SetRotation(n8, 0.0f, 0.0f, f5);
+                CFrame_SetPosition(n8, frame + 0x140);
+                MGDraw(n8);
             }
         }
-    L1889c8:
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x12dd00, 0x1889d4)) // MGSetAmbient
-            return;
-    L1889d4:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x160, saves);
+        MGSetAmbient(frame + 0xf0);
     }
-    DC_RESUMES(0x187f90, 0x187ff0, 0x18801c, 0x1880b0, 0x1880f0, 0x18812c, 0x188154, 0x188160, 0x188178, 0x1881a4,
-               0x1881b0, 0x1881c4, 0x1881d4, 0x1884d8, 0x188500, 0x188524, 0x188540, 0x188550, 0x18855c, 0x188584,
-               0x188590, 0x1885ac, 0x1885bc, 0x1885c8, 0x1885ec, 0x188618, 0x188624, 0x18879c, 0x1887b4, 0x1887d0,
-               0x1887dc, 0x1887ec, 0x188808, 0x188824, 0x188830, 0x18883c, 0x18887c, 0x188890, 0x1888b0, 0x188980,
-               0x188990, 0x1889ac, 0x1889bc, 0x1889c8, 0x1889d4);
 
     // void EdDrawClock(int, int): the towns' day clock drawn, top right (its face and its hand).
-    DC_ROUTINE(0x17db60, "EdDrawClock__Fii", calls, v0)
+    DC_FUNCTION(0x17db60, "EdDrawClock__Fii", void, EdDrawClock, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x17dbb4: goto L17dbb4;
-        case 0x17dbc0: goto L17dbc0;
-        case 0x17dbf8: goto L17dbf8;
-        case 0x17dc18: goto L17dc18;
-        case 0x17dc34: goto L17dc34;
-        case 0x17dca4: goto L17dca4;
-        case 0x17dcc4: goto L17dcc4;
-        case 0x17dcec: goto L17dcec;
-        default: break;
-        }
-        call.open(0x90, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[17] = r[4];
-        r[16] = r[5];
-        r[3].ud[0] = sx(world().drawClock);
-        if (r[3].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(DC_FIELD(EditMapInfo, timeStop, call.ram, world().editMapList));
-            if (r[3].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = 0;
-                r[6].ud[0] = 0x14;
-                if (call.callGuest(8, 0x133070, 0x17dbb4)) // CTextureManager::ReloadTexture
-                    return;
-            L17dbb4:
-                r[4] = {};
-                if (call.callGuest(8, 0x15bc10, 0x17dbc0)) // setbilinear
-                    return;
-            L17dbc0:
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = 0;
-                r[4].ud[0] = 0x58;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[4].uw[0];
-                r[3].ud[0] = 0x50;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[3].uw[0];
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = r[17].uw[0] + 0x208;
-                r[2].ud[0] = sx(r[16].uw[0] + 0xe);
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[2].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x58) = r[4].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x5c) = r[3].uw[0];
-                if (call.callGuest(8, 0x12e280, 0x17dbf8)) // GetVif1Packet
-                    return;
-            L17dbf8:
-                r[18] = r[2];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29ac18;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x17dc18)) // CTextureManager::GetTexture
-                    return;
-            L17dc18:
-                r[4] = r[18];
-                r[5] = r[2];
-                r[6].ud[0] = sx(call.sp() + 0x50);
-                r[7].ud[0] = sx(call.sp() + 0x60);
-                r[8].ud[0] = 0x80;
-                if (call.callGuest(8, 0x15c310, 0x17dc34)) // set2DSprite
-                    return;
-            L17dc34:
-                f[1] = bozo::fmul(call.ctx, 0x40000000u, bozo::fdiv(call.ctx, world().editNowTime, 0x41400000u));
-                f[0] = gpWord(call, -0x7ed8);
-                f[20] = bozo::fmul(call.ctx, f[0], f[1]);
-                f[1] = gpWord(call, -0x7c80);
-                f[0] = bozo::fsub(call.ctx, f[0], f[20]);
-                f[20] = bozo::fadd(call.ctx, f[1], f[0]);
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = 0x58;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = 0;
-                r[4].ud[0] = 0x16;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[4].uw[0];
-                r[3].ud[0] = 0x28;
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[3].uw[0];
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = r[17].uw[0] + 0x234;
-                r[2].ud[0] = sx(r[16].uw[0] + 0x36);
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[2].uw[0];
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[4].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[3].uw[0];
-                if (call.callGuest(8, 0x12e280, 0x17dca4)) // GetVif1Packet
-                    return;
-            L17dca4:
-                r[16] = r[2];
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29ac18;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x17dcc4)) // CTextureManager::GetTexture
-                    return;
-            L17dcc4:
-                r[4] = r[16];
-                r[5] = r[2];
-                r[6].ud[0] = sx(call.sp() + 0x70);
-                r[7].ud[0] = sx(call.sp() + 0x80);
-                r[8].ud[0] = 0xc;
-                r[9].ud[0] = 0x28;
-                f[12] = f[20];
-                r[10].ud[0] = 0x80;
-                if (call.callGuest(8, 0x1831d0, 0x17dcec)) // set2DSpriteRot
-                    return;
-            }
-        }
-    L17dcec:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x90, saves);
+        Frame<0x90> frame;
+        World &w = world();
+        if (!w.drawClock)
+            return;
+        if (Pointer<EditMapInfo>(w.editMapList)->timeStop)
+            return;
+        CTextureManager_ReloadTexture(0x1c75870, 0, 20);
+        setbilinear(0);
+        Pointer<IntRect>(frame + 0x60)->x = 0;
+        Member(IntRect, y, frame + 0x64) = 0;
+        Member(IntRect, w, frame + 0x68) = 88;
+        Member(IntRect, h, frame + 0x6c) = 80;
+        Pointer<IntRect>(frame + 0x50)->x = a0 + 520;
+        Member(IntRect, y, frame + 0x54) = a1 + 14;
+        Member(IntRect, w, frame + 0x58) = 88;
+        Member(IntRect, h, frame + 0x5c) = 80;
+        int vif1Packet = GetVif1Packet();
+        set2DSprite3(vif1Packet, CTextureManager_GetTexture2(0x1c75870, 0x29ac18, -1), frame + 0x50, frame + 0x60, 128);
+        Float f = asFloat(*Pointer<uint32_t>(0x2a1918));
+        Float f2 = asFloat(*Pointer<uint32_t>(0x2a1b70)) + (f - f * (2.0f * (asFloat(w.editNowTime) / 12.0f)));
+        Pointer<IntRect>(frame + 0x80)->x = 88;
+        Member(IntRect, y, frame + 0x84) = 0;
+        Member(IntRect, w, frame + 0x88) = 22;
+        Member(IntRect, h, frame + 0x8c) = 40;
+        Pointer<IntRect>(frame + 0x70)->x = a0 + 564;
+        Member(IntRect, y, frame + 0x74) = a1 + 54;
+        Member(IntRect, w, frame + 0x78) = 22;
+        Member(IntRect, h, frame + 0x7c) = 40;
+        int vif1Packet2 = GetVif1Packet();
+        set2DSpriteRot(vif1Packet2, CTextureManager_GetTexture2(0x1c75870, 0x29ac18, -1), frame + 0x70, frame + 0x80, 12, 40, f2, 128);
     }
-    DC_RESUMES(0x17db60, 0x17dbb4, 0x17dbc0, 0x17dbf8, 0x17dc18, 0x17dc34, 0x17dca4, 0x17dcc4, 0x17dcec);
 
     // EdLimitShadowLight(float (*)[4], float): a leaf (no calls).
-    DC_ROUTINE(0x187f50, "EdLimitShadowLight__FPA4_ff", leaf, v0)
+    DC_FUNCTION(0x187f50, "EdLimitShadowLight__FPA4_ff", void, EdLimitShadowLight, (int a0, Float a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[1] = bozo::fmul(call.ctx, word(call, r[4].uw[0] + 0x10), f[12]);
-        word(call, r[4].uw[0] + 0x10) = f[1];
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L187f7c;
-        }
-        word(call, r[4].uw[0] + 0x10) = r[3].uw[0];
-    L187f7c:
-        return;
+        Float f = asFloat(*Pointer<uint32_t>(a0 + 16)) * a1;
+        *Pointer<uint32_t>(a0 + 16) = f.bits;
+        if (f >= 1.0f)
+            return;
+        *Pointer<uint32_t>(a0 + 16) = 0x3f800000;
     }
 
     // EdDrawLensFlare(float, CFrame **): it calls fptosi, EdCheckTime, CFrame::SearchFrame, CFrame::GetWorldPosition,
     // fptoui, MGRotTransPers2D, GetVif1Packet, CTextureManager::ReloadTexture and others.
-    DC_ROUTINE(0x188a20, "EdDrawLensFlare__FfPP6CFrame", calls, v0)
+    DC_FUNCTION(0x188a20, "EdDrawLensFlare__FfPP6CFrame", void, EdDrawLensFlare, (Float a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x90> frame;
+        int fptosi2 = fptosi(a0 / 3.0f);
+        if (EdCheckTime(a0, 10.0f, 4.0f))
         {
-        case 0x188a64: goto L188a64;
-        case 0x188a84: goto L188a84;
-        case 0x188ad4: goto L188ad4;
-        case 0x188af8: goto L188af8;
-        case 0x188b1c: goto L188b1c;
-        case 0x188b3c: goto L188b3c;
-        case 0x188b68: goto L188b68;
-        case 0x188b94: goto L188b94;
-        case 0x188bf0: goto L188bf0;
-        case 0x188c24: goto L188c24;
-        case 0x188c58: goto L188c58;
-        case 0x188c70: goto L188c70;
-        case 0x188cc8: goto L188cc8;
-        case 0x188ce0: goto L188ce0;
-        case 0x188cfc: goto L188cfc;
-        case 0x188d20: goto L188d20;
-        default: break;
-        }
-        call.open(0x90, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[22] = f[12];
-        r[17] = r[4];
-        r[2].ud[0] = 0x40400000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[22], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x188a64)) // fptosi
-            return;
-    L188a64:
-        r[16] = r[2];
-        f[13] = 0x41200000;
-        r[2].ud[0] = 0x40800000;
-        f[14] = r[2].uw[0];
-        f[12] = f[22];
-        if (call.callGuest(8, 0x187dd0, 0x188a84)) // EdCheckTime
-            return;
-    L188a84:
-        if (r[2].ud[0] != 0)
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + (r[16].uw[0] << 2));
-            r[3].ud[0] = sx(word(call, r[17].uw[0]));
-            if (r[3].ud[0] != 0)
+            int n = a1 + (fptosi2 << 2);
+            if (*Pointer<uint32_t>(n))
             {
-                r[3].ud[0] = 0x270000;
-                r[3].ud[0] = 0x269a30;
-                r[6].ud[0] = sx(call.sp() + 0x80);
-                lq(call.ram, r[3].uw[0], &r[3]);
-                sq(call.ram, r[6].uw[0], &r[3]);
-                r[6] = {};
-                if (r[16].ud[0] == 0)
+                *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x269a30);
+                int frame2 = 0;
+                if (!fptosi2)
+                    frame2 = CFrame_SearchFrame(*Pointer<uint32_t>(n), 0x29b0c8);
+                if (fptosi2 == 1)
+                    frame2 = CFrame_SearchFrame(*Pointer<uint32_t>(n), 0x29b0d0);
+                if (fptosi2 == 3)
+                    frame2 = CFrame_SearchFrame(*Pointer<uint32_t>(n), 0x29b0d8);
+                if (frame2)
+                    CFrame_GetWorldPosition(frame2, frame + 0x60, frame + 0x80);
+                if (asFloat(*Pointer<uint32_t>(frame + 0x64)) >= -100.0f)
                 {
-                    r[4].ud[0] = sx(word(call, r[17].uw[0]));
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29b0c8;
-                    if (call.callGuest(8, 0x128700, 0x188ad4)) // CFrame::SearchFrame
-                        return;
-                L188ad4:
-                    r[6] = r[2];
-                }
-                r[3].ud[0] = 1;
-                if (r[16].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = sx(word(call, r[17].uw[0]));
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29b0d0;
-                    if (call.callGuest(8, 0x128700, 0x188af8)) // CFrame::SearchFrame
-                        return;
-                L188af8:
-                    r[6] = r[2];
-                }
-                r[3].ud[0] = 3;
-                if (r[16].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = sx(word(call, r[17].uw[0]));
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29b0d8;
-                    if (call.callGuest(8, 0x128700, 0x188b1c)) // CFrame::SearchFrame
-                        return;
-                L188b1c:
-                    r[6] = r[2];
-                }
-                if (r[6].ud[0] != 0)
-                {
-                    r[4] = r[6];
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[6].ud[0] = sx(call.sp() + 0x80);
-                    if (call.callGuest(8, 0x128d60, 0x188b3c)) // CFrame::GetWorldPosition
-                        return;
-                }
-            L188b3c:
-                f[1] = word(call, call.sp() + 0x64);
-                r[3].ud[0] = 0xffffffffc2c80000ull;
-                f[0] = r[3].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L188d20;
-                }
-                f[12] = f[22];
-                if (call.callGuest(8, 0x1110b0, 0x188b68)) // fptosi
-                    return;
-            L188b68:
-                f[20] = bozo::fsub(call.ctx, f[22], bozo::ps2f::fromInt(r[2].uw[0]));
-                r[2].ud[0] = 0x3f800000;
-                f[0] = r[2].uw[0];
-                f[21] = bozo::fsub(call.ctx, f[0], f[20]);
-                f[12] = f[22];
-                if (call.callGuest(8, 0x1110b0, 0x188b94)) // fptosi
-                    return;
-            L188b94:
-                r[6].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[3].ud[0] = sd(r[6].ud[0]) < 12 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                {
-                    r[6] = {};
-                }
-                r[3].ud[0] = sx(r[2].uw[0] << 1);
-                r[19].ud[0] = sx((r[3].uw[0] + r[2].uw[0]) << 2);
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x269a40u + r[19].uw[0]);
-                f[0] = DC_MEMBER(LensFlareColor, red, call.ram, r[2].uw[0]);
-                call.ctx->facc = bozo::fmul(call.ctx, f[21], f[0]);
-                r[18].ud[0] = sx(((r[6].uw[0] << 1) + r[6].uw[0]) << 2);
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x269a40u + r[18].uw[0]);
-                f[0] = DC_MEMBER(LensFlareColor, red, call.ram, r[2].uw[0]);
-                f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[20], f[0]);
-                if (call.callGuest(8, 0x111140, 0x188bf0)) // fptoui
-                    return;
-            L188bf0:
-                r[16].ud[0] = r[2].ud[0] & 0xff;
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x269a44u + r[19].uw[0]);
-                f[0] = DC_MEMBER(LensFlareColor, green, call.ram, r[2].uw[0]);
-                call.ctx->facc = bozo::fmul(call.ctx, f[21], f[0]);
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x269a44u + r[18].uw[0]);
-                f[0] = DC_MEMBER(LensFlareColor, green, call.ram, r[2].uw[0]);
-                f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[20], f[0]);
-                if (call.callGuest(8, 0x111140, 0x188c24)) // fptoui
-                    return;
-            L188c24:
-                r[17].ud[0] = r[2].ud[0] & 0xff;
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x269a48u + r[19].uw[0]);
-                f[0] = DC_MEMBER(LensFlareColor, blue, call.ram, r[2].uw[0]);
-                call.ctx->facc = bozo::fmul(call.ctx, f[21], f[0]);
-                r[2].ud[0] = 0x270000;
-                r[2].ud[0] = sx(0x269a48u + r[18].uw[0]);
-                f[0] = DC_MEMBER(LensFlareColor, blue, call.ram, r[2].uw[0]);
-                f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[20], f[0]);
-                if (call.callGuest(8, 0x111140, 0x188c58)) // fptoui
-                    return;
-            L188c58:
-                r[18].ud[0] = r[2].ud[0] & 0xff;
-                r[4].ud[0] = sx(call.sp() + 0x70);
-                r[5].ud[0] = sx(call.sp() + 0x60);
-                r[6] = {};
-                if (call.callGuest(8, 0x12e4e0, 0x188c70)) // MGRotTransPers2D
-                    return;
-            L188c70:
-                if (r[2].ud[0] != 0)
-                {
-                    r[1].ud[0] = 0x1c70000;
-                    mgPickZBuff(call.ram).on = 1u;
-                    r[1].ud[0] = 0x1c70000;
-                    mgPickZBuff(call.ram).x = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70);
-                    r[3].ud[0] = sx(DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74));
-                    r[1].ud[0] = 0x1c70000;
-                    mgPickZBuff(call.ram).y = r[3].uw[0];
-                    r[1].ud[0] = 0x1c70000;
-                    r[4].ud[0] = sx(mgPickZBuff(call.ram).depth);
-                    if (sd(r[4].ud[0]) >= 0)
+                    Float f = a0 - Float(fptosi(a0));
+                    Float f2 = 1.0f - f;
+                    int fptosi3 = fptosi(a0);
+                    int n2 = fptosi3 + 1;
+                    if (n2 >= 12)
+                        n2 = 0;
+                    int n3 = ((fptosi3 << 1) + fptosi3) << 2;
+                    int n4 = ((n2 << 1) + n2) << 2;
+                    int n5 = fptoui(f2 * asFloat(Pointer<LensFlareColor>(n3 + 0x269a40)->red) + f * asFloat(Pointer<LensFlareColor>(n4 + 0x269a40)->red)) & 255;
+                    int n6 = fptoui(f2 * asFloat(Member(LensFlareColor, green, uint32_t(n3 + 0x269a44))) + f * asFloat(Member(LensFlareColor, green, uint32_t(n4 + 0x269a44)))) & 255;
+                    int n7 = fptoui(f2 * asFloat(Member(LensFlareColor, blue, uint32_t(n3 + 0x269a48))) + f * asFloat(Member(LensFlareColor, blue, uint32_t(n4 + 0x269a48)))) & 255;
+                    if (MGRotTransPers2D(frame + 0x70, frame + 0x60, 0))
                     {
-                        r[3].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78) + 0x64);
-                        r[1].ud[0] = sd(r[3].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                        if (r[1].ud[0] == 0)
+                        mgPickZBuff().on = 1;
+                        mgPickZBuff().x = Pointer<IntVector>(frame + 0x70)->x;
+                        mgPickZBuff().y = Member(IntVector, y, frame + 0x74);
+                        int depth = mgPickZBuff().depth;
+                        if (depth >= 0 && int(Member(IntVector, z, frame + 0x78) + 100) >= depth)
                         {
-                            if (call.callGuest(8, 0x12e280, 0x188cc8)) // GetVif1Packet
-                                return;
-                        L188cc8:
-                            r[3].ud[0] = 0x1c70000;
-                            r[4].ud[0] = 0x1c75870;
-                            r[5] = r[2];
-                            r[6].ud[0] = 0x17;
-                            if (call.callGuest(8, 0x133070, 0x188ce0)) // CTextureManager::ReloadTexture
-                                return;
-                        L188ce0:
-                            r[2].ud[0] = 0x1c70000;
-                            r[4].ud[0] = 0x1c75870;
-                            r[2].ud[0] = 0x2a0000;
-                            r[5].ud[0] = 0x29b0e0;
-                            r[6].ud[0] = 0x17;
-                            if (call.callGuest(8, 0x1312d0, 0x188cfc)) // CTextureManager::GetTexture
-                                return;
-                        L188cfc:
-                            r[4] = r[2];
-                            if (r[4].ud[0] != 0)
-                            {
-                                r[5].ud[0] = sx(call.sp() + 0x60);
-                                r[6] = r[16];
-                                r[7] = r[17];
-                                r[8] = r[18];
-                                if (call.callGuest(8, 0x158eb0, 0x188d20)) // LensFlare
-                                    return;
-                            }
+                            CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 23);
+                            int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29b0e0, 23);
+                            if (texture2)
+                                LensFlare(texture2, frame + 0x60, n5, n6, n7);
                         }
                     }
                 }
             }
         }
-    L188d20:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x90, saves);
     }
-    DC_RESUMES(0x188a20, 0x188a64, 0x188a84, 0x188ad4, 0x188af8, 0x188b1c, 0x188b3c, 0x188b68, 0x188b94, 0x188bf0,
-               0x188c24, 0x188c58, 0x188c70, 0x188cc8, 0x188ce0, 0x188cfc, 0x188d20);
 
     // EdGetClock(): it calls InvertTime.
-    DC_ROUTINE(0x178140, "EdGetClock__Fv", calls, v0)
+    DC_FUNCTION(0x178140, "EdGetClock__Fv", Float, EdGetClock, ())
     {
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x178154: goto L178154;
-        default: break;
-        }
-        call.open(0x10, saves);
-        f[12] = world().editNowTime;
-        if (call.callGuest(8, 0x174150, 0x178154)) // InvertTime
-            return;
-    L178154:
-        call.close(0x10, saves);
+        return InvertTime(asFloat(world().editNowTime));
     }
-    DC_RESUMES(0x178140, 0x178154);
 
     // EdSetClock(float): it calls ConvertTime.
-    DC_ROUTINE(0x178170, "EdSetClock__Ff", calls, v0)
+    DC_FUNCTION(0x178170, "EdSetClock__Ff", void, EdSetClock, (Float a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1781bc: goto L1781bc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[12], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1781ac;
-        }
-        r[3].ud[0] = 0x41c00000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[12], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1781b4;
-        }
-    L1781ac:
-        goto L1781c0;
-    L1781b4:
-        if (call.callGuest(8, 0x1740f0, 0x1781bc)) // ConvertTime
+        if (a0 < 0.0f)
             return;
-    L1781bc:
-        world().editNowTime = f[0];
-    L1781c0:
-        call.close(0x10, saves);
+        if (a0 > 24.0f)
+            return;
+        world().editNowTime = ConvertTime(a0).bits;
     }
-    DC_RESUMES(0x178170, 0x1781bc);
 
     // EdExitLoop(): a leaf (no calls).
-    DC_ROUTINE(0x178110, "EdExitLoop__Fv", leaf, v0)
+    DC_FUNCTION(0x178110, "EdExitLoop__Fv", int, EdExitLoop, ())
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = 1;
-        world().editExitLoop = r[2].uw[0];
-        return;
+        world().editExitLoop = 1;
+        return 1;
     }
 }

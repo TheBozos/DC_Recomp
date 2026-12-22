@@ -1,0 +1,965 @@
+"""The flow graph's registers made variables: webs of definitions and uses, their types, values folded where they go."""
+from cparse import Unsupported
+from layout import SIZE
+from lower import SIGNED, arith, compare, conv, k, negate, wrap
+
+CLOBBER = [('r', n) for n in list(range(1, 16)) + [24, 25]] + [('f', n) for n in range(20)] + [('hi',), ('lo',), ('hi1',), ('lo1',), ('acc',)]
+INT_ARGS = [('r', n) for n in range(4, 12)]
+FLT_ARGS = [('f', n) for n in range(12, 20)]
+PURE = 0
+
+
+def subs(e, f):
+    """e with f applied to its direct subexpressions."""
+    op = e[0]
+    if op in ('k', 'loc', 'sp', 'str'):
+        return e
+    if op == 'mem':
+        return ('mem', e[1], lsubs(e[2], f))
+    if op in ('cmp', 'fcmp'):
+        return (op, 'b', e[2], f(e[3]), f(e[4]))
+    if op == 'callx':
+        return ('callx', e[1], f(e[2]), tuple(f(x) for x in e[3]), e[4])
+    return e[:2] + tuple(f(x) if isinstance(x, tuple) else x for x in e[2:])
+
+
+def lsubs(l, f):
+    _, t, b, p = l
+    if b[0] == 'view':
+        b = ('view', b[1], tuple(f(x) for x in b[2]))
+    elif b[0] == 'at':
+        b = ('at', b[1], f(b[2]))
+    elif b[0] in ('mb', 'el'):
+        b = (b[0], b[1], tuple(x if x[0] == '.' else ('[', f(x[1])) for x in b[2]), f(b[3]))
+    return ('lv', t, b, tuple(x if x[0] == '.' else ('[', f(x[1])) for x in p))
+
+
+def walk(e, f):
+    f(e)
+    subs(e, lambda x: (walk(x, f), x)[1])
+
+
+def lwalk(l, f):
+    lsubs(l, lambda x: (walk(x, f), x)[1])
+
+
+def exprs(s):
+    """The expressions a statement reads (a store's lvalue by its parts)."""
+    if s[0] == 'set':
+        return [s[2]]
+    if s[0] == 'store':
+        out = [s[2]]
+        lsubs(s[1], lambda x: (out.append(x), x)[1])
+        return out
+    if s[0] == 'call':
+        return [s[1]] + list(s[2])
+    return []
+
+
+def texprs(t):
+    return [t[1]] if t[0] in ('if', 'switch') else [t[1]] if t[0] == 'ret' and len(t) > 1 and t[1] else []
+
+
+def remap(s, f):
+    if s[0] == 'set':
+        return ('set', s[1], f(s[2]))
+    if s[0] == 'store':
+        return ('store', lsubs(s[1], f), f(s[2]))
+    if s[0] == 'call':
+        return ('call', f(s[1]), tuple(f(x) for x in s[2])) + s[3:]
+    return s
+
+
+def tremap(t, f):
+    if t[0] in ('if', 'switch'):
+        return (t[0], f(t[1])) + t[2:]
+    if t[0] == 'ret' and len(t) > 1 and t[1]:
+        return ('ret', f(t[1]))
+    return t
+
+
+def locs(e):
+    out = []
+    walk(e, lambda x: out.append(x[2]) if x[0] == 'loc' else None)
+    return out
+
+
+def has_mem(e):
+    r = []
+    walk(e, lambda x: r.append(1) if x[0] in ('mem', 'callx') else None)
+    return bool(r)
+
+
+def mems(e):
+    r = []
+    walk(e, lambda x: r.append(x[2]) if x[0] == 'mem' else None)
+    return r
+
+
+def size(e):
+    n = [0]
+    walk(e, lambda x: n.__setitem__(0, n[0] + 1))
+    return n[0]
+
+
+class Graph:
+    def __init__(self, blocks):
+        self.b = {b.n: b for b in blocks}
+        for b in blocks:
+            if b.t is None:
+                b.t = ('ret',)
+        self.root = blocks[0].n
+        self.clean()
+
+    def clean(self):
+        """Unreachable blocks and blocks that only jump go."""
+        def final(n, seen=()):
+            b = self.b[n]
+            real = [s for s in b.s if s[0] != 'note']
+            return final(b.t[1], seen + (n,)) if not real and b.t[0] == 'goto' and n not in seen and b.t[1] != n else n
+        while True:
+            for b in self.b.values():
+                t = b.t
+                if t[0] == 'goto':
+                    b.t = ('goto', final(t[1]))
+                elif t[0] == 'if':
+                    y, n = final(t[2]), final(t[3])
+                    b.t = ('goto', y) if y == n else ('goto', y if t[1][2] else n) if t[1][0] == 'k' else ('if', t[1], y, n)
+                elif t[0] == 'switch':
+                    b.t = ('switch', t[1], [(v, final(x)) for v, x in t[2]], final(t[3]))
+            self.root = final(self.root)
+            seen, todo = set(), [self.root]
+            while todo:
+                n = todo.pop()
+                if n not in seen:
+                    seen.add(n)
+                    todo += self.b[n].succ()
+            self.b = {n: b for n, b in self.b.items() if n in seen}
+            preds = self.preds()
+            done = True
+            for n, b in list(self.b.items()):
+                while n in self.b and b.t[0] == 'goto' and b.t[1] != n and preds[b.t[1]] == [n] and b.t[1] != self.root:
+                    m = b.t[1]
+                    c = self.b.pop(m)
+                    b.s += c.s
+                    b.t = c.t
+                    for x in c.succ():
+                        preds[x] = [n if y == m else y for y in preds[x]]
+                    done = False
+            if done:
+                return
+
+    def preds(self):
+        p = {n: [] for n in self.b}
+        for n, b in self.b.items():
+            for m in b.succ():
+                p[m].append(n)
+        return p
+
+    def split_exits(self):
+        """A short exit block (the result set, then return) goes into each block that jumps there."""
+        for _ in range(3):
+            preds, done = self.preds(), True
+            for n, b in list(self.b.items()):
+                real = [s for s in b.s if s[0] != 'note']
+                if b.t[0] == 'ret' and len(preds[n]) > 1 and len(real) <= 2 and all(s[0] == 'set' for s in real):
+                    for i, p in enumerate(preds[n][1:]):
+                        c = type(b)(max(self.b) + 1)
+                        c.s, c.t = list(real), b.t
+                        self.b[c.n] = c
+                        q = self.b[p]
+                        sw = lambda x: c.n if x == n else x
+                        q.t = ('goto', c.n) if q.t[0] == 'goto' else ('if', q.t[1], sw(q.t[2]), sw(q.t[3])) if q.t[0] == 'if' else \
+                            ('switch', q.t[1], [(v, sw(x)) for v, x in q.t[2]], sw(q.t[3]))
+                        done = False
+            if done:
+                break
+        self.clean()
+
+    def order(self):
+        seen, out = set(), []
+        stack = [(self.root, iter(self.b[self.root].succ()))]
+        seen.add(self.root)
+        while stack:
+            n, it = stack[-1]
+            for m in it:
+                if m not in seen:
+                    seen.add(m)
+                    stack.append((m, iter(self.b[m].succ())))
+                    break
+            else:
+                out.append(n)
+                stack.pop()
+        return out[::-1]
+
+
+class Webs:
+    """Reaching definitions, then a variable for each web of definitions and uses."""
+
+    def __init__(self, g, sig_of, own, L):
+        self.g, self.sig_of, self.own, self.L = g, sig_of, own, L
+
+    def slots(self):
+        """The frame's words no address of which leaves the routine become variables; an escape keeps the rest."""
+        g, esc, acc = self.g, [], {}
+
+        def scan(e, top=False):
+            if e[0] == 'sp':
+                esc.append(e[2])
+                return e
+            if e[0] == 'mem':
+                self.slot(e[2], acc, scan)
+                return e
+            return subs(e, scan)
+        for b in g.b.values():
+            for s in b.s:
+                if s[0] == 'store':
+                    self.slot(s[1], acc, scan)
+                    scan(s[2])
+                else:
+                    for e in exprs(s):
+                        scan(e)
+            for e in texprs(b.t):
+                scan(e)
+        self.escapes = esc
+        low = min(esc) if esc else 1 << 30
+        good = {}
+        for o, ts in acc.items():
+            sz = {SIZE[t] for t in ts}
+            if len(sz) == 1 and o < low and 0 <= o < self.L.frame:
+                n = sz.pop()
+                if not any(o != p and o < p + max(SIZE[t] for t in us) and p < o + n for p, us in acc.items()):
+                    good[o] = n
+        reads, sets = set(), {}
+
+        def seen(e):
+            if e[0] == 'mem' and self.direct(e[2]) is not None:
+                reads.add(self.direct(e[2]))
+            return subs(e, seen)
+        for b in g.b.values():
+            for s in b.s:
+                if s[0] == 'store':
+                    o = self.direct(s[1])
+                    if o is not None:
+                        sets.setdefault(o, []).append(s[2])
+                    seen(s[2])
+                    lsubs(s[1], seen)
+                else:
+                    for e in exprs(s):
+                        seen(e)
+            for e in texprs(b.t):
+                seen(e)
+        saved = lambda e: e[0] == 'loc' and (e[2][0] == 'f' and e[2][1] >= 20 or e[2][0] == 'r' and (16 <= e[2][1] < 24 or e[2][1] >= 28)) or \
+            e[0] == 'cv' and saved(e[2])
+        for o in good:
+            if o not in reads and o < 0x40 and not all(saved(e) for e in sets.get(o, [])):
+                raise Unsupported('a slot written, never read')
+        if any(o >= self.L.frame for o in acc) or any(o >= self.L.frame for o in esc):
+            raise Unsupported('stack arguments')
+
+        def fix(e):
+            if e[0] == 'mem':
+                o = self.direct(e[2])
+                if o in good:
+                    return self.sread(o, good[o], e[1])
+            return subs(e, fix)
+        if good:
+            for b in g.b.values():
+                out = []
+                for s in b.s:
+                    if s[0] == 'store':
+                        o = self.direct(s[1])
+                        if o in good:
+                            t = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64', 16: 'q'}[good[o]]
+                            v = fix(s[2])
+                            out.append(('set', ('s', o, t), v if v[1] == t else conv(v, t)))
+                            continue
+                    out.append(remap(s, fix))
+                b.s, b.t = out, tremap(b.t, fix)
+        self.memframe = bool(esc) or len(good) < len(acc)
+
+    def sread(self, o, n, t):
+        l = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64', 16: 'q'}[n]
+        e = ('loc', l, ('s', o, l))
+        return e if t in (l, 'f32') else conv(e, t)
+
+    def offset(self, l):
+        b, off = l[2], 0
+        if b[0] == 'at' and b[2][0] == 'sp':
+            off, T = b[2][2], b[1]
+            for p in l[3]:
+                if p[0] != '.' or (T, p[1]) not in self.L.T.offsets:
+                    return None
+                off += self.L.T.offsets[T, p[1]]
+                T = self.L.T.member(T, p[1])[0]
+            return off
+        if b[0] in ('mb', 'el') and b[3][0] == 'sp' and not l[3]:
+            return b[3][2]
+        return None
+
+    def direct(self, l):
+        return self.offset(l) if l[1] in SIZE else None
+
+    def slot(self, l, acc, scan):
+        o = self.direct(l)
+        if o is None:
+            lsubs(l, scan)
+        else:
+            acc.setdefault(o, set()).add('u32' if l[1] == 'f32' else l[1])
+
+    def args(self):
+        """Each call's arguments by its callee's signature; the result's location."""
+        for b in self.g.b.values():
+            out = []
+            for s in b.s:
+                if s[0] == 'call':
+                    sig = self.sig_of(s[1])
+                    a, i, f = [], 0, 0
+                    for t in sig['params']:
+                        if t == 'f':
+                            a.append(('loc', 'u32', FLT_ARGS[f]))
+                            f += 1
+                        else:
+                            if i >= 8:
+                                raise Unsupported('nine arguments')
+                            a.append(conv(('loc', 'u64', INT_ARGS[i]), 'i32' if t in ('i', 'p') else 'u64'))
+                            i += 1
+                    s = ('call', s[1], tuple(a), sig)
+                out.append(s)
+            b.s = out
+
+    def reach(self):
+        g = self.g
+        defs, at = [], {}  # definition number -> (location, block, index)
+        bylock = {}
+
+        def new(l, n, i):
+            defs.append((l, n, i))
+            bylock.setdefault(l, []).append(len(defs) - 1)
+            return len(defs) - 1
+        used = set()
+        for b in g.b.values():
+            for s in b.s:
+                if s[0] == 'set':
+                    used.add(s[1])
+                for e in exprs(s):
+                    used.update(locs(e))
+            for e in texprs(b.t):
+                used.update(locs(e))
+        used |= {('r', 2), ('f', 0)} | set(INT_ARGS) | set(FLT_ARGS)
+        used = sorted(used, key=str)
+        entry = {l: new(l, None, 'entry') for l in used}
+        clob = [l for l in used if l in set(CLOBBER)]
+        result = {'f': ('f', 0), 'v': None, None: None}
+        for b in g.b.values():
+            for i, s in enumerate(b.s):
+                if s[0] == 'set':
+                    at[b.n, i, s[1]] = new(s[1], b.n, i)
+                elif s[0] == 'call':
+                    c = self.clob(s[1])
+                    own = result.get(s[3]['ret'], ('r', 2)) if s[3] else None
+                    for l in clob:
+                        if c is None or l in c or l == own:
+                            at[b.n, i, l] = new(l, b.n, i)
+        mask = {l: sum(1 << d for d in ds) for l, ds in bylock.items()}
+
+        def through(b, live, visit=None):
+            for i, s in enumerate(b.s):
+                if visit:
+                    visit(b.n, i, s, live)
+                if s[0] == 'set':
+                    live = live & ~mask[s[1]] | 1 << at[b.n, i, s[1]]
+                elif s[0] == 'call':
+                    for l in clob:
+                        if (b.n, i, l) in at:
+                            live = live & ~mask[l] | 1 << at[b.n, i, l]
+            return live
+        order, preds = g.order(), g.preds()
+        start = sum(1 << d for d in entry.values())
+        ins = {n: 0 for n in order}
+        ins[g.root] = start
+        outs = {n: 0 for n in order}
+        change = True
+        while change:
+            change = False
+            for n in order:
+                v = start if n == g.root else 0
+                for p in preds[n]:
+                    v |= outs[p]
+                ins[n] = v
+                o = through(g.b[n], v)
+                if o != outs[n]:
+                    outs[n] = o
+                    change = True
+        self.defs, self.at, self.mask, self.ins, self.through, self.entry = defs, at, mask, ins, through, entry
+
+    def of(self, live, l):
+        v = live & self.mask.get(l, 0)
+        out = []
+        while v:
+            low = v & -v
+            out.append(low.bit_length() - 1)
+            v ^= low
+        return out
+
+    def valid(self, live, l, params):
+        """Whether a location holds a value here (an argument's register: not a call's leavings, not the caller's)."""
+        for d in self.of(live, l):
+            _, n, i = self.defs[d]
+            if i == 'entry':
+                if l not in params:
+                    return False
+            elif self.g.b[n].s[i][0] == 'call':
+                return False
+        return True
+
+    def saves(self):
+        """The callee-saved registers' values put away in the frame: the C++ compiler's work now."""
+        d, _ = self.count()
+
+        def saved(e):
+            while e[0] == 'cv':
+                e = e[2]
+            return e[0] == 'loc' and e[2] in self.junk and keeps(self.info.get(e[2], ('', 0))) and all(x is None for x in d.get(e[2], []))
+
+        def frame(l):
+            b = l[2]
+            while isinstance(b, tuple) and b[0] in ('at', 'mb', 'el', 'cv'):
+                b = b[3] if b[0] in ('mb', 'el') else b[2]
+            return b[0] == 'sp'
+        for b in self.g.b.values():
+            b.s = [s for s in b.s if not (s[0] == 'store' and saved(s[2]) and frame(s[1]))]
+
+    def constants(self):
+        """A use every definition of which sets one constant reads the constant."""
+        g = self.g
+        for _ in range(12):
+            change = [False]
+
+            def at(live):
+                def f(e):
+                    if e[0] == 'loc':
+                        v = None
+                        for d in self.of(live, e[2]):
+                            _, n, i = self.defs[d]
+                            s = None if i == 'entry' else g.b[n].s[i]
+                            if not s or s[0] != 'set' or s[2][0] != 'k' or v and v[2] != s[2][2]:
+                                return e
+                            v = s[2]
+                        if v is None:
+                            return e
+                        change[0] = True
+                        return conv(v, e[1])
+                    return plain(subs(e, f))
+                return f
+            new = {}
+
+            def visit(n, i, s, live):
+                new[n, i] = remap(s, at(live))
+            for n, b in g.b.items():
+                live = self.through(b, self.ins[n], visit)
+                b.t = tremap(b.t, at(live))
+            for (n, i), s in new.items():
+                g.b[n].s[i] = s
+            if not change[0]:
+                break
+
+    def build(self):
+        """Every location replaced by its web's variable ('w', n)."""
+        g = self.g
+        up = list(range(len(self.defs)))
+
+        def find(x):
+            while up[x] != x:
+                up[x] = up[up[x]]
+                x = up[x]
+            return x
+        uses = []
+
+        def visit(n, i, s, live):
+            for e in exprs(s):
+                for l in locs(e):
+                    ds = self.of(live, l)
+                    for d in ds[1:]:
+                        up[find(d)] = find(ds[0])
+        ends = {}
+        for n in g.b:
+            live = self.through(g.b[n], self.ins[n], visit)
+            ends[n] = live
+            for e in texprs(g.b[n].t):
+                for l in locs(e):
+                    ds = self.of(live, l)
+                    for d in ds[1:]:
+                        up[find(d)] = find(ds[0])
+        self.info = {}
+
+        def name(live, l):
+            w = ('w', find(self.of(live, l)[0]))
+            self.info.setdefault(w, l)
+            return w
+        new = {}
+
+        def visit2(n, i, s, live):
+            f = lambda e: ('loc', e[1], name(live, e[2])) if e[0] == 'loc' else subs(e, f)
+            s2 = remap(s, f)
+            if s[0] == 'set':
+                w = ('w', find(self.at[n, i, s[1]]))
+                self.info.setdefault(w, s[1])
+                s2 = ('set', w, s2[2])
+            elif s[0] == 'call':
+                w = None
+                r = s[3]['ret']
+                if r != 'v':
+                    w = ('w', find(self.at[n, i, ('f', 0) if r == 'f' else ('r', 2)]))
+                    self.info.setdefault(w, ('f', 0) if r == 'f' else ('r', 2))
+                s2 = s2 + (w,)
+            new.setdefault(n, []).append(s2)
+        for n in g.b:
+            self.through(g.b[n], self.ins[n], visit2)
+        self.undefined = set()
+        for n in g.b:
+            f = lambda e: ('loc', e[1], name(ends[n], e[2])) if e[0] == 'loc' else subs(e, f)
+            g.b[n].t = tremap(g.b[n].t, f)
+            g.b[n].s = new.get(n, [])
+        self.params = {l: ('w', find(d)) for l, d in self.entry.items()}
+        self.junk = {('w', find(d)) for d, (l, n, i) in enumerate(self.defs) if i == 'entry' and l not in self.own or
+                     n is not None and g.b[n].s[i][0] == 'call' and g.b[n].s[i][4] != ('w', find(d))}
+
+    # -- the variables' types
+    def types(self):
+        g = self.g
+        defs, copies, quad = {}, {}, set()
+        full = set()
+
+        def use(e, low, into):
+            """Marks how each variable is read: low (its low 32 bits only), into a copy, or whole."""
+            if e[0] == 'loc':
+                if e[1] == 'q' and into is None:
+                    quad.add(e[2])
+                if into is not None:
+                    copies.setdefault(e[2], set()).add(into)
+                elif not low and e[1] in ('u64', 'i64', 'q'):
+                    full.add(e[2])
+                return e
+            if e[0] == 'cv' and e[1] in SIZE and SIZE[e[1]] <= 4 and e[1] != 'b':
+                use(e[2], True, None)
+                return e
+            if e[0] in ('cv',) and e[1] in ('u64', 'i64', 'q') and e[2][0] == 'loc':
+                use(e[2], low, into)
+                return e
+            return subs(e, lambda x: use(x, False, None))
+        for b in g.b.values():
+            for s in b.s:
+                if s[0] == 'set':
+                    defs.setdefault(s[1], []).append(s[2])
+                    e = s[2]
+                    while e[0] == 'cv' and e[1] in ('u64', 'i64', 'q') and e[2][1] != 'b' and SIZE[e[2][1]] >= 8:
+                        e = e[2]
+                    use(e, False, s[1] if e[0] == 'loc' else None)
+                else:
+                    for e in exprs(s):
+                        use(e, False, None)
+                    if s[0] == 'call' and s[4]:
+                        defs.setdefault(s[4], []).append(('ret', {'i': 'i32', 'l': 'u64', 'f': 'u32'}[s[3]['ret']]))
+            for e in texprs(b.t):
+                use(e, False, None)
+        change = True
+        while change:
+            change = False
+            for w, ts in copies.items():
+                if w not in full and ts & full:
+                    full.add(w)
+                    change = True
+                if w not in quad and ts & quad:
+                    quad.add(w)
+                    change = True
+        self.vt = {}
+        for w, l in self.info.items():
+            if l[0] in ('f', 'acc'):
+                self.vt[w] = 'u32'
+            elif l[0] == 'v':
+                self.vt[w] = self.L.vtype[l[1]]
+            elif l[0] == 's' and l[2] not in ('u64',):
+                self.vt[w] = l[2]
+            else:
+                self.vt[w] = 'i32'
+        for w in list(self.vt):
+            l = self.info[w]
+            if w in quad and (l[0] == 'r'):
+                self.vt[w] = 'q'
+            if self.params.get(l) == w and self.own.get(l) == 'l':
+                self.vt[w] = 'u64'
+        # a 128-bit variable's values are all 128-bit ones; else its high half was never real
+        change = True
+        while change:
+            change = False
+            for w, t in self.vt.items():
+                if t == 'q' and self.info[w][0] == 'r':
+                    for e in defs.get(w, []):
+                        while e[0] == 'cv' and e[1] == 'q':
+                            e = e[2]
+                        if not (e[0] == 'mem' and e[1] == 'q' or e[0] == 'k' or e[0] == 'loc' and self.vt[e[2]] == 'q'):
+                            self.vt[w] = 'i32'
+                            change = True
+                            break
+        change = True
+        while change:
+            change = False
+            for w, t in self.vt.items():
+                if t == 'i32' and self.info[w][0] in ('r', 'hi', 'lo', 'hi1', 'lo1', 's') and w in full:
+                    if any(e[0] == 'ret' and e[1] == 'u64' or e[0] != 'ret' and self.as32(self.retype(e)) is None for e in defs.get(w, [])):
+                        self.vt[w] = 'u64'
+                        change = True
+        for b in g.b.values():
+            out = []
+            for s in b.s:
+                if s[0] == 'set':
+                    t = self.vt[s[1]]
+                    e = self.retype(s[2])
+                    s = ('set', s[1], e if e[1] == t else conv(e, t))
+                elif s[0] == 'store':
+                    e = self.retype(s[2])
+                    if s[1][1] == 'q' and e[1] != 'q' and e[0] != 'k':
+                        raise Unsupported('half a quad stored')
+                    s = ('store', lsubs(s[1], self.retype), e if s[1][1] in ('f32',) else conv(e, s[1][1]))
+                elif s[0] == 'call':
+                    s = remap(s, self.retype)
+                out.append(s)
+            b.s, b.t = out, tremap(b.t, self.retype)
+
+    def as32(self, e):
+        """A 64-bit value that is a 32-bit one sign-extended: the 32-bit one; else None."""
+        op = e[0]
+        if op == 'k' and e[1] == 'q':
+            e = ('k', 'u64', e[2])
+        if e[1] not in ('u64', 'i64'):
+            return conv(e, 'i32') if e[1] in SIZE and SIZE[e[1]] <= 4 and e[1] != 'u32' else None
+        if op == 'k':
+            v = wrap(e[2], 'i64')
+            return ('k', 'i32', v) + e[3:] if -(1 << 31) <= v < 1 << 31 else None
+        if op == 'sx':
+            return conv(e[2], 'i32')
+        if op == 'zx':
+            if SIZE[e[2][1]] < 4:
+                return conv(e[2], 'i32')
+            if e[2][0] == '>>' and e[2][3][0] == 'k' and e[2][3][2] > 0:
+                return conv(e[2], 'i32')
+            return None
+        if op == 'cv':
+            return conv(e[2], 'i32') if e[2][1] == 'b' else self.as32(e[2]) if e[2][1] in ('u64', 'i64') else None
+        if op == '&':
+            for x, y in ((e[2], e[3]), (e[3], e[2])):
+                if x[0] == 'k' and 0 <= wrap(x[2], 'i64') < 1 << 31:
+                    return arith('&', conv(y, 'i32'), k('i32', x[2]))
+        if op in ('&', '|', '^'):
+            a, b = self.as32(e[2]), self.as32(e[3])
+            return arith(op, a, b) if a and b else None
+        if op == '?':
+            a, b = self.as32(e[3]), self.as32(e[4])
+            return ('?', 'i32', e[2], a, b) if a and b else None
+        return None
+
+    def retype(self, e):
+        op = e[0]
+        if op == 'loc':
+            t = self.vt[e[2]]
+            x = ('loc', t, e[2])
+            if t == e[1]:
+                return x
+            if t == 'i32' and e[1] in ('u64', 'i64', 'q'):
+                return ('sx', 'u64' if e[1] == 'q' else e[1], x)
+            if t == 'u64' and e[1] == 'q':
+                return x
+            return conv(x, e[1])
+        e = subs(e, self.retype)
+        return simp(e, self)
+
+    # -- folding
+    def count(self):
+        d, u = {}, {}
+        for b in self.g.b.values():
+            for s in b.s:
+                if s[0] == 'set':
+                    d.setdefault(s[1], []).append(s[2])
+                elif s[0] == 'call' and s[4]:
+                    d.setdefault(s[4], []).append(None)
+                for e in exprs(s):
+                    for l in locs(e):
+                        u[l] = u.get(l, 0) + 1
+            for e in texprs(b.t):
+                for l in locs(e):
+                    u[l] = u.get(l, 0) + 1
+        for l in self.own:
+            if l in self.params:
+                d.setdefault(self.params[l], []).append(None)
+        for w in self.junk:
+            d.setdefault(w, []).append(None)
+        return d, u
+
+    def unset(self):
+        """Refuses a routine that would read what nothing has set: its signature, or a call's, was read wrong."""
+        d, u = self.count()
+        self.maybe = set()
+        for w in self.junk:
+            if u.get(w):
+                l = self.info.get(w)
+                own = any(e is not None for e in d.get(w, []))
+                if own and l and keeps(l):
+                    self.maybe.add(w)  # set on some of the ways here only, in the original too
+                    continue
+                raise Unsupported(('maybe unset ' if own else 'unset ') + (l[0] + str(l[1]) if l else '?'))
+
+    def fold(self):
+        for _ in range(40):
+            d, u = self.count()
+            repl = {}
+            change = False
+            for w, es in d.items():
+                if None in es or not es:
+                    continue
+                if u.get(w) and all(e[0] in ('k', 'sp') and e[:3] == es[0][:3] for e in es):
+                    repl[w] = es[0]
+                elif len(es) == 1 and es[0][0] == 'loc' and es[0][2] != w and len(d.get(es[0][2], [])) == 1 and self.vt[w] == self.vt[es[0][2]]:
+                    repl[w] = es[0]
+            for w in list(repl):  # chains
+                e, n = repl[w], 0
+                while e[0] == 'loc' and e[2] in repl and n < 50:
+                    e, n = repl[e[2]], n + 1
+                repl[w] = e
+            f = lambda e: self.fit(repl[e[2]], e[1]) if e[0] == 'loc' and e[2] in repl else simp(subs(e, f), self)
+            for b in self.g.b.values():
+                out = []
+                for s in b.s:
+                    if s[0] == 'set' and (s[1] in repl or not u.get(s[1])):
+                        change = True
+                        continue
+                    if s[0] == 'call' and s[4] and not u.get(s[4]):
+                        s = s[:4] + (None,)
+                    out.append(remap(s, f) if repl else s)
+                b.s = out
+                if repl:
+                    b.t = tremap(b.t, f)
+            d, u = self.count()
+            for b in self.g.b.values():
+                if self.forward(b, d, u):
+                    change = True
+            if not change:
+                break
+            self.g.clean()
+        self.g.clean()
+
+    def fit(self, e, t):
+        return e if e[1] == t else conv(e, t)
+
+    def forward(self, b, d, u):
+        i, change = 0, False
+        while i < len(b.s):
+            s = b.s[i]
+            w = s[1] if s[0] == 'set' else s[4] if s[0] == 'call' else None
+            if not w or len(d.get(w, [])) != 1 or u.get(w) != 1:
+                i += 1
+                continue
+            e = s[2] if s[0] == 'set' else None
+            j = self.usage(b, i, w, e, s)
+            if j is None:
+                i += 1
+                continue
+            if e is None:
+                rt = {'i': 'i32', 'l': 'u64', 'f': 'u32'}[s[3]['ret']]
+                e = ('callx', rt, s[1], s[2], tuple_sig(s[3]))
+                self.sigs[tuple_sig(s[3])] = s[3]
+            f = lambda x: self.fit(e, x[1]) if x[0] == 'loc' and x[2] == w else simp(subs(x, f), self)
+            if j == len(b.s):
+                b.t = tremap(b.t, f)
+            else:
+                b.s[j] = remap(b.s[j], f)
+            del b.s[i]
+            change = True
+            i = max(0, i - 3)
+        return change
+
+    sigs = {}
+
+    def usage(self, b, i, w, e, s):
+        """The index of w's one use, when its value may be computed there instead."""
+        call = e is None
+        ls = set(locs(e)) if not call else set()
+        ms = mems(e) if not call else []
+        cx = not call and 'callx' in str(e)
+        big = not call and size(e) > 40
+        for j in range(i + 1, len(b.s) + 1):
+            es = exprs(b.s[j]) if j < len(b.s) else texprs(b.t)
+            if any(w in locs(x) for x in es):
+                if big and not (j < len(b.s) and b.s[j][0] == 'store'):
+                    return None
+                if call or cx:
+                    # the call must come first: nothing else read from memory there, no condition before it
+                    if any(has_mem(x) for x in es) or not all(self.plain(x, w) for x in es):
+                        return None
+                    if j < len(b.s) and b.s[j][0] == 'store' and has_index(b.s[j][1]):
+                        return None
+                return j
+            if j == len(b.s):
+                return None
+            q = b.s[j]
+            if q[0] == 'note':
+                continue
+            if call or cx:
+                return None
+            if q[0] in ('set', 'call') and (q[1] if q[0] == 'set' else q[4]) in ls:
+                return None
+            if q[0] in ('call', 'turn', 'jt') and (ms or q[0] == 'call' and False):
+                return None
+            if q[0] in ('set', 'store') and ms and 'callx' in str(q[2]):
+                return None
+            if q[0] == 'store' and ms and any(self.alias(q[1], m) for m in ms):
+                return None
+        return None
+
+    def plain(self, e, w):
+        """w is read whatever the expression's conditions are."""
+        if e[0] in ('&&', '||', '?'):
+            return not any(w in locs(x) for x in e[3:])
+        r = [True]
+        subs(e, lambda x: (r.__setitem__(0, r[0] and self.plain(x, w)), x)[1])
+        return r[0]
+
+    def alias(self, a, b):
+        """Whether two lvalues may be the same memory: not two different fields of the world, or of one type."""
+        if a[2][0] == 'world' or b[2][0] == 'world':
+            return a[2][0] == b[2][0] and a[3][0] == b[3][0]
+        def field(l):
+            if l[2][0] == 'at' and l[3]:
+                return l[2][1], l[3][0][1]
+            if l[2][0] in ('mb', 'el'):
+                return l[2][1], l[2][2][0][1]
+            if l[2][0] == 'view' and l[3]:
+                return self.L.T.views[l[2][1]][0], l[3][0][1]
+            return None
+        x, y = field(a), field(b)
+        if x and y and x[0] == y[0] and x[1] != y[1]:
+            return False
+        if a[2][0] == b[2][0] == 'view' and a[2][1] != b[2][1]:
+            return False
+        if a[2][0] == b[2][0] == 'at' and a[2][2][0] == b[2][2][0] == 'sp' and not a[3] and not b[3]:
+            p, q = a[2][2][2], b[2][2][2]
+            return p < q + SIZE.get(b[1], 64) and q < p + SIZE.get(a[1], 64)
+        return True
+
+    def conditions(self):
+        """Branches that only choose between the same two places become one: a || b, a && b."""
+        change = True
+        while change:
+            change = False
+            preds = self.g.preds()
+            for n, b in list(self.g.b.items()):
+                if n not in self.g.b or b.t[0] != 'if':
+                    continue
+                for yes in (True, False):
+                    m = b.t[2] if yes else b.t[3]
+                    c = self.g.b.get(m)
+                    if m == n or c is None or c.t[0] != 'if' or [s for s in c.s if s[0] != 'note'] or preds[m] != [n] or m == self.g.root:
+                        continue
+                    other = b.t[3] if yes else b.t[2]
+                    x = b.t[1] if yes else negate(b.t[1])  # x: goes on to the second test
+                    if c.t[3] == other:
+                        b.t = ('if', ('&&', 'b', x, c.t[1]), c.t[2], other)
+                    elif c.t[2] == other:
+                        b.t = ('if', ('&&', 'b', x, negate(c.t[1])), c.t[3], other)
+                    else:
+                        continue
+                    if b.t[1][2][0] == 'cmp' and b.t[1][2][2] == '!=' and False:
+                        pass
+                    del self.g.b[m]
+                    preds = self.g.preds()
+                    change = True
+                    break
+        self.g.clean()
+
+
+def plain(e):
+    """A folded step on constants, before the variables have types."""
+    if e[0] in ('cv', 'sx', 'zx'):
+        return conv(e[2], e[1]) if e[2][0] == 'k' else e
+    if e[0] in ('+', '-', '*', '&', '|', '^', '<<', '>>') and e[2][0] == e[3][0] == 'k':
+        return conv(arith(e[0], e[2], e[3]), e[1])
+    if e[0] == 'cmp' and e[3][0] == e[4][0] == 'k':
+        return compare(e[2], e[3], e[4])
+    return e
+
+
+def keeps(l):
+    """A register a call leaves alone."""
+    return l[0] == 'r' and (16 <= l[1] < 24 or l[1] >= 28) or l[0] == 'f' and l[1] >= 20
+
+
+def has_index(l):
+    r = []
+    lsubs(l, lambda x: (r.append(1) if has_mem(x) else None, x)[1])
+    return bool(r)
+
+
+def tuple_sig(s):
+    return (s.get('addr'), tuple(s['params']), s['ret'])
+
+
+def simp(e, W):
+    """One step of simplification, the operands done."""
+    op = e[0]
+    if op == 'cv' or op in ('sx', 'zx'):
+        return conv(e[2], e[1]) if op == 'cv' and e[2][1] != 'q' and e[1] != 'q' else conv(e[2], e[1]) if op != 'cv' else e
+    if op == 'cmp':
+        a, b = e[3], e[4]
+        if a[1] in ('u64', 'i64') and b[1] in ('u64', 'i64'):
+            x, y = W.as32(a), W.as32(b)
+            if x and y:
+                t = 'i32' if a[1] == 'i64' or e[2] in ('==', '!=') else 'u32'
+                return simp(compare(e[2], conv(x, t), conv(y, t)), W)
+        if b[0] == 'k' and b[2] == 0 and a[1] in ('u64', 'u32'):
+            if e[2] == '>':
+                return simp(compare('!=', a, b), W)
+        if e[2] in ('==', '!=') and a[1] == 'u32' and a[0] == 'cv' and a[2][1] == 'i32':
+            return compare(e[2], a[2], conv(b, 'i32'))
+        return compare(e[2], a, b)
+    if op in ('+', '-', '*', '&', '|', '^', '<<', '>>', '/', '%'):
+        a, b = e[2], e[3]
+        if e[1] in ('u64', 'i64') and op == '>>' and b[0] == 'k' and a[0] in ('<<', 'cv'):
+            x = a[2] if a[0] == 'cv' else a
+            if x[0] == '<<' and x[3][0] == 'k':
+                n, m = x[3][2], b[2]
+                if n == 32 and m >= 32:
+                    t = 'i32' if e[1] == 'i64' else 'u32'
+                    return conv(arith('>>', conv(x[2], t), k('i32', m - 32)), e[1])
+                if n == m and n in (48, 56):
+                    return conv(conv(x[2], ('i' if e[1] == 'i64' else 'u') + str(64 - n)), e[1])
+        if e[1] in ('u64', 'i64') and op in ('&', '|', '^'):
+            x = W.as32((op, e[1], a, b))
+            if x:
+                return conv(x, e[1])
+        if e[1] in ('i32', 'u32') and op in ('+', '-', '*', '&', '|', '^', '<<'):
+            # the sign says nothing here: int, unless unsigned is what the operands are
+            strip = lambda x: x[2] if x[0] == 'cv' and SIZE.get(x[2][1], 16) == 4 and x[2][1] in ('i32', 'u32') else x
+            a2, b2 = strip(a), strip(b) if op != '<<' else b
+            if op == '<<' or a2[1] != b2[1]:
+                a2, b2 = conv(a2, 'i32'), conv(b2, 'i32')
+            if a2[1] != 'f32':
+                return conv(arith(op, a2, b2), e[1])
+        r = arith(op, a, b)
+        return r if r[1] == e[1] else conv(r, e[1])
+    if op == '?':
+        c, a, b = e[2], e[3], e[4]
+        if c[0] == 'k':
+            return a if c[2] else b
+        if a[0] == 'k' and b[0] == 'k' and (a[2], b[2]) == (1, 0):
+            return conv(c, e[1])
+        if a[0] == 'k' and b[0] == 'k' and (a[2], b[2]) == (0, 1):
+            return conv(negate(c), e[1])
+        return e
+    if op == '!':
+        return negate(e[2])
+    if op in ('&&', '||'):
+        a, b = e[2], e[3]
+        if a[0] == 'k':
+            return b if bool(a[2]) == (op == '&&') else a
+        return e
+    return e

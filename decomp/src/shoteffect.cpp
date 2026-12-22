@@ -1,5 +1,6 @@
 // CSHOT_EFFECT::Draw: a weapon shot's effect drawn in the dungeon (its sprites, set3DSprite, and the GS alpha and Z
 // registers set in the draw packet: GS packets the original writes in RAM).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -21,140 +22,44 @@ namespace dc::game
     }
 
     // void CSHOT_EFFECT::Draw(): the shot's sprites drawn.
-    DC_ROUTINE(0x1abf20, "Draw__12CSHOT_EFFECTFv", calls, v0)
+    DC_FUNCTION(0x1abf20, "Draw__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_Draw, (Pointer<CShotEffect> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x80> frame;
+        if (!self->shotData)
+            return;
+        CTextureManager_ReloadTexture(0x1c75870, 0, self->textureGroup);
+        int i = 0;
+        for (;;)
         {
-        case 0x1abf6c: goto L1abf6c;
-        case 0x1abfb8: goto L1abfb8;
-        case 0x1abffc: goto L1abffc;
-        case 0x1ac008: goto L1ac008;
-        case 0x1ac054: goto L1ac054;
-        case 0x1ac0a0: goto L1ac0a0;
-        case 0x1ac100: goto L1ac100;
-        case 0x1ac114: goto L1ac114;
-        case 0x1ac148: goto L1ac148;
-        case 0x1abf78: goto L1abf78;
-        default: break;
-        }
-        call.open(0x80, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[19] = r[4];
-        r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = 0;
-            r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-            r[6].ud[0] = sx(DC_MEMBER(CShotEffect, textureGroup, call.ram, r[1].uw[0] - 0x5eac));
-            if (call.callGuest(8, 0x133070, 0x1abf6c)) // CTextureManager::ReloadTexture
+            if (i >= 8)
                 return;
-        L1abf6c:
-            r[16] = {};
-            goto L1ac14c;
-            for (;;)
+            loopTurned();
+            if (self->partOn[i])
             {
-            L1abf78:
-                r[1].ud[0] = sx(((r[16].uw[0] << 1) + r[19].uw[0]) + 0x10000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000)));
-                if (r[3].ud[0] != 0)
+                int n = self.address + i * 4528;
+                Pointer<CCharacter> character(n + 4544);
+                callAt<void>(Pointer<CCharacterVtbl>(Member(CCharacter, vtable, uint32_t(n + 4704)))->step, int(character.address));
+                int n2 = (i << 2) + self.address + 41168;
+                if (asFloat(Element(CShotEffect, randomRates, uint32_t(n2))) >= 0.0f)
                 {
-                    r[2].ud[0] = 0x11b0;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    r[17].ud[0] = sx(r[2].uw[0] + 0x11c0);
-                    r[4] = r[17];
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[2].uw[0] + 0x1260) + 0x8));
-                    if (call.callGuest(8, r[25].uw[0], 0x1abfb8))
-                        return;
-                L1abfb8:
-                    r[2].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
-                    r[18].ud[0] = sx((r[2].uw[0] + 0x20d8) + 0x7ff8);
-                    f[1] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
-                    f[0] = 0;
-                    {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1ac100;
-                    }
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x1abffc))
-                        return;
-                L1abffc:
-                    f[20] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
-                    if (call.callGuest(8, 0x1046f8, 0x1ac008)) // rand
-                        return;
-                L1ac008:
-                    f[1] = bozo::fmul(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
-                    r[2].ud[0] = 0x4f000000;
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40000000u, f[1]), r[2].uw[0]);
-                    f[0] = bozo::fsub(call.ctx, bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60), f[1]), f[20]);
-                    DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70) = f[0];
-                    f[20] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
-                    if (call.callGuest(8, 0x1046f8, 0x1ac054)) // rand
-                        return;
-                L1ac054:
-                    f[1] = bozo::fmul(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
-                    r[2].ud[0] = 0x4f000000;
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40000000u, f[1]), r[2].uw[0]);
-                    f[0] = bozo::fsub(call.ctx, bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64), f[1]), f[20]);
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74) = f[0];
-                    f[20] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
-                    if (call.callGuest(8, 0x1046f8, 0x1ac0a0)) // rand
-                        return;
-                L1ac0a0:
-                    f[1] = bozo::fmul(call.ctx, f[20], bozo::ps2f::fromInt(r[2].uw[0]));
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40000000u, f[1]), 0x4f000000u);
-                    f[0] = bozo::fsub(call.ctx, bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68), f[1]), f[20]);
-                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78) = f[0];
-                    r[2].ud[0] = 0x3f800000;
-                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0x7c) = r[2].uw[0];
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x14));
-                    if (call.callGuest(8, r[25].uw[0], 0x1ac100))
-                        return;
-                L1ac100:
-                    r[4] = r[17];
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0xac));
-                    if (call.callGuest(8, r[25].uw[0], 0x1ac114))
-                        return;
-                L1ac114:
-                    f[1] = DC_ELEMENT(CShotEffect, randomRates, call.ram, r[18].uw[0]);
-                    f[0] = 0;
-                    {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1ac148;
-                    }
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[17].uw[0] + 0xa0) + 0x14));
-                    if (call.callGuest(8, r[25].uw[0], 0x1ac148))
-                        return;
+                    callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->getPositionPtr, int(character.address), int(frame + 0x60));
+                    Float randomRates = asFloat(Element(CShotEffect, randomRates, uint32_t(n2)));
+                    Float f = 2.0f * (randomRates * Float(at_1046f8())) / 2.1474836e+09f;
+                    Pointer<FVector>(frame + 0x70)->x = (asFloat(Pointer<FVector>(frame + 0x60)->x) + f - randomRates).bits;
+                    Float randomRates2 = asFloat(Element(CShotEffect, randomRates, uint32_t(n2)));
+                    Float f2 = 2.0f * (randomRates2 * Float(at_1046f8())) / 2.1474836e+09f;
+                    Member(FVector, y, frame + 0x74) = (asFloat(Member(FVector, y, frame + 0x64)) + f2 - randomRates2).bits;
+                    Float randomRates3 = asFloat(Element(CShotEffect, randomRates, uint32_t(n2)));
+                    Float f3 = 2.0f * (randomRates3 * Float(at_1046f8())) / 2.1474836e+09f;
+                    Member(FVector, z, frame + 0x78) = (asFloat(Member(FVector, z, frame + 0x68)) + f3 - randomRates3).bits;
+                    Member(FVector, w, frame + 0x7c) = Float(1.0f).bits;
+                    callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->setPositionPtr, int(character.address), int(frame + 0x70));
                 }
-            L1ac148:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1ac14c:
-                r[3].ud[0] = sd(r[16].ud[0]) < 8 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1abf78))
-                    return;
+                callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->draw, int(character.address));
+                if (asFloat(Element(CShotEffect, randomRates, uint32_t(n2))) >= 0.0f)
+                    callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->setPositionPtr, int(character.address), int(frame + 0x60));
             }
+            i++;
         }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1abf20, 0x1abf6c, 0x1abfb8, 0x1abffc, 0x1ac008, 0x1ac054, 0x1ac0a0, 0x1ac100, 0x1ac114, 0x1ac148,
-               0x1abf78);
 }

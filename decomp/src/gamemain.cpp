@@ -1,6 +1,7 @@
 // The game's main loop (main): the mode it runs, the map that picks the next one, its ending flag and statics left
 // guest RAM for the native world (world.h: mainMode, mainSubMap, saveMenuMode, main...).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -1152,716 +1153,201 @@ namespace dc::game
     DC_WAITS(0x1410b0);
 
     // void MenuInit(): the menus set up (their data read into the read buffer).
-    DC_ROUTINE(0x141d40, "MenuInit__Fv", calls, none)
+    DC_FUNCTION(0x141d40, "MenuInit__Fv", void, MenuInit, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x141d50: goto L141d50;
-        case 0x141d68: goto L141d68;
-        case 0x141d7c: goto L141d7c;
-        case 0x141d90: goto L141d90;
-        case 0x141da8: goto L141da8;
-        case 0x141dc0: goto L141dc0;
-        case 0x141de4: goto L141de4;
-        case 0x141e48: goto L141e48;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x125990, 0x141d50)) // InitializeDataBuffer
-            return;
-    L141d50:
-        r[2].ud[0] = 0x2b0000;
-        r[4].ud[0] = 0x2ab030;
-        r[2].ud[0] = 0x10000;
-        r[5].ud[0] = r[2].ud[0] | 0x86a0;
-        if (call.callGuest(8, 0x125a90, 0x141d68)) // SetDataBuffer
-            return;
-    L141d68:
-        r[4].ud[0] = 0x2710;
-        r[2].ud[0] = 0x10000;
-        r[5].ud[0] = r[2].ud[0] | 0x86a0;
-        if (call.callGuest(8, 0x125ae0, 0x141d7c)) // SetPacketReadBuffer
-            return;
-    L141d7c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x3fe0;
-        if (call.callGuest(8, 0x130fc0, 0x141d90)) // CTextureManager::Initialize
-            return;
-    L141d90:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251c50;
-        if (call.callGuest(8, 0x134260, 0x141da8)) // CTextureManager::EnterTextureFile
-            return;
-    L141da8:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(w.readBuffer);
-        if (call.callGuest(8, 0x133d30, 0x141dc0)) // CTextureManager::LoadTextureBlock
-            return;
-    L141dc0:
-        f[12] = 0;
-        f[13] = f[12];
-        r[2].ud[0] = 0x43000000;
-        f[15] = r[2].uw[0];
-        f[14] = f[15];
-        if (call.callGuest(8, 0x12e090, 0x141de4)) // MGSetBGColor
-            return;
-    L141de4:
-        r[2].ud[0] = 0x2a0000;
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).texName = 0x2994a0u;
-        r[2].ud[0] = 0x10;
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).x = r[2].uw[0];
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).y = r[2].uw[0];
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).boxW = 0x100u;
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).boxH = 0xe0u;
-        r[1].ud[0] = 0x1ce0000;
-        menuDebugFont(call.ram).texAlpha = 0x40u;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0xf000;
-        r[6].ud[0] = 0x19;
-        r[7].ud[0] = 3;
-        if (call.callGuest(8, 0x12b560, 0x141e48)) // CGamePad::SetAutoRepeat
-            return;
-    L141e48:
-        call.close(0x10, saves);
+        InitializeDataBuffer();
+        SetDataBuffer(0x2ab030, 100000);
+        SetPacketReadBuffer(10000, 100000);
+        CTextureManager_Initialize(0x1c75870, 16352);
+        CTextureManager_EnterTextureFile(0x1c75870, 0x251c50);
+        CTextureManager_LoadTextureBlock(0x1c75870, -1, world().readBuffer);
+        MGSetBGColor2(0.0f, 0.0f, 128.0f, 128.0f);
+        menuDebugFont().texName = 0x2994a0;
+        menuDebugFont().x = 16;
+        menuDebugFont().y = 16;
+        menuDebugFont().boxW = 256;
+        menuDebugFont().boxH = 224;
+        menuDebugFont().texAlpha = 64;
+        CGamePad_SetAutoRepeat(0x1cbc540, 61440, 25, 3);
     }
-    DC_RESUMES(0x141d40, 0x141d50, 0x141d68, 0x141d7c, 0x141d90, 0x141da8, 0x141dc0, 0x141de4, 0x141e48);
 
     // void LangsetInit(): the language's set-up (its message files read).
-    DC_ROUTINE(0x244b30, "LangsetInit__Fv", calls, none)
+    DC_FUNCTION(0x244b30, "LangsetInit__Fv", void, LangsetInit, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x50> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        InitializeDataBuffer();
+        SetDataBuffer(0x2ab010, 200000);
+        SetDataBuffer(0x2ab020, 500000);
+        SetDataBuffer(0x2ab030, 300000);
+        SetPacketReadBuffer(40000, 300000);
+        MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
+        int i = 0x296630;
+        int i2 = frame + 0x10;
+        int i3 = 3;
+        do
         {
-        case 0x244b40: goto L244b40;
-        case 0x244b58: goto L244b58;
-        case 0x244b70: goto L244b70;
-        case 0x244b88: goto L244b88;
-        case 0x244b9c: goto L244b9c;
-        case 0x244bb8: goto L244bb8;
-        case 0x244bc8: goto L244bc8;
-        case 0x244c08: goto L244c08;
-        case 0x244c24: goto L244c24;
-        case 0x244c40: goto L244c40;
-        case 0x244c54: goto L244c54;
-        default: break;
-        }
-        call.open(0x50, saves);
-        if (call.callGuest(8, 0x125990, 0x244b40)) // InitializeDataBuffer
-            return;
-    L244b40:
-        r[2].ud[0] = 0x2b0000;
-        r[4].ud[0] = 0x2ab010;
-        r[2].ud[0] = 0x30000;
-        r[5].ud[0] = r[2].ud[0] | 0xd40;
-        if (call.callGuest(8, 0x125a90, 0x244b58)) // SetDataBuffer
-            return;
-    L244b58:
-        r[2].ud[0] = 0x2b0000;
-        r[4].ud[0] = 0x2ab020;
-        r[2].ud[0] = 0x70000;
-        r[5].ud[0] = r[2].ud[0] | 0xa120;
-        if (call.callGuest(8, 0x125a90, 0x244b70)) // SetDataBuffer
-            return;
-    L244b70:
-        r[2].ud[0] = 0x2b0000;
-        r[4].ud[0] = 0x2ab030;
-        r[2].ud[0] = 0x40000;
-        r[5].ud[0] = r[2].ud[0] | 0x93e0;
-        if (call.callGuest(8, 0x125a90, 0x244b88)) // SetDataBuffer
-            return;
-    L244b88:
-        r[4].ud[0] = 0x9c40;
-        r[2].ud[0] = 0x40000;
-        r[5].ud[0] = r[2].ud[0] | 0x93e0;
-        if (call.callGuest(8, 0x125ae0, 0x244b9c)) // SetPacketReadBuffer
-            return;
-    L244b9c:
-        f[12] = 0;
-        r[2].ud[0] = 0x43000000;
-        f[15] = r[2].uw[0];
-        f[13] = f[12];
-        f[14] = f[12];
-        if (call.callGuest(8, 0x12e090, 0x244bb8)) // MGSetBGColor
-            return;
-    L244bb8:
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x296630;
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[3].ud[0] = 3;
-        for (;;)
-        {
-        L244bc8:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x244bc8))
-                return;
-        }
-        r[3].ud[0] = dword(call, r[5].uw[0]);
-        f[2] = word(call, r[5].uw[0] + 0x8);
-        dword(call, r[4].uw[0]) = r[3].ud[0];
-        word(call, r[4].uw[0] + 0x8) = f[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x3fe0;
-        if (call.callGuest(8, 0x130fc0, 0x244c08)) // CTextureManager::Initialize
-            return;
-    L244c08:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(call.sp() + 0x10);
-        r[7].ud[0] = sx(w.readBuffer);
-        if (call.callGuest(8, 0x133d60, 0x244c24)) // CTextureManager::LoadTextureBlock
-            return;
-    L244c24:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x5000;
-        r[6].ud[0] = 0x1e;
-        r[7].ud[0] = 9;
-        if (call.callGuest(8, 0x12b560, 0x244c40)) // CGamePad::SetAutoRepeat
-            return;
-    L244c40:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x78;
-        if (call.callGuest(8, 0x12b920, 0x244c54)) // CGamePad::MenuModeOn
-            return;
-    L244c54:
-        gpWord(call, -0x6818) = 0;
-        world().langsetCursor = 0;
-        world().langsetProc = 0;
-        call.close(0x50, saves);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        Float f = asFloat(*Pointer<uint32_t>(i + 8));
+        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
+        *Pointer<uint32_t>(i2 + 8) = f.bits;
+        CTextureManager_Initialize(0x1c75870, 16352);
+        CTextureManager_LoadTextureBlock3(0x1c75870, -1, frame + 0x10, w.readBuffer);
+        CGamePad_SetAutoRepeat(0x1cbc540, 20480, 30, 9);
+        CGamePad_MenuModeOn(0x1cbc540, 120);
+        *Pointer<uint32_t>(0x2a2fd8) = 0;
+        w.langsetCursor = 0;
+        w.langsetProc = 0;
     }
-    DC_RESUMES(0x244b30, 0x244b40, 0x244b58, 0x244b70, 0x244b88, 0x244b9c, 0x244bb8, 0x244bc8, 0x244c08, 0x244c24,
-               0x244c40, 0x244c54);
 
     // LangsetProc(): it calls CGamePad::Down.
-    DC_ROUTINE(0x244d60, "LangsetProc__Fv", calls, v0)
+    DC_FUNCTION(0x244d60, "LangsetProc__Fv", int, LangsetProc, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x244d7c: goto L244d7c;
-        case 0x244da4: goto L244da4;
-        case 0x244df4: goto L244df4;
-        case 0x244e10: goto L244e10;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x1000;
-        if (call.callGuest(8, 0x12b870, 0x244d7c)) // CGamePad::Down
-            return;
-    L244d7c:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(world().langsetCursor - 0x1);
-            world().langsetCursor = r[2].uw[0];
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x4000;
-        if (call.callGuest(8, 0x12b870, 0x244da4)) // CGamePad::Down
-            return;
-    L244da4:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = sx(world().langsetCursor + 0x1);
-            world().langsetCursor = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(world().langsetCursor);
-        if (sd(r[2].ud[0]) < 0)
-        {
-            r[2].ud[0] = 4;
-            world().langsetCursor = r[2].uw[0];
-        }
-        r[2].ud[0] = sx(world().langsetCursor);
-        r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            world().langsetCursor = 0;
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x800;
-        if (call.callGuest(8, 0x12b870, 0x244df4)) // CGamePad::Down
-            return;
-    L244df4:
-        if (r[2].ud[0] != 0)
-            goto L244e18;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x244e10)) // CGamePad::Down
-            return;
-    L244e10:
-        if (r[2].ud[0] != 0)
-        {
-        L244e18:
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            r[2] = {};
-        }
-        call.close(0x10, saves);
+        World &w = world();
+        if (CGamePad_Down(0x1cbc540, 4096))
+            w.langsetCursor--;
+        if (CGamePad_Down(0x1cbc540, 16384))
+            w.langsetCursor++;
+        if (int(w.langsetCursor) < 0)
+            w.langsetCursor = 4;
+        if (int(w.langsetCursor) >= 5)
+            w.langsetCursor = 0;
+        if (!CGamePad_Down(0x1cbc540, 2048) && !CGamePad_Down(0x1cbc540, 64))
+            return 0;
+        return 1;
     }
-    DC_RESUMES(0x244d60, 0x244d7c, 0x244da4, 0x244df4, 0x244e10);
 
     // LangsetDraw(): it calls setbilinear, GetVif1Packet, CTextureManager::ReloadTexture, Fader::Get,
     // CTextureManager::GetTexture, set2DSprite.
-    DC_ROUTINE(0x244e40, "LangsetDraw__Fv", calls, v0)
+    DC_FUNCTION(0x244e40, "LangsetDraw__Fv", void, LangsetDraw, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x244e68: goto L244e68;
-        case 0x244e74: goto L244e74;
-        case 0x244ec0: goto L244ec0;
-        case 0x244ed8: goto L244ed8;
-        case 0x244f10: goto L244f10;
-        case 0x244f1c: goto L244f1c;
-        case 0x244f3c: goto L244f3c;
-        case 0x244f58: goto L244f58;
-        case 0x244f8c: goto L244f8c;
-        case 0x244f98: goto L244f98;
-        case 0x244fb8: goto L244fb8;
-        case 0x244fd4: goto L244fd4;
-        case 0x245008: goto L245008;
-        case 0x245014: goto L245014;
-        case 0x245034: goto L245034;
-        case 0x245050: goto L245050;
-        case 0x245084: goto L245084;
-        case 0x245090: goto L245090;
-        case 0x2450b0: goto L2450b0;
-        case 0x2450cc: goto L2450cc;
-        case 0x245100: goto L245100;
-        case 0x24510c: goto L24510c;
-        case 0x24512c: goto L24512c;
-        case 0x245148: goto L245148;
-        case 0x24517c: goto L24517c;
-        case 0x245188: goto L245188;
-        case 0x2451a8: goto L2451a8;
-        case 0x2451c4: goto L2451c4;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[4].ud[0] = 1;
-        if (call.callGuest(8, 0x15bc10, 0x244e68)) // setbilinear
-            return;
-    L244e68:
-        r[5] = {};
-        goto L244e90;
-        for (;;)
-        {
-        L244e74:
-            r[4].ud[0] = 0x40;
-            r[3].ud[0] = sx(r[5].uw[0] << 2);
-            r[2].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(0x1dabc80u + r[3].uw[0]);
-            word(call, r[2].uw[0]) = r[4].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L244e90:
-            r[2].ud[0] = sd(r[5].ud[0]) < 5 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x244e74))
-                return;
-        }
-        r[4].ud[0] = 0x80;
-        r[3].ud[0] = sx(world().langsetCursor << 2);
-        r[2].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(0x1dabc80u + r[3].uw[0]);
-        word(call, r[2].uw[0]) = r[4].uw[0];
-        if (call.callGuest(8, 0x12e280, 0x244ec0)) // GetVif1Packet
-            return;
-    L244ec0:
-        r[3].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[2];
-        r[6] = {};
-        if (call.callGuest(8, 0x133070, 0x244ed8)) // CTextureManager::ReloadTexture
-            return;
-    L244ed8:
-        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        r[17].ud[0] = sx(call.sp() + 0x64);
-        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0;
-        r[18].ud[0] = sx(call.sp() + 0x68);
-        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
-        r[2].ud[0] = 0x5a;
-        r[19].ud[0] = sx(call.sp() + 0x6c);
-        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6818));
-        r[5].ud[0] = 0x80;
-        if (call.callGuest(8, 0x245270, 0x244f10)) // Fader::Get
-            return;
-    L244f10:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x12e280, 0x244f1c)) // GetVif1Packet
-            return;
-    L244f1c:
-        r[20] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fe10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x244f3c)) // CTextureManager::GetTexture
-            return;
-    L244f3c:
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[20];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[6];
-        if (call.callGuest(8, 0x15f090, 0x244f58)) // set2DSprite
-            return;
-    L244f58:
-        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x5f;
-        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
-        r[2].ud[0] = 0x3c;
-        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6818));
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(langsetAlpha(call.ram).row0Alpha);
-        if (call.callGuest(8, 0x245270, 0x244f8c)) // Fader::Get
-            return;
-    L244f8c:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x12e280, 0x244f98)) // GetVif1Packet
-            return;
-    L244f98:
-        r[20] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fe10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x244fb8)) // CTextureManager::GetTexture
-            return;
-    L244fb8:
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[20];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[6];
-        if (call.callGuest(8, 0x15f090, 0x244fd4)) // set2DSprite
-            return;
-    L244fd4:
-        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x9c;
-        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
-        r[2].ud[0] = 0x3c;
-        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6818));
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(langsetAlpha(call.ram).row1Alpha);
-        if (call.callGuest(8, 0x245270, 0x245008)) // Fader::Get
-            return;
-    L245008:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x12e280, 0x245014)) // GetVif1Packet
-            return;
-    L245014:
-        r[20] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fe10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x245034)) // CTextureManager::GetTexture
-            return;
-    L245034:
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[20];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[6];
-        if (call.callGuest(8, 0x15f090, 0x245050)) // set2DSprite
-            return;
-    L245050:
-        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0xd9;
-        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
-        r[2].ud[0] = 0x3c;
-        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6818));
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(langsetAlpha(call.ram).row2Alpha);
-        if (call.callGuest(8, 0x245270, 0x245084)) // Fader::Get
-            return;
-    L245084:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x12e280, 0x245090)) // GetVif1Packet
-            return;
-    L245090:
-        r[20] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fe10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x2450b0)) // CTextureManager::GetTexture
-            return;
-    L2450b0:
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[20];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[6];
-        if (call.callGuest(8, 0x15f090, 0x2450cc)) // set2DSprite
-            return;
-    L2450cc:
-        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x116;
-        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
-        r[2].ud[0] = 0x3c;
-        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6818));
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(langsetAlpha(call.ram).row3Alpha);
-        if (call.callGuest(8, 0x245270, 0x245100)) // Fader::Get
-            return;
-    L245100:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x12e280, 0x24510c)) // GetVif1Packet
-            return;
-    L24510c:
-        r[20] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fe10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x24512c)) // CTextureManager::GetTexture
-            return;
-    L24512c:
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[20];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[6];
-        if (call.callGuest(8, 0x15f090, 0x245148)) // set2DSprite
-            return;
-    L245148:
-        DC_MEMBER(ScreenRect, x, call.ram, call.sp() + 0x60) = 0x9e;
-        DC_MEMBER(ScreenRect, y, call.ram, r[17].uw[0]) = 0x153;
-        DC_MEMBER(ScreenRect, width, call.ram, r[18].uw[0]) = 0x144;
-        r[2].ud[0] = 0x3c;
-        DC_MEMBER(ScreenRect, height, call.ram, r[19].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(call.gpRelative(-0x6818));
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = sx(langsetAlpha(call.ram).row4Alpha);
-        if (call.callGuest(8, 0x245270, 0x24517c)) // Fader::Get
-            return;
-    L24517c:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x12e280, 0x245188)) // GetVif1Packet
-            return;
-    L245188:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29fe10;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x2451a8)) // CTextureManager::GetTexture
-            return;
-    L2451a8:
-        r[8].ud[0] = r[16].ud[0] & 0xff;
-        r[4] = r[17];
-        r[5] = r[2];
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = r[6];
-        if (call.callGuest(8, 0x15f090, 0x2451c4)) // set2DSprite
-            return;
-    L2451c4:
-        call.close(0x70, saves);
+        Frame<0x70> frame;
+        setbilinear(1);
+        for (int i = 0; turn(i < 5); i++)
+            *Pointer<uint32_t>((i << 2) + 0x1dabc80) = 64;
+        *Pointer<uint32_t>((world().langsetCursor << 2) + 0x1dabc80) = 128;
+        CTextureManager_ReloadTexture(0x1c75870, GetVif1Packet(), 0);
+        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
+        int n = frame + 0x64;
+        Member(ScreenRect, y, uint32_t(n)) = 0;
+        int n2 = frame + 0x68;
+        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
+        int n3 = frame + 0x6c;
+        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x5a)).bits;
+        int n4 = Fader_Get(0x2a2fd8, 128);
+        int vif1Packet = GetVif1Packet();
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
+        int n5 = frame + 0x60;
+        set2DSprite4(vif1Packet, texture2, n5, n5, n4 & 255);
+        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
+        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x5f)).bits;
+        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
+        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
+        int n6 = Fader_Get(0x2a2fd8, langsetAlpha().row0Alpha);
+        int vif1Packet2 = GetVif1Packet();
+        int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
+        int n7 = frame + 0x60;
+        set2DSprite4(vif1Packet2, texture22, n7, n7, n6 & 255);
+        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
+        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x9c)).bits;
+        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
+        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
+        int n8 = Fader_Get(0x2a2fd8, langsetAlpha().row1Alpha);
+        int vif1Packet3 = GetVif1Packet();
+        int texture23 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
+        int n9 = frame + 0x60;
+        set2DSprite4(vif1Packet3, texture23, n9, n9, n8 & 255);
+        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
+        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0xd9)).bits;
+        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
+        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
+        int n10 = Fader_Get(0x2a2fd8, langsetAlpha().row2Alpha);
+        int vif1Packet4 = GetVif1Packet();
+        int texture24 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
+        int n11 = frame + 0x60;
+        set2DSprite4(vif1Packet4, texture24, n11, n11, n10 & 255);
+        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
+        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x116)).bits;
+        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
+        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
+        int n12 = Fader_Get(0x2a2fd8, langsetAlpha().row3Alpha);
+        int vif1Packet5 = GetVif1Packet();
+        int texture25 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
+        int n13 = frame + 0x60;
+        set2DSprite4(vif1Packet5, texture25, n13, n13, n12 & 255);
+        Pointer<ScreenRect>(frame + 0x60)->x = Float(Float::raw(0x9e)).bits;
+        Member(ScreenRect, y, uint32_t(n)) = Float(Float::raw(0x153)).bits;
+        Member(ScreenRect, width, uint32_t(n2)) = Float(Float::raw(0x144)).bits;
+        Member(ScreenRect, height, uint32_t(n3)) = Float(Float::raw(0x3c)).bits;
+        int n14 = Fader_Get(0x2a2fd8, langsetAlpha().row4Alpha);
+        int vif1Packet6 = GetVif1Packet();
+        int texture26 = CTextureManager_GetTexture2(0x1c75870, 0x29fe10, -1);
+        int n15 = frame + 0x60;
+        set2DSprite4(vif1Packet6, texture26, n15, n15, n14 & 255);
     }
-    DC_RESUMES(0x244e40, 0x244e68, 0x244e74, 0x244ec0, 0x244ed8, 0x244f10, 0x244f1c, 0x244f3c, 0x244f58, 0x244f8c,
-               0x244f98, 0x244fb8, 0x244fd4, 0x245008, 0x245014, 0x245034, 0x245050, 0x245084, 0x245090, 0x2450b0,
-               0x2450cc, 0x245100, 0x24510c, 0x24512c, 0x245148, 0x24517c, 0x245188, 0x2451a8, 0x2451c4);
 
     // Fader::In(): a leaf (no calls).
-    DC_ROUTINE(0x2451f0, "In__5FaderFv", leaf, v0)
+    DC_FUNCTION(0x2451f0, "In__5FaderFv", int, Fader_In, (Pointer<Fader> self))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = sx(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 128 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            DC_FIELD(Fader, level, call.ram, r[4].uw[0]) = r[2].uw[0] + 0x4;
-            r[2].ud[0] = sx(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
-            r[1].ud[0] = sd(r[2].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x80;
-                DC_FIELD(Fader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-            }
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = 1;
-        }
-        return;
+        int level = self->level;
+        if (level >= 128)
+            return 1;
+        self->level = level + 4;
+        if (int(self->level) >= 129)
+            self->level = 128;
+        return 0;
     }
 
     // Fader::Out(): a leaf (no calls).
-    DC_ROUTINE(0x245240, "Out__5FaderFv", leaf, v0)
+    DC_FUNCTION(0x245240, "Out__5FaderFv", int, Fader_Out, (Pointer<Fader> self))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = sx(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
-        if (sd(r[2].ud[0]) > 0)
-        {
-            r[2].ud[0] = sx(r[2].uw[0] - 0x4);
-            DC_FIELD(Fader, level, call.ram, r[4].uw[0]) = r[2].uw[0];
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = 1;
-        }
-        return;
+        int level = self->level;
+        if (level <= 0)
+            return 1;
+        self->level = level - 4;
+        return 0;
     }
 
     // Fader::Get(int): it calls fptosi.
-    DC_ROUTINE(0x245270, "Get__5FaderFi", calls, v0)
+    DC_FUNCTION(0x245270, "Get__5FaderFi", int, Fader_Get, (Pointer<Fader> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x2452a8: goto L2452a8;
-        default: break;
-        }
-        call.open(0x10, saves);
-        f[1] = bozo::ps2f::fromInt(DC_FIELD(Fader, level, call.ram, r[4].uw[0]));
-        r[2].ud[0] = 0x43000000;
-        f[0] = bozo::ps2f::fromInt(r[5].uw[0]);
-        f[12] = bozo::fmul(call.ctx, bozo::fdiv(call.ctx, f[1], r[2].uw[0]), f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x2452a8)) // fptosi
-            return;
-    L2452a8:
-        call.close(0x10, saves);
+        return fptosi(Float(int(self->level)) / 128.0f * Float(a1));
     }
-    DC_RESUMES(0x245270, 0x2452a8);
 
     // MapJump(int, int): a leaf (no calls).
-    DC_ROUTINE(0x141d30, "MapJump__Fii", leaf, v0)
+    DC_FUNCTION(0x141d30, "MapJump__Fii", void, MapJump, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        world().nextMapNo = r[4].uw[0];
-        world().startEventNo = r[5].uw[0];
-        return;
+        World &w = world();
+        w.nextMapNo = a0;
+        w.startEventNo = a1;
     }
 
     // LangsetLoop(): it calls sceVif1PkCall, sceVif1PkTerminate, Fader::In, LangsetProc, Fader::Out, LangsetDraw.
-    DC_ROUTINE(0x244c70, "LangsetLoop__Fv", calls, v0)
+    DC_FUNCTION(0x244c70, "LangsetLoop__Fv", int, LangsetLoop, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        World &w = world();
+        int langsetProc = w.langsetProc;
+        if (langsetProc == 2)
         {
-        case 0x244c90: goto L244c90;
-        case 0x244c9c: goto L244c9c;
-        case 0x244cd4: goto L244cd4;
-        case 0x244cf4: goto L244cf4;
-        case 0x244d18: goto L244d18;
-        case 0x244d40: goto L244d40;
-        default: break;
-        }
-        call.open(0x10, saves);
-        goto L244c9c;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[6] = {};
-        if (call.callGuest(8, 0x120d70, 0x244c90)) // sceVif1PkCall
-            return;
-    L244c90:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120c28, 0x244c9c)) // sceVif1PkTerminate
-            return;
-    L244c9c:
-        r[3].ud[0] = sx(world().langsetProc);
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L244d0c;
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            if (r[3].ud[0] != 0)
+            if (Fader_Out(0x2a2fd8))
             {
-                goto L244d38;
-            }
-            r[4].ud[0] = sx(call.gpRelative(-0x6818));
-            if (call.callGuest(8, 0x2451f0, 0x244cd4)) // Fader::In
-                return;
-        L244cd4:
-            if (r[2].ud[0] == 0)
-                goto L244d38;
-            r[2].ud[0] = 1;
-            world().langsetProc = r[2].uw[0];
-        }
-        else
-        {
-            if (call.callGuest(8, 0x244d60, 0x244cf4)) // LangsetProc
-                return;
-        L244cf4:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 2;
-                world().langsetProc = r[2].uw[0];
-                goto L244d38;
-            L244d0c:
-                r[4].ud[0] = sx(call.gpRelative(-0x6818));
-                if (call.callGuest(8, 0x245240, 0x244d18)) // Fader::Out
-                    return;
-            L244d18:
-                if (r[2].ud[0] != 0)
-                {
-                    world().languageCode = world().langsetCursor + 0x2;
-                    r[2].ud[0] = 1;
-                    goto L244d44;
-                }
+                w.languageCode = w.langsetCursor + 2;
+                return 1;
             }
         }
-    L244d38:
-        if (call.callGuest(8, 0x244e40, 0x244d40)) // LangsetDraw
-            return;
-    L244d40:
-        r[2] = {};
-    L244d44:
-        call.close(0x10, saves);
+        else if (langsetProc != 1)
+        {
+            if (!langsetProc && Fader_In(0x2a2fd8))
+                w.langsetProc = 1;
+        }
+        else if (LangsetProc())
+            w.langsetProc = 2;
+        LangsetDraw();
+        return 0;
     }
-    DC_RESUMES(0x244c70, 0x244c90, 0x244c9c, 0x244cd4, 0x244cf4, 0x244d18, 0x244d40);
 }

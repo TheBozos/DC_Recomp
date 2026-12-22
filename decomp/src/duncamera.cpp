@@ -1,5 +1,6 @@
 // The dungeon's automatic camera (autoCamTrial): its statics and the blocked distance left guest RAM for the
 // native world (world.h: camTrial...).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -1219,383 +1220,110 @@ namespace dc::game
                             0x1dbf988);
 
     // void InitEyeCamera(): the eye camera's turn from the main character's rotation, its tilt 0, its place copied.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1790, "InitEyeCamera__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1790, "InitEyeCamera__Fv", void, InitEyeCamera_dun, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x20> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1dc17a8: goto L1dc17a8;
-        case 0x1dc17c8: goto L1dc17c8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x1ea0000;
-        r[4].ud[0] = 0x1ea1d20;
-        if (call.callGuest(8, 0x156f80, 0x1dc17a8)) // CObject::GetRotation
-            return;
-    L1dc17a8:
-        f[0] = DC_FIELD(FVector, y, call.ram, r[2].uw[0]);
-        w.dunEyeYaw = f[0];
+        Pointer<FVector> rotation(CObject_GetRotation(0x1ea1d20));
+        w.dunEyeYaw = rotation->y;
         w.dunEyePitch = 0;
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1dc17c8)) // sceVu0CopyVector
-            return;
-    L1dc17c8:
-        call.close(0x20, saves);
+        sceVu0CopyVector(frame + 0x10, 0x1ea1d30);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dc1790, 0x1dc17a8, 0x1dc17c8);
 
     // void EyeCamera(): the eye (first person) camera turned and tilted by the right stick, placed at the eyes.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc17e0, "EyeCamera__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc17e0, "EyeCamera__Fv", void, EyeCamera_dun, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x100> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Float lXf = CGamePad_GetLXf(0x1cbc540);
+        Float f = -CGamePad_GetLYf(0x1cbc540);
+        if (lXf > 0.0f)
         {
-        case 0x1dc1804: goto L1dc1804;
-        case 0x1dc1818: goto L1dc1818;
-        case 0x1dc1974: goto L1dc1974;
-        case 0x1dc1988: goto L1dc1988;
-        case 0x1dc199c: goto L1dc199c;
-        case 0x1dc19b0: goto L1dc19b0;
-        case 0x1dc19c4: goto L1dc19c4;
-        case 0x1dc1a54: goto L1dc1a54;
-        case 0x1dc1a64: goto L1dc1a64;
-        default: break;
+            Float f2 = asFloat(w.dunEyeYaw) - lXf * asFloat(*Pointer<uint32_t>(0x2a1d3c));
+            w.dunEyeYaw = f2.bits;
+            if (f2 < asFloat(*Pointer<uint32_t>(2760000)))
+                w.dunEyeYaw = (asFloat(w.dunEyeYaw) + asFloat(*Pointer<uint32_t>(0x2a1d44))).bits;
         }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b710, 0x1dc1804)) // CGamePad::GetLXf
-            return;
-    L1dc1804:
-        f[20] = f[0];
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b750, 0x1dc1818)) // CGamePad::GetLYf
-            return;
-    L1dc1818:
-        f[2] = f[0] ^ 0x80000000;
-        f[0] = 0;
+        if (lXf < -0.0f)
         {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc186c;
+            Float f3 = asFloat(w.dunEyeYaw) - lXf * asFloat(*Pointer<uint32_t>(0x2a1d3c));
+            w.dunEyeYaw = f3.bits;
+            if (f3 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
+                w.dunEyeYaw = (asFloat(w.dunEyeYaw) - asFloat(*Pointer<uint32_t>(0x2a1d44))).bits;
         }
-        f[1] = bozo::fsub(call.ctx, w.dunEyeYaw, bozo::fmul(call.ctx, f[20], gpWord(call, -0x7ab4)));
-        w.dunEyeYaw = f[1];
-        f[0] = gpWord(call, -0x7ab0);
+        if (f > 0.0f)
         {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc186c;
+            Float dunEyePitch = asFloat(w.dunEyePitch);
+            if (dunEyePitch < asFloat(*Pointer<uint32_t>(0x2a1d48)))
+                w.dunEyePitch = (dunEyePitch + f * asFloat(*Pointer<uint32_t>(0x2a1d3c))).bits;
         }
-        f[1] = w.dunEyeYaw;
-        f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7aac));
-        w.dunEyeYaw = f[0];
-    L1dc186c:
-        r[2].ud[0] = 0xffffffff80000000ull;
-        f[0] = r[2].uw[0];
+        if (f < -0.0f)
         {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc18c0;
+            Float dunEyePitch2 = asFloat(w.dunEyePitch);
+            if (dunEyePitch2 > -1.0f)
+                w.dunEyePitch = (dunEyePitch2 + f * asFloat(*Pointer<uint32_t>(0x2a1d3c))).bits;
         }
-        f[1] = bozo::fsub(call.ctx, w.dunEyeYaw, bozo::fmul(call.ctx, f[20], gpWord(call, -0x7ab4)));
-        w.dunEyeYaw = f[1];
-        f[0] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc18c0;
-        }
-        f[1] = w.dunEyeYaw;
-        f[0] = bozo::fsub(call.ctx, f[1], gpWord(call, -0x7aac));
-        w.dunEyeYaw = f[0];
-    L1dc18c0:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc1900;
-        }
-        f[1] = w.dunEyePitch;
-        f[0] = gpWord(call, -0x7aa8);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc1900;
-        }
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], gpWord(call, -0x7ab4)));
-        w.dunEyePitch = f[0];
-    L1dc1900:
-        r[2].ud[0] = 0xffffffff80000000ull;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dc194c;
-        }
-        f[1] = w.dunEyePitch;
-        r[2].ud[0] = 0xffffffffbf800000ull;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dc194c;
-        }
-        f[0] = bozo::fadd(call.ctx, f[1], bozo::fmul(call.ctx, f[2], gpWord(call, -0x7ab4)));
-        w.dunEyePitch = f[0];
-    L1dc194c:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = 0;
-        r[16].ud[0] = sx(call.sp() + 0x54);
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = 0;
-        r[2].ud[0] = 0x41200000;
-        r[17].ud[0] = sx(call.sp() + 0x58);
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = 0;
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x1218a8, 0x1dc1974)) // sceVu0UnitMatrix
-            return;
-    L1dc1974:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        f[12] = w.dunEyePitch;
-        if (call.callGuest(8, 0x1219f0, 0x1dc1988)) // sceVu0RotMatrixX
-            return;
-    L1dc1988:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[4];
-        f[12] = w.dunEyeYaw;
-        if (call.callGuest(8, 0x121a98, 0x1dc199c)) // sceVu0RotMatrixY
-            return;
-    L1dc199c:
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x121588, 0x1dc19b0)) // sceVu0ApplyMatrix
-            return;
-    L1dc19b0:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1dc19c4)) // sceVu0CopyVector
-            return;
-    L1dc19c4:
-        r[5].ud[0] = sx(world().dunStatus);
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc1b40;
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = dunCharaHitHeights(call.ram).heights45;
-        sq(call.ram, r[4].uw[0], &r[3]);
-        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-        f[2] = DC_ELEMENT(EyeCameraFrame, heights, call.ram, ((r[2].uw[0] << 2) + call.sp()) + 0xe0);
-        r[3].ud[0] = sx(call.sp() + 0x44);
-        r[2].ud[0] = 0x3fc00000;
-        DC_MEMBER(FVector, y, call.ram, r[3].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0]), bozo::fsub(call.ctx, f[2], r[2].uw[0]));
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_MEMBER(FVector, y, call.ram, r[3].uw[0]));
-        f[1] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        r[4].ud[0] = sx(world().dunCamera);
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x124290, 0x1dc1a54)) // CCamera::SetPos
-            return;
-    L1dc1a54:
-        r[4].ud[0] = sx(world().dunCamera);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x124310, 0x1dc1a64)) // CCamera::SetRef
-            return;
-    L1dc1a64:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
+        Pointer<FVector>(frame + 0x50)->x = 0;
+        int n = frame + 0x54;
+        Member(FVector, y, uint32_t(n)) = 0;
+        int n2 = frame + 0x58;
+        Member(FVector, z, uint32_t(n2)) = Float(10.0f).bits;
+        Member(FVector, w, frame + 0x5c) = 0;
+        sceVu0UnitMatrix(frame + 0xa0);
+        sceVu0RotMatrixX(frame + 0x60, frame + 0xa0, asFloat(w.dunEyePitch));
+        int n3 = frame + 0x60;
+        sceVu0RotMatrixY(n3, n3, asFloat(w.dunEyeYaw));
+        int n4 = frame + 0x50;
+        sceVu0ApplyMatrix(n4, frame + 0x60, n4);
+        sceVu0CopyVector(frame + 0x40, 0x1ea1d30);
+        int n5 = frame + 0xe0;
+        uint64_t heights45 = dunCharaHitHeights().heights45;
+        *Pointer<Quad>(n5) = *Pointer<Quad>(0x1dc1b40);
+        *Pointer<uint64_t>(n5 + 16) = heights45;
+        int n6 = frame + 0x44;
+        Member(FVector, y, uint32_t(n6)) = (asFloat(Member(FVector, y, uint32_t(n6))) + (asFloat(Pointer<EyeCameraFrame>(frame + 0)->heights[int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara)]) - 1.5f)).bits;
+        Pointer<FVector>(frame + 0x50)->x = (asFloat(Pointer<FVector>(frame + 0x50)->x) + asFloat(Pointer<FVector>(frame + 0x40)->x)).bits;
+        Member(FVector, y, uint32_t(n)) = (asFloat(Member(FVector, y, uint32_t(n))) + asFloat(Member(FVector, y, uint32_t(n6)))).bits;
+        Member(FVector, z, uint32_t(n2)) = (asFloat(Member(FVector, z, uint32_t(n2))) + asFloat(Member(FVector, z, frame + 0x48))).bits;
+        CCamera_SetPos(w.dunCamera, frame + 0x40);
+        CCamera_SetRef(w.dunCamera, frame + 0x50);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dc17e0, 0x1dc1804, 0x1dc1818, 0x1dc1974, 0x1dc1988, 0x1dc199c, 0x1dc19b0, 0x1dc19c4,
-                            0x1dc1a54, 0x1dc1a64);
 
     // void CameraAutoMove(CCameraFollow *, CCPoly *, float *, float, float, float): the follow camera moved toward its
     // place.
-    DC_OVERLAY_ROUTINE(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dbe760, "CameraAutoMove__FP13CCameraFollowP6CCPolyPfff", void, CameraAutoMove_dun, (int a0, int a1, int a2, Float a3, Float a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1dbe798: goto L1dbe798;
-        case 0x1dbe7cc: goto L1dbe7cc;
-        case 0x1dbe7e0: goto L1dbe7e0;
-        case 0x1dbe7f0: goto L1dbe7f0;
-        case 0x1dbe8b8: goto L1dbe8b8;
-        case 0x1dbe8c8: goto L1dbe8c8;
-        case 0x1dbe8f0: goto L1dbe8f0;
-        case 0x1dbe90c: goto L1dbe90c;
-        case 0x1dbe918: goto L1dbe918;
-        case 0x1dbe948: goto L1dbe948;
-        default: break;
-        }
-        call.open(0x60, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[17] = r[6];
-        f[21] = f[12];
-        f[20] = f[13];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, 0x1246a0, 0x1dbe798)) // CCamera::GetRef
-            return;
-    L1dbe798:
-        DC_MEMBER(CameraAutoMoveFrame, toPoint.x, call.ram, call.sp() + 0x50) = bozo::fsub(call.ctx, word(call, r[17].uw[0]), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        f[1] = word(call, r[17].uw[0] + 0x8);
-        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x48));
-        r[17].ud[0] = sx(call.sp() + 0x58);
-        DC_MEMBER(CameraAutoMoveFrame, toPoint.z, call.ram, r[17].uw[0]) = f[0];
-        DC_MEMBER(CameraAutoMoveFrame, toPoint.y, call.ram, call.sp() + 0x54) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x123560, 0x1dbe7cc)) // DistVector
-            return;
-    L1dbe7cc:
-        f[1] = gpWord(call, -0x7f80);
-        f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b70, 0x1dbe7e0)) // CCameraFollow::SetDistance
-            return;
-    L1dbe7e0:
-        f[22] = 0;
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b80, 0x1dbe7f0)) // CCameraFollow::GetDistance
-            return;
-    L1dbe7f0:
-        f[1] = gpWord(call, -0x74f8);
-        f[2] = bozo::fsub(call.ctx, f[0], f[1]);
-        f[0] = f[22];
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe820;
-        }
-        f[1] = f[2] ^ 0x80000000;
-        r[2].ud[0] = 0x41a00000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, f[1], f[0]);
-    L1dbe820:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[2], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dbe848;
-        }
-        r[2].ud[0] = 0x41f00000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fdiv(call.ctx, f[2], f[0]);
-    L1dbe848:
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[22], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1dbe868;
-        }
-        f[22] = f[0];
-    L1dbe868:
-        f[0] = gpWord(call, -0x7c20);
-        {
-            const bool c = bozo::ps2f::lt(f[22], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe880;
-        }
-        f[22] = f[0];
-    L1dbe880:
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[2], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe8a8;
-        }
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fmul(call.ctx, f[22], f[0]);
-    L1dbe8a8:
-        f[12] = DC_MEMBER(CameraAutoMoveFrame, toPoint.x, call.ram, call.sp() + 0x50);
-        f[13] = word(call, r[17].uw[0]);
-        if (call.callGuest(8, 0x11dd40, 0x1dbe8b8)) // atan2f
-            return;
-    L1dbe8b8:
-        r[4].ud[0] = sx(w.dunCamera);
-        f[12] = f[0];
-        if (call.callGuest(8, 0x124b20, 0x1dbe8c8)) // CCameraFollow::SetAngle
-            return;
-    L1dbe8c8:
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe8f8;
-        }
-        f[1] = f[22] ^ 0x80000000;
-        f[0] = gpWord(call, -0x7d64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-        r[4].ud[0] = sx(w.dunCamera);
-        if (call.callGuest(8, 0x124b50, 0x1dbe8f0)) // CCameraFollow::AddAngle
-            return;
-    L1dbe8f0:
-        goto L1dbe90c;
-    L1dbe8f8:
-        f[0] = gpWord(call, -0x7d64);
-        f[12] = bozo::fmul(call.ctx, f[0], f[22]);
-        r[4].ud[0] = sx(w.dunCamera);
-        if (call.callGuest(8, 0x124b50, 0x1dbe90c)) // CCameraFollow::AddAngle
-            return;
-    L1dbe90c:
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124b80, 0x1dbe918)) // CCameraFollow::GetDistance
-            return;
-    L1dbe918:
-        f[2] = gpWord(call, -0x7c24);
-        f[1] = bozo::fmul(call.ctx, f[2], gpWord(call, -0x74f8));
-        {
-            const bool c = bozo::ps2f::lt(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1dbe948;
-        }
-        r[2].ud[0] = 0x3f800000;
-        f[12] = r[2].uw[0];
-        r[4] = r[16];
-        if (call.callGuest(8, 0x124bd0, 0x1dbe948)) // CCameraFollow::AddHeight
-            return;
-    L1dbe948:
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x60, saves);
+        CCamera_GetRef(a0, frame + 0x40);
+        Member(CameraAutoMoveFrame, toPoint.x, frame + 0x50) = (asFloat(*Pointer<uint32_t>(a2)) - asFloat(Pointer<FVector>(frame + 0x40)->x)).bits;
+        int n = frame + 0x58;
+        Member(CameraAutoMoveFrame, toPoint.z, uint32_t(n)) = (asFloat(*Pointer<uint32_t>(a2 + 8)) - asFloat(Member(FVector, z, frame + 0x48))).bits;
+        Member(CameraAutoMoveFrame, toPoint.y, frame + 0x54) = 0;
+        Float distVector = DistVector(frame + 0x50);
+        CCameraFollow_SetDistance(a0, asFloat(*Pointer<uint32_t>(0x2a1870)) + distVector);
+        Float f = 0.0f;
+        Float distance = CCameraFollow_GetDistance(a0);
+        Float f2 = distance - asFloat(*Pointer<uint32_t>(0x2a22f8));
+        if (f2 < 0.0f)
+            f = -f2 / 20.0f;
+        if (f2 > 0.0f)
+            f = f2 / 30.0f;
+        if (f > 2.0f)
+            f = 2.0f;
+        Float f3 = asFloat(*Pointer<uint32_t>(0x2a1bd0));
+        if (f < f3)
+            f = f3;
+        if (f2 < 0.0f)
+            f *= 2.0f;
+        Float atan2f2 = atan2f(asFloat(Member(CameraAutoMoveFrame, toPoint.x, frame + 0x50)), asFloat(*Pointer<uint32_t>(n)));
+        CCameraFollow_SetAngle(w.dunCamera, atan2f2);
+        if (a3 < a4)
+            CCameraFollow_AddAngle(w.dunCamera, asFloat(*Pointer<uint32_t>(0x2a1a8c)) * -f);
+        else
+            CCameraFollow_AddAngle(w.dunCamera, asFloat(*Pointer<uint32_t>(0x2a1a8c)) * f);
+        Float distance2 = CCameraFollow_GetDistance(a0);
+        if (distance2 < asFloat(*Pointer<uint32_t>(0x2a1bcc)) * asFloat(*Pointer<uint32_t>(0x2a22f8)))
+            CCameraFollow_AddHeight(a0, 1.0f);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dbe760, 0x1dbe798, 0x1dbe7cc, 0x1dbe7e0, 0x1dbe7f0, 0x1dbe8b8, 0x1dbe8c8, 0x1dbe8f0,
-                            0x1dbe90c, 0x1dbe918, 0x1dbe948);
 }

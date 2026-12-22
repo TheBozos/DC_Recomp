@@ -6,6 +6,7 @@
 // (world.h: teigiEndMark): this routine is its only reader and writer. TEIGIMdsLoad turns the table into the floor; its
 // counts and colours are native too (world.h: teigi..., dun...Colour).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -2772,1378 +2773,446 @@ namespace dc::game
 
     // int checkArg(char *, int, int *): a definition line's arguments read into the current entry (teigiEntry):
     // numbers, floats and names by the keyword's kinds; the characters read.
-    DC_ROUTINE(0x1cda20, "checkArg__FPciPi", calls, v0)
+    DC_FUNCTION(0x1cda20, "checkArg__FPciPi", int, checkArg, (int a0, int a1, Pointer<TeigiTag> a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int skipSpace2, i, teigiEntry, n, argKinds, i2, i3, n2, skipSpace3, i4;
+        int n3, teigiEntry2, teigiEntry3, n4, n5, teigiEntry4, i5, n6, n7, n8;
+        int teigiEntry5, teigiEntry6, n9, n10, teigiEntry7, i6, n11, n12;
+        Float dptofp2, dptofp3;
+        skipSpace2 = a1;
+        if (!a2->argCount)
+            return a1;
+        i = 0;
+        for (;;)
         {
-        case 0x1cdafc: goto L1cdafc;
-        case 0x1cdb98: goto L1cdb98;
-        case 0x1cdbd4: goto L1cdbd4;
-        case 0x1cdbf4: goto L1cdbf4;
-        case 0x1cdc40: goto L1cdc40;
-        case 0x1cdc64: goto L1cdc64;
-        case 0x1cdcac: goto L1cdcac;
-        case 0x1cdd0c: goto L1cdd0c;
-        case 0x1cdd18: goto L1cdd18;
-        case 0x1cdd58: goto L1cdd58;
-        case 0x1cdd64: goto L1cdd64;
-        case 0x1cde08: goto L1cde08;
-        case 0x1cde2c: goto L1cde2c;
-        case 0x1cde78: goto L1cde78;
-        case 0x1cde9c: goto L1cde9c;
-        case 0x1cdee4: goto L1cdee4;
-        case 0x1cdf44: goto L1cdf44;
-        case 0x1cdf50: goto L1cdf50;
-        case 0x1cdf90: goto L1cdf90;
-        case 0x1cdf9c: goto L1cdf9c;
-        case 0x1ce040: goto L1ce040;
-        case 0x1cda70: goto L1cda70;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[17] = r[4];
-        r[16] = r[6];
-        r[19] = r[5];
-        r[2].ud[0] = sx(DC_MEMBER(TeigiTag, argCount, call.ram, r[6].uw[0] + 0x4));
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = r[5];
-        }
-        else
-        {
-            r[18] = {};
-            goto L1ce048;
-            for (;;)
+            if (i >= int(a2->argCount))
+                return skipSpace2;
+            loopTurned();
+            teigiEntry = w.teigiEntry;
+            Pointer<TeigiEntry>((((teigiEntry << 3) + teigiEntry) << 4) + 0x1d6b620)->values[0] = Float(int(a2->tagId)).bits;
+            n = i << 2;
+            argKinds = Pointer<TeigiTag>(n + a2.address)->argKinds[0];
+            if (argKinds != 2)
             {
-            L1cda70:
-                f[0] = bozo::ps2f::fromInt(DC_FIELD(TeigiTag, tagId, call.ram, r[16].uw[0]));
-                r[3].ud[0] = sx(w.teigiEntry);
-                r[2].ud[0] = 0x1d70000;
-                r[2].ud[0] = sx(0x1d6b620u + (((r[3].uw[0] << 3) + r[3].uw[0]) << 4));
-                DC_FIELD(TeigiEntry, values[0], call.ram, r[2].uw[0]) = f[0];
-                r[20].ud[0] = sx(r[18].uw[0] << 2);
-                r[2].ud[0] = sx(r[20].uw[0] + r[16].uw[0]);
-                r[4].ud[0] = sx(DC_ELEMENT(TeigiTag, argKinds, call.ram, r[2].uw[0] + 0x8));
-                r[6].ud[0] = 2;
-                if (r[4].ud[0] != r[6].ud[0])
+                if (argKinds != 1)
                 {
-                    r[2].ud[0] = 1;
-                    if (r[4].ud[0] != r[2].ud[0])
+                    if (!argKinds)
                     {
-                        if (r[4].ud[0] != 0)
+                        if (int8_t(*Pointer<uint8_t>(a0 + skipSpace2)) != 34)
+                            return -1;
+                        i2 = skipSpace2 + 1;
+                        i3 = 0;
+                        for (;;)
                         {
-                            goto L1ce044;
+                            if (i3 >= 32)
+                                goto L1;
+                            loopTurned();
+                            n2 = int8_t(*Pointer<uint8_t>(a0 + i2));
+                            if (n2 == 34)
+                                break;
+                            *Pointer<uint8_t>(i3 + ((((teigiEntry << 3) + teigiEntry) << 2) + 0x1d65c20)) = n2;
+                            i2++;
+                            i3++;
                         }
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[2].ud[0] = 0x22;
-                        if (r[4].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L1ce05c;
-                        }
-                        r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                        r[2] = {};
-                        goto L1cdb64;
-                    L1cdafc:
-                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = 0x22;
-                        if (r[6].ud[0] == r[4].ud[0])
-                        {
-                            r[4].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 2);
-                            r[3].ud[0] = 0x1d60000;
-                            r[3].ud[0] = sx(0x1d65c20u + r[4].uw[0]);
-                            r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                            byte(call, r[3].uw[0]) = static_cast<uint8_t>(0);
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                        }
-                        else
-                        {
-                            r[5].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 2);
-                            r[4].ud[0] = 0x1d60000;
-                            r[4].ud[0] = sx(0x1d65c20u + r[5].uw[0]);
-                            r[4].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-                            byte(call, r[4].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        L1cdb64:
-                            r[4].ud[0] = sd(r[2].ud[0]) < 32 ? 1 : 0;
-                            if (r[4].ud[0] != 0)
-                            {
-                                if (call.checkpoint(32, 0x1cdafc))
-                                    return;
-                                goto L1cdafc;
-                            }
-                        }
-                        r[3].ud[0] = 0x20;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L1ce05c;
-                        }
-                        r[4] = r[17];
-                        r[5] = r[19];
-                        if (call.callGuest(8, 0x1cd910, 0x1cdb98)) // skipSpace
-                            return;
-                    L1cdb98:
-                        r[19] = r[2];
-                        goto L1ce044;
+                        *Pointer<uint8_t>(i3 + ((((teigiEntry << 3) + teigiEntry) << 2) + 0x1d65c20)) = 0;
+                        i2++;
+                    L1:
+                        if (i3 == 32)
+                            return -1;
+                        skipSpace2 = skipSpace(a0, i2);
                     }
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                    r[2].ud[0] = 0x2c;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = sx(0xffffffff);
-                        goto L1ce05c;
-                    }
-                    r[5].ud[0] = sx(r[19].uw[0] + 0x1);
-                    r[4] = r[17];
-                    if (call.callGuest(8, 0x1cd910, 0x1cdbd4)) // skipSpace
-                        return;
-                L1cdbd4:
-                    r[19] = r[2];
-                    r[21].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    r[4] = r[21];
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29c1f0;
-                    r[6].ud[0] = 2;
-                    if (call.callGuest(8, 0x103318, 0x1cdbf4)) // memcmp
-                        return;
-                L1cdbf4:
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[4].ud[0] = 0x3f800000;
-                        r[3].ud[0] = sx(w.teigiEntry);
-                        r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
-                        r[2].ud[0] = 0x1d70000;
-                        r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                        DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = r[4].uw[0];
-                        r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0x2a0000;
-                            r[4].ud[0] = 0x29c200;
-                            if (call.callGuest(8, 0x104698, 0x1cdc40)) // printf
-                                return;
-                        }
-                    L1cdc40:
-                        r[19].ud[0] = sx(r[19].uw[0] + 0x2);
-                    }
-                    else
-                    {
-                        r[4] = r[21];
-                        r[2].ud[0] = 0x2a0000;
-                        r[5].ud[0] = 0x29c218;
-                        r[6].ud[0] = 3;
-                        if (call.callGuest(8, 0x103318, 0x1cdc64)) // memcmp
-                            return;
-                    L1cdc64:
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[3].ud[0] = sx(w.teigiEntry);
-                            r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
-                            r[2].ud[0] = 0x1d70000;
-                            r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                            DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = 0;
-                            r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = 0x2a0000;
-                                r[4].ud[0] = 0x29c200;
-                                if (call.callGuest(8, 0x104698, 0x1cdcac)) // printf
-                                    return;
-                            }
-                        L1cdcac:
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x3);
-                            goto L1cddf8;
-                        }
-                        r[3] = {};
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[21].uw[0])));
-                        r[2].ud[0] = 0x2d;
-                        if (r[4].ud[0] == r[2].ud[0])
-                        {
-                            r[3].ud[0] = 1;
-                        }
-                        r[2].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sd(r[4].ud[0]) < 58 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[3].ud[0] = 1;
-                            }
-                        }
-                        if (r[3].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L1ce05c;
-                        }
-                        r[4] = r[21];
-                        if (call.callGuest(8, 0x100218, 0x1cdd0c)) // atof
-                            return;
-                    L1cdd0c:
-                        r[4] = r[2];
-                        if (call.callGuest(8, 0x110648, 0x1cdd18)) // dptofp
-                            return;
-                    L1cdd18:
-                        r[3].ud[0] = sx(w.teigiEntry);
-                        r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
-                        r[2].ud[0] = 0x1d70000;
-                        r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                        DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = f[0];
-                        r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0x2a0000;
-                            r[4].ud[0] = 0x29c200;
-                            if (call.callGuest(8, 0x104698, 0x1cdd58)) // printf
-                                return;
-                        }
-                    L1cdd58:
-                        r[2] = {};
-                        goto L1cddd4;
-                    L1cdd64:
-                        r[3] = {};
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = 0x2d;
-                        if (r[5].ud[0] == r[4].ud[0])
-                        {
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                            r[3].ud[0] = 1;
-                        }
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = sd(r[5].ud[0]) < 48 ? 1 : 0;
-                        if (r[4].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sd(r[5].ud[0]) < 58 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                                r[3].ud[0] = 1;
-                            }
-                        }
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = 0x2e;
-                        if (r[5].ud[0] == r[4].ud[0])
-                        {
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                            r[3].ud[0] = 1;
-                        }
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        L1cddd4:
-                            r[3].ud[0] = sd(r[2].ud[0]) < 32 ? 1 : 0;
-                            if (r[3].ud[0] != 0)
-                            {
-                                if (call.checkpoint(32, 0x1cdd64))
-                                    return;
-                                goto L1cdd64;
-                            }
-                        }
-                        r[3].ud[0] = 0x20;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L1ce05c;
-                        }
-                    }
-                L1cddf8:
-                    r[4] = r[17];
-                    r[5] = r[19];
-                    if (call.callGuest(8, 0x1cd910, 0x1cde08)) // skipSpace
-                        return;
-                L1cde08:
-                    r[19] = r[2];
                 }
                 else
                 {
-                    r[21].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                    r[4] = r[21];
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29c1f0;
-                    if (call.callGuest(8, 0x103318, 0x1cde2c)) // memcmp
-                        return;
-                L1cde2c:
-                    if (r[2].ud[0] == 0)
+                    if (int8_t(*Pointer<uint8_t>(a0 + skipSpace2)) != 44)
+                        return -1;
+                    skipSpace3 = skipSpace(a0, skipSpace2 + 1);
+                    i4 = skipSpace3;
+                    n3 = a0 + skipSpace3;
+                    if (!memcmp(n3, 0x29c1f0, 2))
                     {
-                        r[4].ud[0] = 0x3f800000;
-                        r[3].ud[0] = sx(w.teigiEntry);
-                        r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
-                        r[2].ud[0] = 0x1d70000;
-                        r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                        DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = r[4].uw[0];
-                        r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0x2a0000;
-                            r[4].ud[0] = 0x29c200;
-                            if (call.callGuest(8, 0x104698, 0x1cde78)) // printf
-                                return;
-                        }
-                    L1cde78:
-                        r[19].ud[0] = sx(r[19].uw[0] + 0x2);
+                        teigiEntry2 = w.teigiEntry;
+                        Element(TeigiEntry, values, uint32_t(n + ((((teigiEntry2 << 3) + teigiEntry2) << 4) + 0x1d6b624))) = Float(1.0f).bits;
+                        if (i >= 32)
+                            at_104698(0x29c200);
+                        i4 += 2;
+                    }
+                    else if (!memcmp(n3, 0x29c218, 3))
+                    {
+                        teigiEntry3 = w.teigiEntry;
+                        Element(TeigiEntry, values, uint32_t(n + ((((teigiEntry3 << 3) + teigiEntry3) << 4) + 0x1d6b624))) = 0;
+                        if (i >= 32)
+                            at_104698(0x29c200);
+                        i4 += 3;
                     }
                     else
                     {
-                        r[4] = r[21];
-                        r[2].ud[0] = 0x2a0000;
-                        r[5].ud[0] = 0x29c218;
-                        r[6].ud[0] = 3;
-                        if (call.callGuest(8, 0x103318, 0x1cde9c)) // memcmp
-                            return;
-                    L1cde9c:
-                        if (r[2].ud[0] == 0)
+                        n4 = 0;
+                        n5 = int8_t(*Pointer<uint8_t>(n3));
+                        if (n5 == 45)
+                            n4 = 1;
+                        if (n5 >= 48 && n5 < 58)
+                            n4 = 1;
+                        if (!n4)
+                            return -1;
+                        dptofp2 = dptofp(atof(n3));
+                        teigiEntry4 = w.teigiEntry;
+                        Element(TeigiEntry, values, uint32_t(n + ((((teigiEntry4 << 3) + teigiEntry4) << 4) + 0x1d6b624))) = dptofp2.bits;
+                        if (i >= 32)
+                            at_104698(0x29c200);
+                        for (i5 = 0; turn(i5 < 32); i5++)
                         {
-                            r[3].ud[0] = sx(w.teigiEntry);
-                            r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
-                            r[2].ud[0] = 0x1d70000;
-                            r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                            DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = 0;
-                            r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-                            if (r[2].ud[0] == 0)
+                            n6 = 0;
+                            if (int8_t(*Pointer<uint8_t>(a0 + i4)) == 45)
                             {
-                                r[2].ud[0] = 0x2a0000;
-                                r[4].ud[0] = 0x29c200;
-                                if (call.callGuest(8, 0x104698, 0x1cdee4)) // printf
-                                    return;
+                                i4++;
+                                n6 = 1;
                             }
-                        L1cdee4:
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x3);
-                            goto L1ce030;
-                        }
-                        r[3] = {};
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[21].uw[0])));
-                        r[2].ud[0] = 0x2d;
-                        if (r[4].ud[0] == r[2].ud[0])
-                        {
-                            r[3].ud[0] = 1;
-                        }
-                        r[2].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sd(r[4].ud[0]) < 58 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
+                            n7 = int8_t(*Pointer<uint8_t>(a0 + i4));
+                            if (n7 >= 48 && n7 < 58)
                             {
-                                r[3].ud[0] = 1;
+                                i4++;
+                                n6 = 1;
                             }
-                        }
-                        if (r[3].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L1ce05c;
-                        }
-                        r[4] = r[21];
-                        if (call.callGuest(8, 0x100218, 0x1cdf44)) // atof
-                            return;
-                    L1cdf44:
-                        r[4] = r[2];
-                        if (call.callGuest(8, 0x110648, 0x1cdf50)) // dptofp
-                            return;
-                    L1cdf50:
-                        r[3].ud[0] = sx(w.teigiEntry);
-                        r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 4);
-                        r[2].ud[0] = 0x1d70000;
-                        r[2].ud[0] = sx(0x1d6b624u + r[3].uw[0]);
-                        DC_ELEMENT(TeigiEntry, values, call.ram, r[20].uw[0] + r[2].uw[0]) = f[0];
-                        r[2].ud[0] = sd(r[18].ud[0]) < 32 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = 0x2a0000;
-                            r[4].ud[0] = 0x29c200;
-                            if (call.callGuest(8, 0x104698, 0x1cdf90)) // printf
-                                return;
-                        }
-                    L1cdf90:
-                        r[2] = {};
-                        goto L1ce00c;
-                    L1cdf9c:
-                        r[3] = {};
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = 0x2d;
-                        if (r[5].ud[0] == r[4].ud[0])
-                        {
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                            r[3].ud[0] = 1;
-                        }
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = sd(r[5].ud[0]) < 48 ? 1 : 0;
-                        if (r[4].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sd(r[5].ud[0]) < 58 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
+                            if (int8_t(*Pointer<uint8_t>(a0 + i4)) == 46)
                             {
-                                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                                r[3].ud[0] = 1;
+                                i4++;
+                                n6 = 1;
                             }
+                            if (!n6)
+                                break;
                         }
-                        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[17].uw[0] + r[19].uw[0])));
-                        r[4].ud[0] = 0x2e;
-                        if (r[5].ud[0] == r[4].ud[0])
-                        {
-                            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                            r[3].ud[0] = 1;
-                        }
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                        L1ce00c:
-                            r[3].ud[0] = sd(r[2].ud[0]) < 32 ? 1 : 0;
-                            if (r[3].ud[0] != 0)
-                            {
-                                if (call.checkpoint(32, 0x1cdf9c))
-                                    return;
-                                goto L1cdf9c;
-                            }
-                        }
-                        r[3].ud[0] = 0x20;
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L1ce05c;
-                        }
+                        if (i5 == 32)
+                            return -1;
                     }
-                L1ce030:
-                    r[4] = r[17];
-                    r[5] = r[19];
-                    if (call.callGuest(8, 0x1cd910, 0x1ce040)) // skipSpace
-                        return;
-                L1ce040:
-                    r[19] = r[2];
+                    skipSpace2 = skipSpace(a0, i4);
                 }
-            L1ce044:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1ce048:
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(DC_MEMBER(TeigiTag, argCount, call.ram, r[16].uw[0] + 0x4))) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1cda70))
-                    return;
             }
-            r[2] = r[19];
+            else
+            {
+                n8 = a0 + skipSpace2;
+                if (!memcmp(n8, 0x29c1f0, 2))
+                {
+                    teigiEntry5 = w.teigiEntry;
+                    Element(TeigiEntry, values, uint32_t(n + ((((teigiEntry5 << 3) + teigiEntry5) << 4) + 0x1d6b624))) = Float(1.0f).bits;
+                    if (i >= 32)
+                        at_104698(0x29c200);
+                    skipSpace2 += 2;
+                }
+                else if (!memcmp(n8, 0x29c218, 3))
+                {
+                    teigiEntry6 = w.teigiEntry;
+                    Element(TeigiEntry, values, uint32_t(n + ((((teigiEntry6 << 3) + teigiEntry6) << 4) + 0x1d6b624))) = 0;
+                    if (i >= 32)
+                        at_104698(0x29c200);
+                    skipSpace2 += 3;
+                }
+                else
+                {
+                    n9 = 0;
+                    n10 = int8_t(*Pointer<uint8_t>(n8));
+                    if (n10 == 45)
+                        n9 = 1;
+                    if (n10 >= 48 && n10 < 58)
+                        n9 = 1;
+                    if (!n9)
+                        return -1;
+                    dptofp3 = dptofp(atof(n8));
+                    teigiEntry7 = w.teigiEntry;
+                    Element(TeigiEntry, values, uint32_t(n + ((((teigiEntry7 << 3) + teigiEntry7) << 4) + 0x1d6b624))) = dptofp3.bits;
+                    if (i >= 32)
+                        at_104698(0x29c200);
+                    for (i6 = 0; turn(i6 < 32); i6++)
+                    {
+                        n11 = 0;
+                        if (int8_t(*Pointer<uint8_t>(a0 + skipSpace2)) == 45)
+                        {
+                            skipSpace2++;
+                            n11 = 1;
+                        }
+                        n12 = int8_t(*Pointer<uint8_t>(a0 + skipSpace2));
+                        if (n12 >= 48 && n12 < 58)
+                        {
+                            skipSpace2++;
+                            n11 = 1;
+                        }
+                        if (int8_t(*Pointer<uint8_t>(a0 + skipSpace2)) == 46)
+                        {
+                            skipSpace2++;
+                            n11 = 1;
+                        }
+                        if (!n11)
+                            break;
+                    }
+                    if (i6 == 32)
+                        return -1;
+                }
+                skipSpace2 = skipSpace(a0, skipSpace2);
+            }
+            i++;
         }
-    L1ce05c:
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1cda20, 0x1cdafc, 0x1cdb98, 0x1cdbd4, 0x1cdbf4, 0x1cdc40, 0x1cdc64, 0x1cdcac, 0x1cdd0c, 0x1cdd18,
-               0x1cdd58, 0x1cdd64, 0x1cde08, 0x1cde2c, 0x1cde78, 0x1cde9c, 0x1cdee4, 0x1cdf44, 0x1cdf50, 0x1cdf90,
-               0x1cdf9c, 0x1ce040, 0x1cda70);
 
     // void TEIGIImgLoad(unsigned *pack, CDataAlloc2<1> *): the floor definitions' images loaded from the pack.
-    DC_ROUTINE(0x1ce450, "TEIGIImgLoad__FPUiP14CDataAlloc2<1>", calls, none)
+    DC_FUNCTION(0x1ce450, "TEIGIImgLoad__FPUiP14CDataAlloc2<1>", void, TEIGIImgLoad, (int pack, Pointer<CDataAlloc2> a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0x220> frame;
+        int i = 0;
+        at_105568(0x1d81e20);
+        int i2 = 0x27a610;
+        int i3 = frame + 0x190;
+        int i4 = 3;
+        do
         {
-        case 0x1ce49c: goto L1ce49c;
-        case 0x1ce4ac: goto L1ce4ac;
-        case 0x1ce4e8: goto L1ce4e8;
-        case 0x1ce548: goto L1ce548;
-        case 0x1ce534: goto L1ce534;
-        case 0x1ce568: goto L1ce568;
-        case 0x1ce578: goto L1ce578;
-        case 0x1ce5b0: goto L1ce5b0;
-        case 0x1ce5e0: goto L1ce5e0;
-        case 0x1ce5f4: goto L1ce5f4;
-        case 0x1ce610: goto L1ce610;
-        case 0x1ce638: goto L1ce638;
-        case 0x1ce648: goto L1ce648;
-        case 0x1ce66c: goto L1ce66c;
-        case 0x1ce690: goto L1ce690;
-        case 0x1ce6a4: goto L1ce6a4;
-        case 0x1ce6d8: goto L1ce6d8;
-        case 0x1ce70c: goto L1ce70c;
-        case 0x1ce71c: goto L1ce71c;
-        case 0x1ce72c: goto L1ce72c;
-        case 0x1ce744: goto L1ce744;
-        case 0x1ce760: goto L1ce760;
-        case 0x1ce778: goto L1ce778;
-        case 0x1ce7b8: goto L1ce7b8;
-        case 0x1ce790: goto L1ce790;
-        case 0x1ce7e0: goto L1ce7e0;
-        case 0x1ce7f4: goto L1ce7f4;
-        case 0x1ce810: goto L1ce810;
-        case 0x1ce838: goto L1ce838;
-        case 0x1ce84c: goto L1ce84c;
-        case 0x1ce864: goto L1ce864;
-        case 0x1ce884: goto L1ce884;
-        case 0x1ce898: goto L1ce898;
-        case 0x1ce8a8: goto L1ce8a8;
-        case 0x1ce8b8: goto L1ce8b8;
-        case 0x1ce8d0: goto L1ce8d0;
-        case 0x1ce8e4: goto L1ce8e4;
-        case 0x1ce900: goto L1ce900;
-        case 0x1ce924: goto L1ce924;
-        case 0x1ce938: goto L1ce938;
-        case 0x1ce954: goto L1ce954;
-        case 0x1ce968: goto L1ce968;
-        case 0x1ce978: goto L1ce978;
-        case 0x1ce988: goto L1ce988;
-        case 0x1ce9a0: goto L1ce9a0;
-        case 0x1ce584: goto L1ce584;
-        default: break;
-        }
-        call.open(0x220, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[17] = {};
-        r[2].ud[0] = 0x1d80000;
-        r[4].ud[0] = 0x1d81e20;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c288;
-        if (call.callGuest(8, 0x105568, 0x1ce49c)) // strcpy
-            return;
-    L1ce49c:
-        r[2].ud[0] = 0x280000;
-        r[5].ud[0] = 0x27a610;
-        r[4].ud[0] = sx(call.sp() + 0x190);
-        r[3].ud[0] = 3;
+            Quad quad = *Pointer<Quad>(i2);
+            i2 += 16;
+            i4--;
+            *Pointer<Quad>(i3) = quad;
+            i3 += 16;
+        } while (turn(i4 > 0));
+        Float f = asFloat(*Pointer<uint32_t>(i2 + 8));
+        *Pointer<uint64_t>(i3) = *Pointer<uint64_t>(i2);
+        *Pointer<uint32_t>(i3 + 8) = f.bits;
+        int i5 = 0x27a650;
+        int i6 = frame + 0x1d0;
+        int i7 = 2;
+        do
+        {
+            Quad quad2 = *Pointer<Quad>(i5);
+            i5 += 16;
+            i7--;
+            *Pointer<Quad>(i6) = quad2;
+            i6 += 16;
+        } while (turn(i7 > 0));
+        *Pointer<uint32_t>(i6) = *Pointer<uint32_t>(i5);
+        int n = frame + 0x200;
+        uint64_t dword10 = minimapTexInit().dword10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x27a680);
+        *Pointer<uint64_t>(n + 16) = dword10;
+        for (int i8 = 0; turn(i8 < 4); i8++)
+            CTextureManager_DeleteTextureBlock(0x1c75870, i8 + 64);
+        CTextureManager_CleanUpTextureList(0x1c75870);
+        CTextureManager_CleanUpBuffer(0x1c75870);
+        int i9 = 0;
         for (;;)
         {
-        L1ce4ac:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1ce4ac))
+            if (i9 >= world().teigiEntry)
                 return;
-        }
-        f[2] = word(call, r[5].uw[0] + 0x8);
-        dword(call, r[4].uw[0]) = dword(call, r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x8) = f[2];
-        r[2].ud[0] = 0x280000;
-        r[5].ud[0] = 0x27a650;
-        r[4].ud[0] = sx(call.sp() + 0x1d0);
-        r[3].ud[0] = 2;
-        for (;;)
-        {
-        L1ce4e8:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x1ce4e8))
-                return;
-        }
-        f[2] = word(call, r[5].uw[0]);
-        word(call, r[4].uw[0]) = f[2];
-        r[2].ud[0] = 0x280000;
-        r[2].ud[0] = 0x27a680;
-        r[4].ud[0] = sx(call.sp() + 0x200);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = minimapTexInit(call.ram).dword10;
-        sq(call.ram, r[4].uw[0], &r[3]);
-        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        r[16] = {};
-        goto L1ce54c;
-        for (;;)
-        {
-        L1ce534:
-            r[5].ud[0] = sx(r[16].uw[0] + 0x40);
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            if (call.callGuest(8, 0x133700, 0x1ce548)) // CTextureManager::DeleteTextureBlock
-                return;
-        L1ce548:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1ce54c:
-            r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ce534))
-                return;
-        }
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133a60, 0x1ce568)) // CTextureManager::CleanUpTextureList
-            return;
-    L1ce568:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x1337f0, 0x1ce578)) // CTextureManager::CleanUpBuffer
-            return;
-    L1ce578:
-        r[16] = {};
-        goto L1ce9a4;
-        for (;;)
-        {
-        L1ce584:
-            r[1].ud[0] = 0x280000;
-            r[18].ud[0] = sx(dunTeigiSetPath(call.ram).tagId);
-            r[22].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 4);
-            r[2].ud[0] = 0x1d70000;
-            r[2].ud[0] = 0x1d6b620;
-            r[19].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-            f[12] = DC_MEMBER(TeigiEntry, values[0], call.ram, r[19].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ce5b0)) // fptosi
-                return;
-        L1ce5b0:
-            if (r[18].ud[0] == r[2].ud[0])
+            loopTurned();
+            int n2 = ((i9 << 3) + i9) << 4;
+            Pointer<TeigiEntry> teigiEntry(n2 + 0x1d6b620);
+            if (dunTeigiSetPath().tagId == fptosi(asFloat(teigiEntry->values[0])))
+                at_105568(0x1d81e20);
+            if (dunTeigiGrdImg().tagId == fptosi(asFloat(teigiEntry->values[0])))
             {
-                r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 2);
-                r[2].ud[0] = 0x1d60000;
-                r[5].ud[0] = sx(0x1d65c20u + r[3].uw[0]);
-                r[2].ud[0] = 0x1d80000;
-                r[4].ud[0] = 0x1d81e20;
-                if (call.callGuest(8, 0x105568, 0x1ce5e0)) // strcpy
-                    return;
-            }
-        L1ce5e0:
-            r[1].ud[0] = 0x280000;
-            r[18].ud[0] = sx(dunTeigiGrdImg(call.ram).tagId);
-            f[12] = DC_FIELD(TeigiEntry, values[0], call.ram, r[19].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ce5f4)) // fptosi
-                return;
-        L1ce5f4:
-            if (r[18].ud[0] == r[2].ud[0])
-            {
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[2].ud[0] = 0x1d80000;
-                r[5].ud[0] = 0x1d81e20;
-                if (call.callGuest(8, 0x105568, 0x1ce610)) // strcpy
-                    return;
-            L1ce610:
-                r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 2);
-                r[2].ud[0] = 0x1d60000;
-                r[2].ud[0] = 0x1d65c20;
-                r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5] = r[18];
-                if (call.callGuest(8, 0x1052f0, 0x1ce638)) // strcat
-                    return;
-            L1ce638:
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x105568, 0x1ce648)) // strcpy
-                    return;
-            L1ce648:
-                r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, used, call.ram, r[20].uw[0]) << 4);
-                r[2].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[20].uw[0]));
-                r[23].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4] = r[21];
-                r[5] = r[18];
-                r[6].ud[0] = sx(call.sp() + 0x21c);
-                if (call.callGuest(8, 0x13f720, 0x1ce66c)) // GetPackFile
-                    return;
-            L1ce66c:
-                r[18] = r[2];
-                r[2].ud[0] = sx((static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(TEIGIImgLoadFrame, packSize, call.ram, call.sp() + 0x21c)) >> 6) + 0x1) << 6);
-                r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-                r[4] = r[20];
-                if (call.callGuest(8, 0x1278a0, 0x1ce690)) // CDataAlloc2_1_::Alloc
-                    return;
-            L1ce690:
-                r[6].ud[0] = sx(DC_MEMBER(TEIGIImgLoadFrame, packSize, call.ram, call.sp() + 0x21c));
-                r[4] = r[23];
-                r[5] = r[18];
-                if (call.callGuest(8, 0x1033b0, 0x1ce6a4)) // memcpy
-                    return;
-            L1ce6a4:
-                r[18].ud[0] = sx(((r[17].uw[0] << 1) + r[17].uw[0]) << 2);
-                r[3].ud[0] = sx(r[18].uw[0] + call.sp());
-                DC_MEMBER(TEIGIImgLoadFrame, textures[0].name, call.ram, r[3].uw[0] + 0x190) = r[23].uw[0];
-                DC_MEMBER(TEIGIImgLoadFrame, textures[0].slot, call.ram, r[3].uw[0] + 0x194) = 3;
-                r[2].ud[0] = 0x1d70000;
-                r[2].ud[0] = sx(0x1d6b628u + r[22].uw[0]);
-                f[12] = DC_MEMBER(TeigiEntry, values[2], call.ram, r[2].uw[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1ce6d8)) // fptosi
-                    return;
-            L1ce6d8:
-                r[3].ud[0] = sx(r[18].uw[0] + call.sp());
-                DC_MEMBER(TEIGIImgLoadFrame, textures[0].value, call.ram, r[3].uw[0] + 0x198) = r[2].uw[0];
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                DC_MEMBER(TEIGIImgLoadFrame, textures[0].name, call.ram, ((((r[17].uw[0] << 1) + r[17].uw[0]) << 2) + call.sp()) + 0x190) = 0;
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = 3;
-                if (call.callGuest(8, 0x133700, 0x1ce70c)) // CTextureManager::DeleteTextureBlock
-                    return;
-            L1ce70c:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x133a60, 0x1ce71c)) // CTextureManager::CleanUpTextureList
-                    return;
-            L1ce71c:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x1337f0, 0x1ce72c)) // CTextureManager::CleanUpBuffer
-                    return;
-            L1ce72c:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6].ud[0] = sx(call.sp() + 0x190);
-                if (call.callGuest(8, 0x1340c0, 0x1ce744)) // CTextureManager::LoadTextureBlockEX
-                    return;
-            L1ce744:
-                r[2].ud[0] = 0x1f00000;
-                r[4].ud[0] = 0x1f00150;
-                r[2].ud[0] = 0x1f00000;
-                r[5].ud[0] = 0x1f00340;
-                r[6].ud[0] = 0x60;
-                if (call.callGuest(8, 0x167820, 0x1ce760)) // CTextureAnime::Initialize
-                    return;
-            L1ce760:
-                r[4] = r[21];
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29c2a8;
-                r[6].ud[0] = sx(call.sp() + 0x21c);
-                if (call.callGuest(8, 0x13f720, 0x1ce778)) // GetPackFile
-                    return;
-            L1ce778:
-                r[22] = r[2];
-                if (r[22].ud[0] != 0)
+                at_105568(frame + 0x90);
+                int n3 = (((i9 << 3) + i9) << 2) + 0x1d65c20;
+                strcat(frame + 0x90, n3);
+                at_105568(n3);
+                int n4 = a1->base + (a1->used << 4);
+                int packFile2 = GetPackFile2(pack, n3, frame + 0x21c);
+                CDataAlloc2_1_Alloc(a1, (((int(Member(TEIGIImgLoadFrame, packSize, frame + 0x21c)) >> 6) + 1) << 6) >> 4);
+                at_1033b0(n4, packFile2, Member(TEIGIImgLoadFrame, packSize, frame + 0x21c));
+                int n5 = ((i << 1) + i) << 2;
+                Pointer<TEIGIImgLoadFrame> tEIGIImgLoadFrame(n5 + (frame + 0));
+                tEIGIImgLoadFrame->textures[0].name = n4;
+                tEIGIImgLoadFrame->textures[0].slot = 3;
+                Pointer<TEIGIImgLoadFrame>(n5 + (frame + 0))->textures[0].value = fptosi(asFloat(Member(TeigiEntry, values[2], uint32_t(n2 + 0x1d6b628))));
+                i++;
+                Pointer<TEIGIImgLoadFrame>(frame + 0)->textures[i].name = 0;
+                CTextureManager_DeleteTextureBlock(0x1c75870, 3);
+                CTextureManager_CleanUpTextureList(0x1c75870);
+                CTextureManager_CleanUpBuffer(0x1c75870);
+                CTextureManager_LoadTextureBlockEX(0x1c75870, -1, frame + 0x190);
+                CTextureAnime_Initialize(0x1f00150, 0x1f00340, 96);
+                int packFile22 = GetPackFile2(pack, 0x29c2a8, frame + 0x21c);
+                if (packFile22)
                 {
-                    r[18] = {};
-                    goto L1ce7bc;
-                    for (;;)
-                    {
-                    L1ce790:
-                        r[3].ud[0] = sx(((((r[18].uw[0] << 2) + r[18].uw[0]) << 1) + r[18].uw[0]) << 3);
-                        r[2].ud[0] = 0x1f00000;
-                        r[2].ud[0] = 0x1f00340;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        if (call.callGuest(8, 0x1670d0, 0x1ce7b8)) // CTexAnimeData::Initialize
-                            return;
-                    L1ce7b8:
-                        r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                    L1ce7bc:
-                        r[2].ud[0] = sd(r[18].ud[0]) < 96 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1ce790))
-                            return;
-                    }
-                    r[2].ud[0] = 0x1f00000;
-                    r[4].ud[0] = 0x1f00150;
-                    r[5] = r[22];
-                    r[6].ud[0] = sx(DC_MEMBER(TEIGIImgLoadFrame, packSize, call.ram, call.sp() + 0x21c));
-                    if (call.callGuest(8, 0x167bc0, 0x1ce7e0)) // CTextureAnime::LoadCFGFile
-                        return;
+                    for (int i10 = 0; turn(i10 < 96); i10++)
+                        CTexAnimeData_Initialize((((((i10 << 2) + i10) << 1) + i10) << 3) + 0x1f00340);
+                    CTextureAnime_LoadCFGFile(0x1f00150, packFile22, Member(TEIGIImgLoadFrame, packSize, frame + 0x21c));
                 }
             }
-        L1ce7e0:
-            r[1].ud[0] = 0x280000;
-            r[18].ud[0] = sx(dunTeigiFireImg(call.ram).tagId);
-            f[12] = DC_FIELD(TeigiEntry, values[0], call.ram, r[19].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ce7f4)) // fptosi
-                return;
-        L1ce7f4:
-            if (r[18].ud[0] == r[2].ud[0])
+            if (dunTeigiFireImg().tagId == fptosi(asFloat(teigiEntry->values[0])))
             {
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[2].ud[0] = 0x1d80000;
-                r[5].ud[0] = 0x1d81e20;
-                if (call.callGuest(8, 0x105568, 0x1ce810)) // strcpy
-                    return;
-            L1ce810:
-                r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 2);
-                r[2].ud[0] = 0x1d60000;
-                r[2].ud[0] = 0x1d65c20;
-                r[18].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[5] = r[18];
-                if (call.callGuest(8, 0x1052f0, 0x1ce838)) // strcat
-                    return;
-            L1ce838:
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29c2b8;
-                r[5] = r[18];
-                if (call.callGuest(8, 0x104698, 0x1ce84c)) // printf
-                    return;
-            L1ce84c:
-                r[4] = r[21];
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29c2c0;
-                r[6].ud[0] = sx(call.sp() + 0x21c);
-                if (call.callGuest(8, 0x13f720, 0x1ce864)) // GetPackFile
-                    return;
-            L1ce864:
-                r[3].ud[0] = sx(call.sp() + 0x1dc);
-                DC_MEMBER(TEIGIImgLoadFrame, textures2[1].name, call.ram, r[3].uw[0]) = r[2].uw[0];
-                r[2].ud[0] = sx(DC_MEMBER(TEIGIImgLoadFrame, textures2[1].name, call.ram, r[3].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    r[4].ud[0] = sx(0xffffffff);
-                    if (call.callGuest(8, 0x101770, 0x1ce884)) // exit
-                        return;
-                }
-            L1ce884:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = 0xe;
-                if (call.callGuest(8, 0x133700, 0x1ce898)) // CTextureManager::DeleteTextureBlock
-                    return;
-            L1ce898:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x133a60, 0x1ce8a8)) // CTextureManager::CleanUpTextureList
-                    return;
-            L1ce8a8:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x1337f0, 0x1ce8b8)) // CTextureManager::CleanUpBuffer
-                    return;
-            L1ce8b8:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6].ud[0] = sx(call.sp() + 0x1d0);
-                if (call.callGuest(8, 0x133f20, 0x1ce8d0)) // CTextureManager::LoadTextureBlock
-                    return;
+                at_105568(frame + 0x90);
+                strcat(frame + 0x90, (((i9 << 3) + i9) << 2) + 0x1d65c20);
+                at_104698(0x29c2b8);
+                int packFile23 = GetPackFile2(pack, 0x29c2c0, frame + 0x21c);
+                int n6 = frame + 0x1dc;
+                Member(TEIGIImgLoadFrame, textures2[1].name, uint32_t(n6)) = packFile23;
+                if (!Member(TEIGIImgLoadFrame, textures2[1].name, uint32_t(n6)))
+                    game_exit2(-1);
+                CTextureManager_DeleteTextureBlock(0x1c75870, 14);
+                CTextureManager_CleanUpTextureList(0x1c75870);
+                CTextureManager_CleanUpBuffer(0x1c75870);
+                CTextureManager_LoadTextureBlock2(0x1c75870, -1, frame + 0x1d0);
             }
-        L1ce8d0:
-            r[1].ud[0] = 0x280000;
-            r[18].ud[0] = sx(dunTeigiMinimapImg(call.ram).tagId);
-            f[12] = DC_FIELD(TeigiEntry, values[0], call.ram, r[19].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1ce8e4)) // fptosi
-                return;
-        L1ce8e4:
-            if (r[18].ud[0] == r[2].ud[0])
+            if (dunTeigiMinimapImg().tagId == fptosi(asFloat(teigiEntry->values[0])))
             {
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                r[2].ud[0] = 0x1d80000;
-                r[5].ud[0] = 0x1d81e20;
-                if (call.callGuest(8, 0x105568, 0x1ce900)) // strcpy
-                    return;
-            L1ce900:
-                r[3].ud[0] = sx(((r[16].uw[0] << 3) + r[16].uw[0]) << 2);
-                r[2].ud[0] = 0x1d60000;
-                r[2].ud[0] = 0x1d65c20;
-                r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x1052f0, 0x1ce924)) // strcat
-                    return;
-            L1ce924:
-                r[4] = r[21];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                r[6].ud[0] = sx(call.sp() + 0x21c);
-                if (call.callGuest(8, 0x13f720, 0x1ce938)) // GetPackFile
-                    return;
-            L1ce938:
-                DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x200) = r[2].uw[0];
-                r[2].ud[0] = sx(DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x200));
-                if (r[2].ud[0] == 0)
-                {
-                    r[4].ud[0] = sx(0xffffffff);
-                    if (call.callGuest(8, 0x101770, 0x1ce954)) // exit
-                        return;
-                }
-            L1ce954:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = 0x1f;
-                if (call.callGuest(8, 0x133700, 0x1ce968)) // CTextureManager::DeleteTextureBlock
-                    return;
-            L1ce968:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x133a60, 0x1ce978)) // CTextureManager::CleanUpTextureList
-                    return;
-            L1ce978:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                if (call.callGuest(8, 0x1337f0, 0x1ce988)) // CTextureManager::CleanUpBuffer
-                    return;
-            L1ce988:
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[5].ud[0] = sx(0xffffffff);
-                r[6].ud[0] = sx(call.sp() + 0x200);
-                if (call.callGuest(8, 0x133f20, 0x1ce9a0)) // CTextureManager::LoadTextureBlock
-                    return;
+                at_105568(frame + 0x90);
+                strcat(frame + 0x90, (((i9 << 3) + i9) << 2) + 0x1d65c20);
+                Pointer<TextureFileEntry>(frame + 0x200)->name = GetPackFile2(pack, frame + 0x90, frame + 0x21c);
+                if (!Pointer<TextureFileEntry>(frame + 0x200)->name)
+                    game_exit2(-1);
+                CTextureManager_DeleteTextureBlock(0x1c75870, 31);
+                CTextureManager_CleanUpTextureList(0x1c75870);
+                CTextureManager_CleanUpBuffer(0x1c75870);
+                CTextureManager_LoadTextureBlock2(0x1c75870, -1, frame + 0x200);
             }
-        L1ce9a0:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1ce9a4:
-            r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(w.teigiEntry)) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ce584))
-                return;
+            i9++;
         }
-        call.close(0x220, saves);
     }
-    DC_RESUMES(0x1ce450, 0x1ce49c, 0x1ce4ac, 0x1ce4e8, 0x1ce548, 0x1ce534, 0x1ce568, 0x1ce578, 0x1ce5b0, 0x1ce5e0,
-               0x1ce5f4, 0x1ce610, 0x1ce638, 0x1ce648, 0x1ce66c, 0x1ce690, 0x1ce6a4, 0x1ce6d8, 0x1ce70c, 0x1ce71c,
-               0x1ce72c, 0x1ce744, 0x1ce760, 0x1ce778, 0x1ce7b8, 0x1ce790, 0x1ce7e0, 0x1ce7f4, 0x1ce810, 0x1ce838,
-               0x1ce84c, 0x1ce864, 0x1ce884, 0x1ce898, 0x1ce8a8, 0x1ce8b8, 0x1ce8d0, 0x1ce8e4, 0x1ce900, 0x1ce924,
-               0x1ce938, 0x1ce954, 0x1ce968, 0x1ce978, 0x1ce988, 0x1ce9a0, 0x1ce584);
 
     // CDranMapField::AddCollision(CCPoly *, int, CBoxVu0): it calls CFrame::PickUpNearPoly.
-    DC_ROUTINE(0x1cd510, "AddCollision__13CDranMapFieldFP6CCPolyi7CBoxVu0", calls, v0)
+    DC_FUNCTION(0x1cd510, "AddCollision__13CDranMapFieldFP6CCPolyi7CBoxVu0", int, CDranMapField_AddCollision, (Pointer<DranMapField> self, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0x70> frame;
+        int i = a2;
+        int n = frame + 0x50;
+        Quad quad = *Pointer<Quad>(a3 + 16);
+        *Pointer<Quad>(n) = *Pointer<Quad>(a3);
+        *Pointer<Quad>(n + 16) = quad;
+        if (!self->colCount)
+            return i;
+        int i2 = 0;
+        for (;;)
         {
-        case 0x1cd5c4: goto L1cd5c4;
-        case 0x1cd574: goto L1cd574;
-        default: break;
+            if (i2 >= int(self->colCount))
+                return i;
+            loopTurned();
+            Pointer<DranMapField> dranMapField2((i2 << 2) + self.address);
+            int colFrames = dranMapField2->colFrames[0];
+            if (colFrames && int(dranMapField2->pieceStates[0]) >= 2)
+                i += CFrame_PickUpNearPoly(colFrames, a1 + (((i << 2) + i) << 4), frame + 0x50);
+            i2++;
         }
-        call.open(0x70, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        lq(call.ram, r[7].uw[0], &r[3]);
-        lq(call.ram, (r[7].uw[0] + 0x10), &r[2]);
-        sq(call.ram, r[5].uw[0], &r[3]);
-        sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c));
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = r[17];
-        }
-        else
-        {
-            r[16] = {};
-            goto L1cd5cc;
-            for (;;)
-            {
-            L1cd574:
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                r[4].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0));
-                if (r[4].ud[0] != 0)
-                {
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                    r[2].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b90));
-                    r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                    {
-                        r[2].ud[0] = sx(((r[17].uw[0] << 2) + r[17].uw[0]) << 4);
-                        r[5].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x50);
-                        if (call.callGuest(8, 0x12a390, 0x1cd5c4)) // C::PickUpNearPoly
-                            return;
-                    L1cd5c4:
-                        r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                    }
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1cd5cc:
-                r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c))) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1cd574))
-                    return;
-            }
-            r[2] = r[17];
-        }
-    out:
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1cd510, 0x1cd5c4, 0x1cd574);
 
     // CDranMapField::Draw(): a leaf (no calls).
-    DC_ROUTINE(0x1cd720, "Draw__13CDranMapFieldFv", calls, v0)
+    DC_FUNCTION(0x1cd720, "Draw__13CDranMapFieldFv", void, CDranMapField_Draw, (Pointer<DranMapField> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (!self->modelCount)
+            return;
+        int i = 0;
+        for (;;)
         {
-        case 0x1cd798: goto L1cd798;
-        case 0x1cd754: goto L1cd754;
-        default: break;
+            if (i >= int(self->modelCount))
+                return;
+            loopTurned();
+            Pointer<CCharacter> character(i * 4528 + self.address);
+            if (character->rootFrame && self->pieceStates[i])
+                callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->draw, int(character.address));
+            i++;
         }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
-        if (r[3].ud[0] != 0)
-        {
-            r[16] = {};
-            goto L1cd79c;
-            for (;;)
-            {
-            L1cd754:
-                r[3].ud[0] = 0x11b0;
-                r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                r[4].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[4].uw[0] + 0xbc));
-                if (r[3].ud[0] != 0)
-                {
-                    r[1].ud[0] = sx(((r[16].uw[0] << 2) + r[17].uw[0]) + 0x10000u);
-                    r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b90));
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xac));
-                        if (call.callGuest(8, r[25].uw[0], 0x1cd798))
-                            return;
-                    }
-                }
-            L1cd798:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1cd79c:
-                r[1].ud[0] = sx(r[17].uw[0] + 0x10000u);
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1cd754))
-                    return;
-            }
-        }
-    out:
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1cd720, 0x1cd798, 0x1cd754);
 
     // CDranMapField::Step(): it calls SndSePlay, CCharacter::GetNowTime.
-    DC_ROUTINE(0x1cd7d0, "Step__13CDranMapFieldFv", calls, v0)
+    DC_FUNCTION(0x1cd7d0, "Step__13CDranMapFieldFv", void, CDranMapField_Step, (Pointer<DranMapField> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        if (!self->modelCount)
+            return;
+        int i = 0;
+        for (;;)
         {
-        case 0x1cd860: goto L1cd860;
-        case 0x1cd894: goto L1cd894;
-        case 0x1cd8a0: goto L1cd8a0;
-        case 0x1cd80c: goto L1cd80c;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
-        if (r[3].ud[0] != 0)
-        {
-            r[16] = {};
-            goto L1cd8cc;
-            for (;;)
+            if (i >= int(self->modelCount))
+                return;
+            loopTurned();
+            int n = i * 4528;
+            if (Pointer<CCharacter>(n + self.address)->rootFrame)
             {
-            L1cd80c:
-                r[3].ud[0] = 0x11b0;
-                r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, (r[18].uw[0] + r[19].uw[0]) + 0xbc));
-                if (r[3].ud[0] != 0)
+                int n2 = (i << 2) + self.address + 54384;
+                int pieceStates = Element(DranMapField, pieceStates, uint32_t(n2));
+                if (pieceStates > 0)
                 {
-                    r[3].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
-                    r[17].ud[0] = sx((r[3].uw[0] + 0x5478) + 0x7ff8);
-                    r[4].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]));
-                    if (sd(r[4].ud[0]) > 0)
+                    if (pieceStates == 2)
                     {
-                        r[3].ud[0] = 2;
-                        if (r[4].ud[0] == r[3].ud[0])
-                        {
-                            r[4].ud[0] = 0x6c9;
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1cd860)) // SndSePlay
-                                return;
-                        L1cd860:
-                            r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) - 0x1);
-                            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) = r[3].uw[0];
-                        }
-                        r[4].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]));
-                        r[3].ud[0] = 1;
-                        if (r[4].ud[0] == r[3].ud[0])
-                        {
-                            r[18].ud[0] = sx(r[19].uw[0] + r[18].uw[0]);
-                            r[4] = r[18];
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0x8));
-                            if (call.callGuest(8, r[25].uw[0], 0x1cd894))
-                                return;
-                        L1cd894:
-                            r[4] = r[18];
-                            if (call.callGuest(8, 0x1384e0, 0x1cd8a0)) // CCharacter::GetNowTime
-                                return;
-                        L1cd8a0:
-                            r[3].ud[0] = 0x426c0000;
-                            f[1] = r[3].uw[0];
-                            {
-                                const bool c = bozo::ps2f::lt(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L1cd8c8;
-                            }
-                            r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) - 0x1);
-                            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[17].uw[0]) = r[3].uw[0];
-                        }
+                        SndSePlay(1737, -1, 0);
+                        Element(DranMapField, pieceStates, uint32_t(n2))--;
+                    }
+                    if (Element(DranMapField, pieceStates, uint32_t(n2)) == 1)
+                    {
+                        Pointer<CCharacter> character(self.address + n);
+                        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->step, int(character.address));
+                        if (CCharacter_GetNowTime(character) >= 59.0f)
+                            Element(DranMapField, pieceStates, uint32_t(n2))--;
                     }
                 }
-            L1cd8c8:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1cd8cc:
-                r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1cd80c))
-                    return;
             }
+            i++;
         }
-    out:
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x1cd7d0, 0x1cd860, 0x1cd894, 0x1cd8a0, 0x1cd80c);
 
     // skipSpace(char *, int): it calls memcmp.
-    DC_ROUTINE(0x1cd910, "skipSpace__FPci", calls, v0)
+    DC_FUNCTION(0x1cd910, "skipSpace__FPci", int, skipSpace, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = a1;
+        for (;;)
         {
-        case 0x1cd950: goto L1cd950;
-        case 0x1cd9b0: goto L1cd9b0;
-        case 0x1cd9c0: goto L1cd9c0;
-        case 0x1cd934: goto L1cd934;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        goto L1cd9f4;
-    L1cd934:
-        r[16] = {};
-        r[4].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c1e0;
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x103318, 0x1cd950)) // memcmp
-            return;
-    L1cd950:
-        if (r[2].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            r[16].ud[0] = 1;
-        }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + r[17].uw[0])));
-        r[2].ud[0] = 0x20;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[16].ud[0] = 1;
-        }
-        r[2].ud[0] = 9;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[16].ud[0] = 1;
-        }
-        if (r[3].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            r[16].ud[0] = 1;
-        }
-        r[4].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29c1e8;
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x103318, 0x1cd9b0)) // memcmp
-            return;
-    L1cd9b0:
-        if (r[2].ud[0] == 0)
-        {
-            goto L1cd9c4;
-            for (;;)
+            int n = *Pointer<uint32_t>(0x2a2c00);
+            if (i >= n)
+                return n;
+            loopTurned();
+            int n2 = 0;
+            if (!memcmp(a0 + i, 0x29c1e0, 2))
             {
-            L1cd9c0:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L1cd9c4:
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0] + r[17].uw[0])));
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1cd9c0))
-                    return;
+                i++;
+                n2 = 1;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            r[16].ud[0] = 1;
-        }
-        if (r[16].ud[0] == 0)
-        {
-            r[2] = r[17];
-        }
-        else
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1cd9f4:
-            r[2].ud[0] = sx(gpWord(call, -0x6bf0));
-            r[3].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[3].ud[0] != 0)
+            int n3 = int8_t(*Pointer<uint8_t>(a0 + i));
+            if (n3 == 32)
+                n2 = 1;
+            if (n3 == 9)
+                n2 = 1;
+            if (!n3)
             {
-                if (call.checkpoint(32, 0x1cd934))
-                    return;
-                goto L1cd934;
+                i++;
+                n2 = 1;
             }
+            if (!memcmp(a0 + i, 0x29c1e8, 2))
+            {
+                while (turn(*Pointer<uint8_t>(a0 + i)))
+                    i++;
+                i++;
+                n2 = 1;
+            }
+            if (!n2)
+                return i;
+            i++;
         }
-    out:
-        call.close(0x40, saves);
     }
-    DC_RESUMES(0x1cd910, 0x1cd950, 0x1cd9b0, 0x1cd9c0, 0x1cd934);
 
     // CDranMapField::LoadModel(unsigned int *, CDataAlloc2<1> *): it calls printf.
-    DC_ROUTINE(0x1cd3c0, "LoadModel__13CDranMapFieldFPUiP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x1cd3c0, "LoadModel__13CDranMapFieldFPUiP14CDataAlloc2<1>", int, CDranMapField_LoadModel, (Pointer<DranMapField> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1cd414: goto L1cd414;
-        case 0x1cd450: goto L1cd450;
-        case 0x1cd484: goto L1cd484;
-        case 0x1cd4bc: goto L1cd4bc;
-        case 0x1cd4f0: goto L1cd4f0;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
-        r[1].ud[0] = sd(r[3].ud[0]) < 12 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x11b0;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xc4));
-            if (call.callGuest(8, r[25].uw[0], 0x1cd414))
-                return;
-        L1cd414:
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
-            r[2].ud[0] = 0x11b0;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            r[5] = r[17];
-            r[2].ud[0] = 0x2a0000;
-            r[6].ud[0] = 0x29bdf8;
-            r[7] = r[16];
-            r[8] = r[16];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0xb4));
-            if (call.callGuest(8, r[25].uw[0], 0x1cd450))
-                return;
-        L1cd450:
-            f[13] = 0;
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
-            r[2].ud[0] = 0x11b0;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            f[12] = f[13];
-            f[14] = f[13];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionXyz, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x18));
-            if (call.callGuest(8, r[25].uw[0], 0x1cd484))
-                return;
-        L1cd484:
-            f[12] = 0;
-            f[13] = f[12];
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60));
-            r[2].ud[0] = 0x11b0;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-            f[14] = f[12];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x30));
-            if (call.callGuest(8, r[25].uw[0], 0x1cd4bc))
-                return;
-        L1cd4bc:
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60) + 0x1);
-            r[1].ud[0] = sx(r[18].uw[0] + 0x10000u);
-            DC_MEMBER(DranMapField, modelCount, call.ram, r[1].uw[0] - 0x2b60) = r[3].uw[0];
-        }
-        else
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29bfd0;
-            if (call.callGuest(8, 0x104698, 0x1cd4f0)) // printf
-                return;
-        }
-    L1cd4f0:
-    out:
-        call.close(0x40, saves);
+        int modelCount = self->modelCount;
+        if (modelCount >= 12)
+            return at_104698(0x29bfd0);
+        Pointer<CCharacter> character(self.address + modelCount * 4528);
+        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->initialize, int(character.address), a1, a2);
+        Pointer<CCharacter> character2(self.address + self->modelCount * 4528);
+        callAt<void>(Pointer<CCharacterVtbl>(character2->vtable)->loadPackData, int(character2.address), a1, int(0x29bdf8), a2, a2);
+        Pointer<CCharacter> character3(self.address + self->modelCount * 4528);
+        callAt<void>(Pointer<CCharacterVtbl>(character3->vtable)->setPositionXyz, int(character3.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        Pointer<CCharacter> character4(self.address + self->modelCount * 4528);
+        int n = callAt<int>(Pointer<CCharacterVtbl>(character4->vtable)->setRotationXyz, int(character4.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        self->modelCount++;
+        return n;
     }
-    DC_RESUMES(0x1cd3c0, 0x1cd414, 0x1cd450, 0x1cd484, 0x1cd4bc, 0x1cd4f0);
 
     // CDranMapField::LoadCollision(unsigned int *, CDataAlloc2<1> *): it calls LoadCollisionFile, CFrame::SetPosition,
     // CFrame::SetRotation, printf.
-    DC_ROUTINE(0x1cd610, "LoadCollision__13CDranMapFieldFPUiP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x1cd610, "LoadCollision__13CDranMapFieldFPUiP14CDataAlloc2<1>", int, CDranMapField_LoadCollision, (Pointer<DranMapField> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1cd648: goto L1cd648;
-        case 0x1cd6a0: goto L1cd6a0;
-        case 0x1cd6d8: goto L1cd6d8;
-        case 0x1cd70c: goto L1cd70c;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[2].ud[0] = sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c));
-        r[1].ud[0] = sd(r[2].ud[0]) < 12 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[4] = r[5];
-            r[5] = r[6];
-            if (call.callGuest(8, 0x126f70, 0x1cd648)) // LoadCollisionFile
-                return;
-        L1cd648:
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[3].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0) = r[2].uw[0];
-            f[12] = 0;
-            f[13] = f[12];
-            f[14] = f[12];
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[2].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[4].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0));
-            if (call.callGuest(8, 0x127e80, 0x1cd6a0)) // CFrame::SetPosition
-                return;
-        L1cd6a0:
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[2].ud[0] = sx((DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) << 2) + r[16].uw[0]);
-            f[12] = 0;
-            f[13] = f[12];
-            f[14] = f[12];
-            r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-            r[4].ud[0] = sx(DC_ELEMENT(DranMapField, colFrames, call.ram, r[1].uw[0] - 0x2bc0));
-            if (call.callGuest(8, 0x128dc0, 0x1cd6d8)) // CFrame::SetRotation
-                return;
-        L1cd6d8:
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) + 0x1);
-            r[1].ud[0] = sx(r[16].uw[0] + 0x10000u);
-            DC_MEMBER(DranMapField, colCount, call.ram, r[1].uw[0] - 0x2b5c) = r[3].uw[0];
-        }
-        else
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29bfd0;
-            if (call.callGuest(8, 0x104698, 0x1cd70c)) // printf
-                return;
-        }
-    L1cd70c:
-    out:
-        call.close(0x20, saves);
+        if (int(self->colCount) >= 12)
+            return at_104698(0x29bfd0);
+        int loadCollisionFile2 = LoadCollisionFile2(a1, a2);
+        self->colFrames[int(self->colCount)] = loadCollisionFile2;
+        CFrame_SetPosition2(self->colFrames[int(self->colCount)], 0.0f, 0.0f, 0.0f);
+        Pointer<DranMapField> dranMapField2((self->colCount << 2) + self.address);
+        CFrame_SetRotation(dranMapField2->colFrames[0], 0.0f, 0.0f, 0.0f);
+        self->colCount++;
+        return dranMapField2.address;
     }
-    DC_RESUMES(0x1cd610, 0x1cd648, 0x1cd6a0, 0x1cd6d8, 0x1cd70c);
 }

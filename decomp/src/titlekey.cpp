@@ -4,6 +4,7 @@
 // placed at its model's position, stepped every other frame, drawn), and the demo's pause (PauseProcess). Their frame
 // counters, the pause's state and the first-call bytes (function statics) left guest RAM for the native world
 // (world.h: titleWait..., seireiKing..., titlePause...).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -31,209 +32,83 @@ namespace dc::game
     // void WaitKeyProcess(): see above. The scene (gp - 0x67FC, 0x11B0 bytes each from 0x1E09BC0) gives the alpha
     // (gp - 0x67E0); nothing while opPause is set; the pad at 0x1CBC540 (0x12B870: 0x20 START, 0x40 the cross);
     // the subtitle window's state (0x14E080), its start (0x14E170), its two text speeds (opMes1's textSpeed, textSpeedNormal).
-    DC_OVERLAY_ROUTINE(title, 0x1daff10, "WaitKeyProcess__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1daff10, "WaitKeyProcess__Fv", void, WaitKeyProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1daffac: goto start;
-        case 0x1daffc8: goto cross;
-        case 0x1daffe0: goto state;
-        case 0x1db0010: goto out;
-        case 0x1db0028: goto state2;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleWaitStarted)));
-        if (r[3].ud[0] == 0)
+        if (!w.titleWaitStarted)
         {
             w.titleWait = 0;
-            r[3].ud[0] = 1;
             w.titleWaitStarted = 1;
         }
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.titleWait2Started)));
-        if (r[3].ud[0] == 0)
+        if (!w.titleWait2Started)
         {
             w.titleWait2 = 0;
-            r[3].ud[0] = 1;
             w.titleWait2Started = 1;
         }
-        r[1].ud[0] = 0x1de0000;
-        r[3].ud[0] = sx(opScript(call.ram).waiting);
-        if (r[3].ud[0] != 0)
+        if (!opScript().waiting)
         {
-            r[3].ud[0] = sx(w.titleWait);
-            if (r[3].ud[0] == 0)
-            {
-                r[4].ud[0] = sx(world().opDancerScene);
-                r[3].ud[0] = 0x11b0;
-                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-                r[3].ud[0] = 0x1e10000;
-                r[3].ud[0] = sx(kScenes);
-                f[0] = word(call, r[3].uw[0] + r[4].uw[0]);
-                w.opMotionEnd = f[0];
-                r[3].ud[0] = 1;
-                w.titleWait = 1;
-            }
-            r[3].ud[0] = sx(world().opPause);
-            if (r[3].ud[0] != 0)
-                goto out;
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = sx(kPad);
-            r[5].ud[0] = 0x20;
-            if (call.callGuest(8, 0x12b870, 0x1daffac))
-                return;
-        start:
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x1cc0000;
-                r[4].ud[0] = sx(kPad);
-                r[5].ud[0] = 0x40;
-                if (call.callGuest(8, 0x12b870, 0x1daffc8))
-                    return;
-            cross:
-                if (r[2].ud[0] == 0)
-                    goto out;
-            }
-            r[2].ud[0] = 0x1e10000;
-            r[4].ud[0] = sx(kMenu);
-            if (call.callGuest(8, 0x14e080, 0x1daffe0))
-                return;
-        state:
-            r[3].ud[0] = 5;
-            if (r[2].ud[0] == 5)
-            {
-                r[2].ud[0] = 0x3f800000;
-                r[1].ud[0] = 0x1e10000;
-                opMes1(call.ram).textSpeed = 0x3f800000;
-                opMes1(call.ram).textSpeedNormal = 0x3f800000;
-                r[2].ud[0] = 0x1e10000;
-                r[4].ud[0] = sx(kMenu);
-                if (call.callGuest(8, 0x14e170, 0x1db0010))
-                    return;
-                goto out;
-            }
-            r[2].ud[0] = 0x1e10000;
-            r[4].ud[0] = sx(kMenu);
-            if (call.callGuest(8, 0x14e080, 0x1db0028))
-                return;
-        state2:
-            r[3].ud[0] = 3;
-            if (r[2].ud[0] == 3)
-            {
-                r[1].ud[0] = 0x1de0000;
-                opScript(call.ram).waiting = 0;
-                w.titleWait = 0;
-                goto out;
-            }
-            r[1].ud[0] = 0x1e10000;
-            opMes1(call.ram).textSpeed = 0;
-            opMes1(call.ram).textSpeedNormal = 0;
-            goto out;
+            w.titleWait = 0;
+            w.titleWait2 = 0;
+            opMes1().textSpeed = Float(1.0f).bits;
+            opMes1().textSpeedNormal = Float(1.0f).bits;
+            return;
         }
-        w.titleWait = 0;
-        w.titleWait2 = 0;
-        r[3].ud[0] = 0x3f800000;
-        r[1].ud[0] = 0x1e10000;
-        opMes1(call.ram).textSpeed = 0x3f800000;
-        opMes1(call.ram).textSpeedNormal = 0x3f800000;
-    out:
-        call.close(0x10, saves);
+        if (!w.titleWait)
+        {
+            w.opMotionEnd = *Pointer<uint32_t>(w.opDancerScene * 4528 + kScenes);
+            w.titleWait = 1;
+        }
+        if (w.opPause)
+            return;
+        if (!CGamePad_Down(kPad, 32) && !CGamePad_Down(kPad, 64))
+            return;
+        if (ClsMes_State(kMenu) == 5)
+        {
+            opMes1().textSpeed = Float(1.0f).bits;
+            opMes1().textSpeedNormal = Float(1.0f).bits;
+            ClsMes_GoNextPage(kMenu);
+            return;
+        }
+        if (ClsMes_State(kMenu) == 3)
+        {
+            opScript().waiting = 0;
+            w.titleWait = 0;
+            return;
+        }
+        opMes1().textSpeed = 0;
+        opMes1().textSpeedNormal = 0;
     }
-    DC_OVERLAY_RESUMES(title, 0x1daff10, 0x1daffac, 0x1daffc8, 0x1daffe0, 0x1db0010, 0x1db0028);
 
     // void EffectSeireiKing(float alpha): the scene's model (its name at 0x1E0998C + 0x11B0 * scene) looked up
     // (0x128700 with 0x1DDFE18), its position into sp + 0x20 (0x1281B0) and copied to sp + 0x60; the texture block
     // 0..4 set (0x133070); unless paused (opPause), CSeireiKing::Step at 0x1E2E490 every other frame; then its
     // Draw(sp + 0x60, alpha, 2). f20 the alpha (at sp + 0).
-    DC_OVERLAY_ROUTINE(title, 0x1dc6c70, "EffectSeireiKing__Ff", calls, none)
+    DC_OVERLAY_FUNCTION(title, 0x1dc6c70, "EffectSeireiKing__Ff", void, EffectSeireiKing, (Float alpha))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x70> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x1dc6cac: goto found;
-        case 0x1dc6cc4: goto placed;
-        case 0x1dc6cdc: goto block;
-        case 0x1dc6d54: goto draw;
-        case 0x1dc6d70: goto out;
-        default: break;
-        }
-        call.open(0x70, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[20] = f[12];
-        r[3].ud[0] = sx(world().opDancerScene);
-        r[2].ud[0] = 0x11b0;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = 0x1e10000;
-        r[2].ud[0] = sx(kSceneModels);
-        r[4].ud[0] = sx(word(call, r[2].uw[0] + r[3].uw[0]));
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = sx(0x1ddfe18);
-        if (call.callGuest(8, 0x128700, 0x1dc6cac))
+        int frame2 = CFrame_SearchFrame(*Pointer<uint32_t>(w.opDancerScene * 4528 + kSceneModels), 0x1ddfe18);
+        if (!frame2)
             return;
-    found:
-        r[4] = r[2];
-        if (r[4].ud[0] == 0)
-            goto out;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1281b0, 0x1dc6cc4))
-            return;
-    placed:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(0x1c75870);
-        r[5].ud[0] = 0;
-        r[6].ud[0] = 4;
-        if (call.callGuest(8, 0x133070, 0x1dc6cdc))
-            return;
-    block:
-        for (uint32_t i = 0; i < 3; ++i)
+        CFrame_GetLWMatrix(frame2, frame + 0x20);
+        CTextureManager_ReloadTexture(0x1c75870, 0, 4);
+        for (uint32_t n = 0; n < 3; n++)
+            *Pointer<uint32_t>(frame + 0x60 + 4 * n) = *Pointer<uint32_t>(frame + 0x50 + 4 * n);
+        if (!w.opPause)
         {
-            f[0] = word(call, call.sp() + 0x50 + 4 * i);
-            word(call, call.sp() + 0x60 + 4 * i) = f[0];
-        }
-        r[2].ud[0] = sx(world().opPause);
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.seireiKingStarted)));
-            if (r[2].ud[0] == 0)
+            if (!w.seireiKingStarted)
             {
                 w.seireiKingFrames = 0;
-                r[2].ud[0] = 1;
                 w.seireiKingStarted = 1;
             }
-            w.seireiKingFrames = w.seireiKingFrames + 1;
-            r[2].ud[0] = sx(w.seireiKingFrames);
-            r[1].ud[0] = sd(r[2].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            w.seireiKingFrames++;
+            if (int(w.seireiKingFrames) >= 2)
                 w.seireiKingFrames = 0;
-            r[2].ud[0] = sx(w.seireiKingFrames);
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x1e30000;
-                r[4].ud[0] = sx(kKing);
-                if (call.callGuest(8, 0x1daf130, 0x1dc6d54)) // CSeireiKing::Step
-                    return;
-            draw:
-            }
+            if (!w.seireiKingFrames)
+                CSeireiKing_Step(kKing);
         }
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = sx(kKing);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        f[12] = f[20];
-        r[6].ud[0] = 2;
-        if (call.callGuest(8, 0x1dae590, 0x1dc6d70)) // CSeireiKing::Draw
-            return;
-    out:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x70, saves);
+        CSeireiKing_Draw(kKing, frame + 0x60, alpha, 2);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc6c70, 0x1dc6cac, 0x1dc6cc4, 0x1dc6cdc, 0x1dc6d54, 0x1dc6d70);
     // void PauseProcess(): the title demo's pause, while no fade runs (CDispFade at 0x1E0E5B0 at rate 0) and the
     // demo is not ending (world.h: opEnding). A frame after a resume (the state set) the pause ends (it and opPause
     // cleared). Else not paused: START pauses (the four channels 12 to 15 of the sound (0x146960 on gp - 0x72C4) to
@@ -439,33 +314,10 @@ namespace dc::game
                        0x1dafe38, 0x1dafe58, 0x1dafe74, 0x1dafe7c, 0x1dafe84, 0x1dafeb0);
 
     // SoundStop(): it calls SndStopAllSe, CSound::Stop, CSound::StopVoice.
-    DC_OVERLAY_ROUTINE(title, 0x1dafed0, "SoundStop__Fv", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dafed0, "SoundStop__Fv", int, SoundStop, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1dafee0: goto L1dafee0;
-        case 0x1dafef0: goto L1dafef0;
-        case 0x1daff00: goto L1daff00;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x15a450, 0x1dafee0)) // SndStopAllSe
-            return;
-    L1dafee0:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x146910, 0x1dafef0)) // CSound::Stop
-            return;
-    L1dafef0:
-        r[4].ud[0] = sx(call.gpRelative(-0x72c4));
-        r[5] = {};
-        if (call.callGuest(8, 0x143bf0, 0x1daff00)) // CSound::StopVoice
-            return;
-    L1daff00:
-    out:
-        call.close(0x10, saves);
+        SndStopAllSe();
+        CSound_Stop(0x2a252c, 0);
+        return CSound_StopVoice(0x2a252c, 0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dafed0, 0x1dafee0, 0x1dafef0, 0x1daff00);
 }

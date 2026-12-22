@@ -1,4 +1,5 @@
 // CSaveData: the game's save record (0x01CD4140, methods at 0x157b30.. in SCUS_971.11): accessors.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -41,14 +42,26 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x1581e0, "GetDngStatus__9CSaveDataFv", leaf, v0) { call.ret(call.arg(0) + kDngStatus); }
+    DC_FUNCTION(0x1581e0, "GetDngStatus__9CSaveDataFv", int, CSaveData_GetDngStatus, (int self))
+    {
+        return self + kDngStatus;
+    }
 
     // CConfigData *CSaveData::GetConfigData(): the record itself (the config is its first member).
-    DC_ROUTINE(0x157b30, "GetConfigData__9CSaveDataFv", leaf, v0) { call.leaveCopy(2, 4); }
-
-    DC_ROUTINE(0x1583a0, "GetMapFlag__9CSaveDataFii", leaf, v0)
+    DC_FUNCTION(0x157b30, "GetConfigData__9CSaveDataFv", int, CSaveData_GetConfigData, (int self))
     {
-        mapFlag(call, call.arg(0), static_cast<int32_t>(call.arg(1)), static_cast<int32_t>(call.arg(2)));
+        return self;
+    }
+
+    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (int self, int a1, int a2))
+    {
+        uint32_t n = self;
+        if (a1 < 0 || a1 >= kMaps || a2 < 0)
+            return 0;
+        int n2 = a2 >> 5;
+        if (n2 >= kFlagWords)
+            return 0;
+        return *Pointer<uint32_t>(n2 * 4 + a1 * 64 + n + kMapFlags) & (1 << (a2 & 31));
     }
 
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.

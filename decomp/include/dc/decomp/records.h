@@ -67,64 +67,64 @@ namespace dc::decomp
     };
     // the town editor's cursor place
     constexpr uint32_t kNowCursorPos = 0x1D35C40;
-    inline FVector &nowCursorPos(uint8_t *ram) { return *Ptr<FVector>{ram, kNowCursorPos}; }
+    inline FVector &nowCursorPos(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kNowCursorPos}; }
     // the town editor's parts cursor place
     constexpr uint32_t kNowPartsCursorPos = 0x1D359C0;
-    inline FVector &nowPartsCursorPos(uint8_t *ram) { return *Ptr<FVector>{ram, kNowPartsCursorPos}; }
+    inline FVector &nowPartsCursorPos(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kNowPartsCursorPos}; }
     // the opening's default ambient colour (MGSetAmbient's)
     constexpr uint32_t kAmbientLight = 0x251C00;
-    inline FVector &ambientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kAmbientLight}; }
+    inline FVector &ambientLight(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kAmbientLight}; }
     // the player's knock-back vector
     constexpr uint32_t kBlowVelo = 0x1DC2570; // in the dungeon overlay
-    inline FVector &blowVelo(uint8_t *ram) { return *Ptr<FVector>{ram, kBlowVelo}; }
+    inline FVector &blowVelo(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kBlowVelo}; }
     // the fishing hook's place
     constexpr uint32_t kFishhook = 0x1D56440;
-    inline FVector &fishhook(uint8_t *ram) { return *Ptr<FVector>{ram, kFishhook}; }
+    inline FVector &fishhook(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kFishhook}; }
     // the town editor character's held place
     constexpr uint32_t kFixCharaPos = 0x1D35950;
-    inline FVector &fixCharaPos(uint8_t *ram) { return *Ptr<FVector>{ram, kFixCharaPos}; }
+    inline FVector &fixCharaPos(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kFixCharaPos}; }
     // the town editor character's held rotation
     constexpr uint32_t kFixCharaRot = 0x1D35960;
-    inline FVector &fixCharaRot(uint8_t *ram) { return *Ptr<FVector>{ram, kFixCharaRot}; }
+    inline FVector &fixCharaRot(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kFixCharaRot}; }
     // the town's opened item box's place (its two CFrameVu1s are posed at it)
     constexpr uint32_t kItemBoxPos = 0x1D19A80;
-    inline FVector &itemBoxPos(uint8_t *ram) { return *Ptr<FVector>{ram, kItemBoxPos}; }
+    inline FVector &itemBoxPos(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kItemBoxPos}; }
     // the town's opened item box's turn
     constexpr uint32_t kItemBoxRot = 0x1D19A90;
-    inline FVector &itemBoxRot(uint8_t *ram) { return *Ptr<FVector>{ram, kItemBoxRot}; }
+    inline FVector &itemBoxRot(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kItemBoxRot}; }
     // the item data view's model's turn (DrawItemDataView: the right stick turns it, each axis wrapped to within one turn)
     constexpr uint32_t kItemViewTurn = 0x294300;
-    inline FVector &itemViewTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kItemViewTurn}; }
+    inline FVector &itemViewTurn(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kItemViewTurn}; }
     // the lock-on marker's place
     constexpr uint32_t kIventPos = 0x1EB6410; // in the dungeon overlay
-    inline FVector &iventPos(uint8_t *ram) { return *Ptr<FVector>{ram, kIventPos}; }
+    inline FVector &iventPos(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kIventPos}; }
     // the dungeon floor's ambient light (set from TEIGI_AMBIENT by TEIGIMdsLoad)
     constexpr uint32_t kMainAmbientLight = 0x1DF8730; // in the dungeon overlay
-    inline FVector &mainAmbientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kMainAmbientLight}; }
+    inline FVector &mainAmbientLight(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMainAmbientLight}; }
     // the units' ambient pulse's amplitudes (setUnitAmbientAnime's r, g, b; the pulse scales them by its sine)
     constexpr uint32_t kUnitAmbientPulse = 0x1F068D0; // in the dungeon overlay
-    inline FVector &unitAmbientPulse(uint8_t *ram) { return *Ptr<FVector>{ram, kUnitAmbientPulse}; }
+    inline FVector &unitAmbientPulse(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kUnitAmbientPulse}; }
     // the world map's marker's step per frame (mapmovev)
     constexpr uint32_t kMapMoveStep = 0x2936D0;
-    inline FVector &mapMoveStep(uint8_t *ram) { return *Ptr<FVector>{ram, kMapMoveStep}; }
+    inline FVector &mapMoveStep(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMapMoveStep}; }
     // the world map's marker position (mapo)
     constexpr uint32_t kMapMovePos = 0x2936C0;
-    inline FVector &mapMovePos(uint8_t *ram) { return *Ptr<FVector>{ram, kMapMovePos}; }
+    inline FVector &mapMovePos(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMapMovePos}; }
     // the unit vector (mgUnitVector)
     constexpr uint32_t kMgUnitVector = 0x1C7A6D0;
-    inline FVector &mgUnitVector(uint8_t *ram) { return *Ptr<FVector>{ram, kMgUnitVector}; }
+    inline FVector &mgUnitVector(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMgUnitVector}; }
     // the unit vector with w 0 (mgUnitVector2)
     constexpr uint32_t kMgUnitVector2 = 0x1C7A6E0;
-    inline FVector &mgUnitVector2(uint8_t *ram) { return *Ptr<FVector>{ram, kMgUnitVector2}; }
+    inline FVector &mgUnitVector2(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMgUnitVector2}; }
     // the zero vector (mgZeroVector)
     constexpr uint32_t kMgZeroVector = 0x1C7A6C0;
-    inline FVector &mgZeroVector(uint8_t *ram) { return *Ptr<FVector>{ram, kMgZeroVector}; }
+    inline FVector &mgZeroVector(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMgZeroVector}; }
     // the zero vector with w 1 (mgZeroVector2)
     constexpr uint32_t kMgZeroVector2 = 0x1C7A6F0;
-    inline FVector &mgZeroVector2(uint8_t *ram) { return *Ptr<FVector>{ram, kMgZeroVector2}; }
+    inline FVector &mgZeroVector2(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMgZeroVector2}; }
     // the player's position change after MoveCheck
     constexpr uint32_t kRefOff = 0x1F068A0; // in the dungeon overlay
-    inline FVectorFields refOff(uint8_t *ram)
+    inline FVectorFields refOff(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kRefOff;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -133,16 +133,16 @@ namespace dc::decomp
     }
     // MoveChara's static camera reference vector
     constexpr uint32_t kMoveCharaReference = 0x1DC2760; // in the dungeon overlay
-    inline FVector &moveCharaReference(uint8_t *ram) { return *Ptr<FVector>{ram, kMoveCharaReference}; }
+    inline FVector &moveCharaReference(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kMoveCharaReference}; }
     // EdMoveChara's static reference vector (its y a height the pad moves)
     constexpr uint32_t kEdMoveReference = 0x266E90;
-    inline FVector &edMoveReference(uint8_t *ram) { return *Ptr<FVector>{ram, kEdMoveReference}; }
+    inline FVector &edMoveReference(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kEdMoveReference}; }
     // the fishing rod's tip
     constexpr uint32_t kRodTop = 0x1D56430;
-    inline FVector &rodTop(uint8_t *ram) { return *Ptr<FVector>{ram, kRodTop}; }
+    inline FVector &rodTop(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kRodTop}; }
     // the point Ruby's magic shot starts from
     constexpr uint32_t kRubyEffectPos = 0x1F068B0; // in the dungeon overlay
-    inline FVectorFields rubyEffectPos(uint8_t *ram)
+    inline FVectorFields rubyEffectPos(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kRubyEffectPos;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -151,22 +151,22 @@ namespace dc::decomp
     }
     // the dungeon floor's second ambient light (set from TEIGI_URA_AMBIENT by TEIGIMdsLoad)
     constexpr uint32_t kSubAmbientLight = 0x1DF87C0; // in the dungeon overlay
-    inline FVector &subAmbientLight(uint8_t *ram) { return *Ptr<FVector>{ram, kSubAmbientLight}; }
+    inline FVector &subAmbientLight(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kSubAmbientLight}; }
     // the right stick's x and y turned by the camera's horizontal angle
     constexpr uint32_t kVelo2 = 0x1DC2560; // in the dungeon overlay
-    inline FVector &velo2(uint8_t *ram) { return *Ptr<FVector>{ram, kVelo2}; }
+    inline FVector &velo2(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kVelo2}; }
     // the player's previous velocity
     constexpr uint32_t kVeloOld = 0x1F00140; // in the dungeon overlay
-    inline FVector &veloOld(uint8_t *ram) { return *Ptr<FVector>{ram, kVeloOld}; }
+    inline FVector &veloOld(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kVeloOld}; }
     // the event coordinates' point (SetWorldCoord: the place the event's coordinates are taken from; w 1.0)
     constexpr uint32_t kWorldCoordPoint = 0x1D3EEE0;
-    inline FVector &worldCoordPoint(uint8_t *ram) { return *Ptr<FVector>{ram, kWorldCoordPoint}; }
+    inline FVector &worldCoordPoint(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kWorldCoordPoint}; }
     // the event coordinates' turn (SetWorldCoord; only its y is used)
     constexpr uint32_t kWorldCoordTurn = 0x1D3EEF0;
-    inline FVector &worldCoordTurn(uint8_t *ram) { return *Ptr<FVector>{ram, kWorldCoordTurn}; }
+    inline FVector &worldCoordTurn(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kWorldCoordTurn}; }
     // the character's fixed rotation, the town walk's copy (fix_chara_rot in editin)
     constexpr uint32_t kEditInFixCharaRot = 0x1D4D5E0;
-    inline FVector &editInFixCharaRot(uint8_t *ram) { return *Ptr<FVector>{ram, kEditInFixCharaRot}; }
+    inline FVector &editInFixCharaRot(uint8_t *ram = g_machine.ram) { return *Ptr<FVector>{ram, kEditInFixCharaRot}; }
     // </view FVector>
 
     // <view MgRenderInfo>
@@ -382,7 +382,7 @@ namespace dc::decomp
         uint32_t &skyFlag;
     };
     constexpr uint32_t kMgRenderInfo = 0x1C75520;
-    inline MgRenderInfoFields mgRenderInfo(uint8_t *ram)
+    inline MgRenderInfoFields mgRenderInfo(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMgRenderInfo;
         if (uint8_t *p = viewWhole(ram, o, 0x350))
@@ -465,7 +465,7 @@ namespace dc::decomp
     static_assert(offsetof(ShopMenu, keeperFrames) == 0x1A0);
     static_assert(offsetof(ShopMenu, idleFrames) == 0x1A4);
     constexpr uint32_t kShopMenu = 0x1D900D0;
-    inline ShopMenu &shopMenu(uint8_t *ram) { return *Ptr<ShopMenu>{ram, kShopMenu}; }
+    inline ShopMenu &shopMenu(uint8_t *ram = g_machine.ram) { return *Ptr<ShopMenu>{ram, kShopMenu}; }
     // </view ShopMenu>
 
     // <view IconPlace>
@@ -519,7 +519,7 @@ namespace dc::decomp
     static_assert(offsetof(ChangeMenu, markY) == 0x58);
     static_assert(offsetof(ChangeMenu, itemFlag) == 0x5C);
     constexpr uint32_t kChangeMenu = 0x1DA8D30;
-    inline ChangeMenu &changeMenu(uint8_t *ram) { return *Ptr<ChangeMenu>{ram, kChangeMenu}; }
+    inline ChangeMenu &changeMenu(uint8_t *ram = g_machine.ram) { return *Ptr<ChangeMenu>{ram, kChangeMenu}; }
     // </view ChangeMenu>
 
     // <view WepMenu>
@@ -573,7 +573,7 @@ namespace dc::decomp
     static_assert(offsetof(WepMenu, column) == 0x178);
     static_assert(offsetof(WepMenu, row) == 0x179);
     constexpr uint32_t kWepMenu = 0x1D9EA70;
-    inline WepMenu &wepMenu(uint8_t *ram) { return *Ptr<WepMenu>{ram, kWepMenu}; }
+    inline WepMenu &wepMenu(uint8_t *ram = g_machine.ram) { return *Ptr<WepMenu>{ram, kWepMenu}; }
     // </view WepMenu>
 
     // <view ItemMenuMode>
@@ -640,7 +640,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemMenuMode, nowEquipKind) == 0x184);
     static_assert(offsetof(ItemMenuMode, nowEquipNumber) == 0x186);
     constexpr uint32_t kItemMenuMode = 0x1D9EBF0;
-    inline ItemMenuMode &itemMenuMode(uint8_t *ram) { return *Ptr<ItemMenuMode>{ram, kItemMenuMode}; }
+    inline ItemMenuMode &itemMenuMode(uint8_t *ram = g_machine.ram) { return *Ptr<ItemMenuMode>{ram, kItemMenuMode}; }
     // </view ItemMenuMode>
 
     // <view BtObjHandle>
@@ -729,7 +729,7 @@ namespace dc::decomp
     static_assert(offsetof(BtEventInfo, charaHelp) == 0xB4);
     static_assert(offsetof(BtEventInfo, noStatusRecover) == 0xB8);
     constexpr uint32_t kBtEventInfo = 0x1D56740;
-    inline BtEventInfo &btEventInfo(uint8_t *ram) { return *Ptr<BtEventInfo>{ram, kBtEventInfo}; }
+    inline BtEventInfo &btEventInfo(uint8_t *ram = g_machine.ram) { return *Ptr<BtEventInfo>{ram, kBtEventInfo}; }
     // </view BtEventInfo>
 
     // <view EdEventInfo>
@@ -889,7 +889,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventInfo, result) == 0x448);
     static_assert(offsetof(EdEventInfo, exitCode) == 0x44C);
     constexpr uint32_t kEdEventInfo = 0x1D3D1D0;
-    inline EdEventInfo &edEventInfo(uint8_t *ram) { return *Ptr<EdEventInfo>{ram, kEdEventInfo}; }
+    inline EdEventInfo &edEventInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EdEventInfo>{ram, kEdEventInfo}; }
     // </view EdEventInfo>
 
     // <view DngMessMan>
@@ -920,7 +920,7 @@ namespace dc::decomp
     static_assert(offsetof(DngMessMan, messageId) == 0x24);
     // the dungeon's one message manager (item pickup/exchange messages and the like)
     constexpr uint32_t kDngMessMan = 0x1EA7690; // in the dungeon overlay
-    inline DngMessMan &dngMessMan(uint8_t *ram) { return *Ptr<DngMessMan>{ram, kDngMessMan}; }
+    inline DngMessMan &dngMessMan(uint8_t *ram = g_machine.ram) { return *Ptr<DngMessMan>{ram, kDngMessMan}; }
     // </view DngMessMan>
 
     // <view MidiState>
@@ -1152,7 +1152,7 @@ namespace dc::decomp
     };
     // the sound driver's eight MIDI banks and nine channel fades
     constexpr uint32_t kMidiState = 0x1CE8240;
-    inline MidiStateFields midiState(uint8_t *ram)
+    inline MidiStateFields midiState(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMidiState;
         if (uint8_t *p = viewWhole(ram, o, sizeof(MidiState)))
@@ -1362,64 +1362,64 @@ namespace dc::decomp
     static_assert(offsetof(ClsMes, blinkClut) == 0x17B4);
     // the system message window (item-get and other notices)
     constexpr uint32_t kSystemMessage = 0x1CFB630;
-    inline ClsMes &systemMessage(uint8_t *ram) { return *Ptr<ClsMes>{ram, kSystemMessage}; }
+    inline ClsMes &systemMessage(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kSystemMessage}; }
     // a message window the town's EditInit builds (the name-entry window)
     constexpr uint32_t kNameMes = 0x1D3A090;
-    inline ClsMes &nameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kNameMes}; }
+    inline ClsMes &nameMes(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kNameMes}; }
     // the dungeon's standby message window
     constexpr uint32_t kDngMesStb = 0x1EB93A0; // in the dungeon overlay
-    inline ClsMes &dngMesStb(uint8_t *ram) { return *Ptr<ClsMes>{ram, kDngMesStb}; }
+    inline ClsMes &dngMesStb(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kDngMesStb}; }
     // the dungeon's second message window
     constexpr uint32_t kDngMes2 = 0x1EB7BE0; // in the dungeon overlay
-    inline ClsMes &dngMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kDngMes2}; }
+    inline ClsMes &dngMes2(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kDngMes2}; }
     // the dungeon's first message window
     constexpr uint32_t kDngMes1 = 0x1EB6420; // in the dungeon overlay
-    inline ClsMes &dngMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kDngMes1}; }
+    inline ClsMes &dngMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kDngMes1}; }
     // the East King's message window
     constexpr uint32_t kEastKingMsgCls = 0x1DA9080;
-    inline ClsMes &eastKingMsgCls(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEastKingMsgCls}; }
+    inline ClsMes &eastKingMsgCls(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEastKingMsgCls}; }
     // the town editor's system message window
     constexpr uint32_t kEditSystemMes = 0x1D22C10;
-    inline ClsMes &editSystemMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditSystemMes}; }
+    inline ClsMes &editSystemMes(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditSystemMes}; }
     // the town's first event message window
     constexpr uint32_t kEditEventMes1 = 0x1D1E4D0;
-    inline ClsMes &editEventMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditEventMes1}; }
+    inline ClsMes &editEventMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditEventMes1}; }
     // the town's first talk message window
     constexpr uint32_t kEditMes1 = 0x1D1B550;
-    inline ClsMes &editMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditMes1}; }
+    inline ClsMes &editMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditMes1}; }
     // the town editor's help message window
     constexpr uint32_t kEditHelpMes = 0x1D243D0;
-    inline ClsMes &editHelpMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditHelpMes}; }
+    inline ClsMes &editHelpMes(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditHelpMes}; }
     // the town editor's name message window
     constexpr uint32_t kEditNameMes = 0x1D21450;
-    inline ClsMes &editNameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditNameMes}; }
+    inline ClsMes &editNameMes(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditNameMes}; }
     // the town's second event message window
     constexpr uint32_t kEditEventMes2 = 0x1D1FC90;
-    inline ClsMes &editEventMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditEventMes2}; }
+    inline ClsMes &editEventMes2(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditEventMes2}; }
     // the town's second talk message window
     constexpr uint32_t kEditMes2 = 0x1D1CD10;
-    inline ClsMes &editMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kEditMes2}; }
+    inline ClsMes &editMes2(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kEditMes2}; }
     // the battle event script's second message window
     constexpr uint32_t kBtEventMes1 = 0x1EBC320; // in the dungeon overlay
-    inline ClsMes &btEventMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kBtEventMes1}; }
+    inline ClsMes &btEventMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kBtEventMes1}; }
     // the battle event script's first message window
     constexpr uint32_t kBtEventMes0 = 0x1EBAB60; // in the dungeon overlay
-    inline ClsMes &btEventMes0(uint8_t *ram) { return *Ptr<ClsMes>{ram, kBtEventMes0}; }
+    inline ClsMes &btEventMes0(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kBtEventMes0}; }
     // the menus' first message window
     constexpr uint32_t kCommonMenuMes1 = 0x1DA0B90;
-    inline ClsMes &commonMenuMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes1}; }
+    inline ClsMes &commonMenuMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes1}; }
     // the menus' third message window
     constexpr uint32_t kCommonMenuMes3 = 0x1DA3B10;
-    inline ClsMes &commonMenuMes3(uint8_t *ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes3}; }
+    inline ClsMes &commonMenuMes3(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes3}; }
     // the menus' second message window
     constexpr uint32_t kCommonMenuMes2 = 0x1DA2350;
-    inline ClsMes &commonMenuMes2(uint8_t *ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes2}; }
+    inline ClsMes &commonMenuMes2(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kCommonMenuMes2}; }
     // the Atla menus' name message window
     constexpr uint32_t kAtoraNameMes = 0x1DA52D0;
-    inline ClsMes &atoraNameMes(uint8_t *ram) { return *Ptr<ClsMes>{ram, kAtoraNameMes}; }
+    inline ClsMes &atoraNameMes(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kAtoraNameMes}; }
     // the opening's subtitle message window
     constexpr uint32_t kOpMes1 = 0x1E0CDF0; // in the title overlay
-    inline ClsMes &opMes1(uint8_t *ram) { return *Ptr<ClsMes>{ram, kOpMes1}; }
+    inline ClsMes &opMes1(uint8_t *ram = g_machine.ram) { return *Ptr<ClsMes>{ram, kOpMes1}; }
     // </view ClsMes>
 
     // <view BtActStatus>
@@ -1656,7 +1656,7 @@ namespace dc::decomp
     };
     // the dungeon's single battle and action state: the attacks, their gauge and combo, the motions asked, the move
     constexpr uint32_t kBtActStatus = 0x1DC4480;
-    inline BtActStatusFields btActStatus(uint8_t *ram)
+    inline BtActStatusFields btActStatus(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtActStatus;
         if (uint8_t *p = viewWhole(ram, o, sizeof(BtActStatus)))
@@ -1726,7 +1726,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuAtoraSel, savedMesBuff) == 0x1A4);
     // the Atla menu (the town's parts menu opened from the town's and the main menu)
     constexpr uint32_t kMenuAtoraSel = 0x1DA80D0;
-    inline MenuAtoraSel &menuAtoraSel(uint8_t *ram) { return *Ptr<MenuAtoraSel>{ram, kMenuAtoraSel}; }
+    inline MenuAtoraSel &menuAtoraSel(uint8_t *ram = g_machine.ram) { return *Ptr<MenuAtoraSel>{ram, kMenuAtoraSel}; }
     // </view MenuAtoraSel>
 
     // <view DEnterMenu>
@@ -1772,7 +1772,7 @@ namespace dc::decomp
     static_assert(offsetof(DEnterMenu, frame) == 0x1A8);
     // the dungeon entry menu (the floor list shown on entering a dungeon)
     constexpr uint32_t kDEnterMenu = 0x1DA8B80;
-    inline DEnterMenu &dEnterMenu(uint8_t *ram) { return *Ptr<DEnterMenu>{ram, kDEnterMenu}; }
+    inline DEnterMenu &dEnterMenu(uint8_t *ram = g_machine.ram) { return *Ptr<DEnterMenu>{ram, kDEnterMenu}; }
     // </view DEnterMenu>
 
     // <view OptionMenu>
@@ -1828,7 +1828,7 @@ namespace dc::decomp
     static_assert(offsetof(OptionMenu, textureBlock) == 0x86);
     // the options screen (the main menu's options)
     constexpr uint32_t kOptionMenu = 0x1DA8A40;
-    inline OptionMenu &optionMenu(uint8_t *ram) { return *Ptr<OptionMenu>{ram, kOptionMenu}; }
+    inline OptionMenu &optionMenu(uint8_t *ram = g_machine.ram) { return *Ptr<OptionMenu>{ram, kOptionMenu}; }
     // </view OptionMenu>
 
     // <view ManualMenu>
@@ -1869,7 +1869,7 @@ namespace dc::decomp
     static_assert(offsetof(ManualMenu, readBuffer) == 0x30);
     // the in-game manual (the main menu's manual screen)
     constexpr uint32_t kManualMenu = 0x1DAA870;
-    inline ManualMenu &manualMenu(uint8_t *ram) { return *Ptr<ManualMenu>{ram, kManualMenu}; }
+    inline ManualMenu &manualMenu(uint8_t *ram = g_machine.ram) { return *Ptr<ManualMenu>{ram, kManualMenu}; }
     // </view ManualMenu>
 
     // <view ShopDataMove>
@@ -1894,7 +1894,7 @@ namespace dc::decomp
     static_assert(offsetof(ShopDataMove, item) == 0x10);
     // the shop's moving icon (an item flying between the shop's bag and the party)
     constexpr uint32_t kShopDataMove = 0x1D90280;
-    inline ShopDataMove &shopDataMove(uint8_t *ram) { return *Ptr<ShopDataMove>{ram, kShopDataMove}; }
+    inline ShopDataMove &shopDataMove(uint8_t *ram = g_machine.ram) { return *Ptr<ShopDataMove>{ram, kShopDataMove}; }
     // </view ShopDataMove>
 
     // <view EdEventParam>
@@ -1961,7 +1961,7 @@ namespace dc::decomp
     static_assert(offsetof(EdMoveCharaInfo, motionTimeA) == 0xAC);
     // the player move's in and out record (MoveChara fills it in the town, MoveCharacter in an interior; EdMoveChara reads it and leaves the events in it)
     constexpr uint32_t kEdMoveCharaInfo = 0x1D19670;
-    inline EdMoveCharaInfo &edMoveCharaInfo(uint8_t *ram) { return *Ptr<EdMoveCharaInfo>{ram, kEdMoveCharaInfo}; }
+    inline EdMoveCharaInfo &edMoveCharaInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EdMoveCharaInfo>{ram, kEdMoveCharaInfo}; }
     // </view EdMoveCharaInfo>
 
     // <view CDataAlloc6000>
@@ -2015,58 +2015,58 @@ namespace dc::decomp
     constexpr uint32_t kMonstorAllocs = 0x1F066E0; // 16 of them, in the dun overlay
     inline CDataAlloc2 &monstorAllocs(uint8_t *ram, uint32_t i) { return *Ptr<CDataAlloc2>{ram, kMonstorAllocs + i * 0x10}; }
     constexpr uint32_t kEtcDataBuffer = 0x1D3A080;
-    inline CDataAlloc2 &etcDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEtcDataBuffer}; }
+    inline CDataAlloc2 &etcDataBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEtcDataBuffer}; }
     constexpr uint32_t kCharaBuffer = 0x1D3A060;
-    inline CDataAlloc2 &charaBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kCharaBuffer}; }
+    inline CDataAlloc2 &charaBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kCharaBuffer}; }
     constexpr uint32_t kDataBuffer = 0x1D3A050;
-    inline CDataAlloc2 &dataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kDataBuffer}; }
+    inline CDataAlloc2 &dataBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kDataBuffer}; }
     constexpr uint32_t kInteriorBuffer = 0x1D3A070;
-    inline CDataAlloc2 &interiorBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kInteriorBuffer}; }
+    inline CDataAlloc2 &interiorBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kInteriorBuffer}; }
     constexpr uint32_t kShopCashBuffer2 = 0x1D900C0;
-    inline CDataAlloc2 &shopCashBuffer2(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kShopCashBuffer2}; }
+    inline CDataAlloc2 &shopCashBuffer2(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kShopCashBuffer2}; }
     constexpr uint32_t kShopCashBuffer = 0x1D900B0;
-    inline CDataAlloc2 &shopCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kShopCashBuffer}; }
+    inline CDataAlloc2 &shopCashBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kShopCashBuffer}; }
     constexpr uint32_t kMenuItemCashBuffer = 0x1DA8D90;
-    inline CDataAlloc2 &menuItemCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMenuItemCashBuffer}; }
+    inline CDataAlloc2 &menuItemCashBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kMenuItemCashBuffer}; }
     constexpr uint32_t kMenuEffectCashBuffer = 0x1DAA8D0;
-    inline CDataAlloc2 &menuEffectCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMenuEffectCashBuffer}; }
+    inline CDataAlloc2 &menuEffectCashBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kMenuEffectCashBuffer}; }
     // the title overlay's
     constexpr uint32_t kDummyDataBuffer = 0x1E50AE0; // in the title overlay
-    inline CDataAlloc2 &dummyDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kDummyDataBuffer}; }
+    inline CDataAlloc2 &dummyDataBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kDummyDataBuffer}; }
     // the title overlay's
     constexpr uint32_t kPathDataBuffer = 0x1E50AC0; // in the title overlay
-    inline CDataAlloc2 &pathDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kPathDataBuffer}; }
+    inline CDataAlloc2 &pathDataBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kPathDataBuffer}; }
     // the title overlay's
     constexpr uint32_t kCharaDataBuffer = 0x1E3D020; // in the title overlay
-    inline CDataAlloc2 &charaDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kCharaDataBuffer}; }
+    inline CDataAlloc2 &charaDataBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kCharaDataBuffer}; }
     // the title overlay's
     constexpr uint32_t kWaterBuffer = 0x1E50AD0; // in the title overlay
-    inline CDataAlloc2 &waterBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kWaterBuffer}; }
+    inline CDataAlloc2 &waterBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kWaterBuffer}; }
     constexpr uint32_t kEdMenuBuffer = 0x1D1B3D0;
-    inline CDataAlloc2 &edMenuBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdMenuBuffer}; }
+    inline CDataAlloc2 &edMenuBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdMenuBuffer}; }
     constexpr uint32_t kEdWorkBuffer = 0x1D1B3C0;
-    inline CDataAlloc2 &edWorkBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdWorkBuffer}; }
+    inline CDataAlloc2 &edWorkBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdWorkBuffer}; }
     constexpr uint32_t kEdVillagerBuffer = 0x1D1B360;
-    inline CDataAlloc2 &edVillagerBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdVillagerBuffer}; }
+    inline CDataAlloc2 &edVillagerBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdVillagerBuffer}; }
     constexpr uint32_t kEdScriptBuffer = 0x1D1B3A0;
-    inline CDataAlloc2 &edScriptBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdScriptBuffer}; }
+    inline CDataAlloc2 &edScriptBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdScriptBuffer}; }
     constexpr uint32_t kEdNPCBuffer = 0x1D1B350;
-    inline CDataAlloc2 &edNPCBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdNPCBuffer}; }
+    inline CDataAlloc2 &edNPCBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdNPCBuffer}; }
     constexpr uint32_t kEdEventBuffer = 0x1D1B370;
-    inline CDataAlloc2 &edEventBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdEventBuffer}; }
+    inline CDataAlloc2 &edEventBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdEventBuffer}; }
     constexpr uint32_t kEdEventExBuffer = 0x1D1B380;
-    inline CDataAlloc2 &edEventExBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdEventExBuffer}; }
+    inline CDataAlloc2 &edEventExBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdEventExBuffer}; }
     constexpr uint32_t kEdExtMessBuffer = 0x1D1B3B0;
-    inline CDataAlloc2 &edExtMessBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdExtMessBuffer}; }
+    inline CDataAlloc2 &edExtMessBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdExtMessBuffer}; }
     constexpr uint32_t kEdMesBuffer = 0x1D1B390;
-    inline CDataAlloc2 &edMesBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdMesBuffer}; }
+    inline CDataAlloc2 &edMesBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdMesBuffer}; }
     constexpr uint32_t kEdInteriorBuffer = 0x1D1B340;
-    inline CDataAlloc2 &edInteriorBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEdInteriorBuffer}; }
+    inline CDataAlloc2 &edInteriorBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEdInteriorBuffer}; }
     // the title overlay's
     constexpr uint32_t kDummyBuffer = 0x1DEFE70; // in the title overlay
-    inline CDataAlloc2 &dummyBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kDummyBuffer}; }
+    inline CDataAlloc2 &dummyBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kDummyBuffer}; }
     constexpr uint32_t kBtCashBuffer = 0x1F06850; // in the dungeon overlay
-    inline CDataAlloc2Fields btCashBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btCashBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtCashBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2074,7 +2074,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kBtSteebMesBuffer = 0x1F066B0; // in the dungeon overlay
-    inline CDataAlloc2Fields btSteebMesBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btSteebMesBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtSteebMesBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2082,7 +2082,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kBtSystemScriptFileBuffer = 0x1F06870; // in the dungeon overlay
-    inline CDataAlloc2Fields btSystemScriptFileBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btSystemScriptFileBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtSystemScriptFileBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2090,7 +2090,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kBtScriptBuffer = 0x1F06860; // in the dungeon overlay
-    inline CDataAlloc2Fields btScriptBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btScriptBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtScriptBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2098,7 +2098,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kBtScriptWorkBuffer = 0x1F06840; // in the dungeon overlay
-    inline CDataAlloc2Fields btScriptWorkBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btScriptWorkBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtScriptWorkBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2106,7 +2106,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kBtStartLogoBuffer = 0x1F066C0; // in the dungeon overlay
-    inline CDataAlloc2Fields btStartLogoBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btStartLogoBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtStartLogoBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2114,7 +2114,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kBtMesBuffer = 0x1F066A0; // in the dungeon overlay
-    inline CDataAlloc2Fields btMesBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields btMesBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kBtMesBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2122,7 +2122,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kCharaModelBuffer = 0x1F06660; // in the dungeon overlay
-    inline CDataAlloc2Fields charaModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields charaModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kCharaModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2131,9 +2131,9 @@ namespace dc::decomp
     }
     // the title overlay's
     constexpr uint32_t kMapDataBuffer = 0x1DEFEB0; // in the title overlay
-    inline CDataAlloc2 &mapDataBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMapDataBuffer}; }
+    inline CDataAlloc2 &mapDataBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kMapDataBuffer}; }
     constexpr uint32_t kMapModelBuffer = 0x1F06650; // in the dungeon overlay
-    inline CDataAlloc2Fields mapModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields mapModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMapModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2141,7 +2141,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kMasekiModelBuffer = 0x1F06690; // in the dungeon overlay
-    inline CDataAlloc2Fields masekiModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields masekiModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMasekiModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2149,7 +2149,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kMainModelBuffer = 0x1F06640; // in the dungeon overlay
-    inline CDataAlloc2Fields mainModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields mainModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMainModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2157,9 +2157,9 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kMenuExCashBuffer = 0x1D90410;
-    inline CDataAlloc2 &menuExCashBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMenuExCashBuffer}; }
+    inline CDataAlloc2 &menuExCashBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kMenuExCashBuffer}; }
     constexpr uint32_t kMonstorModelBuffer = 0x1F066D0; // in the dungeon overlay
-    inline CDataAlloc2Fields monstorModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields monstorModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMonstorModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2168,9 +2168,9 @@ namespace dc::decomp
     }
     // the title overlay's
     constexpr uint32_t kWaterBuffer2 = 0x1DEFEC0; // in the title overlay
-    inline CDataAlloc2 &waterBuffer2(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kWaterBuffer2}; }
+    inline CDataAlloc2 &waterBuffer2(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kWaterBuffer2}; }
     constexpr uint32_t kWeaponModelBuffer = 0x1F06670; // in the dungeon overlay
-    inline CDataAlloc2Fields weaponModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields weaponModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kWeaponModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2178,7 +2178,7 @@ namespace dc::decomp
         return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x8}, *Ptr<uint32_t>{ram, o + 0xC}};
     }
     constexpr uint32_t kWEffectModelBuffer = 0x1F06680; // in the dungeon overlay
-    inline CDataAlloc2Fields wEffectModelBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields wEffectModelBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kWEffectModelBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2187,34 +2187,34 @@ namespace dc::decomp
     }
     // the title overlay's
     constexpr uint32_t kTestBuffer = 0x1DEFED0; // in the title overlay
-    inline CDataAlloc2 &testBuffer(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kTestBuffer}; }
+    inline CDataAlloc2 &testBuffer(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kTestBuffer}; }
     // the town's active data buffer 0 (ActiveData0; areas from 0x2AB080's allocator)
     constexpr uint32_t kActiveData0 = 0x2AB060;
-    inline CDataAlloc2 &activeData0(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kActiveData0}; }
+    inline CDataAlloc2 &activeData0(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kActiveData0}; }
     // the town's active data buffer 1 (ActiveData1; areas from 0x2AB080's allocator)
     constexpr uint32_t kActiveData1 = 0x2AB070;
-    inline CDataAlloc2 &activeData1(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kActiveData1}; }
+    inline CDataAlloc2 &activeData1(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kActiveData1}; }
     // the opening's character data allocators (an array of 7, indexed by LoadCharaData)
     constexpr uint32_t kOpCharaDataBuffer = 0x1DEFE00; // 7 of them, in the title overlay
     inline CDataAlloc2 &opCharaDataBuffer(uint8_t *ram, uint32_t i) { return *Ptr<CDataAlloc2>{ram, kOpCharaDataBuffer + i * 0x10}; }
     // the town's parts info buffer (EPartsInfoBuff; LoadObjectParts' EdInitToEPInfo blocks)
     constexpr uint32_t kEPartsInfoBuff = 0x1D331B0;
-    inline CDataAlloc2 &ePartsInfoBuff(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kEPartsInfoBuff}; }
+    inline CDataAlloc2 &ePartsInfoBuff(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kEPartsInfoBuff}; }
     // the motion data's buffer
     constexpr uint32_t kMotionData = 0x2AB020;
-    inline CDataAlloc2 &motionData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kMotionData}; }
+    inline CDataAlloc2 &motionData(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kMotionData}; }
     // the town's texture data buffer (TextureData; areas from 0x2AB080's allocator)
     constexpr uint32_t kTextureData = 0x2AB030;
-    inline CDataAlloc2 &textureData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kTextureData}; }
+    inline CDataAlloc2 &textureData(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kTextureData}; }
     // the town's visual data buffer (VisualData; areas from 0x2AB080's allocator)
     constexpr uint32_t kVisualData = 0x2AB010;
-    inline CDataAlloc2 &visualData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kVisualData}; }
+    inline CDataAlloc2 &visualData(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kVisualData}; }
     // the town's water data buffer (WaterData; areas from 0x2AB080's allocator)
     constexpr uint32_t kWaterData = 0x2AB040;
-    inline CDataAlloc2 &waterData(uint8_t *ram) { return *Ptr<CDataAlloc2>{ram, kWaterData}; }
+    inline CDataAlloc2 &waterData(uint8_t *ram = g_machine.ram) { return *Ptr<CDataAlloc2>{ram, kWaterData}; }
     // the town's work buffer (workbuffer; world().workBuffer points to it)
     constexpr uint32_t kPacketWorkBuffer = 0x1C74990;
-    inline CDataAlloc2Fields packetWorkBuffer(uint8_t *ram)
+    inline CDataAlloc2Fields packetWorkBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kPacketWorkBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -2694,13 +2694,13 @@ namespace dc::decomp
     static_assert(offsetof(CCharacter, events) == 0xDE8);
     // the dungeon's main character
     constexpr uint32_t kCharaMain = 0x1EA1D20; // in the dungeon overlay
-    inline CCharacter &charaMain(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCharaMain}; }
+    inline CCharacter &charaMain(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kCharaMain}; }
     // the dungeon's main character's hand
     constexpr uint32_t kCharaHand = 0x1EA2ED0; // in the dungeon overlay
-    inline CCharacter &charaHand(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCharaHand}; }
+    inline CCharacter &charaHand(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kCharaHand}; }
     // the menus' character model
     constexpr uint32_t kMenuCharaFrame = 0x1D90480;
-    inline CCharacter &menuCharaFrame(uint8_t *ram) { return *Ptr<CCharacter>{ram, kMenuCharaFrame}; }
+    inline CCharacter &menuCharaFrame(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kMenuCharaFrame}; }
     // the title overlay's characters (Chara, 23 of them: the opening's cast)
     constexpr uint32_t kOpChara = 0x1DEFEE0; // 23 of them, in the title overlay
     inline CCharacter &opChara(uint8_t *ram, uint32_t i) { return *Ptr<CCharacter>{ram, kOpChara + i * 0x11B0}; }
@@ -2712,49 +2712,49 @@ namespace dc::decomp
     inline CCharacter &titleCam(uint8_t *ram, uint32_t i) { return *Ptr<CCharacter>{ram, kTitleCam + i * 0x11B0}; }
     // the title screen's logo
     constexpr uint32_t kTitleLogo = 0x1E52D90; // in the title overlay
-    inline CCharacter &titleLogo(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTitleLogo}; }
+    inline CCharacter &titleLogo(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kTitleLogo}; }
     // the title screen's cloud
     constexpr uint32_t kTitleCloud = 0x1E51BE0; // in the title overlay
-    inline CCharacter &titleCloud(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTitleCloud}; }
+    inline CCharacter &titleCloud(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kTitleCloud}; }
     // the title's sky clouds
     constexpr uint32_t kTitleCloudSky = 0x1E1E4C0; // in the title overlay
-    inline CCharacter &titleCloudSky(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTitleCloudSky}; }
+    inline CCharacter &titleCloudSky(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kTitleCloudSky}; }
     // the title's effect model
     constexpr uint32_t kTitleEffect = 0x1E2D2E0; // in the title overlay
-    inline CCharacter &titleEffect(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTitleEffect}; }
+    inline CCharacter &titleEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kTitleEffect}; }
     // the town's scene model (SceneData)
     constexpr uint32_t kSceneData = 0x1D48FB0;
-    inline CCharacter &sceneData(uint8_t *ram) { return *Ptr<CCharacter>{ram, kSceneData}; }
+    inline CCharacter &sceneData(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kSceneData}; }
     // the opening's props model (komono)
     constexpr uint32_t kOpKomono = 0x1E28FC0; // in the title overlay
-    inline CCharacter &opKomono(uint8_t *ram) { return *Ptr<CCharacter>{ram, kOpKomono}; }
+    inline CCharacter &opKomono(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kOpKomono}; }
     // the dungeon's broken weapon model (CrashWeapon)
     constexpr uint32_t kCrashWeapon = 0x1EA63E0; // in the dungeon overlay
-    inline CCharacter &crashWeapon(uint8_t *ram) { return *Ptr<CCharacter>{ram, kCrashWeapon}; }
+    inline CCharacter &crashWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kCrashWeapon}; }
     // the dungeon's default weapon model (DefaultWeapon)
     constexpr uint32_t kDunDefaultWeapon = 0x1EA5230; // in the dungeon overlay
-    inline CCharacter &dunDefaultWeapon(uint8_t *ram) { return *Ptr<CCharacter>{ram, kDunDefaultWeapon}; }
+    inline CCharacter &dunDefaultWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kDunDefaultWeapon}; }
     // the escape effect's model ("info.cfg" from its pack), placed and turned as the player
     constexpr uint32_t kEscapeEffect = 0x1EB2900; // in the dungeon overlay
-    inline CCharacter &escapeEffect(uint8_t *ram) { return *Ptr<CCharacter>{ram, kEscapeEffect}; }
+    inline CCharacter &escapeEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kEscapeEffect}; }
     // the dungeon's main weapon model (MainWeapon)
     constexpr uint32_t kMainWeapon = 0x1EA4080; // in the dungeon overlay
-    inline CCharacter &mainWeapon(uint8_t *ram) { return *Ptr<CCharacter>{ram, kMainWeapon}; }
+    inline CCharacter &mainWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kMainWeapon}; }
     // the dungeon's character change effect model
     constexpr uint32_t kNewChangeFx = 0x1EB3AD0; // in the dungeon overlay
-    inline CCharacter &newChangeFx(uint8_t *ram) { return *Ptr<CCharacter>{ram, kNewChangeFx}; }
+    inline CCharacter &newChangeFx(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kNewChangeFx}; }
     // the town's rod model (Rod)
     constexpr uint32_t kTownRod = 0x1D54C80;
-    inline CCharacter &townRod(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTownRod}; }
+    inline CCharacter &townRod(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kTownRod}; }
     // the dungeon's trap circle model
     constexpr uint32_t kTrapCircle = 0x1EB11D0; // in the dungeon overlay
-    inline CCharacter &trapCircle(uint8_t *ram) { return *Ptr<CCharacter>{ram, kTrapCircle}; }
+    inline CCharacter &trapCircle(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kTrapCircle}; }
     // the healing water's splash model
     constexpr uint32_t kWaterSplash = 0x1EB0020; // in the dungeon overlay
-    inline CCharacter &waterSplash(uint8_t *ram) { return *Ptr<CCharacter>{ram, kWaterSplash}; }
+    inline CCharacter &waterSplash(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kWaterSplash}; }
     // Atla's model in the short Atla-found scene ("info.cfg")
     constexpr uint32_t kShortAtraEffect = 0x1EB4CA0; // in the dungeon overlay
-    inline CCharacter &shortAtraEffect(uint8_t *ram) { return *Ptr<CCharacter>{ram, kShortAtraEffect}; }
+    inline CCharacter &shortAtraEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CCharacter>{ram, kShortAtraEffect}; }
     // </view CCharacter>
 
     // <view CDebugFont>
@@ -2791,13 +2791,13 @@ namespace dc::decomp
     };
     // the dungeon's debug font
     constexpr uint32_t kDbgMsg = 0x1EB60D0; // in the dungeon overlay
-    inline CDebugFont &dbgMsg(uint8_t *ram) { return *Ptr<CDebugFont>{ram, kDbgMsg}; }
+    inline CDebugFont &dbgMsg(uint8_t *ram = g_machine.ram) { return *Ptr<CDebugFont>{ram, kDbgMsg}; }
     // the town's debug font
     constexpr uint32_t kDebugFont = 0x1D32F70;
-    inline CDebugFont &debugFont(uint8_t *ram) { return *Ptr<CDebugFont>{ram, kDebugFont}; }
+    inline CDebugFont &debugFont(uint8_t *ram = g_machine.ram) { return *Ptr<CDebugFont>{ram, kDebugFont}; }
     // the dungeon loader menu's debug print buffer
     constexpr uint32_t kDunLoaderFont = 0x1F068E0;
-    inline CDebugFontFields dunLoaderFont(uint8_t *ram)
+    inline CDebugFontFields dunLoaderFont(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kDunLoaderFont;
         if (uint8_t *p = viewWhole(ram, o, 0x21C))
@@ -2806,7 +2806,7 @@ namespace dc::decomp
     }
     // the item data view's debug print buffer (DrawItemDataView's text)
     constexpr uint32_t kItemViewFont = 0x1DA8DA0;
-    inline CDebugFontFields itemViewFont(uint8_t *ram)
+    inline CDebugFontFields itemViewFont(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kItemViewFont;
         if (uint8_t *p = viewWhole(ram, o, 0x21C))
@@ -2815,7 +2815,7 @@ namespace dc::decomp
     }
     // the main program's debug font (DebugFont, set up by MenuInit; MemCheckLoop clears its text)
     constexpr uint32_t kMenuDebugFont = 0x1CE7340;
-    inline CDebugFontFields menuDebugFont(uint8_t *ram)
+    inline CDebugFontFields menuDebugFont(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMenuDebugFont;
         if (uint8_t *p = viewWhole(ram, o, 0x21C))
@@ -2887,7 +2887,7 @@ namespace dc::decomp
         uint16_t &soundB;
     };
     constexpr uint32_t kMenuWepLevelUp = 0x1DAA8E0;
-    inline MenuWepLevelUpFields menuWepLevelUp(uint8_t *ram)
+    inline MenuWepLevelUpFields menuWepLevelUp(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMenuWepLevelUp;
         if (uint8_t *p = viewWhole(ram, o, 0x1330))
@@ -2959,7 +2959,7 @@ namespace dc::decomp
     static_assert(offsetof(McAccess, messageNumber) == 0x10);
     static_assert(offsetof(McAccess, wordC4) == 0xC4);
     constexpr uint32_t kMcAccess = 0x1DA8280;
-    inline McAccess &mcAccess(uint8_t *ram) { return *Ptr<McAccess>{ram, kMcAccess}; }
+    inline McAccess &mcAccess(uint8_t *ram = g_machine.ram) { return *Ptr<McAccess>{ram, kMcAccess}; }
     // </view McAccess>
 
     // <view GBank>
@@ -2986,7 +2986,7 @@ namespace dc::decomp
         uint32_t &fileOffset;
     };
     constexpr uint32_t kGBank = 0x1CE8200;
-    inline GBankFields gBank(uint8_t *ram)
+    inline GBankFields gBank(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kGBank;
         if (uint8_t *p = viewWhole(ram, o, sizeof(GBank)))
@@ -3033,7 +3033,7 @@ namespace dc::decomp
         uint8_t &clearA1;
     };
     constexpr uint32_t kMgDBuff = 0x1C752D0;
-    inline MgDBuffFields mgDBuff(uint8_t *ram)
+    inline MgDBuffFields mgDBuff(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMgDBuff;
         if (uint8_t *p = viewWhole(ram, o, sizeof(MgDBuff)))
@@ -3065,7 +3065,7 @@ namespace dc::decomp
         uint32_t &height;
     };
     constexpr uint32_t kMgWindowRect = 0x1C75510;
-    inline MgWindowRectFields mgWindowRect(uint8_t *ram)
+    inline MgWindowRectFields mgWindowRect(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMgWindowRect;
         if (uint8_t *p = viewWhole(ram, o, sizeof(MgWindowRect)))
@@ -3097,7 +3097,7 @@ namespace dc::decomp
         uint32_t &alpha;
     };
     constexpr uint32_t kMgBackColor = 0x1C75500;
-    inline MgBackColorFields mgBackColor(uint8_t *ram)
+    inline MgBackColorFields mgBackColor(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMgBackColor;
         if (uint8_t *p = viewWhole(ram, o, sizeof(MgBackColor)))
@@ -3129,7 +3129,7 @@ namespace dc::decomp
         uint8_t &regsByte;
     };
     constexpr uint32_t kGiftagAD = 0x1C752C0;
-    inline GiftagADFields giftagAD(uint8_t *ram)
+    inline GiftagADFields giftagAD(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kGiftagAD;
         if (uint8_t *p = viewWhole(ram, o, sizeof(GiftagAD)))
@@ -3161,7 +3161,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuMes, windowPtr) == 0x1C);
     // the weapon select's message window
     constexpr uint32_t kMenuMes = 0x1D903F0;
-    inline MenuMes &menuMes(uint8_t *ram) { return *Ptr<MenuMes>{ram, kMenuMes}; }
+    inline MenuMes &menuMes(uint8_t *ram = g_machine.ram) { return *Ptr<MenuMes>{ram, kMenuMes}; }
     // </view MenuMes>
 
     // <view SyncCameraRefOffset>
@@ -3178,7 +3178,7 @@ namespace dc::decomp
     static_assert(offsetof(SyncCameraRefOffset, y) == 0x4);
     static_assert(offsetof(SyncCameraRefOffset, z) == 0x8);
     constexpr uint32_t kSyncCameraRefOffset = 0x1D3EF80;
-    inline SyncCameraRefOffset &syncCameraRefOffset(uint8_t *ram) { return *Ptr<SyncCameraRefOffset>{ram, kSyncCameraRefOffset}; }
+    inline SyncCameraRefOffset &syncCameraRefOffset(uint8_t *ram = g_machine.ram) { return *Ptr<SyncCameraRefOffset>{ram, kSyncCameraRefOffset}; }
     // </view SyncCameraRefOffset>
 
     // <view Dof>
@@ -3202,7 +3202,7 @@ namespace dc::decomp
     static_assert(offsetof(Dof, alpha) == 0x14);
     static_assert(offsetof(Dof, word18) == 0x18);
     constexpr uint32_t kDof = 0x1D19960;
-    inline Dof &dof(uint8_t *ram) { return *Ptr<Dof>{ram, kDof}; }
+    inline Dof &dof(uint8_t *ram = g_machine.ram) { return *Ptr<Dof>{ram, kDof}; }
     // </view Dof>
 
     // <view CWeaponFx>
@@ -3249,7 +3249,7 @@ namespace dc::decomp
     static_assert(offsetof(CWeaponFx, word524) == 0x524);
     // the weapon effect of the dungeon's player character, its colours set by SetWeaponColor
     constexpr uint32_t kWeaponFx = 0x1E58F40; // in the dungeon overlay
-    inline CWeaponFx &weaponFx(uint8_t *ram) { return *Ptr<CWeaponFx>{ram, kWeaponFx}; }
+    inline CWeaponFx &weaponFx(uint8_t *ram = g_machine.ram) { return *Ptr<CWeaponFx>{ram, kWeaponFx}; }
     // </view CWeaponFx>
 
     // <view EnemyLifeGage>
@@ -3272,7 +3272,7 @@ namespace dc::decomp
     static_assert(offsetof(EnemyLifeGage, barEnabled) == 0x14);
     // the dungeon's lock-on target life bar
     constexpr uint32_t kEnemyLifeGage = 0x1E58F20; // in the dungeon overlay
-    inline EnemyLifeGage &enemyLifeGage(uint8_t *ram) { return *Ptr<EnemyLifeGage>{ram, kEnemyLifeGage}; }
+    inline EnemyLifeGage &enemyLifeGage(uint8_t *ram = g_machine.ram) { return *Ptr<EnemyLifeGage>{ram, kEnemyLifeGage}; }
     // </view EnemyLifeGage>
 
     // <view ActiveItem>
@@ -3295,7 +3295,7 @@ namespace dc::decomp
     static_assert(offsetof(ActiveItem, modelMan) == 0x38);
     // the item slots' selection and the thrown or drunk item's model
     constexpr uint32_t kActiveItem = 0x1EC7870; // in the dungeon overlay
-    inline ActiveItem &activeItem(uint8_t *ram) { return *Ptr<ActiveItem>{ram, kActiveItem}; }
+    inline ActiveItem &activeItem(uint8_t *ram = g_machine.ram) { return *Ptr<ActiveItem>{ram, kActiveItem}; }
     // </view ActiveItem>
 
     // <view Velo>
@@ -3313,7 +3313,7 @@ namespace dc::decomp
     static_assert(offsetof(Velo, velZ) == 0x8);
     // the player character's velocity vector
     constexpr uint32_t kVelo = 0x1DC2550; // in the dungeon overlay
-    inline Velo &velo(uint8_t *ram) { return *Ptr<Velo>{ram, kVelo}; }
+    inline Velo &velo(uint8_t *ram = g_machine.ram) { return *Ptr<Velo>{ram, kVelo}; }
     // </view Velo>
 
     // <view RogoAlphaA>
@@ -3327,7 +3327,7 @@ namespace dc::decomp
     static_assert(offsetof(RogoAlphaA, alpha) == 0x8);
     // the dungeon floor's title logo alpha
     constexpr uint32_t kRogoAlphaA = 0x1EB3AB0; // in the dungeon overlay
-    inline RogoAlphaA &rogoAlphaA(uint8_t *ram) { return *Ptr<RogoAlphaA>{ram, kRogoAlphaA}; }
+    inline RogoAlphaA &rogoAlphaA(uint8_t *ram = g_machine.ram) { return *Ptr<RogoAlphaA>{ram, kRogoAlphaA}; }
     // </view RogoAlphaA>
 
     // <view BombInfo>
@@ -3350,7 +3350,7 @@ namespace dc::decomp
     static_assert(offsetof(BombInfo, throwStep) == 0x18);
     // the player's bomb throw
     constexpr uint32_t kBombInfo = 0x1EB62F0; // in the dungeon overlay
-    inline BombInfo &bombInfo(uint8_t *ram) { return *Ptr<BombInfo>{ram, kBombInfo}; }
+    inline BombInfo &bombInfo(uint8_t *ram = g_machine.ram) { return *Ptr<BombInfo>{ram, kBombInfo}; }
     // </view BombInfo>
 
     // <view RubyEffectVec>
@@ -3375,7 +3375,7 @@ namespace dc::decomp
     };
     // the point Ruby's magic shot flies to
     constexpr uint32_t kRubyEffectVec = 0x1F068C0; // in the dungeon overlay
-    inline RubyEffectVecFields rubyEffectVec(uint8_t *ram)
+    inline RubyEffectVecFields rubyEffectVec(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kRubyEffectVec;
         if (uint8_t *p = viewWhole(ram, o, sizeof(RubyEffectVec)))
@@ -3394,7 +3394,7 @@ namespace dc::decomp
     static_assert(offsetof(Ukip, points) == 0x0);
     // the fishing line's points, set from the rod's tip, hook and float
     constexpr uint32_t kUkip = 0x1D56350;
-    inline Ukip &ukip(uint8_t *ram) { return *Ptr<Ukip>{ram, kUkip}; }
+    inline Ukip &ukip(uint8_t *ram = g_machine.ram) { return *Ptr<Ukip>{ram, kUkip}; }
     // the fishing line's points the step before (FishLineStep: velocity = point - old, then old = point; FishLineInit sets them to the points)
     constexpr uint32_t kFishLineOld = 0x1D55FB0; // 24 of them
     inline FVector &fishLineOld(uint8_t *ram, uint32_t i) { return *Ptr<FVector>{ram, kFishLineOld + i * 0x10}; }
@@ -3508,7 +3508,7 @@ namespace dc::decomp
     static_assert(sizeof(ScanRoomInfoWork) == 0x400);
     static_assert(offsetof(ScanRoomInfoWork, cells) == 0x0);
     constexpr uint32_t kScanRoomInfoWork = 0x1D569A0;
-    inline ScanRoomInfoWork &scanRoomInfoWork(uint8_t *ram) { return *Ptr<ScanRoomInfoWork>{ram, kScanRoomInfoWork}; }
+    inline ScanRoomInfoWork &scanRoomInfoWork(uint8_t *ram = g_machine.ram) { return *Ptr<ScanRoomInfoWork>{ram, kScanRoomInfoWork}; }
     // </view ScanRoomInfoWork>
 
     // <view SysCharaSlot>
@@ -3930,7 +3930,7 @@ namespace dc::decomp
     };
     // the current floor's map, built by BtCleatRandomMap and BtCleatFreeMap and used as the current map (nowDngMap) while playing
     constexpr uint32_t kMainDungeonMap = 0x1DC4BE0; // in the dungeon overlay
-    inline DngMapFields mainDungeonMap(uint8_t *ram)
+    inline DngMapFields mainDungeonMap(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMainDungeonMap;
         if (uint8_t *p = viewWhole(ram, o, 0x10B10))
@@ -3939,7 +3939,7 @@ namespace dc::decomp
     }
     // the ura (back) dungeon's map: a field-by-field copy of the main map made by BtCleatRandomMap, then rebuilt with its own events
     constexpr uint32_t kUraDungeonMap = 0x1DD56F0; // in the dungeon overlay
-    inline DngMap &uraDungeonMap(uint8_t *ram) { return *Ptr<DngMap>{ram, kUraDungeonMap}; }
+    inline DngMap &uraDungeonMap(uint8_t *ram = g_machine.ram) { return *Ptr<DngMap>{ram, kUraDungeonMap}; }
     // </view DngMap>
 
     // <view ObjAnimeSeq>
@@ -3974,7 +3974,7 @@ namespace dc::decomp
     inline ObjAnimeSeq &opFuusya(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpFuusya + i * 0x90}; }
     // the opening's door
     constexpr uint32_t kOpDoor = 0x1E2A170; // in the title overlay
-    inline ObjAnimeSeq &opDoor(uint8_t *ram) { return *Ptr<ObjAnimeSeq>{ram, kOpDoor}; }
+    inline ObjAnimeSeq &opDoor(uint8_t *ram = g_machine.ram) { return *Ptr<ObjAnimeSeq>{ram, kOpDoor}; }
     // the opening's torches, their twelve sequences
     constexpr uint32_t kOpTaimatsu = 0x1E2ACF0; // 12 of them, in the title overlay
     inline ObjAnimeSeq &opTaimatsu(uint8_t *ram, uint32_t i) { return *Ptr<ObjAnimeSeq>{ram, kOpTaimatsu + i * 0x90}; }
@@ -4012,7 +4012,7 @@ namespace dc::decomp
     static_assert(offsetof(OpFires, kind) == 0x780);
     // the opening's fires
     constexpr uint32_t kOpFires = 0x1E1D720; // in the title overlay
-    inline OpFires &opFires(uint8_t *ram) { return *Ptr<OpFires>{ram, kOpFires}; }
+    inline OpFires &opFires(uint8_t *ram = g_machine.ram) { return *Ptr<OpFires>{ram, kOpFires}; }
     // </view OpFires>
 
     // <view CFire>
@@ -4033,19 +4033,19 @@ namespace dc::decomp
     static_assert(offsetof(CFire, posW) == 0x2C);
     // the title scenes' (DrawProcB, C, H) fire
     constexpr uint32_t kTitleFire = 0x1E2E980; // in the title overlay
-    inline CFire &titleFire(uint8_t *ram) { return *Ptr<CFire>{ram, kTitleFire}; }
+    inline CFire &titleFire(uint8_t *ram = g_machine.ram) { return *Ptr<CFire>{ram, kTitleFire}; }
     // the opening's scene C fire (OpC_DrawProcess)
     constexpr uint32_t kOpFireA = 0x1E2AB30; // in the title overlay
-    inline CFire &opFireA(uint8_t *ram) { return *Ptr<CFire>{ram, kOpFireA}; }
+    inline CFire &opFireA(uint8_t *ram = g_machine.ram) { return *Ptr<CFire>{ram, kOpFireA}; }
     // the opening's scene B fire (OpB_DrawProcess)
     constexpr uint32_t kOpFireB = 0x1E28F80; // in the title overlay
-    inline CFire &opFireB(uint8_t *ram) { return *Ptr<CFire>{ram, kOpFireB}; }
+    inline CFire &opFireB(uint8_t *ram = g_machine.ram) { return *Ptr<CFire>{ram, kOpFireB}; }
     // the opening's scene A fire (OpA_DrawProcess)
     constexpr uint32_t kOpFireC = 0x1E1E020; // in the title overlay
-    inline CFire &opFireC(uint8_t *ram) { return *Ptr<CFire>{ram, kOpFireC}; }
+    inline CFire &opFireC(uint8_t *ram = g_machine.ram) { return *Ptr<CFire>{ram, kOpFireC}; }
     // the town editor's effect fire (DrawEditEffect)
     constexpr uint32_t kEditFire = 0x1D18EF0;
-    inline CFire &editFire(uint8_t *ram) { return *Ptr<CFire>{ram, kEditFire}; }
+    inline CFire &editFire(uint8_t *ram = g_machine.ram) { return *Ptr<CFire>{ram, kEditFire}; }
     // </view CFire>
 
     // <view CharaTexOp>
@@ -4058,7 +4058,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaTexOp, texSlot) == 0x0);
     // the opening scenes' per-character texture slots
     constexpr uint32_t kOpCharaTex = 0x1E095B0; // in the title overlay
-    inline CharaTexOp &opCharaTex(uint8_t *ram) { return *Ptr<CharaTexOp>{ram, kOpCharaTex}; }
+    inline CharaTexOp &opCharaTex(uint8_t *ram = g_machine.ram) { return *Ptr<CharaTexOp>{ram, kOpCharaTex}; }
     // </view CharaTexOp>
 
     // <view CharaTexLoad>
@@ -4071,7 +4071,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaTexLoad, texSlot) == 0x0);
     // the title scenes' per-character texture slots
     constexpr uint32_t kTitleCharaTex = 0x1E3D010; // in the title overlay
-    inline CharaTexLoad &titleCharaTex(uint8_t *ram) { return *Ptr<CharaTexLoad>{ram, kTitleCharaTex}; }
+    inline CharaTexLoad &titleCharaTex(uint8_t *ram = g_machine.ram) { return *Ptr<CharaTexLoad>{ram, kTitleCharaTex}; }
     // </view CharaTexLoad>
 
     // <view CharaF>
@@ -4088,7 +4088,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaF, frameC) == 0x8);
     // the dancers' root frame handles kept while drawing
     constexpr uint32_t kOpCharaF = 0x1E2D270; // in the title overlay
-    inline CharaF &opCharaF(uint8_t *ram) { return *Ptr<CharaF>{ram, kOpCharaF}; }
+    inline CharaF &opCharaF(uint8_t *ram = g_machine.ram) { return *Ptr<CharaF>{ram, kOpCharaF}; }
     // </view CharaF>
 
     // <view Face>
@@ -4121,7 +4121,7 @@ namespace dc::decomp
     static_assert(offsetof(Face, baseY) == 0x20);
     // FaceChange's face copy parameters
     constexpr uint32_t kTitleFace = 0x1DDB0F0; // in the title overlay
-    inline Face &titleFace(uint8_t *ram) { return *Ptr<Face>{ram, kTitleFace}; }
+    inline Face &titleFace(uint8_t *ram = g_machine.ram) { return *Ptr<Face>{ram, kTitleFace}; }
     // the opening's faces (FaceChange's argument picks one)
     constexpr uint32_t kOpFaces = 0x1DD67F0; // 8 of them, in the title overlay
     inline Face &opFaces(uint8_t *ram, uint32_t i) { return *Ptr<Face>{ram, kOpFaces + i * 0x2C}; }
@@ -4149,13 +4149,13 @@ namespace dc::decomp
     static_assert(offsetof(OpFogRate, fogParam3) == 0xC);
     // the opening scene's fog arguments, set at the map load and passed to MGSetFogParm
     constexpr uint32_t kOpFogRate = 0x1DD5C30; // in the title overlay
-    inline OpFogRate &opFogRate(uint8_t *ram) { return *Ptr<OpFogRate>{ram, kOpFogRate}; }
+    inline OpFogRate &opFogRate(uint8_t *ram = g_machine.ram) { return *Ptr<OpFogRate>{ram, kOpFogRate}; }
     // the dungeon's fog arguments (the main map)
     constexpr uint32_t kMainFogRate = 0x1DC24A0; // in the dungeon overlay
-    inline OpFogRate &mainFogRate(uint8_t *ram) { return *Ptr<OpFogRate>{ram, kMainFogRate}; }
+    inline OpFogRate &mainFogRate(uint8_t *ram = g_machine.ram) { return *Ptr<OpFogRate>{ram, kMainFogRate}; }
     // the dungeon's fog arguments (the sub map)
     constexpr uint32_t kSubFogRate = 0x1DC24B0; // in the dungeon overlay
-    inline OpFogRate &subFogRate(uint8_t *ram) { return *Ptr<OpFogRate>{ram, kSubFogRate}; }
+    inline OpFogRate &subFogRate(uint8_t *ram = g_machine.ram) { return *Ptr<OpFogRate>{ram, kSubFogRate}; }
     // </view OpFogRate>
 
     // <view CCursol>
@@ -4185,7 +4185,7 @@ namespace dc::decomp
     static_assert(offsetof(CCursol, arrived) == 0x20);
     // the title menu's cursor
     constexpr uint32_t kTitleCursol = 0x1E5DF40; // in the title overlay
-    inline CCursol &titleCursol(uint8_t *ram) { return *Ptr<CCursol>{ram, kTitleCursol}; }
+    inline CCursol &titleCursol(uint8_t *ram = g_machine.ram) { return *Ptr<CCursol>{ram, kTitleCursol}; }
     // </view CCursol>
 
     // <view TeigiTag>
@@ -4202,184 +4202,184 @@ namespace dc::decomp
     static_assert(offsetof(TeigiTag, argKinds) == 0x8);
     // TEIGI_ADDCRD
     constexpr uint32_t kTeigiAddCrd = 0x1DD5F50; // in the title overlay
-    inline TeigiTag &teigiAddCrd(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiAddCrd}; }
+    inline TeigiTag &teigiAddCrd(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiAddCrd}; }
     // TEIGI_AMBIENT
     constexpr uint32_t kTeigiAmbient = 0x1DD5D40; // in the title overlay
-    inline TeigiTag &teigiAmbient(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiAmbient}; }
+    inline TeigiTag &teigiAmbient(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiAmbient}; }
     // TEIGI_AnimeSpeed
     constexpr uint32_t kTeigiAnimeSpeed = 0x1DD5ED0; // in the title overlay
-    inline TeigiTag &teigiAnimeSpeed(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiAnimeSpeed}; }
+    inline TeigiTag &teigiAnimeSpeed(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiAnimeSpeed}; }
     // TEIGI_BGCOL
     constexpr uint32_t kTeigiBgCol = 0x1DD5DC0; // in the title overlay
-    inline TeigiTag &teigiBgCol(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiBgCol}; }
+    inline TeigiTag &teigiBgCol(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiBgCol}; }
     // TEIGI_BGCOL2
     constexpr uint32_t kTeigiBgCol2 = 0x1DD5DA0; // in the title overlay
-    inline TeigiTag &teigiBgCol2(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiBgCol2}; }
+    inline TeigiTag &teigiBgCol2(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiBgCol2}; }
     // TEIGI_BLD
     constexpr uint32_t kTeigiBld = 0x1DD5CB0; // in the title overlay
-    inline TeigiTag &teigiBld(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiBld}; }
+    inline TeigiTag &teigiBld(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiBld}; }
     // TEIGI_CRD
     constexpr uint32_t kTeigiCrd = 0x1DD5CE8; // in the title overlay
-    inline TeigiTag &teigiCrd(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiCrd}; }
+    inline TeigiTag &teigiCrd(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiCrd}; }
     // TEIGI_DebugFlag
     constexpr uint32_t kTeigiDebugFlag = 0x1DD5EB8; // in the title overlay
-    inline TeigiTag &teigiDebugFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiDebugFlag}; }
+    inline TeigiTag &teigiDebugFlag(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiDebugFlag}; }
     // TEIGI_EDITFOG
     constexpr uint32_t kTeigiEditFog = 0x1DD5E00; // in the title overlay
-    inline TeigiTag &teigiEditFog(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiEditFog}; }
+    inline TeigiTag &teigiEditFog(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiEditFog}; }
     // TEIGI_FARCLIP
     constexpr uint32_t kTeigiFarClip = 0x1DD5D88; // in the title overlay
-    inline TeigiTag &teigiFarClip(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiFarClip}; }
+    inline TeigiTag &teigiFarClip(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiFarClip}; }
     // TEIGI_FIRE
     constexpr uint32_t kTeigiFire = 0x1DD5FF0; // in the title overlay
-    inline TeigiTag &teigiFire(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiFire}; }
+    inline TeigiTag &teigiFire(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiFire}; }
     // TEIGI_FOG
     constexpr uint32_t kTeigiFog = 0x1DD5D10; // in the title overlay
-    inline TeigiTag &teigiFog(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiFog}; }
+    inline TeigiTag &teigiFog(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiFog}; }
     // TEIGI_GRD
     constexpr uint32_t kTeigiGrd = 0x1DD5C80; // in the title overlay
-    inline TeigiTag &teigiGrd(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiGrd}; }
+    inline TeigiTag &teigiGrd(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiGrd}; }
     // TEIGI_LEVELFAR
     constexpr uint32_t kTeigiLevelFar = 0x1DD5EA0; // in the title overlay
-    inline TeigiTag &teigiLevelFar(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiLevelFar}; }
+    inline TeigiTag &teigiLevelFar(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiLevelFar}; }
     // TEIGI_LIGHTCOL
     constexpr uint32_t kTeigiLightCol = 0x1DD5D60; // in the title overlay
-    inline TeigiTag &teigiLightCol(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiLightCol}; }
+    inline TeigiTag &teigiLightCol(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiLightCol}; }
     // TEIGI_NORMALCLIPOFF
     constexpr uint32_t kTeigiNormalClipOff = 0x1DD5DD8; // in the title overlay
-    inline TeigiTag &teigiNormalClipOff(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiNormalClipOff}; }
+    inline TeigiTag &teigiNormalClipOff(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiNormalClipOff}; }
     // TEIGI_OBJROT
     constexpr uint32_t kTeigiObjRot = 0x1DD5FC0; // in the title overlay
-    inline TeigiTag &teigiObjRot(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiObjRot}; }
+    inline TeigiTag &teigiObjRot(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiObjRot}; }
     // TEIGI_PLIGHT
     constexpr uint32_t kTeigiPLight = 0x1DD5F20; // in the title overlay
-    inline TeigiTag &teigiPLight(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiPLight}; }
+    inline TeigiTag &teigiPLight(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiPLight}; }
     // TEIGI_PROJECTION
     constexpr uint32_t kTeigiProjection = 0x1DD5FA8; // in the title overlay
-    inline TeigiTag &teigiProjection(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiProjection}; }
+    inline TeigiTag &teigiProjection(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiProjection}; }
     // TEIGI_RUNSPEED
     constexpr uint32_t kTeigiRunSpeed = 0x1DD5DE8; // in the title overlay
-    inline TeigiTag &teigiRunSpeed(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiRunSpeed}; }
+    inline TeigiTag &teigiRunSpeed(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiRunSpeed}; }
     // TEIGI_SKY
     constexpr uint32_t kTeigiSky = 0x1DD5D00; // in the title overlay
-    inline TeigiTag &teigiSky(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiSky}; }
+    inline TeigiTag &teigiSky(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiSky}; }
     // TEIGI_SVOLUME
     constexpr uint32_t kTeigiSVolume = 0x1DD5F80; // in the title overlay
-    inline TeigiTag &teigiSVolume(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiSVolume}; }
+    inline TeigiTag &teigiSVolume(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiSVolume}; }
     // TEIGI_UPER
     constexpr uint32_t kTeigiUper = 0x1DD5EE0; // in the title overlay
-    inline TeigiTag &teigiUper(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiUper}; }
+    inline TeigiTag &teigiUper(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiUper}; }
     // TEIGI_WATERPARAM
     constexpr uint32_t kTeigiWaterParam = 0x1DD5E70; // in the title overlay
-    inline TeigiTag &teigiWaterParam(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterParam}; }
+    inline TeigiTag &teigiWaterParam(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterParam}; }
     // TEIGI_WATERRGB
     constexpr uint32_t kTeigiWaterRgb = 0x1DD5E50; // in the title overlay
-    inline TeigiTag &teigiWaterRgb(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterRgb}; }
+    inline TeigiTag &teigiWaterRgb(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterRgb}; }
     // TEIGI_WATERSET
     constexpr uint32_t kTeigiWaterSet = 0x1DD5E30; // in the title overlay
-    inline TeigiTag &teigiWaterSet(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterSet}; }
+    inline TeigiTag &teigiWaterSet(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kTeigiWaterSet}; }
     // TEIGI_AMBIENT: the dungeon floor definitions' tag for the ambient light: its three values into main_ambientlight
     constexpr uint32_t kDunTeigiAmbient = 0x27A130;
-    inline TeigiTag &dunTeigiAmbient(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiAmbient}; }
+    inline TeigiTag &dunTeigiAmbient(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiAmbient}; }
     // TEIGI_BG_COL: the dungeon floor definitions' tag for the background colour: dunBgColour, MGSetBGColor
     constexpr uint32_t kDunTeigiBgCol = 0x27A180;
-    inline TeigiTag &dunTeigiBgCol(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgCol}; }
+    inline TeigiTag &dunTeigiBgCol(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgCol}; }
     // TEIGI_BG_MODEL: the dungeon floor definitions' tag for the background model: loaded from the pack (GetPackFile, LoadMDSFile)
     constexpr uint32_t kDunTeigiBgModel = 0x27A370;
-    inline TeigiTag &dunTeigiBgModel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgModel}; }
+    inline TeigiTag &dunTeigiBgModel(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiBgModel}; }
     // TEIGI_DRANS_COLS: the dungeon floor definitions' tag for the dran map field's collision (CDranMapField::LoadCollision)
     constexpr uint32_t kDunTeigiDranCols = 0x27A1E8;
-    inline TeigiTag &dunTeigiDranCols(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranCols}; }
+    inline TeigiTag &dunTeigiDranCols(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranCols}; }
     // TEIGI_DRANS_PARTS: the dungeon floor definitions' tag for the dran map field's model (CDranMapField::LoadModel)
     constexpr uint32_t kDunTeigiDranParts = 0x27A1D8;
-    inline TeigiTag &dunTeigiDranParts(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranParts}; }
+    inline TeigiTag &dunTeigiDranParts(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDranParts}; }
     // TEIGI_DRAW_FLAG: the dungeon floor definitions' tag for a draw flag: its frame found (CDungeonMap::GetFrameSearch)
     constexpr uint32_t kDunTeigiDrawFlag = 0x27A3B0;
-    inline TeigiTag &dunTeigiDrawFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDrawFlag}; }
+    inline TeigiTag &dunTeigiDrawFlag(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDrawFlag}; }
     // TEIGI_DUMMY_MODEL: the dungeon floor definitions' tag for a dummy model: loaded (LoadMDSFile), its attributes set (C::SetAttr, SetFrameAttr)
     constexpr uint32_t kDunTeigiDummyModel = 0x27A380;
-    inline TeigiTag &dunTeigiDummyModel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDummyModel}; }
+    inline TeigiTag &dunTeigiDummyModel(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDummyModel}; }
     // TEIGI_DebugFlag: the dungeon floor definitions' tag for the debug value (teigiDebug, printed)
     constexpr uint32_t kDunTeigiDebugFlag = 0x27A1A8;
-    inline TeigiTag &dunTeigiDebugFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDebugFlag}; }
+    inline TeigiTag &dunTeigiDebugFlag(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiDebugFlag}; }
     // TEIGI_FIRE_IMG: the dungeon floor definitions' tag for the fire's image: a texture block loaded from the pack
     constexpr uint32_t kDunTeigiFireImg = 0x27A0C0;
-    inline TeigiTag &dunTeigiFireImg(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiFireImg}; }
+    inline TeigiTag &dunTeigiFireImg(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiFireImg}; }
     // TEIGI_FOG: the dungeon floor definitions' tag for the fog: its colour into dunFogColour
     constexpr uint32_t kDunTeigiFog = 0x27A100;
-    inline TeigiTag &dunTeigiFog(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiFog}; }
+    inline TeigiTag &dunTeigiFog(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiFog}; }
     // TEIGI_GRD_IMG: the dungeon floor definitions' tag for the ground image: a texture block and its texture animation (CTextureAnime)
     constexpr uint32_t kDunTeigiGrdImg = 0x27A0B0;
-    inline TeigiTag &dunTeigiGrdImg(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiGrdImg}; }
+    inline TeigiTag &dunTeigiGrdImg(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiGrdImg}; }
     // TEIGI_LIGHT_C: the dungeon floor definitions' tag for a light: its direction (normalized) and colour into the floor's light tables (0x1DF86B0..)
     constexpr uint32_t kDunTeigiLightC = 0x27A150;
-    inline TeigiTag &dunTeigiLightC(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiLightC}; }
+    inline TeigiTag &dunTeigiLightC(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiLightC}; }
     // TEIGI_MINIMAP_IMG: the dungeon floor definitions' tag for the mini map's image: a texture block loaded from the pack
     constexpr uint32_t kDunTeigiMinimapImg = 0x27A298;
-    inline TeigiTag &dunTeigiMinimapImg(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiMinimapImg}; }
+    inline TeigiTag &dunTeigiMinimapImg(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiMinimapImg}; }
     // TEIGI_PT_BASE: the dungeon floor definitions' tag for a part: its model loaded (teigiPartsCount, teigiFilePathCount)
     constexpr uint32_t kDunTeigiPtBase = 0x27A2B0;
-    inline TeigiTag &dunTeigiPtBase(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtBase}; }
+    inline TeigiTag &dunTeigiPtBase(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtBase}; }
     // TEIGI_PT_CAM: the dungeon floor definitions' tag for a part's camera collision (LoadCollisionFile, teigiColCount)
     constexpr uint32_t kDunTeigiPtCam = 0x27A2E0;
-    inline TeigiTag &dunTeigiPtCam(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtCam}; }
+    inline TeigiTag &dunTeigiPtCam(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtCam}; }
     // TEIGI_PT_COLS: the dungeon floor definitions' tag for a part's collision (LoadCollisionFile, teigiColCount)
     constexpr uint32_t kDunTeigiPtCols = 0x27A2D0;
-    inline TeigiTag &dunTeigiPtCols(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtCols}; }
+    inline TeigiTag &dunTeigiPtCols(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtCols}; }
     // TEIGI_PT_DRAW_FLAG: the dungeon floor definitions' tag for a part's draw flag: its frame found (CFrame::SearchFrame)
     constexpr uint32_t kDunTeigiPtDrawFlag = 0x27A3A0;
-    inline TeigiTag &dunTeigiPtDrawFlag(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtDrawFlag}; }
+    inline TeigiTag &dunTeigiPtDrawFlag(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtDrawFlag}; }
     // TEIGI_PT_FIRE: the dungeon floor definitions' tag for a part's fire: a point (kind 3) added to the part's list (at most 6)
     constexpr uint32_t kDunTeigiPtFire = 0x27A2F0;
-    inline TeigiTag &dunTeigiPtFire(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtFire}; }
+    inline TeigiTag &dunTeigiPtFire(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtFire}; }
     // TEIGI_PT_GLIGHT: the dungeon floor definitions' tag for a frame animation (InitObjAnime, teigiFrameAnimCount)
     constexpr uint32_t kDunTeigiPtGlight = 0x27A328;
-    inline TeigiTag &dunTeigiPtGlight(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtGlight}; }
+    inline TeigiTag &dunTeigiPtGlight(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtGlight}; }
     // TEIGI_PT_HEAL_ZONE: the dungeon floor definitions' tag for a part's heal zone (CDungeonParts::SetHealZone)
     constexpr uint32_t kDunTeigiPtHealZone = 0x27A450;
-    inline TeigiTag &dunTeigiPtHealZone(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtHealZone}; }
+    inline TeigiTag &dunTeigiPtHealZone(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtHealZone}; }
     // TEIGI_PT_HIT_MARKER: the dungeon floor definitions' tag for a hit marker: an event slot (CDungeonEventMan::SearchSlot) by the ruby's element
     constexpr uint32_t kDunTeigiPtHitMarker = 0x27A470;
-    inline TeigiTag &dunTeigiPtHitMarker(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtHitMarker}; }
+    inline TeigiTag &dunTeigiPtHitMarker(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtHitMarker}; }
     // TEIGI_PT_LIGHT: the dungeon floor definitions' tag for a part's light: a point added to the part's list
     constexpr uint32_t kDunTeigiPtLight = 0x27A310;
-    inline TeigiTag &dunTeigiPtLight(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtLight}; }
+    inline TeigiTag &dunTeigiPtLight(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtLight}; }
     // TEIGI_PT_MARKER: the dungeon floor definitions' tag for a marker: an event slot (CDungeonEventMan::SearchSlot) and its frame
     constexpr uint32_t kDunTeigiPtMarker = 0x27A3C0;
-    inline TeigiTag &dunTeigiPtMarker(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtMarker}; }
+    inline TeigiTag &dunTeigiPtMarker(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtMarker}; }
     // TEIGI_PT_NPC: the dungeon floor definitions' tag for an NPC: its model from the pack, set (CDungeonMap::SetNPC)
     constexpr uint32_t kDunTeigiPtNpc = 0x27A3F0;
-    inline TeigiTag &dunTeigiPtNpc(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtNpc}; }
+    inline TeigiTag &dunTeigiPtNpc(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtNpc}; }
     // TEIGI_PT_ROT: the dungeon floor definitions' tag for a turning frame animation (OBJ_ANIME_SEQ::Initialize, InitObjAnime)
     constexpr uint32_t kDunTeigiPtRot = 0x27A420;
-    inline TeigiTag &dunTeigiPtRot(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtRot}; }
+    inline TeigiTag &dunTeigiPtRot(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtRot}; }
     // TEIGI_PT_SCALE: the dungeon floor definitions' tag for a scaling frame animation (OBJ_ANIME_SEQ::Initialize, InitObjAnime)
     constexpr uint32_t kDunTeigiPtScale = 0x27A4A0;
-    inline TeigiTag &dunTeigiPtScale(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtScale}; }
+    inline TeigiTag &dunTeigiPtScale(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtScale}; }
     // TEIGI_PT_WATER: the dungeon floor definitions' tag for a part's water: its values and colour
     constexpr uint32_t kDunTeigiPtWater = 0x27A340;
-    inline TeigiTag &dunTeigiPtWater(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtWater}; }
+    inline TeigiTag &dunTeigiPtWater(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiPtWater}; }
     // TEIGI_RUN_SPEED: the dungeon floor definitions' tag for the run speed: its value into dunMoveScale
     constexpr uint32_t kDunTeigiRunSpeed = 0x27A198;
-    inline TeigiTag &dunTeigiRunSpeed(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiRunSpeed}; }
+    inline TeigiTag &dunTeigiRunSpeed(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiRunSpeed}; }
     // TEIGI_SET_PATH: the dungeon floor definitions' tag for the files' path (strcpy'd for the loads)
     constexpr uint32_t kDunTeigiSetPath = 0x27A1B8;
-    inline TeigiTag &dunTeigiSetPath(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiSetPath}; }
+    inline TeigiTag &dunTeigiSetPath(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiSetPath}; }
     // TEIGI_URA_AMBIENT: the dungeon floor definitions' tag for the second ambient light: its three values into sub_ambientlight
     constexpr uint32_t kDunTeigiUraAmbient = 0x27A200;
-    inline TeigiTag &dunTeigiUraAmbient(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraAmbient}; }
+    inline TeigiTag &dunTeigiUraAmbient(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraAmbient}; }
     // TEIGI_URA_BG_COL: the dungeon floor definitions' tag for the second background colour: dunBgColour2
     constexpr uint32_t kDunTeigiUraBgCol = 0x27A280;
-    inline TeigiTag &dunTeigiUraBgCol(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraBgCol}; }
+    inline TeigiTag &dunTeigiUraBgCol(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraBgCol}; }
     // TEIGI_URA_FOG: the dungeon floor definitions' tag for the second fog: its colour into dunFogColour2
     constexpr uint32_t kDunTeigiUraFog = 0x27A250;
-    inline TeigiTag &dunTeigiUraFog(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraFog}; }
+    inline TeigiTag &dunTeigiUraFog(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraFog}; }
     // TEIGI_URA_LIGHT_C: the dungeon floor definitions' tag for a second light: its direction (normalized) and colour into the second light tables
     constexpr uint32_t kDunTeigiUraLightC = 0x27A220;
-    inline TeigiTag &dunTeigiUraLightC(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraLightC}; }
+    inline TeigiTag &dunTeigiUraLightC(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiUraLightC}; }
     // TEIGI_VIEWLEVEL: the dungeon floor definitions' tag for the view level: its value into the dungeon map's +0x3B0
     constexpr uint32_t kDunTeigiViewLevel = 0x27A1C8;
-    inline TeigiTag &dunTeigiViewLevel(uint8_t *ram) { return *Ptr<TeigiTag>{ram, kDunTeigiViewLevel}; }
+    inline TeigiTag &dunTeigiViewLevel(uint8_t *ram = g_machine.ram) { return *Ptr<TeigiTag>{ram, kDunTeigiViewLevel}; }
     // </view TeigiTag>
 
     // <view TitleVec4>
@@ -4398,37 +4398,37 @@ namespace dc::decomp
     static_assert(offsetof(TitleVec4, w) == 0xC);
     // the Majin's beam's start (GetLWMatrix)
     constexpr uint32_t kBeemPos = 0x1DDA990; // in the title overlay
-    inline TitleVec4 &beemPos(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kBeemPos}; }
+    inline TitleVec4 &beemPos(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kBeemPos}; }
     // the Majin's beam's end (GetLWMatrix)
     constexpr uint32_t kBeemPos2 = 0x1DDA9A0; // in the title overlay
-    inline TitleVec4 &beemPos2(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kBeemPos2}; }
+    inline TitleVec4 &beemPos2(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kBeemPos2}; }
     // the title model's rotation (y stepped each frame)
     constexpr uint32_t kTitleRot = 0x1DDBCF0; // in the title overlay
-    inline TitleVec4 &titleRot(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kTitleRot}; }
+    inline TitleVec4 &titleRot(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kTitleRot}; }
     // the opening's water's place
     constexpr uint32_t kOpWaterPos = 0x1E0E600; // in the title overlay
-    inline TitleVec4 &opWaterPos(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpWaterPos}; }
+    inline TitleVec4 &opWaterPos(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpWaterPos}; }
     // the water's corner 1 (x, z = ± half its width, depth)
     constexpr uint32_t kOpWaterV1 = 0x1E0E5C0; // in the title overlay
-    inline TitleVec4 &opWaterV1(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpWaterV1}; }
+    inline TitleVec4 &opWaterV1(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpWaterV1}; }
     // the water's corner 2
     constexpr uint32_t kOpWaterV2 = 0x1E0E5D0; // in the title overlay
-    inline TitleVec4 &opWaterV2(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpWaterV2}; }
+    inline TitleVec4 &opWaterV2(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpWaterV2}; }
     // the water's corner 3
     constexpr uint32_t kOpWaterV3 = 0x1E0E5E0; // in the title overlay
-    inline TitleVec4 &opWaterV3(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpWaterV3}; }
+    inline TitleVec4 &opWaterV3(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpWaterV3}; }
     // the water's corner 4
     constexpr uint32_t kOpWaterV4 = 0x1E0E5F0; // in the title overlay
-    inline TitleVec4 &opWaterV4(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpWaterV4}; }
+    inline TitleVec4 &opWaterV4(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpWaterV4}; }
     // the opening's ambient light (w ramps 0..128)
     constexpr uint32_t kOpAmbient = 0x1DD6640; // in the title overlay
-    inline TitleVec4 &opAmbient(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpAmbient}; }
+    inline TitleVec4 &opAmbient(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpAmbient}; }
     // the fog rates TEIGI_EDITFOG sets
     constexpr uint32_t kOpEditFogRate = 0x1DD6120; // in the title overlay
-    inline TitleVec4 &opEditFogRate(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpEditFogRate}; }
+    inline TitleVec4 &opEditFogRate(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpEditFogRate}; }
     // the level-of-detail distances TEIGI_LEVELFAR sets
     constexpr uint32_t kOpLevelOfDetailZ = 0x1DD6130; // in the title overlay
-    inline TitleVec4 &opLevelOfDetailZ(uint8_t *ram) { return *Ptr<TitleVec4>{ram, kOpLevelOfDetailZ}; }
+    inline TitleVec4 &opLevelOfDetailZ(uint8_t *ram = g_machine.ram) { return *Ptr<TitleVec4>{ram, kOpLevelOfDetailZ}; }
     // the dancer's position keys (35)
     constexpr uint32_t kOpDancerPos = 0x1E1E060; // 35 of them, in the title overlay
     inline TitleVec4 &opDancerPos(uint8_t *ram, uint32_t i) { return *Ptr<TitleVec4>{ram, kOpDancerPos + i * 0x10}; }
@@ -4452,10 +4452,10 @@ namespace dc::decomp
     static_assert(offsetof(TitleMotionInfo, speed) == 0x8);
     // the opening's (Op_MotionInfo)
     constexpr uint32_t kOpMotionInfo = 0x1E0CDE0; // in the title overlay
-    inline TitleMotionInfo &opMotionInfo(uint8_t *ram) { return *Ptr<TitleMotionInfo>{ram, kOpMotionInfo}; }
+    inline TitleMotionInfo &opMotionInfo(uint8_t *ram = g_machine.ram) { return *Ptr<TitleMotionInfo>{ram, kOpMotionInfo}; }
     // the title scenes' (MotionInfo)
     constexpr uint32_t kTitleMotionInfo = 0x1E50AB0; // in the title overlay
-    inline TitleMotionInfo &titleMotionInfo(uint8_t *ram) { return *Ptr<TitleMotionInfo>{ram, kTitleMotionInfo}; }
+    inline TitleMotionInfo &titleMotionInfo(uint8_t *ram = g_machine.ram) { return *Ptr<TitleMotionInfo>{ram, kTitleMotionInfo}; }
     // </view TitleMotionInfo>
 
     // <view TitleMotionTable>
@@ -4488,7 +4488,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleSprite, timer) == 0x0);
     // the title screen's sprite
     constexpr uint32_t kTitleSprite = 0x1E5DE70; // in the title overlay
-    inline TitleSprite &titleSprite(uint8_t *ram) { return *Ptr<TitleSprite>{ram, kTitleSprite}; }
+    inline TitleSprite &titleSprite(uint8_t *ram = g_machine.ram) { return *Ptr<TitleSprite>{ram, kTitleSprite}; }
     // </view TitleSprite>
 
     // <view SeireiKing>
@@ -4502,7 +4502,7 @@ namespace dc::decomp
     static_assert(offsetof(SeireiKing, ripple128) == 0x1DC);
     // the scene D's object
     constexpr uint32_t kSeireiKing = 0x1E2E490; // in the title overlay
-    inline SeireiKing &seireiKing(uint8_t *ram) { return *Ptr<SeireiKing>{ram, kSeireiKing}; }
+    inline SeireiKing &seireiKing(uint8_t *ram = g_machine.ram) { return *Ptr<SeireiKing>{ram, kSeireiKing}; }
     // </view SeireiKing>
 
     // <view TaimatsuFrames>
@@ -4515,7 +4515,7 @@ namespace dc::decomp
     static_assert(offsetof(TaimatsuFrames, frames) == 0x0);
     // the frames (torches) found in the map, handed to the animation set-up
     constexpr uint32_t kTaimatsuFrames = 0x1E2ACC0; // in the title overlay
-    inline TaimatsuFrames &taimatsuFrames(uint8_t *ram) { return *Ptr<TaimatsuFrames>{ram, kTaimatsuFrames}; }
+    inline TaimatsuFrames &taimatsuFrames(uint8_t *ram = g_machine.ram) { return *Ptr<TaimatsuFrames>{ram, kTaimatsuFrames}; }
     // </view TaimatsuFrames>
 
     // <view CScriptActor>
@@ -4662,10 +4662,10 @@ namespace dc::decomp
     static_assert(offsetof(CScript, args) == 0xE0C8);
     // the opening's script (its steps, acts, motions, subtitles and sound requests)
     constexpr uint32_t kOpScript = 0x1DE1B00; // in the title overlay
-    inline CScript &opScript(uint8_t *ram) { return *Ptr<CScript>{ram, kOpScript}; }
+    inline CScript &opScript(uint8_t *ram = g_machine.ram) { return *Ptr<CScript>{ram, kOpScript}; }
     // the title scenes' script (the scene's step and mode, its characters' on flags and motion reads)
     constexpr uint32_t kTitleScript = 0x1E2E9C0; // in the title overlay
-    inline CScript &titleScript(uint8_t *ram) { return *Ptr<CScript>{ram, kTitleScript}; }
+    inline CScript &titleScript(uint8_t *ram = g_machine.ram) { return *Ptr<CScript>{ram, kTitleScript}; }
     // </view CScript>
 
     // <view ActItemNoInit>
@@ -4679,7 +4679,7 @@ namespace dc::decomp
     static_assert(offsetof(ActItemNoInit, item2) == 0x8);
     // DngActItemModelBuild's active item numbers' initial values (@1674)
     constexpr uint32_t kActItemNoInit = 0x2942C0;
-    inline ActItemNoInit &actItemNoInit(uint8_t *ram) { return *Ptr<ActItemNoInit>{ram, kActItemNoInit}; }
+    inline ActItemNoInit &actItemNoInit(uint8_t *ram = g_machine.ram) { return *Ptr<ActItemNoInit>{ram, kActItemNoInit}; }
     // </view ActItemNoInit>
 
     // <view BaseTexData>
@@ -4694,7 +4694,7 @@ namespace dc::decomp
     static_assert(offsetof(BaseTexData, name2) == 0x18);
     // the dungeon's base texture list (12-byte entries)
     constexpr uint32_t kBaseTexData = 0x1DC2580; // in the dungeon overlay
-    inline BaseTexData &baseTexData(uint8_t *ram) { return *Ptr<BaseTexData>{ram, kBaseTexData}; }
+    inline BaseTexData &baseTexData(uint8_t *ram = g_machine.ram) { return *Ptr<BaseTexData>{ram, kBaseTexData}; }
     // </view BaseTexData>
 
     // <view BtlWeaponCharaTex>
@@ -4708,7 +4708,7 @@ namespace dc::decomp
     static_assert(offsetof(BtlWeaponCharaTex, chara4And5) == 0x10);
     // the texture name pointer of each character (wepMenu.character)
     constexpr uint32_t kBtlWeaponCharaTex = 0x2932A0;
-    inline BtlWeaponCharaTex &btlWeaponCharaTex(uint8_t *ram) { return *Ptr<BtlWeaponCharaTex>{ram, kBtlWeaponCharaTex}; }
+    inline BtlWeaponCharaTex &btlWeaponCharaTex(uint8_t *ram = g_machine.ram) { return *Ptr<BtlWeaponCharaTex>{ram, kBtlWeaponCharaTex}; }
     // </view BtlWeaponCharaTex>
 
     // <view BuildUpSelectMesOffsets>
@@ -4724,7 +4724,7 @@ namespace dc::decomp
     static_assert(offsetof(BuildUpSelectMesOffsets, lang6) == 0xC);
     // the x and y offsets (signed bytes) of the help window per menuLanguage
     constexpr uint32_t kBuildUpSelectMesOffsets = 0x293358;
-    inline BuildUpSelectMesOffsets &buildUpSelectMesOffsets(uint8_t *ram) { return *Ptr<BuildUpSelectMesOffsets>{ram, kBuildUpSelectMesOffsets}; }
+    inline BuildUpSelectMesOffsets &buildUpSelectMesOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<BuildUpSelectMesOffsets>{ram, kBuildUpSelectMesOffsets}; }
     // </view BuildUpSelectMesOffsets>
 
     // <view BuyMoneyCheckTable>
@@ -4738,7 +4738,7 @@ namespace dc::decomp
     static_assert(offsetof(BuyMoneyCheckTable, word08) == 0x8);
     // a three-word table copied to BuyMoneyCheck2's stack
     constexpr uint32_t kBuyMoneyCheckTable = 0x2927A0;
-    inline BuyMoneyCheckTable &buyMoneyCheckTable(uint8_t *ram) { return *Ptr<BuyMoneyCheckTable>{ram, kBuyMoneyCheckTable}; }
+    inline BuyMoneyCheckTable &buyMoneyCheckTable(uint8_t *ram = g_machine.ram) { return *Ptr<BuyMoneyCheckTable>{ram, kBuyMoneyCheckTable}; }
     // </view BuyMoneyCheckTable>
 
     // <view CCameraFollow>
@@ -4779,7 +4779,7 @@ namespace dc::decomp
     static_assert(offsetof(CCameraFollow, following) == 0x2E0);
     // the town's follow camera (EditCamera)
     constexpr uint32_t kEditCamera = 0x1D34840;
-    inline CCameraFollow &editCamera(uint8_t *ram) { return *Ptr<CCameraFollow>{ram, kEditCamera}; }
+    inline CCameraFollow &editCamera(uint8_t *ram = g_machine.ram) { return *Ptr<CCameraFollow>{ram, kEditCamera}; }
     // </view CCameraFollow>
 
     // <view CHitMark>
@@ -4839,7 +4839,7 @@ namespace dc::decomp
     static_assert(offsetof(CHitMark, floorY) == 0x65C);
     // the dungeon's weapon crash effect (WeaponCrashEffect)
     constexpr uint32_t kWeaponCrashEffect = 0x1EBDAE0; // in the dungeon overlay
-    inline CHitMark &weaponCrashEffect(uint8_t *ram) { return *Ptr<CHitMark>{ram, kWeaponCrashEffect}; }
+    inline CHitMark &weaponCrashEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CHitMark>{ram, kWeaponCrashEffect}; }
     // </view CHitMark>
 
     // <view CHitPointMark>
@@ -4858,7 +4858,7 @@ namespace dc::decomp
     static_assert(offsetof(CHitPointMark, shown) == 0x18);
     // the dungeon's hit point marks (16 of 32 bytes; this view is the first)
     constexpr uint32_t kMyHitPointMark = 0x1EC4940; // in the dungeon overlay
-    inline CHitPointMark &myHitPointMark(uint8_t *ram) { return *Ptr<CHitPointMark>{ram, kMyHitPointMark}; }
+    inline CHitPointMark &myHitPointMark(uint8_t *ram = g_machine.ram) { return *Ptr<CHitPointMark>{ram, kMyHitPointMark}; }
     // </view CHitPointMark>
 
     // <view CMainChara>
@@ -4900,7 +4900,7 @@ namespace dc::decomp
     static_assert(offsetof(CMainChara, eventNo) == 0x1220);
     // the town's main character (MainChara; world().edChara points to it)
     constexpr uint32_t kTownMainChara = 0x1D331C0;
-    inline CMainChara &townMainChara(uint8_t *ram) { return *Ptr<CMainChara>{ram, kTownMainChara}; }
+    inline CMainChara &townMainChara(uint8_t *ram = g_machine.ram) { return *Ptr<CMainChara>{ram, kTownMainChara}; }
     // </view CMainChara>
 
     // <view TownPartsFile>
@@ -5100,10 +5100,10 @@ namespace dc::decomp
     static_assert(offsetof(CRandomItem, itemNos) == 0x594);
     // the dungeon's main random items (CRandomItem; dunRandomItem)
     constexpr uint32_t kMainRandomItem = 0x1EA76C0; // in the dungeon overlay
-    inline CRandomItem &mainRandomItem(uint8_t *ram) { return *Ptr<CRandomItem>{ram, kMainRandomItem}; }
+    inline CRandomItem &mainRandomItem(uint8_t *ram = g_machine.ram) { return *Ptr<CRandomItem>{ram, kMainRandomItem}; }
     // the dungeon's second random items (CRandomItem)
     constexpr uint32_t kSubRandomItem = 0x1EA7CE0; // in the dungeon overlay
-    inline CRandomItem &subRandomItem(uint8_t *ram) { return *Ptr<CRandomItem>{ram, kSubRandomItem}; }
+    inline CRandomItem &subRandomItem(uint8_t *ram = g_machine.ram) { return *Ptr<CRandomItem>{ram, kSubRandomItem}; }
     // </view CRandomItem>
 
     // <view CShotEffect>
@@ -5166,10 +5166,10 @@ namespace dc::decomp
     static_assert(offsetof(CShotEffect, lastPart) == 0xA150);
     // the dungeon's main character's shot effect (CharaMainEffect)
     constexpr uint32_t kCharaMainEffect = 0x1E8DA60; // in the dungeon overlay
-    inline CShotEffect &charaMainEffect(uint8_t *ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffect}; }
+    inline CShotEffect &charaMainEffect(uint8_t *ram = g_machine.ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffect}; }
     // the dungeon's main character's crash shot effect (CharaMainEffectCrash)
     constexpr uint32_t kCharaMainEffectCrash = 0x1E97BC0; // in the dungeon overlay
-    inline CShotEffect &charaMainEffectCrash(uint8_t *ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffectCrash}; }
+    inline CShotEffect &charaMainEffectCrash(uint8_t *ram = g_machine.ram) { return *Ptr<CShotEffect>{ram, kCharaMainEffectCrash}; }
     // </view CShotEffect>
 
     // <view CShotEffectPack>
@@ -5206,10 +5206,10 @@ namespace dc::decomp
     static_assert(offsetof(CSpriteTable, tails) == 0x4C);
     // the town's sprite table (SpriteTable)
     constexpr uint32_t kSpriteTable = 0x1D48E70;
-    inline CSpriteTable &spriteTable(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTable}; }
+    inline CSpriteTable &spriteTable(uint8_t *ram = g_machine.ram) { return *Ptr<CSpriteTable>{ram, kSpriteTable}; }
     // the town's back sprite table (SpriteTableBack)
     constexpr uint32_t kSpriteTableBack = 0x1D48F10;
-    inline CSpriteTable &spriteTableBack(uint8_t *ram) { return *Ptr<CSpriteTable>{ram, kSpriteTableBack}; }
+    inline CSpriteTable &spriteTableBack(uint8_t *ram = g_machine.ram) { return *Ptr<CSpriteTable>{ram, kSpriteTableBack}; }
     // </view CSpriteTable>
 
     // <view MgSprite>
@@ -5288,7 +5288,7 @@ namespace dc::decomp
     static_assert(offsetof(CashModelArgs, dword10) == 0x10);
     // SetCashModel's six-word local block (@862)
     constexpr uint32_t kCashModelArgs = 0x27EAE0;
-    inline CashModelArgs &cashModelArgs(uint8_t *ram) { return *Ptr<CashModelArgs>{ram, kCashModelArgs}; }
+    inline CashModelArgs &cashModelArgs(uint8_t *ram = g_machine.ram) { return *Ptr<CashModelArgs>{ram, kCashModelArgs}; }
     // </view CashModelArgs>
 
     // <view Caution>
@@ -5307,7 +5307,7 @@ namespace dc::decomp
     static_assert(offsetof(Caution, height) == 0xC);
     // the caution sprite's texture rect (u, v, width, height)
     constexpr uint32_t kCaution = 0x29A1C0;
-    inline Caution &caution(uint8_t *ram) { return *Ptr<Caution>{ram, kCaution}; }
+    inline Caution &caution(uint8_t *ram = g_machine.ram) { return *Ptr<Caution>{ram, kCaution}; }
     // </view Caution>
 
     // <view CharaChangeTexInit>
@@ -5321,7 +5321,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaChangeTexInit, dword10) == 0x10);
     // the initial value of CharaChangeLoop's LoadTextureBlockEX argument (its +4 then ccCursor)
     constexpr uint32_t kCharaChangeTexInit = 0x294280;
-    inline CharaChangeTexInit &charaChangeTexInit(uint8_t *ram) { return *Ptr<CharaChangeTexInit>{ram, kCharaChangeTexInit}; }
+    inline CharaChangeTexInit &charaChangeTexInit(uint8_t *ram = g_machine.ram) { return *Ptr<CharaChangeTexInit>{ram, kCharaChangeTexInit}; }
     // </view CharaChangeTexInit>
 
     // <view CharaFirstWeapon>
@@ -5335,7 +5335,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaFirstWeapon, chara45) == 0x10);
     // Initialize's six characters' first weapon numbers (@781)
     constexpr uint32_t kCharaFirstWeapon = 0x26B550;
-    inline CharaFirstWeapon &charaFirstWeapon(uint8_t *ram) { return *Ptr<CharaFirstWeapon>{ram, kCharaFirstWeapon}; }
+    inline CharaFirstWeapon &charaFirstWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<CharaFirstWeapon>{ram, kCharaFirstWeapon}; }
     // </view CharaFirstWeapon>
 
     // <view CharaHitHeights>
@@ -5349,13 +5349,13 @@ namespace dc::decomp
     static_assert(offsetof(CharaHitHeights, heights45) == 0x10);
     // the heights added to the player's y by character for the shot check
     constexpr uint32_t kCharaHitHeights = 0x26AFE0;
-    inline CharaHitHeights &charaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kCharaHitHeights}; }
+    inline CharaHitHeights &charaHitHeights(uint8_t *ram = g_machine.ram) { return *Ptr<CharaHitHeights>{ram, kCharaHitHeights}; }
     // the same table, the dungeon's copy (@345: BtCheckDamageProc and the camera's)
     constexpr uint32_t kDunCharaHitHeights = 0x1DC1B40; // in the dungeon overlay
-    inline CharaHitHeights &dunCharaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kDunCharaHitHeights}; }
+    inline CharaHitHeights &dunCharaHitHeights(uint8_t *ram = g_machine.ram) { return *Ptr<CharaHitHeights>{ram, kDunCharaHitHeights}; }
     // the same table, the monster units' copy (@345 in monstorunit)
     constexpr uint32_t kUnitCharaHitHeights = 0x27EB70;
-    inline CharaHitHeights &unitCharaHitHeights(uint8_t *ram) { return *Ptr<CharaHitHeights>{ram, kUnitCharaHitHeights}; }
+    inline CharaHitHeights &unitCharaHitHeights(uint8_t *ram = g_machine.ram) { return *Ptr<CharaHitHeights>{ram, kUnitCharaHitHeights}; }
     // </view CharaHitHeights>
 
     // <view CharaStatusInit4348>
@@ -5369,7 +5369,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaStatusInit4348, chara45) == 0x10);
     // Initialize's six characters' values for the status's +0x4348 (@783)
     constexpr uint32_t kCharaStatusInit4348 = 0x26B590;
-    inline CharaStatusInit4348 &charaStatusInit4348(uint8_t *ram) { return *Ptr<CharaStatusInit4348>{ram, kCharaStatusInit4348}; }
+    inline CharaStatusInit4348 &charaStatusInit4348(uint8_t *ram = g_machine.ram) { return *Ptr<CharaStatusInit4348>{ram, kCharaStatusInit4348}; }
     // </view CharaStatusInit4348>
 
     // <view CharaStatusInit6>
@@ -5383,7 +5383,7 @@ namespace dc::decomp
     static_assert(offsetof(CharaStatusInit6, chara45) == 0x10);
     // Initialize's six characters' values for the status's +0x6 and +0x12 (@782)
     constexpr uint32_t kCharaStatusInit6 = 0x26B570;
-    inline CharaStatusInit6 &charaStatusInit6(uint8_t *ram) { return *Ptr<CharaStatusInit6>{ram, kCharaStatusInit6}; }
+    inline CharaStatusInit6 &charaStatusInit6(uint8_t *ram = g_machine.ram) { return *Ptr<CharaStatusInit6>{ram, kCharaStatusInit6}; }
     // </view CharaStatusInit6>
 
     // <view ChargeShopMesX>
@@ -5399,7 +5399,7 @@ namespace dc::decomp
     static_assert(offsetof(ChargeShopMesX, lang6X) == 0x18);
     // the charge shop's message window x, a pair of int16 per language
     constexpr uint32_t kChargeShopMesX = 0x292770;
-    inline ChargeShopMesX &chargeShopMesX(uint8_t *ram) { return *Ptr<ChargeShopMesX>{ram, kChargeShopMesX}; }
+    inline ChargeShopMesX &chargeShopMesX(uint8_t *ram = g_machine.ram) { return *Ptr<ChargeShopMesX>{ram, kChargeShopMesX}; }
     // </view ChargeShopMesX>
 
     // <view CheckWaterInfo>
@@ -5420,7 +5420,7 @@ namespace dc::decomp
     static_assert(offsetof(CheckWaterInfo, inWater) == 0x20);
     // the healing water check's two places and its in-water flag
     constexpr uint32_t kCheckWaterInfo = 0x1D564D0;
-    inline CheckWaterInfo &checkWaterInfo(uint8_t *ram) { return *Ptr<CheckWaterInfo>{ram, kCheckWaterInfo}; }
+    inline CheckWaterInfo &checkWaterInfo(uint8_t *ram = g_machine.ram) { return *Ptr<CheckWaterInfo>{ram, kCheckWaterInfo}; }
     // </view CheckWaterInfo>
 
     // <view CurrentDir>
@@ -5434,10 +5434,10 @@ namespace dc::decomp
     static_assert(offsetof(CurrentDir, firstChar) == 0x0);
     // the event scripts' current directory (_SET_CURRENT_DIR; put before file names by GetFileName)
     constexpr uint32_t kCurrentDir = 0x1D3EEA0;
-    inline CurrentDir &currentDir(uint8_t *ram) { return *Ptr<CurrentDir>{ram, kCurrentDir}; }
+    inline CurrentDir &currentDir(uint8_t *ram = g_machine.ram) { return *Ptr<CurrentDir>{ram, kCurrentDir}; }
     // the town map loader's current directory (LoadEditMapData empties it)
     constexpr uint32_t kEditMapDir = 0x1D19AF0;
-    inline CurrentDir &editMapDir(uint8_t *ram) { return *Ptr<CurrentDir>{ram, kEditMapDir}; }
+    inline CurrentDir &editMapDir(uint8_t *ram = g_machine.ram) { return *Ptr<CurrentDir>{ram, kEditMapDir}; }
     // </view CurrentDir>
 
     // <view DebugSetting44Names>
@@ -5451,7 +5451,7 @@ namespace dc::decomp
     static_assert(offsetof(DebugSetting44Names, names45) == 0x10);
     // the debug page's names for debugStatus.setting44
     constexpr uint32_t kDebugSetting44Names = 0x26B160;
-    inline DebugSetting44Names &debugSetting44Names(uint8_t *ram) { return *Ptr<DebugSetting44Names>{ram, kDebugSetting44Names}; }
+    inline DebugSetting44Names &debugSetting44Names(uint8_t *ram = g_machine.ram) { return *Ptr<DebugSetting44Names>{ram, kDebugSetting44Names}; }
     // </view DebugSetting44Names>
 
     // <view DebugSetting50Names>
@@ -5465,7 +5465,7 @@ namespace dc::decomp
     static_assert(offsetof(DebugSetting50Names, name2) == 0x8);
     // the debug page's names for debugStatus.setting50
     constexpr uint32_t kDebugSetting50Names = 0x26B178;
-    inline DebugSetting50Names &debugSetting50Names(uint8_t *ram) { return *Ptr<DebugSetting50Names>{ram, kDebugSetting50Names}; }
+    inline DebugSetting50Names &debugSetting50Names(uint8_t *ram = g_machine.ram) { return *Ptr<DebugSetting50Names>{ram, kDebugSetting50Names}; }
     // </view DebugSetting50Names>
 
     // <view DngComStatusInit>
@@ -5479,7 +5479,7 @@ namespace dc::decomp
     static_assert(offsetof(DngComStatusInit, dword10) == 0x10);
     // DngComStatus's 24-byte local's initial values
     constexpr uint32_t kDngComStatusInit = 0x292E70;
-    inline DngComStatusInit &dngComStatusInit(uint8_t *ram) { return *Ptr<DngComStatusInit>{ram, kDngComStatusInit}; }
+    inline DngComStatusInit &dngComStatusInit(uint8_t *ram = g_machine.ram) { return *Ptr<DngComStatusInit>{ram, kDngComStatusInit}; }
     // </view DngComStatusInit>
 
     // <view DranMapField>
@@ -5501,7 +5501,7 @@ namespace dc::decomp
     static_assert(offsetof(DranMapField, colCount) == 0xD4A4);
     // the dungeon's dran map field (nowDranMapField)
     constexpr uint32_t kDranMapField = 0x1DE6200; // in the dungeon overlay
-    inline DranMapField &dranMapField(uint8_t *ram) { return *Ptr<DranMapField>{ram, kDranMapField}; }
+    inline DranMapField &dranMapField(uint8_t *ram = g_machine.ram) { return *Ptr<DranMapField>{ram, kDranMapField}; }
     // </view DranMapField>
 
     // <view DrinkFrame>
@@ -5515,7 +5515,7 @@ namespace dc::decomp
     static_assert(offsetof(DrinkFrame, chara4And5) == 0x10);
     // the motion frame (float bits) BattleActionDrink compares with, per character
     constexpr uint32_t kDrinkFrame = 0x1DC28A0; // in the dungeon overlay
-    inline DrinkFrame &drinkFrame(uint8_t *ram) { return *Ptr<DrinkFrame>{ram, kDrinkFrame}; }
+    inline DrinkFrame &drinkFrame(uint8_t *ram = g_machine.ram) { return *Ptr<DrinkFrame>{ram, kDrinkFrame}; }
     // </view DrinkFrame>
 
     // <view DunBattleMenuParams>
@@ -5529,7 +5529,7 @@ namespace dc::decomp
     static_assert(offsetof(DunBattleMenuParams, menuTexBlock) == 0x10);
     // the parameters MoveChara hands to BattleMenuInit
     constexpr uint32_t kDunBattleMenuParams = 0x1DC2790; // in the dungeon overlay
-    inline DunBattleMenuParams &dunBattleMenuParams(uint8_t *ram) { return *Ptr<DunBattleMenuParams>{ram, kDunBattleMenuParams}; }
+    inline DunBattleMenuParams &dunBattleMenuParams(uint8_t *ram = g_machine.ram) { return *Ptr<DunBattleMenuParams>{ram, kDunBattleMenuParams}; }
     // </view DunBattleMenuParams>
 
     // <view DunCharaFirstWeapon>
@@ -5543,7 +5543,7 @@ namespace dc::decomp
     static_assert(offsetof(DunCharaFirstWeapon, chara4And5) == 0x10);
     // the number each character's weapons start at
     constexpr uint32_t kDunCharaFirstWeapon = 0x1DC27D0; // in the dungeon overlay
-    inline DunCharaFirstWeapon &dunCharaFirstWeapon(uint8_t *ram) { return *Ptr<DunCharaFirstWeapon>{ram, kDunCharaFirstWeapon}; }
+    inline DunCharaFirstWeapon &dunCharaFirstWeapon(uint8_t *ram = g_machine.ram) { return *Ptr<DunCharaFirstWeapon>{ram, kDunCharaFirstWeapon}; }
     // </view DunCharaFirstWeapon>
 
     // <view DunEnterBoardInit>
@@ -5557,7 +5557,7 @@ namespace dc::decomp
     static_assert(offsetof(DunEnterBoardInit, dword10) == 0x10);
     // DunEnterBoard's 24-byte local table's initial values
     constexpr uint32_t kDunEnterBoardInit = 0x2941C0;
-    inline DunEnterBoardInit &dunEnterBoardInit(uint8_t *ram) { return *Ptr<DunEnterBoardInit>{ram, kDunEnterBoardInit}; }
+    inline DunEnterBoardInit &dunEnterBoardInit(uint8_t *ram = g_machine.ram) { return *Ptr<DunEnterBoardInit>{ram, kDunEnterBoardInit}; }
     // </view DunEnterBoardInit>
 
     // <view EbDrawRect>
@@ -5576,7 +5576,7 @@ namespace dc::decomp
     static_assert(offsetof(EbDrawRect, h) == 0xC);
     // the edit button intro's wipe rect (x, y, width, height)
     constexpr uint32_t kEbDrawRect = 0x1D18F60;
-    inline EbDrawRect &ebDrawRect(uint8_t *ram) { return *Ptr<EbDrawRect>{ram, kEbDrawRect}; }
+    inline EbDrawRect &ebDrawRect(uint8_t *ram = g_machine.ram) { return *Ptr<EbDrawRect>{ram, kEbDrawRect}; }
     // </view EbDrawRect>
 
     // <view EbMotionEntry>
@@ -5607,7 +5607,7 @@ namespace dc::decomp
     static_assert(offsetof(EbMotion, entries) == 0x0);
     // the button sequence's motion table (motion, start, end, speed, frames)
     constexpr uint32_t kEbMotion = 0x266B90;
-    inline EbMotion &ebMotion(uint8_t *ram) { return *Ptr<EbMotion>{ram, kEbMotion}; }
+    inline EbMotion &ebMotion(uint8_t *ram = g_machine.ram) { return *Ptr<EbMotion>{ram, kEbMotion}; }
 
     // </view EbMotion>
 
@@ -5646,7 +5646,7 @@ namespace dc::decomp
     static_assert(offsetof(EdEventScript, finished) == 0x34);
     // the town event's script runner (CRunScript)
     constexpr uint32_t kEdEventScript = 0x1D4A430;
-    inline EdEventScript &edEventScript(uint8_t *ram) { return *Ptr<EdEventScript>{ram, kEdEventScript}; }
+    inline EdEventScript &edEventScript(uint8_t *ram = g_machine.ram) { return *Ptr<EdEventScript>{ram, kEdEventScript}; }
     // </view EdEventScript>
 
     // <view EdMapJumpInit>
@@ -5660,7 +5660,7 @@ namespace dc::decomp
     static_assert(offsetof(EdMapJumpInit, word10) == 0x10);
     // EdMapJump's 20-byte local's initial values
     constexpr uint32_t kEdMapJumpInit = 0x269950;
-    inline EdMapJumpInit &edMapJumpInit(uint8_t *ram) { return *Ptr<EdMapJumpInit>{ram, kEdMapJumpInit}; }
+    inline EdMapJumpInit &edMapJumpInit(uint8_t *ram = g_machine.ram) { return *Ptr<EdMapJumpInit>{ram, kEdMapJumpInit}; }
     // </view EdMapJumpInit>
 
     // <view EditHelpPlaces>
@@ -5679,7 +5679,7 @@ namespace dc::decomp
     static_assert(offsetof(EditHelpPlaces, icon1Y) == 0xC);
     // the town editor's help's button icons
     constexpr uint32_t kEditHelpPlaces = 0x1D24360;
-    inline EditHelpPlaces &editHelpPlaces(uint8_t *ram) { return *Ptr<EditHelpPlaces>{ram, kEditHelpPlaces}; }
+    inline EditHelpPlaces &editHelpPlaces(uint8_t *ram = g_machine.ram) { return *Ptr<EditHelpPlaces>{ram, kEditHelpPlaces}; }
     // </view EditHelpPlaces>
 
     // <view EditInTexData>
@@ -5693,7 +5693,7 @@ namespace dc::decomp
     static_assert(offsetof(EditInTexData, tex0) == 0x0);
     // the texture list LoadTexture hands to LoadTextureBlockEX
     constexpr uint32_t kEditInTexData = 0x26A6B0;
-    inline EditInTexData &editInTexData(uint8_t *ram) { return *Ptr<EditInTexData>{ram, kEditInTexData}; }
+    inline EditInTexData &editInTexData(uint8_t *ram = g_machine.ram) { return *Ptr<EditInTexData>{ram, kEditInTexData}; }
     // </view EditInTexData>
 
     // <view AtlaPartsPiece>
@@ -5798,10 +5798,10 @@ namespace dc::decomp
     static_assert(offsetof(EditPartsInfo, word1624) == 0x1624);
     // the town editor's parts info (CEditPartsInfo)
     constexpr uint32_t kEditPartsInfo = 0x1D19BF0;
-    inline EditPartsInfo &editPartsInfo(uint8_t *ram) { return *Ptr<EditPartsInfo>{ram, kEditPartsInfo}; }
+    inline EditPartsInfo &editPartsInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EditPartsInfo>{ram, kEditPartsInfo}; }
     // the Atla menu's parts info for another town (Load fills it)
     constexpr uint32_t kAtoraPartsInfo = 0x1DA6AA0;
-    inline EditPartsInfo &atoraPartsInfo(uint8_t *ram) { return *Ptr<EditPartsInfo>{ram, kAtoraPartsInfo}; }
+    inline EditPartsInfo &atoraPartsInfo(uint8_t *ram = g_machine.ram) { return *Ptr<EditPartsInfo>{ram, kAtoraPartsInfo}; }
     // </view EditPartsInfo>
 
     // <view EscapeHelpMes>
@@ -5817,7 +5817,7 @@ namespace dc::decomp
     static_assert(offsetof(EscapeHelpMes, lang6Mes) == 0xC);
     // DrawEscapeItem's message numbers by language (@6188)
     constexpr uint32_t kEscapeHelpMes = 0x2937B0;
-    inline EscapeHelpMes &escapeHelpMes(uint8_t *ram) { return *Ptr<EscapeHelpMes>{ram, kEscapeHelpMes}; }
+    inline EscapeHelpMes &escapeHelpMes(uint8_t *ram = g_machine.ram) { return *Ptr<EscapeHelpMes>{ram, kEscapeHelpMes}; }
     // </view EscapeHelpMes>
 
     // <view EscapeHelpWinArgs>
@@ -5833,7 +5833,7 @@ namespace dc::decomp
     static_assert(offsetof(EscapeHelpWinArgs, lang6Arg) == 0x18);
     // DrawEscapeItem's help window floats by language (@6185)
     constexpr uint32_t kEscapeHelpWinArgs = 0x293790;
-    inline EscapeHelpWinArgs &escapeHelpWinArgs(uint8_t *ram) { return *Ptr<EscapeHelpWinArgs>{ram, kEscapeHelpWinArgs}; }
+    inline EscapeHelpWinArgs &escapeHelpWinArgs(uint8_t *ram = g_machine.ram) { return *Ptr<EscapeHelpWinArgs>{ram, kEscapeHelpWinArgs}; }
     // </view EscapeHelpWinArgs>
 
     // <view ExistItemList>
@@ -5847,7 +5847,7 @@ namespace dc::decomp
     static_assert(offsetof(ExistItemList, endMark) == 0x8);
     // ExistItemMenu's local list (@4433)
     constexpr uint32_t kExistItemList = 0x2934B8;
-    inline ExistItemList &existItemList(uint8_t *ram) { return *Ptr<ExistItemList>{ram, kExistItemList}; }
+    inline ExistItemList &existItemList(uint8_t *ram = g_machine.ram) { return *Ptr<ExistItemList>{ram, kExistItemList}; }
     // </view ExistItemList>
 
     // <view EzMidiBuffer>
@@ -5866,7 +5866,7 @@ namespace dc::decomp
     };
     // the ezMidi calls' send and receive buffer
     constexpr uint32_t kEzMidiBuffer = 0x1CECE80;
-    inline EzMidiBufferFields ezMidiBuffer(uint8_t *ram)
+    inline EzMidiBufferFields ezMidiBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kEzMidiBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x40))
@@ -5891,7 +5891,7 @@ namespace dc::decomp
     };
     // the ezMidi IOP module's RPC client
     constexpr uint32_t kEzMidiClient = 0x1CECEC0;
-    inline EzMidiClientFields ezMidiClient(uint8_t *ram)
+    inline EzMidiClientFields ezMidiClient(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kEzMidiClient;
         if (uint8_t *p = viewWhole(ram, o, 0x28))
@@ -5940,10 +5940,10 @@ namespace dc::decomp
     static_assert(offsetof(FMatrix, m33) == 0x3C);
     // the title's light direction matrix (light)
     constexpr uint32_t kTitleLightMatrix = 0x251B80;
-    inline FMatrix &titleLightMatrix(uint8_t *ram) { return *Ptr<FMatrix>{ram, kTitleLightMatrix}; }
+    inline FMatrix &titleLightMatrix(uint8_t *ram = g_machine.ram) { return *Ptr<FMatrix>{ram, kTitleLightMatrix}; }
     // the zero matrix (mgZeroMatrix)
     constexpr uint32_t kMgZeroMatrix = 0x1C7A740;
-    inline FMatrix &mgZeroMatrix(uint8_t *ram) { return *Ptr<FMatrix>{ram, kMgZeroMatrix}; }
+    inline FMatrix &mgZeroMatrix(uint8_t *ram = g_machine.ram) { return *Ptr<FMatrix>{ram, kMgZeroMatrix}; }
     // </view FMatrix>
     // <view TitleLightSet>
     // The title's and the opening's lights (0x251B80 in .data): the light direction matrix (titleLightMatrix) read by
@@ -5981,7 +5981,7 @@ namespace dc::decomp
     static_assert(offsetof(FadeColour, alpha) == 0xC);
     // the event screen's fade colour (EdGetFadeColor)
     constexpr uint32_t kFadeColour = 0x1D3D1C0;
-    inline FadeColour &fadeColour(uint8_t *ram) { return *Ptr<FadeColour>{ram, kFadeColour}; }
+    inline FadeColour &fadeColour(uint8_t *ram = g_machine.ram) { return *Ptr<FadeColour>{ram, kFadeColour}; }
     // </view FadeColour>
 
     // <view FishLinePoints>
@@ -5994,7 +5994,7 @@ namespace dc::decomp
     static_assert(offsetof(FishLinePoints, points) == 0x0);
     // the fishing line's 24 points
     constexpr uint32_t kFishLinePoints = 0x1D55E30;
-    inline FishLinePoints &fishLinePoints(uint8_t *ram) { return *Ptr<FishLinePoints>{ram, kFishLinePoints}; }
+    inline FishLinePoints &fishLinePoints(uint8_t *ram = g_machine.ram) { return *Ptr<FishLinePoints>{ram, kFishLinePoints}; }
     // </view FishLinePoints>
 
     // <view FishRecordXSteps>
@@ -6008,7 +6008,7 @@ namespace dc::decomp
     static_assert(offsetof(FishRecordXSteps, xStep2) == 0x8);
     // the fish record board's x steps between its three pieces
     constexpr uint32_t kFishRecordXSteps = 0x292AE8;
-    inline FishRecordXSteps &fishRecordXSteps(uint8_t *ram) { return *Ptr<FishRecordXSteps>{ram, kFishRecordXSteps}; }
+    inline FishRecordXSteps &fishRecordXSteps(uint8_t *ram = g_machine.ram) { return *Ptr<FishRecordXSteps>{ram, kFishRecordXSteps}; }
     // </view FishRecordXSteps>
 
     // <view HealEffect>
@@ -6023,7 +6023,7 @@ namespace dc::decomp
     static_assert(offsetof(HealEffect, busy) == 0x510);
     // the healing water's effect (CHealEffect)
     constexpr uint32_t kHealEffect = 0x1EC4B40; // in the dungeon overlay
-    inline HealEffect &healEffect(uint8_t *ram) { return *Ptr<HealEffect>{ram, kHealEffect}; }
+    inline HealEffect &healEffect(uint8_t *ram = g_machine.ram) { return *Ptr<HealEffect>{ram, kHealEffect}; }
     // </view HealEffect>
 
     // <view HelpMsgLangOffsets>
@@ -6039,7 +6039,7 @@ namespace dc::decomp
     static_assert(offsetof(HelpMsgLangOffsets, offsets6) == 0xC);
     // the main menu's right help message offsets by language
     constexpr uint32_t kHelpMsgLangOffsets = 0x295560;
-    inline HelpMsgLangOffsets &helpMsgLangOffsets(uint8_t *ram) { return *Ptr<HelpMsgLangOffsets>{ram, kHelpMsgLangOffsets}; }
+    inline HelpMsgLangOffsets &helpMsgLangOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<HelpMsgLangOffsets>{ram, kHelpMsgLangOffsets}; }
     // </view HelpMsgLangOffsets>
 
     // <view HookPoints>
@@ -6052,7 +6052,7 @@ namespace dc::decomp
     static_assert(offsetof(HookPoints, points) == 0x0);
     // the fishing line's three hook points
     constexpr uint32_t kHookp = 0x1D562B0;
-    inline HookPoints &hookp(uint8_t *ram) { return *Ptr<HookPoints>{ram, kHookp}; }
+    inline HookPoints &hookp(uint8_t *ram = g_machine.ram) { return *Ptr<HookPoints>{ram, kHookp}; }
     // </view HookPoints>
     // <view FishLinkLengths>
     // The fishing line's links' rest lengths (src/fishing.cpp: FishLineInit measures each pair of points, FishLinePair's,
@@ -6122,7 +6122,7 @@ namespace dc::decomp
     static_assert(offsetof(IconAutoGetSlotX, slot2X) == 0x8);
     // the x each icon slot eases toward
     constexpr uint32_t kIconAutoGetSlotX = 0x2959A0;
-    inline IconAutoGetSlotX &iconAutoGetSlotX(uint8_t *ram) { return *Ptr<IconAutoGetSlotX>{ram, kIconAutoGetSlotX}; }
+    inline IconAutoGetSlotX &iconAutoGetSlotX(uint8_t *ram = g_machine.ram) { return *Ptr<IconAutoGetSlotX>{ram, kIconAutoGetSlotX}; }
     // </view IconAutoGetSlotX>
 
     // <view Reent>
@@ -6156,7 +6156,7 @@ namespace dc::decomp
     };
     // the C library's _impure_ptr
     constexpr uint32_t kImpurePtr = 0x24FDEC;
-    inline ImpurePtrFields impurePtr(uint8_t *ram)
+    inline ImpurePtrFields impurePtr(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kImpurePtr;
         if (uint8_t *p = viewWhole(ram, o, 0x4))
@@ -6179,7 +6179,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemAutoGet, view) == 0x8);
     // the debug item list's select, page and view
     constexpr uint32_t kDebugItemGet = 0x1DA8FC0;
-    inline ItemAutoGet &debugItemGet(uint8_t *ram) { return *Ptr<ItemAutoGet>{ram, kDebugItemGet}; }
+    inline ItemAutoGet &debugItemGet(uint8_t *ram = g_machine.ram) { return *Ptr<ItemAutoGet>{ram, kDebugItemGet}; }
     // </view ItemAutoGet>
 
     // <view ItemCursorOffsets>
@@ -6193,7 +6193,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemCursorOffsets, offset2) == 0x8);
     // ItemMenuModeDraw's three cursor offsets (@5370)
     constexpr uint32_t kItemCursorOffsets = 0x293550;
-    inline ItemCursorOffsets &itemCursorOffsets(uint8_t *ram) { return *Ptr<ItemCursorOffsets>{ram, kItemCursorOffsets}; }
+    inline ItemCursorOffsets &itemCursorOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<ItemCursorOffsets>{ram, kItemCursorOffsets}; }
     // </view ItemCursorOffsets>
 
     // <view ItemHelpWinArgs>
@@ -6209,7 +6209,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemHelpWinArgs, lang6Arg) == 0x18);
     // ItemMenuModeDraw's help window floats by language (@5342)
     constexpr uint32_t kItemHelpWinArgs = 0x293510;
-    inline ItemHelpWinArgs &itemHelpWinArgs(uint8_t *ram) { return *Ptr<ItemHelpWinArgs>{ram, kItemHelpWinArgs}; }
+    inline ItemHelpWinArgs &itemHelpWinArgs(uint8_t *ram = g_machine.ram) { return *Ptr<ItemHelpWinArgs>{ram, kItemHelpWinArgs}; }
     // </view ItemHelpWinArgs>
 
     // <view ItemIconName>
@@ -6223,7 +6223,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemIconName, terminator) == 0x8);
     // the texture name "itemicon" (@1707)
     constexpr uint32_t kItemIconName = 0x2942D0;
-    inline ItemIconName &itemIconName(uint8_t *ram) { return *Ptr<ItemIconName>{ram, kItemIconName}; }
+    inline ItemIconName &itemIconName(uint8_t *ram = g_machine.ram) { return *Ptr<ItemIconName>{ram, kItemIconName}; }
     // </view ItemIconName>
 
     // <view ItemKindTable>
@@ -6237,7 +6237,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemKindTable, kind2) == 0x8);
     // the kind WhatIsKindofItem returns for the item info's first byte
     constexpr uint32_t kItemKindTable = 0x295638;
-    inline ItemKindTable &itemKindTable(uint8_t *ram) { return *Ptr<ItemKindTable>{ram, kItemKindTable}; }
+    inline ItemKindTable &itemKindTable(uint8_t *ram = g_machine.ram) { return *Ptr<ItemKindTable>{ram, kItemKindTable}; }
     // </view ItemKindTable>
 
     // <view ItemModeHelpMes>
@@ -6251,7 +6251,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemModeHelpMes, mode45Mes) == 0x8);
     // ItemMenuMainKey's help message numbers by mode (@5068)
     constexpr uint32_t kItemModeHelpMes = 0x293500;
-    inline ItemModeHelpMes &itemModeHelpMes(uint8_t *ram) { return *Ptr<ItemModeHelpMes>{ram, kItemModeHelpMes}; }
+    inline ItemModeHelpMes &itemModeHelpMes(uint8_t *ram = g_machine.ram) { return *Ptr<ItemModeHelpMes>{ram, kItemModeHelpMes}; }
     // </view ItemModeHelpMes>
 
     // <view ItemModeMes>
@@ -6267,7 +6267,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemModeMes, mode6Mes) == 0x18);
     // ItemMenuMainKey's message numbers by mode (@4996)
     constexpr uint32_t kItemModeMes = 0x2934E0;
-    inline ItemModeMes &itemModeMes(uint8_t *ram) { return *Ptr<ItemModeMes>{ram, kItemModeMes}; }
+    inline ItemModeMes &itemModeMes(uint8_t *ram = g_machine.ram) { return *Ptr<ItemModeMes>{ram, kItemModeMes}; }
     // </view ItemModeMes>
 
     // <view ItemModePos>
@@ -6283,7 +6283,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemModePos, mode6Pos) == 0x18);
     // ItemMenuModeDraw's (x, y) by mode (@5345)
     constexpr uint32_t kItemModePos = 0x293530;
-    inline ItemModePos &itemModePos(uint8_t *ram) { return *Ptr<ItemModePos>{ram, kItemModePos}; }
+    inline ItemModePos &itemModePos(uint8_t *ram = g_machine.ram) { return *Ptr<ItemModePos>{ram, kItemModePos}; }
     // </view ItemModePos>
 
     // <view ItemOpenBig>
@@ -6300,7 +6300,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemOpenBig, word88) == 0x88);
     // the big treasure box's lid (a CMotionModel: "dun/etc/itemget_b/d01i01m")
     constexpr uint32_t kItemOpenBig = 0x1EB5F90; // in the dungeon overlay
-    inline ItemOpenBig &itemOpenBig(uint8_t *ram) { return *Ptr<ItemOpenBig>{ram, kItemOpenBig}; }
+    inline ItemOpenBig &itemOpenBig(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenBig>{ram, kItemOpenBig}; }
     // </view ItemOpenBig>
 
     // <view ItemOpenBigFx>
@@ -6317,7 +6317,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemOpenBigFx, motionFrame) == 0x20);
     // the big treasure box's opening effect model (a CMotionModel)
     constexpr uint32_t kItemOpenBigFx = 0x1EB6030; // in the dungeon overlay
-    inline ItemOpenBigFx &itemOpenBigFx(uint8_t *ram) { return *Ptr<ItemOpenBigFx>{ram, kItemOpenBigFx}; }
+    inline ItemOpenBigFx &itemOpenBigFx(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenBigFx>{ram, kItemOpenBigFx}; }
     // </view ItemOpenBigFx>
 
     // <view ItemOpenSmallFx>
@@ -6334,7 +6334,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemOpenSmallFx, motionFrame) == 0x20);
     // the small treasure box's body model (a CMotionModel)
     constexpr uint32_t kItemOpenSmallFx = 0x1EB5EF0; // in the dungeon overlay
-    inline ItemOpenSmallFx &itemOpenSmallFx(uint8_t *ram) { return *Ptr<ItemOpenSmallFx>{ram, kItemOpenSmallFx}; }
+    inline ItemOpenSmallFx &itemOpenSmallFx(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenSmallFx>{ram, kItemOpenSmallFx}; }
     // </view ItemOpenSmallFx>
 
     // <view ItemOpenSmall>
@@ -6351,7 +6351,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemOpenSmall, motionFrame) == 0x20);
     // the small treasure box's lid (a CMotionModel: "dun/etc/itemget_s/d01i02m")
     constexpr uint32_t kItemOpenSmall = 0x1EB5E50; // in the dungeon overlay
-    inline ItemOpenSmall &itemOpenSmall(uint8_t *ram) { return *Ptr<ItemOpenSmall>{ram, kItemOpenSmall}; }
+    inline ItemOpenSmall &itemOpenSmall(uint8_t *ram = g_machine.ram) { return *Ptr<ItemOpenSmall>{ram, kItemOpenSmall}; }
     // </view ItemOpenSmall>
 
     // <view ItemShopFocusMes>
@@ -6365,7 +6365,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemShopFocusMes, focus2Mes) == 0x8);
     // the message id of each shopMenu.focus
     constexpr uint32_t kItemShopFocusMes = 0x2929B0;
-    inline ItemShopFocusMes &itemShopFocusMes(uint8_t *ram) { return *Ptr<ItemShopFocusMes>{ram, kItemShopFocusMes}; }
+    inline ItemShopFocusMes &itemShopFocusMes(uint8_t *ram = g_machine.ram) { return *Ptr<ItemShopFocusMes>{ram, kItemShopFocusMes}; }
     // </view ItemShopFocusMes>
 
     // <view ItemShopMesOffsets>
@@ -6381,7 +6381,7 @@ namespace dc::decomp
     static_assert(offsetof(ItemShopMesOffsets, lang6) == 0xC);
     // the x and y offsets (signed bytes) of commonMenuMes1 per language
     constexpr uint32_t kItemShopMesOffsets = 0x2929C0;
-    inline ItemShopMesOffsets &itemShopMesOffsets(uint8_t *ram) { return *Ptr<ItemShopMesOffsets>{ram, kItemShopMesOffsets}; }
+    inline ItemShopMesOffsets &itemShopMesOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<ItemShopMesOffsets>{ram, kItemShopMesOffsets}; }
     // </view ItemShopMesOffsets>
 
     // <view KeyChoices>
@@ -6395,7 +6395,7 @@ namespace dc::decomp
     static_assert(offsetof(KeyChoices, choice2) == 0x8);
     // SetKey's three values (@606)
     constexpr uint32_t kKeyChoices = 0x2917F0;
-    inline KeyChoices &keyChoices(uint8_t *ram) { return *Ptr<KeyChoices>{ram, kKeyChoices}; }
+    inline KeyChoices &keyChoices(uint8_t *ram = g_machine.ram) { return *Ptr<KeyChoices>{ram, kKeyChoices}; }
     // </view KeyChoices>
 
     // <view LangsetAlpha>
@@ -6425,7 +6425,7 @@ namespace dc::decomp
     };
     // the language screen's five rows' alphas (Alpha)
     constexpr uint32_t kLangsetAlpha = 0x1DABC80;
-    inline LangsetAlphaFields langsetAlpha(uint8_t *ram)
+    inline LangsetAlphaFields langsetAlpha(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kLangsetAlpha;
         if (uint8_t *p = viewWhole(ram, o, 0x14))
@@ -6449,7 +6449,7 @@ namespace dc::decomp
     static_assert(offsetof(LastWeaponTable, weapon14) == 0x1C);
     // the weapon numbers (int16) IsLastWeapon runs through TransWepNo
     constexpr uint32_t kLastWeaponTable = 0x295810;
-    inline LastWeaponTable &lastWeaponTable(uint8_t *ram) { return *Ptr<LastWeaponTable>{ram, kLastWeaponTable}; }
+    inline LastWeaponTable &lastWeaponTable(uint8_t *ram = g_machine.ram) { return *Ptr<LastWeaponTable>{ram, kLastWeaponTable}; }
     // </view LastWeaponTable>
 
     // <view LevelUpEffectFileNo>
@@ -6465,7 +6465,7 @@ namespace dc::decomp
     static_assert(offsetof(LevelUpEffectFileNo, fileNo12To13) == 0xC);
     // the weapon level-up effect's file number by its kind (14 bytes, indexes of @846)
     constexpr uint32_t kLevelUpEffectFileNo = 0x2958B0;
-    inline LevelUpEffectFileNo &levelUpEffectFileNo(uint8_t *ram) { return *Ptr<LevelUpEffectFileNo>{ram, kLevelUpEffectFileNo}; }
+    inline LevelUpEffectFileNo &levelUpEffectFileNo(uint8_t *ram = g_machine.ram) { return *Ptr<LevelUpEffectFileNo>{ram, kLevelUpEffectFileNo}; }
     // </view LevelUpEffectFileNo>
 
     // <view LevelUpEffectFiles>
@@ -6479,7 +6479,7 @@ namespace dc::decomp
     static_assert(offsetof(LevelUpEffectFiles, fileName4) == 0x10);
     // the weapon level-up effect files' names (five string pointers)
     constexpr uint32_t kLevelUpEffectFiles = 0x295850;
-    inline LevelUpEffectFiles &levelUpEffectFiles(uint8_t *ram) { return *Ptr<LevelUpEffectFiles>{ram, kLevelUpEffectFiles}; }
+    inline LevelUpEffectFiles &levelUpEffectFiles(uint8_t *ram = g_machine.ram) { return *Ptr<LevelUpEffectFiles>{ram, kLevelUpEffectFiles}; }
     // </view LevelUpEffectFiles>
 
     // <view LevelUpEffectSeNo>
@@ -6495,7 +6495,7 @@ namespace dc::decomp
     static_assert(offsetof(LevelUpEffectSeNo, seNo12To13) == 0x18);
     // the weapon level-up effect's sound number by its kind (14 halves, for SndSPSeLoadBG)
     constexpr uint32_t kLevelUpEffectSeNo = 0x2958C0;
-    inline LevelUpEffectSeNo &levelUpEffectSeNo(uint8_t *ram) { return *Ptr<LevelUpEffectSeNo>{ram, kLevelUpEffectSeNo}; }
+    inline LevelUpEffectSeNo &levelUpEffectSeNo(uint8_t *ram = g_machine.ram) { return *Ptr<LevelUpEffectSeNo>{ram, kLevelUpEffectSeNo}; }
     // </view LevelUpEffectSeNo>
 
     // <view LoadWeapon2Table>
@@ -6509,7 +6509,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadWeapon2Table, dword10) == 0x10);
     // a six-word table copied to LoadWeapon2's stack
     constexpr uint32_t kLoadWeapon2Table = 0x1DC27B0; // in the dungeon overlay
-    inline LoadWeapon2Table &loadWeapon2Table(uint8_t *ram) { return *Ptr<LoadWeapon2Table>{ram, kLoadWeapon2Table}; }
+    inline LoadWeapon2Table &loadWeapon2Table(uint8_t *ram = g_machine.ram) { return *Ptr<LoadWeapon2Table>{ram, kLoadWeapon2Table}; }
     // </view LoadWeapon2Table>
 
     // <view LockOnReachTable>
@@ -6523,7 +6523,7 @@ namespace dc::decomp
     static_assert(offsetof(LockOnReachTable, reachScale45) == 0x10);
     // the six characters' lock-on reach factors (floats, by the active character)
     constexpr uint32_t kLockOnReachTable = 0x1DC1B20; // in the dungeon overlay
-    inline LockOnReachTable &lockOnReachTable(uint8_t *ram) { return *Ptr<LockOnReachTable>{ram, kLockOnReachTable}; }
+    inline LockOnReachTable &lockOnReachTable(uint8_t *ram = g_machine.ram) { return *Ptr<LockOnReachTable>{ram, kLockOnReachTable}; }
     // </view LockOnReachTable>
 
 
@@ -6538,7 +6538,7 @@ namespace dc::decomp
     static_assert(offsetof(MapJumpName, firstChar) == 0x0);
     // the last map jump's name, copied into each entrance (CommandENTRANCE)
     constexpr uint32_t kMapJumpName = 0x1D19B30;
-    inline MapJumpName &mapJumpName(uint8_t *ram) { return *Ptr<MapJumpName>{ram, kMapJumpName}; }
+    inline MapJumpName &mapJumpName(uint8_t *ram = g_machine.ram) { return *Ptr<MapJumpName>{ram, kMapJumpName}; }
     // </view MapJumpName>
 
     // <view MapNoTrans>
@@ -6552,7 +6552,7 @@ namespace dc::decomp
     static_assert(offsetof(MapNoTrans, map4) == 0x8);
     // the map numbers' translation for maps 0..4
     constexpr uint32_t kMapNoTrans = 0x2938F0;
-    inline MapNoTrans &mapNoTrans(uint8_t *ram) { return *Ptr<MapNoTrans>{ram, kMapNoTrans}; }
+    inline MapNoTrans &mapNoTrans(uint8_t *ram = g_machine.ram) { return *Ptr<MapNoTrans>{ram, kMapNoTrans}; }
     // </view MapNoTrans>
 
     // <view MenuDispRc>
@@ -6571,7 +6571,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuDispRc, h) == 0xC);
     // the menu screen's rectangle (MenuDispRc)
     constexpr uint32_t kMenuDispRc = 0x1DA6A90;
-    inline MenuDispRc &menuDispRc(uint8_t *ram) { return *Ptr<MenuDispRc>{ram, kMenuDispRc}; }
+    inline MenuDispRc &menuDispRc(uint8_t *ram = g_machine.ram) { return *Ptr<MenuDispRc>{ram, kMenuDispRc}; }
     // </view MenuDispRc>
 
     // <view BtlMenuIconPos>
@@ -6585,7 +6585,7 @@ namespace dc::decomp
     static_assert(offsetof(BtlMenuIconPos, places) == 0x0);
     // the main menu's icon places
     constexpr uint32_t kBtlMenuIconPos = 0x1D90420;
-    inline BtlMenuIconPos &btlMenuIconPos(uint8_t *ram) { return *Ptr<BtlMenuIconPos>{ram, kBtlMenuIconPos}; }
+    inline BtlMenuIconPos &btlMenuIconPos(uint8_t *ram = g_machine.ram) { return *Ptr<BtlMenuIconPos>{ram, kBtlMenuIconPos}; }
     // </view BtlMenuIconPos>
 
     // <view MenuIconPos>
@@ -6598,7 +6598,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuIconPos, places) == 0x0);
     // the town edit menu's icon places (an (x, y) pair each)
     constexpr uint32_t kMenuIconPos = 0x1D9EF20;
-    inline MenuIconPos &menuIconPos(uint8_t *ram) { return *Ptr<MenuIconPos>{ram, kMenuIconPos}; }
+    inline MenuIconPos &menuIconPos(uint8_t *ram = g_machine.ram) { return *Ptr<MenuIconPos>{ram, kMenuIconPos}; }
     // </view MenuIconPos>
 
     // <view MgPickQuery>
@@ -6643,7 +6643,7 @@ namespace dc::decomp
     };
     // the z-buffer depth queries (16 of 16 bytes; this view is the first)
     constexpr uint32_t kMgPickZBuff = 0x1C751C0;
-    inline MgPickZBuffFields mgPickZBuff(uint8_t *ram)
+    inline MgPickZBuffFields mgPickZBuff(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMgPickZBuff;
         if (uint8_t *p = viewWhole(ram, o, 0x100))
@@ -6663,7 +6663,7 @@ namespace dc::decomp
     static_assert(offsetof(MinimapTexInit, dword10) == 0x10);
     // the initial value of TEIGIImgLoad's LoadTextureBlock argument (its +0 then the mini map's file)
     constexpr uint32_t kMinimapTexInit = 0x27A680;
-    inline MinimapTexInit &minimapTexInit(uint8_t *ram) { return *Ptr<MinimapTexInit>{ram, kMinimapTexInit}; }
+    inline MinimapTexInit &minimapTexInit(uint8_t *ram = g_machine.ram) { return *Ptr<MinimapTexInit>{ram, kMinimapTexInit}; }
     // </view MinimapTexInit>
 
     // <view MotionStepSpeeds>
@@ -6677,7 +6677,7 @@ namespace dc::decomp
     static_assert(offsetof(MotionStepSpeeds, speed2) == 0x8);
     // the menu character's motion speeds by step count
     constexpr uint32_t kMotionStepSpeeds = 0x293A98;
-    inline MotionStepSpeeds &motionStepSpeeds(uint8_t *ram) { return *Ptr<MotionStepSpeeds>{ram, kMotionStepSpeeds}; }
+    inline MotionStepSpeeds &motionStepSpeeds(uint8_t *ram = g_machine.ram) { return *Ptr<MotionStepSpeeds>{ram, kMotionStepSpeeds}; }
     // </view MotionStepSpeeds>
 
     // <view MoveCameraRefSigns>
@@ -6695,7 +6695,7 @@ namespace dc::decomp
     };
     // EdDMoveCameraRef's corner signs (@449)
     constexpr uint32_t kMoveCameraRefSigns = 0x2A1F30;
-    inline MoveCameraRefSignsFields moveCameraRefSigns(uint8_t *ram)
+    inline MoveCameraRefSignsFields moveCameraRefSigns(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMoveCameraRefSigns;
         if (uint8_t *p = viewWhole(ram, o, 0x8))
@@ -6719,7 +6719,7 @@ namespace dc::decomp
     };
     // EdDMoveCamera's corner signs (@425)
     constexpr uint32_t kMoveCameraSigns = 0x2A1F28;
-    inline MoveCameraSignsFields moveCameraSigns(uint8_t *ram)
+    inline MoveCameraSignsFields moveCameraSigns(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kMoveCameraSigns;
         if (uint8_t *p = viewWhole(ram, o, 0x8))
@@ -6750,7 +6750,7 @@ namespace dc::decomp
     static_assert(offsetof(MyEffectEntryTbl, effects) == 0x0);
     // the characters' effect entries by character (MyEffectEntry_Tbl)
     constexpr uint32_t kMyEffectEntryTbl = 0x1DC21F0; // in the dungeon overlay
-    inline MyEffectEntryTbl &myEffectEntryTbl(uint8_t *ram) { return *Ptr<MyEffectEntryTbl>{ram, kMyEffectEntryTbl}; }
+    inline MyEffectEntryTbl &myEffectEntryTbl(uint8_t *ram = g_machine.ram) { return *Ptr<MyEffectEntryTbl>{ram, kMyEffectEntryTbl}; }
     // </view MyEffectEntryTbl>
 
     // <view NameCharWidths>
@@ -6766,7 +6766,7 @@ namespace dc::decomp
     static_assert(offsetof(NameCharWidths, width6) == 0x18);
     // the entered name's letter widths by language
     constexpr uint32_t kNameCharWidths = 0x2959F0;
-    inline NameCharWidths &nameCharWidths(uint8_t *ram) { return *Ptr<NameCharWidths>{ram, kNameCharWidths}; }
+    inline NameCharWidths &nameCharWidths(uint8_t *ram = g_machine.ram) { return *Ptr<NameCharWidths>{ram, kNameCharWidths}; }
     // </view NameCharWidths>
 
     // <view NameCursorXs>
@@ -6782,7 +6782,7 @@ namespace dc::decomp
     static_assert(offsetof(NameCursorXs, cursorX10) == 0x14);
     // the name entry's cursor x by cursor (the second layout)
     constexpr uint32_t kNameCursorXs = 0x295B00;
-    inline NameCursorXs &nameCursorXs(uint8_t *ram) { return *Ptr<NameCursorXs>{ram, kNameCursorXs}; }
+    inline NameCursorXs &nameCursorXs(uint8_t *ram = g_machine.ram) { return *Ptr<NameCursorXs>{ram, kNameCursorXs}; }
     // </view NameCursorXs>
 
     // <view NameEnterKeyInit>
@@ -6796,7 +6796,7 @@ namespace dc::decomp
     static_assert(offsetof(NameEnterKeyInit, word08) == 0x8);
     // NameEnterKey's 12-byte local's initial values
     constexpr uint32_t kNameEnterKeyInit = 0x295B18;
-    inline NameEnterKeyInit &nameEnterKeyInit(uint8_t *ram) { return *Ptr<NameEnterKeyInit>{ram, kNameEnterKeyInit}; }
+    inline NameEnterKeyInit &nameEnterKeyInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterKeyInit>{ram, kNameEnterKeyInit}; }
     // </view NameEnterKeyInit>
 
     // <view NameTextureInit>
@@ -6810,7 +6810,7 @@ namespace dc::decomp
     static_assert(offsetof(NameTextureInit, texture2) == 0x8);
     // the name drawing's three texture slots' initial values
     constexpr uint32_t kNameTextureInit = 0x2959C0;
-    inline NameTextureInit &nameTextureInit(uint8_t *ram) { return *Ptr<NameTextureInit>{ram, kNameTextureInit}; }
+    inline NameTextureInit &nameTextureInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameTextureInit>{ram, kNameTextureInit}; }
     // </view NameTextureInit>
 
     // <view NumberSprite>
@@ -6825,7 +6825,7 @@ namespace dc::decomp
     static_assert(offsetof(NumberSprite, digitW) == 0x18);
     // the menu numbers' sprite rects (the digits' RECT at +0x10)
     constexpr uint32_t kNumberSprite = 0x292B10;
-    inline NumberSprite &numberSprite(uint8_t *ram) { return *Ptr<NumberSprite>{ram, kNumberSprite}; }
+    inline NumberSprite &numberSprite(uint8_t *ram = g_machine.ram) { return *Ptr<NumberSprite>{ram, kNumberSprite}; }
     // </view NumberSprite>
 
     // <view OpSceneFiles>
@@ -6839,7 +6839,7 @@ namespace dc::decomp
     static_assert(offsetof(OpSceneFiles, model2) == 0x10);
     // the file and pack names of LoadScene's three models
     constexpr uint32_t kOpSceneFiles = 0x1DD5800; // in the title overlay
-    inline OpSceneFiles &opSceneFiles(uint8_t *ram) { return *Ptr<OpSceneFiles>{ram, kOpSceneFiles}; }
+    inline OpSceneFiles &opSceneFiles(uint8_t *ram = g_machine.ram) { return *Ptr<OpSceneFiles>{ram, kOpSceneFiles}; }
     // </view OpSceneFiles>
     // <view OpSceneModelFile>
     // One of the opening scene's model files (OpSceneFiles' pairs, copied to LoadScene's stack).
@@ -7284,7 +7284,7 @@ namespace dc::decomp
     static_assert(offsetof(OzumondFire, firstFlame) == 0xD00);
     // Ozumond's flame (a CSHOT_FIREBAR)
     constexpr uint32_t kOzumondFire = 0x1EFB2F0; // in the dungeon overlay
-    inline OzumondFire &ozumondFire(uint8_t *ram) { return *Ptr<OzumondFire>{ram, kOzumondFire}; }
+    inline OzumondFire &ozumondFire(uint8_t *ram = g_machine.ram) { return *Ptr<OzumondFire>{ram, kOzumondFire}; }
     // </view OzumondFire>
 
     // <view QuickChangeTexInit>
@@ -7298,7 +7298,7 @@ namespace dc::decomp
     static_assert(offsetof(QuickChangeTexInit, dword10) == 0x10);
     // the initial value of StartQuickChange's LoadTextureBlockEX argument (its +4 then its second argument)
     constexpr uint32_t kQuickChangeTexInit = 0x294230;
-    inline QuickChangeTexInit &quickChangeTexInit(uint8_t *ram) { return *Ptr<QuickChangeTexInit>{ram, kQuickChangeTexInit}; }
+    inline QuickChangeTexInit &quickChangeTexInit(uint8_t *ram = g_machine.ram) { return *Ptr<QuickChangeTexInit>{ram, kQuickChangeTexInit}; }
     // </view QuickChangeTexInit>
 
     // <view RandTable>
@@ -7311,10 +7311,10 @@ namespace dc::decomp
     static_assert(offsetof(RandTable, values) == 0x0);
     // the speech bubbles' random table (64 floats)
     constexpr uint32_t kRandTbl = 0x1CF8FF0;
-    inline RandTable &randTbl(uint8_t *ram) { return *Ptr<RandTable>{ram, kRandTbl}; }
+    inline RandTable &randTbl(uint8_t *ram = g_machine.ram) { return *Ptr<RandTable>{ram, kRandTbl}; }
     // the speech bubbles' second random table (64 floats)
     constexpr uint32_t kRandTbl2 = 0x1CF90F0;
-    inline RandTable &randTbl2(uint8_t *ram) { return *Ptr<RandTable>{ram, kRandTbl2}; }
+    inline RandTable &randTbl2(uint8_t *ram = g_machine.ram) { return *Ptr<RandTable>{ram, kRandTbl2}; }
     // </view RandTable>
 
     // <view RandomMapChoices>
@@ -7328,7 +7328,7 @@ namespace dc::decomp
     static_assert(offsetof(RandomMapChoices, choice2) == 0x8);
     // buildRandomMap's three values (@3162)
     constexpr uint32_t kRandomMapChoices = 0x27A090;
-    inline RandomMapChoices &randomMapChoices(uint8_t *ram) { return *Ptr<RandomMapChoices>{ram, kRandomMapChoices}; }
+    inline RandomMapChoices &randomMapChoices(uint8_t *ram = g_machine.ram) { return *Ptr<RandomMapChoices>{ram, kRandomMapChoices}; }
     // </view RandomMapChoices>
 
     // <view RogoAlphaW>
@@ -7342,7 +7342,7 @@ namespace dc::decomp
     static_assert(offsetof(RogoAlphaW, wait) == 0x8);
     // the floor title logo's hold counter
     constexpr uint32_t kRogoAlphaW = 0x1EB3AC0; // in the dungeon overlay
-    inline RogoAlphaW &rogoAlphaW(uint8_t *ram) { return *Ptr<RogoAlphaW>{ram, kRogoAlphaW}; }
+    inline RogoAlphaW &rogoAlphaW(uint8_t *ram = g_machine.ram) { return *Ptr<RogoAlphaW>{ram, kRogoAlphaW}; }
     // </view RogoAlphaW>
 
     // <view SceneAPackNames>
@@ -7356,7 +7356,7 @@ namespace dc::decomp
     static_assert(offsetof(SceneAPackNames, name4) == 0x10);
     // the title scene A's character pack names
     constexpr uint32_t kSceneAPackNames = 0x1DDB220; // in the title overlay
-    inline SceneAPackNames &sceneAPackNames(uint8_t *ram) { return *Ptr<SceneAPackNames>{ram, kSceneAPackNames}; }
+    inline SceneAPackNames &sceneAPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneAPackNames>{ram, kSceneAPackNames}; }
     // </view SceneAPackNames>
 
     // <view SceneDPackNames>
@@ -7370,7 +7370,7 @@ namespace dc::decomp
     static_assert(offsetof(SceneDPackNames, name2) == 0x8);
     // the title scene D's character pack names
     constexpr uint32_t kSceneDPackNames = 0x1DDB728; // in the title overlay
-    inline SceneDPackNames &sceneDPackNames(uint8_t *ram) { return *Ptr<SceneDPackNames>{ram, kSceneDPackNames}; }
+    inline SceneDPackNames &sceneDPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneDPackNames>{ram, kSceneDPackNames}; }
     // </view SceneDPackNames>
 
     // <view SceneFPackNames>
@@ -7384,7 +7384,7 @@ namespace dc::decomp
     static_assert(offsetof(SceneFPackNames, names45) == 0x10);
     // the title scene F's character pack names
     constexpr uint32_t kSceneFPackNames = 0x1DDB860; // in the title overlay
-    inline SceneFPackNames &sceneFPackNames(uint8_t *ram) { return *Ptr<SceneFPackNames>{ram, kSceneFPackNames}; }
+    inline SceneFPackNames &sceneFPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneFPackNames>{ram, kSceneFPackNames}; }
     // </view SceneFPackNames>
 
     // <view SceneGPackNames>
@@ -7398,7 +7398,7 @@ namespace dc::decomp
     static_assert(offsetof(SceneGPackNames, name2) == 0x8);
     // the title scene G's character pack names
     constexpr uint32_t kSceneGPackNames = 0x1DDB920; // in the title overlay
-    inline SceneGPackNames &sceneGPackNames(uint8_t *ram) { return *Ptr<SceneGPackNames>{ram, kSceneGPackNames}; }
+    inline SceneGPackNames &sceneGPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneGPackNames>{ram, kSceneGPackNames}; }
     // </view SceneGPackNames>
 
     // <view SceneGPackNames2>
@@ -7412,7 +7412,7 @@ namespace dc::decomp
     static_assert(offsetof(SceneGPackNames2, name2) == 0x8);
     // the title scene G's second models' pack names
     constexpr uint32_t kSceneGPackNames2 = 0x1DDB930; // in the title overlay
-    inline SceneGPackNames2 &sceneGPackNames2(uint8_t *ram) { return *Ptr<SceneGPackNames2>{ram, kSceneGPackNames2}; }
+    inline SceneGPackNames2 &sceneGPackNames2(uint8_t *ram = g_machine.ram) { return *Ptr<SceneGPackNames2>{ram, kSceneGPackNames2}; }
     // </view SceneGPackNames2>
 
     // <view SceneIPackNames>
@@ -7426,7 +7426,7 @@ namespace dc::decomp
     static_assert(offsetof(SceneIPackNames, name2) == 0x8);
     // the title scene I's character pack names
     constexpr uint32_t kSceneIPackNames = 0x1DDBA48; // in the title overlay
-    inline SceneIPackNames &sceneIPackNames(uint8_t *ram) { return *Ptr<SceneIPackNames>{ram, kSceneIPackNames}; }
+    inline SceneIPackNames &sceneIPackNames(uint8_t *ram = g_machine.ram) { return *Ptr<SceneIPackNames>{ram, kSceneIPackNames}; }
     // </view SceneIPackNames>
 
     // <view SeInfEntry>
@@ -7460,7 +7460,7 @@ namespace dc::decomp
     };
     // the sound effects' table (se_inf_tbl)
     constexpr uint32_t kSeInfTbl = 0x1CE9F50;
-    inline SeInfTblFields seInfTbl(uint8_t *ram)
+    inline SeInfTblFields seInfTbl(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kSeInfTbl;
         if (uint8_t *p = viewWhole(ram, o, 0x2EE4))
@@ -7480,7 +7480,7 @@ namespace dc::decomp
     static_assert(offsetof(SellTicketTable, word08) == 0x8);
     // a three-word table copied to DrawSellTicket22's stack
     constexpr uint32_t kSellTicketTable = 0x292840;
-    inline SellTicketTable &sellTicketTable(uint8_t *ram) { return *Ptr<SellTicketTable>{ram, kSellTicketTable}; }
+    inline SellTicketTable &sellTicketTable(uint8_t *ram = g_machine.ram) { return *Ptr<SellTicketTable>{ram, kSellTicketTable}; }
     // </view SellTicketTable>
 
     // <view ShockWave>
@@ -7495,7 +7495,7 @@ namespace dc::decomp
     static_assert(offsetof(ShockWave, active) == 0x28);
     // the bombs' shock wave light (CShockWave; dunBombLight)
     constexpr uint32_t kShockWave = 0x1F00110; // in the dungeon overlay
-    inline ShockWave &shockWave(uint8_t *ram) { return *Ptr<ShockWave>{ram, kShockWave}; }
+    inline ShockWave &shockWave(uint8_t *ram = g_machine.ram) { return *Ptr<ShockWave>{ram, kShockWave}; }
     // </view ShockWave>
 
     // <view ShopFlagCounts>
@@ -7509,7 +7509,7 @@ namespace dc::decomp
     static_assert(offsetof(ShopFlagCounts, attachCount) == 0x8);
     // the lengths of the item, weapon and attachment flag lists
     constexpr uint32_t kShopFlagCounts = 0x2927B0;
-    inline ShopFlagCounts &shopFlagCounts(uint8_t *ram) { return *Ptr<ShopFlagCounts>{ram, kShopFlagCounts}; }
+    inline ShopFlagCounts &shopFlagCounts(uint8_t *ram = g_machine.ram) { return *Ptr<ShopFlagCounts>{ram, kShopFlagCounts}; }
     // </view ShopFlagCounts>
 
     // <view ShopFlagLists>
@@ -7523,7 +7523,7 @@ namespace dc::decomp
     static_assert(offsetof(ShopFlagLists, attachFlags) == 0x8);
     // the item, weapon and attachment flag list slots
     constexpr uint32_t kShopFlagLists = 0x2927C0;
-    inline ShopFlagLists &shopFlagLists(uint8_t *ram) { return *Ptr<ShopFlagLists>{ram, kShopFlagLists}; }
+    inline ShopFlagLists &shopFlagLists(uint8_t *ram = g_machine.ram) { return *Ptr<ShopFlagLists>{ram, kShopFlagLists}; }
     // </view ShopFlagLists>
 
     // <view SqInfTbl>
@@ -7542,7 +7542,7 @@ namespace dc::decomp
     };
     // the sequences' table (sq_inf_tbl)
     constexpr uint32_t kSqInfTbl = 0x1CE8640;
-    inline SqInfTblFields sqInfTbl(uint8_t *ram)
+    inline SqInfTblFields sqInfTbl(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kSqInfTbl;
         if (uint8_t *p = viewWhole(ram, o, 0x1904))
@@ -7564,7 +7564,7 @@ namespace dc::decomp
     static_assert(offsetof(StartLogoFiles, file6) == 0x18);
     // the floors' start logos' file names
     constexpr uint32_t kStartLogoFiles = 0x1DC2900; // in the dungeon overlay
-    inline StartLogoFiles &startLogoFiles(uint8_t *ram) { return *Ptr<StartLogoFiles>{ram, kStartLogoFiles}; }
+    inline StartLogoFiles &startLogoFiles(uint8_t *ram = g_machine.ram) { return *Ptr<StartLogoFiles>{ram, kStartLogoFiles}; }
     // </view StartLogoFiles>
 
     // <view StartLogoTextures>
@@ -7580,7 +7580,7 @@ namespace dc::decomp
     static_assert(offsetof(StartLogoTextures, texture6) == 0x18);
     // the floors' start logos' texture names
     constexpr uint32_t kStartLogoTextures = 0x1DC2920; // in the dungeon overlay
-    inline StartLogoTextures &startLogoTextures(uint8_t *ram) { return *Ptr<StartLogoTextures>{ram, kStartLogoTextures}; }
+    inline StartLogoTextures &startLogoTextures(uint8_t *ram = g_machine.ram) { return *Ptr<StartLogoTextures>{ram, kStartLogoTextures}; }
     // </view StartLogoTextures>
 
     // <view StatusErrBits>
@@ -7594,7 +7594,7 @@ namespace dc::decomp
     static_assert(offsetof(StatusErrBits, bit4) == 0x10);
     // the status ailment icons' bits
     constexpr uint32_t kStatusErrBits = 0x26B070;
-    inline StatusErrBits &statusErrBits(uint8_t *ram) { return *Ptr<StatusErrBits>{ram, kStatusErrBits}; }
+    inline StatusErrBits &statusErrBits(uint8_t *ram = g_machine.ram) { return *Ptr<StatusErrBits>{ram, kStatusErrBits}; }
     // </view StatusErrBits>
 
     // <view StockModeSpaces>
@@ -7608,7 +7608,7 @@ namespace dc::decomp
     static_assert(offsetof(StockModeSpaces, mode2Places) == 0x8);
     // the number of places GetNowModeSpace searches for each mode
     constexpr uint32_t kStockModeSpaces = 0x296038;
-    inline StockModeSpaces &stockModeSpaces(uint8_t *ram) { return *Ptr<StockModeSpaces>{ram, kStockModeSpaces}; }
+    inline StockModeSpaces &stockModeSpaces(uint8_t *ram = g_machine.ram) { return *Ptr<StockModeSpaces>{ram, kStockModeSpaces}; }
     // </view StockModeSpaces>
 
     // <view SubWeaponCharaItems>
@@ -7622,7 +7622,7 @@ namespace dc::decomp
     static_assert(offsetof(SubWeaponCharaItems, noDamageItem45) == 0x10);
     // the six characters' item ids (ints, by the active character) that BattleSubWeaponDmg skips
     constexpr uint32_t kSubWeaponCharaItems = 0x26B1D0;
-    inline SubWeaponCharaItems &subWeaponCharaItems(uint8_t *ram) { return *Ptr<SubWeaponCharaItems>{ram, kSubWeaponCharaItems}; }
+    inline SubWeaponCharaItems &subWeaponCharaItems(uint8_t *ram = g_machine.ram) { return *Ptr<SubWeaponCharaItems>{ram, kSubWeaponCharaItems}; }
     // </view SubWeaponCharaItems>
 
     // <view SvConfigSys>
@@ -7643,7 +7643,7 @@ namespace dc::decomp
     static_assert(offsetof(SvConfigSys, lastSave2) == 0x35);
     // the memory card's system config (SV_CONFIG_SYS)
     constexpr uint32_t kSysConfig = 0x1DA0880;
-    inline SvConfigSys &sysConfig(uint8_t *ram) { return *Ptr<SvConfigSys>{ram, kSysConfig}; }
+    inline SvConfigSys &sysConfig(uint8_t *ram = g_machine.ram) { return *Ptr<SvConfigSys>{ram, kSysConfig}; }
     // </view SvConfigSys>
 
     // <view SystemEffect>
@@ -7663,7 +7663,7 @@ namespace dc::decomp
     static_assert(offsetof(SystemEffect, zMask) == 0x38);
     // the town editor's eight 3D sprites (C3DSprite, 0x40 bytes each)
     constexpr uint32_t kSystemEffect = 0x1D35750;
-    inline SystemEffect &systemEffect(uint8_t *ram) { return *Ptr<SystemEffect>{ram, kSystemEffect}; }
+    inline SystemEffect &systemEffect(uint8_t *ram = g_machine.ram) { return *Ptr<SystemEffect>{ram, kSystemEffect}; }
     // </view SystemEffect>
 
     // <view SystemMesBuffer>
@@ -7683,7 +7683,7 @@ namespace dc::decomp
     };
     // the system messages' buffer (CDataAlloc<1, 6000>)
     constexpr uint32_t kSystemMesBuffer = 0x1CBCA00;
-    inline SystemMesBufferFields systemMesBuffer(uint8_t *ram)
+    inline SystemMesBufferFields systemMesBuffer(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kSystemMesBuffer;
         if (uint8_t *p = viewWhole(ram, o, 0x17710))
@@ -7703,7 +7703,7 @@ namespace dc::decomp
     static_assert(offsetof(TempTextureList, dword10) == 0x10);
     // SetTempTexture's texture list template
     constexpr uint32_t kTempTextureList = 0x1DC2730; // in the dungeon overlay
-    inline TempTextureList &tempTextureList(uint8_t *ram) { return *Ptr<TempTextureList>{ram, kTempTextureList}; }
+    inline TempTextureList &tempTextureList(uint8_t *ram = g_machine.ram) { return *Ptr<TempTextureList>{ram, kTempTextureList}; }
     // </view TempTextureList>
 
     // <view TextureManager>
@@ -7729,7 +7729,7 @@ namespace dc::decomp
     };
     // the texture manager (CTextureManager)
     constexpr uint32_t kTexManager = 0x1C75870;
-    inline TextureManagerFields texManager(uint8_t *ram)
+    inline TextureManagerFields texManager(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kTexManager;
         if (uint8_t *p = viewWhole(ram, o, 0x4E48))
@@ -7749,7 +7749,7 @@ namespace dc::decomp
     static_assert(offsetof(ThrowReleaseFrame, chara4And5) == 0x10);
     // the motion frame (float bits) BattleActionThlow compares with, per character
     constexpr uint32_t kThrowReleaseFrame = 0x1DC2860; // in the dungeon overlay
-    inline ThrowReleaseFrame &throwReleaseFrame(uint8_t *ram) { return *Ptr<ThrowReleaseFrame>{ram, kThrowReleaseFrame}; }
+    inline ThrowReleaseFrame &throwReleaseFrame(uint8_t *ram = g_machine.ram) { return *Ptr<ThrowReleaseFrame>{ram, kThrowReleaseFrame}; }
     // </view ThrowReleaseFrame>
 
     // <view TitleSpriteFaders>
@@ -7765,7 +7765,7 @@ namespace dc::decomp
     static_assert(offsetof(TitleSpriteFaders, faderNo10) == 0xA);
     // CSprite::Draw's fader numbers (11 bytes; entries 1..11 given to CScFader::Get)
     constexpr uint32_t kTitleSpriteFaders = 0x1DDBD58; // in the title overlay
-    inline TitleSpriteFaders &titleSpriteFaders(uint8_t *ram) { return *Ptr<TitleSpriteFaders>{ram, kTitleSpriteFaders}; }
+    inline TitleSpriteFaders &titleSpriteFaders(uint8_t *ram = g_machine.ram) { return *Ptr<TitleSpriteFaders>{ram, kTitleSpriteFaders}; }
     // </view TitleSpriteFaders>
 
     // <view TopId>
@@ -7783,7 +7783,7 @@ namespace dc::decomp
     };
     // the kernel library's top thread id
     constexpr uint32_t kTopId = 0x2509E8;
-    inline TopIdFields topId(uint8_t *ram)
+    inline TopIdFields topId(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kTopId;
         if (uint8_t *p = viewWhole(ram, o, 0x4))
@@ -7816,7 +7816,7 @@ namespace dc::decomp
     };
     // ezTransToIOP's DMA transfer to the IOP
     constexpr uint32_t kEzTransData = 0x1CECEF0;
-    inline TransDataFields ezTransData(uint8_t *ram)
+    inline TransDataFields ezTransData(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kEzTransData;
         if (uint8_t *p = viewWhole(ram, o, 0x10))
@@ -7836,7 +7836,7 @@ namespace dc::decomp
     static_assert(offsetof(UngagaKeyTable, key2) == 0x8);
     // the key data entries UngagaKey_Play goes through
     constexpr uint32_t kUngagaKeyTable = 0x2965F0;
-    inline UngagaKeyTable &ungagaKeyTable(uint8_t *ram) { return *Ptr<UngagaKeyTable>{ram, kUngagaKeyTable}; }
+    inline UngagaKeyTable &ungagaKeyTable(uint8_t *ram = g_machine.ram) { return *Ptr<UngagaKeyTable>{ram, kUngagaKeyTable}; }
     // </view UngagaKeyTable>
 
     // <view UseItemList>
@@ -7849,7 +7849,7 @@ namespace dc::decomp
     static_assert(offsetof(UseItemList, items) == 0x0);
     // the town's usable items list (use_item_list)
     constexpr uint32_t kUseItemList = 0x1D19A00;
-    inline UseItemList &useItemList(uint8_t *ram) { return *Ptr<UseItemList>{ram, kUseItemList}; }
+    inline UseItemList &useItemList(uint8_t *ram = g_machine.ram) { return *Ptr<UseItemList>{ram, kUseItemList}; }
     // </view UseItemList>
 
     // <view WeaponMenuMesOffsets>
@@ -7865,7 +7865,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuMesOffsets, lang6) == 0xC);
     // the x and y offsets (signed bytes) of commonMenuMes1 per menuLanguage
     constexpr uint32_t kWeaponMenuMesOffsets = 0x293460;
-    inline WeaponMenuMesOffsets &weaponMenuMesOffsets(uint8_t *ram) { return *Ptr<WeaponMenuMesOffsets>{ram, kWeaponMenuMesOffsets}; }
+    inline WeaponMenuMesOffsets &weaponMenuMesOffsets(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuMesOffsets>{ram, kWeaponMenuMesOffsets}; }
     // </view WeaponMenuMesOffsets>
 
     // <view WeaponMenuScreenMes>
@@ -7879,7 +7879,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuScreenMes, screens8To11) == 0x10);
     // the message id (int16) of each weapon menu screen
     constexpr uint32_t kWeaponMenuScreenMes = 0x2932C0;
-    inline WeaponMenuScreenMes &weaponMenuScreenMes(uint8_t *ram) { return *Ptr<WeaponMenuScreenMes>{ram, kWeaponMenuScreenMes}; }
+    inline WeaponMenuScreenMes &weaponMenuScreenMes(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuScreenMes>{ram, kWeaponMenuScreenMes}; }
     // </view WeaponMenuScreenMes>
 
     // <view WeaponMenuSelectTable>
@@ -7893,7 +7893,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuSelectTable, half08) == 0x8);
     // a five-int16 table copied to WeaponMenuSelect's stack
     constexpr uint32_t kWeaponMenuSelectTable = 0x2932D8;
-    inline WeaponMenuSelectTable &weaponMenuSelectTable(uint8_t *ram) { return *Ptr<WeaponMenuSelectTable>{ram, kWeaponMenuSelectTable}; }
+    inline WeaponMenuSelectTable &weaponMenuSelectTable(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuSelectTable>{ram, kWeaponMenuSelectTable}; }
     // </view WeaponMenuSelectTable>
 
     // <view WeaponMenuStepMes>
@@ -7907,7 +7907,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponMenuStepMes, steps8And9) == 0x10);
     // the message id (int16) of each wepMenu.stepMessage
     constexpr uint32_t kWeaponMenuStepMes = 0x2932F0;
-    inline WeaponMenuStepMes &weaponMenuStepMes(uint8_t *ram) { return *Ptr<WeaponMenuStepMes>{ram, kWeaponMenuStepMes}; }
+    inline WeaponMenuStepMes &weaponMenuStepMes(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponMenuStepMes>{ram, kWeaponMenuStepMes}; }
     // </view WeaponMenuStepMes>
 
     // <view WeaponNameFirst>
@@ -7921,7 +7921,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponNameFirst, chara45) == 0x10);
     // makeWeaponName's six characters' first weapon numbers (@894)
     constexpr uint32_t kWeaponNameFirst = 0x26B210;
-    inline WeaponNameFirst &weaponNameFirst(uint8_t *ram) { return *Ptr<WeaponNameFirst>{ram, kWeaponNameFirst}; }
+    inline WeaponNameFirst &weaponNameFirst(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponNameFirst>{ram, kWeaponNameFirst}; }
     // </view WeaponNameFirst>
 
     // <view WeaponNamePrefix>
@@ -7935,7 +7935,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponNamePrefix, chara45) == 0x10);
     // makeWeaponName's six characters' weapon name prefixes (@893)
     constexpr uint32_t kWeaponNamePrefix = 0x26B1F0;
-    inline WeaponNamePrefix &weaponNamePrefix(uint8_t *ram) { return *Ptr<WeaponNamePrefix>{ram, kWeaponNamePrefix}; }
+    inline WeaponNamePrefix &weaponNamePrefix(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponNamePrefix>{ram, kWeaponNamePrefix}; }
     // </view WeaponNamePrefix>
 
     // <view WeaponOptionGoodBad>
@@ -7951,7 +7951,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponOptionGoodBad, options12To13) == 0x18);
     // the int16 IsWeaponOptionGoodOrBad returns for each option
     constexpr uint32_t kWeaponOptionGoodBad = 0x293C60;
-    inline WeaponOptionGoodBad &weaponOptionGoodBad(uint8_t *ram) { return *Ptr<WeaponOptionGoodBad>{ram, kWeaponOptionGoodBad}; }
+    inline WeaponOptionGoodBad &weaponOptionGoodBad(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponOptionGoodBad>{ram, kWeaponOptionGoodBad}; }
     // </view WeaponOptionGoodBad>
 
     // <view WeaponPathPrefix>
@@ -7965,7 +7965,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponPathPrefix, chara45) == 0x10);
     // BtGetWeaponNamePath2's six characters' weapon name prefixes (@940)
     constexpr uint32_t kWeaponPathPrefix = 0x26B230;
-    inline WeaponPathPrefix &weaponPathPrefix(uint8_t *ram) { return *Ptr<WeaponPathPrefix>{ram, kWeaponPathPrefix}; }
+    inline WeaponPathPrefix &weaponPathPrefix(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponPathPrefix>{ram, kWeaponPathPrefix}; }
     // </view WeaponPathPrefix>
 
     // <view WeaponTexPos>
@@ -7979,7 +7979,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponTexPos, slot2Pos) == 0x8);
     // the three weapons' places in the reserved texture (@1731)
     constexpr uint32_t kWeaponTexPos = 0x2942E0;
-    inline WeaponTexPos &weaponTexPos(uint8_t *ram) { return *Ptr<WeaponTexPos>{ram, kWeaponTexPos}; }
+    inline WeaponTexPos &weaponTexPos(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponTexPos>{ram, kWeaponTexPos}; }
     // </view WeaponTexPos>
 
     // <view WeaponVolumeNumberRect>
@@ -7997,7 +7997,7 @@ namespace dc::decomp
     static_assert(offsetof(WeaponVolumeNumberRect, digitW) == 0x8);
     // the weapon status numbers' digits rect in the status texture
     constexpr uint32_t kWeaponVolumeNumberRect = 0x293070;
-    inline WeaponVolumeNumberRect &weaponVolumeNumberRect(uint8_t *ram) { return *Ptr<WeaponVolumeNumberRect>{ram, kWeaponVolumeNumberRect}; }
+    inline WeaponVolumeNumberRect &weaponVolumeNumberRect(uint8_t *ram = g_machine.ram) { return *Ptr<WeaponVolumeNumberRect>{ram, kWeaponVolumeNumberRect}; }
     // </view WeaponVolumeNumberRect>
 
     // <view WepElemAttachUp>
@@ -8011,7 +8011,7 @@ namespace dc::decomp
     static_assert(offsetof(WepElemAttachUp, elem4) == 0x10);
     // the five elements' attachment bonuses
     constexpr uint32_t kWepElemAttachUp = 0x293110;
-    inline WepElemAttachUp &wepElemAttachUp(uint8_t *ram) { return *Ptr<WepElemAttachUp>{ram, kWepElemAttachUp}; }
+    inline WepElemAttachUp &wepElemAttachUp(uint8_t *ram = g_machine.ram) { return *Ptr<WepElemAttachUp>{ram, kWepElemAttachUp}; }
     // </view WepElemAttachUp>
 
     // <view WepElemBarValues>
@@ -8025,7 +8025,7 @@ namespace dc::decomp
     static_assert(offsetof(WepElemBarValues, base) == 0x8);
     // the max, value and base handed to WepStatusVolumeDraw
     constexpr uint32_t kWepElemBarValues = 0x293148;
-    inline WepElemBarValues &wepElemBarValues(uint8_t *ram) { return *Ptr<WepElemBarValues>{ram, kWepElemBarValues}; }
+    inline WepElemBarValues &wepElemBarValues(uint8_t *ram = g_machine.ram) { return *Ptr<WepElemBarValues>{ram, kWepElemBarValues}; }
     // </view WepElemBarValues>
 
     // <view WepElemCompare>
@@ -8039,7 +8039,7 @@ namespace dc::decomp
     static_assert(offsetof(WepElemCompare, elem4) == 0x10);
     // the five elements' values the bars are compared with
     constexpr uint32_t kWepElemCompare = 0x293130;
-    inline WepElemCompare &wepElemCompare(uint8_t *ram) { return *Ptr<WepElemCompare>{ram, kWepElemCompare}; }
+    inline WepElemCompare &wepElemCompare(uint8_t *ram = g_machine.ram) { return *Ptr<WepElemCompare>{ram, kWepElemCompare}; }
     // </view WepElemCompare>
 
     // <view WepHoleColors>
@@ -8053,7 +8053,7 @@ namespace dc::decomp
     static_assert(offsetof(WepHoleColors, color2B) == 0x8);
     // the three RGB colours a hole is drawn with
     constexpr uint32_t kWepHoleColors = 0x293948;
-    inline WepHoleColors &wepHoleColors(uint8_t *ram) { return *Ptr<WepHoleColors>{ram, kWepHoleColors}; }
+    inline WepHoleColors &wepHoleColors(uint8_t *ram = g_machine.ram) { return *Ptr<WepHoleColors>{ram, kWepHoleColors}; }
     // </view WepHoleColors>
 
     // <view WepStatusBarValues>
@@ -8067,7 +8067,7 @@ namespace dc::decomp
     static_assert(offsetof(WepStatusBarValues, base) == 0x8);
     // the max, value and base handed to WepStatusVolumeDraw
     constexpr uint32_t kWepStatusBarValues = 0x2930F0;
-    inline WepStatusBarValues &wepStatusBarValues(uint8_t *ram) { return *Ptr<WepStatusBarValues>{ram, kWepStatusBarValues}; }
+    inline WepStatusBarValues &wepStatusBarValues(uint8_t *ram = g_machine.ram) { return *Ptr<WepStatusBarValues>{ram, kWepStatusBarValues}; }
     // </view WepStatusBarValues>
 
     // <view WepVsMonsterBarValues>
@@ -8081,7 +8081,7 @@ namespace dc::decomp
     static_assert(offsetof(WepVsMonsterBarValues, base) == 0x8);
     // the max, value and base handed to WepStatusVolumeDraw
     constexpr uint32_t kWepVsMonsterBarValues = 0x293170;
-    inline WepVsMonsterBarValues &wepVsMonsterBarValues(uint8_t *ram) { return *Ptr<WepVsMonsterBarValues>{ram, kWepVsMonsterBarValues}; }
+    inline WepVsMonsterBarValues &wepVsMonsterBarValues(uint8_t *ram = g_machine.ram) { return *Ptr<WepVsMonsterBarValues>{ram, kWepVsMonsterBarValues}; }
     // </view WepVsMonsterBarValues>
 
     // <view WorldMapPacks>
@@ -8095,7 +8095,7 @@ namespace dc::decomp
     static_assert(offsetof(WorldMapPacks, pack45) == 0x10);
     // StartLoadWorldMap's six pack names (@6227)
     constexpr uint32_t kWorldMapPacks = 0x2937C0;
-    inline WorldMapPacks &worldMapPacks(uint8_t *ram) { return *Ptr<WorldMapPacks>{ram, kWorldMapPacks}; }
+    inline WorldMapPacks &worldMapPacks(uint8_t *ram = g_machine.ram) { return *Ptr<WorldMapPacks>{ram, kWorldMapPacks}; }
     // </view WorldMapPacks>
 
     // <view NameEnterDrawInit>
@@ -8111,7 +8111,7 @@ namespace dc::decomp
     static_assert(offsetof(NameEnterDrawInit, last) == 0xC);
     // NameEnterDraw's table (@665)
     constexpr uint32_t kNameEnterDrawInit = 0x295AC8;
-    inline NameEnterDrawInit &nameEnterDrawInit(uint8_t *ram) { return *Ptr<NameEnterDrawInit>{ram, kNameEnterDrawInit}; }
+    inline NameEnterDrawInit &nameEnterDrawInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterDrawInit>{ram, kNameEnterDrawInit}; }
     // </view NameEnterDrawInit>
 
     // <view NameEnterDrawInit2>
@@ -8127,7 +8127,7 @@ namespace dc::decomp
     static_assert(offsetof(NameEnterDrawInit2, last) == 0x14);
     // NameEnterDraw's second table (@691)
     constexpr uint32_t kNameEnterDrawInit2 = 0x295AE0;
-    inline NameEnterDrawInit2 &nameEnterDrawInit2(uint8_t *ram) { return *Ptr<NameEnterDrawInit2>{ram, kNameEnterDrawInit2}; }
+    inline NameEnterDrawInit2 &nameEnterDrawInit2(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterDrawInit2>{ram, kNameEnterDrawInit2}; }
     // </view NameEnterDrawInit2>
 
     // <view NameEnterSelInit>
@@ -8143,7 +8143,7 @@ namespace dc::decomp
     static_assert(offsetof(NameEnterSelInit, scale) == 0x18);
     // NameEnterKey's table (@998)
     constexpr uint32_t kNameEnterSelInit = 0x295B30;
-    inline NameEnterSelInit &nameEnterSelInit(uint8_t *ram) { return *Ptr<NameEnterSelInit>{ram, kNameEnterSelInit}; }
+    inline NameEnterSelInit &nameEnterSelInit(uint8_t *ram = g_machine.ram) { return *Ptr<NameEnterSelInit>{ram, kNameEnterSelInit}; }
     // </view NameEnterSelInit>
 
     // <view DataAllocCount>
@@ -8161,7 +8161,7 @@ namespace dc::decomp
     };
     // BufferAllClear's allocator count
     constexpr uint32_t kDataAllocCount = 0x1C74980;
-    inline DataAllocCountFields dataAllocCount(uint8_t *ram)
+    inline DataAllocCountFields dataAllocCount(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kDataAllocCount;
         if (uint8_t *p = viewWhole(ram, o, 0x4))
@@ -8185,7 +8185,7 @@ namespace dc::decomp
     };
     // LoadOverlay's load address
     constexpr uint32_t kOverlayLoadAddress = 0x2A17B4;
-    inline OverlayLoadFields overlayLoadAddress(uint8_t *ram)
+    inline OverlayLoadFields overlayLoadAddress(uint8_t *ram = g_machine.ram)
     {
         const uint32_t o = kOverlayLoadAddress;
         if (uint8_t *p = viewWhole(ram, o, 0x4))
@@ -8204,7 +8204,7 @@ namespace dc::decomp
     static_assert(offsetof(MenuGrobalMapNoTbl, mapNos) == 0x0);
     // the world map's places' map numbers
     constexpr uint32_t kMenuGrobalMapNoTbl = 0x2935A0;
-    inline MenuGrobalMapNoTbl &menuGrobalMapNoTbl(uint8_t *ram) { return *Ptr<MenuGrobalMapNoTbl>{ram, kMenuGrobalMapNoTbl}; }
+    inline MenuGrobalMapNoTbl &menuGrobalMapNoTbl(uint8_t *ram = g_machine.ram) { return *Ptr<MenuGrobalMapNoTbl>{ram, kMenuGrobalMapNoTbl}; }
     // </view MenuGrobalMapNoTbl>
 
     // <view LoadImageTags>
@@ -8223,7 +8223,7 @@ namespace dc::decomp
     static_assert(offsetof(LoadImageTags, vifTagHi) == 0x18);
     // libgraph's load-image tag templates
     constexpr uint32_t kLoadImageTags = 0x298C88;
-    inline LoadImageTags &loadImageTags(uint8_t *ram) { return *Ptr<LoadImageTags>{ram, kLoadImageTags}; }
+    inline LoadImageTags &loadImageTags(uint8_t *ram = g_machine.ram) { return *Ptr<LoadImageTags>{ram, kLoadImageTags}; }
     // </view LoadImageTags>
 
     // <view TopThreadRequest>
@@ -8240,7 +8240,7 @@ namespace dc::decomp
     static_assert(offsetof(TopThreadRequest, sema) == 0x8);
     // the top thread's request
     constexpr uint32_t kTopThreadRequest = 0x2A53A0;
-    inline TopThreadRequest &topThreadRequest(uint8_t *ram) { return *Ptr<TopThreadRequest>{ram, kTopThreadRequest}; }
+    inline TopThreadRequest &topThreadRequest(uint8_t *ram = g_machine.ram) { return *Ptr<TopThreadRequest>{ram, kTopThreadRequest}; }
     // </view TopThreadRequest>
 
     // <view C3DSprite>
@@ -8970,7 +8970,7 @@ namespace dc::decomp
     static_assert(sizeof(ItemTypeSortOrder) == 0x24);
     static_assert(offsetof(ItemTypeSortOrder, ranks) == 0x0);
     constexpr uint32_t kItemTypeSortOrder = 0x295FF0;
-    inline ItemTypeSortOrder &itemTypeSortOrder(uint8_t *ram) { return *Ptr<ItemTypeSortOrder>{ram, kItemTypeSortOrder}; }
+    inline ItemTypeSortOrder &itemTypeSortOrder(uint8_t *ram = g_machine.ram) { return *Ptr<ItemTypeSortOrder>{ram, kItemTypeSortOrder}; }
     // </view ItemTypeSortOrder>
 
     // <view CharaFilePack>
@@ -9271,9 +9271,9 @@ namespace dc::decomp
     static_assert(offsetof(CDungeonEventMan, slots) == 0x1000);
     // DngEventMan, UraEventMan: the dungeon's two event managers (the floor's and the back floor's)
     constexpr uint32_t kDngEventMan = 0x1DF36B0; // in the dun overlay
-    inline CDungeonEventMan &dngEventMan(uint8_t *ram) { return *Ptr<CDungeonEventMan>{ram, kDngEventMan}; }
+    inline CDungeonEventMan &dngEventMan(uint8_t *ram = g_machine.ram) { return *Ptr<CDungeonEventMan>{ram, kDngEventMan}; }
     constexpr uint32_t kUraEventMan = 0x1DF5EB0; // in the dun overlay
-    inline CDungeonEventMan &uraEventMan(uint8_t *ram) { return *Ptr<CDungeonEventMan>{ram, kUraEventMan}; }
+    inline CDungeonEventMan &uraEventMan(uint8_t *ram = g_machine.ram) { return *Ptr<CDungeonEventMan>{ram, kUraEventMan}; }
     // </view CDungeonEventMan>
 
     // <view EditCell>
@@ -10367,7 +10367,7 @@ namespace dc::decomp
     inline CMapObject &opNornMapObj(uint8_t *ram, uint32_t i) { return *Ptr<CMapObject>{ram, kOpNornMapObj + i * 0xF0}; }
     // the opening's scene B map object (OP_ToanMapObj)
     constexpr uint32_t kOpToanMapObj = 0x1E2AA40; // in the title overlay
-    inline CMapObject &opToanMapObj(uint8_t *ram) { return *Ptr<CMapObject>{ram, kOpToanMapObj}; }
+    inline CMapObject &opToanMapObj(uint8_t *ram = g_machine.ram) { return *Ptr<CMapObject>{ram, kOpToanMapObj}; }
     // </view CMapObject>
 
     // <view CategoryAttr>
@@ -11010,7 +11010,7 @@ namespace dc::decomp
     static_assert(offsetof(CMonstorUnit, guards) == 0x60550);
     // the dungeon's monster units' table (MainMonstorUnit, 0x1DF87D0 in the dungeon overlay's .bss; nowMonstorUnit)
     constexpr uint32_t kMainMonstorUnit = 0x1DF87D0; // in the dungeon overlay
-    inline CMonstorUnit &mainMonstorUnit(uint8_t *ram) { return *Ptr<CMonstorUnit>{ram, kMainMonstorUnit}; }
+    inline CMonstorUnit &mainMonstorUnit(uint8_t *ram = g_machine.ram) { return *Ptr<CMonstorUnit>{ram, kMainMonstorUnit}; }
     static_assert(offsetof(CMonstorUnit, frame) == 0x40);
     static_assert(offsetof(CMonstorUnit, uraDungeon) == 0x44);
     static_assert(offsetof(CMonstorUnit, baseModelCount) == 0x48);
@@ -14186,7 +14186,7 @@ namespace dc::decomp
     static_assert(offsetof(EventItemSelect, fade) == 0x4C);
     static_assert(offsetof(EventItemSelect, fadeFrames) == 0x50);
     constexpr uint32_t kEventItemSelect = 0x1DA8B20;
-    inline EventItemSelect &eventItemSelect(uint8_t *ram) { return *Ptr<EventItemSelect>{ram, kEventItemSelect}; }
+    inline EventItemSelect &eventItemSelect(uint8_t *ram = g_machine.ram) { return *Ptr<EventItemSelect>{ram, kEventItemSelect}; }
     // </view EventItemSelect>
 
     // <view McSyncCommand>
@@ -14806,7 +14806,7 @@ namespace dc::decomp
     static_assert(offsetof(VillagerControl, appear) == 0x60);
     // the town's villager control
     constexpr uint32_t kVillagerControl = 0x1D3CB00;
-    inline VillagerControl &villagerControl(uint8_t *ram) { return *Ptr<VillagerControl>{ram, kVillagerControl}; }
+    inline VillagerControl &villagerControl(uint8_t *ram = g_machine.ram) { return *Ptr<VillagerControl>{ram, kVillagerControl}; }
     // </view VillagerControl>
 
     // <view WaterLing>
@@ -14916,7 +14916,7 @@ namespace dc::decomp
     static_assert(offsetof(EdSePlay, seNo) == 0x0);
     static_assert(offsetof(EdSePlay, seen) == 0x10);
     constexpr uint32_t kEdSePlay = 0x1D19940;
-    inline EdSePlay &edSePlay(uint8_t *ram) { return *Ptr<EdSePlay>{ram, kEdSePlay}; }
+    inline EdSePlay &edSePlay(uint8_t *ram = g_machine.ram) { return *Ptr<EdSePlay>{ram, kEdSePlay}; }
     // </view EdSePlay>
 
     // <view ActSeq>
@@ -15024,7 +15024,7 @@ namespace dc::decomp
     static_assert(offsetof(CMainItemModel, throwTimers) == 0x27D0);
     // the dungeon's item models
     constexpr uint32_t kMainItemModel = 0x1EC5060; // 1 of them, in the dun overlay
-    inline CMainItemModel &mainItemModel(uint8_t *ram) { return *Ptr<CMainItemModel>{ram, kMainItemModel}; }
+    inline CMainItemModel &mainItemModel(uint8_t *ram = g_machine.ram) { return *Ptr<CMainItemModel>{ram, kMainItemModel}; }
     // </view CMainItemModel>
 
     // <view MenuIconInfo>
@@ -15085,7 +15085,7 @@ namespace dc::decomp
     static_assert(sizeof(CMenuIconAutoGet) == 0x30);
     static_assert(offsetof(CMenuIconAutoGet, icons) == 0x0);
     constexpr uint32_t kMenuIconAutoGet = 0x1D9ED80;
-    inline CMenuIconAutoGet &menuIconAutoGet(uint8_t *ram) { return *Ptr<CMenuIconAutoGet>{ram, kMenuIconAutoGet}; }
+    inline CMenuIconAutoGet &menuIconAutoGet(uint8_t *ram = g_machine.ram) { return *Ptr<CMenuIconAutoGet>{ram, kMenuIconAutoGet}; }
     // </view CMenuIconAutoGet>
 
     // <view EnterFixTextureFrame>

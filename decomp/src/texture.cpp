@@ -1,4 +1,5 @@
 // CTextureManager: the loaded textures by name or index (methods at 0x131180.. in SCUS_971.11).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -42,14 +43,21 @@ namespace dc::game
         }
     }
 
-    DC_ROUTINE(0x131290, "GetTexture__15CTextureManagerFi", leaf, v0)
+    DC_FUNCTION(0x131290, "GetTexture__15CTextureManagerFi", int, CTextureManager_GetTexture, (int self, int a1))
     {
-        const int32_t i = static_cast<int32_t>(call.arg(1));
-        call.ret(texture(call, call.arg(0), i));
+        uint32_t n = self;
+        if (a1 >= 0 && a1 < int(*Pointer<uint32_t>(n)))
+            return n + kTextures + a1 * kTextureSize;
+        return n + kTextures;
     }
 
-    DC_ROUTINE(0x131250, "GetTextureHandle__15CTextureManagerFPci", calls, v0) { handle(call, call.from); }
-    DC_RESUMES(0x131250, 0x131260);
+    DC_FUNCTION(0x131250, "GetTextureHandle__15CTextureManagerFPci", int, CTextureManager_GetTextureHandle, (int self, int a1, int a2))
+    {
+        int textureName = CTextureManager_SearchTextureName(self, a1, a2);
+        if (textureName < 0)
+            return -1;
+        return textureName;
+    }
 
     // CTexture *CTextureManager::GetTexture(char *name, int): by name; nullptr when not found.
     DC_ROUTINE(0x1312d0, "GetTexture__15CTextureManagerFPci", calls, v0)

@@ -15,6 +15,17 @@
 
 namespace dc::decomp
 {
+    // What the native routines run on (game.h): the game's memory and the thread's registers (for the calling convention
+    // only).
+    struct Machine
+    {
+        uint8_t *ram = nullptr;
+        R5900Context *ctx = nullptr;
+        Runtime *rt = nullptr;
+        uint32_t site = 0; // where the running routine's calls return to (kNativeSites)
+    };
+    extern Machine g_machine;
+
     // A block of guest RAM that lives natively (record.h: the save record, the town's villagers, the bones...):
     // native while `native` is set. Each holds whole host pages; g_blocksLo and g_blocksSpan bound them all (guest
     // addresses, g_blocksLo on a host page), and g_blockPage gives each host page there its block (index + 1, 0 for

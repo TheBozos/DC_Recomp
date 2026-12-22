@@ -1,6 +1,7 @@
 // The town editor's player move (EdMoveChara): its statics and its range left guest RAM for the native world
 // (world.h: edMove...).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -4194,7 +4195,7 @@ namespace dc::game
 
     // void EdMoveCharaInit(): the move's words cleared: the view mode (edViewMode), the key lock, the fishing's state
     // and its message count.
-    DC_ROUTINE(0x169fd0, "EdMoveCharaInit__Fv", leaf, none)
+    DC_FUNCTION(0x169fd0, "EdMoveCharaInit__Fv", void, EdMoveCharaInit, ())
     {
         World &w = world();
         w.edViewMode = 0;
@@ -4204,1505 +4205,544 @@ namespace dc::game
     }
 
     // void EdViewModeOff(): the view mode off (edViewMode).
-    DC_ROUTINE(0x169d80, "EdViewModeOff__Fv", leaf, none) { world().edViewMode = 0; }
+    DC_FUNCTION(0x169d80, "EdViewModeOff__Fv", void, EdViewModeOff, ())
+    {
+        world().edViewMode = 0;
+    }
 
     // int EdCheckViewMode(): the view mode (edViewMode).
-    DC_ROUTINE(0x16a120, "EdCheckViewMode__Fv", leaf, v0)
+    DC_FUNCTION(0x16a120, "EdCheckViewMode__Fv", int, EdCheckViewMode, ())
     {
-        call.ctx->r[2].ud[0] = sx(static_cast<uint32_t>(world().edViewMode));
+        return world().edViewMode;
     }
 
     // void EdMoveVillager(VILLAGER_INFO *): the town's villagers moved (their sequences, collisions and events).
-    DC_ROUTINE(0x186ef0, "EdMoveVillager__FP13VILLAGER_INFO", calls, none)
+    DC_FUNCTION(0x186ef0, "EdMoveVillager__FP13VILLAGER_INFO", void, EdMoveVillager, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {23, 0x80}, {22, 0x70}, {21, 0x60},
-                                                                    {20, 0x50}, {19, 0x40}, {18, 0x30}, {17, 0x20},
-                                                                    {16, 0x10}};
-        switch (call.from)
+        Frame<0x1d0> frame;
+        World &w = world();
+        int word0C, word18, i, n, n2, n3, partsNo, n4, n5, n6;
+        int i2, n7, n8, n9, i3, n10, n11, n12, n13, n14;
+        int n1_Alloc, pickUpEditAreaPoly, parts, collisionFrame;
+        Pointer<CCharacter> chara;
+        Pointer<VillagerInfo> villagerInfo;
+        Pointer<EditPartRecord> partsInfo;
+        Float distVector2, f, alt, x, z;
+        word0C = w.edExchangeInfo.word0C;
+        chara = Pointer<CCharacter>(w.edExchangeInfo.chara);
+        word18 = w.edExchangeInfo.word18;
+        for (i = 0; turn(i < 10); i++)
         {
-        case 0x186f94: goto L186f94;
-        case 0x186fa4: goto L186fa4;
-        case 0x186fec: goto L186fec;
-        case 0x187028: goto L187028;
-        case 0x187038: goto L187038;
-        case 0x187058: goto L187058;
-        case 0x187068: goto L187068;
-        case 0x187090: goto L187090;
-        case 0x1870a8: goto L1870a8;
-        case 0x1870c8: goto L1870c8;
-        case 0x1870e4: goto L1870e4;
-        case 0x1870f4: goto L1870f4;
-        case 0x187170: goto L187170;
-        case 0x186f44: goto L186f44;
-        case 0x1871a0: goto L1871a0;
-        case 0x1871ac: goto L1871ac;
-        case 0x187260: goto L187260;
-        case 0x18726c: goto L18726c;
-        case 0x18727c: goto L18727c;
-        case 0x1872a4: goto L1872a4;
-        case 0x1872c4: goto L1872c4;
-        case 0x1872e0: goto L1872e0;
-        case 0x1872f0: goto L1872f0;
-        case 0x1872fc: goto L1872fc;
-        case 0x187314: goto L187314;
-        case 0x18732c: goto L18732c;
-        case 0x18734c: goto L18734c;
-        case 0x187368: goto L187368;
-        case 0x1873bc: goto L1873bc;
-        case 0x1873e4: goto L1873e4;
-        case 0x187430: goto L187430;
-        case 0x18744c: goto L18744c;
-        case 0x187460: goto L187460;
-        case 0x187234: goto L187234;
-        default: break;
-        }
-        call.open(0x1d0, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[22] = r[4];
-        r[1].ud[0] = 0x1d20000;
-        r[16].ud[0] = sx(world().edExchangeInfo.word0C);
-        r[1].ud[0] = 0x1d20000;
-        r[18].ud[0] = sx(world().edExchangeInfo.chara);
-        r[1].ud[0] = 0x1d20000;
-        r[23].ud[0] = sx(world().edExchangeInfo.word18);
-        r[17] = {};
-        goto L187174;
-        for (;;)
-        {
-        L186f44:
-            r[3].ud[0] = sx((r[17].uw[0] << 5) + r[17].uw[0]);
-            r[19].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            r[2].ud[0] = 0x1d20000;
-            r[20].ud[0] = sx(0x1d27004u + r[19].uw[0]);
-            DC_MEMBER(CNPCharacter, shown, call.ram, r[20].uw[0]) = 0;
-            r[21].ud[0] = sx(r[22].uw[0] + (((r[17].uw[0] << 3) + r[17].uw[0]) << 4));
-            r[2].ud[0] = sx(DC_FIELD(VillagerInfo, placed, call.ram, r[21].uw[0]));
-            if (r[2].ud[0] != 0)
+            n = (i << 5) + i;
+            n2 = (n + (n << 2)) << 5;
+            n3 = n2 + 0x1d27004;
+            Member(CNPCharacter, shown, uint32_t(n3)) = 0;
+            villagerInfo = Pointer<VillagerInfo>(a0 + (((i << 3) + i) << 4));
+            if (villagerInfo->placed)
             {
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[5].ud[0] = sx(r[21].uw[0] + 0x70);
-                if (call.callGuest(8, 0x121830, 0x186f94)) // sceVu0CopyVector
-                    return;
-            L186f94:
-                r[4].ud[0] = sx(call.sp() + 0xb0);
-                r[5].ud[0] = sx(r[21].uw[0] + 0x80);
-                if (call.callGuest(8, 0x121830, 0x186fa4)) // sceVu0CopyVector
-                    return;
-            L186fa4:
-                r[5].ud[0] = sx(DC_FIELD(VillagerInfo, partsNo, call.ram, r[21].uw[0]));
-                if (sd(r[5].ud[0]) >= 0)
+                sceVu0CopyVector(frame + 0xa0, villagerInfo.address + 112);
+                sceVu0CopyVector(frame + 0xb0, villagerInfo.address + 128);
+                partsNo = villagerInfo->partsNo;
+                if (partsNo < 0 || Member(CNPCharacter, homeReady, uint32_t(n2 + 0x1d27000)))
                 {
-                    r[2].ud[0] = 0x1d20000;
-                    r[2].ud[0] = sx(0x1d27000u + r[19].uw[0]);
-                    r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, homeReady, call.ram, r[2].uw[0]));
-                    if (r[2].ud[0] == 0)
-                        goto L187170;
-                }
-                if (sd(r[5].ud[0]) >= 0)
-                {
-                    r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[21].uw[0]));
-                    if (r[2].ud[0] == 0)
+                    if (partsNo >= 0 && !villagerInfo->walks)
                     {
-                        r[2].ud[0] = 0x1d20000;
-                        r[4].ud[0] = 0x1d19bf0;
-                        if (call.callGuest(8, 0x199fd0, 0x186fec)) // CEditPartsInfo::GetPartsInfo
-                            return;
-                    L186fec:
-                        r[3].ud[0] = sx(DC_FIELD(EditPartRecord, inUse, call.ram, r[2].uw[0]));
-                        if (r[3].ud[0] == 0)
-                            goto L187170;
-                        r[3].ud[0] = sx(DC_FIELD(VillagerInfo, partsEntry, call.ram, r[21].uw[0]) << 5);
-                        r[2].ud[0] = sx(word(call, (r[3].uw[0] + r[2].uw[0]) + 0x2c));
-                        if (r[2].ud[0] == 0)
-                            goto L187170;
-                        r[2].ud[0] = 1;
-                        DC_MEMBER(CNPCharacter, shown, call.ram, r[20].uw[0]) = r[2].uw[0];
-                        r[4].ud[0] = sx(call.sp() + 0xa0);
-                        r[5].ud[0] = sx(r[21].uw[0] + 0x70);
-                        if (call.callGuest(8, 0x121830, 0x187028)) // sceVu0CopyVector
-                            return;
-                    L187028:
-                        r[4].ud[0] = sx(call.sp() + 0xb0);
-                        r[5].ud[0] = sx(r[21].uw[0] + 0x80);
-                        if (call.callGuest(8, 0x121830, 0x187038)) // sceVu0CopyVector
-                            return;
-                    L187038:
-                        goto L187068;
-                    }
-                }
-                r[2].ud[0] = 1;
-                DC_MEMBER(CNPCharacter, shown, call.ram, r[20].uw[0]) = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0xa0);
-                r[5].ud[0] = sx(r[21].uw[0] + 0x70);
-                if (call.callGuest(8, 0x121830, 0x187058)) // sceVu0CopyVector
-                    return;
-            L187058:
-                r[4].ud[0] = sx(call.sp() + 0xb0);
-                r[5].ud[0] = sx(r[21].uw[0] + 0x80);
-                if (call.callGuest(8, 0x121830, 0x187068)) // sceVu0CopyVector
-                    return;
-            L187068:
-                r[2].ud[0] = sx(DC_FIELD(VillagerInfo, walks, call.ram, r[21].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x1d20000;
-                    r[2].ud[0] = 0x1d25b90;
-                    r[19].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-                    r[4] = r[19];
-                    r[5].ud[0] = sx(call.sp() + 0xa0);
-                    if (call.callGuest(8, 0x1390e0, 0x187090)) // CCharacter::SetPosition
-                        return;
-                L187090:
-                    r[4] = r[19];
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
-                    f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xb4);
-                    f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
-                    if (call.callGuest(8, 0x139150, 0x1870a8)) // CCharacter::SetRotation
-                        return;
-                L1870a8:
-                    goto L187170;
-                }
-                r[4] = r[18];
-                r[5].ud[0] = sx(call.sp() + 0xc0);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[18].uw[0] + 0xa0) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x1870c8))
-                    return;
-            L1870c8:
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = 0x1d25b90;
-                r[20].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-                r[4].ud[0] = sx(call.sp() + 0xd0);
-                r[5].ud[0] = sx(r[20].uw[0] + 0x10);
-                if (call.callGuest(8, 0x121830, 0x1870e4)) // sceVu0CopyVector
-                    return;
-            L1870e4:
-                r[4].ud[0] = sx(call.sp() + 0xc0);
-                r[5].ud[0] = sx(call.sp() + 0xd0);
-                if (call.callGuest(8, 0x123590, 0x1870f4)) // DistVector
-                    return;
-            L1870f4:
-                r[3].ud[0] = 1;
-                r[2].ud[0] = 0x1d20000;
-                r[4].ud[0] = sx(0x1d26d40u + r[19].uw[0]);
-                DC_MEMBER(CNPCharacter, seqOn, call.ram, r[4].uw[0]) = r[3].uw[0];
-                r[2].ud[0] = 0x41a00000;
-                f[1] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::lt(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L18715c;
-                }
-                DC_MEMBER(CNPCharacter, seqOn, call.ram, r[4].uw[0]) = 0;
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = sx(0x1d267f8u + r[19].uw[0]);
-                DC_MEMBER(CNPCharacter, motionNo, call.ram, r[2].uw[0]) = 0;
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = sx(0x1d267f4u + r[19].uw[0]);
-                DC_MEMBER(CNPCharacter, motionFlags, call.ram, r[2].uw[0]) = 0;
-                r[3].ud[0] = 0xffffffffbf800000ull;
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = sx(0x1d267f0u + r[19].uw[0]);
-                DC_MEMBER(CNPCharacter, motionOverride, call.ram, r[2].uw[0]) = r[3].uw[0];
-            L18715c:
-                r[4] = r[20];
-                r[5] = r[21];
-                r[6] = r[16];
-                if (call.callGuest(8, 0x187710, 0x187170)) // EdSetVillagerNextPos
-                    return;
-            }
-        L187170:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L187174:
-            r[2].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x186f44))
-                return;
-        }
-        r[4] = r[23];
-        r[5] = r[18];
-        r[2].ud[0] = 0x1d20000;
-        r[6].ud[0] = 0x1d25b90;
-        r[7].ud[0] = sx(call.sp() + 0xe0);
-        r[8].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x186cf0, 0x1871a0)) // GetNearVill
-            return;
-    L1871a0:
-        r[6] = {};
-        goto L18721c;
-        for (;;)
-        {
-        L1871ac:
-            r[3].ud[0] = sx(r[6].uw[0] << 2);
-            r[4].ud[0] = sx(r[3].uw[0] + call.sp());
-            f[1] = word(call, r[4].uw[0] + 0x110);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L187228;
-            }
-            r[3].ud[0] = 0x43160000;
-            f[0] = r[3].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L187218;
-            }
-            r[5].ud[0] = 1;
-            r[4].ud[0] = sx(word(call, r[4].uw[0] + 0xe0));
-            r[4].ud[0] = sx((r[4].uw[0] << 5) + r[4].uw[0]);
-            r[4].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 5);
-            r[3].ud[0] = 0x1d20000;
-            r[3].ud[0] = sx(0x1d27004u + r[4].uw[0]);
-            DC_MEMBER(CNPCharacter, shown, call.ram, r[3].uw[0]) = r[5].uw[0];
-        L187218:
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L18721c:
-            r[3].ud[0] = sd(r[6].ud[0]) < 2 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1871ac))
-                return;
-        }
-    L187228:
-        r[17] = {};
-        goto L187464;
-        for (;;)
-        {
-        L187234:
-            r[3].ud[0] = sx((r[17].uw[0] << 5) + r[17].uw[0]);
-            r[18].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            r[2].ud[0] = 0x1d20000;
-            r[2].ud[0] = 0x1d25b90;
-            r[19].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-            r[4] = r[19];
-            if (call.callGuest(8, 0x155fb0, 0x187260)) // CNPCharacter::Step
-                return;
-        L187260:
-            r[4] = r[19];
-            if (call.callGuest(8, 0x1560f0, 0x18726c)) // CNPCharacter::ShadowStep
-                return;
-        L18726c:
-            r[4] = r[19];
-            r[5] = {};
-            if (call.callGuest(8, 0x138e50, 0x18727c)) // CCharacter::ClothStep
-                return;
-        L18727c:
-            r[3].ud[0] = 0x1d20000;
-            r[3].ud[0] = sx(0x1d2700cu + r[18].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(CNPCharacter, talkVariants, call.ram, r[3].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x140);
-                r[5].ud[0] = sx(r[19].uw[0] + 0x10);
-                if (call.callGuest(8, 0x121830, 0x1872a4)) // sceVu0CopyVector
-                    return;
-            L1872a4:
-                r[21].ud[0] = sx(call.sp() + 0x144);
-                r[20].ud[0] = sx(call.sp() + 0x148);
-                r[4] = r[16];
-                f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140);
-                f[13] = DC_MEMBER(FVector, y, call.ram, r[21].uw[0]);
-                f[14] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-                if (call.callGuest(8, 0x1a1760, 0x1872c4)) // CEditGround::GetAlt
-                    return;
-            L1872c4:
-                f[20] = f[0];
-                r[4] = r[19];
-                f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140);
-                f[13] = f[20];
-                f[14] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-                if (call.callGuest(8, 0x138fb0, 0x1872e0)) // CCharacter::SetPosition
-                    return;
-            L1872e0:
-                r[4] = r[19];
-                r[5] = {};
-                if (call.callGuest(8, 0x138220, 0x1872f0)) // CCharacter::FootSoundEnable
-                    return;
-            L1872f0:
-                r[4] = r[19];
-                if (call.callGuest(8, 0x156670, 0x1872fc)) // CNPCharacter::CheckDraw
-                    return;
-            L1872fc:
-                if (r[2].ud[0] != 0)
-                {
-                    r[4] = r[19];
-                    r[5].ud[0] = 1;
-                    if (call.callGuest(8, 0x138220, 0x187314)) // CCharacter::FootSoundEnable
-                        return;
-                L187314:
-                    r[2].ud[0] = sx(world().workBuffer);
-                    DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
-                    r[4].ud[0] = sx(world().workBuffer);
-                    r[5].ud[0] = 0x7d0;
-                    if (call.callGuest(8, 0x1278a0, 0x18732c)) // CDataAlloc2_1_::Alloc
-                        return;
-                L18732c:
-                    r[22] = r[2];
-                    r[4] = r[16];
-                    r[5] = r[22];
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140);
-                    f[13] = DC_MEMBER(FVector, y, call.ram, r[21].uw[0]);
-                    f[14] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-                    if (call.callGuest(8, 0x1a5170, 0x18734c)) // CEditGround::PickUpEditAreaPoly
-                        return;
-                L18734c:
-                    r[18] = r[2];
-                    r[4] = r[16];
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140);
-                    f[13] = DC_MEMBER(FVector, y, call.ram, r[21].uw[0]);
-                    f[14] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-                    if (call.callGuest(8, 0x1a1960, 0x187368)) // CEditGround::GetParts
-                        return;
-                L187368:
-                    if (r[2].ud[0] != 0)
-                    {
-                        f[1] = 0x41a00000;
-                        f[2] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140);
-                        DC_MEMBER(BoxCorners, maxX, call.ram, call.sp() + 0x160) = bozo::fadd(call.ctx, f[1], f[2]);
-                        DC_MEMBER(BoxCorners, minX, call.ram, call.sp() + 0x170) = bozo::fsub(call.ctx, f[2], f[1]);
-                        f[2] = DC_MEMBER(FVector, z, call.ram, r[20].uw[0]);
-                        DC_MEMBER(BoxCorners, maxZ, call.ram, call.sp() + 0x168) = bozo::fadd(call.ctx, f[1], f[2]);
-                        f[0] = bozo::fsub(call.ctx, f[2], f[1]);
-                        DC_MEMBER(BoxCorners, minZ, call.ram, call.sp() + 0x178) = f[0];
-                        DC_MEMBER(BoxCorners, maxY, call.ram, call.sp() + 0x164) = 0x447a0000;
-                        r[3].ud[0] = 0xffffffffc47a0000ull;
-                        DC_MEMBER(BoxCorners, minY, call.ram, call.sp() + 0x174) = r[3].uw[0];
-                        r[4] = r[2];
-                        if (call.callGuest(8, 0x1574f0, 0x1873bc)) // CMapObject::GetCollisionFrame
-                            return;
-                    L1873bc:
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 4);
-                            r[5].ud[0] = sx(r[22].uw[0] + r[3].uw[0]);
-                            r[4] = r[2];
-                            r[6].ud[0] = sx(call.sp() + 0x160);
-                            if (call.callGuest(8, 0x12a390, 0x1873e4)) // C::PickUpNearPoly
-                                return;
-                        L1873e4:
-                            r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
-                        }
-                    }
-                    if (sd(r[18].ud[0]) > 0)
-                    {
-                        f[1] = DC_MEMBER(FVector, y, call.ram, r[21].uw[0]);
-                        f[0] = bozo::fadd(call.ctx, f[1], 0x41f00000u);
-                        DC_MEMBER(FVector, y, call.ram, r[21].uw[0]) = f[0];
-                        r[2].ud[0] = 0x447a0000;
-                        f[12] = r[2].uw[0];
-                        r[4].ud[0] = sx(call.sp() + 0x140);
-                        r[5].ud[0] = sx(call.sp() + 0x180);
-                        r[6].ud[0] = sx(call.sp() + 0x150);
-                        r[7] = r[22];
-                        r[8] = r[18];
-                        r[9] = {};
-                        if (call.callGuest(8, 0x14abb0, 0x187430)) // GetFootPoly
-                            return;
-                    L187430:
-                        if (r[2].ud[0] != 0)
-                        {
-                            f[20] = word(call, call.sp() + 0x154);
-                            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, call.sp() + 0x1c2)));
-                            r[4] = r[19];
-                            if (call.callGuest(8, 0x138210, 0x18744c)) // CCharacter::SetFootSoundID
-                                return;
-                        }
-                    }
-                L18744c:
-                    DC_MEMBER(FVector, y, call.ram, r[21].uw[0]) = f[20];
-                    r[4] = r[19];
-                    r[5].ud[0] = sx(call.sp() + 0x140);
-                    if (call.callGuest(8, 0x1390e0, 0x187460)) // CCharacter::SetPosition
-                        return;
-                }
-            }
-        L187460:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L187464:
-            r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x187234))
-                return;
-        }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x1d0, saves);
-    }
-    DC_RESUMES(0x186ef0, 0x186f94, 0x186fa4, 0x186fec, 0x187028, 0x187038, 0x187058, 0x187068, 0x187090, 0x1870a8,
-               0x1870c8, 0x1870e4, 0x1870f4, 0x187170, 0x186f44, 0x1871a0, 0x1871ac, 0x187260, 0x18726c, 0x18727c,
-               0x1872a4, 0x1872c4, 0x1872e0, 0x1872f0, 0x1872fc, 0x187314, 0x18732c, 0x18734c, 0x187368, 0x1873bc,
-               0x1873e4, 0x187430, 0x18744c, 0x187460, 0x187234);
-
-    // void EdDrawCharacter(CCharacter *, int, int, CNPCharacter *, int *, int, ED_EVENT_POINT *, int): the town's
-    // characters drawn.
-    DC_ROUTINE(0x1725f0, "EdDrawCharacter__FP10CCharacteriiP12CNPCharacterPiiP13ED_EVENT_INFO", calls, none)
-    {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1726a0: goto L1726a0;
-        case 0x172734: goto L172734;
-        case 0x1727bc: goto L1727bc;
-        case 0x1727d0: goto L1727d0;
-        case 0x1727e4: goto L1727e4;
-        case 0x172708: goto L172708;
-        case 0x172814: goto L172814;
-        case 0x172824: goto L172824;
-        case 0x172834: goto L172834;
-        case 0x172848: goto L172848;
-        case 0x172858: goto L172858;
-        case 0x172870: goto L172870;
-        case 0x17288c: goto L17288c;
-        case 0x172898: goto L172898;
-        case 0x1728b8: goto L1728b8;
-        case 0x172934: goto L172934;
-        case 0x1728c4: goto L1728c4;
-        case 0x172958: goto L172958;
-        case 0x172968: goto L172968;
-        case 0x17298c: goto L17298c;
-        case 0x17299c: goto L17299c;
-        case 0x1729b0: goto L1729b0;
-        case 0x1729e0: goto L1729e0;
-        case 0x172a48: goto L172a48;
-        case 0x172a58: goto L172a58;
-        case 0x172a6c: goto L172a6c;
-        case 0x1729bc: goto L1729bc;
-        default: break;
-        }
-        call.open(0x1d0, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[23] = r[6];
-        r[20] = r[7];
-        r[19] = r[8];
-        r[18] = r[9];
-        r[17] = r[10];
-        r[3].ud[0] = sx(gpWord(call, -0x70b8));
-        if (r[3].ud[0] != 0)
-        {
-            r[21] = {};
-        }
-        if (r[17].ud[0] != 0)
-        {
-            r[18] = {};
-            r[21].ud[0] = 3;
-            r[3].ud[0] = sx(DC_FIELD(EdEventInfo, npcDraw, call.ram, r[17].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(0xfffffffe);
-                r[21].ud[0] = r[21].ud[0] & r[3].ud[0];
-            }
-            r[3].ud[0] = sx(DC_FIELD(EdEventInfo, npcDrawShadow, call.ram, r[17].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(0xfffffffd);
-                r[21].ud[0] = r[21].ud[0] & r[3].ud[0];
-            }
-            else
-            {
-                r[18].ud[0] = r[18].ud[0] | 0x1;
-            }
-            if (r[19].ud[0] != 0)
-            {
-                r[16] = {};
-                goto L1726f0;
-                for (;;)
-                {
-                L1726a0:
-                    r[4].ud[0] = sx(r[16].uw[0] << 2);
-                    r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0xb4));
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[3].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
-                        word(call, r[3].uw[0]) = 0;
-                    }
-                    r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0xf4));
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[5].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
-                        r[4].ud[0] = sx(word(call, r[5].uw[0]));
-                        r[3].ud[0] = r[4].ud[0] & sx(0xfffffffd);
-                        word(call, r[5].uw[0]) = r[3].uw[0];
+                        partsInfo = Pointer<EditPartRecord>(CEditPartsInfo_GetPartsInfo(0x1d19bf0, partsNo));
+                        if (!partsInfo->inUse || !*Pointer<uint32_t>((villagerInfo->partsEntry << 5) + partsInfo.address + 44))
+                            goto L1;
+                        Member(CNPCharacter, shown, uint32_t(n3)) = 1;
+                        sceVu0CopyVector(frame + 0xa0, villagerInfo.address + 112);
+                        sceVu0CopyVector(frame + 0xb0, villagerInfo.address + 128);
                     }
                     else
                     {
-                        r[18].ud[0] = r[18].ud[0] | 0x1;
+                        Member(CNPCharacter, shown, uint32_t(n3)) = 1;
+                        sceVu0CopyVector(frame + 0xa0, villagerInfo.address + 112);
+                        sceVu0CopyVector(frame + 0xb0, villagerInfo.address + 128);
                     }
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                L1726f0:
-                    r[3].ud[0] = sd(r[16].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1726a0))
-                        return;
-                }
-            }
-            r[16] = {};
-            goto L1727e8;
-        L172708:
-            r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-            DC_MEMBER(EdDrawCharacterFrame, villagerOffset, call.ram, call.sp() + 0xb0) = (r[3].uw[0] + (r[3].uw[0] << 2)) << 5;
-            r[2].ud[0] = sx(DC_MEMBER(EdDrawCharacterFrame, villagerOffset, call.ram, call.sp() + 0xb0));
-            r[30].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-            r[4] = r[30];
-            if (call.callGuest(8, 0x156670, 0x172734)) // CNPCharacter::CheckDraw
-                return;
-        L172734:
-            if (r[2].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(r[16].uw[0] << 2);
-                r[3].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawBefore, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0x1b4));
-                if (r[3].ud[0] != 0)
-                {
-                    r[5].ud[0] = sx(r[19].uw[0] + r[4].uw[0]);
-                    r[3].ud[0] = sx(word(call, r[5].uw[0])) & 0x1;
-                    if (r[3].ud[0] != 0)
+                    if (!villagerInfo->walks)
                     {
-                        r[4].ud[0] = sx(DC_MEMBER(EdDrawCharacterFrame, villagerOffset, call.ram, call.sp() + 0xb0) + r[20].uw[0]);
-                        r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, on, call.ram, r[4].uw[0])) ? 1 : 0;
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[4].uw[0])) ? 1 : 0;
-                        }
-                        r[3].ud[0] = r[3].ud[0] & 0xff;
-                        if (r[3].ud[0] != 0)
-                        {
-                            word(call, r[5].uw[0]) = 0;
-                            r[3].ud[0] = sx(DC_MEMBER(EdDrawCharacterFrame, villagerOffset, call.ram, call.sp() + 0xb0) + r[20].uw[0]);
-                            DC_MEMBER(EdDrawCharacterFrame, textureGroupAt, call.ram, call.sp() + 0xc0) = r[3].uw[0] + 0x148c;
-                            r[2].ud[0] = 0x1c70000;
-                            r[4].ud[0] = 0x1c75870;
-                            r[5].ud[0] = 0;
-                            r[6].ud[0] = sx(DC_FIELD(CNPCharacter, textureGroup, call.ram, r[3].uw[0]));
-                            if (call.callGuest(8, 0x133070, 0x1727bc)) // CTextureManager::ReloadTexture
-                                return;
-                        L1727bc:
-                            r[4] = r[30];
-                            r[2].ud[0] = sx(DC_MEMBER(EdDrawCharacterFrame, textureGroupAt, call.ram, call.sp() + 0xc0));
-                            r[5].ud[0] = sx(DC_MEMBER(CNPCharacter, textureGroup, call.ram, r[2].uw[0]));
-                            if (call.callGuest(8, 0x138050, 0x1727d0)) // CCharacter::TextureAnime
-                                return;
-                        L1727d0:
-                            r[4] = r[30];
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[30].uw[0]) + 0xac));
-                            if (call.callGuest(8, r[25].uw[0], 0x1727e4))
-                                return;
-                        }
+                        n4 = n2 + 0x1d25b90;
+                        CCharacter_SetPosition(n4, frame + 0xa0);
+                        CCharacter_SetRotation3(n4, asFloat(Pointer<FVector>(frame + 0xb0)->x), asFloat(Member(FVector, y, frame + 0xb4)), asFloat(Member(FVector, z, frame + 0xb8)));
                     }
-                }
-            }
-        L1727e4:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1727e8:
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (r[19].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x172708))
-                        return;
-                    goto L172708;
-                }
-            }
-        }
-        if (r[18].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x12dcb0, 0x172814)) // MGGetPLight
-                return;
-        L172814:
-            r[4].ud[0] = sx(call.sp() + 0x110);
-            r[5].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x121840, 0x172824)) // sceVu0CopyMatrix
-                return;
-        L172824:
-            r[4].ud[0] = sx(call.sp() + 0x190);
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x121840, 0x172834)) // sceVu0CopyMatrix
-                return;
-        L172834:
-            r[2].ud[0] = 0x40400000;
-            f[12] = r[2].uw[0];
-            r[4].ud[0] = sx(call.sp() + 0x110);
-            if (call.callGuest(8, 0x187f50, 0x172848)) // EdLimitShadowLight
-                return;
-        L172848:
-            r[4].ud[0] = sx(call.sp() + 0x110);
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x12dc20, 0x172858)) // MGSetPLight
-                return;
-        L172858:
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = 0;
-            r[6].ud[0] = 0x16;
-            if (call.callGuest(8, 0x133070, 0x172870)) // CTextureManager::ReloadTexture
-                return;
-        L172870:
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29a2a0;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x17288c)) // CTextureManager::GetTexture
-                return;
-        L17288c:
-            r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
-            if (call.callGuest(8, 0x1308a0, 0x172898)) // MGBeginDrawShadow
-                return;
-        L172898:
-            r[2].ud[0] = r[21].ud[0] & 0x2;
-            if (r[2].ud[0] != 0)
-            {
-                r[4] = r[22];
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, drawShadow, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[22].uw[0]) + 0xb0));
-                if (call.callGuest(8, r[25].uw[0], 0x1728b8))
-                    return;
-            }
-        L1728b8:
-            r[16] = {};
-            goto L172938;
-        L1728c4:
-            r[2].ud[0] = sx(word(call, r[19].uw[0] + (r[16].uw[0] << 2))) & 0x2;
-            if (r[2].ud[0] != 0)
-            {
-                r[4] = {};
-                r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                r[5].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                r[3].ud[0] = sx(r[5].uw[0] + r[20].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(CNPCharacter, on, call.ram, r[3].uw[0]));
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0]));
-                    if (r[2].ud[0] != 0)
+                    else
                     {
-                        r[4].ud[0] = 0 + 0x1;
+                        callAt<void>(Pointer<CCharacterVtbl>(chara->vtable)->getPositionPtr, int(chara.address), int(frame + 0xc0));
+                        n5 = n2 + 0x1d25b90;
+                        sceVu0CopyVector(frame + 0xd0, n5 + 16);
+                        distVector2 = DistVector2(frame + 0xc0, frame + 0xd0);
+                        n6 = n2 + 0x1d26d40;
+                        Member(CNPCharacter, seqOn, uint32_t(n6)) = 1;
+                        if (distVector2 < 20.0f)
+                        {
+                            Member(CNPCharacter, seqOn, uint32_t(n6)) = 0;
+                            Member(CNPCharacter, motionNo, uint32_t(n2 + 0x1d267f8)) = 0;
+                            Member(CNPCharacter, motionFlags, uint32_t(n2 + 0x1d267f4)) = 0;
+                            Member(CNPCharacter, motionOverride, uint32_t(n2 + 0x1d267f0)) = 0xbf800000;
+                        }
+                        EdSetVillagerNextPos(n5, villagerInfo, word0C);
                     }
                 }
-                r[2].ud[0] = r[4].ud[0] & 0xff;
-                if (r[2].ud[0] != 0)
-                {
-                    r[4].ud[0] = sx(r[20].uw[0] + r[5].uw[0]);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, drawShadow, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[4].uw[0]) + 0xb0));
-                    if (call.callGuest(8, r[25].uw[0], 0x172934))
-                        return;
-                }
             }
-        L172934:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L172938:
-            r[1].ud[0] = sd(r[16].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (r[19].ud[0] != 0)
-                {
-                    if (call.checkpoint(32, 0x1728c4))
-                        return;
-                    goto L1728c4;
-                }
-            }
-            r[4].ud[0] = 0x34;
-            if (call.callGuest(8, 0x130b30, 0x172958)) // MGEndDrawShadow
-                return;
-        L172958:
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            if (call.callGuest(8, 0x12dc20, 0x172968)) // MGSetPLight
-                return;
+        L1:
+            ;
         }
-    L172968:
-        r[3].ud[0] = r[21].ud[0] & 0x1;
-        if (r[3].ud[0] != 0)
+        GetNearVill(word18, chara, 0x1d25b90, frame + 0xe0, frame + 0x110);
+        for (i2 = 0; turn(i2 < 2); i2++)
         {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[5].ud[0] = 0;
-            r[6].ud[0] = 8;
-            if (call.callGuest(8, 0x133070, 0x17298c)) // CTextureManager::ReloadTexture
-                return;
-        L17298c:
-            r[4] = r[22];
-            r[5].ud[0] = 8;
-            if (call.callGuest(8, 0x138050, 0x17299c)) // CCharacter::TextureAnime
-                return;
-        L17299c:
-            r[4] = r[22];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[22].uw[0]) + 0xac));
-            if (call.callGuest(8, r[25].uw[0], 0x1729b0))
-                return;
-        }
-    L1729b0:
-        r[16] = {};
-        goto L172a70;
-    L1729bc:
-        r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-        r[2].ud[0] = sx(r[3].uw[0] + (r[3].uw[0] << 2));
-        r[17].ud[0] = sx(r[2].uw[0] << 5);
-        r[18].ud[0] = sx(r[20].uw[0] + r[17].uw[0]);
-        r[4] = r[18];
-        if (call.callGuest(8, 0x156670, 0x1729e0)) // CNPCharacter::CheckDraw
-            return;
-    L1729e0:
-        if (r[2].ud[0] != 0)
-        {
-            r[3].ud[0] = sx(word(call, r[19].uw[0] + (r[16].uw[0] << 2))) & 0x1;
-            if (r[3].ud[0] != 0)
+            n7 = (i2 << 2) + (frame + 0);
+            f = asFloat(*Pointer<uint32_t>(n7 + 272));
+            if (f < 0.0f)
+                break;
+            if (f < 150.0f)
             {
-                r[4] = r[18];
-                r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, on, call.ram, r[4].uw[0])) ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[4].uw[0])) ? 1 : 0;
-                }
-                r[3].ud[0] = r[3].ud[0] & 0xff;
-                if (r[3].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
-                    r[17].ud[0] = sx(r[3].uw[0] + 0x148c);
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[5].ud[0] = 0;
-                    r[6].ud[0] = sx(DC_FIELD(CNPCharacter, textureGroup, call.ram, r[3].uw[0]));
-                    if (call.callGuest(8, 0x133070, 0x172a48)) // CTextureManager::ReloadTexture
-                        return;
-                L172a48:
-                    r[4] = r[18];
-                    r[5].ud[0] = sx(DC_MEMBER(CNPCharacter, textureGroup, call.ram, r[17].uw[0]));
-                    if (call.callGuest(8, 0x138050, 0x172a58)) // CCharacter::TextureAnime
-                        return;
-                L172a58:
-                    r[4] = r[18];
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[18].uw[0]) + 0xac));
-                    if (call.callGuest(8, r[25].uw[0], 0x172a6c))
-                        return;
-                }
+                n8 = *Pointer<uint32_t>(n7 + 224);
+                n9 = (n8 << 5) + n8;
+                Member(CNPCharacter, shown, uint32_t(((n9 + (n9 << 2)) << 5) + 0x1d27004)) = 1;
             }
         }
-    L172a6c:
-        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-    L172a70:
-        r[1].ud[0] = sd(r[16].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        i3 = 0;
+        for (;;)
         {
-            if (r[19].ud[0] != 0)
+            if (i3 >= 10)
+                return;
+            loopTurned();
+            n10 = (i3 << 5) + i3;
+            n11 = (n10 + (n10 << 2)) << 5;
+            n12 = n11 + 0x1d25b90;
+            CNPCharacter_Step(n12);
+            CNPCharacter_ShadowStep(n12);
+            CCharacter_ClothStep(n12, 0);
+            if (Member(CNPCharacter, talkVariants, uint32_t(n11 + 0x1d2700c)))
             {
-                if (call.checkpoint(32, 0x1729bc))
-                    return;
-                goto L1729bc;
+                sceVu0CopyVector(frame + 0x140, n12 + 16);
+                n13 = frame + 0x144;
+                n14 = frame + 0x148;
+                alt = CEditGround_GetAlt(word0C, asFloat(Pointer<FVector>(frame + 0x140)->x), asFloat(Member(FVector, y, uint32_t(n13))), asFloat(Member(FVector, z, uint32_t(n14))));
+                CCharacter_SetPosition3(n12, asFloat(Pointer<FVector>(frame + 0x140)->x), alt, asFloat(Member(FVector, z, uint32_t(n14))));
+                CCharacter_FootSoundEnable(n12, 0);
+                if (CNPCharacter_CheckDraw(n12))
+                {
+                    CCharacter_FootSoundEnable(n12, 1);
+                    Pointer<CDataAlloc2>(w.workBuffer)->used = 0;
+                    n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
+                    pickUpEditAreaPoly = CEditGround_PickUpEditAreaPoly(word0C, n1_Alloc, asFloat(Pointer<FVector>(frame + 0x140)->x), asFloat(Member(FVector, y, uint32_t(n13))), asFloat(Member(FVector, z, uint32_t(n14))));
+                    parts = CEditGround_GetParts(word0C, asFloat(Pointer<FVector>(frame + 0x140)->x), asFloat(Member(FVector, y, uint32_t(n13))), asFloat(Member(FVector, z, uint32_t(n14))));
+                    if (parts)
+                    {
+                        x = asFloat(Pointer<FVector>(frame + 0x140)->x);
+                        Pointer<BoxCorners>(frame + 0x160)->maxX = (20.0f + x).bits;
+                        Member(BoxCorners, minX, frame + 0x170) = (x - 20.0f).bits;
+                        z = asFloat(Member(FVector, z, uint32_t(n14)));
+                        Member(BoxCorners, maxZ, frame + 0x168) = (20.0f + z).bits;
+                        Member(BoxCorners, minZ, frame + 0x178) = (z - 20.0f).bits;
+                        Member(BoxCorners, maxY, frame + 0x164) = Float(1000.0f).bits;
+                        Member(BoxCorners, minY, frame + 0x174) = Float(-1000.0f).bits;
+                        collisionFrame = CMapObject_GetCollisionFrame(parts);
+                        if (collisionFrame)
+                            pickUpEditAreaPoly += CFrame_PickUpNearPoly(collisionFrame, n1_Alloc + (((pickUpEditAreaPoly << 2) + pickUpEditAreaPoly) << 4), frame + 0x160);
+                    }
+                    if (pickUpEditAreaPoly > 0)
+                    {
+                        Member(FVector, y, uint32_t(n13)) = (asFloat(Member(FVector, y, uint32_t(n13))) + 30.0f).bits;
+                        if (GetFootPoly(frame + 0x140, 1000.0f, frame + 0x180, frame + 0x150, n1_Alloc, pickUpEditAreaPoly, 0))
+                        {
+                            alt = asFloat(*Pointer<uint32_t>(frame + 0x154));
+                            CCharacter_SetFootSoundID(n12, int16_t(*Pointer<uint16_t>(frame + 0x1c2)));
+                        }
+                    }
+                    Member(FVector, y, uint32_t(n13)) = alt.bits;
+                    CCharacter_SetPosition(n12, frame + 0x140);
+                }
             }
+            i3++;
         }
-        call.close(0x1d0, saves);
     }
-    DC_RESUMES(0x1725f0, 0x1726a0, 0x172734, 0x1727bc, 0x1727d0, 0x1727e4, 0x172708, 0x172814, 0x172824, 0x172834,
-               0x172848, 0x172858, 0x172870, 0x17288c, 0x172898, 0x1728b8, 0x172934, 0x1728c4, 0x172958, 0x172968,
-               0x17298c, 0x17299c, 0x1729b0, 0x1729e0, 0x172a48, 0x172a58, 0x172a6c, 0x1729bc);
+
+    // void EdDrawCharacter(CCharacter *, int, int, CNPCharacter *, int *, int, ED_EVENT_POINT *, int): the town's
+    // characters drawn.
+    DC_FUNCTION(0x1725f0, "EdDrawCharacter__FP10CCharacteriiP12CNPCharacterPiiP13ED_EVENT_INFO", void, EdDrawCharacter, (Pointer<CCharacter> a0, int a1, int a2, int a3, int a4, int a5, Pointer<EdEventInfo> a6))
+    {
+        Frame<0x1d0> frame;
+        int n = a1;
+        int n2 = a5;
+        if (*Pointer<uint32_t>(0x2a2738))
+            n = 0;
+        if (a6)
+        {
+            n2 = 0;
+            n = 3;
+            if (!a6->npcDraw)
+                n = 2;
+            if (!a6->npcDrawShadow)
+                n = n & -3;
+            else
+                n2 = 1;
+            if (a4)
+            {
+                for (int i = 0; turn(i < a2); i++)
+                {
+                    int n3 = i << 2;
+                    if (!Pointer<EdEventInfo>(n3 + a6.address)->npcDrawOf[0])
+                        *Pointer<uint32_t>(a4 + n3) = 0;
+                    if (!Pointer<EdEventInfo>(n3 + a6.address)->npcDrawShadowOf[0])
+                    {
+                        int n4 = a4 + n3;
+                        *Pointer<uint32_t>(n4) &= -3;
+                    }
+                    else
+                        n2 = n2 | 1;
+                }
+            }
+            for (int i2 = 0; turn(i2 < a2 && a4); i2++)
+            {
+                int n5 = (i2 << 5) + i2;
+                uint32_t n6 = (n5 + (n5 << 2)) << 5;
+                Pointer<CCharacter> character(a3 + n6);
+                if (CNPCharacter_CheckDraw(character))
+                {
+                    int n7 = i2 << 2;
+                    if (Pointer<EdEventInfo>(n7 + a6.address)->npcDrawBefore[0])
+                    {
+                        int n8 = a4 + n7;
+                        if (*Pointer<uint32_t>(n8) & 1)
+                        {
+                            Pointer<CNPCharacter> nPCharacter(n6 + a3);
+                            int n9 = nPCharacter->on;
+                            if (n9)
+                                n9 = nPCharacter->homeReady;
+                            if (n9 & 255)
+                            {
+                                *Pointer<uint32_t>(n8) = 0;
+                                Pointer<CNPCharacter> nPCharacter2(n6 + a3);
+                                CTextureManager_ReloadTexture(0x1c75870, 0, nPCharacter2->textureGroup);
+                                CCharacter_TextureAnime(character, nPCharacter2->textureGroup);
+                                callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->draw, int(character.address));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (n2)
+        {
+            MGGetPLight(frame + 0xd0, frame + 0x150);
+            sceVu0CopyMatrix(frame + 0x110, frame + 0xd0);
+            sceVu0CopyMatrix(frame + 0x190, frame + 0x150);
+            EdLimitShadowLight(frame + 0x110, 3.0f);
+            MGSetPLight(frame + 0x110, frame + 0x150);
+            CTextureManager_ReloadTexture(0x1c75870, 0, 22);
+            Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x29a2a0, -1));
+            MGBeginDrawShadow(int(texture2->tex0));
+            if (n & 2)
+                callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->drawShadow, int(a0.address), Float(3.0f));
+            for (int i3 = 0; turn(i3 < a2 && a4); i3++)
+            {
+                if (*Pointer<uint32_t>(a4 + (i3 << 2)) & 2)
+                {
+                    int n10 = 0;
+                    int n11 = (i3 << 5) + i3;
+                    int n12 = (n11 + (n11 << 2)) << 5;
+                    Pointer<CNPCharacter> nPCharacter3(n12 + a3);
+                    if (nPCharacter3->on && nPCharacter3->homeReady)
+                        n10 = 1;
+                    if (n10 & 255)
+                    {
+                        Pointer<CNPCharacter> nPCharacter4(a3 + n12);
+                        callAt<void>(Pointer<CCharacterVtbl>(nPCharacter4->vtable)->drawShadow, int(nPCharacter4.address), n12);
+                    }
+                }
+            }
+            MGEndDrawShadow(52);
+            MGSetPLight(frame + 0xd0, frame + 0x150);
+        }
+        if (n & 1)
+        {
+            CTextureManager_ReloadTexture(0x1c75870, 0, 8);
+            CCharacter_TextureAnime(a0, 8);
+            callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->draw, int(a0.address));
+        }
+        int i4 = 0;
+        for (;;)
+        {
+            if (i4 >= a2)
+                return;
+            if (!a4)
+                return;
+            loopTurned();
+            int n13 = (i4 << 5) + i4;
+            int n14 = (n13 + (n13 << 2)) << 5;
+            Pointer<CNPCharacter> nPCharacter5(a3 + n14);
+            if (CNPCharacter_CheckDraw(nPCharacter5) && *Pointer<uint32_t>(a4 + (i4 << 2)) & 1)
+            {
+                int n15 = nPCharacter5->on;
+                if (n15)
+                    n15 = nPCharacter5->homeReady;
+                if (n15 & 255)
+                {
+                    Pointer<CNPCharacter> nPCharacter6(n14 + a3);
+                    CTextureManager_ReloadTexture(0x1c75870, 0, nPCharacter6->textureGroup);
+                    CCharacter_TextureAnime(nPCharacter5, nPCharacter6->textureGroup);
+                    callAt<void>(Pointer<CCharacterVtbl>(Pointer<CCharacter>(nPCharacter5.address)->vtable)->draw, int(nPCharacter5.address));
+                }
+            }
+            i4++;
+        }
+    }
 
     // int EdSearchNearNPC(CCharacter *, CNPCharacter *, int): the villager nearest the player (to talk to).
-    DC_ROUTINE(0x198cc0, "EdSearchNearNPC__FP10CCharacterP12CNPCharacteri", calls, none)
+    DC_FUNCTION(0x198cc0, "EdSearchNearNPC__FP10CCharacterP12CNPCharacteri", int, EdSearchNearNPC, (Pointer<CCharacter> a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x198d20: goto L198d20;
-        case 0x198d98: goto L198d98;
-        case 0x198db4: goto L198db4;
-        case 0x198e18: goto L198e18;
-        case 0x198e60: goto L198e60;
-        case 0x198e74: goto L198e74;
-        case 0x198e88: goto L198e88;
-        case 0x198e98: goto L198e98;
-        case 0x198eb4: goto L198eb4;
-        case 0x198ee8: goto L198ee8;
-        case 0x198d2c: goto L198d2c;
-        default: break;
-        }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[20] = r[5];
-        r[23] = r[6];
-        r[17].ud[0] = sx(0xffffffff);
-        f[20] = 0;
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]) + 0x58));
-        if (call.callGuest(8, r[25].uw[0], 0x198d20))
-            return;
-    L198d20:
-        r[16] = {};
-        goto L198f3c;
+        Frame<0x100> frame;
+        int n = -1;
+        Float f = 0.0f;
+        callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->getRotationPtr, int(a0.address), int(frame + 0xc0), a2);
+        int i = 0;
         for (;;)
         {
-        L198d2c:
-            r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-            r[18].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            r[3].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
-            r[22].ud[0] = sx(r[3].uw[0] + 0x1444);
-            r[2].ud[0] = sx(DC_FIELD(CNPCharacter, talkInfo, call.ram, r[3].uw[0]));
-            if (sd(r[2].ud[0]) >= 0)
+            if (i >= a2)
+                return n;
+            loopTurned();
+            int n2 = (i << 5) + i;
+            int n3 = (n2 + (n2 << 2)) << 5;
+            Pointer<CNPCharacter> nPCharacter(n3 + a1);
+            int n4 = nPCharacter.address + 5188;
+            if (int(nPCharacter->talkInfo) >= 0)
             {
-                r[2].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, on, call.ram, r[3].uw[0])) ? 1 : 0;
-                if (r[2].ud[0] != 0)
+                int n5 = nPCharacter->on;
+                if (n5)
+                    n5 = nPCharacter->homeReady;
+                if (n5 & 255)
                 {
-                    r[2].ud[0] = 0 < sx(DC_FIELD(CNPCharacter, homeReady, call.ram, r[3].uw[0])) ? 1 : 0;
-                }
-                r[2].ud[0] = r[2].ud[0] & 0xff;
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
-                    DC_FIELD(CNPCharacter, word1468, call.ram, r[2].uw[0]) = 0;
-                    r[4] = r[21];
-                    r[5].ud[0] = sx(call.sp() + 0xe0);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[21].uw[0]) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x198d98))
-                        return;
-                L198d98:
-                    r[19].ud[0] = sx(r[20].uw[0] + r[18].uw[0]);
-                    r[4] = r[19];
-                    r[5].ud[0] = sx(call.sp() + 0xf0);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[19].uw[0]) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x198db4))
-                        return;
-                L198db4:
-                    r[3].ud[0] = sx(call.sp() + 0xe4);
-                    r[2].ud[0] = sx(call.sp() + 0xf4);
-                    f[1] = bozo::fsub(call.ctx, word(call, r[3].uw[0]), word(call, r[2].uw[0]));
-                    f[0] = 0;
+                    Pointer<CNPCharacter>(n3 + a1)->word1468 = 0;
+                    callAt<void>(Pointer<CCharacterVtbl>(a0->vtable)->getPositionPtr, int(a0.address), int(frame + 0xe0));
+                    Pointer<CNPCharacter> nPCharacter2(a1 + n3);
+                    callAt<void>(Pointer<CCharacterVtbl>(nPCharacter2->vtable)->getPositionPtr, int(nPCharacter2.address), int(frame + 0xf0));
+                    int n6 = frame + 0xe4;
+                    int n7 = frame + 0xf4;
+                    Float f2 = asFloat(*Pointer<uint32_t>(n6)) - asFloat(*Pointer<uint32_t>(n7));
+                    if (f2 < 0.0f)
+                        f2 = -f2;
+                    if (f2 <= asFloat(a0->shopTalkScale))
                     {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L198dec;
-                    }
-                    f[1] = f[1] ^ 0x80000000;
-                L198dec:
-                    f[0] = DC_FIELD(CCharacter, shopTalkScale, call.ram, r[21].uw[0]);
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L198f38;
-                    }
-                    word(call, r[2].uw[0]) = 0;
-                    word(call, r[3].uw[0]) = 0;
-                    r[4].ud[0] = sx(call.sp() + 0xe0);
-                    r[5].ud[0] = sx(call.sp() + 0xf0);
-                    if (call.callGuest(8, 0x123590, 0x198e18)) // DistVector
-                        return;
-                L198e18:
-                    f[21] = f[0];
-                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7da8), DC_MEMBER(CNPCharacter, wordB0, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0xb0));
-                    r[2].ud[0] = 0x40a00000;
-                    f[0] = bozo::fadd(call.ctx, r[2].uw[0], f[1]);
-                    {
-                        const bool c = bozo::ps2f::le(f[21], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L198f38;
-                    }
-                    r[4] = r[21];
-                    r[5] = r[19];
-                    r[6].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x156c10, 0x198e60)) // CObject::GetDir
-                        return;
-                L198e60:
-                    r[30].ud[0] = sx(call.sp() + 0xb8);
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
-                    f[13] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
-                    if (call.callGuest(8, 0x11dd40, 0x198e74)) // atan2f
-                        return;
-                L198e74:
-                    r[4] = r[19];
-                    r[5] = r[21];
-                    r[6].ud[0] = sx(call.sp() + 0xb0);
-                    if (call.callGuest(8, 0x156c10, 0x198e88)) // CObject::GetDir
-                        return;
-                L198e88:
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
-                    f[13] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
-                    if (call.callGuest(8, 0x11dd40, 0x198e98)) // atan2f
-                        return;
-                L198e98:
-                    f[22] = f[0];
-                    r[4] = r[19];
-                    r[5].ud[0] = sx(call.sp() + 0xd0);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[19].uw[0]) + 0x58));
-                    if (call.callGuest(8, r[25].uw[0], 0x198eb4))
-                        return;
-                L198eb4:
-                    r[1].ud[0] = 0x1d40000;
-                    r[4].ud[0] = sx(edEventInfo(call.ram).villagerInfo);
-                    r[3].ud[0] = sx(DC_MEMBER(CNPCharacter, talkInfo, call.ram, r[22].uw[0]));
-                    r[2].ud[0] = sx((((r[3].uw[0] << 3) + r[3].uw[0]) << 4) + r[4].uw[0]);
-                    r[19].ud[0] = sx(word(call, r[2].uw[0] + 0x6c));
-                    f[12] = f[22];
-                    f[13] = word(call, call.sp() + 0xd4);
-                    f[14] = gpWord(call, -0x7da4);
-                    if (call.callGuest(8, 0x123b30, 0x198ee8)) // AngleCmp
-                        return;
-                L198ee8:
-                    if (r[2].ud[0] != 0)
-                    {
-                        if (r[19].ud[0] == 0)
+                        *Pointer<uint32_t>(n7) = 0;
+                        *Pointer<uint32_t>(n6) = 0;
+                        Float distVector2 = DistVector2(frame + 0xe0, frame + 0xf0);
+                        if (distVector2 <= 5.0f + asFloat(*Pointer<uint32_t>(0x2a1a48)) * asFloat(Pointer<CNPCharacter>(n3 + a1)->wordB0))
                         {
-                            r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, talkVariants, call.ram, (r[18].uw[0] + r[20].uw[0]) + 0x147c));
-                            if (r[2].ud[0] == 0)
-                                goto L198f38;
+                            CObject_GetDir(a0, nPCharacter2, frame + 0xb0);
+                            int n8 = frame + 0xb8;
+                            atan2f(asFloat(Pointer<FVector>(frame + 0xb0)->x), asFloat(Member(FVector, z, uint32_t(n8))));
+                            CObject_GetDir(nPCharacter2, a0, frame + 0xb0);
+                            Float atan2f2 = atan2f(asFloat(Pointer<FVector>(frame + 0xb0)->x), asFloat(Member(FVector, z, uint32_t(n8))));
+                            callAt<void>(Pointer<CCharacterVtbl>(nPCharacter2->vtable)->getRotationPtr, int(nPCharacter2.address), int(frame + 0xd0));
+                            int talkInfo = Member(CNPCharacter, talkInfo, uint32_t(n4));
+                            if (!AngleCmp(atan2f2, asFloat(*Pointer<uint32_t>(frame + 0xd4)), asFloat(*Pointer<uint32_t>(0x2a1a4c))) || *Pointer<uint32_t>((((talkInfo << 3) + talkInfo) << 4) + edEventInfo().villagerInfo + 108) || Pointer<CNPCharacter>(n3 + a1)->talkVariants)
+                            {
+                                if (n < 0)
+                                {
+                                    f = distVector2;
+                                    n = i;
+                                }
+                                else if (distVector2 < f)
+                                {
+                                    f = distVector2;
+                                    n = i;
+                                }
+                            }
                         }
                     }
-                    if (sd(r[17].ud[0]) < 0)
-                    {
-                        f[20] = f[21];
-                        r[17] = r[16];
-                        goto L198f38;
-                    }
-                    {
-                        const bool c = bozo::ps2f::lt(f[21], f[20]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L198f38;
-                    }
-                    f[20] = f[21];
-                    r[17] = r[16];
                 }
             }
-        L198f38:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L198f3c:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x198d2c))
-                return;
+            i++;
         }
-        r[2] = r[17];
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
     }
-    DC_RESUMES(0x198cc0, 0x198d20, 0x198d98, 0x198db4, 0x198e18, 0x198e60, 0x198e74, 0x198e88, 0x198e98, 0x198eb4,
-               0x198ee8, 0x198d2c);
 
     // int GetNearVill(CCamera *, CCharacter *, CNPCharacter *, int *, float *): the villager nearest the camera's view.
-    DC_ROUTINE(0x186cf0, "GetNearVill__FP7CCameraP10CCharacterP12CNPCharacterPiPf", calls, none)
+    DC_FUNCTION(0x186cf0, "GetNearVill__FP7CCameraP10CCharacterP12CNPCharacterPiPf", void, GetNearVill, (int a0, Pointer<CCharacter> a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xb0> frame;
+        callAt<void>(Pointer<CCharacterVtbl>(a1->vtable)->getPositionPtr, int(a1.address), int(frame + 0x60), a2, a3, a4);
+        CCamera_GetDir(a0, frame + 0x70);
+        CCamera_GetPos(a0, frame + 0x90);
+        for (int i = 0; turn(i < 10); i++)
         {
-        case 0x186d34: goto L186d34;
-        case 0x186d44: goto L186d44;
-        case 0x186d54: goto L186d54;
-        case 0x186db8: goto L186db8;
-        case 0x186dcc: goto L186dcc;
-        case 0x186ddc: goto L186ddc;
-        case 0x186e04: goto L186e04;
-        case 0x186d60: goto L186d60;
-        case 0x186e30: goto L186e30;
-        case 0x186e24: goto L186e24;
-        default: break;
+            int n = i << 2;
+            *Pointer<uint32_t>(a3 + n) = i;
+            int n2 = a4 + n;
+            *Pointer<uint32_t>(n2) = 0xbf800000;
+            int n3 = (i << 5) + i;
+            Pointer<CNPCharacter> nPCharacter(((n3 + (n3 << 2)) << 5) + a2);
+            int n4 = nPCharacter.address + 5236;
+            if (nPCharacter->shown)
+            {
+                Member(CNPCharacter, shown, uint32_t(n4)) = 0;
+                callAt<void>(Pointer<CCharacterVtbl>(nPCharacter->vtable)->getPositionPtr, int(nPCharacter.address), int(frame + 0xa0));
+                sceVu0SubVector(frame + 0x80, frame + 0xa0, frame + 0x90);
+                if (sceVu0InnerProduct(frame + 0x80, frame + 0x70) > 0.0f)
+                    *Pointer<uint32_t>(n2) = DistVector2(frame + 0x60, frame + 0xa0).bits;
+            }
         }
-        call.open(0xb0, saves);
-        r[16] = r[4];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[4] = r[5];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x186d34))
-            return;
-    L186d34:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x1243a0, 0x186d44)) // CCamera::GetDir
-            return;
-    L186d44:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x124670, 0x186d54)) // CCamera::GetPos
-            return;
-    L186d54:
-        r[16] = {};
-        goto L186e0c;
+        int i2 = 0;
+        int n5;
+        int n6;
+        Float f;
+        int n7;
+        int n8;
+        Float f2;
+        int n9;
+        int n10;
+        int n11;
+        Float f3;
         for (;;)
         {
-        L186d60:
-            r[4].ud[0] = sx(r[16].uw[0] << 2);
-            word(call, r[19].uw[0] + r[4].uw[0]) = r[16].uw[0];
-            r[3].ud[0] = 0xffffffffbf800000ull;
-            r[17].ud[0] = sx(r[18].uw[0] + r[4].uw[0]);
-            word(call, r[17].uw[0]) = r[3].uw[0];
-            r[4].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-            r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 5) + r[20].uw[0]);
-            r[5].ud[0] = sx(r[4].uw[0] + 0x1474);
-            r[3].ud[0] = sx(DC_FIELD(CNPCharacter, shown, call.ram, r[4].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                DC_MEMBER(CNPCharacter, shown, call.ram, r[5].uw[0]) = 0;
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CNPCharacter, vtable, call.ram, r[4].uw[0]) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x186db8))
-                    return;
-            L186db8:
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                r[6].ud[0] = sx(call.sp() + 0x90);
-                if (call.callGuest(8, 0x1217b8, 0x186dcc)) // sceVu0SubVector
-                    return;
-            L186dcc:
-                r[4].ud[0] = sx(call.sp() + 0x80);
-                r[5].ud[0] = sx(call.sp() + 0x70);
-                if (call.callGuest(8, 0x121620, 0x186ddc)) // sceVu0InnerProduct
-                    return;
-            L186ddc:
-                f[1] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[0], f[1]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L186e08;
-                }
-                r[4].ud[0] = sx(call.sp() + 0x60);
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x123590, 0x186e04)) // DistVector
-                    return;
-            L186e04:
-                word(call, r[17].uw[0]) = f[0];
-            }
-        L186e08:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L186e0c:
-            r[3].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x186d60))
+            if (i2 >= 9)
                 return;
-        }
-        r[16] = {};
-        goto L186ebc;
-        for (;;)
-        {
-        L186e24:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x1);
-            goto L186eac;
-            for (;;)
+            loopTurned();
+            for (int i3 = i2 + 1; turn(i3 < 10); i3++)
             {
-            L186e30:
-                r[6].ud[0] = sx(r[4].uw[0] << 2);
-                r[9].ud[0] = sx(r[18].uw[0] + r[6].uw[0]);
-                f[1] = word(call, r[9].uw[0]);
-                f[0] = 0;
+                n5 = i3 << 2;
+                n6 = a4 + n5;
+                f = asFloat(*Pointer<uint32_t>(n6));
+                if (f >= 0.0f)
                 {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L186ea8;
+                    n7 = i2 << 2;
+                    n8 = a4 + n7;
+                    f2 = asFloat(*Pointer<uint32_t>(n8));
+                    if (f2 > f || f2 < 0.0f)
+                    {
+                        n9 = a3 + n7;
+                        n10 = *Pointer<uint32_t>(n9);
+                        n11 = a3 + n5;
+                        *Pointer<uint32_t>(n9) = *Pointer<uint32_t>(n11);
+                        *Pointer<uint32_t>(n11) = n10;
+                        f3 = asFloat(*Pointer<uint32_t>(n8));
+                        *Pointer<uint32_t>(n8) = *Pointer<uint32_t>(n6);
+                        *Pointer<uint32_t>(n6) = f3.bits;
+                    }
                 }
-                r[3].ud[0] = sx(r[16].uw[0] << 2);
-                r[8].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-                f[2] = word(call, r[8].uw[0]);
-                {
-                    const bool c = bozo::ps2f::le(f[2], f[1]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L186e80;
-                }
-                {
-                    const bool c = bozo::ps2f::lt(f[2], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L186ea8;
-                }
-            L186e80:
-                r[7].ud[0] = sx(r[19].uw[0] + r[3].uw[0]);
-                r[5].ud[0] = sx(word(call, r[7].uw[0]));
-                r[6].ud[0] = sx(r[19].uw[0] + r[6].uw[0]);
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                word(call, r[7].uw[0]) = r[3].uw[0];
-                word(call, r[6].uw[0]) = r[5].uw[0];
-                f[1] = word(call, r[8].uw[0]);
-                f[0] = word(call, r[9].uw[0]);
-                word(call, r[8].uw[0]) = f[0];
-                word(call, r[9].uw[0]) = f[1];
-            L186ea8:
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L186eac:
-                r[3].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x186e30))
-                    return;
             }
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L186ebc:
-            r[3].ud[0] = sd(r[16].ud[0]) < 9 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x186e24))
-                return;
+            i2++;
         }
-        call.close(0xb0, saves);
     }
-    DC_RESUMES(0x186cf0, 0x186d34, 0x186d44, 0x186d54, 0x186db8, 0x186dcc, 0x186ddc, 0x186e04, 0x186d60, 0x186e30,
-               0x186e24);
 
     // int EdEventNPCStep(): the villagers' frame during an event.
-    DC_ROUTINE(0x1987d0, "EdEventNPCStep__Fv", calls, v0)
+    DC_FUNCTION(0x1987d0, "EdEventNPCStep__Fv", int, EdEventNPCStep, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x50> frame;
+        Pointer<CCharacter> player(edEventInfo().player);
+        int clothWind = player->clothWind;
+        if (!edEventInfo().npcStop)
         {
-        case 0x198820: goto L198820;
-        case 0x198838: goto L198838;
-        case 0x198850: goto L198850;
-        case 0x1988c8: goto L1988c8;
-        case 0x1988e4: goto L1988e4;
-        case 0x19885c: goto L19885c;
-        case 0x198928: goto L198928;
-        case 0x198994: goto L198994;
-        case 0x198934: goto L198934;
-        default: break;
+            Pointer<FVector3>(frame + 0x40)->x = 0;
+            Member(FVector3, y, frame + 0x44) = 0;
+            Member(FVector3, z, frame + 0x48) = 0;
+            callAt<void>(Pointer<CCharacterVtbl>(player->vtable)->setVelocity, int(player.address), int(frame + 0x40));
+            Pointer<CCharacter> player2(edEventInfo().player);
+            callAt<void>(Pointer<CCharacterVtbl>(player2->vtable)->step, int(player2.address));
+            Pointer<CCharacter> player3(edEventInfo().player);
+            callAt<void>(Pointer<CCharacterVtbl>(player3->vtable)->shadowStep, int(player3.address));
         }
-        call.open(0x50, saves);
-        r[1].ud[0] = 0x1d40000;
-        r[4].ud[0] = sx(edEventInfo(call.ram).player);
-        r[16].ud[0] = sx(DC_FIELD(CCharacter, clothWind, call.ram, r[4].uw[0]));
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).npcStop);
-        if (r[2].ud[0] == 0)
+        for (int i = 0; turn(i < int(edEventInfo().villagerCount)); i++)
         {
-            DC_MEMBER(FVector3, x, call.ram, call.sp() + 0x40) = 0;
-            DC_MEMBER(FVector3, y, call.ram, call.sp() + 0x44) = 0;
-            DC_MEMBER(FVector3, z, call.ram, call.sp() + 0x48) = 0;
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setVelocity, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x1c));
-            if (call.callGuest(8, r[25].uw[0], 0x198820))
-                return;
-        L198820:
-            r[1].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(edEventInfo(call.ram).player);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x8));
-            if (call.callGuest(8, r[25].uw[0], 0x198838))
-                return;
-        L198838:
-            r[1].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(edEventInfo(call.ram).player);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x90));
-            if (call.callGuest(8, r[25].uw[0], 0x198850))
-                return;
+            int n = (i << 5) + i;
+            int n2 = (n + (n << 2)) << 5;
+            *Pointer<uint32_t>(n2 + edEventInfo().villagers + 3224) = clothWind;
+            if (!Element(EdEventInfo, npcStopOf, uint32_t((i << 2) + 0x1d3d344)))
+            {
+                *Pointer<uint32_t>(edEventInfo().villagers + n2 + 4528) = 0;
+                Pointer<CNPCharacter> nPCharacter(edEventInfo().villagers + n2);
+                callAt<void>(Pointer<CCharacterVtbl>(nPCharacter->vtable)->step, int(nPCharacter.address));
+                Pointer<CNPCharacter> nPCharacter2(edEventInfo().villagers + n2);
+                callAt<void>(Pointer<CCharacterVtbl>(nPCharacter2->vtable)->shadowStep, int(nPCharacter2.address));
+            }
         }
-    L198850:
-        r[17] = {};
-        goto L1988e8;
+        if (!edEventInfo().npcStop)
+        {
+            Pointer<CCharacter> player4(edEventInfo().player);
+            callAt<void>(Pointer<CCharacterVtbl>(player4->vtable)->clothStep, int(player4.address), 0);
+        }
+        int i2 = 0;
         for (;;)
         {
-        L19885c:
-            r[1].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(edEventInfo(call.ram).villagers);
-            r[3].ud[0] = sx((r[17].uw[0] << 5) + r[17].uw[0]);
-            r[18].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            word(call, (r[18].uw[0] + r[4].uw[0]) + 0xc98) = r[16].uw[0];
-            r[3].ud[0] = sx(r[17].uw[0] << 2);
-            r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(0x1d3d344u + r[3].uw[0]);
-            r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcStopOf, call.ram, r[2].uw[0]));
-            if (r[2].ud[0] == 0)
+            if (i2 >= int(edEventInfo().villagerCount))
+                return 1;
+            loopTurned();
+            int n3 = (i2 << 5) + i2;
+            int n4 = (n3 + (n3 << 2)) << 5;
+            *Pointer<uint32_t>(n4 + edEventInfo().villagers + 3224) = clothWind;
+            if (!Element(EdEventInfo, npcStopOf, uint32_t((i2 << 2) + 0x1d3d344)))
             {
-                r[1].ud[0] = 0x1d40000;
-                word(call, (edEventInfo(call.ram).villagers + r[18].uw[0]) + 0x11b0) = 0;
-                r[1].ud[0] = 0x1d40000;
-                r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
-                r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x8));
-                if (call.callGuest(8, r[25].uw[0], 0x1988c8))
-                    return;
-            L1988c8:
-                r[1].ud[0] = 0x1d40000;
-                r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
-                r[4].ud[0] = sx(r[2].uw[0] + r[18].uw[0]);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x90));
-                if (call.callGuest(8, r[25].uw[0], 0x1988e4))
-                    return;
+                Pointer<CNPCharacter> nPCharacter3(edEventInfo().villagers + n4);
+                callAt<void>(Pointer<CCharacterVtbl>(nPCharacter3->vtable)->clothStep, int(nPCharacter3.address), 0);
             }
-        L1988e4:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1988e8:
-            r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(edEventInfo(call.ram).villagerCount)) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x19885c))
-                return;
+            i2++;
         }
-        r[1].ud[0] = 0x1d40000;
-        r[2].ud[0] = sx(edEventInfo(call.ram).npcStop);
-        if (r[2].ud[0] == 0)
-        {
-            r[1].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(edEventInfo(call.ram).player);
-            r[5] = {};
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothStep, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0x94));
-            if (call.callGuest(8, r[25].uw[0], 0x198928))
-                return;
-        }
-    L198928:
-        r[17] = {};
-        goto L198998;
-        for (;;)
-        {
-        L198934:
-            r[1].ud[0] = 0x1d40000;
-            r[4].ud[0] = sx(edEventInfo(call.ram).villagers);
-            r[3].ud[0] = sx((r[17].uw[0] << 5) + r[17].uw[0]);
-            r[5].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            word(call, (r[5].uw[0] + r[4].uw[0]) + 0xc98) = r[16].uw[0];
-            r[3].ud[0] = sx(r[17].uw[0] << 2);
-            r[2].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(0x1d3d344u + r[3].uw[0]);
-            r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcStopOf, call.ram, r[2].uw[0]));
-            if (r[2].ud[0] == 0)
-            {
-                r[1].ud[0] = 0x1d40000;
-                r[2].ud[0] = sx(edEventInfo(call.ram).villagers);
-                r[4].ud[0] = sx(r[2].uw[0] + r[5].uw[0]);
-                r[5] = {};
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, clothStep, call.ram, DC_MEMBER(CNPCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x94));
-                if (call.callGuest(8, r[25].uw[0], 0x198994))
-                    return;
-            }
-        L198994:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L198998:
-            r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(edEventInfo(call.ram).villagerCount)) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x198934))
-                return;
-        }
-        r[2].ud[0] = 1;
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x1987d0, 0x198820, 0x198838, 0x198850, 0x1988c8, 0x1988e4, 0x19885c, 0x198928, 0x198994, 0x198934);
 
     // EdMoveVillagerSubMap(VILLAGER_INFO *): it calls CCharacter::SetPosition, CCharacter::SetRotation, GetNearVill,
     // CNPCharacter::Step, CNPCharacter::ShadowStep, CCharacter::ClothStep.
-    DC_ROUTINE(0x1874b0, "EdMoveVillagerSubMap__FP13VILLAGER_INFO", calls, v0)
+    DC_FUNCTION(0x1874b0, "EdMoveVillagerSubMap__FP13VILLAGER_INFO", void, EdMoveVillagerSubMap, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xf0> frame;
+        World &w = world();
+        int chara = w.edExchangeInfo.chara;
+        int word18 = w.edExchangeInfo.word18;
+        for (int i = 0; turn(i < 10); i++)
         {
-        case 0x187560: goto L187560;
-        case 0x187570: goto L187570;
-        case 0x1874f8: goto L1874f8;
-        case 0x1875c0: goto L1875c0;
-        case 0x1875cc: goto L1875cc;
-        case 0x1876ac: goto L1876ac;
-        case 0x1876b8: goto L1876b8;
-        case 0x1876c8: goto L1876c8;
-        case 0x187654: goto L187654;
-        default: break;
+            int n = (i << 5) + i;
+            int n2 = (n + (n << 2)) << 5;
+            if (int(Member(CNPCharacter, talkInfo, uint32_t(n2 + 0x1d26fd4))) >= 0)
+            {
+                int n3 = n2 + 0x1d27004;
+                Member(CNPCharacter, shown, uint32_t(n3)) = 0;
+                int n4 = n2 + 0x1d25b90;
+                int n5 = a0 + (((i << 3) + i) << 4);
+                CCharacter_SetPosition(n4, n5 + 112);
+                CCharacter_SetRotation(n4, n5 + 128);
+                if (Member(CNPCharacter, rootFrame, uint32_t(n2 + 0x1d25c4c)))
+                    Member(CNPCharacter, shown, uint32_t(n3)) = 1;
+            }
         }
-        call.open(0xf0, saves);
-        r[22] = r[4];
-        r[1].ud[0] = 0x1d20000;
-        r[23].ud[0] = sx(world().edExchangeInfo.chara);
-        r[1].ud[0] = 0x1d20000;
-        r[16].ud[0] = sx(world().edExchangeInfo.word18);
-        r[17] = {};
-        goto L187594;
+        GetNearVill(word18, chara, 0x1d25b90, frame + 0x90, frame + 0xc0);
+        for (int i2 = 0; turn(i2 < 2); i2++)
+        {
+            int n6 = (i2 << 2) + (frame + 0);
+            Float f = asFloat(*Pointer<uint32_t>(n6 + 192));
+            if (f < 0.0f)
+                break;
+            if (f < 150.0f)
+            {
+                int n7 = *Pointer<uint32_t>(n6 + 144);
+                int n8 = (n7 << 5) + n7;
+                Member(CNPCharacter, shown, uint32_t(((n8 + (n8 << 2)) << 5) + 0x1d27004)) = 1;
+            }
+        }
+        int i3 = 0;
         for (;;)
         {
-        L1874f8:
-            r[3].ud[0] = sx((r[17].uw[0] << 5) + r[17].uw[0]);
-            r[18].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            r[2].ud[0] = 0x1d20000;
-            r[2].ud[0] = sx(0x1d26fd4u + r[18].uw[0]);
-            r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, talkInfo, call.ram, r[2].uw[0]));
-            if (sd(r[2].ud[0]) >= 0)
-            {
-                r[2].ud[0] = 0x1d20000;
-                r[21].ud[0] = sx(0x1d27004u + r[18].uw[0]);
-                DC_MEMBER(CNPCharacter, shown, call.ram, r[21].uw[0]) = 0;
-                r[2].ud[0] = 0x1d20000;
-                r[20].ud[0] = sx(0x1d25b90u + r[18].uw[0]);
-                r[2].ud[0] = sx(((r[17].uw[0] << 3) + r[17].uw[0]) << 4);
-                r[19].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                r[4] = r[20];
-                r[5].ud[0] = sx(r[19].uw[0] + 0x70);
-                if (call.callGuest(8, 0x1390e0, 0x187560)) // CCharacter::SetPosition
-                    return;
-            L187560:
-                r[4] = r[20];
-                r[5].ud[0] = sx(r[19].uw[0] + 0x80);
-                if (call.callGuest(8, 0x1391e0, 0x187570)) // CCharacter::SetRotation
-                    return;
-            L187570:
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = sx(0x1d25c4cu + r[18].uw[0]);
-                r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, rootFrame, call.ram, r[2].uw[0]));
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 1;
-                    DC_MEMBER(CNPCharacter, shown, call.ram, r[21].uw[0]) = r[2].uw[0];
-                }
-            }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L187594:
-            r[2].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1874f8))
+            if (i3 >= 10)
                 return;
+            loopTurned();
+            int n9 = (i3 << 5) + i3;
+            int n10 = (n9 + (n9 << 2)) << 5;
+            if (int(Member(CNPCharacter, talkInfo, uint32_t(n10 + 0x1d26fd4))) < 0)
+                Member(CNPCharacter, shown, uint32_t(n10 + 0x1d27004)) = 1;
+            int n11 = n10 + 0x1d25b90;
+            CNPCharacter_Step(n11);
+            CNPCharacter_ShadowStep(n11);
+            CCharacter_ClothStep(n11, 0);
+            i3++;
         }
-        r[4] = r[16];
-        r[5] = r[23];
-        r[2].ud[0] = 0x1d20000;
-        r[6].ud[0] = 0x1d25b90;
-        r[7].ud[0] = sx(call.sp() + 0x90);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        if (call.callGuest(8, 0x186cf0, 0x1875c0)) // GetNearVill
-            return;
-    L1875c0:
-        r[6] = {};
-        goto L18763c;
-        for (;;)
-        {
-        L1875cc:
-            r[3].ud[0] = sx(r[6].uw[0] << 2);
-            r[4].ud[0] = sx(r[3].uw[0] + call.sp());
-            f[1] = word(call, r[4].uw[0] + 0xc0);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L187648;
-            }
-            r[3].ud[0] = 0x43160000;
-            f[0] = r[3].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L187638;
-            }
-            r[5].ud[0] = 1;
-            r[4].ud[0] = sx(word(call, r[4].uw[0] + 0x90));
-            r[4].ud[0] = sx((r[4].uw[0] << 5) + r[4].uw[0]);
-            r[4].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 5);
-            r[3].ud[0] = 0x1d20000;
-            r[3].ud[0] = sx(0x1d27004u + r[4].uw[0]);
-            DC_MEMBER(CNPCharacter, shown, call.ram, r[3].uw[0]) = r[5].uw[0];
-        L187638:
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L18763c:
-            r[3].ud[0] = sd(r[6].ud[0]) < 2 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1875cc))
-                return;
-        }
-    L187648:
-        r[17] = {};
-        goto L1876cc;
-        for (;;)
-        {
-        L187654:
-            r[3].ud[0] = sx((r[17].uw[0] << 5) + r[17].uw[0]);
-            r[4].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-            r[2].ud[0] = 0x1d20000;
-            r[2].ud[0] = sx(0x1d26fd4u + r[4].uw[0]);
-            r[2].ud[0] = sx(DC_MEMBER(CNPCharacter, talkInfo, call.ram, r[2].uw[0]));
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[3].ud[0] = 1;
-                r[2].ud[0] = 0x1d20000;
-                r[2].ud[0] = sx(0x1d27004u + r[4].uw[0]);
-                DC_MEMBER(CNPCharacter, shown, call.ram, r[2].uw[0]) = r[3].uw[0];
-            }
-            r[2].ud[0] = 0x1d20000;
-            r[2].ud[0] = 0x1d25b90;
-            r[16].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[4] = r[16];
-            if (call.callGuest(8, 0x155fb0, 0x1876ac)) // CNPCharacter::Step
-                return;
-        L1876ac:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x1560f0, 0x1876b8)) // CNPCharacter::ShadowStep
-                return;
-        L1876b8:
-            r[4] = r[16];
-            r[5] = {};
-            if (call.callGuest(8, 0x138e50, 0x1876c8)) // CCharacter::ClothStep
-                return;
-        L1876c8:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1876cc:
-            r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x187654))
-                return;
-        }
-        call.close(0xf0, saves);
     }
-    DC_RESUMES(0x1874b0, 0x187560, 0x187570, 0x1874f8, 0x1875c0, 0x1875cc, 0x1876ac, 0x1876b8, 0x1876c8, 0x187654);
 
     // EdInitCameraParam(CCameraFollow *): it calls CCameraFollow::SetDistance, CCameraFollow::SetHeight.
-    DC_ROUTINE(0x169f80, "EdInitCameraParam__FP13CCameraFollow", calls, v0)
+    DC_FUNCTION(0x169f80, "EdInitCameraParam__FP13CCameraFollow", void, EdInitCameraParam, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x169fa4: goto L169fa4;
-        case 0x169fb8: goto L169fb8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (r[16].ud[0] != 0)
-        {
-            f[12] = gpWord(call, -0x78d8);
-            if (call.callGuest(8, 0x124b70, 0x169fa4)) // CCamera::SetDistance
-                return;
-        L169fa4:
-            r[2].ud[0] = 0x40a00000;
-            f[12] = r[2].uw[0];
-            r[4] = r[16];
-            if (call.callGuest(8, 0x124bb0, 0x169fb8)) // CCamera::SetHeight
-                return;
-        }
-    L169fb8:
-        call.close(0x20, saves);
+        if (!a0)
+            return;
+        CCameraFollow_SetDistance(a0, asFloat(*Pointer<uint32_t>(0x2a1f18)));
+        CCameraFollow_SetHeight(a0, 5.0f);
     }
-    DC_RESUMES(0x169f80, 0x169fa4, 0x169fb8);
 }

@@ -131,7 +131,7 @@ target_link_libraries(dc_sound PUBLIC bozo_host)
 add_library(dc_decomp OBJECT ${dc_decomp_sources})
 target_include_directories(dc_decomp PUBLIC ${CMAKE_SOURCE_DIR}/decomp/include)
 target_link_libraries(dc_decomp PUBLIC bozo_host bozo_decomp) # bozo_decomp: the shared library routines' binder
-target_compile_options(dc_decomp PRIVATE -fno-strict-aliasing) # views read guest bytes in place
+target_compile_options(dc_decomp PRIVATE -fno-strict-aliasing -fwrapv) # views read guest bytes in place; int wraps as the EE's
 add_executable(dc-headless runtime/dc_main.cpp runtime/dc_state.cpp runtime/dc_port.cpp runtime/dc_sound.cpp runtime/dc_native.cpp runtime/dc_mapped_file.cpp)
 target_link_libraries(dc-headless PRIVATE dc_game bozo_host bozo_netplay dc_cheats dc_ingame_cheats dc_warp dc_camera dc_coop dc_pad dc_language dc_text)
 target_sources(dc-headless PRIVATE $<TARGET_OBJECTS:dc_decomp>)

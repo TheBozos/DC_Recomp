@@ -1,4 +1,5 @@
 // The monsters' units (CMonstorUnit): the lock-on cursor drawn over the monster locked on (world.h: dunLockOnFrame).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -24,281 +25,120 @@ namespace dc::game
     }
 
     // void CMonstorUnit::DrawMonstorCursor(): the lock-on cursor over this monster when it is the one locked.
-    DC_ROUTINE(0x1d9210, "DrawMonstorCursor__12CMonstorUnitFv", calls, none)
+    DC_FUNCTION(0x1d9210, "DrawMonstorCursor__12CMonstorUnitFv", void, CMonstorUnit_DrawMonstorCursor, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x50> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d928c: goto L1d928c;
-        case 0x1d92b8: goto L1d92b8;
-        case 0x1d92c4: goto L1d92c4;
-        case 0x1d9234: goto L1d9234;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[17] = r[4];
-        r[16] = {};
-        goto L1d92c8;
+        int i = 0;
         for (;;)
         {
-        L1d9234:
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
-            r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[17].uw[0]) + 0x20000u);
-            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, woken, call.ram, r[1].uw[0] - 0x1b48));
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3510;
-                r[18].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                r[2].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[5].ud[0] = sx(call.sp() + 0x40);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x1d928c))
-                    return;
-            L1d928c:
-                r[2].ud[0] = sx(r[18].uw[0] + r[17].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                f[1] = DC_MEMBER(MonsterModel, charas[0].shopTalkScale, call.ram, r[1].uw[0] - 0x27c);
-                f[0] = bozo::fadd(call.ctx, word(call, call.sp() + 0x44), f[1]);
-                word(call, call.sp() + 0x44) = f[0];
-                r[4].ud[0] = sx(w.dunLockOnFrame);
-                r[5].ud[0] = sx(call.sp() + 0x40);
-                if (call.callGuest(8, 0x127ee0, 0x1d92b8)) // CFrame::SetPosition
-                    return;
-            L1d92b8:
-                r[4].ud[0] = sx(w.dunLockOnFrame);
-                if (call.callGuest(8, 0x12ed80, 0x1d92c4)) // MGDraw
-                    return;
-            }
-        L1d92c4:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d92c8:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d9234))
+            if (i >= 16)
                 return;
+            loopTurned();
+            int n = (i << 2) + i;
+            if (Member(MonsterSlot, woken, uint32_t(((n + (n << 2)) << 4) + self + 0x1e4b8)))
+            {
+                int n2 = i * 13584;
+                Pointer<MonsterModel> monsterModel(self + n2 + 0x1fcd0);
+                callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x40));
+                *Pointer<uint32_t>(frame + 0x44) = (asFloat(*Pointer<uint32_t>(frame + 0x44)) + asFloat(Member(MonsterModel, charas[0].shopTalkScale, uint32_t(n2 + self + 0x1fd84)))).bits;
+                CFrame_SetPosition(w.dunLockOnFrame, frame + 0x40);
+                MGDraw(w.dunLockOnFrame);
+            }
+            i++;
         }
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x1d9210, 0x1d928c, 0x1d92b8, 0x1d92c4, 0x1d9234);
 
     // void CMonstorUnit::SetKey(): the monsters' keys (their AI's moves) set.
-    DC_ROUTINE(0x1d7c80, "SetKey__12CMonstorUnitFv", calls, none)
+    DC_FUNCTION(0x1d7c80, "SetKey__12CMonstorUnitFv", void, CMonstorUnit_SetKey, (Pointer<CMonstorUnit> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = 0;
+        int n = frame + 0x80;
+        Float choice2 = asFloat(keyChoices().choice2);
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x2917f0);
+        *Pointer<uint32_t>(n + 8) = choice2.bits;
+        if (self->uraDungeon)
+            return;
+        int dunNumber = w.dunNumber;
+        if (dunNumber == 2 && int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor) == 16)
+            return;
+        int i2 = 1;
+        if (dunNumber == 1)
+            i2 = 3;
+        if (int(self->liveCount) < 2)
+            return;
+        int i3 = 0;
+        int n4;
+        for (;;)
         {
-        case 0x1d7d24: goto L1d7d24;
-        case 0x1d7d5c: goto L1d7d5c;
-        case 0x1d7d1c: goto L1d7d1c;
-        case 0x1d7dd0: goto L1d7dd0;
-        case 0x1d7ddc: goto L1d7ddc;
-        case 0x1d7df0: goto L1d7df0;
-        case 0x1d7dfc: goto L1d7dfc;
-        case 0x1d7e08: goto L1d7e08;
-        case 0x1d7e14: goto L1d7e14;
-        case 0x1d7e20: goto L1d7e20;
-        case 0x1d7e74: goto L1d7e74;
-        case 0x1d7e88: goto L1d7e88;
-        case 0x1d7e98: goto L1d7e98;
-        case 0x1d7eb0: goto L1d7eb0;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[21] = r[4];
-        r[17] = {};
-        r[3].ud[0] = 0x290000;
-        r[6].ud[0] = 0x2917f0;
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        f[0] = keyChoices(call.ram).choice2;
-        dword(call, r[5].uw[0]) = dword(call, r[6].uw[0]);
-        word(call, r[5].uw[0] + 0x8) = f[0];
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, uraDungeon, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-            r[5].ud[0] = sx(world().dunNumber);
-            r[3].ud[0] = 2;
-            if (r[5].ud[0] == r[3].ud[0])
+            int at_1046f82 = at_1046f8();
+            int liveCount = self->liveCount;
+            int fptosi2 = fptosi(Float(liveCount) * Float(at_1046f82) / 2.1474836e+09f);
+            if (fptosi2 < 0 || fptosi2 >= liveCount)
+                fptosi2 = 0;
+            int n2 = (fptosi2 << 2) + fptosi2;
+            int n3 = (n2 + (n2 << 2)) << 4;
+            if (Pointer<MonsterSlot>(n3 + self.address + 0x1e3d0)->state != 0xffffffff)
             {
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-                r[3].ud[0] = 0x10;
-                if (r[4].ud[0] == r[3].ud[0])
-                    goto L1d7ef8;
-            }
-            r[18].ud[0] = 1;
-            if (r[5].ud[0] == r[18].ud[0])
-            {
-                r[18].ud[0] = 3;
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, liveCount, call.ram, r[21].uw[0]));
-            r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[19] = {};
-                for (;;)
+                int dunNumber2 = w.dunNumber;
+                if (uint32_t(dunNumber2) < 7)
                 {
-                L1d7d1c:
-                    if (call.callGuest(8, 0x1046f8, 0x1d7d24)) // rand
-                        return;
-                L1d7d24:
-                    r[16].ud[0] = sx(DC_FIELD(CMonstorUnit, liveCount, call.ram, r[21].uw[0]));
-                    f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(r[16].uw[0]), bozo::ps2f::fromInt(r[2].uw[0]));
-                    r[2].ud[0] = 0x4f000000;
-                    f[0] = r[2].uw[0];
-                    f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                    if (call.callGuest(8, 0x1110b0, 0x1d7d5c)) // fptosi
-                        return;
-                L1d7d5c:
-                    if (sd(r[2].ud[0]) < 0)
-                        goto L1d7d70;
-                    r[3].ud[0] = sd(r[2].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
+                    jumpTable();
+                    switch (dunNumber2)
                     {
-                    L1d7d70:
-                        r[2] = {};
-                    }
-                    r[3].ud[0] = sx((r[2].uw[0] << 2) + r[2].uw[0]);
-                    r[20].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 4);
-                    r[1].ud[0] = sx((r[20].uw[0] + r[21].uw[0]) + 0x20000u);
-                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                    r[2].ud[0] = sx(0xffffffff);
-                    if (r[3].ud[0] != r[2].ud[0])
+                    case 0:
+                        n4 = 195;
                         break;
-                    if (call.checkpoint(32, 0x1d7d1c))
-                        return;
-                }
-                r[4].ud[0] = sx(world().dunNumber);
-                r[1].ud[0] = r[4].ud[0] < 0x7 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x2a0000;
-                    r[3].ud[0] = 0x29cf20;
-                    r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-                    {
-                        const uint32_t target = r[2].uw[0];
-                        if (call.checkpoint(8, target))
-                            return;
-                        if (call.jump(target))
-                            return;
-                        switch (target)
-                        {
-                        case 0x1d7dd0: goto L1d7dd0;
-                        case 0x1d7ddc: goto L1d7ddc;
-                        case 0x1d7df0: goto L1d7df0;
-                        case 0x1d7dfc: goto L1d7dfc;
-                        case 0x1d7e08: goto L1d7e08;
-                        case 0x1d7e14: goto L1d7e14;
-                        case 0x1d7e20: goto L1d7e20;
-                        default: break;
-                        }
-                        call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                        return;
+                    case 1:
+                        n4 = *Pointer<uint32_t>((i << 2) + (frame + 0) + 128);
+                        break;
+                    case 2:
+                        n4 = 201;
+                        break;
+                    case 3:
+                        n4 = 202;
+                        break;
+                    case 4:
+                        n4 = 203;
+                        break;
+                    case 5:
+                        n4 = 204;
+                        break;
+                    default:
+                        n4 = 206;
+                        break;
                     }
-                L1d7dd0:
-                    r[16].ud[0] = 0xc3;
-                    goto L1d7e30;
-                L1d7ddc:
-                    r[2].ud[0] = sx((r[17].uw[0] << 2) + call.sp());
-                    r[16].ud[0] = sx(word(call, r[2].uw[0] + 0x80));
-                    goto L1d7e30;
-                L1d7df0:
-                    r[16].ud[0] = 0xc9;
-                    goto L1d7e30;
-                L1d7dfc:
-                    r[16].ud[0] = 0xca;
-                    goto L1d7e30;
-                L1d7e08:
-                    r[16].ud[0] = 0xcb;
-                    goto L1d7e30;
-                L1d7e14:
-                    r[16].ud[0] = 0xcc;
-                    goto L1d7e30;
-                L1d7e20:
-                    r[16].ud[0] = 0xce;
                 }
                 else
+                    n4 = -1;
+                int n5 = n3 + self.address;
+                int n6 = n5 + 0x1e470;
+                if (int16_t(Member(MonsterSlot, dropItem2, uint32_t(n6))) == -1 && Member(MonsterSlot, half0DA, uint32_t(n5 + 0x1e4aa)))
                 {
-                    r[16].ud[0] = sx(0xffffffff);
-                }
-            L1d7e30:
-                r[4].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe470;
-                r[22].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[22].uw[0])));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] != r[2].ud[0])
-                    goto L1d7ecc;
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0DA, call.ram, r[1].uw[0] - 0x1b56)));
-                if (r[2].ud[0] == 0)
-                    goto L1d7ecc;
-                r[4].ud[0] = sx(world().dunStatus);
-                r[5] = r[16];
-                if (call.callGuest(8, 0x1bd940, 0x1d7e74)) // CDngStatusData::SearchItemIndexNo
-                    return;
-            L1d7e74:
-                r[3].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29cf10;
-                r[5] = r[2];
-                if (call.callGuest(8, 0x104698, 0x1d7e88)) // printf
-                    return;
-            L1d7e88:
-                r[4].ud[0] = sx(world().dunStatus);
-                r[5] = r[16];
-                if (call.callGuest(8, 0x1bd940, 0x1d7e98)) // CDngStatusData::SearchItemIndexNo
-                    return;
-            L1d7e98:
-                if (sd(r[2].ud[0]) < 0)
-                {
-                    r[4].ud[0] = sx(w.dunRandomItem);
-                    r[5] = r[16];
-                    if (call.callGuest(8, 0x1d7320, 0x1d7eb0)) // CRandomItem::CheckItemNo
+                    CDngStatusData_SearchItemIndexNo(w.dunStatus, n4);
+                    at_104698(0x29cf10);
+                    if (CDngStatusData_SearchItemIndexNo(w.dunStatus, n4) < 0 && !CRandomItem_CheckItemNo(w.dunRandomItem, n4))
+                        Member(MonsterSlot, dropItem2, uint32_t(n6)) = n4;
+                    i++;
+                    i2--;
+                    if (i2 <= 0)
                         return;
-                L1d7eb0:
-                    if (r[2].ud[0] == 0)
-                    {
-                        DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[22].uw[0]) = static_cast<uint16_t>(r[16].uw[0]);
-                    }
                 }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                r[18].ud[0] = sx(r[18].uw[0] - 0x1);
-                if (sd(r[18].ud[0]) > 0)
+                i3++;
+                if (i3 < 9999)
+                    loopTurned();
+                else
                 {
-                L1d7ecc:
-                    r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                    r[2].ud[0] = sd(r[19].ud[0]) < 9999 ? 1 : 0;
-                    if (r[2].ud[0] != 0)
-                    {
-                        if (call.checkpoint(32, 0x1d7d1c))
-                            return;
-                        goto L1d7d1c;
-                    }
-                    r[3].ud[0] = 1;
-                    r[2].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, half0DA, call.ram, r[1].uw[0] - 0x1b56) = static_cast<uint16_t>(r[3].uw[0]);
-                    if (call.checkpoint(32, 0x1d7d1c))
-                        return;
-                    goto L1d7d1c;
+                    Member(MonsterSlot, half0DA, uint32_t(n3 + self.address + 0x1e4aa)) = 1;
+                    loopTurned();
                 }
             }
+            else
+                loopTurned();
         }
-    L1d7ef8:
-        call.close(0x90, saves);
     }
-    DC_RESUMES(0x1d7c80, 0x1d7d24, 0x1d7d5c, 0x1d7d1c, 0x1d7dd0, 0x1d7ddc, 0x1d7df0, 0x1d7dfc, 0x1d7e08, 0x1d7e14,
-               0x1d7e20, 0x1d7e74, 0x1d7e88, 0x1d7e98, 0x1d7eb0);
 
     // void CMonstorUnit::SetupBaseModel(int, int, int, CDataAlloc2<1> *): a monster's base model set up.
     DC_ROUTINE(0x1dfe90, "SetupBaseModel__12CMonstorUnitFiiiP14CDataAlloc2<1>", calls, none)
@@ -4607,2036 +4447,974 @@ namespace dc::game
                0x1dc484, 0x1dc610, 0x1dc624, 0x1dc670, 0x1dc780, 0x1da96c);
 
     // int CRandomItem::CheckPosition(): whether a random item's place is free.
-    DC_ROUTINE(0x1d6fa0, "CheckPosition__11CRandomItemFv", calls, v0)
+    DC_FUNCTION(0x1d6fa0, "CheckPosition__11CRandomItemFv", int, CRandomItem_CheckPosition, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xd0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d6fe8: goto L1d6fe8;
-        case 0x1d7044: goto L1d7044;
-        case 0x1d70e8: goto L1d70e8;
-        case 0x1d714c: goto L1d714c;
-        case 0x1d7190: goto L1d7190;
-        case 0x1d6ff4: goto L1d6ff4;
-        default: break;
-        }
-        call.open(0xd0, saves);
-        r[21] = r[4];
-        r[16] = {};
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1d6fe8)) // sceVu0CopyVector
-            return;
-    L1d6fe8:
-        r[17] = {};
-        goto L1d71ac;
+        int i, i2, n, n3, n4, n5, n6, n7, n8, itemNos;
+        int itemGet, n10, n11;
+        Pointer<CRandomItem> randomItem, randomItem2, randomItem3;
+        uint32_t n2, n9;
+        Float distVector2;
+        i = 0;
+        sceVu0CopyVector(frame + 0xc0, 0x1ea1d30);
+        i2 = 0;
         for (;;)
         {
-        L1d6ff4:
-            r[18].ud[0] = sx(r[17].uw[0] << 2);
-            r[4].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-            DC_MEMBER(RandomItemCheckPositionFrame, kindSlot, call.ram, call.sp() + 0xb0) = r[4].uw[0] + 0x290;
-            r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, r[4].uw[0] + 0x290));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[2].ud[0])
+            if (i2 >= 32)
+                return i;
+            loopTurned();
+            n = i2 << 2;
+            randomItem = Pointer<CRandomItem>(n + self);
+            n2 = randomItem.address + 656;
+            if (randomItem->kinds[0] != 0xffffffff)
             {
-                r[30].ud[0] = sx(r[4].uw[0] + 0x390);
-                r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, states, call.ram, r[4].uw[0] + 0x390));
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] == r[2].ud[0])
+                n3 = randomItem.address + 912;
+                if (randomItem->states[0] == 1)
                 {
-                    r[22].ud[0] = sx(r[17].uw[0] << 4);
-                    r[2].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
-                    r[20].ud[0] = sx(r[2].uw[0] + 0x10);
-                    r[4] = r[20];
-                    r[5].ud[0] = sx(call.sp() + 0xc0);
-                    if (call.callGuest(8, 0x123590, 0x1d7044)) // DistVector
-                        return;
-                L1d7044:
-                    r[2].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                    r[3].ud[0] = sx(r[2].uw[0] + 0x210);
-                    DC_ELEMENT(CRandomItem, dists, call.ram, r[2].uw[0] + 0x210) = f[0];
-                    r[19].ud[0] = sx(r[2].uw[0] + 0x514);
-                    r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, getErrors, call.ram, r[2].uw[0] + 0x514));
-                    if (sd(r[2].ud[0]) > 0)
+                    n4 = i2 << 4;
+                    n5 = self + n4 + 16;
+                    distVector2 = DistVector2(n5, frame + 0xc0);
+                    randomItem2 = Pointer<CRandomItem>(n + self);
+                    n6 = randomItem2.address + 528;
+                    randomItem2->dists[0] = distVector2.bits;
+                    n7 = randomItem2.address + 1300;
+                    if (int(randomItem2->getErrors[0]) > 0 && asFloat(Element(CRandomItem, dists, uint32_t(n6))) >= 8.5f)
+                        Element(CRandomItem, getErrors, uint32_t(n7)) = 0;
+                    if (!Element(CRandomItem, getErrors, uint32_t(n7)) && asFloat(Element(CRandomItem, dists, uint32_t(n6))) <= 5.0f)
                     {
-                        f[1] = DC_ELEMENT(CRandomItem, dists, call.ram, r[3].uw[0]);
-                        r[2].ud[0] = 0x41080000;
-                        f[0] = r[2].uw[0];
+                        randomItem3 = Pointer<CRandomItem>(n + self);
+                        n8 = randomItem3.address + 784;
+                        if (randomItem3->amounts[0] == 0xffffffff)
                         {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1d7084;
-                        }
-                        DC_ELEMENT(CRandomItem, getErrors, call.ram, r[19].uw[0]) = 0;
-                    }
-                L1d7084:
-                    r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, getErrors, call.ram, r[19].uw[0]));
-                    if (r[2].ud[0] == 0)
-                    {
-                        f[1] = DC_ELEMENT(CRandomItem, dists, call.ram, r[3].uw[0]);
-                        r[2].ud[0] = 0x40a00000;
-                        f[0] = r[2].uw[0];
-                        {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1d71a8;
-                        }
-                        r[4].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                        r[23].ud[0] = sx(r[4].uw[0] + 0x310);
-                        r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, amounts, call.ram, r[4].uw[0] + 0x310));
-                        r[3].ud[0] = sx(0xffffffff);
-                        if (r[2].ud[0] == r[3].ud[0])
-                        {
-                            r[2].ud[0] = sx(r[4].uw[0] + 0x594);
-                            DC_MEMBER(RandomItemCheckPositionFrame, itemNoSlot, call.ram, call.sp() + 0xa0) = r[2].uw[0];
-                            r[5].ud[0] = sx(DC_ELEMENT(CRandomItem, itemNos, call.ram, r[4].uw[0] + 0x594));
-                            if (r[5].ud[0] != r[3].ud[0])
+                            n9 = randomItem3.address + 1428;
+                            itemNos = randomItem3->itemNos[0];
+                            if (itemNos != -1)
                             {
-                                r[4].ud[0] = sx(world().dunStatus);
-                                if (call.callGuest(8, 0x1bdd40, 0x1d70e8)) // CDngStatusData::CheckItemGet
-                                    return;
-                            L1d70e8:
-                                if (r[2].ud[0] == 0)
+                                itemGet = CDngStatusData_CheckItemGet(w.dunStatus, itemNos);
+                                if (itemGet)
                                 {
-                                    DC_ELEMENT(CRandomItem, pendingItems, call.ram, (r[18].uw[0] + r[21].uw[0]) + 0x494) = word(call, DC_MEMBER(RandomItemCheckPositionFrame, itemNoSlot, call.ram, call.sp() + 0xa0));
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    r[2].ud[0] = sx(DC_MEMBER(RandomItemCheckPositionFrame, kindSlot, call.ram, call.sp() + 0xb0));
-                                    word(call, r[2].uw[0]) = r[3].uw[0];
-                                    goto L1d71a8;
+                                    Element(CRandomItem, getErrors, uint32_t(n7)) = itemGet;
+                                    goto L1;
                                 }
-                                DC_ELEMENT(CRandomItem, getErrors, call.ram, r[19].uw[0]) = r[2].uw[0];
-                                goto L1d71a8;
+                                Pointer<CRandomItem>(n + self)->pendingItems[0] = *Pointer<uint32_t>(n9);
+                                *Pointer<uint32_t>(n2) = -1;
+                                goto L1;
                             }
                         }
-                        DC_ELEMENT(CRandomItem, states, call.ram, r[30].uw[0]) = 2;
-                        r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, itemNos, call.ram, (r[18].uw[0] + r[21].uw[0]) + 0x594));
-                        r[5].ud[0] = sx(0xffffffff);
-                        if (r[2].ud[0] == r[5].ud[0])
-                        {
-                            r[4].ud[0] = 0xdf;
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1d714c)) // SndSePlay
-                                return;
-                        }
-                    L1d714c:
-                        r[16].ud[0] = sx(r[16].uw[0] + DC_ELEMENT(CRandomItem, amounts, call.ram, r[23].uw[0]));
-                        r[3].ud[0] = sx(r[22].uw[0] + r[21].uw[0]);
-                        r[18].ud[0] = sx(r[3].uw[0] + 0x14);
-                        f[1] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x14);
-                        r[2].ud[0] = 0x40a00000;
-                        f[0] = bozo::fadd(call.ctx, f[1], r[2].uw[0]);
-                        DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x14) = f[0];
-                        r[4].ud[0] = sx(w.dunHitValues);
-                        r[5] = r[20];
-                        r[6] = r[16];
-                        r[7].ud[0] = 1;
-                        r[8] = {};
-                        if (call.callGuest(8, 0x1b6300, 0x1d7190)) // HitValueEntry
-                            return;
-                    L1d7190:
-                        f[1] = DC_MEMBER(FVector, y, call.ram, r[18].uw[0]);
-                        r[2].ud[0] = 0x40a00000;
-                        f[0] = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
-                        DC_MEMBER(FVector, y, call.ram, r[18].uw[0]) = f[0];
+                        Element(CRandomItem, states, uint32_t(n3)) = 2;
+                        if (Pointer<CRandomItem>(n + self)->itemNos[0] == 0xffffffff)
+                            SndSePlay(223, -1, 0);
+                        i += int(Element(CRandomItem, amounts, uint32_t(n8)));
+                        n10 = n4 + self;
+                        n11 = n10 + 20;
+                        Member(FVector, y, uint32_t(n10 + 20)) = (asFloat(Member(FVector, y, uint32_t(n10 + 20))) + 5.0f).bits;
+                        HitValueEntry(w.dunHitValues, n5, i, 1, 0);
+                        Member(FVector, y, uint32_t(n11)) = (asFloat(Member(FVector, y, uint32_t(n11))) - 5.0f).bits;
                     }
                 }
             }
-        L1d71a8:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d71ac:
-            r[2].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d6ff4))
-                return;
+        L1:
+            i2++;
         }
-        r[2] = r[16];
-        call.close(0xd0, saves);
     }
-    DC_RESUMES(0x1d6fa0, 0x1d6fe8, 0x1d7044, 0x1d70e8, 0x1d714c, 0x1d7190, 0x1d6ff4);
 
     // void CMonstorUnit::CheckViewLevel(): the monsters' view levels by their distance.
-    DC_ROUTINE(0x1d99a0, "CheckViewLevel__12CMonstorUnitFv", calls, none)
+    DC_FUNCTION(0x1d99a0, "CheckViewLevel__12CMonstorUnitFv", void, CMonstorUnit_CheckViewLevel, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x100> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        sceVu0CopyVector(frame + 0x60, 0x1ea1d30);
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 16); i2++)
+            Pointer<CheckViewLevelFrame>(frame + 0)->inView[i2] = -1;
+        for (int i3 = 0; turn(i3 < 16); i3++)
         {
-        case 0x1d99d4: goto L1d99d4;
-        case 0x1d99e4: goto L1d99e4;
-        case 0x1d9a98: goto L1d9a98;
-        case 0x1d9ab4: goto L1d9ab4;
-        case 0x1d9a10: goto L1d9a10;
-        case 0x1d9bf0: goto L1d9bf0;
-        case 0x1d9bd8: goto L1d9bd8;
-        case 0x1d9ca0: goto L1d9ca0;
-        default: break;
+            int n = i3 << 2;
+            Pointer<CheckViewLevelFrame>(n + (frame + 0))->levels[0] = -1;
+            int n2 = n + i3;
+            int n3 = (n2 + (n2 << 2)) << 4;
+            int n4 = n3 + self;
+            Member(MonsterSlot, woken, uint32_t(n4 + 0x1e4b8)) = 0;
+            Pointer<MonsterSlot> monsterSlot(n4 + 0x1e3d0);
+            if (monsterSlot->state != 0xffffffff && Member(MonsterSlot, mimicState, uint32_t(n4 + 0x1e4a4)))
+            {
+                Pointer<MonsterModel> monsterModel(self + i3 * 13584 + 0x1fcd0);
+                callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x70));
+                *Pointer<uint32_t>(frame + 0x7c) = 0x3f800000;
+                Member(FVector, w, frame + 0x6c) = Float(1.0f).bits;
+                Float distVector2 = DistVector2(frame + 0x60, frame + 0x70);
+                int n5 = n3 + self;
+                Member(MonsterSlot, viewDistance, uint32_t(n5 + 0x1e3e8)) = distVector2.bits;
+                if (monsterSlot->state == 1 && distVector2 < asFloat(Member(MonsterSlot, clipLevel, uint32_t(n5 + 0x1e474))))
+                    monsterSlot->state = 2;
+                if (monsterSlot->state == 2 && distVector2 > 10.0f + asFloat(Member(MonsterSlot, clipLevel, uint32_t(n3 + self + 0x1e474))))
+                    monsterSlot->state = 1;
+                if (int(Member(MonsterSlot, life, uint32_t(n3 + self + 0x1e3f4))) <= 0)
+                    monsterSlot->state = 2;
+                if (monsterSlot->state == 2)
+                {
+                    Pointer<CheckViewLevelFrame>(frame + 0)->inView[i] = i3;
+                    i++;
+                }
+            }
         }
-        call.open(0x100, saves);
-        r[20] = r[4];
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[2].ud[0] = 0x1ea0000;
-        r[5].ud[0] = 0x1ea1d30;
-        if (call.callGuest(8, 0x121830, 0x1d99d4)) // sceVu0CopyVector
+        int i4 = 0;
+        if (i < 5)
             return;
-    L1d99d4:
-        r[16] = {};
-        r[5] = {};
-        goto L1d99f8;
-        for (;;)
+        if (int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor) + 1 == *Pointer<uint32_t>((w.dunNumber << 2) + 0x27eb50))
+            return;
+        int inView;
+        int n7;
+        Float viewDistance;
+        for (int i5 = 0; turn(i5 < i); i5++)
         {
-        L1d99e4:
-            r[4].ud[0] = sx(0xffffffff);
-            r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-            DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[3].uw[0] + 0xc0) = r[4].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1d99f8:
-            r[3].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d99e4))
-                return;
-        }
-        r[17] = {};
-        goto L1d9b84;
-        for (;;)
-        {
-        L1d9a10:
-            r[5].ud[0] = sx(0xffffffff);
-            r[4].ud[0] = sx(r[17].uw[0] << 2);
-            DC_ELEMENT(CheckViewLevelFrame, levels, call.ram, (r[4].uw[0] + call.sp()) + 0x80) = r[5].uw[0];
-            r[4].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-            r[18].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
-            r[4].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, woken, call.ram, r[1].uw[0] - 0x1b48) = 0;
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xe3d0;
-            r[19].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]));
-            if (r[3].ud[0] != r[5].ud[0])
+            int n6 = -1;
+            Float f = 3200.0f;
+            for (int i6 = 0; turn(i6 < i); i6++)
             {
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                if (r[3].ud[0] != 0)
+                inView = Pointer<CheckViewLevelFrame>(frame + 0)->inView[i6];
+                if (inView != -1)
                 {
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[17].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                    if (call.callGuest(8, r[25].uw[0], 0x1d9a98))
-                        return;
-                L1d9a98:
-                    r[2].ud[0] = 0x3f800000;
-                    word(call, call.sp() + 0x7c) = r[2].uw[0];
-                    DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x123590, 0x1d9ab4)) // DistVector
-                        return;
-                L1d9ab4:
-                    r[5].ud[0] = sx(r[18].uw[0] + r[20].uw[0]);
-                    r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, viewDistance, call.ram, r[1].uw[0] - 0x1c18) = f[0];
-                    r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]));
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] == r[3].ud[0])
+                    n7 = (inView << 2) + inView;
+                    viewDistance = asFloat(Member(MonsterSlot, viewDistance, uint32_t(((n7 + (n7 << 2)) << 4) + self + 0x1e3e8)));
+                    if (f > viewDistance)
                     {
-                        r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                        f[1] = DC_MEMBER(MonsterSlot, clipLevel, call.ram, r[1].uw[0] - 0x1b8c);
-                        {
-                            const bool c = bozo::ps2f::lt(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1d9af8;
-                        }
-                        r[3].ud[0] = 2;
-                        DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]) = r[3].uw[0];
-                    }
-                L1d9af8:
-                    r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]));
-                    r[3].ud[0] = 2;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[1].ud[0] = sx((r[18].uw[0] + r[20].uw[0]) + 0x20000u);
-                        f[2] = DC_MEMBER(MonsterSlot, clipLevel, call.ram, r[1].uw[0] - 0x1b8c);
-                        r[3].ud[0] = 0x41200000;
-                        f[1] = bozo::fadd(call.ctx, r[3].uw[0], f[2]);
-                        {
-                            const bool c = bozo::ps2f::le(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L1d9b40;
-                        }
-                        r[3].ud[0] = 1;
-                        DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]) = r[3].uw[0];
-                    }
-                L1d9b40:
-                    r[1].ud[0] = sx((r[18].uw[0] + r[20].uw[0]) + 0x20000u);
-                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-                    if (sd(r[3].ud[0]) <= 0)
-                    {
-                        r[3].ud[0] = 2;
-                        DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]) = r[3].uw[0];
-                    }
-                    r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[19].uw[0]));
-                    r[3].ud[0] = 2;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[3].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-                        DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[3].uw[0] + 0xc0) = r[17].uw[0];
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
+                        f = viewDistance;
+                        n6 = i6;
                     }
                 }
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d9b84:
-            r[3].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d9a10))
-                return;
-        }
-        r[3] = {};
-        r[1].ud[0] = sd(r[16].ud[0]) < 5 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-            r[4].ud[0] = 0x280000;
-            r[4].ud[0] = sx(0x27eb50u + (w.dunNumber << 2));
-            r[5].ud[0] = sx(word(call, r[4].uw[0]));
-            r[4].ud[0] = sx(r[6].uw[0] + 0x1);
-            if (r[4].ud[0] != r[5].ud[0])
+            if (n6 != -1)
             {
-                r[7] = {};
-                goto L1d9c88;
-                for (;;)
-                {
-                L1d9bd8:
-                    r[8].ud[0] = sx(0xffffffff);
-                    r[4].ud[0] = 0x45480000;
-                    f[0] = r[4].uw[0];
-                    r[6] = {};
-                    goto L1d9c48;
-                    for (;;)
-                    {
-                    L1d9bf0:
-                        r[5].ud[0] = sx(DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, ((r[6].uw[0] << 2) + call.sp()) + 0xc0));
-                        r[4].ud[0] = sx(0xffffffff);
-                        if (r[5].ud[0] != r[4].ud[0])
-                        {
-                            r[5].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-                            r[4].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[20].uw[0]);
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                            f[1] = DC_MEMBER(MonsterSlot, viewDistance, call.ram, r[1].uw[0] - 0x1c18);
-                            {
-                                const bool c = bozo::ps2f::le(f[0], f[1]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L1d9c44;
-                            }
-                            f[0] = f[1];
-                            r[8] = r[6];
-                        }
-                    L1d9c44:
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                    L1d9c48:
-                        r[4].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                        if (r[4].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1d9bf0))
-                            return;
-                    }
-                    r[6].ud[0] = sx(0xffffffff);
-                    if (r[8].ud[0] != r[6].ud[0])
-                    {
-                        r[8].ud[0] = sx(((r[8].uw[0] << 2) + call.sp()) + 0xc0);
-                        r[5].ud[0] = sx(DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[8].uw[0]));
-                        r[4].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-                        DC_ELEMENT(CheckViewLevelFrame, levels, call.ram, r[4].uw[0] + 0x80) = r[5].uw[0];
-                        DC_ELEMENT(CheckViewLevelFrame, inView, call.ram, r[8].uw[0]) = r[6].uw[0];
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    }
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-                L1d9c88:
-                    r[4].ud[0] = sd(r[7].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                    if (r[4].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1d9bd8))
-                        return;
-                }
-                r[6].ud[0] = 4;
-                goto L1d9d2c;
-                for (;;)
-                {
-                L1d9ca0:
-                    r[4].ud[0] = sx(DC_ELEMENT(CheckViewLevelFrame, levels, call.ram, ((r[6].uw[0] << 2) + call.sp()) + 0x80));
-                    r[3].ud[0] = sx(0xffffffff);
-                    if (r[4].ud[0] != r[3].ud[0])
-                    {
-                        r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                        r[5].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[20].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe3d0;
-                        r[7].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                        r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[7].uw[0]));
-                        r[4].ud[0] = 2;
-                        if (r[3].ud[0] == r[4].ud[0])
-                        {
-                            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c));
-                            if (sd(r[3].ud[0]) > 0)
-                            {
-                                r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half040, call.ram, r[1].uw[0] - 0x1bf0)));
-                                if (r[3].ud[0] != r[4].ud[0])
-                                {
-                                    r[3].ud[0] = 1;
-                                    DC_MEMBER(MonsterSlot, state, call.ram, r[7].uw[0]) = r[3].uw[0];
-                                    r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                                    DC_MEMBER(MonsterSlot, woken, call.ram, r[1].uw[0] - 0x1b48) = r[3].uw[0];
-                                }
-                            }
-                        }
-                    }
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                L1d9d2c:
-                    r[3].ud[0] = sd(r[6].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1d9ca0))
-                        return;
-                }
+                int n8 = (n6 << 2) + (frame + 0) + 192;
+                Pointer<CheckViewLevelFrame>(frame + 0)->levels[i4] = Element(CheckViewLevelFrame, inView, uint32_t(n8));
+                Element(CheckViewLevelFrame, inView, uint32_t(n8)) = -1;
+                i4++;
             }
         }
-        call.close(0x100, saves);
+        int i7 = 4;
+        for (;;)
+        {
+            if (i7 >= i)
+                return;
+            loopTurned();
+            int levels = Pointer<CheckViewLevelFrame>(frame + 0)->levels[i7];
+            if (levels != -1)
+            {
+                int n9 = (levels << 2) + levels;
+                int n10 = ((n9 + (n9 << 2)) << 4) + self;
+                Pointer<MonsterSlot> monsterSlot2(n10 + 0x1e3d0);
+                if (monsterSlot2->state == 2 && int(Member(MonsterSlot, life, uint32_t(n10 + 0x1e3f4))) > 0 && int16_t(Member(MonsterSlot, half040, uint32_t(n10 + 0x1e410))) != 2)
+                {
+                    monsterSlot2->state = 1;
+                    Member(MonsterSlot, woken, uint32_t(n10 + 0x1e4b8)) = 1;
+                }
+            }
+            i7++;
+        }
     }
-    DC_RESUMES(0x1d99a0, 0x1d99d4, 0x1d99e4, 0x1d9a98, 0x1d9ab4, 0x1d9a10, 0x1d9bf0, 0x1d9bd8, 0x1d9ca0);
 
     // void CMainItemModel::Step(): the floor's item models stepped (16).
-    DC_ROUTINE(0x1d4e20, "Step__14CMainItemModelFv", calls, none)
+    DC_FUNCTION(0x1d4e20, "Step__14CMainItemModelFv", void, CMainItemModel_Step, (Pointer<CMainItemModel> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x80> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d4ed8: goto L1d4ed8;
-        case 0x1d4ef0: goto L1d4ef0;
-        case 0x1d4f04: goto L1d4f04;
-        case 0x1d5018: goto L1d5018;
-        case 0x1d5028: goto L1d5028;
-        case 0x1d5068: goto L1d5068;
-        case 0x1d5078: goto L1d5078;
-        case 0x1d50b8: goto L1d50b8;
-        case 0x1d50c8: goto L1d50c8;
-        case 0x1d5108: goto L1d5108;
-        case 0x1d5118: goto L1d5118;
-        case 0x1d514c: goto L1d514c;
-        case 0x1d515c: goto L1d515c;
-        case 0x1d5178: goto L1d5178;
-        case 0x1d518c: goto L1d518c;
-        case 0x1d51b8: goto L1d51b8;
-        case 0x1d51e4: goto L1d51e4;
-        case 0x1d51f8: goto L1d51f8;
-        case 0x1d520c: goto L1d520c;
-        case 0x1d5220: goto L1d5220;
-        case 0x1d5230: goto L1d5230;
-        case 0x1d524c: goto L1d524c;
-        case 0x1d5260: goto L1d5260;
-        case 0x1d52a0: goto L1d52a0;
-        case 0x1d52cc: goto L1d52cc;
-        case 0x1d52dc: goto L1d52dc;
-        case 0x1d52ec: goto L1d52ec;
-        case 0x1d52fc: goto L1d52fc;
-        case 0x1d530c: goto L1d530c;
-        case 0x1d4e60: goto L1d4e60;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[19] = r[4];
-        r[3].ud[0] = 0x280000;
-        r[3].ud[0] = 0x27eb00;
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[16] = {};
-        goto L1d5310;
+        int i, n, states, n2, itemThrowStep, n3, cashItems, n4, n5;
+        Pointer<CMainItemModel> mainItemModel2;
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x27eb00);
+        i = 0;
         for (;;)
         {
-        L1d4e60:
-            r[18].ud[0] = sx(r[16].uw[0] << 2);
-            r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, states, call.ram, r[3].uw[0] + 0x48));
-            if (r[4].ud[0] != 0)
+            if (i >= 16)
+                return;
+            loopTurned();
+            n = i << 2;
+            states = Pointer<CMainItemModel>(n + self.address)->states[0];
+            if (states && states != -1 && states != 3 && states == 2)
             {
-                r[3].ud[0] = sx(0xffffffff);
-                if (r[4].ud[0] != r[3].ud[0])
+                n2 = self.address + (((((i << 3) + i) << 1) + i) << 5) + 208;
+                sceVu0CopyVector(frame + 0x60, n2 + 544);
+                itemThrowStep = ItemThrowStep(frame + 0x60, self.address + (i << 4) + 9936);
+                CFrame_SetPosition(n2, frame + 0x60);
+                if (itemThrowStep == 2)
+                    Pointer<CMainItemModel>(n + self.address)->throwTimers[0] = 45;
+                mainItemModel2 = Pointer<CMainItemModel>(n + self.address);
+                n3 = mainItemModel2.address + 10192;
+                mainItemModel2->throwTimers[0]++;
+                if (int(mainItemModel2->throwTimers[0]) >= 45)
                 {
-                    r[3].ud[0] = 3;
-                    if (r[4].ud[0] != r[3].ud[0])
+                    Element(CMainItemModel, throwTimers, uint32_t(n3)) = 0;
+                    cashItems = self->cashItems[int(mainItemModel2->cashes[0])];
+                    if (cashItems != 165 && cashItems != 164 && cashItems != 163 && cashItems != 162 && cashItems != 161)
                     {
-                        r[3].ud[0] = 2;
-                        if (r[4].ud[0] != r[3].ud[0])
+                        if (cashItems != 152)
                         {
-                            r[3].ud[0] = 1;
-                            if (r[4].ud[0] == r[3].ud[0])
-                                goto L1d530c;
-                            goto L1d530c;
-                        }
-                        r[2].ud[0] = sx(r[19].uw[0] + (((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 5));
-                        r[17].ud[0] = sx(r[2].uw[0] + 0xd0);
-                        r[4].ud[0] = sx(call.sp() + 0x60);
-                        r[5].ud[0] = sx(r[17].uw[0] + 0x220);
-                        if (call.callGuest(8, 0x121830, 0x1d4ed8)) // sceVu0CopyVector
-                            return;
-                    L1d4ed8:
-                        r[2].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 4));
-                        r[4].ud[0] = sx(call.sp() + 0x60);
-                        r[5].ud[0] = sx(r[2].uw[0] + 0x26d0);
-                        if (call.callGuest(8, 0x1d4260, 0x1d4ef0)) // ItemThrowStep
-                            return;
-                    L1d4ef0:
-                        r[20] = r[2];
-                        r[4] = r[17];
-                        r[5].ud[0] = sx(call.sp() + 0x60);
-                        if (call.callGuest(8, 0x127ee0, 0x1d4f04)) // CFrame::SetPosition
-                            return;
-                    L1d4f04:
-                        r[3].ud[0] = 2;
-                        if (r[20].ud[0] == r[3].ud[0])
-                        {
-                            r[4].ud[0] = 0x2d;
-                            r[3].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-                            DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[3].uw[0] + 0x27d0) = r[4].uw[0];
-                        }
-                        r[4].ud[0] = sx(r[18].uw[0] + r[19].uw[0]);
-                        r[5].ud[0] = sx(r[4].uw[0] + 0x27d0);
-                        DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[4].uw[0] + 0x27d0) = DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[4].uw[0] + 0x27d0) + 0x1;
-                        r[3].ud[0] = sd(sx(DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[4].uw[0] + 0x27d0))) < 45 ? 1 : 0;
-                        if (r[3].ud[0] == 0)
-                        {
-                            DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[5].uw[0]) = 0;
-                            r[17].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashItems, call.ram, ((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[4].uw[0] + 0x88) << 2) + r[19].uw[0]) + 0x18));
-                            r[2].ud[0] = 0xa5;
-                            if (r[17].ud[0] != r[2].ud[0])
+                            if (cashItems != 159)
                             {
-                                r[2].ud[0] = 0xa4;
-                                if (r[17].ud[0] != r[2].ud[0])
+                                if (cashItems == 169)
                                 {
-                                    r[2].ud[0] = 0xa3;
-                                    if (r[17].ud[0] != r[2].ud[0])
-                                    {
-                                        r[2].ud[0] = 0xa2;
-                                        if (r[17].ud[0] != r[2].ud[0])
-                                        {
-                                            r[2].ud[0] = 0xa1;
-                                            if (r[17].ud[0] != r[2].ud[0])
-                                            {
-                                                r[2].ud[0] = 0x98;
-                                                if (r[17].ud[0] != r[2].ud[0])
-                                                {
-                                                    r[2].ud[0] = 0x9f;
-                                                    if (r[17].ud[0] != r[2].ud[0])
-                                                    {
-                                                        r[2].ud[0] = 0xa9;
-                                                        if (r[17].ud[0] != r[2].ud[0])
-                                                        {
-                                                            r[2].ud[0] = 0xa6;
-                                                            if (r[17].ud[0] != r[2].ud[0])
-                                                            {
-                                                                r[2].ud[0] = 0xa7;
-                                                                if (r[17].ud[0] != r[2].ud[0])
-                                                                {
-                                                                    r[2].ud[0] = 0xa0;
-                                                                    if (r[17].ud[0] != r[2].ud[0])
-                                                                    {
-                                                                        goto L1d5120;
-                                                                    }
-                                                                    f[12] = 0x41000000;
-                                                                    r[2].ud[0] = 0x3f800000;
-                                                                    f[13] = r[2].uw[0];
-                                                                    r[4].ud[0] = sx(w.dunCollision);
-                                                                    r[5].ud[0] = sx(call.sp() + 0x60);
-                                                                    r[6].ud[0] = 8;
-                                                                    r[7].ud[0] = 5;
-                                                                    r[8].ud[0] = 2;
-                                                                    r[9] = r[8];
-                                                                    r[10] = {};
-                                                                    r[11] = {};
-                                                                    if (call.callGuest(8, 0x1b57a0, 0x1d5018)) // CCollisionData::Set
-                                                                        return;
-                                                                L1d5018:
-                                                                    r[4] = r[19];
-                                                                    r[5] = r[16];
-                                                                    if (call.callGuest(8, 0x1d4770, 0x1d5028)) // CMainItemModel::DeleteModel
-                                                                        return;
-                                                                L1d5028:
-                                                                    goto L1d530c;
-                                                                }
-                                                                f[12] = 0x41000000;
-                                                                r[2].ud[0] = 0x3f800000;
-                                                                f[13] = r[2].uw[0];
-                                                                r[4].ud[0] = sx(w.dunCollision);
-                                                                r[5].ud[0] = sx(call.sp() + 0x60);
-                                                                r[6].ud[0] = 8;
-                                                                r[7].ud[0] = 5;
-                                                                r[8].ud[0] = 2;
-                                                                r[9] = r[8];
-                                                                r[10].ud[0] = 0x800;
-                                                                r[11] = {};
-                                                                if (call.callGuest(8, 0x1b57a0, 0x1d5068)) // CCollisionData::Set
-                                                                    return;
-                                                            L1d5068:
-                                                                r[4] = r[19];
-                                                                r[5] = r[16];
-                                                                if (call.callGuest(8, 0x1d4770, 0x1d5078)) // CMainItemModel::DeleteModel
-                                                                    return;
-                                                            L1d5078:
-                                                                goto L1d530c;
-                                                            }
-                                                            f[12] = 0x41000000;
-                                                            r[2].ud[0] = 0x3f800000;
-                                                            f[13] = r[2].uw[0];
-                                                            r[4].ud[0] = sx(w.dunCollision);
-                                                            r[5].ud[0] = sx(call.sp() + 0x60);
-                                                            r[6].ud[0] = 2;
-                                                            r[7].ud[0] = 5;
-                                                            r[8] = r[6];
-                                                            r[9] = r[6];
-                                                            r[10].ud[0] = 0x100;
-                                                            r[11] = {};
-                                                            if (call.callGuest(8, 0x1b57a0, 0x1d50b8)) // CCollisionData::Set
-                                                                return;
-                                                        L1d50b8:
-                                                            r[4] = r[19];
-                                                            r[5] = r[16];
-                                                            if (call.callGuest(8, 0x1d4770, 0x1d50c8)) // CMainItemModel::DeleteModel
-                                                                return;
-                                                        L1d50c8:
-                                                            goto L1d530c;
-                                                        }
-                                                        f[12] = 0x41000000;
-                                                        r[2].ud[0] = 0x3f800000;
-                                                        f[13] = r[2].uw[0];
-                                                        r[4].ud[0] = sx(w.dunCollision);
-                                                        r[5].ud[0] = sx(call.sp() + 0x60);
-                                                        r[6].ud[0] = 2;
-                                                        r[7].ud[0] = 5;
-                                                        r[8] = r[6];
-                                                        r[9] = r[6];
-                                                        r[10].ud[0] = 0x200;
-                                                        r[11] = {};
-                                                        if (call.callGuest(8, 0x1b57a0, 0x1d5108)) // CCollisionData::Set
-                                                            return;
-                                                    L1d5108:
-                                                        r[4] = r[19];
-                                                        r[5] = r[16];
-                                                        if (call.callGuest(8, 0x1d4770, 0x1d5118)) // CMainItemModel::DeleteModel
-                                                            return;
-                                                    L1d5118:
-                                                        goto L1d530c;
-                                                    }
-                                                L1d5120:
-                                                    r[3].ud[0] = sx(w.dunNumber + 0x1);
-                                                    r[6].ud[0] = sx(((r[3].uw[0] << 4) - r[3].uw[0]) << 1);
-                                                    r[2].ud[0] = 0x3f800000;
-                                                    f[12] = r[2].uw[0];
-                                                    r[4].ud[0] = sx(call.sp() + 0x60);
-                                                    r[5].ud[0] = 3;
-                                                    if (call.callGuest(8, 0x1d5940, 0x1d514c)) // SetBombEffect
-                                                        return;
-                                                L1d514c:
-                                                    r[4] = r[19];
-                                                    r[5] = r[16];
-                                                    if (call.callGuest(8, 0x1d4770, 0x1d515c)) // CMainItemModel::DeleteModel
-                                                        return;
-                                                L1d515c:
-                                                    goto L1d530c;
-                                                }
-                                                r[4].ud[0] = 0x69;
-                                                r[5].ud[0] = sx(0xffffffff);
-                                                r[6] = {};
-                                                if (call.callGuest(8, 0x15a6b0, 0x1d5178)) // SndSePlay
-                                                    return;
-                                            L1d5178:
-                                                r[4].ud[0] = 0x6c;
-                                                r[5].ud[0] = sx(0xffffffff);
-                                                r[6] = {};
-                                                if (call.callGuest(8, 0x15a6b0, 0x1d518c)) // SndSePlay
-                                                    return;
-                                            L1d518c:
-                                                r[2].ud[0] = 0x1e80000;
-                                                r[4].ud[0] = 0x1e83900;
-                                                r[5].ud[0] = sx(call.sp() + 0x60);
-                                                r[6].ud[0] = sx(call.sp() + 0x70);
-                                                r[7].ud[0] = sx(0xffffffff);
-                                                r[8] = r[7];
-                                                r[9] = {};
-                                                r[10] = {};
-                                                r[11] = r[7];
-                                                if (call.callGuest(8, 0x1add60, 0x1d51b8)) // CSHOT_E::Set
-                                                    return;
-                                            L1d51b8:
-                                                f[1] = bozo::ps2f::fromInt(w.dunNumber + 0x1);
-                                                r[2].ud[0] = 0x41f00000;
-                                                f[0] = r[2].uw[0];
-                                                f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                                                if (call.callGuest(8, 0x1110b0, 0x1d51e4)) // fptosi
-                                                    return;
-                                            L1d51e4:
-                                                r[3].ud[0] = 0x1e80000;
-                                                r[4].ud[0] = 0x1e83900;
-                                                r[5] = r[2];
-                                                if (call.callGuest(8, 0x1ae310, 0x1d51f8)) // CSHOT_E::SetDmg
-                                                    return;
-                                            L1d51f8:
-                                                r[2].ud[0] = 0x1e80000;
-                                                r[4].ud[0] = 0x1e83900;
-                                                r[5].ud[0] = 1;
-                                                if (call.callGuest(8, 0x1ae2d0, 0x1d520c)) // CSHOT_E::SetEnemyAttr
-                                                    return;
-                                            L1d520c:
-                                                r[2].ud[0] = 0x1e80000;
-                                                r[4].ud[0] = 0x1e83900;
-                                                r[5].ud[0] = 2;
-                                                if (call.callGuest(8, 0x1ae1c0, 0x1d5220)) // CSHOT_E::SetWait
-                                                    return;
-                                            L1d5220:
-                                                r[4] = r[19];
-                                                r[5] = r[16];
-                                                if (call.callGuest(8, 0x1d4770, 0x1d5230)) // CMainItemModel::DeleteModel
-                                                    return;
-                                            L1d5230:
-                                                goto L1d530c;
-                                            }
-                                        }
-                                    }
+                                    CCollisionData_Set(w.dunCollision, frame + 0x60, 2, 5, 8.0f, 1.0f, 2, 2, 512, 0);
+                                    CMainItemModel_DeleteModel(self, i);
+                                    goto L1;
+                                }
+                                if (cashItems == 166)
+                                {
+                                    CCollisionData_Set(w.dunCollision, frame + 0x60, 2, 5, 8.0f, 1.0f, 2, 2, 256, 0);
+                                    CMainItemModel_DeleteModel(self, i);
+                                    goto L1;
+                                }
+                                if (cashItems == 167)
+                                {
+                                    CCollisionData_Set(w.dunCollision, frame + 0x60, 8, 5, 8.0f, 1.0f, 2, 2, 2048, 0);
+                                    CMainItemModel_DeleteModel(self, i);
+                                    goto L1;
+                                }
+                                if (cashItems == 160)
+                                {
+                                    CCollisionData_Set(w.dunCollision, frame + 0x60, 8, 5, 8.0f, 1.0f, 2, 2, 0, 0);
+                                    CMainItemModel_DeleteModel(self, i);
+                                    goto L1;
                                 }
                             }
-                            r[4].ud[0] = sx(r[17].uw[0] - 0x3c);
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1d524c)) // SndSePlay
-                                return;
-                        L1d524c:
-                            r[4].ud[0] = 0x6c;
-                            r[5].ud[0] = sx(0xffffffff);
-                            r[6] = {};
-                            if (call.callGuest(8, 0x15a6b0, 0x1d5260)) // SndSePlay
-                                return;
-                        L1d5260:
-                            r[3].ud[0] = sx(r[17].uw[0] - 0xa1);
-                            r[2].ud[0] = 0xa160;
-                            r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                            r[2].ud[0] = 0x1e60000;
-                            r[2].ud[0] = 0x1e5b380;
-                            r[17].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                            r[4] = r[17];
-                            r[5].ud[0] = sx(call.sp() + 0x60);
-                            r[6].ud[0] = sx(call.sp() + 0x70);
-                            r[7].ud[0] = sx(0xffffffff);
-                            r[8] = r[7];
-                            r[9] = {};
-                            r[10] = {};
-                            r[11] = r[7];
-                            if (call.callGuest(8, 0x1add60, 0x1d52a0)) // CSHOT_E::Set
-                                return;
-                        L1d52a0:
-                            f[1] = bozo::ps2f::fromInt(w.dunNumber + 0x1);
-                            r[2].ud[0] = 0x41f00000;
-                            f[0] = r[2].uw[0];
-                            f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                            if (call.callGuest(8, 0x1110b0, 0x1d52cc)) // fptosi
-                                return;
-                        L1d52cc:
-                            r[4] = r[17];
-                            r[5] = r[2];
-                            if (call.callGuest(8, 0x1ae310, 0x1d52dc)) // CSHOT_E::SetDmg
-                                return;
-                        L1d52dc:
-                            r[4] = r[17];
-                            r[5].ud[0] = 0xa;
-                            if (call.callGuest(8, 0x1ae290, 0x1d52ec)) // CSHOT_E::SetLifeTime
-                                return;
-                        L1d52ec:
-                            r[4] = r[17];
-                            r[5].ud[0] = 5;
-                            if (call.callGuest(8, 0x1ae1c0, 0x1d52fc)) // CSHOT_E::SetWait
-                                return;
-                        L1d52fc:
-                            r[4] = r[19];
-                            r[5] = r[16];
-                            if (call.callGuest(8, 0x1d4770, 0x1d530c)) // CMainItemModel::DeleteModel
-                                return;
+                            n4 = w.dunNumber + 1;
+                            SetBombEffect(frame + 0x60, 3, ((n4 << 4) - n4) << 1, 1.0f);
+                            CMainItemModel_DeleteModel(self, i);
                         }
+                        else
+                        {
+                            SndSePlay(105, -1, 0);
+                            SndSePlay(108, -1, 0);
+                            CSHOT_EFFECT_Set(0x1e83900, frame + 0x60, frame + 0x70, -1, -1, 0, 0, -1);
+                            CSHOT_EFFECT_SetDmg(0x1e83900, fptosi(30.0f * Float(int(w.dunNumber + 1))));
+                            CSHOT_EFFECT_SetEnemyAttr(0x1e83900, 1);
+                            CSHOT_EFFECT_SetWait(0x1e83900, 2);
+                            CMainItemModel_DeleteModel(self, i);
+                        }
+                    }
+                    else
+                    {
+                        SndSePlay(cashItems - 60, -1, 0);
+                        SndSePlay(108, -1, 0);
+                        n5 = (cashItems - 161) * 41312 + 0x1e5b380;
+                        CSHOT_EFFECT_Set(n5, frame + 0x60, frame + 0x70, -1, -1, 0, 0, -1);
+                        CSHOT_EFFECT_SetDmg(n5, fptosi(30.0f * Float(int(w.dunNumber + 1))));
+                        CSHOT_EFFECT_SetLifeTime(n5, 10);
+                        CSHOT_EFFECT_SetWait(n5, 5);
+                        CMainItemModel_DeleteModel(self, i);
                     }
                 }
             }
-        L1d530c:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d5310:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d4e60))
-                return;
+        L1:
+            i++;
         }
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1d4e20, 0x1d4ed8, 0x1d4ef0, 0x1d4f04, 0x1d5018, 0x1d5028, 0x1d5068, 0x1d5078, 0x1d50b8, 0x1d50c8,
-               0x1d5108, 0x1d5118, 0x1d514c, 0x1d515c, 0x1d5178, 0x1d518c, 0x1d51b8, 0x1d51e4, 0x1d51f8, 0x1d520c,
-               0x1d5220, 0x1d5230, 0x1d524c, 0x1d5260, 0x1d52a0, 0x1d52cc, 0x1d52dc, 0x1d52ec, 0x1d52fc, 0x1d530c,
-               0x1d4e60);
 
     // int CMonstorUnit::SetupViewMonstor(int, float *, int): the monsters in view of a point set up (their distance and
     // angle, the active character's reach).
-    DC_ROUTINE(0x1e02b0, "SetupViewMonstor__12CMonstorUnitFiPfi", calls, v0)
+    DC_FUNCTION(0x1e02b0, "SetupViewMonstor__12CMonstorUnitFiPfi", int, CMonstorUnit_SetupViewMonstor, (Pointer<CMonstorUnit> self, int a1, Pointer<FVector> a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int i, n, currentUnit, currentUnit2, n2, n3, i2, i3, i4, n4;
+        int n5, n6, i5, i6, i7, i8, i9, i10, i11, i12;
+        int i13, n7, n8, i14, i15, i16, n9, n10, i17, i18;
+        int i19, n11, n12, i20, i21, i22, n13, n14, i23, i24;
+        int i25, n15, n16, i26, i27, i28, n17, n18, n19, i29;
+        int i30, i31, n20, n21, n22, i32, i33, i34, n23, n24;
+        int i35, i36, i37, n25, n26, i38, i39, i40, n27, n28;
+        int n29, i41, i42, i43, n30, n31, i44, i45, i46, n32;
+        int n33, n34, currentUnit3, n35, i47, n36, n37, n38, i48, i49;
+        int i50, n39, n40, n41, i51, i52, i53, i54, i55, i56;
+        int i57, i58, i59, n42, n43, i60, i61, i62, n44, n45;
+        int i63, i64, i65, n46, n47, i66, i67, i68, n48, n49;
+        int i69, i70, i71, n50, n51, i72, i73, i74, n52, n53;
+        int n54, i75, i76, i77, n55, n56, n57, i78, i79, i80;
+        int n58, n59, i81, i82, i83, n60, n61, i84, i85, i86;
+        int n62, n63, n64, i87, i88, i89, n65, n66, i90, i91;
+        int i92, n67, n68, n69, n70, currentUnit4, n71, n72, currentUnit5, n73;
+        int currentUnit6, n74, n75, n76, n77, currentUnit7, n78, currentUnit8, n79, n80;
+        int currentUnit9, n81, i93, n82, currentUnit10, n83, n84, currentUnit11, n85, currentUnit12;
+        int n86, currentUnit13, n87, currentUnit14, n88, n89, currentUnit15, n90, currentUnit16, n91;
+        int n92, currentUnit17, n93, currentUnit18, n94, currentUnit19, n95, currentUnit20, n96, currentUnit21;
+        int n97, currentUnit22, n98, currentUnit23, n99, currentUnit24, n100, currentUnit25, n101, currentUnit26;
+        int n102, currentUnit27, n103, currentUnit28, n104, i94, i95, currentUnit29, n105, currentUnit30;
+        int n106, half078, currentUnit31, n107, i96, currentUnit32, currentUnit33;
+        Pointer<MonsterModel> monsterModel, monsterModel2, monsterModel3, monsterModel4;
+        Float texName1, texName2, texName3, tint, tint2, tint3, ambientAddG, ambientAddB, ambientAlpha, wordCF4;
+        Float wordCF8, lightScaleMin, tint4, tint5, tint6;
+        Quad quad, quad2, quad3, quad4, quad5, quad6, quad7, quad8;
+        Pointer<CDngStatusData> dunStatus;
+        Pointer<CCharacter> character, character2;
+        self->currentUnit = -1;
+        i = 0;
+        for (;;)
         {
-        case 0x1e0300: goto L1e0300;
-        case 0x1e03c0: goto L1e03c0;
-        case 0x1e03f4: goto L1e03f4;
-        case 0x1e045c: goto L1e045c;
-        case 0x1e04a0: goto L1e04a0;
-        case 0x1e04d4: goto L1e04d4;
-        case 0x1e0508: goto L1e0508;
-        case 0x1e053c: goto L1e053c;
-        case 0x1e0570: goto L1e0570;
-        case 0x1e05a4: goto L1e05a4;
-        case 0x1e05d8: goto L1e05d8;
-        case 0x1e060c: goto L1e060c;
-        case 0x1e0670: goto L1e0670;
-        case 0x1e06bc: goto L1e06bc;
-        case 0x1e0750: goto L1e0750;
-        case 0x1e0784: goto L1e0784;
-        case 0x1e07d8: goto L1e07d8;
-        case 0x1e080c: goto L1e080c;
-        case 0x1e0884: goto L1e0884;
-        case 0x1e08c0: goto L1e08c0;
-        case 0x1e090c: goto L1e090c;
-        case 0x1e09b4: goto L1e09b4;
-        case 0x1e0a28: goto L1e0a28;
-        case 0x1e0a70: goto L1e0a70;
-        case 0x1e0aa8: goto L1e0aa8;
-        case 0x1e0ae0: goto L1e0ae0;
-        case 0x1e0b18: goto L1e0b18;
-        case 0x1e0b50: goto L1e0b50;
-        case 0x1e0b88: goto L1e0b88;
-        case 0x1e0bc0: goto L1e0bc0;
-        case 0x1e0bf8: goto L1e0bf8;
-        case 0x1e0c60: goto L1e0c60;
-        case 0x1e0cb0: goto L1e0cb0;
-        case 0x1e0d48: goto L1e0d48;
-        case 0x1e0d80: goto L1e0d80;
-        case 0x1e0dd8: goto L1e0dd8;
-        case 0x1e0e10: goto L1e0e10;
-        case 0x1e0e94: goto L1e0e94;
-        case 0x1e0940: goto L1e0940;
-        case 0x1e0ff0: goto L1e0ff0;
-        case 0x1e13fc: goto L1e13fc;
-        case 0x1e13f0: goto L1e13f0;
-        case 0x1e14f0: goto L1e14f0;
-        case 0x1e1518: goto L1e1518;
-        case 0x1e1558: goto L1e1558;
-        case 0x1e15b4: goto L1e15b4;
-        case 0x1e15e8: goto L1e15e8;
-        default: break;
+            if (i >= 16)
+                goto L1;
+            loopTurned();
+            n = (i << 2) + i;
+            if (Pointer<MonsterSlot>(((n + (n << 2)) << 4) + self.address + 0x1e3d0)->state == 0xffffffff)
+                break;
+            i++;
         }
-        call.open(0xa0, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[30] = r[7];
-        r[2].ud[0] = sx(0xffffffff);
-        DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[4] = {};
-        goto L1e0340;
-    L1e0300:
-        r[3].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-        r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] == r[2].ud[0])
+        self->currentUnit = i;
+    L1:
+        currentUnit = self->currentUnit;
+        if (currentUnit == -1)
+            return 0;
+        *Pointer<uint32_t>(self->allocs[currentUnit] + 8) = 0;
+        currentUnit2 = self->currentUnit;
+        BtSetEventScript(self.address + (((currentUnit2 << 3) + currentUnit2) << 3) + 0x54dd0, self->baseData[a1], self->allocs[currentUnit2]);
+        monsterModel = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+        n2 = a1 * 13584;
+        n3 = self.address + n2;
+        CObject_assign(monsterModel, n3 + 160);
+        monsterModel->charas[0].bodyRadius = Member(MonsterModel, charas[0].bodyRadius, uint32_t(n3 + 336));
+        monsterModel->charas[0].shopTalkScale = Member(MonsterModel, charas[0].shopTalkScale, uint32_t(n3 + 340));
+        monsterModel->charas[0].bodySizeC = Member(MonsterModel, charas[0].bodySizeC, uint32_t(n3 + 344));
+        monsterModel->charas[0].rootFrame = Member(MonsterModel, charas[0].rootFrame, uint32_t(n3 + 348));
+        monsterModel->charas[0].partFrame = Member(MonsterModel, charas[0].partFrame, uint32_t(n3 + 352));
+        texName1 = asFloat(Member(MonsterModel, charas[0].texName1, uint32_t(n3 + 360)));
+        texName2 = asFloat(Member(MonsterModel, charas[0].texName2, uint32_t(n3 + 364)));
+        texName3 = asFloat(Member(MonsterModel, charas[0].texName3, uint32_t(n3 + 368)));
+        monsterModel->charas[0].texName0 = Member(MonsterModel, charas[0].texName0, uint32_t(n3 + 356));
+        monsterModel->charas[0].texName1 = texName1.bits;
+        monsterModel->charas[0].texName2 = texName2.bits;
+        monsterModel->charas[0].texName3 = texName3.bits;
+        monsterModel->charas[0].infoCopy = Member(MonsterModel, charas[0].infoCopy, uint32_t(n3 + 372));
+        monsterModel->charas[0].infoSize = Member(MonsterModel, charas[0].infoSize, uint32_t(n3 + 376));
+        i2 = n3 + 380;
+        i3 = monsterModel.address + 220;
+        i4 = 62;
+        do
         {
-            DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]) = r[4].uw[0];
+            n4 = *Pointer<uint32_t>(i2);
+            n5 = *Pointer<uint32_t>(i2 + 4);
+            i2 += 8;
+            i4--;
+            *Pointer<uint32_t>(i3) = n4;
+            *Pointer<uint32_t>(i3 + 4) = n5;
+            i3 += 8;
+        } while (turn(i4 > 0));
+        n6 = n2 + self.address;
+        monsterModel->charas[0].frameData = Member(MonsterModel, charas[0].frameData, uint32_t(n6 + 876));
+        monsterModel->charas[0].shadowFrameData = Member(MonsterModel, charas[0].shadowFrameData, uint32_t(n6 + 880));
+        i5 = n6 + 896;
+        i6 = monsterModel.address + 736;
+        i7 = 4;
+        do
+        {
+            quad = *Pointer<Quad>(i5);
+            quad2 = *Pointer<Quad>(i5 + 16);
+            i5 += 32;
+            i7--;
+            *Pointer<Quad>(i6) = quad;
+            *Pointer<Quad>(i6 + 16) = quad2;
+            i6 += 32;
+        } while (turn(i7 > 0));
+        i8 = n2 + self.address + 1024;
+        i9 = monsterModel.address + 864;
+        i10 = 4;
+        do
+        {
+            quad3 = *Pointer<Quad>(i8);
+            quad4 = *Pointer<Quad>(i8 + 16);
+            i8 += 32;
+            i10--;
+            *Pointer<Quad>(i9) = quad3;
+            *Pointer<Quad>(i9 + 16) = quad4;
+            i9 += 32;
+        } while (turn(i10 > 0));
+        i11 = n2 + self.address + 1152;
+        i12 = monsterModel.address + 992;
+        i13 = 4;
+        do
+        {
+            n7 = *Pointer<uint32_t>(i11);
+            n8 = *Pointer<uint32_t>(i11 + 4);
+            i11 += 8;
+            i13--;
+            *Pointer<uint32_t>(i12) = n7;
+            *Pointer<uint32_t>(i12 + 4) = n8;
+            i12 += 8;
+        } while (turn(i13 > 0));
+        i14 = n2 + self.address + 1184;
+        i15 = monsterModel.address + 1024;
+        i16 = 4;
+        do
+        {
+            n9 = *Pointer<uint32_t>(i14);
+            n10 = *Pointer<uint32_t>(i14 + 4);
+            i14 += 8;
+            i16--;
+            *Pointer<uint32_t>(i15) = n9;
+            *Pointer<uint32_t>(i15 + 4) = n10;
+            i15 += 8;
+        } while (turn(i16 > 0));
+        i17 = n2 + self.address + 1216;
+        i18 = monsterModel.address + 1056;
+        i19 = 128;
+        do
+        {
+            n11 = *Pointer<uint32_t>(i17);
+            n12 = *Pointer<uint32_t>(i17 + 4);
+            i17 += 8;
+            i19--;
+            *Pointer<uint32_t>(i18) = n11;
+            *Pointer<uint32_t>(i18 + 4) = n12;
+            i18 += 8;
+        } while (turn(i19 > 0));
+        i20 = n2 + self.address + 2240;
+        i21 = monsterModel.address + 2080;
+        i22 = 128;
+        do
+        {
+            n13 = *Pointer<uint32_t>(i20);
+            n14 = *Pointer<uint32_t>(i20 + 4);
+            i20 += 8;
+            i22--;
+            *Pointer<uint32_t>(i21) = n13;
+            *Pointer<uint32_t>(i21 + 4) = n14;
+            i21 += 8;
+        } while (turn(i22 > 0));
+        i23 = n2 + self.address + 3264;
+        i24 = monsterModel.address + 3104;
+        i25 = 4;
+        do
+        {
+            n15 = *Pointer<uint32_t>(i23);
+            n16 = *Pointer<uint32_t>(i23 + 4);
+            i23 += 8;
+            i25--;
+            *Pointer<uint32_t>(i24) = n15;
+            *Pointer<uint32_t>(i24 + 4) = n16;
+            i24 += 8;
+        } while (turn(i25 > 0));
+        i26 = n2 + self.address + 3296;
+        i27 = monsterModel.address + 3136;
+        i28 = 4;
+        do
+        {
+            n17 = *Pointer<uint32_t>(i26);
+            n18 = *Pointer<uint32_t>(i26 + 4);
+            i26 += 8;
+            i28--;
+            *Pointer<uint32_t>(i27) = n17;
+            *Pointer<uint32_t>(i27 + 4) = n18;
+            i27 += 8;
+        } while (turn(i28 > 0));
+        n19 = n2 + self.address;
+        monsterModel->charas[0].motionOverride = Member(MonsterModel, charas[0].motionOverride, uint32_t(n19 + 3328));
+        monsterModel->charas[0].motionFlags = Member(MonsterModel, charas[0].motionFlags, uint32_t(n19 + 3332));
+        monsterModel->charas[0].motionNo = Member(MonsterModel, charas[0].motionNo, uint32_t(n19 + 3336));
+        monsterModel->charas[0].wordC6C = Member(MonsterModel, charas[0].wordC6C, uint32_t(n19 + 3340));
+        monsterModel->charas[0].motionState = Member(MonsterModel, charas[0].motionState, uint32_t(n19 + 3344));
+        monsterModel->charas[0].cloths = Member(MonsterModel, charas[0].cloths, uint32_t(n19 + 3348));
+        i29 = n19 + 3352;
+        i30 = monsterModel.address + 3192;
+        i31 = 4;
+        do
+        {
+            n20 = *Pointer<uint32_t>(i29);
+            n21 = *Pointer<uint32_t>(i29 + 4);
+            i29 += 8;
+            i31--;
+            *Pointer<uint32_t>(i30) = n20;
+            *Pointer<uint32_t>(i30 + 4) = n21;
+            i30 += 8;
+        } while (turn(i31 > 0));
+        n22 = n2 + self.address;
+        monsterModel->charas[0].clothWind = Member(MonsterModel, charas[0].clothWind, uint32_t(n22 + 3384));
+        monsterModel->charas[0].lightDim = Member(MonsterModel, charas[0].lightDim, uint32_t(n22 + 3388));
+        monsterModel->charas[0].tintTarget = Member(MonsterModel, charas[0].tintTarget, uint32_t(n22 + 3392));
+        i32 = n22 + 3408;
+        i33 = monsterModel.address + 3248;
+        i34 = 4;
+        do
+        {
+            n23 = *Pointer<uint32_t>(i32);
+            n24 = *Pointer<uint32_t>(i32 + 4);
+            i32 += 8;
+            i34--;
+            *Pointer<uint32_t>(i33) = n23;
+            *Pointer<uint32_t>(i33 + 4) = n24;
+            i33 += 8;
+        } while (turn(i34 > 0));
+        monsterModel2 = Pointer<MonsterModel>(n2 + self.address);
+        tint = asFloat(monsterModel2->charas[0].tint[41]);
+        tint2 = asFloat(monsterModel2->charas[0].tint[42]);
+        tint3 = asFloat(monsterModel2->charas[0].tint[43]);
+        monsterModel->charas[0].tint[0] = monsterModel2->charas[0].tint[40];
+        monsterModel->charas[0].tint[1] = tint.bits;
+        monsterModel->charas[0].tint[2] = tint2.bits;
+        monsterModel->charas[0].tint[3] = tint3.bits;
+        ambientAddG = asFloat(Member(MonsterModel, charas[0].ambientAddG, uint32_t(monsterModel2.address + 3460)));
+        ambientAddB = asFloat(Member(MonsterModel, charas[0].ambientAddB, uint32_t(monsterModel2.address + 3464)));
+        ambientAlpha = asFloat(Member(MonsterModel, charas[0].ambientAlpha, uint32_t(monsterModel2.address + 3468)));
+        monsterModel->charas[0].ambientAddR = Member(MonsterModel, charas[0].ambientAddR, uint32_t(monsterModel2.address + 3456));
+        monsterModel->charas[0].ambientAddG = ambientAddG.bits;
+        monsterModel->charas[0].ambientAddB = ambientAddB.bits;
+        monsterModel->charas[0].ambientAlpha = ambientAlpha.bits;
+        wordCF4 = asFloat(Member(MonsterModel, charas[0].wordCF4, uint32_t(monsterModel2.address + 3476)));
+        wordCF8 = asFloat(Member(MonsterModel, charas[0].wordCF8, uint32_t(monsterModel2.address + 3480)));
+        lightScaleMin = asFloat(Member(MonsterModel, charas[0].lightScaleMin, uint32_t(monsterModel2.address + 3484)));
+        monsterModel->charas[0].lightScale = Member(MonsterModel, charas[0].lightScale, uint32_t(monsterModel2.address + 3472));
+        monsterModel->charas[0].wordCF4 = wordCF4.bits;
+        monsterModel->charas[0].wordCF8 = wordCF8.bits;
+        monsterModel->charas[0].lightScaleMin = lightScaleMin.bits;
+        i35 = monsterModel2.address + 3488;
+        i36 = monsterModel.address + 3328;
+        i37 = 12;
+        do
+        {
+            n25 = *Pointer<uint32_t>(i35);
+            n26 = *Pointer<uint32_t>(i35 + 4);
+            i35 += 8;
+            i37--;
+            *Pointer<uint32_t>(i36) = n25;
+            *Pointer<uint32_t>(i36 + 4) = n26;
+            i36 += 8;
+        } while (turn(i37 > 0));
+        i38 = n2 + self.address + 3584;
+        i39 = monsterModel.address + 3424;
+        i40 = 15;
+        do
+        {
+            n27 = *Pointer<uint32_t>(i38);
+            n28 = *Pointer<uint32_t>(i38 + 4);
+            i38 += 8;
+            i40--;
+            *Pointer<uint32_t>(i39) = n27;
+            *Pointer<uint32_t>(i39 + 4) = n28;
+            i39 += 8;
+        } while (turn(i40 > 0));
+        n29 = n2 + self.address;
+        monsterModel->charas[0].footSoundId = Member(MonsterModel, charas[0].footSoundId, uint32_t(n29 + 3704));
+        monsterModel->charas[0].footSoundOn = Member(MonsterModel, charas[0].footSoundOn, uint32_t(n29 + 3708));
+        monsterModel->charas[0].footSoundWait = Member(MonsterModel, charas[0].footSoundWait, uint32_t(n29 + 3712));
+        monsterModel->charas[0].eventsOn = Member(MonsterModel, charas[0].eventsOn, uint32_t(n29 + 3716));
+        i41 = n29 + 3720;
+        i42 = monsterModel.address + 3560;
+        i43 = 80;
+        do
+        {
+            n30 = *Pointer<uint32_t>(i41);
+            n31 = *Pointer<uint32_t>(i41 + 4);
+            i41 += 8;
+            i43--;
+            *Pointer<uint32_t>(i42) = n30;
+            *Pointer<uint32_t>(i42 + 4) = n31;
+            i42 += 8;
+        } while (turn(i43 > 0));
+        i44 = n2 + self.address + 4360;
+        i45 = monsterModel.address + 4200;
+        i46 = 40;
+        do
+        {
+            n32 = *Pointer<uint32_t>(i44);
+            n33 = *Pointer<uint32_t>(i44 + 4);
+            i44 += 8;
+            i46--;
+            *Pointer<uint32_t>(i45) = n32;
+            *Pointer<uint32_t>(i45 + 4) = n33;
+            i45 += 8;
+        } while (turn(i46 > 0));
+        n34 = self.address + self->currentUnit * 13584;
+        Member(MonsterModel, charas[0].motionTypes[0], uint32_t(n34 + 0x208f0)) = n34 + 0x1ffb0;
+        monsterModel3 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+        callAt<void>(Pointer<CCharacterVtbl>(monsterModel3->charas[0].vtable)->setPositionPtr, int(monsterModel3.address), int(a2.address), i44);
+        monsterModel4 = Pointer<MonsterModel>(self.address + self->currentUnit * 13584 + 0x1fcd0);
+        callAt<void>(Pointer<CCharacterVtbl>(monsterModel4->charas[0].vtable)->setRotationXyz, int(monsterModel4.address), Float(0.0f), Float(0.0f), Float(0.0f));
+        dunStatus = Pointer<CDngStatusData>(w.dunStatus);
+        if (int8_t(dunStatus->dungeon) == 3 && int8_t(dunStatus->floor) == 17 && self->currentUnit == 1)
+            InitBee(self->units[1].charas[0].rootFrame, 15);
+        currentUnit3 = self->currentUnit;
+        n35 = (currentUnit3 << 2) + currentUnit3;
+        Member(MonsterSlot, partCount, uint32_t(((n35 + (n35 << 2)) << 4) + self.address + 0x1e484)) = 0;
+        for (i47 = 0; turn(i47 < 3); i47++)
+        {
+            if (self->params[a1].partNames[i47].name[0])
+            {
+                n36 = (i47 + 1) * 4528;
+                character = Pointer<CCharacter>(self.address + self->currentUnit * 13584 + n36 + 0x1fcd0);
+                CObject_assign(character, n3 + n36 + 160);
+                n37 = i47 * 4528;
+                n38 = n37 + (n2 + self.address);
+                character->bodyRadius = Member(CCharacter, bodyRadius, uint32_t(n38 + 4864));
+                character->shopTalkScale = Member(CCharacter, shopTalkScale, uint32_t(n38 + 4868));
+                character->bodySizeC = Member(CCharacter, bodySizeC, uint32_t(n38 + 4872));
+                character->rootFrame = Member(CCharacter, rootFrame, uint32_t(n38 + 4876));
+                character->partFrame = Member(CCharacter, partFrame, uint32_t(n38 + 4880));
+                character->texName0 = Member(CCharacter, texName0, uint32_t(n38 + 4884));
+                character->texName1 = Member(CCharacter, texName1, uint32_t(n38 + 4888));
+                character->texName2 = Member(CCharacter, texName2, uint32_t(n38 + 4892));
+                character->texName3 = Member(CCharacter, texName3, uint32_t(n38 + 4896));
+                character->infoCopy = Member(CCharacter, infoCopy, uint32_t(n38 + 4900));
+                character->infoSize = Member(CCharacter, infoSize, uint32_t(n38 + 4904));
+                i48 = n38 + 4908;
+                i49 = character.address + 220;
+                i50 = 62;
+                do
+                {
+                    n39 = *Pointer<uint32_t>(i48);
+                    n40 = *Pointer<uint32_t>(i48 + 4);
+                    i48 += 8;
+                    i50--;
+                    *Pointer<uint32_t>(i49) = n39;
+                    *Pointer<uint32_t>(i49 + 4) = n40;
+                    i49 += 8;
+                } while (turn(i50 > 0));
+                n41 = n37 + (n2 + self.address);
+                character->frameData = Member(CCharacter, frameData, uint32_t(n41 + 5404));
+                character->shadowFrameData = Member(CCharacter, shadowFrameData, uint32_t(n41 + 5408));
+                i51 = n41 + 5424;
+                i52 = character.address + 736;
+                i53 = 4;
+                do
+                {
+                    quad5 = *Pointer<Quad>(i51);
+                    quad6 = *Pointer<Quad>(i51 + 16);
+                    i51 += 32;
+                    i53--;
+                    *Pointer<Quad>(i52) = quad5;
+                    *Pointer<Quad>(i52 + 16) = quad6;
+                    i52 += 32;
+                } while (turn(i53 > 0));
+                i54 = n37 + (n2 + self.address) + 5552;
+                i55 = character.address + 864;
+                i56 = 4;
+                do
+                {
+                    quad7 = *Pointer<Quad>(i54);
+                    quad8 = *Pointer<Quad>(i54 + 16);
+                    i54 += 32;
+                    i56--;
+                    *Pointer<Quad>(i55) = quad7;
+                    *Pointer<Quad>(i55 + 16) = quad8;
+                    i55 += 32;
+                } while (turn(i56 > 0));
+                i57 = n37 + (n2 + self.address) + 5680;
+                i58 = character.address + 992;
+                i59 = 4;
+                do
+                {
+                    n42 = *Pointer<uint32_t>(i57);
+                    n43 = *Pointer<uint32_t>(i57 + 4);
+                    i57 += 8;
+                    i59--;
+                    *Pointer<uint32_t>(i58) = n42;
+                    *Pointer<uint32_t>(i58 + 4) = n43;
+                    i58 += 8;
+                } while (turn(i59 > 0));
+                i60 = n37 + (n2 + self.address) + 5712;
+                i61 = character.address + 1024;
+                i62 = 4;
+                do
+                {
+                    n44 = *Pointer<uint32_t>(i60);
+                    n45 = *Pointer<uint32_t>(i60 + 4);
+                    i60 += 8;
+                    i62--;
+                    *Pointer<uint32_t>(i61) = n44;
+                    *Pointer<uint32_t>(i61 + 4) = n45;
+                    i61 += 8;
+                } while (turn(i62 > 0));
+                i63 = n37 + (n2 + self.address) + 5744;
+                i64 = character.address + 1056;
+                i65 = 128;
+                do
+                {
+                    n46 = *Pointer<uint32_t>(i63);
+                    n47 = *Pointer<uint32_t>(i63 + 4);
+                    i63 += 8;
+                    i65--;
+                    *Pointer<uint32_t>(i64) = n46;
+                    *Pointer<uint32_t>(i64 + 4) = n47;
+                    i64 += 8;
+                } while (turn(i65 > 0));
+                i66 = n37 + (n2 + self.address) + 6768;
+                i67 = character.address + 2080;
+                i68 = 128;
+                do
+                {
+                    n48 = *Pointer<uint32_t>(i66);
+                    n49 = *Pointer<uint32_t>(i66 + 4);
+                    i66 += 8;
+                    i68--;
+                    *Pointer<uint32_t>(i67) = n48;
+                    *Pointer<uint32_t>(i67 + 4) = n49;
+                    i67 += 8;
+                } while (turn(i68 > 0));
+                i69 = n37 + (n2 + self.address) + 7792;
+                i70 = character.address + 3104;
+                i71 = 4;
+                do
+                {
+                    n50 = *Pointer<uint32_t>(i69);
+                    n51 = *Pointer<uint32_t>(i69 + 4);
+                    i69 += 8;
+                    i71--;
+                    *Pointer<uint32_t>(i70) = n50;
+                    *Pointer<uint32_t>(i70 + 4) = n51;
+                    i70 += 8;
+                } while (turn(i71 > 0));
+                i72 = n37 + (n2 + self.address) + 7824;
+                i73 = character.address + 3136;
+                i74 = 4;
+                do
+                {
+                    n52 = *Pointer<uint32_t>(i72);
+                    n53 = *Pointer<uint32_t>(i72 + 4);
+                    i72 += 8;
+                    i74--;
+                    *Pointer<uint32_t>(i73) = n52;
+                    *Pointer<uint32_t>(i73 + 4) = n53;
+                    i73 += 8;
+                } while (turn(i74 > 0));
+                n54 = n37 + (n2 + self.address);
+                character->motionOverride = Member(CCharacter, motionOverride, uint32_t(n54 + 7856));
+                character->motionFlags = Member(CCharacter, motionFlags, uint32_t(n54 + 7860));
+                character->motionNo = Member(CCharacter, motionNo, uint32_t(n54 + 7864));
+                character->wordC6C = Member(CCharacter, wordC6C, uint32_t(n54 + 7868));
+                character->motionState = Member(CCharacter, motionState, uint32_t(n54 + 7872));
+                character->cloths = Member(CCharacter, cloths, uint32_t(n54 + 7876));
+                i75 = n54 + 7880;
+                i76 = character.address + 3192;
+                i77 = 4;
+                do
+                {
+                    n55 = *Pointer<uint32_t>(i75);
+                    n56 = *Pointer<uint32_t>(i75 + 4);
+                    i75 += 8;
+                    i77--;
+                    *Pointer<uint32_t>(i76) = n55;
+                    *Pointer<uint32_t>(i76 + 4) = n56;
+                    i76 += 8;
+                } while (turn(i77 > 0));
+                n57 = n37 + (n2 + self.address);
+                character->clothWind = Member(CCharacter, clothWind, uint32_t(n57 + 7912));
+                character->lightDim = Member(CCharacter, lightDim, uint32_t(n57 + 7916));
+                character->tintTarget = Member(CCharacter, tintTarget, uint32_t(n57 + 7920));
+                i78 = n57 + 7936;
+                i79 = character.address + 3248;
+                i80 = 4;
+                do
+                {
+                    n58 = *Pointer<uint32_t>(i78);
+                    n59 = *Pointer<uint32_t>(i78 + 4);
+                    i78 += 8;
+                    i80--;
+                    *Pointer<uint32_t>(i79) = n58;
+                    *Pointer<uint32_t>(i79 + 4) = n59;
+                    i79 += 8;
+                } while (turn(i80 > 0));
+                character2 = Pointer<CCharacter>(n37 + (n2 + self.address));
+                tint4 = asFloat(character2->tint[1173]);
+                tint5 = asFloat(character2->tint[1174]);
+                tint6 = asFloat(character2->tint[1175]);
+                character->tint[0] = character2->tint[1172];
+                character->tint[1] = tint4.bits;
+                character->tint[2] = tint5.bits;
+                character->tint[3] = tint6.bits;
+                character->ambientAddR = Member(CCharacter, ambientAddR, uint32_t(character2.address + 7984));
+                character->ambientAddG = Member(CCharacter, ambientAddG, uint32_t(character2.address + 7988));
+                character->ambientAddB = Member(CCharacter, ambientAddB, uint32_t(character2.address + 7992));
+                character->ambientAlpha = Member(CCharacter, ambientAlpha, uint32_t(character2.address + 7996));
+                character->lightScale = Member(CCharacter, lightScale, uint32_t(character2.address + 8000));
+                character->wordCF4 = Member(CCharacter, wordCF4, uint32_t(character2.address + 8004));
+                character->wordCF8 = Member(CCharacter, wordCF8, uint32_t(character2.address + 8008));
+                character->lightScaleMin = Member(CCharacter, lightScaleMin, uint32_t(character2.address + 8012));
+                i81 = character2.address + 8016;
+                i82 = character.address + 3328;
+                i83 = 12;
+                do
+                {
+                    n60 = *Pointer<uint32_t>(i81);
+                    n61 = *Pointer<uint32_t>(i81 + 4);
+                    i81 += 8;
+                    i83--;
+                    *Pointer<uint32_t>(i82) = n60;
+                    *Pointer<uint32_t>(i82 + 4) = n61;
+                    i82 += 8;
+                } while (turn(i83 > 0));
+                i84 = n37 + (n2 + self.address) + 8112;
+                i85 = character.address + 3424;
+                i86 = 15;
+                do
+                {
+                    n62 = *Pointer<uint32_t>(i84);
+                    n63 = *Pointer<uint32_t>(i84 + 4);
+                    i84 += 8;
+                    i86--;
+                    *Pointer<uint32_t>(i85) = n62;
+                    *Pointer<uint32_t>(i85 + 4) = n63;
+                    i85 += 8;
+                } while (turn(i86 > 0));
+                n64 = n37 + (n2 + self.address);
+                character->footSoundId = Member(CCharacter, footSoundId, uint32_t(n64 + 8232));
+                character->footSoundOn = Member(CCharacter, footSoundOn, uint32_t(n64 + 8236));
+                character->footSoundWait = Member(CCharacter, footSoundWait, uint32_t(n64 + 8240));
+                character->eventsOn = Member(CCharacter, eventsOn, uint32_t(n64 + 8244));
+                i87 = n64 + 8248;
+                i88 = character.address + 3560;
+                i89 = 80;
+                do
+                {
+                    n65 = *Pointer<uint32_t>(i87);
+                    n66 = *Pointer<uint32_t>(i87 + 4);
+                    i87 += 8;
+                    i89--;
+                    *Pointer<uint32_t>(i88) = n65;
+                    *Pointer<uint32_t>(i88 + 4) = n66;
+                    i88 += 8;
+                } while (turn(i89 > 0));
+                i90 = n37 + (n2 + self.address) + 8888;
+                i91 = character.address + 4200;
+                i92 = 40;
+                do
+                {
+                    n67 = *Pointer<uint32_t>(i90);
+                    n68 = *Pointer<uint32_t>(i90 + 4);
+                    i90 += 8;
+                    i92--;
+                    *Pointer<uint32_t>(i91) = n67;
+                    *Pointer<uint32_t>(i91 + 4) = n68;
+                    i91 += 8;
+                } while (turn(i92 > 0));
+                n69 = self.address + self->currentUnit * 13584;
+                Element(CCharacter, motionTypes, uint32_t(n37 + n69 + 0x21aa0)) = n69 + n36 + 0x1ffb0;
+                n70 = self->currentUnit * 13584 + self.address;
+                CFrame_SetParent(Member(CCharacter, rootFrame, uint32_t(n37 + n70 + 0x20f3c)), Member(MonsterModel, charas[0].rootFrame, uint32_t(n70 + 0x1fd8c)));
+                currentUnit4 = self->currentUnit;
+                n71 = (currentUnit4 << 2) + currentUnit4;
+                n72 = ((n71 + (n71 << 2)) << 4) + self.address;
+                Member(MonsterSlot, partCount, uint32_t(n72 + 0x1e484))++;
+            }
         }
-        else
+        currentUnit5 = self->currentUnit;
+        n73 = (currentUnit5 << 2) + currentUnit5;
+        Pointer<MonsterSlot>(((n73 + (n73 << 2)) << 4) + self.address + 0x1e3d0)->state = 1;
+        currentUnit6 = self->currentUnit;
+        n74 = (currentUnit6 << 2) + currentUnit6;
+        Member(MonsterSlot, baseModel, uint32_t(((n74 + (n74 << 2)) << 4) + self.address + 0x1e3ec)) = a1;
+        n75 = ((((a1 << 2) + a1) << 3) - a1) << 2;
+        n76 = n75 + self.address;
+        n77 = n76 + 0x1de80;
+        currentUnit7 = self->currentUnit;
+        n78 = (currentUnit7 << 2) + currentUnit7;
+        Member(MonsterSlot, maxLife, uint32_t(((n78 + (n78 << 2)) << 4) + self.address + 0x1e3f0)) = Member(MonsterParams, life, uint32_t(n77));
+        currentUnit8 = self->currentUnit;
+        n79 = (currentUnit8 << 2) + currentUnit8;
+        Member(MonsterSlot, life, uint32_t(((n79 + (n79 << 2)) << 4) + self.address + 0x1e3f4)) = Member(MonsterParams, life, uint32_t(n77));
+        n80 = n76 + 0x1de84;
+        currentUnit9 = self->currentUnit;
+        n81 = (currentUnit9 << 2) + currentUnit9;
+        Member(MonsterSlot, half028, uint32_t(((n81 + (n81 << 2)) << 4) + self.address + 0x1e3f8)) = Member(MonsterParams, half054, uint32_t(n80));
+        for (i93 = 0; turn(i93 < 5); i93++)
         {
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1e0340:
-            r[2].ud[0] = sd(r[4].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] != 0)
+            n82 = i93 << 1;
+            currentUnit10 = self->currentUnit;
+            n83 = (currentUnit10 << 2) + currentUnit10;
+            Pointer<CMonstorUnit>(n82 + self.address)->slots[0].halves02A[n83 * 40] = Pointer<CMonstorUnit>(n82 + n75 + self.address)->params[0].halves056[0];
+        }
+        n84 = n75 + self.address;
+        currentUnit11 = self->currentUnit;
+        n85 = (currentUnit11 << 2) + currentUnit11;
+        Member(MonsterSlot, half090, uint32_t(((n85 + (n85 << 2)) << 4) + self.address + 124000)) = Member(MonsterParams, half064, uint32_t(n84 + 0x1de94));
+        currentUnit12 = self->currentUnit;
+        n86 = (currentUnit12 << 2) + currentUnit12;
+        Member(MonsterSlot, half092, uint32_t(((n86 + (n86 << 2)) << 4) + self.address + 0x1e462)) = Member(MonsterParams, half066, uint32_t(n84 + 0x1de96));
+        currentUnit13 = self->currentUnit;
+        n87 = (currentUnit13 << 2) + currentUnit13;
+        Member(MonsterSlot, dropAmount, uint32_t(((n87 + (n87 << 2)) << 4) + self.address + 0x1e404)) = Member(MonsterParams, dropAmount, uint32_t(n84 + 0x1dea0));
+        currentUnit14 = self->currentUnit;
+        n88 = (currentUnit14 << 2) + currentUnit14;
+        Member(MonsterSlot, dropChance, uint32_t(((n88 + (n88 << 2)) << 4) + self.address + 0x1e408)) = Member(MonsterParams, dropChance, uint32_t(n84 + 0x1dea4));
+        n89 = n84 + 0x1dea8;
+        currentUnit15 = self->currentUnit;
+        n90 = (currentUnit15 << 2) + currentUnit15;
+        Member(MonsterSlot, half040, uint32_t(((n90 + (n90 << 2)) << 4) + self.address + 0x1e410)) = Member(MonsterParams, half078, uint32_t(n89));
+        currentUnit16 = self->currentUnit;
+        n91 = (currentUnit16 << 2) + currentUnit16;
+        Member(MonsterSlot, half042, uint32_t(((n91 + (n91 << 2)) << 4) + self.address + 0x1e412)) = Member(MonsterParams, half07C, uint32_t(n84 + 0x1deac));
+        n92 = n84 + 0x1de90;
+        currentUnit17 = self->currentUnit;
+        n93 = (currentUnit17 << 2) + currentUnit17;
+        Member(MonsterSlot, radius, uint32_t(((n93 + (n93 << 2)) << 4) + self.address + 0x1e414)) = Member(MonsterParams, radius, uint32_t(n92));
+        currentUnit18 = self->currentUnit;
+        n94 = (currentUnit18 << 2) + currentUnit18;
+        Member(MonsterSlot, collisionWidth, uint32_t(((n94 + (n94 << 2)) << 4) + self.address + 0x1e418)) = Member(MonsterParams, radius, uint32_t(n92));
+        currentUnit19 = self->currentUnit;
+        n95 = (currentUnit19 << 2) + currentUnit19;
+        Member(MonsterSlot, shot, uint32_t(((n95 + (n95 << 2)) << 4) + self.address + 0x1e47c)) = Member(MonsterParams, shot, uint32_t(n84 + 0x1de98));
+        currentUnit20 = self->currentUnit;
+        n96 = (currentUnit20 << 2) + currentUnit20;
+        Member(MonsterSlot, shot2, uint32_t(((n96 + (n96 << 2)) << 4) + self.address + 0x1e47e)) = Member(MonsterParams, shot2, uint32_t(n84 + 0x1de9a));
+        currentUnit21 = self->currentUnit;
+        n97 = (currentUnit21 << 2) + currentUnit21;
+        Member(MonsterSlot, points, uint32_t(((n97 + (n97 << 2)) << 4) + self.address + 0x1e480)) = int16_t(Member(MonsterParams, points, uint32_t(n84 + 0x1de9c)));
+        currentUnit22 = self->currentUnit;
+        n98 = (currentUnit22 << 2) + currentUnit22;
+        Member(MonsterSlot, stealItem, uint32_t(((n98 + (n98 << 2)) << 4) + self.address + 0x1e4a8)) = Member(MonsterParams, stealItem, uint32_t(n84 + 0x1deb0));
+        currentUnit23 = self->currentUnit;
+        n99 = (currentUnit23 << 2) + currentUnit23;
+        Member(MonsterSlot, half0DA, uint32_t(((n99 + (n99 << 2)) << 4) + self.address + 0x1e4aa)) = Member(MonsterParams, half082, uint32_t(n84 + 0x1deb2));
+        currentUnit24 = self->currentUnit;
+        n100 = (currentUnit24 << 2) + currentUnit24;
+        Member(MonsterSlot, half0DC, uint32_t(((n100 + (n100 << 2)) << 4) + self.address + 0x1e4ac)) = Member(MonsterParams, half084, uint32_t(n84 + 0x1deb4));
+        currentUnit25 = self->currentUnit;
+        n101 = (currentUnit25 << 2) + currentUnit25;
+        Member(MonsterSlot, statusChance, uint32_t(((n101 + (n101 << 2)) << 4) + self.address + 0x1e4ae)) = Member(MonsterParams, half086, uint32_t(n84 + 0x1deb6));
+        currentUnit26 = self->currentUnit;
+        n102 = (currentUnit26 << 2) + currentUnit26;
+        Member(MonsterSlot, item0E0, uint32_t(((n102 + (n102 << 2)) << 4) + self.address + 0x1e4b0)) = Member(MonsterParams, item088, uint32_t(n84 + 0x1deb8));
+        currentUnit27 = self->currentUnit;
+        n103 = (currentUnit27 << 2) + currentUnit27;
+        Member(MonsterSlot, half0F6, uint32_t(((n103 + (n103 << 2)) << 4) + self.address + 0x1e4c6)) = a3;
+        currentUnit28 = self->currentUnit;
+        n104 = (currentUnit28 << 2) + currentUnit28;
+        Member(MonsterSlot, pushScale, uint32_t(((n104 + (n104 << 2)) << 4) + self.address + 0x1e558)) = Member(MonsterParams, pushScale, uint32_t(n84 + 0x1dec8));
+        for (i94 = 0; turn(i94 < 16); i94++)
+        {
+            for (i95 = 0; turn(i95 < 6); i95++)
             {
-                if (call.checkpoint(32, 0x1e0300))
-                    return;
-                goto L1e0300;
+                currentUnit29 = self->currentUnit;
+                n105 = (currentUnit29 << 3) + currentUnit29;
+                Element(MonsterUnitWork, charRate, uint32_t((i95 << 2) + ((((i94 << 1) + i94) << 3) + (((n105 + (n105 << 3)) << 4) + self.address)) + 0x555d0)) = int16_t(Pointer<CMonstorUnit>(n75 + self.address)->params[0].halves08A[i95]);
             }
         }
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[3].ud[0] == r[2].ud[0])
+        if (int16_t(Member(MonsterParams, half054, uint32_t(n80))) == 8)
         {
-            r[2] = {};
-        }
-        else
-        {
-            word(call, DC_ELEMENT(CMonstorUnit, allocs, call.ram, r[22].uw[0] + (r[3].uw[0] << 2)) + 0x8) = 0;
-            r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[21].uw[0] << 2) + r[22].uw[0]);
-            r[2].ud[0] = sx(r[22].uw[0] + (r[5].uw[0] << 2));
-            r[1].ud[0] = 0x50000;
-            r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-            r[4].ud[0] = sx((r[22].uw[0] + (((r[5].uw[0] << 3) + r[5].uw[0]) << 3)) + r[1].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            r[5].ud[0] = sx(DC_ELEMENT(CMonstorUnit, baseData, call.ram, r[1].uw[0] - 0x1c54));
-            r[6].ud[0] = sx(DC_ELEMENT(CMonstorUnit, allocs, call.ram, r[2].uw[0]));
-            if (call.callGuest(8, 0x1e66f0, 0x1e03c0)) // BtSetEventScript
-                return;
-        L1e03c0:
-            r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = 0x3510;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-            r[2].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            r[16].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[18].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[21].uw[0], r[3].uw[0]);
-            r[23].ud[0] = sx(r[22].uw[0] + r[18].uw[0]);
-            r[4] = r[16];
-            r[5].ud[0] = sx(r[23].uw[0] + 0xa0);
-            if (call.callGuest(8, 0x1431e0, 0x1e03f4)) // CObject::__as
-                return;
-        L1e03f4:
-            r[3] = r[23];
-            DC_MEMBER(MonsterModel, charas[0].bodyRadius, call.ram, r[16].uw[0] + 0xb0) = DC_MEMBER(MonsterModel, charas[0].bodyRadius, call.ram, r[3].uw[0] + 0x150);
-            DC_MEMBER(MonsterModel, charas[0].shopTalkScale, call.ram, r[16].uw[0] + 0xb4) = DC_MEMBER(MonsterModel, charas[0].shopTalkScale, call.ram, r[3].uw[0] + 0x154);
-            DC_MEMBER(MonsterModel, charas[0].bodySizeC, call.ram, r[16].uw[0] + 0xb8) = DC_MEMBER(MonsterModel, charas[0].bodySizeC, call.ram, r[3].uw[0] + 0x158);
-            DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[16].uw[0] + 0xbc) = DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[3].uw[0] + 0x15c);
-            DC_MEMBER(MonsterModel, charas[0].partFrame, call.ram, r[16].uw[0] + 0xc0) = DC_MEMBER(MonsterModel, charas[0].partFrame, call.ram, r[3].uw[0] + 0x160);
-            f[3] = DC_MEMBER(MonsterModel, charas[0].texName0, call.ram, r[3].uw[0] + 0x164);
-            f[2] = DC_MEMBER(MonsterModel, charas[0].texName1, call.ram, r[3].uw[0] + 0x168);
-            f[1] = DC_MEMBER(MonsterModel, charas[0].texName2, call.ram, r[3].uw[0] + 0x16c);
-            f[0] = DC_MEMBER(MonsterModel, charas[0].texName3, call.ram, r[3].uw[0] + 0x170);
-            DC_MEMBER(MonsterModel, charas[0].texName0, call.ram, r[16].uw[0] + 0xc4) = f[3];
-            DC_MEMBER(MonsterModel, charas[0].texName1, call.ram, r[16].uw[0] + 0xc8) = f[2];
-            DC_MEMBER(MonsterModel, charas[0].texName2, call.ram, r[16].uw[0] + 0xcc) = f[1];
-            DC_MEMBER(MonsterModel, charas[0].texName3, call.ram, r[16].uw[0] + 0xd0) = f[0];
-            DC_MEMBER(MonsterModel, charas[0].infoCopy, call.ram, r[16].uw[0] + 0xd4) = DC_MEMBER(MonsterModel, charas[0].infoCopy, call.ram, r[3].uw[0] + 0x174);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].infoSize, call.ram, r[3].uw[0] + 0x178));
-            DC_MEMBER(MonsterModel, charas[0].infoSize, call.ram, r[16].uw[0] + 0xd8) = r[2].uw[0];
-            r[6].ud[0] = sx(r[3].uw[0] + 0x17c);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xdc);
-            r[4].ud[0] = 0x3e;
-            for (;;)
+            currentUnit30 = self->currentUnit;
+            n106 = (currentUnit30 << 2) + currentUnit30;
+            Member(MonsterSlot, mimicState, uint32_t(((n106 + (n106 << 2)) << 4) + self.address + 0x1e4a4)) = 0;
+            half078 = int16_t(Member(MonsterParams, half078, uint32_t(n89)));
+            if (half078 != 4)
             {
-            L1e045c:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e045c))
-                    return;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            DC_MEMBER(MonsterModel, charas[0].frameData, call.ram, r[16].uw[0] + 0x2cc) = DC_MEMBER(MonsterModel, charas[0].frameData, call.ram, r[3].uw[0] + 0x36c);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].shadowFrameData, call.ram, r[3].uw[0] + 0x370));
-            DC_MEMBER(MonsterModel, charas[0].shadowFrameData, call.ram, r[16].uw[0] + 0x2d0) = r[2].uw[0];
-            r[6].ud[0] = sx(r[3].uw[0] + 0x380);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x2e0);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e04a0:
-                lq(call.ram, r[6].uw[0], &r[3]);
-                lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                sq(call.ram, r[5].uw[0], &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e04a0))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0x400);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x360);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e04d4:
-                lq(call.ram, r[6].uw[0], &r[3]);
-                lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                sq(call.ram, r[5].uw[0], &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e04d4))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0x480);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x3e0);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e0508:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0508))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0x4a0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x400);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e053c:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e053c))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0x4c0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x420);
-            r[4].ud[0] = 0x80;
-            for (;;)
-            {
-            L1e0570:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0570))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0x8c0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x820);
-            r[4].ud[0] = 0x80;
-            for (;;)
-            {
-            L1e05a4:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e05a4))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0xcc0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xc20);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e05d8:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e05d8))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0xce0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xc40);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e060c:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e060c))
-                    return;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[16].uw[0] + 0xc60) = DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[3].uw[0] + 0xd00);
-            DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[16].uw[0] + 0xc64) = DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[3].uw[0] + 0xd04);
-            DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[16].uw[0] + 0xc68) = DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[3].uw[0] + 0xd08);
-            f[0] = DC_MEMBER(MonsterModel, charas[0].wordC6C, call.ram, r[3].uw[0] + 0xd0c);
-            DC_MEMBER(MonsterModel, charas[0].wordC6C, call.ram, r[16].uw[0] + 0xc6c) = f[0];
-            DC_MEMBER(MonsterModel, charas[0].motionState, call.ram, r[16].uw[0] + 0xc70) = DC_MEMBER(MonsterModel, charas[0].motionState, call.ram, r[3].uw[0] + 0xd10);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].cloths, call.ram, r[3].uw[0] + 0xd14));
-            DC_MEMBER(MonsterModel, charas[0].cloths, call.ram, r[16].uw[0] + 0xc74) = r[2].uw[0];
-            r[6].ud[0] = sx(r[3].uw[0] + 0xd18);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xc78);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e0670:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0670))
-                    return;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            DC_MEMBER(MonsterModel, charas[0].clothWind, call.ram, r[16].uw[0] + 0xc98) = DC_MEMBER(MonsterModel, charas[0].clothWind, call.ram, r[3].uw[0] + 0xd38);
-            DC_MEMBER(MonsterModel, charas[0].lightDim, call.ram, r[16].uw[0] + 0xc9c) = DC_MEMBER(MonsterModel, charas[0].lightDim, call.ram, r[3].uw[0] + 0xd3c);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].tintTarget, call.ram, r[3].uw[0] + 0xd40));
-            DC_MEMBER(MonsterModel, charas[0].tintTarget, call.ram, r[16].uw[0] + 0xca0) = r[2].uw[0];
-            r[6].ud[0] = sx(r[3].uw[0] + 0xd50);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xcb0);
-            r[4].ud[0] = 4;
-            for (;;)
-            {
-            L1e06bc:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e06bc))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            f[2] = DC_MEMBER(MonsterModel, charas[0].tint[1], call.ram, r[2].uw[0] + 0xd74);
-            f[1] = DC_MEMBER(MonsterModel, charas[0].tint[2], call.ram, r[2].uw[0] + 0xd78);
-            f[0] = DC_MEMBER(MonsterModel, charas[0].tint[3], call.ram, r[2].uw[0] + 0xd7c);
-            DC_MEMBER(MonsterModel, charas[0].tint[0], call.ram, r[16].uw[0] + 0xcd0) = DC_MEMBER(MonsterModel, charas[0].tint[0], call.ram, r[2].uw[0] + 0xd70);
-            DC_MEMBER(MonsterModel, charas[0].tint[1], call.ram, r[16].uw[0] + 0xcd4) = f[2];
-            DC_MEMBER(MonsterModel, charas[0].tint[2], call.ram, r[16].uw[0] + 0xcd8) = f[1];
-            DC_MEMBER(MonsterModel, charas[0].tint[3], call.ram, r[16].uw[0] + 0xcdc) = f[0];
-            f[2] = DC_MEMBER(MonsterModel, charas[0].ambientAddG, call.ram, r[2].uw[0] + 0xd84);
-            f[1] = DC_MEMBER(MonsterModel, charas[0].ambientAddB, call.ram, r[2].uw[0] + 0xd88);
-            f[0] = DC_MEMBER(MonsterModel, charas[0].ambientAlpha, call.ram, r[2].uw[0] + 0xd8c);
-            DC_MEMBER(MonsterModel, charas[0].ambientAddR, call.ram, r[16].uw[0] + 0xce0) = DC_MEMBER(MonsterModel, charas[0].ambientAddR, call.ram, r[2].uw[0] + 0xd80);
-            DC_MEMBER(MonsterModel, charas[0].ambientAddG, call.ram, r[16].uw[0] + 0xce4) = f[2];
-            DC_MEMBER(MonsterModel, charas[0].ambientAddB, call.ram, r[16].uw[0] + 0xce8) = f[1];
-            DC_MEMBER(MonsterModel, charas[0].ambientAlpha, call.ram, r[16].uw[0] + 0xcec) = f[0];
-            f[3] = DC_MEMBER(MonsterModel, charas[0].lightScale, call.ram, r[2].uw[0] + 0xd90);
-            f[2] = DC_MEMBER(MonsterModel, charas[0].wordCF4, call.ram, r[2].uw[0] + 0xd94);
-            f[1] = DC_MEMBER(MonsterModel, charas[0].wordCF8, call.ram, r[2].uw[0] + 0xd98);
-            f[0] = DC_MEMBER(MonsterModel, charas[0].lightScaleMin, call.ram, r[2].uw[0] + 0xd9c);
-            DC_MEMBER(MonsterModel, charas[0].lightScale, call.ram, r[16].uw[0] + 0xcf0) = f[3];
-            DC_MEMBER(MonsterModel, charas[0].wordCF4, call.ram, r[16].uw[0] + 0xcf4) = f[2];
-            DC_MEMBER(MonsterModel, charas[0].wordCF8, call.ram, r[16].uw[0] + 0xcf8) = f[1];
-            DC_MEMBER(MonsterModel, charas[0].lightScaleMin, call.ram, r[16].uw[0] + 0xcfc) = f[0];
-            r[6].ud[0] = sx(r[2].uw[0] + 0xda0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xd00);
-            r[4].ud[0] = 0xc;
-            for (;;)
-            {
-            L1e0750:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0750))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0xe00);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xd60);
-            r[4].ud[0] = 0xf;
-            for (;;)
-            {
-            L1e0784:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0784))
-                    return;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            DC_MEMBER(MonsterModel, charas[0].footSoundId, call.ram, r[16].uw[0] + 0xdd8) = DC_MEMBER(MonsterModel, charas[0].footSoundId, call.ram, r[3].uw[0] + 0xe78);
-            DC_MEMBER(MonsterModel, charas[0].footSoundOn, call.ram, r[16].uw[0] + 0xddc) = DC_MEMBER(MonsterModel, charas[0].footSoundOn, call.ram, r[3].uw[0] + 0xe7c);
-            DC_MEMBER(MonsterModel, charas[0].footSoundWait, call.ram, r[16].uw[0] + 0xde0) = DC_MEMBER(MonsterModel, charas[0].footSoundWait, call.ram, r[3].uw[0] + 0xe80);
-            r[2].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].eventsOn, call.ram, r[3].uw[0] + 0xe84));
-            DC_MEMBER(MonsterModel, charas[0].eventsOn, call.ram, r[16].uw[0] + 0xde4) = r[2].uw[0];
-            r[6].ud[0] = sx(r[3].uw[0] + 0xe88);
-            r[5].ud[0] = sx(r[16].uw[0] + 0xde8);
-            r[4].ud[0] = 0x50;
-            for (;;)
-            {
-            L1e07d8:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e07d8))
-                    return;
-            }
-            r[2].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[2].uw[0] + 0x1108);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x1068);
-            r[4].ud[0] = 0x28;
-            for (;;)
-            {
-            L1e080c:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1e080c))
-                    return;
-            }
-            r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[4].ud[0] = 0x3510;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);
-            r[3].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xffb0;
-            r[2].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterModel, charas[0].motionTypes[0], call.ram, r[1].uw[0] + 0x8f0) = r[2].uw[0];
-            r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[2].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[2].uw[0], r[4].uw[0]);
-            r[2].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[5] = r[20];
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x14));
-            if (call.callGuest(8, r[25].uw[0], 0x1e0884))
-                return;
-        L1e0884:
-            f[12] = 0;
-            f[13] = f[12];
-            f[14] = f[12];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[2].ud[0] = 0x3510;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-            r[2].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setRotationXyz, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0x30));
-            if (call.callGuest(8, r[25].uw[0], 0x1e08c0))
-                return;
-        L1e08c0:
-            r[4].ud[0] = sx(w.dunStatus);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0])));
-            r[2].ud[0] = 3;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[4].uw[0])));
-                r[2].ud[0] = 0x11;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[2].ud[0] = 1;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[1].ud[0] = sx(r[22].uw[0] + 0x20000u);
-                        r[4].ud[0] = sx(DC_MEMBER(CMonstorUnit, units[1].charas[0].rootFrame, call.ram, r[1].uw[0] + 0x329c));
-                        r[5].ud[0] = 0xf;
-                        if (call.callGuest(8, 0x1d9420, 0x1e090c)) // InitBee
-                            return;
-                    }
-                }
-            }
-        L1e090c:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c) = static_cast<uint16_t>(0);
-            r[16] = {};
-            goto L1e0ed0;
-            for (;;)
-            {
-            L1e0940:
-                r[3].ud[0] = sx((((((r[21].uw[0] << 2) + r[21].uw[0]) << 3) - r[21].uw[0]) << 2) + r[22].uw[0]);
-                r[1].ud[0] = sx(((r[16].uw[0] << 4) + r[3].uw[0]) + 0x20000u);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(CMonstorUnit, params[0].partNames[0].name[0], call.ram, r[1].uw[0] - 0x21c0)));
-                if (r[2].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[2].ud[0] = 0x3510;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[4].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                    r[3].ud[0] = sx(r[16].uw[0] + 0x1);
-                    r[2].ud[0] = 0x11b0;
-                    r[19].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[3].uw[0], r[2].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                    r[17].ud[0] = sx((r[4].uw[0] + r[19].uw[0]) + r[1].uw[0]);
-                    r[2].ud[0] = sx(r[23].uw[0] + r[19].uw[0]);
-                    r[4] = r[17];
-                    r[5].ud[0] = sx(r[2].uw[0] + 0xa0);
-                    if (call.callGuest(8, 0x1431e0, 0x1e09b4)) // CObject::__as
-                        return;
-                L1e09b4:
-                    r[3].ud[0] = sx(r[18].uw[0] + r[22].uw[0]);
-                    r[2].ud[0] = 0x11b0;
-                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-                    r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    DC_MEMBER(CCharacter, bodyRadius, call.ram, r[17].uw[0] + 0xb0) = DC_MEMBER(CCharacter, bodyRadius, call.ram, r[4].uw[0] + 0x1300);
-                    DC_MEMBER(CCharacter, shopTalkScale, call.ram, r[17].uw[0] + 0xb4) = DC_MEMBER(CCharacter, shopTalkScale, call.ram, r[4].uw[0] + 0x1304);
-                    DC_MEMBER(CCharacter, bodySizeC, call.ram, r[17].uw[0] + 0xb8) = DC_MEMBER(CCharacter, bodySizeC, call.ram, r[4].uw[0] + 0x1308);
-                    DC_MEMBER(CCharacter, rootFrame, call.ram, r[17].uw[0] + 0xbc) = DC_MEMBER(CCharacter, rootFrame, call.ram, r[4].uw[0] + 0x130c);
-                    DC_MEMBER(CCharacter, partFrame, call.ram, r[17].uw[0] + 0xc0) = DC_MEMBER(CCharacter, partFrame, call.ram, r[4].uw[0] + 0x1310);
-                    f[3] = DC_MEMBER(CCharacter, texName0, call.ram, r[4].uw[0] + 0x1314);
-                    f[2] = DC_MEMBER(CCharacter, texName1, call.ram, r[4].uw[0] + 0x1318);
-                    f[1] = DC_MEMBER(CCharacter, texName2, call.ram, r[4].uw[0] + 0x131c);
-                    f[0] = DC_MEMBER(CCharacter, texName3, call.ram, r[4].uw[0] + 0x1320);
-                    DC_MEMBER(CCharacter, texName0, call.ram, r[17].uw[0] + 0xc4) = f[3];
-                    DC_MEMBER(CCharacter, texName1, call.ram, r[17].uw[0] + 0xc8) = f[2];
-                    DC_MEMBER(CCharacter, texName2, call.ram, r[17].uw[0] + 0xcc) = f[1];
-                    DC_MEMBER(CCharacter, texName3, call.ram, r[17].uw[0] + 0xd0) = f[0];
-                    DC_MEMBER(CCharacter, infoCopy, call.ram, r[17].uw[0] + 0xd4) = DC_MEMBER(CCharacter, infoCopy, call.ram, r[4].uw[0] + 0x1324);
-                    r[3].ud[0] = sx(DC_MEMBER(CCharacter, infoSize, call.ram, r[4].uw[0] + 0x1328));
-                    DC_MEMBER(CCharacter, infoSize, call.ram, r[17].uw[0] + 0xd8) = r[3].uw[0];
-                    r[7].ud[0] = sx(r[4].uw[0] + 0x132c);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xdc);
-                    r[5].ud[0] = 0x3e;
-                    for (;;)
-                    {
-                    L1e0a28:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0a28))
-                            return;
-                    }
-                    r[4].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    DC_MEMBER(CCharacter, frameData, call.ram, r[17].uw[0] + 0x2cc) = DC_MEMBER(CCharacter, frameData, call.ram, r[4].uw[0] + 0x151c);
-                    r[3].ud[0] = sx(DC_MEMBER(CCharacter, shadowFrameData, call.ram, r[4].uw[0] + 0x1520));
-                    DC_MEMBER(CCharacter, shadowFrameData, call.ram, r[17].uw[0] + 0x2d0) = r[3].uw[0];
-                    r[7].ud[0] = sx(r[4].uw[0] + 0x1530);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x2e0);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0a70:
-                        lq(call.ram, r[7].uw[0], &r[4]);
-                        lq(call.ram, (r[7].uw[0] + 0x10), &r[3]);
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x20);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        sq(call.ram, r[6].uw[0], &r[4]);
-                        sq(call.ram, (r[6].uw[0] + 0x10), &r[3]);
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0a70))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x15b0);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x360);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0aa8:
-                        lq(call.ram, r[7].uw[0], &r[4]);
-                        lq(call.ram, (r[7].uw[0] + 0x10), &r[3]);
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x20);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        sq(call.ram, r[6].uw[0], &r[4]);
-                        sq(call.ram, (r[6].uw[0] + 0x10), &r[3]);
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0aa8))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1630);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x3e0);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0ae0:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0ae0))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1650);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x400);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0b18:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0b18))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1670);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x420);
-                    r[5].ud[0] = 0x80;
-                    for (;;)
-                    {
-                    L1e0b50:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0b50))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1a70);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x820);
-                    r[5].ud[0] = 0x80;
-                    for (;;)
-                    {
-                    L1e0b88:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0b88))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1e70);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xc20);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0bc0:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0bc0))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1e90);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xc40);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0bf8:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0bf8))
-                            return;
-                    }
-                    r[4].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    DC_MEMBER(CCharacter, motionOverride, call.ram, r[17].uw[0] + 0xc60) = DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0x1eb0);
-                    DC_MEMBER(CCharacter, motionFlags, call.ram, r[17].uw[0] + 0xc64) = DC_MEMBER(CCharacter, motionFlags, call.ram, r[4].uw[0] + 0x1eb4);
-                    DC_MEMBER(CCharacter, motionNo, call.ram, r[17].uw[0] + 0xc68) = DC_MEMBER(CCharacter, motionNo, call.ram, r[4].uw[0] + 0x1eb8);
-                    f[0] = DC_MEMBER(CCharacter, wordC6C, call.ram, r[4].uw[0] + 0x1ebc);
-                    DC_MEMBER(CCharacter, wordC6C, call.ram, r[17].uw[0] + 0xc6c) = f[0];
-                    DC_MEMBER(CCharacter, motionState, call.ram, r[17].uw[0] + 0xc70) = DC_MEMBER(CCharacter, motionState, call.ram, r[4].uw[0] + 0x1ec0);
-                    r[3].ud[0] = sx(DC_MEMBER(CCharacter, cloths, call.ram, r[4].uw[0] + 0x1ec4));
-                    DC_MEMBER(CCharacter, cloths, call.ram, r[17].uw[0] + 0xc74) = r[3].uw[0];
-                    r[7].ud[0] = sx(r[4].uw[0] + 0x1ec8);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xc78);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0c60:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0c60))
-                            return;
-                    }
-                    r[4].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    DC_MEMBER(CCharacter, clothWind, call.ram, r[17].uw[0] + 0xc98) = DC_MEMBER(CCharacter, clothWind, call.ram, r[4].uw[0] + 0x1ee8);
-                    DC_MEMBER(CCharacter, lightDim, call.ram, r[17].uw[0] + 0xc9c) = DC_MEMBER(CCharacter, lightDim, call.ram, r[4].uw[0] + 0x1eec);
-                    r[3].ud[0] = sx(DC_MEMBER(CCharacter, tintTarget, call.ram, r[4].uw[0] + 0x1ef0));
-                    DC_MEMBER(CCharacter, tintTarget, call.ram, r[17].uw[0] + 0xca0) = r[3].uw[0];
-                    r[7].ud[0] = sx(r[4].uw[0] + 0x1f00);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xcb0);
-                    r[5].ud[0] = 4;
-                    for (;;)
-                    {
-                    L1e0cb0:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0cb0))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    f[2] = DC_MEMBER(CCharacter, tint[1], call.ram, r[3].uw[0] + 0x1f24);
-                    f[1] = DC_MEMBER(CCharacter, tint[2], call.ram, r[3].uw[0] + 0x1f28);
-                    f[0] = DC_MEMBER(CCharacter, tint[3], call.ram, r[3].uw[0] + 0x1f2c);
-                    DC_MEMBER(CCharacter, tint[0], call.ram, r[17].uw[0] + 0xcd0) = DC_MEMBER(CCharacter, tint[0], call.ram, r[3].uw[0] + 0x1f20);
-                    DC_MEMBER(CCharacter, tint[1], call.ram, r[17].uw[0] + 0xcd4) = f[2];
-                    DC_MEMBER(CCharacter, tint[2], call.ram, r[17].uw[0] + 0xcd8) = f[1];
-                    DC_MEMBER(CCharacter, tint[3], call.ram, r[17].uw[0] + 0xcdc) = f[0];
-                    f[2] = DC_MEMBER(CCharacter, ambientAddG, call.ram, r[3].uw[0] + 0x1f34);
-                    f[1] = DC_MEMBER(CCharacter, ambientAddB, call.ram, r[3].uw[0] + 0x1f38);
-                    f[0] = DC_MEMBER(CCharacter, ambientAlpha, call.ram, r[3].uw[0] + 0x1f3c);
-                    DC_MEMBER(CCharacter, ambientAddR, call.ram, r[17].uw[0] + 0xce0) = DC_MEMBER(CCharacter, ambientAddR, call.ram, r[3].uw[0] + 0x1f30);
-                    DC_MEMBER(CCharacter, ambientAddG, call.ram, r[17].uw[0] + 0xce4) = f[2];
-                    DC_MEMBER(CCharacter, ambientAddB, call.ram, r[17].uw[0] + 0xce8) = f[1];
-                    DC_MEMBER(CCharacter, ambientAlpha, call.ram, r[17].uw[0] + 0xcec) = f[0];
-                    f[3] = DC_MEMBER(CCharacter, lightScale, call.ram, r[3].uw[0] + 0x1f40);
-                    f[2] = DC_MEMBER(CCharacter, wordCF4, call.ram, r[3].uw[0] + 0x1f44);
-                    f[1] = DC_MEMBER(CCharacter, wordCF8, call.ram, r[3].uw[0] + 0x1f48);
-                    f[0] = DC_MEMBER(CCharacter, lightScaleMin, call.ram, r[3].uw[0] + 0x1f4c);
-                    DC_MEMBER(CCharacter, lightScale, call.ram, r[17].uw[0] + 0xcf0) = f[3];
-                    DC_MEMBER(CCharacter, wordCF4, call.ram, r[17].uw[0] + 0xcf4) = f[2];
-                    DC_MEMBER(CCharacter, wordCF8, call.ram, r[17].uw[0] + 0xcf8) = f[1];
-                    DC_MEMBER(CCharacter, lightScaleMin, call.ram, r[17].uw[0] + 0xcfc) = f[0];
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1f50);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xd00);
-                    r[5].ud[0] = 0xc;
-                    for (;;)
-                    {
-                    L1e0d48:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0d48))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x1fb0);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xd60);
-                    r[5].ud[0] = 0xf;
-                    for (;;)
-                    {
-                    L1e0d80:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0d80))
-                            return;
-                    }
-                    r[4].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    DC_MEMBER(CCharacter, footSoundId, call.ram, r[17].uw[0] + 0xdd8) = DC_MEMBER(CCharacter, footSoundId, call.ram, r[4].uw[0] + 0x2028);
-                    DC_MEMBER(CCharacter, footSoundOn, call.ram, r[17].uw[0] + 0xddc) = DC_MEMBER(CCharacter, footSoundOn, call.ram, r[4].uw[0] + 0x202c);
-                    DC_MEMBER(CCharacter, footSoundWait, call.ram, r[17].uw[0] + 0xde0) = DC_MEMBER(CCharacter, footSoundWait, call.ram, r[4].uw[0] + 0x2030);
-                    r[3].ud[0] = sx(DC_MEMBER(CCharacter, eventsOn, call.ram, r[4].uw[0] + 0x2034));
-                    DC_MEMBER(CCharacter, eventsOn, call.ram, r[17].uw[0] + 0xde4) = r[3].uw[0];
-                    r[7].ud[0] = sx(r[4].uw[0] + 0x2038);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0xde8);
-                    r[5].ud[0] = 0x50;
-                    for (;;)
-                    {
-                    L1e0dd8:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0dd8))
-                            return;
-                    }
-                    r[3].ud[0] = sx(r[2].uw[0] + (r[18].uw[0] + r[22].uw[0]));
-                    r[7].ud[0] = sx(r[3].uw[0] + 0x22b8);
-                    r[6].ud[0] = sx(r[17].uw[0] + 0x1068);
-                    r[5].ud[0] = 0x28;
-                    for (;;)
-                    {
-                    L1e0e10:
-                        r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                        r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                        r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                        r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                        word(call, r[6].uw[0]) = r[4].uw[0];
-                        word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                        if (sd(r[5].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x1e0e10))
-                            return;
-                    }
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[6].ud[0] = 0x3510;
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[6].uw[0]);
-                    r[5].ud[0] = sx(r[22].uw[0] + r[3].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xffb0;
-                    r[4].ud[0] = sx((r[5].uw[0] + r[19].uw[0]) + r[1].uw[0]);
-                    r[1].ud[0] = sx((r[2].uw[0] + r[5].uw[0]) + 0x20000u);
-                    DC_ELEMENT(CCharacter, motionTypes, call.ram, r[1].uw[0] + 0x1aa0) = r[4].uw[0];
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[3].ud[0] = bozo::mult(call.ctx->hi1, call.ctx->lo1, r[3].uw[0], r[6].uw[0]);
-                    r[3].ud[0] = sx(r[3].uw[0] + r[22].uw[0]);
-                    r[2].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                    r[4].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[1].uw[0] + 0xf3c));
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    r[5].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[1].uw[0] - 0x274));
-                    if (call.callGuest(8, 0x128080, 0x1e0e94)) // C::SetParent
-                        return;
-                L1e0e94:
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                    r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]);
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)));
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c) = static_cast<uint16_t>(r[2].uw[0]);
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1e0ed0:
-                r[2].ud[0] = sd(r[16].ud[0]) < 3 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0940))
-                    return;
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30) = 1;
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, baseModel, call.ram, r[1].uw[0] - 0x1c14) = r[21].uw[0];
-            r[4].ud[0] = sx(((((r[21].uw[0] << 2) + r[21].uw[0]) << 3) - r[21].uw[0]) << 2);
-            r[6].ud[0] = sx(r[4].uw[0] + r[22].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xde80;
-            r[7].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, maxLife, call.ram, r[1].uw[0] - 0x1c10) = DC_MEMBER(MonsterParams, life, call.ram, r[7].uw[0]);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, life, call.ram, r[1].uw[0] - 0x1c0c) = DC_MEMBER(MonsterParams, life, call.ram, r[7].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xde84;
-            r[5].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-            r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half054, call.ram, r[5].uw[0])));
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, half028, call.ram, r[1].uw[0] - 0x1c08) = static_cast<uint16_t>(r[6].uw[0]);
-            r[7] = {};
-            goto L1e1038;
-            for (;;)
-            {
-            L1e0ff0:
-                r[8].ud[0] = sx(r[7].uw[0] << 1);
-                r[1].ud[0] = sx((r[8].uw[0] + (r[4].uw[0] + r[22].uw[0])) + 0x20000u);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, params[0].halves056[0], call.ram, r[1].uw[0] - 0x217a)));
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(r[8].uw[0] + (((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]));
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(CMonstorUnit, slots[0].halves02A[0], call.ram, r[1].uw[0] - 0x1c06) = static_cast<uint16_t>(r[6].uw[0]);
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L1e1038:
-                r[2].ud[0] = sd(r[7].ud[0]) < 5 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1e0ff0))
-                    return;
-            }
-            r[2].ud[0] = sx(r[4].uw[0] + r[22].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half064, call.ram, r[1].uw[0] - 0x216c)));
-            r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-            r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half090, call.ram, r[1].uw[0] - 0x1ba0) = static_cast<uint16_t>(r[7].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half066, call.ram, r[1].uw[0] - 0x216a)));
-            r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-            r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half092, call.ram, r[1].uw[0] - 0x1b9e) = static_cast<uint16_t>(r[7].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[7].ud[0] = sx(DC_MEMBER(MonsterParams, dropAmount, call.ram, r[1].uw[0] - 0x2160));
-            r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-            r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, dropAmount, call.ram, r[1].uw[0] - 0x1bfc) = r[7].uw[0];
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[7].ud[0] = sx(DC_MEMBER(MonsterParams, dropChance, call.ram, r[1].uw[0] - 0x215c));
-            r[6].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[6].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-            r[1].ud[0] = sx((((r[6].uw[0] + (r[6].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, dropChance, call.ram, r[1].uw[0] - 0x1bf8) = r[7].uw[0];
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xdea8;
-            r[6].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half078, call.ram, r[6].uw[0])));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half040, call.ram, r[1].uw[0] - 0x1bf0) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half07C, call.ram, r[1].uw[0] - 0x2154)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half042, call.ram, r[1].uw[0] - 0x1bee) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xde90;
-            r[8].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, radius, call.ram, r[1].uw[0] - 0x1bec) = DC_MEMBER(MonsterParams, radius, call.ram, r[8].uw[0]);
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, collisionWidth, call.ram, r[1].uw[0] - 0x1be8) = DC_MEMBER(MonsterParams, radius, call.ram, r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, shot, call.ram, r[1].uw[0] - 0x2168)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, shot, call.ram, r[1].uw[0] - 0x1b84) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, shot2, call.ram, r[1].uw[0] - 0x2166)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, shot2, call.ram, r[1].uw[0] - 0x1b82) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, points, call.ram, r[1].uw[0] - 0x2164)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, points, call.ram, r[1].uw[0] - 0x1b80) = r[8].uw[0];
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, stealItem, call.ram, r[1].uw[0] - 0x2150)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, stealItem, call.ram, r[1].uw[0] - 0x1b58) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half082, call.ram, r[1].uw[0] - 0x214e)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half0DA, call.ram, r[1].uw[0] - 0x1b56) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half084, call.ram, r[1].uw[0] - 0x214c)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half0DC, call.ram, r[1].uw[0] - 0x1b54) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half086, call.ram, r[1].uw[0] - 0x214a)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, statusChance, call.ram, r[1].uw[0] - 0x1b52) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            r[8].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, item088, call.ram, r[1].uw[0] - 0x2148)));
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, item0E0, call.ram, r[1].uw[0] - 0x1b50) = static_cast<uint16_t>(r[8].uw[0]);
-            r[7].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[7].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[1].ud[0] = sx((((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-            DC_MEMBER(MonsterSlot, half0F6, call.ram, r[1].uw[0] - 0x1b3a) = static_cast<uint16_t>(r[30].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            f[0] = DC_MEMBER(MonsterParams, pushScale, call.ram, r[1].uw[0] - 0x2138);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8) = f[0];
-            r[2] = {};
-            goto L1e1468;
-            for (;;)
-            {
-            L1e13f0:
-                r[3] = {};
-                goto L1e1458;
-                for (;;)
-                {
-                L1e13fc:
-                    r[1].ud[0] = sx(((r[3].uw[0] << 1) + (r[4].uw[0] + r[22].uw[0])) + 0x20000u);
-                    r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CMonstorUnit, params[0].halves08A[0], call.ram, r[1].uw[0] - 0x2146)));
-                    r[8].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[8].ud[0] = sx((r[8].uw[0] << 3) + r[8].uw[0]);
-                    r[8].ud[0] = sx((((r[2].uw[0] << 1) + r[2].uw[0]) << 3) + (((r[8].uw[0] + (r[8].uw[0] << 3)) << 4) + r[22].uw[0]));
-                    r[7].ud[0] = sx((r[3].uw[0] << 2) + r[8].uw[0]);
-                    r[1].ud[0] = sx(r[7].uw[0] + 0x50000u);
-                    DC_ELEMENT(MonsterUnitWork, charRate, call.ram, r[1].uw[0] + 0x55d0) = r[9].uw[0];
-                    r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                L1e1458:
-                    r[7].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-                    if (r[7].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1e13fc))
-                        return;
-                }
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-            L1e1468:
-                r[3].ud[0] = sd(r[2].ud[0]) < 16 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1e13f0))
-                    return;
-            }
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half054, call.ram, r[5].uw[0])));
-            r[2].ud[0] = 8;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]) + 0x20000u);
-                DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(0);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half078, call.ram, r[6].uw[0])));
-                r[2].ud[0] = 4;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 3;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        goto L1e154c;
-                    }
-                    r[4].ud[0] = sx(world().nowDngMap);
-                    f[12] = DC_FIELD(FVector, x, call.ram, r[20].uw[0]);
-                    f[13] = DC_FIELD(FVector, y, call.ram, r[20].uw[0]);
-                    f[14] = DC_FIELD(FVector, z, call.ram, r[20].uw[0]);
-                    r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                    r[6].ud[0] = 1;
-                    if (call.callGuest(8, 0x1c8bc0, 0x1e14f0)) // CDungeonMap::SetMimicEvent
-                        return;
-                L1e14f0:
-                    goto L1e154c;
-                }
-                r[4].ud[0] = sx(world().nowDngMap);
-                f[12] = DC_FIELD(FVector, x, call.ram, r[20].uw[0]);
-                f[13] = DC_FIELD(FVector, y, call.ram, r[20].uw[0]);
-                f[14] = DC_FIELD(FVector, z, call.ram, r[20].uw[0]);
-                r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                r[6] = {};
-                if (call.callGuest(8, 0x1c8bc0, 0x1e1518)) // CDungeonMap::SetMimicEvent
-                    return;
-            L1e1518:
+                if (half078 == 3)
+                    CDungeonMap_SetMimicEvent(w.nowDngMap, asFloat(a2->x), asFloat(a2->y), asFloat(a2->z), self->currentUnit, 1);
             }
             else
-            {
-                r[4].ud[0] = sx(0xffffffff);
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-                r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[22].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[4].uw[0]);
-            }
-        L1e154c:
-            r[4] = {};
-            goto L1e157c;
-            for (;;)
-            {
-            L1e1558:
-                r[3].ud[0] = sx((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]) << 5) + r[22].uw[0]);
-                r[2].ud[0] = sx((r[4].uw[0] << 1) + r[3].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                DC_MEMBER(CMonstorUnit, guards[0].used[0], call.ram, r[1].uw[0] + 0x550) = static_cast<uint16_t>(0);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            L1e157c:
-                r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1e1558))
-                    return;
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-            r[2].ud[0] = sx(r[22].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3));
-            r[1].ud[0] = 0x50000;
-            r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x23dff0, 0x1e15b4)) // CRunScript::check_program
-                return;
-        L1e15b4:
-            if (r[2].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]));
-                r[2].ud[0] = sx(r[22].uw[0] + (((r[3].uw[0] << 3) + r[3].uw[0]) << 3));
-                r[1].ud[0] = 0x50000;
-                r[1].ud[0] = r[1].ud[0] | 0x4dd0;
-                r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                r[5].ud[0] = 1;
-                if (call.callGuest(8, 0x23de70, 0x1e15e8)) // CRunScript::run
-                    return;
-            }
-        L1e15e8:
-            DC_ELEMENT(CMonstorUnit, word50, call.ram, ((DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[22].uw[0]) << 2) + r[22].uw[0]) + 0x50) = 0;
-            DC_FIELD(CMonstorUnit, liveCount, call.ram, r[22].uw[0]) = DC_FIELD(CMonstorUnit, liveCount, call.ram, r[22].uw[0]) + 0x1;
-            r[2].ud[0] = 1;
+                CDungeonMap_SetMimicEvent(w.nowDngMap, asFloat(a2->x), asFloat(a2->y), asFloat(a2->z), self->currentUnit, 0);
         }
-        call.close(0xa0, saves);
+        else
+        {
+            currentUnit31 = self->currentUnit;
+            n107 = (currentUnit31 << 2) + currentUnit31;
+            Member(MonsterSlot, mimicState, uint32_t(((n107 + (n107 << 2)) << 4) + self.address + 0x1e4a4)) = 65535;
+        }
+        for (i96 = 0; turn(i96 < 3); i96++)
+            self->guards[int(self->currentUnit)].used[i96] = 0;
+        currentUnit32 = self->currentUnit;
+        if (CRunScript_check_program(self.address + (((currentUnit32 << 3) + currentUnit32) << 3) + 0x54dd0, 1))
+        {
+            currentUnit33 = self->currentUnit;
+            CRunScript_run(self.address + (((currentUnit33 << 3) + currentUnit33) << 3) + 0x54dd0, 1);
+        }
+        self->word50[int(self->currentUnit)] = 0;
+        self->liveCount++;
+        return 1;
     }
-    DC_RESUMES(0x1e02b0, 0x1e0300, 0x1e03c0, 0x1e03f4, 0x1e045c, 0x1e04a0, 0x1e04d4, 0x1e0508, 0x1e053c, 0x1e0570,
-               0x1e05a4, 0x1e05d8, 0x1e060c, 0x1e0670, 0x1e06bc, 0x1e0750, 0x1e0784, 0x1e07d8, 0x1e080c, 0x1e0884,
-               0x1e08c0, 0x1e090c, 0x1e09b4, 0x1e0a28, 0x1e0a70, 0x1e0aa8, 0x1e0ae0, 0x1e0b18, 0x1e0b50, 0x1e0b88,
-               0x1e0bc0, 0x1e0bf8, 0x1e0c60, 0x1e0cb0, 0x1e0d48, 0x1e0d80, 0x1e0dd8, 0x1e0e10, 0x1e0e94, 0x1e0940,
-               0x1e0ff0, 0x1e13fc, 0x1e13f0, 0x1e14f0, 0x1e1518, 0x1e1558, 0x1e15b4, 0x1e15e8);
 
     // int CMonstorUnit::MoveCheck(float *, float *, int): a move checked against the monsters (the player's, by the
     // cheats' hook too).
@@ -7048,368 +5826,126 @@ namespace dc::game
                0x1dcbbc, 0x1dcbcc, 0x1dcbe4, 0x1dcd1c, 0x1dcd2c, 0x1dcb94, 0x1dc940);
 
     // void CMonstorUnit::DrawMonstor(): the monsters drawn.
-    DC_ROUTINE(0x1d8cd0, "DrawMonstor__12CMonstorUnitFv", calls, none)
+    DC_FUNCTION(0x1d8cd0, "DrawMonstor__12CMonstorUnitFv", void, CMonstorUnit_DrawMonstor, (Pointer<CMonstorUnit> self))
     {
-        auto &r = call.ctx->r;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d8d14: goto L1d8d14;
-        case 0x1d8d2c: goto L1d8d2c;
-        case 0x1d8da8: goto L1d8da8;
-        case 0x1d8db4: goto L1d8db4;
-        case 0x1d8e1c: goto L1d8e1c;
-        case 0x1d8ea8: goto L1d8ea8;
-        case 0x1d8ebc: goto L1d8ebc;
-        case 0x1d8f14: goto L1d8f14;
-        case 0x1d8ec8: goto L1d8ec8;
-        case 0x1d8f80: goto L1d8f80;
-        case 0x1d8f8c: goto L1d8f8c;
-        case 0x1d8ff8: goto L1d8ff8;
-        case 0x1d8f98: goto L1d8f98;
-        case 0x1d9068: goto L1d9068;
-        case 0x1d9014: goto L1d9014;
-        case 0x1d90c8: goto L1d90c8;
-        case 0x1d9114: goto L1d9114;
-        case 0x1d914c: goto L1d914c;
-        case 0x1d9198: goto L1d9198;
-        case 0x1d9158: goto L1d9158;
-        case 0x1d8d38: goto L1d8d38;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[18] = r[4];
-        r[2].ud[0] = 0x290000;
-        r[2].ud[0] = 0x291800;
-        r[3].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x12dd30, 0x1d8d14)) // MGGetAmbient
-            return;
-    L1d8d14:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        r[6].ud[0] = 0x2a;
-        if (call.callGuest(8, 0x133070, 0x1d8d2c)) // CTextureManager::ReloadTexture
-            return;
-    L1d8d2c:
-        r[19] = {};
-        goto L1d91d0;
+        *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x291800);
+        MGGetAmbient(frame + 0x80);
+        CTextureManager_ReloadTexture(0x1c75870, 0, 42);
+        int i = 0;
+        int n8;
+        int n9;
+        Pointer<CCharacter> character;
+        int n10;
+        int n11;
+        int n12;
+        int n13;
+        int n14;
+        int n21;
+        int n22;
+        int frame2;
         for (;;)
         {
-        L1d8d38:
-            r[4].ud[0] = sx((r[19].uw[0] << 2) + r[19].uw[0]);
-            r[16].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
-            r[5].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] == r[3].ud[0])
+            if (i >= 16)
+                return;
+            loopTurned();
+            int n = (i << 2) + i;
+            int n2 = (n + (n << 2)) << 4;
+            int n3 = n2 + self.address;
+            if (Pointer<MonsterSlot>(n3 + 0x1e3d0)->state == 2 && Member(MonsterSlot, mimicState, uint32_t(n3 + 0x1e4a4)))
             {
-                r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                if (r[3].ud[0] != 0)
+                self->currentUnit = i;
+                int n4 = i * 13584;
+                int n5 = self.address + n4;
+                Pointer<MonsterModel> monsterModel(n5 + 0x1fcd0);
+                CCharacter_TextureAnime(monsterModel, 42);
+                CMonstorUnit_PalletSet(self);
+                if (self->stepHeld || int(Member(MonsterSlot, timer08, uint32_t(n2 + self.address + 0x1e3d8))) > 0)
                 {
-                    DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]) = r[19].uw[0];
-                    r[2].ud[0] = 0x3510;
-                    r[21].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[2].uw[0]);
-                    r[17].ud[0] = sx(r[18].uw[0] + r[21].uw[0]);
-                    r[1].ud[0] = 0x10000;
-                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                    r[20].ud[0] = sx(r[17].uw[0] + r[1].uw[0]);
-                    r[4] = r[20];
-                    r[5].ud[0] = 0x2a;
-                    if (call.callGuest(8, 0x138050, 0x1d8da8)) // CCharacter::TextureAnime
-                        return;
-                L1d8da8:
-                    r[4] = r[18];
-                    if (call.callGuest(8, 0x1d83b0, 0x1d8db4)) // CMonstorUnit::PalletSet
-                        return;
-                L1d8db4:
-                    r[2].ud[0] = sx(DC_FIELD(CMonstorUnit, stepHeld, call.ram, r[18].uw[0]));
-                    if (r[2].ud[0] == 0)
+                    int n6 = n4 + self.address;
+                    int n7 = n6 + 0x20938;
+                    Member(MonsterModel, charas[0].motionNo, uint32_t(n7)) = Member(MonsterModel, charas[0].motionNo, uint32_t(n7));
+                    Member(MonsterModel, charas[0].motionFlags, uint32_t(n6 + 0x20934)) = 1;
+                    Member(MonsterModel, charas[0].motionOverride, uint32_t(n6 + 0x20930)) = Float(-1.0f).bits;
+                    for (int i2 = 0; turn(i2 < int16_t(Member(MonsterSlot, partCount, uint32_t(n2 + self.address + 0x1e484)))); i2++)
                     {
-                        r[1].ud[0] = sx((r[16].uw[0] + r[18].uw[0]) + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28));
-                        if (sd(r[2].ud[0]) <= 0)
-                            goto L1d8e94;
-                    }
-                    r[3].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                    r[1].ud[0] = 0x20000;
-                    r[1].ud[0] = r[1].ud[0] | 0x938;
-                    r[4].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                    DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[4].uw[0]) = DC_MEMBER(MonsterModel, charas[0].motionNo, call.ram, r[4].uw[0]);
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterModel, charas[0].motionFlags, call.ram, r[1].uw[0] + 0x934) = 1;
-                    r[2].ud[0] = 0xffffffffbf800000ull;
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    DC_MEMBER(MonsterModel, charas[0].motionOverride, call.ram, r[1].uw[0] + 0x930) = r[2].uw[0];
-                    r[4] = {};
-                    goto L1d8e78;
-                    for (;;)
-                    {
-                    L1d8e1c:
-                        r[3].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                        r[2].ud[0] = 0x11b0;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[2].uw[0]);
-                        r[3].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[1].uw[0] + 0xf3c));
-                        if (r[2].ud[0] != 0)
+                        n8 = i2 * 4528 + (n4 + self.address);
+                        if (Member(CCharacter, rootFrame, uint32_t(n8 + 0x20f3c)))
                         {
-                            r[1].ud[0] = 0x20000;
-                            r[1].ud[0] = r[1].ud[0] | 0x1ae8;
-                            r[5].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                            DC_MEMBER(CCharacter, motionNo, call.ram, r[5].uw[0]) = DC_MEMBER(CCharacter, motionNo, call.ram, r[5].uw[0]);
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            DC_MEMBER(CCharacter, motionFlags, call.ram, r[1].uw[0] + 0x1ae4) = 1;
-                            r[2].ud[0] = 0xffffffffbf800000ull;
-                            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                            DC_MEMBER(CCharacter, motionOverride, call.ram, r[1].uw[0] + 0x1ae0) = r[2].uw[0];
-                        }
-                        r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                    L1d8e78:
-                        r[1].ud[0] = sx((r[16].uw[0] + r[18].uw[0]) + 0x20000u);
-                        r[2].ud[0] = sd(r[4].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1d8e1c))
-                            return;
-                    }
-                L1d8e94:
-                    r[4] = r[20];
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[20].uw[0] + 0xa0) + 0x8));
-                    if (call.callGuest(8, r[25].uw[0], 0x1d8ea8))
-                        return;
-                L1d8ea8:
-                    r[4] = r[20];
-                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, draw, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[20].uw[0] + 0xa0) + 0xac));
-                    if (call.callGuest(8, r[25].uw[0], 0x1d8ebc))
-                        return;
-                L1d8ebc:
-                    r[20] = {};
-                    goto L1d8f18;
-                    for (;;)
-                    {
-                    L1d8ec8:
-                        r[4].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                        r[3].ud[0] = 0x11b0;
-                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[3].uw[0]);
-                        r[1].ud[0] = sx((r[2].uw[0] + r[4].uw[0]) + 0x20000u);
-                        r[2].ud[0] = sx(DC_MEMBER(CCharacter, rootFrame, call.ram, r[1].uw[0] + 0xf3c));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[2].ud[0] = sx(r[20].uw[0] + 0x1);
-                            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
-                            r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, step, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[4].uw[0] + 0xa0) + 0x8));
-                            if (call.callGuest(8, r[25].uw[0], 0x1d8f14))
-                                return;
-                        }
-                    L1d8f14:
-                        r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-                    L1d8f18:
-                        r[1].ud[0] = sx((r[16].uw[0] + r[18].uw[0]) + 0x20000u);
-                        r[2].ud[0] = sd(r[20].ud[0]) < sd(static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c)))) ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1d8ec8))
-                            return;
-                    }
-                    r[4].ud[0] = sx(w.dunStatus);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, dungeon, call.ram, r[4].uw[0])));
-                    r[2].ud[0] = 3;
-                    if (r[3].ud[0] == r[2].ud[0])
-                    {
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, r[4].uw[0])));
-                        r[2].ud[0] = 0x11;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[2].ud[0] = 1;
-                            if (r[19].ud[0] == r[2].ud[0])
-                            {
-                                r[2].ud[0] = sx(r[21].uw[0] + r[18].uw[0]);
-                                r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                                r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].rootFrame, call.ram, r[1].uw[0] - 0x274));
-                                r[5].ud[0] = 0xf;
-                                if (call.callGuest(8, 0x1d9590, 0x1d8f80)) // DrawBee
-                                    return;
-                            }
-                        }
-                    }
-                L1d8f80:
-                    r[4].ud[0] = sx(call.sp() + 0x80);
-                    if (call.callGuest(8, 0x12dd00, 0x1d8f8c)) // MGSetAmbient
-                        return;
-                L1d8f8c:
-                    r[17] = {};
-                    goto L1d8ffc;
-                    for (;;)
-                    {
-                    L1d8f98:
-                        r[4].ud[0] = sx((r[19].uw[0] << 3) + r[19].uw[0]);
-                        r[5].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 3)) << 4) + r[18].uw[0]);
-                        r[4].ud[0] = sx((r[17].uw[0] << 2) + r[5].uw[0]);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x50000u);
-                        r[3].ud[0] = sx(DC_ELEMENT(MonsterUnitWork, used, call.ram, r[1].uw[0] + 0x5450));
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[2].ud[0] = sx(r[5].uw[0] + (r[17].uw[0] << 4));
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x50000u);
-                            r[4].ud[0] = sx(DC_ELEMENT(MonsterUnitWork, frame, call.ram, r[1].uw[0] + 0x5350));
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0x5250;
-                            r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[6].ud[0] = sx(call.sp() + 0x70);
-                            if (call.callGuest(8, 0x128d60, 0x1d8ff8)) // CFrame::GetWorldPosition
-                                return;
-                        }
-                    L1d8ff8:
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                    L1d8ffc:
-                        r[3].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-                        if (r[3].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1d8f98))
-                            return;
-                    }
-                    r[17] = {};
-                    goto L1d906c;
-                    for (;;)
-                    {
-                    L1d9014:
-                        r[3].ud[0] = 0x350;
-                        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[19].uw[0], r[3].uw[0]);
-                        r[5].ud[0] = sx(r[3].uw[0] + r[18].uw[0]);
-                        r[4].ud[0] = sx((r[17].uw[0] << 2) + r[5].uw[0]);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x60000u);
-                        r[3].ud[0] = sx(DC_ELEMENT(DamageCols, used, call.ram, r[1].uw[0] - 0x59b0));
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[2].ud[0] = sx(r[5].uw[0] + (r[17].uw[0] << 4));
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x60000u);
-                            r[4].ud[0] = sx(DC_ELEMENT(DamageCols, frame, call.ram, r[1].uw[0] - 0x5bb0));
-                            r[1].ud[0] = 0x50000;
-                            r[1].ud[0] = r[1].ud[0] | 0xa350;
-                            r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                            r[6].ud[0] = sx(call.sp() + 0x70);
-                            if (call.callGuest(8, 0x128d60, 0x1d9068)) // CFrame::GetWorldPosition
-                                return;
-                        }
-                    L1d9068:
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                    L1d906c:
-                        r[3].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-                        if (r[3].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1d9014))
-                            return;
-                    }
-                    r[17].ud[0] = sx(((r[19].uw[0] << 1) + r[19].uw[0]) << 4);
-                    r[5].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                    r[1].ud[0] = 0x50000;
-                    r[1].ud[0] = r[1].ud[0] | 0xff74;
-                    r[20].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                    r[4].ud[0] = sx(DC_MEMBER(MonsterShot, state, call.ram, r[20].uw[0]));
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[1].ud[0] = sx(r[5].uw[0] + 0x60000u);
-                        r[4].ud[0] = sx(DC_MEMBER(MonsterShot, frame, call.ram, r[1].uw[0] - 0x90));
-                        r[1].ud[0] = 0x50000;
-                        r[1].ud[0] = r[1].ud[0] | 0xff60;
-                        r[5].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x70);
-                        if (call.callGuest(8, 0x128d60, 0x1d90c8)) // CFrame::GetWorldPosition
-                            return;
-                    L1d90c8:
-                        r[3].ud[0] = 2;
-                        DC_MEMBER(MonsterShot, state, call.ram, r[20].uw[0]) = r[3].uw[0];
-                    }
-                    r[5].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                    r[1].ud[0] = 0x60000;
-                    r[1].ud[0] = r[1].ud[0] | 0x274;
-                    r[17].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                    r[4].ud[0] = sx(DC_MEMBER(MonsterShot, state, call.ram, r[17].uw[0]));
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] == r[3].ud[0])
-                    {
-                        r[1].ud[0] = sx(r[5].uw[0] + 0x60000u);
-                        r[4].ud[0] = sx(DC_MEMBER(MonsterShot, frame, call.ram, r[1].uw[0] + 0x270));
-                        r[1].ud[0] = 0x60000;
-                        r[1].ud[0] = r[1].ud[0] | 0x260;
-                        r[5].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x70);
-                        if (call.callGuest(8, 0x128d60, 0x1d9114)) // CFrame::GetWorldPosition
-                            return;
-                    L1d9114:
-                        r[3].ud[0] = 2;
-                        DC_MEMBER(MonsterShot, state, call.ram, r[17].uw[0]) = r[3].uw[0];
-                    }
-                    r[3].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                    r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, lockOnTrg, call.ram, r[1].uw[0] - 0x1b34));
-                    if (r[4].ud[0] != 0)
-                    {
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xe4d0;
-                        r[5].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x70);
-                        if (call.callGuest(8, 0x128d60, 0x1d914c)) // CFrame::GetWorldPosition
-                            return;
-                    }
-                L1d914c:
-                    r[16] = {};
-                    goto L1d919c;
-                L1d9158:
-                    r[5].ud[0] = sx(r[4].uw[0] + r[18].uw[0]);
-                    r[3].ud[0] = sx((r[16].uw[0] << 2) + r[5].uw[0]);
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                    r[4].ud[0] = sx(DC_ELEMENT(MoveCols, frame, call.ram, r[1].uw[0] - 0x26f0));
-                    if (r[4].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx(r[5].uw[0] + (r[16].uw[0] << 4));
-                        r[1].ud[0] = 0x50000;
-                        r[1].ud[0] = r[1].ud[0] | 0xd850;
-                        r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        r[6].ud[0] = sx(call.sp() + 0x70);
-                        if (call.callGuest(8, 0x128d60, 0x1d9198)) // CFrame::GetWorldPosition
-                            return;
-                    L1d9198:
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                    L1d919c:
-                        r[4].ud[0] = sx(((((r[19].uw[0] << 2) + r[19].uw[0]) << 1) + r[19].uw[0]) << 5);
-                        r[1].ud[0] = sx((r[4].uw[0] + r[18].uw[0]) + 0x60000u);
-                        r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(MoveCols, count, call.ram, r[1].uw[0] - 0x2660))) ? 1 : 0;
-                        if (r[3].ud[0] != 0)
-                        {
-                            if (call.checkpoint(32, 0x1d9158))
-                                return;
-                            goto L1d9158;
+                            n9 = n8 + 0x21ae8;
+                            Member(CCharacter, motionNo, uint32_t(n9)) = Member(CCharacter, motionNo, uint32_t(n9));
+                            Member(CCharacter, motionFlags, uint32_t(n8 + 0x21ae4)) = 1;
+                            Member(CCharacter, motionOverride, uint32_t(n8 + 0x21ae0)) = Float(-1.0f).bits;
                         }
                     }
                 }
+                callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->step, int(monsterModel.address));
+                callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->draw, int(monsterModel.address));
+                for (int i3 = 0; turn(i3 < int16_t(Member(MonsterSlot, partCount, uint32_t(n2 + self.address + 0x1e484)))); i3++)
+                {
+                    if (Member(CCharacter, rootFrame, uint32_t(i3 * 4528 + (n4 + self.address) + 0x20f3c)))
+                    {
+                        character = Pointer<CCharacter>(n5 + (i3 + 1) * 4528 + 0x1fcd0);
+                        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->step, int(character.address));
+                    }
+                }
+                Pointer<CDngStatusData> dunStatus(w.dunStatus);
+                if (int8_t(dunStatus->dungeon) == 3 && int8_t(dunStatus->floor) == 17 && i == 1)
+                    DrawBee(Member(MonsterModel, charas[0].rootFrame, uint32_t(n4 + self.address + 0x1fd8c)), 15);
+                MGSetAmbient(frame + 0x80);
+                for (int i4 = 0; turn(i4 < 16); i4++)
+                {
+                    n10 = (i << 3) + i;
+                    n11 = ((n10 + (n10 << 3)) << 4) + self.address;
+                    n12 = (i4 << 2) + n11;
+                    if (Element(MonsterUnitWork, used, uint32_t(n12 + 0x55450)))
+                        CFrame_GetWorldPosition(Element(MonsterUnitWork, frame, uint32_t(n12 + 0x55350)), n11 + (i4 << 4) + 0x55250, frame + 0x70);
+                }
+                for (int i5 = 0; turn(i5 < 16); i5++)
+                {
+                    n13 = i * 848 + self.address;
+                    n14 = (i5 << 2) + n13;
+                    if (Element(DamageCols, used, uint32_t(n14 + 0x5a650)))
+                        CFrame_GetWorldPosition(Element(DamageCols, frame, uint32_t(n14 + 0x5a450)), n13 + (i5 << 4) + 0x5a350, frame + 0x70);
+                }
+                int n15 = ((i << 1) + i) << 4;
+                int n16 = n15 + self.address;
+                int n17 = n16 + 0x5ff74;
+                if (Member(MonsterShot, state, uint32_t(n17)) == 1)
+                {
+                    CFrame_GetWorldPosition(Member(MonsterShot, frame, uint32_t(n16 + 0x5ff70)), n16 + 0x5ff60, frame + 0x70);
+                    Member(MonsterShot, state, uint32_t(n17)) = 2;
+                }
+                int n18 = n15 + self.address;
+                int n19 = n18 + 0x60274;
+                if (Member(MonsterShot, state, uint32_t(n19)) == 1)
+                {
+                    CFrame_GetWorldPosition(Member(MonsterShot, frame, uint32_t(n18 + 0x60270)), n18 + 0x60260, frame + 0x70);
+                    Member(MonsterShot, state, uint32_t(n19)) = 2;
+                }
+                int n20 = n2 + self.address;
+                int lockOnTrg = Member(MonsterSlot, lockOnTrg, uint32_t(n20 + 0x1e4cc));
+                if (lockOnTrg)
+                    CFrame_GetWorldPosition(lockOnTrg, n20 + 0x1e4d0, frame + 0x70);
+                int i6 = 0;
+                for (;;)
+                {
+                    n21 = ((((i << 2) + i) << 1) + i) << 5;
+                    if (i6 >= int(Member(MoveCols, count, uint32_t(n21 + self.address + 0x5d9a0))))
+                        break;
+                    loopTurned();
+                    n22 = n21 + self.address;
+                    frame2 = Element(MoveCols, frame, uint32_t((i6 << 2) + n22 + 0x5d910));
+                    if (!frame2)
+                        break;
+                    CFrame_GetWorldPosition(frame2, n22 + (i6 << 4) + 0x5d850, frame + 0x70);
+                    i6++;
+                }
             }
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1d91d0:
-            r[3].ud[0] = sd(r[19].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d8d38))
-                return;
+            i++;
         }
-        call.close(0x90, saves);
     }
-    DC_RESUMES(0x1d8cd0, 0x1d8d14, 0x1d8d2c, 0x1d8da8, 0x1d8db4, 0x1d8e1c, 0x1d8ea8, 0x1d8ebc, 0x1d8f14, 0x1d8ec8,
-               0x1d8f80, 0x1d8f8c, 0x1d8ff8, 0x1d8f98, 0x1d9068, 0x1d9014, 0x1d90c8, 0x1d9114, 0x1d914c, 0x1d9198,
-               0x1d9158, 0x1d8d38);
 
     // void CMonstorUnit::DrawMapSymbol(float *): the dungeon's monsters drawn on the minimap.
     DC_ROUTINE(0x1d7aa0, "DrawMapSymbol__12CMonstorUnitFPf", calls, v0)
@@ -7551,622 +6087,216 @@ namespace dc::game
     DC_RESUMES(0x1d7aa0, 0x1d7adc, 0x1d7bac, 0x1d7bc4, 0x1d7bdc, 0x1d7c04, 0x1d7c18, 0x1d7c44, 0x1d7aec);
 
     // CMainItemModel::AllReleasItem(): it calls CMainItemModel::DeleteModel.
-    DC_ROUTINE(0x1d4940, "AllReleasItem__14CMainItemModelFv", calls, v0)
+    DC_FUNCTION(0x1d4940, "AllReleasItem__14CMainItemModelFv", void, CMainItemModel_AllReleasItem, (Pointer<CMainItemModel> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d4990: goto L1d4990;
-        case 0x1d4960: goto L1d4960;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16] = {};
-        goto L1d4994;
+        int i = 0;
         for (;;)
         {
-        L1d4960:
-            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, states, call.ram, ((r[16].uw[0] << 2) + r[17].uw[0]) + 0x48));
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-            }
-            else
-            {
-                r[4] = r[17];
-                r[5] = r[16];
-                if (call.callGuest(8, 0x1d4770, 0x1d4990)) // CMainItemModel::DeleteModel
-                    return;
-            }
-        L1d4990:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d4994:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d4960))
+            if (i >= 16)
                 return;
+            loopTurned();
+            if (self->states[i] == 1)
+                CMainItemModel_DeleteModel(self, i);
+            i++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1d4940, 0x1d4990, 0x1d4960);
 
     // CMainItemModel::SetThrowModel(int, float *, float *): it calls CMainItemModel::GetFreeModelNo, sceVu0CopyVector,
     // CFrame::SetPosition, CFrame::SetRotation.
-    DC_ROUTINE(0x1d49c0, "SetThrowModel__14CMainItemModelFiPfPf", calls, v0)
+    DC_FUNCTION(0x1d49c0, "SetThrowModel__14CMainItemModelFiPfPf", int, CMainItemModel_SetThrowModel, (int self, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d49f8: goto L1d49f8;
-        case 0x1d4a24: goto L1d4a24;
-        case 0x1d4a50: goto L1d4a50;
-        case 0x1d4a6c: goto L1d4a6c;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[19] = r[6];
-        r[18] = r[7];
-        if (call.callGuest(8, 0x1d4590, 0x1d49f8)) // CMainItemModel::GetFreeModelNo
-            return;
-    L1d49f8:
-        r[16] = r[2];
-        r[17].ud[0] = sx(r[2].uw[0] << 2);
-        r[3].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-        DC_ELEMENT(CMainItemModel, states, call.ram, r[3].uw[0] + 0x48) = 2;
-        r[2].ud[0] = sx(r[21].uw[0] + (r[2].uw[0] << 4));
-        r[4].ud[0] = sx(r[2].uw[0] + 0x26d0);
-        r[5] = r[18];
-        if (call.callGuest(8, 0x121830, 0x1d4a24)) // sceVu0CopyVector
-            return;
-    L1d4a24:
-        r[2].ud[0] = sx(r[21].uw[0] + (((((r[16].uw[0] << 3) + r[16].uw[0]) << 1) + r[16].uw[0]) << 5));
-        r[18].ud[0] = sx(r[2].uw[0] + 0xd0);
-        r[4] = r[18];
-        r[5] = r[19];
-        if (call.callGuest(8, 0x127ee0, 0x1d4a50)) // CFrame::SetPosition
-            return;
-    L1d4a50:
-        f[13] = 0;
-        f[14] = f[13];
-        r[4] = r[18];
-        f[12] = gpWord(call, -0x7f38);
-        if (call.callGuest(8, 0x128dc0, 0x1d4a6c)) // CFrame::SetRotation
-            return;
-    L1d4a6c:
-        r[4].ud[0] = sx(r[17].uw[0] + r[21].uw[0]);
-        DC_ELEMENT(CMainItemModel, throwTimers, call.ram, r[4].uw[0] + 0x27d0) = 0;
-        r[3].ud[0] = sx((r[20].uw[0] << 2) + r[21].uw[0]);
-        DC_ELEMENT(CMainItemModel, cashes, call.ram, r[4].uw[0] + 0x88) = DC_ELEMENT(CMainItemModel, cashes, call.ram, r[3].uw[0] + 0x88);
-        r[3].ud[0] = sx((DC_ELEMENT(CMainItemModel, cashes, call.ram, r[3].uw[0] + 0x88) << 2) + r[21].uw[0]);
-        DC_ELEMENT(CMainItemModel, cashRefs, call.ram, r[3].uw[0] + 0x30) = DC_ELEMENT(CMainItemModel, cashRefs, call.ram, r[3].uw[0] + 0x30) + 0x1;
-        r[2] = r[16];
-        call.close(0x70, saves);
+        int freeModelNo = CMainItemModel_GetFreeModelNo(self);
+        int n = freeModelNo << 2;
+        Pointer<CMainItemModel>(n + self)->states[0] = 2;
+        sceVu0CopyVector(self + (freeModelNo << 4) + 9936, a3);
+        int n2 = self + (((((freeModelNo << 3) + freeModelNo) << 1) + freeModelNo) << 5) + 208;
+        CFrame_SetPosition(n2, a2);
+        CFrame_SetRotation(n2, asFloat(*Pointer<uint32_t>(0x2a18b8)), 0.0f, 0.0f);
+        Pointer<CMainItemModel> mainItemModel2(n + self);
+        mainItemModel2->throwTimers[0] = 0;
+        Pointer<CMainItemModel> mainItemModel3((a1 << 2) + self);
+        mainItemModel2->cashes[0] = mainItemModel3->cashes[0];
+        Pointer<CMainItemModel> mainItemModel4((mainItemModel3->cashes[0] << 2) + self);
+        mainItemModel4->cashRefs[0]++;
+        return freeModelNo;
     }
-    DC_RESUMES(0x1d49c0, 0x1d49f8, 0x1d4a24, 0x1d4a50, 0x1d4a6c);
 
     // CMainItemModel::Draw(): it calls CFrame::SearchFrame, CTextureManager::ReloadTexture, sceVu0CopyVector,
     // CFrame::GetRotation, CFrame::SetPosition, CFrame::SetRotation, CFrame::SetReference, MGDraw and others.
-    DC_ROUTINE(0x1d4ad0, "Draw__14CMainItemModelFv", calls, v0)
+    DC_FUNCTION(0x1d4ad0, "Draw__14CMainItemModelFv", void, CMainItemModel_Draw, (Pointer<CMainItemModel> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d4b08: goto L1d4b08;
-        case 0x1d4b84: goto L1d4b84;
-        case 0x1d4bb0: goto L1d4bb0;
-        case 0x1d4bc0: goto L1d4bc0;
-        case 0x1d4bdc: goto L1d4bdc;
-        case 0x1d4c00: goto L1d4c00;
-        case 0x1d4c1c: goto L1d4c1c;
-        case 0x1d4c34: goto L1d4c34;
-        case 0x1d4c5c: goto L1d4c5c;
-        case 0x1d4c88: goto L1d4c88;
-        case 0x1d4c98: goto L1d4c98;
-        case 0x1d4ca8: goto L1d4ca8;
-        case 0x1d4cc4: goto L1d4cc4;
-        case 0x1d4ce8: goto L1d4ce8;
-        case 0x1d4d00: goto L1d4d00;
-        case 0x1d4d18: goto L1d4d18;
-        case 0x1d4d40: goto L1d4d40;
-        case 0x1d4d58: goto L1d4d58;
-        case 0x1d4d84: goto L1d4d84;
-        case 0x1d4d94: goto L1d4d94;
-        case 0x1d4db0: goto L1d4db0;
-        case 0x1d4dd4: goto L1d4dd4;
-        case 0x1d4dec: goto L1d4dec;
-        case 0x1d4b18: goto L1d4b18;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[19] = r[4];
-        r[1].ud[0] = 0x1ea0000;
-        r[4].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29ce80;
-        if (call.callGuest(8, 0x128700, 0x1d4b08)) // CFrame::SearchFrame
-            return;
-    L1d4b08:
-        r[16] = r[2];
-        r[17] = {};
-        goto L1d4df0;
+        Frame<0x80> frame;
+        int frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x29ce80);
+        int i = 0;
         for (;;)
         {
-        L1d4b18:
-            r[3].ud[0] = sx(r[17].uw[0] << 2);
-            r[5].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, states, call.ram, r[5].uw[0] + 0x48));
-            if (r[4].ud[0] != 0)
+            if (i >= 16)
+                return;
+            loopTurned();
+            Pointer<CMainItemModel> mainItemModel2((i << 2) + self.address);
+            int states = mainItemModel2->states[0];
+            if (states && states != -1)
             {
-                r[3].ud[0] = sx(0xffffffff);
-                if (r[4].ud[0] != r[3].ud[0])
+                if (states != 3)
                 {
-                    r[3].ud[0] = 3;
-                    if (r[4].ud[0] != r[3].ud[0])
+                    if (states != 2)
                     {
-                        r[3].ud[0] = 2;
-                        if (r[4].ud[0] != r[3].ud[0])
+                        if (states == 1)
                         {
-                            r[3].ud[0] = 1;
-                            if (r[4].ud[0] != r[3].ud[0])
-                            {
-                                goto L1d4dec;
-                            }
-                            r[18].ud[0] = sx(r[5].uw[0] + 0x88);
-                            r[6].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashes, call.ram, r[5].uw[0] + 0x88) + 0x38);
-                            r[2].ud[0] = 0x1c70000;
-                            r[4].ud[0] = 0x1c75870;
-                            r[5].ud[0] = 0;
-                            if (call.callGuest(8, 0x133070, 0x1d4b84)) // CTextureManager::ReloadTexture
-                                return;
-                        L1d4b84:
-                            r[2].ud[0] = sx(r[19].uw[0] + (((((r[17].uw[0] << 3) + r[17].uw[0]) << 1) + r[17].uw[0]) << 5));
-                            r[20].ud[0] = sx(r[2].uw[0] + 0xd0);
-                            r[4].ud[0] = sx(call.sp() + 0x60);
-                            r[5].ud[0] = sx(r[20].uw[0] + 0x220);
-                            if (call.callGuest(8, 0x121830, 0x1d4bb0)) // sceVu0CopyVector
-                                return;
-                        L1d4bb0:
-                            r[4] = r[20];
-                            r[5].ud[0] = sx(call.sp() + 0x70);
-                            if (call.callGuest(8, 0x128e30, 0x1d4bc0)) // CFrame::GetRotation
-                                return;
-                        L1d4bc0:
-                            r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                            r[5].ud[0] = sx(call.sp() + 0x60);
-                            if (call.callGuest(8, 0x127ee0, 0x1d4bdc)) // CFrame::SetPosition
-                                return;
-                        L1d4bdc:
-                            r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                            f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
-                            f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
-                            f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78);
-                            if (call.callGuest(8, 0x128dc0, 0x1d4c00)) // CFrame::SetRotation
-                                return;
-                        L1d4c00:
-                            r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                            r[5] = r[16];
-                            if (call.callGuest(8, 0x128180, 0x1d4c1c)) // C::SetReference
-                                return;
-                        L1d4c1c:
-                            r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                            r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                            if (call.callGuest(8, 0x12ed80, 0x1d4c34)) // MGDraw
-                                return;
-                        L1d4c34:
-                            goto L1d4dec;
+                            int n = mainItemModel2.address + 136;
+                            CTextureManager_ReloadTexture(0x1c75870, 0, mainItemModel2->cashes[0] + 56);
+                            int n2 = self.address + (((((i << 3) + i) << 1) + i) << 5) + 208;
+                            sceVu0CopyVector(frame + 0x60, n2 + 544);
+                            CFrame_GetRotation(n2, frame + 0x70);
+                            CFrame_SetPosition(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n)))], frame + 0x60);
+                            CFrame_SetRotation(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n)))], asFloat(Pointer<FVector>(frame + 0x70)->x), asFloat(Member(FVector, y, frame + 0x74)), asFloat(Member(FVector, z, frame + 0x78)));
+                            CFrame_SetReference(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n)))], frame2);
+                            MGDraw(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n)))]);
                         }
-                        r[18].ud[0] = sx(r[5].uw[0] + 0x88);
-                        r[6].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashes, call.ram, r[5].uw[0] + 0x88) + 0x38);
-                        r[2].ud[0] = 0x1c70000;
-                        r[4].ud[0] = 0x1c75870;
-                        r[5].ud[0] = 0;
-                        if (call.callGuest(8, 0x133070, 0x1d4c5c)) // CTextureManager::ReloadTexture
-                            return;
-                    L1d4c5c:
-                        r[2].ud[0] = sx(r[19].uw[0] + (((((r[17].uw[0] << 3) + r[17].uw[0]) << 1) + r[17].uw[0]) << 5));
-                        r[20].ud[0] = sx(r[2].uw[0] + 0xd0);
-                        r[4].ud[0] = sx(call.sp() + 0x60);
-                        r[5].ud[0] = sx(r[20].uw[0] + 0x220);
-                        if (call.callGuest(8, 0x121830, 0x1d4c88)) // sceVu0CopyVector
-                            return;
-                    L1d4c88:
-                        r[4] = r[20];
-                        r[5].ud[0] = sx(call.sp() + 0x70);
-                        if (call.callGuest(8, 0x128e30, 0x1d4c98)) // CFrame::GetRotation
-                            return;
-                    L1d4c98:
-                        r[4] = r[20];
-                        r[5].ud[0] = sx(call.sp() + 0x60);
-                        if (call.callGuest(8, 0x127ee0, 0x1d4ca8)) // CFrame::SetPosition
-                            return;
-                    L1d4ca8:
-                        r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                        r[5].ud[0] = sx(call.sp() + 0x60);
-                        if (call.callGuest(8, 0x127ee0, 0x1d4cc4)) // CFrame::SetPosition
-                            return;
-                    L1d4cc4:
-                        r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                        f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
-                        f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
-                        f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78);
-                        if (call.callGuest(8, 0x128dc0, 0x1d4ce8)) // CFrame::SetRotation
-                            return;
-                    L1d4ce8:
-                        r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                        if (call.callGuest(8, 0x1281a0, 0x1d4d00)) // C::DeleteReference
-                            return;
-                    L1d4d00:
-                        r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                        r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                        if (call.callGuest(8, 0x12ed80, 0x1d4d18)) // MGDraw
-                            return;
-                    L1d4d18:
-                        goto L1d4dec;
                     }
-                    r[18].ud[0] = sx(r[5].uw[0] + 0x88);
-                    r[6].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashes, call.ram, r[5].uw[0] + 0x88) + 0x38);
-                    r[2].ud[0] = 0x1c70000;
-                    r[4].ud[0] = 0x1c75870;
-                    r[5].ud[0] = 0;
-                    if (call.callGuest(8, 0x133070, 0x1d4d40)) // CTextureManager::ReloadTexture
-                        return;
-                L1d4d40:
-                    r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                    if (call.callGuest(8, 0x1281a0, 0x1d4d58)) // C::DeleteReference
-                        return;
-                L1d4d58:
-                    r[2].ud[0] = sx(r[19].uw[0] + (((((r[17].uw[0] << 3) + r[17].uw[0]) << 1) + r[17].uw[0]) << 5));
-                    r[20].ud[0] = sx(r[2].uw[0] + 0xd0);
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[5].ud[0] = sx(r[20].uw[0] + 0x220);
-                    if (call.callGuest(8, 0x121830, 0x1d4d84)) // sceVu0CopyVector
-                        return;
-                L1d4d84:
-                    r[4] = r[20];
-                    r[5].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x128e30, 0x1d4d94)) // CFrame::GetRotation
-                        return;
-                L1d4d94:
-                    r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    if (call.callGuest(8, 0x127ee0, 0x1d4db0)) // CFrame::SetPosition
-                        return;
-                L1d4db0:
-                    r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                    f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70);
-                    f[13] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74);
-                    f[14] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78);
-                    if (call.callGuest(8, 0x128dc0, 0x1d4dd4)) // CFrame::SetRotation
-                        return;
-                L1d4dd4:
-                    r[2].ud[0] = sx(r[19].uw[0] + (DC_ELEMENT(CMainItemModel, cashes, call.ram, r[18].uw[0]) << 2));
-                    r[4].ud[0] = sx(DC_ELEMENT(CMainItemModel, cashFrames, call.ram, r[2].uw[0]));
-                    if (call.callGuest(8, 0x12ed80, 0x1d4dec)) // MGDraw
-                        return;
+                    else
+                    {
+                        int n3 = mainItemModel2.address + 136;
+                        CTextureManager_ReloadTexture(0x1c75870, 0, mainItemModel2->cashes[0] + 56);
+                        int n4 = self.address + (((((i << 3) + i) << 1) + i) << 5) + 208;
+                        sceVu0CopyVector(frame + 0x60, n4 + 544);
+                        CFrame_GetRotation(n4, frame + 0x70);
+                        CFrame_SetPosition(n4, frame + 0x60);
+                        CFrame_SetPosition(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n3)))], frame + 0x60);
+                        CFrame_SetRotation(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n3)))], asFloat(Pointer<FVector>(frame + 0x70)->x), asFloat(Member(FVector, y, frame + 0x74)), asFloat(Member(FVector, z, frame + 0x78)));
+                        CFrame_DeleteReference(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n3)))]);
+                        MGDraw(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n3)))]);
+                    }
+                }
+                else
+                {
+                    int n5 = mainItemModel2.address + 136;
+                    CTextureManager_ReloadTexture(0x1c75870, 0, mainItemModel2->cashes[0] + 56);
+                    CFrame_DeleteReference(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n5)))]);
+                    int n6 = self.address + (((((i << 3) + i) << 1) + i) << 5) + 208;
+                    sceVu0CopyVector(frame + 0x60, n6 + 544);
+                    CFrame_GetRotation(n6, frame + 0x70);
+                    CFrame_SetPosition(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n5)))], frame + 0x60);
+                    CFrame_SetRotation(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n5)))], asFloat(Pointer<FVector>(frame + 0x70)->x), asFloat(Member(FVector, y, frame + 0x74)), asFloat(Member(FVector, z, frame + 0x78)));
+                    MGDraw(self->cashFrames[int(Element(CMainItemModel, cashes, uint32_t(n5)))]);
                 }
             }
-        L1d4dec:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d4df0:
-            r[3].ud[0] = sd(r[17].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d4b18))
-                return;
+            i++;
         }
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1d4ad0, 0x1d4b08, 0x1d4b84, 0x1d4bb0, 0x1d4bc0, 0x1d4bdc, 0x1d4c00, 0x1d4c1c, 0x1d4c34, 0x1d4c5c,
-               0x1d4c88, 0x1d4c98, 0x1d4ca8, 0x1d4cc4, 0x1d4ce8, 0x1d4d00, 0x1d4d18, 0x1d4d40, 0x1d4d58, 0x1d4d84,
-               0x1d4d94, 0x1d4db0, 0x1d4dd4, 0x1d4dec, 0x1d4b18);
 
     // CShockWave::Step(): it calls sinf.
-    DC_ROUTINE(0x1d64e0, "Step__10CShockWaveFv", calls, v0)
+    DC_FUNCTION(0x1d64e0, "Step__10CShockWaveFv", void, CShockWave_Step, (Pointer<CShockWave> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        if (!self->active)
+            return;
+        Float phase = asFloat(self->phase);
+        Float f = asFloat(*Pointer<uint32_t>(0x2a18b8));
+        if (phase < f)
         {
-        case 0x1d652c: goto L1d652c;
-        default: break;
+            Float f2 = phase + f / asFloat(self->duration);
+            self->phase = f2.bits;
+            Float sinf2 = sinf(f2);
+            self->alpha = (160.0f * sinf2).bits;
+            self->size = (asFloat(self->baseSize) + asFloat(self->sizeGrowth) * sinf2).bits;
         }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[3].ud[0] = sx(DC_FIELD(CShockWave, active, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] != 0)
-        {
-            f[2] = DC_FIELD(CShockWave, phase, call.ram, r[16].uw[0]);
-            f[1] = gpWord(call, -0x7f38);
-            {
-                const bool c = bozo::ps2f::lt(f[2], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1d6554;
-            }
-            f[0] = bozo::fdiv(call.ctx, f[1], DC_FIELD(CShockWave, duration, call.ram, r[16].uw[0]));
-            f[12] = bozo::fadd(call.ctx, f[2], f[0]);
-            DC_FIELD(CShockWave, phase, call.ram, r[16].uw[0]) = f[12];
-            if (call.callGuest(8, 0x11d8a0, 0x1d652c)) // sinf
-                return;
-        L1d652c:
-            r[3].ud[0] = 0x43200000;
-            DC_FIELD(CShockWave, alpha, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, r[3].uw[0], f[0]);
-            f[2] = DC_FIELD(CShockWave, baseSize, call.ram, r[16].uw[0]);
-            f[1] = DC_FIELD(CShockWave, sizeGrowth, call.ram, r[16].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, f[1], f[0]));
-            DC_FIELD(CShockWave, size, call.ram, r[16].uw[0]) = f[0];
-        L1d6554:
-            f[1] = DC_FIELD(CShockWave, phase, call.ram, r[16].uw[0]);
-            f[0] = gpWord(call, -0x7f38);
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1d65a4;
-            }
-            r[3].ud[0] = 0x40a00000;
-            f[1] = bozo::fsub(call.ctx, DC_FIELD(CShockWave, alpha, call.ram, r[16].uw[0]), r[3].uw[0]);
-            DC_FIELD(CShockWave, alpha, call.ram, r[16].uw[0]) = f[1];
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1d65a4;
-            }
-            DC_FIELD(CShockWave, alpha, call.ram, r[16].uw[0]) = 0;
-            DC_FIELD(CShockWave, active, call.ram, r[16].uw[0]) = 0;
-        }
-    L1d65a4:
-        call.close(0x20, saves);
+        if (asFloat(self->phase) < asFloat(*Pointer<uint32_t>(0x2a18b8)))
+            return;
+        Float f3 = asFloat(self->alpha) - 5.0f;
+        self->alpha = f3.bits;
+        if (f3 > 0.0f)
+            return;
+        self->alpha = 0;
+        self->active = 0;
     }
-    DC_RESUMES(0x1d64e0, 0x1d652c);
 
     // CWeaponEffect::InitSet(CFrame *, char *, char *): it calls CFrame::SearchFrame.
-    DC_ROUTINE(0x1d65c0, "InitSet__13CWeaponEffectFP6CFramePcPc", calls, v0)
+    DC_FUNCTION(0x1d65c0, "InitSet__13CWeaponEffectFP6CFramePcPc", void, CWeaponEffect_InitSet, (Pointer<CWeaponEffect> self, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d6600: goto L1d6600;
-        case 0x1d6614: goto L1d6614;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[7];
-        DC_FIELD(CWeaponEffect, frameB, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CWeaponEffect, frameA, call.ram, r[4].uw[0]) = 0;
-        if (r[17].ud[0] != 0)
-        {
-            r[4] = r[17];
-            r[5] = r[6];
-            if (call.callGuest(8, 0x128700, 0x1d6600)) // CFrame::SearchFrame
-                return;
-        L1d6600:
-            DC_FIELD(CWeaponEffect, frameA, call.ram, r[18].uw[0]) = r[2].uw[0];
-            r[4] = r[17];
-            r[5] = r[16];
-            if (call.callGuest(8, 0x128700, 0x1d6614)) // CFrame::SearchFrame
-                return;
-        L1d6614:
-            DC_FIELD(CWeaponEffect, frameB, call.ram, r[18].uw[0]) = r[2].uw[0];
-        }
-        call.close(0x40, saves);
+        self->frameB = 0;
+        self->frameA = 0;
+        if (!a1)
+            return;
+        self->frameA = CFrame_SearchFrame(a1, a2);
+        self->frameB = CFrame_SearchFrame(a1, a3);
     }
-    DC_RESUMES(0x1d65c0, 0x1d6600, 0x1d6614);
 
     // CWeaponEffect::Set(int, float, float): it calls CFrame::GetWorldPosition.
-    DC_ROUTINE(0x1d6640, "Set__13CWeaponEffectFiff", calls, v0)
+    DC_FUNCTION(0x1d6640, "Set__13CWeaponEffectFiff", void, CWeaponEffect_Set, (Pointer<CWeaponEffect> self, int a1, Float a2, Float a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d66b8: goto L1d66b8;
-        case 0x1d66e0: goto L1d66e0;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[3].ud[0] = 0x280000;
-        r[3].ud[0] = 0x27eb30;
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[6].uw[0], &r[3]);
-        r[3].ud[0] = sx(DC_FIELD(CWeaponEffect, frameA, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L1d667c;
-        r[3].ud[0] = sx(DC_FIELD(CWeaponEffect, frameB, call.ram, r[16].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-        L1d667c:
-        }
-        else
-        {
-            DC_FIELD(CWeaponEffect, holdFrames, call.ram, r[16].uw[0]) = r[5].uw[0];
-            DC_FIELD(CWeaponEffect, pairFade, call.ram, r[16].uw[0]) = f[12];
-            DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]) = 0x437f0000;
-            DC_FIELD(CWeaponEffect, holdCount, call.ram, r[16].uw[0]) = 0;
-            DC_FIELD(CWeaponEffect, fadeFall, call.ram, r[16].uw[0]) = f[13];
-            r[2].ud[0] = sx(r[16].uw[0] + (DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5));
-            r[4].ud[0] = sx(DC_FIELD(CWeaponEffect, frameA, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-            if (call.callGuest(8, 0x128d60, 0x1d66b8)) // CFrame::GetWorldPosition
-                return;
-        L1d66b8:
-            r[2].ud[0] = sx(r[16].uw[0] + (((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 1) + 0x1) << 4));
-            r[4].ud[0] = sx(DC_FIELD(CWeaponEffect, frameB, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-            r[6].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x128d60, 0x1d66e0)) // CFrame::GetWorldPosition
-                return;
-        L1d66e0:
-            r[4].ud[0] = 0x3f800000;
-            DC_MEMBER(CWeaponEffect, pairs[0].b.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x2c) = r[4].uw[0];
-            DC_MEMBER(CWeaponEffect, pairs[0].a.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x1c) = r[4].uw[0];
-            DC_ELEMENT(CWeaponEffect, pairFades, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x410) = 0x43000000;
-            r[4].ud[0] = 1;
-            DC_ELEMENT(CWeaponEffect, pairLive, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x490) = r[4].uw[0];
-            DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) = DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) + 0x1;
-            r[3].ud[0] = sd(sx(DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]))) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-            {
-                DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) = 0;
-            }
-        }
-        call.close(0x30, saves);
+        Frame<0x30> frame;
+        int n = frame + 0x20;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x27eb30);
+        if (!self->frameA)
+            return;
+        if (!self->frameB)
+            return;
+        self->holdFrames = a1;
+        self->pairFade = a2.bits;
+        self->fade = Float(255.0f).bits;
+        self->holdCount = 0;
+        self->fadeFall = a3.bits;
+        CFrame_GetWorldPosition(self->frameA, self.address + (self->head << 5) + 16, n);
+        CFrame_GetWorldPosition(self->frameB, self.address + (((self->head << 1) + 1) << 4) + 16, frame + 0x20);
+        self->pairs[int(self->head)].b.w = Float(1.0f).bits;
+        Member(CWeaponEffect, pairs[0].a.w, uint32_t((self->head << 5) + self.address + 28)) = Float(1.0f).bits;
+        self->pairFades[int(self->head)] = Float(128.0f).bits;
+        self->pairLive[int(self->head)] = 1;
+        self->head++;
+        if (int(self->head) < 32)
+            return;
+        self->head = 0;
     }
-    DC_RESUMES(0x1d6640, 0x1d66b8, 0x1d66e0);
 
     // CWeaponEffect::Step(): it calls CFrame::GetWorldPosition.
-    DC_ROUTINE(0x1d6760, "Step__13CWeaponEffectFv", calls, v0)
+    DC_FUNCTION(0x1d6760, "Step__13CWeaponEffectFv", void, CWeaponEffect_Step, (Pointer<CWeaponEffect> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d6850: goto L1d6850;
-        case 0x1d6878: goto L1d6878;
-        case 0x1d68d0: goto L1d68d0;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[3].ud[0] = 0x280000;
-        r[3].ud[0] = 0x27eb40;
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[5].uw[0], &r[3]);
-        r[3].ud[0] = sx(DC_FIELD(CWeaponEffect, frameA, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto L1d679c;
-        r[3].ud[0] = sx(DC_FIELD(CWeaponEffect, frameB, call.ram, r[16].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-        L1d679c:
-        }
+        Frame<0x30> frame;
+        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x27eb40);
+        if (!self->frameA)
+            return;
+        if (!self->frameB)
+            return;
+        int holdCount = self->holdCount;
+        if (holdCount < int(self->holdFrames))
+            self->holdCount = holdCount + 1;
         else
         {
-            r[4].ud[0] = sx(DC_FIELD(CWeaponEffect, holdCount, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx(DC_FIELD(CWeaponEffect, holdFrames, call.ram, r[16].uw[0]));
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(r[4].uw[0] + 0x1);
-                DC_FIELD(CWeaponEffect, holdCount, call.ram, r[16].uw[0]) = r[3].uw[0];
-            }
-            else
-            {
-                f[0] = DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]);
-                f[1] = bozo::fsub(call.ctx, f[0], DC_FIELD(CWeaponEffect, fadeFall, call.ram, r[16].uw[0]));
-                DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]) = f[1];
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1d67f4;
-                }
-                DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]) = 0;
-            }
-        L1d67f4:
-            f[1] = DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1d68c4;
-            }
-            DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) = DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) + 0x1;
-            r[2].ud[0] = sd(sx(DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]))) < 32 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-            {
-                DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) = 0;
-            }
-            r[2].ud[0] = sx(r[16].uw[0] + (DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5));
-            r[4].ud[0] = sx(DC_FIELD(CWeaponEffect, frameA, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-            r[6].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x128d60, 0x1d6850)) // CFrame::GetWorldPosition
-                return;
-        L1d6850:
-            r[2].ud[0] = sx(r[16].uw[0] + (((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 1) + 0x1) << 4));
-            r[4].ud[0] = sx(DC_FIELD(CWeaponEffect, frameB, call.ram, r[16].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-            r[6].ud[0] = sx(call.sp() + 0x20);
-            if (call.callGuest(8, 0x128d60, 0x1d6878)) // CFrame::GetWorldPosition
-                return;
-        L1d6878:
-            r[4].ud[0] = 0x3f800000;
-            DC_MEMBER(CWeaponEffect, pairs[0].b.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x2c) = r[4].uw[0];
-            DC_MEMBER(CWeaponEffect, pairs[0].a.w, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 5) + r[16].uw[0]) + 0x1c) = r[4].uw[0];
-            f[0] = DC_FIELD(CWeaponEffect, fade, call.ram, r[16].uw[0]);
-            DC_ELEMENT(CWeaponEffect, pairFades, call.ram, ((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]) + 0x410) = f[0];
-            r[4].ud[0] = 1;
-            r[3].ud[0] = sx((DC_FIELD(CWeaponEffect, head, call.ram, r[16].uw[0]) << 2) + r[16].uw[0]);
-            DC_ELEMENT(CWeaponEffect, pairLive, call.ram, r[3].uw[0] + 0x490) = r[4].uw[0];
-        L1d68c4:
-            r[5] = {};
-            goto L1d6918;
-            for (;;)
-            {
-            L1d68d0:
-                r[4].ud[0] = sx((r[5].uw[0] << 2) + r[16].uw[0]);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x490);
-                r[3].ud[0] = sx(DC_ELEMENT(CWeaponEffect, pairLive, call.ram, r[4].uw[0] + 0x490));
-                if (r[3].ud[0] != 0)
-                {
-                    f[1] = bozo::fsub(call.ctx, DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[4].uw[0] + 0x410), DC_FIELD(CWeaponEffect, pairFade, call.ram, r[16].uw[0]));
-                    DC_ELEMENT(CWeaponEffect, pairFades, call.ram, r[4].uw[0] + 0x410) = f[1];
-                    f[0] = 0;
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1d6914;
-                    }
-                    DC_ELEMENT(CWeaponEffect, pairLive, call.ram, r[6].uw[0]) = 0;
-                }
-            L1d6914:
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L1d6918:
-                r[3].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1d68d0))
-                    return;
-            }
+            Float f = asFloat(self->fade) - asFloat(self->fadeFall);
+            self->fade = f.bits;
+            if (f <= 0.0f)
+                self->fade = 0;
         }
-        call.close(0x30, saves);
+        if (asFloat(self->fade) > 0.0f)
+        {
+            self->head++;
+            if (int(self->head) >= 32)
+                self->head = 0;
+            CFrame_GetWorldPosition(self->frameA, self.address + (self->head << 5) + 16, frame + 0x20);
+            CFrame_GetWorldPosition(self->frameB, self.address + (((self->head << 1) + 1) << 4) + 16, frame + 0x20);
+            self->pairs[int(self->head)].b.w = Float(1.0f).bits;
+            Member(CWeaponEffect, pairs[0].a.w, uint32_t((self->head << 5) + self.address + 28)) = Float(1.0f).bits;
+            self->pairFades[int(self->head)] = self->fade;
+            self->pairLive[int(self->head)] = 1;
+        }
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 32)
+                return;
+            loopTurned();
+            Pointer<CWeaponEffect> weaponEffect((i << 2) + self.address);
+            int n = weaponEffect.address + 1168;
+            if (weaponEffect->pairLive[0])
+            {
+                Float f2 = asFloat(weaponEffect->pairFades[0]) - asFloat(self->pairFade);
+                weaponEffect->pairFades[0] = f2.bits;
+                if (f2 <= 0.0f)
+                    Element(CWeaponEffect, pairLive, uint32_t(n)) = 0;
+            }
+            i++;
+        }
     }
-    DC_RESUMES(0x1d6760, 0x1d6850, 0x1d6878, 0x1d68d0);
 
     // CWeaponEffect::Draw(): it calls MGSetGsALPHA, MGSetGsZBUF, MGRotTransPers, fptoui, set3DColSprite.
     DC_ROUTINE(0x1d6940, "Draw__13CWeaponEffectFv", calls, v0)
@@ -8357,644 +6487,303 @@ namespace dc::game
                0x1d6b58, 0x1d6b8c, 0x1d6a2c, 0x1d6ba8, 0x1d6bb4);
 
     // CRandomItem::Draw(): it calls sceVu0CopyVector, sinf, BtSet3DCellModel.
-    DC_ROUTINE(0x1d6be0, "Draw__11CRandomItemFv", calls, v0)
+    DC_FUNCTION(0x1d6be0, "Draw__11CRandomItemFv", void, CRandomItem_Draw, (Pointer<CRandomItem> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d6c54: goto L1d6c54;
-        case 0x1d6c64: goto L1d6c64;
-        case 0x1d6cd4: goto L1d6cd4;
-        case 0x1d6ce4: goto L1d6ce4;
-        case 0x1d6d04: goto L1d6d04;
-        case 0x1d6cf4: goto L1d6cf4;
-        case 0x1d6d70: goto L1d6d70;
-        case 0x1d6c04: goto L1d6c04;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[18] = r[4];
-        r[16] = {};
-        goto L1d6d74;
+        Frame<0x50> frame;
+        int i, n, n2, n3, itemNos, n4;
+        Pointer<CRandomItem> randomItem, randomItem2;
+        Float f;
+        i = 0;
         for (;;)
         {
-        L1d6c04:
-            r[17].ud[0] = sx(r[16].uw[0] << 2);
-            r[5].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, r[5].uw[0] + 0x290));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[4].ud[0] != r[3].ud[0])
+            if (i >= 32)
+                return;
+            loopTurned();
+            n = i << 2;
+            randomItem = Pointer<CRandomItem>(n + self.address);
+            if (randomItem->kinds[0] != 0xffffffff && asFloat(randomItem->dists[0]) <= 200.0f)
             {
-                f[1] = DC_ELEMENT(CRandomItem, dists, call.ram, r[5].uw[0] + 0x210);
-                r[3].ud[0] = 0x43480000;
-                f[0] = r[3].uw[0];
+                sceVu0CopyVector(frame + 0x40, self.address + (i << 4) + 16);
+                f = 8.0f * sinf(asFloat(Pointer<CRandomItem>(n + self.address)->phases[0]));
+                Member(FVector, y, frame + 0x44) = (asFloat(Member(FVector, y, frame + 0x44)) + f).bits;
+                randomItem2 = Pointer<CRandomItem>(n + self.address);
+                if (randomItem2->amounts[0] != 0xffffffff)
                 {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1d6d70;
-                }
-                r[2].ud[0] = sx(r[18].uw[0] + (r[16].uw[0] << 4));
-                r[4].ud[0] = sx(call.sp() + 0x40);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-                if (call.callGuest(8, 0x121830, 0x1d6c54)) // sceVu0CopyVector
-                    return;
-            L1d6c54:
-                r[2].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                f[12] = DC_ELEMENT(CRandomItem, phases, call.ram, r[2].uw[0] + 0x410);
-                if (call.callGuest(8, 0x11d8a0, 0x1d6c64)) // sinf
-                    return;
-            L1d6c64:
-                f[1] = bozo::fmul(call.ctx, 0x41000000u, f[0]);
-                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44), f[1]);
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44) = f[0];
-                r[4].ud[0] = sx(r[17].uw[0] + r[18].uw[0]);
-                r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, amounts, call.ram, r[4].uw[0] + 0x310));
-                r[2].ud[0] = sx(0xffffffff);
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[6].ud[0] = 0x40;
-                    r[7] = {};
+                    n2 = 64;
+                    n3 = 0;
                 }
                 else
                 {
-                    r[5].ud[0] = sx(DC_ELEMENT(CRandomItem, itemNos, call.ram, r[4].uw[0] + 0x594));
-                    r[4].ud[0] = sx(r[5].uw[0] - 0xc3);
-                    r[1].ud[0] = r[4].ud[0] < 0xc ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    itemNos = randomItem2->itemNos[0];
+                    n4 = itemNos - 195;
+                    if (uint32_t(n4) < 12)
                     {
-                        r[2].ud[0] = 0x2a0000;
-                        r[3].ud[0] = 0x29cec0;
-                        r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
+                        jumpTable();
+                        switch (n4)
                         {
-                            const uint32_t target = r[2].uw[0];
-                            if (call.checkpoint(8, target))
-                                return;
-                            if (call.jump(target))
-                                return;
-                            switch (target)
-                            {
-                            case 0x1d6cd4: goto L1d6cd4;
-                            case 0x1d6ce4: goto L1d6ce4;
-                            case 0x1d6d04: goto L1d6d04;
-                            case 0x1d6cf4: goto L1d6cf4;
-                            default: break;
-                            }
-                            call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                            return;
-                        }
-                    L1d6cd4:
-                        r[6] = {};
-                        r[7] = {};
-                        goto L1d6d0c;
-                    L1d6ce4:
-                        r[6].ud[0] = 0x40;
-                        r[7] = r[6];
-                        goto L1d6d0c;
-                    L1d6cf4:
-                        r[6] = {};
-                        r[7].ud[0] = 0x40;
-                    }
-                    else
-                    {
-                    L1d6d04:
-                        r[6].ud[0] = 0x40;
-                        r[7].ud[0] = 0xc0;
-                    }
-                L1d6d0c:
-                    r[2].ud[0] = sd(r[5].ud[0]) < 81 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[1].ud[0] = sd(r[5].ud[0]) < 86 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[6] = {};
-                            r[7].ud[0] = 0x80;
+                        case 1:
+                            n2 = 64;
+                            n3 = 64;
+                            goto L1;
+                        case 2:
+                        case 4:
+                        case 5:
+                            break;
+                        case 3:
+                            n2 = 0;
+                            n3 = 64;
+                            goto L1;
+                        default:
+                            n2 = 0;
+                            n3 = 0;
+                            goto L1;
                         }
                     }
-                    r[2].ud[0] = sd(r[5].ud[0]) < 111 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
+                    n2 = 64;
+                    n3 = 192;
+                L1:
+                    if (itemNos >= 81 && itemNos < 86)
                     {
-                        r[1].ud[0] = sd(r[5].ud[0]) < 121 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[6].ud[0] = 0x40;
-                            r[7].ud[0] = 0x80;
-                        }
+                        n2 = 0;
+                        n3 = 128;
+                    }
+                    if (itemNos >= 111 && itemNos < 121)
+                    {
+                        n2 = 64;
+                        n3 = 128;
                     }
                 }
-                r[2].ud[0] = 0x40600000;
-                f[12] = r[2].uw[0];
-                r[4].ud[0] = sx(call.sp() + 0x40);
-                r[5].ud[0] = sx(DC_FIELD(CRandomItem, freeMapTexture, call.ram, r[18].uw[0]));
-                r[8].ud[0] = 0x40;
-                r[9] = r[8];
-                r[10].ud[0] = 0x80;
-                if (call.callGuest(8, 0x1b27f0, 0x1d6d70)) // BtSet3DCellModel
-                    return;
+                BtSet3DCellModel(frame + 0x40, self->freeMapTexture, 3.5f, n2, n3, 64, 64, 128);
             }
-        L1d6d70:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d6d74:
-            r[3].ud[0] = sd(r[16].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d6c04))
-                return;
+            i++;
         }
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x1d6be0, 0x1d6c54, 0x1d6c64, 0x1d6cd4, 0x1d6ce4, 0x1d6d04, 0x1d6cf4, 0x1d6d70, 0x1d6c04);
 
     // CRandomItem::MapSymbolDraw(): it calls CTextureManager::GetTexture, fptosi, set2DSprite.
-    DC_ROUTINE(0x1d6da0, "MapSymbolDraw__11CRandomItemFv", calls, v0)
+    DC_FUNCTION(0x1d6da0, "MapSymbolDraw__11CRandomItemFv", void, CRandomItem_MapSymbolDraw, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d6ddc: goto L1d6ddc;
-        case 0x1d6e3c: goto L1d6e3c;
-        case 0x1d6e68: goto L1d6e68;
-        case 0x1d6eb4: goto L1d6eb4;
-        case 0x1d6dec: goto L1d6dec;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[20] = r[4];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29cef0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1d6ddc)) // CTextureManager::GetTexture
-            return;
-    L1d6ddc:
-        r[16] = r[2];
-        r[17] = {};
-        goto L1d6eb8;
+        Frame<0x80> frame;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29cef0, -1);
+        int i = 0;
         for (;;)
         {
-        L1d6dec:
-            r[7].ud[0] = sx((r[17].uw[0] << 2) + r[20].uw[0]);
-            r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, r[7].uw[0] + 0x290));
-            r[6].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[6].ud[0])
-            {
-                r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, amounts, call.ram, r[7].uw[0] + 0x310));
-                if (r[3].ud[0] == r[6].ud[0])
-                {
-                    r[19].ud[0] = sx(r[17].uw[0] << 4);
-                    r[2].ud[0] = 0x42a00000;
-                    f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, (r[19].uw[0] + r[20].uw[0]) + 0x10), r[2].uw[0]);
-                    f[0] = gpWord(call, -0x7f80);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x1110b0, 0x1d6e3c)) // fptosi
-                        return;
-                L1d6e3c:
-                    r[18] = r[2];
-                    r[2].ud[0] = 0x42a00000;
-                    f[1] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, (r[19].uw[0] + r[20].uw[0]) + 0x18), r[2].uw[0]);
-                    f[0] = gpWord(call, -0x7f80);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x1110b0, 0x1d6e68)) // fptosi
-                        return;
-                L1d6e68:
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = 0x50;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = 0x68;
-                    r[4].ud[0] = 8;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[4].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[4].uw[0];
-                    r[3].ud[0] = sx(r[18].uw[0] + 0x184);
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[3].uw[0];
-                    r[2].ud[0] = sx(r[2].uw[0] + 0x48);
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[2].uw[0];
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[4].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[4].uw[0];
-                    r[4].ud[0] = 0;
-                    r[5] = r[16];
-                    r[6].ud[0] = sx(call.sp() + 0x60);
-                    r[7].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x15c000, 0x1d6eb4)) // set2DSprite
-                        return;
-                }
-            }
-        L1d6eb4:
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d6eb8:
-            r[3].ud[0] = sd(r[17].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d6dec))
+            if (i >= 32)
                 return;
+            loopTurned();
+            Pointer<CRandomItem> randomItem((i << 2) + self);
+            if (randomItem->kinds[0] != 0xffffffff && randomItem->amounts[0] == 0xffffffff)
+            {
+                int n = i << 4;
+                int fptosi2 = fptosi(asFloat(*Pointer<uint32_t>(0x2a1870)) * (asFloat(Pointer<FVector>(n + self + 16)->x) - 80.0f));
+                int fptosi3 = fptosi(asFloat(*Pointer<uint32_t>(0x2a1870)) * (asFloat(Member(FVector, z, uint32_t(n + self + 24))) - 80.0f));
+                Pointer<IntRect>(frame + 0x70)->x = 80;
+                Member(IntRect, y, frame + 0x74) = 104;
+                Member(IntRect, w, frame + 0x78) = 8;
+                Member(IntRect, h, frame + 0x7c) = 8;
+                Pointer<IntRect>(frame + 0x60)->x = fptosi2 + 388;
+                Member(IntRect, y, frame + 0x64) = fptosi3 + 72;
+                Member(IntRect, w, frame + 0x68) = 8;
+                Member(IntRect, h, frame + 0x6c) = 8;
+                set2DSprite(0, texture2, frame + 0x60, frame + 0x70);
+            }
+            i++;
         }
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1d6da0, 0x1d6ddc, 0x1d6e3c, 0x1d6e68, 0x1d6eb4, 0x1d6dec);
 
     // CRandomItem::checkEvent(): a leaf (no calls).
-    DC_ROUTINE(0x1d6ef0, "checkEvent__11CRandomItemFv", leaf, v0)
+    DC_FUNCTION(0x1d6ef0, "checkEvent__11CRandomItemFv", int, CRandomItem_checkEvent, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int i = 0;
+        for (;;)
         {
-        case 0x1d6efc: goto L1d6efc;
-        default: break;
-        }
-        r[5] = {};
-        goto L1d6f28;
-    L1d6efc:
-        r[2].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
-        r[6].ud[0] = sx(r[2].uw[0] + 0x494);
-        r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[2].uw[0] + 0x494));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[6].uw[0]) = r[3].uw[0];
-        }
-        else
-        {
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1d6f28:
-            r[2].ud[0] = sd(r[5].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] != 0)
+            if (i >= 32)
+                return -1;
+            loopTurned();
+            Pointer<CRandomItem> randomItem((i << 2) + self);
+            int n = randomItem.address + 1172;
+            int pendingItems = randomItem->pendingItems[0];
+            if (pendingItems != -1)
             {
-                if (call.checkpoint(32, 0x1d6efc))
-                    return;
-                goto L1d6efc;
+                Element(CRandomItem, pendingItems, uint32_t(n)) = -1;
+                return pendingItems;
             }
-            r[2].ud[0] = sx(0xffffffff);
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1d6ef0, 0x1d6efc);
 
     // CRandomItem::checkErr(): a leaf (no calls).
-    DC_ROUTINE(0x1d6f40, "checkErr__11CRandomItemFv", leaf, v0)
+    DC_FUNCTION(0x1d6f40, "checkErr__11CRandomItemFv", int, CRandomItem_checkErr, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d6f4c: goto L1d6f4c;
-        default: break;
-        }
-        r[3] = {};
-        goto L1d6f88;
+        int i = 0;
         for (;;)
         {
-        L1d6f4c:
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x514);
-            r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, getErrors, call.ram, r[2].uw[0] + 0x514));
-            if (sd(r[2].ud[0]) > 0)
+            if (i >= 32)
+                return 0;
+            loopTurned();
+            Pointer<CRandomItem> randomItem((i << 2) + self);
+            int n = randomItem.address + 1300;
+            int getErrors = randomItem->getErrors[0];
+            if (getErrors > 0 && getErrors < 3)
             {
-                r[1].ud[0] = sd(r[2].ud[0]) < 3 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    DC_ELEMENT(CRandomItem, getErrors, call.ram, r[5].uw[0]) = 3;
-                    r[2].ud[0] = 1;
-                    goto L1d6f98;
-                }
+                Element(CRandomItem, getErrors, uint32_t(n)) = 3;
+                return 1;
             }
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1d6f88:
-            r[2].ud[0] = sd(r[3].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d6f4c))
-                return;
+            i++;
         }
-        r[2] = {};
-    L1d6f98:
-        return;
     }
-    DC_RESUMES(0x1d6f40, 0x1d6f4c);
 
     // CRandomItem::Set(float *, int, int, int): it calls CRandomItem::CheckID, sceVu0CopyVector.
-    DC_ROUTINE(0x1d71f0, "Set__11CRandomItemFPfiii", calls, v0)
+    DC_FUNCTION(0x1d71f0, "Set__11CRandomItemFPfiii", int, CRandomItem_Set, (int self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d7230: goto L1d7230;
-        case 0x1d7258: goto L1d7258;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[19] = r[6];
-        r[18] = r[7];
-        r[17] = r[8];
-        if (call.callGuest(8, 0x1d72d0, 0x1d7230)) // CRandomItem::CheckID
-            return;
-    L1d7230:
-        r[16] = r[2];
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[16].ud[0] != r[3].ud[0])
-        {
-            r[22].ud[0] = sx(r[16].uw[0] << 4);
-            r[2].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
-            r[4].ud[0] = sx(r[2].uw[0] + 0x10);
-            r[5] = r[20];
-            if (call.callGuest(8, 0x121830, 0x1d7258)) // sceVu0CopyVector
-                return;
-        L1d7258:
-            r[4].ud[0] = sx(r[22].uw[0] + r[21].uw[0]);
-            f[1] = DC_MEMBER(FVector, y, call.ram, r[4].uw[0] + 0x14);
-            f[0] = bozo::fadd(call.ctx, f[1], 0x3fe00000u);
-            DC_MEMBER(FVector, y, call.ram, r[4].uw[0] + 0x14) = f[0];
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + r[21].uw[0]);
-            DC_ELEMENT(CRandomItem, kinds, call.ram, r[4].uw[0] + 0x290) = r[19].uw[0];
-            DC_ELEMENT(CRandomItem, amounts, call.ram, r[4].uw[0] + 0x310) = r[18].uw[0];
-            DC_ELEMENT(CRandomItem, itemNos, call.ram, r[4].uw[0] + 0x594) = r[17].uw[0];
-            r[3].ud[0] = sx(0xffffffff);
-            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[4].uw[0] + 0x494) = r[3].uw[0];
-            DC_ELEMENT(CRandomItem, states, call.ram, r[4].uw[0] + 0x390) = 0;
-            DC_ELEMENT(CRandomItem, phases, call.ram, r[4].uw[0] + 0x410) = 0;
-            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[4].uw[0] + 0x514) = 0;
-        }
-        call.close(0x80, saves);
+        int iD = CRandomItem_CheckID(self);
+        if (iD == -1)
+            return iD;
+        int n = iD << 4;
+        int n2 = self + n;
+        sceVu0CopyVector(n2 + 16, a1);
+        int n3 = n + self;
+        Member(FVector, y, uint32_t(n3 + 20)) = (asFloat(Member(FVector, y, uint32_t(n3 + 20))) + 1.75f).bits;
+        Pointer<CRandomItem> randomItem((iD << 2) + self);
+        randomItem->kinds[0] = a2;
+        randomItem->amounts[0] = a3;
+        randomItem->itemNos[0] = a4;
+        randomItem->pendingItems[0] = -1;
+        randomItem->states[0] = 0;
+        randomItem->phases[0] = 0;
+        randomItem->getErrors[0] = 0;
+        return n2;
     }
-    DC_RESUMES(0x1d71f0, 0x1d7230, 0x1d7258);
 
     // CRandomItem::CheckID(): a leaf (no calls).
-    DC_ROUTINE(0x1d72d0, "CheckID__11CRandomItemFv", leaf, v0)
+    DC_FUNCTION(0x1d72d0, "CheckID__11CRandomItemFv", int, CRandomItem_CheckID, (Pointer<CRandomItem> self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int i = 0;
+        for (;;)
         {
-        case 0x1d72dc: goto L1d72dc;
-        default: break;
-        }
-        r[2] = {};
-        goto L1d7300;
-    L1d72dc:
-        r[5].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, ((r[2].uw[0] << 2) + r[4].uw[0]) + 0x290));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[5].ud[0] == r[3].ud[0])
-        {
-        }
-        else
-        {
-            r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-        L1d7300:
-            r[3].ud[0] = sd(r[2].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] != 0)
+            if (i >= 32)
             {
-                if (call.checkpoint(32, 0x1d72dc))
-                    return;
-                goto L1d72dc;
+                self->phase = 0;
+                return -1;
             }
-            DC_FIELD(CRandomItem, phase, call.ram, r[4].uw[0]) = 0;
-            r[2].ud[0] = sx(0xffffffff);
+            loopTurned();
+            if (self->kinds[i] == 0xffffffff)
+                return i;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1d72d0, 0x1d72dc);
 
     // CRandomItem::CheckItemNo(int): a leaf (no calls).
-    DC_ROUTINE(0x1d7320, "CheckItemNo__11CRandomItemFi", leaf, v0)
+    DC_FUNCTION(0x1d7320, "CheckItemNo__11CRandomItemFi", int, CRandomItem_CheckItemNo, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d732c: goto L1d732c;
-        default: break;
-        }
-        r[7] = {};
-        goto L1d7360;
+        int i = 0;
         for (;;)
         {
-        L1d732c:
-            r[6].ud[0] = sx((r[7].uw[0] << 2) + r[4].uw[0]);
-            r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, r[6].uw[0] + 0x290));
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, itemNos, call.ram, r[6].uw[0] + 0x594));
-                if (r[2].ud[0] == r[5].ud[0])
-                {
-                    r[2] = r[5];
-                    goto L1d7370;
-                }
-            }
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L1d7360:
-            r[2].ud[0] = sd(r[7].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d732c))
-                return;
+            if (i >= 32)
+                return 0;
+            loopTurned();
+            Pointer<CRandomItem> randomItem((i << 2) + self);
+            if (randomItem->kinds[0] != 0xffffffff && randomItem->itemNos[0] == a1)
+                return a1;
+            i++;
         }
-        r[2] = {};
-    L1d7370:
-        return;
     }
-    DC_RESUMES(0x1d7320, 0x1d732c);
 
     // CRandomItem::Step(): it calls SndSePlay.
-    DC_ROUTINE(0x1d7380, "Step__11CRandomItemFv", calls, v0)
+    DC_FUNCTION(0x1d7380, "Step__11CRandomItemFv", void, CRandomItem_Step, (Pointer<CRandomItem> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d7468: goto L1d7468;
-        case 0x1d7480: goto L1d7480;
-        case 0x1d73d0: goto L1d73d0;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        f[0] = bozo::fadd(call.ctx, DC_FIELD(CRandomItem, phase, call.ram, r[4].uw[0]), gpWord(call, -0x7a64));
-        DC_FIELD(CRandomItem, phase, call.ram, r[4].uw[0]) = f[0];
-        f[1] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1d73c4;
-        }
-        f[0] = bozo::fsub(call.ctx, DC_FIELD(CRandomItem, phase, call.ram, r[17].uw[0]), f[1]);
-        DC_FIELD(CRandomItem, phase, call.ram, r[17].uw[0]) = f[0];
-    L1d73c4:
-        r[16] = {};
-        goto L1d74b4;
+        Float f = asFloat(self->phase) + asFloat(*Pointer<uint32_t>(0x2a1d8c));
+        self->phase = f.bits;
+        Float f2 = asFloat(*Pointer<uint32_t>(0x2a18a0));
+        if (f > f2)
+            self->phase = (asFloat(self->phase) - f2).bits;
+        int i = 0;
         for (;;)
         {
-        L1d73d0:
-            r[6].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-            r[8].ud[0] = sx(r[6].uw[0] + 0x290);
-            r[3].ud[0] = sx(DC_ELEMENT(CRandomItem, kinds, call.ram, r[6].uw[0] + 0x290));
-            r[5].ud[0] = sx(0xffffffff);
-            if (r[3].ud[0] != r[5].ud[0])
-            {
-                r[7].ud[0] = sx(r[6].uw[0] + 0x390);
-                r[4].ud[0] = sx(DC_ELEMENT(CRandomItem, states, call.ram, r[6].uw[0] + 0x390));
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] == r[3].ud[0])
-                        goto L1d74b0;
-                    if (r[4].ud[0] != 0)
-                    {
-                        goto L1d74b0;
-                    }
-                    r[4].ud[0] = sx(r[6].uw[0] + 0x410);
-                    f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CRandomItem, phases, call.ram, r[6].uw[0] + 0x410), gpWord(call, -0x7a58));
-                    DC_ELEMENT(CRandomItem, phases, call.ram, r[6].uw[0] + 0x410) = f[1];
-                    f[0] = gpWord(call, -0x7f50);
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1d74b0;
-                    }
-                    DC_ELEMENT(CRandomItem, states, call.ram, r[7].uw[0]) = r[3].uw[0];
-                    DC_ELEMENT(CRandomItem, phases, call.ram, r[4].uw[0]) = 0;
-                    r[2].ud[0] = sx(DC_ELEMENT(CRandomItem, itemNos, call.ram, r[6].uw[0] + 0x594));
-                    if (r[2].ud[0] == r[5].ud[0])
-                    {
-                        r[4].ud[0] = 0xdd;
-                        r[6] = {};
-                        if (call.callGuest(8, 0x15a6b0, 0x1d7468)) // SndSePlay
-                            return;
-                    L1d7468:
-                        goto L1d74b0;
-                    }
-                    r[4].ud[0] = 0xde;
-                    r[6] = {};
-                    if (call.callGuest(8, 0x15a6b0, 0x1d7480)) // SndSePlay
-                        return;
-                L1d7480:
-                    goto L1d74b0;
-                }
-                f[1] = bozo::fadd(call.ctx, DC_ELEMENT(CRandomItem, phases, call.ram, r[6].uw[0] + 0x410), gpWord(call, -0x7a58));
-                DC_ELEMENT(CRandomItem, phases, call.ram, r[6].uw[0] + 0x410) = f[1];
-                f[0] = gpWord(call, -0x7a44);
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1d74b0;
-                }
-                DC_ELEMENT(CRandomItem, kinds, call.ram, r[8].uw[0]) = r[5].uw[0];
-            }
-        L1d74b0:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d74b4:
-            r[3].ud[0] = sd(r[16].ud[0]) < 32 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d73d0))
+            if (i >= 32)
                 return;
+            loopTurned();
+            Pointer<CRandomItem> randomItem((i << 2) + self.address);
+            int n = randomItem.address + 656;
+            if (randomItem->kinds[0] != 0xffffffff)
+            {
+                int n2 = randomItem.address + 912;
+                int states = randomItem->states[0];
+                if (states != 2)
+                {
+                    if (states != 1 && !states)
+                    {
+                        int n3 = randomItem.address + 1040;
+                        Float f3 = asFloat(randomItem->phases[0]) + asFloat(*Pointer<uint32_t>(0x2a1d98));
+                        randomItem->phases[0] = f3.bits;
+                        if (f3 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
+                        {
+                            Element(CRandomItem, states, uint32_t(n2)) = 1;
+                            Element(CRandomItem, phases, uint32_t(n3)) = 0;
+                            if (randomItem->itemNos[0] == 0xffffffff)
+                                SndSePlay(221, -1, 0);
+                            else
+                                SndSePlay(222, -1, 0);
+                        }
+                    }
+                }
+                else
+                {
+                    Float f4 = asFloat(randomItem->phases[0]) + asFloat(*Pointer<uint32_t>(0x2a1d98));
+                    randomItem->phases[0] = f4.bits;
+                    if (f4 > asFloat(*Pointer<uint32_t>(0x2a1dac)))
+                        Element(CRandomItem, kinds, uint32_t(n)) = -1;
+                }
+            }
+            i++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1d7380, 0x1d7468, 0x1d7480, 0x1d73d0);
 
     // CStealItem::Initialize(CFrameVu1 *): a leaf (no calls).
-    DC_ROUTINE(0x1d74e0, "Initialize__10CStealItemFP9CFrameVu1", leaf, v0)
+    DC_FUNCTION(0x1d74e0, "Initialize__10CStealItemFP9CFrameVu1", void, CStealItem_Initialize, (Pointer<CStealItem> self, int a1))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d74f0: goto L1d74f0;
-        default: break;
-        }
-        DC_FIELD(CStealItem, model, call.ram, r[4].uw[0]) = r[5].uw[0];
-        r[6] = {};
-        goto L1d7508;
+        self->model = a1;
+        int i = 0;
         for (;;)
         {
-        L1d74f0:
-            r[5].ud[0] = sx(0xffffffff);
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            DC_ELEMENT(CStealItem, state, call.ram, r[3].uw[0] + 0xd0) = r[5].uw[0];
-            DC_ELEMENT(CStealItem, wordF0, call.ram, r[3].uw[0] + 0xf0) = r[5].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1d7508:
-            r[3].ud[0] = sd(r[6].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d74f0))
+            if (i >= 8)
                 return;
+            loopTurned();
+            Pointer<CStealItem> stealItem((i << 2) + self.address);
+            stealItem->state[0] = -1;
+            stealItem->wordF0[0] = -1;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1d74e0, 0x1d74f0);
 
     // CStealItem::Set(float *, int): it calls sceVu0CopyVector.
-    DC_ROUTINE(0x1d7520, "Set__10CStealItemFPfi", calls, v0)
+    DC_FUNCTION(0x1d7520, "Set__10CStealItemFPfi", void, CStealItem_Set, (Pointer<CStealItem> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int n, i;
+        Pointer<CStealItem> stealItem;
+        n = -1;
+        i = 0;
+        for (;;)
         {
-        case 0x1d7554: goto L1d7554;
-        case 0x1d75ac: goto L1d75ac;
-        default: break;
+            if (i >= 8)
+                goto L1;
+            loopTurned();
+            if (self->state[i] == 0xffffffff)
+                break;
+            i++;
         }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[16].ud[0] = sx(0xffffffff);
-        r[5] = {};
-        goto L1d757c;
-    L1d7554:
-        r[4].ud[0] = sx(DC_ELEMENT(CStealItem, state, call.ram, ((r[5].uw[0] << 2) + r[19].uw[0]) + 0xd0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[16] = r[5];
-        }
-        else
-        {
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1d757c:
-            r[3].ud[0] = sd(r[5].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1d7554))
-                    return;
-                goto L1d7554;
-            }
-        }
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[16].ud[0] != r[3].ud[0])
-        {
-            r[2].ud[0] = sx(r[19].uw[0] + (r[16].uw[0] << 4));
-            r[4].ud[0] = sx(r[2].uw[0] + 0x10);
-            r[5] = r[18];
-            if (call.callGuest(8, 0x121830, 0x1d75ac)) // sceVu0CopyVector
-                return;
-        L1d75ac:
-            f[0] = word(call, r[18].uw[0] + 0x4);
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + r[19].uw[0]);
-            DC_ELEMENT(CStealItem, baseY, call.ram, r[4].uw[0] + 0x90) = f[0];
-            DC_ELEMENT(CStealItem, state, call.ram, r[4].uw[0] + 0xd0) = 0;
-            r[3].ud[0] = 0x3f000000;
-            DC_ELEMENT(CStealItem, speed, call.ram, r[4].uw[0] + 0xb0) = r[3].uw[0];
-            DC_ELEMENT(CStealItem, phase, call.ram, r[4].uw[0] + 0x114) = 0;
-            DC_ELEMENT(CStealItem, item, call.ram, r[4].uw[0] + 0x134) = r[17].uw[0];
-            DC_FIELD(CStealItem, spinAngle, call.ram, r[19].uw[0]) = 0;
-        }
-        call.close(0x50, saves);
+        n = i;
+    L1:
+        if (n == -1)
+            return;
+        sceVu0CopyVector(self.address + (n << 4) + 16, a1);
+        stealItem = Pointer<CStealItem>((n << 2) + self.address);
+        stealItem->baseY[0] = *Pointer<uint32_t>(a1 + 4);
+        stealItem->state[0] = 0;
+        stealItem->speed[0] = Float(0.5f).bits;
+        stealItem->phase[0] = 0;
+        stealItem->item[0] = a2;
+        self->spinAngle = 0;
     }
-    DC_RESUMES(0x1d7520, 0x1d7554, 0x1d75ac);
 
     // CStealItem::Step(): it calls sceVu0CopyVector, sinf, sceVu0Normalize, sceVu0ScaleVectorXYZ, DistVector.
     DC_ROUTINE(0x1d7600, "Step__10CStealItemFv", calls, v0)
@@ -9178,1527 +6967,552 @@ namespace dc::game
     DC_RESUMES(0x1d7600, 0x1d7644, 0x1d76f4, 0x1d7788, 0x1d779c, 0x1d7814, 0x1d78b8, 0x1d78cc, 0x1d768c);
 
     // CStealItem::Draw(): it calls CFrame::SetPosition, CFrame::SetRotation, MGDraw.
-    DC_ROUTINE(0x1d7940, "Draw__10CStealItemFv", calls, v0)
+    DC_FUNCTION(0x1d7940, "Draw__10CStealItemFv", void, CStealItem_Draw, (Pointer<CStealItem> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d7990: goto L1d7990;
-        case 0x1d79ac: goto L1d79ac;
-        case 0x1d79b8: goto L1d79b8;
-        case 0x1d7960: goto L1d7960;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16] = {};
-        goto L1d79bc;
+        int i = 0;
         for (;;)
         {
-        L1d7960:
-            r[4].ud[0] = sx(DC_ELEMENT(CStealItem, state, call.ram, ((r[16].uw[0] << 2) + r[17].uw[0]) + 0xd0));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[2].ud[0] = sx(r[17].uw[0] + (r[16].uw[0] << 4));
-                r[4].ud[0] = sx(DC_FIELD(CStealItem, model, call.ram, r[17].uw[0]));
-                r[5].ud[0] = sx(r[2].uw[0] + 0x10);
-                if (call.callGuest(8, 0x127ee0, 0x1d7990)) // CFrame::SetPosition
-                    return;
-            L1d7990:
-                f[13] = 0;
-                f[14] = f[13];
-                r[4].ud[0] = sx(DC_FIELD(CStealItem, model, call.ram, r[17].uw[0]));
-                f[12] = DC_FIELD(CStealItem, spinAngle, call.ram, r[17].uw[0]);
-                if (call.callGuest(8, 0x128dc0, 0x1d79ac)) // CFrame::SetRotation
-                    return;
-            L1d79ac:
-                r[4].ud[0] = sx(DC_FIELD(CStealItem, model, call.ram, r[17].uw[0]));
-                if (call.callGuest(8, 0x12ed80, 0x1d79b8)) // MGDraw
-                    return;
-            }
-        L1d79b8:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d79bc:
-            r[3].ud[0] = sd(r[16].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d7960))
+            if (i >= 8)
                 return;
+            loopTurned();
+            if (self->state[i] != 0xffffffff)
+            {
+                CFrame_SetPosition(self->model, self.address + (i << 4) + 16);
+                CFrame_SetRotation(self->model, asFloat(self->spinAngle), 0.0f, 0.0f);
+                MGDraw(self->model);
+            }
+            i++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1d7940, 0x1d7990, 0x1d79ac, 0x1d79b8, 0x1d7960);
 
     // CStealItem::checkEvent(): a leaf (no calls).
-    DC_ROUTINE(0x1d79e0, "checkEvent__10CStealItemFv", leaf, v0)
+    DC_FUNCTION(0x1d79e0, "checkEvent__10CStealItemFv", int, CStealItem_checkEvent, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d79ec: goto L1d79ec;
-        default: break;
-        }
-        r[6] = {};
-        goto L1d7a28;
+        int i = 0;
         for (;;)
         {
-        L1d79ec:
-            r[2].ud[0] = sx(r[6].uw[0] << 2);
-            r[5].ud[0] = sx(r[2].uw[0] + r[4].uw[0]);
-            r[8].ud[0] = sx(r[5].uw[0] + 0xd0);
-            r[7].ud[0] = sx(DC_ELEMENT(CStealItem, state, call.ram, r[5].uw[0] + 0xd0));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[7].ud[0] != r[3].ud[0])
+            if (i >= 8)
+                return -1;
+            loopTurned();
+            Pointer<CStealItem> stealItem((i << 2) + self);
+            int n = stealItem.address + 208;
+            int state = stealItem->state[0];
+            if (state != -1 && state == 2)
             {
-                r[2].ud[0] = 2;
-                if (r[7].ud[0] == r[2].ud[0])
-                {
-                    DC_ELEMENT(CStealItem, state, call.ram, r[8].uw[0]) = r[3].uw[0];
-                    r[2].ud[0] = sx(DC_ELEMENT(CStealItem, item, call.ram, r[5].uw[0] + 0x134));
-                    goto L1d7a38;
-                }
+                Element(CStealItem, state, uint32_t(n)) = -1;
+                return stealItem->item[0];
             }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1d7a28:
-            r[2].ud[0] = sd(r[6].ud[0]) < 8 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d79ec))
-                return;
+            i++;
         }
-        r[2].ud[0] = sx(0xffffffff);
-    L1d7a38:
-        return;
     }
-    DC_RESUMES(0x1d79e0, 0x1d79ec);
 
     // CMonstorUnit::GetMonstorNum(): a leaf (no calls).
-    DC_ROUTINE(0x1d7a40, "GetMonstorNum__12CMonstorUnitFv", leaf, v0)
+    DC_FUNCTION(0x1d7a40, "GetMonstorNum__12CMonstorUnitFv", int, CMonstorUnit_GetMonstorNum, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d7a50: goto L1d7a50;
-        default: break;
-        }
-        r[2] = {};
-        r[6] = {};
-        goto L1d7a88;
+        int i = 0;
+        int i2 = 0;
         for (;;)
         {
-        L1d7a50:
-            r[5].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-            r[1].ud[0] = sx((((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[4].uw[0]) + 0x20000u);
-            r[5].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-            r[3].ud[0] = sx(0xffffffff);
-            if (r[5].ud[0] != r[3].ud[0])
-            {
-                r[2].ud[0] = sx(r[2].uw[0] + 0x1);
-            }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1d7a88:
-            r[3].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d7a50))
-                return;
+            if (i2 >= 16)
+                return i;
+            loopTurned();
+            int n = (i2 << 2) + i2;
+            if (Pointer<MonsterSlot>(((n + (n << 2)) << 4) + self + 0x1e3d0)->state != 0xffffffff)
+                i++;
+            i2++;
         }
-        return;
     }
-    DC_RESUMES(0x1d7a40, 0x1d7a50);
 
     // CMonstorUnit::CheckEventFlag2(): a leaf (no calls).
-    DC_ROUTINE(0x1d7f30, "CheckEventFlag2__12CMonstorUnitFv", leaf, v0)
+    DC_FUNCTION(0x1d7f30, "CheckEventFlag2__12CMonstorUnitFv", int, CMonstorUnit_CheckEventFlag2, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d7f3c: goto L1d7f3c;
-        default: break;
-        }
-        r[6] = {};
-        goto L1d7fa0;
+        int i = 0;
         for (;;)
         {
-        L1d7f3c:
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[6].uw[0]);
-            r[5].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-            r[2].ud[0] = 2;
-            if (r[3].ud[0] == r[2].ud[0])
+            if (i >= 16)
+                return -1;
+            loopTurned();
+            int n = (i << 2) + i;
+            int n2 = ((n + (n << 2)) << 4) + self;
+            if (Pointer<MonsterSlot>(n2 + 0x1e3d0)->state == 2)
             {
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe4c8;
-                r[3].ud[0] = sx(r[5].uw[0] + r[1].uw[0]);
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0F8, call.ram, r[3].uw[0])));
-                if (r[2].ud[0] != 0)
+                int n3 = n2 + 0x1e4c8;
+                if (Member(MonsterSlot, half0F8, uint32_t(n3)))
                 {
-                    DC_MEMBER(MonsterSlot, half0F8, call.ram, r[3].uw[0]) = static_cast<uint16_t>(0);
-                    r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half0F6, call.ram, r[1].uw[0] - 0x1b3a)));
-                    goto L1d7fb0;
+                    Member(MonsterSlot, half0F8, uint32_t(n3)) = 0;
+                    return int16_t(Member(MonsterSlot, half0F6, uint32_t(n2 + 0x1e4c6)));
                 }
             }
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1d7fa0:
-            r[2].ud[0] = sd(r[6].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d7f3c))
-                return;
+            i++;
         }
-        r[2].ud[0] = sx(0xffffffff);
-    L1d7fb0:
-        return;
     }
-    DC_RESUMES(0x1d7f30, 0x1d7f3c);
 
     // CMonstorUnit::ArrangementPos(CDungeonMap *, int, int, int): it calls SearchiDoPutArea,
     // CDungeonMap::CheckTreasureBox, CDungeonMap::CheckAtra, CDungeonMap::CheckTrapCircle, DistVector, rand, fptosi,
     // CMonstorUnit::SetupViewMonstor and others.
-    DC_ROUTINE(0x1d7fc0, "ArrangementPos__12CMonstorUnitFP11CDungeonMapiii", calls, v0)
+    DC_FUNCTION(0x1d7fc0, "ArrangementPos__12CMonstorUnitFP11CDungeonMapiii", void, CMonstorUnit_ArrangementPos, (Pointer<CMonstorUnit> self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d8008: goto L1d8008;
-        case 0x1d807c: goto L1d807c;
-        case 0x1d8094: goto L1d8094;
-        case 0x1d80b4: goto L1d80b4;
-        case 0x1d80d4: goto L1d80d4;
-        case 0x1d8148: goto L1d8148;
-        case 0x1d8158: goto L1d8158;
-        case 0x1d80ec: goto L1d80ec;
-        case 0x1d81fc: goto L1d81fc;
-        case 0x1d820c: goto L1d820c;
-        case 0x1d81a0: goto L1d81a0;
-        case 0x1d8260: goto L1d8260;
-        case 0x1d8290: goto L1d8290;
-        case 0x1d82fc: goto L1d82fc;
-        case 0x1d8040: goto L1d8040;
-        case 0x1d8030: goto L1d8030;
-        case 0x1d8324: goto L1d8324;
-        default: break;
-        }
-        call.open(0xf0, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[30] = r[6];
-        r[23] = r[7];
-        r[3] = {};
-        goto L1d8018;
+        Frame<0xf0> frame;
+        for (int i = 0; turn(i < 10); i++)
+            *Pointer<uint32_t>((i << 2) + (frame + 0) + 192) = 0;
+        int i2 = 0;
+        int n2;
+        int i4;
+        int n3;
+        Pointer<MonsterModel> monsterModel;
+        int i5;
+        int i6;
+        int n4;
+        Pointer<MonsterModel> monsterModel2;
+        int fptosi2;
+        int at_1046f82;
+        int n5;
+        int half078;
+        int n6;
         for (;;)
         {
-        L1d8008:
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-            word(call, r[2].uw[0] + 0xc0) = 0;
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1d8018:
-            r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d8008))
-                return;
-        }
-        r[20] = {};
-        goto L1d830c;
-        for (;;)
-        {
-        L1d8030:
-            r[18] = {};
-            r[19] = {};
-            goto L1d8300;
-            for (;;)
+            if (i2 >= a2)
             {
-            L1d8040:
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                r[2].ud[0] = 0xfde8;
-                r[2].ud[0] = sd(r[19].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
+                CMonstorUnit_SetKey(self);
+                return;
+            }
+            loopTurned();
+            int n = 0;
+            int i3 = 0;
+            while (turn(!n))
+            {
+                i3++;
+                if (i3 >= 65000)
+                    n = 1;
+                SearchiDoPutArea(a1 + 40016, 0, 0, 20, 20, frame + 0xa0);
+                if (CDungeonMap_CheckTreasureBox(a1, frame + 0xa0, 20.0f) && CDungeonMap_CheckAtra(a1, frame + 0xa0, 20.0f) && !CDungeonMap_CheckTrapCircle(a1, frame + 0xa0, 20.0f))
                 {
-                    r[18].ud[0] = 1;
-                }
-                r[4].ud[0] = sx((r[16].uw[0] + 0x1c58) + 0x7ff8);
-                r[5] = {};
-                r[6] = {};
-                r[7].ud[0] = 0x14;
-                r[8] = r[7];
-                r[9].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x1c03c0, 0x1d807c)) // SearchiDoPutArea
-                    return;
-            L1d807c:
-                r[2].ud[0] = 0x41a00000;
-                f[12] = r[2].uw[0];
-                r[4] = r[16];
-                r[5].ud[0] = sx(call.sp() + 0xa0);
-                if (call.callGuest(8, 0x1c7ee0, 0x1d8094)) // CDungeonMap::CheckTreasureBox
-                    return;
-            L1d8094:
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x41a00000;
-                    f[12] = r[2].uw[0];
-                    r[4] = r[16];
-                    r[5].ud[0] = sx(call.sp() + 0xa0);
-                    if (call.callGuest(8, 0x1c7fa0, 0x1d80b4)) // CDungeonMap::CheckAtra
-                        return;
-                L1d80b4:
-                    if (r[2].ud[0] != 0)
+                    n2 = 0;
+                    for (i4 = 0; turn(i4 < 16); i4++)
                     {
-                        r[2].ud[0] = 0x41a00000;
-                        f[12] = r[2].uw[0];
-                        r[4] = r[16];
-                        r[5].ud[0] = sx(call.sp() + 0xa0);
-                        if (call.callGuest(8, 0x1c79f0, 0x1d80d4)) // CDungeonMap::CheckTrapCircle
-                            return;
-                    L1d80d4:
-                        if (r[2].ud[0] == 0)
+                        n3 = (i4 << 2) + i4;
+                        if (Pointer<MonsterSlot>(((n3 + (n3 << 2)) << 4) + self.address + 0x1e3d0)->state != 0xffffffff)
                         {
-                            r[21] = {};
-                            r[22] = {};
-                            goto L1d817c;
-                            for (;;)
+                            monsterModel = Pointer<MonsterModel>(self.address + i4 * 13584 + 0x1fcd0);
+                            callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0xb0));
+                            if (DistVector2(frame + 0xb0, frame + 0xa0) <= 25.0f)
+                                n2 = 1;
+                        }
+                    }
+                    if (!n2)
+                    {
+                        i5 = 0;
+                        for (i6 = 0; turn(i6 < 16); i6++)
+                        {
+                            n4 = (i6 << 2) + i6;
+                            if (Pointer<MonsterSlot>(((n4 + (n4 << 2)) << 4) + self.address + 0x1e3d0)->state != 0xffffffff)
                             {
-                            L1d80ec:
-                                r[3].ud[0] = sx((r[22].uw[0] << 2) + r[22].uw[0]);
-                                r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[17].uw[0]) + 0x20000u);
-                                r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                                r[2].ud[0] = sx(0xffffffff);
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    r[2].ud[0] = 0x3510;
-                                    r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[2].uw[0]);
-                                    r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                                    r[1].ud[0] = 0x10000;
-                                    r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                    r[5].ud[0] = sx(call.sp() + 0xb0);
-                                    r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                    if (call.callGuest(8, r[25].uw[0], 0x1d8148))
-                                        return;
-                                L1d8148:
-                                    r[4].ud[0] = sx(call.sp() + 0xb0);
-                                    r[5].ud[0] = sx(call.sp() + 0xa0);
-                                    if (call.callGuest(8, 0x123590, 0x1d8158)) // DistVector
-                                        return;
-                                L1d8158:
-                                    r[2].ud[0] = 0x41c80000;
-                                    f[1] = r[2].uw[0];
-                                    {
-                                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                                        call.leaveCondition(c);
-                                        if (!c)
-                                            goto L1d8178;
-                                    }
-                                    r[21].ud[0] = 1;
-                                }
-                            L1d8178:
-                                r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                            L1d817c:
-                                r[2].ud[0] = sd(r[22].ud[0]) < 16 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                    break;
-                                if (call.checkpoint(32, 0x1d80ec))
-                                    return;
+                                monsterModel2 = Pointer<MonsterModel>(self.address + i6 * 13584 + 0x1fcd0);
+                                callAt<void>(Pointer<CCharacterVtbl>(monsterModel2->charas[0].vtable)->getPositionPtr, int(monsterModel2.address), int(frame + 0xb0));
+                                if (DistVector2(frame + 0xb0, frame + 0xa0) <= 480.0f)
+                                    i5++;
                             }
-                            if (r[21].ud[0] == 0)
+                        }
+                        if (i5 < 3)
+                        {
+                            fptosi2 = a3;
+                            if (a3 == -1)
                             {
-                                r[21] = {};
-                                r[22] = {};
-                                goto L1d8230;
-                                for (;;)
+                                at_1046f82 = at_1046f8();
+                                fptosi2 = fptosi(Float(int(self->baseModelCount)) * Float(at_1046f82) / 2.1474836e+09f);
+                                n5 = fptosi2 << 2;
+                                half078 = int16_t(Member(MonsterParams, half078, uint32_t(((((n5 + fptosi2) << 3) - fptosi2) << 2) + self.address + 0x1dea8)));
+                                if (half078 && half078 != 3)
                                 {
-                                L1d81a0:
-                                    r[3].ud[0] = sx((r[22].uw[0] << 2) + r[22].uw[0]);
-                                    r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[17].uw[0]) + 0x20000u);
-                                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                                    r[2].ud[0] = sx(0xffffffff);
-                                    if (r[3].ud[0] != r[2].ud[0])
-                                    {
-                                        r[2].ud[0] = 0x3510;
-                                        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[22].uw[0], r[2].uw[0]);
-                                        r[2].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                                        r[1].ud[0] = 0x10000;
-                                        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                        r[5].ud[0] = sx(call.sp() + 0xb0);
-                                        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-                                        if (call.callGuest(8, r[25].uw[0], 0x1d81fc))
-                                            return;
-                                    L1d81fc:
-                                        r[4].ud[0] = sx(call.sp() + 0xb0);
-                                        r[5].ud[0] = sx(call.sp() + 0xa0);
-                                        if (call.callGuest(8, 0x123590, 0x1d820c)) // DistVector
-                                            return;
-                                    L1d820c:
-                                        r[2].ud[0] = 0x43f00000;
-                                        f[1] = r[2].uw[0];
-                                        {
-                                            const bool c = bozo::ps2f::le(f[0], f[1]);
-                                            call.leaveCondition(c);
-                                            if (!c)
-                                                goto L1d822c;
-                                        }
-                                        r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-                                    }
-                                L1d822c:
-                                    r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                                L1d8230:
-                                    r[2].ud[0] = sd(r[22].ud[0]) < 16 ? 1 : 0;
-                                    if (r[2].ud[0] == 0)
-                                        break;
-                                    if (call.checkpoint(32, 0x1d81a0))
-                                        return;
-                                }
-                                r[1].ud[0] = sd(r[21].ud[0]) < 3 ? 1 : 0;
-                                if (r[1].ud[0] != 0)
-                                {
-                                    r[2] = r[23];
-                                    r[3].ud[0] = sx(0xffffffff);
-                                    if (r[23].ud[0] == r[3].ud[0])
-                                    {
-                                        if (call.callGuest(8, 0x1046f8, 0x1d8260)) // rand
-                                            return;
-                                    L1d8260:
-                                        f[0] = bozo::ps2f::fromInt(DC_FIELD(CMonstorUnit, baseModelCount, call.ram, r[17].uw[0]));
-                                        f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(r[2].uw[0]));
-                                        r[2].ud[0] = 0x4f000000;
-                                        f[0] = r[2].uw[0];
-                                        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                        if (call.callGuest(8, 0x1110b0, 0x1d8290)) // fptosi
-                                            return;
-                                    L1d8290:
-                                        r[5].ud[0] = sx(r[2].uw[0] << 2);
-                                        r[3].ud[0] = sx(((((r[5].uw[0] + r[2].uw[0]) << 3) - r[2].uw[0]) << 2) + r[17].uw[0]);
-                                        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-                                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterParams, half078, call.ram, r[1].uw[0] - 0x2158)));
-                                        if (r[4].ud[0] != 0)
-                                        {
-                                            r[3].ud[0] = 3;
-                                            if (r[4].ud[0] != r[3].ud[0])
-                                            {
-                                                r[4].ud[0] = sx((r[5].uw[0] + call.sp()) + 0xc0);
-                                                r[3].ud[0] = sx(word(call, r[4].uw[0]));
-                                                if (r[3].ud[0] != 0)
-                                                    goto L1d8300;
-                                                r[3].ud[0] = 1;
-                                                word(call, r[4].uw[0]) = r[3].uw[0];
-                                            }
-                                        }
-                                    }
-                                    r[4] = r[17];
-                                    r[5] = r[2];
-                                    r[6].ud[0] = sx(call.sp() + 0xa0);
-                                    r[7].ud[0] = sx(0xffffffff);
-                                    if (call.callGuest(8, 0x1e02b0, 0x1d82fc)) // CMonstorUnit::SetupViewMonstor
-                                        return;
-                                L1d82fc:
-                                    r[18].ud[0] = 1;
+                                    n6 = n5 + (frame + 0) + 192;
+                                    if (*Pointer<uint32_t>(n6))
+                                        continue;
+                                    *Pointer<uint32_t>(n6) = 1;
                                 }
                             }
+                            CMonstorUnit_SetupViewMonstor(self, fptosi2, frame + 0xa0, -1);
+                            n = 1;
                         }
                     }
                 }
-            L1d8300:
-                if (r[18].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x1d8040))
-                    return;
             }
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L1d830c:
-            r[2].ud[0] = sd(r[20].ud[0]) < sd(r[30].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d8030))
-                return;
+            i2++;
         }
-        r[4] = r[17];
-        if (call.callGuest(8, 0x1d7c80, 0x1d8324)) // CMonstorUnit::SetKey
-            return;
-    L1d8324:
-        call.close(0xf0, saves);
     }
-    DC_RESUMES(0x1d7fc0, 0x1d8008, 0x1d807c, 0x1d8094, 0x1d80b4, 0x1d80d4, 0x1d8148, 0x1d8158, 0x1d80ec, 0x1d81fc,
-               0x1d820c, 0x1d81a0, 0x1d8260, 0x1d8290, 0x1d82fc, 0x1d8040, 0x1d8030, 0x1d8324);
 
     // CMonstorUnit::AllBin2(): a leaf (no calls).
-    DC_ROUTINE(0x1d8360, "AllBin2__12CMonstorUnitFv", leaf, v0)
+    DC_FUNCTION(0x1d8360, "AllBin2__12CMonstorUnitFv", void, CMonstorUnit_AllBin2, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1d836c: goto L1d836c;
-        default: break;
-        }
-        r[7] = {};
-        goto L1d8398;
+        int i = 0;
         for (;;)
         {
-        L1d836c:
-            r[6].ud[0] = 0x12c;
-            r[5].ud[0] = sx((r[7].uw[0] << 2) + r[7].uw[0]);
-            r[3].ud[0] = sx(((r[5].uw[0] + (r[5].uw[0] << 2)) << 4) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) = r[6].uw[0];
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L1d8398:
-            r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d836c))
+            if (i >= 16)
                 return;
+            loopTurned();
+            int n = (i << 2) + i;
+            Member(MonsterSlot, bin2, uint32_t(((n + (n << 2)) << 4) + self + 0x1e3e0)) = 300;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1d8360, 0x1d836c);
 
     // CMonstorUnit::PalletSet(): it calls MGGetAmbient, MGSetAmbient.
-    DC_ROUTINE(0x1d83b0, "PalletSet__12CMonstorUnitFv", calls, v0)
+    DC_FUNCTION(0x1d83b0, "PalletSet__12CMonstorUnitFv", void, CMonstorUnit_PalletSet, (Pointer<CMonstorUnit> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x30> frame;
+        MGGetAmbient(frame + 0x20);
+        int currentUnit = self->currentUnit;
+        int n = (currentUnit << 2) + currentUnit;
+        int n2 = ((n + (n << 2)) << 4) + self.address;
+        if (int(Member(MonsterSlot, pallet, uint32_t(n2 + 0x1e534))) > 0)
         {
-        case 0x1d83cc: goto L1d83cc;
-        case 0x1d855c: goto L1d855c;
-        default: break;
+            Pointer<FVector>(frame + 0x20)->x = Member(MonsterSlot, colorR, uint32_t(n2 + 0x1e510));
+            int currentUnit2 = self->currentUnit;
+            int n3 = (currentUnit2 << 2) + currentUnit2;
+            Member(FVector, y, frame + 0x24) = Member(MonsterSlot, colorG, uint32_t(((n3 + (n3 << 2)) << 4) + self.address + 0x1e514));
+            int currentUnit3 = self->currentUnit;
+            int n4 = (currentUnit3 << 2) + currentUnit3;
+            Member(FVector, z, frame + 0x28) = Member(MonsterSlot, colorB, uint32_t(((n4 + (n4 << 2)) << 4) + self.address + 0x1e518));
         }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x12dd30, 0x1d83cc)) // MGGetAmbient
-            return;
-    L1d83cc:
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc));
-        if (sd(r[2].ud[0]) > 0)
+        int currentUnit4 = self->currentUnit;
+        int n5 = (currentUnit4 << 2) + currentUnit4;
+        Member(FVector, w, frame + 0x2c) = Member(MonsterSlot, alphaNow, uint32_t(((n5 + (n5 << 2)) << 4) + self.address + 0x1e4f0));
+        int currentUnit5 = self->currentUnit;
+        int n6 = (currentUnit5 << 2) + currentUnit5;
+        int n7 = ((n6 + (n6 << 2)) << 4) + self.address;
+        if (Member(MonsterSlot, tintOn, uint32_t(n7 + 0x1e530)))
         {
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = DC_MEMBER(MonsterSlot, colorR, call.ram, r[1].uw[0] - 0x1af0);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + 0x20000u);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = DC_MEMBER(MonsterSlot, colorG, call.ram, r[1].uw[0] - 0x1aec);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            f[0] = DC_MEMBER(MonsterSlot, colorB, call.ram, r[1].uw[0] - 0x1ae8);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28) = f[0];
+            Pointer<FVector>(frame + 0x20)->x = Member(MonsterSlot, tintR, uint32_t(n7 + 0x1e520));
+            int currentUnit6 = self->currentUnit;
+            int n8 = (currentUnit6 << 2) + currentUnit6;
+            Member(FVector, y, frame + 0x24) = Member(MonsterSlot, tintG, uint32_t(((n8 + (n8 << 2)) << 4) + self.address + 0x1e524));
+            int currentUnit7 = self->currentUnit;
+            int n9 = (currentUnit7 << 2) + currentUnit7;
+            Member(FVector, z, frame + 0x28) = Member(MonsterSlot, tintB, uint32_t(((n9 + (n9 << 2)) << 4) + self.address + 0x1e528));
+            int currentUnit8 = self->currentUnit;
+            int n10 = (currentUnit8 << 2) + currentUnit8;
+            Member(MonsterSlot, tintOn, uint32_t(((n10 + (n10 << 2)) << 4) + self.address + 0x1e530)) = 0;
         }
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + 0x20000u);
-        f[0] = DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[1].uw[0] - 0x1b10);
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x2c) = f[0];
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0));
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x20) = DC_MEMBER(MonsterSlot, tintR, call.ram, r[1].uw[0] - 0x1ae0);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + 0x20000u);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x24) = DC_MEMBER(MonsterSlot, tintG, call.ram, r[1].uw[0] - 0x1adc);
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + 0x20000u);
-            f[0] = DC_MEMBER(MonsterSlot, tintB, call.ram, r[1].uw[0] - 0x1ad8);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x28) = f[0];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[2].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]);
-            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0) = 0;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x12dd00, 0x1d855c)) // MGSetAmbient
-            return;
-    L1d855c:
-        call.close(0x30, saves);
+        MGSetAmbient(frame + 0x20);
     }
-    DC_RESUMES(0x1d83b0, 0x1d83cc, 0x1d855c);
 
     // CMonstorUnit::PalletStep(): it calls MGGetAmbient, sceVu0CopyVector.
-    DC_ROUTINE(0x1d8570, "PalletStep__12CMonstorUnitFv", calls, v0)
+    DC_FUNCTION(0x1d8570, "PalletStep__12CMonstorUnitFv", int, CMonstorUnit_PalletStep, (Pointer<CMonstorUnit> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x30> frame;
+        int currentUnit = self->currentUnit;
+        int n = (currentUnit << 2) + currentUnit;
+        int n2 = ((n + (n << 2)) << 4) + self.address;
+        int n3 = n2 + 0x1e4f8;
+        int alphaWait = Member(MonsterSlot, alphaWait, uint32_t(n3));
+        if (!alphaWait)
         {
-        case 0x1d8710: goto L1d8710;
-        case 0x1d8744: goto L1d8744;
-        case 0x1d88fc: goto L1d88fc;
-        default: break;
+            Member(MonsterSlot, alphaNow, uint32_t(n2 + 0x1e4f0)) = (asFloat(Member(MonsterSlot, alphaNow, uint32_t(n2 + 0x1e4f0))) - asFloat(Member(MonsterSlot, alpha, uint32_t(n2 + 0x1e4f4)))).bits;
+            int currentUnit2 = self->currentUnit;
+            int n4 = (currentUnit2 << 2) + currentUnit2;
+            int n5 = ((n4 + (n4 << 2)) << 4) + self.address + 0x1e4f0;
+            if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(n5))) <= 0.0f)
+                Member(MonsterSlot, alphaNow, uint32_t(n5)) = 0;
+            int currentUnit3 = self->currentUnit;
+            int n6 = (currentUnit3 << 2) + currentUnit3;
+            int n7 = ((n6 + (n6 << 2)) << 4) + self.address + 0x1e4f0;
+            if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(n7))) >= 128.0f)
+                Member(MonsterSlot, alphaNow, uint32_t(n7)) = Float(128.0f).bits;
         }
-        call.open(0x30, saves);
-        r[16] = r[4];
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[4].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[4].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xe4f8;
-        r[4].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(MonsterSlot, alphaWait, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
+        else
+            Member(MonsterSlot, alphaWait, uint32_t(n3)) = alphaWait - 1;
+        int currentUnit4 = self->currentUnit;
+        int n8 = (currentUnit4 << 2) + currentUnit4;
+        int n9 = ((n8 + (n8 << 2)) << 4) + self.address;
+        Member(MonsterSlot, shadowOn, uint32_t(n9 + 0x1e4a0)) = Member(MonsterSlot, shadowFlag, uint32_t(n9 + 0x1e4a2));
+        int currentUnit5 = self->currentUnit;
+        int n10 = (currentUnit5 << 2) + currentUnit5;
+        int n11 = ((n10 + (n10 << 2)) << 4) + self.address;
+        if (asFloat(Member(MonsterSlot, alphaNow, uint32_t(n11 + 0x1e4f0))) <= 32.0f)
+            Member(MonsterSlot, shadowOn, uint32_t(n11 + 0x1e4a0)) = 0;
+        MGGetAmbient(frame + 0x20);
+        int currentUnit6 = self->currentUnit;
+        int n12 = (currentUnit6 << 2) + currentUnit6;
+        int n13 = self.address + ((n12 + (n12 << 2)) << 4);
+        sceVu0CopyVector(n13 + 0x1e510, frame + 0x20);
+        int currentUnit7 = self->currentUnit;
+        int n14 = (currentUnit7 << 2) + currentUnit7;
+        int n15 = ((n14 + (n14 << 2)) << 4) + self.address;
+        if (int(Member(MonsterSlot, pallet, uint32_t(n15 + 0x1e534))) <= 0)
+            return n13;
+        Member(MonsterSlot, pulse, uint32_t(n15 + 0x1e53c)) = (asFloat(Member(MonsterSlot, pulse, uint32_t(n15 + 0x1e53c))) + asFloat(Member(MonsterSlot, pulseStep, uint32_t(n15 + 0x1e538)))).bits;
+        int currentUnit8 = self->currentUnit;
+        int n16 = (currentUnit8 << 2) + currentUnit8;
+        int n17 = ((n16 + (n16 << 2)) << 4) + self.address;
+        if (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n17 + 0x1e538))) <= 0.0f)
         {
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            f[1] = DC_MEMBER(MonsterSlot, alpha, call.ram, r[1].uw[0] - 0x1b0c);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[1].uw[0] - 0x1b10), f[1]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[1].uw[0] - 0x1b10) = f[0];
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xe4f0;
-            r[2].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + r[1].uw[0]);
-            f[1] = DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[2].uw[0]);
-            f[0] = 0;
+            int n18 = n17 + 0x1e53c;
+            if (asFloat(Member(MonsterSlot, pulse, uint32_t(n18))) <= 0.0f)
             {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1d8624;
+                Member(MonsterSlot, pulse, uint32_t(n18)) = 0;
+                int currentUnit9 = self->currentUnit;
+                int n19 = (currentUnit9 << 2) + currentUnit9;
+                int n20 = ((n19 + (n19 << 2)) << 4) + self.address;
+                Member(MonsterSlot, pulseStep, uint32_t(n20 + 0x1e538)) = (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n20 + 0x1e538))) * -1.0f).bits;
+                int currentUnit10 = self->currentUnit;
+                int n21 = (currentUnit10 << 2) + currentUnit10;
+                int n22 = ((n21 + (n21 << 2)) << 4) + self.address;
+                Member(MonsterSlot, pallet, uint32_t(n22 + 0x1e534))--;
             }
-            DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[2].uw[0]) = 0;
-        L1d8624:
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xe4f0;
-            r[3].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + r[1].uw[0]);
-            f[1] = DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[3].uw[0]);
-            r[2].ud[0] = 0x43000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1d8680;
-            }
-            DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[3].uw[0]) = r[2].uw[0];
         }
         else
         {
-            r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-            DC_MEMBER(MonsterSlot, alphaWait, call.ram, r[4].uw[0]) = r[2].uw[0];
-        }
-    L1d8680:
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, shadowFlag, call.ram, r[1].uw[0] - 0x1b5e)));
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        DC_MEMBER(MonsterSlot, shadowOn, call.ram, r[1].uw[0] - 0x1b60) = static_cast<uint16_t>(r[2].uw[0]);
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[3].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        f[1] = DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[1].uw[0] - 0x1b10);
-        r[2].ud[0] = 0x42000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1d8704;
-        }
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-        DC_MEMBER(MonsterSlot, shadowOn, call.ram, r[1].uw[0] - 0x1b60) = static_cast<uint16_t>(0);
-    L1d8704:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x12dd30, 0x1d8710)) // MGGetAmbient
-            return;
-    L1d8710:
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-        r[2].ud[0] = sx(r[16].uw[0] + ((r[3].uw[0] + (r[3].uw[0] << 2)) << 4));
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xe510;
-        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x121830, 0x1d8744)) // sceVu0CopyVector
-            return;
-    L1d8744:
-        r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-        r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-        r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-        r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc));
-        if (sd(r[3].ud[0]) > 0)
-        {
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            f[1] = DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(MonsterSlot, pulse, call.ram, r[1].uw[0] - 0x1ac4), f[1]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pulse, call.ram, r[1].uw[0] - 0x1ac4) = f[0];
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-            r[3].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000u);
-            f[0] = DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8);
-            f[1] = 0;
+            int n23 = n17 + 0x1e53c;
+            if (asFloat(Member(MonsterSlot, pulse, uint32_t(n23))) >= 1.0f)
             {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1d8854;
-            }
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xe53c;
-            r[4].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-            f[1] = DC_MEMBER(MonsterSlot, pulse, call.ram, r[4].uw[0]);
-            r[3].ud[0] = 0x3f800000;
-            f[0] = r[3].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L1d88f0;
-            }
-            DC_MEMBER(MonsterSlot, pulse, call.ram, r[4].uw[0]) = r[3].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-            r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]);
-            r[3].ud[0] = 0xffffffffbf800000ull;
-            f[1] = r[3].uw[0];
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            f[0] = bozo::fmul(call.ctx, DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8), f[1]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8) = f[0];
-            goto L1d88f0;
-        L1d8854:
-            r[1].ud[0] = 0x10000;
-            r[1].ud[0] = r[1].ud[0] | 0xe53c;
-            r[3].ud[0] = sx(r[3].uw[0] + r[1].uw[0]);
-            f[0] = DC_MEMBER(MonsterSlot, pulse, call.ram, r[3].uw[0]);
-            {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1d88f0;
-            }
-            DC_MEMBER(MonsterSlot, pulse, call.ram, r[3].uw[0]) = 0;
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-            r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]);
-            r[3].ud[0] = 0xffffffffbf800000ull;
-            f[1] = r[3].uw[0];
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            f[0] = bozo::fmul(call.ctx, DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8), f[1]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pulseStep, call.ram, r[1].uw[0] - 0x1ac8) = f[0];
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-            r[4].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc) - 0x1);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc) = r[3].uw[0];
-        L1d88f0:
-            r[6] = {};
-            goto L1d8968;
-            for (;;)
-            {
-            L1d88fc:
-                r[7].ud[0] = sx(r[6].uw[0] << 2);
-                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                r[5].ud[0] = sx(((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]);
-                r[4].ud[0] = sx(r[7].uw[0] + r[5].uw[0]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                r[3].ud[0] = sx(r[7].uw[0] + call.sp());
-                f[1] = bozo::fsub(call.ctx, word(call, r[1].uw[0] - 0x1b00), word(call, r[3].uw[0] + 0x20));
-                r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                f[1] = bozo::fmul(call.ctx, DC_MEMBER(MonsterSlot, pulse, call.ram, r[1].uw[0] - 0x1ac4), f[1]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                f[0] = bozo::fadd(call.ctx, word(call, r[1].uw[0] - 0x1af0), f[1]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                word(call, r[1].uw[0] - 0x1af0) = f[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            L1d8968:
-                r[3].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1d88fc))
-                    return;
+                Member(MonsterSlot, pulse, uint32_t(n23)) = Float(1.0f).bits;
+                int currentUnit11 = self->currentUnit;
+                int n24 = (currentUnit11 << 2) + currentUnit11;
+                int n25 = ((n24 + (n24 << 2)) << 4) + self.address;
+                Member(MonsterSlot, pulseStep, uint32_t(n25 + 0x1e538)) = (asFloat(Member(MonsterSlot, pulseStep, uint32_t(n25 + 0x1e538))) * -1.0f).bits;
             }
         }
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x1d8570, 0x1d8710, 0x1d8744, 0x1d88fc);
-
-    // CMonstorUnit::SoundCheck(): it calls SndSeSeqPlayStop, SndGetVolPan, SndSetSeVolf, SndSetSePanf, SndSePlay.
-    DC_ROUTINE(0x1d8990, "SoundCheck__12CMonstorUnitFv", calls, v0)
-    {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1d89e4: goto L1d89e4;
-        case 0x1d8abc: goto L1d8abc;
-        case 0x1d8ad8: goto L1d8ad8;
-        case 0x1d8b08: goto L1d8b08;
-        case 0x1d8b38: goto L1d8b38;
-        case 0x1d8be4: goto L1d8be4;
-        case 0x1d8c00: goto L1d8c00;
-        case 0x1d8c34: goto L1d8c34;
-        case 0x1d8c68: goto L1d8c68;
-        case 0x1d8b44: goto L1d8b44;
-        default: break;
-        }
-        call.open(0x70, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[18] = r[4];
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[4].uw[0]));
-        r[2].ud[0] = 0x3510;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-        r[1].ud[0] = 0x10000;
-        r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[4].uw[0] + 0xa0) + 0xa0));
-        if (call.callGuest(8, r[25].uw[0], 0x1d89e4))
-            return;
-    L1d89e4:
-        r[5].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-        r[3].ud[0] = 0x3510;
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[3].uw[0]);
-        r[1].ud[0] = sx((r[3].uw[0] + r[18].uw[0]) + 0x20000u);
-        f[20] = DC_MEMBER(MonsterModel, charas[0].motionFrame, call.ram, r[1].uw[0] - 0x40);
-        f[21] = 0x42480000;
-        f[22] = 0x43fa0000;
-        r[4].ud[0] = sx((r[5].uw[0] << 2) + r[5].uw[0]);
-        r[1].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[18].uw[0]) + 0x20000u);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half040, call.ram, r[1].uw[0] - 0x1bf0)));
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            f[21] = 0x43af0000;
-            r[3].ud[0] = 0x447a0000;
-            f[22] = r[3].uw[0];
-        }
-        r[3].ud[0] = sx((((r[5].uw[0] << 4) + r[5].uw[0]) << 4) + r[18].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-        f[0] = DC_MEMBER(MonsterSounds, loopFrom, call.ram, r[1].uw[0] - 0x10b0);
-        {
-            const bool c = bozo::ps2f::le(f[0], f[20]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1d8b38;
-        }
-        r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-        f[0] = DC_MEMBER(MonsterSounds, loopTo, call.ram, r[1].uw[0] - 0x10ac);
-        {
-            const bool c = bozo::ps2f::le(f[0], f[20]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1d8b38;
-        }
-        r[6].ud[0] = sx(r[5].uw[0] << 1);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-        r[4].ud[0] = sx(DC_MEMBER(MonsterSounds, loopSe, call.ram, r[1].uw[0] - 0x10a4));
-        r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-        r[5].ud[0] = sx(DC_MEMBER(MonsterSounds, loopLength, call.ram, r[1].uw[0] - 0x10a8));
-        if (call.callGuest(8, 0x15af20, 0x1d8abc)) // SndSeSeqPlayStop
-            return;
-    L1d8abc:
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5].ud[0] = sx(call.sp() + 0x64);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        f[12] = f[21];
-        f[13] = f[22];
-        if (call.callGuest(8, 0x15ac00, 0x1d8ad8)) // SndGetVolPan
-            return;
-    L1d8ad8:
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-        r[2].ud[0] = sx((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[18].uw[0]);
-        r[5].ud[0] = sx(r[3].uw[0] << 1);
-        r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-        r[4].ud[0] = sx(DC_MEMBER(MonsterSounds, loopSe, call.ram, r[1].uw[0] - 0x10a4));
-        f[12] = DC_MEMBER(MonstorSoundCheckFrame, volume, call.ram, call.sp() + 0x60);
-        if (call.callGuest(8, 0x15aab0, 0x1d8b08)) // SndSetSeVolf
-            return;
-    L1d8b08:
-        r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-        r[2].ud[0] = sx((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[18].uw[0]);
-        r[5].ud[0] = sx(r[3].uw[0] << 1);
-        r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-        r[4].ud[0] = sx(DC_MEMBER(MonsterSounds, loopSe, call.ram, r[1].uw[0] - 0x10a4));
-        f[12] = DC_MEMBER(MonstorSoundCheckFrame, pan, call.ram, call.sp() + 0x64);
-        if (call.callGuest(8, 0x15ab10, 0x1d8b38)) // SndSetSePanf
-            return;
-    L1d8b38:
-        r[16] = {};
-        goto L1d8c94;
+        int i = 0;
         for (;;)
         {
-        L1d8b44:
-            r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-            r[17].ud[0] = sx(r[16].uw[0] << 2);
-            r[6].ud[0] = sx(r[17].uw[0] + ((((r[4].uw[0] << 4) + r[4].uw[0]) << 4) + r[18].uw[0]));
-            r[1].ud[0] = 0x50000;
-            r[1].ud[0] = r[1].ud[0] | 0xef10;
-            r[4].ud[0] = sx(r[6].uw[0] + r[1].uw[0]);
-            r[3].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameWait, call.ram, r[4].uw[0]));
-            if (sd(r[3].ud[0]) > 0)
-            {
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                DC_ELEMENT(MonsterSounds, frameWait, call.ram, r[4].uw[0]) = r[3].uw[0];
-            }
+            if (i >= 3)
+                return n13;
+            loopTurned();
+            int n26 = i << 2;
+            int currentUnit12 = self->currentUnit;
+            int n27 = (currentUnit12 << 2) + currentUnit12;
+            int n28 = ((n27 + (n27 << 2)) << 4) + self.address;
+            int n29 = n26 + n28;
+            *Pointer<uint32_t>(n29 + 0x1e510) = (asFloat(*Pointer<uint32_t>(n29 + 0x1e510)) + asFloat(Member(MonsterSlot, pulse, uint32_t(n28 + 0x1e53c))) * (asFloat(*Pointer<uint32_t>(n29 + 0x1e500)) - asFloat(*Pointer<uint32_t>(n26 + (frame + 0) + 32)))).bits;
+            i++;
+        }
+    }
+
+    // CMonstorUnit::SoundCheck(): it calls SndSeSeqPlayStop, SndGetVolPan, SndSetSeVolf, SndSetSePanf, SndSePlay.
+    DC_FUNCTION(0x1d8990, "SoundCheck__12CMonstorUnitFv", int, CMonstorUnit_SoundCheck, (Pointer<CMonstorUnit> self))
+    {
+        Frame<0x70> frame;
+        Pointer<MonsterModel> monsterModel(self.address + self->currentUnit * 13584 + 0x1fcd0);
+        int sndSetSePanf = callAt<int>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x50));
+        int currentUnit = self->currentUnit;
+        Float motionFrame = asFloat(Member(MonsterModel, charas[0].motionFrame, uint32_t(currentUnit * 13584 + self.address + 0x1ffc0)));
+        Float f = 50.0f;
+        Float f2 = 500.0f;
+        int n = (currentUnit << 2) + currentUnit;
+        if (int16_t(Member(MonsterSlot, half040, uint32_t(((n + (n << 2)) << 4) + self.address + 0x1e410))) == 2)
+        {
+            f = 350.0f;
+            f2 = 1000.0f;
+        }
+        int n2 = (((currentUnit << 4) + currentUnit) << 4) + self.address;
+        if (asFloat(Member(MonsterSounds, loopFrom, uint32_t(n2 + 0x5ef50))) <= motionFrame && asFloat(Member(MonsterSounds, loopTo, uint32_t(n2 + 0x5ef54))) > motionFrame)
+        {
+            SndSeSeqPlayStop(Member(MonsterSounds, loopSe, uint32_t(n2 + 0x5ef5c)), Member(MonsterSounds, loopLength, uint32_t(n2 + 0x5ef58)), currentUnit << 1);
+            SndGetVolPan(frame + 0x60, frame + 0x64, frame + 0x50, f, f2);
+            int currentUnit2 = self->currentUnit;
+            SndSetSeVolf(Member(MonsterSounds, loopSe, uint32_t((((currentUnit2 << 4) + currentUnit2) << 4) + self.address + 0x5ef5c)), asFloat(Member(MonstorSoundCheckFrame, volume, frame + 0x60)), currentUnit2 << 1);
+            int currentUnit3 = self->currentUnit;
+            sndSetSePanf = SndSetSePanf(Member(MonsterSounds, loopSe, uint32_t((((currentUnit3 << 4) + currentUnit3) << 4) + self.address + 0x5ef5c)), asFloat(Member(MonstorSoundCheckFrame, pan, frame + 0x64)), currentUnit3 << 1);
+        }
+        int i = 0;
+        for (;;)
+        {
+            if (i >= 16)
+                return sndSetSePanf;
+            loopTurned();
+            int currentUnit4 = self->currentUnit;
+            int n3 = i << 2;
+            int n4 = n3 + ((((currentUnit4 << 4) + currentUnit4) << 4) + self.address);
+            int n5 = n4 + 0x5ef10;
+            int frameWait = Element(MonsterSounds, frameWait, uint32_t(n5));
+            if (frameWait > 0)
+                Element(MonsterSounds, frameWait, uint32_t(n5)) = frameWait - 1;
             else
             {
-                r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                r[4].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130));
-                r[5].ud[0] = sx(0xffffffff);
-                if (r[4].ud[0] != r[5].ud[0])
+                int frameSe = Element(MonsterSounds, frameSe, uint32_t(n4 + 0x5eed0));
+                if (frameSe != -1 && asFloat(Element(MonsterSounds, frameFrom, uint32_t(n4 + 0x5ee50))) <= motionFrame && asFloat(Element(MonsterSounds, frameTo, uint32_t(n4 + 0x5ee90))) > motionFrame)
                 {
-                    r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                    f[0] = DC_ELEMENT(MonsterSounds, frameFrom, call.ram, r[1].uw[0] - 0x11b0);
-                    {
-                        const bool c = bozo::ps2f::le(f[0], f[20]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1d8c90;
-                    }
-                    r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                    f[0] = DC_ELEMENT(MonsterSounds, frameTo, call.ram, r[1].uw[0] - 0x1170);
-                    {
-                        const bool c = bozo::ps2f::le(f[0], f[20]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1d8c90;
-                    }
-                    r[6] = {};
-                    if (call.callGuest(8, 0x15a6b0, 0x1d8be4)) // SndSePlay
-                        return;
-                L1d8be4:
-                    r[4].ud[0] = sx(call.sp() + 0x68);
-                    r[5].ud[0] = sx(call.sp() + 0x6c);
-                    r[6].ud[0] = sx(call.sp() + 0x50);
-                    f[12] = f[21];
-                    f[13] = f[22];
-                    if (call.callGuest(8, 0x15ac00, 0x1d8c00)) // SndGetVolPan
-                        return;
-                L1d8c00:
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-                    r[2].ud[0] = sx(r[17].uw[0] + ((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[18].uw[0]));
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                    r[4].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130));
-                    f[12] = DC_MEMBER(MonstorSoundCheckFrame, volume2, call.ram, call.sp() + 0x68);
-                    r[5] = {};
-                    if (call.callGuest(8, 0x15aab0, 0x1d8c34)) // SndSetSeVolf
-                        return;
-                L1d8c34:
-                    r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-                    r[2].ud[0] = sx(r[17].uw[0] + ((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[18].uw[0]));
-                    r[1].ud[0] = sx(r[2].uw[0] + 0x60000u);
-                    r[4].ud[0] = sx(DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130));
-                    f[12] = DC_MEMBER(MonstorSoundCheckFrame, pan2, call.ram, call.sp() + 0x6c);
-                    r[5] = {};
-                    if (call.callGuest(8, 0x15ab10, 0x1d8c68)) // SndSetSePanf
-                        return;
-                L1d8c68:
-                    r[5].ud[0] = 0xa;
-                    r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[18].uw[0]));
-                    r[3].ud[0] = sx(r[17].uw[0] + ((((r[4].uw[0] << 4) + r[4].uw[0]) << 4) + r[18].uw[0]));
-                    r[1].ud[0] = sx(r[3].uw[0] + 0x60000u);
-                    DC_ELEMENT(MonsterSounds, frameWait, call.ram, r[1].uw[0] - 0x10f0) = r[5].uw[0];
+                    SndSePlay(frameSe, -1, 0);
+                    SndGetVolPan(frame + 0x68, frame + 0x6c, frame + 0x50, f, f2);
+                    int currentUnit5 = self->currentUnit;
+                    SndSetSeVolf(Element(MonsterSounds, frameSe, uint32_t(n3 + ((((currentUnit5 << 4) + currentUnit5) << 4) + self.address) + 0x5eed0)), asFloat(Member(MonstorSoundCheckFrame, volume2, frame + 0x68)), 0);
+                    int currentUnit6 = self->currentUnit;
+                    sndSetSePanf = SndSetSePanf(Element(MonsterSounds, frameSe, uint32_t(n3 + ((((currentUnit6 << 4) + currentUnit6) << 4) + self.address) + 0x5eed0)), asFloat(Member(MonstorSoundCheckFrame, pan2, frame + 0x6c)), 0);
+                    int currentUnit7 = self->currentUnit;
+                    Element(MonsterSounds, frameWait, uint32_t(n3 + ((((currentUnit7 << 4) + currentUnit7) << 4) + self.address) + 0x5ef10)) = 10;
                 }
             }
-        L1d8c90:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d8c94:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d8b44))
-                return;
+            i++;
         }
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1d8990, 0x1d89e4, 0x1d8abc, 0x1d8ad8, 0x1d8b08, 0x1d8b38, 0x1d8be4, 0x1d8c00, 0x1d8c34, 0x1d8c68,
-               0x1d8b44);
 
     // set3DCellModel(float *, char *, float, int, int, int, int): it calls CTextureManager::GetTexture,
     // MGRotTransPers3DSprite, set3DSprite.
-    DC_ROUTINE(0x1d92f0, "set3DCellModel__FPfPcfiiii", calls, v0)
+    DC_FUNCTION(0x1d92f0, "set3DCellModel__FPfPcfiiii", void, set3DCellModel, (int a0, int a1, Float a2, int a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {21, 0x60}, {20, 0x50}, {19, 0x40},
-                                                                    {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1d9340: goto L1d9340;
-        case 0x1d9378: goto L1d9378;
-        case 0x1d93ec: goto L1d93ec;
-        default: break;
-        }
-        call.open(0xd0, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        f[20] = f[12];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1d9340)) // CTextureManager::GetTexture
+        Frame<0xd0> frame;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, a1, -1);
+        *Pointer<uint32_t>(a0 + 12) = 0x3f800000;
+        if (MGRotTransPers3DSprite(frame + 0x80, frame + 0xb0, a0, a2, a2 / 2.0f, 0) != 1)
             return;
-    L1d9340:
-        r[16] = r[2];
-        word(call, r[21].uw[0] + 0xc) = 0x3f800000;
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[13] = bozo::fdiv(call.ctx, f[20], f[0]);
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        r[6] = r[21];
-        f[12] = f[20];
-        r[7] = {};
-        if (call.callGuest(8, 0x12e740, 0x1d9378)) // MGRotTransPers3DSprite
-            return;
-    L1d9378:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xb0);
-            DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x94) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x84);
-            DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x88);
-            DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x80);
-            DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xb4);
-            r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xb8));
-            DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8) = r[2].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[20].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[19].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[17].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[16];
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7].ud[0] = sx(call.sp() + 0x80);
-            r[8].ud[0] = sx(call.sp() + 0x90);
-            r[9].ud[0] = sx(call.sp() + 0xa0);
-            r[10].ud[0] = sx(call.sp() + 0xb0);
-            r[11].ud[0] = 0x80;
-            if (call.callGuest(8, 0x15d470, 0x1d93ec)) // set3DSprite
-                return;
-        }
-    L1d93ec:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xd0, saves);
+        Pointer<IntVector>(frame + 0x90)->x = Pointer<IntVector>(frame + 0xb0)->x;
+        Member(IntVector, y, frame + 0x94) = Member(IntVector, y, frame + 0x84);
+        Member(IntVector, z, frame + 0x98) = Member(IntVector, z, frame + 0x88);
+        Pointer<IntVector>(frame + 0xa0)->x = Pointer<IntVector>(frame + 0x80)->x;
+        Member(IntVector, y, frame + 0xa4) = Member(IntVector, y, frame + 0xb4);
+        Member(IntVector, z, frame + 0xa8) = Member(IntVector, z, frame + 0xb8);
+        Pointer<IntRect>(frame + 0xc0)->x = a3;
+        Member(IntRect, y, frame + 0xc4) = a4;
+        Member(IntRect, w, frame + 0xc8) = a5;
+        Member(IntRect, h, frame + 0xcc) = a6;
+        set3DSprite2(0, texture2, frame + 0xc0, frame + 0x80, frame + 0x90, frame + 0xa0, frame + 0xb0, 128);
     }
-    DC_RESUMES(0x1d92f0, 0x1d9340, 0x1d9378, 0x1d93ec);
 
     // InitBee(CFrame *, int): it calls CFrame::GetFrameNum, printf, rand, fptosi.
-    DC_ROUTINE(0x1d9420, "InitBee__FP6CFramei", calls, v0)
+    DC_FUNCTION(0x1d9420, "InitBee__FP6CFramei", int, InitBee, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int frameNum = CFrame_GetFrameNum(a0);
+        at_104698(0x29cf40);
+        for (int i = 0; turn(i < frameNum * a1); i++)
         {
-        case 0x1d944c: goto L1d944c;
-        case 0x1d9464: goto L1d9464;
-        case 0x1d9478: goto L1d9478;
-        case 0x1d94c0: goto L1d94c0;
-        case 0x1d94f4: goto L1d94f4;
-        case 0x1d9470: goto L1d9470;
-        case 0x1d9524: goto L1d9524;
-        case 0x1d9560: goto L1d9560;
-        default: break;
+            Float f = 6.0f * Float(at_1046f8()) / 2.1474836e+09f;
+            int n = i << 3;
+            Member(BeeCell, frame, uint32_t(n + 0x1d87384)) = f.bits;
+            Pointer<BeeCell>(n + 0x1d87380)->row = fptosi(2.0f * Float(at_1046f8()) / 2.1474836e+09f);
         }
-        call.open(0x60, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        if (call.callGuest(8, 0x128020, 0x1d944c)) // C::GetFrameNum
-            return;
-    L1d944c:
-        r[16] = r[2];
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29cf40;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x104698, 0x1d9464)) // printf
-            return;
-    L1d9464:
-        r[17] = {};
-        goto L1d9508;
+        int i2 = 0;
         for (;;)
         {
-        L1d9470:
-            if (call.callGuest(8, 0x1046f8, 0x1d9478)) // rand
-                return;
-        L1d9478:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x40c00000u, f[1]);
-            f[0] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-            r[18].ud[0] = sx(r[17].uw[0] << 3);
-            r[2].ud[0] = 0x1d80000;
-            r[2].ud[0] = sx(0x1d87384u + r[18].uw[0]);
-            DC_MEMBER(BeeCell, frame, call.ram, r[2].uw[0]) = f[0];
-            if (call.callGuest(8, 0x1046f8, 0x1d94c0)) // rand
-                return;
-        L1d94c0:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x40000000u, f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1d94f4)) // fptosi
-                return;
-        L1d94f4:
-            r[3].ud[0] = 0x1d80000;
-            r[3].ud[0] = sx(0x1d87380u + r[18].uw[0]);
-            DC_MEMBER(BeeCell, row, call.ram, r[3].uw[0]) = r[2].uw[0];
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d9508:
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[19].uw[0]);
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d9470))
-                return;
+            if (i2 >= frameNum)
+                return at_104698(0x29cf50);
+            loopTurned();
+            *Pointer<uint16_t>(a0 + (((((i2 << 2) + i2) << 3) - i2) << 4) + 176) = 0;
+            i2++;
         }
-        r[17] = {};
-        goto L1d9544;
-        for (;;)
-        {
-        L1d9524:
-            r[2].ud[0] = sx(r[20].uw[0] + (((((r[17].uw[0] << 2) + r[17].uw[0]) << 3) - r[17].uw[0]) << 4));
-            half(call, r[2].uw[0] + 0xb0) = static_cast<uint16_t>(0);
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d9544:
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d9524))
-                return;
-        }
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29cf50;
-        if (call.callGuest(8, 0x104698, 0x1d9560)) // printf
-            return;
-    L1d9560:
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x1d9420, 0x1d944c, 0x1d9464, 0x1d9478, 0x1d94c0, 0x1d94f4, 0x1d9470, 0x1d9524, 0x1d9560);
 
     // DrawBee(CFrame *, int): it calls CFrame::GetFrameNum, MGSetGsZBUF, setAlphaFlag, CFrame::GetLWMatrix,
     // sceVu0InterVectorXYZ, fptosi, set3DCellModel, MGSetGsALPHA.
-    DC_ROUTINE(0x1d9590, "DrawBee__FP6CFramei", calls, v0)
+    DC_FUNCTION(0x1d9590, "DrawBee__FP6CFramei", int, DrawBee, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d95c8: goto L1d95c8;
-        case 0x1d95f8: goto L1d95f8;
-        case 0x1d9674: goto L1d9674;
-        case 0x1d96ac: goto L1d96ac;
-        case 0x1d96bc: goto L1d96bc;
-        case 0x1d9704: goto L1d9704;
-        case 0x1d9728: goto L1d9728;
-        case 0x1d9764: goto L1d9764;
-        case 0x1d96c8: goto L1d96c8;
-        case 0x1d9684: goto L1d9684;
-        case 0x1d97c4: goto L1d97c4;
-        case 0x1d97d0: goto L1d97d0;
-        default: break;
-        }
-        call.open(0x130, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        if (call.callGuest(8, 0x128020, 0x1d95c8)) // C::GetFrameNum
-            return;
-    L1d95c8:
-        r[23] = r[2];
-        r[4].ud[0] = sx(call.sp() + 0x120);
-        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x124);
-        r[3].ud[0] = 0 + 0x1;
-        r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x124) = static_cast<uint8_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x12eec0, 0x1d95f8)) // MGSetGsZBUF
-            return;
-    L1d95f8:
-        r[5].ud[0] = sx(call.sp() + 0x128);
-        DC_FIELD(GsAlphaReg, value, call.ram, r[5].uw[0]) = dword(call, call.gpRelative(-0x7408));
-        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128);
-        r[3].ud[0] = 0 + 0x2;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffc)) | r[3].ud[0];
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128);
-        r[6].ud[0] = 0 & 0x3;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xfffffff3)) | sx(r[6].uw[0] << 2);
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128);
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128);
-        r[3].ud[0] = 0 + 0x40;
-        r[2].ud[0] = (r[4].ud[0] & sx(0xffffff3f)) | r[3].ud[0];
-        DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x128) = static_cast<uint8_t>(r[2].uw[0]);
-        r[4].ud[0] = 0;
-        if (call.callGuest(8, 0x15bc20, 0x1d9674)) // setAlphaFlag
-            return;
-    L1d9674:
-        r[16] = {};
-        r[17].ud[0] = 2;
-        goto L1d97ac;
+        Frame<0x130> frame;
+        int frameNum = CFrame_GetFrameNum(a0);
+        Pointer<GsZbufReg> gsZbufReg(frame + 0x120);
+        gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
+        Member(GsZbufFields, mask, frame + 0x124) = (Member(GsZbufFields, mask, frame + 0x124) & -2) | 1;
+        MGSetGsZBUF(gsZbufReg);
+        Pointer<GsAlphaReg> gsAlphaReg(frame + 0x128);
+        gsAlphaReg->value = *Pointer<uint64_t>(0x2a23e8);
+        Pointer<GsAlphaFields>(frame + 0x128)->blend = (Pointer<GsAlphaFields>(frame + 0x128)->blend & -4) | 2;
+        Pointer<GsAlphaFields>(frame + 0x128)->blend &= -13;
+        Pointer<GsAlphaFields>(frame + 0x128)->blend &= -49;
+        Pointer<GsAlphaFields>(frame + 0x128)->blend = (Pointer<GsAlphaFields>(frame + 0x128)->blend & -193) | 64;
+        setAlphaFlag(0, gsAlphaReg);
+        int i = 0;
+        int i2 = 2;
+        int n;
+        int n2;
+        int fptosi2;
+        int n3;
+        int n4;
+        Float f;
         for (;;)
         {
-        L1d9684:
-            r[2].ud[0] = sx(((((r[17].uw[0] << 2) + r[17].uw[0]) << 3) - r[17].uw[0]) << 4);
-            r[18].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-            r[4] = r[18];
-            r[5].ud[0] = sx(call.sp() + 0x90);
-            if (call.callGuest(8, 0x1281b0, 0x1d96ac)) // C::GetLWMatrix
-                return;
-        L1d96ac:
-            r[4].ud[0] = sx(DC_FIELD(CFrame, parent, call.ram, r[18].uw[0]));
-            r[5].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x1281b0, 0x1d96bc)) // C::GetLWMatrix
-                return;
-        L1d96bc:
-            r[18] = {};
-            goto L1d979c;
-            for (;;)
+            if (i2 >= frameNum)
             {
-            L1d96c8:
-                r[2].ud[0] = 0x3f800000;
-                f[1] = bozo::fdiv(call.ctx, r[2].uw[0], bozo::ps2f::fromInt(r[21].uw[0]));
-                f[0] = bozo::ps2f::fromInt(r[18].uw[0]);
-                f[12] = bozo::fmul(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(call.sp() + 0x110);
-                r[5].ud[0] = sx(call.sp() + 0x100);
-                r[6].ud[0] = sx(call.sp() + 0xc0);
-                if (call.callGuest(8, 0x1220e8, 0x1d9704)) // sceVu0InterVectorXYZ
-                    return;
-            L1d9704:
-                DC_MEMBER(FVector, w, call.ram, call.sp() + 0x11c) = 0x3f800000;
-                r[19].ud[0] = sx(r[16].uw[0] << 3);
-                r[2].ud[0] = 0x1d80000;
-                r[2].ud[0] = 0x1d87384;
-                r[20].ud[0] = sx(r[2].uw[0] + r[19].uw[0]);
-                f[12] = DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]);
-                if (call.callGuest(8, 0x1110b0, 0x1d9728)) // fptosi
-                    return;
-            L1d9728:
-                r[3].ud[0] = 0x1d80000;
-                r[3].ud[0] = sx(0x1d87380u + r[19].uw[0]);
-                r[3].ud[0] = sx(DC_MEMBER(BeeCell, row, call.ram, r[3].uw[0]));
-                r[7].ud[0] = sx(r[3].uw[0] << 6);
-                r[6].ud[0] = sx(r[2].uw[0] << 6);
-                f[12] = 0x40e00000;
-                r[8].ud[0] = sx(r[6].uw[0] + 0x40);
-                r[9].ud[0] = sx(r[7].uw[0] + 0x40);
-                r[4].ud[0] = sx(call.sp() + 0x110);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29cf60;
-                if (call.callGuest(8, 0x1d92f0, 0x1d9764)) // set3DCellModel
-                    return;
-            L1d9764:
-                f[1] = bozo::fadd(call.ctx, DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]), gpWord(call, -0x7ae4));
-                DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]) = f[1];
-                r[2].ud[0] = 0x40a00000;
-                f[0] = r[2].uw[0];
-                {
-                    const bool c = bozo::ps2f::le(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1d9794;
-                }
-                DC_MEMBER(BeeCell, frame, call.ram, r[20].uw[0]) = 0;
-            L1d9794:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1d979c:
-                r[2].ud[0] = sd(r[18].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1d96c8))
-                    return;
+                MGSetGsALPHA(0);
+                return MGSetGsZBUF(0);
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L1d97ac:
-            r[2].ud[0] = sd(r[17].ud[0]) < sd(r[23].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d9684))
-                return;
+            loopTurned();
+            Pointer<CFrame> frame2(a0 + (((((i2 << 2) + i2) << 3) - i2) << 4));
+            CFrame_GetLWMatrix(frame2, frame + 0x90);
+            CFrame_GetLWMatrix(frame2->parent, frame + 0xd0);
+            for (int i3 = 0; turn(i3 < a1); i3++)
+            {
+                sceVu0InterVectorXYZ(frame + 0x110, frame + 0x100, frame + 0xc0, 1.0f / Float(a1) * Float(i3));
+                Member(FVector, w, frame + 0x11c) = Float(1.0f).bits;
+                n = i << 3;
+                n2 = n + 0x1d87384;
+                fptosi2 = fptosi(asFloat(Member(BeeCell, frame, uint32_t(n2))));
+                n3 = Pointer<BeeCell>(n + 0x1d87380)->row << 6;
+                n4 = fptosi2 << 6;
+                set3DCellModel(frame + 0x110, 0x29cf60, 7.0f, n4, n3, n4 + 64, n3 + 64);
+                f = asFloat(Member(BeeCell, frame, uint32_t(n2))) + asFloat(*Pointer<uint32_t>(0x2a1d0c));
+                Member(BeeCell, frame, uint32_t(n2)) = f.bits;
+                if (f > 5.0f)
+                    Member(BeeCell, frame, uint32_t(n2)) = 0;
+                i++;
+            }
+            i2++;
         }
-        r[4] = {};
-        if (call.callGuest(8, 0x12ef90, 0x1d97c4)) // MGSetGsALPHA
-            return;
-    L1d97c4:
-        r[4] = {};
-        if (call.callGuest(8, 0x12eec0, 0x1d97d0)) // MGSetGsZBUF
-            return;
-    L1d97d0:
-        call.close(0x130, saves);
     }
-    DC_RESUMES(0x1d9590, 0x1d95c8, 0x1d95f8, 0x1d9674, 0x1d96ac, 0x1d96bc, 0x1d9704, 0x1d9728, 0x1d9764, 0x1d96c8,
-               0x1d9684, 0x1d97c4, 0x1d97d0);
 
     // CMonstorUnit::DrawShadowMonstor(): it calls CFrame::SetPosition, CFrame::SetRotation, MGDrawShadowFast.
-    DC_ROUTINE(0x1d9800, "DrawShadowMonstor__12CMonstorUnitFv", calls, v0)
+    DC_FUNCTION(0x1d9800, "DrawShadowMonstor__12CMonstorUnitFv", void, CMonstorUnit_DrawShadowMonstor, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1d98dc: goto L1d98dc;
-        case 0x1d98f4: goto L1d98f4;
-        case 0x1d990c: goto L1d990c;
-        case 0x1d991c: goto L1d991c;
-        case 0x1d9938: goto L1d9938;
-        case 0x1d9968: goto L1d9968;
-        case 0x1d9840: goto L1d9840;
-        default: break;
-        }
-        call.open(0x90, saves);
-        r[19] = r[4];
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x291810;
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[16] = {};
-        goto L1d996c;
+        Frame<0x90> frame;
+        *Pointer<Quad>(frame + 0x80) = *Pointer<Quad>(0x291810);
+        int i = 0;
         for (;;)
         {
-        L1d9840:
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + r[16].uw[0]);
-            r[17].ud[0] = sx((r[4].uw[0] + (r[4].uw[0] << 2)) << 4);
-            r[5].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-            r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-            r[4].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] == r[3].ud[0])
+            if (i >= 16)
+                return;
+            loopTurned();
+            int n = (i << 2) + i;
+            int n2 = (n + (n << 2)) << 4;
+            int n3 = n2 + self;
+            if (Pointer<MonsterSlot>(n3 + 0x1e3d0)->state == 2 && Member(MonsterSlot, shadowOn, uint32_t(n3 + 0x1e4a0)) && Member(MonsterSlot, mimicState, uint32_t(n3 + 0x1e4a4)))
             {
-                r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, shadowOn, call.ram, r[1].uw[0] - 0x1b60)));
-                if (r[3].ud[0] != 0)
+                int n4 = i * 13584 + self;
+                int n5 = n4 + 0x1fd90;
+                if (Member(MonsterModel, charas[0].partFrame, uint32_t(n5)))
                 {
-                    r[1].ud[0] = sx(r[5].uw[0] + 0x20000u);
-                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x3510;
-                        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                        r[4].ud[0] = sx(r[3].uw[0] + r[19].uw[0]);
-                        r[1].ud[0] = 0x10000;
-                        r[1].ud[0] = r[1].ud[0] | 0xfd90;
-                        r[18].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                        r[3].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].partFrame, call.ram, r[18].uw[0]));
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[1].ud[0] = 0x10000;
-                            r[1].ud[0] = r[1].ud[0] | 0xfcd0;
-                            r[20].ud[0] = sx(r[4].uw[0] + r[1].uw[0]);
-                            r[4] = r[20];
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, shadowStep, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[20].uw[0] + 0xa0) + 0x90));
-                            if (call.callGuest(8, r[25].uw[0], 0x1d98dc))
-                                return;
-                        L1d98dc:
-                            r[4] = r[20];
-                            r[5].ud[0] = sx(call.sp() + 0x60);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[20].uw[0] + 0xa0) + 0xa0));
-                            if (call.callGuest(8, r[25].uw[0], 0x1d98f4))
-                                return;
-                        L1d98f4:
-                            r[4] = r[20];
-                            r[5].ud[0] = sx(call.sp() + 0x70);
-                            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_MEMBER(MonsterModel, charas[0].vtable, call.ram, r[20].uw[0] + 0xa0) + 0x58));
-                            if (call.callGuest(8, r[25].uw[0], 0x1d990c))
-                                return;
-                        L1d990c:
-                            r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].partFrame, call.ram, r[18].uw[0]));
-                            r[5].ud[0] = sx(call.sp() + 0x60);
-                            if (call.callGuest(8, 0x127ee0, 0x1d991c)) // CFrame::SetPosition
-                                return;
-                        L1d991c:
-                            f[12] = 0;
-                            f[14] = f[12];
-                            r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].partFrame, call.ram, r[18].uw[0]));
-                            f[13] = word(call, call.sp() + 0x74);
-                            if (call.callGuest(8, 0x128dc0, 0x1d9938)) // CFrame::SetRotation
-                                return;
-                        L1d9938:
-                            r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                            r[1].ud[0] = sx(r[2].uw[0] + 0x20000u);
-                            f[1] = DC_MEMBER(MonsterSlot, shadowLen, call.ram, r[1].uw[0] - 0x1b64);
-                            f[0] = bozo::fsub(call.ctx, word(call, call.sp() + 0x64), f[1]);
-                            word(call, call.sp() + 0x64) = f[0];
-                            r[4].ud[0] = sx(DC_MEMBER(MonsterModel, charas[0].partFrame, call.ram, r[18].uw[0]));
-                            r[5].ud[0] = sx(call.sp() + 0x60);
-                            r[6].ud[0] = sx(call.sp() + 0x80);
-                            if (call.callGuest(8, 0x1303b0, 0x1d9968)) // MGDrawShadowFast
-                                return;
-                        }
-                    }
+                    Pointer<MonsterModel> monsterModel(n4 + 0x1fcd0);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->shadowStep, int(monsterModel.address), n3);
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getPositionPtr, int(monsterModel.address), int(frame + 0x60));
+                    callAt<void>(Pointer<CCharacterVtbl>(monsterModel->charas[0].vtable)->getRotationPtr, int(monsterModel.address), int(frame + 0x70));
+                    CFrame_SetPosition(Member(MonsterModel, charas[0].partFrame, uint32_t(n5)), frame + 0x60);
+                    CFrame_SetRotation(Member(MonsterModel, charas[0].partFrame, uint32_t(n5)), 0.0f, asFloat(*Pointer<uint32_t>(frame + 0x74)), 0.0f);
+                    *Pointer<uint32_t>(frame + 0x64) = (asFloat(*Pointer<uint32_t>(frame + 0x64)) - asFloat(Member(MonsterSlot, shadowLen, uint32_t(n2 + self + 0x1e49c)))).bits;
+                    MGDrawShadowFast(Member(MonsterModel, charas[0].partFrame, uint32_t(n5)), frame + 0x60, frame + 0x80);
                 }
             }
-        L1d9968:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1d996c:
-            r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1d9840))
-                return;
+            i++;
         }
-        call.close(0x90, saves);
     }
-    DC_RESUMES(0x1d9800, 0x1d98dc, 0x1d98f4, 0x1d990c, 0x1d991c, 0x1d9938, 0x1d9968, 0x1d9840);
 
     // CMonstorUnit::SelectAttachi(): it calls rand, fptosi.
-    DC_ROUTINE(0x1d9d60, "SelectAttachi__12CMonstorUnitFv", calls, v0)
+    DC_FUNCTION(0x1d9d60, "SelectAttachi__12CMonstorUnitFv", int, CMonstorUnit_SelectAttachi, (Pointer<CMonstorUnit> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        if (fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f) >= 71)
+            return -1;
+        int fptosi2 = fptosi(100.0f * Float(at_1046f8()) / 2.1474836e+09f);
+        int n = 0;
+        int n2 = 0;
+        for (int i = 1; turn(i < 5); i++)
         {
-        case 0x1d9d78: goto L1d9d78;
-        case 0x1d9dac: goto L1d9dac;
-        case 0x1d9dcc: goto L1d9dcc;
-        case 0x1d9e00: goto L1d9e00;
-        case 0x1d9e14: goto L1d9e14;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x1046f8, 0x1d9d78)) // rand
-            return;
-    L1d9d78:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1d9dac)) // fptosi
-            return;
-    L1d9dac:
-        r[1].ud[0] = sd(r[2].ud[0]) < 71 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(0xffffffff);
-        }
-        else
-        {
-            if (call.callGuest(8, 0x1046f8, 0x1d9dcc)) // rand
-                return;
-        L1d9dcc:
-            f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[1] = bozo::fmul(call.ctx, 0x42c80000u, f[1]);
-            r[2].ud[0] = 0x4f000000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1d9e00)) // fptosi
-                return;
-        L1d9e00:
-            r[5] = {};
-            r[6] = {};
-            r[7].ud[0] = 1;
-            goto L1d9e6c;
-            for (;;)
+            int currentUnit = self->currentUnit;
+            int n3 = (currentUnit << 2) + currentUnit;
+            Pointer<MonsterSlot> monsterSlot(((n3 + (n3 << 2)) << 4) + self.address + 0x1e3fa);
+            if (int16_t(monsterSlot->halves02A[n2 - 21]) < int16_t(monsterSlot->halves02A[i - 21]))
             {
-            L1d9e14:
-                r[4].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[4].uw[0]);
-                r[1].ud[0] = 0x10000;
-                r[1].ud[0] = r[1].ud[0] | 0xe3fa;
-                r[8].ud[0] = sx((((r[4].uw[0] + (r[4].uw[0] << 2)) << 4) + r[16].uw[0]) + r[1].uw[0]);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MonsterSlot, halves02A, call.ram, r[8].uw[0] + (r[6].uw[0] << 1))));
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(MonsterSlot, halves02A, call.ram, r[8].uw[0] + (r[7].uw[0] << 1))));
-                r[3].ud[0] = sd(r[4].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                if (r[3].ud[0] != 0)
-                {
-                    r[6] = r[7];
-                    r[5].ud[0] = 1;
-                }
-                r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-            L1d9e6c:
-                r[3].ud[0] = sd(r[7].ud[0]) < 5 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1d9e14))
-                    return;
-            }
-            r[1].ud[0] = sd(r[2].ud[0]) < 30 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                if (r[5].ud[0] != 0)
-                {
-                    r[2].ud[0] = sx(r[6].uw[0] + 0x51);
-                    r[3].ud[0] = sd(r[2].ud[0]) < 81 ? 1 : 0;
-                    if (r[3].ud[0] == 0)
-                    {
-                        r[3].ud[0] = sd(r[2].ud[0]) < 86 ? 1 : 0;
-                        if (r[3].ud[0] != 0)
-                            goto L1d9efc;
-                    }
-                    r[2].ud[0] = sx(0xffffffff);
-                    goto L1d9efc;
-                }
-            }
-            r[3].ud[0] = sx(DC_FIELD(CMonstorUnit, currentUnit, call.ram, r[16].uw[0]));
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[3].uw[0]);
-            r[1].ud[0] = sx((((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + r[16].uw[0]) + 0x20000u);
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, half028, call.ram, r[1].uw[0] - 0x1c08)));
-            r[2].ud[0] = sx(r[2].uw[0] + 0x6f);
-            r[3].ud[0] = sd(r[2].ud[0]) < 111 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-                goto L1d9ef8;
-            r[3].ud[0] = sd(r[2].ud[0]) < 121 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-            {
-            L1d9ef8:
-                r[2].ud[0] = sx(0xffffffff);
+                n2 = i;
+                n = 1;
             }
         }
-    L1d9efc:
-        call.close(0x20, saves);
+        if (fptosi2 < 30 && n)
+        {
+            int n4 = n2 + 81;
+            if (n4 >= 81 && n4 < 86)
+                return n4;
+            return -1;
+        }
+        int currentUnit2 = self->currentUnit;
+        int n5 = (currentUnit2 << 2) + currentUnit2;
+        int n6 = int16_t(Member(MonsterSlot, half028, uint32_t(((n5 + (n5 << 2)) << 4) + self.address + 0x1e3f8))) + 111;
+        if (n6 >= 111 && n6 < 121)
+            return n6;
+        return -1;
     }
-    DC_RESUMES(0x1d9d60, 0x1d9d78, 0x1d9dac, 0x1d9dcc, 0x1d9e00, 0x1d9e14);
 
     // CMonstorUnit::MoveCheck2(): it calls sceVu0CopyVector, sceVu0Normalize, DistVector, sceVu0InnerProduct.
     DC_ROUTINE(0x1dcdd0, "MoveCheck2__12CMonstorUnitFv", calls, v0)
@@ -11087,249 +7901,115 @@ namespace dc::game
                0x1dd2f4);
 
     // CMonstorUnit::CleanViewMonstor(int): a leaf (no calls).
-    DC_ROUTINE(0x1df9f0, "CleanViewMonstor__12CMonstorUnitFi", leaf, v0)
+    DC_FUNCTION(0x1df9f0, "CleanViewMonstor__12CMonstorUnitFi", void, CMonstorUnit_CleanViewMonstor, (Pointer<CMonstorUnit> self, int a1))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1dfcdc: goto L1dfcdc;
-        case 0x1dfd30: goto L1dfd30;
-        case 0x1dfd6c: goto L1dfd6c;
-        case 0x1dfdcc: goto L1dfdcc;
-        case 0x1df9fc: goto L1df9fc;
-        default: break;
-        }
-        r[3] = {};
-        goto L1dfe74;
+        int i = 0;
+        int n4;
+        int n5;
+        int n6;
+        int n7;
+        int n8;
         for (;;)
         {
-        L1df9fc:
-            r[11].ud[0] = sx(0xffffffff);
-            r[10].ud[0] = sx(r[3].uw[0] << 2);
-            r[7].ud[0] = sx(r[10].uw[0] + r[3].uw[0]);
-            r[9].ud[0] = sx(((r[7].uw[0] + (r[7].uw[0] << 2)) << 4) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30) = r[11].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, timer08, call.ram, r[1].uw[0] - 0x1c28) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, timer0C, call.ram, r[1].uw[0] - 0x1c24) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, bin2, call.ram, r[1].uw[0] - 0x1c20) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, timer14, call.ram, r[1].uw[0] - 0x1c1c) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, polyCount, call.ram, r[1].uw[0] - 0x1be0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, dirZ, call.ram, r[1].uw[0] - 0x1bc8) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, dirY, call.ram, r[1].uw[0] - 0x1bcc) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, dirX, call.ram, r[1].uw[0] - 0x1bd0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lookAtZ, call.ram, r[1].uw[0] - 0x1bb8) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lookAtY, call.ram, r[1].uw[0] - 0x1bbc) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lookAtX, call.ram, r[1].uw[0] - 0x1bc0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, move, call.ram, r[1].uw[0] - 0x1bb0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, rotation, call.ram, r[1].uw[0] - 0x1bac) = 0;
-            r[8].ud[0] = 1;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, fall, call.ram, r[1].uw[0] - 0x1ba8) = r[8].uw[0];
-            r[6].ud[0] = 0x41500000;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, radius, call.ram, r[1].uw[0] - 0x1bec) = r[6].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, collisionWidth, call.ram, r[1].uw[0] - 0x1be8) = r[6].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, half094, call.ram, r[1].uw[0] - 0x1b9c) = static_cast<uint16_t>(0);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, muteki, call.ram, r[1].uw[0] - 0x1b98) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, dropItem2, call.ram, r[1].uw[0] - 0x1b90) = static_cast<uint16_t>(r[11].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, clipLevel, call.ram, r[1].uw[0] - 0x1b8c) = 0x43960000;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, colOff, call.ram, r[1].uw[0] - 0x1b88) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, shot, call.ram, r[1].uw[0] - 0x1b84) = static_cast<uint16_t>(r[11].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, shot2, call.ram, r[1].uw[0] - 0x1b82) = static_cast<uint16_t>(r[11].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, hitDmgVol, call.ram, r[1].uw[0] - 0x1b70) = r[11].uw[0];
-            r[7].ud[0] = 0x3f800000;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, shadowLen, call.ram, r[1].uw[0] - 0x1b64) = r[7].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lockOnTrg, call.ram, r[1].uw[0] - 0x1b34) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lockOnWidth, call.ram, r[1].uw[0] - 0x1b20) = r[7].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lockOnHeight, call.ram, r[1].uw[0] - 0x1b1c) = r[7].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lockOnDist, call.ram, r[1].uw[0] - 0x1b18) = 0x42f00000;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, lockOnSw, call.ram, r[1].uw[0] - 0x1b14) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c) = static_cast<uint16_t>(r[11].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, stealItem, call.ram, r[1].uw[0] - 0x1b58) = static_cast<uint16_t>(r[11].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, dropItem, call.ram, r[1].uw[0] - 0x1bf4) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, half0F6, call.ram, r[1].uw[0] - 0x1b3a) = static_cast<uint16_t>(r[11].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, half0F8, call.ram, r[1].uw[0] - 0x1b38) = static_cast<uint16_t>(0);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, alphaNow, call.ram, r[1].uw[0] - 0x1b10) = 0x43000000;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, alpha, call.ram, r[1].uw[0] - 0x1b0c) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, alphaWait, call.ram, r[1].uw[0] - 0x1b08) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pallet, call.ram, r[1].uw[0] - 0x1acc) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, gravity, call.ram, r[1].uw[0] - 0x1b5a) = static_cast<uint16_t>(0);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, tintOn, call.ram, r[1].uw[0] - 0x1ad0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, half0F4, call.ram, r[1].uw[0] - 0x1b3c) = static_cast<uint16_t>(0);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, woken, call.ram, r[1].uw[0] - 0x1b48) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, partCount, call.ram, r[1].uw[0] - 0x1b7c) = static_cast<uint16_t>(0);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, shadowOn, call.ram, r[1].uw[0] - 0x1b60) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, shadowFlag, call.ram, r[1].uw[0] - 0x1b5e) = static_cast<uint16_t>(r[8].uw[0]);
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, vec170.x, call.ram, r[1].uw[0] - 0x1ac0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, vec170.y, call.ram, r[1].uw[0] - 0x1abc) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, vec170.z, call.ram, r[1].uw[0] - 0x1ab8) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, vec170.w, call.ram, r[1].uw[0] - 0x1ab4) = r[7].uw[0];
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, push, call.ram, r[1].uw[0] - 0x1ab0) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pushDecel, call.ram, r[1].uw[0] - 0x1aac) = 0;
-            r[1].ud[0] = sx(r[9].uw[0] + 0x20000u);
-            DC_MEMBER(MonsterSlot, pushScale, call.ram, r[1].uw[0] - 0x1aa8) = r[7].uw[0];
-            r[6].ud[0] = sx(r[10].uw[0] + r[4].uw[0]);
-            DC_ELEMENT(CMonstorUnit, word50, call.ram, r[6].uw[0] + 0x50) = 0;
-            r[6].ud[0] = sx(DC_ELEMENT(CMonstorUnit, allocs, call.ram, r[6].uw[0]));
-            if (r[6].ud[0] != 0)
+            if (i >= 16)
             {
-                DC_FIELD(CDataAlloc2, used, call.ram, r[6].uw[0]) = 0;
-            }
-            r[8] = {};
-            goto L1dfd18;
-            for (;;)
-            {
-            L1dfcdc:
-                r[7].ud[0] = sx((r[3].uw[0] << 3) + r[3].uw[0]);
-                r[6].ud[0] = sx(((r[7].uw[0] + (r[7].uw[0] << 3)) << 4) + r[4].uw[0]);
-                r[7].ud[0] = sx(r[8].uw[0] << 2);
-                r[6].ud[0] = sx(r[7].uw[0] + r[6].uw[0]);
-                r[1].ud[0] = sx(r[6].uw[0] + 0x50000u);
-                DC_ELEMENT(MonsterUnitWork, used, call.ram, r[1].uw[0] + 0x5450) = 0;
-                r[1].ud[0] = sx(r[6].uw[0] + 0x50000u);
-                DC_ELEMENT(MonsterUnitWork, frameFrom, call.ram, r[1].uw[0] + 0x53d0) = 0;
-                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-            L1dfd18:
-                r[6].ud[0] = sd(r[8].ud[0]) < 16 ? 1 : 0;
-                if (r[6].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dfcdc))
-                    return;
-            }
-            r[8] = {};
-            goto L1dfd54;
-            for (;;)
-            {
-            L1dfd30:
-                r[6].ud[0] = 0x350;
-                r[6].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[6].uw[0]);
-                r[7].ud[0] = sx(r[6].uw[0] + r[4].uw[0]);
-                r[6].ud[0] = sx((r[8].uw[0] << 2) + r[7].uw[0]);
-                r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                DC_ELEMENT(DamageCols, used, call.ram, r[1].uw[0] - 0x59b0) = 0;
-                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-            L1dfd54:
-                r[6].ud[0] = sd(r[8].ud[0]) < 16 ? 1 : 0;
-                if (r[6].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dfd30))
-                    return;
-            }
-            r[8] = {};
-            goto L1dfdb4;
-            for (;;)
-            {
-            L1dfd6c:
-                r[7].ud[0] = sx((((((r[3].uw[0] << 2) + r[3].uw[0]) << 1) + r[3].uw[0]) << 5) + r[4].uw[0]);
-                r[6].ud[0] = sx((r[8].uw[0] << 2) + r[7].uw[0]);
-                r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                DC_ELEMENT(MoveCols, frame, call.ram, r[1].uw[0] - 0x26f0) = 0;
-                r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                DC_ELEMENT(MoveCols, used, call.ram, r[1].uw[0] - 0x2690) = 0;
-                r[1].ud[0] = sx(r[7].uw[0] + 0x60000u);
-                DC_MEMBER(MoveCols, count, call.ram, r[1].uw[0] - 0x2660) = 0;
-                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-            L1dfdb4:
-                r[6].ud[0] = sd(r[8].ud[0]) < 12 ? 1 : 0;
-                if (r[6].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dfd6c))
-                    return;
-            }
-            r[8] = {};
-            goto L1dfe04;
-            for (;;)
-            {
-            L1dfdcc:
-                r[7].ud[0] = sx(0xffffffff);
-                r[9].ud[0] = sx(r[8].uw[0] << 2);
-                r[6].ud[0] = sx(r[9].uw[0] + ((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[4].uw[0]));
-                r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                DC_ELEMENT(MonsterSounds, frameSe, call.ram, r[1].uw[0] - 0x1130) = r[7].uw[0];
-                r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-                DC_ELEMENT(MonsterSounds, frameWait, call.ram, r[1].uw[0] - 0x10f0) = 0;
-                r[8].ud[0] = sx(r[8].uw[0] + 0x1);
-            L1dfe04:
-                r[6].ud[0] = sd(r[8].ud[0]) < 16 ? 1 : 0;
-                if (r[6].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dfdcc))
-                    return;
-            }
-            r[7].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = sx(((((r[3].uw[0] << 4) + r[3].uw[0]) << 4) + r[4].uw[0]) + 0x60000u);
-            DC_MEMBER(MonsterSounds, loopSe, call.ram, r[1].uw[0] - 0x10a4) = r[7].uw[0];
-            r[6].ud[0] = sx((((r[3].uw[0] << 1) + r[3].uw[0]) << 4) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-            DC_MEMBER(MonsterShot, frame, call.ram, r[1].uw[0] - 0x90) = 0;
-            r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-            DC_MEMBER(MonsterShot, state, call.ram, r[1].uw[0] - 0x8c) = 0;
-            r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-            DC_MEMBER(MonsterShot, frame, call.ram, r[1].uw[0] + 0x270) = 0;
-            r[1].ud[0] = sx(r[6].uw[0] + 0x60000u);
-            DC_MEMBER(MonsterShot, state, call.ram, r[1].uw[0] + 0x274) = 0;
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1dfe74:
-            r[6].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
-            if (r[6].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1df9fc))
+                self->uraDungeon = a1;
+                self->liveCount = 0;
                 return;
+            }
+            loopTurned();
+            int n = i << 2;
+            int n2 = n + i;
+            int n3 = ((n2 + (n2 << 2)) << 4) + self.address;
+            Pointer<MonsterSlot>(n3 + 0x1e3d0)->state = -1;
+            Member(MonsterSlot, timer08, uint32_t(n3 + 0x1e3d8)) = 0;
+            Member(MonsterSlot, timer0C, uint32_t(n3 + 0x1e3dc)) = 0;
+            Member(MonsterSlot, bin2, uint32_t(n3 + 0x1e3e0)) = 0;
+            Member(MonsterSlot, timer14, uint32_t(n3 + 0x1e3e4)) = 0;
+            Member(MonsterSlot, polyCount, uint32_t(n3 + 0x1e420)) = 0;
+            Member(MonsterSlot, dirZ, uint32_t(n3 + 0x1e438)) = 0;
+            Member(MonsterSlot, dirY, uint32_t(n3 + 0x1e434)) = 0;
+            Member(MonsterSlot, dirX, uint32_t(n3 + 0x1e430)) = 0;
+            Member(MonsterSlot, lookAtZ, uint32_t(n3 + 0x1e448)) = 0;
+            Member(MonsterSlot, lookAtY, uint32_t(n3 + 0x1e444)) = 0;
+            Member(MonsterSlot, lookAtX, uint32_t(n3 + 0x1e440)) = 0;
+            Member(MonsterSlot, move, uint32_t(n3 + 0x1e450)) = 0;
+            Member(MonsterSlot, rotation, uint32_t(n3 + 0x1e454)) = 0;
+            Member(MonsterSlot, fall, uint32_t(n3 + 0x1e458)) = 1;
+            Member(MonsterSlot, radius, uint32_t(n3 + 0x1e414)) = Float(13.0f).bits;
+            Member(MonsterSlot, collisionWidth, uint32_t(n3 + 0x1e418)) = Float(13.0f).bits;
+            Member(MonsterSlot, half094, uint32_t(n3 + 0x1e464)) = 0;
+            Member(MonsterSlot, muteki, uint32_t(n3 + 0x1e468)) = 0;
+            Member(MonsterSlot, dropItem2, uint32_t(n3 + 0x1e470)) = 65535;
+            Member(MonsterSlot, clipLevel, uint32_t(n3 + 0x1e474)) = Float(300.0f).bits;
+            Member(MonsterSlot, colOff, uint32_t(n3 + 0x1e478)) = 0;
+            Member(MonsterSlot, shot, uint32_t(n3 + 0x1e47c)) = 65535;
+            Member(MonsterSlot, shot2, uint32_t(n3 + 0x1e47e)) = 65535;
+            Member(MonsterSlot, hitDmgVol, uint32_t(n3 + 0x1e490)) = -1;
+            Member(MonsterSlot, shadowLen, uint32_t(n3 + 0x1e49c)) = Float(1.0f).bits;
+            Member(MonsterSlot, lockOnTrg, uint32_t(n3 + 0x1e4cc)) = 0;
+            Member(MonsterSlot, lockOnWidth, uint32_t(n3 + 0x1e4e0)) = Float(1.0f).bits;
+            Member(MonsterSlot, lockOnHeight, uint32_t(n3 + 0x1e4e4)) = Float(1.0f).bits;
+            Member(MonsterSlot, lockOnDist, uint32_t(n3 + 0x1e4e8)) = Float(120.0f).bits;
+            Member(MonsterSlot, lockOnSw, uint32_t(n3 + 0x1e4ec)) = 1;
+            Member(MonsterSlot, mimicState, uint32_t(n3 + 0x1e4a4)) = 65535;
+            Member(MonsterSlot, stealItem, uint32_t(n3 + 0x1e4a8)) = 65535;
+            Member(MonsterSlot, dropItem, uint32_t(n3 + 0x1e40c)) = 0;
+            Member(MonsterSlot, half0F6, uint32_t(n3 + 0x1e4c6)) = 65535;
+            Member(MonsterSlot, half0F8, uint32_t(n3 + 0x1e4c8)) = 0;
+            Member(MonsterSlot, alphaNow, uint32_t(n3 + 0x1e4f0)) = Float(128.0f).bits;
+            Member(MonsterSlot, alpha, uint32_t(n3 + 0x1e4f4)) = 0;
+            Member(MonsterSlot, alphaWait, uint32_t(n3 + 0x1e4f8)) = 0;
+            Member(MonsterSlot, pallet, uint32_t(n3 + 0x1e534)) = 0;
+            Member(MonsterSlot, gravity, uint32_t(n3 + 0x1e4a6)) = 0;
+            Member(MonsterSlot, tintOn, uint32_t(n3 + 0x1e530)) = 0;
+            Member(MonsterSlot, half0F4, uint32_t(n3 + 0x1e4c4)) = 0;
+            Member(MonsterSlot, woken, uint32_t(n3 + 0x1e4b8)) = 0;
+            Member(MonsterSlot, partCount, uint32_t(n3 + 0x1e484)) = 0;
+            Member(MonsterSlot, shadowOn, uint32_t(n3 + 0x1e4a0)) = 1;
+            Member(MonsterSlot, shadowFlag, uint32_t(n3 + 0x1e4a2)) = 1;
+            Member(MonsterSlot, vec170.x, uint32_t(n3 + 0x1e540)) = 0;
+            Member(MonsterSlot, vec170.y, uint32_t(n3 + 0x1e544)) = 0;
+            Member(MonsterSlot, vec170.z, uint32_t(n3 + 0x1e548)) = 0;
+            Member(MonsterSlot, vec170.w, uint32_t(n3 + 0x1e54c)) = Float(1.0f).bits;
+            Member(MonsterSlot, push, uint32_t(n3 + 0x1e550)) = 0;
+            Member(MonsterSlot, pushDecel, uint32_t(n3 + 0x1e554)) = 0;
+            Member(MonsterSlot, pushScale, uint32_t(n3 + 0x1e558)) = Float(1.0f).bits;
+            Pointer<CMonstorUnit> monstorUnit(n + self.address);
+            monstorUnit->word50[0] = 0;
+            Pointer<CDataAlloc2> allocs(monstorUnit->allocs[0]);
+            if (allocs)
+                allocs->used = 0;
+            for (int i2 = 0; turn(i2 < 16); i2++)
+            {
+                n4 = (i << 3) + i;
+                n5 = (i2 << 2) + (((n4 + (n4 << 3)) << 4) + self.address);
+                Element(MonsterUnitWork, used, uint32_t(n5 + 0x55450)) = 0;
+                Element(MonsterUnitWork, frameFrom, uint32_t(n5 + 0x553d0)) = 0;
+            }
+            for (int i3 = 0; turn(i3 < 16); i3++)
+                Element(DamageCols, used, uint32_t((i3 << 2) + (i * 848 + self.address) + 0x5a650)) = 0;
+            for (int i4 = 0; turn(i4 < 12); i4++)
+            {
+                n6 = (((((i << 2) + i) << 1) + i) << 5) + self.address;
+                n7 = (i4 << 2) + n6;
+                Element(MoveCols, frame, uint32_t(n7 + 0x5d910)) = 0;
+                Element(MoveCols, used, uint32_t(n7 + 0x5d970)) = 0;
+                Member(MoveCols, count, uint32_t(n6 + 0x5d9a0)) = 0;
+            }
+            for (int i5 = 0; turn(i5 < 16); i5++)
+            {
+                n8 = (i5 << 2) + ((((i << 4) + i) << 4) + self.address);
+                Element(MonsterSounds, frameSe, uint32_t(n8 + 0x5eed0)) = -1;
+                Element(MonsterSounds, frameWait, uint32_t(n8 + 0x5ef10)) = 0;
+            }
+            Member(MonsterSounds, loopSe, uint32_t((((i << 4) + i) << 4) + self.address + 0x5ef5c)) = -1;
+            int n9 = (((i << 1) + i) << 4) + self.address;
+            Member(MonsterShot, frame, uint32_t(n9 + 0x5ff70)) = 0;
+            Member(MonsterShot, state, uint32_t(n9 + 0x5ff74)) = 0;
+            Member(MonsterShot, frame, uint32_t(n9 + 0x60270)) = 0;
+            Member(MonsterShot, state, uint32_t(n9 + 0x60274)) = 0;
+            i++;
         }
-        DC_FIELD(CMonstorUnit, uraDungeon, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(CMonstorUnit, liveCount, call.ram, r[4].uw[0]) = 0;
-        return;
     }
-    DC_RESUMES(0x1df9f0, 0x1dfcdc, 0x1dfd30, 0x1dfd6c, 0x1dfdcc, 0x1df9fc);
 }

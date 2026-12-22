@@ -1,4 +1,5 @@
 // The loading screen's flags (0x153f40.. in SCUS_971.11), read every frame by the town's loop.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/world.h"
 
@@ -14,14 +15,19 @@ namespace dc::game
     }
 
     // int check_now_loading(): 47 million calls in the town walk (a busy wait on it).
-    DC_ROUTINE(0x153f40, "check_now_loading__Fv", leaf, v0) { call.ret(world().loadingEnd); }
-    DC_ROUTINE(0x153f60, "check_now_loading_vsync_end__Fv", leaf, v0) { call.ret(world().loadingVSyncEnd); }
+    DC_FUNCTION(0x153f40, "check_now_loading__Fv", int, check_now_loading, ())
+    {
+        return world().loadingEnd;
+    }
+    DC_FUNCTION(0x153f60, "check_now_loading_vsync_end__Fv", int, check_now_loading_vsync_end, ())
+    {
+        return world().loadingVSyncEnd;
+    }
 
     // clear_now_loading_vsync_end(): a leaf (no calls).
-    DC_ROUTINE(0x153f50, "clear_now_loading_vsync_end__Fv", leaf, v0)
+    DC_FUNCTION(0x153f50, "clear_now_loading_vsync_end__Fv", void, clear_now_loading_vsync_end, ())
     {
         world().loadingVSyncEnd = 0;
-        return;
     }
 
     // wait_now_loading_vsync(): it calls clear_now_loading_vsync_end, check_now_loading_vsync_end.

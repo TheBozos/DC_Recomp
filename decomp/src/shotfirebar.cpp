@@ -4,6 +4,7 @@
 // (world.h: fireBar...). The other shots (CSHOT::step, CSHOT_EFFECT::Step, CSHOT_MACHINGUN::Step) set their hits in the
 // floor's collision data (world.h: dunCollision).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -34,1419 +35,605 @@ namespace dc::game
     // Set on dunCollision's list: the position, the hit size, 2, 2, 2, 0, 0, 1.0), the new entry (+ 0x3D80's index,
     // 0xA0 each) given kind 5, 6, the player's (nowWeaponHave) attack (+ 0xEE, a half), the player + 0x1C, and the
     // weapon's element (GetWeaponElementAttr of + 0x16, a byte).
-    DC_ROUTINE(0x1aefa0, "Step__13CSHOT_FIREBARFv", calls, none)
+    DC_FUNCTION(0x1aefa0, "Step__13CSHOT_FIREBARFv", void, CSHOT_FIREBAR_Step, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        // The list's new entry (+ 0x3D80's index, 0xA0 bytes each) of r5's list, into r2.
-        const auto entry = [&](int list) {
-            r[3].ud[0] = sx(DC_MEMBER(CCollisionData, lastSet, call.ram, r[list].uw[0] + 0x3d80));
-            r[2].ud[0] = sx((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[list].uw[0]);
-        };
-        switch (call.from)
-        {
-        case 0x1af004: goto flame;
-        case 0x1af094: goto hit;
-        case 0x1af12c: goto element;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[20] = r[4];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(w.fireBarStarted)));
-        if (r[3].ud[0] == 0)
+        if (!w.fireBarStarted)
         {
             w.fireBarFrame = 0;
-            r[3].ud[0] = 1;
             w.fireBarStarted = 1;
         }
-        w.fireBarFrame = w.fireBarFrame + 1;
-        r[3].ud[0] = sd(sx(w.fireBarFrame)) < 30 ? 1 : 0;
-        if (r[3].ud[0] == 0)
+        w.fireBarFrame++;
+        if (int(w.fireBarFrame) >= 30)
             w.fireBarFrame = 0;
-        r[16] = {};
-        goto test;
+        int i = 0;
         for (;;)
         {
-        flame:
-            r[6].ud[0] = sx((r[16].uw[0] << 2) + r[20].uw[0]);
-            r[19].ud[0] = sx(r[6].uw[0] + 0xc00);
-            r[4].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[6].uw[0] + 0xc00));
-            r[3].ud[0] = sx(0xffffffff);
-            if (!(r[4].ud[0] == r[3].ud[0] || r[4].ud[0] != 0))
-            {
-                r[18].ud[0] = sx(r[6].uw[0] + 0x900);
-                r[3].ud[0] = 0x40800000;
-                f[12] = 0x40800000; // 4
-                DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[6].uw[0] + 0x900) = bozo::fsub(call.ctx, DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[6].uw[0] + 0x900), f[12]);
-                f[1] = DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[6].uw[0] + 0x800);
-                f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7a3c));
-                DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[6].uw[0] + 0x800) = f[0];
-                r[3].ud[0] = sx(w.fireBarFrame);
-                if (r[3].ud[0] == 0)
-                {
-                    r[2].ud[0] = 0x3f800000;
-                    f[13] = 0x3f800000; // 1
-                    r[2].ud[0] = sx(r[16].uw[0] << 4);
-                    r[5].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-                    r[4].ud[0] = sx(world().dunCollision);
-                    r[6].ud[0] = sx(DC_ELEMENT(CSHOT_FIREBAR, hitSize, call.ram, r[6].uw[0] + 0xa00));
-                    r[7].ud[0] = 2;
-                    r[8] = r[7];
-                    r[9] = r[7];
-                    r[10] = {};
-                    r[11] = {};
-                    if (call.callGuest(8, 0x1b57a0, 0x1af094)) // CCollisionData::Set
-                        return;
-                hit:
-                    r[5].ud[0] = sx(world().dunCollision);
-                    r[4].ud[0] = 5;
-                    entry(5);
-                    DC_MEMBER(CCollisionData, entries[0].tagKind, call.ram, r[2].uw[0] + 0x58) = 5;
-                    r[4].ud[0] = 6;
-                    entry(5);
-                    DC_MEMBER(CCollisionData, entries[0].tagId, call.ram, r[2].uw[0] + 0x60) = 6;
-                    r[2].ud[0] = sx(world().nowWeaponHave);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[2].uw[0]))));
-                    r[5].ud[0] = sx(world().dunCollision);
-                    entry(5);
-                    DC_MEMBER(CCollisionData, entries[0].word6C, call.ram, r[2].uw[0] + 0x6c) = r[4].uw[0];
-                    r[2].ud[0] = sx(world().nowWeaponHave);
-                    r[4].ud[0] = sx(r[2].uw[0] + 0x1c);
-                    r[5].ud[0] = sx(world().dunCollision);
-                    entry(5);
-                    DC_MEMBER(CCollisionData, entries[0].word64, call.ram, r[2].uw[0] + 0x64) = r[4].uw[0];
-                    r[2].ud[0] = sx(world().nowWeaponHave);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0]))));
-                    r[17].ud[0] = sx(world().dunCollision);
-                    if (call.callGuest(8, 0x1b69f0, 0x1af12c)) // GetWeaponElementAttr
-                        return;
-                element:
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[17].uw[0]));
-                    r[3].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[17].uw[0]);
-                    DC_MEMBER(CollisionEntry, attribute, call.ram, r[3].uw[0] + 0x50) = r[2].uw[0];
-                }
-                r[3].ud[0] = sx((r[16].uw[0] << 4) + r[20].uw[0]);
-                for (uint32_t i = 0; i < 12; i += 4)
-                {
-                    f[1] = word(call, r[3].uw[0] + 0x400 + i);
-                    f[0] = bozo::fadd(call.ctx, word(call, r[3].uw[0] + i), f[1]);
-                    word(call, r[3].uw[0] + i) = f[0];
-                }
-                f[1] = DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, r[18].uw[0]);
-                r[3].ud[0] = 0x42000000;
-                f[0] = 0x42000000; // 32
-                call.leaveCondition(bozo::ps2f::le(f[1], f[0]));
-                if (bozo::ps2f::le(f[1], f[0]))
-                {
-                    r[3].ud[0] = sx(0xffffffff);
-                    DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[19].uw[0]) = 0xffffffff;
-                }
-            }
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        test:
-            r[3].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1af004))
+            if (i >= 24)
                 return;
+            loopTurned();
+            Pointer<CSHOT_FIREBAR> sHOT_FIREBAR((i << 2) + self);
+            int n = sHOT_FIREBAR.address + 3072;
+            int state = sHOT_FIREBAR->state[0];
+            if (state != -1 && !state)
+            {
+                int n2 = sHOT_FIREBAR.address + 2304;
+                sHOT_FIREBAR->fade[0] = (asFloat(sHOT_FIREBAR->fade[0]) - 4.0f).bits;
+                sHOT_FIREBAR->turn[0] = (asFloat(sHOT_FIREBAR->turn[0]) + asFloat(*Pointer<uint32_t>(0x2a1db4))).bits;
+                if (!w.fireBarFrame)
+                {
+                    CCollisionData_Set(w.dunCollision, self + (i << 4), sHOT_FIREBAR->hitSize[0], 2, 4.0f, 1.0f, 2, 2, 0, 0);
+                    Pointer<CCollisionData> dunCollision(w.dunCollision);
+                    int lastSet = dunCollision->lastSet;
+                    dunCollision->entries[lastSet].tagKind = 5;
+                    int lastSet2 = dunCollision->lastSet;
+                    dunCollision->entries[lastSet2].tagId = 6;
+                    Pointer<CCollisionData> dunCollision2(w.dunCollision);
+                    int lastSet3 = dunCollision2->lastSet;
+                    dunCollision2->entries[lastSet3].word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+                    Pointer<CCollisionData> dunCollision3(w.dunCollision);
+                    int lastSet4 = dunCollision3->lastSet;
+                    dunCollision3->entries[lastSet4].word64 = w.nowWeaponHave + 28;
+                    Pointer<CCollisionData> dunCollision4(w.dunCollision);
+                    int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
+                    int lastSet5 = dunCollision4->lastSet;
+                    Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->attribute = weaponElementAttr;
+                }
+                int n3 = (i << 4) + self;
+                for (uint32_t n4 = 0; n4 < 12; n4 += 4)
+                    *Pointer<uint32_t>(n3 + n4) = (asFloat(*Pointer<uint32_t>(n3 + n4)) + asFloat(*Pointer<uint32_t>(n3 + 1024 + n4))).bits;
+                if (asFloat(Element(CSHOT_FIREBAR, fade, uint32_t(n2))) <= 32.0f)
+                    Element(CSHOT_FIREBAR, state, uint32_t(n)) = -1;
+            }
+            i++;
         }
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x1aefa0, 0x1af004, 0x1af094, 0x1af12c);
 
     // void CSHOT::step(): the shots stepped (12).
-    DC_ROUTINE(0x1abd10, "step__5CSHOTFv", calls, none)
+    DC_FUNCTION(0x1abd10, "step__5CSHOTFv", void, CSHOT_step, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x80> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1abd90: goto L1abd90;
-        case 0x1abe0c: goto L1abe0c;
-        case 0x1abe58: goto L1abe58;
-        case 0x1abd40: goto L1abd40;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[17] = r[4];
-        r[18] = {};
-        goto L1abee0;
+        int i = 0;
         for (;;)
         {
-        L1abd40:
-            r[20].ud[0] = sx(r[18].uw[0] << 2);
-            r[4].ud[0] = sx(r[20].uw[0] + r[17].uw[0]);
-            r[16].ud[0] = sx(r[4].uw[0] + 0x3d0);
-            r[3].ud[0] = sx(DC_ELEMENT(CShot, active, call.ram, r[4].uw[0] + 0x3d0));
-            if (r[3].ud[0] != 0)
-            {
-                r[3].ud[0] = sx(DC_ELEMENT(CShot, stopped, call.ram, r[4].uw[0] + 0x280));
-                if (r[3].ud[0] == 0)
-                {
-                    r[19].ud[0] = sx(r[18].uw[0] << 4);
-                    r[3].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                    r[2].ud[0] = 0x40000000;
-                    f[12] = r[2].uw[0];
-                    r[21].ud[0] = sx(r[3].uw[0] + 0x40);
-                    r[4].ud[0] = sx(call.sp() + 0x70);
-                    r[5] = r[21];
-                    r[6].ud[0] = sx(r[3].uw[0] + 0x1c0);
-                    r[7].ud[0] = 2;
-                    if (call.callGuest(8, 0x1ab740, 0x1abd90)) // checkCollision
-                        return;
-                L1abd90:
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[3].ud[0] = sx(r[19].uw[0] + r[17].uw[0]);
-                        DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x40) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x40), DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x1c0));
-                        DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x44) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x44), DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x1c4));
-                        f[1] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x1c8);
-                        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x48), f[1]);
-                        DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x48) = f[0];
-                        goto L1abebc;
-                    }
-                    f[12] = 0x40400000;
-                    f[13] = 0;
-                    r[2].ud[0] = sx(r[20].uw[0] + r[17].uw[0]);
-                    r[4].ud[0] = sx(w.dunCollision);
-                    r[5] = r[21];
-                    r[6].ud[0] = sx(DC_ELEMENT(CShot, power, call.ram, r[2].uw[0] + 0x2e0));
-                    r[7].ud[0] = 1;
-                    r[8].ud[0] = 2;
-                    r[9] = r[8];
-                    r[10] = {};
-                    r[11] = {};
-                    if (call.callGuest(8, 0x1b57a0, 0x1abe0c)) // CCollisionData::Set
-                        return;
-                L1abe0c:
-                    r[5].ud[0] = sx(w.dunCollision);
-                    r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
-                    DC_MEMBER(CollisionEntry, tagKind, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x58) = 1;
-                    r[3].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[5].uw[0]));
-                    DC_MEMBER(CollisionEntry, tagId, call.ram, ((((r[3].uw[0] << 2) + r[3].uw[0]) << 5) + r[5].uw[0]) + 0x60) = 0;
-                    r[2].ud[0] = sx(world().nowWeaponHave);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
-                    r[19].ud[0] = sx(w.dunCollision);
-                    if (call.callGuest(8, 0x1b69f0, 0x1abe58)) // GetWeaponElementAttr
-                        return;
-                L1abe58:
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[19].uw[0]));
-                    DC_MEMBER(CollisionEntry, attribute, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[19].uw[0]) + 0x50) = r[2].uw[0];
-                    r[3].ud[0] = sx(world().nowWeaponHave);
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[3].uw[0])));
-                    r[6].ud[0] = sx(w.dunCollision);
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                    DC_MEMBER(CollisionEntry, word6C, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]) + 0x6c) = r[5].uw[0];
-                    r[5].ud[0] = sx(world().nowWeaponHave + 0x1c);
-                    r[6].ud[0] = sx(w.dunCollision);
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                    r[3].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]);
-                    DC_MEMBER(CollisionEntry, word64, call.ram, r[3].uw[0] + 0x64) = r[5].uw[0];
-                    DC_ELEMENT(CShot, active, call.ram, r[16].uw[0]) = 0;
-                }
-            L1abebc:
-                r[4].ud[0] = sx(r[20].uw[0] + r[17].uw[0]);
-                DC_ELEMENT(CShot, life, call.ram, r[4].uw[0] + 0x2b0) = DC_ELEMENT(CShot, life, call.ram, r[4].uw[0] + 0x2b0) - 0x1;
-                r[3].ud[0] = sx(DC_ELEMENT(CShot, life, call.ram, r[4].uw[0] + 0x2b0));
-                if (sd(r[3].ud[0]) <= 0)
-                {
-                    DC_ELEMENT(CShot, active, call.ram, r[16].uw[0]) = 0;
-                }
-            }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L1abee0:
-            r[3].ud[0] = sd(r[18].ud[0]) < 12 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1abd40))
+            if (i >= 12)
                 return;
+            loopTurned();
+            int n = i << 2;
+            Pointer<CShot> shot(n + self);
+            int n2 = shot.address + 976;
+            if (shot->active[0])
+            {
+                if (!shot->stopped[0])
+                {
+                    int n3 = i << 4;
+                    int n4 = self + n3;
+                    int n5 = n4 + 64;
+                    if (!checkCollision(frame + 0x70, n5, n4 + 448, 2, 2.0f))
+                    {
+                        int n6 = n3 + self;
+                        Pointer<FVector>(n6 + 64)->x = (asFloat(Pointer<FVector>(n6 + 64)->x) + asFloat(Pointer<FVector>(n6 + 448)->x)).bits;
+                        Member(FVector, y, uint32_t(n6 + 68)) = (asFloat(Member(FVector, y, uint32_t(n6 + 68))) + asFloat(Member(FVector, y, uint32_t(n6 + 452)))).bits;
+                        Member(FVector, z, uint32_t(n6 + 72)) = (asFloat(Member(FVector, z, uint32_t(n6 + 72))) + asFloat(Member(FVector, z, uint32_t(n6 + 456)))).bits;
+                    }
+                    else
+                    {
+                        CCollisionData_Set(w.dunCollision, n5, Pointer<CShot>(n + self)->power[0], 1, 3.0f, 0.0f, 2, 2, 0, 0);
+                        Pointer<CCollisionData> dunCollision(w.dunCollision);
+                        int lastSet = dunCollision->lastSet;
+                        Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->tagKind = 1;
+                        int lastSet2 = dunCollision->lastSet;
+                        Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision.address)->tagId = 0;
+                        Pointer<CCollisionData> dunCollision2(w.dunCollision);
+                        int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
+                        int lastSet3 = dunCollision2->lastSet;
+                        Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision2.address)->attribute = weaponElementAttr;
+                        Pointer<CCollisionData> dunCollision3(w.dunCollision);
+                        int lastSet4 = dunCollision3->lastSet;
+                        Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision3.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+                        Pointer<CCollisionData> dunCollision4(w.dunCollision);
+                        int lastSet5 = dunCollision4->lastSet;
+                        Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->word64 = w.nowWeaponHave + 28;
+                        Element(CShot, active, uint32_t(n2)) = 0;
+                    }
+                }
+                Pointer<CShot> shot2(n + self);
+                shot2->life[0]--;
+                if (int(shot2->life[0]) <= 0)
+                    Element(CShot, active, uint32_t(n2)) = 0;
+            }
+            i++;
         }
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1abd10, 0x1abd90, 0x1abe0c, 0x1abe58, 0x1abd40);
 
     // void CSHOT_EFFECT::Step(): a shot's effect stepped: its move, its hits set in the floor's collision data
     // (dunCollision).
-    DC_ROUTINE(0x1ac180, "Step__12CSHOT_EFFECTFv", calls, none)
+    DC_FUNCTION(0x1ac180, "Step__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_Step, (Pointer<CShotEffect> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x170> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1ac390: goto L1ac390;
-        case 0x1ac3a8: goto L1ac3a8;
-        case 0x1ac3f0: goto L1ac3f0;
-        case 0x1ac4a8: goto L1ac4a8;
-        case 0x1ac61c: goto L1ac61c;
-        case 0x1ac658: goto L1ac658;
-        case 0x1ac670: goto L1ac670;
-        case 0x1ac69c: goto L1ac69c;
-        case 0x1ac6c0: goto L1ac6c0;
-        case 0x1ac6ec: goto L1ac6ec;
-        case 0x1ac78c: goto L1ac78c;
-        case 0x1ac82c: goto L1ac82c;
-        case 0x1ac8a0: goto L1ac8a0;
-        case 0x1ac8c4: goto L1ac8c4;
-        case 0x1ac908: goto L1ac908;
-        case 0x1ac980: goto L1ac980;
-        case 0x1ac9f8: goto L1ac9f8;
-        case 0x1aca1c: goto L1aca1c;
-        case 0x1aca60: goto L1aca60;
-        case 0x1acae8: goto L1acae8;
-        case 0x1ac1c0: goto L1ac1c0;
-        default: break;
-        }
-        call.open(0x170, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[16] = {};
-        goto L1acaec;
+        int i, n2, n3, n4, steps, n5, n6, n7, n9, loops;
+        int motions, n10, steps2, n11, lifeTimes, n13, set, setArg2, lastSet, lastSet2;
+        int lastSet3, lastSet4, lastSet5, lastSet6, n14, n15, steps3, motions2, n16, n17;
+        int sounds, n18, n19, n20, recWord38, steps4, motions3, n21, n22, sounds2;
+        int steps5;
+        uint32_t n, n8, checkCollision2, n12, dunCollision6, dunCollision7;
+        Float motionFrame, f, radii, motionFrame2;
+        Pointer<CCharacter> character;
+        Pointer<BtShotEffect> shotData, shotData2, shotData3, shotData4, shotData5;
+        Pointer<CShotEffect> shotEffect, shotEffect2;
+        Pointer<CCollisionData> dunCollision, dunCollision2, dunCollision3, dunCollision4, dunCollision5;
+        i = 0;
         for (;;)
         {
-        L1ac1c0:
-            DC_MEMBER(ShotEffectStepFrame, shotOffset, call.ram, call.sp() + 0xe0) = r[16].uw[0] << 1;
-            r[4].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, shotOffset, call.ram, call.sp() + 0xe0) + r[21].uw[0]);
-            r[18].ud[0] = sx((r[4].uw[0] + 0x2008) + 0x7ff8);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, partOn, call.ram, r[18].uw[0])));
-            if (r[3].ud[0] != 0)
+            if (i >= 8)
+                return;
+            loopTurned();
+            n = i << 1;
+            n2 = n + self.address;
+            n3 = n2 + 40960;
+            if (Element(CShotEffect, partOn, uint32_t(n3)))
             {
-                r[17].ud[0] = sx((r[4].uw[0] + 0x1ff8) + 0x7ff8);
-                r[7].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                r[4].ud[0] = sx(r[7].uw[0] << 1);
-                r[3].ud[0] = sx(r[4].uw[0] + DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, r[3].uw[0] + 0x4c)));
-                r[3].ud[0] = 0x11b0;
-                r[30].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-                r[3].ud[0] = sx(r[30].uw[0] + r[21].uw[0]);
-                r[23].ud[0] = sx(r[3].uw[0] + 0x14b0);
-                f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[3].uw[0] + 0x14b0);
-                DC_MEMBER(ShotEffectStepFrame, keyDataAddr, call.ram, call.sp() + 0xf0) = r[3].uw[0] + 0x1504;
-                f[0] = word(call, ((r[5].uw[0] << 4) + DC_MEMBER(CCharacter, keyData, call.ram, r[3].uw[0] + 0x1504)) + 0x4);
-                f[20] = bozo::ps2f::fromInt(f[0]);
-                r[20].ud[0] = sx(r[16].uw[0] << 2);
-                r[1].ud[0] = sx((r[20].uw[0] + r[21].uw[0]) + 0x10000u);
-                r[4].ud[0] = sx(DC_ELEMENT(CShotEffect, loops, call.ram, r[1].uw[0] - 0x5f50));
-                r[6].ud[0] = sx(0xffffffff);
-                if (r[4].ud[0] != r[6].ud[0])
+                n4 = n2 + 40944;
+                steps = int16_t(Element(CShotEffect, steps, uint32_t(n4)));
+                n5 = i * 4528;
+                n6 = n5 + self.address;
+                n7 = n6 + 5296;
+                motionFrame = asFloat(Member(CCharacter, motionFrame, uint32_t(n6 + 5296)));
+                n8 = n6 + 5380;
+                f = Float(int(*Pointer<uint32_t>((int16_t(Pointer<BtShotEffect>(self->shotData)->motions[steps]) << 4) + Member(CCharacter, keyData, uint32_t(n6 + 5380)) + 4)));
+                n9 = i << 2;
+                loops = Pointer<CShotEffect>(n9 + self.address)->loops[0];
+                if (loops != -1)
                 {
-                    r[1].ud[0] = sd(r[7].ud[0]) < sd(r[4].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] == 0)
-                        goto L1acae8;
-                    r[4].ud[0] = 0x3f800000;
-                    f[0] = bozo::fsub(call.ctx, f[20], r[4].uw[0]);
+                    if (steps < loops && motionFrame >= f - 1.0f && motionFrame <= f)
                     {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1acae8;
+                        Element(CShotEffect, steps, uint32_t(n4)) = steps + 1;
+                        Member(CCharacter, motionNo, uint32_t(n6 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                        Member(CCharacter, motionFlags, uint32_t(n6 + 7716)) = 4;
+                        Member(CCharacter, motionOverride, uint32_t(n6 + 7712)) = Float(-1.0f).bits;
                     }
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[20]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1acae8;
-                    }
-                    DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[7].uw[0] + 0x1);
-                    r[5].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, ((r[4].uw[0] << 1) + r[5].uw[0]) + 0x4c)));
-                    DC_MEMBER(CCharacter, motionNo, call.ram, r[3].uw[0] + 0x1e28) = r[4].uw[0];
-                    DC_MEMBER(CCharacter, motionFlags, call.ram, r[3].uw[0] + 0x1e24) = 4;
-                    r[4].ud[0] = 0xffffffffbf800000ull;
-                    DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0] + 0x1e20) = r[4].uw[0];
-                    goto L1acae8;
                 }
-                if (r[7].ud[0] == 0)
+                else
                 {
-                    r[4].ud[0] = 0x3f800000;
-                    f[0] = bozo::fsub(call.ctx, f[20], r[4].uw[0]);
+                    if (!steps && motionFrame >= f - 1.0f && motionFrame <= f)
                     {
-                        const bool c = bozo::ps2f::lt(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L1ac370;
-                    }
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[20]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1ac370;
-                    }
-                    DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[7].uw[0] + 0x1);
-                    r[5].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, ((r[4].uw[0] << 1) + r[5].uw[0]) + 0x4c)));
-                    if (r[4].ud[0] == r[6].ud[0])
-                    {
-                        DC_ELEMENT(CShotEffect, partOn, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0);
-                        goto L1acae8;
-                    }
-                    f[0] = bozo::ps2f::fromInt(word(call, word(call, DC_MEMBER(ShotEffectStepFrame, keyDataAddr, call.ram, call.sp() + 0xf0)) + (r[4].uw[0] << 4)));
-                    DC_MEMBER(CCharacter, motionFrame, call.ram, r[23].uw[0]) = f[0];
-                    r[4].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, ((r[2].uw[0] << 1) + r[4].uw[0]) + 0x4c)));
-                    DC_MEMBER(CCharacter, motionNo, call.ram, r[3].uw[0] + 0x1e28) = r[2].uw[0];
-                    DC_MEMBER(CCharacter, motionFlags, call.ram, r[3].uw[0] + 0x1e24) = 4;
-                    r[2].ud[0] = 0xffffffffbf800000ull;
-                    DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0] + 0x1e20) = r[2].uw[0];
-                }
-            L1ac370:
-                r[2].ud[0] = sx(r[21].uw[0] + r[30].uw[0]);
-                r[19].ud[0] = sx(r[2].uw[0] + 0x11c0);
-                r[4] = r[19];
-                r[5].ud[0] = sx(call.sp() + 0x120);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[2].uw[0] + 0x1260) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x1ac390))
-                    return;
-            L1ac390:
-                r[4] = r[19];
-                r[5].ud[0] = sx(call.sp() + 0x110);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[19].uw[0] + 0xa0) + 0xa0));
-                if (call.callGuest(8, r[25].uw[0], 0x1ac3a8))
-                    return;
-            L1ac3a8:
-                DC_MEMBER(ShotEffectStepFrame, hit, call.ram, call.sp() + 0xbc) = 0;
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                r[1].ud[0] = sd(r[4].ud[0]) < 2 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[7].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                    r[3].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 4));
-                    r[2].ud[0] = sx((r[4].uw[0] << 2) + r[7].uw[0]);
-                    r[4].ud[0] = sx(call.sp() + 0x110);
-                    r[5].ud[0] = sx(call.sp() + 0x120);
-                    r[6].ud[0] = sx((r[3].uw[0] + 0x1f48) + 0x7ff8);
-                    r[7].ud[0] = sx(DC_FIELD(BtShotEffect, targetMask, call.ram, r[7].uw[0]));
-                    f[12] = DC_ELEMENT(BtShotEffect, radii, call.ram, r[2].uw[0] + 0x28);
-                    if (call.callGuest(8, 0x1ab740, 0x1ac3f0)) // checkCollision
-                        return;
-                L1ac3f0:
-                    DC_MEMBER(ShotEffectStepFrame, hit, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-                }
-                r[5].ud[0] = sx(((r[20].uw[0] + r[21].uw[0]) + 0x20f8) + 0x7ff8);
-                r[3].ud[0] = sx(DC_ELEMENT(CShotEffect, lifeTimes, call.ram, r[5].uw[0]));
-                if (sd(r[3].ud[0]) > 0)
-                {
-                    r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                    DC_ELEMENT(CShotEffect, lifeTimes, call.ram, r[5].uw[0]) = r[3].uw[0];
-                }
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                r[4].ud[0] = sx((r[4].uw[0] << 2) + r[3].uw[0]);
-                f[12] = DC_ELEMENT(BtShotEffect, radii, call.ram, r[4].uw[0] + 0x28);
-                f[0] = 0;
-                {
-                    const bool c = bozo::ps2f::le(f[12], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1ac718;
-                }
-                r[4].ud[0] = sx(DC_ELEMENT(CShotEffect, lifeTimes, call.ram, r[5].uw[0]));
-                if (r[4].ud[0] != 0)
-                {
-                    DC_MEMBER(ShotEffectStepFrame, hitFlagAddr, call.ram, call.sp() + 0x100) = ((r[16].uw[0] + r[21].uw[0]) + 0x2148) + 0x7ff8;
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, DC_MEMBER(ShotEffectStepFrame, hitFlagAddr, call.ram, call.sp() + 0x100))));
-                    if (sd(r[4].ud[0]) > 0)
-                        goto L1ac70c;
-                    r[2].ud[0] = 0x3f800000;
-                    f[13] = r[2].uw[0];
-                    r[4].ud[0] = sx(w.dunCollision);
-                    r[5].ud[0] = sx(call.sp() + 0x110);
-                    r[1].ud[0] = sx((r[20].uw[0] + r[21].uw[0]) + 0x10000u);
-                    r[6].ud[0] = sx(DC_ELEMENT(CShotEffect, damages, call.ram, r[1].uw[0] - 0x5ff0));
-                    r[7].ud[0] = 2;
-                    r[8].ud[0] = sx(DC_FIELD(BtShotEffect, targetMask, call.ram, r[3].uw[0]));
-                    r[9].ud[0] = sx(DC_FIELD(BtShotEffect, hitKind, call.ram, r[3].uw[0]));
-                    r[10].ud[0] = sx(DC_FIELD(BtShotEffect, attribute, call.ram, r[3].uw[0]));
-                    r[11] = {};
-                    if (call.callGuest(8, 0x1b57a0, 0x1ac4a8)) // CCollisionData::Set
-                        return;
-                L1ac4a8:
-                    r[22] = r[2];
-                    r[3].ud[0] = sx(0xffffffff);
-                    if (r[22].ud[0] != r[3].ud[0])
-                    {
-                        r[4].ud[0] = sx(r[20].uw[0] + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                        r[5].ud[0] = sx(DC_ELEMENT(CShotEffect, setArg2, call.ram, r[1].uw[0] - 0x5f90));
-                        r[3].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, shotOffset, call.ram, call.sp() + 0xe0) + r[21].uw[0]);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        r[9].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, userIds, call.ram, r[1].uw[0] - 0x5fb0)));
-                        r[6].ud[0] = sx(w.dunCollision);
-                        r[8].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                        DC_MEMBER(CollisionEntry, tagKind, call.ram, ((((r[8].uw[0] << 2) + r[8].uw[0]) << 5) + r[6].uw[0]) + 0x58) = r[9].uw[0];
-                        r[8].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                        DC_MEMBER(CollisionEntry, tagId, call.ram, ((((r[8].uw[0] << 2) + r[8].uw[0]) << 5) + r[6].uw[0]) + 0x60) = r[5].uw[0];
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                        r[8].ud[0] = sx(w.dunCollision);
-                        r[6].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[8].uw[0]));
-                        DC_MEMBER(CollisionEntry, word6C, call.ram, ((((r[6].uw[0] << 2) + r[6].uw[0]) << 5) + r[8].uw[0]) + 0x6c) = DC_ELEMENT(CShotEffect, wepStatus, call.ram, r[1].uw[0] - 0x5fd0);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                        r[8].ud[0] = sx(w.dunCollision);
-                        r[6].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[8].uw[0]));
-                        DC_MEMBER(CollisionEntry, word64, call.ram, ((((r[6].uw[0] << 2) + r[6].uw[0]) << 5) + r[8].uw[0]) + 0x64) = DC_ELEMENT(CShotEffect, vsMonsters, call.ram, r[1].uw[0] - 0x5f70);
-                        r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                        r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, userIds2, call.ram, r[1].uw[0] - 0x5fa0)));
-                        r[7].ud[0] = sx(w.dunCollision);
-                        r[5].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[7].uw[0]));
-                        DC_MEMBER(CollisionEntry, ownerUnit, call.ram, ((((r[5].uw[0] << 2) + r[5].uw[0]) << 5) + r[7].uw[0]) + 0x5c) = r[6].uw[0];
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                        r[5].ud[0] = sx(DC_ELEMENT(CShotEffect, enemyAttrs, call.ram, r[1].uw[0] - 0x5ef0));
-                        r[6].ud[0] = sx(w.dunCollision);
-                        r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                        DC_MEMBER(CollisionEntry, word68, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]) + 0x68) = r[5].uw[0];
-                        r[4].ud[0] = sx(DC_FIELD(BtShotEffect, hitKind, call.ram, DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0])));
-                        r[3].ud[0] = 3;
-                        if (r[4].ud[0] == r[3].ud[0])
+                        Element(CShotEffect, steps, uint32_t(n4)) = steps + 1;
+                        motions = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                        if (motions == -1)
                         {
-                            r[5].ud[0] = sx((r[16].uw[0] << 4) + r[21].uw[0]);
-                            r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                            DC_MEMBER(FVector, w, call.ram, r[1].uw[0] - 0x60b4) = 0x3f800000;
-                            r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                            r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-                            f[1] = DC_ELEMENT(BtShotEffect, speeds, call.ram, r[2].uw[0] + 0x18);
-                            f[0] = 0;
-                            {
-                                const bool c = bozo::ps2f::le(f[1], f[0]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1ac6a4;
-                            }
-                            r[4].ud[0] = sx(call.sp() + 0x130);
-                            r[2].ud[0] = 0x1ea0000;
-                            r[5].ud[0] = 0x1ea1d30;
-                            if (call.callGuest(8, 0x121830, 0x1ac61c)) // sceVu0CopyVector
-                                return;
-                        L1ac61c:
-                            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x140) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x130), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120));
-                            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x144) = 0;
-                            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x138);
-                            f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128));
-                            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x148) = f[0];
-                            r[2].ud[0] = 0x3f800000;
-                            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x14c) = r[2].uw[0];
-                            r[4].ud[0] = sx(call.sp() + 0x140);
-                            r[5] = r[4];
-                            if (call.callGuest(8, 0x121648, 0x1ac658)) // sceVu0Normalize
-                                return;
-                        L1ac658:
-                            r[2].ud[0] = sx(w.dunCollision);
-                            DC_MEMBER(ShotEffectStepFrame, collisionA, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-                            r[4].ud[0] = sx(call.sp() + 0x150);
-                            r[5].ud[0] = sx(call.sp() + 0x140);
-                            if (call.callGuest(8, 0x121648, 0x1ac670)) // sceVu0Normalize
-                                return;
-                        L1ac670:
-                            r[3].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, collisionA, call.ram, call.sp() + 0xc0) + (((r[22].uw[0] << 2) + r[22].uw[0]) << 5));
-                            r[2].ud[0] = 0x3f800000;
-                            f[12] = r[2].uw[0];
-                            r[4].ud[0] = sx(r[3].uw[0] + 0x20);
-                            r[5].ud[0] = sx(call.sp() + 0x150);
-                            if (call.callGuest(8, 0x122118, 0x1ac69c)) // sceVu0ScaleVectorXYZ
-                                return;
-                        L1ac69c:
-                            goto L1ac6ec;
-                        L1ac6a4:
-                            r[2].ud[0] = sx(w.dunCollision);
-                            DC_MEMBER(ShotEffectStepFrame, collisionB, call.ram, call.sp() + 0xd0) = r[2].uw[0];
-                            r[4].ud[0] = sx(call.sp() + 0x160);
-                            r[5].ud[0] = sx((r[5].uw[0] + 0x1f48) + 0x7ff8);
-                            if (call.callGuest(8, 0x121648, 0x1ac6c0)) // sceVu0Normalize
-                                return;
-                        L1ac6c0:
-                            r[3].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, collisionB, call.ram, call.sp() + 0xd0) + (((r[22].uw[0] << 2) + r[22].uw[0]) << 5));
-                            r[2].ud[0] = 0x3f800000;
-                            f[12] = r[2].uw[0];
-                            r[4].ud[0] = sx(r[3].uw[0] + 0x20);
-                            r[5].ud[0] = sx(call.sp() + 0x160);
-                            if (call.callGuest(8, 0x122118, 0x1ac6ec)) // sceVu0ScaleVectorXYZ
-                                return;
+                            Element(CShotEffect, partOn, uint32_t(n3)) = 0;
+                            goto L1;
                         }
-                    L1ac6ec:
-                        r[1].ud[0] = sx((r[16].uw[0] + r[21].uw[0]) + 0x10000u);
-                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CShotEffect, waits, call.ram, r[1].uw[0] - 0x5ec8)));
-                        r[3].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, hitFlagAddr, call.ram, call.sp() + 0x100));
-                        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
-                        goto L1ac718;
-                    L1ac70c:
-                        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                        r[3].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, hitFlagAddr, call.ram, call.sp() + 0x100));
-                        byte(call, r[3].uw[0]) = static_cast<uint8_t>(r[4].uw[0]);
+                        Member(CCharacter, motionFrame, uint32_t(n7)) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(n8) + (motions << 4)))).bits;
+                        Member(CCharacter, motionNo, uint32_t(n6 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                        Member(CCharacter, motionFlags, uint32_t(n6 + 7716)) = 4;
+                        Member(CCharacter, motionOverride, uint32_t(n6 + 7712)) = Float(-1.0f).bits;
                     }
-                }
-            L1ac718:
-                r[3].ud[0] = sx(DC_MEMBER(ShotEffectStepFrame, hit, call.ram, call.sp() + 0xbc));
-                if (r[3].ud[0] != 0)
-                    goto L1ac910;
-                r[22].ud[0] = sx(r[16].uw[0] << 4);
-                r[2].ud[0] = sx(r[22].uw[0] + r[21].uw[0]);
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120), DC_MEMBER(FVector, x, call.ram, r[1].uw[0] - 0x60c0));
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124), DC_MEMBER(FVector, y, call.ram, r[1].uw[0] - 0x60bc));
-                r[1].ud[0] = sx(r[2].uw[0] + 0x10000u);
-                f[1] = DC_MEMBER(FVector, z, call.ram, r[1].uw[0] - 0x60b8);
-                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128), f[1]);
-                DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128) = f[0];
-                r[4] = r[19];
-                r[5].ud[0] = sx(call.sp() + 0x120);
-                r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, setPositionPtr, call.ram, DC_MEMBER(CCharacter, vtable, call.ram, r[19].uw[0] + 0xa0) + 0x14));
-                if (call.callGuest(8, r[25].uw[0], 0x1ac78c))
-                    return;
-            L1ac78c:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                r[3].ud[0] = 1;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = sx(((r[20].uw[0] + r[21].uw[0]) + 0x1fd8) + 0x7ff8);
-                    r[3].ud[0] = sx(DC_ELEMENT(CShotEffect, recWord38, call.ram, r[4].uw[0]));
-                    r[6].ud[0] = sx(0xffffffff);
-                    if (r[3].ud[0] != r[6].ud[0])
+                    n10 = self.address + n5;
+                    character = Pointer<CCharacter>(n10 + 4544);
+                    callAt<void>(Pointer<CCharacterVtbl>(Member(CCharacter, vtable, uint32_t(n10 + 4704)))->getPositionPtr, int(character.address), int(frame + 0x120), int(-1), steps);
+                    callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->getPositionPtr, int(character.address), int(frame + 0x110));
+                    checkCollision2 = 0;
+                    steps2 = int16_t(Element(CShotEffect, steps, uint32_t(n4)));
+                    if (steps2 < 2)
                     {
-                        DC_ELEMENT(CShotEffect, recWord38, call.ram, r[4].uw[0]) = r[3].uw[0] - 0x1;
-                        r[3].ud[0] = sx(DC_ELEMENT(CShotEffect, recWord38, call.ram, r[4].uw[0]));
-                        if (r[3].ud[0] == r[6].ud[0])
+                        shotData = Pointer<BtShotEffect>(self->shotData);
+                        checkCollision2 = checkCollision(frame + 0x110, frame + 0x120, self.address + (i << 4) + 40768, shotData->targetMask, asFloat(shotData->radii[steps2]));
+                    }
+                    n11 = n9 + self.address + 41200;
+                    lifeTimes = Element(CShotEffect, lifeTimes, uint32_t(n11));
+                    if (lifeTimes > 0)
+                        Element(CShotEffect, lifeTimes, uint32_t(n11)) = lifeTimes - 1;
+                    shotData2 = Pointer<BtShotEffect>(self->shotData);
+                    radii = asFloat(shotData2->radii[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                    if (radii > 0.0f && Element(CShotEffect, lifeTimes, uint32_t(n11)))
+                    {
+                        n12 = i + self.address + 41280;
+                        n13 = int8_t(*Pointer<uint8_t>(n12));
+                        if (n13 > 0)
+                            *Pointer<uint8_t>(n12) = n13 - 1;
+                        else
                         {
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                            DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[3].uw[0] + 0x2);
-                            r[5].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, ((r[4].uw[0] << 1) + r[5].uw[0]) + 0x4c)));
-                            if (r[3].ud[0] == r[6].ud[0])
+                            set = CCollisionData_Set(w.dunCollision, frame + 0x110, Pointer<CShotEffect>(n9 + self.address)->damages[0], 2, radii, 1.0f, shotData2->targetMask, shotData2->hitKind, shotData2->attribute, 0);
+                            if (set != -1)
                             {
-                                DC_ELEMENT(CShotEffect, partOn, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0);
-                                r[7].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, endAction, call.ram, r[7].uw[0])));
-                                r[3].ud[0] = 0x64;
-                                if (r[4].ud[0] != r[3].ud[0])
+                                shotEffect = Pointer<CShotEffect>(n9 + self.address);
+                                setArg2 = shotEffect->setArg2[0];
+                                shotEffect2 = Pointer<CShotEffect>(n + self.address);
+                                dunCollision = Pointer<CCollisionData>(w.dunCollision);
+                                lastSet = dunCollision->lastSet;
+                                Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->tagKind = int16_t(shotEffect2->userIds[0]);
+                                lastSet2 = dunCollision->lastSet;
+                                Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision.address)->tagId = setArg2;
+                                dunCollision2 = Pointer<CCollisionData>(w.dunCollision);
+                                lastSet3 = dunCollision2->lastSet;
+                                Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision2.address)->word6C = shotEffect->wepStatus[0];
+                                dunCollision3 = Pointer<CCollisionData>(w.dunCollision);
+                                lastSet4 = dunCollision3->lastSet;
+                                Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision3.address)->word64 = shotEffect->vsMonsters[0];
+                                dunCollision4 = Pointer<CCollisionData>(w.dunCollision);
+                                lastSet5 = dunCollision4->lastSet;
+                                Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->ownerUnit = int16_t(shotEffect2->userIds2[0]);
+                                dunCollision5 = Pointer<CCollisionData>(w.dunCollision);
+                                lastSet6 = dunCollision5->lastSet;
+                                Pointer<CollisionEntry>((((lastSet6 << 2) + lastSet6) << 5) + dunCollision5.address)->word68 = shotEffect->enemyAttrs[0];
+                                if (Pointer<BtShotEffect>(self->shotData)->hitKind == 3)
                                 {
-                                    goto L1acae8;
-                                }
-                                r[4].ud[0] = sx(call.sp() + 0x110);
-                                r[5].ud[0] = sx(DC_FIELD(BtShotEffect, targetMask, call.ram, r[7].uw[0]));
-                                r[6].ud[0] = sx(DC_FIELD(BtShotEffect, bombDamage, call.ram, r[7].uw[0]));
-                                f[12] = DC_FIELD(BtShotEffect, bombScale, call.ram, r[7].uw[0]);
-                                if (call.callGuest(8, 0x1d5940, 0x1ac82c)) // SetBombEffect
-                                    return;
-                            L1ac82c:
-                                goto L1acae8;
-                            }
-                            if (r[4].ud[0] != r[6].ud[0])
-                            {
-                                f[0] = bozo::ps2f::fromInt(word(call, word(call, DC_MEMBER(ShotEffectStepFrame, keyDataAddr, call.ram, call.sp() + 0xf0)) + (r[3].uw[0] << 4)));
-                                DC_MEMBER(CCharacter, motionFrame, call.ram, r[23].uw[0]) = f[0];
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                r[2].ud[0] = sx((r[2].uw[0] << 1) + DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, r[2].uw[0] + 0x4c)));
-                                r[3].ud[0] = sx(r[30].uw[0] + r[21].uw[0]);
-                                DC_MEMBER(CCharacter, motionNo, call.ram, r[3].uw[0] + 0x1e28) = r[2].uw[0];
-                                DC_MEMBER(CCharacter, motionFlags, call.ram, r[3].uw[0] + 0x1e24) = 6;
-                                r[2].ud[0] = 0xffffffffbf800000ull;
-                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0] + 0x1e20) = r[2].uw[0];
-                                r[2].ud[0] = sx(r[21].uw[0] + r[22].uw[0]);
-                                r[19].ud[0] = sx((r[2].uw[0] + 0x1f48) + 0x7ff8);
-                                r[4] = r[19];
-                                r[5] = r[19];
-                                if (call.callGuest(8, 0x121648, 0x1ac8a0)) // sceVu0Normalize
-                                    return;
-                            L1ac8a0:
-                                r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-                                r[4] = r[19];
-                                r[5] = r[19];
-                                f[12] = DC_ELEMENT(BtShotEffect, speeds, call.ram, r[2].uw[0] + 0x18);
-                                if (call.callGuest(8, 0x122118, 0x1ac8c4)) // sceVu0ScaleVectorXYZ
-                                    return;
-                            L1ac8c4:
-                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                r[3].ud[0] = sx((r[3].uw[0] << 2) + DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                r[4].ud[0] = sx(DC_ELEMENT(BtShotEffect, sounds, call.ram, r[3].uw[0] + 0x60));
-                                r[5].ud[0] = sx(0xffffffff);
-                                if (r[4].ud[0] != r[5].ud[0])
-                                {
-                                    r[1].ud[0] = sx((r[16].uw[0] + r[21].uw[0]) + 0x10000u);
-                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CShotEffect, noSound, call.ram, r[1].uw[0] - 0x5ed0)));
-                                    if (r[3].ud[0] == 0)
+                                    n14 = (i << 4) + self.address;
+                                    Member(FVector, w, uint32_t(n14 + 40780)) = Float(1.0f).bits;
+                                    if (asFloat(Pointer<BtShotEffect>(self->shotData)->speeds[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]) <= 0.0f)
                                     {
-                                        r[6] = {};
-                                        if (call.callGuest(8, 0x15a6b0, 0x1ac908)) // SndSePlay
-                                            return;
-                                    L1ac908:
-                                        goto L1aca60;
-                                    L1ac910:
-                                        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                        r[3].ud[0] = 1;
-                                        if (r[4].ud[0] == r[3].ud[0])
-                                        {
-                                            DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0]) = static_cast<uint16_t>(r[4].uw[0] + 0x1);
-                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                            r[3].ud[0] = sx((r[3].uw[0] << 1) + DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, r[3].uw[0] + 0x4c)));
-                                            r[3].ud[0] = sx(0xffffffff);
-                                            if (r[4].ud[0] == r[3].ud[0])
-                                            {
-                                                DC_ELEMENT(CShotEffect, partOn, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0);
-                                                r[7].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, endAction, call.ram, r[7].uw[0])));
-                                                r[3].ud[0] = 0x64;
-                                                if (r[4].ud[0] != r[3].ud[0])
-                                                {
-                                                    goto L1acae8;
-                                                }
-                                                r[4].ud[0] = sx(call.sp() + 0x110);
-                                                r[5].ud[0] = sx(DC_FIELD(BtShotEffect, targetMask, call.ram, r[7].uw[0]));
-                                                r[6].ud[0] = sx(DC_FIELD(BtShotEffect, bombDamage, call.ram, r[7].uw[0]));
-                                                f[12] = DC_FIELD(BtShotEffect, bombScale, call.ram, r[7].uw[0]);
-                                                if (call.callGuest(8, 0x1d5940, 0x1ac980)) // SetBombEffect
-                                                    return;
-                                            L1ac980:
-                                                goto L1acae8;
-                                            }
-                                            if (r[4].ud[0] != r[3].ud[0])
-                                            {
-                                                f[0] = word(call, word(call, DC_MEMBER(ShotEffectStepFrame, keyDataAddr, call.ram, call.sp() + 0xf0)) + (r[4].uw[0] << 4));
-                                                f[0] = bozo::ps2f::fromInt(f[0]);
-                                                DC_MEMBER(CCharacter, motionFrame, call.ram, r[23].uw[0]) = f[0];
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                                r[2].ud[0] = sx((r[2].uw[0] << 1) + DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, r[2].uw[0] + 0x4c)));
-                                                r[3].ud[0] = sx(r[30].uw[0] + r[21].uw[0]);
-                                                DC_MEMBER(CCharacter, motionNo, call.ram, r[3].uw[0] + 0x1e28) = r[2].uw[0];
-                                                DC_MEMBER(CCharacter, motionFlags, call.ram, r[3].uw[0] + 0x1e24) = 6;
-                                                r[2].ud[0] = 0xffffffffbf800000ull;
-                                                DC_MEMBER(CCharacter, motionOverride, call.ram, r[3].uw[0] + 0x1e20) = r[2].uw[0];
-                                                r[2].ud[0] = sx(r[21].uw[0] + (r[16].uw[0] << 4));
-                                                r[19].ud[0] = sx((r[2].uw[0] + 0x1f48) + 0x7ff8);
-                                                r[4] = r[19];
-                                                r[5] = r[19];
-                                                if (call.callGuest(8, 0x121648, 0x1ac9f8)) // sceVu0Normalize
-                                                    return;
-                                            L1ac9f8:
-                                                r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                                r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-                                                r[4] = r[19];
-                                                r[5] = r[19];
-                                                f[12] = DC_ELEMENT(BtShotEffect, speeds, call.ram, r[2].uw[0] + 0x18);
-                                                if (call.callGuest(8, 0x122118, 0x1aca1c)) // sceVu0ScaleVectorXYZ
-                                                    return;
-                                            L1aca1c:
-                                                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                                                r[3].ud[0] = sx((r[3].uw[0] << 2) + DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                                                r[4].ud[0] = sx(DC_ELEMENT(BtShotEffect, sounds, call.ram, r[3].uw[0] + 0x60));
-                                                r[5].ud[0] = sx(0xffffffff);
-                                                if (r[4].ud[0] != r[5].ud[0])
-                                                {
-                                                    r[1].ud[0] = sx((r[16].uw[0] + r[21].uw[0]) + 0x10000u);
-                                                    r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(CShotEffect, noSound, call.ram, r[1].uw[0] - 0x5ed0)));
-                                                    if (r[3].ud[0] == 0)
-                                                    {
-                                                        r[6] = {};
-                                                        if (call.callGuest(8, 0x15a6b0, 0x1aca60)) // SndSePlay
-                                                            return;
-                                                    }
-                                                }
-                                            }
-                                        }
+                                        sceVu0CopyVector(frame + 0x130, 0x1ea1d30);
+                                        Pointer<FVector>(frame + 0x140)->x = (asFloat(Pointer<FVector>(frame + 0x130)->x) - asFloat(Pointer<FVector>(frame + 0x120)->x)).bits;
+                                        Member(FVector, y, frame + 0x144) = 0;
+                                        Member(FVector, z, frame + 0x148) = (asFloat(Member(FVector, z, frame + 0x138)) - asFloat(Member(FVector, z, frame + 0x128))).bits;
+                                        Member(FVector, w, frame + 0x14c) = Float(1.0f).bits;
+                                        n15 = frame + 0x140;
+                                        sceVu0Normalize(n15, n15);
+                                        dunCollision6 = w.dunCollision;
+                                        sceVu0Normalize(frame + 0x150, frame + 0x140);
+                                        radii = 1.0f;
+                                        sceVu0ScaleVectorXYZ(dunCollision6 + (((set << 2) + set) << 5) + 32, frame + 0x150, 1.0f);
+                                    }
+                                    else
+                                    {
+                                        dunCollision7 = w.dunCollision;
+                                        sceVu0Normalize(frame + 0x160, n14 + 40768);
+                                        radii = 1.0f;
+                                        sceVu0ScaleVectorXYZ(dunCollision7 + (((set << 2) + set) << 5) + 32, frame + 0x160, 1.0f);
+                                    }
+                                }
+                                *Pointer<uint8_t>(n12) = Pointer<CShotEffect>(i + self.address)->waits[0];
+                            }
+                        }
+                    }
+                    if (checkCollision2)
+                    {
+                        steps3 = int16_t(Element(CShotEffect, steps, uint32_t(n4)));
+                        if (steps3 == 1)
+                        {
+                            Element(CShotEffect, steps, uint32_t(n4)) = steps3 + 1;
+                            motions2 = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                            if (motions2 == -1)
+                            {
+                                Element(CShotEffect, partOn, uint32_t(n3)) = 0;
+                                shotData3 = Pointer<BtShotEffect>(self->shotData);
+                                if (int16_t(shotData3->endAction) != 100)
+                                    goto L1;
+                                SetBombEffect(frame + 0x110, shotData3->targetMask, shotData3->bombDamage, asFloat(shotData3->bombScale));
+                                goto L1;
+                            }
+                            if (motions2 != -1)
+                            {
+                                Member(CCharacter, motionFrame, uint32_t(n7)) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(n8) + (motions2 << 4)))).bits;
+                                n16 = n5 + self.address;
+                                Member(CCharacter, motionNo, uint32_t(n16 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                                Member(CCharacter, motionFlags, uint32_t(n16 + 7716)) = 6;
+                                Member(CCharacter, motionOverride, uint32_t(n16 + 7712)) = Float(-1.0f).bits;
+                                n17 = self.address + (i << 4) + 40768;
+                                sceVu0Normalize(n17, n17);
+                                sceVu0ScaleVectorXYZ(n17, n17, asFloat(Pointer<BtShotEffect>(self->shotData)->speeds[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]));
+                                sounds = Pointer<BtShotEffect>(self->shotData)->sounds[int16_t(Element(CShotEffect, steps, uint32_t(n4)))];
+                                if (sounds != -1 && !Pointer<CShotEffect>(i + self.address)->noSound[0])
+                                    SndSePlay(sounds, -1, 0);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        n18 = i << 4;
+                        n19 = n18 + self.address;
+                        Pointer<FVector>(frame + 0x120)->x = (asFloat(Pointer<FVector>(frame + 0x120)->x) + asFloat(Pointer<FVector>(n19 + 40768)->x)).bits;
+                        Member(FVector, y, frame + 0x124) = (asFloat(Member(FVector, y, frame + 0x124)) + asFloat(Member(FVector, y, uint32_t(n19 + 40772)))).bits;
+                        Member(FVector, z, frame + 0x128) = (asFloat(Member(FVector, z, frame + 0x128)) + asFloat(Member(FVector, z, uint32_t(n19 + 40776)))).bits;
+                        callAt<void>(Pointer<CCharacterVtbl>(character->vtable)->setPositionPtr, int(character.address), int(frame + 0x120), Float(radii));
+                        if (int16_t(Element(CShotEffect, steps, uint32_t(n4))) == 1)
+                        {
+                            n20 = n9 + self.address + 40912;
+                            recWord38 = Element(CShotEffect, recWord38, uint32_t(n20));
+                            if (recWord38 != -1)
+                            {
+                                Element(CShotEffect, recWord38, uint32_t(n20)) = recWord38 - 1;
+                                if (Element(CShotEffect, recWord38, uint32_t(n20)) == 0xffffffff)
+                                {
+                                    Element(CShotEffect, steps, uint32_t(n4)) += 2;
+                                    steps4 = int16_t(Element(CShotEffect, steps, uint32_t(n4)));
+                                    motions3 = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[steps4]);
+                                    if (motions3 == -1)
+                                    {
+                                        Element(CShotEffect, partOn, uint32_t(n3)) = 0;
+                                        shotData4 = Pointer<BtShotEffect>(self->shotData);
+                                        if (int16_t(shotData4->endAction) != 100)
+                                            goto L1;
+                                        SetBombEffect(frame + 0x110, shotData4->targetMask, shotData4->bombDamage, asFloat(shotData4->bombScale));
+                                        goto L1;
+                                    }
+                                    if (steps4 != -1)
+                                    {
+                                        Member(CCharacter, motionFrame, uint32_t(n7)) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(n8) + (motions3 << 4)))).bits;
+                                        n21 = n5 + self.address;
+                                        Member(CCharacter, motionNo, uint32_t(n21 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]);
+                                        Member(CCharacter, motionFlags, uint32_t(n21 + 7716)) = 6;
+                                        Member(CCharacter, motionOverride, uint32_t(n21 + 7712)) = Float(-1.0f).bits;
+                                        n22 = self.address + n18 + 40768;
+                                        sceVu0Normalize(n22, n22);
+                                        sceVu0ScaleVectorXYZ(n22, n22, asFloat(Pointer<BtShotEffect>(self->shotData)->speeds[int16_t(Element(CShotEffect, steps, uint32_t(n4)))]));
+                                        sounds2 = Pointer<BtShotEffect>(self->shotData)->sounds[int16_t(Element(CShotEffect, steps, uint32_t(n4)))];
+                                        if (sounds2 != -1 && !Pointer<CShotEffect>(i + self.address)->noSound[0])
+                                            SndSePlay(sounds2, -1, 0);
                                     }
                                 }
                             }
                         }
                     }
+                    steps5 = int16_t(Element(CShotEffect, steps, uint32_t(n4)));
+                    if (steps5 == 2 || steps5 == 3)
+                    {
+                        motionFrame2 = asFloat(Member(CCharacter, motionFrame, uint32_t(n7)));
+                        if (motionFrame2 >= f - 1.0f && motionFrame2 < f)
+                        {
+                            Element(CShotEffect, partOn, uint32_t(n3)) = 0;
+                            shotData5 = Pointer<BtShotEffect>(self->shotData);
+                            if (int16_t(shotData5->endAction) == 100)
+                                SetBombEffect(frame + 0x110, shotData5->targetMask, shotData5->bombDamage, asFloat(shotData5->bombScale));
+                        }
+                    }
                 }
-            L1aca60:
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[17].uw[0])));
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] != r[3].ud[0])
-                {
-                    r[3].ud[0] = 3;
-                    if (r[4].ud[0] != r[3].ud[0])
-                        goto L1acae8;
-                }
-                f[1] = DC_MEMBER(CCharacter, motionFrame, call.ram, r[23].uw[0]);
-                r[3].ud[0] = 0x3f800000;
-                f[0] = bozo::fsub(call.ctx, f[20], r[3].uw[0]);
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[0]);
-                    call.leaveCondition(c);
-                    if (c)
-                        goto L1acae8;
-                }
-                {
-                    const bool c = bozo::ps2f::lt(f[1], f[20]);
-                    call.leaveCondition(c);
-                    if (!c)
-                        goto L1acae8;
-                }
-                DC_ELEMENT(CShotEffect, partOn, call.ram, r[18].uw[0]) = static_cast<uint16_t>(0);
-                r[7].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[21].uw[0]));
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(BtShotEffect, endAction, call.ram, r[7].uw[0])));
-                r[3].ud[0] = 0x64;
-                if (r[4].ud[0] != r[3].ud[0])
-                {
-                    goto L1acae8;
-                }
-                r[4].ud[0] = sx(call.sp() + 0x110);
-                r[5].ud[0] = sx(DC_FIELD(BtShotEffect, targetMask, call.ram, r[7].uw[0]));
-                r[6].ud[0] = sx(DC_FIELD(BtShotEffect, bombDamage, call.ram, r[7].uw[0]));
-                f[12] = DC_FIELD(BtShotEffect, bombScale, call.ram, r[7].uw[0]);
-                if (call.callGuest(8, 0x1d5940, 0x1acae8)) // SetBombEffect
-                    return;
             }
-        L1acae8:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1acaec:
-            r[3].ud[0] = sd(r[16].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ac1c0))
-                return;
+        L1:
+            i++;
         }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x170, saves);
     }
-    DC_RESUMES(0x1ac180, 0x1ac390, 0x1ac3a8, 0x1ac3f0, 0x1ac4a8, 0x1ac61c, 0x1ac658, 0x1ac670, 0x1ac69c, 0x1ac6c0,
-               0x1ac6ec, 0x1ac78c, 0x1ac82c, 0x1ac8a0, 0x1ac8c4, 0x1ac908, 0x1ac980, 0x1ac9f8, 0x1aca1c, 0x1aca60,
-               0x1acae8, 0x1ac1c0);
 
     // void CSHOT_MACHINGUN::Step(): the machine gun's shots stepped.
-    DC_ROUTINE(0x1ae750, "Step__15CSHOT_MACHINGUNFv", calls, none)
+    DC_FUNCTION(0x1ae750, "Step__15CSHOT_MACHINGUNFv", void, CSHOT_MACHINGUN_Step, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ae7ec: goto L1ae7ec;
-        case 0x1ae810: goto L1ae810;
-        case 0x1ae85c: goto L1ae85c;
-        case 0x1ae870: goto L1ae870;
-        case 0x1ae784: goto L1ae784;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[17] = r[4];
-        r[18] = {};
-        goto L1ae948;
+        int i = 0;
         for (;;)
         {
-        L1ae784:
-            r[22].ud[0] = sx(r[18].uw[0] << 2);
-            r[3].ud[0] = sx(r[22].uw[0] + r[17].uw[0]);
-            r[20].ud[0] = sx(r[3].uw[0] + 0x280);
-            r[3].ud[0] = sx(DC_ELEMENT(CShotMachinegun, age, call.ram, r[3].uw[0] + 0x280));
-            if (sd(r[3].ud[0]) > 0)
-            {
-                DC_ELEMENT(CShotMachinegun, age, call.ram, r[20].uw[0]) = DC_ELEMENT(CShotMachinegun, age, call.ram, r[20].uw[0]) + 0x1;
-                r[3].ud[0] = sd(sx(DC_ELEMENT(CShotMachinegun, age, call.ram, r[20].uw[0]))) < 240 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                {
-                    DC_ELEMENT(CShotMachinegun, age, call.ram, r[20].uw[0]) = 0;
-                    goto L1ae944;
-                }
-                r[16].ud[0] = sx(r[18].uw[0] << 4);
-                r[21].ud[0] = sx(r[17].uw[0] + r[16].uw[0]);
-                r[2].ud[0] = 0x40000000;
-                f[12] = r[2].uw[0];
-                r[4] = r[21];
-                r[5] = r[21];
-                r[6].ud[0] = sx(r[21].uw[0] + 0x100);
-                r[7].ud[0] = 2;
-                if (call.callGuest(8, 0x1ab740, 0x1ae7ec)) // checkCollision
-                    return;
-            L1ae7ec:
-                r[19] = r[2];
-                r[3].ud[0] = 1;
-                if (r[19].ud[0] == r[3].ud[0])
-                {
-                    r[2].ud[0] = 0x1f00000;
-                    r[4].ud[0] = 0x1efc000;
-                    r[5] = r[21];
-                    if (call.callGuest(8, 0x1ae980, 0x1ae810)) // CHIT_MACHINGUN_E::Set
-                        return;
-                L1ae810:
-                    DC_ELEMENT(CShotMachinegun, age, call.ram, r[20].uw[0]) = 0;
-                }
-                r[3].ud[0] = 3;
-                if (r[19].ud[0] == r[3].ud[0])
-                {
-                    f[12] = 0x40800000;
-                    r[3].ud[0] = sx(r[22].uw[0] + r[17].uw[0]);
-                    r[2].ud[0] = 0x3f800000;
-                    f[13] = r[2].uw[0];
-                    r[4].ud[0] = sx(w.dunCollision);
-                    r[5] = r[21];
-                    r[6].ud[0] = sx(DC_ELEMENT(CShotMachinegun, power, call.ram, r[3].uw[0] + 0x200));
-                    r[7].ud[0] = 2;
-                    r[8] = r[7];
-                    r[9] = r[7];
-                    r[10] = {};
-                    r[11] = {};
-                    if (call.callGuest(8, 0x1b57a0, 0x1ae85c)) // CCollisionData::Set
-                        return;
-                L1ae85c:
-                    r[2].ud[0] = sx(world().nowWeaponHave);
-                    r[4].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(WeaponHave, element, call.ram, r[2].uw[0])));
-                    r[19].ud[0] = sx(w.dunCollision);
-                    if (call.callGuest(8, 0x1b69f0, 0x1ae870)) // GetWeaponElementAttr
-                        return;
-                L1ae870:
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[19].uw[0]));
-                    DC_MEMBER(CollisionEntry, attribute, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[19].uw[0]) + 0x50) = r[2].uw[0];
-                    r[6].ud[0] = sx(w.dunCollision);
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                    DC_MEMBER(CollisionEntry, word64, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]) + 0x64) = world().nowWeaponHave + 0x1c;
-                    r[3].ud[0] = sx(world().nowWeaponHave);
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, statusFlags, call.ram, r[3].uw[0])));
-                    r[6].ud[0] = sx(w.dunCollision);
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                    DC_MEMBER(CollisionEntry, word6C, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]) + 0x6c) = r[5].uw[0];
-                    r[6].ud[0] = sx(w.dunCollision);
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                    DC_MEMBER(CollisionEntry, tagKind, call.ram, ((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]) + 0x58) = 5;
-                    r[5].ud[0] = 6;
-                    r[4].ud[0] = sx(DC_FIELD(CCollisionData, lastSet, call.ram, r[6].uw[0]));
-                    r[3].ud[0] = sx((((r[4].uw[0] << 2) + r[4].uw[0]) << 5) + r[6].uw[0]);
-                    DC_MEMBER(CollisionEntry, tagId, call.ram, r[3].uw[0] + 0x60) = r[5].uw[0];
-                    DC_ELEMENT(CShotMachinegun, age, call.ram, r[20].uw[0]) = 0;
-                }
-                r[3].ud[0] = sx(r[16].uw[0] + r[17].uw[0]);
-                DC_MEMBER(FVector, x, call.ram, r[21].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, r[21].uw[0]), DC_MEMBER(FVector, x, call.ram, r[3].uw[0] + 0x100));
-                DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x4), DC_MEMBER(FVector, y, call.ram, r[3].uw[0] + 0x104));
-                f[1] = DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x108);
-                f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x8), f[1]);
-                DC_MEMBER(FVector, z, call.ram, r[3].uw[0] + 0x8) = f[0];
-            }
-        L1ae944:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L1ae948:
-            r[3].ud[0] = sd(r[18].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ae784))
+            if (i >= 16)
                 return;
+            loopTurned();
+            int n = i << 2;
+            Pointer<CShotMachinegun> shotMachinegun(n + self);
+            int n2 = shotMachinegun.address + 640;
+            if (int(shotMachinegun->age[0]) > 0)
+            {
+                Element(CShotMachinegun, age, uint32_t(n2))++;
+                if (int(Element(CShotMachinegun, age, uint32_t(n2))) >= 240)
+                    Element(CShotMachinegun, age, uint32_t(n2)) = 0;
+                else
+                {
+                    int n3 = i << 4;
+                    Pointer<FVector> fVector(self + n3);
+                    int checkCollision2 = checkCollision(fVector, fVector, fVector.address + 256, 2, 2.0f);
+                    if (checkCollision2 == 1)
+                    {
+                        CHIT_MACHINGUN_EFFECT_Set(0x1efc000, fVector);
+                        Element(CShotMachinegun, age, uint32_t(n2)) = 0;
+                    }
+                    if (checkCollision2 == 3)
+                    {
+                        CCollisionData_Set(w.dunCollision, fVector, Pointer<CShotMachinegun>(n + self)->power[0], 2, 4.0f, 1.0f, 2, 2, 0, 0);
+                        Pointer<CCollisionData> dunCollision(w.dunCollision);
+                        int weaponElementAttr = GetWeaponElementAttr(int8_t(Pointer<WeaponHave>(w.nowWeaponHave)->element));
+                        int lastSet = dunCollision->lastSet;
+                        Pointer<CollisionEntry>((((lastSet << 2) + lastSet) << 5) + dunCollision.address)->attribute = weaponElementAttr;
+                        Pointer<CCollisionData> dunCollision2(w.dunCollision);
+                        int lastSet2 = dunCollision2->lastSet;
+                        Pointer<CollisionEntry>((((lastSet2 << 2) + lastSet2) << 5) + dunCollision2.address)->word64 = w.nowWeaponHave + 28;
+                        Pointer<CCollisionData> dunCollision3(w.dunCollision);
+                        int lastSet3 = dunCollision3->lastSet;
+                        Pointer<CollisionEntry>((((lastSet3 << 2) + lastSet3) << 5) + dunCollision3.address)->word6C = int16_t(Pointer<WeaponHave>(w.nowWeaponHave)->statusFlags);
+                        Pointer<CCollisionData> dunCollision4(w.dunCollision);
+                        int lastSet4 = dunCollision4->lastSet;
+                        Pointer<CollisionEntry>((((lastSet4 << 2) + lastSet4) << 5) + dunCollision4.address)->tagKind = 5;
+                        int lastSet5 = dunCollision4->lastSet;
+                        Pointer<CollisionEntry>((((lastSet5 << 2) + lastSet5) << 5) + dunCollision4.address)->tagId = 6;
+                        Element(CShotMachinegun, age, uint32_t(n2)) = 0;
+                    }
+                    Pointer<FVector> fVector2(n3 + self);
+                    fVector->x = (asFloat(fVector->x) + asFloat(Pointer<FVector>(fVector2.address + 256)->x)).bits;
+                    fVector2->y = (asFloat(fVector2->y) + asFloat(Member(FVector, y, uint32_t(fVector2.address + 260)))).bits;
+                    fVector2->z = (asFloat(fVector2->z) + asFloat(Member(FVector, z, uint32_t(fVector2.address + 264)))).bits;
+                }
+            }
+            i++;
         }
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1ae750, 0x1ae7ec, 0x1ae810, 0x1ae85c, 0x1ae870, 0x1ae784);
 
     // int checkCollision(float *, float *, float *, int, float): a shot's path checked against the floor's collision.
-    DC_ROUTINE(0x1ab740, "checkCollision__FPfPfPfif", calls, v0)
+    DC_FUNCTION(0x1ab740, "checkCollision__FPfPfPfif", int, checkCollision, (int a0, Pointer<FVector> a1, int a2, int a3, Float a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x100> frame;
+        World &w = world();
+        Pointer<CDataAlloc2>(w.workBuffer)->used = 0;
+        Pointer<CollisionPoly> n1_Alloc(CDataAlloc2_1_Alloc(w.workBuffer, 1280));
+        int setCollisionData2 = setCollisionData(w.nowDngMap, n1_Alloc, a1, 20.0f, 1.5f);
+        if (setCollisionData2 >= 256)
+            at_104698(0x29b4c0);
+        Pointer<FVector>(frame + 0xc0)->x = (asFloat(a1->x) + asFloat(*Pointer<uint32_t>(a2))).bits;
+        Member(FVector, y, frame + 0xc4) = (asFloat(a1->y) + asFloat(*Pointer<uint32_t>(a2 + 4))).bits;
+        Member(FVector, z, frame + 0xc8) = (asFloat(a1->z) + asFloat(*Pointer<uint32_t>(a2 + 8))).bits;
+        if (a3 != 2)
         {
-        case 0x1ab79c: goto L1ab79c;
-        case 0x1ab7c4: goto L1ab7c4;
-        case 0x1ab7e8: goto L1ab7e8;
-        case 0x1ab838: goto L1ab838;
-        case 0x1ab884: goto L1ab884;
-        case 0x1ab8b4: goto L1ab8b4;
-        case 0x1ab9a0: goto L1ab9a0;
-        case 0x1ab9e8: goto L1ab9e8;
-        case 0x1ab948: goto L1ab948;
-        case 0x1ab8d8: goto L1ab8d8;
-        case 0x1aba38: goto L1aba38;
-        case 0x1abab8: goto L1abab8;
-        default: break;
-        }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[20] = r[5];
-        r[19] = r[6];
-        r[18] = r[7];
-        f[20] = f[12];
-        r[2].ud[0] = sx(world().workBuffer);
-        DC_FIELD(CDataAlloc2, used, call.ram, r[2].uw[0]) = 0;
-        r[4].ud[0] = sx(world().workBuffer);
-        r[5].ud[0] = 0x500;
-        if (call.callGuest(8, 0x1278a0, 0x1ab79c)) // CDataAlloc2_1_::Alloc
-            return;
-    L1ab79c:
-        r[16] = r[2];
-        f[12] = 0x41a00000;
-        r[2].ud[0] = 0x3fc00000;
-        f[13] = r[2].uw[0];
-        r[4].ud[0] = sx(world().nowDngMap);
-        r[5] = r[16];
-        r[6] = r[20];
-        if (call.callGuest(8, 0x1c0fc0, 0x1ab7c4)) // setCollisionData
-            return;
-    L1ab7c4:
-        r[17] = r[2];
-        r[2].ud[0] = sd(r[17].ud[0]) < 256 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29b4c0;
-            r[5] = r[17];
-            if (call.callGuest(8, 0x104698, 0x1ab7e8)) // printf
-                return;
-        }
-    L1ab7e8:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[20].uw[0]), word(call, r[19].uw[0]));
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xc4) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[20].uw[0]), word(call, r[19].uw[0] + 0x4));
-        f[1] = DC_FIELD(FVector, z, call.ram, r[20].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], word(call, r[19].uw[0] + 0x8));
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8) = f[0];
-        r[2].ud[0] = 2;
-        if (r[18].ud[0] != r[2].ud[0])
-        {
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[2].ud[0] = 0x1ea0000;
-            r[5].ud[0] = 0x1ea1d30;
-            if (call.callGuest(8, 0x121830, 0x1ab838)) // sceVu0CopyVector
-                return;
-        L1ab838:
-            r[5].ud[0] = sx(world().dunStatus);
-            r[2].ud[0] = 0x270000;
-            r[2].ud[0] = 0x26afe0;
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            lq(call.ram, r[2].uw[0], &r[3]);
-            r[2].ud[0] = charaHitHeights(call.ram).heights45;
-            sq(call.ram, r[4].uw[0], &r[3]);
-            dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, chara, call.ram, r[5].uw[0])));
-            r[2].ud[0] = sx((r[2].uw[0] << 2) + call.sp());
-            f[1] = word(call, r[2].uw[0] + 0xe0);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4), f[1]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = f[0];
-            r[4].ud[0] = sx(call.sp() + 0xd0);
-            r[5].ud[0] = sx(call.sp() + 0xc0);
-            if (call.callGuest(8, 0x123590, 0x1ab884)) // DistVector
-                return;
-        L1ab884:
-            r[2].ud[0] = 0x40c00000;
-            f[1] = bozo::fadd(call.ctx, r[2].uw[0], f[20]);
+            sceVu0CopyVector(frame + 0xd0, 0x1ea1d30);
+            int n = frame + 0xe0;
+            uint64_t heights45 = charaHitHeights().heights45;
+            *Pointer<Quad>(n) = *Pointer<Quad>(0x26afe0);
+            *Pointer<uint64_t>(n + 16) = heights45;
+            Member(FVector, y, frame + 0xd4) = (asFloat(Member(FVector, y, frame + 0xd4)) + asFloat(*Pointer<uint32_t>((int8_t(Pointer<CDngStatusData>(w.dunStatus)->chara) << 2) + (frame + 0) + 224))).bits;
+            if (DistVector2(frame + 0xd0, frame + 0xc0) <= 6.0f + a4)
             {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L1ab8c0;
+                sceVu0CopyVector(a0, frame + 0xd0);
+                return 2;
             }
-            r[4] = r[21];
-            r[5].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x121830, 0x1ab8b4)) // sceVu0CopyVector
-                return;
-        L1ab8b4:
-            r[2].ud[0] = 2;
         }
-        else
+        if (a3 != 1)
         {
-        L1ab8c0:
-            r[2].ud[0] = 1;
-            if (r[18].ud[0] != r[2].ud[0])
+            int n4;
+            int n5;
+            int n6;
+            int n7;
+            int n8;
+            Float distVector2;
+            int n9;
+            for (int i = 0; turn(i < 16); i++)
             {
-                r[18] = {};
-                goto L1aba08;
-                for (;;)
+                int n2 = (i << 2) + i;
+                int n3 = ((n2 + (n2 << 2)) << 4) + w.nowMonstorUnit;
+                if (Pointer<MonsterSlot>(n3 + 0x1e3d0)->state != 0xffffffff)
                 {
-                L1ab8d8:
-                    r[3].ud[0] = sx((r[18].uw[0] << 2) + r[18].uw[0]);
-                    r[4].ud[0] = sx(((r[3].uw[0] + (r[3].uw[0] << 2)) << 4) + world().nowMonstorUnit);
-                    r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                    r[3].ud[0] = sx(DC_MEMBER(MonsterSlot, state, call.ram, r[1].uw[0] - 0x1c30));
-                    r[2].ud[0] = sx(0xffffffff);
-                    if (r[3].ud[0] != r[2].ud[0])
+                    if (i >= 0 && i < 17)
+                        Member(ShotCheckCollisionFrame, mimicState, frame + 0xb0) = int16_t(Member(MonsterSlot, mimicState, uint32_t(n3 + 0x1e4a4)));
+                    if (Member(ShotCheckCollisionFrame, mimicState, frame + 0xb0))
                     {
-                        if (sd(r[18].ud[0]) >= 0)
+                        for (int i2 = 0; turn(i2 < 16); i2++)
                         {
-                            r[1].ud[0] = sd(r[18].ud[0]) < 17 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
+                            n4 = (i << 3) + i;
+                            n5 = (n4 + (n4 << 3)) << 4;
+                            n6 = n5 + w.nowMonstorUnit;
+                            n7 = i2 << 2;
+                            if (Element(MonsterUnitWork, used, uint32_t(n7 + n6 + 0x55450)))
                             {
-                                r[1].ud[0] = sx(r[4].uw[0] + 0x20000u);
-                                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MonsterSlot, mimicState, call.ram, r[1].uw[0] - 0x1b5c)));
-                                DC_MEMBER(ShotCheckCollisionFrame, mimicState, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-                            }
-                        }
-                        r[2].ud[0] = sx(DC_MEMBER(ShotCheckCollisionFrame, mimicState, call.ram, call.sp() + 0xb0));
-                        if (r[2].ud[0] != 0)
-                        {
-                            r[19] = {};
-                            goto L1ab9f8;
-                            for (;;)
-                            {
-                            L1ab948:
-                                r[4].ud[0] = sx(world().nowMonstorUnit);
-                                r[3].ud[0] = sx((r[18].uw[0] << 3) + r[18].uw[0]);
-                                r[30].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 3)) << 4);
-                                r[3].ud[0] = sx(r[30].uw[0] + r[4].uw[0]);
-                                r[23].ud[0] = sx(r[19].uw[0] << 2);
-                                r[1].ud[0] = sx((r[23].uw[0] + r[3].uw[0]) + 0x50000u);
-                                r[2].ud[0] = sx(DC_ELEMENT(MonsterUnitWork, used, call.ram, r[1].uw[0] + 0x5450));
-                                if (r[2].ud[0] != 0)
+                                n8 = i2 << 4;
+                                distVector2 = DistVector2(n6 + n8 + 0x55250, a1);
+                                n9 = n5 + w.nowMonstorUnit;
+                                if (distVector2 <= a4 + asFloat(Element(MonsterUnitWork, radius, uint32_t(n7 + n9 + 0x55390))))
                                 {
-                                    r[22].ud[0] = sx(r[19].uw[0] << 4);
-                                    r[2].ud[0] = sx(r[3].uw[0] + r[22].uw[0]);
-                                    r[1].ud[0] = 0x50000;
-                                    r[1].ud[0] = r[1].ud[0] | 0x5250;
-                                    r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                    r[5] = r[20];
-                                    if (call.callGuest(8, 0x123590, 0x1ab9a0)) // DistVector
-                                        return;
-                                L1ab9a0:
-                                    r[3].ud[0] = sx(r[30].uw[0] + world().nowMonstorUnit);
-                                    r[2].ud[0] = sx(r[23].uw[0] + r[3].uw[0]);
-                                    r[1].ud[0] = sx(r[2].uw[0] + 0x50000u);
-                                    f[1] = bozo::fadd(call.ctx, f[20], DC_ELEMENT(MonsterUnitWork, radius, call.ram, r[1].uw[0] + 0x5390));
-                                    {
-                                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                                        call.leaveCondition(c);
-                                        if (!c)
-                                            goto L1ab9f4;
-                                    }
-                                    r[2].ud[0] = sx(r[3].uw[0] + r[22].uw[0]);
-                                    r[4] = r[21];
-                                    r[1].ud[0] = 0x50000;
-                                    r[1].ud[0] = r[1].ud[0] | 0x5250;
-                                    r[5].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                                    if (call.callGuest(8, 0x121830, 0x1ab9e8)) // sceVu0CopyVector
-                                        return;
-                                L1ab9e8:
-                                    r[2].ud[0] = 3;
-                                    goto L1ababc;
+                                    sceVu0CopyVector(a0, n9 + n8 + 0x55250);
+                                    return 3;
                                 }
-                            L1ab9f4:
-                                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                            L1ab9f8:
-                                r[2].ud[0] = sd(r[19].ud[0]) < 16 ? 1 : 0;
-                                if (r[2].ud[0] == 0)
-                                    break;
-                                if (call.checkpoint(32, 0x1ab948))
-                                    return;
                             }
                         }
                     }
-                    r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-                L1aba08:
-                    r[2].ud[0] = sd(r[18].ud[0]) < 16 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ab8d8))
-                        return;
                 }
             }
-            r[4] = r[16];
-            r[5] = r[17];
-            r[6] = r[20];
-            r[7].ud[0] = sx(call.sp() + 0xc0);
-            r[8] = r[21];
-            r[9].ud[0] = 1;
-            r[10].ud[0] = 4;
-            if (call.callGuest(8, 0x149d50, 0x1aba38)) // CheckHit
-                return;
-        L1aba38:
-            if (sd(r[2].ud[0]) >= 0)
-            {
-                r[3].ud[0] = sx(r[2].uw[0] << 2);
-                r[2].ud[0] = sx(r[16].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_FIELD(CollisionPoly, attr40, call.ram, r[2].uw[0]))));
-                if (sd(r[2].ud[0]) > 0)
-                {
-                    r[1].ud[0] = sd(r[2].ud[0]) < 13 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[4].ud[0] = sx((r[2].uw[0] << 2) + world().nowDranMapField);
-                        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                        r[3].ud[0] = sx(DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b94));
-                        r[2].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-                            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                            DC_ELEMENT(DranMapField, pieceStates, call.ram, r[1].uw[0] - 0x2b94) = r[2].uw[0];
-                        }
-                    }
-                }
-                r[2].ud[0] = 1;
-                goto L1ababc;
-            }
-            r[4] = r[21];
-            r[5] = r[20];
-            if (call.callGuest(8, 0x121830, 0x1abab8)) // sceVu0CopyVector
-                return;
-        L1abab8:
-            r[2] = {};
         }
-    L1ababc:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
+        int hit = CheckHit(n1_Alloc, setCollisionData2, a1, frame + 0xc0, a0, 1, 4);
+        if (hit < 0)
+        {
+            sceVu0CopyVector(a0, a1.address);
+            return 0;
+        }
+        int attr40 = int16_t(uint16_t(n1_Alloc[hit].attr40));
+        if (attr40 > 0 && attr40 < 13)
+        {
+            int n10 = (attr40 << 2) + w.nowDranMapField;
+            int pieceStates = Element(DranMapField, pieceStates, uint32_t(n10 + 54380));
+            if (pieceStates >= 2)
+                Element(DranMapField, pieceStates, uint32_t(n10 + 54380)) = pieceStates - 1;
+        }
+        return 1;
     }
-    DC_RESUMES(0x1ab740, 0x1ab79c, 0x1ab7c4, 0x1ab7e8, 0x1ab838, 0x1ab884, 0x1ab8b4, 0x1ab9a0, 0x1ab9e8, 0x1ab948,
-               0x1ab8d8, 0x1aba38, 0x1abab8);
 
     // void CSHOT::draw(): a shot drawn (the equipped weapon's).
-    DC_ROUTINE(0x1abc40, "draw__5CSHOTFv", calls, none)
+    DC_FUNCTION(0x1abc40, "draw__5CSHOTFv", void, CSHOT_draw, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1abce4: goto L1abce4;
-        case 0x1abc60: goto L1abc60;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16] = {};
-        goto L1abce8;
+        int i = 0;
         for (;;)
         {
-        L1abc60:
-            r[4].ud[0] = sx(r[16].uw[0] << 2);
-            r[3].ud[0] = sx(DC_ELEMENT(CShot, active, call.ram, (r[4].uw[0] + r[17].uw[0]) + 0x3d0));
-            if (r[3].ud[0] != 0)
-            {
-                r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(WeaponHave, weaponId, call.ram, w.nowWeaponHave)));
-                r[3].ud[0] = sx((r[2].uw[0] - 0x12b) - 0x1);
-                if (sd(r[3].ud[0]) <= 0)
-                {
-                    r[3] = {};
-                }
-                r[2].ud[0] = r[3].ud[0] & 0x3;
-                if (sd(r[3].ud[0]) < 0)
-                {
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx(r[2].uw[0] - 0x4);
-                    }
-                }
-                r[6].ud[0] = sx(r[2].uw[0] << 5);
-                r[7].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 2) << 5);
-                r[3].ud[0] = sx(r[4].uw[0] + r[17].uw[0]);
-                r[4].ud[0] = sx((r[17].uw[0] + (r[16].uw[0] << 4)) + 0x40);
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29b4c8;
-                f[12] = DC_ELEMENT(CShot, scale, call.ram, r[3].uw[0] + 0x310);
-                r[8].ud[0] = 0x20;
-                r[9] = r[8];
-                r[10].ud[0] = 0x80;
-                if (call.callGuest(8, 0x1abb00, 0x1abce4)) // set3DCellModel
-                    return;
-            }
-        L1abce4:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1abce8:
-            r[3].ud[0] = sd(r[16].ud[0]) < 12 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1abc60))
+            if (i >= 12)
                 return;
+            loopTurned();
+            int n = i << 2;
+            if (Pointer<CShot>(n + self)->active[0])
+            {
+                int n2 = int16_t(Pointer<WeaponHave>(world().nowWeaponHave)->weaponId) - 300;
+                if (n2 <= 0)
+                    n2 = 0;
+                int i2 = n2 & 3;
+                if (n2 < 0 && i2)
+                    i2 -= 4;
+                set3DCellModel2(self + (i << 4) + 64, 0x29b4c8, asFloat(Pointer<CShot>(n + self)->scale[0]), i2 << 5, (n2 >> 2) << 5, 32, 32, 128);
+            }
+            i++;
         }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x1abc40, 0x1abce4, 0x1abc60);
 
     // set3DCellModel(float *, char *, float, int, int, int, int, unsigned char): it calls CTextureManager::GetTexture,
     // MGRotTransPers3DSprite, set3DSprite.
-    DC_ROUTINE(0x1abb00, "set3DCellModel__FPfPcfiiiiUc", calls, v0)
+    DC_FUNCTION(0x1abb00, "set3DCellModel__FPfPcfiiiiUc", void, set3DCellModel2, (int a0, int a1, Float a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1abb58: goto L1abb58;
-        case 0x1abb90: goto L1abb90;
-        case 0x1abc04: goto L1abc04;
-        default: break;
-        }
-        call.open(0xe0, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        f[20] = f[12];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[16] = r[10];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1abb58)) // CTextureManager::GetTexture
+        Frame<0xe0> frame;
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, a1, -1);
+        *Pointer<uint32_t>(a0 + 12) = 0x3f800000;
+        if (MGRotTransPers3DSprite(frame + 0x90, frame + 0xc0, a0, a2, a2 / 2.0f, 0) != 1)
             return;
-    L1abb58:
-        r[22] = r[2];
-        word(call, r[21].uw[0] + 0xc) = 0x3f800000;
-        r[2].ud[0] = 0x40000000;
-        f[0] = r[2].uw[0];
-        f[13] = bozo::fdiv(call.ctx, f[20], f[0]);
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0xc0);
-        r[6] = r[21];
-        f[12] = f[20];
-        r[7] = {};
-        if (call.callGuest(8, 0x12e740, 0x1abb90)) // MGRotTransPers3DSprite
-            return;
-    L1abb90:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xa0) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xc0);
-            DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xa4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x94);
-            DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xa8) = DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x98);
-            DC_MEMBER(IntVector, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x90);
-            DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xb4) = DC_MEMBER(IntVector, y, call.ram, call.sp() + 0xc4);
-            r[2].ud[0] = sx(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xc8));
-            DC_MEMBER(IntVector, z, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[20].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[19].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[17].uw[0];
-            r[4].ud[0] = 0;
-            r[5] = r[22];
-            r[6].ud[0] = sx(call.sp() + 0xd0);
-            r[7].ud[0] = sx(call.sp() + 0x90);
-            r[8].ud[0] = sx(call.sp() + 0xa0);
-            r[9].ud[0] = sx(call.sp() + 0xb0);
-            r[10].ud[0] = sx(call.sp() + 0xc0);
-            r[11] = r[16];
-            if (call.callGuest(8, 0x15d470, 0x1abc04)) // set3DSprite
-                return;
-        }
-    L1abc04:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xe0, saves);
+        Pointer<IntVector>(frame + 0xa0)->x = Pointer<IntVector>(frame + 0xc0)->x;
+        Member(IntVector, y, frame + 0xa4) = Member(IntVector, y, frame + 0x94);
+        Member(IntVector, z, frame + 0xa8) = Member(IntVector, z, frame + 0x98);
+        Pointer<IntVector>(frame + 0xb0)->x = Pointer<IntVector>(frame + 0x90)->x;
+        Member(IntVector, y, frame + 0xb4) = Member(IntVector, y, frame + 0xc4);
+        Member(IntVector, z, frame + 0xb8) = Member(IntVector, z, frame + 0xc8);
+        Pointer<IntRect>(frame + 0xd0)->x = a3;
+        Member(IntRect, y, frame + 0xd4) = a4;
+        Member(IntRect, w, frame + 0xd8) = a5;
+        Member(IntRect, h, frame + 0xdc) = a6;
+        set3DSprite2(0, texture2, frame + 0xd0, frame + 0x90, frame + 0xa0, frame + 0xb0, frame + 0xc0, a7);
     }
-    DC_RESUMES(0x1abb00, 0x1abb58, 0x1abb90, 0x1abc04);
 
     // CSHOT_EFFECT::EndEffect(): a leaf (no calls).
-    DC_ROUTINE(0x1acb30, "EndEffect__12CSHOT_EFFECTFv", leaf, v0)
+    DC_FUNCTION(0x1acb30, "EndEffect__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_EndEffect, (Pointer<CShotEffect> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        switch (call.from)
-        {
-        case 0x1acb3c: goto L1acb3c;
-        default: break;
-        }
-        r[3] = {};
-        goto L1acbf0;
+        int i = 0;
         for (;;)
         {
-        L1acb3c:
-            r[6].ud[0] = sx((r[3].uw[0] << 1) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[6].uw[0] + 0x10000u);
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000)));
-            if (r[5].ud[0] != 0)
+            if (i >= 8)
+                return;
+            loopTurned();
+            Pointer<CShotEffect> shotEffect((i << 1) + self.address);
+            if (shotEffect->partOn[0])
             {
-                r[8].ud[0] = sx((r[6].uw[0] + 0x1ff8) + 0x7ff8);
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[8].uw[0])));
-                r[5].ud[0] = 1;
-                if (r[6].ud[0] != r[5].ud[0])
+                int n = shotEffect.address + 40944;
+                int steps = int16_t(Element(CShotEffect, steps, uint32_t(n)));
+                if (steps == 1 || !steps)
                 {
-                    if (r[6].ud[0] != 0)
-                        goto L1acbec;
-                }
-                DC_ELEMENT(CShotEffect, steps, call.ram, r[8].uw[0]) = static_cast<uint16_t>(2);
-                r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[8].uw[0])));
-                r[6].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, ((r[5].uw[0] << 1) + DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0])) + 0x4c)));
-                r[5].ud[0] = sx(0xffffffff);
-                if (r[6].ud[0] != r[5].ud[0])
-                {
-                    r[5].ud[0] = 0x11b0;
-                    r[5].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[5].uw[0]);
-                    r[7].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
-                    f[0] = bozo::ps2f::fromInt(word(call, DC_MEMBER(CCharacter, keyData, call.ram, r[7].uw[0] + 0x1504) + (r[6].uw[0] << 4)));
-                    DC_MEMBER(CCharacter, motionFrame, call.ram, r[7].uw[0] + 0x14b0) = f[0];
-                    r[6].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(CShotEffect, steps, call.ram, r[8].uw[0])));
-                    r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(BtShotEffect, motions, call.ram, ((r[5].uw[0] << 1) + r[6].uw[0]) + 0x4c)));
-                    DC_MEMBER(CCharacter, motionNo, call.ram, r[7].uw[0] + 0x1e28) = r[5].uw[0];
-                    DC_MEMBER(CCharacter, motionFlags, call.ram, r[7].uw[0] + 0x1e24) = 6;
-                    r[5].ud[0] = 0xffffffffbf800000ull;
-                    DC_MEMBER(CCharacter, motionOverride, call.ram, r[7].uw[0] + 0x1e20) = r[5].uw[0];
+                    Element(CShotEffect, steps, uint32_t(n)) = 2;
+                    int n2 = int16_t(*Pointer<uint16_t>((int16_t(Element(CShotEffect, steps, uint32_t(n))) << 1) + self->shotData + 76));
+                    if (n2 != -1)
+                    {
+                        int n3 = i * 4528 + self.address;
+                        Member(CCharacter, motionFrame, uint32_t(n3 + 5296)) = Float(int(*Pointer<uint32_t>(Member(CCharacter, keyData, uint32_t(n3 + 5380)) + (n2 << 4)))).bits;
+                        Member(CCharacter, motionNo, uint32_t(n3 + 7720)) = int16_t(Pointer<BtShotEffect>(self->shotData)->motions[int16_t(Element(CShotEffect, steps, uint32_t(n)))]);
+                        Member(CCharacter, motionFlags, uint32_t(n3 + 7716)) = 6;
+                        Member(CCharacter, motionOverride, uint32_t(n3 + 7712)) = Float(-1.0f).bits;
+                    }
                 }
             }
-        L1acbec:
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1acbf0:
-            r[5].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
-            if (r[5].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1acb3c))
-                return;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1acb30, 0x1acb3c);
 
     // CSHOT_EFFECT::OffEffect(int): a leaf (no calls).
-    DC_ROUTINE(0x1acc10, "OffEffect__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1acc10, "OffEffect__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_OffEffect, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        if (a1 != -1)
         {
-        case 0x1acc44: goto L1acc44;
-        default: break;
+            self->partOn[a1] = 0;
+            return;
         }
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[5].ud[0] != r[3].ud[0])
+        int i = 0;
+        for (;;)
         {
-            r[3].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000) = static_cast<uint16_t>(0);
+            if (i >= 8)
+                return;
+            loopTurned();
+            self->partOn[i] = 0;
+            i++;
         }
-        else
-        {
-            r[5] = {};
-            goto L1acc5c;
-            for (;;)
-            {
-            L1acc44:
-                r[3].ud[0] = sx((r[5].uw[0] << 1) + r[4].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000) = static_cast<uint16_t>(0);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            L1acc5c:
-                r[3].ud[0] = sd(r[5].ud[0]) < 8 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1acc44))
-                    return;
-            }
-        }
-        return;
     }
-    DC_RESUMES(0x1acc10, 0x1acc44);
 
     // CSHOT_EFFECT::SetLoop(int): a leaf (no calls).
-    DC_ROUTINE(0x1add20, "SetLoop__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1add20, "SetLoop__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetLoop, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, loops, call.ram, r[1].uw[0] - 0x5f50) = r[5].uw[0];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->loops[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::Set(float *, float *, int, int, int, CFrame *, int): it calls printf, sceVu0SubVector,
@@ -1718,379 +905,187 @@ namespace dc::game
                0x1adf8c, 0x1adfb0, 0x1ae080);
 
     // CSHOT_EFFECT::SetWait(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae1c0, "SetWait__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae1c0, "SetWait__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetWait, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[1].ud[0] = sx((r[6].uw[0] + r[4].uw[0]) + 0x10000u);
-            DC_ELEMENT(CShotEffect, waits, call.ram, r[1].uw[0] - 0x5ec8) = static_cast<uint8_t>(r[5].uw[0]);
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, waitMarks, call.ram, r[1].uw[0] - 0x5ec0) = static_cast<uint8_t>(0);
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        Pointer<CShotEffect>(lastPart + self.address)->waits[0] = a1;
+        Pointer<CShotEffect>(self->lastPart + self.address)->waitMarks[0] = 0;
     }
 
     // CSHOT_EFFECT::SetNoSound(): a leaf (no calls).
-    DC_ROUTINE(0x1ae210, "SetNoSound__12CSHOT_EFFECTFv", leaf, v0)
+    DC_FUNCTION(0x1ae210, "SetNoSound__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_SetNoSound, (Pointer<CShotEffect> self))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[5].ud[0] = 1;
-            r[3].ud[0] = sx(r[6].uw[0] + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, noSound, call.ram, r[1].uw[0] - 0x5ed0) = static_cast<uint8_t>(r[5].uw[0]);
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        Pointer<CShotEffect>(lastPart + self.address)->noSound[0] = 1;
     }
 
     // CSHOT_EFFECT::SetRandomRate(float): a leaf (no calls).
-    DC_ROUTINE(0x1ae250, "SetRandomRate__12CSHOT_EFFECTFf", leaf, v0)
+    DC_FUNCTION(0x1ae250, "SetRandomRate__12CSHOT_EFFECTFf", void, CSHOT_EFFECT_SetRandomRate, (Pointer<CShotEffect> self, Float a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[5].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[5].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, randomRates, call.ram, r[1].uw[0] - 0x5f30) = f[12];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->randomRates[lastPart] = a1.bits;
     }
 
     // CSHOT_EFFECT::SetLifeTime(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae290, "SetLifeTime__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae290, "SetLifeTime__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetLifeTime, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, lifeTimes, call.ram, r[1].uw[0] - 0x5f10) = r[5].uw[0];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->lifeTimes[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::SetEnemyAttr(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae2d0, "SetEnemyAttr__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae2d0, "SetEnemyAttr__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetEnemyAttr, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, enemyAttrs, call.ram, r[1].uw[0] - 0x5ef0) = r[5].uw[0];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->enemyAttrs[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::SetDmg(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae310, "SetDmg__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae310, "SetDmg__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetDmg, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, damages, call.ram, r[1].uw[0] - 0x5ff0) = r[5].uw[0];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->damages[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::SetAttribute(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae350, "SetAttribute__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae350, "SetAttribute__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetAttribute, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
-            DC_FIELD(BtShotEffect, attribute, call.ram, r[3].uw[0]) = r[5].uw[0];
-        }
-        return;
+        if (self->lastPart == 0xffffffff)
+            return;
+        Pointer<BtShotEffect>(self->shotData)->attribute = a1;
     }
 
     // CSHOT_EFFECT::SetWepStatus(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae380, "SetWepStatus__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae380, "SetWepStatus__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetWepStatus, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, wepStatus, call.ram, r[1].uw[0] - 0x5fd0) = r[5].uw[0];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->wepStatus[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::SetVsMonster(char *): a leaf (no calls).
-    DC_ROUTINE(0x1ae3c0, "SetVsMonster__12CSHOT_EFFECTFPc", leaf, v0)
+    DC_FUNCTION(0x1ae3c0, "SetVsMonster__12CSHOT_EFFECTFPc", void, CSHOT_EFFECT_SetVsMonster, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, vsMonsters, call.ram, r[1].uw[0] - 0x5f70) = r[5].uw[0];
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->vsMonsters[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::SetUserID2(int): a leaf (no calls).
-    DC_ROUTINE(0x1ae400, "SetUserID2__12CSHOT_EFFECTFi", leaf, v0)
+    DC_FUNCTION(0x1ae400, "SetUserID2__12CSHOT_EFFECTFi", void, CSHOT_EFFECT_SetUserID2, (Pointer<CShotEffect> self, int a1))
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, userIds2, call.ram, r[1].uw[0] - 0x5fa0) = static_cast<uint16_t>(r[5].uw[0]);
-        }
-        return;
+        int lastPart = self->lastPart;
+        if (lastPart == -1)
+            return;
+        self->userIds2[lastPart] = a1;
     }
 
     // CSHOT_EFFECT::Initialize(): a leaf (no calls).
-    DC_ROUTINE(0x1ae440, "Initialize__12CSHOT_EFFECTFv", leaf, v0)
+    DC_FUNCTION(0x1ae440, "Initialize__12CSHOT_EFFECTFv", void, CSHOT_EFFECT_Initialize, (Pointer<CShotEffect> self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1ae450: goto L1ae450;
-        default: break;
-        }
-        DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]) = 0;
-        r[6] = {};
-        goto L1ae49c;
+        self->shotData = 0;
+        int i = 0;
         for (;;)
         {
-        L1ae450:
-            r[3].ud[0] = sx((r[6].uw[0] << 1) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, partOn, call.ram, r[1].uw[0] - 0x6000) = static_cast<uint16_t>(0);
-            r[5].ud[0] = sx(0xffffffff);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-            DC_ELEMENT(CShotEffect, userIds, call.ram, r[1].uw[0] - 0x5fb0) = static_cast<uint16_t>(r[5].uw[0]);
-            r[1].ud[0] = sx(((r[6].uw[0] << 2) + r[4].uw[0]) + 0x10000u);
-            DC_ELEMENT(CShotEffect, setArg2, call.ram, r[1].uw[0] - 0x5f90) = r[5].uw[0];
-            r[3].ud[0] = 4;
-            r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-            DC_MEMBER(CShotEffect, partCount, call.ram, r[1].uw[0] - 0x5eb4) = r[3].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1ae49c:
-            r[3].ud[0] = sd(r[6].ud[0]) < 8 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ae450))
+            if (i >= 8)
+            {
+                self->lastPart = -1;
                 return;
+            }
+            loopTurned();
+            Pointer<CShotEffect> shotEffect((i << 1) + self.address);
+            shotEffect->partOn[0] = 0;
+            shotEffect->userIds[0] = 65535;
+            self->setArg2[i] = -1;
+            self->partCount = 4;
+            i++;
         }
-        r[3].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        DC_MEMBER(CShotEffect, lastPart, call.ram, r[1].uw[0] - 0x5eb0) = r[3].uw[0];
-        return;
     }
-    DC_RESUMES(0x1ae440, 0x1ae450);
 
     // CSHOT_EFFECT_PACK::SetUserID2(int): it calls CSHOT_EFFECT::SetUserID2.
-    DC_ROUTINE(0x1ae5c0, "SetUserID2__17CSHOT_EFFECT_PACKFi", calls, v0)
+    DC_FUNCTION(0x1ae5c0, "SetUserID2__17CSHOT_EFFECT_PACKFi", void, CSHOT_EFFECT_PACK_SetUserID2, (Pointer<CShotEffectPack> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1ae5f4: goto L1ae5f4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x30000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffectPack, lastEffect, call.ram, r[1].uw[0] + 0x26e0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[2].ud[0] = 0xa160;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-            if (call.callGuest(8, 0x1ae400, 0x1ae5f4)) // CSHOT_E::SetUserID2
-                return;
-        }
-    L1ae5f4:
-        call.close(0x10, saves);
+        int lastEffect = self->lastEffect;
+        if (lastEffect == -1)
+            return;
+        CSHOT_EFFECT_SetUserID2(self.address + lastEffect * 41312, a1);
     }
-    DC_RESUMES(0x1ae5c0, 0x1ae5f4);
 
     // CSHOT_EFFECT_PACK::SetDmg(int): it calls CSHOT_EFFECT::SetDmg.
-    DC_ROUTINE(0x1ae610, "SetDmg__17CSHOT_EFFECT_PACKFi", calls, v0)
+    DC_FUNCTION(0x1ae610, "SetDmg__17CSHOT_EFFECT_PACKFi", void, CSHOT_EFFECT_PACK_SetDmg, (Pointer<CShotEffectPack> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1ae644: goto L1ae644;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = sx(r[4].uw[0] + 0x30000u);
-        r[6].ud[0] = sx(DC_MEMBER(CShotEffectPack, lastEffect, call.ram, r[1].uw[0] + 0x26e0));
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[6].ud[0] != r[3].ud[0])
-        {
-            r[2].ud[0] = 0xa160;
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[6].uw[0], r[2].uw[0]);
-            r[4].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-            if (call.callGuest(8, 0x1ae310, 0x1ae644)) // CSHOT_E::SetDmg
-                return;
-        }
-    L1ae644:
-        call.close(0x10, saves);
+        int lastEffect = self->lastEffect;
+        if (lastEffect == -1)
+            return;
+        CSHOT_EFFECT_SetDmg(self.address + lastEffect * 41312, a1);
     }
-    DC_RESUMES(0x1ae610, 0x1ae644);
 
     // CSHOT_MACHINGUN::Set(float *, float *, int, int): it calls sceVu0CopyVector.
-    DC_ROUTINE(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", calls, v0)
+    DC_FUNCTION(0x1ae660, "Set__15CSHOT_MACHINGUNFPfPfii", int, CSHOT_MACHINGUN_Set, (Pointer<CShotMachinegun> self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n, i, n2;
+        Pointer<CShotMachinegun> shotMachinegun;
+        n = -1;
+        i = 0;
+        for (;;)
         {
-        case 0x1ae6a0: goto L1ae6a0;
-        case 0x1ae6f8: goto L1ae6f8;
-        case 0x1ae708: goto L1ae708;
-        default: break;
+            if (i >= 16)
+                goto L1;
+            loopTurned();
+            if (!self->age[i])
+                break;
+            i++;
         }
-        call.open(0x70, saves);
-        r[20] = r[4];
-        r[19] = r[6];
-        r[18] = r[7];
-        r[17] = r[8];
-        r[16].ud[0] = sx(0xffffffff);
-        r[3] = {};
-        goto L1ae6c4;
-    L1ae6a0:
-        r[2].ud[0] = sx(DC_ELEMENT(CShotMachinegun, age, call.ram, ((r[3].uw[0] << 2) + r[20].uw[0]) + 0x280));
-        if (r[2].ud[0] == 0)
-        {
-            r[16] = r[3];
-        }
-        else
-        {
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L1ae6c4:
-            r[2].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1ae6a0))
-                    return;
-                goto L1ae6a0;
-            }
-        }
-        r[2].ud[0] = sx(0xffffffff);
-        if (r[16].ud[0] == r[2].ud[0])
-        {
-        }
-        else
-        {
-            r[2].ud[0] = sx(r[16].uw[0] << 4);
-            r[21].ud[0] = sx(r[20].uw[0] + r[2].uw[0]);
-            r[4] = r[21];
-            if (call.callGuest(8, 0x121830, 0x1ae6f8)) // sceVu0CopyVector
-                return;
-        L1ae6f8:
-            r[4].ud[0] = sx(r[21].uw[0] + 0x100);
-            r[5] = r[19];
-            if (call.callGuest(8, 0x121830, 0x1ae708)) // sceVu0CopyVector
-                return;
-        L1ae708:
-            r[3].ud[0] = sx((r[16].uw[0] << 2) + r[20].uw[0]);
-            DC_ELEMENT(CShotMachinegun, power, call.ram, r[3].uw[0] + 0x200) = r[18].uw[0];
-            DC_ELEMENT(CShotMachinegun, word240, call.ram, r[3].uw[0] + 0x240) = r[17].uw[0];
-            DC_ELEMENT(CShotMachinegun, age, call.ram, r[3].uw[0] + 0x280) = 1;
-            r[2] = r[16];
-        }
-        call.close(0x70, saves);
+        n = i;
+    L1:
+        if (n == -1)
+            return -1;
+        n2 = self.address + (n << 4);
+        sceVu0CopyVector(n2, a1);
+        sceVu0CopyVector(n2 + 256, a2);
+        shotMachinegun = Pointer<CShotMachinegun>((n << 2) + self.address);
+        shotMachinegun->power[0] = a3;
+        shotMachinegun->word240[0] = a4;
+        shotMachinegun->age[0] = 1;
+        return n;
     }
-    DC_RESUMES(0x1ae660, 0x1ae6a0, 0x1ae6f8, 0x1ae708);
 
     // CHIT_MACHINGUN_EFFECT::Set(float *): it calls sceVu0CopyVector.
-    DC_ROUTINE(0x1ae980, "Set__21CHIT_MACHINGUN_EFFECTFPf", calls, v0)
+    DC_FUNCTION(0x1ae980, "Set__21CHIT_MACHINGUN_EFFECTFPf", void, CHIT_MACHINGUN_EFFECT_Set, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n, i;
+        n = -1;
+        i = 0;
+        for (;;)
         {
-        case 0x1ae9a4: goto L1ae9a4;
-        case 0x1ae9f0: goto L1ae9f0;
-        default: break;
+            if (i >= 16)
+                goto L1;
+            loopTurned();
+            if (int(*Pointer<uint32_t>((i << 2) + self + 256)) < 0)
+                break;
+            i++;
         }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16].ud[0] = sx(0xffffffff);
-        r[4] = {};
-        goto L1ae9c8;
-    L1ae9a4:
-        r[3].ud[0] = sx(word(call, ((r[4].uw[0] << 2) + r[17].uw[0]) + 0x100));
-        if (sd(r[3].ud[0]) < 0)
-        {
-            r[16] = r[4];
-        }
-        else
-        {
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1ae9c8:
-            r[3].ud[0] = sd(r[4].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x1ae9a4))
-                    return;
-                goto L1ae9a4;
-            }
-        }
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[16].ud[0] != r[3].ud[0])
-        {
-            r[2].ud[0] = sx(r[16].uw[0] << 4);
-            r[4].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-            if (call.callGuest(8, 0x121830, 0x1ae9f0)) // sceVu0CopyVector
-                return;
-        L1ae9f0:
-            r[4].ud[0] = 0x11;
-            r[3].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-            word(call, r[3].uw[0] + 0x100) = r[4].uw[0];
-        }
-        call.close(0x30, saves);
+        n = i;
+    L1:
+        if (n == -1)
+            return;
+        sceVu0CopyVector(self + (n << 4), a1);
+        *Pointer<uint32_t>((n << 2) + self + 256) = 17;
     }
-    DC_RESUMES(0x1ae980, 0x1ae9a4, 0x1ae9f0);
 
     // CHIT_MACHINGUN_EFFECT::Draw(): it calls set3DCellModel.
     DC_ROUTINE(0x1aea20, "Draw__21CHIT_MACHINGUN_EFFECTFv", calls, v0)
@@ -2148,233 +1143,101 @@ namespace dc::game
     DC_RESUMES(0x1aea20, 0x1aeaa8, 0x1aea40);
 
     // CHIT_MACHINGUN_EFFECT::Step(): a leaf (no calls).
-    DC_ROUTINE(0x1aead0, "Step__21CHIT_MACHINGUN_EFFECTFv", leaf, v0)
+    DC_FUNCTION(0x1aead0, "Step__21CHIT_MACHINGUN_EFFECTFv", void, CHIT_MACHINGUN_EFFECT_Step, (int self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1aeadc: goto L1aeadc;
-        default: break;
-        }
-        r[5] = {};
-        goto L1aeb04;
+        int i = 0;
         for (;;)
         {
-        L1aeadc:
-            r[3].ud[0] = sx((r[5].uw[0] << 2) + r[4].uw[0]);
-            r[6].ud[0] = sx(r[3].uw[0] + 0x100);
-            r[3].ud[0] = sx(word(call, r[3].uw[0] + 0x100));
-            if (sd(r[3].ud[0]) >= 0)
-            {
-                r[3].ud[0] = sx(word(call, r[6].uw[0]) - 0x1);
-                word(call, r[6].uw[0]) = r[3].uw[0];
-            }
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L1aeb04:
-            r[3].ud[0] = sd(r[5].ud[0]) < 16 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1aeadc))
+            if (i >= 16)
                 return;
+            loopTurned();
+            int n = (i << 2) + self;
+            int n2 = n + 256;
+            if (int(*Pointer<uint32_t>(n + 256)) >= 0)
+                --*Pointer<uint32_t>(n2);
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1aead0, 0x1aeadc);
 
     // CSHOT_FIREBAR::Init(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ,
     // sceVu0CopyVector.
-    DC_ROUTINE(0x1aeb20, "Init__13CSHOT_FIREBARFPfPfii", calls, v0)
+    DC_FUNCTION(0x1aeb20, "Init__13CSHOT_FIREBARFPfPfii", int, CSHOT_FIREBAR_Init, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> a1, Pointer<FVector> a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1aeb6c: goto L1aeb6c;
-        case 0x1aeb84: goto L1aeb84;
-        case 0x1aebac: goto L1aebac;
-        case 0x1aeb90: goto L1aeb90;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[21] = r[4];
-        r[20] = r[5];
-        r[19] = r[6];
-        r[18] = r[7];
-        r[17] = r[8];
-        r[2].ud[0] = 0x3f800000;
-        DC_FIELD(FVector, w, call.ram, r[6].uw[0]) = r[2].uw[0];
-        r[4] = r[19];
-        r[5] = r[19];
-        if (call.callGuest(8, 0x121648, 0x1aeb6c)) // sceVu0Normalize
-            return;
-    L1aeb6c:
-        r[2].ud[0] = 0x40000000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5] = r[19];
-        if (call.callGuest(8, 0x122118, 0x1aeb84)) // sceVu0ScaleVectorXYZ
-            return;
-    L1aeb84:
-        r[16] = {};
-        goto L1aecfc;
+        Frame<0x80> frame;
+        a2->w = Float(1.0f).bits;
+        sceVu0Normalize(a2.address, a2.address);
+        sceVu0ScaleVectorXYZ(frame + 0x70, a2.address, 2.0f);
+        int i = 0;
         for (;;)
         {
-        L1aeb90:
-            r[2].ud[0] = sx((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4);
-            r[4].ud[0] = sx(r[21].uw[0] + r[2].uw[0]);
-            r[5] = r[20];
-            if (call.callGuest(8, 0x121830, 0x1aebac)) // sceVu0CopyVector
-                return;
-        L1aebac:
-            f[2] = bozo::ps2f::fromInt(r[16].uw[0]);
-            r[2].ud[0] = sx(r[21].uw[0] + ((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4));
-            DC_MEMBER(CSHOT_FIREBAR, pos[0].x, call.ram, r[2].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x70), f[2]));
-            f[0] = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x74), f[2]));
-            DC_MEMBER(CSHOT_FIREBAR, pos[0].y, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]) + 0x4) = f[0];
-            f[0] = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[20].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x78), f[2]));
-            DC_MEMBER(CSHOT_FIREBAR, pos[0].z, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]) + 0x8) = f[0];
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]);
-            DC_MEMBER(CSHOT_FIREBAR, vel[0].x, call.ram, r[2].uw[0] + 0x400) = bozo::fmul(call.ctx, gpWord(call, -0x7bec), DC_FIELD(FVector, x, call.ram, r[19].uw[0]));
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]);
-            DC_MEMBER(CSHOT_FIREBAR, vel[0].y, call.ram, r[2].uw[0] + 0x404) = bozo::fmul(call.ctx, gpWord(call, -0x7bec), DC_FIELD(FVector, y, call.ram, r[19].uw[0]));
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 4) + r[21].uw[0]);
-            DC_MEMBER(CSHOT_FIREBAR, vel[0].z, call.ram, r[2].uw[0] + 0x408) = bozo::fmul(call.ctx, gpWord(call, -0x7bec), DC_FIELD(FVector, z, call.ram, r[19].uw[0]));
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 2) + r[21].uw[0]);
-            DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, r[2].uw[0] + 0x800) = bozo::fadd(call.ctx, 0x40400000u, bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[2]));
-            f[1] = bozo::fmul(call.ctx, 0x41000000u, f[2]);
-            f[0] = bozo::fsub(call.ctx, 0x43340000u, f[1]);
-            DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 2) + r[21].uw[0]) + 0x900) = f[0];
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[21].uw[0])) << 2) + r[21].uw[0]);
-            DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[2].uw[0] + 0xc00) = 0;
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1aecfc:
-            r[2].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1aeb90))
-                return;
+            if (i >= 24)
+            {
+                self->word9FC = a3;
+                self->wordAFC = a4;
+                return -1;
+            }
+            loopTurned();
+            sceVu0CopyVector(self.address + ((i + self->firstFlame) << 4), a1.address);
+            Float f = Float(i);
+            self->pos[i + self->firstFlame].x = (asFloat(a1->x) + asFloat(Pointer<FVector>(frame + 0x70)->x) * f).bits;
+            self->pos[i + self->firstFlame].y = (asFloat(a1->y) + asFloat(Member(FVector, y, frame + 0x74)) * f).bits;
+            self->pos[i + self->firstFlame].z = (asFloat(a1->z) + asFloat(Member(FVector, z, frame + 0x78)) * f).bits;
+            self->vel[i + self->firstFlame].x = (asFloat(*Pointer<uint32_t>(0x2a1c04)) * asFloat(a2->x)).bits;
+            self->vel[i + self->firstFlame].y = (asFloat(*Pointer<uint32_t>(0x2a1c04)) * asFloat(a2->y)).bits;
+            self->vel[i + self->firstFlame].z = (asFloat(*Pointer<uint32_t>(0x2a1c04)) * asFloat(a2->z)).bits;
+            self->turn[i + self->firstFlame] = (3.0f + asFloat(*Pointer<uint32_t>(0x2a1a80)) * f).bits;
+            self->fade[i + self->firstFlame] = (180.0f - 8.0f * f).bits;
+            self->state[i + self->firstFlame] = 0;
+            i++;
         }
-        DC_FIELD(CSHOT_FIREBAR, word9FC, call.ram, r[21].uw[0]) = r[18].uw[0];
-        DC_FIELD(CSHOT_FIREBAR, wordAFC, call.ram, r[21].uw[0]) = r[17].uw[0];
-        r[2].ud[0] = sx(0xffffffff);
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1aeb20, 0x1aeb6c, 0x1aeb84, 0x1aebac, 0x1aeb90);
 
     // CSHOT_FIREBAR::Set(float *, float *, int, int): it calls sceVu0Normalize, sceVu0ScaleVectorXYZ, rand.
-    DC_ROUTINE(0x1aed40, "Set__13CSHOT_FIREBARFPfPfii", calls, v0)
+    DC_FUNCTION(0x1aed40, "Set__13CSHOT_FIREBARFPfPfii", int, CSHOT_FIREBAR_Set, (Pointer<CSHOT_FIREBAR> self, Pointer<FVector> a1, Pointer<FVector> a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1aed88: goto L1aed88;
-        case 0x1aeda0: goto L1aeda0;
-        case 0x1aee84: goto L1aee84;
-        case 0x1aedac: goto L1aedac;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[16] = r[6];
-        r[18] = r[7];
-        r[17] = r[8];
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, r[6].uw[0] + 0xc) = r[2].uw[0];
-        r[4] = r[16];
-        r[5] = r[16];
-        if (call.callGuest(8, 0x121648, 0x1aed88)) // sceVu0Normalize
-            return;
-    L1aed88:
-        r[2].ud[0] = 0x40000000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        r[5] = r[16];
-        if (call.callGuest(8, 0x122118, 0x1aeda0)) // sceVu0ScaleVectorXYZ
-            return;
-    L1aeda0:
-        r[16] = {};
-        goto L1aef28;
+        Frame<0x70> frame;
+        a2->w = Float(1.0f).bits;
+        sceVu0Normalize(a2.address, a2.address);
+        sceVu0ScaleVectorXYZ(frame + 0x60, a2.address, 2.0f);
+        int i = 0;
         for (;;)
         {
-        L1aedac:
-            f[3] = bozo::ps2f::fromInt(r[16].uw[0]);
-            f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60), f[3]));
-            r[3].ud[0] = sx(r[20].uw[0] + ((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4));
-            f[2] = bozo::fsub(call.ctx, f[1], DC_MEMBER(CSHOT_FIREBAR, pos[0].x, call.ram, r[3].uw[0]));
-            f[4] = bozo::fadd(call.ctx, 0x3f800000u, bozo::fmul(call.ctx, 0x3f000000u, f[3]));
-            DC_MEMBER(CSHOT_FIREBAR, vel[0].x, call.ram, r[3].uw[0] + 0x400) = bozo::fdiv(call.ctx, f[2], f[4]);
-            f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64), f[3]));
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4) + r[20].uw[0]);
-            DC_MEMBER(CSHOT_FIREBAR, vel[0].y, call.ram, r[2].uw[0] + 0x404) = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], DC_MEMBER(CSHOT_FIREBAR, pos[0].y, call.ram, r[2].uw[0] + 0x4)), f[4]);
-            f[1] = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[19].uw[0]), bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68), f[3]));
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 4) + r[20].uw[0]);
-            f[0] = bozo::fdiv(call.ctx, bozo::fsub(call.ctx, f[1], DC_MEMBER(CSHOT_FIREBAR, pos[0].z, call.ram, r[2].uw[0] + 0x8)), f[4]);
-            DC_MEMBER(CSHOT_FIREBAR, vel[0].z, call.ram, r[2].uw[0] + 0x408) = f[0];
-            r[2].ud[0] = sx(((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]);
-            DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[2].uw[0] + 0xc00) = 0;
-            if (call.callGuest(8, 0x1046f8, 0x1aee84)) // rand
-                return;
-        L1aee84:
-            f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-            f[3] = 0x40400000;
-            f[1] = bozo::fmul(call.ctx, f[3], f[0]);
-            f[2] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-            f[1] = bozo::ps2f::fromInt(r[16].uw[0]);
-            f[0] = bozo::fadd(call.ctx, bozo::fadd(call.ctx, f[3], bozo::fmul(call.ctx, gpWord(call, -0x7d70), f[1])), f[2]);
-            DC_ELEMENT(CSHOT_FIREBAR, turn, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x800) = f[0];
-            f[1] = bozo::fmul(call.ctx, 0x41000000u, f[1]);
-            f[0] = bozo::fsub(call.ctx, 0x43340000u, f[1]);
-            DC_ELEMENT(CSHOT_FIREBAR, fade, call.ram, (((r[16].uw[0] + DC_FIELD(CSHOT_FIREBAR, firstFlame, call.ram, r[20].uw[0])) << 2) + r[20].uw[0]) + 0x900) = f[0];
-            r[2].ud[0] = sx((r[16].uw[0] << 2) + r[20].uw[0]);
-            DC_ELEMENT(CSHOT_FIREBAR, hitSize, call.ram, r[2].uw[0] + 0xa00) = r[18].uw[0];
-            DC_ELEMENT(CSHOT_FIREBAR, kind, call.ram, r[2].uw[0] + 0xb00) = r[17].uw[0];
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1aef28:
-            r[2].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1aedac))
-                return;
+            if (i >= 24)
+                return -1;
+            loopTurned();
+            Float f = Float(i);
+            Pointer<CSHOT_FIREBAR> sHOT_FIREBAR(self.address + ((i + self->firstFlame) << 4));
+            Float f2 = 1.0f + 0.5f * f;
+            sHOT_FIREBAR->vel[0].x = ((asFloat(a1->x) + asFloat(Pointer<FVector>(frame + 0x60)->x) * f - asFloat(sHOT_FIREBAR->pos[0].x)) / f2).bits;
+            Pointer<CSHOT_FIREBAR> sHOT_FIREBAR2(((i + self->firstFlame) << 4) + self.address);
+            sHOT_FIREBAR2->vel[0].y = ((asFloat(a1->y) + asFloat(Member(FVector, y, frame + 0x64)) * f - asFloat(sHOT_FIREBAR2->pos[0].y)) / f2).bits;
+            Pointer<CSHOT_FIREBAR> sHOT_FIREBAR3(((i + self->firstFlame) << 4) + self.address);
+            sHOT_FIREBAR3->vel[0].z = ((asFloat(a1->z) + asFloat(Member(FVector, z, frame + 0x68)) * f - asFloat(sHOT_FIREBAR3->pos[0].z)) / f2).bits;
+            self->state[i + self->firstFlame] = 0;
+            Float f3 = 3.0f * Float(at_1046f8()) / 2.1474836e+09f;
+            Float f4 = Float(i);
+            self->turn[i + self->firstFlame] = (3.0f + asFloat(*Pointer<uint32_t>(0x2a1a80)) * f4 + f3).bits;
+            self->fade[i + self->firstFlame] = (180.0f - 8.0f * f4).bits;
+            Pointer<CSHOT_FIREBAR> sHOT_FIREBAR4((i << 2) + self.address);
+            sHOT_FIREBAR4->hitSize[0] = a3;
+            sHOT_FIREBAR4->kind[0] = a4;
+            i++;
         }
-        r[2].ud[0] = sx(0xffffffff);
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1aed40, 0x1aed88, 0x1aeda0, 0x1aee84, 0x1aedac);
 
     // CSHOT_FIREBAR::Rset(): a leaf (no calls).
-    DC_ROUTINE(0x1aef60, "Rset__13CSHOT_FIREBARFv", leaf, v0)
+    DC_FUNCTION(0x1aef60, "Rset__13CSHOT_FIREBARFv", void, CSHOT_FIREBAR_Rset, (Pointer<CSHOT_FIREBAR> self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x1aef6c: goto L1aef6c;
-        default: break;
-        }
-        r[6] = {};
-        goto L1aef80;
+        int i = 0;
         for (;;)
         {
-        L1aef6c:
-            r[5].ud[0] = sx(0xffffffff);
-            r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-            DC_ELEMENT(CSHOT_FIREBAR, state, call.ram, r[3].uw[0] + 0xc00) = r[5].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L1aef80:
-            r[3].ud[0] = sd(r[6].ud[0]) < 24 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1aef6c))
+            if (i >= 24)
                 return;
+            loopTurned();
+            self->state[i] = -1;
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x1aef60, 0x1aef6c);
 
     // CSHOT_EFFECT::Entry(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls sprintf, LoadFile,
     // wait_now_loading_vsync, CObject::__as, CopyFrameVu1.
@@ -2861,878 +1724,554 @@ namespace dc::game
 
     // CSHOT_EFFECT::Entry2(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls sprintf,
     // CObject::__as, CopyFrameVu1.
-    DC_ROUTINE(0x1ad260, "Entry2__12CSHOT_EFFECTFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", calls, v0)
+    DC_FUNCTION(0x1ad260, "Entry2__12CSHOT_EFFECTFP14BT_SHOT_EFFECTPUiiP14CDataAlloc2<1>i", int, CSHOT_EFFECT_Entry2, (Pointer<CShotEffect> self, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0xd0> frame;
+        if (self->shotData)
+            return 0;
+        at_105058(frame + 0x90, 0x29b4f8);
+        self->textureGroup = a3;
+        callAt<void>(Pointer<CCharacterVtbl>(self->chara.vtable)->initialize, int(self.address + 16));
+        callAt<void>(Pointer<CCharacterVtbl>(self->chara.vtable)->loadPackData3, int(self.address + 16), a2, int(frame + 0x90), a4, a3, a4, 1, 16);
+        self->partCount = a5;
+        for (int i = 0; turn(i < a5); i++)
         {
-        case 0x1ad2d0: goto L1ad2d0;
-        case 0x1ad2f0: goto L1ad2f0;
-        case 0x1ad320: goto L1ad320;
-        case 0x1ad354: goto L1ad354;
-        case 0x1ad3c0: goto L1ad3c0;
-        case 0x1ad404: goto L1ad404;
-        case 0x1ad438: goto L1ad438;
-        case 0x1ad46c: goto L1ad46c;
-        case 0x1ad4a0: goto L1ad4a0;
-        case 0x1ad4d4: goto L1ad4d4;
-        case 0x1ad508: goto L1ad508;
-        case 0x1ad540: goto L1ad540;
-        case 0x1ad574: goto L1ad574;
-        case 0x1ad5d8: goto L1ad5d8;
-        case 0x1ad624: goto L1ad624;
-        case 0x1ad6b8: goto L1ad6b8;
-        case 0x1ad6ec: goto L1ad6ec;
-        case 0x1ad740: goto L1ad740;
-        case 0x1ad774: goto L1ad774;
-        case 0x1ad7b0: goto L1ad7b0;
-        case 0x1ad338: goto L1ad338;
-        default: break;
-        }
-        call.open(0xd0, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[21] = r[6];
-        r[16] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[2].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[4].ud[0] = sx(call.sp() + 0x90);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29b4f8;
-            r[6] = r[19];
-            if (call.callGuest(8, 0x105058, 0x1ad2d0)) // sprintf
-                return;
-        L1ad2d0:
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            DC_MEMBER(CShotEffect, textureGroup, call.ram, r[1].uw[0] - 0x5eac) = r[16].uw[0];
-            r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc4));
-            if (call.callGuest(8, r[25].uw[0], 0x1ad2f0))
-                return;
-        L1ad2f0:
-            r[4].ud[0] = sx(r[20].uw[0] + 0x10);
-            r[5] = r[21];
-            r[6].ud[0] = sx(call.sp() + 0x90);
-            r[7] = r[18];
-            r[8] = r[16];
-            r[9] = r[18];
-            r[10].ud[0] = 1;
-            r[11].ud[0] = 0x10;
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, loadPackData3, call.ram, DC_FIELD(CShotEffect, chara.vtable, call.ram, r[20].uw[0]) + 0xc0));
-            if (call.callGuest(8, r[25].uw[0], 0x1ad320))
-                return;
-        L1ad320:
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            DC_MEMBER(CShotEffect, partCount, call.ram, r[1].uw[0] - 0x5eb4) = r[17].uw[0];
-            r[21] = {};
-            goto L1ad7b8;
-            for (;;)
+            int n = i * 4528;
+            int n2 = self.address + n;
+            CObject_assign(n2 + 4544, self.address + 16);
+            Member(CCharacter, bodyRadius, uint32_t(n2 + 4720)) = self->chara.bodyRadius;
+            Member(CCharacter, shopTalkScale, uint32_t(n2 + 4724)) = self->chara.shopTalkScale;
+            Member(CCharacter, bodySizeC, uint32_t(n2 + 4728)) = self->chara.bodySizeC;
+            int n3 = n2 + 4732;
+            Member(CCharacter, rootFrame, uint32_t(n2 + 4732)) = self->chara.rootFrame;
+            Member(CCharacter, partFrame, uint32_t(n2 + 4736)) = self->chara.partFrame;
+            Float texName1 = asFloat(self->chara.texName1);
+            Float texName2 = asFloat(self->chara.texName2);
+            Float texName3 = asFloat(self->chara.texName3);
+            Member(CCharacter, texName0, uint32_t(n2 + 4740)) = self->chara.texName0;
+            Member(CCharacter, texName1, uint32_t(n2 + 4744)) = texName1.bits;
+            Member(CCharacter, texName2, uint32_t(n2 + 4748)) = texName2.bits;
+            Member(CCharacter, texName3, uint32_t(n2 + 4752)) = texName3.bits;
+            Member(CCharacter, infoCopy, uint32_t(n2 + 4756)) = self->chara.infoCopy;
+            Member(CCharacter, infoSize, uint32_t(n2 + 4760)) = self->chara.infoSize;
+            int i2 = self.address + 236;
+            int i3 = n2 + 4764;
+            int i4 = 62;
+            do
             {
-            L1ad338:
-                r[2].ud[0] = 0x11b0;
-                r[22].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[21].uw[0], r[2].uw[0]);
-                r[23].ud[0] = sx(r[20].uw[0] + r[22].uw[0]);
-                r[4].ud[0] = sx(r[23].uw[0] + 0x11c0);
-                r[5].ud[0] = sx(r[20].uw[0] + 0x10);
-                if (call.callGuest(8, 0x1431e0, 0x1ad354)) // CObject::__as
-                    return;
-            L1ad354:
-                r[3] = r[23];
-                DC_MEMBER(CCharacter, bodyRadius, call.ram, r[3].uw[0] + 0x1270) = DC_FIELD(CShotEffect, chara.bodyRadius, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, shopTalkScale, call.ram, r[3].uw[0] + 0x1274) = DC_FIELD(CShotEffect, chara.shopTalkScale, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, bodySizeC, call.ram, r[3].uw[0] + 0x1278) = DC_FIELD(CShotEffect, chara.bodySizeC, call.ram, r[20].uw[0]);
-                r[16].ud[0] = sx(r[3].uw[0] + 0x127c);
-                DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0] + 0x127c) = DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, partFrame, call.ram, r[3].uw[0] + 0x1280) = DC_FIELD(CShotEffect, chara.partFrame, call.ram, r[20].uw[0]);
-                f[3] = DC_FIELD(CShotEffect, chara.texName0, call.ram, r[20].uw[0]);
-                f[2] = DC_FIELD(CShotEffect, chara.texName1, call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.texName2, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.texName3, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, texName0, call.ram, r[3].uw[0] + 0x1284) = f[3];
-                DC_MEMBER(CCharacter, texName1, call.ram, r[3].uw[0] + 0x1288) = f[2];
-                DC_MEMBER(CCharacter, texName2, call.ram, r[3].uw[0] + 0x128c) = f[1];
-                DC_MEMBER(CCharacter, texName3, call.ram, r[3].uw[0] + 0x1290) = f[0];
-                DC_MEMBER(CCharacter, infoCopy, call.ram, r[3].uw[0] + 0x1294) = DC_FIELD(CShotEffect, chara.infoCopy, call.ram, r[20].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.infoSize, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, infoSize, call.ram, r[3].uw[0] + 0x1298) = r[2].uw[0];
-                r[6].ud[0] = sx(r[20].uw[0] + 0xec);
-                r[5].ud[0] = sx(r[3].uw[0] + 0x129c);
-                r[4].ud[0] = 0x3e;
-                for (;;)
-                {
-                L1ad3c0:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad3c0))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, frameData, call.ram, r[3].uw[0] + 0x148c) = DC_FIELD(CShotEffect, chara.frameData, call.ram, r[20].uw[0]);
-                r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.shadowFrameData, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, shadowFrameData, call.ram, r[3].uw[0] + 0x1490) = r[2].uw[0];
-                r[6].ud[0] = sx(r[20].uw[0] + 0x2f0);
-                r[5].ud[0] = sx(r[3].uw[0] + 0x14a0);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1ad404:
-                    lq(call.ram, r[6].uw[0], &r[3]);
-                    lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    sq(call.ram, r[5].uw[0], &r[3]);
-                    sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad404))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x370);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x1520);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1ad438:
-                    lq(call.ram, r[6].uw[0], &r[3]);
-                    lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    sq(call.ram, r[5].uw[0], &r[3]);
-                    sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad438))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x3f0);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x15a0);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1ad46c:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad46c))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x410);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x15c0);
-                r[4].ud[0] = 4;
-                for (;;)
-                {
-                L1ad4a0:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad4a0))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x430);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x15e0);
-                r[4].ud[0] = 0x80;
-                for (;;)
-                {
-                L1ad4d4:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad4d4))
-                        return;
-                }
-                r[2].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[6].ud[0] = sx(r[20].uw[0] + 0x830);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x19e0);
-                r[4].ud[0] = 0x80;
-                for (;;)
-                {
-                L1ad508:
-                    r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                    r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    word(call, r[5].uw[0]) = r[3].uw[0];
-                    word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                    r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                    if (sd(r[4].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad508))
-                        return;
-                }
-                r[2].ud[0] = sx((r[22].uw[0] + r[20].uw[0]) + 0x1de0);
-                r[7].ud[0] = sx(r[20].uw[0] + 0xc30);
-                r[5].ud[0] = 4;
-                r[6] = r[2];
-                for (;;)
-                {
-                L1ad540:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad540))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[7].ud[0] = sx(r[20].uw[0] + 0xc50);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x1e00);
-                r[5].ud[0] = 4;
-                for (;;)
-                {
-                L1ad574:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad574))
-                        return;
-                }
-                r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0x1e20) = DC_FIELD(CShotEffect, chara.motionOverride, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, motionFlags, call.ram, r[4].uw[0] + 0x1e24) = DC_FIELD(CShotEffect, chara.motionFlags, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, motionNo, call.ram, r[4].uw[0] + 0x1e28) = DC_FIELD(CShotEffect, chara.motionNo, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.wordC6C, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, wordC6C, call.ram, r[4].uw[0] + 0x1e2c) = f[0];
-                DC_MEMBER(CCharacter, motionState, call.ram, r[4].uw[0] + 0x1e30) = DC_FIELD(CShotEffect, chara.motionState, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.cloths, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, cloths, call.ram, r[4].uw[0] + 0x1e34) = r[3].uw[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xc88);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x1e38);
-                r[5].ud[0] = 4;
-                for (;;)
-                {
-                L1ad5d8:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad5d8))
-                        return;
-                }
-                r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, clothWind, call.ram, r[4].uw[0] + 0x1e58) = DC_FIELD(CShotEffect, chara.clothWind, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, lightDim, call.ram, r[4].uw[0] + 0x1e5c) = DC_FIELD(CShotEffect, chara.lightDim, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.tintTarget, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, tintTarget, call.ram, r[4].uw[0] + 0x1e60) = r[3].uw[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xcc0);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x1e70);
-                r[5].ud[0] = 4;
-                for (;;)
-                {
-                L1ad624:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad624))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                f[2] = DC_FIELD(CShotEffect, chara.tint[1], call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.tint[2], call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.tint[3], call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, tint[0], call.ram, r[3].uw[0] + 0x1e90) = DC_FIELD(CShotEffect, chara.tint[0], call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, tint[1], call.ram, r[3].uw[0] + 0x1e94) = f[2];
-                DC_MEMBER(CCharacter, tint[2], call.ram, r[3].uw[0] + 0x1e98) = f[1];
-                DC_MEMBER(CCharacter, tint[3], call.ram, r[3].uw[0] + 0x1e9c) = f[0];
-                f[2] = DC_FIELD(CShotEffect, chara.ambientAddG, call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.ambientAddB, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.ambientAlpha, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, ambientAddR, call.ram, r[3].uw[0] + 0x1ea0) = DC_FIELD(CShotEffect, chara.ambientAddR, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, ambientAddG, call.ram, r[3].uw[0] + 0x1ea4) = f[2];
-                DC_MEMBER(CCharacter, ambientAddB, call.ram, r[3].uw[0] + 0x1ea8) = f[1];
-                DC_MEMBER(CCharacter, ambientAlpha, call.ram, r[3].uw[0] + 0x1eac) = f[0];
-                f[3] = DC_FIELD(CShotEffect, chara.lightScale, call.ram, r[20].uw[0]);
-                f[2] = DC_FIELD(CShotEffect, chara.wordCF4, call.ram, r[20].uw[0]);
-                f[1] = DC_FIELD(CShotEffect, chara.wordCF8, call.ram, r[20].uw[0]);
-                f[0] = DC_FIELD(CShotEffect, chara.lightScaleMin, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, lightScale, call.ram, r[3].uw[0] + 0x1eb0) = f[3];
-                DC_MEMBER(CCharacter, wordCF4, call.ram, r[3].uw[0] + 0x1eb4) = f[2];
-                DC_MEMBER(CCharacter, wordCF8, call.ram, r[3].uw[0] + 0x1eb8) = f[1];
-                DC_MEMBER(CCharacter, lightScaleMin, call.ram, r[3].uw[0] + 0x1ebc) = f[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xd10);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x1ec0);
-                r[5].ud[0] = 0xc;
-                for (;;)
-                {
-                L1ad6b8:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad6b8))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[7].ud[0] = sx(r[20].uw[0] + 0xd70);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x1f20);
-                r[5].ud[0] = 0xf;
-                for (;;)
-                {
-                L1ad6ec:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad6ec))
-                        return;
-                }
-                r[4].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                DC_MEMBER(CCharacter, footSoundId, call.ram, r[4].uw[0] + 0x1f98) = DC_FIELD(CShotEffect, chara.footSoundId, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, footSoundOn, call.ram, r[4].uw[0] + 0x1f9c) = DC_FIELD(CShotEffect, chara.footSoundOn, call.ram, r[20].uw[0]);
-                DC_MEMBER(CCharacter, footSoundWait, call.ram, r[4].uw[0] + 0x1fa0) = DC_FIELD(CShotEffect, chara.footSoundWait, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.eventsOn, call.ram, r[20].uw[0]));
-                DC_MEMBER(CCharacter, eventsOn, call.ram, r[4].uw[0] + 0x1fa4) = r[3].uw[0];
-                r[7].ud[0] = sx(r[20].uw[0] + 0xdf8);
-                r[6].ud[0] = sx(r[4].uw[0] + 0x1fa8);
-                r[5].ud[0] = 0x50;
-                for (;;)
-                {
-                L1ad740:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad740))
-                        return;
-                }
-                r[3].ud[0] = sx(r[22].uw[0] + r[20].uw[0]);
-                r[7].ud[0] = sx(r[20].uw[0] + 0x1078);
-                r[6].ud[0] = sx(r[3].uw[0] + 0x2228);
-                r[5].ud[0] = 0x28;
-                for (;;)
-                {
-                L1ad774:
-                    r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                    r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                    r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                    r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                    word(call, r[6].uw[0]) = r[4].uw[0];
-                    word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                    r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                    if (sd(r[5].ud[0]) <= 0)
-                        break;
-                    if (call.checkpoint(32, 0x1ad774))
-                        return;
-                }
-                r[3].ud[0] = sx(r[23].uw[0] + 0x14a0);
-                DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0]) = r[3].uw[0];
-                r[4].ud[0] = sx(DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[20].uw[0]));
-                r[5] = r[18];
-                if (call.callGuest(8, 0x127610, 0x1ad7b0)) // CopyFrameVu1
-                    return;
-            L1ad7b0:
-                DC_MEMBER(CCharacter, rootFrame, call.ram, r[16].uw[0]) = r[2].uw[0];
-                r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-            L1ad7b8:
-                r[2].ud[0] = sd(r[21].ud[0]) < sd(r[17].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad338))
-                    return;
-            }
-            DC_FIELD(CShotEffect, shotData, call.ram, r[20].uw[0]) = r[19].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CShotEffect, shotData, call.ram, r[20].uw[0]));
-            r[2] = {};
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] != 0) r[2].ud[0] = r[3].ud[0];
+                int n4 = *Pointer<uint32_t>(i2);
+                int n5 = *Pointer<uint32_t>(i2 + 4);
+                i2 += 8;
+                i4--;
+                *Pointer<uint32_t>(i3) = n4;
+                *Pointer<uint32_t>(i3 + 4) = n5;
+                i3 += 8;
+            } while (turn(i4 > 0));
+            int n6 = n + self.address;
+            Member(CCharacter, frameData, uint32_t(n6 + 5260)) = self->chara.frameData;
+            Member(CCharacter, shadowFrameData, uint32_t(n6 + 5264)) = self->chara.shadowFrameData;
+            int i5 = self.address + 752;
+            int i6 = n6 + 5280;
+            int i7 = 4;
+            do
+            {
+                Quad quad = *Pointer<Quad>(i5);
+                Quad quad2 = *Pointer<Quad>(i5 + 16);
+                i5 += 32;
+                i7--;
+                *Pointer<Quad>(i6) = quad;
+                *Pointer<Quad>(i6 + 16) = quad2;
+                i6 += 32;
+            } while (turn(i7 > 0));
+            int i8 = self.address + 880;
+            int i9 = n + self.address + 5408;
+            int i10 = 4;
+            do
+            {
+                Quad quad3 = *Pointer<Quad>(i8);
+                Quad quad4 = *Pointer<Quad>(i8 + 16);
+                i8 += 32;
+                i10--;
+                *Pointer<Quad>(i9) = quad3;
+                *Pointer<Quad>(i9 + 16) = quad4;
+                i9 += 32;
+            } while (turn(i10 > 0));
+            int i11 = self.address + 1008;
+            int i12 = n + self.address + 5536;
+            int i13 = 4;
+            do
+            {
+                int n7 = *Pointer<uint32_t>(i11);
+                int n8 = *Pointer<uint32_t>(i11 + 4);
+                i11 += 8;
+                i13--;
+                *Pointer<uint32_t>(i12) = n7;
+                *Pointer<uint32_t>(i12 + 4) = n8;
+                i12 += 8;
+            } while (turn(i13 > 0));
+            int i14 = self.address + 1040;
+            int i15 = n + self.address + 5568;
+            int i16 = 4;
+            do
+            {
+                int n9 = *Pointer<uint32_t>(i14);
+                int n10 = *Pointer<uint32_t>(i14 + 4);
+                i14 += 8;
+                i16--;
+                *Pointer<uint32_t>(i15) = n9;
+                *Pointer<uint32_t>(i15 + 4) = n10;
+                i15 += 8;
+            } while (turn(i16 > 0));
+            int i17 = self.address + 1072;
+            int i18 = n + self.address + 5600;
+            int i19 = 128;
+            do
+            {
+                int n11 = *Pointer<uint32_t>(i17);
+                int n12 = *Pointer<uint32_t>(i17 + 4);
+                i17 += 8;
+                i19--;
+                *Pointer<uint32_t>(i18) = n11;
+                *Pointer<uint32_t>(i18 + 4) = n12;
+                i18 += 8;
+            } while (turn(i19 > 0));
+            int i20 = self.address + 2096;
+            int i21 = n + self.address + 6624;
+            int i22 = 128;
+            do
+            {
+                int n13 = *Pointer<uint32_t>(i20);
+                int n14 = *Pointer<uint32_t>(i20 + 4);
+                i20 += 8;
+                i22--;
+                *Pointer<uint32_t>(i21) = n13;
+                *Pointer<uint32_t>(i21 + 4) = n14;
+                i21 += 8;
+            } while (turn(i22 > 0));
+            int n15 = n + self.address + 7648;
+            int i23 = self.address + 3120;
+            int i24 = 4;
+            int i25 = n15;
+            do
+            {
+                int n16 = *Pointer<uint32_t>(i23);
+                int n17 = *Pointer<uint32_t>(i23 + 4);
+                i23 += 8;
+                i24--;
+                *Pointer<uint32_t>(i25) = n16;
+                *Pointer<uint32_t>(i25 + 4) = n17;
+                i25 += 8;
+            } while (turn(i24 > 0));
+            int i26 = self.address + 3152;
+            int i27 = n + self.address + 7680;
+            int i28 = 4;
+            do
+            {
+                int n18 = *Pointer<uint32_t>(i26);
+                int n19 = *Pointer<uint32_t>(i26 + 4);
+                i26 += 8;
+                i28--;
+                *Pointer<uint32_t>(i27) = n18;
+                *Pointer<uint32_t>(i27 + 4) = n19;
+                i27 += 8;
+            } while (turn(i28 > 0));
+            int n20 = n + self.address;
+            Member(CCharacter, motionOverride, uint32_t(n20 + 7712)) = self->chara.motionOverride;
+            Member(CCharacter, motionFlags, uint32_t(n20 + 7716)) = self->chara.motionFlags;
+            Member(CCharacter, motionNo, uint32_t(n20 + 7720)) = self->chara.motionNo;
+            Member(CCharacter, wordC6C, uint32_t(n20 + 7724)) = self->chara.wordC6C;
+            Member(CCharacter, motionState, uint32_t(n20 + 7728)) = self->chara.motionState;
+            Member(CCharacter, cloths, uint32_t(n20 + 7732)) = self->chara.cloths;
+            int i29 = self.address + 3208;
+            int i30 = n20 + 7736;
+            int i31 = 4;
+            do
+            {
+                int n21 = *Pointer<uint32_t>(i29);
+                int n22 = *Pointer<uint32_t>(i29 + 4);
+                i29 += 8;
+                i31--;
+                *Pointer<uint32_t>(i30) = n21;
+                *Pointer<uint32_t>(i30 + 4) = n22;
+                i30 += 8;
+            } while (turn(i31 > 0));
+            int n23 = n + self.address;
+            Member(CCharacter, clothWind, uint32_t(n23 + 7768)) = self->chara.clothWind;
+            Member(CCharacter, lightDim, uint32_t(n23 + 7772)) = self->chara.lightDim;
+            Member(CCharacter, tintTarget, uint32_t(n23 + 7776)) = self->chara.tintTarget;
+            int i32 = self.address + 3264;
+            int i33 = n23 + 7792;
+            int i34 = 4;
+            do
+            {
+                int n24 = *Pointer<uint32_t>(i32);
+                int n25 = *Pointer<uint32_t>(i32 + 4);
+                i32 += 8;
+                i34--;
+                *Pointer<uint32_t>(i33) = n24;
+                *Pointer<uint32_t>(i33 + 4) = n25;
+                i33 += 8;
+            } while (turn(i34 > 0));
+            Pointer<CCharacter> character(n + self.address);
+            Float tint = asFloat(self->chara.tint[1]);
+            Float tint2 = asFloat(self->chara.tint[2]);
+            Float tint3 = asFloat(self->chara.tint[3]);
+            character->tint[1136] = self->chara.tint[0];
+            character->tint[1137] = tint.bits;
+            character->tint[1138] = tint2.bits;
+            character->tint[1139] = tint3.bits;
+            Float ambientAddG = asFloat(self->chara.ambientAddG);
+            Float ambientAddB = asFloat(self->chara.ambientAddB);
+            Float ambientAlpha = asFloat(self->chara.ambientAlpha);
+            Member(CCharacter, ambientAddR, uint32_t(character.address + 7840)) = self->chara.ambientAddR;
+            Member(CCharacter, ambientAddG, uint32_t(character.address + 7844)) = ambientAddG.bits;
+            Member(CCharacter, ambientAddB, uint32_t(character.address + 7848)) = ambientAddB.bits;
+            Member(CCharacter, ambientAlpha, uint32_t(character.address + 7852)) = ambientAlpha.bits;
+            Float wordCF4 = asFloat(self->chara.wordCF4);
+            Float wordCF8 = asFloat(self->chara.wordCF8);
+            Float lightScaleMin = asFloat(self->chara.lightScaleMin);
+            Member(CCharacter, lightScale, uint32_t(character.address + 7856)) = self->chara.lightScale;
+            Member(CCharacter, wordCF4, uint32_t(character.address + 7860)) = wordCF4.bits;
+            Member(CCharacter, wordCF8, uint32_t(character.address + 7864)) = wordCF8.bits;
+            Member(CCharacter, lightScaleMin, uint32_t(character.address + 7868)) = lightScaleMin.bits;
+            int i35 = self.address + 3344;
+            int i36 = character.address + 7872;
+            int i37 = 12;
+            do
+            {
+                int n26 = *Pointer<uint32_t>(i35);
+                int n27 = *Pointer<uint32_t>(i35 + 4);
+                i35 += 8;
+                i37--;
+                *Pointer<uint32_t>(i36) = n26;
+                *Pointer<uint32_t>(i36 + 4) = n27;
+                i36 += 8;
+            } while (turn(i37 > 0));
+            int i38 = self.address + 3440;
+            int i39 = n + self.address + 7968;
+            int i40 = 15;
+            do
+            {
+                int n28 = *Pointer<uint32_t>(i38);
+                int n29 = *Pointer<uint32_t>(i38 + 4);
+                i38 += 8;
+                i40--;
+                *Pointer<uint32_t>(i39) = n28;
+                *Pointer<uint32_t>(i39 + 4) = n29;
+                i39 += 8;
+            } while (turn(i40 > 0));
+            int n30 = n + self.address;
+            Member(CCharacter, footSoundId, uint32_t(n30 + 8088)) = self->chara.footSoundId;
+            Member(CCharacter, footSoundOn, uint32_t(n30 + 8092)) = self->chara.footSoundOn;
+            Member(CCharacter, footSoundWait, uint32_t(n30 + 8096)) = self->chara.footSoundWait;
+            Member(CCharacter, eventsOn, uint32_t(n30 + 8100)) = self->chara.eventsOn;
+            int i41 = self.address + 3576;
+            int i42 = n30 + 8104;
+            int i43 = 80;
+            do
+            {
+                int n31 = *Pointer<uint32_t>(i41);
+                int n32 = *Pointer<uint32_t>(i41 + 4);
+                i41 += 8;
+                i43--;
+                *Pointer<uint32_t>(i42) = n31;
+                *Pointer<uint32_t>(i42 + 4) = n32;
+                i42 += 8;
+            } while (turn(i43 > 0));
+            int i44 = self.address + 4216;
+            int i45 = n + self.address + 8744;
+            int i46 = 40;
+            do
+            {
+                int n33 = *Pointer<uint32_t>(i44);
+                int n34 = *Pointer<uint32_t>(i44 + 4);
+                i44 += 8;
+                i46--;
+                *Pointer<uint32_t>(i45) = n33;
+                *Pointer<uint32_t>(i45 + 4) = n34;
+                i45 += 8;
+            } while (turn(i46 > 0));
+            Element(CCharacter, motionTypes, uint32_t(n15)) = n2 + 5280;
+            Member(CCharacter, rootFrame, uint32_t(n3)) = CopyFrameVu1(self->chara.rootFrame, a4);
         }
-        call.close(0xd0, saves);
+        self->shotData = a1;
+        if (self->shotData)
+            return 1;
+        return 0;
     }
-    DC_RESUMES(0x1ad260, 0x1ad2d0, 0x1ad2f0, 0x1ad320, 0x1ad354, 0x1ad3c0, 0x1ad404, 0x1ad438, 0x1ad46c, 0x1ad4a0,
-               0x1ad4d4, 0x1ad508, 0x1ad540, 0x1ad574, 0x1ad5d8, 0x1ad624, 0x1ad6b8, 0x1ad6ec, 0x1ad740, 0x1ad774,
-               0x1ad7b0, 0x1ad338);
 
     // CSHOT_EFFECT::ReEntry(BT_SHOT_EFFECT *, CDataAlloc2<1> *): it calls CObject::__as, CopyFrameVu1.
-    DC_ROUTINE(0x1ad810, "ReEntry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTP14CDataAlloc2<1>", calls, v0)
+    DC_FUNCTION(0x1ad810, "ReEntry__12CSHOT_EFFECTFP14BT_SHOT_EFFECTP14CDataAlloc2<1>", int, CSHOT_EFFECT_ReEntry, (Pointer<CShotEffect> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1ad868: goto L1ad868;
-        case 0x1ad8d4: goto L1ad8d4;
-        case 0x1ad918: goto L1ad918;
-        case 0x1ad94c: goto L1ad94c;
-        case 0x1ad980: goto L1ad980;
-        case 0x1ad9b4: goto L1ad9b4;
-        case 0x1ad9e8: goto L1ad9e8;
-        case 0x1ada1c: goto L1ada1c;
-        case 0x1ada54: goto L1ada54;
-        case 0x1ada88: goto L1ada88;
-        case 0x1adaec: goto L1adaec;
-        case 0x1adb38: goto L1adb38;
-        case 0x1adbcc: goto L1adbcc;
-        case 0x1adc00: goto L1adc00;
-        case 0x1adc54: goto L1adc54;
-        case 0x1adc88: goto L1adc88;
-        case 0x1adcc4: goto L1adcc4;
-        case 0x1ad84c: goto L1ad84c;
-        default: break;
-        }
-        call.open(0x80, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[16] = {};
-        goto L1adccc;
+        int i = 0;
         for (;;)
         {
-        L1ad84c:
-            r[2].ud[0] = 0x11b0;
-            r[17].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[2].uw[0]);
-            r[18].ud[0] = sx(r[22].uw[0] + r[17].uw[0]);
-            r[4].ud[0] = sx(r[18].uw[0] + 0x11c0);
-            r[5].ud[0] = sx(r[22].uw[0] + 0x10);
-            if (call.callGuest(8, 0x1431e0, 0x1ad868)) // CObject::__as
-                return;
-        L1ad868:
-            r[3] = r[18];
-            DC_MEMBER(CCharacter, bodyRadius, call.ram, r[3].uw[0] + 0x1270) = DC_FIELD(CShotEffect, chara.bodyRadius, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, shopTalkScale, call.ram, r[3].uw[0] + 0x1274) = DC_FIELD(CShotEffect, chara.shopTalkScale, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, bodySizeC, call.ram, r[3].uw[0] + 0x1278) = DC_FIELD(CShotEffect, chara.bodySizeC, call.ram, r[22].uw[0]);
-            r[19].ud[0] = sx(r[3].uw[0] + 0x127c);
-            DC_MEMBER(CCharacter, rootFrame, call.ram, r[3].uw[0] + 0x127c) = DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, partFrame, call.ram, r[3].uw[0] + 0x1280) = DC_FIELD(CShotEffect, chara.partFrame, call.ram, r[22].uw[0]);
-            f[3] = DC_FIELD(CShotEffect, chara.texName0, call.ram, r[22].uw[0]);
-            f[2] = DC_FIELD(CShotEffect, chara.texName1, call.ram, r[22].uw[0]);
-            f[1] = DC_FIELD(CShotEffect, chara.texName2, call.ram, r[22].uw[0]);
-            f[0] = DC_FIELD(CShotEffect, chara.texName3, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, texName0, call.ram, r[3].uw[0] + 0x1284) = f[3];
-            DC_MEMBER(CCharacter, texName1, call.ram, r[3].uw[0] + 0x1288) = f[2];
-            DC_MEMBER(CCharacter, texName2, call.ram, r[3].uw[0] + 0x128c) = f[1];
-            DC_MEMBER(CCharacter, texName3, call.ram, r[3].uw[0] + 0x1290) = f[0];
-            DC_MEMBER(CCharacter, infoCopy, call.ram, r[3].uw[0] + 0x1294) = DC_FIELD(CShotEffect, chara.infoCopy, call.ram, r[22].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.infoSize, call.ram, r[22].uw[0]));
-            DC_MEMBER(CCharacter, infoSize, call.ram, r[3].uw[0] + 0x1298) = r[2].uw[0];
-            r[6].ud[0] = sx(r[22].uw[0] + 0xec);
-            r[5].ud[0] = sx(r[3].uw[0] + 0x129c);
-            r[4].ud[0] = 0x3e;
-            for (;;)
+            if (i >= int(self->partCount))
             {
-            L1ad8d4:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad8d4))
-                    return;
+                self->shotData = a1;
+                return 1;
             }
-            r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            DC_MEMBER(CCharacter, frameData, call.ram, r[3].uw[0] + 0x148c) = DC_FIELD(CShotEffect, chara.frameData, call.ram, r[22].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CShotEffect, chara.shadowFrameData, call.ram, r[22].uw[0]));
-            DC_MEMBER(CCharacter, shadowFrameData, call.ram, r[3].uw[0] + 0x1490) = r[2].uw[0];
-            r[6].ud[0] = sx(r[22].uw[0] + 0x2f0);
-            r[5].ud[0] = sx(r[3].uw[0] + 0x14a0);
-            r[4].ud[0] = 4;
-            for (;;)
+            loopTurned();
+            int n = i * 4528;
+            int n2 = self.address + n;
+            CObject_assign(n2 + 4544, self.address + 16);
+            Member(CCharacter, bodyRadius, uint32_t(n2 + 4720)) = self->chara.bodyRadius;
+            Member(CCharacter, shopTalkScale, uint32_t(n2 + 4724)) = self->chara.shopTalkScale;
+            Member(CCharacter, bodySizeC, uint32_t(n2 + 4728)) = self->chara.bodySizeC;
+            int n3 = n2 + 4732;
+            Member(CCharacter, rootFrame, uint32_t(n2 + 4732)) = self->chara.rootFrame;
+            Member(CCharacter, partFrame, uint32_t(n2 + 4736)) = self->chara.partFrame;
+            Float texName1 = asFloat(self->chara.texName1);
+            Float texName2 = asFloat(self->chara.texName2);
+            Float texName3 = asFloat(self->chara.texName3);
+            Member(CCharacter, texName0, uint32_t(n2 + 4740)) = self->chara.texName0;
+            Member(CCharacter, texName1, uint32_t(n2 + 4744)) = texName1.bits;
+            Member(CCharacter, texName2, uint32_t(n2 + 4748)) = texName2.bits;
+            Member(CCharacter, texName3, uint32_t(n2 + 4752)) = texName3.bits;
+            Member(CCharacter, infoCopy, uint32_t(n2 + 4756)) = self->chara.infoCopy;
+            Member(CCharacter, infoSize, uint32_t(n2 + 4760)) = self->chara.infoSize;
+            int i2 = self.address + 236;
+            int i3 = n2 + 4764;
+            int i4 = 62;
+            do
             {
-            L1ad918:
-                lq(call.ram, r[6].uw[0], &r[3]);
-                lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                sq(call.ram, r[5].uw[0], &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad918))
-                    return;
-            }
-            r[2].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[22].uw[0] + 0x370);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x1520);
-            r[4].ud[0] = 4;
-            for (;;)
+                int n4 = *Pointer<uint32_t>(i2);
+                int n5 = *Pointer<uint32_t>(i2 + 4);
+                i2 += 8;
+                i4--;
+                *Pointer<uint32_t>(i3) = n4;
+                *Pointer<uint32_t>(i3 + 4) = n5;
+                i3 += 8;
+            } while (turn(i4 > 0));
+            int n6 = n + self.address;
+            Member(CCharacter, frameData, uint32_t(n6 + 5260)) = self->chara.frameData;
+            Member(CCharacter, shadowFrameData, uint32_t(n6 + 5264)) = self->chara.shadowFrameData;
+            int i5 = self.address + 752;
+            int i6 = n6 + 5280;
+            int i7 = 4;
+            do
             {
-            L1ad94c:
-                lq(call.ram, r[6].uw[0], &r[3]);
-                lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x20);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                sq(call.ram, r[5].uw[0], &r[3]);
-                sq(call.ram, (r[5].uw[0] + 0x10), &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x20);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad94c))
-                    return;
-            }
-            r[2].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[22].uw[0] + 0x3f0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x15a0);
-            r[4].ud[0] = 4;
-            for (;;)
+                Quad quad = *Pointer<Quad>(i5);
+                Quad quad2 = *Pointer<Quad>(i5 + 16);
+                i5 += 32;
+                i7--;
+                *Pointer<Quad>(i6) = quad;
+                *Pointer<Quad>(i6 + 16) = quad2;
+                i6 += 32;
+            } while (turn(i7 > 0));
+            int i8 = self.address + 880;
+            int i9 = n + self.address + 5408;
+            int i10 = 4;
+            do
             {
-            L1ad980:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad980))
-                    return;
-            }
-            r[2].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[22].uw[0] + 0x410);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x15c0);
-            r[4].ud[0] = 4;
-            for (;;)
+                Quad quad3 = *Pointer<Quad>(i8);
+                Quad quad4 = *Pointer<Quad>(i8 + 16);
+                i8 += 32;
+                i10--;
+                *Pointer<Quad>(i9) = quad3;
+                *Pointer<Quad>(i9 + 16) = quad4;
+                i9 += 32;
+            } while (turn(i10 > 0));
+            int i11 = self.address + 1008;
+            int i12 = n + self.address + 5536;
+            int i13 = 4;
+            do
             {
-            L1ad9b4:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad9b4))
-                    return;
-            }
-            r[2].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[22].uw[0] + 0x430);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x15e0);
-            r[4].ud[0] = 0x80;
-            for (;;)
+                int n7 = *Pointer<uint32_t>(i11);
+                int n8 = *Pointer<uint32_t>(i11 + 4);
+                i11 += 8;
+                i13--;
+                *Pointer<uint32_t>(i12) = n7;
+                *Pointer<uint32_t>(i12 + 4) = n8;
+                i12 += 8;
+            } while (turn(i13 > 0));
+            int i14 = self.address + 1040;
+            int i15 = n + self.address + 5568;
+            int i16 = 4;
+            do
             {
-            L1ad9e8:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ad9e8))
-                    return;
-            }
-            r[2].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[6].ud[0] = sx(r[22].uw[0] + 0x830);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x19e0);
-            r[4].ud[0] = 0x80;
-            for (;;)
+                int n9 = *Pointer<uint32_t>(i14);
+                int n10 = *Pointer<uint32_t>(i14 + 4);
+                i14 += 8;
+                i16--;
+                *Pointer<uint32_t>(i15) = n9;
+                *Pointer<uint32_t>(i15 + 4) = n10;
+                i15 += 8;
+            } while (turn(i16 > 0));
+            int i17 = self.address + 1072;
+            int i18 = n + self.address + 5600;
+            int i19 = 128;
+            do
             {
-            L1ada1c:
-                r[3].ud[0] = sx(word(call, r[6].uw[0]));
-                r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x4));
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                word(call, r[5].uw[0]) = r[3].uw[0];
-                word(call, r[5].uw[0] + 0x4) = r[2].uw[0];
-                r[5].ud[0] = sx(r[5].uw[0] + 0x8);
-                if (sd(r[4].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ada1c))
-                    return;
-            }
-            r[2].ud[0] = sx((r[17].uw[0] + r[22].uw[0]) + 0x1de0);
-            r[7].ud[0] = sx(r[22].uw[0] + 0xc30);
-            r[5].ud[0] = 4;
-            r[6] = r[2];
-            for (;;)
+                int n11 = *Pointer<uint32_t>(i17);
+                int n12 = *Pointer<uint32_t>(i17 + 4);
+                i17 += 8;
+                i19--;
+                *Pointer<uint32_t>(i18) = n11;
+                *Pointer<uint32_t>(i18 + 4) = n12;
+                i18 += 8;
+            } while (turn(i19 > 0));
+            int i20 = self.address + 2096;
+            int i21 = n + self.address + 6624;
+            int i22 = 128;
+            do
             {
-            L1ada54:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ada54))
-                    return;
-            }
-            r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[7].ud[0] = sx(r[22].uw[0] + 0xc50);
-            r[6].ud[0] = sx(r[3].uw[0] + 0x1e00);
-            r[5].ud[0] = 4;
-            for (;;)
+                int n13 = *Pointer<uint32_t>(i20);
+                int n14 = *Pointer<uint32_t>(i20 + 4);
+                i20 += 8;
+                i22--;
+                *Pointer<uint32_t>(i21) = n13;
+                *Pointer<uint32_t>(i21 + 4) = n14;
+                i21 += 8;
+            } while (turn(i22 > 0));
+            int n15 = n + self.address + 7648;
+            int i23 = self.address + 3120;
+            int i24 = 4;
+            int i25 = n15;
+            do
             {
-            L1ada88:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1ada88))
-                    return;
-            }
-            r[4].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            DC_MEMBER(CCharacter, motionOverride, call.ram, r[4].uw[0] + 0x1e20) = DC_FIELD(CShotEffect, chara.motionOverride, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, motionFlags, call.ram, r[4].uw[0] + 0x1e24) = DC_FIELD(CShotEffect, chara.motionFlags, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, motionNo, call.ram, r[4].uw[0] + 0x1e28) = DC_FIELD(CShotEffect, chara.motionNo, call.ram, r[22].uw[0]);
-            f[0] = DC_FIELD(CShotEffect, chara.wordC6C, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, wordC6C, call.ram, r[4].uw[0] + 0x1e2c) = f[0];
-            DC_MEMBER(CCharacter, motionState, call.ram, r[4].uw[0] + 0x1e30) = DC_FIELD(CShotEffect, chara.motionState, call.ram, r[22].uw[0]);
-            r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.cloths, call.ram, r[22].uw[0]));
-            DC_MEMBER(CCharacter, cloths, call.ram, r[4].uw[0] + 0x1e34) = r[3].uw[0];
-            r[7].ud[0] = sx(r[22].uw[0] + 0xc88);
-            r[6].ud[0] = sx(r[4].uw[0] + 0x1e38);
-            r[5].ud[0] = 4;
-            for (;;)
+                int n16 = *Pointer<uint32_t>(i23);
+                int n17 = *Pointer<uint32_t>(i23 + 4);
+                i23 += 8;
+                i24--;
+                *Pointer<uint32_t>(i25) = n16;
+                *Pointer<uint32_t>(i25 + 4) = n17;
+                i25 += 8;
+            } while (turn(i24 > 0));
+            int i26 = self.address + 3152;
+            int i27 = n + self.address + 7680;
+            int i28 = 4;
+            do
             {
-            L1adaec:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1adaec))
-                    return;
-            }
-            r[4].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            DC_MEMBER(CCharacter, clothWind, call.ram, r[4].uw[0] + 0x1e58) = DC_FIELD(CShotEffect, chara.clothWind, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, lightDim, call.ram, r[4].uw[0] + 0x1e5c) = DC_FIELD(CShotEffect, chara.lightDim, call.ram, r[22].uw[0]);
-            r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.tintTarget, call.ram, r[22].uw[0]));
-            DC_MEMBER(CCharacter, tintTarget, call.ram, r[4].uw[0] + 0x1e60) = r[3].uw[0];
-            r[7].ud[0] = sx(r[22].uw[0] + 0xcc0);
-            r[6].ud[0] = sx(r[4].uw[0] + 0x1e70);
-            r[5].ud[0] = 4;
-            for (;;)
+                int n18 = *Pointer<uint32_t>(i26);
+                int n19 = *Pointer<uint32_t>(i26 + 4);
+                i26 += 8;
+                i28--;
+                *Pointer<uint32_t>(i27) = n18;
+                *Pointer<uint32_t>(i27 + 4) = n19;
+                i27 += 8;
+            } while (turn(i28 > 0));
+            int n20 = n + self.address;
+            Member(CCharacter, motionOverride, uint32_t(n20 + 7712)) = self->chara.motionOverride;
+            Member(CCharacter, motionFlags, uint32_t(n20 + 7716)) = self->chara.motionFlags;
+            Member(CCharacter, motionNo, uint32_t(n20 + 7720)) = self->chara.motionNo;
+            Member(CCharacter, wordC6C, uint32_t(n20 + 7724)) = self->chara.wordC6C;
+            Member(CCharacter, motionState, uint32_t(n20 + 7728)) = self->chara.motionState;
+            Member(CCharacter, cloths, uint32_t(n20 + 7732)) = self->chara.cloths;
+            int i29 = self.address + 3208;
+            int i30 = n20 + 7736;
+            int i31 = 4;
+            do
             {
-            L1adb38:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1adb38))
-                    return;
-            }
-            r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            f[2] = DC_FIELD(CShotEffect, chara.tint[1], call.ram, r[22].uw[0]);
-            f[1] = DC_FIELD(CShotEffect, chara.tint[2], call.ram, r[22].uw[0]);
-            f[0] = DC_FIELD(CShotEffect, chara.tint[3], call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, tint[0], call.ram, r[3].uw[0] + 0x1e90) = DC_FIELD(CShotEffect, chara.tint[0], call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, tint[1], call.ram, r[3].uw[0] + 0x1e94) = f[2];
-            DC_MEMBER(CCharacter, tint[2], call.ram, r[3].uw[0] + 0x1e98) = f[1];
-            DC_MEMBER(CCharacter, tint[3], call.ram, r[3].uw[0] + 0x1e9c) = f[0];
-            f[2] = DC_FIELD(CShotEffect, chara.ambientAddG, call.ram, r[22].uw[0]);
-            f[1] = DC_FIELD(CShotEffect, chara.ambientAddB, call.ram, r[22].uw[0]);
-            f[0] = DC_FIELD(CShotEffect, chara.ambientAlpha, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, ambientAddR, call.ram, r[3].uw[0] + 0x1ea0) = DC_FIELD(CShotEffect, chara.ambientAddR, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, ambientAddG, call.ram, r[3].uw[0] + 0x1ea4) = f[2];
-            DC_MEMBER(CCharacter, ambientAddB, call.ram, r[3].uw[0] + 0x1ea8) = f[1];
-            DC_MEMBER(CCharacter, ambientAlpha, call.ram, r[3].uw[0] + 0x1eac) = f[0];
-            f[3] = DC_FIELD(CShotEffect, chara.lightScale, call.ram, r[22].uw[0]);
-            f[2] = DC_FIELD(CShotEffect, chara.wordCF4, call.ram, r[22].uw[0]);
-            f[1] = DC_FIELD(CShotEffect, chara.wordCF8, call.ram, r[22].uw[0]);
-            f[0] = DC_FIELD(CShotEffect, chara.lightScaleMin, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, lightScale, call.ram, r[3].uw[0] + 0x1eb0) = f[3];
-            DC_MEMBER(CCharacter, wordCF4, call.ram, r[3].uw[0] + 0x1eb4) = f[2];
-            DC_MEMBER(CCharacter, wordCF8, call.ram, r[3].uw[0] + 0x1eb8) = f[1];
-            DC_MEMBER(CCharacter, lightScaleMin, call.ram, r[3].uw[0] + 0x1ebc) = f[0];
-            r[7].ud[0] = sx(r[22].uw[0] + 0xd10);
-            r[6].ud[0] = sx(r[3].uw[0] + 0x1ec0);
-            r[5].ud[0] = 0xc;
-            for (;;)
+                int n21 = *Pointer<uint32_t>(i29);
+                int n22 = *Pointer<uint32_t>(i29 + 4);
+                i29 += 8;
+                i31--;
+                *Pointer<uint32_t>(i30) = n21;
+                *Pointer<uint32_t>(i30 + 4) = n22;
+                i30 += 8;
+            } while (turn(i31 > 0));
+            int n23 = n + self.address;
+            Member(CCharacter, clothWind, uint32_t(n23 + 7768)) = self->chara.clothWind;
+            Member(CCharacter, lightDim, uint32_t(n23 + 7772)) = self->chara.lightDim;
+            Member(CCharacter, tintTarget, uint32_t(n23 + 7776)) = self->chara.tintTarget;
+            int i32 = self.address + 3264;
+            int i33 = n23 + 7792;
+            int i34 = 4;
+            do
             {
-            L1adbcc:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1adbcc))
-                    return;
-            }
-            r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[7].ud[0] = sx(r[22].uw[0] + 0xd70);
-            r[6].ud[0] = sx(r[3].uw[0] + 0x1f20);
-            r[5].ud[0] = 0xf;
-            for (;;)
+                int n24 = *Pointer<uint32_t>(i32);
+                int n25 = *Pointer<uint32_t>(i32 + 4);
+                i32 += 8;
+                i34--;
+                *Pointer<uint32_t>(i33) = n24;
+                *Pointer<uint32_t>(i33 + 4) = n25;
+                i33 += 8;
+            } while (turn(i34 > 0));
+            Pointer<CCharacter> character(n + self.address);
+            Float tint = asFloat(self->chara.tint[1]);
+            Float tint2 = asFloat(self->chara.tint[2]);
+            Float tint3 = asFloat(self->chara.tint[3]);
+            character->tint[1136] = self->chara.tint[0];
+            character->tint[1137] = tint.bits;
+            character->tint[1138] = tint2.bits;
+            character->tint[1139] = tint3.bits;
+            Float ambientAddG = asFloat(self->chara.ambientAddG);
+            Float ambientAddB = asFloat(self->chara.ambientAddB);
+            Float ambientAlpha = asFloat(self->chara.ambientAlpha);
+            Member(CCharacter, ambientAddR, uint32_t(character.address + 7840)) = self->chara.ambientAddR;
+            Member(CCharacter, ambientAddG, uint32_t(character.address + 7844)) = ambientAddG.bits;
+            Member(CCharacter, ambientAddB, uint32_t(character.address + 7848)) = ambientAddB.bits;
+            Member(CCharacter, ambientAlpha, uint32_t(character.address + 7852)) = ambientAlpha.bits;
+            Float wordCF4 = asFloat(self->chara.wordCF4);
+            Float wordCF8 = asFloat(self->chara.wordCF8);
+            Float lightScaleMin = asFloat(self->chara.lightScaleMin);
+            Member(CCharacter, lightScale, uint32_t(character.address + 7856)) = self->chara.lightScale;
+            Member(CCharacter, wordCF4, uint32_t(character.address + 7860)) = wordCF4.bits;
+            Member(CCharacter, wordCF8, uint32_t(character.address + 7864)) = wordCF8.bits;
+            Member(CCharacter, lightScaleMin, uint32_t(character.address + 7868)) = lightScaleMin.bits;
+            int i35 = self.address + 3344;
+            int i36 = character.address + 7872;
+            int i37 = 12;
+            do
             {
-            L1adc00:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1adc00))
-                    return;
-            }
-            r[4].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            DC_MEMBER(CCharacter, footSoundId, call.ram, r[4].uw[0] + 0x1f98) = DC_FIELD(CShotEffect, chara.footSoundId, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, footSoundOn, call.ram, r[4].uw[0] + 0x1f9c) = DC_FIELD(CShotEffect, chara.footSoundOn, call.ram, r[22].uw[0]);
-            DC_MEMBER(CCharacter, footSoundWait, call.ram, r[4].uw[0] + 0x1fa0) = DC_FIELD(CShotEffect, chara.footSoundWait, call.ram, r[22].uw[0]);
-            r[3].ud[0] = sx(DC_FIELD(CShotEffect, chara.eventsOn, call.ram, r[22].uw[0]));
-            DC_MEMBER(CCharacter, eventsOn, call.ram, r[4].uw[0] + 0x1fa4) = r[3].uw[0];
-            r[7].ud[0] = sx(r[22].uw[0] + 0xdf8);
-            r[6].ud[0] = sx(r[4].uw[0] + 0x1fa8);
-            r[5].ud[0] = 0x50;
-            for (;;)
+                int n26 = *Pointer<uint32_t>(i35);
+                int n27 = *Pointer<uint32_t>(i35 + 4);
+                i35 += 8;
+                i37--;
+                *Pointer<uint32_t>(i36) = n26;
+                *Pointer<uint32_t>(i36 + 4) = n27;
+                i36 += 8;
+            } while (turn(i37 > 0));
+            int i38 = self.address + 3440;
+            int i39 = n + self.address + 7968;
+            int i40 = 15;
+            do
             {
-            L1adc54:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1adc54))
-                    return;
-            }
-            r[3].ud[0] = sx(r[17].uw[0] + r[22].uw[0]);
-            r[7].ud[0] = sx(r[22].uw[0] + 0x1078);
-            r[6].ud[0] = sx(r[3].uw[0] + 0x2228);
-            r[5].ud[0] = 0x28;
-            for (;;)
+                int n28 = *Pointer<uint32_t>(i38);
+                int n29 = *Pointer<uint32_t>(i38 + 4);
+                i38 += 8;
+                i40--;
+                *Pointer<uint32_t>(i39) = n28;
+                *Pointer<uint32_t>(i39 + 4) = n29;
+                i39 += 8;
+            } while (turn(i40 > 0));
+            int n30 = n + self.address;
+            Member(CCharacter, footSoundId, uint32_t(n30 + 8088)) = self->chara.footSoundId;
+            Member(CCharacter, footSoundOn, uint32_t(n30 + 8092)) = self->chara.footSoundOn;
+            Member(CCharacter, footSoundWait, uint32_t(n30 + 8096)) = self->chara.footSoundWait;
+            Member(CCharacter, eventsOn, uint32_t(n30 + 8100)) = self->chara.eventsOn;
+            int i41 = self.address + 3576;
+            int i42 = n30 + 8104;
+            int i43 = 80;
+            do
             {
-            L1adc88:
-                r[4].ud[0] = sx(word(call, r[7].uw[0]));
-                r[3].ud[0] = sx(word(call, r[7].uw[0] + 0x4));
-                r[7].ud[0] = sx(r[7].uw[0] + 0x8);
-                r[5].ud[0] = sx(r[5].uw[0] - 0x1);
-                word(call, r[6].uw[0]) = r[4].uw[0];
-                word(call, r[6].uw[0] + 0x4) = r[3].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 0x8);
-                if (sd(r[5].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x1adc88))
-                    return;
-            }
-            r[3].ud[0] = sx(r[18].uw[0] + 0x14a0);
-            DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[4].ud[0] = sx(DC_FIELD(CShotEffect, chara.rootFrame, call.ram, r[22].uw[0]));
-            r[5] = r[20];
-            if (call.callGuest(8, 0x127610, 0x1adcc4)) // CopyFrameVu1
-                return;
-        L1adcc4:
-            DC_MEMBER(CCharacter, rootFrame, call.ram, r[19].uw[0]) = r[2].uw[0];
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L1adccc:
-            r[1].ud[0] = sx(r[22].uw[0] + 0x10000u);
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(CShotEffect, partCount, call.ram, r[1].uw[0] - 0x5eb4))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1ad84c))
-                return;
+                int n31 = *Pointer<uint32_t>(i41);
+                int n32 = *Pointer<uint32_t>(i41 + 4);
+                i41 += 8;
+                i43--;
+                *Pointer<uint32_t>(i42) = n31;
+                *Pointer<uint32_t>(i42 + 4) = n32;
+                i42 += 8;
+            } while (turn(i43 > 0));
+            int i44 = self.address + 4216;
+            int i45 = n + self.address + 8744;
+            int i46 = 40;
+            do
+            {
+                int n33 = *Pointer<uint32_t>(i44);
+                int n34 = *Pointer<uint32_t>(i44 + 4);
+                i44 += 8;
+                i46--;
+                *Pointer<uint32_t>(i45) = n33;
+                *Pointer<uint32_t>(i45 + 4) = n34;
+                i45 += 8;
+            } while (turn(i46 > 0));
+            Element(CCharacter, motionTypes, uint32_t(n15)) = n2 + 5280;
+            Member(CCharacter, rootFrame, uint32_t(n3)) = CopyFrameVu1(self->chara.rootFrame, a2);
+            i++;
         }
-        DC_FIELD(CShotEffect, shotData, call.ram, r[22].uw[0]) = r[21].uw[0];
-        r[2].ud[0] = 1;
-        call.close(0x80, saves);
     }
-    DC_RESUMES(0x1ad810, 0x1ad868, 0x1ad8d4, 0x1ad918, 0x1ad94c, 0x1ad980, 0x1ad9b4, 0x1ad9e8, 0x1ada1c, 0x1ada54,
-               0x1ada88, 0x1adaec, 0x1adb38, 0x1adbcc, 0x1adc00, 0x1adc54, 0x1adc88, 0x1adcc4, 0x1ad84c);
 
     // CSHOT_EFFECT_PACK::Entry(BT_SHOT_EFFECT *, unsigned int *, int, CDataAlloc2<1> *, int): it calls
     // CSHOT_EFFECT::Entry.

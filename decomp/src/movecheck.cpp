@@ -1,6 +1,7 @@
 // The move check: a move from one point to another against the map's collision polygons (MoveCheck, the player's and
 // the characters' in town and in the dungeon; the cheats' no-clip hook wraps it).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -26,313 +27,143 @@ namespace dc::game
 
     // int MoveCheck(float *, float *, float *, MoveCheckInfo *, CCPoly *, int, int): a move checked against the
     // collision polygons: where it stops, the wall hit.
-    DC_ROUTINE(0x14a680, "MoveCheck__FPfPfPfP13MoveCheckInfoP6CCPolyii", calls, v0)
+    DC_FUNCTION(0x14a680, "MoveCheck__FPfPfPfP13MoveCheckInfoP6CCPolyii", int, MoveCheck, (Pointer<FVector> a0, Pointer<FVector> a1, Pointer<FVector> a2, Pointer<MoveCheckInfo> a3, int a4, int a5, int a6))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x180> frame;
+        uint32_t n, n2, n7, n8;
+        int n3, n4, n5, n6, hit, n9, i, n10, i2, i3;
+        int i4, i5, i6, i7, n11;
+        Float y, f;
+        Quad quad, quad2;
+        n = a5;
+        n2 = a6;
+        a2->x = a0->x;
+        a2->y = a0->y;
+        a2->z = a0->z;
+        Pointer<FVector>(frame + 0xf0)->x = (asFloat(a0->x) + asFloat(a1->x)).bits;
+        n3 = frame + 0xf4;
+        Member(FVector, y, uint32_t(n3)) = (17.0f + asFloat(a0->y)).bits;
+        n4 = frame + 0xf8;
+        Member(FVector, z, uint32_t(n4)) = (asFloat(a0->z) + asFloat(a1->x)).bits;
+        Pointer<FVector>(frame + 0x100)->x = Pointer<FVector>(frame + 0xf0)->x;
+        n5 = frame + 0x104;
+        Member(FVector, y, uint32_t(n5)) = (4.0f + asFloat(a0->y) + asFloat(a1->y)).bits;
+        n6 = frame + 0x108;
+        Member(FVector, z, uint32_t(n6)) = Member(FVector, z, uint32_t(n4));
+        if (CheckHit(a4, n, frame + 0xf0, frame + 0x100, frame + 0xe0, 0, a6) >= 0)
         {
-        case 0x14a77c: goto L14a77c;
-        case 0x14a808: goto L14a808;
-        case 0x14a890: goto L14a890;
-        case 0x14a96c: goto L14a96c;
-        case 0x14a9a0: goto L14a9a0;
-        case 0x14a9b8: goto L14a9b8;
-        case 0x14a9c4: goto L14a9c4;
-        case 0x14a9ec: goto L14a9ec;
-        case 0x14a978: goto L14a978;
-        case 0x14ab5c: goto L14ab5c;
-        default: break;
+            a1->z = 0;
+            a1->x = 0;
         }
-        call.open(0x180, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[20] = r[5];
-        r[19] = r[6];
-        r[18] = r[7];
-        r[23] = r[8];
-        DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xdc) = r[9].uw[0];
-        DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xd8) = r[10].uw[0];
-        DC_FIELD(FVector, x, call.ram, r[6].uw[0]) = DC_FIELD(FVector, x, call.ram, r[4].uw[0]);
-        DC_FIELD(FVector, y, call.ram, r[6].uw[0]) = DC_FIELD(FVector, y, call.ram, r[4].uw[0]);
-        DC_FIELD(FVector, z, call.ram, r[6].uw[0]) = DC_FIELD(FVector, z, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = bozo::fadd(call.ctx, DC_FIELD(FVector, x, call.ram, r[4].uw[0]), DC_FIELD(FVector, x, call.ram, r[5].uw[0]));
-        r[16].ud[0] = sx(call.sp() + 0xf4);
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, 0x41880000u, DC_FIELD(FVector, y, call.ram, r[4].uw[0]));
-        r[22].ud[0] = sx(call.sp() + 0xf8);
-        DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = bozo::fadd(call.ctx, DC_FIELD(FVector, z, call.ram, r[4].uw[0]), DC_FIELD(FVector, x, call.ram, r[5].uw[0]));
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-        r[2].ud[0] = 0x40800000;
-        f[1] = bozo::fadd(call.ctx, r[2].uw[0], DC_FIELD(FVector, y, call.ram, r[4].uw[0]));
-        r[30].ud[0] = sx(call.sp() + 0x104);
-        DC_MEMBER(FVector, y, call.ram, r[30].uw[0]) = bozo::fadd(call.ctx, f[1], DC_FIELD(FVector, y, call.ram, r[5].uw[0]));
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[22].uw[0]);
-        r[17].ud[0] = sx(call.sp() + 0x108);
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        r[4] = r[23];
-        r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xdc));
-        r[6].ud[0] = sx(call.sp() + 0xf0);
-        r[7].ud[0] = sx(call.sp() + 0x100);
-        r[8].ud[0] = sx(call.sp() + 0xe0);
-        r[9] = {};
-        if (call.callGuest(8, 0x149d50, 0x14a77c)) // CheckHit
-            return;
-    L14a77c:
-        if (sd(r[2].ud[0]) >= 0)
+        Pointer<FVector>(frame + 0xf0)->x = *Pointer<uint32_t>(a0.address);
+        Member(FVector, y, uint32_t(n3)) = (4.0f + asFloat(*Pointer<uint32_t>(a0.address + 4))).bits;
+        Member(FVector, z, uint32_t(n4)) = *Pointer<uint32_t>(a0.address + 8);
+        Pointer<FVector>(frame + 0x100)->x = (asFloat(Pointer<FVector>(frame + 0xf0)->x) + asFloat(a1->x)).bits;
+        Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) + asFloat(a1->y)).bits;
+        Member(FVector, z, uint32_t(n6)) = (asFloat(Member(FVector, z, uint32_t(n4))) + asFloat(a1->z)).bits;
+        hit = CheckHit(a4, n, frame + 0xf0, frame + 0x100, frame + 0xe0, 0, n2);
+        n7 = hit < 0 ^ 1;
+        if (!n7)
         {
-            DC_FIELD(FVector, z, call.ram, r[20].uw[0]) = 0;
-            DC_FIELD(FVector, x, call.ram, r[20].uw[0]) = 0;
-        }
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = word(call, r[21].uw[0]);
-        r[2].ud[0] = 0x40800000;
-        DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, r[2].uw[0], word(call, r[21].uw[0] + 0x4));
-        DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = word(call, r[21].uw[0] + 0x8);
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0), DC_FIELD(FVector, x, call.ram, r[20].uw[0]));
-        DC_MEMBER(FVector, y, call.ram, r[30].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_FIELD(FVector, y, call.ram, r[20].uw[0]));
-        f[1] = DC_MEMBER(FVector, z, call.ram, r[22].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[1], DC_FIELD(FVector, z, call.ram, r[20].uw[0]));
-        DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        r[4] = r[23];
-        r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xdc));
-        r[6].ud[0] = sx(call.sp() + 0xf0);
-        r[7].ud[0] = sx(call.sp() + 0x100);
-        r[8].ud[0] = sx(call.sp() + 0xe0);
-        r[9] = {};
-        r[10].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xd8));
-        if (call.callGuest(8, 0x149d50, 0x14a808)) // CheckHit
-            return;
-    L14a808:
-        r[3].ud[0] = sd(r[2].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-        r[3].ud[0] = r[3].ud[0] ^ 0x1;
-        DC_MEMBER(MoveCheckFrame, free, call.ram, call.sp() + 0xb0) = r[3].uw[0];
-        r[3].ud[0] = sx(DC_MEMBER(MoveCheckFrame, free, call.ram, call.sp() + 0xb0));
-        if (r[3].ud[0] == 0)
-        {
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100);
-            DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            f[1] = DC_MEMBER(FVector, y, call.ram, r[16].uw[0]);
-            r[2].ud[0] = 0x40800000;
-            DC_MEMBER(FVector, y, call.ram, r[30].uw[0]) = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[22].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            Pointer<FVector>(frame + 0xf0)->x = Pointer<FVector>(frame + 0x100)->x;
+            Member(FVector, y, uint32_t(n3)) = Member(FVector, y, uint32_t(n5));
+            Member(FVector, z, uint32_t(n4)) = Member(FVector, z, uint32_t(n6));
+            Pointer<FVector>(frame + 0x100)->x = Pointer<FVector>(frame + 0xf0)->x;
+            Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) - 4.0f).bits;
+            Member(FVector, z, uint32_t(n6)) = Member(FVector, z, uint32_t(n4));
         }
         else
         {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            DC_MEMBER(MoveCheckFrame, wall, call.ram, call.sp() + 0xc0) = r[23].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4);
-            r[2].ud[0] = sx(DC_MEMBER(MoveCheckFrame, wall, call.ram, call.sp() + 0xc0));
-            r[4].ud[0] = sx(r[2].uw[0] + 0x30);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x14a890)) // sceVu0Normalize
-                return;
-        L14a890:
-            f[1] = DC_FIELD(CollisionPoly, normal.y, call.ram, DC_MEMBER(MoveCheckFrame, wall, call.ram, call.sp() + 0xc0));
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            n8 = a4 + (((hit << 2) + hit) << 4);
+            n9 = n8 + 48;
+            sceVu0Normalize(n9, n9);
+            y = asFloat(Pointer<CollisionPoly>(n8)->normal.y);
+            if (y < 0.5f && y > -0.5f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14a8f0;
+                Pointer<FVector>(frame + 0x100)->x = *Pointer<uint32_t>(a0.address);
+                Member(FVector, y, uint32_t(n5)) = *Pointer<uint32_t>(a0.address + 4);
+                Member(FVector, z, uint32_t(n6)) = *Pointer<uint32_t>(a0.address + 8);
             }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
+            else
             {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14a8f0;
+                Pointer<FVector>(frame + 0xf0)->x = Pointer<FVector>(frame + 0xe0)->x;
+                Member(FVector, y, uint32_t(n3)) = (4.0f + asFloat(Member(FVector, y, frame + 0xe4))).bits;
+                Member(FVector, z, uint32_t(n4)) = Member(FVector, z, frame + 0xe8);
+                Pointer<FVector>(frame + 0x100)->x = Pointer<FVector>(frame + 0xf0)->x;
+                Member(FVector, y, uint32_t(n5)) = (asFloat(Member(FVector, y, uint32_t(n3))) - 4.0f).bits;
+                Member(FVector, z, uint32_t(n6)) = Member(FVector, z, uint32_t(n4));
             }
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = word(call, r[21].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, r[30].uw[0]) = word(call, r[21].uw[0] + 0x4);
-            f[0] = word(call, r[21].uw[0] + 0x8);
-            DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
-            goto L14a930;
-        L14a8f0:
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
-            r[2].ud[0] = 0x40800000;
-            f[1] = r[2].uw[0];
-            DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4));
-            DC_MEMBER(FVector, z, call.ram, r[22].uw[0]) = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xe8);
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            DC_MEMBER(FVector, y, call.ram, r[30].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), f[1]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[22].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
         }
-    L14a930:
-        DC_FIELD(MoveCheckInfo, polyFound, call.ram, r[18].uw[0]) = 0;
-        DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = 0;
-        r[2].ud[0] = 0x40000000;
-        f[20] = r[2].uw[0];
-        f[1] = DC_FIELD(FVector, y, call.ram, r[20].uw[0]);
-        f[0] = gpWord(call, -0x7f80);
+        a3->polyFound = 0;
+        a3->onFloor = 0;
+        f = 2.0f;
+        if (asFloat(a1->y) > asFloat(*Pointer<uint32_t>(0x2a1870)))
+            f = 0.0f;
+        sceVu0CopyVector(frame + 0x160, frame + 0xf0);
+        i = 0;
+        for (;;)
         {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L14a95c;
+            if (i >= 2)
+                goto L1;
+            loopTurned();
+            if (GetFootPoly(frame + 0x160, 15.0f, frame + 0x110, frame + 0xe0, a4, n, n2))
+                break;
+            Pointer<FVector>(frame + 0x160)->x = (asFloat(Pointer<FVector>(frame + 0x160)->x) + asFloat(*Pointer<uint32_t>(0x2a1a08))).bits;
+            Member(FVector, z, frame + 0x168) = (asFloat(Member(FVector, z, frame + 0x168)) + asFloat(*Pointer<uint32_t>(0x2a1894))).bits;
+            i++;
         }
-        f[20] = 0;
-    L14a95c:
-        r[4].ud[0] = sx(call.sp() + 0x160);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x121830, 0x14a96c)) // sceVu0CopyVector
-            return;
-    L14a96c:
-        r[21] = {};
-        goto L14aac8;
-    L14a978:
-        r[2].ud[0] = 0x41700000;
-        f[12] = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x160);
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7] = r[23];
-        r[8].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xdc));
-        r[9].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xd8));
-        if (call.callGuest(8, 0x14abb0, 0x14a9a0)) // GetFootPoly
-            return;
-    L14a9a0:
-        if (r[2].ud[0] != 0)
+        n10 = frame + 0x140;
+        sceVu0Normalize(n10, n10);
+        i2 = frame + 0x110;
+        i3 = a3.address + 16;
+        i4 = 5;
+        do
         {
-            r[4].ud[0] = sx(call.sp() + 0x140);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x14a9b8)) // sceVu0Normalize
-                return;
-        L14a9b8:
-            r[5].ud[0] = sx(call.sp() + 0x110);
-            r[4].ud[0] = sx(r[18].uw[0] + 0x10);
-            r[3].ud[0] = 5;
-            for (;;)
-            {
-            L14a9c4:
-                lq(call.ram, r[5].uw[0], &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                sq(call.ram, r[4].uw[0], &r[2]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                if (sd(r[3].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x14a9c4))
-                    return;
-            }
-            r[5].ud[0] = sx(call.sp() + 0x110);
-            r[4].ud[0] = sx(r[18].uw[0] + 0x70);
-            r[3].ud[0] = 5;
-            for (;;)
-            {
-            L14a9ec:
-                lq(call.ram, r[5].uw[0], &r[2]);
-                r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-                sq(call.ram, r[4].uw[0], &r[2]);
-                r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-                if (sd(r[3].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x14a9ec))
-                    return;
-            }
-            r[3].ud[0] = 1;
-            DC_FIELD(MoveCheckInfo, polyFound, call.ram, r[18].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = sx(call.sp() + 0xe0);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, (r[18].uw[0] + 0xc0), &r[2]);
-            r[2].ud[0] = 0x40800000;
-            f[0] = bozo::fsub(call.ctx, bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_FIELD(FVector, y, call.ram, r[20].uw[0])), r[2].uw[0]);
-            f[1] = bozo::fsub(call.ctx, f[0], f[20]);
-            f[0] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-            {
-                const bool c = bozo::ps2f::le(f[0], f[1]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14aa98;
-            }
-            DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = r[3].uw[0];
-            f[1] = DC_MEMBER(MoveCheckFrame, footPoly.normal.y, call.ram, call.sp() + 0x144);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14aad4;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14aad4;
-            }
-            goto L14aad4;
-        L14aa98:
-            DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]) = 0;
+            quad = *Pointer<Quad>(i2);
+            i2 += 16;
+            i4--;
+            *Pointer<Quad>(i3) = quad;
+            i3 += 16;
+        } while (turn(i4 > 0));
+        i5 = frame + 0x110;
+        i6 = a3.address + 112;
+        i7 = 5;
+        do
+        {
+            quad2 = *Pointer<Quad>(i5);
+            i5 += 16;
+            i7--;
+            *Pointer<Quad>(i6) = quad2;
+            i6 += 16;
+        } while (turn(i7 > 0));
+        a3->polyFound = 1;
+        *Pointer<Quad>(a3.address + 192) = *Pointer<Quad>(frame + 0xe0);
+        if (asFloat(Member(FVector, y, frame + 0xe4)) <= asFloat(Member(FVector, y, uint32_t(n3))) + asFloat(a1->y) - 4.0f - f)
+            a3->onFloor = 0;
+        else
+            a3->onFloor = 1;
+    L1:
+        if (a3->onFloor)
+        {
+            a2->x = Pointer<FVector>(frame + 0xe0)->x;
+            a2->y = Member(FVector, y, frame + 0xe4);
+            a2->z = Member(FVector, z, frame + 0xe8);
         }
         else
         {
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x160), gpWord(call, -0x7de8));
-            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x168);
-            f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7f5c));
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x168) = f[0];
-            r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-        L14aac8:
-            r[2].ud[0] = sd(r[21].ud[0]) < 2 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x14a978))
-                    return;
-                goto L14a978;
-            }
+            a2->x = Pointer<FVector>(frame + 0x100)->x;
+            a2->y = Member(FVector, y, uint32_t(n5));
+            a2->z = Member(FVector, z, uint32_t(n6));
         }
-    L14aad4:
-        r[2].ud[0] = sx(DC_FIELD(MoveCheckInfo, onFloor, call.ram, r[18].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            DC_FIELD(FVector, x, call.ram, r[19].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
-            DC_FIELD(FVector, y, call.ram, r[19].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xe8);
-            DC_FIELD(FVector, z, call.ram, r[19].uw[0]) = f[0];
-        }
-        else
-        {
-            DC_FIELD(FVector, x, call.ram, r[19].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100);
-            DC_FIELD(FVector, y, call.ram, r[19].uw[0]) = DC_MEMBER(FVector, y, call.ram, r[30].uw[0]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-            DC_FIELD(FVector, z, call.ram, r[19].uw[0]) = f[0];
-        }
-        lq(call.ram, r[19].uw[0], &r[2]);
-        r[6].ud[0] = sx(call.sp() + 0x170);
-        sq(call.ram, r[6].uw[0], &r[2]);
-        f[1] = DC_MEMBER(MoveCheckFrame, widthPos.y, call.ram, call.sp() + 0x174);
-        f[0] = bozo::fadd(call.ctx, f[1], 0x40800000u);
-        DC_MEMBER(MoveCheckFrame, widthPos.y, call.ram, call.sp() + 0x174) = f[0];
-        r[2].ud[0] = 0x40a00000;
-        f[12] = r[2].uw[0];
-        r[4] = r[23];
-        r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xdc));
-        r[7].ud[0] = sx(call.sp() + 0x100);
-        r[8].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xd8));
-        if (call.callGuest(8, 0x14af70, 0x14ab5c)) // CheckWidth
-            return;
-    L14ab5c:
-        if (r[2].ud[0] != 0)
-        {
-            DC_FIELD(FVector, x, call.ram, r[19].uw[0]) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-            DC_FIELD(FVector, z, call.ram, r[19].uw[0]) = f[0];
-        }
-        r[2].ud[0] = sx(DC_MEMBER(MoveCheckFrame, free, call.ram, call.sp() + 0xb0));
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x180, saves);
+        n11 = frame + 0x170;
+        *Pointer<Quad>(n11) = *Pointer<Quad>(a2.address);
+        Member(MoveCheckFrame, widthPos.y, frame + 0x174) = (asFloat(Member(MoveCheckFrame, widthPos.y, frame + 0x174)) + 4.0f).bits;
+        if (!CheckWidth(a4, n, n11, 5.0f, frame + 0x100, n2))
+            return n7;
+        a2->x = Pointer<FVector>(frame + 0x100)->x;
+        a2->z = Member(FVector, z, uint32_t(n6));
+        return n7;
     }
-    DC_RESUMES(0x14a680, 0x14a77c, 0x14a808, 0x14a890, 0x14a96c, 0x14a9a0, 0x14a9b8, 0x14a9c4, 0x14a9ec, 0x14a978,
-               0x14ab5c);
 
     // CheckHit(CCPoly *, int, float *, float *, float *, int, int): it calls VectorMaxMin, sceVu0SubVector,
     // sceVu0InnerProduct, IntersectionPoint_line_poly3, sceVu0CopyVector.
@@ -576,125 +407,46 @@ namespace dc::game
                0x14a01c, 0x149dd4);
 
     // CheckHitVertical(CCPoly *, int, float *, float, float *, int): it calls IntersectionPoint_line_poly3.
-    DC_ROUTINE(0x14a080, "CheckHitVertical__FP6CCPolyiPffPfi", calls, v0)
+    DC_FUNCTION(0x14a080, "CheckHitVertical__FP6CCPolyiPffPfi", int, CheckHitVertical, (int a0, int a1, Pointer<FVector> a2, Float a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0xa0> frame;
+        int i = a0;
+        int n = -1;
+        Pointer<FVector>(frame + 0x90)->x = a2->x;
+        Member(FVector, y, frame + 0x94) = (asFloat(a2->y) + a3).bits;
+        Member(FVector, z, frame + 0x98) = a2->z;
+        int i2 = 0;
+        Float f2 = 0;
+        while (turn(i2 < a1))
         {
-        case 0x14a124: goto L14a124;
-        case 0x14a0f0: goto L14a0f0;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        f[21] = f[12];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17].ud[0] = sx(0xffffffff);
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90) = DC_FIELD(FVector, x, call.ram, r[6].uw[0]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94) = bozo::fadd(call.ctx, DC_FIELD(FVector, y, call.ram, r[6].uw[0]), f[12]);
-        f[0] = DC_FIELD(FVector, z, call.ram, r[6].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98) = f[0];
-        r[16] = {};
-        goto L14a1d4;
-        for (;;)
-        {
-        L14a0f0:
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[22].uw[0] + 0x46))) & r[18].ud[0];
-            if (r[2].ud[0] == 0)
+            if (!(int16_t(*Pointer<uint16_t>(i + 70)) & a5) && IntersectionPoint_line_poly3(a2, frame + 0x90, i, i + 16, i + 32, i + 48, a4))
             {
-                r[4] = r[20];
-                r[5].ud[0] = sx(call.sp() + 0x90);
-                r[6] = r[22];
-                r[7].ud[0] = sx(r[22].uw[0] + 0x10);
-                r[8].ud[0] = sx(r[22].uw[0] + 0x20);
-                r[9].ud[0] = sx(r[22].uw[0] + 0x30);
-                r[10] = r[19];
-                if (call.callGuest(8, 0x123230, 0x14a124)) // IntersectionPoint_line_poly3
-                    return;
-            L14a124:
-                if (r[2].ud[0] != 0)
+                if (a3 <= 0.0f)
                 {
-                    f[0] = 0;
+                    Float f = asFloat(*Pointer<uint32_t>(a4 + 4));
+                    if (asFloat(a2->y) > f && (n < 0 || (n >= 0 && f2 <= f)))
                     {
-                        const bool c = bozo::ps2f::le(f[21], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L14a18c;
+                        f2 = f;
+                        n = i2;
                     }
-                    f[0] = DC_FIELD(FVector, y, call.ram, r[20].uw[0]);
-                    f[1] = word(call, r[19].uw[0] + 0x4);
+                }
+                else
+                {
+                    Float f3 = asFloat(*Pointer<uint32_t>(a4 + 4));
+                    if (asFloat(a2->y) < f3 && (n < 0 || (n >= 0 && f2 >= f3)))
                     {
-                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (c)
-                            goto L14a1cc;
+                        f2 = f3;
+                        n = i2;
                     }
-                    if (sd(r[17].ud[0]) >= 0)
-                    {
-                        if (sd(r[17].ud[0]) < 0)
-                            goto L14a1cc;
-                        {
-                            const bool c = bozo::ps2f::le(f[20], f[1]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L14a1cc;
-                        }
-                    }
-                    f[20] = f[1];
-                    r[17] = r[16];
-                    goto L14a1cc;
-                L14a18c:
-                    f[0] = DC_FIELD(FVector, y, call.ram, r[20].uw[0]);
-                    f[1] = word(call, r[19].uw[0] + 0x4);
-                    {
-                        const bool c = bozo::ps2f::lt(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L14a1cc;
-                    }
-                    if (sd(r[17].ud[0]) >= 0)
-                    {
-                        if (sd(r[17].ud[0]) < 0)
-                            goto L14a1cc;
-                        {
-                            const bool c = bozo::ps2f::lt(f[20], f[1]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L14a1cc;
-                        }
-                    }
-                    f[20] = f[1];
-                    r[17] = r[16];
                 }
             }
-        L14a1cc:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            r[22].ud[0] = sx(r[22].uw[0] + 0x50);
-        L14a1d4:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x14a0f0))
-                return;
+            i2++;
+            i += 80;
         }
-        if (sd(r[17].ud[0]) >= 0)
-        {
-            word(call, r[19].uw[0] + 0x4) = f[20];
-        }
-        r[2] = r[17];
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xa0, saves);
+        if (n >= 0)
+            *Pointer<uint32_t>(a4 + 4) = f2.bits;
+        return n;
     }
-    DC_RESUMES(0x14a080, 0x14a124, 0x14a0f0);
 
     // CheckHits(CCPoly *, int, float *, float *, int, int *, float (*)[4], int, int): it calls VectorMaxMin,
     // sceVu0SubVector, sceVu0InnerProduct, IntersectionPoint_line_poly3, sceVu0CopyVector, DistVector.
@@ -1315,1192 +1067,387 @@ namespace dc::game
     DC_RESUMES(0x14ad90, 0x14ade8, 0x14adfc, 0x14ae28, 0x14ae6c, 0x14aea0, 0x14aeac);
 
     // CheckWidth(CCPoly *, int, float *, float, float *, int): it calls sceVu0CopyVector, CheckHit, sceVu0Normalize.
-    DC_ROUTINE(0x14af70, "CheckWidth__FP6CCPolyiPffPfi", calls, v0)
+    DC_FUNCTION(0x14af70, "CheckWidth__FP6CCPolyiPffPfi", int, CheckWidth, (int a0, int a1, int a2, Float a3, Pointer<FVector> a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x100> frame;
+        int n = 0;
+        Float f = a3 / asFloat(*Pointer<uint32_t>(0x2a1a0c));
+        sceVu0CopyVector(frame + 0xe0, a2);
+        sceVu0CopyVector(a4.address, a2);
+        int n2 = 0;
+        int n3 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        int n4 = frame + 0xe8;
+        int n5 = frame + 0xb8;
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
+        int hit = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit != -1)
         {
-        case 0x14afd8: goto L14afd8;
-        case 0x14afe8: goto L14afe8;
-        case 0x14b044: goto L14b044;
-        case 0x14b070: goto L14b070;
-        case 0x14b100: goto L14b100;
-        case 0x14b12c: goto L14b12c;
-        case 0x14b20c: goto L14b20c;
-        case 0x14b260: goto L14b260;
-        case 0x14b28c: goto L14b28c;
-        case 0x14b31c: goto L14b31c;
-        case 0x14b348: goto L14b348;
-        case 0x14b428: goto L14b428;
-        case 0x14b478: goto L14b478;
-        case 0x14b4a4: goto L14b4a4;
-        case 0x14b530: goto L14b530;
-        case 0x14b55c: goto L14b55c;
-        case 0x14b610: goto L14b610;
-        case 0x14b660: goto L14b660;
-        case 0x14b68c: goto L14b68c;
-        case 0x14b718: goto L14b718;
-        case 0x14b744: goto L14b744;
-        default: break;
-        }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[19] = r[4];
-        r[18] = r[5];
-        r[21] = r[6];
-        f[21] = f[12];
-        r[17] = r[7];
-        r[16] = r[8];
-        r[20] = {};
-        f[0] = gpWord(call, -0x7de4);
-        f[20] = bozo::fdiv(call.ctx, f[21], f[0]);
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[21];
-        if (call.callGuest(8, 0x121830, 0x14afd8)) // sceVu0CopyVector
-            return;
-    L14afd8:
-        r[4] = r[17];
-        r[5] = r[21];
-        if (call.callGuest(8, 0x121830, 0x14afe8)) // sceVu0CopyVector
-            return;
-    L14afe8:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        r[30].ud[0] = sx(call.sp() + 0xe8);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        r[23].ud[0] = sx(call.sp() + 0xb8);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b044)) // CheckHit
-            return;
-    L14b044:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b070)) // sceVu0Normalize
-                return;
-        L14b070:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit << 2) + hit) << 4) + 48);
+            Float y = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y < 0.5f && y > -0.5f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b0b4;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b0b4;
-            }
-            r[21].ud[0] = 1;
-            r[20] = r[21];
-        }
-    L14b0b4:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b100)) // CheckHit
-            return;
-    L14b100:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b12c)) // sceVu0Normalize
-                return;
-        L14b12c:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b170;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b170;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14b170:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f000000;
-                f[2] = r[2].uw[0];
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0)));
-                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8)));
-                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-                goto L14b1fc;
+                n3 = 1;
+                n = 1;
             }
         }
-        if (r[21].ud[0] != 0)
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
+        int hit2 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit2 != -1)
         {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[20]);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        }
-        if (r[22].ud[0] != 0)
-        {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[20]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        }
-    L14b1fc:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x121830, 0x14b20c)) // sceVu0CopyVector
-            return;
-    L14b20c:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b260)) // CheckHit
-            return;
-    L14b260:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b28c)) // sceVu0Normalize
-                return;
-        L14b28c:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit2 << 2) + hit2) << 4) + 48);
+            Float y2 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y2 < 0.5f && y2 > -0.5f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b2d0;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b2d0;
-            }
-            r[21].ud[0] = 1;
-            r[20] = r[21];
-        }
-    L14b2d0:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b31c)) // CheckHit
-            return;
-    L14b31c:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b348)) // sceVu0Normalize
-                return;
-        L14b348:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b38c;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b38c;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14b38c:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f000000;
-                f[2] = r[2].uw[0];
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0)));
-                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8)));
-                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-                goto L14b418;
+                n = 1;
+                n2 = 1;
             }
         }
-        if (r[21].ud[0] != 0)
+        if (n3 && n2)
         {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[20]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
         }
-        if (r[22].ud[0] != 0)
+        else
         {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[20]);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        }
-    L14b418:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x121830, 0x14b428)) // sceVu0CopyVector
-            return;
-    L14b428:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[21]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b478)) // CheckHit
-            return;
-    L14b478:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b4a4)) // sceVu0Normalize
-                return;
-        L14b4a4:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            if (n3)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b4e8;
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - f).bits;
             }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
+            if (n2)
             {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b4e8;
-            }
-            r[21].ud[0] = 1;
-            r[20] = r[21];
-        }
-    L14b4e8:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[21]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b530)) // CheckHit
-            return;
-    L14b530:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b55c)) // sceVu0Normalize
-                return;
-        L14b55c:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b5a0;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b5a0;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14b5a0:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0));
-                r[2].ud[0] = 0x3f000000;
-                f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-                goto L14b600;
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + f).bits;
             }
         }
-        if (r[21].ud[0] != 0)
+        sceVu0CopyVector(frame + 0xe0, a4.address);
+        int n6 = 0;
+        int n7 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
+        int hit3 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit3 != -1)
         {
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[21]);
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-        }
-        if (r[22].ud[0] != 0)
-        {
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[21]);
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-        }
-    L14b600:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x121830, 0x14b610)) // sceVu0CopyVector
-            return;
-    L14b610:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[21]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b660)) // CheckHit
-            return;
-    L14b660:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b68c)) // sceVu0Normalize
-                return;
-        L14b68c:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit3 << 2) + hit3) << 4) + 48);
+            Float y3 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y3 < 0.5f && y3 > -0.5f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b6d0;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b6d0;
-            }
-            r[20].ud[0] = 1;
-            r[21] = r[20];
-        }
-    L14b6d0:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[21]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b718)) // CheckHit
-            return;
-    L14b718:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b744)) // sceVu0Normalize
-                return;
-        L14b744:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b788;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b788;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14b788:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8));
-                r[2].ud[0] = 0x3f000000;
-                f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-                goto L14b7e8;
+                n7 = 1;
+                n = 1;
             }
         }
-        if (r[21].ud[0] != 0)
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
+        int hit4 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit4 != -1)
         {
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), f[21]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit4 << 2) + hit4) << 4) + 48);
+            Float y4 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y4 < 0.5f && y4 > -0.5f)
+            {
+                n = 1;
+                n6 = 1;
+            }
         }
-        if (r[22].ud[0] != 0)
+        if (n7 && n6)
         {
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8), f[21]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
         }
-    L14b7e8:
-        r[2] = r[20];
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
+        else
+        {
+            if (n7)
+            {
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) + f).bits;
+            }
+            if (n6)
+            {
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) - f).bits;
+            }
+        }
+        sceVu0CopyVector(frame + 0xe0, a4.address);
+        int n8 = 0;
+        int n9 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + a3).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
+        int hit5 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit5 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit5 << 2) + hit5) << 4) + 48);
+            Float y5 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y5 < 0.5f && y5 > -0.5f)
+            {
+                n9 = 1;
+                n = 1;
+            }
+        }
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - a3).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
+        int hit6 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit6 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit6 << 2) + hit6) << 4) + 48);
+            Float y6 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y6 < 0.5f && y6 > -0.5f)
+            {
+                n = 1;
+                n8 = 1;
+            }
+        }
+        if (n9 && n8)
+            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+        else
+        {
+            if (n9)
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - a3).bits;
+            if (n8)
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + a3).bits;
+        }
+        sceVu0CopyVector(frame + 0xe0, a4.address);
+        int n10 = 0;
+        int n11 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + a3).bits;
+        int hit7 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit7 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit7 << 2) + hit7) << 4) + 48);
+            Float y7 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y7 < 0.5f && y7 > -0.5f)
+            {
+                n = 1;
+                n11 = 1;
+            }
+        }
+        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - a3).bits;
+        int hit8 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit8 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit8 << 2) + hit8) << 4) + 48);
+            Float y8 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y8 < 0.5f && y8 > -0.5f)
+            {
+                n = 1;
+                n10 = 1;
+            }
+        }
+        if (n11 && n10)
+            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
+        else
+        {
+            if (n11)
+                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - a3).bits;
+            if (n10)
+                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + a3).bits;
+        }
+        return n;
     }
-    DC_RESUMES(0x14af70, 0x14afd8, 0x14afe8, 0x14b044, 0x14b070, 0x14b100, 0x14b12c, 0x14b20c, 0x14b260, 0x14b28c,
-               0x14b31c, 0x14b348, 0x14b428, 0x14b478, 0x14b4a4, 0x14b530, 0x14b55c, 0x14b610, 0x14b660, 0x14b68c,
-               0x14b718, 0x14b744);
 
     // CheckCameraWidth(CCPoly *, int, float *, float, float *, int): it calls sceVu0CopyVector, CheckHit,
     // sceVu0Normalize.
-    DC_ROUTINE(0x14b830, "CheckCameraWidth__FP6CCPolyiPffPfi", calls, v0)
+    DC_FUNCTION(0x14b830, "CheckCameraWidth__FP6CCPolyiPffPfi", int, CheckCameraWidth, (int a0, int a1, int a2, Float a3, Pointer<FVector> a4, int a5))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x100> frame;
+        int n = 0;
+        Float f = a3 / asFloat(*Pointer<uint32_t>(0x2a1a0c));
+        sceVu0CopyVector(frame + 0xe0, a2);
+        sceVu0CopyVector(a4.address, a2);
+        int n2 = 0;
+        int n3 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        int n4 = frame + 0xe8;
+        int n5 = frame + 0xb8;
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
+        int hit = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit != -1)
         {
-        case 0x14b898: goto L14b898;
-        case 0x14b8a8: goto L14b8a8;
-        case 0x14b904: goto L14b904;
-        case 0x14b930: goto L14b930;
-        case 0x14b9e8: goto L14b9e8;
-        case 0x14ba14: goto L14ba14;
-        case 0x14bb20: goto L14bb20;
-        case 0x14bb74: goto L14bb74;
-        case 0x14bba0: goto L14bba0;
-        case 0x14bc5c: goto L14bc5c;
-        case 0x14bc88: goto L14bc88;
-        case 0x14bd94: goto L14bd94;
-        case 0x14bde4: goto L14bde4;
-        case 0x14be10: goto L14be10;
-        case 0x14bebc: goto L14bebc;
-        case 0x14bee8: goto L14bee8;
-        case 0x14bfc0: goto L14bfc0;
-        case 0x14c010: goto L14c010;
-        case 0x14c03c: goto L14c03c;
-        case 0x14c0e8: goto L14c0e8;
-        case 0x14c114: goto L14c114;
-        default: break;
-        }
-        call.open(0x100, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[19] = r[4];
-        r[18] = r[5];
-        r[21] = r[6];
-        f[21] = f[12];
-        r[17] = r[7];
-        r[16] = r[8];
-        r[20] = {};
-        f[0] = gpWord(call, -0x7de4);
-        f[20] = bozo::fdiv(call.ctx, f[21], f[0]);
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[21];
-        if (call.callGuest(8, 0x121830, 0x14b898)) // sceVu0CopyVector
-            return;
-    L14b898:
-        r[4] = r[17];
-        r[5] = r[21];
-        if (call.callGuest(8, 0x121830, 0x14b8a8)) // sceVu0CopyVector
-            return;
-    L14b8a8:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        r[30].ud[0] = sx(call.sp() + 0xe8);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        r[23].ud[0] = sx(call.sp() + 0xb8);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b904)) // CheckHit
-            return;
-    L14b904:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14b930)) // sceVu0Normalize
-                return;
-        L14b930:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit << 2) + hit) << 4) + 48);
+            Float y = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y < 0.5f && y > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * f + asFloat(Member(FVector, z, frame + 0xf8)) * f < 0.0f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b99c;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14b99c;
-            }
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            call.ctx->facc = bozo::fmul(call.ctx, f[0], f[20]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-            f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[20]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14b99c;
-            }
-            r[21].ud[0] = 1;
-            r[20] = r[21];
-        }
-    L14b99c:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14b9e8)) // CheckHit
-            return;
-    L14b9e8:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14ba14)) // sceVu0Normalize
-                return;
-        L14ba14:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14ba84;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14ba84;
-            }
-            f[1] = f[20] ^ 0x80000000;
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            call.ctx->facc = bozo::fmul(call.ctx, f[0], f[1]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-            f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[1]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14ba84;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14ba84:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f000000;
-                f[2] = r[2].uw[0];
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0)));
-                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8)));
-                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-                goto L14bb10;
+                n3 = 1;
+                n = 1;
             }
         }
-        if (r[21].ud[0] != 0)
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
+        int hit2 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit2 != -1)
         {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[20]);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        }
-        if (r[22].ud[0] != 0)
-        {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[20]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        }
-    L14bb10:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x121830, 0x14bb20)) // sceVu0CopyVector
-            return;
-    L14bb20:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14bb74)) // CheckHit
-            return;
-    L14bb74:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14bba0)) // sceVu0Normalize
-                return;
-        L14bba0:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit2 << 2) + hit2) << 4) + 48);
+            Float y2 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y2 < 0.5f && y2 > -0.5f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14bc10;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14bc10;
-            }
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            call.ctx->facc = bozo::fmul(call.ctx, f[0], f[20]);
-            f[1] = f[20] ^ 0x80000000;
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-            f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[1]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14bc10;
-            }
-            r[21].ud[0] = 1;
-            r[20] = r[21];
-        }
-    L14bc10:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[20]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[20]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14bc5c)) // CheckHit
-            return;
-    L14bc5c:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14bc88)) // sceVu0Normalize
-                return;
-        L14bc88:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14bcf8;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14bcf8;
-            }
-            f[1] = f[20] ^ 0x80000000;
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0);
-            call.ctx->facc = bozo::fmul(call.ctx, f[0], f[1]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8);
-            f[1] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[20]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14bcf8;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14bcf8:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x3f000000;
-                f[2] = r[2].uw[0];
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0)));
-                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-                f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8);
-                f[0] = bozo::fmul(call.ctx, f[2], bozo::fadd(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8)));
-                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-                goto L14bd84;
+                Float f2 = -f;
+                if (asFloat(Pointer<FVector>(frame + 0xf0)->x) * f2 + asFloat(Member(FVector, z, frame + 0xf8)) * f2 < 0.0f)
+                {
+                    n = 1;
+                    n2 = 1;
+                }
             }
         }
-        if (r[21].ud[0] != 0)
+        if (n3 && n2)
         {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[20]);
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
         }
-        if (r[22].ud[0] != 0)
+        else
         {
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[20]);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8), f[20]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-        }
-    L14bd84:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x121830, 0x14bd94)) // sceVu0CopyVector
-            return;
-    L14bd94:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[21]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14bde4)) // CheckHit
-            return;
-    L14bde4:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14be10)) // sceVu0Normalize
-                return;
-        L14be10:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            if (n3)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14be74;
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - f).bits;
             }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
+            if (n2)
             {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14be74;
-            }
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0), f[21]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14be74;
-            }
-            r[21].ud[0] = 1;
-            r[20] = r[21];
-        }
-    L14be74:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0), f[21]);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[30].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14bebc)) // CheckHit
-            return;
-    L14bebc:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14bee8)) // sceVu0Normalize
-                return;
-        L14bee8:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14bf50;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14bf50;
-            }
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xf0), f[21] ^ 0x80000000);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14bf50;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14bf50:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0));
-                r[2].ud[0] = 0x3f000000;
-                f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-                goto L14bfb0;
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + f).bits;
             }
         }
-        if (r[21].ud[0] != 0)
+        sceVu0CopyVector(frame + 0xe0, a4.address);
+        int n6 = 0;
+        int n7 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - f).bits;
+        int hit3 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit3 != -1)
         {
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xc0), f[21]);
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-        }
-        if (r[22].ud[0] != 0)
-        {
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), f[21]);
-            DC_FIELD(FVector, x, call.ram, r[17].uw[0]) = f[0];
-        }
-    L14bfb0:
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5] = r[17];
-        if (call.callGuest(8, 0x121830, 0x14bfc0)) // sceVu0CopyVector
-            return;
-    L14bfc0:
-        r[22] = {};
-        r[21] = {};
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[21]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xc0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14c010)) // CheckHit
-            return;
-    L14c010:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14c03c)) // sceVu0Normalize
-                return;
-        L14c03c:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit3 << 2) + hit3) << 4) + 48);
+            Float y3 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y3 < 0.5f && y3 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * f + asFloat(Member(FVector, z, frame + 0xf8)) * -f < 0.0f)
             {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14c0a0;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14c0a0;
-            }
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8), f[21]);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14c0a0;
-            }
-            r[20].ud[0] = 1;
-            r[21] = r[20];
-        }
-    L14c0a0:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xe0);
-        r[2].ud[0] = sx(call.sp() + 0xb4);
-        DC_MEMBER(FVector, y, call.ram, r[2].uw[0]) = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xe4);
-        f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, r[30].uw[0]), f[21]);
-        DC_MEMBER(FVector, z, call.ram, r[23].uw[0]) = f[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7].ud[0] = sx(call.sp() + 0xb0);
-        r[8].ud[0] = sx(call.sp() + 0xd0);
-        r[9] = {};
-        r[10] = r[16];
-        if (call.callGuest(8, 0x149d50, 0x14c0e8)) // CheckHit
-            return;
-    L14c0e8:
-        r[3].ud[0] = sx(0xffffffff);
-        if (r[2].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = sx(r[2].uw[0] << 2);
-            r[2].ud[0] = sx(r[19].uw[0] + ((r[3].uw[0] + r[2].uw[0]) << 4));
-            r[4].ud[0] = sx(call.sp() + 0xf0);
-            r[5].ud[0] = sx(r[2].uw[0] + 0x30);
-            if (call.callGuest(8, 0x121648, 0x14c114)) // sceVu0Normalize
-                return;
-        L14c114:
-            f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xf4);
-            r[2].ud[0] = 0x3f000000;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14c17c;
-            }
-            r[2].ud[0] = 0xffffffffbf000000ull;
-            f[0] = r[2].uw[0];
-            {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (c)
-                    goto L14c17c;
-            }
-            f[1] = bozo::fmul(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xf8), f[21] ^ 0x80000000);
-            f[0] = 0;
-            {
-                const bool c = bozo::ps2f::lt(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L14c17c;
-            }
-            r[20].ud[0] = 1;
-            r[22] = r[20];
-        }
-    L14c17c:
-        if (r[21].ud[0] != 0)
-        {
-            if (r[22].ud[0] != 0)
-            {
-                f[1] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8));
-                r[2].ud[0] = 0x3f000000;
-                f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
-                goto L14c1dc;
+                n7 = 1;
+                n = 1;
             }
         }
-        if (r[21].ud[0] != 0)
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - f).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + f).bits;
+        int hit4 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit4 != -1)
         {
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xc8), f[21]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit4 << 2) + hit4) << 4) + 48);
+            Float y4 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y4 < 0.5f && y4 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * -f + asFloat(Member(FVector, z, frame + 0xf8)) * f < 0.0f)
+            {
+                n = 1;
+                n6 = 1;
+            }
         }
-        if (r[22].ud[0] != 0)
+        if (n7 && n6)
         {
-            f[0] = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8), f[21]);
-            DC_FIELD(FVector, z, call.ram, r[17].uw[0]) = f[0];
+            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
         }
-    L14c1dc:
-        r[2] = r[20];
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x100, saves);
+        else
+        {
+            if (n7)
+            {
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) + f).bits;
+            }
+            if (n6)
+            {
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + f).bits;
+                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) - f).bits;
+            }
+        }
+        sceVu0CopyVector(frame + 0xe0, a4.address);
+        int n8 = 0;
+        int n9 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) + a3).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
+        int hit5 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit5 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit5 << 2) + hit5) << 4) + 48);
+            Float y5 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y5 < 0.5f && y5 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * a3 < 0.0f)
+            {
+                n9 = 1;
+                n = 1;
+            }
+        }
+        Pointer<FVector>(frame + 0xb0)->x = (asFloat(Pointer<FVector>(frame + 0xe0)->x) - a3).bits;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = Member(FVector, z, uint32_t(n4));
+        int hit6 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit6 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit6 << 2) + hit6) << 4) + 48);
+            Float y6 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y6 < 0.5f && y6 > -0.5f && asFloat(Pointer<FVector>(frame + 0xf0)->x) * -a3 < 0.0f)
+            {
+                n = 1;
+                n8 = 1;
+            }
+        }
+        if (n9 && n8)
+            a4->x = (0.5f * (asFloat(Pointer<FVector>(frame + 0xc0)->x) + asFloat(Pointer<FVector>(frame + 0xd0)->x))).bits;
+        else
+        {
+            if (n9)
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xc0)->x) - a3).bits;
+            if (n8)
+                a4->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + a3).bits;
+        }
+        sceVu0CopyVector(frame + 0xe0, a4.address);
+        int n10 = 0;
+        int n11 = 0;
+        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) + a3).bits;
+        int hit7 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xc0, 0, a5);
+        if (hit7 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit7 << 2) + hit7) << 4) + 48);
+            Float y7 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y7 < 0.5f && y7 > -0.5f && asFloat(Member(FVector, z, frame + 0xf8)) * a3 < 0.0f)
+            {
+                n = 1;
+                n11 = 1;
+            }
+        }
+        Pointer<FVector>(frame + 0xb0)->x = Pointer<FVector>(frame + 0xe0)->x;
+        Member(FVector, y, frame + 0xb4) = Member(FVector, y, frame + 0xe4);
+        Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n4))) - a3).bits;
+        int hit8 = CheckHit(a0, a1, frame + 0xe0, frame + 0xb0, frame + 0xd0, 0, a5);
+        if (hit8 != -1)
+        {
+            sceVu0Normalize(frame + 0xf0, a0 + (((hit8 << 2) + hit8) << 4) + 48);
+            Float y8 = asFloat(Member(FVector, y, frame + 0xf4));
+            if (y8 < 0.5f && y8 > -0.5f && asFloat(Member(FVector, z, frame + 0xf8)) * -a3 < 0.0f)
+            {
+                n = 1;
+                n10 = 1;
+            }
+        }
+        if (n11 && n10)
+            a4->z = (0.5f * (asFloat(Member(FVector, z, frame + 0xc8)) + asFloat(Member(FVector, z, frame + 0xd8)))).bits;
+        else
+        {
+            if (n11)
+                a4->z = (asFloat(Member(FVector, z, frame + 0xc8)) - a3).bits;
+            if (n10)
+                a4->z = (asFloat(Member(FVector, z, frame + 0xd8)) + a3).bits;
+        }
+        return n;
     }
-    DC_RESUMES(0x14b830, 0x14b898, 0x14b8a8, 0x14b904, 0x14b930, 0x14b9e8, 0x14ba14, 0x14bb20, 0x14bb74, 0x14bba0,
-               0x14bc5c, 0x14bc88, 0x14bd94, 0x14bde4, 0x14be10, 0x14bebc, 0x14bee8, 0x14bfc0, 0x14c010, 0x14c03c,
-               0x14c0e8, 0x14c114);
 }

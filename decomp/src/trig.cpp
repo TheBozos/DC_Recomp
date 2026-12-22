@@ -2,6 +2,7 @@
 // (dc-double-libm: those stay recompiled). The table's size and steps per radian left guest RAM for the native world
 // (world.h: sinSize, sinSteps); their only reader and writer are here.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -29,7 +30,7 @@ namespace dc::game
     // float Sinf(float x): sin(|x|) from the table, negated for x < 0. The index is (int)(|x| * steps) mod 1024 (C's
     // remainder, then made the table's), through the game's float-to-int routine (guest code; the thread runs on
     // after it at its return address, one for each sign).
-    void sinf(const Call &call, uint32_t from)
+    void sine(const Call &call, uint32_t from)
     {
         bool negative;
         switch (from)
@@ -63,7 +64,7 @@ namespace dc::game
         call.leaveFBits(0, negative ? sine ^ 0x80000000u : sine);
         call.close(0x10, {{31, 0}});
     }
-    DC_ROUTINE(0x123e40, "Sinf__Ff", calls, f0) { sinf(call, call.from); }
+    DC_ROUTINE(0x123e40, "Sinf__Ff", calls, f0) { sine(call, call.from); }
     DC_RESUMES(0x123e40, 0x123e70, 0x123eb8);
 
     // void CreateSinTable(): the table's size (1024.0) and steps per radian (from gp - 0x7F24) set, then each step's
@@ -118,7 +119,7 @@ namespace dc::game
     DC_RESUMES(0x123db0, 0x123dd8, 0x123e08);
 
     // float Cosf(float x): Sinf(x + pi/2) (the quarter turn a .sdata constant; the FPU's add).
-    void cosf(const Call &call, uint32_t from)
+    void cosine(const Call &call, uint32_t from)
     {
         if (from != 0x123f18)
         {
@@ -128,13 +129,13 @@ namespace dc::game
             call.leaveF(12, ps2::add(quarter, call.farg(0)));
             if (call.callSite(8, 0x123e40, 0x123f18))
                 return;
-            sinf(call, 0);
+            sine(call, 0);
             if (call.left())
                 return;
         }
         call.close(0x10, {{31, 0}});
     }
-    DC_ROUTINE(0x123f00, "Cosf__Ff", calls, f0) { cosf(call, call.from); }
+    DC_ROUTINE(0x123f00, "Cosf__Ff", calls, f0) { cosine(call, call.from); }
     DC_RESUMES(0x123f00, 0x123f18);
 
     // void RotMatrixY(float m[4][4], float angle): the rotation about y (m[0][0] = m[2][2] = cos, m[2][0] = sin,
@@ -161,7 +162,7 @@ namespace dc::game
             *Ptr<Mat4>{call.ram, r[16].uw[0] & ~15u} = Mat4{{unit[0], unit[1], unit[2], unit[3]}};
             if (call.callSite(8, 0x123f00, 0x12368c))
                 return;
-            cosf(call, 0);
+            cosine(call, 0);
             if (call.left())
                 return;
         }
@@ -171,7 +172,7 @@ namespace dc::game
         call.ctx->fu[12] = call.ctx->fu[20];
         if (call.callSite(8, 0x123e40, 0x1236a0))
             return;
-        sinf(call, 0);
+        sine(call, 0);
         if (call.left())
             return;
     sine:
@@ -271,460 +272,156 @@ namespace dc::game
     DC_RESUMES(0x1236d0, 0x1236f8, 0x123708, 0x123718, 0x123728, 0x123738, 0x123748, 0x1237c0);
 
     // AngleCmp(float, float, float): a leaf (no calls).
-    DC_ROUTINE(0x123b30, "AngleCmp__Ffff", leaf, v0)
+    DC_FUNCTION(0x123b30, "AngleCmp__Ffff", int, AngleCmp, (Float a0, Float a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[1] = bozo::fsub(call.ctx, f[12], f[13]);
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::eq(f[0], f[1]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L123b58;
-        }
-        r[2] = {};
-        goto L123bd0;
-    L123b58:
-        f[0] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L123b74;
-        }
-        f[0] = gpWord(call, -0x7dd4);
-        f[1] = bozo::fsub(call.ctx, f[1], f[0]);
-    L123b74:
-        f[0] = gpWord(call, -0x7db4);
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L123b90;
-        }
-        f[0] = gpWord(call, -0x7db0);
-        f[1] = bozo::fadd(call.ctx, f[1], f[0]);
-    L123b90:
-        {
-            const bool c = bozo::ps2f::le(f[1], f[14]);
-            call.leaveCondition(c);
-            if (c)
-                goto L123bac;
-        }
-        r[2].ud[0] = 1;
-        goto L123bd0;
-    L123bac:
-        f[0] = f[14] ^ 0x80000000;
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L123bcc;
-        }
-        r[2].ud[0] = sx(0xffffffff);
-        goto L123bd0;
-    L123bcc:
-        r[2] = {};
-    L123bd0:
-        return;
+        Float f = a0 - a1;
+        if (0.0f == f)
+            return 0;
+        if (f > asFloat(*Pointer<uint32_t>(0x2a18a0)))
+            f -= asFloat(*Pointer<uint32_t>(0x2a1a1c));
+        if (f < asFloat(*Pointer<uint32_t>(0x2a1a3c)))
+            f += asFloat(*Pointer<uint32_t>(0x2a1a40));
+        if (f > a2)
+            return 1;
+        if (f < -a2)
+            return -1;
+        return 0;
     }
 
     // AngleLimit(float): it calls fptosi.
-    DC_ROUTINE(0x123be0, "AngleLimit__Ff", calls, v0)
+    DC_FUNCTION(0x123be0, "AngleLimit__Ff", Float, AngleLimit, (Float a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x123c3c: goto L123c3c;
-        case 0x123c48: goto L123c48;
-        default: break;
-        }
-        call.open(0x20, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        f[21] = f[12];
-        f[0] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L123c28;
-        }
-        f[0] = gpWord(call, -0x7ec8);
-        {
-            const bool c = bozo::ps2f::le(f[21], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L123c28;
-        }
-        f[0] = f[21];
-        goto L123c98;
-    L123c28:
-        f[0] = gpWord(call, -0x7ec4);
-        f[20] = bozo::fdiv(call.ctx, f[21], f[0]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x123c3c)) // fptosi
-            return;
-    L123c3c:
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x123c48)) // fptosi
-            return;
-    L123c48:
-        f[1] = gpWord(call, -0x7ec4);
-        f[21] = bozo::fsub(call.ctx, f[21], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0])));
-        f[0] = gpWord(call, -0x7f50);
-        {
-            const bool c = bozo::ps2f::le(f[21], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L123c78;
-        }
-        f[21] = bozo::fsub(call.ctx, f[21], f[1]);
-    L123c78:
-        f[0] = gpWord(call, -0x7ec0);
-        {
-            const bool c = bozo::ps2f::lt(f[21], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L123c94;
-        }
-        f[0] = gpWord(call, -0x7ebc);
-        f[21] = bozo::fadd(call.ctx, f[21], f[0]);
-    L123c94:
-        f[0] = f[21];
-    L123c98:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x20, saves);
+        if (a0 < asFloat(*Pointer<uint32_t>(0x2a18a0)) && a0 > asFloat(*Pointer<uint32_t>(0x2a1928)))
+            return a0;
+        Float f = a0 / asFloat(*Pointer<uint32_t>(0x2a192c));
+        fptosi(f);
+        int fptosi2 = fptosi(f);
+        Float f2 = asFloat(*Pointer<uint32_t>(0x2a192c));
+        Float f3 = a0 - f2 * Float(fptosi2);
+        if (f3 > asFloat(*Pointer<uint32_t>(0x2a18a0)))
+            f3 -= f2;
+        if (f3 < asFloat(*Pointer<uint32_t>(0x2a1930)))
+            f3 += asFloat(*Pointer<uint32_t>(0x2a1934));
+        return f3;
     }
-    DC_RESUMES(0x123be0, 0x123c3c, 0x123c48);
 
     // rnd(): it calls rand.
-    DC_ROUTINE(0x123cb0, "rnd__Fv", calls, v0)
+    DC_FUNCTION(0x123cb0, "rnd__Fv", Float, rnd, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x123cc0: goto L123cc0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x1046f8, 0x123cc0)) // rand
-            return;
-    L123cc0:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = bozo::fdiv(call.ctx, f[1], r[2].uw[0]);
-        call.close(0x10, saves);
+        return Float(at_1046f8()) / 2.1474836e+09f;
     }
-    DC_RESUMES(0x123cb0, 0x123cc0);
 
     // nrnd(): it calls rnd.
-    DC_ROUTINE(0x123cf0, "nrnd__Fv", calls, v0)
+    DC_FUNCTION(0x123cf0, "nrnd__Fv", Float, nrnd, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}};
-        switch (call.from)
-        {
-        case 0x123d04: goto L123d04;
-        case 0x123d10: goto L123d10;
-        case 0x123d1c: goto L123d1c;
-        case 0x123d28: goto L123d28;
-        case 0x123d34: goto L123d34;
-        case 0x123d40: goto L123d40;
-        case 0x123d4c: goto L123d4c;
-        case 0x123d58: goto L123d58;
-        case 0x123d64: goto L123d64;
-        case 0x123d70: goto L123d70;
-        case 0x123d7c: goto L123d7c;
-        case 0x123d88: goto L123d88;
-        default: break;
-        }
-        call.open(0x20, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        if (call.callGuest(8, 0x123cb0, 0x123d04)) // rnd
-            return;
-    L123d04:
-        f[20] = f[0];
-        if (call.callGuest(8, 0x123cb0, 0x123d10)) // rnd
-            return;
-    L123d10:
-        f[20] = bozo::fadd(call.ctx, f[20], f[0]);
-        if (call.callGuest(8, 0x123cb0, 0x123d1c)) // rnd
-            return;
-    L123d1c:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d28)) // rnd
-            return;
-    L123d28:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d34)) // rnd
-            return;
-    L123d34:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d40)) // rnd
-            return;
-    L123d40:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d4c)) // rnd
-            return;
-    L123d4c:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d58)) // rnd
-            return;
-    L123d58:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d64)) // rnd
-            return;
-    L123d64:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d70)) // rnd
-            return;
-    L123d70:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d7c)) // rnd
-            return;
-    L123d7c:
-        f[20] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x123cb0, 0x123d88)) // rnd
-            return;
-    L123d88:
-        f[1] = bozo::fadd(call.ctx, f[0], f[20]);
-        r[2].ud[0] = 0x40c00000;
-        f[0] = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x20, saves);
+        Float rnd2 = rnd();
+        Float f = rnd2 + rnd();
+        Float f2 = rnd() + f;
+        Float f3 = rnd() + f2;
+        Float f4 = rnd() + f3;
+        Float f5 = rnd() + f4;
+        Float f6 = rnd() + f5;
+        Float f7 = rnd() + f6;
+        Float f8 = rnd() + f7;
+        Float f9 = rnd() + f8;
+        Float f10 = rnd() + f9;
+        return rnd() + f10 - 6.0f;
     }
-    DC_RESUMES(0x123cf0, 0x123d04, 0x123d10, 0x123d1c, 0x123d28, 0x123d34, 0x123d40, 0x123d4c, 0x123d58, 0x123d64,
-               0x123d70, 0x123d7c, 0x123d88);
 
     // CCamera::Step(int): it calls CCamera::GetDir, sceVu0Normalize, atan2f, sqrtf.
-    DC_ROUTINE(0x123f30, "Step__7CCameraFi", calls, v0)
+    DC_FUNCTION(0x123f30, "Step__7CCameraFi", void, CCamera_Step, (Pointer<decomp::CCamera> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x60> frame;
+        if (*Pointer<uint32_t>(0x2a2380))
+            return;
+        if (asFloat(self->speed) <= 0.0f)
+            self->speed = Float(1.0f).bits;
+        if (a1 < 0)
         {
-        case 0x123f8c: goto L123f8c;
-        case 0x123fd4: goto L123fd4;
-        case 0x123fc8: goto L123fc8;
-        case 0x124170: goto L124170;
-        case 0x1241a0: goto L1241a0;
-        case 0x1241b8: goto L1241b8;
-        case 0x1241d4: goto L1241d4;
-        case 0x1241e4: goto L1241e4;
-        default: break;
+            for (int i = 0; turn(i < 3); i++)
+            {
+                Pointer<decomp::CCamera> camera((i << 2) + self.address);
+                camera->positionX = camera->nextPosX;
+                camera->refX = camera->nextRefX;
+            }
         }
-        call.open(0x60, saves);
-        r[16] = r[4];
-        r[3].ud[0] = sx(gpWord(call, -0x7470));
-        if (r[3].ud[0] == 0)
+        else
         {
-            f[1] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
-            f[0] = 0;
+            Float speed;
+            Pointer<decomp::CCamera> camera2;
+            int n;
+            Pointer<decomp::CCamera> camera3;
+            int n2;
+            int n3;
+            Float f;
+            Pointer<decomp::CCamera> camera4;
+            int n4;
+            int n5;
+            Float f2;
+            Float nextPosX;
+            Float f3;
+            Float f4;
+            Float snapDistance;
+            Float snapDistance2;
+            for (int i2 = 0; turn(i2 < a1); i2++)
             {
-                const bool c = bozo::ps2f::le(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L123f78;
-            }
-            r[2].ud[0] = 0x3f800000;
-            DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]) = r[2].uw[0];
-        L123f78:
-            if (sd(r[5].ud[0]) < 0)
-            {
-                r[3] = {};
-                goto L123fa8;
-                for (;;)
+                for (int i3 = 0; turn(i3 < 3); i3++)
                 {
-                L123f8c:
-                    r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-                    DC_MEMBER(CCamera, positionX, call.ram, r[2].uw[0] + 0x260) = DC_MEMBER(CCamera, nextPosX, call.ram, r[2].uw[0] + 0x280);
-                    f[0] = DC_MEMBER(CCamera, nextRefX, call.ram, r[2].uw[0] + 0x290);
-                    DC_MEMBER(CCamera, refX, call.ram, r[2].uw[0] + 0x270) = f[0];
-                    r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                L123fa8:
-                    r[2].ud[0] = sd(r[3].ud[0]) < 3 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x123f8c))
-                        return;
-                }
-            }
-            else
-            {
-                r[4] = {};
-                goto L124154;
-                for (;;)
-                {
-                L123fc8:
-                    r[6] = {};
-                    goto L124144;
-                    for (;;)
+                    speed = asFloat(self->speed);
+                    if (1.0f == speed)
                     {
-                    L123fd4:
-                        f[4] = DC_FIELD(CCamera, speed, call.ram, r[16].uw[0]);
-                        r[2].ud[0] = 0x3f800000;
-                        f[2] = r[2].uw[0];
-                        {
-                            const bool c = bozo::ps2f::eq(f[2], f[4]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L124014;
-                        }
-                        r[2].ud[0] = sx((r[6].uw[0] << 2) + r[16].uw[0]);
-                        DC_MEMBER(CCamera, positionX, call.ram, r[2].uw[0] + 0x260) = DC_MEMBER(CCamera, nextPosX, call.ram, r[2].uw[0] + 0x280);
-                        f[0] = DC_MEMBER(CCamera, nextRefX, call.ram, r[2].uw[0] + 0x290);
-                        DC_MEMBER(CCamera, refX, call.ram, r[2].uw[0] + 0x270) = f[0];
-                        goto L124140;
-                    L124014:
-                        r[3].ud[0] = sx(r[6].uw[0] << 2);
-                        r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-                        r[9].ud[0] = sx(r[2].uw[0] + 0x280);
-                        f[1] = DC_MEMBER(CCamera, nextPosX, call.ram, r[2].uw[0] + 0x280);
-                        r[7].ud[0] = sx(r[2].uw[0] + 0x260);
-                        f[0] = bozo::fsub(call.ctx, f[1], DC_MEMBER(CCamera, positionX, call.ram, r[2].uw[0] + 0x260));
-                        f[3] = bozo::fdiv(call.ctx, f[0], f[4]);
-                        {
-                            const bool c = bozo::ps2f::lt(f[4], f[2]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L124048;
-                        }
-                        f[4] = f[2];
-                    L124048:
-                        r[2].ud[0] = sx(r[3].uw[0] + r[16].uw[0]);
-                        r[10].ud[0] = sx(r[2].uw[0] + 0x290);
-                        r[8].ud[0] = sx(r[2].uw[0] + 0x270);
-                        f[0] = bozo::fsub(call.ctx, DC_MEMBER(CCamera, nextRefX, call.ram, r[2].uw[0] + 0x290), DC_MEMBER(CCamera, refX, call.ram, r[2].uw[0] + 0x270));
-                        f[1] = bozo::fdiv(call.ctx, f[0], f[4]);
-                        r[3].ud[0] = sx(DC_FIELD(CCamera, clampEyeStep, call.ram, r[16].uw[0]));
-                        r[2].ud[0] = 1;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            r[2].ud[0] = 0x40000000;
-                            f[0] = r[2].uw[0];
-                            {
-                                const bool c = bozo::ps2f::le(f[3], f[0]);
-                                call.leaveCondition(c);
-                                if (c)
-                                    goto L124094;
-                            }
-                            f[3] = f[0];
-                        L124094:
-                            r[2].ud[0] = 0xffffffffc0000000ull;
-                            f[0] = r[2].uw[0];
-                            {
-                                const bool c = bozo::ps2f::lt(f[3], f[0]);
-                                call.leaveCondition(c);
-                                if (!c)
-                                    goto L1240b4;
-                            }
-                            f[3] = f[0];
-                        }
-                    L1240b4:
-                        DC_MEMBER(CCamera, positionX, call.ram, r[7].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(CCamera, positionX, call.ram, r[7].uw[0]), f[3]);
-                        DC_MEMBER(CCamera, refX, call.ram, r[8].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(CCamera, refX, call.ram, r[8].uw[0]), f[1]);
-                        f[3] = DC_MEMBER(CCamera, nextPosX, call.ram, r[9].uw[0]);
-                        f[2] = bozo::fsub(call.ctx, DC_MEMBER(CCamera, positionX, call.ram, r[7].uw[0]), f[3]);
-                        f[1] = bozo::fsub(call.ctx, DC_MEMBER(CCamera, refX, call.ram, r[8].uw[0]), DC_MEMBER(CCamera, nextRefX, call.ram, r[10].uw[0]));
-                        f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
-                        {
-                            const bool c = bozo::ps2f::lt(f[2], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L124110;
-                        }
-                        f[0] = f[0] ^ 0x80000000;
-                        {
-                            const bool c = bozo::ps2f::le(f[2], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L124110;
-                        }
-                        DC_MEMBER(CCamera, positionX, call.ram, r[7].uw[0]) = f[3];
-                    L124110:
-                        f[0] = DC_FIELD(CCamera, snapDistance, call.ram, r[16].uw[0]);
-                        {
-                            const bool c = bozo::ps2f::lt(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L124140;
-                        }
-                        f[0] = f[0] ^ 0x80000000;
-                        {
-                            const bool c = bozo::ps2f::le(f[1], f[0]);
-                            call.leaveCondition(c);
-                            if (c)
-                                goto L124140;
-                        }
-                        f[0] = DC_MEMBER(CCamera, nextRefX, call.ram, r[10].uw[0]);
-                        DC_MEMBER(CCamera, refX, call.ram, r[8].uw[0]) = f[0];
-                    L124140:
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-                    L124144:
-                        r[2].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x123fd4))
-                            return;
+                        camera2 = Pointer<decomp::CCamera>((i3 << 2) + self.address);
+                        camera2->positionX = camera2->nextPosX;
+                        camera2->refX = camera2->nextRefX;
                     }
-                    r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-                L124154:
-                    r[2].ud[0] = sd(r[4].ud[0]) < sd(r[5].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x123fc8))
-                        return;
+                    else
+                    {
+                        n = i3 << 2;
+                        camera3 = Pointer<decomp::CCamera>(n + self.address);
+                        n2 = camera3.address + 640;
+                        n3 = camera3.address + 608;
+                        f = (asFloat(camera3->nextPosX) - asFloat(camera3->positionX)) / speed;
+                        if (speed < 1.0f)
+                            speed = 1.0f;
+                        camera4 = Pointer<decomp::CCamera>(n + self.address);
+                        n4 = camera4.address + 656;
+                        n5 = camera4.address + 624;
+                        f2 = (asFloat(camera4->nextRefX) - asFloat(camera4->refX)) / speed;
+                        if (self->clampEyeStep == 1)
+                        {
+                            if (f > 2.0f)
+                                f = 2.0f;
+                            if (f < -2.0f)
+                                f = -2.0f;
+                        }
+                        Member(CCamera, positionX, uint32_t(n3)) = (asFloat(Member(CCamera, positionX, uint32_t(n3))) + f).bits;
+                        Member(CCamera, refX, uint32_t(n5)) = (asFloat(Member(CCamera, refX, uint32_t(n5))) + f2).bits;
+                        nextPosX = asFloat(Member(CCamera, nextPosX, uint32_t(n2)));
+                        f3 = asFloat(Member(CCamera, positionX, uint32_t(n3))) - nextPosX;
+                        f4 = asFloat(Member(CCamera, refX, uint32_t(n5))) - asFloat(Member(CCamera, nextRefX, uint32_t(n4)));
+                        snapDistance = asFloat(self->snapDistance);
+                        if (f3 < snapDistance && f3 > -snapDistance)
+                            Member(CCamera, positionX, uint32_t(n3)) = nextPosX.bits;
+                        snapDistance2 = asFloat(self->snapDistance);
+                        if (f4 < snapDistance2 && f4 > -snapDistance2)
+                            Member(CCamera, refX, uint32_t(n5)) = Member(CCamera, nextRefX, uint32_t(n4));
+                    }
                 }
             }
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x1243a0, 0x124170)) // CCamera::GetDir
-                return;
-        L124170:
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x54) = 0;
-            r[18].ud[0] = sx(call.sp() + 0x48);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-            r[17].ud[0] = sx(call.sp() + 0x58);
-            DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = f[0];
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = 0;
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x1241a0)) // sceVu0Normalize
-                return;
-        L1241a0:
-            f[12] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x50) ^ 0x80000000;
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[17].uw[0]);
-            f[13] = f[0] ^ 0x80000000;
-            if (call.callGuest(8, 0x11dd40, 0x1241b8)) // atan2f
-                return;
-        L1241b8:
-            DC_FIELD(CCamera, angleH, call.ram, r[16].uw[0]) = f[0];
-            f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-            call.ctx->facc = bozo::fmul(call.ctx, f[0], f[0]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, r[18].uw[0]);
-            f[12] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[0]);
-            if (call.callGuest(8, 0x11de68, 0x1241d4)) // sqrtf
-                return;
-        L1241d4:
-            f[12] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x44);
-            f[13] = f[0];
-            if (call.callGuest(8, 0x11dd40, 0x1241e4)) // atan2f
-                return;
-        L1241e4:
-            f[0] = f[0] ^ 0x80000000;
-            DC_FIELD(CCamera, angleV, call.ram, r[16].uw[0]) = f[0];
         }
-        call.close(0x60, saves);
+        CCamera_GetDir(self, frame + 0x40);
+        Pointer<FVector>(frame + 0x50)->x = Pointer<FVector>(frame + 0x40)->x;
+        Member(FVector, y, frame + 0x54) = 0;
+        int n6 = frame + 0x48;
+        int n7 = frame + 0x58;
+        Member(FVector, z, uint32_t(n7)) = Member(FVector, z, uint32_t(n6));
+        Member(FVector, w, frame + 0x5c) = 0;
+        int n8 = frame + 0x50;
+        sceVu0Normalize(n8, n8);
+        self->angleH = atan2f(-asFloat(Pointer<FVector>(frame + 0x50)->x), -asFloat(Member(FVector, z, uint32_t(n7)))).bits;
+        Float x = asFloat(Pointer<FVector>(frame + 0x40)->x);
+        Float z = asFloat(Member(FVector, z, uint32_t(n6)));
+        Float sqrtf2 = sqrtf(x * x + z * z);
+        self->angleV = (-atan2f(asFloat(Member(FVector, y, frame + 0x44)), sqrtf2)).bits;
     }
-    DC_RESUMES(0x123f30, 0x123f8c, 0x123fd4, 0x123fc8, 0x124170, 0x1241a0, 0x1241b8, 0x1241d4, 0x1241e4);
 }

@@ -16,7 +16,7 @@ if sys.argv[1]=='--overrides':
             addresses.update(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',args))
         # An overlay's routines and labels (DC_OVERLAY_ROUTINE, DC_OVERLAY_RESUMES): overrides of the overlays' code
         # (every overlay's, which share their addresses: another module's function there is run as unbound).
-        overlay.update(int(x,16) for x in re.findall(r'DC_OVERLAY_ROUTINE\(\s*\w+,\s*0x([0-9a-fA-F]+)',text))
+        overlay.update(int(x,16) for x in re.findall(r'DC_OVERLAY_(?:ROUTINE|FUNCTION)\(\s*\w+,\s*0x([0-9a-fA-F]+)',text))
         for args in re.findall(r'DC_OVERLAY_RESUMES\(\s*\w+,([^)]*)\)',text):
             overlay.update(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]+)',args))
     native_sites=(0x12C19C,0x15434C,0x12D268,0x1AB290,0x13DFA8,0x13DFF0,0x13E314,0x13E420,0x1DF2A0,0x1DC3F4,

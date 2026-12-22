@@ -6,6 +6,7 @@
 // sound (SE 0x3D, or 0x34 with no water) by its distance (under 300, SndGetVolPan's volume and pan, silent when
 // asked), else off. Its 30-frame counter (a function static with its started byte) left guest RAM for the native
 // world (world.h: dunWaterTimer).
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -334,1772 +335,701 @@ namespace dc::game
     // CDungeonMap::DrawFire(CFrameVu1 *, CCameraFollow *): it calls sceVu0CopyVector, CCamera::GetPos,
     // sceVu0ScaleVectorXYZ, CTextureManager::GetTexture, CFireOmni::SetTexture, CFireOmni::FireCreate, fptosi, sinf and
     // others.
-    DC_ROUTINE(0x1c40c0, "DrawFire__11CDungeonMapFP9CFrameVu1P13CCameraFollow", calls, v0)
+    DC_FUNCTION(0x1c40c0, "DrawFire__11CDungeonMapFP9CFrameVu1P13CCameraFollow", void, CDungeonMap_DrawFire, (Pointer<DngMap> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x140> frame;
+        sceVu0CopyVector(frame + 0xe0, a1 + 544);
+        CCamera_GetPos(a2, frame + 0x100);
+        CCamera_GetPos(a2, frame + 0xf0);
+        int n = frame + 0xf0;
+        sceVu0ScaleVectorXYZ(n, n, asFloat(*Pointer<uint32_t>(0x2a1870)));
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29be48, -1);
+        CFireOmni_SetTexture(self.address + 80, texture2, CTextureManager_GetTexture2(0x1c75870, 0x29be58, -1));
+        CFireOmni_FireCreate(self.address + 80);
+        sceVu0CopyVector(frame + 0x120, a1 + 544);
+        Pointer<FVector>(frame + 0x120)->x = (asFloat(Pointer<FVector>(frame + 0x120)->x) / 10.0f).bits;
+        Member(FVector, y, frame + 0x124) = (asFloat(Member(FVector, y, frame + 0x124)) / 10.0f).bits;
+        Member(FVector, z, frame + 0x128) = (asFloat(Member(FVector, z, frame + 0x128)) / 10.0f).bits;
+        uint32_t fptosi2 = fptosi(asFloat(Pointer<FVector>(frame + 0x100)->x) / 160.0f);
+        int fptosi3 = fptosi(asFloat(Member(FVector, z, frame + 0x108)) / 160.0f);
+        Float f = 16000.0f;
+        int n2;
+        int n3;
+        Pointer<DngCell> dngCell;
+        int i3;
+        int part;
+        int n4;
+        int n5;
+        int n6;
+        int n7;
+        uint32_t n8;
+        int word04;
+        int n9;
+        int n10;
+        Float f2;
+        Float sinf2;
+        Float f3;
+        Float cosf2;
+        Float f4;
+        Float sinf3;
+        Float f5;
+        Float cosf3;
+        Float z;
+        Float x;
+        Float f6;
+        Float y;
+        Float distVector2;
+        int n11;
+        for (int i = fptosi3 - 5; turn(i < fptosi3 + 5); i++)
         {
-        case 0x1c4118: goto L1c4118;
-        case 0x1c4128: goto L1c4128;
-        case 0x1c4138: goto L1c4138;
-        case 0x1c414c: goto L1c414c;
-        case 0x1c4168: goto L1c4168;
-        case 0x1c4188: goto L1c4188;
-        case 0x1c419c: goto L1c419c;
-        case 0x1c41a8: goto L1c41a8;
-        case 0x1c41b8: goto L1c41b8;
-        case 0x1c41fc: goto L1c41fc;
-        case 0x1c4218: goto L1c4218;
-        case 0x1c4384: goto L1c4384;
-        case 0x1c439c: goto L1c439c;
-        case 0x1c43b4: goto L1c43b4;
-        case 0x1c43cc: goto L1c43cc;
-        case 0x1c4494: goto L1c4494;
-        case 0x1c44a4: goto L1c44a4;
-        case 0x1c44c8: goto L1c44c8;
-        case 0x1c44e0: goto L1c44e0;
-        case 0x1c42e4: goto L1c42e4;
-        case 0x1c4240: goto L1c4240;
-        case 0x1c4230: goto L1c4230;
-        case 0x1c4580: goto L1c4580;
-        case 0x1c4594: goto L1c4594;
-        case 0x1c45a8: goto L1c45a8;
-        case 0x1c45c4: goto L1c45c4;
-        default: break;
-        }
-        call.open(0x140, saves);
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[16] = r[5];
-        r[20] = r[6];
-        r[4].ud[0] = sx(call.sp() + 0xe0);
-        r[5].ud[0] = sx(r[16].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1c4118)) // sceVu0CopyVector
-            return;
-    L1c4118:
-        r[4] = r[20];
-        r[5].ud[0] = sx(call.sp() + 0x100);
-        if (call.callGuest(8, 0x124670, 0x1c4128)) // CCamera::GetPos
-            return;
-    L1c4128:
-        r[4] = r[20];
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x124670, 0x1c4138)) // CCamera::GetPos
-            return;
-    L1c4138:
-        r[4].ud[0] = sx(call.sp() + 0xf0);
-        r[5] = r[4];
-        f[12] = gpWord(call, -0x7f80);
-        if (call.callGuest(8, 0x122118, 0x1c414c)) // sceVu0ScaleVectorXYZ
-            return;
-    L1c414c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29be48;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1c4168)) // CTextureManager::GetTexture
-            return;
-    L1c4168:
-        r[17] = r[2];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29be58;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1c4188)) // CTextureManager::GetTexture
-            return;
-    L1c4188:
-        r[4].ud[0] = sx(r[21].uw[0] + 0x50);
-        r[5] = r[17];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x161aa0, 0x1c419c)) // C::SetTexture
-            return;
-    L1c419c:
-        r[4].ud[0] = sx(r[21].uw[0] + 0x50);
-        if (call.callGuest(8, 0x1617c0, 0x1c41a8)) // CFireOmni::FireCreate
-            return;
-    L1c41a8:
-        r[4].ud[0] = sx(call.sp() + 0x120);
-        r[5].ud[0] = sx(r[16].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1c41b8)) // sceVu0CopyVector
-            return;
-    L1c41b8:
-        f[1] = 0x41200000;
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x120), f[1]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x124), f[1]);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128) = bozo::fdiv(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x128), f[1]);
-        r[2].ud[0] = 0x43200000;
-        f[1] = r[2].uw[0];
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x100);
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1c41fc)) // fptosi
-            return;
-    L1c41fc:
-        DC_MEMBER(DungeonDrawFireFrame, cameraColumn, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-        r[2].ud[0] = 0x43200000;
-        f[1] = r[2].uw[0];
-        f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x108);
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1c4218)) // fptosi
-            return;
-    L1c4218:
-        r[30] = r[2];
-        r[2].ud[0] = 0x467a0000;
-        f[20] = r[2].uw[0];
-        r[18].ud[0] = sx(r[30].uw[0] - 0x5);
-        goto L1c4530;
-        for (;;)
-        {
-        L1c4230:
-            r[2].ud[0] = sx(DC_MEMBER(DungeonDrawFireFrame, cameraColumn, call.ram, call.sp() + 0xbc));
-            r[17].ud[0] = sx(r[2].uw[0] - 0x5);
-            goto L1c4518;
-            for (;;)
+            for (int i2 = fptosi2 - 5; turn(i2 < int(fptosi2 + 5)); i2++)
             {
-            L1c4240:
-                if (sd(r[18].ud[0]) >= 0)
+                if (i >= 0 && i < 20 && i2 >= 0 && i2 < 20)
                 {
-                    r[1].ud[0] = sd(r[18].ud[0]) < 20 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    n2 = (i2 + (((i << 2) + i) << 2)) << 4;
+                    n3 = n2 + self.address;
+                    dngCell = Pointer<DngCell>(n3 + 40016);
+                    if (dngCell->part != 0xffffffff && asFloat(Member(DngCell, word08, uint32_t(n3 + 40024))) <= 160.0f * (3.0f + asFloat(self->viewLevel)))
                     {
-                        if (sd(r[17].ud[0]) >= 0)
+                        i3 = 0;
+                        for (;;)
                         {
-                            r[1].ud[0] = sd(r[17].ud[0]) < 20 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
+                            part = dngCell->part;
+                            n4 = self.address + (((((part << 3) - part) << 2) + part) << 4);
+                            n5 = n4 + 1168;
+                            if (i3 >= int16_t(Member(CDungeonParts, pointCount, uint32_t(n4 + 1186))))
+                                break;
+                            loopTurned();
+                            n6 = (i3 << 4) + n5;
+                            Pointer<FVector>(frame + 0xd0)->x = *Pointer<uint32_t>(n6 + 32);
+                            Member(FVector, y, frame + 0xd4) = *Pointer<uint32_t>(n6 + 36);
+                            n7 = frame + 0xd8;
+                            Member(FVector, z, uint32_t(n7)) = *Pointer<uint32_t>(n6 + 40);
+                            Member(FVector, w, frame + 0xdc) = Float(1.0f).bits;
+                            n8 = int8_t(*Pointer<uint8_t>(i3 + n5 + 128));
+                            word04 = Member(DngCell, word04, uint32_t(n2 + self.address + 40020));
+                            n9 = 4 - word04;
+                            n10 = (n9 << 4) - n9;
+                            f2 = asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(((n10 << 2) - n10) << 1) / 180.0f;
+                            if (word04)
                             {
-                                r[23].ud[0] = sx((r[17].uw[0] + (((r[18].uw[0] << 2) + r[18].uw[0]) << 2)) << 4);
-                                r[4].ud[0] = sx(r[23].uw[0] + r[21].uw[0]);
-                                r[22].ud[0] = sx((r[4].uw[0] + 0x1c58) + 0x7ff8);
-                                r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
-                                r[2].ud[0] = sx(0xffffffff);
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                                    f[2] = DC_MEMBER(DngCell, word08, call.ram, r[1].uw[0] - 0x63a8);
-                                    f[1] = bozo::fadd(call.ctx, 0x40400000u, DC_FIELD(DngMap, viewLevel, call.ram, r[21].uw[0]));
-                                    r[2].ud[0] = 0x43200000;
-                                    f[0] = bozo::fmul(call.ctx, r[2].uw[0], f[1]);
-                                    {
-                                        const bool c = bozo::ps2f::le(f[2], f[0]);
-                                        call.leaveCondition(c);
-                                        if (!c)
-                                            goto L1c4514;
-                                    }
-                                    r[16] = {};
-                                    goto L1c44e4;
-                                    for (;;)
-                                    {
-                                    L1c42e4:
-                                        r[3].ud[0] = sx((r[16].uw[0] << 4) + r[4].uw[0]);
-                                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = word(call, r[3].uw[0] + 0x20);
-                                        DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = word(call, r[3].uw[0] + 0x24);
-                                        r[19].ud[0] = sx(call.sp() + 0xd8);
-                                        DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = word(call, r[3].uw[0] + 0x28);
-                                        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xdc) = 0x3f800000;
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, (r[16].uw[0] + r[4].uw[0]) + 0x80)));
-                                        DC_MEMBER(DungeonDrawFireFrame, fireKind, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-                                        r[1].ud[0] = sx((r[23].uw[0] + r[21].uw[0]) + 0x10000u);
-                                        r[4].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac));
-                                        r[3].ud[0] = sx(4u - r[4].uw[0]);
-                                        r[3].ud[0] = sx((r[3].uw[0] << 4) - r[3].uw[0]);
-                                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), bozo::ps2f::fromInt(((r[3].uw[0] << 2) - r[3].uw[0]) << 1));
-                                        r[2].ud[0] = 0x43340000;
-                                        f[0] = r[2].uw[0];
-                                        f[23] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                        if (r[4].ud[0] != 0)
-                                        {
-                                            f[12] = f[23];
-                                            if (call.callGuest(8, 0x11d8a0, 0x1c4384)) // sinf
-                                                return;
-                                        L1c4384:
-                                            f[1] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) ^ 0x80000000;
-                                            f[21] = bozo::fmul(call.ctx, f[1], f[0]);
-                                            f[12] = f[23];
-                                            if (call.callGuest(8, 0x11d6b0, 0x1c439c)) // cosf
-                                                return;
-                                        L1c439c:
-                                            f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0);
-                                            f[0] = bozo::fmul(call.ctx, f[1], f[0]);
-                                            f[22] = bozo::fsub(call.ctx, f[21], f[0]);
-                                            f[12] = f[23];
-                                            if (call.callGuest(8, 0x11d8a0, 0x1c43b4)) // sinf
-                                                return;
-                                        L1c43b4:
-                                            f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) ^ 0x80000000;
-                                            f[21] = bozo::fmul(call.ctx, f[1], f[0]);
-                                            f[12] = f[23];
-                                            if (call.callGuest(8, 0x11d6b0, 0x1c43cc)) // cosf
-                                                return;
-                                        L1c43cc:
-                                            f[1] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
-                                            f[2] = bozo::fadd(call.ctx, f[21], bozo::fmul(call.ctx, f[1], f[0]));
-                                            r[2].ud[0] = 0xffffffffbf800000ull;
-                                            f[0] = r[2].uw[0];
-                                            f[22] = bozo::fmul(call.ctx, f[22], f[0]);
-                                        }
-                                        else
-                                        {
-                                            f[22] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0);
-                                            f[2] = DC_MEMBER(FVector, z, call.ram, r[19].uw[0]);
-                                        }
-                                        f[1] = 0x41800000;
-                                        f[0] = bozo::fadd(call.ctx, f[22], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[17].uw[0])));
-                                        DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = f[0];
-                                        f[2] = bozo::fadd(call.ctx, f[2], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[18].uw[0])));
-                                        DC_MEMBER(FVector, z, call.ram, r[19].uw[0]) = f[2];
-                                        f[3] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4);
-                                        f[1] = 0x41200000;
-                                        DC_FIELD(DngMap, fireX, call.ram, r[21].uw[0]) = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0));
-                                        DC_FIELD(DngMap, fireY, call.ram, r[21].uw[0]) = bozo::fmul(call.ctx, f[1], f[3]);
-                                        f[0] = bozo::fmul(call.ctx, f[1], f[2]);
-                                        DC_FIELD(DngMap, fireZ, call.ram, r[21].uw[0]) = f[0];
-                                        r[2].ud[0] = 0x3f800000;
-                                        DC_FIELD(DngMap, fireW, call.ram, r[21].uw[0]) = r[2].uw[0];
-                                        f[12] = r[2].uw[0];
-                                        r[2].ud[0] = 0x41700000;
-                                        f[13] = r[2].uw[0];
-                                        r[4].ud[0] = sx(r[21].uw[0] + 0x50);
-                                        r[5].ud[0] = 1;
-                                        r[6] = r[5];
-                                        r[7] = r[20];
-                                        r[8].ud[0] = sx(call.sp() + 0xe0);
-                                        r[9].ud[0] = sx(DC_MEMBER(DungeonDrawFireFrame, fireKind, call.ram, call.sp() + 0xc0));
-                                        if (call.callGuest(8, 0x161ac0, 0x1c4494)) // CFireOmni::DrawFire
-                                            return;
-                                    L1c4494:
-                                        r[4].ud[0] = sx(call.sp() + 0xf0);
-                                        r[5].ud[0] = sx(call.sp() + 0xd0);
-                                        if (call.callGuest(8, 0x123590, 0x1c44a4)) // DistVector
-                                            return;
-                                    L1c44a4:
-                                        {
-                                            const bool c = bozo::ps2f::lt(f[20], f[0]);
-                                            call.leaveCondition(c);
-                                            if (c)
-                                                goto L1c44e0;
-                                        }
-                                        f[20] = f[0];
-                                        r[4].ud[0] = sx(call.sp() + 0x110);
-                                        r[5].ud[0] = sx(call.sp() + 0xd0);
-                                        if (call.callGuest(8, 0x121830, 0x1c44c8)) // sceVu0CopyVector
-                                            return;
-                                    L1c44c8:
-                                        r[2].ud[0] = 0x41200000;
-                                        f[12] = r[2].uw[0];
-                                        r[4].ud[0] = sx(call.sp() + 0x110);
-                                        r[5] = r[4];
-                                        if (call.callGuest(8, 0x122118, 0x1c44e0)) // sceVu0ScaleVectorXYZ
-                                            return;
-                                    L1c44e0:
-                                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                                    L1c44e4:
-                                        r[3].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
-                                        r[2].ud[0] = sx(r[21].uw[0] + (((((r[3].uw[0] << 3) - r[3].uw[0]) << 2) + r[3].uw[0]) << 4));
-                                        r[4].ud[0] = sx(r[2].uw[0] + 0x490);
-                                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[2].uw[0] + 0x4a2)));
-                                        r[2].ud[0] = sd(r[16].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-                                        if (r[2].ud[0] == 0)
-                                            break;
-                                        if (call.checkpoint(32, 0x1c42e4))
-                                            return;
-                                    }
-                                }
+                                sinf2 = sinf(f2);
+                                f3 = -asFloat(Member(FVector, z, uint32_t(n7))) * sinf2;
+                                cosf2 = cosf(f2);
+                                f4 = f3 - asFloat(Pointer<FVector>(frame + 0xd0)->x) * cosf2;
+                                sinf3 = sinf(f2);
+                                f5 = -asFloat(Pointer<FVector>(frame + 0xd0)->x) * sinf3;
+                                cosf3 = cosf(f2);
+                                z = f5 + asFloat(Member(FVector, z, uint32_t(n7))) * cosf3;
+                                x = f4 * -1.0f;
                             }
+                            else
+                            {
+                                x = asFloat(Pointer<FVector>(frame + 0xd0)->x);
+                                z = asFloat(Member(FVector, z, uint32_t(n7)));
+                            }
+                            Pointer<FVector>(frame + 0xd0)->x = (x + 16.0f * Float(i2)).bits;
+                            f6 = z + 16.0f * Float(i);
+                            Member(FVector, z, uint32_t(n7)) = f6.bits;
+                            y = asFloat(Member(FVector, y, frame + 0xd4));
+                            self->fireX = (10.0f * asFloat(Pointer<FVector>(frame + 0xd0)->x)).bits;
+                            self->fireY = (10.0f * y).bits;
+                            self->fireZ = (10.0f * f6).bits;
+                            self->fireW = 0x3f800000;
+                            CFireOmni_DrawFire(self.address + 80, 1, 1, a2, frame + 0xe0, 1.0f, n8, 15.0f);
+                            distVector2 = DistVector2(frame + 0xf0, frame + 0xd0);
+                            if (f >= distVector2)
+                            {
+                                f = distVector2;
+                                sceVu0CopyVector(frame + 0x110, frame + 0xd0);
+                                n11 = frame + 0x110;
+                                sceVu0ScaleVectorXYZ(n11, n11, 10.0f);
+                            }
+                            i3++;
                         }
                     }
                 }
-            L1c4514:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L1c4518:
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_MEMBER(DungeonDrawFireFrame, cameraColumn, call.ram, call.sp() + 0xbc) + 0x5)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c4240))
-                    return;
             }
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L1c4530:
-            r[2].ud[0] = sd(r[18].ud[0]) < sd(sx(r[30].uw[0] + 0x5)) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1c4230))
-                return;
         }
-        r[2].ud[0] = 0x41f00000;
-        f[0] = r[2].uw[0];
+        if (f <= 30.0f)
         {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1c45b0;
+            SndGetVolPan(frame + 0x138, frame + 0x13c, frame + 0x110, 10.0f, 500.0f);
+            SndSetSeVolf(53, asFloat(Member(DungeonDrawFireFrame, soundVolume, frame + 0x138)), 0);
+            SndSetSePanf(53, asFloat(Member(DungeonDrawFireFrame, soundPan, frame + 0x13c)), 0);
         }
-        f[12] = 0x41200000;
-        r[2].ud[0] = 0x43fa0000;
-        f[13] = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x138);
-        r[5].ud[0] = sx(call.sp() + 0x13c);
-        r[6].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x15ac00, 0x1c4580)) // SndGetVolPan
-            return;
-    L1c4580:
-        r[4].ud[0] = 0x35;
-        f[12] = DC_MEMBER(DungeonDrawFireFrame, soundVolume, call.ram, call.sp() + 0x138);
-        r[5] = {};
-        if (call.callGuest(8, 0x15aab0, 0x1c4594)) // SndSetSeVolf
-            return;
-    L1c4594:
-        r[4].ud[0] = 0x35;
-        f[12] = DC_MEMBER(DungeonDrawFireFrame, soundPan, call.ram, call.sp() + 0x13c);
-        r[5] = {};
-        if (call.callGuest(8, 0x15ab10, 0x1c45a8)) // SndSetSePanf
-            return;
-    L1c45a8:
-        goto L1c45c4;
-    L1c45b0:
-        r[4].ud[0] = 0x35;
-        r[5] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x15a900, 0x1c45c4)) // SndSetSeVol
-            return;
-    L1c45c4:
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x140, saves);
+        else
+            SndSetSeVol(53, 0, 0);
     }
-    DC_RESUMES(0x1c40c0, 0x1c4118, 0x1c4128, 0x1c4138, 0x1c414c, 0x1c4168, 0x1c4188, 0x1c419c, 0x1c41a8, 0x1c41b8,
-               0x1c41fc, 0x1c4218, 0x1c4384, 0x1c439c, 0x1c43b4, 0x1c43cc, 0x1c4494, 0x1c44a4, 0x1c44c8, 0x1c44e0,
-               0x1c42e4, 0x1c4240, 0x1c4230, 0x1c4580, 0x1c4594, 0x1c45a8, 0x1c45c4);
 
     // CDungeonMap::DrawRaster(CFrameVu1 *): it calls sceVu0CopyVector, fptosi, sinf, cosf, CFireOmni::DrawRaster.
-    DC_ROUTINE(0x1c4610, "DrawRaster__11CDungeonMapFP9CFrameVu1", calls, v0)
+    DC_FUNCTION(0x1c4610, "DrawRaster__11CDungeonMapFP9CFrameVu1", void, CDungeonMap_DrawRaster, (Pointer<DngMap> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {23, 0x90}, {22, 0x80}, {21, 0x70},
-                                                                    {20, 0x60}, {19, 0x50}, {18, 0x40}, {17, 0x30},
-                                                                    {16, 0x20}};
-        switch (call.from)
-        {
-        case 0x1c4660: goto L1c4660;
-        case 0x1c4678: goto L1c4678;
-        case 0x1c4694: goto L1c4694;
-        case 0x1c47cc: goto L1c47cc;
-        case 0x1c47e0: goto L1c47e0;
-        case 0x1c47f4: goto L1c47f4;
-        case 0x1c4808: goto L1c4808;
-        case 0x1c4894: goto L1c4894;
-        case 0x1c4754: goto L1c4754;
-        case 0x1c46b0: goto L1c46b0;
-        case 0x1c46a4: goto L1c46a4;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10) = f[24];
-        DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc) = f[23];
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5].ud[0] = sx(r[5].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1c4660)) // sceVu0CopyVector
-            return;
-    L1c4660:
-        r[2].ud[0] = 0x43200000;
-        f[1] = r[2].uw[0];
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0xb0);
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1c4678)) // fptosi
-            return;
-    L1c4678:
-        r[23] = r[2];
-        r[2].ud[0] = 0x43200000;
-        f[1] = r[2].uw[0];
-        f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0xb8);
-        f[12] = bozo::fdiv(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x1c4694)) // fptosi
-            return;
-    L1c4694:
-        r[20] = r[2];
-        r[19].ud[0] = sx(r[20].uw[0] - 0x4);
-        goto L1c48e0;
+        Frame<0xc0> frame;
+        sceVu0CopyVector(frame + 0xb0, a1 + 544);
+        int fptosi2 = fptosi(asFloat(Pointer<FVector>(frame + 0xb0)->x) / 160.0f);
+        int fptosi3 = fptosi(asFloat(Member(FVector, z, frame + 0xb8)) / 160.0f);
+        int i = fptosi3 - 4;
+        int n;
+        int n2;
+        Pointer<DngCell> dngCell;
+        int i3;
+        int part;
+        int n3;
+        int n4;
+        int n5;
+        Float f;
+        Float f2;
+        Float f3;
+        int word04;
+        int n6;
+        int n7;
+        Float f4;
+        Float f5;
+        Float f6;
+        Float f7;
+        Float f8;
         for (;;)
         {
-        L1c46a4:
-            r[18].ud[0] = sx(r[23].uw[0] - 0x4);
-            goto L1c48cc;
-            for (;;)
+            if (i >= fptosi3 + 4)
+                return;
+            loopTurned();
+            for (int i2 = fptosi2 - 4; turn(i2 < fptosi2 + 4); i2++)
             {
-            L1c46b0:
-                if (sd(r[19].ud[0]) >= 0)
+                if (i >= 0 && i < 20 && i2 >= 0 && i2 < 20)
                 {
-                    r[1].ud[0] = sd(r[19].ud[0]) < 20 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    n = (i2 + (((i << 2) + i) << 2)) << 4;
+                    n2 = n + self.address;
+                    dngCell = Pointer<DngCell>(n2 + 40016);
+                    if (dngCell->part != 0xffffffff && asFloat(Member(DngCell, word08, uint32_t(n2 + 40024))) <= 240.0f && Member(DngCell, word0C, uint32_t(n2 + 40028)) == 1)
                     {
-                        if (sd(r[18].ud[0]) >= 0)
+                        i3 = 0;
+                        for (;;)
                         {
-                            r[1].ud[0] = sd(r[18].ud[0]) < 20 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
+                            part = dngCell->part;
+                            n3 = self.address + (((((part << 3) - part) << 2) + part) << 4);
+                            n4 = n3 + 1168;
+                            if (i3 >= int16_t(Member(CDungeonParts, pointCount, uint32_t(n3 + 1186))))
+                                break;
+                            loopTurned();
+                            n5 = (i3 << 4) + n4;
+                            f = asFloat(*Pointer<uint32_t>(n5 + 32));
+                            f2 = asFloat(*Pointer<uint32_t>(n5 + 36));
+                            f3 = asFloat(*Pointer<uint32_t>(n5 + 40));
+                            word04 = Member(DngCell, word04, uint32_t(n + self.address + 40020));
+                            n6 = 4 - word04;
+                            n7 = (n6 << 4) - n6;
+                            f4 = asFloat(*Pointer<uint32_t>(0x2a18a0)) * Float(((n7 << 2) - n7) << 1) / 180.0f;
+                            if (word04)
                             {
-                                r[21].ud[0] = sx((r[18].uw[0] + (((r[19].uw[0] << 2) + r[19].uw[0]) << 2)) << 4);
-                                r[5].ud[0] = sx(r[21].uw[0] + r[16].uw[0]);
-                                r[22].ud[0] = sx((r[5].uw[0] + 0x1c58) + 0x7ff8);
-                                r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
-                                r[3].ud[0] = sx(0xffffffff);
-                                if (r[4].ud[0] != r[3].ud[0])
-                                {
-                                    r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                                    f[1] = DC_MEMBER(DngCell, word08, call.ram, r[1].uw[0] - 0x63a8);
-                                    r[3].ud[0] = 0x43700000;
-                                    f[0] = r[3].uw[0];
-                                    {
-                                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                                        call.leaveCondition(c);
-                                        if (!c)
-                                            goto L1c48c8;
-                                    }
-                                    r[1].ud[0] = sx(r[5].uw[0] + 0x10000u);
-                                    r[4].ud[0] = sx(DC_MEMBER(DngCell, word0C, call.ram, r[1].uw[0] - 0x63a4));
-                                    r[3].ud[0] = 1;
-                                    if (r[4].ud[0] == r[3].ud[0])
-                                    {
-                                        r[17] = {};
-                                        goto L1c4898;
-                                        for (;;)
-                                        {
-                                        L1c4754:
-                                            r[2].ud[0] = sx((r[17].uw[0] << 4) + r[4].uw[0]);
-                                            f[20] = word(call, r[2].uw[0] + 0x20);
-                                            f[21] = word(call, r[2].uw[0] + 0x24);
-                                            f[22] = word(call, r[2].uw[0] + 0x28);
-                                            r[1].ud[0] = sx((r[21].uw[0] + r[16].uw[0]) + 0x10000u);
-                                            r[4].ud[0] = sx(DC_MEMBER(DngCell, word04, call.ram, r[1].uw[0] - 0x63ac));
-                                            r[3].ud[0] = sx(4u - r[4].uw[0]);
-                                            r[3].ud[0] = sx((r[3].uw[0] << 4) - r[3].uw[0]);
-                                            f[0] = gpWord(call, -0x7f50);
-                                            f[1] = bozo::fmul(call.ctx, f[0], bozo::ps2f::fromInt(((r[3].uw[0] << 2) - r[3].uw[0]) << 1));
-                                            r[2].ud[0] = 0x43340000;
-                                            f[0] = r[2].uw[0];
-                                            f[24] = bozo::fdiv(call.ctx, f[1], f[0]);
-                                            if (r[4].ud[0] != 0)
-                                            {
-                                                f[12] = f[24];
-                                                if (call.callGuest(8, 0x11d8a0, 0x1c47cc)) // sinf
-                                                    return;
-                                            L1c47cc:
-                                                f[1] = f[22] ^ 0x80000000;
-                                                f[23] = bozo::fmul(call.ctx, f[1], f[0]);
-                                                f[12] = f[24];
-                                                if (call.callGuest(8, 0x11d6b0, 0x1c47e0)) // cosf
-                                                    return;
-                                            L1c47e0:
-                                                f[0] = bozo::fmul(call.ctx, f[20], f[0]);
-                                                f[23] = bozo::fsub(call.ctx, f[23], f[0]);
-                                                f[12] = f[24];
-                                                if (call.callGuest(8, 0x11d8a0, 0x1c47f4)) // sinf
-                                                    return;
-                                            L1c47f4:
-                                                f[1] = f[20] ^ 0x80000000;
-                                                f[20] = bozo::fmul(call.ctx, f[1], f[0]);
-                                                f[12] = f[24];
-                                                if (call.callGuest(8, 0x11d6b0, 0x1c4808)) // cosf
-                                                    return;
-                                            L1c4808:
-                                                f[22] = bozo::fadd(call.ctx, f[20], bozo::fmul(call.ctx, f[22], f[0]));
-                                                r[2].ud[0] = 0xffffffffbf800000ull;
-                                                f[0] = r[2].uw[0];
-                                                f[23] = bozo::fmul(call.ctx, f[23], f[0]);
-                                            }
-                                            else
-                                            {
-                                                f[23] = f[20];
-                                            }
-                                            f[1] = 0x41800000;
-                                            f[20] = bozo::fadd(call.ctx, f[23], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[18].uw[0])));
-                                            f[22] = bozo::fadd(call.ctx, f[22], bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[19].uw[0])));
-                                            f[1] = 0x41200000;
-                                            DC_FIELD(DngMap, fireX, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, f[1], f[20]);
-                                            DC_FIELD(DngMap, fireY, call.ram, r[16].uw[0]) = bozo::fmul(call.ctx, f[1], f[21]);
-                                            f[0] = bozo::fmul(call.ctx, f[1], f[22]);
-                                            DC_FIELD(DngMap, fireZ, call.ram, r[16].uw[0]) = f[0];
-                                            r[2].ud[0] = 0x3f800000;
-                                            DC_FIELD(DngMap, fireW, call.ram, r[16].uw[0]) = r[2].uw[0];
-                                            r[4].ud[0] = sx(r[16].uw[0] + 0x50);
-                                            if (call.callGuest(8, 0x162310, 0x1c4894)) // CFireOmni::DrawRaster
-                                                return;
-                                        L1c4894:
-                                            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                                        L1c4898:
-                                            r[4].ud[0] = sx(DC_MEMBER(DngCell, part, call.ram, r[22].uw[0]));
-                                            r[3].ud[0] = sx(r[16].uw[0] + (((((r[4].uw[0] << 3) - r[4].uw[0]) << 2) + r[4].uw[0]) << 4));
-                                            r[4].ud[0] = sx(r[3].uw[0] + 0x490);
-                                            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(CDungeonParts, pointCount, call.ram, r[3].uw[0] + 0x4a2)));
-                                            r[3].ud[0] = sd(r[17].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                                            if (r[3].ud[0] == 0)
-                                                break;
-                                            if (call.checkpoint(32, 0x1c4754))
-                                                return;
-                                        }
-                                    }
-                                }
+                                f5 = -f3 * sinf(f4);
+                                f6 = f5 - f * cosf(f4);
+                                f7 = -f * sinf(f4);
+                                f3 = f7 + f3 * cosf(f4);
+                                f8 = f6 * -1.0f;
                             }
+                            else
+                                f8 = f;
+                            self->fireX = (10.0f * (f8 + 16.0f * Float(i2))).bits;
+                            self->fireY = (10.0f * f2).bits;
+                            self->fireZ = (10.0f * (f3 + 16.0f * Float(i))).bits;
+                            self->fireW = 0x3f800000;
+                            CFireOmni_DrawRaster(self.address + 80);
+                            i3++;
                         }
                     }
                 }
-            L1c48c8:
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1c48cc:
-                r[3].ud[0] = sd(r[18].ud[0]) < sd(sx(r[23].uw[0] + 0x4)) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c46b0))
-                    return;
             }
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1c48e0:
-            r[3].ud[0] = sd(r[19].ud[0]) < sd(sx(r[20].uw[0] + 0x4)) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1c46a4))
-                return;
+            i++;
         }
-        f[24] = DC_MEMBER(FloatSaves, f24, call.ram, call.sp() + 0x10);
-        f[23] = DC_MEMBER(FloatSaves, f23, call.ram, call.sp() + 0xc);
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0xc0, saves);
     }
-    DC_RESUMES(0x1c4610, 0x1c4660, 0x1c4678, 0x1c4694, 0x1c47cc, 0x1c47e0, 0x1c47f4, 0x1c4808, 0x1c4894, 0x1c4754,
-               0x1c46b0, 0x1c46a4);
 
     // CDungeonMap::DrawItemBox(float *): it calls DistVector, CFrame::SetPosition, sceVu0CopyVector,
     // CFrame::SetRotation, MGDraw.
-    DC_ROUTINE(0x1c4de0, "DrawItemBox__11CDungeonMapFPf", calls, v0)
+    DC_FUNCTION(0x1c4de0, "DrawItemBox__11CDungeonMapFPf", void, CDungeonMap_DrawItemBox, (Pointer<DngMap> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x70> frame;
+        if (!self->treasureBoxTop0)
+            return;
+        if (!self->treasureBoxModel0)
+            return;
+        if (!self->treasureBoxModel1)
+            return;
+        if (!self->treasureBoxTop1)
+            return;
+        int i = 0;
+        for (;;)
         {
-        case 0x1c4ea4: goto L1c4ea4;
-        case 0x1c4f08: goto L1c4f08;
-        case 0x1c4f24: goto L1c4f24;
-        case 0x1c4f6c: goto L1c4f6c;
-        case 0x1c4fb4: goto L1c4fb4;
-        case 0x1c4fc8: goto L1c4fc8;
-        case 0x1c4fdc: goto L1c4fdc;
-        case 0x1c4ffc: goto L1c4ffc;
-        case 0x1c5018: goto L1c5018;
-        case 0x1c5054: goto L1c5054;
-        case 0x1c509c: goto L1c509c;
-        case 0x1c50b0: goto L1c50b0;
-        case 0x1c50c4: goto L1c50c4;
-        case 0x1c4e70: goto L1c4e70;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop0, call.ram, r[1].uw[0] - 0x439c));
-        if (r[3].ud[0] == 0)
-            goto L1c4e2c;
-        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398));
-        if (r[3].ud[0] == 0)
-        {
-        L1c4e2c:
-        }
-        else
-        {
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c));
-            if (r[3].ud[0] == 0)
-                goto L1c4e5c;
-            r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-            r[3].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390));
-            if (r[3].ud[0] == 0)
+            if (i >= 24)
+                return;
+            loopTurned();
+            int n = i << 6;
+            int n2 = n + self.address;
+            if (Pointer<DngTreasureBox>(n2 + 46688)->used)
             {
-            L1c4e5c:
-                goto L1c50d4;
-            }
-            r[16] = {};
-            goto L1c50c8;
-            for (;;)
-            {
-            L1c4e70:
-                r[17].ud[0] = sx(r[16].uw[0] << 6);
-                r[4].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(DC_MEMBER(DngTreasureBox, used, call.ram, r[1].uw[0] - 0x49a0));
-                if (r[3].ud[0] != 0)
+                int n3 = n2 + 46704;
+                Float distVector2 = DistVector2(n3, a1);
+                if (distVector2 <= 160.0f * asFloat(self->viewLevel))
                 {
-                    r[18].ud[0] = sx((r[4].uw[0] + 0x3678) + 0x7ff8);
-                    r[4] = r[18];
-                    r[5] = r[19];
-                    if (call.callGuest(8, 0x123590, 0x1c4ea4)) // DistVector
-                        return;
-                L1c4ea4:
-                    r[3].ud[0] = 0x43200000;
-                    f[2] = r[3].uw[0];
-                    f[1] = bozo::fmul(call.ctx, f[2], DC_FIELD(DngMap, viewLevel, call.ram, r[20].uw[0]));
+                    int type = Member(DngTreasureBox, type, uint32_t(n + self.address + 46728));
+                    if (type != 1)
                     {
-                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1c50c4;
-                    }
-                    r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngTreasureBox, type, call.ram, r[1].uw[0] - 0x4978));
-                    r[3].ud[0] = 1;
-                    if (r[4].ud[0] != r[3].ud[0])
-                    {
-                        if (r[4].ud[0] != 0)
+                        if (!type)
                         {
-                            goto L1c50c4;
+                            CFrame_SetPosition(self->treasureBoxModel0, n3);
+                            sceVu0CopyVector(frame + 0x60, self->treasureBoxModel0 + 544);
+                            Member(FVector, y, frame + 0x64) = (asFloat(Member(FVector, y, frame + 0x64)) + 8.0f).bits;
+                            Member(FVector, z, frame + 0x68) = (asFloat(Member(FVector, z, frame + 0x68)) - 5.0f).bits;
+                            CFrame_SetPosition(self->treasureBoxTop0, frame + 0x60);
+                            CFrame_SetRotation(self->treasureBoxTop0, asFloat(*Pointer<uint32_t>(0x2a18a0)) * asFloat(Member(DngTreasureBox, angle, uint32_t(n + self.address + 46732))) / 180.0f, 0.0f, 0.0f);
+                            MGDraw(self->treasureBoxModel0);
+                            MGDraw(self->treasureBoxTop0);
                         }
-                        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398));
-                        r[5] = r[18];
-                        if (call.callGuest(8, 0x127ee0, 0x1c4f08)) // CFrame::SetPosition
-                            return;
-                    L1c4f08:
-                        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[2].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398));
-                        r[4].ud[0] = sx(call.sp() + 0x60);
-                        r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-                        if (call.callGuest(8, 0x121830, 0x1c4f24)) // sceVu0CopyVector
-                            return;
-                    L1c4f24:
-                        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64), 0x41000000u);
-                        f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68);
-                        r[2].ud[0] = 0x40a00000;
-                        f[0] = bozo::fsub(call.ctx, f[1], r[2].uw[0]);
-                        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-                        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop0, call.ram, r[1].uw[0] - 0x439c));
-                        r[5].ud[0] = sx(call.sp() + 0x60);
-                        if (call.callGuest(8, 0x127ee0, 0x1c4f6c)) // CFrame::SetPosition
-                            return;
-                    L1c4f6c:
-                        r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x10000u);
-                        f[13] = 0;
-                        f[14] = f[13];
-                        f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974));
-                        r[2].ud[0] = 0x43340000;
-                        f[0] = r[2].uw[0];
-                        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop0, call.ram, r[1].uw[0] - 0x439c));
-                        if (call.callGuest(8, 0x128dc0, 0x1c4fb4)) // CFrame::SetRotation
-                            return;
-                    L1c4fb4:
-                        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel0, call.ram, r[1].uw[0] - 0x4398));
-                        if (call.callGuest(8, 0x12ed80, 0x1c4fc8)) // MGDraw
-                            return;
-                    L1c4fc8:
-                        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                        r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop0, call.ram, r[1].uw[0] - 0x439c));
-                        if (call.callGuest(8, 0x12ed80, 0x1c4fdc)) // MGDraw
-                            return;
-                    L1c4fdc:
-                        goto L1c50c4;
                     }
-                    r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c));
-                    r[5] = r[18];
-                    if (call.callGuest(8, 0x127ee0, 0x1c4ffc)) // CFrame::SetPosition
-                        return;
-                L1c4ffc:
-                    r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                    r[2].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c));
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-                    if (call.callGuest(8, 0x121830, 0x1c5018)) // sceVu0CopyVector
-                        return;
-                L1c5018:
-                    r[2].ud[0] = 0x40400000;
-                    f[1] = r[2].uw[0];
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64), f[1]);
-                    f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68), f[1]);
-                    DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-                    r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390));
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    if (call.callGuest(8, 0x127ee0, 0x1c5054)) // CFrame::SetPosition
-                        return;
-                L1c5054:
-                    r[1].ud[0] = sx((r[17].uw[0] + r[20].uw[0]) + 0x10000u);
-                    f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f50), DC_MEMBER(DngTreasureBox, angle, call.ram, r[1].uw[0] - 0x4974));
-                    r[2].ud[0] = 0x43340000;
-                    f[0] = r[2].uw[0];
-                    f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                    f[13] = 0;
-                    f[14] = f[13];
-                    r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390));
-                    if (call.callGuest(8, 0x128dc0, 0x1c509c)) // CFrame::SetRotation
-                        return;
-                L1c509c:
-                    r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxModel1, call.ram, r[1].uw[0] - 0x438c));
-                    if (call.callGuest(8, 0x12ed80, 0x1c50b0)) // MGDraw
-                        return;
-                L1c50b0:
-                    r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, treasureBoxTop1, call.ram, r[1].uw[0] - 0x4390));
-                    if (call.callGuest(8, 0x12ed80, 0x1c50c4)) // MGDraw
-                        return;
+                    else
+                    {
+                        CFrame_SetPosition(self->treasureBoxModel1, n3);
+                        sceVu0CopyVector(frame + 0x60, self->treasureBoxModel1 + 544);
+                        Member(FVector, y, frame + 0x64) = (asFloat(Member(FVector, y, frame + 0x64)) + 3.0f).bits;
+                        Member(FVector, z, frame + 0x68) = (asFloat(Member(FVector, z, frame + 0x68)) - 3.0f).bits;
+                        CFrame_SetPosition(self->treasureBoxTop1, frame + 0x60);
+                        CFrame_SetRotation(self->treasureBoxTop1, asFloat(*Pointer<uint32_t>(0x2a18a0)) * asFloat(Member(DngTreasureBox, angle, uint32_t(n + self.address + 46732))) / 180.0f, 0.0f, 0.0f);
+                        MGDraw(self->treasureBoxModel1);
+                        MGDraw(self->treasureBoxTop1);
+                    }
                 }
-            L1c50c4:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1c50c8:
-                r[3].ud[0] = sd(r[16].ud[0]) < 24 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c4e70))
-                    return;
             }
+            i++;
         }
-    L1c50d4:
-    out:
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1c4de0, 0x1c4ea4, 0x1c4f08, 0x1c4f24, 0x1c4f6c, 0x1c4fb4, 0x1c4fc8, 0x1c4fdc, 0x1c4ffc, 0x1c5018,
-               0x1c5054, 0x1c509c, 0x1c50b0, 0x1c50c4, 0x1c4e70);
 
     // CDungeonMap::DrawAtraBoll(float *): it calls DistVector, sceVu0CopyVector, sinf, CFrame::SetPosition, MGDraw.
-    DC_ROUTINE(0x1c5100, "DrawAtraBoll__11CDungeonMapFPf", calls, v0)
+    DC_FUNCTION(0x1c5100, "DrawAtraBoll__11CDungeonMapFPf", void, CDungeonMap_DrawAtraBoll, (Pointer<DngMap> self, int a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x70> frame;
+        if (!self->atlaBallModel)
+            return;
+        int i = 0;
+        for (;;)
         {
-        case 0x1c5178: goto L1c5178;
-        case 0x1c51a8: goto L1c51a8;
-        case 0x1c51c0: goto L1c51c0;
-        case 0x1c51e4: goto L1c51e4;
-        case 0x1c51f8: goto L1c51f8;
-        case 0x1c5144: goto L1c5144;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-        r[3].ud[0] = sx(DC_MEMBER(DngMap, atlaBallModel, call.ram, r[1].uw[0] - 0x427c));
-        if (r[3].ud[0] != 0)
-        {
-            r[16] = {};
-            goto L1c5234;
-            for (;;)
+            if (i >= int(self->atlaBallCount))
+                return;
+            loopTurned();
+            int n = i << 5;
+            int n2 = n + self.address;
+            if (Member(DngAtlaBall, active, uint32_t(n2 + 48276)))
             {
-            L1c5144:
-                r[17].ud[0] = sx(r[16].uw[0] << 5);
-                r[4].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                r[1].ud[0] = sx(r[4].uw[0] + 0x10000u);
-                r[3].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
-                if (r[3].ud[0] != 0)
+                int n3 = n2 + 48256;
+                Float distVector2 = DistVector2(n3, a1);
+                if (distVector2 <= 160.0f * asFloat(self->viewLevel))
                 {
-                    r[20].ud[0] = sx((r[4].uw[0] + 0x3c88) + 0x7ff8);
-                    r[4] = r[20];
-                    r[5] = r[18];
-                    if (call.callGuest(8, 0x123590, 0x1c5178)) // DistVector
-                        return;
-                L1c5178:
-                    r[3].ud[0] = 0x43200000;
-                    f[2] = r[3].uw[0];
-                    f[1] = bozo::fmul(call.ctx, f[2], DC_FIELD(DngMap, viewLevel, call.ram, r[19].uw[0]));
-                    {
-                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1c5230;
-                    }
-                    r[4].ud[0] = sx(call.sp() + 0x60);
-                    r[5] = r[20];
-                    if (call.callGuest(8, 0x121830, 0x1c51a8)) // sceVu0CopyVector
-                        return;
-                L1c51a8:
-                    r[2].ud[0] = sx(r[17].uw[0] + r[19].uw[0]);
-                    r[17].ud[0] = sx((r[2].uw[0] + 0x3ca0) + 0x7ff8);
-                    f[12] = DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]);
-                    if (call.callGuest(8, 0x11d8a0, 0x1c51c0)) // sinf
-                        return;
-                L1c51c0:
-                    f[1] = DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64);
-                    f[0] = bozo::fadd(call.ctx, f[1], f[0]);
-                    DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = f[0];
-                    r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, atlaBallModel, call.ram, r[1].uw[0] - 0x427c));
-                    r[5].ud[0] = sx(call.sp() + 0x60);
-                    if (call.callGuest(8, 0x127ee0, 0x1c51e4)) // CFrame::SetPosition
-                        return;
-                L1c51e4:
-                    r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                    r[4].ud[0] = sx(DC_MEMBER(DngMap, atlaBallModel, call.ram, r[1].uw[0] - 0x427c));
-                    if (call.callGuest(8, 0x12ed80, 0x1c51f8)) // MGDraw
-                        return;
-                L1c51f8:
-                    f[1] = DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]);
-                    r[3].ud[0] = 0x43b40000;
-                    f[0] = r[3].uw[0];
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1c522c;
-                    }
-                    f[0] = bozo::fadd(call.ctx, f[1], gpWord(call, -0x7f80));
-                    DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]) = f[0];
-                    goto L1c5230;
-                L1c522c:
-                    DC_MEMBER(DngAtlaBall, bob, call.ram, r[17].uw[0]) = 0;
+                    sceVu0CopyVector(frame + 0x60, n3);
+                    int n4 = n + self.address + 48280;
+                    Float sinf2 = sinf(asFloat(Member(DngAtlaBall, bob, uint32_t(n4))));
+                    Member(FVector, y, frame + 0x64) = (asFloat(Member(FVector, y, frame + 0x64)) + sinf2).bits;
+                    CFrame_SetPosition(self->atlaBallModel, frame + 0x60);
+                    MGDraw(self->atlaBallModel);
+                    Float bob = asFloat(Member(DngAtlaBall, bob, uint32_t(n4)));
+                    if (bob <= 360.0f)
+                        Member(DngAtlaBall, bob, uint32_t(n4)) = (bob + asFloat(*Pointer<uint32_t>(0x2a1870))).bits;
+                    else
+                        Member(DngAtlaBall, bob, uint32_t(n4)) = 0;
                 }
-            L1c5230:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1c5234:
-                r[1].ud[0] = sx(r[19].uw[0] + 0x10000u);
-                r[3].ud[0] = sd(r[16].ud[0]) < sd(sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280))) ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c5144))
-                    return;
             }
+            i++;
         }
-    out:
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x1c5100, 0x1c5178, 0x1c51a8, 0x1c51c0, 0x1c51e4, 0x1c51f8, 0x1c5144);
 
     // CDungeonMap::CreateCollision(CCPoly *, CBoxVu0, int): it calls sceVu0CopyVector, DistVector, CFrame::SetPosition,
     // CFrame::PickUpNearPoly.
-    DC_ROUTINE(0x1c5270, "CreateCollision__11CDungeonMapFP6CCPoly7CBoxVu0i", calls, v0)
+    DC_FUNCTION(0x1c5270, "CreateCollision__11CDungeonMapFP6CCPoly7CBoxVu0i", int, CDungeonMap_CreateCollision, (Pointer<DngMap> self, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0xa0> frame;
+        int i = a3;
+        int n = frame + 0x70;
+        Quad quad = *Pointer<Quad>(a2 + 16);
+        *Pointer<Quad>(n) = *Pointer<Quad>(a2);
+        *Pointer<Quad>(n + 16) = quad;
+        int rootFrame = charaMain().rootFrame;
+        sceVu0CopyVector(frame + 0x90, rootFrame + 544);
+        int atlaBallCollision = self->atlaBallCollision;
+        if (!atlaBallCollision)
+            return rootFrame;
+        int i2 = 0;
+        for (;;)
         {
-        case 0x1c52c8: goto L1c52c8;
-        case 0x1c531c: goto L1c531c;
-        case 0x1c5348: goto L1c5348;
-        case 0x1c5368: goto L1c5368;
-        case 0x1c52e8: goto L1c52e8;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[7];
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[6].uw[0], &r[3]);
-        lq(call.ram, (r[6].uw[0] + 0x10), &r[2]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        sq(call.ram, (r[4].uw[0] + 0x10), &r[2]);
-        r[1].ud[0] = 0x1ea0000;
-        r[2].ud[0] = sx(charaMain(call.ram).rootFrame);
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x220);
-        if (call.callGuest(8, 0x121830, 0x1c52c8)) // sceVu0CopyVector
-            return;
-    L1c52c8:
-        r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-        r[16].ud[0] = sx(DC_MEMBER(DngMap, atlaBallCollision, call.ram, r[1].uw[0] - 0x4278));
-        if (r[16].ud[0] != 0)
-        {
-            r[17] = {};
-            goto L1c5370;
-            for (;;)
+            if (i2 >= int(self->atlaBallCount))
+                return i;
+            loopTurned();
+            int n2 = (i2 << 5) + self.address;
+            if (Member(DngAtlaBall, active, uint32_t(n2 + 48276)))
             {
-            L1c52e8:
-                r[3].ud[0] = sx((r[17].uw[0] << 5) + r[20].uw[0]);
-                r[1].ud[0] = sx(r[3].uw[0] + 0x10000u);
-                r[2].ud[0] = sx(DC_MEMBER(DngAtlaBall, active, call.ram, r[1].uw[0] - 0x436c));
-                if (r[2].ud[0] != 0)
+                int n3 = n2 + 48256;
+                if (DistVector2(n3, frame + 0x90) <= 400.0f)
                 {
-                    r[21].ud[0] = sx((r[3].uw[0] + 0x3c88) + 0x7ff8);
-                    r[4] = r[21];
-                    r[5].ud[0] = sx(call.sp() + 0x90);
-                    if (call.callGuest(8, 0x123590, 0x1c531c)) // DistVector
-                        return;
-                L1c531c:
-                    r[2].ud[0] = 0x43c80000;
-                    f[1] = r[2].uw[0];
-                    {
-                        const bool c = bozo::ps2f::le(f[0], f[1]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1c536c;
-                    }
-                    r[4] = r[16];
-                    r[5] = r[21];
-                    if (call.callGuest(8, 0x127ee0, 0x1c5348)) // CFrame::SetPosition
-                        return;
-                L1c5348:
-                    r[2].ud[0] = sx(((r[18].uw[0] << 2) + r[18].uw[0]) << 4);
-                    r[5].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                    r[4] = r[16];
-                    r[6].ud[0] = sx(call.sp() + 0x70);
-                    if (call.callGuest(8, 0x12a390, 0x1c5368)) // C::PickUpNearPoly
-                        return;
-                L1c5368:
-                    r[18].ud[0] = sx(r[18].uw[0] + r[2].uw[0]);
+                    CFrame_SetPosition(atlaBallCollision, n3);
+                    i += CFrame_PickUpNearPoly(atlaBallCollision, a1 + (((i << 2) + i) << 4), frame + 0x70);
                 }
-            L1c536c:
-                r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-            L1c5370:
-                r[1].ud[0] = sx(r[20].uw[0] + 0x10000u);
-                r[2].ud[0] = sd(r[17].ud[0]) < sd(sx(DC_MEMBER(DngMap, atlaBallCount, call.ram, r[1].uw[0] - 0x4280))) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c52e8))
-                    return;
             }
-            r[2] = r[18];
+            i2++;
         }
-    out:
-        call.close(0xa0, saves);
     }
-    DC_RESUMES(0x1c5270, 0x1c52c8, 0x1c531c, 0x1c5348, 0x1c5368, 0x1c52e8);
 
     // buildRoom(int, int, int, int, int): a leaf (no calls).
-    DC_ROUTINE(0x1c53c0, "buildRoom__Fiiiii", leaf, v0)
+    DC_FUNCTION(0x1c53c0, "buildRoom__Fiiiii", int, buildRoom, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int n = 1;
+        int n2;
+        int n3;
+        int n4;
+        for (int i = -1; turn(i < a3 + 2); i++)
         {
-        case 0x1c53dc: goto L1c53dc;
-        case 0x1c53d0: goto L1c53d0;
-        case 0x1c54a4: goto L1c54a4;
-        case 0x1c5498: goto L1c5498;
-        default: break;
-        }
-        r[2].ud[0] = 1;
-        r[9].ud[0] = sx(0xffffffff);
-        goto L1c546c;
-        for (;;)
-        {
-        L1c53d0:
-            r[3].ud[0] = sx(0xffffffff);
-            goto L1c5458;
-            for (;;)
+            for (int i2 = -1; turn(i2 < a2 + 2); i2++)
             {
-            L1c53dc:
-                r[10].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-                if (sd(r[10].ud[0]) >= 0)
+                n2 = i2 + a0;
+                if (n2 >= 0 && n2 < 20)
                 {
-                    r[1].ud[0] = sd(r[10].ud[0]) < 20 ? 1 : 0;
-                    if (r[1].ud[0] != 0)
+                    n3 = i + a1;
+                    if (n3 >= 0 && n3 < 20)
                     {
-                        r[11].ud[0] = sx(r[9].uw[0] + r[5].uw[0]);
-                        if (sd(r[11].ud[0]) >= 0)
-                        {
-                            r[1].ud[0] = sd(r[11].ud[0]) < 20 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                            {
-                                r[11].ud[0] = sx(r[3].uw[0] + (r[4].uw[0] + (((r[11].uw[0] << 2) + r[11].uw[0]) << 2)));
-                                r[10].ud[0] = 0x1d50000;
-                                r[10].ud[0] = sx(0x1d56da0u + (((((r[11].uw[0] << 3) + r[11].uw[0]) << 1) + r[11].uw[0]) << 2));
-                                r[11].ud[0] = sx(DC_FIELD(BuildMapCell, kind, call.ram, r[10].uw[0]));
-                                r[10].ud[0] = sx(0xffffffff);
-                                if (r[11].ud[0] != r[10].ud[0])
-                                {
-                                    r[2] = {};
-                                }
-                            }
-                        }
+                        n4 = i2 + (a0 + (((n3 << 2) + n3) << 2));
+                        if (Pointer<BuildMapCell>((((((n4 << 3) + n4) << 1) + n4) << 2) + 0x1d56da0)->kind != 0xffffffff)
+                            n = 0;
                     }
                 }
-                r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-            L1c5458:
-                r[10].ud[0] = sd(r[3].ud[0]) < sd(sx(r[6].uw[0] + 0x2)) ? 1 : 0;
-                if (r[10].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c53dc))
-                    return;
             }
-            r[9].ud[0] = sx(r[9].uw[0] + 0x1);
-        L1c546c:
-            r[3].ud[0] = sd(r[9].ud[0]) < sd(sx(r[7].uw[0] + 0x2)) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1c53d0))
-                return;
         }
-        if (r[2].ud[0] == 0)
+        if (!n)
+            return n;
+        int i3 = 0;
+        int n5;
+        int n6;
+        int n7;
+        int n8;
+        for (;;)
         {
-        }
-        else
-        {
-            r[9] = {};
-            goto L1c552c;
-            for (;;)
+            if (i3 >= a3)
+                return 1;
+            loopTurned();
+            for (int i4 = 0; turn(i4 < a2); i4++)
             {
-            L1c5498:
-                r[3] = {};
-                goto L1c551c;
-                for (;;)
-                {
-                L1c54a4:
-                    r[10].ud[0] = sx(r[5].uw[0] + r[9].uw[0]);
-                    r[10].ud[0] = sx(r[3].uw[0] + (r[4].uw[0] + (((r[10].uw[0] << 2) + r[10].uw[0]) << 2)));
-                    r[12].ud[0] = sx(((((r[10].uw[0] << 3) + r[10].uw[0]) << 1) + r[10].uw[0]) << 2);
-                    r[2].ud[0] = 0x1d50000;
-                    r[2].ud[0] = sx(0x1d56da0u + r[12].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[2].uw[0]) = 0x11;
-                    r[11].ud[0] = 1;
-                    r[2].ud[0] = 0x1d50000;
-                    r[10].ud[0] = sx(0x1d56da8u + r[12].uw[0]);
-                    DC_ELEMENT(BuildMapCell, rooms, call.ram, (r[8].uw[0] << 2) + r[10].uw[0]) = r[11].uw[0];
-                    r[2].ud[0] = 0x1d50000;
-                    r[10].ud[0] = sx(0x1d56de8u + r[12].uw[0]);
-                    r[2].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[10].uw[0])) | 0x1;
-                    DC_MEMBER(BuildMapCell, flags, call.ram, r[10].uw[0]) = r[2].uw[0];
-                    r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                L1c551c:
-                    r[2].ud[0] = sd(r[3].ud[0]) < sd(r[6].ud[0]) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x1c54a4))
-                        return;
-                }
-                r[9].ud[0] = sx(r[9].uw[0] + 0x1);
-            L1c552c:
-                r[2].ud[0] = sd(r[9].ud[0]) < sd(r[7].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c5498))
-                    return;
+                n5 = a1 + i3;
+                n6 = i4 + (a0 + (((n5 << 2) + n5) << 2));
+                n7 = ((((n6 << 3) + n6) << 1) + n6) << 2;
+                Pointer<BuildMapCell>(n7 + 0x1d56da0)->kind = 17;
+                Element(BuildMapCell, rooms, uint32_t((a4 << 2) + (n7 + 0x1d56da8))) = 1;
+                n8 = n7 + 0x1d56de8;
+                Member(BuildMapCell, flags, uint32_t(n8)) |= 1;
             }
-            r[2].ud[0] = 1;
+            i3++;
         }
-        return;
     }
-    DC_RESUMES(0x1c53c0, 0x1c53dc, 0x1c53d0, 0x1c54a4, 0x1c5498);
 
     // mapPartsFilter(): it calls rand.
-    DC_ROUTINE(0x1c5550, "mapPartsFilter__Fv", calls, v0)
+    DC_FUNCTION(0x1c5550, "mapPartsFilter__Fv", void, mapPartsFilter, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1c5760: goto L1c5760;
-        case 0x1c585c: goto L1c585c;
-        case 0x1c5a3c: goto L1c5a3c;
-        case 0x1c5bb4: goto L1c5bb4;
-        case 0x1c5c5c: goto L1c5c5c;
-        case 0x1c5e80: goto L1c5e80;
-        case 0x1c6020: goto L1c6020;
-        case 0x1c5580: goto L1c5580;
-        case 0x1c5574: goto L1c5574;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = {};
-        goto L1c6100;
+        int i = 0;
+        int n;
+        int n2;
+        int n3;
+        int n4;
+        int n5;
+        int n6;
+        int n7;
+        int flags;
+        int n8;
+        int n9;
+        int n10;
+        int flags2;
+        int flags3;
+        int flags4;
+        int n11;
+        int n12;
+        int n13;
+        int n14;
+        int i3;
+        int n15;
+        int i4;
+        int n16;
+        int n17;
+        int n18;
+        int n19;
+        int n20;
+        int n21;
+        int n22;
+        int n23;
+        int n24;
+        int n25;
+        int i5;
+        int n26;
+        int n27;
+        int n28;
+        int n29;
+        int n30;
+        int n31;
+        int i6;
+        int n32;
+        int n33;
+        int flags5;
+        int flags6;
+        int flags7;
+        int flags8;
+        int n34;
+        int n35;
+        int n36;
+        int n37;
+        int i7;
+        int n38;
+        int n39;
+        int flags9;
+        int flags10;
+        int flags11;
+        int flags12;
+        int n40;
+        int n41;
+        int n42;
+        int n43;
+        int i8;
+        int n44;
         for (;;)
         {
-        L1c5574:
-            r[18] = {};
-            goto L1c60f0;
-            for (;;)
-            {
-            L1c5580:
-                r[4].ud[0] = sx(r[18].uw[0] + (((r[19].uw[0] << 2) + r[19].uw[0]) << 2));
-                r[16].ud[0] = sx(((((r[4].uw[0] << 3) + r[4].uw[0]) << 1) + r[4].uw[0]) << 2);
-                r[3].ud[0] = 0x1d50000;
-                r[17].ud[0] = sx(0x1d56de8u + r[16].uw[0]);
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x2;
-                r[3].ud[0] = 2;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = 0xf;
-                    r[5].ud[0] = sx(r[19].uw[0] - 0x1);
-                    r[5].ud[0] = sx(r[18].uw[0] + (((r[5].uw[0] << 2) + r[5].uw[0]) << 2));
-                    r[10].ud[0] = sx(((((r[5].uw[0] << 3) + r[5].uw[0]) << 1) + r[5].uw[0]) << 2);
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56de8u + r[10].uw[0]);
-                    r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0]));
-                    r[6].ud[0] = sx(r[19].uw[0] + 0x1);
-                    r[6].ud[0] = sx(r[18].uw[0] + (((r[6].uw[0] << 2) + r[6].uw[0]) << 2));
-                    r[11].ud[0] = sx(((((r[6].uw[0] << 3) + r[6].uw[0]) << 1) + r[6].uw[0]) << 2);
-                    r[5].ud[0] = 0x1d50000;
-                    r[5].ud[0] = sx(0x1d56de8u + r[11].uw[0]);
-                    r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[5].uw[0]));
-                    r[6].ud[0] = 0x1d50000;
-                    r[6].ud[0] = sx(0x1d56e34u + r[16].uw[0]);
-                    r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[6].uw[0]));
-                    r[7].ud[0] = 0x1d50000;
-                    r[7].ud[0] = sx(0x1d56d9cu + r[16].uw[0]);
-                    r[7].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[7].uw[0]));
-                    r[8].ud[0] = 1;
-                    r[9].ud[0] = r[3].ud[0] & 0x5;
-                    if (r[9].ud[0] == r[8].ud[0])
-                    {
-                        r[8] = {};
-                    }
-                    r[3].ud[0] = r[3].ud[0] & 0x180;
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56da4u + r[10].uw[0]);
-                        r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, word04, call.ram, r[3].uw[0]));
-                        if (r[3].ud[0] != 0)
-                        {
-                            r[8] = {};
-                        }
-                    }
-                    r[9].ud[0] = 1;
-                    r[3].ud[0] = r[5].ud[0] & 0x5;
-                    if (r[3].ud[0] == r[9].ud[0])
-                    {
-                        r[9] = {};
-                    }
-                    r[3].ud[0] = r[5].ud[0] & 0x180;
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56da4u + r[11].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, word04, call.ram, r[3].uw[0]));
-                        r[3].ud[0] = 2;
-                        if (r[5].ud[0] != r[3].ud[0])
-                        {
-                            r[9] = {};
-                        }
-                    }
-                    r[5].ud[0] = 1;
-                    r[3].ud[0] = r[6].ud[0] & 0x5;
-                    if (r[3].ud[0] == r[5].ud[0])
-                    {
-                        r[5] = {};
-                    }
-                    r[3].ud[0] = r[6].ud[0] & 0x180;
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56df0u + r[16].uw[0]);
-                        r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, word04, call.ram, r[3].uw[0]));
-                        r[3].ud[0] = 1;
-                        if (r[6].ud[0] != r[3].ud[0])
-                        {
-                            r[5] = {};
-                        }
-                    }
-                    r[6].ud[0] = 1;
-                    r[3].ud[0] = r[7].ud[0] & 0x5;
-                    if (r[3].ud[0] == r[6].ud[0])
-                    {
-                        r[6] = {};
-                    }
-                    r[3].ud[0] = r[7].ud[0] & 0x180;
-                    if (r[3].ud[0] != 0)
-                    {
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56d58u + r[16].uw[0]);
-                        r[7].ud[0] = sx(word(call, r[3].uw[0]));
-                        r[3].ud[0] = 3;
-                        if (r[7].ud[0] != r[3].ud[0])
-                        {
-                            r[6] = {};
-                        }
-                    }
-                    r[3] = {};
-                    goto L1c5844;
-                    for (;;)
-                    {
-                    L1c5760:
-                        r[7].ud[0] = 0x1d50000;
-                        r[12].ud[0] = sx(0x1d56da8u + r[16].uw[0]);
-                        r[7].ud[0] = sx(r[3].uw[0] << 2);
-                        r[12].ud[0] = sx(DC_ELEMENT(BuildMapCell, rooms, call.ram, r[7].uw[0] + r[12].uw[0]));
-                        r[13].ud[0] = 1;
-                        if (r[12].ud[0] == r[13].ud[0])
-                        {
-                            r[12].ud[0] = 0x1d50000;
-                            r[12].ud[0] = sx(0x1d56da8u + r[10].uw[0]);
-                            r[12].ud[0] = sx(DC_ELEMENT(BuildMapCell, rooms, call.ram, r[7].uw[0] + r[12].uw[0]));
-                            if (r[12].ud[0] == r[13].ud[0])
-                            {
-                                if (r[8].ud[0] != 0)
-                                {
-                                    r[12].ud[0] = sx(0xfffffffe);
-                                    r[4].ud[0] = r[4].ud[0] & r[12].ud[0];
-                                }
-                            }
-                            r[12].ud[0] = 0x1d50000;
-                            r[12].ud[0] = sx(0x1d56da8u + r[11].uw[0]);
-                            r[13].ud[0] = sx(DC_ELEMENT(BuildMapCell, rooms, call.ram, r[7].uw[0] + r[12].uw[0]));
-                            r[12].ud[0] = 1;
-                            if (r[13].ud[0] == r[12].ud[0])
-                            {
-                                if (r[9].ud[0] != 0)
-                                {
-                                    r[12].ud[0] = sx(0xfffffff7);
-                                    r[4].ud[0] = r[4].ud[0] & r[12].ud[0];
-                                }
-                            }
-                            r[12].ud[0] = 0x1d50000;
-                            r[12].ud[0] = sx(0x1d56df4u + r[16].uw[0]);
-                            r[13].ud[0] = sx(word(call, r[7].uw[0] + r[12].uw[0]));
-                            r[12].ud[0] = 1;
-                            if (r[13].ud[0] == r[12].ud[0])
-                            {
-                                if (r[5].ud[0] != 0)
-                                {
-                                    r[12].ud[0] = sx(0xfffffffd);
-                                    r[4].ud[0] = r[4].ud[0] & r[12].ud[0];
-                                }
-                            }
-                            r[12].ud[0] = 0x1d50000;
-                            r[12].ud[0] = sx(0x1d56d5cu + r[16].uw[0]);
-                            r[12].ud[0] = sx(word(call, r[7].uw[0] + r[12].uw[0]));
-                            r[7].ud[0] = 1;
-                            if (r[12].ud[0] == r[7].ud[0])
-                            {
-                                if (r[6].ud[0] != 0)
-                                {
-                                    r[7].ud[0] = sx(0xfffffffb);
-                                    r[4].ud[0] = r[4].ud[0] & r[7].ud[0];
-                                }
-                            }
-                        }
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L1c5844:
-                        r[7].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
-                        if (r[7].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1c5760))
-                            return;
-                    }
-                    r[3] = {};
-                    goto L1c58c4;
-                    for (;;)
-                    {
-                    L1c585c:
-                        r[7].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 2);
-                        r[5].ud[0] = 0x280000;
-                        r[5].ud[0] = sx(0x279ee0u + r[7].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(PartsFilterRule, from, call.ram, r[5].uw[0]));
-                        if (r[4].ud[0] == r[5].ud[0])
-                        {
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x279ee4u + r[7].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, kind, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                            DC_FIELD(BuildMapCell, kind, call.ram, r[5].uw[0]) = r[6].uw[0];
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x279ee8u + r[7].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, word04, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da4u + r[16].uw[0]);
-                            DC_MEMBER(BuildMapCell, word04, call.ram, r[5].uw[0]) = r[6].uw[0];
-                        }
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L1c58c4:
-                        r[5].ud[0] = sd(r[3].ud[0]) < 15 ? 1 : 0;
-                        if (r[5].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1c585c))
-                            return;
-                    }
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x1;
-                r[3].ud[0] = 1;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = 0xf;
-                    if (r[19].ud[0] != 0)
-                    {
-                        r[5].ud[0] = sx(r[19].uw[0] - 0x1);
-                        r[5].ud[0] = sx(r[18].uw[0] + (((r[5].uw[0] << 2) + r[5].uw[0]) << 2));
-                        r[5].ud[0] = sx(((((r[5].uw[0] << 3) + r[5].uw[0]) << 1) + r[5].uw[0]) << 2);
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56de8u + r[5].uw[0]);
-                        r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0])) & 0x1;
-                    }
-                    else
-                    {
-                        r[3] = {};
-                    }
-                    r[5].ud[0] = 0x13;
-                    if (r[19].ud[0] != r[5].ud[0])
-                    {
-                        r[6].ud[0] = sx(r[19].uw[0] + 0x1);
-                        r[6].ud[0] = sx(r[18].uw[0] + (((r[6].uw[0] << 2) + r[6].uw[0]) << 2));
-                        r[6].ud[0] = sx(((((r[6].uw[0] << 3) + r[6].uw[0]) << 1) + r[6].uw[0]) << 2);
-                        r[5].ud[0] = 0x1d50000;
-                        r[5].ud[0] = sx(0x1d56de8u + r[6].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[5].uw[0])) & 0x1;
-                    }
-                    else
-                    {
-                        r[5] = {};
-                    }
-                    r[6].ud[0] = 0x13;
-                    if (r[18].ud[0] != r[6].ud[0])
-                    {
-                        r[6].ud[0] = 0x1d50000;
-                        r[6].ud[0] = sx(0x1d56e34u + r[16].uw[0]);
-                        r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[6].uw[0])) & 0x1;
-                    }
-                    else
-                    {
-                        r[6] = {};
-                    }
-                    if (r[18].ud[0] != 0)
-                    {
-                        r[7].ud[0] = 0x1d50000;
-                        r[7].ud[0] = sx(0x1d56d9cu + r[16].uw[0]);
-                        r[7].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[7].uw[0])) & 0x1;
-                    }
-                    else
-                    {
-                        r[7] = {};
-                    }
-                    r[8].ud[0] = 1;
-                    if (r[3].ud[0] == r[8].ud[0])
-                    {
-                        r[3].ud[0] = sx(0xfffffffe);
-                        r[4].ud[0] = r[4].ud[0] & r[3].ud[0];
-                    }
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[3].ud[0] = sx(0xfffffff7);
-                        r[4].ud[0] = r[4].ud[0] & r[3].ud[0];
-                    }
-                    r[3].ud[0] = 1;
-                    if (r[6].ud[0] == r[3].ud[0])
-                    {
-                        r[3].ud[0] = sx(0xfffffffd);
-                        r[4].ud[0] = r[4].ud[0] & r[3].ud[0];
-                    }
-                    r[3].ud[0] = 1;
-                    if (r[7].ud[0] == r[3].ud[0])
-                    {
-                        r[3].ud[0] = sx(0xfffffffb);
-                        r[4].ud[0] = r[4].ud[0] & r[3].ud[0];
-                    }
-                    r[3] = {};
-                    goto L1c5aa4;
-                    for (;;)
-                    {
-                    L1c5a3c:
-                        r[7].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 2);
-                        r[5].ud[0] = 0x280000;
-                        r[5].ud[0] = sx(0x279fa0u + r[7].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(PartsFilterRule, from, call.ram, r[5].uw[0]));
-                        if (r[4].ud[0] == r[5].ud[0])
-                        {
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x279fa4u + r[7].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, kind, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                            DC_FIELD(BuildMapCell, kind, call.ram, r[5].uw[0]) = r[6].uw[0];
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x279fa8u + r[7].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, word04, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da4u + r[16].uw[0]);
-                            DC_MEMBER(BuildMapCell, word04, call.ram, r[5].uw[0]) = r[6].uw[0];
-                        }
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L1c5aa4:
-                        r[5].ud[0] = sd(r[3].ud[0]) < 8 ? 1 : 0;
-                        if (r[5].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1c5a3c))
-                            return;
-                    }
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x404;
-                r[3].ud[0] = 4;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4] = {};
-                    r[5].ud[0] = sx(r[19].uw[0] - 0x1);
-                    r[5].ud[0] = sx(r[18].uw[0] + (((r[5].uw[0] << 2) + r[5].uw[0]) << 2));
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56de8u + (((((r[5].uw[0] << 3) + r[5].uw[0]) << 1) + r[5].uw[0]) << 2));
-                    r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0])) & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x1;
-                    }
-                    r[5].ud[0] = sx(r[19].uw[0] + 0x1);
-                    r[5].ud[0] = sx(r[18].uw[0] + (((r[5].uw[0] << 2) + r[5].uw[0]) << 2));
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56de8u + (((((r[5].uw[0] << 3) + r[5].uw[0]) << 1) + r[5].uw[0]) << 2));
-                    r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0])) & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x8;
-                    }
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56e34u + r[16].uw[0]);
-                    r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0])) & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x2;
-                    }
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56d9cu + r[16].uw[0]);
-                    r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0])) & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x4;
-                    }
-                    r[3] = {};
-                    goto L1c5bfc;
-                    for (;;)
-                    {
-                    L1c5bb4:
-                        r[6].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 2);
-                        r[5].ud[0] = 0x280000;
-                        r[5].ud[0] = sx(0x279eb0u + r[6].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(PartsFilterRule, from, call.ram, r[5].uw[0]));
-                        if (r[4].ud[0] == r[5].ud[0])
-                        {
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x279eb4u + r[6].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, kind, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                            DC_FIELD(BuildMapCell, kind, call.ram, r[5].uw[0]) = r[6].uw[0];
-                        }
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L1c5bfc:
-                        r[5].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-                        if (r[5].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1c5bb4))
-                            return;
-                    }
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x8;
-                r[3].ud[0] = 8;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = 0x20;
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da4u + r[16].uw[0]);
-                    DC_MEMBER(BuildMapCell, word04, call.ram, r[3].uw[0]) = 0;
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x40;
-                r[3].ud[0] = 0x40;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    if (call.callGuest(8, 0x1046f8, 0x1c5c5c)) // rand
-                        return;
-                L1c5c5c:
-                    f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x42c80000u, bozo::ps2f::fromInt(r[2].uw[0])), 0x4f000000u);
-                    r[3].ud[0] = 0x42480000;
-                    f[0] = r[3].uw[0];
-                    {
-                        const bool c = bozo::ps2f::le(f[1], f[0]);
-                        call.leaveCondition(c);
-                        if (!c)
-                            goto L1c5cc0;
-                    }
-                    r[4].ud[0] = 0x2d;
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-                    goto L1c5cd4;
-                L1c5cc0:
-                    r[4].ud[0] = 0x2e;
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-                L1c5cd4:
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da4u + r[16].uw[0]);
-                    DC_MEMBER(BuildMapCell, word04, call.ram, r[3].uw[0]) = 0;
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x10;
-                r[3].ud[0] = 0x10;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4] = {};
-                    r[7] = {};
-                    r[6] = {};
-                    r[5] = {};
-                    r[3] = {};
-                    if (r[19].ud[0] != 0)
-                    {
-                        r[8].ud[0] = sx(r[19].uw[0] - 0x1);
-                        r[8].ud[0] = sx(r[18].uw[0] + (((r[8].uw[0] << 2) + r[8].uw[0]) << 2));
-                        r[8].ud[0] = sx(((((r[8].uw[0] << 3) + r[8].uw[0]) << 1) + r[8].uw[0]) << 2);
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56de8u + r[8].uw[0]);
-                        r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0]));
-                    }
-                    r[8].ud[0] = 0x13;
-                    if (r[19].ud[0] != r[8].ud[0])
-                    {
-                        r[8].ud[0] = sx(r[19].uw[0] + 0x1);
-                        r[8].ud[0] = sx(r[18].uw[0] + (((r[8].uw[0] << 2) + r[8].uw[0]) << 2));
-                        r[8].ud[0] = sx(((((r[8].uw[0] << 3) + r[8].uw[0]) << 1) + r[8].uw[0]) << 2);
-                        r[5].ud[0] = 0x1d50000;
-                        r[5].ud[0] = sx(0x1d56de8u + r[8].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[5].uw[0]));
-                    }
-                    r[8].ud[0] = 0x13;
-                    if (r[18].ud[0] != r[8].ud[0])
-                    {
-                        r[6].ud[0] = 0x1d50000;
-                        r[6].ud[0] = sx(0x1d56e34u + r[16].uw[0]);
-                        r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[6].uw[0]));
-                    }
-                    if (r[18].ud[0] != 0)
-                    {
-                        r[7].ud[0] = 0x1d50000;
-                        r[7].ud[0] = sx(0x1d56d9cu + r[16].uw[0]);
-                        r[7].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[7].uw[0]));
-                    }
-                    r[9].ud[0] = r[3].ud[0] & 0x10;
-                    r[8].ud[0] = 0x10;
-                    if (r[9].ud[0] == r[8].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x1;
-                    }
-                    r[9].ud[0] = r[5].ud[0] & 0x10;
-                    r[8].ud[0] = 0x10;
-                    if (r[9].ud[0] == r[8].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x8;
-                    }
-                    r[9].ud[0] = r[6].ud[0] & 0x10;
-                    r[8].ud[0] = 0x10;
-                    if (r[9].ud[0] == r[8].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x2;
-                    }
-                    r[9].ud[0] = r[7].ud[0] & 0x10;
-                    r[8].ud[0] = 0x10;
-                    if (r[9].ud[0] == r[8].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x4;
-                    }
-                    r[8].ud[0] = r[3].ud[0] & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[8].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x10;
-                    }
-                    r[5].ud[0] = r[5].ud[0] & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x80;
-                    }
-                    r[5].ud[0] = r[6].ud[0] & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x20;
-                    }
-                    r[5].ud[0] = r[7].ud[0] & 0x1;
-                    r[3].ud[0] = 1;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x40;
-                    }
-                    r[3] = {};
-                    goto L1c5ec8;
-                    for (;;)
-                    {
-                    L1c5e80:
-                        r[6].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 2);
-                        r[5].ud[0] = 0x280000;
-                        r[5].ud[0] = sx(0x27a000u + r[6].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(PartsFilterRule, from, call.ram, r[5].uw[0]));
-                        if (r[4].ud[0] == r[5].ud[0])
-                        {
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x27a004u + r[6].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, kind, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                            DC_FIELD(BuildMapCell, kind, call.ram, r[5].uw[0]) = r[6].uw[0];
-                        }
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L1c5ec8:
-                        r[5].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-                        if (r[5].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1c5e80))
-                            return;
-                    }
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x20;
-                r[3].ud[0] = 0x20;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4] = {};
-                    r[7] = {};
-                    r[6] = {};
-                    r[5] = {};
-                    r[3] = {};
-                    if (r[19].ud[0] != 0)
-                    {
-                        r[8].ud[0] = sx(r[19].uw[0] - 0x1);
-                        r[8].ud[0] = sx(r[18].uw[0] + (((r[8].uw[0] << 2) + r[8].uw[0]) << 2));
-                        r[8].ud[0] = sx(((((r[8].uw[0] << 3) + r[8].uw[0]) << 1) + r[8].uw[0]) << 2);
-                        r[3].ud[0] = 0x1d50000;
-                        r[3].ud[0] = sx(0x1d56de8u + r[8].uw[0]);
-                        r[3].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[3].uw[0]));
-                    }
-                    r[8].ud[0] = 0x13;
-                    if (r[19].ud[0] != r[8].ud[0])
-                    {
-                        r[8].ud[0] = sx(r[19].uw[0] + 0x1);
-                        r[8].ud[0] = sx(r[18].uw[0] + (((r[8].uw[0] << 2) + r[8].uw[0]) << 2));
-                        r[8].ud[0] = sx(((((r[8].uw[0] << 3) + r[8].uw[0]) << 1) + r[8].uw[0]) << 2);
-                        r[5].ud[0] = 0x1d50000;
-                        r[5].ud[0] = sx(0x1d56de8u + r[8].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[5].uw[0]));
-                    }
-                    r[8].ud[0] = 0x13;
-                    if (r[18].ud[0] != r[8].ud[0])
-                    {
-                        r[6].ud[0] = 0x1d50000;
-                        r[6].ud[0] = sx(0x1d56e34u + r[16].uw[0]);
-                        r[6].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[6].uw[0]));
-                    }
-                    if (r[18].ud[0] != 0)
-                    {
-                        r[7].ud[0] = 0x1d50000;
-                        r[7].ud[0] = sx(0x1d56d9cu + r[16].uw[0]);
-                        r[7].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[7].uw[0]));
-                    }
-                    r[8].ud[0] = r[3].ud[0] & 0x10;
-                    r[3].ud[0] = 0x10;
-                    if (r[8].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x1;
-                    }
-                    r[5].ud[0] = r[5].ud[0] & 0x10;
-                    r[3].ud[0] = 0x10;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x8;
-                    }
-                    r[5].ud[0] = r[6].ud[0] & 0x10;
-                    r[3].ud[0] = 0x10;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x2;
-                    }
-                    r[5].ud[0] = r[7].ud[0] & 0x10;
-                    r[3].ud[0] = 0x10;
-                    if (r[5].ud[0] == r[3].ud[0])
-                    {
-                        r[4].ud[0] = r[4].ud[0] | 0x4;
-                    }
-                    r[3] = {};
-                    goto L1c6068;
-                    for (;;)
-                    {
-                    L1c6020:
-                        r[6].ud[0] = sx(((r[3].uw[0] << 1) + r[3].uw[0]) << 2);
-                        r[5].ud[0] = 0x280000;
-                        r[5].ud[0] = sx(0x27a050u + r[6].uw[0]);
-                        r[5].ud[0] = sx(DC_MEMBER(PartsFilterRule, from, call.ram, r[5].uw[0]));
-                        if (r[4].ud[0] == r[5].ud[0])
-                        {
-                            r[5].ud[0] = 0x280000;
-                            r[5].ud[0] = sx(0x27a054u + r[6].uw[0]);
-                            r[6].ud[0] = sx(DC_MEMBER(PartsFilterRule, kind, call.ram, r[5].uw[0]));
-                            r[5].ud[0] = 0x1d50000;
-                            r[5].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                            DC_FIELD(BuildMapCell, kind, call.ram, r[5].uw[0]) = r[6].uw[0];
-                        }
-                        r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-                    L1c6068:
-                        r[5].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-                        if (r[5].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x1c6020))
-                            return;
-                    }
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x80;
-                r[3].ud[0] = 0x80;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = 0x1e;
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x100;
-                r[3].ud[0] = 0x100;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = 0x1f;
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-                }
-                r[4].ud[0] = sx(DC_MEMBER(BuildMapCell, flags, call.ram, r[17].uw[0])) & 0x200;
-                r[3].ud[0] = 0x200;
-                if (r[4].ud[0] == r[3].ud[0])
-                {
-                    r[4].ud[0] = 0x28;
-                    r[3].ud[0] = 0x1d50000;
-                    r[3].ud[0] = sx(0x1d56da0u + r[16].uw[0]);
-                    DC_FIELD(BuildMapCell, kind, call.ram, r[3].uw[0]) = r[4].uw[0];
-                }
-                r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-            L1c60f0:
-                r[3].ud[0] = sd(r[18].ud[0]) < 20 ? 1 : 0;
-                if (r[3].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1c5580))
-                    return;
-            }
-            r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-        L1c6100:
-            r[3].ud[0] = sd(r[19].ud[0]) < 20 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1c5574))
+            if (i >= 20)
                 return;
+            loopTurned();
+            for (int i2 = 0; turn(i2 < 20); i2++)
+            {
+                n = i2 + (((i << 2) + i) << 2);
+                n2 = ((((n << 3) + n) << 1) + n) << 2;
+                n3 = n2 + 0x1d56de8;
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 2) == 2)
+                {
+                    n4 = 15;
+                    n5 = i - 1;
+                    n6 = i2 + (((n5 << 2) + n5) << 2);
+                    n7 = ((((n6 << 3) + n6) << 1) + n6) << 2;
+                    flags = Member(BuildMapCell, flags, uint32_t(n7 + 0x1d56de8));
+                    n8 = i + 1;
+                    n9 = i2 + (((n8 << 2) + n8) << 2);
+                    n10 = ((((n9 << 3) + n9) << 1) + n9) << 2;
+                    flags2 = Member(BuildMapCell, flags, uint32_t(n10 + 0x1d56de8));
+                    flags3 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34));
+                    flags4 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56d9c));
+                    n11 = 1;
+                    if ((flags & 5) == 1)
+                        n11 = 0;
+                    if (flags & 384 && Member(BuildMapCell, word04, uint32_t(n7 + 0x1d56da4)))
+                        n11 = 0;
+                    n12 = 1;
+                    if ((flags2 & 5) == 1)
+                        n12 = 0;
+                    if (flags2 & 384 && Member(BuildMapCell, word04, uint32_t(n10 + 0x1d56da4)) != 2)
+                        n12 = 0;
+                    n13 = 1;
+                    if ((flags3 & 5) == 1)
+                        n13 = 0;
+                    if (flags3 & 384 && Member(BuildMapCell, word04, uint32_t(n2 + 0x1d56df0)) != 1)
+                        n13 = 0;
+                    n14 = 1;
+                    if ((flags4 & 5) == 1)
+                        n14 = 0;
+                    if (flags4 & 384 && *Pointer<uint32_t>(n2 + 0x1d56d58) != 3)
+                        n14 = 0;
+                    for (i3 = 0; turn(i3 < 16); i3++)
+                    {
+                        n15 = i3 << 2;
+                        if (Element(BuildMapCell, rooms, uint32_t(n15 + (n2 + 0x1d56da8))) == 1)
+                        {
+                            if (Element(BuildMapCell, rooms, uint32_t(n15 + (n7 + 0x1d56da8))) == 1 && n11)
+                                n4 = n4 & -2;
+                            if (Element(BuildMapCell, rooms, uint32_t(n15 + (n10 + 0x1d56da8))) == 1 && n12)
+                                n4 = n4 & -9;
+                            if (*Pointer<uint32_t>(n15 + (n2 + 0x1d56df4)) == 1 && n13)
+                                n4 = n4 & -3;
+                            if (*Pointer<uint32_t>(n15 + (n2 + 0x1d56d5c)) == 1 && n14)
+                                n4 = n4 & -5;
+                        }
+                    }
+                    for (i4 = 0; turn(i4 < 15); i4++)
+                    {
+                        n16 = ((i4 << 1) + i4) << 2;
+                        if (n4 == Pointer<PartsFilterRule>(n16 + 0x279ee0)->from)
+                        {
+                            Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n16 + 0x279ee4));
+                            Member(BuildMapCell, word04, uint32_t(n2 + 0x1d56da4)) = Member(PartsFilterRule, word04, uint32_t(n16 + 0x279ee8));
+                        }
+                    }
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 1) == 1)
+                {
+                    n17 = 15;
+                    if (i)
+                    {
+                        n18 = i - 1;
+                        n19 = i2 + (((n18 << 2) + n18) << 2);
+                        n20 = Member(BuildMapCell, flags, uint32_t((((((n19 << 3) + n19) << 1) + n19) << 2) + 0x1d56de8)) & 1;
+                    }
+                    else
+                        n20 = 0;
+                    if (i != 19)
+                    {
+                        n21 = i + 1;
+                        n22 = i2 + (((n21 << 2) + n21) << 2);
+                        n23 = Member(BuildMapCell, flags, uint32_t((((((n22 << 3) + n22) << 1) + n22) << 2) + 0x1d56de8)) & 1;
+                    }
+                    else
+                        n23 = 0;
+                    if (i2 != 19)
+                        n24 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34)) & 1;
+                    else
+                        n24 = 0;
+                    if (i2)
+                        n25 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56d9c)) & 1;
+                    else
+                        n25 = 0;
+                    if (n20 == 1)
+                        n17 = 14;
+                    if (n23 == 1)
+                        n17 = n17 & -9;
+                    if (n24 == 1)
+                        n17 = n17 & -3;
+                    if (n25 == 1)
+                        n17 = n17 & -5;
+                    for (i5 = 0; turn(i5 < 8); i5++)
+                    {
+                        n26 = ((i5 << 1) + i5) << 2;
+                        if (n17 == Pointer<PartsFilterRule>(n26 + 0x279fa0)->from)
+                        {
+                            Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n26 + 0x279fa4));
+                            Member(BuildMapCell, word04, uint32_t(n2 + 0x1d56da4)) = Member(PartsFilterRule, word04, uint32_t(n26 + 0x279fa8));
+                        }
+                    }
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 1028) == 4)
+                {
+                    n27 = 0;
+                    n28 = i - 1;
+                    n29 = i2 + (((n28 << 2) + n28) << 2);
+                    if ((Member(BuildMapCell, flags, uint32_t((((((n29 << 3) + n29) << 1) + n29) << 2) + 0x1d56de8)) & 1) == 1)
+                        n27 = 1;
+                    n30 = i + 1;
+                    n31 = i2 + (((n30 << 2) + n30) << 2);
+                    if ((Member(BuildMapCell, flags, uint32_t((((((n31 << 3) + n31) << 1) + n31) << 2) + 0x1d56de8)) & 1) == 1)
+                        n27 = n27 | 8;
+                    if ((Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34)) & 1) == 1)
+                        n27 = n27 | 2;
+                    if ((Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56d9c)) & 1) == 1)
+                        n27 = n27 | 4;
+                    for (i6 = 0; turn(i6 < 4); i6++)
+                    {
+                        n32 = ((i6 << 1) + i6) << 2;
+                        if (n27 == Pointer<PartsFilterRule>(n32 + 0x279eb0)->from)
+                            Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n32 + 0x279eb4));
+                    }
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 8) == 8)
+                {
+                    Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 32;
+                    Member(BuildMapCell, word04, uint32_t(n2 + 0x1d56da4)) = 0;
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 64) == 64)
+                {
+                    if (100.0f * Float(at_1046f8()) / 2.1474836e+09f <= 50.0f)
+                        Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 45;
+                    else
+                        Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 46;
+                    Member(BuildMapCell, word04, uint32_t(n2 + 0x1d56da4)) = 0;
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 16) == 16)
+                {
+                    n33 = 0;
+                    flags5 = 0;
+                    flags6 = 0;
+                    flags7 = 0;
+                    flags8 = 0;
+                    if (i)
+                    {
+                        n34 = i - 1;
+                        n35 = i2 + (((n34 << 2) + n34) << 2);
+                        flags8 = Member(BuildMapCell, flags, uint32_t((((((n35 << 3) + n35) << 1) + n35) << 2) + 0x1d56de8));
+                    }
+                    if (i != 19)
+                    {
+                        n36 = i + 1;
+                        n37 = i2 + (((n36 << 2) + n36) << 2);
+                        flags7 = Member(BuildMapCell, flags, uint32_t((((((n37 << 3) + n37) << 1) + n37) << 2) + 0x1d56de8));
+                    }
+                    if (i2 != 19)
+                        flags6 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34));
+                    if (i2)
+                        flags5 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56d9c));
+                    if ((flags8 & 16) == 16)
+                        n33 = 1;
+                    if ((flags7 & 16) == 16)
+                        n33 = n33 | 8;
+                    if ((flags6 & 16) == 16)
+                        n33 = n33 | 2;
+                    if ((flags5 & 16) == 16)
+                        n33 = n33 | 4;
+                    if ((flags8 & 1) == 1)
+                        n33 = n33 | 16;
+                    if ((flags7 & 1) == 1)
+                        n33 = n33 | 128;
+                    if ((flags6 & 1) == 1)
+                        n33 = n33 | 32;
+                    if ((flags5 & 1) == 1)
+                        n33 = n33 | 64;
+                    for (i7 = 0; turn(i7 < 6); i7++)
+                    {
+                        n38 = ((i7 << 1) + i7) << 2;
+                        if (n33 == Pointer<PartsFilterRule>(n38 + 0x27a000)->from)
+                            Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n38 + 0x27a004));
+                    }
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 32) == 32)
+                {
+                    n39 = 0;
+                    flags9 = 0;
+                    flags10 = 0;
+                    flags11 = 0;
+                    flags12 = 0;
+                    if (i)
+                    {
+                        n40 = i - 1;
+                        n41 = i2 + (((n40 << 2) + n40) << 2);
+                        flags12 = Member(BuildMapCell, flags, uint32_t((((((n41 << 3) + n41) << 1) + n41) << 2) + 0x1d56de8));
+                    }
+                    if (i != 19)
+                    {
+                        n42 = i + 1;
+                        n43 = i2 + (((n42 << 2) + n42) << 2);
+                        flags11 = Member(BuildMapCell, flags, uint32_t((((((n43 << 3) + n43) << 1) + n43) << 2) + 0x1d56de8));
+                    }
+                    if (i2 != 19)
+                        flags10 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56e34));
+                    if (i2)
+                        flags9 = Member(BuildMapCell, flags, uint32_t(n2 + 0x1d56d9c));
+                    if ((flags12 & 16) == 16)
+                        n39 = 1;
+                    if ((flags11 & 16) == 16)
+                        n39 = n39 | 8;
+                    if ((flags10 & 16) == 16)
+                        n39 = n39 | 2;
+                    if ((flags9 & 16) == 16)
+                        n39 = n39 | 4;
+                    for (i8 = 0; turn(i8 < 2); i8++)
+                    {
+                        n44 = ((i8 << 1) + i8) << 2;
+                        if (n39 == Pointer<PartsFilterRule>(n44 + 0x27a050)->from)
+                            Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = Member(PartsFilterRule, kind, uint32_t(n44 + 0x27a054));
+                    }
+                }
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 128) == 128)
+                    Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 30;
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 256) == 256)
+                    Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 31;
+                if ((Member(BuildMapCell, flags, uint32_t(n3)) & 512) == 512)
+                    Pointer<BuildMapCell>(n2 + 0x1d56da0)->kind = 40;
+            }
+            i++;
         }
-    out:
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x1c5550, 0x1c5760, 0x1c585c, 0x1c5a3c, 0x1c5bb4, 0x1c5c5c, 0x1c5e80, 0x1c6020, 0x1c5580, 0x1c5574);
 }

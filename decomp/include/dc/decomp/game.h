@@ -23,16 +23,6 @@
 
 namespace dc::decomp
 {
-    // What the native routines run on: the game's memory and the thread's registers (for the calling convention only).
-    struct Machine
-    {
-        uint8_t *ram = nullptr;
-        R5900Context *ctx = nullptr;
-        Runtime *rt = nullptr;
-        uint32_t site = 0; // where the running routine's calls return to (kNativeSites)
-    };
-    extern Machine g_machine;
-
     // A float with the PS2's arithmetic (ps2float.h): the FPU's add and sub truncate, there is no infinity or NaN.
     struct Float
     {
@@ -112,6 +102,45 @@ namespace dc::decomp
         uint32_t address_;
     };
 
+    // A function's address argument: a Pointer of any type, or an address as the game keeps one.
+    struct Address
+    {
+        uint32_t address = 0;
+
+        constexpr Address() = default;
+        constexpr Address(uint32_t a) : address(a) {}
+        constexpr Address(int a) : address(static_cast<uint32_t>(a)) {}
+        constexpr Address(std::nullptr_t) {}
+        template <typename T>
+        constexpr Address(Pointer<T> p) : address(p.address) {}
+    };
+
+    // Sixteen bytes moved at once.
+    struct alignas(16) Quad
+    {
+        uint64_t low = 0, high = 0;
+    };
+
+    // The routine's locals it hands out by address, as the original lays them out: `frame + 0x20` is one's address.
+    template <uint32_t Size>
+    class Frame
+    {
+    public:
+        Frame() { move(-static_cast<int32_t>(Size)); }
+        ~Frame() { move(static_cast<int32_t>(Size)); }
+        Frame(const Frame &) = delete;
+        Frame &operator=(const Frame &) = delete;
+        uint32_t operator+(uint32_t offset) const { return g_machine.ctx->r[29].uw[0] + offset; }
+
+    private:
+        static void move(int32_t by) { g_machine.ctx->r[29].sd[0] = static_cast<int32_t>(g_machine.ctx->r[29].uw[0] + static_cast<uint32_t>(by)); }
+    };
+
+    inline Float asFloat(uint32_t bits) { return Float::raw(bits); }
+    inline Float magnitude(Float f) { return Float::raw(f.bits & 0x7fffffffu); }
+    // The high word of a signed product.
+    constexpr int highProduct(int a, int b) { return static_cast<int>((static_cast<int64_t>(a) * b) >> 32); }
+
     // core/install.cpp
     void callRoutine(uint32_t address); // the arguments in the thread's registers, the result there after it
     void loopTurned();                  // a loop's turn back: its EE time, and a stop when an event is due
@@ -137,6 +166,11 @@ namespace dc::decomp
                 c->fu[12 + floats++] = v.bits;
             else if constexpr (requires { v.address; })
                 c->r[kArg[ints++]].sd[0] = static_cast<int32_t>(v.address);
+            else if constexpr (std::is_same_v<T, Quad>)
+            {
+                c->r[kArg[ints]].ud[0] = v.low;
+                c->r[kArg[ints++]].ud[1] = v.high;
+            }
             else if constexpr (sizeof(T) == 8)
                 c->r[kArg[ints++]].ud[0] = static_cast<uint64_t>(v);
             else
@@ -194,6 +228,30 @@ namespace dc::decomp
         }
     }
 
+    // A call to an address the program computes (a virtual method, a table's function).
+    template <typename R, typename... P>
+    R callAt(uint32_t address, P... p)
+    {
+        [[maybe_unused]] int ints = 0, floats = 0;
+        (abi::put<P>(ints, floats, p), ...);
+        callRoutine(address);
+        if constexpr (!std::is_void_v<R>)
+            return abi::result<R>();
+    }
+
+    // A function that takes any arguments after its own (printf).
+    template <uint32_t Address, typename Signature>
+    struct Variadic;
+    template <uint32_t Address, typename R, typename... P>
+    struct Variadic<Address, R(P...)>
+    {
+        template <typename... A>
+        R operator()(A... a) const
+        {
+            return callAt<R>(Address, a...);
+        }
+    };
+
     // A function of the game, called as one: Function<0x228680, void(uint32_t, int)> StartQuickChange.
     template <uint32_t Address, typename Signature>
     struct Function;
@@ -211,6 +269,10 @@ namespace dc::decomp
     };
 }
 
+// A member at its own address where the code has no pointer to its object: Member(CObject, position.x, address).
+#define Member(T, f, a) DC_MEMBER(T, f, ::dc::decomp::g_machine.ram, a)
+#define Element(T, f, a) DC_ELEMENT(T, f, ::dc::decomp::g_machine.ram, a)
+
 #define DC_FUNCTION(address, symbol, returns, name, parameters)                                                        \
     static returns DC_DECOMP_CAT(dc_body_, address) parameters;                                                        \
     static ::dc::decomp::Routine DC_DECOMP_CAT(dc_routine_entry_, address){                                            \
@@ -218,3 +280,12 @@ namespace dc::decomp
         [](const ::dc::decomp::Call &) { ::dc::decomp::abi::run(&DC_DECOMP_CAT(dc_body_, address)); }, nullptr};       \
     static ::dc::decomp::Add DC_DECOMP_CAT(dc_routine_add_, address){DC_DECOMP_CAT(dc_routine_entry_, address), true}; \
     static returns DC_DECOMP_CAT(dc_body_, address) parameters
+
+// An overlay's function (routine.h, DC_OVERLAY_ROUTINE).
+#define DC_OVERLAY_FUNCTION(module, address, symbol, returns, name, parameters)                                                        \
+    static returns DC_DECOMP_CAT(dc_body_##module##_, address) parameters;                                                        \
+    static ::dc::decomp::Routine DC_DECOMP_CAT(dc_routine_entry_##module##_, address){                                            \
+        address, symbol, ::dc::decomp::Kind::calls, ::dc::decomp::abi::kind<returns>(),                                \
+        [](const ::dc::decomp::Call &) { ::dc::decomp::abi::run(&DC_DECOMP_CAT(dc_body_##module##_, address)); }, nullptr, nullptr, 0, #module};      \
+    static ::dc::decomp::Add DC_DECOMP_CAT(dc_routine_add_##module##_, address){DC_DECOMP_CAT(dc_routine_entry_##module##_, address), true}; \
+    static returns DC_DECOMP_CAT(dc_body_##module##_, address) parameters

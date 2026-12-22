@@ -2,6 +2,7 @@
 // guest RAM for the native world (world.h: name...), and its state is a typed record there (world.h: NameSelect, was
 // 0x1DABC40).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -28,732 +29,270 @@ namespace dc::game
 
     // void InitNameRegist(int, int, ...): the name entry set up: the character and its name (nameEnterChara,
     // nameEnterName), the cursor.
-    DC_ROUTINE(0x2384a0, "InitNameRegist__FiiP1", calls, none)
+    DC_FUNCTION(0x2384a0, "InitNameRegist__FiiP1", void, InitNameRegist, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x2384c8: goto L2384c8;
-        case 0x2384e8: goto L2384e8;
-        case 0x2384fc: goto L2384fc;
-        case 0x238504: goto L238504;
-        case 0x238520: goto L238520;
-        case 0x23853c: goto L23853c;
-        case 0x2385f8: goto L2385f8;
-        case 0x23860c: goto L23860c;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[16] = r[5];
-        r[17] = r[6];
-        if (call.callGuest(8, 0x13ecc0, 0x2384c8)) // StartReadBG
-            return;
-    L2384c8:
-        if (r[17].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(world().readBuffer);
-            goto L2384dc;
-        }
-    L2384dc:
-        r[4] = r[17];
-        if (call.callGuest(8, 0x22bc00, 0x2384e8)) // MenuCalcBufAlignment
-            return;
-    L2384e8:
-        r[3].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29f5d0;
-        r[5] = r[2];
-        if (call.callGuest(8, 0x22bab0, 0x2384fc)) // LoadFileBGMenuData
-            return;
-    L2384fc:
-        if (call.callGuest(8, 0x22ba00, 0x238504)) // GetMenuLangFlag
-            return;
-    L238504:
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.lang = static_cast<uint16_t>(r[2].uw[0]);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x78;
-        if (call.callGuest(8, 0x12b920, 0x238520)) // CGamePad::MenuModeOn
-            return;
-    L238520:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0xf000;
-        r[6].ud[0] = 0x1e;
-        r[7].ud[0] = 9;
-        if (call.callGuest(8, 0x12b560, 0x23853c)) // CGamePad::SetAutoRepeat
-            return;
-    L23853c:
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.chara = static_cast<uint16_t>(r[18].uw[0]);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.focus = static_cast<uint16_t>(4);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.cursor = 0;
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            if (r[3].ud[0] != 0)
-            {
-                goto L23858c;
-            }
-            r[1].ud[0] = 0x1db0000;
-            world().nameSelect.table = static_cast<uint16_t>(0);
-        }
+        int readBuffer = a2;
+        StartReadBG();
+        if (!readBuffer)
+            readBuffer = w.readBuffer;
+        LoadFileBGMenuData(0x29f5d0, MenuCalcBufAlignment(readBuffer));
+        w.nameSelect.lang = GetMenuLangFlag();
+        CGamePad_MenuModeOn(0x1cbc540, 120);
+        CGamePad_SetAutoRepeat(0x1cbc540, 61440, 30, 9);
+        w.nameSelect.chara = a0;
+        w.nameSelect.focus = 4;
+        w.nameSelect.cursor = 0;
+        int lang = w.nameSelect.lang;
+        if (lang != 1 && !lang)
+            w.nameSelect.table = 0;
         else
-        {
-        L23858c:
-            r[2].ud[0] = 2;
-            r[1].ud[0] = 0x1db0000;
-            world().nameSelect.table = static_cast<uint16_t>(r[2].uw[0]);
-        }
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.row = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.state = static_cast<uint16_t>(1);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.frames = 0;
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.drawn = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.textureBlock = static_cast<uint16_t>(r[16].uw[0]);
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.x = 0x42c80000u;
-        r[2].ud[0] = 0x43720000;
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.y = r[2].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.blink = 0;
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157b50, 0x2385f8)) // CSaveData::GetCharaName
-            return;
-    L2385f8:
-        w.nameEnterName = r[2].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        if (call.callGuest(8, 0x23c770, 0x23860c)) // NameDefaultSet
-            return;
-    L23860c:
-        r[1].ud[0] = 0x1db0000;
-        world().nameSelect.length = static_cast<uint16_t>(0);
-        call.close(0x40, saves);
+            w.nameSelect.table = 2;
+        w.nameSelect.row = 0;
+        w.nameSelect.state = 1;
+        w.nameSelect.frames = 0;
+        w.nameSelect.drawn = 0;
+        w.nameSelect.textureBlock = a1;
+        w.nameSelect.x = 0x42c80000;
+        w.nameSelect.y = 0x43720000;
+        w.nameSelect.blink = 0;
+        w.nameEnterName = CSaveData_GetCharaName(w.saveDataPtr, w.nameSelect.chara);
+        NameDefaultSet(w.nameSelect.chara);
+        w.nameSelect.length = 0;
     }
-    DC_RESUMES(0x2384a0, 0x2384c8, 0x2384e8, 0x2384fc, 0x238504, 0x238520, 0x23853c, 0x2385f8, 0x23860c);
 
     // void DrawCharaName(int, int, int, int, int): a character's name drawn.
-    DC_ROUTINE(0x238760, "DrawCharaName__Fiiiii", calls, none)
+    DC_FUNCTION(0x238760, "DrawCharaName__Fiiiii", void, DrawCharaName, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xa0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x2387f0: goto L2387f0;
-        case 0x238840: goto L238840;
-        case 0x2387cc: goto L2387cc;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[16] = r[5];
-        r[3].ud[0] = 0x290000;
-        r[5].ud[0] = 0x2959c0;
-        r[4].ud[0] = sx(call.sp() + 0x88);
-        f[0] = nameTextureInit(call.ram).texture2;
-        dword(call, r[4].uw[0]) = dword(call, r[5].uw[0]);
-        word(call, r[4].uw[0] + 0x8) = f[0];
-        word(call, call.sp() + 0x88) = w.nameTexture3;
-        word(call, call.sp() + 0x8c) = w.nameTexture2;
-        r[3].ud[0] = sx(w.nameTexture1);
-        word(call, call.sp() + 0x90) = r[3].uw[0];
-        r[17] = {};
-        goto L238848;
+        int i = a1;
+        int n = frame + 0x88;
+        Float texture2 = asFloat(nameTextureInit().texture2);
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x2959c0);
+        *Pointer<uint32_t>(n + 8) = texture2.bits;
+        *Pointer<uint32_t>(frame + 0x88) = w.nameTexture3;
+        *Pointer<uint32_t>(frame + 0x8c) = w.nameTexture2;
+        *Pointer<uint32_t>(frame + 0x90) = w.nameTexture1;
+        int i2 = 0;
         for (;;)
         {
-        L2387cc:
-            r[3].ud[0] = sx(r[17].uw[0] << 1);
-            r[2].ud[0] = sx(w.nameEnterName + r[3].uw[0]);
-            r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0])));
-            r[4].ud[0] = sx(call.sp() + 0x88);
-            r[6].ud[0] = sx(call.sp() + 0x98);
-            r[7].ud[0] = sx(call.sp() + 0x9c);
-            if (call.callGuest(8, 0x2386a0, 0x2387f0)) // GetNameTextureInfo
+            if (i2 >= 10)
                 return;
-        L2387f0:
-            r[4].ud[0] = sx(word(call, call.sp() + 0x9c));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = word(call, call.sp() + 0x98);
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[4].uw[0];
-            r[3].ud[0] = 0x16;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[20].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[3].uw[0];
-            r[7].ud[0] = r[19].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4] = r[2];
-            r[5].ud[0] = sx(call.sp() + 0x60);
-            r[6].ud[0] = sx(call.sp() + 0x70);
-            r[10] = r[18];
-            if (call.callGuest(8, 0x22cf90, 0x238840)) // DrawMenu2DSprite
-                return;
-        L238840:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x16);
-            r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-        L238848:
-            r[3].ud[0] = sd(r[17].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2387cc))
-                return;
+            loopTurned();
+            int nameTextureInfo = GetNameTextureInfo(frame + 0x88, int16_t(Pointer<SaveCharaName>(w.nameEnterName)->text[i2]), frame + 0x98, frame + 0x9c);
+            int n2 = *Pointer<uint32_t>(frame + 0x9c);
+            Pointer<IntRect>(frame + 0x70)->x = *Pointer<uint32_t>(frame + 0x98);
+            Member(IntRect, y, frame + 0x74) = n2;
+            Member(IntRect, w, frame + 0x78) = 22;
+            Member(IntRect, h, frame + 0x7c) = 22;
+            Pointer<IntRect>(frame + 0x60)->x = i;
+            Member(IntRect, y, frame + 0x64) = a2;
+            Member(IntRect, w, frame + 0x68) = 22;
+            Member(IntRect, h, frame + 0x6c) = 22;
+            int n3 = a3 & 255;
+            DrawMenu2DSprite2(nameTextureInfo, frame + 0x60, frame + 0x70, n3, n3, n3, a4);
+            i += 22;
+            i2++;
         }
-        call.close(0xa0, saves);
     }
-    DC_RESUMES(0x238760, 0x2387f0, 0x238840, 0x2387cc);
 
     // void DrawNameRegiWaku(int, int, int, int, int): the name entry's frame drawn.
-    DC_ROUTINE(0x238880, "DrawNameRegiWaku__Fiiiii", calls, none)
+    DC_FUNCTION(0x238880, "DrawNameRegiWaku__Fiiiii", void, DrawNameRegiWaku, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xd0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {21, 0x60}, {20, 0x50}, {19, 0x40},
-                                                                    {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x238900: goto L238900;
-        case 0x23891c: goto L23891c;
-        case 0x238940: goto L238940;
-        case 0x238964: goto L238964;
-        case 0x238a34: goto L238a34;
-        case 0x2389d0: goto L2389d0;
-        default: break;
-        }
-        call.open(0xd0, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[17] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(world().nameSelect.blink);
-        r[2].ud[0] = 0x1d;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-        r[2].ud[0] = call.ctx->hi;
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[20] = bozo::fmul(call.ctx, gpWord(call, -0x7f80), f[1]);
-        f[0] = bozo::ps2f::fromInt(r[4].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x238900)) // fptosi
-            return;
-    L238900:
-        DC_MEMBER(DrawNameRegiWakuFrame, box[0], call.ram, call.sp() + 0x80) = r[2].uw[0];
-        f[0] = bozo::ps2f::fromInt(r[21].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x23891c)) // fptosi
-            return;
-    L23891c:
-        r[16].ud[0] = sx(call.sp() + 0x84);
-        DC_MEMBER(DrawNameRegiWakuFrame, box[1], call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(r[17].uw[0] + r[20].uw[0]);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x238940)) // fptosi
-            return;
-    L238940:
-        r[17].ud[0] = sx(call.sp() + 0x88);
-        DC_MEMBER(DrawNameRegiWakuFrame, box[2], call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = sx(r[21].uw[0] + r[20].uw[0]);
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[0], f[20]);
-        if (call.callGuest(8, 0x1110b0, 0x238964)) // fptosi
-            return;
-    L238964:
-        r[6].ud[0] = sx(call.sp() + 0x8c);
-        DC_MEMBER(DrawNameRegiWakuFrame, box[3], call.ram, r[6].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x2959d0;
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[0], call.ram, call.sp() + 0x80))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[0], call.ram, call.sp() + 0x90) = static_cast<uint16_t>(r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[1], call.ram, r[16].uw[0]))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[1], call.ram, call.sp() + 0x92) = static_cast<uint16_t>(r[3].uw[0]);
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[2], call.ram, r[17].uw[0]))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[2], call.ram, call.sp() + 0x94) = static_cast<uint16_t>(r[4].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[3], call.ram, call.sp() + 0x96) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[4], call.ram, call.sp() + 0x98) = static_cast<uint16_t>(r[5].uw[0]);
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(static_cast<uint16_t>(DC_MEMBER(DrawNameRegiWakuFrame, box[3], call.ram, r[6].uw[0]))));
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[5], call.ram, call.sp() + 0x9a) = static_cast<uint16_t>(r[3].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[6], call.ram, call.sp() + 0x9c) = static_cast<uint16_t>(r[4].uw[0]);
-        DC_MEMBER(DrawNameRegiWakuFrame, corners[7], call.ram, call.sp() + 0x9e) = static_cast<uint16_t>(r[3].uw[0]);
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x2959e0;
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        lq(call.ram, r[3].uw[0], &r[3]);
-        sq(call.ram, r[4].uw[0], &r[3]);
-        r[16] = {};
-        goto L238a38;
+        Float f = asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(w.nameSelect.blink % 29);
+        Member(DrawNameRegiWakuFrame, box[0], frame + 0x80) = fptosi(Float(a0) + f);
+        int fptosi2 = fptosi(Float(a1) + f);
+        int n = frame + 0x84;
+        Member(DrawNameRegiWakuFrame, box[1], uint32_t(n)) = fptosi2;
+        int fptosi3 = fptosi(Float(a0 + a2) - f);
+        int n2 = frame + 0x88;
+        Member(DrawNameRegiWakuFrame, box[2], uint32_t(n2)) = fptosi3;
+        int fptosi4 = fptosi(Float(a1 + a2) - f);
+        int n3 = frame + 0x8c;
+        Member(DrawNameRegiWakuFrame, box[3], uint32_t(n3)) = fptosi4;
+        *Pointer<Quad>(frame + 0x90) = *Pointer<Quad>(0x2959d0);
+        int box = int16_t(uint16_t(Member(DrawNameRegiWakuFrame, box[0], frame + 0x80)));
+        Member(DrawNameRegiWakuFrame, corners[0], frame + 0x90) = box;
+        int box2 = int16_t(uint16_t(Member(DrawNameRegiWakuFrame, box[1], uint32_t(n))));
+        Member(DrawNameRegiWakuFrame, corners[1], frame + 0x92) = box2;
+        int box3 = int16_t(uint16_t(Member(DrawNameRegiWakuFrame, box[2], uint32_t(n2))));
+        Member(DrawNameRegiWakuFrame, corners[2], frame + 0x94) = box3;
+        Member(DrawNameRegiWakuFrame, corners[3], frame + 0x96) = box2;
+        Member(DrawNameRegiWakuFrame, corners[4], frame + 0x98) = box;
+        int box4 = int16_t(uint16_t(Member(DrawNameRegiWakuFrame, box[3], uint32_t(n3))));
+        Member(DrawNameRegiWakuFrame, corners[5], frame + 0x9a) = box4;
+        Member(DrawNameRegiWakuFrame, corners[6], frame + 0x9c) = box3;
+        Member(DrawNameRegiWakuFrame, corners[7], frame + 0x9e) = box4;
+        *Pointer<Quad>(frame + 0xa0) = *Pointer<Quad>(0x2959e0);
+        int i = 0;
         for (;;)
         {
-        L2389d0:
-            r[4].ud[0] = sx((r[16].uw[0] << 2) + call.sp());
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, texCorners, call.ram, r[4].uw[0] + 0xa2)));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, texCorners, call.ram, r[4].uw[0] + 0xa0)));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[3].uw[0];
-            r[2].ud[0] = 0x10;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, corners, call.ram, r[4].uw[0] + 0x92)));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(DrawNameRegiWakuFrame, corners, call.ram, r[4].uw[0] + 0x90)));
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[3].uw[0];
-            r[2].ud[0] = 0xc;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-            r[7].ud[0] = r[19].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[10] = r[18];
-            if (call.callGuest(8, 0x22cf90, 0x238a34)) // DrawMenu2DSprite
+            if (i >= 4)
                 return;
-        L238a34:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L238a38:
-            r[3].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2389d0))
-                return;
+            loopTurned();
+            Pointer<DrawNameRegiWakuFrame> drawNameRegiWakuFrame((i << 2) + (frame + 0));
+            int texCorners = int16_t(drawNameRegiWakuFrame->texCorners[1]);
+            Pointer<IntRect>(frame + 0xc0)->x = int16_t(drawNameRegiWakuFrame->texCorners[0]);
+            Member(IntRect, y, frame + 0xc4) = texCorners;
+            Member(IntRect, w, frame + 0xc8) = 16;
+            Member(IntRect, h, frame + 0xcc) = 16;
+            int corners = int16_t(drawNameRegiWakuFrame->corners[1]);
+            Pointer<IntRect>(frame + 0xb0)->x = int16_t(drawNameRegiWakuFrame->corners[0]);
+            Member(IntRect, y, frame + 0xb4) = corners;
+            Member(IntRect, w, frame + 0xb8) = 12;
+            Member(IntRect, h, frame + 0xbc) = 12;
+            int n4 = a3 & 255;
+            DrawMenu2DSprite2(w.nameTexture0, frame + 0xb0, frame + 0xc0, n4, n4, n4, a4);
+            i++;
         }
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0xd0, saves);
     }
-    DC_RESUMES(0x238880, 0x238900, 0x23891c, 0x238940, 0x238964, 0x238a34, 0x2389d0);
 
     // void DrawCharaNameUp(int, int, int, int): the name being entered drawn above the table.
-    DC_ROUTINE(0x238a70, "DrawCharaNameUp__Fiiii", calls, none)
+    DC_FUNCTION(0x238a70, "DrawCharaNameUp__Fiiii", void, DrawCharaNameUp, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x190> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        int chara = w.nameSelect.chara;
+        int n = a0 - 2;
+        int n2 = a1 + 14;
+        int n3 = 0;
+        int n4 = chara * 106;
+        if (chara >= 3)
         {
-        case 0x238b1c: goto L238b1c;
-        case 0x238b38: goto L238b38;
-        case 0x238b60: goto L238b60;
-        case 0x238bbc: goto L238bbc;
-        case 0x238c20: goto L238c20;
-        case 0x238c80: goto L238c80;
-        case 0x238c90: goto L238c90;
-        case 0x238ca4: goto L238ca4;
-        case 0x238d14: goto L238d14;
-        case 0x238d40: goto L238d40;
-        case 0x238d50: goto L238d50;
-        case 0x238d60: goto L238d60;
-        case 0x238dbc: goto L238dbc;
-        case 0x238de8: goto L238de8;
-        case 0x238e0c: goto L238e0c;
-        case 0x238e34: goto L238e34;
-        case 0x238eec: goto L238eec;
-        case 0x238e70: goto L238e70;
-        case 0x238f90: goto L238f90;
-        case 0x238fe4: goto L238fe4;
-        case 0x239010: goto L239010;
-        case 0x239068: goto L239068;
-        default: break;
+            n3 = 106;
+            n4 = (chara - 3) * 106;
         }
-        call.open(0x190, saves);
-        r[22] = r[4];
-        r[23] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        r[1].ud[0] = 0x1db0000;
-        r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-        r[18].ud[0] = sx(r[22].uw[0] - 0x2);
-        r[19].ud[0] = sx(r[23].uw[0] + 0xe);
-        r[4] = {};
-        r[3].ud[0] = 0x6a;
-        r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[20].uw[0], r[3].uw[0]);
-        r[1].ud[0] = sd(r[20].ud[0]) < 3 ? 1 : 0;
-        if (r[1].ud[0] == 0)
+        Pointer<IntRect>(frame + 0xe0)->x = n3;
+        Member(IntRect, y, frame + 0xe4) = n4;
+        Member(IntRect, w, frame + 0xe8) = 106;
+        Member(IntRect, h, frame + 0xec) = 106;
+        Pointer<IntRect>(frame + 0xd0)->x = n;
+        Member(IntRect, y, frame + 0xd4) = n2;
+        Member(IntRect, w, frame + 0xd8) = 88;
+        Member(IntRect, h, frame + 0xdc) = 88;
+        DrawMenu2DSprite(w.nameEnterChara, frame + 0xd0, frame + 0xe0, a3);
+        int texture2 = CTextureManager_GetTexture2(0x1c75870, 0x29f5e0, -1);
+        DrawMenuHelpWindow(texture2, -1, n + 102, n2 + 16, asFloat(*Pointer<uint32_t>(0x2a19ac)), 1.0f, a3);
+        Pointer<IntRect>(frame + 0x100)->x = 0;
+        Member(IntRect, y, frame + 0x104) = 256;
+        Member(IntRect, w, frame + 0x108) = 26;
+        Member(IntRect, h, frame + 0x10c) = 24;
+        Pointer<IntRect>(frame + 0xf0)->x = n + 97;
+        Member(IntRect, y, frame + 0xf4) = n2 + 16;
+        Member(IntRect, w, frame + 0xf8) = 26;
+        Member(IntRect, h, frame + 0xfc) = 23;
+        int n5 = a2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, frame + 0xf0, frame + 0x100, n5, n5, n5, a3);
+        Pointer<IntRect>(frame + 0x120)->x = 26;
+        Member(IntRect, y, frame + 0x124) = 256;
+        Member(IntRect, w, frame + 0x128) = 172;
+        Member(IntRect, h, frame + 0x12c) = 24;
+        Pointer<IntRect>(frame + 0x110)->x = n + 123;
+        Member(IntRect, y, frame + 0x114) = n2 + 16;
+        Member(IntRect, w, frame + 0x118) = 210;
+        Member(IntRect, h, frame + 0x11c) = 23;
+        int n6 = a2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, frame + 0x110, frame + 0x120, n6, n6, n6, a3);
+        Pointer<IntRect>(frame + 0x140)->x = 198;
+        Member(IntRect, y, frame + 0x144) = 256;
+        Member(IntRect, w, frame + 0x148) = 26;
+        Member(IntRect, h, frame + 0x14c) = 24;
+        Pointer<IntRect>(frame + 0x130)->x = n + 333;
+        Member(IntRect, y, frame + 0x134) = n2 + 16;
+        Member(IntRect, w, frame + 0x138) = 26;
+        Member(IntRect, h, frame + 0x13c) = 23;
+        int n7 = a2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, frame + 0x130, frame + 0x140, n7, n7, n7, a3);
+        MenuTextureReload(atoraNameMes().fontTexture);
+        int mesLen_system = ClsMes_GetMesLen_system(0x1da52d0, chara - 1220);
+        int n8 = frame + 0x90;
+        uint64_t widths45 = nameCharWidths().widths45;
+        Float width6 = asFloat(nameCharWidths().width6);
+        *Pointer<Quad>(n8) = *Pointer<Quad>(2710000);
+        *Pointer<uint64_t>(n8 + 16) = widths45;
+        *Pointer<uint32_t>(n8 + 24) = width6.bits;
+        atoraNameMes().lines[0].x = fptosi(290.0f - asFloat(*Pointer<uint32_t>((w.nameSelect.lang << 2) + (frame + 0) + 144)) * (Float(mesLen_system) / 2.0f));
+        atoraNameMes().lines[0].y = 82;
+        atoraNameMes().alpha = a3;
+        ClsMes_Step(0x1da52d0);
+        ClsMes_DrawMesWin(0x1da52d0);
+        MenuTextureReload(w.nameSelect.textureBlock);
+        if (w.nameSelect.focus < 6)
         {
-            r[4] = r[3];
-            r[2].ud[0] = sx(r[20].uw[0] - 0x3);
-            r[2].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[3].uw[0]);
+            Pointer<IntRect>(frame + 0xb0)->x = n + 89;
+            Member(IntRect, y, frame + 0xb4) = n2 + 25;
+            Member(IntRect, w, frame + 0xb8) = 24;
+            Member(IntRect, h, frame + 0xbc) = 24;
+            Pointer<IntRect>(frame + 0xc0)->x = 24;
+            Member(IntRect, y, frame + 0xc4) = 472;
+            Member(IntRect, w, frame + 0xc8) = 24;
+            Member(IntRect, h, frame + 0xcc) = 24;
+            DrawMenu2DSprite(w.nameTexture0, frame + 0xb0, frame + 0xc0, a3);
+            Pointer<IntRect>(frame + 0xc0)->x += 25;
+            Pointer<IntRect>(frame + 0xb0)->x = n + 331;
+            DrawMenu2DSprite(w.nameTexture0, frame + 0xb0, frame + 0xc0, a3);
         }
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xe0) = r[4].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xe4) = r[2].uw[0];
-        r[2].ud[0] = 0x6a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xe8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xec) = r[2].uw[0];
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[18].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[19].uw[0];
-        r[2].ud[0] = 0x58;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[2].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[2].uw[0];
-        r[4].ud[0] = sx(w.nameEnterChara);
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        r[6].ud[0] = sx(call.sp() + 0xe0);
-        r[7] = r[16];
-        if (call.callGuest(8, 0x22cf20, 0x238b1c)) // DrawMenu2DSprite
-            return;
-    L238b1c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29f5e0;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x238b38)) // CTextureManager::GetTexture
-            return;
-    L238b38:
-        r[3].ud[0] = 0x3f800000;
-        f[13] = r[3].uw[0];
-        r[6].ud[0] = sx(r[18].uw[0] + 0x66);
-        r[7].ud[0] = sx(r[19].uw[0] + 0x10);
-        r[4] = r[2];
-        r[5].ud[0] = sx(0xffffffff);
-        f[12] = gpWord(call, -0x7e44);
-        r[8] = r[16];
-        if (call.callGuest(8, 0x217010, 0x238b60)) // DrawMenuHelpWindow
-            return;
-    L238b60:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x100) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x104) = 0x100;
-        r[3].ud[0] = 0x1a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x108) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x10c) = 0x18;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xf0) = r[18].uw[0] + 0x61;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xf4) = r[19].uw[0] + 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xf8) = r[3].uw[0];
-        r[2].ud[0] = 0x17;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xfc) = r[2].uw[0];
-        r[7].ud[0] = r[17].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        r[6].ud[0] = sx(call.sp() + 0x100);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x238bbc)) // DrawMenu2DSprite
-            return;
-    L238bbc:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0x1a;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = 0x100;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = 0xac;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = 0x18;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x110) = r[18].uw[0] + 0x7b;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x114) = r[19].uw[0] + 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x118) = 0xd2;
-        r[2].ud[0] = 0x17;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x11c) = r[2].uw[0];
-        r[7].ud[0] = r[17].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        r[6].ud[0] = sx(call.sp() + 0x120);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x238c20)) // DrawMenu2DSprite
-            return;
-    L238c20:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0xc6;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0x100;
-        r[3].ud[0] = 0x1a;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = 0x18;
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[18].uw[0] + 0x14d;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[19].uw[0] + 0x10;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[3].uw[0];
-        r[2].ud[0] = 0x17;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
-        r[7].ud[0] = r[17].ud[0] & 0xff;
-        r[8] = r[7];
-        r[9] = r[7];
-        r[4].ud[0] = sx(w.nameTexture0);
-        r[5].ud[0] = sx(call.sp() + 0x130);
-        r[6].ud[0] = sx(call.sp() + 0x140);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x238c80)) // DrawMenu2DSprite
-            return;
-    L238c80:
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(atoraNameMes(call.ram).fontTexture);
-        if (call.callGuest(8, 0x22d0e0, 0x238c90)) // MenuTextureReload
-            return;
-    L238c90:
-        r[5].ud[0] = sx(r[20].uw[0] - 0x4c4);
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x14eff0, 0x238ca4)) // ClsMes::GetMesLen_system
-            return;
-    L238ca4:
-        r[3].ud[0] = 0x290000;
-        r[3].ud[0] = 0x2959f0;
-        r[8].ud[0] = sx(call.sp() + 0x90);
-        lq(call.ram, r[3].uw[0], &r[7]);
-        r[6].ud[0] = nameCharWidths(call.ram).widths45;
-        f[3] = nameCharWidths(call.ram).width6;
-        sq(call.ram, r[8].uw[0], &r[7]);
-        dword(call, r[8].uw[0] + 0x10) = r[6].ud[0];
-        word(call, r[8].uw[0] + 0x18) = f[3];
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.lang));
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + call.sp());
-        f[2] = word(call, r[3].uw[0] + 0x90);
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[2], bozo::fdiv(call.ctx, f[1], 0x40000000u));
-        r[2].ud[0] = 0x43910000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x238d14)) // fptosi
-            return;
-    L238d14:
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).lines[0].x = r[2].uw[0];
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).lines[0].y = 0x52;
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).alpha = r[16].uw[0];
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x14dd90, 0x238d40)) // ClsMes::Step
-            return;
-    L238d40:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x153310, 0x238d50)) // ClsMes::DrawMesWin
-            return;
-    L238d50:
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-        if (call.callGuest(8, 0x22d0e0, 0x238d60)) // MenuTextureReload
-            return;
-    L238d60:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-        r[1].ud[0] = sd(r[2].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        DrawCharaName(chara, a0 + 120, a1 + 58, a2, a3);
+        int i = a0 + 122;
+        int n9 = a1 + 82;
+        int i2 = 0;
+        if (w.nameSelect.focus == 7)
         {
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[18].uw[0] + 0x59;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = r[19].uw[0] + 0x19;
-            r[3].ud[0] = 0x18;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[3].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[3].uw[0];
-            r[2].ud[0] = 0x1d8;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[3].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7] = r[16];
-            if (call.callGuest(8, 0x22cf20, 0x238dbc)) // DrawMenu2DSprite
-                return;
-        L238dbc:
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) + 0x19;
-            r[2].ud[0] = sx(r[18].uw[0] + 0x14b);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = r[2].uw[0];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0xb0);
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7] = r[16];
-            if (call.callGuest(8, 0x22cf20, 0x238de8)) // DrawMenu2DSprite
-                return;
-        }
-    L238de8:
-        r[18].ud[0] = sx(r[22].uw[0] + 0x78);
-        r[19].ud[0] = sx(r[23].uw[0] + 0x3a);
-        r[4] = r[20];
-        r[5] = r[18];
-        r[6] = r[19];
-        r[7] = r[17];
-        r[8] = r[16];
-        if (call.callGuest(8, 0x238760, 0x238e0c)) // DrawCharaName
-            return;
-    L238e0c:
-        r[18].ud[0] = sx(r[22].uw[0] + 0x7a);
-        r[19].ud[0] = sx(r[23].uw[0] + 0x52);
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-        r[3].ud[0] = 7;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[21].ud[0] = 0xa;
-            goto L238e5c;
-            for (;;)
+            for (i2 = 10; turn(i2 > 0); i2--)
             {
-            L238e34:
-                r[3].ud[0] = sx((r[21].uw[0] << 1) + w.nameEnterName);
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[3].uw[0] - 0x2)));
-                if (r[4].ud[0] != 0)
-                {
-                    r[3].ud[0] = 0xe6;
-                    if (r[4].ud[0] != r[3].ud[0])
-                        goto L238e64;
-                }
-                r[21].ud[0] = sx(r[21].uw[0] - 0x1);
-            L238e5c:
-                if (sd(r[21].ud[0]) <= 0)
+                int text = int16_t(Pointer<SaveCharaName>(w.nameEnterName)->text[i2 - 1]);
+                if (text && text != 230)
                     break;
-                if (call.checkpoint(32, 0x238e34))
-                    return;
             }
         }
-    L238e64:
-        r[20] = {};
-        goto L238ef4;
-        for (;;)
+        for (int i3 = 0; turn(i3 < 10); i3++)
         {
-        L238e70:
-            r[4] = r[17];
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-            r[2].ud[0] = 7;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[1].ud[0] = sd(r[20].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] == 0)
-                {
-                    r[4].ud[0] = 0x38;
-                }
-            }
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x160) = 0x1d6;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x164) = 0x148;
-            r[3].ud[0] = 0x12;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x168) = r[3].uw[0];
-            r[2].ud[0] = 2;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x16c) = r[2].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x150) = r[18].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x154) = r[19].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x158) = r[3].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x15c) = r[2].uw[0];
-            r[7].ud[0] = r[4].ud[0] & 0xff;
-            r[8] = r[7];
-            r[9] = r[7];
-            r[4].ud[0] = sx(w.nameTexture0);
-            r[5].ud[0] = sx(call.sp() + 0x150);
-            r[6].ud[0] = sx(call.sp() + 0x160);
-            r[10] = r[16];
-            if (call.callGuest(8, 0x22cf90, 0x238eec)) // DrawMenu2DSprite
-                return;
-        L238eec:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x16);
-            r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-        L238ef4:
-            r[3].ud[0] = sd(r[20].ud[0]) < 10 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x238e70))
-                return;
+            int n10 = a2;
+            if (w.nameSelect.focus == 7 && i3 >= i2)
+                n10 = 56;
+            Pointer<IntRect>(frame + 0x160)->x = 470;
+            Member(IntRect, y, frame + 0x164) = 328;
+            Member(IntRect, w, frame + 0x168) = 18;
+            Member(IntRect, h, frame + 0x16c) = 2;
+            Pointer<IntRect>(frame + 0x150)->x = i;
+            Member(IntRect, y, frame + 0x154) = n9;
+            Member(IntRect, w, frame + 0x158) = 18;
+            Member(IntRect, h, frame + 0x15c) = 2;
+            int n11 = n10 & 255;
+            DrawMenu2DSprite2(w.nameTexture0, frame + 0x150, frame + 0x160, n11, n11, n11, a3);
+            i += 22;
         }
-        r[1].ud[0] = 0x1db0000;
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.length));
-        r[3].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[5].ud[0] = 9;
-        }
-        r[18].ud[0] = sx((r[22].uw[0] + 0x6e) + (((((r[5].uw[0] << 2) + r[5].uw[0]) << 1) + r[5].uw[0]) << 1));
-        r[19].ud[0] = sx(r[23].uw[0] + 0x30);
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.state));
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] != r[3].ud[0])
-        {
-            r[3].ud[0] = 1;
-            if (r[4].ud[0] != r[3].ud[0])
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus));
-                r[1].ud[0] = sd(r[3].ud[0]) < 6 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[4] = r[18];
-                    r[5] = r[19];
-                    r[6].ud[0] = 0x1e;
-                    r[7] = r[17];
-                    r[8] = r[16];
-                    if (call.callGuest(8, 0x238880, 0x238f90)) // DrawNameRegiWaku
-                        return;
-                L238f90:
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(world().nameSelect.blink);
-                    r[3].ud[0] = sx(r[2].uw[0] - 0xf);
-                    r[1].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sd(static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.focus))) < 6 ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                    {
-                        r[3] = {};
-                    }
-                    r[2].ud[0] = 0x1f;
-                    bozo::div(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[2].uw[0]);
-                    r[2].ud[0] = call.ctx->hi;
-                    f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[0] = gpWord(call, -0x7e40);
-                    f[12] = bozo::fmul(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x11d8a0, 0x238fe4)) // sinf
-                        return;
-                L238fe4:
-                    f[1] = bozo::fmul(call.ctx, 0x40800000u, f[0]);
-                    r[2].ud[0] = sx(r[19].uw[0] - 0x14);
-                    f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-                    f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-                    if (call.callGuest(8, 0x1110b0, 0x239010)) // fptosi
-                        return;
-                L239010:
-                    r[19] = r[2];
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x180) = 0x1e8;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x184) = 0x148;
-                    r[3].ud[0] = 0x18;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x188) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x18c) = r[3].uw[0];
-                    r[2].ud[0] = sx(r[18].uw[0] + 0x14);
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x170) = r[2].uw[0];
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x174) = r[19].uw[0];
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x178) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x17c) = r[3].uw[0];
-                    r[7].ud[0] = r[17].ud[0] & 0xff;
-                    r[8] = r[7];
-                    r[9] = r[7];
-                    r[4].ud[0] = sx(w.nameTexture0);
-                    r[5].ud[0] = sx(call.sp() + 0x170);
-                    r[6].ud[0] = sx(call.sp() + 0x180);
-                    r[10] = r[16];
-                    if (call.callGuest(8, 0x22cf90, 0x239068)) // DrawMenu2DSprite
-                        return;
-                }
-            }
-        }
-    L239068:
-        call.close(0x190, saves);
+        int length = w.nameSelect.length;
+        if (length >= 10)
+            length = 9;
+        int n12 = a0 + 110 + (((((length << 2) + length) << 1) + length) << 1);
+        int n13 = a1 + 48;
+        int state = w.nameSelect.state;
+        if (state == 2)
+            return;
+        if (state == 1)
+            return;
+        if (w.nameSelect.focus >= 6)
+            return;
+        DrawNameRegiWaku(n12, n13, 30, a2, a3);
+        int n14 = w.nameSelect.blink - 15;
+        if (w.nameSelect.focus >= 6)
+            n14 = 0;
+        int fptosi2 = fptosi(Float(n13 - 20) + 4.0f * sinf(asFloat(*Pointer<uint32_t>(0x2a19b0)) * Float(n14 % 31)));
+        Pointer<IntRect>(frame + 0x180)->x = 488;
+        Member(IntRect, y, frame + 0x184) = 328;
+        Member(IntRect, w, frame + 0x188) = 24;
+        Member(IntRect, h, frame + 0x18c) = 24;
+        Pointer<IntRect>(frame + 0x170)->x = n12 + 20;
+        Member(IntRect, y, frame + 0x174) = fptosi2;
+        Member(IntRect, w, frame + 0x178) = 24;
+        Member(IntRect, h, frame + 0x17c) = 24;
+        int n15 = a2 & 255;
+        DrawMenu2DSprite2(w.nameTexture0, frame + 0x170, frame + 0x180, n15, n15, n15, a3);
     }
-    DC_RESUMES(0x238a70, 0x238b1c, 0x238b38, 0x238b60, 0x238bbc, 0x238c20, 0x238c80, 0x238c90, 0x238ca4, 0x238d14,
-               0x238d40, 0x238d50, 0x238d60, 0x238dbc, 0x238de8, 0x238e0c, 0x238e34, 0x238eec, 0x238e70, 0x238f90,
-               0x238fe4, 0x239010, 0x239068);
 
     // void DrawNameTemplete(int, int, int, int): the letters' table drawn.
     DC_ROUTINE(0x2390a0, "DrawNameTemplete__Fiiii", calls, none)
@@ -1358,133 +897,48 @@ namespace dc::game
                0x23942c, 0x239764, 0x23979c, 0x23968c, 0x23995c, 0x239860);
 
     // int CheckName(): whether the name entered is allowed (NameCompare against the others).
-    DC_ROUTINE(0x239a40, "CheckName__Fv", calls, v0)
+    DC_FUNCTION(0x239a40, "CheckName__Fv", int, CheckName, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x50> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = 0x295a70;
+        int i2 = frame + 0x20;
+        int i3 = 2;
+        do
         {
-        case 0x239a5c: goto L239a5c;
-        case 0x239a90: goto L239a90;
-        case 0x239b0c: goto L239b0c;
-        case 0x239aec: goto L239aec;
-        case 0x239b54: goto L239b54;
-        case 0x239b64: goto L239b64;
-        case 0x239b44: goto L239b44;
-        default: break;
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        *Pointer<uint64_t>(i2) = *Pointer<uint64_t>(i);
+        int i4 = 0;
+        for (int i5 = 0; turn(i5 < 10); i5++)
+        {
+            int text = int16_t(Pointer<SaveCharaName>(w.nameEnterName)->text[i5]);
+            if (!text || text == 230)
+                i4++;
         }
-        call.open(0x50, saves);
-        r[2].ud[0] = 0x290000;
-        r[5].ud[0] = 0x295a70;
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 2;
+        if (i4 >= 10)
+            return 2;
+        for (int i6 = 0; turn(i6 < 2); i6++)
+        {
+            if (!NameCompare(w.nameEnterName, (((i6 << 2) + i6) << 2) + (frame + 0) + 32))
+                return 0;
+        }
+        int i7 = w.nameSelect.chara - 1;
         for (;;)
         {
-        L239a5c:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x239a5c))
-                return;
+            if (i7 < 0)
+                return 1;
+            loopTurned();
+            int charaName = CSaveData_GetCharaName(w.saveDataPtr, i7);
+            if (!NameCompare(w.nameEnterName, charaName))
+                return 0;
+            i7--;
         }
-        r[2].ud[0] = dword(call, r[5].uw[0]);
-        dword(call, r[4].uw[0]) = r[2].ud[0];
-        r[4] = {};
-        r[5] = {};
-        goto L239abc;
-        for (;;)
-        {
-        L239a90:
-            r[2].ud[0] = sx(w.nameEnterName + (r[5].uw[0] << 1));
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_ELEMENT(SaveCharaName, text, call.ram, r[2].uw[0])));
-            if (r[3].ud[0] == 0)
-                goto L239ab4;
-            r[2].ud[0] = 0xe6;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-            L239ab4:
-                r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-            }
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L239abc:
-            r[2].ud[0] = sd(r[5].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x239a90))
-                return;
-        }
-        r[2].ud[0] = sd(r[4].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 2;
-        }
-        else
-        {
-            r[9] = {};
-            goto L239b24;
-            for (;;)
-            {
-            L239aec:
-                r[2].ud[0] = sx((((r[9].uw[0] << 2) + r[9].uw[0]) << 2) + call.sp());
-                r[4].ud[0] = sx(w.nameEnterName);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x20);
-                if (call.callGuest(8, 0x2399d0, 0x239b0c)) // NameCompare
-                    return;
-            L239b0c:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2] = {};
-                    goto L239b8c;
-                }
-                r[9].ud[0] = sx(r[9].uw[0] + 0x1);
-            L239b24:
-                r[2].ud[0] = sd(r[9].ud[0]) < 2 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x239aec))
-                    return;
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.chara));
-            r[16].ud[0] = sx(r[2].uw[0] - 0x1);
-            goto L239b7c;
-            for (;;)
-            {
-            L239b44:
-                r[4].ud[0] = sx(world().saveDataPtr);
-                r[5] = r[16];
-                if (call.callGuest(8, 0x157b50, 0x239b54)) // CSaveData::GetCharaName
-                    return;
-            L239b54:
-                r[4].ud[0] = sx(w.nameEnterName);
-                r[5] = r[2];
-                if (call.callGuest(8, 0x2399d0, 0x239b64)) // NameCompare
-                    return;
-            L239b64:
-                if (r[2].ud[0] == 0)
-                {
-                    r[2] = {};
-                    goto L239b8c;
-                }
-                r[16].ud[0] = sx(r[16].uw[0] - 0x1);
-            L239b7c:
-                r[1].ud[0] = sd(r[16].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    break;
-                if (call.checkpoint(32, 0x239b44))
-                    return;
-            }
-            r[2].ud[0] = 1;
-        }
-    L239b8c:
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x239a40, 0x239a5c, 0x239a90, 0x239b0c, 0x239aec, 0x239b54, 0x239b64, 0x239b44);
 
     // void NameEnterDraw(): the name entry drawn: its frame, table, name, cursor.
     DC_ROUTINE(0x239ba0, "NameEnterDraw__Fv", calls, none)
@@ -4611,154 +4065,65 @@ namespace dc::game
                0x23c704, 0x23c728, 0x23c734);
 
     // CMenuIconAutoGet::IconMoveTarSet(int, int, int, int, float, float): a leaf (no calls).
-    DC_ROUTINE(0x238360, "IconMoveTarSet__16CMenuIconAutoGetFiiiiff", leaf, v0)
+    DC_FUNCTION(0x238360, "IconMoveTarSet__16CMenuIconAutoGetFiiiiff", void, CMenuIconAutoGet_IconMoveTarSet, (int self, int a1, int a2, int a3, int a4, Float a5, Float a6))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        r[3].ud[0] = sx((r[5].uw[0] << 4) + r[4].uw[0]);
-        DC_MEMBER(MenuIconMove, target, call.ram, r[3].uw[0] + 0xa) = static_cast<uint16_t>(r[6].uw[0]);
-        DC_MEMBER(MenuIconMove, item, call.ram, r[3].uw[0] + 0x8) = static_cast<uint16_t>(r[7].uw[0]);
-        DC_MEMBER(MenuIconMove, uses, call.ram, r[3].uw[0] + 0xc) = static_cast<uint16_t>(r[8].uw[0]);
-        DC_MEMBER(MenuIconMove, x, call.ram, r[3].uw[0]) = f[12];
-        DC_MEMBER(MenuIconMove, y, call.ram, r[3].uw[0] + 0x4) = f[13];
-        return;
+        Pointer<MenuIconMove> menuIconMove((a1 << 4) + self);
+        menuIconMove->target = a2;
+        menuIconMove->item = a3;
+        menuIconMove->uses = a4;
+        menuIconMove->x = a5.bits;
+        menuIconMove->y = a6.bits;
     }
 
     // CMenuIconAutoGet::IconAutoMoveDraw(): it calls fptosi, DrawIconParts.
-    DC_ROUTINE(0x238390, "IconAutoMoveDraw__16CMenuIconAutoGetFv", calls, v0)
+    DC_FUNCTION(0x238390, "IconAutoMoveDraw__16CMenuIconAutoGetFv", void, CMenuIconAutoGet_IconAutoMoveDraw, (int self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x2383e0: goto L2383e0;
-        case 0x2383f4: goto L2383f4;
-        case 0x238418: goto L238418;
-        case 0x2383bc: goto L2383bc;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[16] = r[4];
-        r[18] = {};
-        goto L23841c;
+        int i = 0;
         for (;;)
         {
-        L2383bc:
-            r[19].ud[0] = sx(r[18].uw[0] << 4);
-            r[6].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-            r[20].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_MEMBER(MenuIconMove, item, call.ram, r[6].uw[0] + 0x8)));
-            r[3].ud[0] = sd(r[20].ud[0]) < 132 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-            {
-                f[12] = DC_MEMBER(MenuIconMove, x, call.ram, r[6].uw[0]);
-                if (call.callGuest(8, 0x1110b0, 0x2383e0)) // fptosi
-                    return;
-            L2383e0:
-                r[17] = r[2];
-                r[2].ud[0] = sx(r[19].uw[0] + r[16].uw[0]);
-                f[12] = DC_MEMBER(MenuIconMove, y, call.ram, r[2].uw[0] + 0x4);
-                if (call.callGuest(8, 0x1110b0, 0x2383f4)) // fptosi
-                    return;
-            L2383f4:
-                r[4] = r[20];
-                r[5] = r[17];
-                r[6] = r[2];
-                r[7] = {};
-                r[8].ud[0] = 0x280;
-                r[9].ud[0] = 0x80;
-                r[10] = {};
-                if (call.callGuest(8, 0x22d5a0, 0x238418)) // DrawIconParts
-                    return;
-            }
-        L238418:
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L23841c:
-            r[3].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2383bc))
+            if (i >= 3)
                 return;
+            loopTurned();
+            int n = i << 4;
+            Pointer<MenuIconMove> menuIconMove(n + self);
+            int item = int16_t(menuIconMove->item);
+            if (item >= 132)
+            {
+                int fptosi2 = fptosi(asFloat(menuIconMove->x));
+                DrawIconParts(item, fptosi2, fptosi(asFloat(Pointer<MenuIconMove>(n + self)->y)), 0, 640, 128, 0);
+            }
+            i++;
         }
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x238390, 0x2383e0, 0x2383f4, 0x238418, 0x2383bc);
 
     // GlobalNameInit(): it calls NameDefaultSet.
-    DC_ROUTINE(0x238450, "GlobalNameInit__Fv", calls, v0)
+    DC_FUNCTION(0x238450, "GlobalNameInit__Fv", void, GlobalNameInit, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x238474: goto L238474;
-        case 0x238468: goto L238468;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = {};
-        goto L238478;
+        int i = 0;
         for (;;)
         {
-        L238468:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x23c770, 0x238474)) // NameDefaultSet
+            if (i >= 6)
                 return;
-        L238474:
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L238478:
-            r[3].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x238468))
-                return;
+            loopTurned();
+            NameDefaultSet(i);
+            i++;
         }
-        call.close(0x20, saves);
     }
-    DC_RESUMES(0x238450, 0x238474, 0x238468);
 
     // ExitNameEnterFunc(): it calls MenuTextureDelete, CTextureManager::CleanUpTextureList, CGamePad::AutoRepeatOff,
     // CGamePad::MenuModeOff.
-    DC_ROUTINE(0x238630, "ExitNameEnterFunc__Fv", calls, v0)
+    DC_FUNCTION(0x238630, "ExitNameEnterFunc__Fv", int, ExitNameEnterFunc, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x238658: goto L238658;
-        case 0x238668: goto L238668;
-        case 0x238678: goto L238678;
-        case 0x238688: goto L238688;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[4].ud[0] = sx(call.sp() + 0x18);
-        dword(call, r[4].uw[0]) = dword(call, call.gpRelative(-0x75f8));
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(world().nameSelect.textureBlock));
-        word(call, call.sp() + 0x18) = r[2].uw[0];
-        if (call.callGuest(8, 0x22d130, 0x238658)) // MenuTextureDelete
-            return;
-    L238658:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x133a60, 0x238668)) // CTextureManager::CleanUpTextureList
-            return;
-    L238668:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b8f0, 0x238678)) // CGamePad::AutoRepeatOff
-            return;
-    L238678:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        if (call.callGuest(8, 0x12b930, 0x238688)) // CGamePad::MenuModeOff
-            return;
-    L238688:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        int n = frame + 0x18;
+        *Pointer<uint64_t>(n) = *Pointer<uint64_t>(0x2a21f8);
+        *Pointer<uint32_t>(frame + 0x18) = world().nameSelect.textureBlock;
+        MenuTextureDelete(n);
+        CTextureManager_CleanUpTextureList(0x1c75870);
+        CGamePad_AutoRepeatOff(0x1cbc540);
+        CGamePad_MenuModeOff(0x1cbc540);
+        return 0x1cc0000;
     }
-    DC_RESUMES(0x238630, 0x238658, 0x238668, 0x238678, 0x238688);
 
     // GetNameTextureInfo(CTexture **, int, int &, int &): a leaf (no calls).
     DC_ROUTINE(0x2386a0, "GetNameTextureInfo__FPP8CTextureiRiRi", leaf, v0)
@@ -4806,45 +4171,17 @@ namespace dc::game
     }
 
     // NameCompare(short *, short *): a leaf (no calls).
-    DC_ROUTINE(0x2399d0, "NameCompare__FPsPs", leaf, v0)
+    DC_FUNCTION(0x2399d0, "NameCompare__FPsPs", int, NameCompare, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        int i = 0;
+        for (int i2 = 0; turn(i2 < 10); i2++)
         {
-        case 0x2399e0: goto L2399e0;
-        default: break;
+            int n = i2 << 1;
+            if (uint32_t(int16_t(*Pointer<uint16_t>(a0 + n)) ^ int16_t(*Pointer<uint16_t>(a1 + n))) < 1)
+                i++;
         }
-        r[6] = {};
-        r[7] = {};
-        goto L239a0c;
-        for (;;)
-        {
-        L2399e0:
-            r[8].ud[0] = sx(r[7].uw[0] << 1);
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[4].uw[0] + r[8].uw[0])));
-            r[2].ud[0] = (r[3].ud[0] ^ static_cast<uint64_t>(static_cast<int16_t>(half(call, r[5].uw[0] + r[8].uw[0])))) < 0x1 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-            }
-            r[7].ud[0] = sx(r[7].uw[0] + 0x1);
-        L239a0c:
-            r[2].ud[0] = sd(r[7].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x2399e0))
-                return;
-        }
-        r[2].ud[0] = sd(r[6].ud[0]) < 10 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = 1;
-        }
-        return;
+        if (i >= 10)
+            return 0;
+        return 1;
     }
-    DC_RESUMES(0x2399d0, 0x2399e0);
 }

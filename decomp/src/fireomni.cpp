@@ -2,6 +2,7 @@
 // manager's) and its raster draw (DrawRaster: the flame sprites, set3DSprite and MGRotTransPers3DSprite, with the GS
 // alpha and Z registers set in the draw packet: GS packets the original writes in RAM).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -223,839 +224,232 @@ namespace dc::game
                0x1619c4, 0x161a08, 0x161a28, 0x161a7c);
 
     // void CFireOmni::DrawRaster(): the fire's flames drawn as sprites.
-    DC_ROUTINE(0x162310, "DrawRaster__9CFireOmniFv", calls, v0)
+    DC_FUNCTION(0x162310, "DrawRaster__9CFireOmniFv", void, CFireOmni_DrawRaster, (Pointer<CFireOmni> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x162388: goto L162388;
-        case 0x162438: goto L162438;
-        case 0x162498: goto L162498;
-        case 0x1624f4: goto L1624f4;
-        case 0x162540: goto L162540;
-        case 0x162558: goto L162558;
-        default: break;
-        }
-        call.open(0xf0, saves);
-        r[20] = r[4];
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = DC_FIELD(CFireOmni, posX, call.ram, r[4].uw[0]);
-        f[1] = DC_FIELD(CFireOmni, posY, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = bozo::fadd(call.ctx, 0x40400000u, f[1]);
-        f[0] = DC_FIELD(CFireOmni, posZ, call.ram, r[4].uw[0]);
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = 0x3f800000;
-        f[12] = 0x41700000;
-        r[2].ud[0] = 0x41800000;
-        f[13] = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        r[6].ud[0] = sx(call.sp() + 0x60);
-        r[7] = {};
-        if (call.callGuest(8, 0x12e740, 0x162388)) // MGRotTransPers3DSprite
+        Frame<0xf0> frame;
+        Pointer<FVector>(frame + 0x60)->x = self->posX;
+        Member(FVector, y, frame + 0x64) = (3.0f + asFloat(self->posY)).bits;
+        Member(FVector, z, frame + 0x68) = self->posZ;
+        Member(FVector, w, frame + 0x6c) = Float(1.0f).bits;
+        if (MGRotTransPers3DSprite(frame + 0x70, frame + 0x80, frame + 0x60, 15.0f, 16.0f, 0) != 1)
             return;
-    L162388:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] == r[3].ud[0])
+        int x = Pointer<IntVector>(frame + 0x70)->x;
+        int n = (x - 27648) >> 4;
+        int y = Member(IntVector, y, frame + 0x74);
+        int n2 = (y - 30976) >> 3;
+        int n3 = (int(*Pointer<uint32_t>(frame + 0x80) - x)) >> 4;
+        int i = (int(*Pointer<uint32_t>(frame + 0x84) - y)) >> 4 >> 1;
+        if (n + n3 >= 640 && n < 640)
+            n3 = 639 - n;
+        if (n < 0)
         {
-            r[3].ud[0] = sx(DC_MEMBER(IntVector, x, call.ram, call.sp() + 0x70));
-            r[16].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0] - 0x6c00) >> 4));
-            r[4].ud[0] = sx(DC_MEMBER(IntVector, y, call.ram, call.sp() + 0x74));
-            r[17].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[4].uw[0] - 0x7900) >> 3));
-            r[18].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x80) - r[3].uw[0]) >> 4));
-            r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(word(call, call.sp() + 0x84) - r[4].uw[0]) >> 4));
-            r[19].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[19].uw[0]) >> 1));
-            r[2].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-            r[1].ud[0] = sd(r[2].ud[0]) < 640 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            int n4 = n + n3;
+            if (n4 > 0)
             {
-                r[1].ud[0] = sd(r[16].ud[0]) < 640 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x27f;
-                    r[18].ud[0] = sx(r[2].uw[0] - r[16].uw[0]);
-                }
+                n3 = n4;
+                n = 0;
             }
-            if (sd(r[16].ud[0]) < 0)
-            {
-                r[2].ud[0] = sx(r[16].uw[0] + r[18].uw[0]);
-                if (sd(r[2].ud[0]) > 0)
-                {
-                    r[18] = r[2];
-                    r[16] = {};
-                }
-            }
-            if (sd(r[17].ud[0]) <= 0)
-            {
-                r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 1));
-                r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-                r[17] = {};
-            }
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29a0c8;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x162438)) // CTextureManager::GetTexture
-                return;
-        L162438:
-            r[3].ud[0] = sx(call.sp() + 0xe8);
-            dword(call, r[3].uw[0]) = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xb0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xb4) = 0;
-            r[2].ud[0] = 0x40;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xb8) = r[2].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xa0) = 0;
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xa4) = 0;
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xa8) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xac) = r[19].uw[0];
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 1);
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[19].uw[0];
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29a0e8;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x162498)) // CTextureManager::GetTexture
-                return;
-        L162498:
-            f[0] = static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(IntVector, z, call.ram, call.sp() + 0x78)) >> 4);
-            f[12] = bozo::ps2f::fromInt(f[0]);
-            r[3].ud[0] = half(call, call.sp() + 0xe8);
-            r[5].ud[0] = r[3].ud[0] & 0x3fff;
-            r[6].ud[0] = static_cast<uint64_t>(sd(((dword(call, call.sp() + 0xe8) << 44) >> 58) << 32) >> 32);
-            r[3].ud[0] = half(call, call.sp() + 0xea);
-            r[3].ud[0] = r[3].ud[0] << 54;
-            r[7].ud[0] = r[3].ud[0] >> 58;
-            r[4].ud[0] = 0;
-            r[8].ud[0] = sx(call.sp() + 0x90);
-            r[9] = r[2];
-            r[10].ud[0] = sx(call.sp() + 0xa0);
-            r[11].ud[0] = sx(call.sp() + 0xb0);
-            f[13] = DC_FIELD(CFireOmni, rasterPhase, call.ram, r[20].uw[0]);
-            if (call.callGuest(8, 0x162d80, 0x1624f4)) // blendTextuerTest
-                return;
-        L1624f4:
-            r[2].ud[0] = 1;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xd0) = r[2].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xd4) = r[2].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xd8) = r[18].uw[0] - 0x2;
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xdc) = r[19].uw[0] - 0x2;
-            DC_MEMBER(IntRect, x, call.ram, call.sp() + 0xc0) = r[16].uw[0];
-            DC_MEMBER(IntRect, y, call.ram, call.sp() + 0xc4) = r[17].uw[0];
-            DC_MEMBER(IntRect, w, call.ram, call.sp() + 0xc8) = r[18].uw[0];
-            DC_MEMBER(IntRect, h, call.ram, call.sp() + 0xcc) = r[19].uw[0] << 1;
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = 0x1c75870;
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29a0c8;
-            r[6].ud[0] = sx(0xffffffff);
-            if (call.callGuest(8, 0x1312d0, 0x162540)) // CTextureManager::GetTexture
-                return;
-        L162540:
-            r[4].ud[0] = 0;
-            r[5] = r[2];
-            r[6].ud[0] = sx(call.sp() + 0xc0);
-            r[7].ud[0] = sx(call.sp() + 0xd0);
-            if (call.callGuest(8, 0x15c000, 0x162558)) // set2DSprite
-                return;
         }
-    L162558:
-        call.close(0xf0, saves);
+        if (n2 <= 0)
+        {
+            i += n2 >> 1;
+            n2 = 0;
+        }
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x29a0c8, -1));
+        *Pointer<uint64_t>(frame + 0xe8) = texture2->tex0;
+        Pointer<IntRect>(frame + 0xb0)->x = 0;
+        Member(IntRect, y, frame + 0xb4) = 0;
+        Member(IntRect, w, frame + 0xb8) = 64;
+        Member(IntRect, h, frame + 0xbc) = 64;
+        Pointer<IntRect>(frame + 0xa0)->x = 0;
+        Member(IntRect, y, frame + 0xa4) = 0;
+        Member(IntRect, w, frame + 0xa8) = n3;
+        Member(IntRect, h, frame + 0xac) = i;
+        Pointer<IntRect>(frame + 0x90)->x = n;
+        Member(IntRect, y, frame + 0x94) = n2 >> 1;
+        Member(IntRect, w, frame + 0x98) = n3;
+        Member(IntRect, h, frame + 0x9c) = i;
+        int texture22 = CTextureManager_GetTexture2(0x1c75870, 0x29a0e8, -1);
+        blendTextuerTest(0, *Pointer<uint16_t>(frame + 0xe8) & 16383, (*Pointer<uint64_t>(frame + 0xe8) << 44) >> 58, (uint64_t(*Pointer<uint16_t>(frame + 0xea)) << 54) >> 58, frame + 0x90, texture22, frame + 0xa0, frame + 0xb0, Float(int(Member(IntVector, z, frame + 0x78)) >> 4), asFloat(self->rasterPhase));
+        Pointer<IntRect>(frame + 0xd0)->x = 1;
+        Member(IntRect, y, frame + 0xd4) = 1;
+        Member(IntRect, w, frame + 0xd8) = n3 - 2;
+        Member(IntRect, h, frame + 0xdc) = i - 2;
+        Pointer<IntRect>(frame + 0xc0)->x = n;
+        Member(IntRect, y, frame + 0xc4) = n2;
+        Member(IntRect, w, frame + 0xc8) = n3;
+        Member(IntRect, h, frame + 0xcc) = i << 1;
+        set2DSprite(0, CTextureManager_GetTexture2(0x1c75870, 0x29a0c8, -1), frame + 0xc0, frame + 0xd0);
     }
-    DC_RESUMES(0x162310, 0x162388, 0x162438, 0x162498, 0x1624f4, 0x162540, 0x162558);
 
     // void CFireOmni::DrawFire(int, int, CCamera *, float *, float, int, float): the fire drawn: its flames as 3D
     // sprites with fog, their blend (blendTextuer) and the GS registers set in the packet.
-    DC_ROUTINE(0x161ac0, "DrawFire__9CFireOmniFiiP7CCameraPffif", calls, v0)
+    DC_FUNCTION(0x161ac0, "DrawFire__9CFireOmniFiiP7CCameraPffif", void, CFireOmni_DrawFire, (Pointer<CFireOmni> self, int a1, int a2, int a3, int a4, Float a5, int a6, Float a7))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {22, 0x70}, {21, 0x60}, {20, 0x50},
-                                                                    {19, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
+        Frame<0x170> frame;
+        if (!self->texSet)
         {
-        case 0x161b34: goto L161b34;
-        case 0x161b60: goto L161b60;
-        case 0x161b74: goto L161b74;
-        case 0x161b84: goto L161b84;
-        case 0x161b98: goto L161b98;
-        case 0x161ba8: goto L161ba8;
-        case 0x161bbc: goto L161bbc;
-        case 0x161be4: goto L161be4;
-        case 0x161bf4: goto L161bf4;
-        case 0x161c0c: goto L161c0c;
-        case 0x161c20: goto L161c20;
-        case 0x161c6c: goto L161c6c;
-        case 0x161ca4: goto L161ca4;
-        case 0x161d24: goto L161d24;
-        case 0x161d30: goto L161d30;
-        case 0x161d3c: goto L161d3c;
-        case 0x161d9c: goto L161d9c;
-        case 0x161ddc: goto L161ddc;
-        case 0x161e14: goto L161e14;
-        case 0x161e30: goto L161e30;
-        case 0x161e40: goto L161e40;
-        case 0x161e58: goto L161e58;
-        case 0x161e6c: goto L161e6c;
-        case 0x161eb8: goto L161eb8;
-        case 0x161ef0: goto L161ef0;
-        case 0x161f70: goto L161f70;
-        case 0x161f7c: goto L161f7c;
-        case 0x161f88: goto L161f88;
-        case 0x161fa0: goto L161fa0;
-        case 0x161fb8: goto L161fb8;
-        case 0x162070: goto L162070;
-        case 0x162144: goto L162144;
-        case 0x1621a0: goto L1621a0;
-        case 0x1621b0: goto L1621b0;
-        case 0x1621c0: goto L1621c0;
-        case 0x1621d8: goto L1621d8;
-        case 0x1621ec: goto L1621ec;
-        case 0x162204: goto L162204;
-        case 0x16221c: goto L16221c;
-        case 0x162234: goto L162234;
-        case 0x162240: goto L162240;
-        case 0x16224c: goto L16224c;
-        default: break;
+            if (!self->texture0)
+                self->texture0 = CTextureManager_GetTexture2(0x1c75870, 0x29a0d8, -1);
+            if (!self->texture1)
+                self->texture1 = CTextureManager_GetTexture2(0x1c75870, 0x29a0c8, -1);
         }
-        call.open(0x170, saves);
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[21] = r[4];
-        r[17] = r[7];
-        f[20] = f[12];
-        r[16] = r[9];
-        f[21] = f[13];
-        r[2].ud[0] = sx(DC_FIELD(CFireOmni, texSet, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] == 0)
+        CCamera_GetPos(a3, frame + 0x90);
+        CCamera_GetRef(a3, frame + 0xa0);
+        int n = frame + 0x90;
+        sceVu0SubVector(n, n, frame + 0xa0);
+        int n2 = frame + 0x90;
+        sceVu0Normalize(n2, n2);
+        int n3 = frame + 0x90;
+        sceVu0ScaleVector(n3, n3, a7);
+        Member(FireOmniDrawFireFrame, fog, frame + 0x16c) = *Pointer<uint32_t>(0x2a1ef8);
+        if (a6 & 1)
         {
-            r[2].ud[0] = sx(DC_FIELD(CFireOmni, texture0, call.ram, r[21].uw[0]));
-            if (r[2].ud[0] == 0)
+            Pointer<FVector>(frame + 0xd0)->x = self->posX;
+            Member(FVector, y, frame + 0xd4) = (asFloat(*Pointer<uint32_t>(0x2a19dc)) + asFloat(self->posY)).bits;
+            Member(FVector, z, frame + 0xd8) = self->posZ;
+            Member(FVector, w, frame + 0xdc) = Float(1.0f).bits;
+            if (MGRotTransPers3DSprite(frame + 0xe0, frame + 0xf0, frame + 0xd0, 18.0f * a5, 9.0f * a5, 1) == 1)
             {
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29a0d8;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x161b34)) // CTextureManager::GetTexture
-                    return;
-            L161b34:
-                DC_FIELD(CFireOmni, texture0, call.ram, r[21].uw[0]) = r[2].uw[0];
-            }
-            r[2].ud[0] = sx(DC_FIELD(CFireOmni, texture1, call.ram, r[21].uw[0]));
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x1c70000;
-                r[4].ud[0] = 0x1c75870;
-                r[2].ud[0] = 0x2a0000;
-                r[5].ud[0] = 0x29a0c8;
-                r[6].ud[0] = sx(0xffffffff);
-                if (call.callGuest(8, 0x1312d0, 0x161b60)) // CTextureManager::GetTexture
-                    return;
-            L161b60:
-                DC_FIELD(CFireOmni, texture1, call.ram, r[21].uw[0]) = r[2].uw[0];
+                Pointer<IntRect>(frame + 0x120)->x = 0;
+                Member(IntRect, y, frame + 0x124) = 0;
+                Member(IntRect, w, frame + 0x128) = 64;
+                Member(IntRect, h, frame + 0x12c) = 64;
+                set3DSpriteFog(0, self->texture0, frame + 0x120, frame + 0xe0, frame + 0xf0, frame + 0x16c);
+                Pointer<IntRect>(frame + 0x130)->x = 2;
+                Member(IntRect, y, frame + 0x134) = 2;
+                Member(IntRect, w, frame + 0x138) = 124;
+                Member(IntRect, h, frame + 0x13c) = 124;
+                set3DSpriteFog(0, self->texture1, frame + 0x130, frame + 0xe0, frame + 0xf0, frame + 0x16c);
             }
         }
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x124670, 0x161b74)) // CCamera::GetPos
-            return;
-    L161b74:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x1246a0, 0x161b84)) // CCamera::GetRef
-            return;
-    L161b84:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[4];
-        r[6].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x1217b8, 0x161b98)) // sceVu0SubVector
-            return;
-    L161b98:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[4];
-        if (call.callGuest(8, 0x121648, 0x161ba8)) // sceVu0Normalize
-            return;
-    L161ba8:
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5] = r[4];
-        f[12] = f[21];
-        if (call.callGuest(8, 0x1217e8, 0x161bbc)) // sceVu0ScaleVector
-            return;
-    L161bbc:
-        f[0] = gpWord(call, -0x78f8);
-        DC_MEMBER(FireOmniDrawFireFrame, fog, call.ram, call.sp() + 0x16c) = f[0];
-        r[2].ud[0] = r[16].ud[0] & 0x1;
-        if (r[2].ud[0] != 0)
+        if (a6 & 2)
         {
-            r[5] = {};
-            goto L161d3c;
-            if (call.callGuest(8, 0x120c80, 0x161be4)) // sceVif1PkCnt
-                return;
-        L161be4:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5] = {};
-            if (call.callGuest(8, 0x120e38, 0x161bf4)) // sceVif1PkOpenDirectCode
-                return;
-        L161bf4:
-            r[2].ud[0] = 0x1c70000;
-            r[2].ud[0] = 0x1c752c0;
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            lq(call.ram, r[2].uw[0], &r[5]);
-            if (call.callGuest(8, 0x120ec0, 0x161c0c)) // sceVif1PkOpenGifTag
-                return;
-        L161c0c:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x14;
-            r[6].ud[0] = 0x61;
-            if (call.callGuest(8, 0x121028, 0x161c20)) // sceVif1PkAddGsAD
-                return;
-        L161c20:
-            r[6].ud[0] = sx(call.sp() + 0x150);
-            dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7418));
-            r[2].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x150);
-            r[3].ud[0] = 0 & 0x1;
-            r[4].ud[0] = sx(0xfffffffe);
-            r[2].ud[0] = (r[2].ud[0] & r[4].ud[0]) | r[3].ud[0];
-            DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x150) = static_cast<uint8_t>(r[2].uw[0]);
-            r[2].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, call.sp() + 0x152);
-            r[3].ud[0] = 0 + 0x1;
-            r[2].ud[0] = (r[2].ud[0] & r[4].ud[0]) | r[3].ud[0];
-            DC_MEMBER(GsTestFields, depthTest, call.ram, call.sp() + 0x152) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x47;
-            r[6].ud[0] = dword(call, r[6].uw[0]);
-            if (call.callGuest(8, 0x121028, 0x161c6c)) // sceVif1PkAddGsAD
-                return;
-        L161c6c:
-            r[6].ud[0] = sx(call.sp() + 0x158);
-            dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7410));
-            r[4].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x15c);
-            r[3].ud[0] = 0 + 0x1;
-            r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-            DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x15c) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x4e;
-            r[6].ud[0] = dword(call, r[6].uw[0]);
-            if (call.callGuest(8, 0x121028, 0x161ca4)) // sceVif1PkAddGsAD
-                return;
-        L161ca4:
-            r[2].ud[0] = sx(call.sp() + 0x160);
-            dword(call, r[2].uw[0]) = dword(call, call.gpRelative(-0x7408));
-            r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[6].ud[0] = 0 & 0x3;
-            r[3].ud[0] = (r[4].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[4].ud[0] = 0 + 0x8;
-            r[3].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[4].ud[0];
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[3].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[4].ud[0] = 0 + 0x40;
-            r[3].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[4].ud[0];
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x42;
-            r[6].ud[0] = dword(call, r[2].uw[0]);
-            if (call.callGuest(8, 0x121028, 0x161d24)) // sceVif1PkAddGsAD
-                return;
-        L161d24:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120ed8, 0x161d30)) // sceVif1PkCloseGifTag
-                return;
-        L161d30:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120e90, 0x161d3c)) // sceVif1PkCloseDirectCode
-                return;
-        L161d3c:
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = DC_FIELD(CFireOmni, posX, call.ram, r[21].uw[0]);
-            f[1] = DC_FIELD(CFireOmni, posY, call.ram, r[21].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0xd4) = bozo::fadd(call.ctx, gpWord(call, -0x7e14), f[1]);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0xd8) = DC_FIELD(CFireOmni, posZ, call.ram, r[21].uw[0]);
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0xdc) = 0x3f800000;
-            f[12] = bozo::fmul(call.ctx, 0x41900000u, f[20]);
-            r[2].ud[0] = 0x41100000;
-            f[0] = r[2].uw[0];
-            f[13] = bozo::fmul(call.ctx, f[0], f[20]);
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            r[5].ud[0] = sx(call.sp() + 0xf0);
-            r[6].ud[0] = sx(call.sp() + 0xd0);
-            r[7].ud[0] = 1;
-            if (call.callGuest(8, 0x12e740, 0x161d9c)) // MGRotTransPers3DSprite
-                return;
-        L161d9c:
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == r[3].ud[0])
+            self->drawCount++;
+            at_1046e8(int16_t(self->seed));
+            if (int(self->drawCount) >= 5)
             {
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x120) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x124) = 0;
-                r[2].ud[0] = 0x40;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x128) = r[2].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x12c) = r[2].uw[0];
-                r[4].ud[0] = 0;
-                r[5].ud[0] = sx(DC_FIELD(CFireOmni, texture0, call.ram, r[21].uw[0]));
-                r[6].ud[0] = sx(call.sp() + 0x120);
-                r[7].ud[0] = sx(call.sp() + 0xe0);
-                r[8].ud[0] = sx(call.sp() + 0xf0);
-                r[9].ud[0] = sx(call.sp() + 0x16c);
-                if (call.callGuest(8, 0x15dca0, 0x161ddc)) // set3DSpriteFog
-                    return;
-            L161ddc:
-                r[2].ud[0] = 2;
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x130) = r[2].uw[0];
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x134) = r[2].uw[0];
-                r[2].ud[0] = 0x7c;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x138) = r[2].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x13c) = r[2].uw[0];
-                r[4].ud[0] = 0;
-                r[5].ud[0] = sx(DC_FIELD(CFireOmni, texture1, call.ram, r[21].uw[0]));
-                r[6].ud[0] = sx(call.sp() + 0x130);
-                r[7].ud[0] = sx(call.sp() + 0xe0);
-                r[8].ud[0] = sx(call.sp() + 0xf0);
-                r[9].ud[0] = sx(call.sp() + 0x16c);
-                if (call.callGuest(8, 0x15dca0, 0x161e14)) // set3DSpriteFog
-                    return;
+                int at_1046f82 = at_1046f8();
+                Float f = 1.0f + asFloat(*Pointer<uint32_t>(0x2a1870)) * Float(at_1046f82) / 2.1474836e+09f;
+                self->flickerW = f.bits;
+                self->flickerH = f.bits;
+                self->drawCount = 0;
             }
-        }
-    L161e14:
-        r[2].ud[0] = r[16].ud[0] & 0x2;
-        if (r[2].ud[0] != 0)
-        {
-            r[5] = {};
-            goto L161f88;
-            if (call.callGuest(8, 0x120c80, 0x161e30)) // sceVif1PkCnt
-                return;
-        L161e30:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5] = {};
-            if (call.callGuest(8, 0x120e38, 0x161e40)) // sceVif1PkOpenDirectCode
-                return;
-        L161e40:
-            r[2].ud[0] = 0x1c70000;
-            r[2].ud[0] = 0x1c752c0;
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            lq(call.ram, r[2].uw[0], &r[5]);
-            if (call.callGuest(8, 0x120ec0, 0x161e58)) // sceVif1PkOpenGifTag
-                return;
-        L161e58:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x14;
-            r[6].ud[0] = 0x61;
-            if (call.callGuest(8, 0x121028, 0x161e6c)) // sceVif1PkAddGsAD
-                return;
-        L161e6c:
-            r[6].ud[0] = sx(call.sp() + 0x150);
-            dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7418));
-            r[2].ud[0] = DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x150);
-            r[3].ud[0] = 0 & 0x1;
-            r[4].ud[0] = sx(0xfffffffe);
-            r[2].ud[0] = (r[2].ud[0] & r[4].ud[0]) | r[3].ud[0];
-            DC_MEMBER(GsTestFields, alphaTest, call.ram, call.sp() + 0x150) = static_cast<uint8_t>(r[2].uw[0]);
-            r[2].ud[0] = DC_MEMBER(GsTestFields, depthTest, call.ram, call.sp() + 0x152);
-            r[3].ud[0] = 0 + 0x1;
-            r[2].ud[0] = (r[2].ud[0] & r[4].ud[0]) | r[3].ud[0];
-            DC_MEMBER(GsTestFields, depthTest, call.ram, call.sp() + 0x152) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x47;
-            r[6].ud[0] = dword(call, r[6].uw[0]);
-            if (call.callGuest(8, 0x121028, 0x161eb8)) // sceVif1PkAddGsAD
-                return;
-        L161eb8:
-            r[6].ud[0] = sx(call.sp() + 0x158);
-            dword(call, r[6].uw[0]) = dword(call, call.gpRelative(-0x7410));
-            r[4].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x15c);
-            r[3].ud[0] = 0 + 0x1;
-            r[2].ud[0] = (r[4].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-            DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x15c) = static_cast<uint8_t>(r[2].uw[0]);
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x4e;
-            r[6].ud[0] = dword(call, r[6].uw[0]);
-            if (call.callGuest(8, 0x121028, 0x161ef0)) // sceVif1PkAddGsAD
-                return;
-        L161ef0:
-            r[2].ud[0] = sx(call.sp() + 0x160);
-            dword(call, r[2].uw[0]) = dword(call, call.gpRelative(-0x7408));
-            r[4].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[6].ud[0] = 0 & 0x3;
-            r[3].ud[0] = (r[4].ud[0] & sx(0xfffffffc)) | r[6].ud[0];
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[4].ud[0] = 0 + 0x8;
-            r[3].ud[0] = (r[5].ud[0] & sx(0xfffffff3)) | r[4].ud[0];
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[3].ud[0] = (r[5].ud[0] & sx(0xffffffcf)) | sx(r[6].uw[0] << 4);
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[5].ud[0] = DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160);
-            r[4].ud[0] = 0 + 0x40;
-            r[3].ud[0] = (r[5].ud[0] & sx(0xffffff3f)) | r[4].ud[0];
-            DC_MEMBER(GsAlphaFields, blend, call.ram, call.sp() + 0x160) = static_cast<uint8_t>(r[3].uw[0]);
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            r[5].ud[0] = 0x42;
-            r[6].ud[0] = dword(call, r[2].uw[0]);
-            if (call.callGuest(8, 0x121028, 0x161f70)) // sceVif1PkAddGsAD
-                return;
-        L161f70:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120ed8, 0x161f7c)) // sceVif1PkCloseGifTag
-                return;
-        L161f7c:
-            r[4].ud[0] = sx(gpWord(call, -0x742c));
-            if (call.callGuest(8, 0x120e90, 0x161f88)) // sceVif1PkCloseDirectCode
-                return;
-        L161f88:
-            r[2].ud[0] = sx(DC_FIELD(CFireOmni, drawCount, call.ram, r[21].uw[0]) + 0x1);
-            DC_FIELD(CFireOmni, drawCount, call.ram, r[21].uw[0]) = r[2].uw[0];
-            r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CFireOmni, seed, call.ram, r[21].uw[0])));
-            if (call.callGuest(8, 0x1046e8, 0x161fa0)) // srand
-                return;
-        L161fa0:
-            r[2].ud[0] = sd(sx(DC_FIELD(CFireOmni, drawCount, call.ram, r[21].uw[0]))) < 5 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            Pointer<FVector>(frame + 0xd0)->x = self->posX;
+            int n4 = frame + 0xd4;
+            Member(FVector, y, uint32_t(n4)) = (asFloat(*Pointer<uint32_t>(0x2a19dc)) + asFloat(self->posY)).bits;
+            int n5 = frame + 0xd8;
+            Member(FVector, z, uint32_t(n5)) = self->posZ;
+            Member(FVector, w, frame + 0xdc) = Float(1.0f).bits;
+            if (MGRotTransPers3DSprite(frame + 0xe0, frame + 0xf0, frame + 0xd0, 45.0f * asFloat(self->flickerW) * a5, 45.0f * asFloat(self->flickerH) * a5 / 2.0f, 1) == 1)
             {
-                if (call.callGuest(8, 0x1046f8, 0x161fb8)) // rand
-                    return;
-            L161fb8:
-                f[1] = bozo::fmul(call.ctx, gpWord(call, -0x7f80), bozo::ps2f::fromInt(r[2].uw[0]));
-                f[1] = bozo::fdiv(call.ctx, f[1], 0x4f000000u);
-                r[2].ud[0] = 0x3f800000;
-                f[0] = bozo::fadd(call.ctx, r[2].uw[0], f[1]);
-                DC_FIELD(CFireOmni, flickerW, call.ram, r[21].uw[0]) = f[0];
-                DC_FIELD(CFireOmni, flickerH, call.ram, r[21].uw[0]) = f[0];
-                DC_FIELD(CFireOmni, drawCount, call.ram, r[21].uw[0]) = 0;
-            }
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = DC_FIELD(CFireOmni, posX, call.ram, r[21].uw[0]);
-            r[16].ud[0] = sx(call.sp() + 0xd4);
-            DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, gpWord(call, -0x7e14), DC_FIELD(CFireOmni, posY, call.ram, r[21].uw[0]));
-            r[17].ud[0] = sx(call.sp() + 0xd8);
-            DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = DC_FIELD(CFireOmni, posZ, call.ram, r[21].uw[0]);
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0xdc) = 0x3f800000;
-            f[1] = 0x42340000;
-            f[12] = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[1], DC_FIELD(CFireOmni, flickerW, call.ram, r[21].uw[0])), f[20]);
-            f[1] = bozo::fmul(call.ctx, bozo::fmul(call.ctx, f[1], DC_FIELD(CFireOmni, flickerH, call.ram, r[21].uw[0])), f[20]);
-            r[2].ud[0] = 0x40000000;
-            f[0] = r[2].uw[0];
-            f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
-            r[4].ud[0] = sx(call.sp() + 0xe0);
-            r[5].ud[0] = sx(call.sp() + 0xf0);
-            r[6].ud[0] = sx(call.sp() + 0xd0);
-            r[7].ud[0] = 1;
-            if (call.callGuest(8, 0x12e740, 0x162070)) // MGRotTransPers3DSprite
-                return;
-        L162070:
-            r[3].ud[0] = 1;
-            if (r[2].ud[0] == r[3].ud[0])
-            {
-                DC_MEMBER(FireOmniDrawFireFrame, cornerB.x, call.ram, call.sp() + 0x100) = DC_MEMBER(FireOmniDrawFireFrame, spriteMax.x, call.ram, call.sp() + 0xf0);
-                DC_MEMBER(FireOmniDrawFireFrame, cornerB.y, call.ram, call.sp() + 0x104) = DC_MEMBER(FireOmniDrawFireFrame, spriteMin.y, call.ram, call.sp() + 0xe4);
-                r[19].ud[0] = sx(call.sp() + 0xe8);
-                r[20].ud[0] = sx(call.sp() + 0x108);
-                DC_MEMBER(FireOmniDrawFireFrame, cornerB.z, call.ram, r[20].uw[0]) = DC_MEMBER(FireOmniDrawFireFrame, spriteMin.z, call.ram, r[19].uw[0]);
-                DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0x10c) = DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0xec);
-                DC_MEMBER(FireOmniDrawFireFrame, cornerC.x, call.ram, call.sp() + 0x110) = DC_MEMBER(FireOmniDrawFireFrame, spriteMin.x, call.ram, call.sp() + 0xe0);
-                DC_MEMBER(FireOmniDrawFireFrame, cornerC.y, call.ram, call.sp() + 0x114) = DC_MEMBER(FireOmniDrawFireFrame, spriteMax.y, call.ram, call.sp() + 0xf4);
-                r[22].ud[0] = sx(call.sp() + 0xf8);
-                r[18].ud[0] = sx(call.sp() + 0x118);
-                DC_MEMBER(FireOmniDrawFireFrame, cornerC.z, call.ram, r[18].uw[0]) = DC_MEMBER(FireOmniDrawFireFrame, spriteMax.z, call.ram, r[22].uw[0]);
-                DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0x11c) = DC_MEMBER(IntVector4, w, call.ram, call.sp() + 0xfc);
-                DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0) = bozo::fadd(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0xd0), DC_MEMBER(FVector, x, call.ram, call.sp() + 0x90));
-                DC_MEMBER(FVector, y, call.ram, r[16].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, y, call.ram, r[16].uw[0]), DC_MEMBER(FVector, y, call.ram, call.sp() + 0x94));
-                DC_MEMBER(FVector, z, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, DC_MEMBER(FVector, z, call.ram, r[17].uw[0]), DC_MEMBER(FVector, z, call.ram, call.sp() + 0x98));
-                f[1] = bozo::fmul(call.ctx, 0x42340000u, f[20]);
-                f[12] = bozo::fadd(call.ctx, f[1], DC_FIELD(CFireOmni, flickerW, call.ram, r[21].uw[0]));
-                f[1] = bozo::fadd(call.ctx, f[1], DC_FIELD(CFireOmni, flickerH, call.ram, r[21].uw[0]));
-                r[2].ud[0] = 0x40000000;
-                f[0] = r[2].uw[0];
-                f[13] = bozo::fdiv(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(call.sp() + 0xb0);
-                r[5].ud[0] = sx(call.sp() + 0xc0);
-                r[6].ud[0] = sx(call.sp() + 0xd0);
-                r[7] = {};
-                if (call.callGuest(8, 0x12e740, 0x162144)) // MGRotTransPers3DSprite
-                    return;
-            L162144:
-                r[3].ud[0] = 1;
-                if (r[2].ud[0] == r[3].ud[0])
+                Member(FireOmniDrawFireFrame, cornerB.x, frame + 0x100) = Member(FireOmniDrawFireFrame, spriteMax.x, frame + 0xf0);
+                Member(FireOmniDrawFireFrame, cornerB.y, frame + 0x104) = Member(FireOmniDrawFireFrame, spriteMin.y, frame + 0xe4);
+                int n6 = frame + 0xe8;
+                int n7 = frame + 0x108;
+                Member(FireOmniDrawFireFrame, cornerB.z, uint32_t(n7)) = Member(FireOmniDrawFireFrame, spriteMin.z, uint32_t(n6));
+                Member(IntVector4, w, frame + 0x10c) = Member(IntVector4, w, frame + 0xec);
+                Member(FireOmniDrawFireFrame, cornerC.x, frame + 0x110) = Member(FireOmniDrawFireFrame, spriteMin.x, frame + 0xe0);
+                Member(FireOmniDrawFireFrame, cornerC.y, frame + 0x114) = Member(FireOmniDrawFireFrame, spriteMax.y, frame + 0xf4);
+                int n8 = frame + 0xf8;
+                int n9 = frame + 0x118;
+                Member(FireOmniDrawFireFrame, cornerC.z, uint32_t(n9)) = Member(FireOmniDrawFireFrame, spriteMax.z, uint32_t(n8));
+                Member(IntVector4, w, frame + 0x11c) = Member(IntVector4, w, frame + 0xfc);
+                Pointer<FVector>(frame + 0xd0)->x = (asFloat(Pointer<FVector>(frame + 0xd0)->x) + asFloat(Pointer<FVector>(frame + 0x90)->x)).bits;
+                Member(FVector, y, uint32_t(n4)) = (asFloat(Member(FVector, y, uint32_t(n4))) + asFloat(Member(FVector, y, frame + 0x94))).bits;
+                Member(FVector, z, uint32_t(n5)) = (asFloat(Member(FVector, z, uint32_t(n5))) + asFloat(Member(FVector, z, frame + 0x98))).bits;
+                Float f2 = 45.0f * a5;
+                if (MGRotTransPers3DSprite(frame + 0xb0, frame + 0xc0, frame + 0xd0, f2 + asFloat(self->flickerW), (f2 + asFloat(self->flickerH)) / 2.0f, 0) == 1)
                 {
-                    r[2].ud[0] = sx(DC_MEMBER(FireOmniDrawFireFrame, innerMin.z, call.ram, call.sp() + 0xb8));
-                    DC_MEMBER(FireOmniDrawFireFrame, spriteMax.z, call.ram, r[22].uw[0]) = r[2].uw[0];
-                    DC_MEMBER(FireOmniDrawFireFrame, cornerC.z, call.ram, r[18].uw[0]) = r[2].uw[0];
-                    DC_MEMBER(FireOmniDrawFireFrame, spriteMin.z, call.ram, r[19].uw[0]) = r[2].uw[0];
-                    DC_MEMBER(FireOmniDrawFireFrame, cornerB.z, call.ram, r[20].uw[0]) = r[2].uw[0];
+                    int z = Member(FireOmniDrawFireFrame, innerMin.z, frame + 0xb8);
+                    Member(FireOmniDrawFireFrame, spriteMax.z, uint32_t(n8)) = z;
+                    Member(FireOmniDrawFireFrame, cornerC.z, uint32_t(n9)) = z;
+                    Member(FireOmniDrawFireFrame, spriteMin.z, uint32_t(n6)) = z;
+                    Member(FireOmniDrawFireFrame, cornerB.z, uint32_t(n7)) = z;
                 }
-                DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x140) = 0;
-                DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x144) = 0;
-                r[2].ud[0] = 0x40;
-                DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x148) = r[2].uw[0];
-                DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x14c) = r[2].uw[0];
-                r[4].ud[0] = 0;
-                r[5].ud[0] = sx(DC_FIELD(CFireOmni, texture0, call.ram, r[21].uw[0]));
-                r[6].ud[0] = sx(call.sp() + 0x140);
-                r[7].ud[0] = sx(call.sp() + 0xe0);
-                r[8].ud[0] = sx(call.sp() + 0x100);
-                r[9].ud[0] = sx(call.sp() + 0x110);
-                r[10].ud[0] = sx(call.sp() + 0xf0);
-                r[11].ud[0] = 0x80;
-                if (call.callGuest(8, 0x15d9a0, 0x1621a0)) // set3DSpriteFog
-                    return;
+                Pointer<IntRect>(frame + 0x140)->x = 0;
+                Member(IntRect, y, frame + 0x144) = 0;
+                Member(IntRect, w, frame + 0x148) = 64;
+                Member(IntRect, h, frame + 0x14c) = 64;
+                set3DSpriteFog2(0, self->texture0, frame + 0x140, frame + 0xe0, frame + 0x100, frame + 0x110, frame + 0xf0, 128);
             }
         }
-    L1621a0:
-        r[5] = {};
-        goto L16224c;
-        if (call.callGuest(8, 0x120c80, 0x1621b0)) // sceVif1PkCnt
-            return;
-    L1621b0:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5] = {};
-        if (call.callGuest(8, 0x120e38, 0x1621c0)) // sceVif1PkOpenDirectCode
-            return;
-    L1621c0:
-        r[2].ud[0] = 0x1c70000;
-        r[2].ud[0] = 0x1c752c0;
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        lq(call.ram, r[2].uw[0], &r[5]);
-        if (call.callGuest(8, 0x120ec0, 0x1621d8)) // sceVif1PkOpenGifTag
-            return;
-    L1621d8:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x14;
-        r[6].ud[0] = 0x61;
-        if (call.callGuest(8, 0x121028, 0x1621ec)) // sceVif1PkAddGsAD
-            return;
-    L1621ec:
-        r[2].ud[0] = sx(call.gpRelative(-0x7418));
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x47;
-        r[6].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x121028, 0x162204)) // sceVif1PkAddGsAD
-            return;
-    L162204:
-        r[2].ud[0] = sx(call.gpRelative(-0x7410));
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x4e;
-        r[6].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x121028, 0x16221c)) // sceVif1PkAddGsAD
-            return;
-    L16221c:
-        r[2].ud[0] = sx(call.gpRelative(-0x7408));
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        r[5].ud[0] = 0x42;
-        r[6].ud[0] = dword(call, r[2].uw[0]);
-        if (call.callGuest(8, 0x121028, 0x162234)) // sceVif1PkAddGsAD
-            return;
-    L162234:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120ed8, 0x162240)) // sceVif1PkCloseGifTag
-            return;
-    L162240:
-        r[4].ud[0] = sx(gpWord(call, -0x742c));
-        if (call.callGuest(8, 0x120e90, 0x16224c)) // sceVif1PkCloseDirectCode
-            return;
-    L16224c:
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x170, saves);
     }
-    DC_RESUMES(0x161ac0, 0x161b34, 0x161b60, 0x161b74, 0x161b84, 0x161b98, 0x161ba8, 0x161bbc, 0x161be4, 0x161bf4,
-               0x161c0c, 0x161c20, 0x161c6c, 0x161ca4, 0x161d24, 0x161d30, 0x161d3c, 0x161d9c, 0x161ddc, 0x161e14,
-               0x161e30, 0x161e40, 0x161e58, 0x161e6c, 0x161eb8, 0x161ef0, 0x161f70, 0x161f7c, 0x161f88, 0x161fa0,
-               0x161fb8, 0x162070, 0x162144, 0x1621a0, 0x1621b0, 0x1621c0, 0x1621d8, 0x1621ec, 0x162204, 0x16221c,
-               0x162234, 0x162240, 0x16224c);
 
     // CFireOmni::FireStep(): it calls rand, fptosi.
-    DC_ROUTINE(0x1616f0, "FireStep__9CFireOmniFv", calls, v0)
+    DC_FUNCTION(0x1616f0, "FireStep__9CFireOmniFv", int, CFireOmni_FireStep, (Pointer<CFireOmni> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x161770: goto L161770;
-        case 0x1617a8: goto L1617a8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        f[1] = bozo::fsub(call.ctx, DC_FIELD(CFireOmni, flameFrame, call.ram, r[4].uw[0]), gpWord(call, -0x7e2c));
-        DC_FIELD(CFireOmni, flameFrame, call.ram, r[4].uw[0]) = f[1];
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::le(f[1], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L161730;
-        }
-        f[0] = gpWord(call, -0x7e18);
-        DC_FIELD(CFireOmni, flameFrame, call.ram, r[16].uw[0]) = f[0];
-    L161730:
-        f[1] = bozo::fadd(call.ctx, DC_FIELD(CFireOmni, scroll, call.ram, r[16].uw[0]), 0x3f800000u);
-        DC_FIELD(CFireOmni, scroll, call.ram, r[16].uw[0]) = f[1];
-        r[2].ud[0] = 0x43000000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L161768;
-        }
-        DC_FIELD(CFireOmni, scroll, call.ram, r[16].uw[0]) = 0;
-    L161768:
-        if (call.callGuest(8, 0x1046f8, 0x161770)) // rand
-            return;
-    L161770:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, bozo::ps2f::fromInt(0xea60u), f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1617a8)) // fptosi
-            return;
-    L1617a8:
-        DC_FIELD(CFireOmni, seed, call.ram, r[16].uw[0]) = static_cast<uint16_t>(r[2].uw[0]);
-        call.close(0x20, saves);
+        Float f = asFloat(self->flameFrame) - asFloat(*Pointer<uint32_t>(0x2a19c4));
+        self->flameFrame = f.bits;
+        if (f <= 0.0f)
+            self->flameFrame = *Pointer<uint32_t>(0x2a19d8);
+        Float f2 = asFloat(self->scroll) + 1.0f;
+        self->scroll = f2.bits;
+        if (f2 >= 128.0f)
+            self->scroll = 0;
+        int fptosi2 = fptosi(Float(60000) * Float(at_1046f8()) / 2.1474836e+09f);
+        self->seed = fptosi2;
+        return fptosi2;
     }
-    DC_RESUMES(0x1616f0, 0x161770, 0x1617a8);
 
     // CFireOmni::SetTexture(CTexture *, CTexture *): a leaf (no calls).
-    DC_ROUTINE(0x161aa0, "SetTexture__9CFireOmniFP8CTextureP8CTexture", leaf, v0)
+    DC_FUNCTION(0x161aa0, "SetTexture__9CFireOmniFP8CTextureP8CTexture", void, CFireOmni_SetTexture, (Pointer<CFireOmni> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CFireOmni, texture0, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(CFireOmni, texture1, call.ram, r[4].uw[0]) = r[6].uw[0];
-        r[3].ud[0] = 1;
-        DC_FIELD(CFireOmni, texSet, call.ram, r[4].uw[0]) = r[3].uw[0];
-        return;
+        self->texture0 = a1;
+        self->texture1 = a2;
+        self->texSet = 1;
     }
 
     // CFireOmni::RasterStep(): it calls rand.
-    DC_ROUTINE(0x162280, "RasterStep__9CFireOmniFv", calls, v0)
+    DC_FUNCTION(0x162280, "RasterStep__9CFireOmniFv", int, CFireOmni_RasterStep, (Pointer<CFireOmni> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x162298: goto L162298;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x1046f8, 0x162298)) // rand
-            return;
-    L162298:
-        f[1] = bozo::fdiv(call.ctx, bozo::fmul(call.ctx, 0x40000000u, bozo::ps2f::fromInt(r[2].uw[0])), 0x4f000000u);
-        f[1] = bozo::fadd(call.ctx, DC_FIELD(CFireOmni, rasterPhase, call.ram, r[16].uw[0]), f[1]);
-        DC_FIELD(CFireOmni, rasterPhase, call.ram, r[16].uw[0]) = f[1];
-        r[3].ud[0] = 0x41000000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1622f0;
-        }
-        DC_FIELD(CFireOmni, rasterPhase, call.ram, r[16].uw[0]) = 0;
-    L1622f0:
-        call.close(0x20, saves);
+        int at_1046f82 = at_1046f8();
+        Float f = asFloat(self->rasterPhase) + 2.0f * Float(at_1046f82) / 2.1474836e+09f;
+        self->rasterPhase = f.bits;
+        if (f < 8.0f)
+            return at_1046f82;
+        self->rasterPhase = 0;
+        return at_1046f82;
     }
-    DC_RESUMES(0x162280, 0x162298);
 
     // CWater::CWater(): it calls CVisualVu1::CVisualVu1, CFrameVu1::CFrameVu1.
-    DC_ROUTINE(0x1615c0, "__ct__6CWaterFv", calls, v0)
+    DC_FUNCTION(0x1615c0, "__ct__6CWaterFv", int, CWater_construct, (Pointer<CWater> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1615dc: goto L1615dc;
-        case 0x1615f4: goto L1615f4;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[4].ud[0] = sx(r[16].uw[0] + 0x70);
-        if (call.callGuest(8, 0x134f00, 0x1615dc)) // CVisualVu1::__ct
-            return;
-    L1615dc:
-        r[2].ud[0] = 0x2a0000;
-        r[2].ud[0] = 0x2a1660;
-        DC_FIELD(CWater, visualVtable, call.ram, r[16].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = sx(r[16].uw[0] + 0xb0);
-        if (call.callGuest(8, 0x12a260, 0x1615f4)) // C::__ct
-            return;
-    L1615f4:
-        DC_FIELD(CWater, rows, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CWater, columns, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CWater, vuDataB, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CWater, vuDataA, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CWater, word60, call.ram, r[16].uw[0]) = 0;
-        r[2].ud[0] = 0x80;
-        DC_FIELD(CWater, red, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        DC_FIELD(CWater, green, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        DC_FIELD(CWater, blue, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        DC_FIELD(CWater, alpha, call.ram, r[16].uw[0]) = static_cast<uint8_t>(r[2].uw[0]);
-        DC_FIELD(CWater, ripple, call.ram, r[16].uw[0]) = gpWord(call, -0x7f80);
-        f[0] = gpWord(call, -0x7f08);
-        DC_FIELD(CWater, damping, call.ram, r[16].uw[0]) = f[0];
-        DC_FIELD(CWater, heightScale, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CWater, slopeScale, call.ram, r[16].uw[0]) = 0;
-        r[2] = r[16];
-        call.close(0x20, saves);
+        CVisualVu1_construct(self.address + 112);
+        self->visualVtable = 0x2a1660;
+        CFrameVu1_construct(self.address + 176);
+        self->rows = 0;
+        self->columns = 0;
+        self->vuDataB = 0;
+        self->vuDataA = 0;
+        self->word60 = 0;
+        self->red = 128;
+        self->green = 128;
+        self->blue = 128;
+        self->alpha = 128;
+        self->ripple = *Pointer<uint32_t>(0x2a1870);
+        self->damping = *Pointer<uint32_t>(0x2a18e8);
+        self->heightScale = 0;
+        self->slopeScale = 0;
+        return self.address;
     }
-    DC_RESUMES(0x1615c0, 0x1615dc, 0x1615f4);
 
     // CFireOmni::CFireOmni(): it calls rand, fptosi.
-    DC_ROUTINE(0x161650, "__ct__9CFireOmniFv", calls, v0)
+    DC_FUNCTION(0x161650, "__ct__9CFireOmniFv", int, CFireOmni_construct, (Pointer<CFireOmni> self))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x161680: goto L161680;
-        case 0x1616b4: goto L1616b4;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        DC_FIELD(CFireOmni, rasterPhase, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CFireOmni, scroll, call.ram, r[4].uw[0]) = 0;
-        r[2].ud[0] = 0x41700000;
-        DC_FIELD(CFireOmni, flameFrame, call.ram, r[4].uw[0]) = r[2].uw[0];
-        DC_FIELD(CFireOmni, flickerW, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CFireOmni, flickerH, call.ram, r[4].uw[0]) = 0;
-        if (call.callGuest(8, 0x1046f8, 0x161680)) // rand
-            return;
-    L161680:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, 0x40800000u, f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1616b4)) // fptosi
-            return;
-    L1616b4:
-        DC_FIELD(CFireOmni, drawCount, call.ram, r[16].uw[0]) = r[2].uw[0];
-        DC_FIELD(CFireOmni, seed, call.ram, r[16].uw[0]) = static_cast<uint16_t>(0);
-        DC_FIELD(CFireOmni, word00, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CFireOmni, texture1, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CFireOmni, texture0, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CFireOmni, texSet, call.ram, r[16].uw[0]) = 0;
-        r[2] = r[16];
-        call.close(0x20, saves);
+        self->rasterPhase = 0;
+        self->scroll = 0;
+        self->flameFrame = Float(15.0f).bits;
+        self->flickerW = 0;
+        self->flickerH = 0;
+        self->drawCount = fptosi(4.0f * Float(at_1046f8()) / 2.1474836e+09f);
+        self->seed = 0;
+        self->word00 = 0;
+        self->texture1 = 0;
+        self->texture0 = 0;
+        self->texSet = 0;
+        return self.address;
     }
-    DC_RESUMES(0x161650, 0x161680, 0x1616b4);
 
     // blendTextuer(sceVif1Packet *, int, int, int, CTexture *, const CRect<i> &, const CRect<i> &, CTexture *, const
     // CRect<i> &, const CRect<i> &): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode,

@@ -3,6 +3,7 @@
 // inverse, the model's own) and the motion's base address. That base left guest RAM for the native world (world.h:
 // motionBase); this routine is its only reader and writer.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -306,195 +307,93 @@ namespace dc::game
 
     // int CreateAnimeDataEX(tagMOTION_TYPE *, CDataAlloc2<1> *, MOTION_FILE_INFO *): a motion's animation data built
     // from its file.
-    DC_ROUTINE(0x149090, "CreateAnimeDataEX__FP14tagMOTION_TYPEP14CDataAlloc2<1>P16MOTION_FILE_INFO", calls, v0)
+    DC_FUNCTION(0x149090, "CreateAnimeDataEX__FP14tagMOTION_TYPEP14CDataAlloc2<1>P16MOTION_FILE_INFO", int, CreateAnimeDataEX, (Pointer<MotionType> a0, int a1, Pointer<MotionFileInfo> a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x60}, {21, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        if (a2->bbpName)
         {
-        case 0x1490e0: goto L1490e0;
-        case 0x1490f8: goto L1490f8;
-        case 0x149120: goto L149120;
-        case 0x149160: goto L149160;
-        case 0x149184: goto L149184;
-        case 0x14910c: goto L14910c;
-        case 0x1491bc: goto L1491bc;
-        case 0x149208: goto L149208;
-        case 0x149248: goto L149248;
-        case 0x14926c: goto L14926c;
-        case 0x1491f4: goto L1491f4;
-        case 0x1492a4: goto L1492a4;
-        default: break;
+            a0->bbpData = CDataAlloc2_1_Alloc(a1, (int(a2->bbpSize) >> 4) + 1);
+            at_1033b0(a0->bbpData, a2->bbpData, a2->bbpSize);
         }
-        call.open(0x70, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        r[21] = r[6];
-        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpName, call.ram, r[6].uw[0]));
-        if (r[2].ud[0] != 0)
+        if (a2->motName)
         {
-            r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_FIELD(MotionFileInfo, bbpSize, call.ram, r[21].uw[0])) >> 4));
-            r[5].ud[0] = sx(r[2].uw[0] + 0x1);
-            r[4] = r[16];
-            if (call.callGuest(8, 0x1278a0, 0x1490e0)) // CDataAlloc2_1_::Alloc
-                return;
-        L1490e0:
-            DC_FIELD(MotionType, bbpData, call.ram, r[17].uw[0]) = r[2].uw[0];
-            r[6].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpSize, call.ram, r[21].uw[0]));
-            r[4].ud[0] = sx(DC_FIELD(MotionType, bbpData, call.ram, r[17].uw[0]));
-            r[5].ud[0] = sx(DC_FIELD(MotionFileInfo, bbpData, call.ram, r[21].uw[0]));
-            if (call.callGuest(8, 0x1033b0, 0x1490f8)) // memcpy
-                return;
-        }
-    L1490f8:
-        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, motName, call.ram, r[21].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[20].ud[0] = sx(DC_FIELD(MotionFileInfo, motData, call.ram, r[21].uw[0]));
-            DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = 0;
-            for (;;)
+            Pointer<MotFileList> motData(a2->motData);
+            a0->motKeys = 0;
+            Pointer<MotFileList> motFileList;
+            do
             {
-            L14910c:
-                r[19] = r[20];
-                r[4] = r[16];
-                r[5].ud[0] = 3;
-                if (call.callGuest(8, 0x1278a0, 0x149120)) // CDataAlloc2_1_::Alloc
-                    return;
-            L149120:
-                r[18] = r[2];
-                DC_FIELD(MotionKeyList, frame, call.ram, r[2].uw[0]) = DC_FIELD(MotFileList, frame, call.ram, r[20].uw[0]);
-                DC_FIELD(MotionKeyList, parentFrame, call.ram, r[2].uw[0]) = DC_FIELD(MotFileList, parentFrame, call.ram, r[20].uw[0]);
-                DC_FIELD(MotionKeyList, keyCount, call.ram, r[2].uw[0]) = DC_FIELD(MotFileList, keyCount, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(MotFileList, kind, call.ram, r[20].uw[0]));
-                DC_FIELD(MotionKeyList, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
-                r[2].ud[0] = sx((DC_FIELD(MotionKeyList, keyCount, call.ram, r[2].uw[0]) << 5) >> 4);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[4] = r[16];
-                if (call.callGuest(8, 0x1278a0, 0x149160)) // CDataAlloc2_1_::Alloc
-                    return;
-            L149160:
-                DC_FIELD(MotionKeyList, keys, call.ram, r[18].uw[0]) = r[2].uw[0];
-                r[20].ud[0] = sx(r[20].uw[0] + 0x20);
-                r[5] = r[20];
-                r[2].ud[0] = sx(DC_FIELD(MotionKeyList, keyCount, call.ram, r[18].uw[0]));
-                r[6].ud[0] = sx(r[2].uw[0] << 5);
-                r[20].ud[0] = sx(r[20].uw[0] + r[6].uw[0]);
-                r[4].ud[0] = sx(DC_FIELD(MotionKeyList, keys, call.ram, r[18].uw[0]));
-                if (call.callGuest(8, 0x1033b0, 0x149184)) // memcpy
-                    return;
-            L149184:
-                r[2].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    DC_FIELD(MotionKeyList, next, call.ram, r[18].uw[0]) = 0;
-                }
+                motFileList = motData;
+                Pointer<MotionKeyList> n1_Alloc(CDataAlloc2_1_Alloc(a1, 3));
+                n1_Alloc->frame = motData->frame;
+                n1_Alloc->parentFrame = motData->parentFrame;
+                n1_Alloc->keyCount = motData->keyCount;
+                n1_Alloc->kind = motData->kind;
+                n1_Alloc->keys = CDataAlloc2_1_Alloc(a1, (n1_Alloc->keyCount << 5 >> 4) + 1);
+                int n = motData.address + 32;
+                int n2 = n1_Alloc->keyCount << 5;
+                motData = Pointer<MotFileList>(n + n2);
+                at_1033b0(n1_Alloc->keys, n, n2);
+                int motKeys = a0->motKeys;
+                if (!motKeys)
+                    n1_Alloc->next = 0;
                 else
-                {
-                    DC_FIELD(MotionKeyList, next, call.ram, r[18].uw[0]) = r[2].uw[0];
-                }
-                DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = r[18].uw[0];
-                r[2].ud[0] = DC_FIELD(MotFileList, more, call.ram, r[19].uw[0]);
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x14910c))
-                    return;
-            }
-            r[3] = {};
-            goto L1491d0;
+                    n1_Alloc->next = motKeys;
+                a0->motKeys = n1_Alloc.address;
+            } while (turn(uint64_t(motFileList->more)));
+            int n3 = 0;
             for (;;)
             {
-            L1491bc:
-                r[4] = r[3];
-                r[3] = r[5];
-                r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, r[5].uw[0]));
-                DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = r[2].uw[0];
-                DC_FIELD(MotionKeyList, next, call.ram, r[5].uw[0]) = r[4].uw[0];
-            L1491d0:
-                r[5].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]));
-                if (r[5].ud[0] == 0)
+                Pointer<MotionKeyList> motKeys2(a0->motKeys);
+                if (!motKeys2)
                     break;
-                if (call.checkpoint(32, 0x1491bc))
-                    return;
+                loopTurned();
+                int n4 = n3;
+                n3 = motKeys2.address;
+                a0->motKeys = motKeys2->next;
+                motKeys2->next = n4;
             }
-            DC_FIELD(MotionType, motKeys, call.ram, r[17].uw[0]) = r[3].uw[0];
+            a0->motKeys = n3;
         }
-        r[2].ud[0] = sx(DC_FIELD(MotionFileInfo, wgtName, call.ram, r[21].uw[0]));
-        if (r[2].ud[0] != 0)
+        if (!a2->wgtName)
+            return 1;
+        Pointer<MotFileList> wgtData(a2->wgtData);
+        a0->wgtKeys = 0;
+        Pointer<MotFileList> motFileList2;
+        do
         {
-            r[20].ud[0] = sx(DC_FIELD(MotionFileInfo, wgtData, call.ram, r[21].uw[0]));
-            DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = 0;
-            for (;;)
+            motFileList2 = wgtData;
+            Pointer<MotionKeyList> n1_Alloc2(CDataAlloc2_1_Alloc(a1, 3));
+            n1_Alloc2->frame = wgtData->frame;
+            n1_Alloc2->parentFrame = wgtData->parentFrame;
+            n1_Alloc2->keyCount = wgtData->keyCount;
+            n1_Alloc2->kind = wgtData->kind;
+            n1_Alloc2->keys = CDataAlloc2_1_Alloc(a1, (n1_Alloc2->keyCount << 5 >> 4) + 1);
+            int n5 = wgtData.address + 32;
+            int n6 = n1_Alloc2->keyCount << 5;
+            wgtData = Pointer<MotFileList>(n5 + n6);
+            at_1033b0(n1_Alloc2->keys, n5, n6);
+            int wgtKeys = a0->wgtKeys;
+            if (!wgtKeys)
+                n1_Alloc2->next = 0;
+            else
+                n1_Alloc2->next = wgtKeys;
+            a0->wgtKeys = n1_Alloc2.address;
+        } while (turn(uint64_t(motFileList2->more)));
+        int n7 = 0;
+        for (;;)
+        {
+            Pointer<MotionKeyList> wgtKeys2(a0->wgtKeys);
+            if (!wgtKeys2)
             {
-            L1491f4:
-                r[19] = r[20];
-                r[4] = r[16];
-                r[5].ud[0] = 3;
-                if (call.callGuest(8, 0x1278a0, 0x149208)) // CDataAlloc2_1_::Alloc
-                    return;
-            L149208:
-                r[18] = r[2];
-                DC_FIELD(MotionKeyList, frame, call.ram, r[2].uw[0]) = DC_FIELD(MotFileList, frame, call.ram, r[20].uw[0]);
-                DC_FIELD(MotionKeyList, parentFrame, call.ram, r[2].uw[0]) = DC_FIELD(MotFileList, parentFrame, call.ram, r[20].uw[0]);
-                DC_FIELD(MotionKeyList, keyCount, call.ram, r[2].uw[0]) = DC_FIELD(MotFileList, keyCount, call.ram, r[20].uw[0]);
-                r[3].ud[0] = sx(DC_FIELD(MotFileList, kind, call.ram, r[20].uw[0]));
-                DC_FIELD(MotionKeyList, kind, call.ram, r[2].uw[0]) = r[3].uw[0];
-                r[2].ud[0] = sx((DC_FIELD(MotionKeyList, keyCount, call.ram, r[2].uw[0]) << 5) >> 4);
-                r[5].ud[0] = sx(r[2].uw[0] + 0x1);
-                r[4] = r[16];
-                if (call.callGuest(8, 0x1278a0, 0x149248)) // CDataAlloc2_1_::Alloc
-                    return;
-            L149248:
-                DC_FIELD(MotionKeyList, keys, call.ram, r[18].uw[0]) = r[2].uw[0];
-                r[20].ud[0] = sx(r[20].uw[0] + 0x20);
-                r[5] = r[20];
-                r[2].ud[0] = sx(DC_FIELD(MotionKeyList, keyCount, call.ram, r[18].uw[0]));
-                r[6].ud[0] = sx(r[2].uw[0] << 5);
-                r[20].ud[0] = sx(r[20].uw[0] + r[6].uw[0]);
-                r[4].ud[0] = sx(DC_FIELD(MotionKeyList, keys, call.ram, r[18].uw[0]));
-                if (call.callGuest(8, 0x1033b0, 0x14926c)) // memcpy
-                    return;
-            L14926c:
-                r[2].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]));
-                if (r[2].ud[0] == 0)
-                {
-                    DC_FIELD(MotionKeyList, next, call.ram, r[18].uw[0]) = 0;
-                }
-                else
-                {
-                    DC_FIELD(MotionKeyList, next, call.ram, r[18].uw[0]) = r[2].uw[0];
-                }
-                DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[18].uw[0];
-                r[2].ud[0] = DC_FIELD(MotFileList, more, call.ram, r[19].uw[0]);
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1491f4))
-                    return;
+                a0->wgtKeys = n7;
+                return 1;
             }
-            r[3] = {};
-            goto L1492b8;
-            for (;;)
-            {
-            L1492a4:
-                r[4] = r[3];
-                r[3] = r[5];
-                r[2].ud[0] = sx(DC_FIELD(MotionKeyList, next, call.ram, r[5].uw[0]));
-                DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[2].uw[0];
-                DC_FIELD(MotionKeyList, next, call.ram, r[5].uw[0]) = r[4].uw[0];
-            L1492b8:
-                r[5].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]));
-                if (r[5].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1492a4))
-                    return;
-            }
-            DC_FIELD(MotionType, wgtKeys, call.ram, r[17].uw[0]) = r[3].uw[0];
+            loopTurned();
+            int n8 = n7;
+            n7 = wgtKeys2.address;
+            a0->wgtKeys = wgtKeys2->next;
+            wgtKeys2->next = n8;
         }
-        r[2].ud[0] = 1;
-        call.close(0x70, saves);
     }
-    DC_RESUMES(0x149090, 0x1490e0, 0x1490f8, 0x149120, 0x149160, 0x149184, 0x14910c, 0x1491bc, 0x149208, 0x149248,
-               0x14926c, 0x1491f4, 0x1492a4);
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF *): a frame tree's animation data
     // set up.
@@ -685,719 +584,224 @@ namespace dc::game
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF **): the same, for a list of frame
     // infos.
-    DC_ROUTINE(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", calls, v0)
+    DC_FUNCTION(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", int, AnimeDataInit, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x149330: goto L149330;
-        case 0x14935c: goto L14935c;
-        case 0x149378: goto L149378;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        if (call.callGuest(8, 0x128020, 0x149330)) // C::GetFrameNum
-            return;
-    L149330:
-        r[3].ud[0] = sx(r[2].uw[0] + 0xa);
-        r[2].ud[0] = sx((((((r[3].uw[0] << 1) + r[3].uw[0]) << 2) + r[3].uw[0]) << 4) >> 4);
-        r[5].ud[0] = sx(r[2].uw[0] + 0x1);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x127900, 0x14935c)) // CDataAlloc2_1_::Alloc64
-            return;
-    L14935c:
-        word(call, r[16].uw[0]) = r[2].uw[0];
-        r[4] = r[19];
-        r[5] = r[18];
-        r[6] = r[17];
-        r[7].ud[0] = sx(word(call, r[16].uw[0]));
-        if (call.callGuest(8, 0x1493a0, 0x149378)) // AnimeDataInit
-            return;
-    L149378:
-        call.close(0x50, saves);
+        int n = CFrame_GetFrameNum(a0) + 10;
+        *Pointer<uint32_t>(a3) = CDataAlloc2_1_Alloc64(a2, (uint32_t(((((n << 1) + n) << 2) + n) << 4) >> 4) + 1);
+        return AnimeDataInit2(a0, a1, a2, *Pointer<uint32_t>(a3));
     }
-    DC_RESUMES(0x149300, 0x149330, 0x14935c, 0x149378);
 
     // SetMotionEX(CFrame *, tagMOTION_TYPE *, MOTION_INFO *, MOTION_STATE *, tagFRAME_INF *): it calls fptoui,
     // MotionProc, LookAt, MotionProc2.
-    DC_ROUTINE(0x148d00,
-               "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", calls, v0)
+    DC_FUNCTION(0x148d00, "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", int, SetMotionEX, (int a0, Pointer<MotionType> a1, Pointer<MotionInfo> a2, Pointer<MotionState> a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int motion = a3->motion;
+        if (a3->motionPlaying != motion || a3->blending)
         {
-        case 0x148d70: goto L148d70;
-        case 0x148e1c: goto L148e1c;
-        case 0x148e08: goto L148e08;
-        case 0x148e50: goto L148e50;
-        case 0x148e6c: goto L148e6c;
-        case 0x148e8c: goto L148e8c;
-        case 0x148e78: goto L148e78;
-        case 0x148eb0: goto L148eb0;
-        case 0x148f28: goto L148f28;
-        case 0x148f14: goto L148f14;
-        case 0x148f58: goto L148f58;
-        case 0x148f74: goto L148f74;
-        case 0x148f98: goto L148f98;
-        case 0x148f80: goto L148f80;
-        case 0x148fc4: goto L148fc4;
-        default: break;
+            if (!a3->blending)
+                a3->blend = 0;
+            a3->blending = 1;
+            int fptoui2 = fptoui(asFloat(a3->time));
+            a3->key = fptoui2;
+            a3->blend = (asFloat(a3->blend) + asFloat(a3->blendStep)).bits;
+            a3->motionPlaying = a3->motion;
+            if (asFloat(a3->blend) >= 1.0f)
+            {
+                int nextKey = a3->nextKey;
+                Float f;
+                if (nextKey >= 0)
+                    f = Float(nextKey);
+                else
+                {
+                    Float f2 = Float(int((uint32_t(nextKey) >> 1) | (nextKey & 1)));
+                    f = f2 + f2;
+                }
+                a3->time = f.bits;
+                a3->key = a3->nextKey;
+                a3->blend = 0;
+                a3->blending = 0;
+            }
+            int motKeys = a1->motKeys;
+            while (turn(motKeys))
+            {
+                fptoui2 = MotionProc(a0, a3, motKeys);
+                motKeys = fptoui2;
+            }
+            if (a3->lookAtOn)
+            {
+                int lookTarget = a3->lookTarget;
+                if (lookTarget)
+                    fptoui2 = LookAt2(a3->lookFrame, lookTarget, a3->lookConstraint);
+                else
+                    fptoui2 = LookAt(a3->lookFrame, a3.address + 48, a3->lookConstraint);
+            }
+            int wgtKeys = a1->wgtKeys;
+            for (;;)
+            {
+                if (!wgtKeys)
+                    return fptoui2;
+                loopTurned();
+                fptoui2 = MotionProc2(a0, a1, a4, wgtKeys);
+                wgtKeys = fptoui2;
+            }
         }
-        call.open(0x60, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[17] = r[7];
-        r[16] = r[8];
-        r[2].ud[0] = sx(DC_FIELD(MotionState, motionPlaying, call.ram, r[7].uw[0]));
-        r[3].ud[0] = sx(DC_FIELD(MotionState, motion, call.ram, r[7].uw[0]));
-        if (r[2].ud[0] == r[3].ud[0])
-        {
-            r[2].ud[0] = sx(DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]));
-            if (r[2].ud[0] == 0)
-                goto L148ea0;
-        }
-        r[2].ud[0] = sx(DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]));
-        if (r[2].ud[0] == 0)
-        {
-            DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = 0;
-        }
-        r[2].ud[0] = 1;
-        DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]) = r[2].uw[0];
-        f[12] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
-        if (call.callGuest(8, 0x111140, 0x148d70)) // fptoui
-            return;
-    L148d70:
-        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[2].uw[0];
-        f[0] = DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[0], DC_FIELD(MotionState, blendStep, call.ram, r[17].uw[0]));
-        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
-        DC_FIELD(MotionState, motionPlaying, call.ram, r[17].uw[0]) = DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]);
-        f[1] = DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]);
-        r[3].ud[0] = 0x3f800000;
-        f[0] = r[3].uw[0];
-        {
-            const bool c = bozo::ps2f::lt(f[1], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L148dfc;
-        }
-        r[3].ud[0] = sx(DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]));
-        if (sd(r[3].ud[0]) >= 0)
-        {
-            f[0] = bozo::ps2f::fromInt(r[3].uw[0]);
-        }
+        a3->motionPlaying = motion;
+        a3->key = fptoui(asFloat(a3->time));
+        a3->nextKey = a3->key + 1;
+        int key = a3->key;
+        Float f3;
+        if (key >= 0)
+            f3 = Float(key);
         else
         {
-            r[4].ud[0] = sx(r[3].uw[0] >> 1);
-            r[3].ud[0] = r[3].ud[0] & 0x1;
-            r[4].ud[0] = r[4].ud[0] | r[3].ud[0];
-            f[0] = bozo::ps2f::fromInt(r[4].uw[0]);
-            f[0] = bozo::fadd(call.ctx, f[0], f[0]);
+            Float f4 = Float(int((uint32_t(key) >> 1) | (key & 1)));
+            f3 = f4 + f4;
         }
-        DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[0];
-        r[3].ud[0] = sx(DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]));
-        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[3].uw[0];
-        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = 0;
-        DC_FIELD(MotionState, blending, call.ram, r[17].uw[0]) = 0;
-    L148dfc:
-        r[7].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[19].uw[0]));
-        goto L148e20;
-        for (;;)
+        a3->blend = (asFloat(a3->time) - f3).bits;
+        int motKeys2 = a1->motKeys;
+        while (turn(motKeys2))
+            motKeys2 = MotionProc(a0, a3, motKeys2);
+        if (a3->lookAtOn)
         {
-        L148e08:
-            r[4] = r[20];
-            r[5] = r[17];
-            r[6] = r[7];
-            if (call.callGuest(8, 0x147d20, 0x148e1c)) // MotionProc
-                return;
-        L148e1c:
-            r[7] = r[2];
-        L148e20:
-            if (r[7].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x148e08))
-                return;
-        }
-        r[3].ud[0] = sx(DC_FIELD(MotionState, lookAtOn, call.ram, r[17].uw[0]));
-        if (r[3].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(DC_FIELD(MotionState, lookTarget, call.ram, r[17].uw[0]));
-            if (r[5].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
-                r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
-                if (call.callGuest(8, 0x149bd0, 0x148e50)) // LookAt
-                    return;
-            L148e50:
-                goto L148e6c;
-            }
-            r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
-            r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-            r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
-            if (call.callGuest(8, 0x149910, 0x148e6c)) // LookAt
-                return;
-        }
-    L148e6c:
-        r[7].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[19].uw[0]));
-        goto L148e90;
-        for (;;)
-        {
-        L148e78:
-            r[4] = r[20];
-            r[5] = r[19];
-            r[6] = r[16];
-            if (call.callGuest(8, 0x148860, 0x148e8c)) // MotionProc2
-                return;
-        L148e8c:
-            r[7] = r[2];
-        L148e90:
-            if (r[7].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x148e78))
-                return;
-        }
-        goto L14906c;
-    L148ea0:
-        DC_FIELD(MotionState, motionPlaying, call.ram, r[17].uw[0]) = r[3].uw[0];
-        f[12] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
-        if (call.callGuest(8, 0x111140, 0x148eb0)) // fptoui
-            return;
-    L148eb0:
-        DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[2].uw[0];
-        DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]) = DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) + 0x1;
-        r[2].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));
-        if (sd(r[2].ud[0]) >= 0)
-        {
-            f[0] = r[2].uw[0];
-            f[1] = bozo::ps2f::fromInt(f[0]);
-        }
-        else
-        {
-            r[3].ud[0] = sx(r[2].uw[0] >> 1);
-            r[2].ud[0] = r[2].ud[0] & 0x1;
-            r[3].ud[0] = r[3].ud[0] | r[2].ud[0];
-            f[0] = r[3].uw[0];
-            f[1] = bozo::ps2f::fromInt(f[0]);
-            f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-        }
-        f[0] = bozo::fsub(call.ctx, DC_FIELD(MotionState, time, call.ram, r[17].uw[0]), f[1]);
-        DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
-        r[2].ud[0] = sx(DC_FIELD(MotionType, motKeys, call.ram, r[19].uw[0]));
-        goto L148f28;
-        for (;;)
-        {
-        L148f14:
-            r[4] = r[20];
-            r[5] = r[17];
-            r[6] = r[2];
-            if (call.callGuest(8, 0x147d20, 0x148f28)) // MotionProc
-                return;
-        L148f28:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x148f14))
-                return;
-        }
-        r[2].ud[0] = sx(DC_FIELD(MotionState, lookAtOn, call.ram, r[17].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(DC_FIELD(MotionState, lookTarget, call.ram, r[17].uw[0]));
-            if (r[5].ud[0] != 0)
-            {
-                r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
-                r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
-                if (call.callGuest(8, 0x149bd0, 0x148f58)) // LookAt
-                    return;
-            L148f58:
-                goto L148f74;
-            }
-            r[4].ud[0] = sx(DC_FIELD(MotionState, lookFrame, call.ram, r[17].uw[0]));
-            r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-            r[6].ud[0] = sx(DC_FIELD(MotionState, lookConstraint, call.ram, r[17].uw[0]));
-            if (call.callGuest(8, 0x149910, 0x148f74)) // LookAt
-                return;
-        }
-    L148f74:
-        r[2].ud[0] = sx(DC_FIELD(MotionType, wgtKeys, call.ram, r[19].uw[0]));
-        goto L148f98;
-        for (;;)
-        {
-        L148f80:
-            r[4] = r[20];
-            r[5] = r[19];
-            r[6] = r[16];
-            r[7] = r[2];
-            if (call.callGuest(8, 0x148860, 0x148f98)) // MotionProc2
-                return;
-        L148f98:
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x148f80))
-                return;
-        }
-        r[2].ud[0] = sx((DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]) << 4) + r[18].uw[0]);
-        f[1] = word(call, r[2].uw[0] + 0x8);
-        f[0] = DC_FIELD(MotionState, time, call.ram, r[17].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[12];
-        if (call.callGuest(8, 0x111140, 0x148fc4)) // fptoui
-            return;
-    L148fc4:
-        r[4].ud[0] = sx((DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]) << 4) + r[18].uw[0]);
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-        r[3].ud[0] = r[2].ud[0] < r[5].ud[0] ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            f[1] = bozo::fsub(call.ctx, bozo::ps2f::fromInt(r[5].uw[0]), bozo::ps2f::fromInt(word(call, r[4].uw[0])));
-            f[0] = bozo::fsub(call.ctx, DC_FIELD(MotionState, time, call.ram, r[17].uw[0]), f[1]);
-            DC_FIELD(MotionState, time, call.ram, r[17].uw[0]) = f[0];
-            r[3].ud[0] = sx(DC_MEMBER(MotionInfo, startFrame, call.ram, r[18].uw[0] + (DC_FIELD(MotionState, motion, call.ram, r[17].uw[0]) << 4)));
-            DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) = r[3].uw[0];
-            DC_FIELD(MotionState, nextKey, call.ram, r[17].uw[0]) = DC_FIELD(MotionState, key, call.ram, r[17].uw[0]) + 0x1;
-            r[3].ud[0] = sx(DC_FIELD(MotionState, key, call.ram, r[17].uw[0]));
-            if (sd(r[3].ud[0]) >= 0)
-            {
-                f[0] = r[3].uw[0];
-                f[1] = bozo::ps2f::fromInt(f[0]);
-            }
+            int lookTarget2 = a3->lookTarget;
+            if (lookTarget2)
+                LookAt2(a3->lookFrame, lookTarget2, a3->lookConstraint);
             else
-            {
-                r[4].ud[0] = sx(r[3].uw[0] >> 1);
-                r[3].ud[0] = r[3].ud[0] & 0x1;
-                r[4].ud[0] = r[4].ud[0] | r[3].ud[0];
-                f[0] = r[4].uw[0];
-                f[1] = bozo::ps2f::fromInt(f[0]);
-                f[1] = bozo::fadd(call.ctx, f[1], f[1]);
-            }
-            f[0] = bozo::fsub(call.ctx, DC_FIELD(MotionState, time, call.ram, r[17].uw[0]), f[1]);
-            DC_FIELD(MotionState, blend, call.ram, r[17].uw[0]) = f[0];
+                LookAt(a3->lookFrame, a3.address + 48, a3->lookConstraint);
         }
-    L14906c:
-        call.close(0x60, saves);
+        int wgtKeys2 = a1->wgtKeys;
+        while (turn(wgtKeys2))
+            wgtKeys2 = MotionProc2(a0, a1, a4, wgtKeys2);
+        Float f5 = asFloat(a3->time) + asFloat(*Pointer<uint32_t>((a3->motion << 4) + a2.address + 8));
+        a3->time = f5.bits;
+        int fptoui3 = fptoui(f5);
+        int n = (a3->motion << 4) + a2.address;
+        int n2 = *Pointer<uint32_t>(n + 4);
+        if (uint32_t(fptoui3) < uint32_t(n2))
+            return fptoui3;
+        a3->time = (asFloat(a3->time) - (Float(n2) - Float(int(*Pointer<uint32_t>(n))))).bits;
+        a3->key = a2[int(a3->motion)].startFrame;
+        a3->nextKey = a3->key + 1;
+        int key2 = a3->key;
+        Float f6;
+        if (key2 >= 0)
+            f6 = Float(key2);
+        else
+        {
+            Float f7 = Float(int((uint32_t(key2) >> 1) | (key2 & 1)));
+            f6 = f7 + f7;
+        }
+        a3->blend = (asFloat(a3->time) - f6).bits;
+        return fptoui3;
     }
-    DC_RESUMES(0x148d00, 0x148d70, 0x148e1c, 0x148e08, 0x148e50, 0x148e6c, 0x148e8c, 0x148e78, 0x148eb0, 0x148f28,
-               0x148f14, 0x148f58, 0x148f74, 0x148f98, 0x148f80, 0x148fc4);
 
     // NextMotionTime_GET_EX(MOTION_INFO *, MOTION_STATE *): it calls fptosi.
-    DC_ROUTINE(0x1496c0, "NextMotionTime_GET_EX__FP11MOTION_INFOP12MOTION_STATE", calls, v0)
+    DC_FUNCTION(0x1496c0, "NextMotionTime_GET_EX__FP11MOTION_INFOP12MOTION_STATE", int, NextMotionTime_GET_EX, (int a0, Pointer<MotionState> a1))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x14974c: goto L14974c;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[2].ud[0] = sx(r[4].uw[0] + (DC_FIELD(MotionState, motionPlaying, call.ram, r[5].uw[0]) << 4));
-        r[3].ud[0] = sx(word(call, r[2].uw[0]));
-        f[2] = bozo::ps2f::fromInt(word(call, r[2].uw[0] + 0x4) - r[3].uw[0]);
-        f[0] = bozo::fsub(call.ctx, DC_FIELD(MotionState, time, call.ram, r[5].uw[0]), bozo::ps2f::fromInt(r[3].uw[0]));
-        f[1] = bozo::fdiv(call.ctx, f[0], f[2]);
-        r[2].ud[0] = sx(r[4].uw[0] + (DC_FIELD(MotionState, motion, call.ram, r[5].uw[0]) << 4));
-        r[16].ud[0] = sx(word(call, r[2].uw[0]));
-        r[17].ud[0] = sx(word(call, r[2].uw[0] + 0x4));
-        r[2].ud[0] = sx(r[17].uw[0] - r[16].uw[0]);
-        f[1] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[2].uw[0]));
-        f[0] = bozo::ps2f::fromInt(r[16].uw[0]);
-        f[12] = bozo::fadd(call.ctx, f[0], f[1]);
-        if (call.callGuest(8, 0x1110b0, 0x14974c)) // fptosi
-            return;
-    L14974c:
-        r[1].ud[0] = sd(r[17].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = r[17];
-        }
-        r[1].ud[0] = sd(r[2].ud[0]) < sd(r[16].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = r[16];
-        }
-        call.close(0x30, saves);
+        int n = a0 + (a1->motionPlaying << 4);
+        int n2 = *Pointer<uint32_t>(n);
+        int n3 = a0 + (a1->motion << 4);
+        int n4 = *Pointer<uint32_t>(n3);
+        int n5 = *Pointer<uint32_t>(n3 + 4);
+        int fptosi2 = fptosi(Float(n4) + (asFloat(a1->time) - Float(n2)) / Float(int(*Pointer<uint32_t>(n + 4) - n2)) * Float(n5 - n4));
+        if (n5 < fptosi2)
+            fptosi2 = n5;
+        if (fptosi2 < n4)
+            return n4;
+        return fptosi2;
     }
-    DC_RESUMES(0x1496c0, 0x14974c);
 
     // SetRotationMatrixFromDir(float (*)[4], float *, float): it calls cosf, sinf, sceVu0UnitMatrix, sceVu0Normalize.
-    DC_ROUTINE(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", calls, v0)
+    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", int, SetRotationMatrixFromDir, (Pointer<FMatrix> a0, int a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x1497c0: goto L1497c0;
-        case 0x1497d0: goto L1497d0;
-        case 0x1497f0: goto L1497f0;
-        case 0x149800: goto L149800;
-        default: break;
-        }
-        call.open(0x50, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[17] = r[4];
-        r[16] = r[5];
-        f[21] = f[12];
-        if (call.callGuest(8, 0x11d6b0, 0x1497c0)) // cosf
-            return;
-    L1497c0:
-        f[20] = f[0];
-        f[12] = f[21];
-        if (call.callGuest(8, 0x11d8a0, 0x1497d0)) // sinf
-            return;
-    L1497d0:
-        f[21] = f[0];
-        r[2].ud[0] = 0x3f800000;
-        f[0] = r[2].uw[0];
-        f[22] = bozo::fsub(call.ctx, f[0], f[20]);
-        r[4] = r[17];
-        if (call.callGuest(8, 0x1218a8, 0x1497f0)) // sceVu0UnitMatrix
-            return;
-    L1497f0:
-        r[4].ud[0] = sx(call.sp() + 0x40);
-        r[5] = r[16];
-        if (call.callGuest(8, 0x121648, 0x149800)) // sceVu0Normalize
-            return;
-    L149800:
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        DC_FIELD(FMatrix, m00, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, f[20], bozo::fmul(call.ctx, f[22], bozo::fmul(call.ctx, f[0], f[0])));
-        r[3].ud[0] = sx(call.sp() + 0x44);
-        f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, r[3].uw[0]));
-        call.ctx->facc = bozo::fmul(call.ctx, f[22], f[0]);
-        r[4].ud[0] = sx(call.sp() + 0x48);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[4].uw[0]);
-        f[0] = bozo::fmsub(call.ctx, call.ctx->facc, f[0], f[21]);
-        DC_FIELD(FMatrix, m01, call.ram, r[17].uw[0]) = f[0];
-        f[1] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[4].uw[0]));
-        call.ctx->facc = bozo::fmul(call.ctx, f[22], f[0]);
-        f[0] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
-        f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[21]);
-        DC_FIELD(FMatrix, m02, call.ram, r[17].uw[0]) = f[0];
-        f[1] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        call.ctx->facc = bozo::fmul(call.ctx, f[22], f[0]);
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[4].uw[0]);
-        f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[21]);
-        DC_FIELD(FMatrix, m10, call.ram, r[17].uw[0]) = f[0];
-        f[0] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
-        DC_FIELD(FMatrix, m11, call.ram, r[17].uw[0]) = bozo::fadd(call.ctx, f[20], bozo::fmul(call.ctx, f[22], bozo::fmul(call.ctx, f[0], f[0])));
-        f[1] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, z, call.ram, r[4].uw[0]));
-        call.ctx->facc = bozo::fmul(call.ctx, f[22], f[0]);
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        f[0] = bozo::fmsub(call.ctx, call.ctx->facc, f[0], f[21]);
-        DC_FIELD(FMatrix, m12, call.ram, r[17].uw[0]) = f[0];
-        f[1] = DC_MEMBER(FVector, z, call.ram, r[4].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40));
-        call.ctx->facc = bozo::fmul(call.ctx, f[22], f[0]);
-        f[0] = DC_MEMBER(FVector, y, call.ram, r[3].uw[0]);
-        f[0] = bozo::fmsub(call.ctx, call.ctx->facc, f[0], f[21]);
-        DC_FIELD(FMatrix, m20, call.ram, r[17].uw[0]) = f[0];
-        f[1] = DC_MEMBER(FVector, z, call.ram, r[4].uw[0]);
-        f[0] = bozo::fmul(call.ctx, f[1], DC_MEMBER(FVector, y, call.ram, r[3].uw[0]));
-        call.ctx->facc = bozo::fmul(call.ctx, f[22], f[0]);
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x40);
-        f[0] = bozo::fmadd(call.ctx, call.ctx->facc, f[0], f[21]);
-        DC_FIELD(FMatrix, m21, call.ram, r[17].uw[0]) = f[0];
-        f[0] = DC_MEMBER(FVector, z, call.ram, r[4].uw[0]);
-        f[0] = bozo::fadd(call.ctx, f[20], bozo::fmul(call.ctx, f[22], bozo::fmul(call.ctx, f[0], f[0])));
-        DC_FIELD(FMatrix, m22, call.ram, r[17].uw[0]) = f[0];
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x50, saves);
+        Frame<0x50> frame;
+        Float cosf2 = cosf(a2);
+        Float sinf2 = sinf(a2);
+        Float f = 1.0f - cosf2;
+        sceVu0UnitMatrix(a0.address);
+        sceVu0Normalize(frame + 0x40, a1);
+        Float x = asFloat(Pointer<FVector>(frame + 0x40)->x);
+        a0->m00 = (cosf2 + f * (x * x)).bits;
+        int n = frame + 0x44;
+        int n2 = frame + 0x48;
+        a0->m01 = (f * (asFloat(Pointer<FVector>(frame + 0x40)->x) * asFloat(Member(FVector, y, uint32_t(n)))) - asFloat(Member(FVector, z, uint32_t(n2))) * sinf2).bits;
+        a0->m02 = (f * (asFloat(Pointer<FVector>(frame + 0x40)->x) * asFloat(Member(FVector, z, uint32_t(n2)))) + asFloat(Member(FVector, y, uint32_t(n))) * sinf2).bits;
+        a0->m10 = (f * (asFloat(Member(FVector, y, uint32_t(n))) * asFloat(Pointer<FVector>(frame + 0x40)->x)) + asFloat(Member(FVector, z, uint32_t(n2))) * sinf2).bits;
+        Float y = asFloat(Member(FVector, y, uint32_t(n)));
+        a0->m11 = (cosf2 + f * (y * y)).bits;
+        a0->m12 = (f * (asFloat(Member(FVector, y, uint32_t(n))) * asFloat(Member(FVector, z, uint32_t(n2)))) - asFloat(Pointer<FVector>(frame + 0x40)->x) * sinf2).bits;
+        a0->m20 = (f * (asFloat(Member(FVector, z, uint32_t(n2))) * asFloat(Pointer<FVector>(frame + 0x40)->x)) - asFloat(Member(FVector, y, uint32_t(n))) * sinf2).bits;
+        a0->m21 = (f * (asFloat(Member(FVector, z, uint32_t(n2))) * asFloat(Member(FVector, y, uint32_t(n)))) + asFloat(Pointer<FVector>(frame + 0x40)->x) * sinf2).bits;
+        Float z = asFloat(Member(FVector, z, uint32_t(n2)));
+        a0->m22 = (cosf2 + f * (z * z)).bits;
+        return 0x3f800000;
     }
-    DC_RESUMES(0x149790, 0x1497c0, 0x1497d0, 0x1497f0, 0x149800);
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,
     // sceVu0Normalize, sceVu0SubVector, sceVu0InnerProduct, DistVector, sceVu0OuterProduct and others.
-    DC_ROUTINE(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", calls, v0)
+    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", int, LookAt, (Pointer<CFrameVu1> a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x149940: goto L149940;
-        case 0x149950: goto L149950;
-        case 0x14995c: goto L14995c;
-        case 0x14996c: goto L14996c;
-        case 0x149988: goto L149988;
-        case 0x1499a4: goto L1499a4;
-        case 0x1499bc: goto L1499bc;
-        case 0x1499dc: goto L1499dc;
-        case 0x1499ec: goto L1499ec;
-        case 0x149a00: goto L149a00;
-        case 0x149a14: goto L149a14;
-        case 0x149a2c: goto L149a2c;
-        case 0x149a50: goto L149a50;
-        case 0x149a68: goto L149a68;
-        case 0x149a84: goto L149a84;
-        case 0x149a94: goto L149a94;
-        case 0x149ab0: goto L149ab0;
-        case 0x149ac0: goto L149ac0;
-        case 0x149ad8: goto L149ad8;
-        case 0x149afc: goto L149afc;
-        case 0x149b08: goto L149b08;
-        case 0x149b34: goto L149b34;
-        case 0x149b40: goto L149b40;
-        case 0x149b68: goto L149b68;
-        case 0x149b84: goto L149b84;
-        case 0x149b98: goto L149b98;
-        case 0x149ba8: goto L149ba8;
-        default: break;
-        }
-        call.open(0x190, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[16] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[4].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x1218a8, 0x149940)) // sceVu0UnitMatrix
-            return;
-    L149940:
-        r[4].ud[0] = sx(DC_FIELD(CFrameVu1, frame.parent, call.ram, r[16].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x1281b0, 0x149950)) // C::GetLWMatrix
-            return;
-    L149950:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x1218a8, 0x14995c)) // sceVu0UnitMatrix
-            return;
-    L14995c:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5].ud[0] = sx(r[16].uw[0] + 0x1d0);
-        if (call.callGuest(8, 0x121840, 0x14996c)) // sceVu0CopyMatrix
-            return;
-    L14996c:
-        r[2].ud[0] = 2;
-        if (r[17].ud[0] == r[2].ud[0])
-        {
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5].ud[0] = sx(call.sp() + 0x110);
-            if (call.callGuest(8, 0x121648, 0x149988)) // sceVu0Normalize
-                return;
-        }
-    L149988:
-        r[2].ud[0] = 1;
-        if (r[17].ud[0] == r[2].ud[0])
-        {
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5].ud[0] = sx(call.sp() + 0x120);
-            if (call.callGuest(8, 0x121648, 0x1499a4)) // sceVu0Normalize
-                return;
-        }
-    L1499a4:
-        if (r[17].ud[0] == 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[5].ud[0] = sx(call.sp() + 0x130);
-            if (call.callGuest(8, 0x121648, 0x1499bc)) // sceVu0Normalize
-                return;
-        }
-    L1499bc:
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x5c) = r[2].uw[0];
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xcc) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5] = r[18];
-        r[6].ud[0] = sx(call.sp() + 0x100);
-        if (call.callGuest(8, 0x1217b8, 0x1499dc)) // sceVu0SubVector
-            return;
-    L1499dc:
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5].ud[0] = sx(call.sp() + 0xd0);
-        if (call.callGuest(8, 0x121620, 0x1499ec)) // sceVu0InnerProduct
-            return;
-    L1499ec:
-        DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5].ud[0] = sx(call.sp() + 0xe0);
-        if (call.callGuest(8, 0x121620, 0x149a00)) // sceVu0InnerProduct
-            return;
-    L149a00:
-        DC_MEMBER(FVector, y, call.ram, call.sp() + 0x64) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0xc0);
-        r[5].ud[0] = sx(call.sp() + 0xf0);
-        if (call.callGuest(8, 0x121620, 0x149a14)) // sceVu0InnerProduct
-            return;
-    L149a14:
-        DC_MEMBER(FVector, z, call.ram, call.sp() + 0x68) = f[0];
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x6c) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x123560, 0x149a2c)) // DistVector
-            return;
-    L149a2c:
-        f[1] = gpWord(call, -0x7f44);
-        {
-            const bool c = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(c);
-            if (c)
-                goto L149ba8;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        if (call.callGuest(8, 0x121648, 0x149a50)) // sceVu0Normalize
-            return;
-    L149a50:
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x8c) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x121648, 0x149a68)) // sceVu0Normalize
-            return;
-    L149a68:
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0x7c) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        r[6].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x121600, 0x149a84)) // sceVu0OuterProduct
-            return;
-    L149a84:
-        r[4].ud[0] = sx(call.sp() + 0xa0);
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x121648, 0x149a94)) // sceVu0Normalize
-            return;
-    L149a94:
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xac) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x90);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        r[6].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x121600, 0x149ab0)) // sceVu0OuterProduct
-            return;
-    L149ab0:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, 0x121648, 0x149ac0)) // sceVu0Normalize
-            return;
-    L149ac0:
-        r[2].ud[0] = 0x3f800000;
-        DC_MEMBER(FVector, w, call.ram, call.sp() + 0xbc) = r[2].uw[0];
-        r[4].ud[0] = sx(call.sp() + 0x80);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x121620, 0x149ad8)) // sceVu0InnerProduct
-            return;
-    L149ad8:
-        f[20] = f[0];
-        f[0] = gpWord(call, -0x7f40);
-        {
-            const bool c = bozo::ps2f::lt(f[20], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L149ba8;
-        }
-        r[4].ud[0] = sx(call.sp() + 0x150);
-        if (call.callGuest(8, 0x1218a8, 0x149afc)) // sceVu0UnitMatrix
-            return;
-    L149afc:
-        f[12] = f[20];
-        if (call.callGuest(8, 0x11dc40, 0x149b08)) // acosf
-            return;
-    L149b08:
-        f[20] = f[0];
-        f[0] = gpWord(call, -0x7f3c);
-        {
-            const bool c = bozo::ps2f::le(f[20], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L149b24;
-        }
-        f[20] = f[0];
-    L149b24:
-        r[4].ud[0] = sx(call.sp() + 0x70);
-        r[5].ud[0] = sx(call.sp() + 0x80);
-        if (call.callGuest(8, 0x121620, 0x149b34)) // sceVu0InnerProduct
-            return;
-    L149b34:
-        f[12] = f[0];
-        if (call.callGuest(8, 0x11dc40, 0x149b40)) // acosf
-            return;
-    L149b40:
-        f[1] = gpWord(call, -0x7f38);
-        {
-            const bool c = bozo::ps2f::le(f[0], f[1]);
-            call.leaveCondition(c);
-            if (c)
-                goto L149b70;
-        }
-        f[12] = f[20] ^ 0x80000000;
-        r[4].ud[0] = sx(call.sp() + 0x150);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        if (call.callGuest(8, 0x149790, 0x149b68)) // SetRotationMatrixFromDir
-            return;
-    L149b68:
-        goto L149b84;
-    L149b70:
-        r[4].ud[0] = sx(call.sp() + 0x150);
-        r[5].ud[0] = sx(call.sp() + 0xa0);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x149790, 0x149b84)) // SetRotationMatrixFromDir
-            return;
-    L149b84:
-        r[4].ud[0] = sx(call.sp() + 0x110);
-        r[5].ud[0] = sx(call.sp() + 0x150);
-        r[6] = r[4];
-        if (call.callGuest(8, 0x1235d0, 0x149b98)) // MulMatrix
-            return;
-    L149b98:
-        r[4] = r[16];
-        r[5].ud[0] = sx(call.sp() + 0x110);
-        if (call.callGuest(8, 0x128560, 0x149ba8)) // C::SetTransMatrix
-            return;
-    L149ba8:
-        r[2] = {};
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x190, saves);
+        Frame<0x190> frame;
+        sceVu0UnitMatrix(frame + 0xd0);
+        CFrame_GetLWMatrix(a0->frame.parent, frame + 0xd0);
+        sceVu0UnitMatrix(frame + 0x110);
+        sceVu0CopyMatrix(frame + 0x110, a0.address + 464);
+        if (a2 == 2)
+            sceVu0Normalize(frame + 0x50, frame + 0x110);
+        if (a2 == 1)
+            sceVu0Normalize(frame + 0x50, frame + 0x120);
+        if (!a2)
+            sceVu0Normalize(frame + 0x50, frame + 0x130);
+        Member(FVector, w, frame + 0x5c) = Float(1.0f).bits;
+        Member(FVector, w, frame + 0xcc) = Float(1.0f).bits;
+        sceVu0SubVector(frame + 0xc0, a1, frame + 0x100);
+        Pointer<FVector>(frame + 0x60)->x = sceVu0InnerProduct(frame + 0xc0, frame + 0xd0).bits;
+        Member(FVector, y, frame + 0x64) = sceVu0InnerProduct(frame + 0xc0, frame + 0xe0).bits;
+        Member(FVector, z, frame + 0x68) = sceVu0InnerProduct(frame + 0xc0, frame + 0xf0).bits;
+        Member(FVector, w, frame + 0x6c) = Float(1.0f).bits;
+        Float distVector = DistVector(frame + 0x60);
+        if (distVector <= asFloat(*Pointer<uint32_t>(0x2a18ac)))
+            return 0;
+        sceVu0Normalize(frame + 0x80, frame + 0x60);
+        Member(FVector, w, frame + 0x8c) = Float(1.0f).bits;
+        sceVu0Normalize(frame + 0x70, frame + 0x50);
+        Member(FVector, w, frame + 0x7c) = Float(1.0f).bits;
+        sceVu0OuterProduct(frame + 0x90, frame + 0x70, frame + 0x80);
+        sceVu0Normalize(frame + 0xa0, frame + 0x90);
+        Member(FVector, w, frame + 0xac) = Float(1.0f).bits;
+        sceVu0OuterProduct(frame + 0x90, frame + 0xa0, frame + 0x70);
+        sceVu0Normalize(frame + 0xb0, frame + 0x90);
+        Member(FVector, w, frame + 0xbc) = Float(1.0f).bits;
+        int n = frame + 0xb0;
+        Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x80, n);
+        if (sceVu0InnerProduct2 >= asFloat(*Pointer<uint32_t>(0x2a18b0)))
+            return 0;
+        int n2 = frame + 0x150;
+        sceVu0UnitMatrix(n2);
+        Float acosf2 = acosf(n2, n, sceVu0InnerProduct2);
+        Float f = asFloat(*Pointer<uint32_t>(0x2a18b4));
+        if (acosf2 > f)
+            acosf2 = f;
+        int n3 = frame + 0x70;
+        int n4 = frame + 0x80;
+        Float acosf3 = acosf(n3, n4, sceVu0InnerProduct(n3, n4));
+        if (acosf3 <= asFloat(*Pointer<uint32_t>(0x2a18b8)))
+            SetRotationMatrixFromDir(frame + 0x150, frame + 0xa0, acosf2);
+        else
+            SetRotationMatrixFromDir(frame + 0x150, frame + 0xa0, -acosf2);
+        int n5 = frame + 0x110;
+        MulMatrix(n5, frame + 0x150, n5);
+        CFrame_SetTransMatrix(a0, frame + 0x110);
+        return 0;
     }
-    DC_RESUMES(0x149910, 0x149940, 0x149950, 0x14995c, 0x14996c, 0x149988, 0x1499a4, 0x1499bc, 0x1499dc, 0x1499ec,
-               0x149a00, 0x149a14, 0x149a2c, 0x149a50, 0x149a68, 0x149a84, 0x149a94, 0x149ab0, 0x149ac0, 0x149ad8,
-               0x149afc, 0x149b08, 0x149b34, 0x149b40, 0x149b68, 0x149b84, 0x149b98, 0x149ba8);
 
     // LookAt(CFrameVu1 *, CFrameVu1 *, _FRAMECONSTRAINT): it calls CFrame::GetLWMatrix, LookAt.
-    DC_ROUTINE(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", calls, v0)
+    DC_FUNCTION(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", int, LookAt2, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x149bf8: goto L149bf8;
-        case 0x149c0c: goto L149c0c;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[17] = r[4];
-        r[16] = r[6];
-        r[4] = r[5];
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1281b0, 0x149bf8)) // C::GetLWMatrix
-            return;
-    L149bf8:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6] = r[16];
-        if (call.callGuest(8, 0x149910, 0x149c0c)) // LookAt
-            return;
-    L149c0c:
-        call.close(0x70, saves);
+        Frame<0x70> frame;
+        CFrame_GetLWMatrix(a1, frame + 0x30);
+        return LookAt(a0, frame + 0x60, a2);
     }
-    DC_RESUMES(0x149bd0, 0x149bf8, 0x149c0c);
 
     // PickUpNearPoly(CCPoly *, CBoxVu0, CCPoly *, int): it calls VectorMaxMin, memcpy.
     DC_ROUTINE(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", calls, v0)

@@ -2,6 +2,7 @@
 // the switch that stops them all. The switch left guest RAM for the native world (world.h: objAnimeStopped); these
 // three are its only readers and writers. The sequences themselves stay in guest memory.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -31,13 +32,12 @@ namespace dc::game
     }
 
     // void ObjAnimeAllStop(), ObjAnimeAllStart(): every sequence held, or let go.
-    DC_ROUTINE(0x165ce0, "ObjAnimeAllStop__Fv", leaf, none)
+    DC_FUNCTION(0x165ce0, "ObjAnimeAllStop__Fv", void, ObjAnimeAllStop, ())
     {
-        call.ctx->r[3].ud[0] = 1;
         world().objAnimeStopped = 1;
     }
 
-    DC_ROUTINE(0x165cf0, "ObjAnimeAllStart__Fv", leaf, none)
+    DC_FUNCTION(0x165cf0, "ObjAnimeAllStart__Fv", void, ObjAnimeAllStart, ())
     {
         world().objAnimeStopped = 0;
     }
@@ -569,440 +569,141 @@ namespace dc::game
         0x166668, 0x16667c, 0x1666bc, 0x1666c8, 0x1666d0, 0x166770, 0x166778);
 
     // void OBJ_ANIME_SEQ::Initialize(): an animated object's sequence cleared.
-    DC_ROUTINE(0x165c90, "Initialize__13OBJ_ANIME_SEQFv", leaf, v0)
+    DC_FUNCTION(0x165c90, "Initialize__13OBJ_ANIME_SEQFv", void, OBJ_ANIME_SEQ_Initialize, (Pointer<ObjAnimeSeq> self))
     {
-        auto &r = call.ctx->r;
-        r[3].ud[0] = sx(0xffffffff);
-        DC_FIELD(ObjAnimeSeq, type, call.ram, r[4].uw[0]) = r[3].uw[0];
-        DC_FIELD(ObjAnimeSeq, word88, call.ram, r[4].uw[0]) = 0;
-        return;
+        self->type = -1;
+        self->word88 = 0;
     }
 
     // InitObjAnime(CFrame *, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_ROUTINE(0x165d00, "InitObjAnime__FP6CFrameP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x165d00, "InitObjAnime__FP6CFrameP13OBJ_ANIME_SEQ", int, InitObjAnime, (int a0, Pointer<ObjAnimeSeq> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x165d1c: goto L165d1c;
-        case 0x165d6c: goto L165d6c;
-        case 0x165dac: goto L165dac;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[5];
-        r[3] = {};
-        goto L165d2c;
-        for (;;)
-        {
-        L165d1c:
-            r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-            DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-            r[3].ud[0] = sx(r[3].uw[0] + 0x1);
-        L165d2c:
-            r[2].ud[0] = sd(r[3].ud[0]) < 10 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x165d1c))
-                return;
-        }
-        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
+        int i;
+        for (i = 0; turn(i < 10); i++)
+            a1->frames[i] = 0;
+        if (int(a1->type) < 0)
+            return 0;
+        if (a1->frameName)
+            a1->frames[0] = CFrame_SearchFrame(a0, a1);
         else
-        {
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[16].uw[0])));
-            if (r[2].ud[0] != 0)
-            {
-                r[5] = r[16];
-                if (call.callGuest(8, 0x128700, 0x165d6c)) // CFrame::SearchFrame
-                    return;
-            L165d6c:
-                DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[16].uw[0]) = r[2].uw[0];
-            }
-            else
-            {
-                r[2].ud[0] = sx((r[3].uw[0] << 2) + r[16].uw[0]);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
-            }
-            r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, frames[0], call.ram, r[16].uw[0]));
-            if (r[2].ud[0] == 0)
-            {
-                r[2] = {};
-                goto L165db0;
-            }
-            r[4].ud[0] = sx(r[16].uw[0] + 0x50);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x20);
-            if (call.callGuest(8, 0x121830, 0x165dac)) // sceVu0CopyVector
-                return;
-        L165dac:
-            r[2].ud[0] = 1;
-        }
-    L165db0:
-    out:
-        call.close(0x20, saves);
+            a1->frames[i] = a0;
+        if (!a1->frames[0])
+            return 0;
+        sceVu0CopyVector(a1.address + 80, a1.address + 32);
+        return 1;
     }
-    DC_RESUMES(0x165d00, 0x165d1c, 0x165d6c, 0x165dac);
 
     // InitObjAnime(CFrame **, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_ROUTINE(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", int, InitObjAnime2, (int a0, Pointer<ObjAnimeSeq> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        if (int(a1->type) < 0)
+            return 0;
+        for (int i = 0; turn(i < 10); i++)
+            a1->frames[i] = 0;
+        int i2 = 0;
+        for (;;)
         {
-        case 0x165e18: goto L165e18;
-        case 0x165e78: goto L165e78;
-        case 0x165e40: goto L165e40;
-        case 0x165ea8: goto L165ea8;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[5].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[16] = {};
-            goto L165e28;
-            for (;;)
+            if (i2 >= 4)
             {
-            L165e18:
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[17].uw[0]);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165e28:
-                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165e18))
-                    return;
+                sceVu0CopyVector(a1.address + 80, a1.address + 32);
+                return 1;
             }
-            r[16] = {};
-            goto L165e8c;
-            for (;;)
+            loopTurned();
+            int n = i2 << 2;
+            Pointer<ObjAnimeSeq> objAnimeSeq(n + a1.address);
+            int n2 = objAnimeSeq.address + 96;
+            objAnimeSeq->frames[0] = 0;
+            int n3 = *Pointer<uint32_t>(a0 + n);
+            if (n3)
             {
-            L165e40:
-                r[3].ud[0] = sx(r[16].uw[0] << 2);
-                r[2].ud[0] = sx(r[3].uw[0] + r[17].uw[0]);
-                r[19].ud[0] = sx(r[2].uw[0] + 0x60);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-                r[2].ud[0] = sx(r[18].uw[0] + r[3].uw[0]);
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
-                if (r[4].ud[0] != 0)
-                {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[17].uw[0])));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[5] = r[17];
-                        if (call.callGuest(8, 0x128700, 0x165e78)) // CFrame::SearchFrame
-                            return;
-                    L165e78:
-                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[19].uw[0]) = r[2].uw[0];
-                        goto L165e88;
-                    }
-                    DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[19].uw[0]) = r[4].uw[0];
-                }
-            L165e88:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165e8c:
-                r[2].ud[0] = sd(r[16].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165e40))
-                    return;
+                if (a1->frameName)
+                    Element(ObjAnimeSeq, frames, uint32_t(n2)) = CFrame_SearchFrame(n3, a1);
+                else
+                    Element(ObjAnimeSeq, frames, uint32_t(n2)) = n3;
             }
-            r[4].ud[0] = sx(r[17].uw[0] + 0x50);
-            r[5].ud[0] = sx(r[17].uw[0] + 0x20);
-            if (call.callGuest(8, 0x121830, 0x165ea8)) // sceVu0CopyVector
-                return;
-        L165ea8:
-            r[2].ud[0] = 1;
+            i2++;
         }
-    out:
-        call.close(0x50, saves);
     }
-    DC_RESUMES(0x165dd0, 0x165e18, 0x165e78, 0x165e40, 0x165ea8);
 
     // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_ROUTINE(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", int, InitObjAnime3, (int a0, int a1, Pointer<ObjAnimeSeq> a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n = a1;
+        int i = 0;
+        if (int(a2->type) < 0)
+            return 0;
+        if (n >= 11)
+            n = 10;
+        for (int i2 = 0; turn(i2 < 10); i2++)
+            a2->frames[i2] = 0;
+        int i3 = 0;
+        for (;;)
         {
-        case 0x165f34: goto L165f34;
-        case 0x165f88: goto L165f88;
-        case 0x165f5c: goto L165f5c;
-        case 0x165fe0: goto L165fe0;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[20] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[17] = {};
-        r[2].ud[0] = sx(DC_FIELD(ObjAnimeSeq, type, call.ram, r[6].uw[0]));
-        r[1].ud[0] = sd(r[2].ud[0]) < 0 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[1].ud[0] = sd(r[19].ud[0]) < 11 ? 1 : 0;
-            if (r[1].ud[0] == 0)
+            if (i3 >= n)
             {
-                r[19].ud[0] = 0xa;
+                sceVu0CopyVector(a2.address + 80, a2.address + 32);
+                return 1;
             }
-            r[16] = {};
-            goto L165f44;
-            for (;;)
+            loopTurned();
+            int n2 = *Pointer<uint32_t>(a0 + (i3 << 2));
+            if (n2)
             {
-            L165f34:
-                r[2].ud[0] = sx((r[16].uw[0] << 2) + r[18].uw[0]);
-                DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = 0;
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165f44:
-                r[2].ud[0] = sd(r[16].ud[0]) < 10 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165f34))
-                    return;
+                if (a2->frameName)
+                    a2->frames[i] = CFrame_SearchFrame(n2, a2);
+                else
+                    a2->frames[i] = n2;
+                if (a2->frames[i])
+                    i++;
             }
-            r[16] = {};
-            goto L165fc4;
-            for (;;)
-            {
-            L165f5c:
-                r[2].ud[0] = sx(r[20].uw[0] + (r[16].uw[0] << 2));
-                r[4].ud[0] = sx(word(call, r[2].uw[0]));
-                if (r[4].ud[0] != 0)
-                {
-                    r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(ObjAnimeSeq, frameName, call.ram, r[18].uw[0])));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[5] = r[18];
-                        if (call.callGuest(8, 0x128700, 0x165f88)) // CFrame::SearchFrame
-                            return;
-                    L165f88:
-                        r[3].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[3].uw[0] + 0x60) = r[2].uw[0];
-                    }
-                    else
-                    {
-                        r[2].ud[0] = sx((r[17].uw[0] << 2) + r[18].uw[0]);
-                        DC_ELEMENT(ObjAnimeSeq, frames, call.ram, r[2].uw[0] + 0x60) = r[4].uw[0];
-                    }
-                    r[2].ud[0] = sx(DC_ELEMENT(ObjAnimeSeq, frames, call.ram, ((r[17].uw[0] << 2) + r[18].uw[0]) + 0x60));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[17].ud[0] = sx(r[17].uw[0] + 0x1);
-                    }
-                }
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L165fc4:
-                r[2].ud[0] = sd(r[16].ud[0]) < sd(r[19].ud[0]) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x165f5c))
-                    return;
-            }
-            r[4].ud[0] = sx(r[18].uw[0] + 0x50);
-            r[5].ud[0] = sx(r[18].uw[0] + 0x20);
-            if (call.callGuest(8, 0x121830, 0x165fe0)) // sceVu0CopyVector
-                return;
-        L165fe0:
-            r[2].ud[0] = 1;
+            i3++;
         }
-    out:
-        call.close(0x60, saves);
     }
-    DC_RESUMES(0x165ed0, 0x165f34, 0x165f88, 0x165f5c, 0x165fe0);
 
     // InitObjAnime(CFrame **, int, EPARTS_FUNC_DATA *, OBJ_ANIME_SEQ *): it calls fptosi, strcpy, sceVu0CopyVector,
     // sceVu0SubVector, sceVu0ScaleVector, InitObjAnime.
-    DC_ROUTINE(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", calls, v0)
+    DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int a0, int a1, Pointer<EditPartFunction> a2, Pointer<ObjAnimeSeq> a3))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x70> frame;
+        if (a2->kind != 6)
+            return 0;
+        a3->type = fptosi(asFloat(a2->point.x));
+        a3->mode = fptosi(asFloat(a2->point.y));
+        at_105568(a3.address);
+        sceVu0CopyVector(a3.address + 32, a2.address + 80);
+        int fptosi2 = fptosi(asFloat(a2->point.z));
+        if (fptosi2 > 0)
         {
-        case 0x166064: goto L166064;
-        case 0x166074: goto L166074;
-        case 0x166088: goto L166088;
-        case 0x166098: goto L166098;
-        case 0x1660a4: goto L1660a4;
-        case 0x1660c4: goto L1660c4;
-        case 0x1660ec: goto L1660ec;
-        case 0x166104: goto L166104;
-        case 0x166114: goto L166114;
-        case 0x166128: goto L166128;
-        case 0x166140: goto L166140;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        r[3].ud[0] = sx(DC_FIELD(EditPartFunction, kind, call.ram, r[6].uw[0]));
-        r[2].ud[0] = 6;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2] = {};
+            sceVu0SubVector(frame + 0x60, a2.address + 112, a2.address + 80);
+            sceVu0ScaleVector(a3.address + 64, frame + 0x60, 1.0f / Float(fptosi2));
         }
         else
-        {
-            f[12] = DC_FIELD(EditPartFunction, point.x, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x166064)) // fptosi
-                return;
-        L166064:
-            DC_FIELD(ObjAnimeSeq, type, call.ram, r[16].uw[0]) = r[2].uw[0];
-            f[12] = DC_FIELD(EditPartFunction, point.y, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x166074)) // fptosi
-                return;
-        L166074:
-            DC_FIELD(ObjAnimeSeq, mode, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[5].ud[0] = sx(r[17].uw[0] + 0x30);
-            r[4] = r[16];
-            if (call.callGuest(8, 0x105568, 0x166088)) // strcpy
-                return;
-        L166088:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x20);
-            r[5].ud[0] = sx(r[17].uw[0] + 0x50);
-            if (call.callGuest(8, 0x121830, 0x166098)) // sceVu0CopyVector
-                return;
-        L166098:
-            f[12] = DC_FIELD(EditPartFunction, point.z, call.ram, r[17].uw[0]);
-            if (call.callGuest(8, 0x1110b0, 0x1660a4)) // fptosi
-                return;
-        L1660a4:
-            r[20] = r[2];
-            if (sd(r[20].ud[0]) > 0)
-            {
-                r[4].ud[0] = sx(call.sp() + 0x60);
-                r[5].ud[0] = sx(r[17].uw[0] + 0x70);
-                r[6].ud[0] = sx(r[17].uw[0] + 0x50);
-                if (call.callGuest(8, 0x1217b8, 0x1660c4)) // sceVu0SubVector
-                    return;
-            L1660c4:
-                r[2].ud[0] = 0x3f800000;
-                f[1] = r[2].uw[0];
-                f[0] = bozo::ps2f::fromInt(r[20].uw[0]);
-                f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-                r[4].ud[0] = sx(r[16].uw[0] + 0x40);
-                r[5].ud[0] = sx(call.sp() + 0x60);
-                if (call.callGuest(8, 0x1217e8, 0x1660ec)) // sceVu0ScaleVector
-                    return;
-            L1660ec:
-            }
-            else
-            {
-                r[4].ud[0] = sx(r[16].uw[0] + 0x40);
-                r[5].ud[0] = sx(r[17].uw[0] + 0x60);
-                if (call.callGuest(8, 0x121830, 0x166104)) // sceVu0CopyVector
-                    return;
-            }
-        L166104:
-            r[4].ud[0] = sx(r[16].uw[0] + 0x30);
-            r[5].ud[0] = sx(r[17].uw[0] + 0x70);
-            if (call.callGuest(8, 0x121830, 0x166114)) // sceVu0CopyVector
-                return;
-        L166114:
-            r[4] = r[19];
-            r[5] = r[18];
-            r[6] = r[16];
-            if (call.callGuest(8, 0x165ed0, 0x166128)) // InitObjAnime
-                return;
-        L166128:
-            if (sd(r[20].ud[0]) > 0)
-            {
-                r[4].ud[0] = sx(r[16].uw[0] + 0x50);
-                r[5].ud[0] = sx(r[17].uw[0] + 0x60);
-                if (call.callGuest(8, 0x121830, 0x166140)) // sceVu0CopyVector
-                    return;
-            }
-        L166140:
-            DC_FIELD(ObjAnimeSeq, word88, call.ram, r[16].uw[0]) = DC_FIELD(EditPartFunction, mapFlag, call.ram, r[17].uw[0]);
-            r[2].ud[0] = 1;
-        }
-    out:
-        call.close(0x70, saves);
+            sceVu0CopyVector(a3.address + 64, a2.address + 96);
+        sceVu0CopyVector(a3.address + 48, a2.address + 112);
+        InitObjAnime3(a0, a1, a3);
+        if (fptosi2 > 0)
+            sceVu0CopyVector(a3.address + 80, a2.address + 96);
+        a3->word88 = a2->mapFlag;
+        return 1;
     }
-    DC_RESUMES(0x166010, 0x166064, 0x166074, 0x166088, 0x166098, 0x1660a4, 0x1660c4, 0x1660ec, 0x166104, 0x166114,
-               0x166128, 0x166140);
 
     // end_check(float, float, float): a leaf (no calls).
-    DC_ROUTINE(0x166170, "end_check__Ffff", leaf, v0)
+    DC_FUNCTION(0x166170, "end_check__Ffff", int, end_check, (Float a0, Float a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[0] = 0;
+        if (a2 <= 0.0f)
         {
-            const bool c = bozo::ps2f::le(f[14], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1661b0;
+            if (a0 < a1)
+                return 1;
+            return 0;
         }
-        {
-            const bool c = bozo::ps2f::le(f[12], f[13]);
-            call.leaveCondition(c);
-            if (c)
-                goto L1661a4;
-        }
-        r[2].ud[0] = 1;
-        goto L1661a8;
-    L1661a4:
-        r[2] = {};
-    L1661a8:
-        goto L1661d0;
-    L1661b0:
-        {
-            const bool c = bozo::ps2f::lt(f[12], f[13]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L1661cc;
-        }
-        r[2].ud[0] = 1;
-        goto L1661d0;
-    L1661cc:
-        r[2] = {};
-    L1661d0:
-        return;
+        if (a0 <= a1)
+            return 0;
+        return 1;
     }
 
     // OBJ_ANIME_SEQ::OBJ_ANIME_SEQ(): it calls OBJ_ANIME_SEQ::Initialize.
-    DC_ROUTINE(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", calls, v0)
+    DC_FUNCTION(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", int, OBJ_ANIME_SEQ_construct, (int self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x165cc8: goto L165cc8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x165c90, 0x165cc8)) // OBJ_ANIME_SEQ::Initialize
-            return;
-    L165cc8:
-        r[2] = r[16];
-    out:
-        call.close(0x20, saves);
+        OBJ_ANIME_SEQ_Initialize(self);
+        return self;
     }
-    DC_RESUMES(0x165cb0, 0x165cc8);
 }

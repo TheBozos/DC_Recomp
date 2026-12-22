@@ -3,6 +3,7 @@
 // world (world.h: systemMes...), so every routine that reads or writes it is here, resumable at every label after
 // which it touches it.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -34,749 +35,276 @@ namespace dc::game
     }
 
     // int SystemMesCheck(): whether a system message is up (frames left > 0).
-    DC_ROUTINE(0x160110, "SystemMesCheck__Fv", leaf, v0) { call.ctx->r[2].ud[0] = world().systemMesLeft > 0 ? 1 : 0; }
+    DC_FUNCTION(0x160110, "SystemMesCheck__Fv", int, SystemMesCheck, ())
+    {
+        return world().systemMesLeft > 0;
+    }
 
     // void ClearSystemMes(): the window emptied (MakeMesWin(-1)), the message none, the timing cleared. v1 -1.
-    DC_ROUTINE(0x1600d0, "ClearSystemMes__Fv", calls, none)
+    DC_FUNCTION(0x1600d0, "ClearSystemMes__Fv", void, ClearSystemMes, ())
     {
-        if (call.from != 0x1600ec)
-        {
-            call.open(0x10, {{31, 0}});
-            call.ctx->r[2].ud[0] = 0x1d00000;
-            call.leave(4, kWindow), call.leave(5, 0xffffffffu);
-            if (call.callGuest(8, kMakeMesWin, 0x1600ec))
-                return;
-        }
-        call.leave(3, 0xffffffffu);
         World &w = world();
+        ClsMes_MakeMesWin(kWindow, -1);
         w.systemMes = -1;
-        w.systemMesLeft = 0, w.systemMesWait = 0, w.systemMesDelay = 0;
-        call.close(0x10, {{31, 0}});
+        w.systemMesLeft = 0;
+        w.systemMesWait = 0;
+        w.systemMesDelay = 0;
     }
-    DC_RESUMES(0x1600d0, 0x1600ec);
 
     // void SystemMesStep(): a frame of the message. While delayed, the delay counts down and nothing else. Else: a
     // message at its last frame is cleared; the window steps (when there is a message); the frames left count down,
     // except a waiting message's last two, held until the button is pressed. v1 as the original leaves it.
-    DC_ROUTINE(0x160120, "SystemMesStep__Fv", calls, none)
+    DC_FUNCTION(0x160120, "SystemMesStep__Fv", void, SystemMesStep, ())
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        World &w = world();
+        if (w.systemMesDelay > 0)
         {
-        case 0x16015c: goto cleared;
-        case 0x160178: goto stepped;
-        case 0x1601a8: goto pressed;
-        default: break;
+            w.systemMesDelay--;
+            return;
         }
-        call.open(0x10, {{31, 0}});
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMesDelay));
-        if (sd(r[3].ud[0]) > 0)
-        {
-            world().systemMesDelay -= 1;
-            r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMesDelay));
-            goto done;
-        }
-        r[4].ud[0] = sx(static_cast<uint32_t>(world().systemMesLeft));
-        r[3].ud[0] = 1;
-        if (r[4].ud[0] == 1)
-        {
-            if (call.callGuest(8, 0x1600d0, 0x16015c)) // ClearSystemMes
-                return;
-        }
-    cleared:
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMes));
-        if (sd(r[3].ud[0]) > 0)
-        {
-            r[2].ud[0] = 0x1d00000;
-            call.leave(4, kWindow);
-            if (call.callGuest(8, kMesStep, 0x160178))
-                return;
-        }
-    stepped:
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMesWait));
-        if (r[3].ud[0] != 0)
-        {
-            r[4].ud[0] = sx(static_cast<uint32_t>(world().systemMesLeft));
-            r[3].ud[0] = 2;
-            if (r[4].ud[0] == 2)
-            {
-                r[2].ud[0] = 0x1cc0000;
-                call.leave(4, kPad), call.leave(5, kButton);
-                if (call.callGuest(8, kPadDown, 0x1601a8))
-                    return;
-            pressed:
-                if (r[2].ud[0] == 0)
-                    goto done;
-            }
-        }
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMesLeft));
-        if (sd(r[3].ud[0]) > 0)
-        {
-            world().systemMesLeft -= 1;
-            r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMesLeft));
-        }
-    done:
-        call.close(0x10, {{31, 0}});
+        if (w.systemMesLeft == 1)
+            ClearSystemMes();
+        if (w.systemMes > 0)
+            ClsMes_Step(kWindow);
+        if (w.systemMesWait && w.systemMesLeft == 2 && !CGamePad_Down(kPad, kButton))
+            return;
+        if (w.systemMesLeft <= 0)
+            return;
+        w.systemMesLeft--;
     }
-    DC_RESUMES(0x160120, 0x16015c, 0x160178, 0x1601a8);
 
     // void SystemMesDraw(): the window drawn once its delay is over and while there is a message: the font texture
     // (0x133070 with the menu's texture list at 0x1C75870 and the font at 0x1CFCD7C), the filter off (setbilinear),
     // the window placed (x = 0x140 - 7 * its width (+ 0x18) halved... as the original's shifts, y 0x159, its
     // position), drawn (0x153310). s0 the x; at 0x1D00000 as the original leaves it.
-    DC_ROUTINE(0x1601e0, "SystemMesDraw__Fv", calls, none)
+    DC_FUNCTION(0x1601e0, "SystemMesDraw__Fv", void, SystemMesDraw, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x160220: goto font;
-        case 0x16024c: goto filter;
-        case 0x16027c: goto done;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMesDelay));
-        if (sd(r[3].ud[0]) > 0)
-            goto done;
-        r[3].ud[0] = sx(static_cast<uint32_t>(world().systemMes));
-        if (sd(r[3].ud[0]) <= 0)
-            goto done;
-        r[2].ud[0] = 0x1c70000;
-        call.leave(4, 0x1c75870), call.leave(5, 0);
-        r[1].ud[0] = 0x1d00000;
-        r[6].ud[0] = sx(systemMessage(call.ram).fontTexture);
-        if (call.callGuest(8, 0x133070, 0x160220))
+        World &w = world();
+        if (w.systemMesDelay > 0)
             return;
-    font:
-        r[1].ud[0] = 0x1d00000;
-        r[3].ud[0] = sx(*Ptr<uint32_t>{call.ram, kWindow + 0x18});
-        r[2].ud[0] = static_cast<uint64_t>(sd(sx(r[3].uw[0] * 8 - r[3].uw[0]) << 33) >> 33);
-        r[16].ud[0] = sx(0x140u - r[2].uw[0]);
-        r[4] = {};
-        if (call.callGuest(8, 0x15bc10, 0x16024c)) // setbilinear(0)
+        if (w.systemMes <= 0)
             return;
-    filter:
-        r[1].ud[0] = 0x1d00000;
-        *Ptr<uint32_t>{call.ram, kWindow} = r[16].uw[0];
-        r[2].ud[0] = 0x159;
-        *Ptr<uint32_t>{call.ram, kWindow + 4} = 0x159;
-        r[2].ud[0] = sx(static_cast<uint32_t>(world().systemMesPos));
-        *Ptr<uint32_t>{call.ram, kWindow + 0x54} = r[2].uw[0];
-        r[2].ud[0] = 0x1d00000;
-        call.leave(4, kWindow);
-        if (call.callGuest(8, 0x153310, 0x16027c))
-            return;
-    done:
-        call.close(0x20, saves);
+        CTextureManager_ReloadTexture(0x1c75870, 0, systemMessage().fontTexture);
+        int n = *Pointer<uint32_t>(0x1cfb648);
+        setbilinear(0);
+        *Pointer<uint32_t>(kWindow) = 320 - int(int64_t(uint64_t(n * 8 - n) << 33) >> 33);
+        *Pointer<uint32_t>(0x1cfb634) = 345;
+        *Pointer<uint32_t>(0x1cfb684) = w.systemMesPos;
+        ClsMes_DrawMesWin(kWindow);
     }
-    DC_RESUMES(0x1601e0, 0x160220, 0x16024c, 0x16027c);
 
     // void SetSystemMes(int message, int frames, int pos, int wait, int *a, int *b): a message up: its two lists of 4
     // values copied (to 0x1CFCD10 and 0x1CFCD38, -1 for a negative one, when given), the window made, the state set.
     // s2 message, s1 frames, s0 pos; a1 the index, t0/t1 the lists; the loops' heads 0x160688 and 0x1606D8.
-    DC_ROUTINE(0x160650, "SetSystemMes__FiiiiPiPi", calls, none)
+    DC_FUNCTION(0x160650, "SetSystemMes__FiiiiPiPi", void, SetSystemMes, (int message, int frames, int pos, int wait, int a, int b))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        // One list's turn: slot = -1, then the value if it is >= 0; the list and the index move on.
-        auto copy = [&](int list, uint32_t to) {
-            r[4].ud[0] = sx(0xffffffffu);
-            r[2].ud[0] = to;
-            r[3].ud[0] = sx(to + (r[5].uw[0] << 2));
-            *Ptr<uint32_t>{call.ram, r[3].uw[0]} = 0xffffffffu;
-            r[2].ud[0] = sx(*Ptr<uint32_t>{call.ram, r[list].uw[0]});
-            if (sd(r[2].ud[0]) >= 0)
-                *Ptr<uint32_t>{call.ram, r[3].uw[0]} = r[2].uw[0];
-            r[list].ud[0] = sx(r[list].uw[0] + 4);
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        };
-        switch (call.from)
+        World &w = world();
+        w.systemMesWait = wait;
+        if (a)
         {
-        case 0x160688: goto first;
-        case 0x1606d8: goto second;
-        case 0x160728: goto made;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4], r[17] = r[5], r[16] = r[6];
-        world().systemMesWait = static_cast<int32_t>(r[7].uw[0]);
-        if (r[8].ud[0] != 0)
-        {
-            r[5] = {};
-            for (;;)
+            for (int i = 0; turn(i < 4); i++)
             {
-                r[2].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x160688))
-                    return;
-            first:
-                copy(8, 0x1cfcd10);
+                int n = (i << 2) + 0x1cfcd10;
+                *Pointer<uint32_t>(n) = -1;
+                int n2 = *Pointer<uint32_t>(a);
+                if (n2 >= 0)
+                    *Pointer<uint32_t>(n) = n2;
+                a += 4;
             }
         }
-        if (r[9].ud[0] != 0)
+        if (b)
         {
-            r[5] = {};
-            for (;;)
+            for (int i2 = 0; turn(i2 < 4); i2++)
             {
-                r[2].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1606d8))
-                    return;
-            second:
-                copy(9, 0x1cfcd38);
+                int n3 = (i2 << 2) + 0x1cfcd38;
+                *Pointer<uint32_t>(n3) = -1;
+                int n4 = *Pointer<uint32_t>(b);
+                if (n4 >= 0)
+                    *Pointer<uint32_t>(n3) = n4;
+                b += 4;
             }
         }
-        r[2].ud[0] = 0x1d00000;
-        call.leave(4, kWindow);
-        r[5] = r[18];
-        if (call.callGuest(8, kMakeMesWin, 0x160728))
-            return;
-    made:
-        world().systemMes = static_cast<int32_t>(r[18].uw[0]);
-        world().systemMesLeft = static_cast<int32_t>(r[17].uw[0]);
-        world().systemMesPos = static_cast<int32_t>(r[16].uw[0]);
-        call.close(0x40, saves);
+        ClsMes_MakeMesWin(kWindow, message);
+        w.systemMes = message;
+        w.systemMesLeft = frames;
+        w.systemMesPos = pos;
     }
-    DC_RESUMES(0x160650, 0x160688, 0x1606d8, 0x160728);
 
     // void LoadSystemMessage(): the system messages loaded (by the language) and set (InitSystemMes).
-    DC_ROUTINE(0x140f70, "LoadSystemMessage__Fv", calls, none)
+    DC_FUNCTION(0x140f70, "LoadSystemMessage__Fv", void, LoadSystemMessage, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x60> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        systemMesBuffer().used = 0;
+        CDataAlloc_1_6000_Align64(0x1cbca00);
+        w.systemMesEntry = (systemMesBuffer().used << 4) + 0x1cbca00;
+        int i = 0x251c10;
+        int i2 = frame + 0x10;
+        int i3 = 4;
+        do
         {
-        case 0x140f90: goto L140f90;
-        case 0x140fbc: goto L140fbc;
-        case 0x140ff8: goto L140ff8;
-        case 0x14100c: goto L14100c;
-        case 0x141024: goto L141024;
-        case 0x141044: goto L141044;
-        case 0x141060: goto L141060;
-        case 0x141068: goto L141068;
-        default: break;
-        }
-        call.open(0x60, saves);
-        r[1].ud[0] = 0x1cd0000;
-        systemMesBuffer(call.ram).used = 0;
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbca00;
-        if (call.callGuest(8, 0x143790, 0x140f90)) // CDataAlloc_1_6000_::Align64
-            return;
-    L140f90:
-        r[1].ud[0] = 0x1cd0000;
-        r[2].ud[0] = sx(systemMesBuffer(call.ram).used);
-        r[3].ud[0] = sx(r[2].uw[0] << 4);
-        r[2].ud[0] = 0x1cc0000;
-        r[2].ud[0] = sx(0x1cbca00u + r[3].uw[0]);
-        w.systemMesEntry = r[2].uw[0];
-        r[2].ud[0] = 0x250000;
-        r[5].ud[0] = 0x251c10;
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[3].ud[0] = 4;
-        for (;;)
-        {
-        L140fbc:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x140fbc))
-                return;
-        }
-        r[6].ud[0] = sx(world().languageCode);
-        if (sd(r[6].ud[0]) > 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0x10);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x2993a0;
-            if (call.callGuest(8, 0x105058, 0x140ff8)) // sprintf
-                return;
-        }
-    L140ff8:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x2993b8;
-        if (call.callGuest(8, 0x1052f0, 0x14100c)) // strcat
-            return;
-    L14100c:
-        r[4].ud[0] = sx(call.sp() + 0x10);
-        r[5].ud[0] = sx(w.systemMesEntry);
-        r[6].ud[0] = sx(call.sp() + 0x5c);
-        r[7] = {};
-        if (call.callGuest(8, 0x13f3d0, 0x141024)) // LoadFile2
-            return;
-    L141024:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x2993c0;
-            r[5].ud[0] = sx(w.systemMesEntry);
-            r[6].ud[0] = sx(call.sp() + 0x5c);
-            if (call.callGuest(8, 0x13f360, 0x141044)) // LoadFile
-                return;
-        }
-    L141044:
-        r[5].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(FileSize, size, call.ram, call.sp() + 0x5c)) >> 4) + 0x1);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbca00;
-        if (call.callGuest(8, 0x143720, 0x141060)) // CDataAlloc_1_6000_::Alloc
-            return;
-    L141060:
-        if (call.callGuest(8, 0x15ff50, 0x141068)) // InitSystemMes
-            return;
-    L141068:
-        call.close(0x60, saves);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        if (int(w.languageCode) > 0)
+            at_105058(frame + 0x10, 0x2993a0);
+        strcat(frame + 0x10, 0x2993b8);
+        if (!LoadFile2(frame + 0x10, w.systemMesEntry, frame + 0x5c, 0))
+            LoadFile(0x2993c0, w.systemMesEntry, frame + 0x5c);
+        CDataAlloc_1_6000_Alloc(0x1cbca00, (int(Pointer<FileSize>(frame + 0x5c)->size) >> 4) + 1);
+        InitSystemMes();
     }
-    DC_RESUMES(0x140f70, 0x140f90, 0x140fbc, 0x140ff8, 0x14100c, 0x141024, 0x141044, 0x141060, 0x141068);
 
     // void InitSystemMes(): the system message's entry set (systemMesEntry) and its buffer.
-    DC_ROUTINE(0x15ff50, "InitSystemMes__Fv", calls, none)
+    DC_FUNCTION(0x15ff50, "InitSystemMes__Fv", void, InitSystemMes, ())
     {
-        auto &r = call.ctx->r;
+        Frame<0x70> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = 0x266810;
+        int i2 = frame + 0x20;
+        int i3 = 4;
+        do
         {
-        case 0x15ff74: goto L15ff74;
-        case 0x15ffb0: goto L15ffb0;
-        case 0x15ffc4: goto L15ffc4;
-        case 0x15ffdc: goto L15ffdc;
-        case 0x15fffc: goto L15fffc;
-        case 0x160010: goto L160010;
-        case 0x1600a4: goto L1600a4;
-        case 0x1600b8: goto L1600b8;
-        default: break;
-        }
-        call.open(0x70, saves);
-        r[2].ud[0] = 0x1d00000;
-        r[16].ud[0] = 0x1cfce00;
-        r[2].ud[0] = 0x260000;
-        r[5].ud[0] = 0x266810;
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[3].ud[0] = 4;
-        for (;;)
-        {
-        L15ff74:
-            lq(call.ram, r[5].uw[0], &r[2]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[3].ud[0] = sx(r[3].uw[0] - 0x1);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[4].ud[0] = sx(r[4].uw[0] + 0x10);
-            if (sd(r[3].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x15ff74))
-                return;
-        }
-        r[6].ud[0] = sx(world().languageCode);
-        if (sd(r[6].ud[0]) > 0)
-        {
-            r[4].ud[0] = sx(call.sp() + 0x20);
-            r[2].ud[0] = 0x2a0000;
-            r[5].ud[0] = 0x29a060;
-            if (call.callGuest(8, 0x105058, 0x15ffb0)) // sprintf
-                return;
-        }
-    L15ffb0:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a078;
-        if (call.callGuest(8, 0x1052f0, 0x15ffc4)) // strcat
-            return;
-    L15ffc4:
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x6c);
-        r[7] = {};
-        if (call.callGuest(8, 0x13f3d0, 0x15ffdc)) // LoadFile2
-            return;
-    L15ffdc:
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29a080;
-            r[5] = r[16];
-            r[6].ud[0] = sx(call.sp() + 0x6c);
-            if (call.callGuest(8, 0x13f360, 0x15fffc)) // LoadFile
-                return;
-        }
-    L15fffc:
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = 0x1cfb630;
-        r[5].ud[0] = 1;
-        if (call.callGuest(8, 0x14da60, 0x160010)) // ClsMes::Preset
-            return;
-    L160010:
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).balloon = 0;
-        r[4].ud[0] = 1;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).fitToText = r[4].uw[0];
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).textSpeed = 0;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).textSpeedNormal = 0;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).frameStyle = 0;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).endCursor = 0;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).fadeStep = 0x3f800000;
-        r[3].ud[0] = 0x1a;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).maxCols = r[3].uw[0];
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).maxRows = r[4].uw[0];
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).centerText = 0;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).frameStyle = 2;
-        r[2].ud[0] = 0x1d10000;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).glyphBuf = 0x1d08980;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).fontTexture = r[3].uw[0];
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = 0x1cfb630;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x14da00, 0x1600a4)) // ClsMes::SetBuff
-            return;
-    L1600a4:
-        r[2].ud[0] = 0x1d00000;
-        r[4].ud[0] = 0x1cfb630;
-        r[5].ud[0] = sx(w.systemMesEntry);
-        if (call.callGuest(8, 0x14da30, 0x1600b8)) // ClsMes::SetBuff_system
-            return;
-    L1600b8:
-        call.close(0x70, saves);
+            Quad quad = *Pointer<Quad>(i);
+            i += 16;
+            i3--;
+            *Pointer<Quad>(i2) = quad;
+            i2 += 16;
+        } while (turn(i3 > 0));
+        if (int(w.languageCode) > 0)
+            at_105058(frame + 0x20, 0x29a060);
+        strcat(frame + 0x20, 0x29a078);
+        if (!LoadFile2(frame + 0x20, 0x1cfce00, frame + 0x6c, 0))
+            LoadFile(0x29a080, 0x1cfce00, frame + 0x6c);
+        ClsMes_Preset(0x1cfb630, 1);
+        systemMessage().balloon = 0;
+        systemMessage().fitToText = 1;
+        systemMessage().textSpeed = 0;
+        systemMessage().textSpeedNormal = 0;
+        systemMessage().frameStyle = 0;
+        systemMessage().endCursor = 0;
+        systemMessage().fadeStep = Float(1.0f).bits;
+        systemMessage().maxCols = 26;
+        systemMessage().maxRows = 1;
+        systemMessage().centerText = 0;
+        systemMessage().frameStyle = 2;
+        systemMessage().glyphBuf = 0x1d08980;
+        systemMessage().fontTexture = 26;
+        ClsMes_SetBuff(0x1cfb630, 0x1cfce00);
+        ClsMes_SetBuff_system(0x1cfb630, w.systemMesEntry);
     }
-    DC_RESUMES(0x15ff50, 0x15ff74, 0x15ffb0, 0x15ffc4, 0x15ffdc, 0x15fffc, 0x160010, 0x1600a4, 0x1600b8);
 
     // void ClsMes::SetBuff(short *): a message object's buffer set.
-    DC_ROUTINE(0x14da00, "SetBuff__6ClsMesFPs", leaf, none)
+    DC_FUNCTION(0x14da00, "SetBuff__6ClsMesFPs", void, ClsMes_SetBuff, (Pointer<ClsMes> self, int a1))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(ClsMes, textBuf, call.ram, r[4].uw[0]) = r[5].uw[0];
-        DC_FIELD(ClsMes, messageData, call.ram, r[4].uw[0]) = DC_FIELD(ClsMes, textBuf, call.ram, r[4].uw[0]);
-        r[5].ud[0] = half(call, DC_FIELD(ClsMes, textBuf, call.ram, r[4].uw[0]) + 0x2);
-        r[3].ud[0] = sx(DC_FIELD(ClsMes, messageData, call.ram, r[4].uw[0]) + r[5].uw[0]);
-        DC_FIELD(ClsMes, messageData, call.ram, r[4].uw[0]) = r[3].uw[0];
-        return;
+        self->textBuf = a1;
+        self->messageData = self->textBuf;
+        self->messageData += *Pointer<uint16_t>(self->textBuf + 2);
     }
 
     // ItemGetMes(int, int, int, int): it calls GetCommonItemInfo, printf, SetSystemMes.
-    DC_ROUTINE(0x160290, "ItemGetMes__Fiiii", calls, v0)
+    DC_FUNCTION(0x160290, "ItemGetMes__Fiiii", void, ItemGetMes, (int a0, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x80> frame;
+        *Pointer<Quad>(frame + 0x60) = *Pointer<Quad>(0x266850);
+        int n = frame + 0x70;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x266860);
+        *Pointer<uint32_t>(frame + 0x70) = a1;
+        systemMessage().numberZero = 0;
+        systemMessage().numberSigned = 1;
+        if (a1 < 0)
         {
-        case 0x160354: goto L160354;
-        case 0x160370: goto L160370;
-        case 0x1603a4: goto L1603a4;
-        default: break;
+            *Pointer<uint32_t>(frame + 0x70) = 0;
+            systemMessage().numberSigned = 0;
         }
-        call.open(0x80, saves);
-        r[20] = r[4];
-        r[19] = r[6];
-        r[18] = r[7];
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x266850;
-        r[3].ud[0] = sx(call.sp() + 0x60);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x266860;
-        r[16].ud[0] = sx(call.sp() + 0x70);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[16].uw[0], &r[2]);
-        word(call, call.sp() + 0x70) = r[5].uw[0];
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).numberZero = 0;
-        r[2].ud[0] = 1;
-        r[1].ud[0] = 0x1d00000;
-        systemMessage(call.ram).numberSigned = r[2].uw[0];
-        if (sd(r[5].ud[0]) < 0)
+        *Pointer<uint32_t>(frame + 0x60) = a0 + 100;
+        int i = 10;
+        if (a0 >= 81)
+            i = 20;
+        if (a0 >= 145)
+            i += 10;
+        if (a0 >= 257)
         {
-            word(call, call.sp() + 0x70) = 0;
-            r[1].ud[0] = 0x1d00000;
-            systemMessage(call.ram).numberSigned = 0;
+            i = 10;
+            Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
+            if (!commonItemInfo)
+                at_104698(0x29a0a0);
+            else
+                *Pointer<uint32_t>(frame + 0x60) = int16_t(commonItemInfo->message) + 100;
         }
-        word(call, call.sp() + 0x60) = r[20].uw[0] + 0x64;
-        r[17].ud[0] = 0xa;
-        r[2].ud[0] = sd(r[20].ud[0]) < 81 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[17].ud[0] = 0x14;
-        }
-        r[2].ud[0] = sd(r[20].ud[0]) < 145 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[17].ud[0] = sx(r[17].uw[0] + 0xa);
-        }
-        r[2].ud[0] = sd(r[20].ud[0]) < 257 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[17].ud[0] = 0xa;
-            r[4] = r[20];
-            if (call.callGuest(8, 0x1d0dd0, 0x160354)) // GetCommonItemInfo
-                return;
-        L160354:
-            if (r[2].ud[0] == 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[4].ud[0] = 0x29a0a0;
-                r[5] = r[20];
-                if (call.callGuest(8, 0x104698, 0x160370)) // printf
-                    return;
-            L160370:
-                goto L160384;
-            }
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(ItemInfo, message, call.ram, r[2].uw[0])));
-            r[2].ud[0] = sx(r[2].uw[0] + 0x64);
-            word(call, call.sp() + 0x60) = r[2].uw[0];
-        }
-    L160384:
-        r[4] = r[17];
-        r[5] = r[19];
-        r[6].ud[0] = 8;
-        r[7] = r[18];
-        r[8].ud[0] = sx(call.sp() + 0x60);
-        r[9] = r[16];
-        if (call.callGuest(8, 0x160650, 0x1603a4)) // SetSystemMes
-            return;
-    L1603a4:
-        call.close(0x80, saves);
+        SetSystemMes(i, a2, 8, a3, frame + 0x60, n);
     }
-    DC_RESUMES(0x160290, 0x160354, 0x160370, 0x1603a4);
 
     // AtraGetMes(int, int, int): it calls GetAtraMsgNo, SetSystemMes.
-    DC_ROUTINE(0x1603d0, "AtraGetMes__Fiii", calls, v0)
+    DC_FUNCTION(0x1603d0, "AtraGetMes__Fiii", void, AtraGetMes, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1603fc: goto L1603fc;
-        case 0x160420: goto L160420;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[16] = r[6];
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x266870;
-        r[3].ud[0] = sx(call.sp() + 0x20);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[3].uw[0], &r[2]);
-        if (call.callGuest(8, 0x218cc0, 0x1603fc)) // GetAtraMsgNo
-            return;
-    L1603fc:
-        word(call, call.sp() + 0x20) = r[2].uw[0];
-        r[4].ud[0] = 0x28;
-        r[5] = r[16];
-        r[6].ud[0] = 8;
-        r[7].ud[0] = 1;
-        r[8].ud[0] = sx(call.sp() + 0x20);
-        r[9] = {};
-        if (call.callGuest(8, 0x160650, 0x160420)) // SetSystemMes
-            return;
-    L160420:
-        call.close(0x30, saves);
+        Frame<0x30> frame;
+        *Pointer<Quad>(frame + 0x20) = *Pointer<Quad>(0x266870);
+        *Pointer<uint32_t>(frame + 0x20) = GetAtraMsgNo(a0, a1);
+        SetSystemMes(40, a2, 8, 1, frame + 0x20, 0);
     }
-    DC_RESUMES(0x1603d0, 0x1603fc, 0x160420);
 
     // TecGetMes(int, int): it calls SetSystemMes.
-    DC_ROUTINE(0x160440, "TecGetMes__Fii", calls, v0)
+    DC_FUNCTION(0x160440, "TecGetMes__Fii", void, TecGetMes, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x16047c: goto L16047c;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x266880;
-        r[8].ud[0] = sx(call.sp() + 0x10);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[8].uw[0], &r[2]);
-        r[2].ud[0] = sx(r[4].uw[0] + 0x1f4);
-        word(call, call.sp() + 0x10) = r[2].uw[0];
-        r[4].ud[0] = 0x32;
-        r[6].ud[0] = 8;
-        r[7].ud[0] = 1;
-        r[9] = {};
-        if (call.callGuest(8, 0x160650, 0x16047c)) // SetSystemMes
-            return;
-    L16047c:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        int n = frame + 0x10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x266880);
+        *Pointer<uint32_t>(frame + 0x10) = a0 + 500;
+        SetSystemMes(50, a1, 8, 1, n, 0);
     }
-    DC_RESUMES(0x160440, 0x16047c);
 
     // MaxUpMes(int, int): it calls SetSystemMes.
-    DC_ROUTINE(0x160490, "MaxUpMes__Fii", calls, v0)
+    DC_FUNCTION(0x160490, "MaxUpMes__Fii", void, MaxUpMes, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1604c8: goto L1604c8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x266890;
-        r[9].ud[0] = sx(call.sp() + 0x10);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[9].uw[0], &r[2]);
-        word(call, call.sp() + 0x10) = r[4].uw[0];
-        r[4].ud[0] = 0x33;
-        r[6].ud[0] = 8;
-        r[7].ud[0] = 1;
-        r[8] = {};
-        if (call.callGuest(8, 0x160650, 0x1604c8)) // SetSystemMes
-            return;
-    L1604c8:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        int n = frame + 0x10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x266890);
+        *Pointer<uint32_t>(frame + 0x10) = a0;
+        SetSystemMes(51, a1, 8, 1, 0, n);
     }
-    DC_RESUMES(0x160490, 0x1604c8);
 
     // DeadMes(int, int): it calls SetSystemMes.
-    DC_ROUTINE(0x1604e0, "DeadMes__Fii", calls, v0)
+    DC_FUNCTION(0x1604e0, "DeadMes__Fii", void, DeadMes, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x160534: goto L160534;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (sd(r[4].ud[0]) < 0)
-            goto L1604fc;
-        r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-        L1604fc:
-            r[4] = {};
-        }
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x2668a0;
-        r[8].ud[0] = sx(call.sp() + 0x10);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[8].uw[0], &r[2]);
-        r[2].ud[0] = sx(r[4].uw[0] + 0x32);
-        word(call, call.sp() + 0x10) = r[2].uw[0];
-        r[4].ud[0] = 0x3c;
-        r[6].ud[0] = 8;
-        r[7].ud[0] = 1;
-        r[9] = {};
-        if (call.callGuest(8, 0x160650, 0x160534)) // SetSystemMes
-            return;
-    L160534:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        if (a0 < 0 || a0 >= 6)
+            a0 = 0;
+        int n = frame + 0x10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x2668a0);
+        *Pointer<uint32_t>(frame + 0x10) = a0 + 50;
+        SetSystemMes(60, a1, 8, 1, n, 0);
     }
-    DC_RESUMES(0x1604e0, 0x160534);
 
     // AllDeadMes(int): it calls SetSystemMes.
-    DC_ROUTINE(0x160550, "AllDeadMes__Fi", calls, v0)
+    DC_FUNCTION(0x160550, "AllDeadMes__Fi", void, AllDeadMes, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x160578: goto L160578;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[5] = r[4];
-        r[4].ud[0] = 0x3d;
-        r[6].ud[0] = 8;
-        r[7].ud[0] = 1;
-        r[8] = {};
-        r[9] = {};
-        if (call.callGuest(8, 0x160650, 0x160578)) // SetSystemMes
-            return;
-    L160578:
-        call.close(0x10, saves);
+        SetSystemMes(61, a0, 8, 1, 0, 0);
     }
-    DC_RESUMES(0x160550, 0x160578);
 
     // NotGetAtraMes(int, int): it calls SetSystemMes.
-    DC_ROUTINE(0x160590, "NotGetAtraMes__Fii", calls, v0)
+    DC_FUNCTION(0x160590, "NotGetAtraMes__Fii", void, NotGetAtraMes, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1605e4: goto L1605e4;
-        default: break;
-        }
-        call.open(0x20, saves);
-        if (sd(r[4].ud[0]) < 0)
-            goto L1605ac;
-        r[1].ud[0] = sd(r[4].ud[0]) < 6 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-        L1605ac:
-            r[4].ud[0] = 1;
-        }
-        r[2].ud[0] = 0x260000;
-        r[2].ud[0] = 0x2668b0;
-        r[8].ud[0] = sx(call.sp() + 0x10);
-        lq(call.ram, r[2].uw[0], &r[2]);
-        sq(call.ram, r[8].uw[0], &r[2]);
-        r[2].ud[0] = sx(r[4].uw[0] + 0x32);
-        word(call, call.sp() + 0x10) = r[2].uw[0];
-        r[4].ud[0] = 0x46;
-        r[6].ud[0] = 8;
-        r[7] = {};
-        r[9] = {};
-        if (call.callGuest(8, 0x160650, 0x1605e4)) // SetSystemMes
-            return;
-    L1605e4:
-        call.close(0x20, saves);
+        Frame<0x20> frame;
+        if (a0 < 0 || a0 >= 6)
+            a0 = 1;
+        int n = frame + 0x10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x2668b0);
+        *Pointer<uint32_t>(frame + 0x10) = a0 + 50;
+        SetSystemMes(70, a1, 8, 0, n, 0);
     }
-    DC_RESUMES(0x160590, 0x1605e4);
 
     // DontGetItemMes(int): it calls SetSystemMes.
-    DC_ROUTINE(0x160600, "DontGetItemMes__Fi", calls, v0)
+    DC_FUNCTION(0x160600, "DontGetItemMes__Fi", void, DontGetItemMes, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x16063c: goto L16063c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = 0x48;
-        r[2].ud[0] = 2;
-        if (r[4].ud[0] == r[2].ud[0])
-        {
-            r[3].ud[0] = 0x51;
-        }
-        r[4] = r[3];
-        r[5].ud[0] = 0x28;
-        r[6].ud[0] = 8;
-        r[7].ud[0] = 1;
-        r[8] = {};
-        r[9] = {};
-        if (call.callGuest(8, 0x160650, 0x16063c)) // SetSystemMes
-            return;
-    L16063c:
-        call.close(0x10, saves);
+        int n = 72;
+        if (a0 == 2)
+            n = 81;
+        SetSystemMes(n, 40, 8, 1, 0, 0);
     }
-    DC_RESUMES(0x160600, 0x16063c);
 
     // pretest(float (*)[4], float *): a leaf (no calls).
     DC_ROUTINE(0x160750, "pretest__FPA4_fPf", leaf, v0)
@@ -809,26 +337,21 @@ namespace dc::game
     }
 
     // CWater::SetParam(float, float, float, float): a leaf (no calls).
-    DC_ROUTINE(0x1607a0, "SetParam__6CWaterFffff", leaf, v0)
+    DC_FUNCTION(0x1607a0, "SetParam__6CWaterFffff", void, CWater_SetParam, (Pointer<CWater> self, Float a1, Float a2, Float a3, Float a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        DC_FIELD(CWater, ripple, call.ram, r[4].uw[0]) = f[12];
-        DC_FIELD(CWater, damping, call.ram, r[4].uw[0]) = f[13];
-        DC_FIELD(CWater, heightScale, call.ram, r[4].uw[0]) = f[14];
-        DC_FIELD(CWater, slopeScale, call.ram, r[4].uw[0]) = f[15];
-        return;
+        self->ripple = a1.bits;
+        self->damping = a2.bits;
+        self->heightScale = a3.bits;
+        self->slopeScale = a4.bits;
     }
 
     // CWater::SetColor(unsigned char, unsigned char, unsigned char, unsigned char): a leaf (no calls).
-    DC_ROUTINE(0x1607c0, "SetColor__6CWaterFUcUcUcUc", leaf, v0)
+    DC_FUNCTION(0x1607c0, "SetColor__6CWaterFUcUcUcUc", void, CWater_SetColor, (Pointer<CWater> self, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CWater, red, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[5].uw[0]);
-        DC_FIELD(CWater, green, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[6].uw[0]);
-        DC_FIELD(CWater, blue, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[7].uw[0]);
-        DC_FIELD(CWater, alpha, call.ram, r[4].uw[0]) = static_cast<uint8_t>(r[8].uw[0]);
-        return;
+        self->red = a1;
+        self->green = a2;
+        self->blue = a3;
+        self->alpha = a4;
     }
 
     // CWater::CreateVUData(unsigned int *, RenderInfo *): it calls CFrame::GetLWMatrix, sceVu0MulMatrix, pretest,

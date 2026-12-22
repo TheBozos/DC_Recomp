@@ -2,6 +2,7 @@
 // CVisualVu1::DrawVu1 builds the rest). The port draws the models natively from their MDT data (VU1 runs nothing);
 // these build the same packet bytes the original writes in RAM.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 
@@ -25,983 +26,401 @@ namespace dc::game
 
     // int CVisualMDTVu1::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, ...): the model's packet
     // built at a buffer.
-    DC_ROUTINE(0x1360e0, "DrawVu1__13CVisualMDTVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", calls, v0)
+    DC_FUNCTION(0x1360e0, "DrawVu1__13CVisualMDTVu1FPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu1, (Pointer<CVisualMDTVu1> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x136160: goto L136160;
-        case 0x136188: goto L136188;
-        case 0x1361b0: goto L1361b0;
-        default: break;
-        }
-        call.open(0xa0, saves);
-        r[22] = r[4];
-        r[21] = r[5];
-        r[20] = r[6];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[16] = r[10];
-        r[30] = r[11];
-        r[23] = {};
-        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[4].uw[0]) = word(call, ((gpWord(call, -0x7440) << 2) + r[4].uw[0]) + 0x28);
-        r[2].ud[0] = sx(DC_FIELD(CVisualMDTVu1, allocEachDraw, call.ram, r[4].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(DC_FIELD(CVisualMDTVu1, vuDataSize, call.ram, r[22].uw[0]));
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            if (call.callGuest(8, 0x127900, 0x136160)) // CDataAlloc2_1_::Alloc64
-                return;
-        L136160:
-            DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]) = r[2].uw[0];
-            goto L136188;
-            r[3].ud[0] = sx(r[2].uw[0] + r[22].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CVisualMDTVu1, vuDataSize, call.ram, r[22].uw[0]));
-            r[6].ud[0] = sx(r[2].uw[0] << 4);
-            r[4].ud[0] = sx(DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]));
-            r[5].ud[0] = sx(word(call, r[3].uw[0] + 0x28));
-            if (call.callGuest(8, 0x1033b0, 0x136188)) // memcpy
-                return;
-        }
-    L136188:
-        r[4] = r[22];
-        r[5] = r[21];
-        r[6] = r[20];
-        r[7] = r[19];
-        r[8] = r[18];
-        r[9] = r[17];
-        r[10] = r[16];
-        r[11] = r[30];
-        if (call.callGuest(8, 0x135000, 0x1361b0)) // CVisualVu1::DrawVu1
-            return;
-    L1361b0:
-        r[23].ud[0] = sx(r[23].uw[0] + r[2].uw[0]);
-        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[22].uw[0]) = word(call, ((gpWord(call, -0x7440) << 2) + r[22].uw[0]) + 0x28);
-        r[2] = r[23];
-        call.close(0xa0, saves);
+        self->vuData = *Pointer<uint32_t>((*Pointer<uint32_t>(0x2a23b0) << 2) + self.address + 40);
+        if (self->allocEachDraw)
+            self->vuData = CDataAlloc2_1_Alloc64(*Pointer<uint32_t>(0x2a238c), self->vuDataSize);
+        int drawVu12 = CVisualVu1_DrawVu12(self, a1, a2, a3, a4, a5, a6, a7);
+        self->vuData = *Pointer<uint32_t>((*Pointer<uint32_t>(0x2a23b0) << 2) + self.address + 40);
+        return drawVu12;
     }
-    DC_RESUMES(0x1360e0, 0x136160, 0x136188, 0x1361b0);
 
     // int CVisualMDTVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, ...): the model's packet
     // built in a VIF1 packet.
-    DC_ROUTINE(0x136200, "DrawVu1__13CVisualMDTVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", calls, v0)
+    DC_FUNCTION(0x136200, "DrawVu1__13CVisualMDTVu1FP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualMDTVu1_DrawVu12, (Pointer<CVisualMDTVu1> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x136224: goto L136224;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(word(call, ((gpWord(call, -0x7440) << 2) + r[4].uw[0]) + 0x28));
-        DC_FIELD(CVisualMDTVu1, vuData, call.ram, r[4].uw[0]) = r[2].uw[0];
-        if (call.callGuest(8, 0x134bc0, 0x136224)) // CVisualVu1::DrawVu1
-            return;
-    L136224:
-        call.close(0x10, saves);
+        self->vuData = *Pointer<uint32_t>((*Pointer<uint32_t>(0x2a23b0) << 2) + self.address + 40);
+        return CVisualVu1_DrawVu1(self, a1, a2, a3, a4, a5, a6, a7);
     }
-    DC_RESUMES(0x136200, 0x136224);
 
     // SetVuData(int, P *, unsigned int, P *, P, P, i): a leaf (no calls).
-    DC_ROUTINE(0x135970, "SetVuData__FiP1PUiP1P1P1P1i", leaf, v0)
+    DC_FUNCTION(0x135970, "SetVuData__FiP1PUiP1P1P1P1i", int, SetVuData, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        *Pointer<uint32_t>(a1) = a0 | 32768;
+        int n;
+        if (a7 != 4)
         {
-        case 0x135a00: goto L135a00;
-        default: break;
-        }
-        r[3] = r[5];
-        r[2].ud[0] = r[4].ud[0] | 0x8000;
-        word(call, r[5].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = 4;
-        if (r[11].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 0x302d0000;
-            r[2].ud[0] = r[2].ud[0] | 0xc000;
-            word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
-            r[3].ud[0] = sx(r[3].uw[0] + 0x8);
+            *Pointer<uint32_t>(a1 + 4) = 0x302dc000;
+            n = a1 + 8;
         }
         else
         {
-            r[2].ud[0] = 0x302e0000;
-            r[2].ud[0] = r[2].ud[0] | 0x4000;
-            word(call, r[3].uw[0] + 0x4) = r[2].uw[0];
-            r[3].ud[0] = sx(r[3].uw[0] + 0x8);
+            *Pointer<uint32_t>(a1 + 4) = 0x302e4000;
+            n = a1 + 8;
         }
-        r[2].ud[0] = 0x412;
-        word(call, r[3].uw[0]) = r[2].uw[0];
-        word(call, r[3].uw[0] + 0x4) = 0;
-        word(call, r[3].uw[0] + 0x8) = r[4].uw[0];
-        word(call, r[3].uw[0] + 0xc) = r[11].uw[0];
-        if (r[10].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x100;
-            word(call, r[3].uw[0] + 0x10) = r[2].uw[0];
-        }
+        *Pointer<uint32_t>(n) = 1042;
+        *Pointer<uint32_t>(n + 4) = 0;
+        *Pointer<uint32_t>(n + 8) = a0;
+        *Pointer<uint32_t>(n + 12) = a7;
+        if (a6)
+            *Pointer<uint32_t>(n + 16) = 256;
         else
+            *Pointer<uint32_t>(n + 16) = 0;
+        int i = a1 + 32;
+        int n2 = a0 << 4;
+        int i2 = i + n2;
+        int i3 = i2 + n2;
+        int i4 = i3 + n2;
+        for (int i5 = a0; turn(i5 > 0); i5--)
         {
-            word(call, r[3].uw[0] + 0x10) = 0;
-        }
-        r[2].ud[0] = sx(r[5].uw[0] + 0x20);
-        r[11].ud[0] = sx(r[4].uw[0] << 4);
-        r[3].ud[0] = sx(r[2].uw[0] + r[11].uw[0]);
-        r[5].ud[0] = sx(r[3].uw[0] + r[11].uw[0]);
-        r[11].ud[0] = sx(r[5].uw[0] + r[11].uw[0]);
-        r[12] = r[4];
-        goto L135a74;
-        for (;;)
-        {
-        L135a00:
-            r[13].ud[0] = sx(r[7].uw[0] + (word(call, r[6].uw[0]) << 4));
-            lq(call.ram, r[13].uw[0], &r[13]);
-            sq(call.ram, r[2].uw[0], &r[13]);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x10);
-            r[13].ud[0] = sx(r[8].uw[0] + (word(call, r[6].uw[0] + 0x4) << 4));
-            lq(call.ram, r[13].uw[0], &r[13]);
-            sq(call.ram, r[3].uw[0], &r[13]);
-            r[3].ud[0] = sx(r[3].uw[0] + 0x10);
-            r[13].ud[0] = sx(r[9].uw[0] + (word(call, r[6].uw[0] + 0x8) << 4));
-            lq(call.ram, r[13].uw[0], &r[13]);
-            sq(call.ram, r[5].uw[0], &r[13]);
-            r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-            r[6].ud[0] = sx(r[6].uw[0] + 0xc);
-            if (r[10].ud[0] != 0)
+            *Pointer<Quad>(i) = *Pointer<Quad>(a3 + (*Pointer<uint32_t>(a2) << 4));
+            i += 16;
+            *Pointer<Quad>(i2) = *Pointer<Quad>(a4 + (*Pointer<uint32_t>(a2 + 4) << 4));
+            i2 += 16;
+            *Pointer<Quad>(i3) = *Pointer<Quad>(a5 + (*Pointer<uint32_t>(a2 + 8) << 4));
+            i3 += 16;
+            a2 += 12;
+            if (a6)
             {
-                r[13].ud[0] = sx(r[10].uw[0] + (word(call, r[6].uw[0]) << 4));
-                lq(call.ram, r[13].uw[0], &r[13]);
-                sq(call.ram, r[11].uw[0], &r[13]);
-                r[11].ud[0] = sx(r[11].uw[0] + 0x10);
-                r[6].ud[0] = sx(r[6].uw[0] + 0x4);
+                *Pointer<Quad>(i4) = *Pointer<Quad>(a6 + (*Pointer<uint32_t>(a2) << 4));
+                i4 += 16;
+                a2 += 4;
             }
-            r[12].ud[0] = sx(r[12].uw[0] - 0x1);
-        L135a74:
-            if (sd(r[12].ud[0]) <= 0)
-                break;
-            if (call.checkpoint(32, 0x135a00))
-                return;
         }
-        r[2].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) + 0x2);
-        if (r[10].ud[0] != 0)
-        {
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + 0x2);
-        }
-        return;
+        int n3 = (a0 << 1) + a0 + 2;
+        if (a6)
+            return (a0 << 2) + 2;
+        return n3;
     }
-    DC_RESUMES(0x135970, 0x135a00);
 
     // CVisualMDTVu1::RemakeData(unsigned int *): it calls CVisualVu1::CreateVUdataFromMDTRemake.
-    DC_ROUTINE(0x136240, "RemakeData__13CVisualMDTVu1FPUi", calls, v0)
+    DC_FUNCTION(0x136240, "RemakeData__13CVisualMDTVu1FPUi", int, CVisualMDTVu1_RemakeData, (Pointer<CVisualMDTVu1> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x13627c: goto L13627c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[6].ud[0] = sx(DC_FIELD(CVisualMDTVu1, mdtData, call.ram, r[4].uw[0]));
-        if (r[6].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = sx((gpWord(call, -0x7440) << 2) + r[4].uw[0]);
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-            r[7].ud[0] = 1;
-            if (call.callGuest(8, 0x135e50, 0x13627c)) // CVisualVu1::CreateVUdataFromMDTRemake
-                return;
-        }
-    L13627c:
-        call.close(0x10, saves);
+        int mdtData = self->mdtData;
+        if (!mdtData)
+            return 0;
+        return CVisualVu1_CreateVUdataFromMDTRemake(self, *Pointer<uint32_t>((*Pointer<uint32_t>(0x2a23b0) << 2) + self.address + 40), mdtData, 1);
     }
-    DC_RESUMES(0x136240, 0x13627c);
 
     // CVisualShadow::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // CDataAlloc2_1_::Align64, CVisualShadow::CreateVUdataShadowCLIP, CDataAlloc2_1_::Alloc, CVisualMDTVu1::DrawVu1.
-    DC_ROUTINE(0x1363e0, "DrawVu1__13CVisualShadowFP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", calls, v0)
+    DC_FUNCTION(0x1363e0, "DrawVu1__13CVisualShadowFP13sceVif1PacketPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu12, (Pointer<CVisualShadow> self, int a1, int a2, Pointer<MgRenderInfo> a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x136458: goto L136458;
-        case 0x136484: goto L136484;
-        case 0x136494: goto L136494;
-        case 0x1364cc: goto L1364cc;
-        case 0x1364f0: goto L1364f0;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[18] = r[4];
-        r[23] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        r[30] = r[8];
-        DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xac) = r[9].uw[0];
-        DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xa8) = r[10].uw[0];
-        DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4) = r[11].uw[0];
-        r[19] = {};
-        r[3].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[7].uw[0]));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[20].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]));
-            r[21].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]));
-            r[22].ud[0] = sx(DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]));
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            if (call.callGuest(8, 0x127980, 0x136458)) // CDataAlloc2_1_::Align64
-                return;
-        L136458:
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8) << 4);
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4] = r[18];
-            r[6].ud[0] = sx(DC_FIELD(CVisualShadow, mdtData, call.ram, r[18].uw[0]));
-            r[7] = r[16];
-            r[8] = r[17];
-            if (call.callGuest(8, 0x136890, 0x136484)) // CVisualShadow::CreateVUdataShadowCLIP
-                return;
-        L136484:
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x1278a0, 0x136494)) // CDataAlloc2_1_::Alloc
-                return;
-        L136494:
-            DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]));
-            DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[2].uw[0];
-            r[4] = r[18];
-            r[5] = r[23];
-            r[6] = r[17];
-            r[7] = r[16];
-            r[8] = r[30];
-            r[9].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xac));
-            r[10].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xa8));
-            r[11].ud[0] = sx(DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4));
-            if (call.callGuest(8, 0x136200, 0x1364cc)) // CVisualMDTVu1::DrawVu1
-                return;
-        L1364cc:
-            r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-            DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = r[20].uw[0];
-            DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[21].uw[0];
-            DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]) = r[22].uw[0];
-            r[2] = r[19];
-        }
-        else
-        {
-            if (call.callGuest(8, 0x136200, 0x1364f0)) // CVisualMDTVu1::DrawVu1
-                return;
-        }
-    L1364f0:
-        call.close(0xb0, saves);
+        uint32_t n = a5;
+        uint32_t n2 = a6;
+        uint32_t n3 = a7;
+        if (a3->drawMode != 2)
+            return CVisualMDTVu1_DrawVu12(self, a1, a2, a3, a4, a5, a6, a7);
+        int vuBuffer0 = self->vuBuffer0;
+        int vuBuffer1 = self->vuBuffer1;
+        int vuDataSize = self->vuDataSize;
+        CDataAlloc2_1_Align64(*Pointer<uint32_t>(0x2a238c));
+        int n4 = *Pointer<uint32_t>(0x2a238c);
+        int createVUdataShadowCLIP = CVisualShadow_CreateVUdataShadowCLIP(self, *Pointer<uint32_t>(n4) + (*Pointer<uint32_t>(n4 + 8) << 4), self->mdtData, a3, a2);
+        CDataAlloc2_1_Alloc(*Pointer<uint32_t>(0x2a238c), createVUdataShadowCLIP);
+        self->vuBuffer0 = self->vuData;
+        self->vuBuffer1 = self->vuData;
+        int drawVu12 = CVisualMDTVu1_DrawVu12(self, a1, a2, a3, a4, n, n2, n3);
+        self->vuBuffer0 = vuBuffer0;
+        self->vuBuffer1 = vuBuffer1;
+        self->vuDataSize = vuDataSize;
+        return drawVu12;
     }
-    DC_RESUMES(0x1363e0, 0x136458, 0x136484, 0x136494, 0x1364cc, 0x1364f0);
 
     // CVisualShadow::RemakeData(unsigned int *): it calls CVisualShadow::CreateVUdataShadow.
-    DC_ROUTINE(0x136840, "RemakeData__13CVisualShadowFPUi", calls, v0)
+    DC_FUNCTION(0x136840, "RemakeData__13CVisualShadowFPUi", int, CVisualShadow_RemakeData, (Pointer<CVisualShadow> self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x136878: goto L136878;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[6].ud[0] = sx(DC_FIELD(CVisualShadow, mdtData, call.ram, r[4].uw[0]));
-        if (r[6].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = sx((gpWord(call, -0x7440) << 2) + r[4].uw[0]);
-            r[5].ud[0] = sx(word(call, r[2].uw[0] + 0x28));
-            if (call.callGuest(8, 0x136530, 0x136878)) // CVisualShadow::CreateVUdataShadow
-                return;
-        }
-    L136878:
-        call.close(0x10, saves);
+        int mdtData = self->mdtData;
+        if (!mdtData)
+            return 0;
+        return CVisualShadow_CreateVUdataShadow(self, *Pointer<uint32_t>((*Pointer<uint32_t>(0x2a23b0) << 2) + self.address + 40), mdtData);
     }
-    DC_RESUMES(0x136840, 0x136878);
 
     // CVisualShadow::CreateVUdataShadowCLIP(unsigned int *, unsigned int *, RenderInfo *, float (*)[4]): it calls
     // sceVu0TransposeMatrix, sceVu0ApplyMatrix, MulMatrix, sceVu0Normalize, sceVu0CopyVector, sceVu0InnerProduct,
     // sceVu0DropShadowMatrix, sceVu0CopyMatrix and others.
-    DC_ROUTINE(0x136890, "CreateVUdataShadowCLIP__13CVisualShadowFPUiPUiP10RenderInfoPA4_f", calls, v0)
+    DC_FUNCTION(0x136890, "CreateVUdataShadowCLIP__13CVisualShadowFPUiPUiP10RenderInfoPA4_f", int, CVisualShadow_CreateVUdataShadowCLIP, (int self, int a1, int a2, Pointer<MgRenderInfo> a3, int a4))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0xa0}, {30, 0x90}, {23, 0x80}, {22, 0x70},
-                                                                    {21, 0x60}, {20, 0x50}, {19, 0x40}, {18, 0x30},
-                                                                    {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x13691c: goto L13691c;
-        case 0x136930: goto L136930;
-        case 0x136944: goto L136944;
-        case 0x136958: goto L136958;
-        case 0x13696c: goto L13696c;
-        case 0x13697c: goto L13697c;
-        case 0x13698c: goto L13698c;
-        case 0x13699c: goto L13699c;
-        case 0x1369c8: goto L1369c8;
-        case 0x136a60: goto L136a60;
-        case 0x136a80: goto L136a80;
-        case 0x136a94: goto L136a94;
-        case 0x136aa8: goto L136aa8;
-        case 0x136abc: goto L136abc;
-        case 0x136ad0: goto L136ad0;
-        case 0x136b08: goto L136b08;
-        case 0x136b40: goto L136b40;
-        case 0x136b60: goto L136b60;
-        case 0x136b70: goto L136b70;
-        case 0x136bf8: goto L136bf8;
-        case 0x136c10: goto L136c10;
-        case 0x136bd8: goto L136bd8;
-        case 0x136f4c: goto L136f4c;
-        case 0x136f60: goto L136f60;
-        case 0x136f74: goto L136f74;
-        case 0x136f84: goto L136f84;
-        case 0x137074: goto L137074;
-        case 0x13708c: goto L13708c;
-        case 0x1370a0: goto L1370a0;
-        case 0x1370b4: goto L1370b4;
-        case 0x1370c8: goto L1370c8;
-        case 0x1370dc: goto L1370dc;
-        case 0x1370f0: goto L1370f0;
-        case 0x137104: goto L137104;
-        case 0x136ec4: goto L136ec4;
-        case 0x136db8: goto L136db8;
-        case 0x136d88: goto L136d88;
-        case 0x136c30: goto L136c30;
-        default: break;
-        }
-        call.open(0x560, saves);
-        DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8) = f[22];
-        DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4) = f[21];
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0x1bc) = r[4].uw[0];
-        r[17] = r[5];
-        r[19] = r[6];
-        r[16] = r[7];
-        r[18] = r[8];
-        if (r[19].ud[0] == 0)
-        {
-            r[2] = {};
-        }
+        Frame<0x560> frame;
+        uint32_t n = self;
+        int n2;
+        if (!a2)
+            n2 = 0;
         else
         {
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x250) = DC_FIELD(MgRenderInfo, lightDir00, call.ram, r[16].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x254) = DC_FIELD(MgRenderInfo, lightDir10, call.ram, r[16].uw[0]);
-            f[0] = DC_FIELD(MgRenderInfo, lightDir20, call.ram, r[16].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x258) = f[0];
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x25c) = 0;
-            r[4].ud[0] = sx(call.sp() + 0x2f0);
-            r[5] = r[18];
-            if (call.callGuest(8, 0x121680, 0x13691c)) // sceVu0TransposeMatrix
-                return;
-        L13691c:
-            r[4].ud[0] = sx(call.sp() + 0x240);
-            r[5].ud[0] = sx(call.sp() + 0x2f0);
-            r[6].ud[0] = sx(call.sp() + 0x250);
-            if (call.callGuest(8, 0x121588, 0x136930)) // sceVu0ApplyMatrix
-                return;
-        L136930:
-            r[4].ud[0] = sx(call.sp() + 0x330);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x10);
-            r[6] = r[18];
-            if (call.callGuest(8, 0x1235d0, 0x136944)) // MulMatrix
-                return;
-        L136944:
-            r[4].ud[0] = sx(call.sp() + 0x260);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x10);
-            r[6].ud[0] = sx(call.sp() + 0x250);
-            if (call.callGuest(8, 0x121588, 0x136958)) // sceVu0ApplyMatrix
-                return;
-        L136958:
-            r[4].ud[0] = sx(call.sp() + 0x2b0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x230);
-            r[6].ud[0] = sx(call.sp() + 0x330);
-            if (call.callGuest(8, 0x1235d0, 0x13696c)) // MulMatrix
-                return;
-        L13696c:
-            r[4].ud[0] = sx(call.sp() + 0x260);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x13697c)) // sceVu0Normalize
-                return;
-        L13697c:
-            r[4].ud[0] = sx(call.sp() + 0x3b0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x2b0);
-            if (call.callGuest(8, 0x121830, 0x13698c)) // sceVu0CopyVector
-                return;
-        L13698c:
-            r[4].ud[0] = sx(call.sp() + 0x3c0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x2c0);
-            if (call.callGuest(8, 0x121830, 0x13699c)) // sceVu0CopyVector
-                return;
-        L13699c:
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x3d0) = DC_FIELD(MgRenderInfo, lightDir00, call.ram, r[16].uw[0]);
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x3d4) = DC_FIELD(MgRenderInfo, lightDir10, call.ram, r[16].uw[0]);
-            f[0] = DC_FIELD(MgRenderInfo, lightDir20, call.ram, r[16].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x3d8) = f[0];
-            DC_MEMBER(FVector, w, call.ram, call.sp() + 0x3dc) = 0;
-            r[4].ud[0] = sx(call.sp() + 0x3c0);
-            r[5].ud[0] = sx(call.sp() + 0x3b0);
-            if (call.callGuest(8, 0x121620, 0x1369c8)) // sceVu0InnerProduct
-                return;
-        L1369c8:
-            f[1] = 0;
+            Pointer<FVector>(frame + 0x250)->x = a3->lightDir00;
+            Member(FVector, y, frame + 0x254) = a3->lightDir10;
+            Member(FVector, z, frame + 0x258) = a3->lightDir20;
+            Member(FVector, w, frame + 0x25c) = 0;
+            sceVu0TransposeMatrix(frame + 0x2f0, a4);
+            sceVu0ApplyMatrix(frame + 0x240, frame + 0x2f0, frame + 0x250);
+            MulMatrix(frame + 0x330, a3.address + 16, a4);
+            sceVu0ApplyMatrix(frame + 0x260, a3.address + 16, frame + 0x250);
+            MulMatrix(frame + 0x2b0, a3.address + 560, frame + 0x330);
+            int n3 = frame + 0x260;
+            sceVu0Normalize(n3, n3);
+            sceVu0CopyVector(frame + 0x3b0, a3.address + 688);
+            sceVu0CopyVector(frame + 0x3c0, a3.address + 704);
+            Pointer<FVector>(frame + 0x3d0)->x = a3->lightDir00;
+            Member(FVector, y, frame + 0x3d4) = a3->lightDir10;
+            Member(FVector, z, frame + 0x3d8) = a3->lightDir20;
+            Member(FVector, w, frame + 0x3dc) = 0;
+            Float sceVu0InnerProduct2 = sceVu0InnerProduct(frame + 0x3c0, frame + 0x3b0);
+            if (0.0f == sceVu0InnerProduct2)
             {
-                const bool c = bozo::ps2f::eq(f[1], f[0]);
-                call.leaveCondition(c);
-                if (!c)
-                    goto L136a28;
+                Float f = asFloat(*Pointer<uint32_t>(0x2a1870));
+                Pointer<FVector>(frame + 0x3b0)->x = (asFloat(Pointer<FVector>(frame + 0x3b0)->x) - f * asFloat(Pointer<FVector>(frame + 0x3c0)->x)).bits;
+                Member(FVector, y, frame + 0x3b4) = (asFloat(Member(FVector, y, frame + 0x3b4)) - f * asFloat(Member(FVector, y, frame + 0x3c4))).bits;
+                Member(FVector, z, frame + 0x3b8) = (asFloat(Member(FVector, z, frame + 0x3b8)) - f * asFloat(Member(FVector, z, frame + 0x3c8))).bits;
+                sceVu0InnerProduct2 = 1.0f;
             }
-            f[2] = gpWord(call, -0x7f80);
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x3b0), bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, x, call.ram, call.sp() + 0x3c0)));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x3b0) = f[0];
-            f[0] = bozo::fsub(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x3b4), bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, y, call.ram, call.sp() + 0x3c4)));
-            DC_MEMBER(FVector, y, call.ram, call.sp() + 0x3b4) = f[0];
-            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x3b8);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x3b8) = bozo::fsub(call.ctx, f[1], bozo::fmul(call.ctx, f[2], DC_MEMBER(FVector, z, call.ram, call.sp() + 0x3c8)));
-            r[2].ud[0] = 0x3f800000;
-            f[0] = r[2].uw[0];
-        L136a28:
-            r[2].ud[0] = 0x3f800000;
-            f[0] = bozo::fdiv(call.ctx, r[2].uw[0], f[0]);
-            f[20] = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x3c0), f[0]);
-            f[21] = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x3c4), f[0]);
-            f[1] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x3c8);
-            f[22] = bozo::fmul(call.ctx, f[1], f[0]);
-            r[4].ud[0] = sx(call.sp() + 0x3d0);
-            r[5] = r[4];
-            if (call.callGuest(8, 0x121648, 0x136a60)) // sceVu0Normalize
-                return;
-        L136a60:
-            r[4].ud[0] = sx(call.sp() + 0x270);
-            r[5].ud[0] = sx(call.sp() + 0x3d0);
-            f[12] = f[20];
-            f[13] = f[21];
-            f[14] = f[22];
-            r[6] = {};
-            if (call.callGuest(8, 0x121e98, 0x136a80)) // sceVu0DropShadowMatrix
-                return;
-        L136a80:
-            r[4].ud[0] = sx(call.sp() + 0x270);
-            r[5] = r[4];
-            r[6] = r[18];
-            if (call.callGuest(8, 0x1235d0, 0x136a94)) // MulMatrix
-                return;
-        L136a94:
-            r[4].ud[0] = sx(call.sp() + 0x370);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x10);
-            r[6].ud[0] = sx(call.sp() + 0x270);
-            if (call.callGuest(8, 0x1235d0, 0x136aa8)) // MulMatrix
-                return;
-        L136aa8:
-            r[4].ud[0] = sx(call.sp() + 0x270);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x230);
-            r[6].ud[0] = sx(call.sp() + 0x370);
-            if (call.callGuest(8, 0x1235d0, 0x136abc)) // MulMatrix
-                return;
-        L136abc:
-            r[4].ud[0] = sx(call.sp() + 0x1c0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x10);
-            r[6] = r[18];
-            if (call.callGuest(8, 0x1235d0, 0x136ad0)) // MulMatrix
-                return;
-        L136ad0:
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = 0x250ef0;
-            r[4].ud[0] = sx(call.sp() + 0x3f0);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[4].uw[0], &r[2]);
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = 0x250f00;
-            r[5].ud[0] = sx(call.sp() + 0x400);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[5].uw[0], &r[2]);
-            f[0] = DC_FIELD(MgRenderInfo, nearDist, call.ram, r[16].uw[0]);
-            DC_MEMBER(FVector, z, call.ram, call.sp() + 0x408) = f[0];
-            if (call.callGuest(8, 0x121620, 0x136b08)) // sceVu0InnerProduct
-                return;
-        L136b08:
-            r[2].ud[0] = 0x3f800000;
-            f[1] = bozo::fdiv(call.ctx, r[2].uw[0], f[0]);
-            f[20] = bozo::fmul(call.ctx, DC_MEMBER(FVector, x, call.ram, call.sp() + 0x3f0), f[1]);
-            f[21] = bozo::fmul(call.ctx, DC_MEMBER(FVector, y, call.ram, call.sp() + 0x3f4), f[1]);
-            f[0] = DC_MEMBER(FVector, z, call.ram, call.sp() + 0x3f8);
-            f[22] = bozo::fmul(call.ctx, f[0], f[1]);
-            r[4].ud[0] = sx(call.sp() + 0x3e0);
-            r[5].ud[0] = sx(call.sp() + 0x260);
-            if (call.callGuest(8, 0x121648, 0x136b40)) // sceVu0Normalize
-                return;
-        L136b40:
-            r[4].ud[0] = sx(call.sp() + 0x200);
-            r[5].ud[0] = sx(call.sp() + 0x3e0);
-            f[12] = f[20];
-            f[13] = f[21];
-            f[14] = f[22];
-            r[6] = {};
-            if (call.callGuest(8, 0x121e98, 0x136b60)) // sceVu0DropShadowMatrix
-                return;
-        L136b60:
-            r[4].ud[0] = sx(call.sp() + 0x1c0);
-            r[5].ud[0] = sx(r[16].uw[0] + 0x230);
-            if (call.callGuest(8, 0x121840, 0x136b70)) // sceVu0CopyMatrix
-                return;
-        L136b70:
-            r[2].ud[0] = 1;
-            word(call, call.sp() + 0xb0) = r[2].uw[0];
-            r[18] = {};
-            r[2].ud[0] = 0x250000;
-            r[2].ud[0] = 0x250f10;
-            r[3].ud[0] = sx(call.sp() + 0x410);
-            lq(call.ram, r[2].uw[0], &r[2]);
-            sq(call.ram, r[3].uw[0], &r[2]);
-            word(call, DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0x1bc) + 0x18) = r[17].uw[0];
-            word(call, call.sp() + 0xe0) = r[19].uw[0] + word(call, r[19].uw[0] + 0x28);
-            r[23].ud[0] = sx(r[19].uw[0] + word(call, r[19].uw[0] + 0x10));
-            word(call, call.sp() + 0xf0) = word(call, word(call, call.sp() + 0xe0) + 0x8);
-            r[1].ud[0] = 0x70000000;
-            r[2].ud[0] = sx((word(call, r[19].uw[0] + 0xc) << 4) + r[1].uw[0]);
-            word(call, call.sp() + 0x100) = r[2].uw[0];
-            r[20] = {};
-            goto L136c14;
-            for (;;)
+            Float f2 = 1.0f / sceVu0InnerProduct2;
+            Float f3 = asFloat(Pointer<FVector>(frame + 0x3c0)->x) * f2;
+            Float f4 = asFloat(Member(FVector, y, frame + 0x3c4)) * f2;
+            Float f5 = asFloat(Member(FVector, z, frame + 0x3c8)) * f2;
+            int n4 = frame + 0x3d0;
+            sceVu0Normalize(n4, n4);
+            sceVu0DropShadowMatrix(frame + 0x270, frame + 0x3d0, 0, a3.address, f3, f4, f5);
+            int n5 = frame + 0x270;
+            MulMatrix(n5, n5, a4);
+            MulMatrix(frame + 0x370, a3.address + 16, frame + 0x270);
+            MulMatrix(frame + 0x270, a3.address + 560, frame + 0x370);
+            MulMatrix(frame + 0x1c0, a3.address + 16, a4);
+            int n6 = frame + 0x3f0;
+            *Pointer<Quad>(n6) = *Pointer<Quad>(0x250ef0);
+            int n7 = frame + 0x400;
+            *Pointer<Quad>(n7) = *Pointer<Quad>(0x250f00);
+            Member(FVector, z, frame + 0x408) = a3->nearDist;
+            Float f6 = 1.0f / sceVu0InnerProduct(n6, n7);
+            Float f7 = asFloat(Pointer<FVector>(frame + 0x3f0)->x) * f6;
+            Float f8 = asFloat(Member(FVector, y, frame + 0x3f4)) * f6;
+            Float f9 = asFloat(Member(FVector, z, frame + 0x3f8)) * f6;
+            sceVu0Normalize(frame + 0x3e0, frame + 0x260);
+            sceVu0DropShadowMatrix(frame + 0x200, frame + 0x3e0, 0, a3.address, f7, f8, f9);
+            sceVu0CopyMatrix(frame + 0x1c0, a3.address + 560);
+            uint32_t n8 = 1;
+            int i = 0;
+            *Pointer<Quad>(frame + 0x410) = *Pointer<Quad>(0x250f10);
+            *Pointer<uint32_t>(n + 24) = a1;
+            uint32_t n9 = a2 + *Pointer<uint32_t>(a2 + 40);
+            int n10 = a2 + *Pointer<uint32_t>(a2 + 16);
+            uint32_t n11 = *Pointer<uint32_t>(n9 + 8);
+            uint32_t n12 = (*Pointer<uint32_t>(a2 + 12) << 4) + 0x70000000;
+            for (int i2 = 0; turn(uint32_t(i2) < *Pointer<uint32_t>(a2 + 12)); i2++)
             {
-            L136bd8:
-                r[21].ud[0] = sx(r[20].uw[0] << 4);
-                r[1].ud[0] = 0x70000000;
-                r[4].ud[0] = sx(r[21].uw[0] + r[1].uw[0]);
-                r[22].ud[0] = sx(r[23].uw[0] + r[21].uw[0]);
-                r[5].ud[0] = sx(call.sp() + 0x330);
-                r[6] = r[22];
-                if (call.callGuest(8, 0x121588, 0x136bf8)) // sceVu0ApplyMatrix
-                    return;
-            L136bf8:
-                r[2].ud[0] = sx(word(call, call.sp() + 0x100));
-                r[4].ud[0] = sx(r[2].uw[0] + r[21].uw[0]);
-                r[5].ud[0] = sx(call.sp() + 0x370);
-                r[6] = r[22];
-                if (call.callGuest(8, 0x121588, 0x136c10)) // sceVu0ApplyMatrix
-                    return;
-            L136c10:
-                r[20].ud[0] = sx(r[20].uw[0] + 0x1);
-            L136c14:
-                r[2].ud[0] = r[20].ud[0] < sx(word(call, r[19].uw[0] + 0xc)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x136bd8))
-                    return;
+                int n13 = i2 << 4;
+                int n14 = n10 + n13;
+                sceVu0ApplyMatrix(n13 + 0x70000000, frame + 0x330, n14);
+                sceVu0ApplyMatrix(n12 + n13, frame + 0x370, n14);
             }
-            r[19] = {};
-            goto L137378;
-            for (;;)
+            uint32_t n16;
+            uint32_t n17;
+            uint32_t n18;
+            uint32_t n19;
+            uint32_t n20;
+            int n21;
+            int i5;
+            int i6;
+            uint32_t n22;
+            int n23;
+            int n24;
+            uint32_t n25;
+            uint32_t n26;
+            uint32_t n27;
+            uint32_t n28;
+            int n29;
+            int n30;
+            int n31;
+            int n32;
+            int n33;
+            uint32_t scissior2;
+            int n34;
+            int n35;
+            int n36;
+            int n37;
+            int n38;
+            int n39;
+            for (int i3 = 0; turn(i3 < 2); i3++)
             {
-            L136c30:
-                word(call, r[17].uw[0] + (r[18].uw[0] << 2)) = 0;
-                word(call, r[17].uw[0] + ((r[18].uw[0] + 0x1) << 2)) = 0;
-                word(call, r[17].uw[0] + ((r[18].uw[0] + 0x2) << 2)) = 0;
-                r[2].ud[0] = 0x50000000;
-                r[3].ud[0] = r[2].ud[0] | 0x2;
-                word(call, r[17].uw[0] + ((r[18].uw[0] + 0x3) << 2)) = r[3].uw[0];
-                word(call, r[17].uw[0] + ((r[18].uw[0] + 0x4) << 2)) = 0x8001;
-                r[2].ud[0] = 0x102e0000;
-                r[3].ud[0] = r[2].ud[0] | 0x8000;
-                word(call, r[17].uw[0] + ((r[18].uw[0] + 0x5) << 2)) = r[3].uw[0];
-                r[3].ud[0] = 0xe;
-                word(call, r[17].uw[0] + ((r[18].uw[0] + 0x6) << 2)) = r[3].uw[0];
-                r[2].ud[0] = sx(r[17].uw[0] + ((r[18].uw[0] + 0x7) << 2));
-                word(call, r[2].uw[0]) = 0;
-                if (r[19].ud[0] == 0)
+                *Pointer<uint32_t>(a1 + (i << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((i + 1) << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((i + 2) << 2)) = 0;
+                *Pointer<uint32_t>(a1 + ((i + 3) << 2)) = 0x50000002;
+                *Pointer<uint32_t>(a1 + ((i + 4) << 2)) = 32769;
+                *Pointer<uint32_t>(a1 + ((i + 5) << 2)) = 0x102e8000;
+                *Pointer<uint32_t>(a1 + ((i + 6) << 2)) = 14;
+                *Pointer<uint32_t>(a1 + ((i + 7) << 2)) = 0;
+                if (!i3)
                 {
-                    word(call, r[17].uw[0] + ((r[18].uw[0] + 0x8) << 2)) = 0x68;
-                    word(call, r[17].uw[0] + ((r[18].uw[0] + 0x9) << 2)) = 0x80;
-                    r[3].ud[0] = 0x42;
-                    word(call, r[17].uw[0] + ((r[18].uw[0] + 0xa) << 2)) = r[3].uw[0];
-                    r[2].ud[0] = sx(r[17].uw[0] + ((r[18].uw[0] + 0xb) << 2));
-                    word(call, r[2].uw[0]) = 0;
-                    r[18].ud[0] = sx(r[18].uw[0] + 0xc);
+                    *Pointer<uint32_t>(a1 + ((i + 8) << 2)) = 104;
+                    *Pointer<uint32_t>(a1 + ((i + 9) << 2)) = 128;
+                    *Pointer<uint32_t>(a1 + ((i + 10) << 2)) = 66;
+                    *Pointer<uint32_t>(a1 + ((i + 11) << 2)) = 0;
+                    i += 12;
                 }
                 else
                 {
-                    word(call, r[17].uw[0] + ((r[18].uw[0] + 0x8) << 2)) = 0x62;
-                    word(call, r[17].uw[0] + ((r[18].uw[0] + 0x9) << 2)) = 0x80;
-                    r[3].ud[0] = 0x42;
-                    word(call, r[17].uw[0] + ((r[18].uw[0] + 0xa) << 2)) = r[3].uw[0];
-                    r[2].ud[0] = sx(r[17].uw[0] + ((r[18].uw[0] + 0xb) << 2));
-                    word(call, r[2].uw[0]) = 0;
-                    r[18].ud[0] = sx(r[18].uw[0] + 0xc);
+                    *Pointer<uint32_t>(a1 + ((i + 8) << 2)) = 98;
+                    *Pointer<uint32_t>(a1 + ((i + 9) << 2)) = 128;
+                    *Pointer<uint32_t>(a1 + ((i + 10) << 2)) = 66;
+                    *Pointer<uint32_t>(a1 + ((i + 11) << 2)) = 0;
+                    i += 12;
                 }
-                r[2].ud[0] = sx(word(call, call.sp() + 0xe0));
-                r[20].ud[0] = sx(r[2].uw[0] + 0x10);
-                word(call, call.sp() + 0xc0) = 0;
-                goto L137360;
-                for (;;)
+                int i4 = n9 + 16;
+                for (uint32_t n15 = 0; turn(int(n15) < int(n11)); n15++)
                 {
-                L136d88:
-                    word(call, call.sp() + 0x110) = word(call, r[20].uw[0] + 0x4);
-                    r[20].ud[0] = sx(r[20].uw[0] + 0xc);
-                    word(call, call.sp() + 0x120) = 0;
-                    word(call, call.sp() + 0x130) = 0;
-                    r[2].ud[0] = 0x250000;
-                    r[2].ud[0] = 0x250f20;
-                    r[3].ud[0] = sx(call.sp() + 0x420);
-                    lq(call.ram, r[2].uw[0], &r[2]);
-                    sq(call.ram, r[3].uw[0], &r[2]);
-                    goto L137328;
-                    for (;;)
+                    n16 = *Pointer<uint32_t>(i4 + 4);
+                    i4 += 12;
+                    n17 = 0;
+                    n18 = 0;
+                    *Pointer<Quad>(frame + 0x420) = *Pointer<Quad>(0x250f20);
+                    while (turn(int(n18) < int(n16)))
                     {
-                    L136db8:
-                        r[30] = {};
-                        word(call, r[17].uw[0] + (r[18].uw[0] << 2)) = 0;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x1) << 2)) = 0;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x2) << 2)) = 0;
-                        word(call, call.sp() + 0xd0) = r[18].uw[0] + 0x3;
-                        r[2].ud[0] = 0x6c000000;
-                        r[3].ud[0] = r[2].ud[0] | 0x8000;
-                        word(call, r[17].uw[0] + (word(call, call.sp() + 0xd0) << 2)) = r[3].uw[0];
-                        word(call, call.sp() + 0x150) = r[18].uw[0] + 0x4;
-                        word(call, r[17].uw[0] + (word(call, call.sp() + 0x150) << 2)) = 0x8000;
-                        r[2].ud[0] = 0x20220000;
-                        r[3].ud[0] = r[2].ud[0] | 0xc000;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x5) << 2)) = r[3].uw[0];
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x6) << 2)) = 0x41;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x7) << 2)) = 0;
-                        r[3].ud[0] = 0 < r[19].ud[0] ? 1 : 0;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x8) << 2)) = r[3].uw[0];
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0x9) << 2)) = 0;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0xa) << 2)) = 0;
-                        word(call, r[17].uw[0] + ((r[18].uw[0] + 0xb) << 2)) = 0;
-                        r[18].ud[0] = sx(r[18].uw[0] + 0xc);
-                        r[30].ud[0] = sx(r[30].uw[0] + 0x2);
-                        r[2].ud[0] = sx(r[18].uw[0] << 2);
-                        r[21].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
-                        r[22] = {};
-                        word(call, call.sp() + 0x140) = 0;
-                        goto L1371f4;
-                    L136ec4:
-                        r[3].ud[0] = sx(word(call, r[20].uw[0]));
-                        r[4].ud[0] = sx(word(call, r[20].uw[0] + 0xc));
-                        word(call, call.sp() + 0x170) = word(call, r[20].uw[0] + 0x18);
-                        word(call, call.sp() + 0x420) = word(call, r[20].uw[0] + 0x8);
-                        word(call, call.sp() + 0x424) = word(call, r[20].uw[0] + 0x14);
-                        word(call, call.sp() + 0x428) = word(call, r[20].uw[0] + 0x20);
-                        word(call, call.sp() + 0x180) = r[3].uw[0] << 4;
-                        r[2].ud[0] = sx(r[23].uw[0] + word(call, call.sp() + 0x180));
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, (r[21].uw[0] + 0x10), &r[2]);
-                        word(call, call.sp() + 0x190) = r[4].uw[0] << 4;
-                        r[2].ud[0] = sx(r[23].uw[0] + word(call, call.sp() + 0x190));
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, (r[21].uw[0] + 0x20), &r[2]);
-                        word(call, call.sp() + 0x1a0) = word(call, call.sp() + 0x170) << 4;
-                        r[2].ud[0] = sx(r[23].uw[0] + word(call, call.sp() + 0x1a0));
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, (r[21].uw[0] + 0x30), &r[2]);
-                        r[5].ud[0] = sx(r[21].uw[0] + 0x20);
-                        r[6].ud[0] = sx(r[21].uw[0] + 0x10);
-                        r[4].ud[0] = sx(call.sp() + 0x440);
-                        if (call.callGuest(8, 0x1217b8, 0x136f4c)) // sceVu0SubVector
-                            return;
-                    L136f4c:
-                        r[5].ud[0] = sx(r[21].uw[0] + 0x30);
-                        r[6].ud[0] = sx(r[21].uw[0] + 0x10);
-                        r[4].ud[0] = sx(call.sp() + 0x450);
-                        if (call.callGuest(8, 0x1217b8, 0x136f60)) // sceVu0SubVector
-                            return;
-                    L136f60:
-                        r[4].ud[0] = sx(call.sp() + 0x430);
-                        r[5].ud[0] = sx(call.sp() + 0x440);
-                        r[6].ud[0] = sx(call.sp() + 0x450);
-                        if (call.callGuest(8, 0x121600, 0x136f74)) // sceVu0OuterProduct
-                            return;
-                    L136f74:
-                        r[4].ud[0] = sx(call.sp() + 0x430);
-                        r[5].ud[0] = sx(call.sp() + 0x240);
-                        if (call.callGuest(8, 0x121620, 0x136f84)) // sceVu0InnerProduct
-                            return;
-                    L136f84:
-                        f[1] = 0;
+                        *Pointer<uint32_t>(a1 + (i << 2)) = 0;
+                        *Pointer<uint32_t>(a1 + ((i + 1) << 2)) = 0;
+                        *Pointer<uint32_t>(a1 + ((i + 2) << 2)) = 0;
+                        n19 = i + 3;
+                        *Pointer<uint32_t>(a1 + (n19 << 2)) = 0x6c008000;
+                        n20 = i + 4;
+                        *Pointer<uint32_t>(a1 + (n20 << 2)) = 32768;
+                        *Pointer<uint32_t>(a1 + ((i + 5) << 2)) = 0x2022c000;
+                        *Pointer<uint32_t>(a1 + ((i + 6) << 2)) = 65;
+                        *Pointer<uint32_t>(a1 + ((i + 7) << 2)) = 0;
+                        *Pointer<uint32_t>(a1 + ((i + 8) << 2)) = i3;
+                        *Pointer<uint32_t>(a1 + ((i + 9) << 2)) = 0;
+                        *Pointer<uint32_t>(a1 + ((i + 10) << 2)) = 0;
+                        *Pointer<uint32_t>(a1 + ((i + 11) << 2)) = 0;
+                        n21 = i + 12;
+                        i5 = a1 + (n21 << 2);
+                        i6 = 0;
+                        n22 = 0;
+                        while (turn(int(n22) < 12 && int(n18) < int(n16)))
                         {
-                            const bool c = bozo::ps2f::le(f[0], f[1]);
-                            call.leaveCondition(c);
-                            if (!c)
-                                goto L1371d8;
-                        }
-                        r[2].ud[0] = sx(r[23].uw[0] + (word(call, call.sp() + 0x170) << 4));
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, (r[21].uw[0] + 0x40), &r[2]);
-                        r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                        r[2].ud[0] = sx(call.sp() + 0x420);
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, r[21].uw[0], &r[2]);
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x180));
-                        r[1].ud[0] = 0x70000000;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[1].uw[0]);
-                        lq(call.ram, r[4].uw[0], &r[2]);
-                        r[5].ud[0] = sx(call.sp() + 0x460);
-                        sq(call.ram, r[5].uw[0], &r[2]);
-                        r[1].ud[0] = 0x70000000;
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x190) + r[1].uw[0]);
-                        lq(call.ram, r[2].uw[0], &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x470);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        r[1].ud[0] = 0x70000000;
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x1a0) + r[1].uw[0]);
-                        lq(call.ram, r[2].uw[0], &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x480);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        lq(call.ram, r[4].uw[0], &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x490);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x100));
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x180));
-                        r[4].ud[0] = sx(r[3].uw[0] + r[2].uw[0]);
-                        lq(call.ram, r[4].uw[0], &r[2]);
-                        r[6].ud[0] = sx(call.sp() + 0x4f0);
-                        sq(call.ram, r[6].uw[0], &r[2]);
-                        r[2].ud[0] = sx(r[3].uw[0] + word(call, call.sp() + 0x190));
-                        lq(call.ram, r[2].uw[0], &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x500);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x100));
-                        r[2].ud[0] = sx(r[3].uw[0] + word(call, call.sp() + 0x1a0));
-                        lq(call.ram, r[2].uw[0], &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x510);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        lq(call.ram, r[4].uw[0], &r[3]);
-                        r[2].ud[0] = sx(call.sp() + 0x520);
-                        sq(call.ram, r[2].uw[0], &r[3]);
-                        r[4].ud[0] = sx(call.sp() + 0x4a0);
-                        f[12] = DC_FIELD(MgRenderInfo, nearDist, call.ram, r[16].uw[0]);
-                        if (call.callGuest(8, 0x137440, 0x137074)) // scissior
-                            return;
-                    L137074:
-                        word(call, call.sp() + 0x16c) = r[2].uw[0];
-                        r[4].ud[0] = sx(call.sp() + 0x530);
-                        r[5].ud[0] = sx(call.sp() + 0x4b0);
-                        r[6].ud[0] = sx(call.sp() + 0x4a0);
-                        if (call.callGuest(8, 0x1217b8, 0x13708c)) // sceVu0SubVector
-                            return;
-                    L13708c:
-                        r[4].ud[0] = sx(call.sp() + 0x540);
-                        r[5].ud[0] = sx(call.sp() + 0x4c0);
-                        r[6].ud[0] = sx(call.sp() + 0x4a0);
-                        if (call.callGuest(8, 0x1217b8, 0x1370a0)) // sceVu0SubVector
-                            return;
-                    L1370a0:
-                        r[6].ud[0] = sx(call.sp() + 0x4a0);
-                        r[4].ud[0] = sx(call.sp() + 0x460);
-                        r[5].ud[0] = sx(call.sp() + 0x1c0);
-                        if (call.callGuest(8, 0x121588, 0x1370b4)) // sceVu0ApplyMatrix
-                            return;
-                    L1370b4:
-                        r[4].ud[0] = sx(call.sp() + 0x470);
-                        r[5].ud[0] = sx(call.sp() + 0x1c0);
-                        r[6].ud[0] = sx(call.sp() + 0x4b0);
-                        if (call.callGuest(8, 0x121588, 0x1370c8)) // sceVu0ApplyMatrix
-                            return;
-                    L1370c8:
-                        r[4].ud[0] = sx(call.sp() + 0x480);
-                        r[5].ud[0] = sx(call.sp() + 0x1c0);
-                        r[6].ud[0] = sx(call.sp() + 0x4c0);
-                        if (call.callGuest(8, 0x121588, 0x1370dc)) // sceVu0ApplyMatrix
-                            return;
-                    L1370dc:
-                        r[6].ud[0] = sx(call.sp() + 0x4d0);
-                        r[4].ud[0] = sx(call.sp() + 0x490);
-                        r[5].ud[0] = sx(call.sp() + 0x1c0);
-                        if (call.callGuest(8, 0x121588, 0x1370f0)) // sceVu0ApplyMatrix
-                            return;
-                    L1370f0:
-                        r[6].ud[0] = sx(call.sp() + 0x4e0);
-                        r[4].ud[0] = sx(call.sp() + 0x4a0);
-                        r[5].ud[0] = sx(call.sp() + 0x1c0);
-                        if (call.callGuest(8, 0x121588, 0x137104)) // sceVu0ApplyMatrix
-                            return;
-                    L137104:
-                        r[2].ud[0] = 0x250000;
-                        r[2].ud[0] = 0x250f30;
-                        r[3].ud[0] = sx(call.sp() + 0x550);
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, r[3].uw[0], &r[2]);
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x16c));
-                        word(call, call.sp() + 0x550) = r[2].uw[0];
-                        r[1].ud[0] = sd(r[2].ud[0]) < 5 ? 1 : 0;
-                        if (r[1].ud[0] == 0)
-                        {
-                            word(call, call.sp() + 0x550) = 4;
-                            r[2].ud[0] = 3;
-                            word(call, call.sp() + 0x554) = r[2].uw[0];
-                        }
-                        if (r[19].ud[0] != 0)
-                        {
-                            word(call, call.sp() + 0x550) = 0;
-                            word(call, call.sp() + 0x554) = 0;
-                        }
-                        r[2].ud[0] = sx(call.sp() + 0x550);
-                        lq(call.ram, r[2].uw[0], &r[2]);
-                        sq(call.ram, (r[21].uw[0] + 0x50), &r[2]);
-                        if (r[19].ud[0] == 0)
-                        {
-                            r[2].ud[0] = sx(call.sp() + 0x4a0);
-                            lq(call.ram, r[2].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x60), &r[2]);
-                            r[2].ud[0] = sx(call.sp() + 0x490);
-                            lq(call.ram, r[2].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x70), &r[2]);
-                            r[2].ud[0] = sx(call.sp() + 0x480);
-                            lq(call.ram, r[2].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x80), &r[2]);
-                            r[2].ud[0] = sx(call.sp() + 0x470);
-                            lq(call.ram, r[2].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x90), &r[2]);
-                            r[2].ud[0] = sx(call.sp() + 0x460);
-                            lq(call.ram, r[2].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0xa0), &r[2]);
-                            r[21].ud[0] = sx(r[21].uw[0] + 0xb0);
-                        }
-                        else
-                        {
-                            r[3].ud[0] = sx(call.sp() + 0x460);
-                            lq(call.ram, r[3].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x60), &r[2]);
-                            lq(call.ram, r[3].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x70), &r[2]);
-                            lq(call.ram, r[3].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x80), &r[2]);
-                            lq(call.ram, r[3].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0x90), &r[2]);
-                            lq(call.ram, r[3].uw[0], &r[2]);
-                            sq(call.ram, (r[21].uw[0] + 0xa0), &r[2]);
-                            r[21].ud[0] = sx(r[21].uw[0] + 0xb0);
-                        }
-                    L1371d8:
-                        word(call, call.sp() + 0x140) = word(call, call.sp() + 0x140) + 0x1;
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x130) + 0x3);
-                        word(call, call.sp() + 0x130) = r[2].uw[0];
-                        r[20].ud[0] = sx(r[20].uw[0] + 0x24);
-                    L1371f4:
-                        r[2].ud[0] = sx(word(call, call.sp() + 0x140));
-                        r[1].ud[0] = sd(r[2].ud[0]) < 12 ? 1 : 0;
-                        if (r[1].ud[0] != 0)
-                        {
-                            r[3].ud[0] = sx(word(call, call.sp() + 0x130));
-                            r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, call.sp() + 0x110))) ? 1 : 0;
-                            if (r[2].ud[0] != 0)
+                            n23 = *Pointer<uint32_t>(i4);
+                            n24 = *Pointer<uint32_t>(i4 + 12);
+                            n25 = *Pointer<uint32_t>(i4 + 24);
+                            *Pointer<uint32_t>(frame + 0x420) = *Pointer<uint32_t>(i4 + 8);
+                            *Pointer<uint32_t>(frame + 0x424) = *Pointer<uint32_t>(i4 + 20);
+                            *Pointer<uint32_t>(frame + 0x428) = *Pointer<uint32_t>(i4 + 32);
+                            n26 = n23 << 4;
+                            *Pointer<Quad>(i5 + 16) = *Pointer<Quad>(n10 + n26);
+                            n27 = n24 << 4;
+                            *Pointer<Quad>(i5 + 32) = *Pointer<Quad>(n10 + n27);
+                            n28 = n25 << 4;
+                            *Pointer<Quad>(i5 + 48) = *Pointer<Quad>(n10 + n28);
+                            sceVu0SubVector(frame + 0x440, i5 + 32, i5 + 16);
+                            sceVu0SubVector(frame + 0x450, i5 + 48, i5 + 16);
+                            sceVu0OuterProduct(frame + 0x430, frame + 0x440, frame + 0x450);
+                            if (sceVu0InnerProduct(frame + 0x430, frame + 0x240) <= 0.0f)
                             {
-                                if (call.checkpoint(32, 0x136ec4))
-                                    return;
-                                goto L136ec4;
-                            }
-                        }
-                        if (sd(r[22].ud[0]) > 0)
-                        {
-                            r[3].ud[0] = sx((((r[22].uw[0] << 2) + r[22].uw[0]) << 1) + r[22].uw[0]);
-                            r[18].ud[0] = sx(r[18].uw[0] + (r[3].uw[0] << 2));
-                            r[30].ud[0] = sx(r[30].uw[0] + r[3].uw[0]);
-                            r[3].ud[0] = sx(r[17].uw[0] + (word(call, call.sp() + 0x150) << 2));
-                            r[2].ud[0] = sx(word(call, r[3].uw[0])) | r[22].ud[0];
-                            word(call, r[3].uw[0]) = r[2].uw[0];
-                            r[4].ud[0] = sx(r[30].uw[0] << 16);
-                            r[3].ud[0] = sx(r[17].uw[0] + (word(call, call.sp() + 0xd0) << 2));
-                            r[2].ud[0] = sx(word(call, r[3].uw[0])) | r[4].ud[0];
-                            word(call, r[3].uw[0]) = r[2].uw[0];
-                            word(call, r[17].uw[0] + (r[18].uw[0] << 2)) = 0;
-                            word(call, r[17].uw[0] + ((r[18].uw[0] + 0x1) << 2)) = 0;
-                            word(call, r[17].uw[0] + ((r[18].uw[0] + 0x2) << 2)) = 0;
-                            r[2].ud[0] = sx(word(call, call.sp() + 0x120));
-                            if (r[2].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sx(word(call, call.sp() + 0xb0));
-                                if (r[2].ud[0] != 0)
+                                *Pointer<Quad>(i5 + 64) = *Pointer<Quad>(n10 + (n25 << 4));
+                                i6++;
+                                *Pointer<Quad>(i5) = *Pointer<Quad>(frame + 0x420);
+                                n29 = n26 + 0x70000000;
+                                n30 = frame + 0x460;
+                                *Pointer<Quad>(n30) = *Pointer<Quad>(n29);
+                                *Pointer<Quad>(frame + 0x470) = *Pointer<Quad>(n27 + 0x70000000);
+                                *Pointer<Quad>(frame + 0x480) = *Pointer<Quad>(n28 + 0x70000000);
+                                *Pointer<Quad>(frame + 0x490) = *Pointer<Quad>(n29);
+                                n31 = n12;
+                                n32 = n31 + n26;
+                                n33 = frame + 0x4f0;
+                                *Pointer<Quad>(n33) = *Pointer<Quad>(n32);
+                                *Pointer<Quad>(frame + 0x500) = *Pointer<Quad>(n31 + n27);
+                                *Pointer<Quad>(frame + 0x510) = *Pointer<Quad>(n12 + n28);
+                                *Pointer<Quad>(frame + 0x520) = *Pointer<Quad>(n32);
+                                scissior2 = scissior(frame + 0x4a0, n30, n33, asFloat(a3->nearDist));
+                                sceVu0SubVector(frame + 0x530, frame + 0x4b0, frame + 0x4a0);
+                                sceVu0SubVector(frame + 0x540, frame + 0x4c0, frame + 0x4a0);
+                                sceVu0ApplyMatrix(frame + 0x460, frame + 0x1c0, frame + 0x4a0);
+                                sceVu0ApplyMatrix(frame + 0x470, frame + 0x1c0, frame + 0x4b0);
+                                sceVu0ApplyMatrix(frame + 0x480, frame + 0x1c0, frame + 0x4c0);
+                                sceVu0ApplyMatrix(frame + 0x490, frame + 0x1c0, frame + 0x4d0);
+                                sceVu0ApplyMatrix(frame + 0x4a0, frame + 0x1c0, frame + 0x4e0);
+                                *Pointer<Quad>(frame + 0x550) = *Pointer<Quad>(0x250f30);
+                                n34 = scissior2;
+                                *Pointer<uint32_t>(frame + 0x550) = n34;
+                                if (n34 >= 5)
                                 {
-                                    r[3].ud[0] = 0x14000000;
-                                    r[2].ud[0] = sx(r[17].uw[0] + ((r[18].uw[0] + 0x3) << 2));
-                                    word(call, r[2].uw[0]) = r[3].uw[0];
-                                    r[18].ud[0] = sx(r[18].uw[0] + 0x4);
-                                    word(call, call.sp() + 0xb0) = 0;
+                                    *Pointer<uint32_t>(frame + 0x550) = 4;
+                                    *Pointer<uint32_t>(frame + 0x554) = 3;
+                                }
+                                if (i3)
+                                {
+                                    *Pointer<uint32_t>(frame + 0x550) = 0;
+                                    *Pointer<uint32_t>(frame + 0x554) = 0;
+                                }
+                                *Pointer<Quad>(i5 + 80) = *Pointer<Quad>(frame + 0x550);
+                                if (!i3)
+                                {
+                                    *Pointer<Quad>(i5 + 96) = *Pointer<Quad>(frame + 0x4a0);
+                                    *Pointer<Quad>(i5 + 112) = *Pointer<Quad>(frame + 0x490);
+                                    *Pointer<Quad>(i5 + 128) = *Pointer<Quad>(frame + 0x480);
+                                    *Pointer<Quad>(i5 + 144) = *Pointer<Quad>(frame + 0x470);
+                                    *Pointer<Quad>(i5 + 160) = *Pointer<Quad>(frame + 0x460);
+                                    i5 += 176;
                                 }
                                 else
                                 {
-                                    r[2].ud[0] = 0x14000000;
-                                    r[3].ud[0] = r[2].ud[0] | 0x1;
-                                    r[2].ud[0] = sx(r[17].uw[0] + ((r[18].uw[0] + 0x3) << 2));
-                                    word(call, r[2].uw[0]) = r[3].uw[0];
-                                    r[18].ud[0] = sx(r[18].uw[0] + 0x4);
+                                    n35 = frame + 0x460;
+                                    *Pointer<Quad>(i5 + 96) = *Pointer<Quad>(n35);
+                                    *Pointer<Quad>(i5 + 112) = *Pointer<Quad>(n35);
+                                    *Pointer<Quad>(i5 + 128) = *Pointer<Quad>(n35);
+                                    *Pointer<Quad>(i5 + 144) = *Pointer<Quad>(n35);
+                                    *Pointer<Quad>(i5 + 160) = *Pointer<Quad>(n35);
+                                    i5 += 176;
                                 }
-                                r[2].ud[0] = 1;
-                                word(call, call.sp() + 0x120) = r[2].uw[0];
-                                goto L137328;
                             }
-                            r[3].ud[0] = 0x17000000;
-                            r[2].ud[0] = sx(r[17].uw[0] + ((r[18].uw[0] + 0x3) << 2));
-                            word(call, r[2].uw[0]) = r[3].uw[0];
-                            r[18].ud[0] = sx(r[18].uw[0] + 0x4);
+                            n22++;
+                            n18 += 3;
+                            i4 += 36;
+                        }
+                        if (i6 > 0)
+                        {
+                            n36 = (((i6 << 2) + i6) << 1) + i6;
+                            n37 = n21 + (n36 << 2);
+                            n38 = a1 + (n20 << 2);
+                            *Pointer<uint32_t>(n38) |= i6;
+                            n39 = a1 + (n19 << 2);
+                            *Pointer<uint32_t>(n39) |= (n36 + 2) << 16;
+                            *Pointer<uint32_t>(a1 + (n37 << 2)) = 0;
+                            *Pointer<uint32_t>(a1 + ((n37 + 1) << 2)) = 0;
+                            *Pointer<uint32_t>(a1 + ((n37 + 2) << 2)) = 0;
+                            if (!n17)
+                            {
+                                if (n8)
+                                {
+                                    *Pointer<uint32_t>(a1 + ((n37 + 3) << 2)) = 0x14000000;
+                                    i = n37 + 4;
+                                    n8 = 0;
+                                }
+                                else
+                                {
+                                    *Pointer<uint32_t>(a1 + ((n37 + 3) << 2)) = 0x14000001;
+                                    i = n37 + 4;
+                                }
+                                n17 = 1;
+                            }
+                            else
+                            {
+                                *Pointer<uint32_t>(a1 + ((n37 + 3) << 2)) = 0x17000000;
+                                i = n37 + 4;
+                            }
                         }
                         else
-                        {
-                            r[18].ud[0] = sx(r[18].uw[0] - 0xc);
-                        }
-                    L137328:
-                        r[3].ud[0] = sx(word(call, call.sp() + 0x130));
-                        r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, call.sp() + 0x110))) ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x136db8))
-                            return;
+                            i = n21 - 12;
                     }
-                    r[2].ud[0] = sx(call.sp() + 0x410);
-                    lq(call.ram, r[2].uw[0], &r[3]);
-                    r[2].ud[0] = sx(r[17].uw[0] + (r[18].uw[0] << 2));
-                    sq(call.ram, r[2].uw[0], &r[3]);
-                    r[18].ud[0] = sx(r[18].uw[0] + 0x4);
-                    r[2].ud[0] = sx(word(call, call.sp() + 0xc0) + 0x1);
-                    word(call, call.sp() + 0xc0) = r[2].uw[0];
-                L137360:
-                    r[3].ud[0] = sx(word(call, call.sp() + 0xc0));
-                    r[2].ud[0] = sd(r[3].ud[0]) < sd(sx(word(call, call.sp() + 0xf0))) ? 1 : 0;
-                    if (r[2].ud[0] == 0)
-                        break;
-                    if (call.checkpoint(32, 0x136d88))
-                        return;
+                    *Pointer<Quad>(a1 + (i << 2)) = *Pointer<Quad>(frame + 0x410);
+                    i += 4;
                 }
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-            L137378:
-                r[2].ud[0] = sd(r[19].ud[0]) < 2 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x136c30))
-                    return;
             }
-            r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[18].uw[0]) >> 2));
-            r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r4, call.ram, call.sp() + 0x1bc));
-            word(call, r[2].uw[0] + 0x1c) = r[3].uw[0];
-            r[2].ud[0] = sx(word(call, r[2].uw[0] + 0x1c));
+            int n40 = n;
+            *Pointer<uint32_t>(n40 + 28) = i >> 2;
+            n2 = *Pointer<uint32_t>(n40 + 28);
         }
-        f[22] = DC_MEMBER(FloatSaves, f22, call.ram, call.sp() + 0x8);
-        f[21] = DC_MEMBER(FloatSaves, f21, call.ram, call.sp() + 0x4);
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-        call.close(0x560, saves);
+        return n2;
     }
-    DC_RESUMES(0x136890, 0x13691c, 0x136930, 0x136944, 0x136958, 0x13696c, 0x13697c, 0x13698c, 0x13699c, 0x1369c8,
-               0x136a60, 0x136a80, 0x136a94, 0x136aa8, 0x136abc, 0x136ad0, 0x136b08, 0x136b40, 0x136b60, 0x136b70,
-               0x136bf8, 0x136c10, 0x136bd8, 0x136f4c, 0x136f60, 0x136f74, 0x136f84, 0x137074, 0x13708c, 0x1370a0,
-               0x1370b4, 0x1370c8, 0x1370dc, 0x1370f0, 0x137104, 0x136ec4, 0x136db8, 0x136d88, 0x136c30);
 
     // CVisualVu1::CreateVUdataFromMDT(unsigned int *, unsigned int *, int, int): it calls
     // CTextureManager::GetTextureHandle, CTextureManager::GetTexture, SetTEX0, SetMaterial, SetVuData.
@@ -1231,260 +650,127 @@ namespace dc::game
     DC_REPLACED(0x135aa0);
 
     // CVisualVu1::CreateVUdataFromMDTRemake(unsigned int *, unsigned int *, int): it calls SetMaterial.
-    DC_ROUTINE(0x135e50, "CreateVUdataFromMDTRemake__10CVisualVu1FPUiPUii", calls, v0)
+    DC_FUNCTION(0x135e50, "CreateVUdataFromMDTRemake__10CVisualVu1FPUiPUii", int, CVisualVu1_CreateVUdataFromMDTRemake, (Pointer<CVisualVu1> self, int a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = 0;
+        uint32_t n = 0;
+        self->vuData = a1;
+        int n2 = a2 + *Pointer<uint32_t>(a2 + 40);
+        int n3 = a2 + *Pointer<uint32_t>(a2 + 16);
+        int n4 = *Pointer<uint32_t>(a2 + 32);
+        int n5 = a2 + n4;
+        int n6;
+        if (n4 <= 0)
         {
-        case 0x135f30: goto L135f30;
-        case 0x135fa4: goto L135fa4;
-        case 0x135fec: goto L135fec;
-        case 0x135f4c: goto L135f4c;
-        case 0x135ee8: goto L135ee8;
-        default: break;
-        }
-        call.open(0xe0, saves);
-        r[23] = r[4];
-        r[22] = r[5];
-        r[17] = {};
-        word(call, call.sp() + 0xa0) = 0;
-        DC_FIELD(CVisualVu1, vuData, call.ram, r[4].uw[0]) = r[22].uw[0];
-        r[3].ud[0] = sx(r[6].uw[0] + word(call, r[6].uw[0] + 0x28));
-        r[30].ud[0] = sx(r[6].uw[0] + word(call, r[6].uw[0] + 0x10));
-        r[2].ud[0] = sx(word(call, r[6].uw[0] + 0x20));
-        r[19].ud[0] = sx(r[6].uw[0] + r[2].uw[0]);
-        if (sd(r[2].ud[0]) <= 0)
-        {
-            r[18].ud[0] = 3;
-            r[19] = {};
+            n6 = 3;
+            n5 = 0;
         }
         else
-        {
-            r[18].ud[0] = 4;
-        }
-        word(call, call.sp() + 0xb0) = r[6].uw[0] + word(call, r[6].uw[0] + 0x38);
-        r[20].ud[0] = sx(r[3].uw[0] + 0x10);
-        r[2].ud[0] = sx(word(call, r[3].uw[0] + 0x8));
-        word(call, call.sp() + 0xc0) = r[2].uw[0];
-        r[16] = {};
-        goto L136088;
+            n6 = 4;
+        uint32_t n7 = a2 + *Pointer<uint32_t>(a2 + 56);
+        int i2 = n2 + 16;
+        uint32_t n8 = *Pointer<uint32_t>(n2 + 8);
+        int i3 = 0;
+        int n14;
+        int n15;
+        int i5;
+        int i6;
+        int i7;
+        int i8;
+        int n16;
+        int i9;
         for (;;)
         {
-        L135ee8:
-            r[21].ud[0] = sx(word(call, r[20].uw[0] + 0x4));
-            word(call, call.sp() + 0xd0) = word(call, r[20].uw[0]);
-            r[4].ud[0] = sx(word(call, r[20].uw[0] + 0x8));
-            r[3].ud[0] = sx(((r[4].uw[0] << 1) + r[4].uw[0]) << 5);
-            r[5].ud[0] = sx(word(call, call.sp() + 0xb0) + r[3].uw[0]);
-            r[20].ud[0] = sx(r[20].uw[0] + 0xc);
-            r[2].ud[0] = sx(0xffffffff);
-            if (r[4].ud[0] != r[2].ud[0])
+            if (i3 >= int(n8))
             {
-                r[17].ud[0] = sx(r[17].uw[0] + 0x10);
-                r[2].ud[0] = sx(r[17].uw[0] << 2);
-                r[4].ud[0] = sx(r[22].uw[0] + r[2].uw[0]);
-                if (call.callGuest(8, 0x134d40, 0x135f30)) // SetMaterial
-                    return;
-            L135f30:
-                r[17].ud[0] = sx(r[17].uw[0] + r[2].uw[0]);
+                self->vuDataSize = i >> 2;
+                return self->vuDataSize;
             }
-            r[3].ud[0] = 0x36;
-            if (r[19].ud[0] != 0)
+            loopTurned();
+            int i4 = *Pointer<uint32_t>(i2 + 4);
+            uint32_t n9 = *Pointer<uint32_t>(i2);
+            int n10 = *Pointer<uint32_t>(i2 + 8);
+            int n11 = n7 + (((n10 << 1) + n10) << 5);
+            i2 += 12;
+            if (n10 != -1)
             {
-                r[3].ud[0] = 0x21;
+                int n12 = i + 16;
+                i = n12 + SetMaterial(a1 + (n12 << 2), n11);
             }
-            goto L136078;
-            for (;;)
+            int n13 = 54;
+            if (n5)
+                n13 = 33;
+            while (turn(i4 > 0))
             {
-            L135f4c:
-                r[2] = r[3];
-                r[1].ud[0] = sd(r[21].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-                if (r[1].ud[0] != 0)
+                n14 = n13;
+                if (i4 < n13)
+                    n14 = i4;
+                n15 = i + 4;
+                i5 = i2;
+                i2 += (n14 * n6) << 2;
+                i6 = a1 + (n15 << 2) + 32;
+                i7 = i6 + (((n14 << 1) + n14) << 4);
+                if (!n5)
                 {
-                    r[2] = r[21];
-                }
-                r[17].ud[0] = sx(r[17].uw[0] + 0x4);
-                r[6] = r[20];
-                r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[18].uw[0]);
-                r[20].ud[0] = sx(r[20].uw[0] + (r[4].uw[0] << 2));
-                r[5].ud[0] = sx((r[22].uw[0] + (r[17].uw[0] << 2)) + 0x20);
-                r[4].ud[0] = sx(((r[2].uw[0] << 1) + r[2].uw[0]) << 4);
-                r[8].ud[0] = sx(r[5].uw[0] + r[4].uw[0]);
-                if (r[19].ud[0] == 0)
-                {
-                    r[4] = r[2];
-                    goto L135fc4;
-                    for (;;)
+                    for (i8 = n14; turn(i8 > 0); i8--)
                     {
-                    L135fa4:
-                        r[7].ud[0] = sx(r[30].uw[0] + (word(call, r[6].uw[0]) << 4));
-                        lq(call.ram, r[7].uw[0], &r[7]);
-                        sq(call.ram, r[5].uw[0], &r[7]);
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                        r[6].ud[0] = sx(r[6].uw[0] + 0xc);
-                        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    L135fc4:
-                        if (sd(r[4].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x135fa4))
-                            return;
+                        *Pointer<Quad>(i6) = *Pointer<Quad>(n3 + (*Pointer<uint32_t>(i5) << 4));
+                        i6 += 16;
+                        i5 += 12;
                     }
-                    r[4].ud[0] = sx(r[2].uw[0] << 1);
-                    r[2].ud[0] = sx(r[4].uw[0] + r[2].uw[0]);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x2);
+                    n16 = (n14 << 1) + n14 + 2;
                 }
                 else
                 {
-                    r[4] = r[2];
-                    goto L136024;
-                    for (;;)
+                    for (i9 = n14; turn(i9 > 0); i9--)
                     {
-                    L135fec:
-                        r[7].ud[0] = sx(r[30].uw[0] + (word(call, r[6].uw[0]) << 4));
-                        lq(call.ram, r[7].uw[0], &r[7]);
-                        sq(call.ram, r[5].uw[0], &r[7]);
-                        r[5].ud[0] = sx(r[5].uw[0] + 0x10);
-                        r[7].ud[0] = sx(r[19].uw[0] + (word(call, r[6].uw[0] + 0xc) << 4));
-                        lq(call.ram, r[7].uw[0], &r[7]);
-                        sq(call.ram, r[8].uw[0], &r[7]);
-                        r[8].ud[0] = sx(r[8].uw[0] + 0x10);
-                        r[6].ud[0] = sx(r[6].uw[0] + 0x10);
-                        r[4].ud[0] = sx(r[4].uw[0] - 0x1);
-                    L136024:
-                        if (sd(r[4].ud[0]) <= 0)
-                            break;
-                        if (call.checkpoint(32, 0x135fec))
-                            return;
+                        *Pointer<Quad>(i6) = *Pointer<Quad>(n3 + (*Pointer<uint32_t>(i5) << 4));
+                        i6 += 16;
+                        *Pointer<Quad>(i7) = *Pointer<Quad>(n5 + (*Pointer<uint32_t>(i5 + 12) << 4));
+                        i7 += 16;
+                        i5 += 16;
                     }
-                    r[2].ud[0] = sx(r[2].uw[0] << 2);
-                    r[5].ud[0] = sx(r[2].uw[0] + 0x2);
+                    n16 = (n14 << 2) + 2;
                 }
-                r[4].ud[0] = 4;
-                r[2].ud[0] = sx(word(call, call.sp() + 0xd0));
-                if (r[2].ud[0] == r[4].ud[0])
+                if (n9 == 4 && n13 < i4)
                 {
-                    r[1].ud[0] = sd(r[3].ud[0]) < sd(r[21].ud[0]) ? 1 : 0;
-                    if (r[1].ud[0] != 0)
-                    {
-                        r[2].ud[0] = sx(r[18].uw[0] << 3);
-                        r[20].ud[0] = sx(r[20].uw[0] - r[2].uw[0]);
-                        r[21].ud[0] = sx(r[21].uw[0] + 0x2);
-                    }
+                    i2 -= n6 << 3;
+                    i4 += 2;
                 }
-                word(call, call.sp() + 0xa0) = word(call, call.sp() + 0xa0) + r[5].uw[0];
-                r[2].ud[0] = sx(r[5].uw[0] << 2);
-                r[17].ud[0] = sx((r[17].uw[0] + r[2].uw[0]) + 0x4);
-                r[21].ud[0] = sx(r[21].uw[0] - r[3].uw[0]);
-            L136078:
-                if (sd(r[21].ud[0]) <= 0)
-                    break;
-                if (call.checkpoint(32, 0x135f4c))
-                    return;
+                n = n + n16;
+                i = n15 + (n16 << 2) + 4;
+                i4 -= n13;
             }
-            r[17].ud[0] = sx(r[17].uw[0] + 0x4);
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        L136088:
-            r[2].ud[0] = sd(r[16].ud[0]) < sd(sx(word(call, call.sp() + 0xc0))) ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x135ee8))
-                return;
+            i += 4;
+            i3++;
         }
-        DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[23].uw[0]) = static_cast<uint32_t>(static_cast<int32_t>(r[17].uw[0]) >> 2);
-        r[2].ud[0] = sx(DC_FIELD(CVisualVu1, vuDataSize, call.ram, r[23].uw[0]));
-        call.close(0xe0, saves);
     }
-    DC_RESUMES(0x135e50, 0x135f30, 0x135fa4, 0x135fec, 0x135f4c, 0x135ee8);
     DC_REPLACED(0x135e50);
 
     // CVisualShadow::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int): it calls
     // CDataAlloc2_1_::Align64, CVisualShadow::CreateVUdataShadowCLIP, CDataAlloc2_1_::Alloc, CVisualMDTVu1::DrawVu1.
-    DC_ROUTINE(0x136290, "DrawVu1__13CVisualShadowFPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", calls, v0)
+    DC_FUNCTION(0x136290, "DrawVu1__13CVisualShadowFPUiPA4_fP10RenderInfo11VU1_PROGRAMP1ii", int, CVisualShadow_DrawVu1, (Pointer<CVisualShadow> self, int a1, int a2, Pointer<MgRenderInfo> a3, int a4, int a5, int a6, int a7))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x90}, {30, 0x80}, {23, 0x70}, {22, 0x60},
-                                                                    {21, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x136308: goto L136308;
-        case 0x136334: goto L136334;
-        case 0x136344: goto L136344;
-        case 0x13637c: goto L13637c;
-        case 0x1363a0: goto L1363a0;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[18] = r[4];
-        r[23] = r[5];
-        r[17] = r[6];
-        r[16] = r[7];
-        r[30] = r[8];
-        DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xac) = r[9].uw[0];
-        DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xa8) = r[10].uw[0];
-        DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4) = r[11].uw[0];
-        r[19] = {};
-        r[3].ud[0] = sx(DC_FIELD(MgRenderInfo, drawMode, call.ram, r[7].uw[0]));
-        r[2].ud[0] = 2;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-            r[20].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]));
-            r[21].ud[0] = sx(DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]));
-            r[22].ud[0] = sx(DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]));
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            if (call.callGuest(8, 0x127980, 0x136308)) // CDataAlloc2_1_::Align64
-                return;
-        L136308:
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            r[3].ud[0] = sx(word(call, r[4].uw[0] + 0x8) << 4);
-            r[2].ud[0] = sx(word(call, r[4].uw[0]));
-            r[5].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-            r[4] = r[18];
-            r[6].ud[0] = sx(DC_FIELD(CVisualShadow, mdtData, call.ram, r[18].uw[0]));
-            r[7] = r[16];
-            r[8] = r[17];
-            if (call.callGuest(8, 0x136890, 0x136334)) // CVisualShadow::CreateVUdataShadowCLIP
-                return;
-        L136334:
-            r[4].ud[0] = sx(gpWord(call, -0x7464));
-            r[5] = r[2];
-            if (call.callGuest(8, 0x1278a0, 0x136344)) // CDataAlloc2_1_::Alloc
-                return;
-        L136344:
-            DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]);
-            r[2].ud[0] = sx(DC_FIELD(CVisualShadow, vuData, call.ram, r[18].uw[0]));
-            DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[2].uw[0];
-            r[4] = r[18];
-            r[5] = r[23];
-            r[6] = r[17];
-            r[7] = r[16];
-            r[8] = r[30];
-            r[9].ud[0] = sx(DC_MEMBER(ArgSpills, r9, call.ram, call.sp() + 0xac));
-            r[10].ud[0] = sx(DC_MEMBER(ArgSpills, r10, call.ram, call.sp() + 0xa8));
-            r[11].ud[0] = sx(DC_MEMBER(ArgSpills, r11, call.ram, call.sp() + 0xa4));
-            if (call.callGuest(8, 0x1360e0, 0x13637c)) // CVisualMDTVu1::DrawVu1
-                return;
-        L13637c:
-            r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-            DC_FIELD(CVisualShadow, vuBuffer0, call.ram, r[18].uw[0]) = r[20].uw[0];
-            DC_FIELD(CVisualShadow, vuBuffer1, call.ram, r[18].uw[0]) = r[21].uw[0];
-            DC_FIELD(CVisualShadow, vuDataSize, call.ram, r[18].uw[0]) = r[22].uw[0];
-            r[2] = r[19];
-        }
-        else
-        {
-            if (call.callGuest(8, 0x1360e0, 0x1363a0)) // CVisualMDTVu1::DrawVu1
-                return;
-        L1363a0:
-            r[19].ud[0] = sx(r[19].uw[0] + r[2].uw[0]);
-            r[2] = r[19];
-        }
-        call.close(0xb0, saves);
+        uint32_t n = a5;
+        uint32_t n2 = a6;
+        uint32_t n3 = a7;
+        if (a3->drawMode != 2)
+            return CVisualMDTVu1_DrawVu1(self, a1, a2, a3, a4, a5, a6, a7);
+        int vuBuffer0 = self->vuBuffer0;
+        int vuBuffer1 = self->vuBuffer1;
+        int vuDataSize = self->vuDataSize;
+        CDataAlloc2_1_Align64(*Pointer<uint32_t>(0x2a238c));
+        int n4 = *Pointer<uint32_t>(0x2a238c);
+        int createVUdataShadowCLIP = CVisualShadow_CreateVUdataShadowCLIP(self, *Pointer<uint32_t>(n4) + (*Pointer<uint32_t>(n4 + 8) << 4), self->mdtData, a3, a2);
+        CDataAlloc2_1_Alloc(*Pointer<uint32_t>(0x2a238c), createVUdataShadowCLIP);
+        self->vuBuffer0 = self->vuData;
+        self->vuBuffer1 = self->vuData;
+        int drawVu1 = CVisualMDTVu1_DrawVu1(self, a1, a2, a3, a4, n, n2, n3);
+        self->vuBuffer0 = vuBuffer0;
+        self->vuBuffer1 = vuBuffer1;
+        self->vuDataSize = vuDataSize;
+        return drawVu1;
     }
-    DC_RESUMES(0x136290, 0x136308, 0x136334, 0x136344, 0x13637c, 0x1363a0);
     DC_REPLACED(0x136290);
 
     // CVisualShadow::CreateVUdataShadow(unsigned int *, unsigned int *): a leaf (no calls).

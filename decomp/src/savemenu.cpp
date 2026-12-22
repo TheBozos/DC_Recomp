@@ -4,6 +4,7 @@
 // native world (world.h: save...); these are its only readers and writers. The menu's own state is a typed record of
 // the native world (world.h: SaveMenu, was 0x1DA8AD0); the slots (the memory card access object, 0x1DA8280) stay in
 // guest memory.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -1437,1096 +1438,394 @@ namespace dc::game
     // data read in the background (StartReadBG, LoadFileBGMenuData), the card access (CMemoryCardAccess::InitForMC),
     // the pad's repeat and menu mode; from the editor (EditSave) the config's (CSaveData::GetConfigData) read flag
     // (saveMenuConfigRead: the screen's mode 0x1DA8AD0 was 2), the mode 2, the card's function.
-    DC_ROUTINE(0x21fb10, "InitMenuSave__FiiP1", calls, none)
+    DC_FUNCTION(0x21fb10, "InitMenuSave__FiiP1", void, InitMenuSave, (int a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int readBuffer = a2;
+        if (!a2)
+            readBuffer = w.readBuffer;
+        int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer);
+        w.saveMenu.mode = a0;
+        w.saveMenu.textureId = a1;
+        w.saveMenu.result = 0;
+        w.saveMenu.timer = 0;
+        w.saveMenu.on = 0;
+        w.saveMenu.slot = 0;
+        w.saveMenu.newFile = 0;
+        StartReadBG();
+        LoadFileBGMenuData(0x29eb28, menuCalcBufAlignment);
+        if (CMemoryCardAccess_InitForMC(0x1da8280))
+            return;
+        int mode = w.saveMenu.mode;
+        if (mode != 3 && mode != 2)
         {
-        case 0x21fb4c: goto L21fb4c;
-        case 0x21fb90: goto L21fb90;
-        case 0x21fba4: goto L21fba4;
-        case 0x21fbb4: goto L21fbb4;
-        case 0x21fc20: goto L21fc20;
-        case 0x21fc34: goto L21fc34;
-        case 0x21fc6c: goto L21fc6c;
-        case 0x21fc88: goto L21fc88;
-        case 0x21fc98: goto L21fc98;
-        case 0x21fcac: goto L21fcac;
-        case 0x21fce8: goto L21fce8;
-        case 0x21fcfc: goto L21fcfc;
-        case 0x21fd50: goto L21fd50;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        if (r[6].ud[0] == 0)
-        {
-            r[16].ud[0] = sx(world().readBuffer);
-        }
-        r[4] = r[16];
-        if (call.callGuest(8, 0x22bc00, 0x21fb4c)) // MenuCalcBufAlignment
-            return;
-    L21fb4c:
-        r[16] = r[2];
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.mode = r[18].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.textureId = r[17].uw[0];
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.result = static_cast<uint8_t>(0);
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.timer = 0;
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.on = 0;
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.slot = 0;
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.newFile = 0;
-        if (call.callGuest(8, 0x13ecc0, 0x21fb90)) // StartReadBG
-            return;
-    L21fb90:
-        r[2].ud[0] = 0x2a0000;
-        r[4].ud[0] = 0x29eb28;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x22bab0, 0x21fba4)) // LoadFileBGMenuData
-            return;
-    L21fba4:
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da8280;
-        if (call.callGuest(8, 0x213750, 0x21fbb4)) // CMemoryCardAccess::InitForMC
-            return;
-    L21fbb4:
-        if (r[2].ud[0] != 0)
-        {
-            r[2] = {};
+            if (mode != 1)
+            {
+                if (!mode)
+                {
+                    CGamePad_SetAutoRepeat(0x1cbc540, 40960, 30, 5);
+                    CGamePad_MenuModeOn(0x1cbc540, 120);
+                    w.saveMenu.step = 3;
+                    w.saveMenu.word1C = 1;
+                }
+            }
+            else
+            {
+                w.saveMenu.step = 3;
+                w.saveMenu.word1C = 2;
+                EditSave();
+            }
         }
         else
         {
-            r[1].ud[0] = 0x1db0000;
-            r[5].ud[0] = sx(world().saveMenu.mode);
-            r[4].ud[0] = 3;
-            if (r[5].ud[0] != r[4].ud[0])
-            {
-                r[3].ud[0] = 2;
-                if (r[5].ud[0] != r[3].ud[0])
-                {
-                    r[2].ud[0] = 1;
-                    if (r[5].ud[0] != r[2].ud[0])
-                    {
-                        if (r[5].ud[0] != 0)
-                        {
-                            goto L21fd14;
-                        }
-                        r[2].ud[0] = 0x1cc0000;
-                        r[4].ud[0] = 0x1cbc540;
-                        r[5].ud[0] = 0xa000;
-                        r[6].ud[0] = 0x1e;
-                        r[7].ud[0] = 5;
-                        if (call.callGuest(8, 0x12b560, 0x21fc20)) // CGamePad::SetAutoRepeat
-                            return;
-                    L21fc20:
-                        r[2].ud[0] = 0x1cc0000;
-                        r[4].ud[0] = 0x1cbc540;
-                        r[5].ud[0] = 0x78;
-                        if (call.callGuest(8, 0x12b920, 0x21fc34)) // CGamePad::MenuModeOn
-                            return;
-                    L21fc34:
-                        r[1].ud[0] = 0x1db0000;
-                        world().saveMenu.step = 3u;
-                        r[2].ud[0] = 1;
-                        r[1].ud[0] = 0x1db0000;
-                        world().saveMenu.word1C = r[2].uw[0];
-                        goto L21fd14;
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    world().saveMenu.step = r[4].uw[0];
-                    r[1].ud[0] = 0x1db0000;
-                    world().saveMenu.word1C = r[3].uw[0];
-                    if (call.callGuest(8, 0x177bf0, 0x21fc6c)) // EditSave
-                        return;
-                L21fc6c:
-                    goto L21fd14;
-                }
-            }
-            r[2].ud[0] = r[5].ud[0] ^ 0x2;
-            r[16].ud[0] = r[2].ud[0] < 0x1 ? 1 : 0;
-            r[4].ud[0] = sx(world().saveDataPtr);
-            if (call.callGuest(8, 0x157b30, 0x21fc88)) // CSaveData::GetConfigData
-                return;
-        L21fc88:
-            DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]) = r[16].uw[0];
-            r[4].ud[0] = sx(world().saveDataPtr);
-            if (call.callGuest(8, 0x157b30, 0x21fc98)) // CSaveData::GetConfigData
-                return;
-        L21fc98:
-            r[3].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29eb40;
-            r[5].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
-            if (call.callGuest(8, 0x104698, 0x21fcac)) // printf
-                return;
-        L21fcac:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = (sx(world().saveMenu.mode) ^ 0x2) < 0x1 ? 1 : 0;
-            w.saveMenuConfigRead = r[2].uw[0];
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.mode = 2u;
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0xa000;
-            r[6].ud[0] = 0x1e;
-            r[7].ud[0] = 5;
-            if (call.callGuest(8, 0x12b560, 0x21fce8)) // CGamePad::SetAutoRepeat
-                return;
-        L21fce8:
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x78;
-            if (call.callGuest(8, 0x12b920, 0x21fcfc)) // CGamePad::MenuModeOn
-                return;
-        L21fcfc:
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = 0x16u;
-            r[2].ud[0] = 2;
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.word1C = r[2].uw[0];
-        L21fd14:
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.savedStep = 0xffffffffu;
-            r[5].ud[0] = 1;
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).fitToText = r[5].uw[0];
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).numberZero = r[5].uw[0];
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).anchorMode = 5;
-            r[2].ud[0] = 0x1db0000;
-            r[4].ud[0] = 0x1da8280;
-            if (call.callGuest(8, 0x213b90, 0x21fd50)) // CMemoryCardAccess::SetFuncNo
-                return;
-        L21fd50:
-            r[2].ud[0] = 1;
-            r[1].ud[0] = 0x1da0000;
-            commonMenuMes2(call.ram).cursorOnly = r[2].uw[0];
+            Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr))->config14 = uint32_t(mode ^ 2) < 1;
+            CSaveData_GetConfigData(w.saveDataPtr);
+            at_104698(0x29eb40);
+            w.saveMenuConfigRead = uint32_t(w.saveMenu.mode ^ 2) < 1;
+            w.saveMenu.mode = 2;
+            CGamePad_SetAutoRepeat(0x1cbc540, 40960, 30, 5);
+            CGamePad_MenuModeOn(0x1cbc540, 120);
+            w.saveMenu.step = 22;
+            w.saveMenu.word1C = 2;
         }
-        call.close(0x40, saves);
+        w.saveMenu.savedStep = -1;
+        commonMenuMes2().fitToText = 1;
+        commonMenuMes2().numberZero = 1;
+        commonMenuMes2().anchorMode = 5;
+        CMemoryCardAccess_SetFuncNo(0x1da8280, 1);
+        commonMenuMes2().cursorOnly = 1;
     }
-    DC_RESUMES(0x21fb10, 0x21fb4c, 0x21fb90, 0x21fba4, 0x21fbb4, 0x21fc20, 0x21fc34, 0x21fc6c, 0x21fc88, 0x21fc98,
-               0x21fcac, 0x21fce8, 0x21fcfc, 0x21fd50);
 
     // int SaveMenuKeyLoadConfig(): the card's function 4 (load the config), the screen's step 7; saveMenuConfigRead set
     // when the save's config (saveDataPtr's, + 0x38) says so, its + 0x44 kept at 0x1DA8ADC; 1.
-    DC_ROUTINE(0x2214b0, "SaveMenuKeyLoadConfig__Fv", calls, v0)
+    DC_FUNCTION(0x2214b0, "SaveMenuKeyLoadConfig__Fv", int, SaveMenuKeyLoadConfig, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x2214cc: goto L2214cc;
-        case 0x2214e4: goto L2214e4;
-        case 0x221504: goto L221504;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da8280;
-        r[5].ud[0] = 4;
-        if (call.callGuest(8, 0x213b90, 0x2214cc)) // CMemoryCardAccess::SetFuncNo
-            return;
-    L2214cc:
-        r[2].ud[0] = 7;
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.step = r[2].uw[0];
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157b30, 0x2214e4)) // CSaveData::GetConfigData
-            return;
-    L2214e4:
-        r[2].ud[0] = sx(DC_FIELD(CSaveData, config14, call.ram, r[2].uw[0]));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 1;
-            w.saveMenuConfigRead = r[2].uw[0];
-        }
-        r[4].ud[0] = sx(world().saveDataPtr);
-        if (call.callGuest(8, 0x157b30, 0x221504)) // CSaveData::GetConfigData
-            return;
-    L221504:
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.slot = DC_FIELD(CSaveData, cardSlot, call.ram, r[2].uw[0]);
-        r[2].ud[0] = 1;
-        call.close(0x10, saves);
+        CMemoryCardAccess_SetFuncNo(0x1da8280, 4);
+        w.saveMenu.step = 7;
+        Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
+        if (configData->config14)
+            w.saveMenuConfigRead = 1;
+        Pointer<CSaveData> configData2(CSaveData_GetConfigData(w.saveDataPtr));
+        w.saveMenu.slot = configData2->cardSlot;
+        return 1;
     }
-    DC_RESUMES(0x2214b0, 0x2214cc, 0x2214e4, 0x221504);
 
     // OptionMenuFadeOutStart(): a leaf (no calls).
-    DC_ROUTINE(0x21fae0, "OptionMenuFadeOutStart__Fv", leaf, v0)
+    DC_FUNCTION(0x21fae0, "OptionMenuFadeOutStart__Fv", int, OptionMenuFadeOutStart, ())
     {
-        auto &r = call.ctx->r;
-        r[2] = {};
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(optionMenu(call.ram).mode);
-        r[3].ud[0] = 2;
-        if (r[4].ud[0] == r[3].ud[0])
-        {
-            r[2].ud[0] = 1;
-        }
-        return;
+        if (optionMenu().mode == 2)
+            return 1;
+        return 0;
     }
 
     // SaveMenuKeyFileSelect(): it calls CGamePad::Down, ComMenuSePlay, CMemoryCardAccess::SetFuncNo.
-    DC_ROUTINE(0x221530, "SaveMenuKeyFileSelect__Fv", calls, v0)
+    DC_FUNCTION(0x221530, "SaveMenuKeyFileSelect__Fv", int, SaveMenuKeyFileSelect, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        World &w = world();
+        int slot = w.saveMenu.slot;
+        if (CGamePad_Down(0x1cbc540, 16384))
         {
-        case 0x221558: goto L221558;
-        case 0x2215a8: goto L2215a8;
-        case 0x2215ec: goto L2215ec;
-        case 0x221600: goto L221600;
-        case 0x221638: goto L221638;
-        case 0x221658: goto L221658;
-        case 0x2216a8: goto L2216a8;
-        case 0x2216fc: goto L2216fc;
-        case 0x221708: goto L221708;
-        default: break;
+            w.saveMenu.slot++;
+            int slot2 = w.saveMenu.slot;
+            if (slot2 >= 12)
+                w.saveMenu.slot = slot2 - 1;
         }
-        call.open(0x20, saves);
-        r[1].ud[0] = 0x1db0000;
-        r[16].ud[0] = sx(world().saveMenu.slot);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x4000;
-        if (call.callGuest(8, 0x12b870, 0x221558)) // CGamePad::Down
-            return;
-    L221558:
-        if (r[2].ud[0] != 0)
+        if (CGamePad_Down(0x1cbc540, 4096))
         {
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(world().saveMenu.slot);
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.slot = r[2].uw[0] + 0x1;
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(world().saveMenu.slot);
-            r[2].ud[0] = sd(r[3].ud[0]) < 12 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            int slot3 = w.saveMenu.slot;
+            if (slot3 > 0)
+                w.saveMenu.slot = slot3 - 1;
+        }
+        if (slot != w.saveMenu.slot)
+            ComMenuSePlay(0);
+        if (CGamePad_Down(0x1cbc540, 32))
+        {
+            w.saveMenu.step = 3;
+            w.saveMenu.slot = mcAccess().slot;
+            w.saveMenu.timer = 0;
+            ComMenuSePlay(2);
+            return 1;
+        }
+        if (!CGamePad_Down(0x1cbc540, 64))
+            return 1;
+        int word1C = w.saveMenu.word1C;
+        if (word1C != 1)
+        {
+            if (word1C == 2)
             {
-                r[2].ud[0] = sx(r[3].uw[0] - 0x1);
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.slot = r[2].uw[0];
+                w.saveMenu.step = 8;
+                CMemoryCardAccess_SetFuncNo(0x1da8280, 0);
             }
-        }
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x1000;
-        if (call.callGuest(8, 0x12b870, 0x2215a8)) // CGamePad::Down
-            return;
-    L2215a8:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(world().saveMenu.slot);
-            r[1].ud[0] = sd(r[0].ud[0]) < sd(r[2].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = sx(r[2].uw[0] - 0x1);
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.slot = r[2].uw[0];
-            }
-        }
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(world().saveMenu.slot);
-        if (r[16].ud[0] != r[2].ud[0])
-        {
-            r[4] = {};
-            if (call.callGuest(8, 0x22cef0, 0x2215ec)) // ComMenuSePlay
-                return;
-        }
-    L2215ec:
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x20;
-        if (call.callGuest(8, 0x12b870, 0x221600)) // CGamePad::Down
-            return;
-    L221600:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = 3u;
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(mcAccess(call.ram).slot);
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.slot = r[2].uw[0];
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.timer = 0;
-            r[4].ud[0] = 2;
-            if (call.callGuest(8, 0x22cef0, 0x221638)) // ComMenuSePlay
-                return;
-        L221638:
-            r[2].ud[0] = 1;
         }
         else
         {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x40;
-            if (call.callGuest(8, 0x12b870, 0x221658)) // CGamePad::Down
-                return;
-        L221658:
-            if (r[2].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[3].ud[0] = sx(world().saveMenu.word1C);
-                r[2].ud[0] = 1;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 2;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        goto L2216fc;
-                    }
-                    r[1].ud[0] = 0x1db0000;
-                    world().saveMenu.step = 8u;
-                    r[2].ud[0] = 0x1db0000;
-                    r[4].ud[0] = 0x1da8280;
-                    r[5] = {};
-                    if (call.callGuest(8, 0x213b90, 0x2216a8)) // CMemoryCardAccess::SetFuncNo
-                        return;
-                L2216a8:
-                }
-                else
-                {
-                    r[1].ud[0] = 0x1db0000;
-                    r[3].ud[0] = sx(world().saveMenu.slot);
-                    r[3].ud[0] = sx(((r[3].uw[0] << 3) - r[3].uw[0]) << 3);
-                    r[2].ud[0] = 0x1db0000;
-                    r[2].ud[0] = sx(0x1da8280u + r[3].uw[0]);
-                    r[2].ud[0] = sx(DC_MEMBER(McAccess, files[0].used, call.ram, r[2].uw[0] + 0x51c));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = 0xc;
-                        r[1].ud[0] = 0x1db0000;
-                        world().saveMenu.step = r[2].uw[0];
-                        goto L2216fc;
-                    }
-                    r[4].ud[0] = 2;
-                    if (call.callGuest(8, 0x22cef0, 0x2216fc)) // ComMenuSePlay
-                        return;
-                }
-            L2216fc:
-                r[4].ud[0] = 1;
-                if (call.callGuest(8, 0x22cef0, 0x221708)) // ComMenuSePlay
-                    return;
-            L221708:
-                r[2].ud[0] = 1;
-                goto L221718;
-            }
-            r[2].ud[0] = 1;
+            int slot4 = w.saveMenu.slot;
+            if (Member(McAccess, files[0].used, uint32_t((((slot4 << 3) - slot4) << 3) + 0x1da879c)))
+                w.saveMenu.step = 12;
+            else
+                ComMenuSePlay(2);
         }
-    L221718:
-    out:
-        call.close(0x20, saves);
+        ComMenuSePlay(1);
+        return 1;
     }
-    DC_RESUMES(0x221530, 0x221558, 0x2215a8, 0x2215ec, 0x221600, 0x221638, 0x221658, 0x2216a8, 0x2216fc, 0x221708);
 
     // SaveMenuKeyFormat(): it calls McCheckMCPs2, CGamePad::Down, CMemoryCardAccess::SetFuncNo, ComMenuSePlay.
-    DC_ROUTINE(0x222020, "SaveMenuKeyFormat__Fv", calls, v0)
+    DC_FUNCTION(0x222020, "SaveMenuKeyFormat__Fv", int, SaveMenuKeyFormat, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        World &w = world();
+        int slot = mcAccess().slot;
+        Pointer<MemoryCardInfo> memoryCardInfo((((slot << 3) + slot) << 2) + 0x1da8754);
+        if (!McCheckMCPs2(memoryCardInfo))
         {
-        case 0x22205c: goto L22205c;
-        case 0x2220c8: goto L2220c8;
-        case 0x2220e4: goto L2220e4;
-        case 0x2220fc: goto L2220fc;
-        case 0x22211c: goto L22211c;
-        case 0x22214c: goto L22214c;
-        default: break;
+            w.saveMenu.step = 14;
+            w.saveMenu.message = 1;
+            return 1;
         }
-        call.open(0x20, saves);
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(mcAccess(call.ram).slot);
-        r[3].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 2);
-        r[2].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(0x1da8280u + r[3].uw[0]);
-        r[16].ud[0] = sx(r[2].uw[0] + 0x4d4);
-        r[4] = r[16];
-        if (call.callGuest(8, 0x216d50, 0x22205c)) // McCheckMCPs2
-            return;
-    L22205c:
-        if (r[2].ud[0] == 0)
+        if (int(memoryCardInfo->result) < 0)
         {
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = 0xeu;
-            r[2].ud[0] = 1;
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.message = r[2].uw[0];
+            w.saveMenu.step = 14;
+            w.saveMenu.message = 6;
+            return 1;
         }
-        else
+        if (CGamePad_Down(0x1cbc540, 64))
         {
-            r[2].ud[0] = sx(DC_FIELD(MemoryCardInfo, result, call.ram, r[16].uw[0]));
-            if (sd(r[2].ud[0]) < 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.step = 0xeu;
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.message = 6u;
-                r[2].ud[0] = 1;
-                goto L22215c;
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x40;
-            if (call.callGuest(8, 0x12b870, 0x2220c8)) // CGamePad::Down
-                return;
-        L2220c8:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x1db0000;
-                r[4].ud[0] = 0x1da8280;
-                r[5].ud[0] = 9;
-                if (call.callGuest(8, 0x213b90, 0x2220e4)) // CMemoryCardAccess::SetFuncNo
-                    return;
-            L2220e4:
-                r[2].ud[0] = 0xf;
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.step = r[2].uw[0];
-                r[4].ud[0] = 1;
-                if (call.callGuest(8, 0x22cef0, 0x2220fc)) // ComMenuSePlay
-                    return;
-            L2220fc:
-                r[2].ud[0] = 1;
-                goto L22215c;
-            }
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x20;
-            if (call.callGuest(8, 0x12b870, 0x22211c)) // CGamePad::Down
-                return;
-        L22211c:
-            if (r[2].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.step = 3u;
-                r[1].ud[0] = 0x1db0000;
-                r[2].ud[0] = sx(mcAccess(call.ram).slot);
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.slot = r[2].uw[0];
-                r[4].ud[0] = 2;
-                if (call.callGuest(8, 0x22cef0, 0x22214c)) // ComMenuSePlay
-                    return;
-            L22214c:
-                r[2].ud[0] = 1;
-                goto L22215c;
-            }
-            r[2].ud[0] = 1;
+            CMemoryCardAccess_SetFuncNo(0x1da8280, 9);
+            w.saveMenu.step = 15;
+            ComMenuSePlay(1);
+            return 1;
         }
-    L22215c:
-    out:
-        call.close(0x20, saves);
+        if (!CGamePad_Down(0x1cbc540, 32))
+            return 1;
+        w.saveMenu.step = 3;
+        w.saveMenu.slot = mcAccess().slot;
+        ComMenuSePlay(2);
+        return 1;
     }
-    DC_RESUMES(0x222020, 0x22205c, 0x2220c8, 0x2220e4, 0x2220fc, 0x22211c, 0x22214c);
 
     // SaveMenuKeyUnFormat(): it calls CMemoryCardAccess::SetFuncNo.
-    DC_ROUTINE(0x222170, "SaveMenuKeyUnFormat__Fv", calls, v0)
+    DC_FUNCTION(0x222170, "SaveMenuKeyUnFormat__Fv", int, SaveMenuKeyUnFormat, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        World &w = world();
+        int slot = mcAccess().slot;
+        if (Member(McAccess, cards[0].formatted, uint32_t((((slot << 3) + slot) << 2) + 0x1da875c)))
         {
-        case 0x2221b8: goto L2221b8;
-        default: break;
+            CMemoryCardAccess_SetFuncNo(0x1da8280, 10);
+            return 1;
         }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(mcAccess(call.ram).slot);
-        r[3].ud[0] = sx(((r[4].uw[0] << 3) + r[4].uw[0]) << 2);
-        r[2].ud[0] = 0x1db0000;
-        r[2].ud[0] = sx(0x1da8280u + r[3].uw[0]);
-        r[2].ud[0] = sx(DC_MEMBER(McAccess, cards[0].formatted, call.ram, r[2].uw[0] + 0x4dc));
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1db0000;
-            r[4].ud[0] = 0x1da8280;
-            r[5].ud[0] = 0xa;
-            if (call.callGuest(8, 0x213b90, 0x2221b8)) // CMemoryCardAccess::SetFuncNo
-                return;
-        L2221b8:
-        }
-        else
-        {
-            r[2].ud[0] = 3;
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = r[2].uw[0];
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.slot = r[4].uw[0];
-        }
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        w.saveMenu.step = 3;
+        w.saveMenu.slot = slot;
+        return 1;
     }
-    DC_RESUMES(0x222170, 0x2221b8);
 
     // SaveMenuKeyDifVersion(): it calls CGamePad::Down, CMemoryCardAccess::SetFuncNo.
-    DC_ROUTINE(0x2221f0, "SaveMenuKeyDifVersion__Fv", calls, v0)
+    DC_FUNCTION(0x2221f0, "SaveMenuKeyDifVersion__Fv", int, SaveMenuKeyDifVersion, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x22220c: goto L22220c;
-        case 0x222228: goto L222228;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0xf0;
-        if (call.callGuest(8, 0x12b870, 0x22220c)) // CGamePad::Down
-            return;
-    L22220c:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x1db0000;
-            r[4].ud[0] = 0x1da8280;
-            r[5].ud[0] = 7;
-            if (call.callGuest(8, 0x213b90, 0x222228)) // CMemoryCardAccess::SetFuncNo
-                return;
-        L222228:
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(mcAccess(call.ram).savedSlot);
-            r[1].ud[0] = 0x1db0000;
-            mcAccess(call.ram).savedSlot = r[2].uw[0];
-        }
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        if (!CGamePad_Down(0x1cbc540, 240))
+            return 1;
+        CMemoryCardAccess_SetFuncNo(0x1da8280, 7);
+        mcAccess().savedSlot = mcAccess().savedSlot;
+        return 1;
     }
-    DC_RESUMES(0x2221f0, 0x22220c, 0x222228);
 
     // SaveMenuKeyDelete(): a leaf (no calls).
-    DC_ROUTINE(0x222250, "SaveMenuKeyDelete__Fv", leaf, v0)
+    DC_FUNCTION(0x222250, "SaveMenuKeyDelete__Fv", int, SaveMenuKeyDelete, ())
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = 1;
-        return;
+        return 1;
     }
 
     // SaveMenuKeyCopy(): a leaf (no calls).
-    DC_ROUTINE(0x222260, "SaveMenuKeyCopy__Fv", leaf, v0)
+    DC_FUNCTION(0x222260, "SaveMenuKeyCopy__Fv", int, SaveMenuKeyCopy, ())
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = 1;
-        return;
+        return 1;
     }
 
     // SaveMenuKeyAfterEnding(): it calls CGamePad::Down, ExitSaveSelect.
-    DC_ROUTINE(0x222270, "SaveMenuKeyAfterEnding__Fv", calls, v0)
+    DC_FUNCTION(0x222270, "SaveMenuKeyAfterEnding__Fv", int, SaveMenuKeyAfterEnding, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        World &w = world();
+        if (CGamePad_Down(0x1cbc540, 64))
         {
-        case 0x22228c: goto L22228c;
-        case 0x2222bc: goto L2222bc;
-        case 0x2222d8: goto L2222d8;
-        default: break;
+            w.saveMenu.step = 3;
+            return 1;
         }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x22228c)) // CGamePad::Down
-            return;
-    L22228c:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 3;
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = r[2].uw[0];
-        }
-        else
-        {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x20;
-            if (call.callGuest(8, 0x12b870, 0x2222bc)) // CGamePad::Down
-                return;
-        L2222bc:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.step = r[2].uw[0];
-                if (call.callGuest(8, 0x21fd80, 0x2222d8)) // ExitSaveSelect
-                    return;
-            }
-        }
-    L2222d8:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        if (!CGamePad_Down(0x1cbc540, 32))
+            return 1;
+        w.saveMenu.step = 1;
+        ExitSaveSelect();
+        return 1;
     }
-    DC_RESUMES(0x222270, 0x22228c, 0x2222bc, 0x2222d8);
 
     // SaveMenuKeySaveDecideEnding(): it calls CGamePad::Down, ExitSaveSelect.
-    DC_ROUTINE(0x2222f0, "SaveMenuKeySaveDecideEnding__Fv", calls, v0)
+    DC_FUNCTION(0x2222f0, "SaveMenuKeySaveDecideEnding__Fv", int, SaveMenuKeySaveDecideEnding, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        World &w = world();
+        if (CGamePad_Down(0x1cbc540, 64))
         {
-        case 0x22230c: goto L22230c;
-        case 0x22233c: goto L22233c;
-        case 0x222358: goto L222358;
-        default: break;
+            w.saveMenu.step = 23;
+            return 1;
         }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x22230c)) // CGamePad::Down
-            return;
-    L22230c:
-        if (r[2].ud[0] != 0)
-        {
-            r[2].ud[0] = 0x17;
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = r[2].uw[0];
-        }
-        else
-        {
-            r[2].ud[0] = 0x1cc0000;
-            r[4].ud[0] = 0x1cbc540;
-            r[5].ud[0] = 0x20;
-            if (call.callGuest(8, 0x12b870, 0x22233c)) // CGamePad::Down
-                return;
-        L22233c:
-            if (r[2].ud[0] != 0)
-            {
-                r[2].ud[0] = 1;
-                r[1].ud[0] = 0x1db0000;
-                world().saveMenu.step = r[2].uw[0];
-                if (call.callGuest(8, 0x21fd80, 0x222358)) // ExitSaveSelect
-                    return;
-            }
-        }
-    L222358:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        if (!CGamePad_Down(0x1cbc540, 32))
+            return 1;
+        w.saveMenu.step = 1;
+        ExitSaveSelect();
+        return 1;
     }
-    DC_RESUMES(0x2222f0, 0x22230c, 0x22233c, 0x222358);
 
     // SaveMenuKeySaveEnding(): it calls CMemoryCardAccess::SetFuncNo.
-    DC_ROUTINE(0x222370, "SaveMenuKeySaveEnding__Fv", calls, v0)
+    DC_FUNCTION(0x222370, "SaveMenuKeySaveEnding__Fv", int, SaveMenuKeySaveEnding, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x222398: goto L222398;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1db0000;
-        world().saveMenu.step = 0x19u;
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da8280;
-        r[5].ud[0] = 0xe;
-        if (call.callGuest(8, 0x213b90, 0x222398)) // CMemoryCardAccess::SetFuncNo
-            return;
-    L222398:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        world().saveMenu.step = 25;
+        CMemoryCardAccess_SetFuncNo(0x1da8280, 14);
+        return 1;
     }
-    DC_RESUMES(0x222370, 0x222398);
 
     // SaveMenuKeyEndSaveEnding(): it calls CGamePad::Down, CMemoryCardAccess::SetFuncNo.
-    DC_ROUTINE(0x2223b0, "SaveMenuKeyEndSaveEnding__Fv", calls, v0)
+    DC_FUNCTION(0x2223b0, "SaveMenuKeyEndSaveEnding__Fv", int, SaveMenuKeyEndSaveEnding, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x2223cc: goto L2223cc;
-        case 0x2223f4: goto L2223f4;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1cc0000;
-        r[4].ud[0] = 0x1cbc540;
-        r[5].ud[0] = 0x40;
-        if (call.callGuest(8, 0x12b870, 0x2223cc)) // CGamePad::Down
-            return;
-    L2223cc:
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1db0000;
-            world().saveMenu.step = 3u;
-            r[2].ud[0] = 0x1db0000;
-            r[4].ud[0] = 0x1da8280;
-            r[5].ud[0] = 1;
-            if (call.callGuest(8, 0x213b90, 0x2223f4)) // CMemoryCardAccess::SetFuncNo
-                return;
-        }
-    L2223f4:
-        r[2].ud[0] = 1;
-    out:
-        call.close(0x10, saves);
+        if (!CGamePad_Down(0x1cbc540, 64))
+            return 1;
+        world().saveMenu.step = 3;
+        CMemoryCardAccess_SetFuncNo(0x1da8280, 1);
+        return 1;
     }
-    DC_RESUMES(0x2223b0, 0x2223cc, 0x2223f4);
 
     // GetSaveMenuMsgNo(): it calls CMemoryCardAccess::GetFuncNo, CMemoryCardAccess::GetMsgNo.
-    DC_ROUTINE(0x222410, "GetSaveMenuMsgNo__Fv", calls, v0)
+    DC_FUNCTION(0x222410, "GetSaveMenuMsgNo__Fv", int, GetSaveMenuMsgNo, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        World &w = world();
+        int n = 0;
+        int funcNo = CMemoryCardAccess_GetFuncNo(0x1da8280);
+        if (funcNo != 1)
         {
-        case 0x222430: goto L222430;
-        case 0x222628: goto L222628;
-        case 0x2224e4: goto L2224e4;
-        case 0x2224f0: goto L2224f0;
-        case 0x2224d8: goto L2224d8;
-        case 0x2224fc: goto L2224fc;
-        case 0x222604: goto L222604;
-        case 0x222508: goto L222508;
-        case 0x222514: goto L222514;
-        case 0x2225bc: goto L2225bc;
-        case 0x2225b0: goto L2225b0;
-        case 0x2225e0: goto L2225e0;
-        case 0x2225c8: goto L2225c8;
-        case 0x2225d4: goto L2225d4;
-        case 0x2225f8: goto L2225f8;
-        case 0x2225ec: goto L2225ec;
-        case 0x222544: goto L222544;
-        case 0x222550: goto L222550;
-        case 0x22255c: goto L22255c;
-        case 0x222568: goto L222568;
-        case 0x222574: goto L222574;
-        case 0x2225a4: goto L2225a4;
-        case 0x222580: goto L222580;
-        case 0x22258c: goto L22258c;
-        case 0x222598: goto L222598;
-        case 0x222624: goto L222624;
-        default: break;
+            if (funcNo)
+                return CMemoryCardAccess_GetMsgNo(0x1da8280, 250);
+            int step = w.saveMenu.step;
+            if (step == 15 || step == 13 || step == 10 || step == 7 || step == 8 || step == 4)
+                n = 255;
         }
-        call.open(0x20, saves);
-        r[16] = {};
-        r[2].ud[0] = 0x1db0000;
-        r[4].ud[0] = 0x1da8280;
-        if (call.callGuest(8, 0x213be0, 0x222430)) // CMemoryCardAccess::GetFuncNo
-            return;
-    L222430:
-        r[3].ud[0] = 1;
-        if (r[2].ud[0] != r[3].ud[0])
+        int step2 = w.saveMenu.step;
+        if (uint32_t(step2) >= 26)
+            return n;
+        jumpTable();
+        switch (step2)
         {
-            if (r[2].ud[0] != 0)
-            {
-                goto L222610;
-            }
-            r[1].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(world().saveMenu.step);
-            r[2].ud[0] = 0xf;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                r[2].ud[0] = 0xd;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[2].ud[0] = 0xa;
-                    if (r[3].ud[0] != r[2].ud[0])
-                    {
-                        r[2].ud[0] = 7;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 8;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = 4;
-                                if (r[3].ud[0] != r[2].ud[0])
-                                {
-                                    goto L2224a8;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            r[16].ud[0] = 0xff;
-        }
-    L2224a8:
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = sx(world().saveMenu.step);
-        r[1].ud[0] = r[4].ud[0] < 0x1a ? 1 : 0;
-        if (r[1].ud[0] != 0)
+        case 0:
+        case 1:
+        case 4:
+        case 6:
+        case 7:
+        case 8:
+        case 10:
+        case 13:
+        case 15:
+        case 18:
+            return n;
+        case 2:
+            return 250;
+        case 3:
+            return 251;
+        case 5:
+            return 255;
+        case 9:
+            return 264;
+        case 12:
+            return 270;
+        case 14:
         {
-            r[2].ud[0] = 0x2a0000;
-            r[3].ud[0] = 0x29ec00;
-            r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
+            int message = w.saveMenu.message;
+            if (uint32_t(message) >= 13)
+                return n;
+            jumpTable();
+            switch (message)
             {
-                const uint32_t target = r[2].uw[0];
-                if (call.checkpoint(8, target))
-                    return;
-                if (call.jump(target))
-                    return;
-                switch (target)
-                {
-                case 0x222628: goto L222628;
-                case 0x2224e4: goto L2224e4;
-                case 0x2224f0: goto L2224f0;
-                case 0x2224d8: goto L2224d8;
-                case 0x2224fc: goto L2224fc;
-                case 0x222604: goto L222604;
-                case 0x222508: goto L222508;
-                case 0x222514: goto L222514;
-                case 0x2225bc: goto L2225bc;
-                case 0x2225b0: goto L2225b0;
-                case 0x2225e0: goto L2225e0;
-                case 0x2225c8: goto L2225c8;
-                case 0x2225d4: goto L2225d4;
-                case 0x2225f8: goto L2225f8;
-                case 0x2225ec: goto L2225ec;
-                default: break;
-                }
-                call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                return;
-            }
-        L2224d8:
-            r[16].ud[0] = 0xff;
-            goto L222628;
-        L2224e4:
-            r[16].ud[0] = 0xfa;
-            goto L222628;
-        L2224f0:
-            r[16].ud[0] = 0xfb;
-            goto L222628;
-        L2224fc:
-            r[16].ud[0] = 0x108;
-            goto L222628;
-        L222508:
-            r[16].ud[0] = 0x10e;
-            goto L222628;
-        L222514:
-            r[1].ud[0] = 0x1db0000;
-            r[4].ud[0] = sx(world().saveMenu.message);
-            r[1].ud[0] = r[4].ud[0] < 0xd ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x2a0000;
-                r[3].ud[0] = 0x29ebc0;
-                r[2].ud[0] = sx(word(call, (r[4].uw[0] << 2) + r[3].uw[0]));
-                {
-                    const uint32_t target = r[2].uw[0];
-                    if (call.checkpoint(8, target))
-                        return;
-                    if (call.jump(target))
-                        return;
-                    switch (target)
-                    {
-                    case 0x222628: goto L222628;
-                    case 0x222544: goto L222544;
-                    case 0x222550: goto L222550;
-                    case 0x22255c: goto L22255c;
-                    case 0x222568: goto L222568;
-                    case 0x222574: goto L222574;
-                    case 0x2225a4: goto L2225a4;
-                    case 0x222580: goto L222580;
-                    case 0x22258c: goto L22258c;
-                    case 0x222598: goto L222598;
-                    default: break;
-                    }
-                    call.tailCall(target); // none of the cases: dispatched (bozo_call_indirect)
-                    return;
-                }
-            L222544:
-                r[16].ud[0] = 0xfd;
-                goto L222628;
-            L222550:
-                r[16].ud[0] = 0x11b;
-                goto L222628;
-            L22255c:
-                r[16].ud[0] = 0x101;
-                goto L222628;
-            L222568:
-                r[16].ud[0] = 0x11a;
-                goto L222628;
-            L222574:
-                r[16].ud[0] = 0x10a;
-                goto L222628;
-            L222580:
-                r[16].ud[0] = 0x117;
-                goto L222628;
-            L22258c:
-                r[16].ud[0] = 0x100;
-                goto L222628;
-            L222598:
-                r[16].ud[0] = 0x111;
-                goto L222628;
-            L2225a4:
-                r[16].ud[0] = 0x112;
-                goto L222628;
-            L2225b0:
-                r[16].ud[0] = 0x10b;
-                goto L222628;
-            L2225bc:
-                r[16].ud[0] = 0x118;
-                goto L222628;
-            L2225c8:
-                r[16].ud[0] = 0x122;
-                goto L222628;
-            L2225d4:
-                r[16].ud[0] = 0x124;
-                goto L222628;
-            L2225e0:
-                r[16].ud[0] = 0x12b;
-                goto L222628;
-            L2225ec:
-                r[16] = {};
-                goto L222628;
-            L2225f8:
-                r[16].ud[0] = 0x12a;
-                goto L222628;
-            L222604:
-                r[16].ud[0] = 0x106;
-                goto L222628;
-            L222610:
-                r[2].ud[0] = 0x1db0000;
-                r[4].ud[0] = 0x1da8280;
-                r[5].ud[0] = 0xfa;
-                if (call.callGuest(8, 0x216980, 0x222624)) // CMemoryCardAccess::GetMsgNo
-                    return;
-            L222624:
-                r[16] = r[2];
+            case 0:
+            case 3:
+            case 4:
+            case 5:
+                return n;
+            case 1:
+                return 253;
+            case 2:
+                return 283;
+            case 6:
+                return 257;
+            case 7:
+                return 282;
+            case 8:
+                return 266;
+            case 9:
+                return 274;
+            case 10:
+                return 279;
+            case 11:
+                return 256;
+            default:
+                return 273;
             }
         }
-    L222628:
-        r[2] = r[16];
-    out:
-        call.close(0x20, saves);
+        case 16:
+            return 280;
+        case 17:
+            return 267;
+        case 19:
+            return 299;
+        case 20:
+            return 290;
+        case 21:
+            return 292;
+        case 22:
+            return 298;
+        case 23:
+        case 24:
+            return 0;
+        default:
+            return 262;
+        }
     }
-    DC_RESUMES(0x222410, 0x222430, 0x222628, 0x2224e4, 0x2224f0, 0x2224d8, 0x2224fc, 0x222604, 0x222508, 0x222514,
-               0x2225bc, 0x2225b0, 0x2225e0, 0x2225c8, 0x2225d4, 0x2225f8, 0x2225ec, 0x222544, 0x222550, 0x22255c,
-               0x222568, 0x222574, 0x2225a4, 0x222580, 0x22258c, 0x222598, 0x222624);
 
     // SaveMenuEffectFadeOut(): a leaf (no calls).
-    DC_ROUTINE(0x222910, "SaveMenuEffectFadeOut__Fv", leaf, v0)
+    DC_FUNCTION(0x222910, "SaveMenuEffectFadeOut__Fv", int, SaveMenuEffectFadeOut, ())
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(world().saveMenu.step);
-        r[2].ud[0] = 1;
-        if (r[3].ud[0] == r[2].ud[0])
-        {
-        }
-        else
-        {
-            r[2] = {};
-        }
-        return;
+        if (world().saveMenu.step == 1)
+            return 1;
+        return 0;
     }
 
     // GetSaveBoardAlphaInfo(int, int, int &, int &, int): a leaf (no calls).
-    DC_ROUTINE(0x222940, "GetSaveBoardAlphaInfo__FiiRiRii", leaf, v0)
+    DC_FUNCTION(0x222940, "GetSaveBoardAlphaInfo__FiiRiRii", void, GetSaveBoardAlphaInfo, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        if (sd(r[4].ud[0]) < 0)
-        {
-            word(call, r[6].uw[0]) = 0;
-        }
+        if (a0 < 0)
+            *Pointer<uint32_t>(a2) = 0;
+        else if (a0 >= 0 && a0 < 129)
+            *Pointer<uint32_t>(a2) = (a0 * a4) >> 7;
+        else if (a0 >= 129 && a0 < 321)
+            *Pointer<uint32_t>(a2) = int64_t(uint64_t(a4) << 39) >> 39;
+        else if (a0 >= 321 && a0 < 449)
+            *Pointer<uint32_t>(a2) = ((448 - a0) * a4) >> 7;
         else
+            *Pointer<uint32_t>(a2) = 0;
+        int n = a0 + a1;
+        if (n < 0)
         {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[8].uw[0]);
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 7));
-                    word(call, r[6].uw[0]) = r[3].uw[0];
-                    goto L2229e4;
-                }
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < 321 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = static_cast<uint64_t>(sd(r[8].ud[0] << 39) >> 39);
-                    word(call, r[6].uw[0]) = r[3].uw[0];
-                    goto L2229e4;
-                }
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < 321 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < 449 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(0x1c0u - r[4].uw[0]);
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[8].uw[0]);
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 7));
-                    word(call, r[6].uw[0]) = r[3].uw[0];
-                    goto L2229e4;
-                }
-            }
-            word(call, r[6].uw[0]) = 0;
+            *Pointer<uint32_t>(a3) = 0;
+            return;
         }
-    L2229e4:
-        r[4].ud[0] = sx(r[4].uw[0] + r[5].uw[0]);
-        if (sd(r[4].ud[0]) < 0)
+        if (n >= 0 && n < 129)
         {
-            word(call, r[7].uw[0]) = 0;
+            *Pointer<uint32_t>(a3) = (n * a4) >> 7;
+            return;
         }
-        else
+        if (n >= 129 && n < 321)
         {
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[0].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[8].uw[0]);
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 7));
-                    word(call, r[7].uw[0]) = r[3].uw[0];
-                    goto L222a8c;
-                }
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < 321 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = static_cast<uint64_t>(sd(r[8].ud[0] << 39) >> 39);
-                    word(call, r[7].uw[0]) = r[3].uw[0];
-                    goto L222a8c;
-                }
-            }
-            r[1].ud[0] = sd(r[4].ud[0]) < 321 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[1].ud[0] = sd(r[4].ud[0]) < 449 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(0x1c0u - r[4].uw[0]);
-                    r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[3].uw[0], r[8].uw[0]);
-                    r[3].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[3].uw[0]) >> 7));
-                    word(call, r[7].uw[0]) = r[3].uw[0];
-                    goto L222a8c;
-                }
-            }
-            word(call, r[7].uw[0]) = 0;
+            *Pointer<uint32_t>(a3) = int64_t(uint64_t(a4) << 39) >> 39;
+            return;
         }
-    L222a8c:
-        return;
+        if (n >= 321 && n < 449)
+        {
+            *Pointer<uint32_t>(a3) = ((448 - n) * a4) >> 7;
+            return;
+        }
+        *Pointer<uint32_t>(a3) = 0;
     }
 }

@@ -1,0 +1,878 @@
+#!/usr/bin/env python3
+"""Routines in the register form (DC_ROUTINE) rewritten in the native one (DC_FUNCTION: decomp/README.md, "The native form").
+
+  native.py <build>/dc_gen --signatures          the functions' signatures, from their names and every call:
+                                                 decomp/include/dc/decomp/functions.h
+  native.py <build>/dc_gen --write [file.cpp...] the files' routines rewritten; --only a,b keeps those named, --show
+                                                 prints them instead, --report counts what is left and why
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+sys.setrecursionlimit(20000)
+from cparse import Parser, Unsupported, find_brace
+from emit import Emit
+from flow import CLOBBER, FLT_ARGS, INT_ARGS, Graph, Webs, exprs, locs, texprs, walk
+from image import Image
+from layout import Types
+from lower import Lower, conv, helpers
+from shape import loops, shape
+
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+OUT = os.path.join(ROOT, 'src')
+SRC = os.environ.get('NATIVE_FROM', OUT)  # the register form the text is made from
+INC = os.path.join(ROOT, 'include', 'dc', 'decomp')
+CACHE = os.path.join(ROOT, '..', 'build', 'pending', 'native-signatures.json')
+ROUTINE = re.compile(r'DC_(OVERLAY_)?ROUTINE\((?:(\w+),\s*)?(0x[0-9a-f]+),\s*"([^"]+)",\s*(\w+),\s*(\w+)\)\s*\n?\s*(?=\{)')
+NATIVE = re.compile(r'DC_(OVERLAY_)?FUNCTION\((?:(\w+),\s*)?(0x[0-9a-f]+),\s*"([^"]+)",\s*([\w:<> ]+),')
+# 64-bit results and arguments (the soft doubles): name -> (parameters, result)
+DOUBLES = {'fptodp': ('f', 'l'), 'litodp': ('i', 'l'), 'ultodp': ('i', 'l'), 'dptofp': ('l', 'f'), 'dptoli': ('l', 'i'), 'dptoul': ('l', 'i'),
+           'dpadd': ('ll', 'l'), 'dpsub': ('ll', 'l'), 'dpmul': ('ll', 'l'), 'dpdiv': ('ll', 'l'), 'dpcmp': ('ll', 'i'),
+           '_fcmp': ('ff', 'i')}
+# The SDK's C functions with an argument wider than a word, or on the stack.
+SDK = {'sceGifPkAddGsAD': 'iil', 'sceVif1PkAddGsAD': 'iil', 'sceGifPkAddGsData': 'il', 'sceVif1PkAddGsData': 'il', 'sceGifPkOpenGifTag': 'iq',
+       'sceVif1PkOpenGifTag': 'iq', 'sceGifPkRefLoadImage': 'i' * 10, 'sceVif1PkRefLoadImage': 'i' * 10, 'tanf': 'f'}
+DOUBLE_ONE = 'sin cos tan asin acos atan sqrt floor ceil fabs exp log log10 sinh cosh tanh'.split()
+VARARGS = {'printf', 'sprintf', 'scePrintf', 'sscanf', 'fprintf', 'vsprintf', 'sceSprintf'}
+# Not converted yet: the port's hooks know a call by its return address, or read its caller's registers and frame
+# (runtime/dc_cheats.cpp, dc_coop.cpp, dc_native.cpp, dc_warp.cpp): the routines these return addresses are in.
+HOOKED = [0x16A9C0, 0x1DAE9C, 0x1DB39F4, 0x1DB3EA0, 0x1DB5C10, 0x1DAE1F4, 0x1DB9BC4, 0x1DB390, 0x1DB748, 0x1DC484, 0x1D7AA0, 0x1D7C70, 0x1DB019C, 0x1DB01F0, 0x1DB0270,
+          0x1DB02C0, 0x1DB4CA0]
+# Names the C++ side has already.
+RESERVED = {'main', 'exit', 'abort', 'signal', 'time', 'read', 'write', 'open', 'close', 'errno', 'free', 'malloc', 'assert', 'std', 'functions', 'world'}
+
+
+def read(p):
+    return open(p, encoding='utf-8', errors='surrogateescape', newline='').read().replace('\r\n', '\n')
+
+
+def demangle(sym):
+    """(name, parameters 'i' 'p' 'f' 'l', method, varargs) of a symbol; the parameters None for a C one."""
+    m = re.match(r'(__\w\w(?=__)|__\w\w\w?(?=__)|\w+?)__(C?)(Q\d)?(\d+|(?=F))', sym)
+    if not m or 'F' not in sym[m.end():] and m[4]:
+        return sym, None, False, False
+    i, cls = m.end(), ''
+    if m[3]:
+        n = int(m[3][1:])
+        i = m.end(3)
+        parts = []
+        for _ in range(n):
+            d = re.match(r'\d+', sym[i:])[0]
+            parts.append(sym[i + len(d):i + len(d) + int(d)])
+            i += len(d) + int(d)
+        cls = parts[-1]
+    elif m[4]:
+        cls = sym[i:i + int(m[4])]
+        i += int(m[4])
+    if sym[i:i + 1] == 'C':
+        i += 1
+    if sym[i:i + 1] != 'F':
+        return sym, None, False, False
+    s, i, ps, va = sym[i + 1:], 0, [], False
+    while i < len(s):
+        ptr = False
+        while i < len(s) and s[i] in 'CUSV':
+            i += 1
+        while i < len(s) and s[i] in 'PR':
+            ptr = True
+            i += 1
+            while i < len(s) and s[i] in 'CUSV':
+                i += 1
+        if i >= len(s) or s[i] == '_':
+            break
+        c = s[i]
+        if c == 'A' and re.match(r'A\d+_', s[i:]):
+            i += re.match(r'A\d+_', s[i:]).end()
+            while re.match(r'A\d+_', s[i:]):
+                i += re.match(r'A\d+_', s[i:]).end()
+            c = s[i]
+        if c == 'F':  # a function: its parameters, then its result
+            d, i = 1, i + 1
+            while i < len(s) and s[i] != '_':
+                i += 1
+            i += 1
+            while i < len(s) and s[i] in 'PCU':
+                i += 1
+            d = re.match(r'\d+', s[i:])
+            i += len(d[0]) + int(d[0]) if d else 1
+        elif c.isdigit():
+            d = re.match(r'\d+', s[i:])[0]
+            if d == '1' or i + len(d) + int(d) > len(s):  # 1: the 128-bit type (no class has a name of one letter)
+                i += 1
+                c = 'q'
+            else:
+                i += len(d) + int(d)
+        elif c == 'Q':
+            n, i = int(s[i + 1]), i + 2
+            for _ in range(n):
+                d = re.match(r'\d+', s[i:])[0]
+                i += len(d) + int(d)
+        else:
+            i += 1
+        if ptr:
+            ps.append('p')
+        elif c == 'v':
+            pass
+        elif c == 'e':
+            va = True
+        elif c == 'f':
+            ps.append('f')
+        elif c == 'q':
+            ps.append('q')
+        elif c in 'dxl':
+            ps.append('l')
+        elif c.isdigit() or c == 'Q':
+            ps.append('p')
+        else:
+            ps.append('i')
+    n = m[1]
+    n = {'__ct': 'construct', '__dt': 'destroy', '__as': 'assign', '__cl': 'call', '__vc': 'index', '__nw': 'operator_new', '__dl': 'operator_delete',
+         '__nwa': 'operator_new_array', '__dla': 'operator_delete_array'}.get(n, n)
+    cls = re.sub(r'\W+', '_', cls).strip('_')
+    return (cls + '_' + n if cls else n), (['p'] if cls else []) + ps, bool(cls), va
+
+
+class Files:
+    def __init__(self, gen):
+        self.T = Types()
+        for p in sorted(glob.glob(INC + '/*.h')):
+            self.T.read(read(p))
+        self.records = {n: dict(f) for n, f in self.T.structs.items()}
+        self.rsizes, self.roffsets = dict(self.T.sizes), dict(self.T.offsets)
+        for p in sorted(glob.glob(SRC + '/*.h')):
+            self.T.read(read(p))
+        self.hh = ''.join(read(p) for p in sorted(glob.glob(SRC + '/*.h')))
+        self.img = {m: Image(f'{gen}/{m}.elf') for m in ('dc', 'title', 'dun')}
+
+    def of(self, text):
+        F = Types()
+        F.__dict__.update(structs=dict(self.T.structs), sizes=dict(self.T.sizes), offsets=dict(self.T.offsets), views=dict(self.T.views),
+                          consts=dict(self.T.consts))
+        F.read(text)
+        # a source's own type of a name records.h has too: DC_FIELD and the views name records.h's
+        for n in self.records:
+            if self.records[n] != F.structs.get(n):
+                F.structs['decomp::' + n] = self.records[n]
+                F.sizes['decomp::' + n] = self.rsizes.get(n)
+                for (a, f), o in list(self.roffsets.items()):
+                    if a == n:
+                        F.offsets['decomp::' + n, f] = o
+        return F
+
+
+def key(a, module):
+    return f'{module}:{a:#x}' if module else f'{a:#x}'
+
+
+def field(l, T):
+    """(type, field) of the word an lvalue names."""
+    path = l[2][2] + l[3] if l[2][0] in ('mb', 'el') else l[3]
+    t = l[2][1] if l[2][0] in ('at', 'mb', 'el') else 'World' if l[2][0] == 'world' else T.views[l[2][1]][0]
+    out = None
+    for p in path:
+        if p[0] == '.':
+            m = T.member(t, p[1])
+            if not m:
+                return None
+            out, t = (t, p[1]), m[0]
+    return out
+
+
+def float_fields(g, T, out):
+    """The fields read into a float register or written from one's arithmetic."""
+    F = ('f+', 'f-', 'f*', 'f/', 'fcmp', 'f2i', 'fneg')
+
+    def see(e):
+        if e[0] in F:
+            for x in e[2:]:
+                if isinstance(x, tuple) and x[0] == 'mem' and x[2][1] == 'u32':
+                    f = field(x[2], T)
+                    if f:
+                        out.add(f)
+    for b in g.b.values():
+        for s in b.s:
+            for e in exprs(s):
+                walk(e, see)
+            if s[0] == 'set' and s[1][0] == 'f' and s[2][0] == 'mem' and s[2][2][1] == 'u32':
+                f = field(s[2][2], T)
+                if f:
+                    out.add(f)
+            if s[0] == 'store' and s[1][1] == 'u32' and (s[2][0] in F or s[2][0] == 'i2f' or s[2][0] == 'loc' and s[2][2][0] == 'f'):
+                f = field(s[1], T)
+                if f:
+                    out.add(f)
+
+
+class Signatures:
+    def __init__(self, table):
+        self.t = table
+
+    def find(self, a, module):
+        for m in ([module] if module else []) + ['', 'dun', 'title']:
+            s = self.t.get(key(a, m))
+            if s:
+                return s
+        return None
+
+    def clobbers(self, a, module):
+        """The caller-saved registers a routine changes, itself or by its calls; None: any of them."""
+        s = self.find(a, module)
+        c = s and s.get('clob')
+        return None if c is None else {(x[0], x[1]) if len(x) > 1 else (x[0],) for x in c}
+
+
+def tables(g, image):
+    """The jump tables' switches: the case numbers from the table's words."""
+    for b in g.b.values():
+        t = b.t
+        if t[0] != 'switch' or not t[2] or all(0 <= v < 0x100000 for v, _ in t[2]):
+            continue
+        by, e = dict(t[2]), t[1]
+        # the target was read into a register or a local just before
+        for _ in range(8):
+            if e[0] in ('cv', 'sx', 'zx'):
+                e = e[2]
+            elif e[0] == 'loc':
+                d = next((s for s in reversed(b.s) if s[0] == 'set' and s[1] == e[2]), None)
+                if d is None:
+                    break
+                e = d[2]
+            else:
+                break
+        if e[0] != 'mem' or e[2][2][0] != 'at':
+            raise Unsupported('jump table read')
+        a = e[2][2][2]
+        base, idx = 0, None
+        todo = [a]
+        for _ in range(12):
+            if not todo:
+                break
+            x = todo.pop()
+            if x[0] in ('cv', 'sx', 'zx'):
+                todo.append(x[2])
+            elif x[0] == '+':
+                todo += [x[2], x[3]]
+            elif x[0] == 'k':
+                base += x[2]
+            elif x[0] == '<<' and x[3][0] == 'k' and x[3][2] == 2:
+                idx = x[2]
+            elif x[0] == 'loc':
+                d = next((s for s in reversed(b.s) if s[0] == 'set' and s[1] == x[2]), None)
+                if d is None:
+                    raise Unsupported('jump table index')
+                todo.append(d[2])
+            else:
+                raise Unsupported('jump table address')
+        if idx is None:
+            raise Unsupported('jump table index')
+        cases = []
+        for i in range(4096):
+            w = image.word((base & 0xffffffff) + 4 * i)
+            if w not in by:
+                break
+            cases.append((i, by[w]))
+        if not cases:
+            raise Unsupported('jump table words')
+        # the registers the index was read from may be written again before the jump: keep it
+        ls = locs(idx)
+        v = ('v', -len(b.s) - 1000 * b.n - 1)
+        at = 0
+        for j, s in enumerate(b.s):
+            if s[0] == 'set' and s[1] in ls:
+                at = j + 1
+        b.s.insert(at, ('set', v, conv(idx, 'i32')))
+        b.keep = v
+        dead = g.dead = getattr(g, 'dead', None) or type(b)(max(g.b) + 1)
+        dead.t = ('ret',)
+        b.t = ('switch', ('loc', 'i32', v), cases, cases[-1][1])
+        yield v
+
+
+def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None):
+    """One routine converted: (signature, body lines); with collect, its calls' facts only."""
+    module = m[2] or ''
+    a = int(m[3], 16)
+    e = find_brace(text, m.end())
+    img = F.img[module or 'dc']
+    L = Lower(T, consts, funcs, img, module)
+    L.cur = L.block()
+    L.body(Parser(text[m.end() + 1:e - 1]).statements())
+    g = Graph(L.blocks)
+    for v in tables(g, img):
+        L.vtype[v[1]] = 'i32'
+    g.clean()
+    if any(s[0] == 'site' for b in g.b.values() for s in b.s):
+        raise Unsupported('a call written out')
+    own = sigs.find(a, module)
+    ret = own['ret']
+    r = {'i': conv(('loc', 'u64', ('r', 2)), 'i32'), 'l': ('loc', 'u64', ('r', 2)), 'f': ('loc', 'u32', ('f', 0))}.get(ret)
+    for b in g.b.values():
+        if b.t[0] == 'ret' and r:
+            b.t = ('ret', r)
+    g.split_exits()
+    ps, i, f = {}, 0, 0
+    for t in own['params'] or []:
+        if t == 'f':
+            ps[FLT_ARGS[f]] = 'f'
+            f += 1
+        else:
+            if i >= 8:
+                raise Unsupported('nine parameters')
+            ps[INT_ARGS[i]] = t
+            i += 1
+
+    def sig_of(target):
+        return own
+    for b in g.b.values():
+        b.s = [s if s[0] != 'call' else ('call', s[1], (), None) for s in b.s]
+    W = Webs(g, sig_of, ps, L)
+    W.clob = lambda t: sigs.clobbers(t[2], module) if t[0] == 'k' else None
+    W.slots()
+    W.reach()
+    W.constants()
+    facts = []
+
+    def count(live):
+        n = 0
+        while n < 8 and W.valid(live, INT_ARGS[n], ps if own['params'] is not None else dict.fromkeys(INT_ARGS)):
+            n += 1
+        q = 0
+        while q < 8 and W.valid(live, FLT_ARGS[q], ps if own['params'] is not None else dict.fromkeys(FLT_ARGS)):
+            q += 1
+        return n, q
+    at = {}
+
+    def visit(n, i, s, live):
+        if s[0] == 'call':
+            at[n, i] = count(live)
+    for n in g.b:
+        W.through(g.b[n], W.ins[n], visit)
+    if collect is not None:
+        if floats is not None:
+            float_fields(g, T, floats)
+        used, livein = {}, set()
+
+        def see(n, i, s, live):
+            for x in exprs(s):
+                for l in locs(x):
+                    mark(l, live)
+
+        passed = {}
+
+        def mark(l, live, back=False):
+            for d in W.of(live, l):
+                _, bn, bi = W.defs[d]
+                if bi == 'entry':
+                    if not back:
+                        livein.add(l)
+                elif g.b[bn].s[bi][0] == 'call':
+                    (passed if back else used).setdefault((bn, bi), set()).add(l)
+        for n in g.b:
+            live = W.through(g.b[n], W.ins[n], see)
+            if g.b[n].t[0] == 'ret':  # what it hands on, whether it is a result or only left there
+                mark(('r', 2), live, True)
+                mark(('f', 0), live, True)
+                continue
+            for x in texprs(g.b[n].t):
+                for l in locs(x):
+                    mark(l, live)
+        for (n, i), (p, q) in at.items():
+            t = g.b[n].s[i][1]
+            u = used.get((n, i), set())
+            back = passed.get((n, i), set())
+            collect.append((key(t[2], '') if t[0] == 'k' else None, p, q, 'f' if ('f', 0) in u else 'i' if ('r', 2) in u else '',
+                            module, m[4], key(a, module), ('i' if ('r', 2) in back else '') + ('f' if ('f', 0) in back else '')))
+        gives = [[False, [], True], [False, [], True]]
+        for n in g.b:
+            if g.b[n].t[0] == 'ret':
+                live = W.through(g.b[n], W.ins[n])
+                for q, l in enumerate((('r', 2), ('f', 0))):
+                    for d in W.of(live, l):
+                        _, bn, bi = W.defs[d]
+                        if bi == 'entry':
+                            gives[q][2] = False
+                            continue
+                        x = g.b[bn].s[bi]
+                        if x[0] == 'call' and x[1][0] == 'k':
+                            gives[q][1].append((key(x[1][2], ''), module))
+                        else:
+                            gives[q][0] = True
+        ints = max([n + 1 for n in range(8) if INT_ARGS[n] in livein] or [0])
+        flts = max([n + 1 for n in range(8) if FLT_ARGS[n] in livein] or [0])
+        return ints, flts, sorted(str(l) for l in livein if l not in INT_ARGS + FLT_ARGS + [('r', 2), ('f', 0)]), gives
+    # the calls' arguments
+    for b in g.b.values():
+        for i, s in enumerate(b.s):
+            if s[0] != 'call':
+                continue
+            p, q = at[b.n, i]
+            sig = sigs.find(s[1][2], module) if s[1][0] == 'k' else None
+            if sig and not sig.get('varargs'):
+                sig = dict(sig, addr=s[1][2])
+            else:
+                u = 'v'
+                sig = {'addr': s[1][2] if s[1][0] == 'k' else None, 'params': (sig['params'] if sig else []) + ['i'] * (p - sum(t != 'f' for t in (sig or {'params': []})['params'])) +
+                       ['f'] * (q if not sig else 0), 'ret': sig['ret'] if sig else None, 'varargs': True, 'name': sig['name'] if sig else None}
+            b.s[i] = ('call', s[1], (), sig)
+    # an unknown callee's result, by what is read after it
+    used = {}
+
+    def see2(n, i, s, live):
+        for x in exprs(s):
+            for l in locs(x):
+                for d in W.of(live, l):
+                    used.setdefault(W.defs[d][1:], set()).add(l)
+    for n in g.b:
+        live = W.through(g.b[n], W.ins[n], see2)
+        for x in texprs(g.b[n].t):
+            for l in locs(x):
+                for d in W.of(live, l):
+                    used.setdefault(W.defs[d][1:], set()).add(l)
+    for b in g.b.values():
+        for i, s in enumerate(b.s):
+            if s[0] == 'call' and s[3]['ret'] is None:
+                u = used.get((b.n, i), set())
+                s[3]['ret'] = 'f' if ('f', 0) in u else 'i' if ('r', 2) in u else 'v'
+    W.sig_of = None
+    for b in g.b.values():
+        out = []
+        for s in b.s:
+            if s[0] == 'call':
+                args, i, f = [], 0, 0
+                for t in s[3]['params']:
+                    if t == 'f':
+                        args.append(('loc', 'u32', FLT_ARGS[f]))
+                        f += 1
+                    else:
+                        if i >= 8:
+                            raise Unsupported('nine arguments')
+                        args.append(conv(('loc', 'u64', INT_ARGS[i]), 'u64' if t == 'l' else 'q' if t == 'q' else 'i32') if t != 'q' else ('loc', 'q', INT_ARGS[i]))
+                        i += 1
+                s = ('call', s[1], tuple(args), s[3])
+            out.append(s)
+        b.s = out
+    W.reach()
+    W.constants()
+    W.build()
+    W.saves()
+    W.types()
+    W.fold()
+    W.conditions()
+    W.fold()
+    W.unset()
+    from shape import outer_turns
+    body = loops(outer_turns(shape(g)))
+    return own, W, L, body
+
+
+def docs(text, at):
+    """The parameters' names the comment above the routine gives, by its signature there."""
+    lines = text[:at].rstrip(' ').rstrip('\n').split('\n')
+    c = []
+    while lines and lines[-1].strip().startswith('//'):
+        c.insert(0, lines.pop().strip()[2:].strip())
+    m = re.match(r'(?:[\w:<>*&]+[ *&]+)+?~?(?:\w+::)?~?(\w+)\(([^()]*)\)', ' '.join(c))
+    if not m:
+        return None
+    out = []
+    for p in m[2].split(','):
+        q = re.match(r'\s*(?:const\s+)?[\w:<>]+(?:\s+(?:int|char|short|long))?[\s*&]+(\w+)(?:\[\w*\])*\s*$', p)
+        out.append(q[1] if q and q[1] not in ('int', 'char', 'long', 'short') else None)
+    return [] if m[2].strip() in ('', 'void') else out
+
+
+def collect_file(args):
+    gen, path, table = args
+    F = Files(gen)
+    text = read(path)
+    T = F.of(text)
+    funcs = helpers(F.hh + text, T)
+    sigs = Signatures(table)
+    calls, live, bad, fl = [], {}, [], set()
+    for m in ROUTINE.finditer(text):
+        try:
+            live[key(int(m[3], 16), m[2])] = routine(F, T, T.consts, funcs, text, m, sigs, calls, fl)
+        except Unsupported as x:
+            bad.append((os.path.basename(path), m[4], str(x)))
+        except Exception as x:
+            f = traceback.extract_tb(x.__traceback__)[-1]
+            bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}'))
+    return calls, live, bad, fl
+
+
+def names_table():
+    """Every routine's symbol, module and result as the sources have them."""
+    t = {}
+    for p in sorted(glob.glob(SRC + '/*.cpp')):
+        text = read(p)
+        for m in ROUTINE.finditer(text):
+            t[key(int(m[3], 16), m[2])] = {'sym': m[4], 'module': m[2] or '', 'ret': {'v0': 'i', 'f0': 'f', 'none': 'v'}[m[6]], 'ours': True}
+        for m in NATIVE.finditer(text):
+            r = m[5].strip()
+            t[key(int(m[3], 16), m[2])] = {'sym': m[4], 'module': m[2] or '', 'ours': True,
+                                           'ret': 'v' if r == 'void' else 'f' if r == 'Float' else 'l' if r in ('uint64_t', 'int64_t') else 'i'}
+        for m in re.finditer(r'DC_SHARED\((0x[0-9a-f]+),\s*"([^"]+)"', text):
+            t[key(int(m[1], 16), '')] = {'sym': m[2], 'module': '', 'ret': None, 'ours': False}
+    for s in t.values():
+        s['name'], ps, s['method'], va = demangle(s['sym'])
+        s['params'] = ps
+        s['mangled'] = ps is not None
+        if s['sym'] in SDK:
+            s['params'] = list(SDK[s['sym']])
+        if va or s['sym'] in VARARGS:
+            s['varargs'] = True
+        if s['sym'] in DOUBLES:
+            ps, s['ret'] = DOUBLES[s['sym']]
+            s['params'] = list(ps)
+        elif re.fullmatch(r'_?dpf(eq|ne|lt|le|gt|ge)', s['sym']):
+            s['params'], s['ret'] = ['l', 'l'], 'i'
+        elif s['sym'] == 'atof':
+            s['params'], s['ret'] = ['i'], 'l'
+        elif s['sym'] in DOUBLE_ONE:
+            s['params'], s['ret'] = ['l'], 'l'
+        elif s['sym'] in ('pow', 'atan2', 'fmod'):
+            s['params'], s['ret'] = ['l', 'l'], 'l'
+    return t
+
+
+def run(gen, files, fn, extra, jobs=8):
+    with ProcessPoolExecutor(jobs) as ex:
+        return list(ex.map(fn, [(gen, p) + extra for p in files], chunksize=1))
+
+
+def addresses(gen):
+    """The values that may be a function's address handed about: the images' words, the sources' constants."""
+    out = set()
+    for m in ('dc', 'title', 'dun'):
+        d = Image(f'{gen}/{m}.elf').d
+        out.update(memoryview(d[:len(d) & ~3]).cast('I'))
+    for p in glob.glob(SRC + '/*.cpp'):
+        t = re.sub(r'DC_\w*(?:ROUTINE|FUNCTION|RESUMES|WAITS|WAITS_FOR|REPLACED|SHARED)\([^)]*|(?:callGuest|callSite)\(8, 0x\w+|tailCall\(0x\w+|//[^\n]*|constexpr Function<0x\w+', '', read(p))
+        out.update(int(x, 16) for x in re.findall(r'\b0x[0-9a-f]+\b', t))
+    return out
+
+
+def clobbers(gen, t):
+    """The caller-saved registers each routine changes, itself or by its calls, from the game's own code: its compiler
+    keeps values in those a function it knows leaves alone."""
+    imgs = {m or '': Image(f'{gen}/{m or "dc"}.elf') for m in ('', 'title', 'dun')}
+    keep = set(CLOBBER)
+    own, todo = {}, [tuple(kk.split(':')) if ':' in kk else ('', kk) for kk in t]
+    todo = [(m, int(a, 16)) for m, a in todo]
+    while todo:
+        x = todo.pop()
+        if x in own:
+            continue
+        m, a = x
+        regs, calls = imgs[m].changes(a)
+        cs = [None if c is None else (m if m and imgs[m].word(c) is not None else '', c) for c in calls]
+        own[x] = (regs & keep, cs)
+        todo += [c for c in cs if c]
+    now = {x: set(r) for x, (r, c) in own.items()}
+    full = set()
+    change = True
+    while change:
+        change = False
+        for x, (r, cs) in own.items():
+            if x in full:
+                continue
+            if any(c is None or c in full for c in cs):
+                full.add(x)
+                change = True
+                continue
+            for c in cs:
+                if not now[c] <= now[x]:
+                    now[x] |= now[c]
+                    change = True
+    for kk, s in t.items():
+        m, a = kk.split(':') if ':' in kk else ('', kk)
+        x = (m, int(a, 16))
+        s['clob'] = None if x in full else sorted(now[x])
+    print(sum(s['clob'] is not None for s in t.values()), 'whose changed registers are known')
+
+
+def signatures(gen):
+    t = names_table()
+    probe = {k: dict(s, params=s['params'], ret=s['ret'] or 'v') for k, s in t.items()}
+    files = sorted(glob.glob(SRC + '/*.cpp'), key=lambda p: -os.path.getsize(p))
+    clobbers(gen, probe)
+    for kk, s in probe.items():
+        t[kk]['clob'] = s['clob']
+    res = run(gen, files, collect_file, (probe,))
+    lo, rets, bad, odd, hands = {}, {}, [], [], {}
+    sg = Signatures(t)
+    flo = set()
+    for calls, live, b, fl in res:
+        bad += b
+        for kk, (i, f, other, gives) in live.items():
+            s = t[kk]
+            s['gives'] = gives
+            if s['params'] is None:
+                s['live'] = (i, f)
+            if other:
+                odd.append((s['sym'], other))
+        flo.update(fl)
+        for a, p, q, u, module, by, at, back in calls:
+            if a is None:
+                continue
+            s = sg.find(int(a, 16), module)
+            if s is None:
+                s = t[a] = {'sym': 'at_' + a[2:], 'name': 'at_' + a[2:], 'module': '', 'ret': None, 'ours': False, 'params': None, 'mangled': False, 'method': False}
+            kk = key(int(a, 16), s['module'])
+            s['called'] = True
+            x = lo.setdefault(kk, [8, 8])
+            x[0], x[1] = min(x[0], p), min(x[1], q)
+            if u:
+                rets.setdefault(kk, set()).add(u)
+            for x in back:
+                hands.setdefault((at, x), set()).add(kk)
+    # what a routine leaves in v0 or f0 is a result when it sets it, or a call of its own that gives one does
+    given = [{kk for kk, s in t.items() if not s.get('gives') or s['gives'][q][0]} for q in (0, 1)]
+    for q in (0, 1):
+        change = True
+        while change:
+            change = False
+            for kk, s in t.items():
+                if kk not in given[q]:
+                    for a, module in s['gives'][q][1]:
+                        c = sg.find(int(a, 16), module)
+                        if c is None or key(int(a, 16), c['module']) in given[q]:
+                            given[q].add(kk)
+                            change = True
+                            break
+    taken = addresses(gen)
+    # one leaves a result on every way out, unless it leaves what its caller, or a call that gives none, had there
+    every = [{kk for kk, s in t.items() if s['ret'] != 'v' and (not s.get('gives') or s['gives'][q][2])} & given[q] for q in (0, 1)]
+    for q in (0, 1):
+        change = True
+        while change:
+            change = False
+            for kk in list(every[q]):
+                for a, module in (t[kk].get('gives') or ((), ()))[q][1] if t[kk].get('gives') else ():
+                    c = sg.find(int(a, 16), module)
+                    if c is not None and key(int(a, 16), c['module']) not in every[q]:
+                        every[q].discard(kk)
+                        change = True
+                        break
+    base = {kk: set(u) for kk, u in rets.items()}
+    # a result is read by what a caller does with it, or handed on by one whose own is read
+    marks = {'i': 'i', 'f': 'f', 'l': 'i'}
+    todo = [(kk, x) for kk, u in rets.items() for x in u]
+    todo += [(kk, marks[s['ret']]) for kk, s in t.items() if s['ours'] and s['ret'] in marks and int(kk.split(':')[-1], 16) in taken
+             and kk in every[s['ret'] == 'f']]
+    seen2 = set()
+    while todo:
+        kk, x = todo.pop()
+        if (kk, x) in seen2 or kk not in given[x == 'f'] or kk not in every[x == 'f'] and x not in base.get(kk, ()):
+            continue
+        seen2.add((kk, x))
+        rets.setdefault(kk, set()).add(x)
+        todo += [(c, x) for c in hands.get((kk, x), ())]
+    for kk, s in t.items():
+        p, q = lo.get(kk, (0, 0))
+        if s['params'] is None:
+            i, f = s.get('live', (p, q))
+            s['params'] = ['i'] * i + ['f'] * f
+            if s.get('live') and kk in lo and (i > p or f > q):
+                odd.append((s['sym'], 'live in', (i, f), 'passed', (p, q)))
+        elif s['ours'] or s['mangled']:
+            i, f = sum(x != 'f' for x in s['params']), s['params'].count('f')
+            if kk in lo and (min(i, 8) > p or f > q):
+                odd.append((s['sym'], 'named', (i, f), 'passed', (p, q)))
+        u = rets.get(kk, set())
+        a = int(kk.split(':')[-1], 16)
+        s.pop('gives', None)
+        u = {x for x in u if kk in given[x == 'f']}
+        if s['ours'] and s['ret'] in ('i', 'f') and not u:
+            s['ret'] = 'v'  # nothing reads what it leaves there
+        if s['ret'] == 'i' and 'f' in u and kk in given[1]:
+            s['ret'] = 'f'
+        if s['ret'] in (None, 'v') and u:
+            u2 = {x for x in base.get(kk, ()) if kk in given[x == 'f']} or {x for x in u if kk in given[x == 'f']}
+            s['ret'] = ('f' if 'f' in u2 and not s['ours'] else 'i' if 'i' in u2 else 'f') if u2 else 'v'
+        s['ret'] = s['ret'] or 'v'
+        if u and s['ret'] != 'l' and u != {s['ret']}:
+            odd.append((s['sym'], 'returns', s['ret'], 'read as', sorted(u)))
+    # one C++ name each
+    types = set(Files(gen).T.structs)
+    seen = {}
+    for kk in sorted(t):
+        s = t[kk]
+        n = re.sub(r'\W', '_', s['name'])
+        if n in types:
+            n = 'Do' + n
+        if n in RESERVED or n.startswith('_') and not s['ours']:
+            n = 'game_' + n.lstrip('_')
+        seen.setdefault(n, []).append(kk)
+    given = set()
+    for n, ks in sorted(seen.items(), key=lambda x: (x[0][-1:].isdigit(), x[0])):
+        for i, kk in enumerate(sorted(ks, key=lambda x: (t[x]['module'] != '', len(t[x]['params']), x))):
+            m, j = n if i == 0 else f'{n}_{t[kk]["module"]}' if t[kk]['module'] else f'{n}2', 3
+            while m in given:
+                m, j = f'{n}{j}', j + 1
+            given.add(m)
+            t[kk]['name'] = m
+    header(t)
+    json.dump(dict(t, floats=sorted(flo)), open(CACHE, 'w'), indent=0)
+    return t, bad, odd
+
+
+def header(t):
+    c = {'i': 'int', 'p': 'Address', 'f': 'Float', 'l': 'uint64_t', 'q': 'Quad', 'v': 'void'}
+    out = ['// Dark Cloud decompilation: the game\'s functions, to call (game.h, Function): `CObject_SetPosition(object, x, y, z);`.',
+           '// Generated by decomp/tools/native/native.py --signatures, from the symbols\' names and every call in the sources.', '#pragma once', '',
+           '#include "dc/decomp/game.h"', '', 'namespace dc::game::functions', '{', '    using namespace decomp;', '']
+    for kk in sorted(t, key=lambda x: (t[x]['module'], int(x.split(':')[-1], 16))):
+        s = t[kk]
+        if not s.get('called') and not s['ours']:
+            continue
+        a = kk.split(':')[-1]
+        ps = ', '.join(c[p] for p in s['params'])
+        kind = 'Variadic' if s.get('varargs') else 'Function'
+        out.append(f'    inline constexpr {kind}<{a}, {c[s["ret"]]}({ps})> {s["name"]}{{}}; // {s["sym"]}')
+    out += ['}', 'namespace dc::game', '{', '    using namespace functions;', '}', '']
+    open(os.path.join(INC, 'functions.h'), 'w', newline='\n', encoding='utf-8').write('\n'.join(out))
+
+
+def hooked(a, module, table):
+    after = [int(x.split(':')[-1], 16) for x, s in table.items() if x != 'floats' and s['module'] in ('', module) and int(x.split(':')[-1], 16) > a]
+    end = min(after or [1 << 32])
+    return module != 'title' and any(a < x < end for x in HOOKED)
+
+
+def save(path, text):
+    for i in range(20):  # (an editor or git looking at the file holds it for a moment)
+        try:
+            with open(path, 'w', newline='\n', encoding='utf-8', errors='surrogateescape') as f:
+                f.write(text)
+            return
+        except OSError:
+            if i == 19:
+                raise
+            time.sleep(0.2)
+
+
+def convert_file(args):
+    gen, path, table, only, write = args
+    F = Files(gen)
+    text = read(path)
+    T = F.of(text)
+    funcs = helpers(F.hh + text, T)
+    sigs = Signatures(table)
+    ids = set(re.findall(r'\b[A-Za-z_]\w*\b', re.sub(r'//[^\n]*|"[^"\n]*"', '', text)))
+    done, bad, edits = [], [], []
+    waits = set(re.findall(r'DC_(?:OVERLAY_)?WAITS(?:_FOR)?\((?:\w+, )?(0x[0-9a-f]+)', text))
+    fnames = {s['name'] for s in table.values() if isinstance(s, dict)}
+    floats = {tuple(x) for x in table.get('floats', [])}
+    strings = {}
+    for x in re.finditer(r'(0x2[0-9a-f]{5}|0x1[def][0-9a-f]{5})\b[^;\n]*;[ \t]*// ("(?:[^"\\\n]|\\.)*")', text):
+        strings[int(x[1], 16)] = x[2]
+    views = set(T.views)
+    for m in ROUTINE.finditer(text):
+        if only and not any(o == m[4] or o == m[3] or o.endswith('*') and m[4].startswith(o[:-1]) for o in only):
+            continue
+        if hooked(int(m[3], 16), m[2] or '', table):
+            bad.append((os.path.basename(path), m[4], 'kept: a port hook reads its registers'))
+            continue
+        if m[3] in waits:
+            bad.append((os.path.basename(path), m[4], 'waits for a frame'))
+            continue
+        try:
+            own, W, L, body = routine(F, T, T.consts, funcs, text, m, sigs)
+            pn = docs(text, text.rindex('\n', 0, m.start()) + 1)
+            if pn is not None and own['method'] and len(pn) == len(own['params']) - 1:
+                pn = ['self'] + pn
+            if pn is not None and len(pn) != len(own['params']):
+                pn = None
+
+            def callee(a):
+                s = sigs.find(a, m[2] or '')
+                return (s['name'], s) if s else (None, None)
+            E = Emit(W, own, pn, callee, fnames | views | ({'frame'} if W.memframe else set()), strings, floats)
+            lines = E.run(body, 2)
+            out = '\n'.join(lines)
+            if E.used_world > 1:
+                out = '        World &w = world();\n' + out.replace('@W', 'w') if 'w' not in E.name.values() else out.replace('@W', 'world()')
+            else:
+                out = out.replace('@W', 'world()')
+            if getattr(W, 'memframe', False) and 'frame + ' in out or re.search(r'\bframe\b', out) and W.memframe:
+                out = f'        Frame<{L.frame:#x}> frame;\n' + out
+            ct = lambda t: f'Pointer<{t[1:]}>' if t[0] == '*' else {'F': 'Float', 'u64': 'uint64_t', 'i32': 'int', 'q': 'Quad'}.get(t, t)
+            ps = ', '.join(f'{ct(t)} {n}' for t, _, n in E.plist)
+            rt = {'v': 'void', 'i': 'int', 'l': 'uint64_t', 'f': 'Float'}[own['ret']]
+            head = f'DC_{m[1] or ""}FUNCTION({m[2] + ", " if m[2] else ""}{m[3]}, "{m[4]}", {rt}, {own["name"]}, ({ps}))'
+            new = head + '\n    {\n' + out + '\n    }'
+            end = find_brace(text, m.end())
+            r = re.compile(r'\s*DC_(?:OVERLAY_)?RESUMES\((?:\w+, )?' + m[3] + r',[^)]*\);').match(text, end)
+            edits.append((m.start(), r.end() if r else end, new))
+            done.append((os.path.basename(path), m[4], len(lines), out.count('goto ')))
+        except Unsupported as x:
+            bad.append((os.path.basename(path), m[4], str(x)))
+        except Exception as x:
+            f = traceback.extract_tb(x.__traceback__)[-1]
+            bad.append((os.path.basename(path), m[4], f'PY {type(x).__name__} {x} {os.path.basename(f.filename)}:{f.lineno}'))
+    shown = [e[2] for e in edits]
+    if write and edits:
+        for a, b, new in reversed(edits):
+            text = text[:a] + new + text[b:]
+        if 'dc/decomp/functions.h' not in text:
+            text = re.sub(r'#include "dc/decomp/routine.h"\n', '#include "dc/decomp/functions.h"\n#include "dc/decomp/routine.h"\n', text, count=1)
+        save(os.path.join(OUT, os.path.basename(path)), text)
+    return done, bad, shown if not write else []
+
+
+def summary(bad, n=45):
+    c = {}
+    for f, s, w in bad:
+        c.setdefault(re.sub(r'0x\w+|\b\d+\b', '#', w)[:90], []).append(s)
+    for w, ss in sorted(c.items(), key=lambda x: -len(x[1]))[:n]:
+        print(f'{len(ss):5} {w}   {ss[0]}')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('gen')
+    ap.add_argument('files', nargs='*')
+    ap.add_argument('--signatures', action='store_true')
+    ap.add_argument('--write', action='store_true')
+    ap.add_argument('--show', action='store_true')
+    ap.add_argument('--report', action='store_true')
+    ap.add_argument('--only', default='')
+    ap.add_argument('--waits', action='store_true', help='the routines a frame ends in too (DC_WAITS)')
+    a = ap.parse_args()
+    if a.signatures:
+        t, bad, odd = signatures(a.gen)
+        print(len(t), 'functions;', len(bad), 'routines not read')
+        summary(bad)
+        print(len(odd), 'odd')
+        for o in [x for x in odd if len(x) > 2][:200]:
+            print('  ', *o)
+        return
+    table = json.load(open(CACHE))
+    files = [os.path.join(SRC, os.path.basename(f)) for f in a.files] or sorted(glob.glob(SRC + '/*.cpp'))
+    files.sort(key=lambda p: -os.path.getsize(p))
+    only = [x for x in a.only.split(',') if x]
+    args = (table, only, a.write)
+    res = run(a.gen, files, convert_file, args) if len(files) > 1 else [convert_file((a.gen, files[0]) + args)]
+    done = [d for r in res for d in r[0]]
+    bad = [b for r in res for b in r[1]]
+    if a.show:
+        for r in res:
+            for s in r[2]:
+                print(s + '\n')
+    print(len(done), 'converted,', sum(d[2] for d in done), 'lines,', sum(d[3] for d in done), 'gotos in', sum(1 for d in done if d[3]), 'routines;', len(bad), 'left')
+    summary(bad)
+
+
+if __name__ == '__main__':
+    main()

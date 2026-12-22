@@ -3,6 +3,7 @@
 // skips the next one. The skip and a word it clears left guest RAM for the native world (world.h: nowLoading...); the
 // animation's own words stay in guest RAM (VSyncCallBack_Load reads them).
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -30,9 +31,8 @@ namespace dc::game
     }
 
     // void now_loading_off(): the next init_now_loading skipped.
-    DC_ROUTINE(0x153fb0, "now_loading_off__Fv", leaf, none)
+    DC_FUNCTION(0x153fb0, "now_loading_off__Fv", void, now_loading_off, ())
     {
-        call.ctx->r[3].ud[0] = 1;
         world().nowLoadingOff = 1;
     }
 
@@ -266,374 +266,150 @@ namespace dc::game
     DC_WAITS(0x153fc0);
 
     // CActionSeq::Initialize(ACT_SEQ *, int): it calls CActionSeq::ClearSeq.
-    DC_ROUTINE(0x154b30, "Initialize__10CActionSeqFP7ACT_SEQi", calls, v0)
+    DC_FUNCTION(0x154b30, "Initialize__10CActionSeqFP7ACT_SEQi", void, CActionSeq_Initialize, (Pointer<CActionSeq> self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x154b58: goto L154b58;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        if (call.callGuest(8, 0x154bc0, 0x154b58)) // CActionSeq::ClearSeq
-            return;
-    L154b58:
-        DC_FIELD(CActionSeq, seqPool, call.ram, r[18].uw[0]) = r[17].uw[0];
-        DC_FIELD(CActionSeq, seqCount, call.ram, r[18].uw[0]) = r[16].uw[0];
-    out:
-        call.close(0x40, saves);
+        CActionSeq_ClearSeq(self);
+        self->seqPool = a1;
+        self->seqCount = a2;
     }
-    DC_RESUMES(0x154b30, 0x154b58);
 
     // CActionSeq::ClearSeq(): a leaf (no calls).
-    DC_ROUTINE(0x154bc0, "ClearSeq__10CActionSeqFv", leaf, v0)
+    DC_FUNCTION(0x154bc0, "ClearSeq__10CActionSeqFv", void, CActionSeq_ClearSeq, (Pointer<CActionSeq> self))
     {
-        auto &r = call.ctx->r;
-        DC_FIELD(CActionSeq, chara, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, moveTail, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, moveHead, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, moveFrame, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, rotMode, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, rotDone, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, word84, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, rotQueue, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, rotFrame, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, motionTail, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, motionHead, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, animeTail, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, animeHead, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, rotDelay, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, animeFrame, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, motionTrigger, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, motionTriggerWait, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, animeTrigger, call.ram, r[4].uw[0]) = 0;
-        DC_FIELD(CActionSeq, animeTriggerWait, call.ram, r[4].uw[0]) = 0;
-        return;
+        self->chara = 0;
+        self->moveTail = 0;
+        self->moveHead = 0;
+        self->moveFrame = 0;
+        self->rotMode = 0;
+        self->rotDone = 0;
+        self->word84 = 0;
+        self->rotQueue = 0;
+        self->rotFrame = 0;
+        self->motionTail = 0;
+        self->motionHead = 0;
+        self->animeTail = 0;
+        self->animeHead = 0;
+        self->rotDelay = 0;
+        self->animeFrame = 0;
+        self->motionTrigger = 0;
+        self->motionTriggerWait = 0;
+        self->animeTrigger = 0;
+        self->animeTriggerWait = 0;
     }
 
     // CActionSeq::GetNextSeq(): a leaf (no calls).
-    DC_ROUTINE(0x154c20, "GetNextSeq__10CActionSeqFv", leaf, v0)
+    DC_FUNCTION(0x154c20, "GetNextSeq__10CActionSeqFv", int, CActionSeq_GetNextSeq, (Pointer<CActionSeq> self))
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
+        Pointer<ActSeq> seqPool(self->seqPool);
+        int i = 0;
+        for (;;)
         {
-        case 0x154c30: goto L154c30;
-        default: break;
-        }
-        r[2].ud[0] = sx(DC_FIELD(CActionSeq, seqPool, call.ram, r[4].uw[0]));
-        r[5] = {};
-        goto L154c50;
-    L154c30:
-        r[3].ud[0] = sx(DC_FIELD(ActSeq, kind, call.ram, r[2].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-            DC_FIELD(ActSeq, next, call.ram, r[2].uw[0]) = 0;
-        }
-        else
-        {
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-            r[2].ud[0] = sx(r[2].uw[0] + 0x20);
-        L154c50:
-            r[3].ud[0] = sd(r[5].ud[0]) < sd(sx(DC_FIELD(CActionSeq, seqCount, call.ram, r[4].uw[0]))) ? 1 : 0;
-            if (r[3].ud[0] != 0)
+            if (i >= int(self->seqCount))
+                return 0;
+            loopTurned();
+            if (!seqPool->kind)
             {
-                if (call.checkpoint(32, 0x154c30))
-                    return;
-                goto L154c30;
+                seqPool->next = 0;
+                return seqPool.address;
             }
-            r[2] = {};
+            i++;
+            seqPool = Pointer<ActSeq>(seqPool.address + 32);
         }
-        return;
     }
-    DC_RESUMES(0x154c20, 0x154c30);
 
     // CActionSeq::SyncChara(CCharacter *): it calls CActionSeq::SetPos, CActionSeq::SetRot.
-    DC_ROUTINE(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", calls, v0)
+    DC_FUNCTION(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", void, CActionSeq_SyncChara, (Pointer<CActionSeq> self, Pointer<CCharacter> a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x154cac: goto L154cac;
-        case 0x154cc4: goto L154cc4;
-        case 0x154cd4: goto L154cd4;
-        case 0x154ce4: goto L154ce4;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[17] = r[4];
-        r[16] = r[5];
-        DC_FIELD(CActionSeq, chara, call.ram, r[4].uw[0]) = r[16].uw[0];
-        if (r[16].ud[0] != 0)
-        {
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x30);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getPositionPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0xa0));
-            if (call.callGuest(8, r[25].uw[0], 0x154cac))
-                return;
-        L154cac:
-            r[4] = r[16];
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, getRotationPtr, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[16].uw[0]) + 0x58));
-            if (call.callGuest(8, r[25].uw[0], 0x154cc4))
-                return;
-        L154cc4:
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x30);
-            if (call.callGuest(8, 0x154fc0, 0x154cd4)) // CActionSeq::SetPos
-                return;
-        L154cd4:
-            r[4] = r[17];
-            r[5].ud[0] = sx(call.sp() + 0x40);
-            if (call.callGuest(8, 0x1551e0, 0x154ce4)) // CActionSeq::SetRot
-                return;
-        }
-    L154ce4:
-    out:
-        call.close(0x50, saves);
+        Frame<0x50> frame;
+        self->chara = a1.address;
+        if (!a1)
+            return;
+        callAt<void>(Pointer<CCharacterVtbl>(a1->vtable)->getPositionPtr, int(a1.address), int(frame + 0x30));
+        callAt<void>(Pointer<CCharacterVtbl>(a1->vtable)->getRotationPtr, int(a1.address), int(frame + 0x40));
+        CActionSeq_SetPos(self, frame + 0x30);
+        CActionSeq_SetRot(self, frame + 0x40);
     }
-    DC_RESUMES(0x154c70, 0x154cac, 0x154cc4, 0x154cd4, 0x154ce4);
 
     // CActionSeq::NextMoveSeq(): it calls CActionSeq::GetNextSeq.
-    DC_ROUTINE(0x154d00, "NextMoveSeq__10CActionSeqFv", calls, v0)
+    DC_FUNCTION(0x154d00, "NextMoveSeq__10CActionSeqFv", int, CActionSeq_NextMoveSeq, (Pointer<CActionSeq> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x154d18: goto L154d18;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x154c20, 0x154d18)) // CActionSeq::GetNextSeq
-            return;
-    L154d18:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[3].ud[0] = sx(DC_FIELD(CActionSeq, moveTail, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                DC_FIELD(ActSeq, next, call.ram, r[3].uw[0]) = r[2].uw[0];
-            }
-            DC_FIELD(CActionSeq, moveTail, call.ram, r[16].uw[0]) = r[2].uw[0];
-            DC_FIELD(ActSeq, next, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(DC_FIELD(CActionSeq, moveHead, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                DC_FIELD(CActionSeq, moveHead, call.ram, r[16].uw[0]) = r[2].uw[0];
-            }
-        }
-    out:
-        call.close(0x20, saves);
+        Pointer<ActSeq> nextSeq(CActionSeq_GetNextSeq(self));
+        if (!nextSeq)
+            return 0;
+        Pointer<ActSeq> moveTail(self->moveTail);
+        if (moveTail)
+            moveTail->next = nextSeq.address;
+        self->moveTail = nextSeq.address;
+        nextSeq->next = 0;
+        if (self->moveHead)
+            return nextSeq.address;
+        self->moveHead = nextSeq.address;
+        return nextSeq.address;
     }
-    DC_RESUMES(0x154d00, 0x154d18);
 
     // CActionSeq::NextMotionSeq(): it calls CActionSeq::GetNextSeq.
-    DC_ROUTINE(0x154d70, "NextMotionSeq__10CActionSeqFv", calls, v0)
+    DC_FUNCTION(0x154d70, "NextMotionSeq__10CActionSeqFv", int, CActionSeq_NextMotionSeq, (Pointer<CActionSeq> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x154d88: goto L154d88;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x154c20, 0x154d88)) // CActionSeq::GetNextSeq
-            return;
-    L154d88:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[3].ud[0] = sx(DC_FIELD(CActionSeq, motionTail, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                DC_FIELD(ActSeq, next, call.ram, r[3].uw[0]) = r[2].uw[0];
-            }
-            DC_FIELD(CActionSeq, motionTail, call.ram, r[16].uw[0]) = r[2].uw[0];
-            DC_FIELD(ActSeq, next, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(DC_FIELD(CActionSeq, motionHead, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                DC_FIELD(CActionSeq, motionHead, call.ram, r[16].uw[0]) = r[2].uw[0];
-            }
-        }
-    out:
-        call.close(0x20, saves);
+        Pointer<ActSeq> nextSeq(CActionSeq_GetNextSeq(self));
+        if (!nextSeq)
+            return 0;
+        Pointer<ActSeq> motionTail(self->motionTail);
+        if (motionTail)
+            motionTail->next = nextSeq.address;
+        self->motionTail = nextSeq.address;
+        nextSeq->next = 0;
+        if (self->motionHead)
+            return nextSeq.address;
+        self->motionHead = nextSeq.address;
+        return nextSeq.address;
     }
-    DC_RESUMES(0x154d70, 0x154d88);
 
     // CActionSeq::NextAnimeSeq(): it calls CActionSeq::GetNextSeq.
-    DC_ROUTINE(0x154de0, "NextAnimeSeq__10CActionSeqFv", calls, v0)
+    DC_FUNCTION(0x154de0, "NextAnimeSeq__10CActionSeqFv", int, CActionSeq_NextAnimeSeq, (Pointer<CActionSeq> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x154df8: goto L154df8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x154c20, 0x154df8)) // CActionSeq::GetNextSeq
-            return;
-    L154df8:
-        if (r[2].ud[0] == 0)
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[3].ud[0] = sx(DC_FIELD(CActionSeq, animeTail, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] != 0)
-            {
-                DC_FIELD(ActSeq, next, call.ram, r[3].uw[0]) = r[2].uw[0];
-            }
-            DC_FIELD(CActionSeq, animeTail, call.ram, r[16].uw[0]) = r[2].uw[0];
-            DC_FIELD(ActSeq, next, call.ram, r[2].uw[0]) = 0;
-            r[3].ud[0] = sx(DC_FIELD(CActionSeq, animeHead, call.ram, r[16].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                DC_FIELD(CActionSeq, animeHead, call.ram, r[16].uw[0]) = r[2].uw[0];
-            }
-        }
-    out:
-        call.close(0x20, saves);
+        Pointer<ActSeq> nextSeq(CActionSeq_GetNextSeq(self));
+        if (!nextSeq)
+            return 0;
+        Pointer<ActSeq> animeTail(self->animeTail);
+        if (animeTail)
+            animeTail->next = nextSeq.address;
+        self->animeTail = nextSeq.address;
+        nextSeq->next = 0;
+        if (self->animeHead)
+            return nextSeq.address;
+        self->animeHead = nextSeq.address;
+        return nextSeq.address;
     }
-    DC_RESUMES(0x154de0, 0x154df8);
 
     // CActionSeq::MoveSeq(float *, int): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_ROUTINE(0x154e50, "MoveSeq__10CActionSeqFPfi", calls, v0)
+    DC_FUNCTION(0x154e50, "MoveSeq__10CActionSeqFPfi", int, CActionSeq_MoveSeq2, (int self, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x154e7c: goto L154e7c;
-        case 0x154ea0: goto L154ea0;
-        case 0x154eb0: goto L154eb0;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        if (call.callGuest(8, 0x154d00, 0x154e7c)) // CActionSeq::NextMoveSeq
-            return;
-    L154e7c:
-        r[16] = r[2];
-        if (r[16].ud[0] != 0)
-        {
-            r[2].ud[0] = 2;
-            DC_FIELD(ActSeq, kind, call.ram, r[16].uw[0]) = r[2].uw[0];
-            r[4].ud[0] = sx(r[16].uw[0] + 0x10);
-            r[5] = r[18];
-            if (call.callGuest(8, 0x121830, 0x154ea0)) // sceVu0CopyVector
-                return;
-        L154ea0:
-            r[4].ud[0] = sx(r[19].uw[0] + 0x30);
-            r[5] = r[18];
-            if (call.callGuest(8, 0x121830, 0x154eb0)) // sceVu0CopyVector
-                return;
-        L154eb0:
-            DC_FIELD(ActSeq, frames, call.ram, r[16].uw[0]) = r[17].uw[0];
-        }
-    out:
-        call.close(0x50, saves);
+        Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
+        if (!nextMoveSeq)
+            return nextMoveSeq.address;
+        nextMoveSeq->kind = 2;
+        sceVu0CopyVector(nextMoveSeq.address + 16, a1);
+        sceVu0CopyVector(self + 48, a1);
+        nextMoveSeq->frames = a2;
+        return 2;
     }
-    DC_RESUMES(0x154e50, 0x154e7c, 0x154ea0, 0x154eb0);
 
     // CActionSeq::MoveSeq(float *, float): it calls DistVector, fptosi, fptodp, _dpfgt, CActionSeq::MoveSeq.
-    DC_ROUTINE(0x154ee0, "MoveSeq__10CActionSeqFPff", calls, v0)
+    DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", int, CActionSeq_MoveSeq3, (int self, int a1, Float a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {18, 0x30}, {17, 0x20}, {16, 0x10}};
-        switch (call.from)
-        {
-        case 0x154f14: goto L154f14;
-        case 0x154f24: goto L154f24;
-        case 0x154f40: goto L154f40;
-        case 0x154f50: goto L154f50;
-        case 0x154f70: goto L154f70;
-        default: break;
-        }
-        call.open(0x50, saves);
-        DC_MEMBER(FloatSaves, f20, call.ram, call.sp()) = f[20];
-        r[18] = r[4];
-        r[17] = r[5];
-        f[20] = f[12];
-        r[4] = r[17];
-        r[5].ud[0] = sx(r[18].uw[0] + 0x30);
-        if (call.callGuest(8, 0x123590, 0x154f14)) // DistVector
-            return;
-    L154f14:
-        f[20] = bozo::fdiv(call.ctx, f[0], f[20]);
-        f[12] = f[20];
-        if (call.callGuest(8, 0x1110b0, 0x154f24)) // fptosi
-            return;
-    L154f24:
-        r[16] = r[2];
-        f[0] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[12] = bozo::fsub(call.ctx, f[20], f[0]);
-        if (call.callGuest(8, 0x111240, 0x154f40)) // fptodp
-            return;
-    L154f40:
-        r[4] = r[2];
-        r[5] = {};
-        if (call.callGuest(8, 0x100160, 0x154f50)) // _dpfgt
-            return;
-    L154f50:
-        if (r[2].ud[0] != 0)
-        {
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-        }
-        r[4] = r[18];
-        r[5] = r[17];
-        r[6] = r[16];
-        if (call.callGuest(8, 0x154e50, 0x154f70)) // CActionSeq::MoveSeq
-            return;
-    L154f70:
-        f[20] = DC_MEMBER(FloatSaves, f20, call.ram, call.sp());
-    out:
-        call.close(0x50, saves);
+        Float f = DistVector2(a1, self + 48) / a2;
+        int fptosi2 = fptosi(f);
+        int i = fptosi2;
+        if (game_dpfgt(fptodp(f - Float(fptosi2)), 0))
+            i++;
+        return CActionSeq_MoveSeq2(self, a1, i);
     }
-    DC_RESUMES(0x154ee0, 0x154f14, 0x154f24, 0x154f40, 0x154f50, 0x154f70);
 
     // CActionSeq::MoveSeq(int): it calls CActionSeq::MoveSeq.
-    DC_ROUTINE(0x154f90, "MoveSeq__10CActionSeqFi", calls, v0)
+    DC_FUNCTION(0x154f90, "MoveSeq__10CActionSeqFi", int, CActionSeq_MoveSeq, (int self, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x154fa8: goto L154fa8;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[6] = r[5];
-        r[5].ud[0] = sx(r[4].uw[0] + 0x30);
-        if (call.callGuest(8, 0x154e50, 0x154fa8)) // CActionSeq::MoveSeq
-            return;
-    L154fa8:
-    out:
-        call.close(0x10, saves);
+        return CActionSeq_MoveSeq2(self, self + 48, a1);
     }
-    DC_RESUMES(0x154f90, 0x154fa8);
 
     // VSyncCallBack_Load(int): the loading screen's vblank callback (init_now_loading sets it). The field from the GS
     // CSR (0x12001000, the port's native site), the loading animation's sprites drawn (set2DSprite: the port's native
@@ -939,261 +715,57 @@ namespace dc::game
     DC_WAITS(0x154320);
 
     // CActionSeq::CActionSeq(): it calls CActionSeq::Initialize.
-    DC_ROUTINE(0x154b80, "__ct__10CActionSeqFv", calls, v0)
+    DC_FUNCTION(0x154b80, "__ct__10CActionSeqFv", int, CActionSeq_construct, (int self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x154ba0: goto L154ba0;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        r[5] = {};
-        r[6] = {};
-        if (call.callGuest(8, 0x154b30, 0x154ba0)) // CActionSeq::Initialize
-            return;
-    L154ba0:
-        r[2] = r[16];
-    out:
-        call.close(0x20, saves);
+        CActionSeq_Initialize(self, 0, 0);
+        return self;
     }
-    DC_RESUMES(0x154b80, 0x154ba0);
 
     // LoadTexture(char *, unsigned char *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage,
     // FlushCache, sceGsExecLoadImage.
-    DC_ROUTINE(0x154770, "LoadTexture__FPcPUcP8CTextureii", calls, v0)
+    DC_FUNCTION(0x154770, "LoadTexture__FPcPUcP8CTextureii", int, LoadTexture4, (int a0, int a1, Pointer<CTexture> a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x1547b0: goto L1547b0;
-        case 0x154800: goto L154800;
-        case 0x15480c: goto L15480c;
-        case 0x15481c: goto L15481c;
-        case 0x154854: goto L154854;
-        case 0x15488c: goto L15488c;
-        case 0x154898: goto L154898;
-        case 0x1548b8: goto L1548b8;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[3] = r[4];
-        r[2] = r[5];
-        r[19] = r[6];
-        r[18] = r[7];
-        r[17] = r[8];
-        r[4] = r[19];
-        r[5] = r[3];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x134a90, 0x1547b0)) // SetTextureInfo
-            return;
-    L1547b0:
-        r[16].ud[0] = sx(r[19].uw[0] + 0x28);
-        r[5].ud[0] = static_cast<uint64_t>(sd(r[18].ud[0] << 48) >> 48);
-        r[6].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[19].uw[0]) << 44) >> 58) << 48) >> 48);
-        r[2].ud[0] = half(call, r[19].uw[0] + 0x2a);
-        r[2].ud[0] = (r[2].ud[0] << 54) >> 58;
-        r[7].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[8] = {};
-        r[9] = {};
-        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, width, call.ram, r[19].uw[0])));
-        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, height, call.ram, r[19].uw[0])));
-        if (call.callGuest(8, 0x1132b0, 0x154800)) // sceGsSetDefLoadImage
-            return;
-    L154800:
-        r[4] = {};
-        if (call.callGuest(8, 0x1145a0, 0x15480c)) // FlushCache
-            return;
-    L15480c:
-        r[5].ud[0] = sx(DC_FIELD(CTexture, pixels, call.ram, r[19].uw[0]));
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1135d8, 0x15481c)) // sceGsExecLoadImage
-            return;
-    L15481c:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
-        if (r[2].ud[0] == 0)
-        {
-            r[5].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 48) >> 48);
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[6].ud[0] = 1;
-            r[7] = {};
-            r[8] = {};
-            r[9] = {};
-            r[10].ud[0] = 8;
-            r[11].ud[0] = 2;
-            if (call.callGuest(8, 0x1132b0, 0x154854)) // sceGsSetDefLoadImage
-                return;
-        }
-    L154854:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
-        r[6].ud[0] = 1;
-        if (r[2].ud[0] == r[6].ud[0])
-        {
-            r[5].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 48) >> 48);
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[7] = {};
-            r[8] = {};
-            r[9] = {};
-            r[10].ud[0] = 0x10;
-            r[11] = r[10];
-            if (call.callGuest(8, 0x1132b0, 0x15488c)) // sceGsSetDefLoadImage
-                return;
-        }
-    L15488c:
-        r[4] = {};
-        if (call.callGuest(8, 0x1145a0, 0x154898)) // FlushCache
-            return;
-    L154898:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(DC_FIELD(CTexture, palette, call.ram, r[19].uw[0]));
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x1135d8, 0x1548b8)) // sceGsExecLoadImage
-                return;
-        }
-    L1548b8:
-        r[5].ud[0] = static_cast<uint16_t>(DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]));
-        r[3].ud[0] = (r[5].ud[0] & sx(0xffffc000)) | (r[18].ud[0] & 0x3fff);
-        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[5].ud[0] = byte(call, r[16].uw[0] + 0x4);
-        r[4].ud[0] = 0 + 0x4;
-        r[3].ud[0] = (r[5].ud[0] & sx(0xfffffffb)) | r[4].ud[0];
-        byte(call, r[16].uw[0] + 0x4) = static_cast<uint8_t>(r[3].uw[0]);
-        r[6].ud[0] = DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]);
-        r[5].ud[0] = (static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) & 0x3fff) << 37;
-        r[3].ud[0] = 0xfffffffffff80000ull;
-        r[4].ud[0] = (r[3].ud[0] | 0x1f) << 32;
-        r[3].ud[0] = 0xffff;
-        r[3].ud[0] = (r[6].ud[0] & (((r[3].ud[0] << 16) | 0xffff) | r[4].ud[0])) | r[5].ud[0];
-        DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]) = r[3].ud[0];
-    out:
-        call.close(0xb0, saves);
+        Frame<0xb0> frame;
+        SetTextureInfo2(a2, a0, a1);
+        int n = a2.address + 40;
+        at_1132b0(frame + 0x50, int16_t(a3), int16_t((a2->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a2.address + 42)) << 54) >> 58), 0, 0, int16_t(a2->width), int16_t(a2->height));
+        at_1145a0(0);
+        at_1135d8(frame + 0x50, a2->pixels);
+        if (!a2->kind)
+            at_1132b0(frame + 0x50, int16_t(a4), 1, 0, 0, 0, 8, 2);
+        if (int16_t(a2->kind) == 1)
+            at_1132b0(frame + 0x50, int16_t(a4), 1, 0, 0, 0, 16, 16);
+        int at_1145a02 = at_1145a0(0);
+        if (int16_t(a2->kind) < 2)
+            at_1145a02 = at_1135d8(frame + 0x50, a2->palette);
+        *Pointer<uint16_t>(n) = (uint16_t(Member(CTexture, tex0, uint32_t(n))) & -16384) | (a3 & 16383);
+        *Pointer<uint8_t>(n + 4) = (*Pointer<uint8_t>(n + 4) & -5) | 4;
+        Member(CTexture, tex0, uint32_t(n)) = (Member(CTexture, tex0, uint32_t(n)) & 0xfff8001fffffffffull) | (uint64_t(a4 & 16383) << 37);
+        return at_1145a02;
     }
-    DC_RESUMES(0x154770, 0x1547b0, 0x154800, 0x15480c, 0x15481c, 0x154854, 0x15488c, 0x154898, 0x1548b8);
     DC_REPLACED(0x154770);
 
     // LoadTexture(TM2_head *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage, FlushCache,
     // sceGsExecLoadImage.
-    DC_ROUTINE(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", calls, v0)
+    DC_FUNCTION(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", int, LoadTexture3, (int a0, Pointer<CTexture> a1, int a2, int a3))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x154990: goto L154990;
-        case 0x1549e0: goto L1549e0;
-        case 0x1549ec: goto L1549ec;
-        case 0x1549fc: goto L1549fc;
-        case 0x154a34: goto L154a34;
-        case 0x154a6c: goto L154a6c;
-        case 0x154a78: goto L154a78;
-        case 0x154a98: goto L154a98;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[3] = r[4];
-        r[19] = r[5];
-        r[18] = r[6];
-        r[17] = r[7];
-        r[4] = r[19];
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x299bf0;
-        r[6] = r[3];
-        if (call.callGuest(8, 0x134760, 0x154990)) // SetTextureInfo
-            return;
-    L154990:
-        r[16].ud[0] = sx(r[19].uw[0] + 0x28);
-        r[5].ud[0] = static_cast<uint64_t>(sd(r[18].ud[0] << 48) >> 48);
-        r[6].ud[0] = static_cast<uint64_t>(sd(((DC_FIELD(CTexture, tex0, call.ram, r[19].uw[0]) << 44) >> 58) << 48) >> 48);
-        r[2].ud[0] = half(call, r[19].uw[0] + 0x2a);
-        r[2].ud[0] = (r[2].ud[0] << 54) >> 58;
-        r[7].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 48) >> 48);
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        r[8] = {};
-        r[9] = {};
-        r[10].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, width, call.ram, r[19].uw[0])));
-        r[11].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, height, call.ram, r[19].uw[0])));
-        if (call.callGuest(8, 0x1132b0, 0x1549e0)) // sceGsSetDefLoadImage
-            return;
-    L1549e0:
-        r[4] = {};
-        if (call.callGuest(8, 0x1145a0, 0x1549ec)) // FlushCache
-            return;
-    L1549ec:
-        r[5].ud[0] = sx(DC_FIELD(CTexture, pixels, call.ram, r[19].uw[0]));
-        r[4].ud[0] = sx(call.sp() + 0x50);
-        if (call.callGuest(8, 0x1135d8, 0x1549fc)) // sceGsExecLoadImage
-            return;
-    L1549fc:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
-        if (r[2].ud[0] == 0)
-        {
-            r[5].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 48) >> 48);
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[6].ud[0] = 1;
-            r[7] = {};
-            r[8] = {};
-            r[9] = {};
-            r[10].ud[0] = 8;
-            r[11].ud[0] = 2;
-            if (call.callGuest(8, 0x1132b0, 0x154a34)) // sceGsSetDefLoadImage
-                return;
-        }
-    L154a34:
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
-        r[6].ud[0] = 1;
-        if (r[2].ud[0] == r[6].ud[0])
-        {
-            r[5].ud[0] = static_cast<uint64_t>(sd(r[17].ud[0] << 48) >> 48);
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            r[7] = {};
-            r[8] = {};
-            r[9] = {};
-            r[10].ud[0] = 0x10;
-            r[11] = r[10];
-            if (call.callGuest(8, 0x1132b0, 0x154a6c)) // sceGsSetDefLoadImage
-                return;
-        }
-    L154a6c:
-        r[4] = {};
-        if (call.callGuest(8, 0x1145a0, 0x154a78)) // FlushCache
-            return;
-    L154a78:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(DC_FIELD(CTexture, kind, call.ram, r[19].uw[0])));
-        r[1].ud[0] = sd(r[3].ud[0]) < 2 ? 1 : 0;
-        if (r[1].ud[0] != 0)
-        {
-            r[5].ud[0] = sx(DC_FIELD(CTexture, palette, call.ram, r[19].uw[0]));
-            r[4].ud[0] = sx(call.sp() + 0x50);
-            if (call.callGuest(8, 0x1135d8, 0x154a98)) // sceGsExecLoadImage
-                return;
-        }
-    L154a98:
-        r[5].ud[0] = static_cast<uint16_t>(DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]));
-        r[3].ud[0] = (r[5].ud[0] & sx(0xffffc000)) | (r[18].ud[0] & 0x3fff);
-        half(call, r[16].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-        r[5].ud[0] = byte(call, r[16].uw[0] + 0x4);
-        r[4].ud[0] = 0 + 0x4;
-        r[3].ud[0] = (r[5].ud[0] & sx(0xfffffffb)) | r[4].ud[0];
-        byte(call, r[16].uw[0] + 0x4) = static_cast<uint8_t>(r[3].uw[0]);
-        r[6].ud[0] = DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]);
-        r[5].ud[0] = (static_cast<uint64_t>(sd(r[17].ud[0] << 32) >> 32) & 0x3fff) << 37;
-        r[3].ud[0] = 0xfffffffffff80000ull;
-        r[4].ud[0] = (r[3].ud[0] | 0x1f) << 32;
-        r[3].ud[0] = 0xffff;
-        r[3].ud[0] = (r[6].ud[0] & (((r[3].ud[0] << 16) | 0xffff) | r[4].ud[0])) | r[5].ud[0];
-        DC_MEMBER(CTexture, tex0, call.ram, r[16].uw[0]) = r[3].ud[0];
-    out:
-        call.close(0xb0, saves);
+        Frame<0xb0> frame;
+        SetTextureInfo(a1, 0x299bf0, a0);
+        int n = a1.address + 40;
+        at_1132b0(frame + 0x50, int16_t(a2), int16_t((a1->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a1.address + 42)) << 54) >> 58), 0, 0, int16_t(a1->width), int16_t(a1->height));
+        at_1145a0(0);
+        at_1135d8(frame + 0x50, a1->pixels);
+        if (!a1->kind)
+            at_1132b0(frame + 0x50, int16_t(a3), 1, 0, 0, 0, 8, 2);
+        if (int16_t(a1->kind) == 1)
+            at_1132b0(frame + 0x50, int16_t(a3), 1, 0, 0, 0, 16, 16);
+        int at_1145a02 = at_1145a0(0);
+        if (int16_t(a1->kind) < 2)
+            at_1145a02 = at_1135d8(frame + 0x50, a1->palette);
+        *Pointer<uint16_t>(n) = (uint16_t(Member(CTexture, tex0, uint32_t(n))) & -16384) | (a2 & 16383);
+        *Pointer<uint8_t>(n + 4) = (*Pointer<uint8_t>(n + 4) & -5) | 4;
+        Member(CTexture, tex0, uint32_t(n)) = (Member(CTexture, tex0, uint32_t(n)) & 0xfff8001fffffffffull) | (uint64_t(a3 & 16383) << 37);
+        return at_1145a02;
     }
-    DC_RESUMES(0x154950, 0x154990, 0x1549e0, 0x1549ec, 0x1549fc, 0x154a34, 0x154a6c, 0x154a78, 0x154a98);
     DC_REPLACED(0x154950);
 }

@@ -9,6 +9,7 @@
 // up (its words: world.h: dun...). Bound as an overlay
 // routine: while the title overlay is resident there, its own code runs.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -5777,192 +5778,65 @@ namespace dc::game
     DC_OVERLAY_WAITS(dun, 0x1dba930);
 
     // void FloorTitleOn(): the floor's title shown: dunFloorTitle 1, its step -96, its frame 0, 0x1EB3AB8 0.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1290, "FloorTitleOn__Fv", leaf, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1290, "FloorTitleOn__Fv", void, FloorTitleOn, ())
     {
         World &w = world();
-        call.ctx->r[1].ud[0] = 0x1eb0000;
-        call.ctx->r[3].ud[0] = sx(0xffffffa0);
-        rogoAlphaA(call.ram).alpha = 0;
+        rogoAlphaA().alpha = 0;
         w.dunFloorTitle = 1;
-        w.dunFloorTitleStep = -0x60;
+        w.dunFloorTitleStep = -96;
         w.dunFloorTitleFrame = 0;
     }
 
     // void SetMIniMapStatus(int on): 0 keeps the mini map's status and turns it off, 1 puts the kept one back.
-    DC_OVERLAY_ROUTINE(dun, 0x1dc12c0, "SetMIniMapStatus__Fi", leaf, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc12c0, "SetMIniMapStatus__Fi", void, SetMIniMapStatus, (int on))
     {
         World &w = world();
-        const uint64_t on = call.ctx->r[4].ud[0];
-        call.ctx->r[3].ud[0] = 1;
-        if (on == 1)
+        uint64_t n = uint64_t(on);
+        if (n == 1)
         {
-            call.ctx->r[3].ud[0] = sx(static_cast<uint32_t>(w.dunMiniMapSaved));
             w.dunMiniMapStatus = w.dunMiniMapSaved;
+            return;
         }
-        else if (on == 0)
-        {
-            call.ctx->r[3].ud[0] = sx(static_cast<uint32_t>(w.dunMiniMapStatus));
-            w.dunMiniMapSaved = w.dunMiniMapStatus;
-            w.dunMiniMapStatus = 0;
-        }
+        if (n)
+            return;
+        w.dunMiniMapSaved = w.dunMiniMapStatus;
+        w.dunMiniMapStatus = 0;
     }
 
     // void Draw_MainUnitShadow(): the main character's shadow under it, unless the HUD flag (dunHudFlag2) hides it.
-    DC_OVERLAY_ROUTINE(dun, 0x1dadc40, "Draw_MainUnitShadow__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dadc40, "Draw_MainUnitShadow__Fv", void, Draw_MainUnitShadow, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xf0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {16, 0x10}};
-        switch (call.from)
+        MGGetPLight(frame + 0x30, frame + 0x70);
+        sceVu0CopyMatrix(frame + 0xb0, frame + 0x30);
+        Float f = asFloat(*Pointer<uint32_t>(0x2a1d0c));
+        Pointer<FMatrix>(frame + 0x30)->m00 = (asFloat(Pointer<FMatrix>(frame + 0x30)->m00) * f).bits;
+        Member(FMatrix, m20, frame + 0x50) = (asFloat(Member(FMatrix, m20, frame + 0x50)) * f).bits;
+        MGSetPLight(frame + 0x30, frame + 0x70);
+        CTextureManager_ReloadTexture(0x1c75870, 0, 15);
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x1dc2e38, -1));
+        MGBeginDrawShadow(int(texture2->tex0));
+        if (btActStatus().shadowOn && edEventInfo().npcDrawShadow && edEventInfo().npcDraw && btActStatus().charaOn)
+            CCharacter_DrawShadow(0x1ea1d20);
+        if (!w.dunHudFlag2 && !w.dunEventMode)
+            CMonstorUnit_DrawShadowMonstor(w.nowMonstorUnit);
+        if (w.dunEventMode)
         {
-        case 0x1dadc5c: goto L1dadc5c;
-        case 0x1dadc6c: goto L1dadc6c;
-        case 0x1dadc98: goto L1dadc98;
-        case 0x1dadcb0: goto L1dadcb0;
-        case 0x1dadccc: goto L1dadccc;
-        case 0x1dadcd8: goto L1dadcd8;
-        case 0x1dadd28: goto L1dadd28;
-        case 0x1dadd4c: goto L1dadd4c;
-        case 0x1daddc0: goto L1daddc0;
-        case 0x1dadd64: goto L1dadd64;
-        case 0x1dadddc: goto L1dadddc;
-        case 0x1daddec: goto L1daddec;
-        case 0x1daddfc: goto L1daddfc;
-        default: break;
-        }
-        call.open(0xf0, saves);
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x12dcb0, 0x1dadc5c)) // MGGetPLight
-            return;
-    L1dadc5c:
-        r[4].ud[0] = sx(call.sp() + 0xb0);
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x121840, 0x1dadc6c)) // sceVu0CopyMatrix
-            return;
-    L1dadc6c:
-        f[1] = gpWord(call, -0x7ae4);
-        DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x30) = bozo::fmul(call.ctx, DC_MEMBER(FMatrix, m00, call.ram, call.sp() + 0x30), f[1]);
-        f[0] = bozo::fmul(call.ctx, DC_MEMBER(FMatrix, m20, call.ram, call.sp() + 0x50), f[1]);
-        DC_MEMBER(FMatrix, m20, call.ram, call.sp() + 0x50) = f[0];
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x12dc20, 0x1dadc98)) // MGSetPLight
-            return;
-    L1dadc98:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0;
-        r[6].ud[0] = 0xf;
-        if (call.callGuest(8, 0x133070, 0x1dadcb0)) // CTextureManager::ReloadTexture
-            return;
-    L1dadcb0:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = 0x1dc2e38;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dadccc)) // CTextureManager::GetTexture
-            return;
-    L1dadccc:
-        r[4].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
-        if (call.callGuest(8, 0x1308a0, 0x1dadcd8)) // MGBeginDrawShadow
-            return;
-    L1dadcd8:
-        r[1].ud[0] = 0x1dc0000;
-        r[2].ud[0] = sx(btActStatus(call.ram).shadowOn);
-        if (r[2].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1d40000;
-            r[2].ud[0] = sx(edEventInfo(call.ram).npcDrawShadow);
-            if (r[2].ud[0] != 0)
+            for (int i = 0; turn(i < 6); i++)
             {
-                r[1].ud[0] = 0x1d40000;
-                r[2].ud[0] = sx(edEventInfo(call.ram).npcDraw);
-                if (r[2].ud[0] != 0)
+                int n = i << 2;
+                if (Element(EdEventInfo, npcDrawShadowOf, uint32_t(n + 0x1d3d2c4)) && Element(EdEventInfo, npcDrawOf, uint32_t(n + 0x1d3d284)))
                 {
-                    r[1].ud[0] = 0x1dc0000;
-                    r[2].ud[0] = sx(btActStatus(call.ram).charaOn);
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[2].ud[0] = 0x1ea0000;
-                        r[4].ud[0] = 0x1ea1d20;
-                        if (call.callGuest(8, 0x139700, 0x1dadd28)) // CCharacter::DrawShadow
-                            return;
-                    }
+                    int n2 = (i << 5) + i;
+                    CNPCharacter_DrawShadow(((n2 + (n2 << 2)) << 5) + 0x1ea8460);
                 }
             }
         }
-    L1dadd28:
-        r[2].ud[0] = sx(w.dunHudFlag2);
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = sx(world().dunEventMode);
-            if (r[2].ud[0] == 0)
-            {
-                r[4].ud[0] = sx(world().nowMonstorUnit);
-                if (call.callGuest(8, 0x1d9800, 0x1dadd4c)) // CMonstorUnit::DrawShadowMonstor
-                    return;
-            }
-        }
-    L1dadd4c:
-        r[2].ud[0] = sx(world().dunEventMode);
-        if (r[2].ud[0] != 0)
-        {
-            r[16] = {};
-            goto L1daddc4;
-            for (;;)
-            {
-            L1dadd64:
-                r[3].ud[0] = sx(r[16].uw[0] << 2);
-                r[2].ud[0] = 0x1d40000;
-                r[2].ud[0] = sx(0x1d3d2c4u + r[3].uw[0]);
-                r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawShadowOf, call.ram, r[2].uw[0]));
-                if (r[2].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x1d40000;
-                    r[2].ud[0] = sx(0x1d3d284u + r[3].uw[0]);
-                    r[2].ud[0] = sx(DC_ELEMENT(EdEventInfo, npcDrawOf, call.ram, r[2].uw[0]));
-                    if (r[2].ud[0] != 0)
-                    {
-                        r[3].ud[0] = sx((r[16].uw[0] << 5) + r[16].uw[0]);
-                        r[3].ud[0] = sx((r[3].uw[0] + (r[3].uw[0] << 2)) << 5);
-                        r[2].ud[0] = 0x1eb0000;
-                        r[2].ud[0] = 0x1ea8460;
-                        r[4].ud[0] = sx(r[2].uw[0] + r[3].uw[0]);
-                        if (call.callGuest(8, 0x156620, 0x1daddc0)) // CNPCharacter::DrawShadow
-                            return;
-                    }
-                }
-            L1daddc0:
-                r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            L1daddc4:
-                r[2].ud[0] = sd(r[16].ud[0]) < 6 ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x1dadd64))
-                    return;
-            }
-        }
-        r[4].ud[0] = 0x40;
-        if (call.callGuest(8, 0x130b30, 0x1dadddc)) // MGEndDrawShadow
-            return;
-    L1dadddc:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(call.sp() + 0xb0);
-        if (call.callGuest(8, 0x121840, 0x1daddec)) // sceVu0CopyMatrix
-            return;
-    L1daddec:
-        r[4].ud[0] = sx(call.sp() + 0x30);
-        r[5].ud[0] = sx(call.sp() + 0x70);
-        if (call.callGuest(8, 0x12dc20, 0x1daddfc)) // MGSetPLight
-            return;
-    L1daddfc:
-        call.close(0xf0, saves);
+        MGEndDrawShadow(64);
+        sceVu0CopyMatrix(frame + 0x30, frame + 0xb0);
+        MGSetPLight(frame + 0x30, frame + 0x70);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dadc40, 0x1dadc5c, 0x1dadc6c, 0x1dadc98, 0x1dadcb0, 0x1dadccc, 0x1dadcd8, 0x1dadd28,
-                            0x1dadd4c, 0x1daddc0, 0x1dadd64, 0x1dadddc, 0x1daddec, 0x1daddfc);
 
     // int GameLoop(): one frame of the dungeon by its mode (dunMenuMode, the table at 0x1DC2E70): the play
     // (MoveChara), the battle menu, the event items, the entry menu, the escape message, the character change (back
@@ -6252,70 +6126,38 @@ namespace dc::game
 
     // void ResetStatusInfo(): the battle action's state reset (0x1DC4484.. 0x1DC45C8; 0x1DC4560 3600, 0x1DC4578 10)
     // and two HUD flags (dunHudFlag3, dunHudFlag4).
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1300, "ResetStatusInfo__Fv", leaf, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1300, "ResetStatusInfo__Fv", void, ResetStatusInfo, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackRunning = 0;
-        r[3].ud[0] = sx(0xffffffff);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lastMotion = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lastMotion2 = r[3].uw[0];
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).motion = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).jumping = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).gaugeFullBlink = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).hitRecover = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackGuard = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).effectStarted = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).word60 = 0;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).padOn = static_cast<uint16_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).half66 = static_cast<uint16_t>(r[3].uw[0]);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).pushed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).word6C = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackProtect = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).frozen = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).attackKind = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).sinceAttack = 0xe10u;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboWindow = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboQueued = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).shakeFrames = 0;
-        r[3].ud[0] = 0xa;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).comboTimer = r[3].uw[0];
+        btActStatus().attackRunning = 0;
+        btActStatus().lastMotion = -1;
+        btActStatus().lastMotion2 = -1;
+        btActStatus().motion = 0;
+        btActStatus().jumping = 0;
+        btActStatus().gaugeFullBlink = 0;
+        btActStatus().hitRecover = 0;
+        btActStatus().attackGuard = 0;
+        btActStatus().effectStarted = 0;
+        btActStatus().word60 = 0;
+        btActStatus().padOn = 1;
+        btActStatus().half66 = 1;
+        btActStatus().pushed = 0;
+        btActStatus().word6C = 0;
+        btActStatus().attackProtect = 0;
+        btActStatus().frozen = 0;
+        btActStatus().attackKind = 0;
+        btActStatus().sinceAttack = 3600;
+        btActStatus().comboWindow = 0;
+        btActStatus().comboQueued = 0;
+        btActStatus().lungeSpeed = 0;
+        btActStatus().lungeDecay = 0;
+        btActStatus().shakeFrames = 0;
+        btActStatus().comboTimer = 10;
         w.dunHudFlag3 = 0;
         w.dunHudFlag4 = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).hurtFrames = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).hurtShake = static_cast<uint16_t>(0);
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).bombWait = static_cast<uint16_t>(0);
-        return;
+        btActStatus().hurtFrames = 0;
+        btActStatus().hurtShake = 0;
+        btActStatus().bombWait = 0;
     }
 
     // void BtCleatRandomMap(): a random floor built: its map, rooms, monsters, items and the free map's texture.
@@ -7160,97 +7002,30 @@ namespace dc::game
                             0x1db912c, 0x1db913c, 0x1db9154, 0x1db9174, 0x1db9198);
 
     // void BtCleatFreeMap(): a fixed (free) floor built.
-    DC_OVERLAY_ROUTINE(dun, 0x1db91c0, "BtCleatFreeMap__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1db91c0, "BtCleatFreeMap__Fv", void, BtCleatFreeMap, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        CDungeonMap_buildEventData(0x1dc4be0, int8_t(Pointer<CDngStatusData>(w.dunStatus)->floor), mainDungeonMap().mapNumber, 1);
+        CDungeonMap_FlushCheckMask(0x1dc4be0);
+        CDungeonMap_DrawMapCalc(0x1dc4be0, mainDungeonMap().mapNumber);
+        CDungeonEventMan_SetupEvent(0x1df36b0, 0x1dc4be0, mainDungeonMap().mapNumber);
+        int dunFreeMapTexture = w.dunFreeMapTexture;
+        for (int i = 0; turn(i < 32); i++)
         {
-        case 0x1db91ec: goto L1db91ec;
-        case 0x1db91fc: goto L1db91fc;
-        case 0x1db9214: goto L1db9214;
-        case 0x1db9234: goto L1db9234;
-        case 0x1db9244: goto L1db9244;
-        case 0x1db92ac: goto L1db92ac;
-        default: break;
+            int n = i << 2;
+            Element(CRandomItem, kinds, uint32_t(n + 0x1ea7950)) = -1;
+            Element(CRandomItem, pendingItems, uint32_t(n + 0x1ea7b54)) = -1;
+            Element(CRandomItem, getErrors, uint32_t(n + 0x1ea7bd4)) = 0;
         }
-        call.open(0x10, saves);
-        r[1].ud[0] = 0x1dd0000;
-        r[6].ud[0] = sx(mainDungeonMap(call.ram).mapNumber);
-        r[5].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_FIELD(CDngStatusData, floor, call.ram, world().dunStatus)));
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc4be0;
-        r[7].ud[0] = 1;
-        if (call.callGuest(8, 0x1c8540, 0x1db91ec)) // CDungeonMap::buildEventData
-            return;
-    L1db91ec:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc4be0;
-        if (call.callGuest(8, 0x1c3c00, 0x1db91fc)) // CDungeonMap::FlushCheckMask
-            return;
-    L1db91fc:
-        r[1].ud[0] = 0x1dd0000;
-        r[5].ud[0] = sx(mainDungeonMap(call.ram).mapNumber);
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc4be0;
-        if (call.callGuest(8, 0x1c24c0, 0x1db9214)) // CDungeonMap::DrawMapCalc
-            return;
-    L1db9214:
-        r[1].ud[0] = 0x1dd0000;
-        r[6].ud[0] = sx(mainDungeonMap(call.ram).mapNumber);
-        r[2].ud[0] = 0x1df0000;
-        r[4].ud[0] = 0x1df36b0;
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = 0x1dc4be0;
-        if (call.callGuest(8, 0x1ccf40, 0x1db9234)) // CDungeonEventMan::SetupEvent
-            return;
-    L1db9234:
-        r[5].ud[0] = sx(w.dunFreeMapTexture);
-        r[4] = {};
-        goto L1db9280;
-        for (;;)
-        {
-        L1db9244:
-            r[3].ud[0] = sx(0xffffffff);
-            r[6].ud[0] = sx(r[4].uw[0] << 2);
-            r[2].ud[0] = 0x1ea0000;
-            r[2].ud[0] = sx(0x1ea7950u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, kinds, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1ea0000;
-            r[2].ud[0] = sx(0x1ea7b54u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, pendingItems, call.ram, r[2].uw[0]) = r[3].uw[0];
-            r[2].ud[0] = 0x1ea0000;
-            r[2].ud[0] = sx(0x1ea7bd4u + r[6].uw[0]);
-            DC_ELEMENT(CRandomItem, getErrors, call.ram, r[2].uw[0]) = 0;
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L1db9280:
-            r[2].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1db9244))
-                return;
-        }
-        r[1].ud[0] = 0x1ea0000;
-        mainRandomItem(call.ram).freeMapTexture = r[5].uw[0];
-        r[2].ud[0] = 0x1ea0000;
-        r[2].ud[0] = 0x1ea76c0;
-        world().dunRandomItem = r[2].uw[0];
-        r[4].ud[0] = sx(world().dunStatus);
-        if (call.callGuest(8, 0x1bdb20, 0x1db92ac)) // CUserStatus::ClearEventFlag
-            return;
-    L1db92ac:
-        world().btUraDungeon = 0;
-        r[3].ud[0] = 0x1dc0000;
-        world().nowDngMap = 0x1dc4be0;
-        r[3].ud[0] = 0x1df0000;
-        r[3].ud[0] = 0x1df36b0;
-        world().dunEventMan = r[3].uw[0];
-        world().dunMapReady = 0;
-        world().equipMasuisyou = 0;
-        call.close(0x10, saves);
+        mainRandomItem().freeMapTexture = dunFreeMapTexture;
+        w.dunRandomItem = 0x1ea76c0;
+        CUserStatus_ClearEventFlag(w.dunStatus);
+        w.btUraDungeon = 0;
+        w.nowDngMap = 0x1dc4be0;
+        w.dunEventMan = 0x1df36b0;
+        w.dunMapReady = 0;
+        w.equipMasuisyou = 0;
     }
-    DC_OVERLAY_RESUMES(dun, 0x1db91c0, 0x1db91ec, 0x1db91fc, 0x1db9214, 0x1db9234, 0x1db9244, 0x1db92ac);
 
     // void LoadBaseTexture(): the dungeon's base textures loaded (by dunNumber).
     DC_OVERLAY_ROUTINE(dun, 0x1dabd80, "LoadBaseTexture__Fv", calls, none)
@@ -7358,105 +7133,29 @@ namespace dc::game
     DC_OVERLAY_WAITS(dun, 0x1dabd80);
 
     // void BtArrengeMonstor(): the floor's monsters arranged (the back dungeon's).
-    DC_OVERLAY_ROUTINE(dun, 0x1db92e0, "BtArrengeMonstor__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1db92e0, "BtArrengeMonstor__Fv", void, BtArrengeMonstor, ())
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1db92f8: goto L1db92f8;
-        case 0x1db9318: goto L1db9318;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[4].ud[0] = sx(world().nowMonstorUnit);
-        r[5].ud[0] = sx(w.btUraDungeon);
-        if (call.callGuest(8, 0x1df9f0, 0x1db92f8)) // CMonstorUnit::CleanViewMonstor
-            return;
-    L1db92f8:
-        r[4].ud[0] = sx(world().nowMonstorUnit);
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = 0x1dc4be0;
-        r[6].ud[0] = 0xf;
-        r[7].ud[0] = sx(0xffffffff);
-        r[8] = {};
-        if (call.callGuest(8, 0x1d7fc0, 0x1db9318)) // CMonstorUnit::ArrangementPos
-            return;
-    L1db9318:
-    out:
-        call.close(0x10, saves);
+        CMonstorUnit_CleanViewMonstor(w.nowMonstorUnit, w.btUraDungeon);
+        CMonstorUnit_ArrangementPos(w.nowMonstorUnit, 0x1dc4be0, 15, -1, 0);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1db92e0, 0x1db92f8, 0x1db9318);
 
     // void LoaderInit(): the dungeon's loader set up (its read buffer).
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1420, "LoaderInit__Fv", calls, none)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1420, "LoaderInit__Fv", void, LoaderInit, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1dc1430: goto L1dc1430;
-        case 0x1dc1458: goto L1dc1458;
-        case 0x1dc146c: goto L1dc146c;
-        case 0x1dc1484: goto L1dc1484;
-        case 0x1dc149c: goto L1dc149c;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x125bc0, 0x1dc1430)) // BufferAllClear
-            return;
-    L1dc1430:
-        f[13] = 0x42c00000;
-        f[14] = 0x41400000;
-        f[15] = 0x43000000;
-        r[2].ud[0] = 0x42000000;
-        f[12] = r[2].uw[0];
-        if (call.callGuest(8, 0x12e090, 0x1dc1458)) // MGSetBGColor
-            return;
-    L1dc1458:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = 0x3fe0;
-        if (call.callGuest(8, 0x130fc0, 0x1dc146c)) // CTextureManager::Initialize
-            return;
-    L1dc146c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1dc0000;
-        r[5].ud[0] = 0x1dc26a0;
-        if (call.callGuest(8, 0x134260, 0x1dc1484)) // CTextureManager::EnterTextureFile
-            return;
-    L1dc1484:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5].ud[0] = sx(0xffffffff);
-        r[6].ud[0] = sx(w.readBuffer);
-        if (call.callGuest(8, 0x133d30, 0x1dc149c)) // CTextureManager::LoadTextureBlock
-            return;
-    L1dc149c:
-        r[3].ud[0] = 0x1dc0000;
-        r[1].ud[0] = 0x1f00000;
-        dunLoaderFont(call.ram).texName = 0x1dc2e68u;
-        r[1].ud[0] = 0x1f00000;
-        dunLoaderFont(call.ram).x = 0x20u;
-        r[1].ud[0] = 0x1f00000;
-        dunLoaderFont(call.ram).y = 0x10u;
-        r[1].ud[0] = 0x1f00000;
-        dunLoaderFont(call.ram).boxW = 0x100u;
-        r[1].ud[0] = 0x1f00000;
-        dunLoaderFont(call.ram).boxH = 0xe0u;
-        r[1].ud[0] = 0x1f00000;
-        dunLoaderFont(call.ram).texAlpha = 0x60u;
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1d40000;
-        edEventInfo(call.ram).mapJumpBgmPlay = r[3].uw[0];
-    out:
-        call.close(0x10, saves);
+        BufferAllClear();
+        MGSetBGColor2(32.0f, 96.0f, 12.0f, 128.0f);
+        CTextureManager_Initialize(0x1c75870, 16352);
+        CTextureManager_EnterTextureFile(0x1c75870, 0x1dc26a0);
+        CTextureManager_LoadTextureBlock(0x1c75870, -1, world().readBuffer);
+        dunLoaderFont().texName = 0x1dc2e68;
+        dunLoaderFont().x = 32;
+        dunLoaderFont().y = 16;
+        dunLoaderFont().boxW = 256;
+        dunLoaderFont().boxH = 224;
+        dunLoaderFont().texAlpha = 96;
+        edEventInfo().mapJumpBgmPlay = 1;
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dc1420, 0x1dc1430, 0x1dc1458, 0x1dc146c, 0x1dc1484, 0x1dc149c);
 
     // LoadTempTexture(char **, int, char *): it calls LoadFile, wait_now_loading_vsync,
     // CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX.
@@ -7550,168 +7249,40 @@ namespace dc::game
     DC_OVERLAY_WAITS(dun, 0x1dabed0);
 
     // SetTempTexture(int, char *): it calls CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX.
-    DC_OVERLAY_ROUTINE(dun, 0x1dabff0, "SetTempTexture__FiPc", calls, v0)
+    DC_OVERLAY_FUNCTION(dun, 0x1dabff0, "SetTempTexture__FiPc", int, SetTempTexture, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1dac038: goto L1dac038;
-        case 0x1dac050: goto L1dac050;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[16] = r[4];
-        r[2].ud[0] = 0x1dc0000;
-        r[2].ud[0] = 0x1dc2730;
-        r[4].ud[0] = sx(call.sp() + 0x20);
-        lq(call.ram, r[2].uw[0], &r[3]);
-        r[2].ud[0] = tempTextureList(call.ram).dword10;
-        sq(call.ram, r[4].uw[0], &r[3]);
-        dword(call, r[4].uw[0] + 0x10) = r[2].ud[0];
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x24) = r[16].uw[0];
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x20) = r[5].uw[0];
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[16];
-        if (call.callGuest(8, 0x133700, 0x1dac038)) // CTextureManager::DeleteTextureBlock
-            return;
-    L1dac038:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[5] = r[16];
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, 0x1340c0, 0x1dac050)) // CTextureManager::LoadTextureBlockEX
-            return;
-    L1dac050:
-    out:
-        call.close(0x40, saves);
+        Frame<0x40> frame;
+        int n = frame + 0x20;
+        uint64_t dword10 = tempTextureList().dword10;
+        *Pointer<Quad>(n) = *Pointer<Quad>(0x1dc2730);
+        *Pointer<uint64_t>(n + 16) = dword10;
+        Member(TextureFileEntry, slot, frame + 0x24) = a0;
+        Pointer<TextureFileEntry>(frame + 0x20)->name = a1;
+        CTextureManager_DeleteTextureBlock(0x1c75870, a0);
+        return CTextureManager_LoadTextureBlockEX(0x1c75870, a0, frame + 0x20);
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dabff0, 0x1dac038, 0x1dac050);
 
     // MemoryMapDump(): it calls printf, CTextureManager::print_buff_info.
-    DC_OVERLAY_ROUTINE(dun, 0x1dac070, "MemoryMapDump__Fv", calls, v0)
+    DC_OVERLAY_FUNCTION(dun, 0x1dac070, "MemoryMapDump__Fv", int, MemoryMapDump, ())
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1dac094: goto L1dac094;
-        case 0x1dac0b0: goto L1dac0b0;
-        case 0x1dac0d0: goto L1dac0d0;
-        case 0x1dac0ec: goto L1dac0ec;
-        case 0x1dac10c: goto L1dac10c;
-        case 0x1dac12c: goto L1dac12c;
-        case 0x1dac148: goto L1dac148;
-        case 0x1dac164: goto L1dac164;
-        case 0x1dac180: goto L1dac180;
-        case 0x1dac19c: goto L1dac19c;
-        case 0x1dac1ac: goto L1dac1ac;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2c40;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(mainModelBuffer(call.ram).used);
-        r[6].ud[0] = 0x9470;
-        if (call.callGuest(8, 0x104698, 0x1dac094)) // printf
-            return;
-    L1dac094:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2c60;
-        r[1].ud[0] = 0x2b0000;
-        r[5].ud[0] = sx(motionData(call.ram).used);
-        r[6].ud[0] = 0x2710;
-        if (call.callGuest(8, 0x104698, 0x1dac0b0)) // printf
-            return;
-    L1dac0b0:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2c80;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(charaModelBuffer(call.ram).used);
-        r[2].ud[0] = 0x30000;
-        r[6].ud[0] = r[2].ud[0] | 0x3450;
-        if (call.callGuest(8, 0x104698, 0x1dac0d0)) // printf
-            return;
-    L1dac0d0:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2ca0;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(masekiModelBuffer(call.ram).used);
-        r[6].ud[0] = 0xfde8;
-        if (call.callGuest(8, 0x104698, 0x1dac0ec)) // printf
-            return;
-    L1dac0ec:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2cc0;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(mapModelBuffer(call.ram).used);
-        r[2].ud[0] = 0xa0000;
-        r[6].ud[0] = r[2].ud[0] | 0x7f80;
-        if (call.callGuest(8, 0x104698, 0x1dac10c)) // printf
-            return;
-    L1dac10c:
-        r[1].ud[0] = 0x1f00000;
-        r[6].ud[0] = sx(monstorModelBuffer(call.ram).size);
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2ce0;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(monstorModelBuffer(call.ram).used);
-        if (call.callGuest(8, 0x104698, 0x1dac12c)) // printf
-            return;
-    L1dac12c:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2d00;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(btSystemScriptFileBuffer(call.ram).used);
-        r[6].ud[0] = 0x88b8;
-        if (call.callGuest(8, 0x104698, 0x1dac148)) // printf
-            return;
-    L1dac148:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2d20;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(btStartLogoBuffer(call.ram).used);
-        r[6].ud[0] = 0x1388;
-        if (call.callGuest(8, 0x104698, 0x1dac164)) // printf
-            return;
-    L1dac164:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2d40;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(btMesBuffer(call.ram).used);
-        r[6].ud[0] = 0x2904;
-        if (call.callGuest(8, 0x104698, 0x1dac180)) // printf
-            return;
-    L1dac180:
-        r[2].ud[0] = 0x1dc0000;
-        r[4].ud[0] = 0x1dc2d60;
-        r[1].ud[0] = 0x1f00000;
-        r[5].ud[0] = sx(btSteebMesBuffer(call.ram).used);
-        r[6].ud[0] = 0xdac;
-        if (call.callGuest(8, 0x104698, 0x1dac19c)) // printf
-            return;
-    L1dac19c:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        if (call.callGuest(8, 0x134750, 0x1dac1ac)) // CTextureManager::print_buff_info
-            return;
-    L1dac1ac:
-    out:
-        call.close(0x10, saves);
+        at_104698(0x1dc2c40);
+        at_104698(0x1dc2c60);
+        at_104698(0x1dc2c80);
+        at_104698(0x1dc2ca0);
+        at_104698(0x1dc2cc0);
+        at_104698(0x1dc2ce0);
+        at_104698(0x1dc2d00);
+        at_104698(0x1dc2d20);
+        at_104698(0x1dc2d40);
+        at_104698(0x1dc2d60);
+        CTextureManager_print_buff_info(0x1c75870);
+        return 0x1c70000;
     }
-    DC_OVERLAY_RESUMES(dun, 0x1dac070, 0x1dac094, 0x1dac0b0, 0x1dac0d0, 0x1dac0ec, 0x1dac10c, 0x1dac12c, 0x1dac148,
-                            0x1dac164, 0x1dac180, 0x1dac19c, 0x1dac1ac);
 
     // ResetMovePower(): a leaf (no calls).
-    DC_OVERLAY_ROUTINE(dun, 0x1dc1400, "ResetMovePower__Fv", leaf, v0)
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1400, "ResetMovePower__Fv", void, ResetMovePower, ())
     {
-        auto &r = call.ctx->r;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeSpeed = 0;
-        r[1].ud[0] = 0x1dc0000;
-        btActStatus(call.ram).lungeDecay = 0;
-        return;
+        btActStatus().lungeSpeed = 0;
+        btActStatus().lungeDecay = 0;
     }
 }

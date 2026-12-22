@@ -7,6 +7,7 @@
 // The info's address and the loader's counters and last names left guest RAM for the native world (world.h:
 // editMap...): these routines are their only readers and writers.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -341,121 +342,34 @@ namespace dc::game
     // void InitInfo(): the info emptied (0x2C260 bytes), then a word of each of its five tables' entries: the 128
     // object animations' types (+0x1A270, -1), the 64 parts' and models' effects' kinds (+0x20670, +0x1EA70, 0), the
     // 128 object timers' names' first bytes (+0x22260) and the 256 event points' kinds (+0x23270).
-    DC_ROUTINE(0x1741e0, "InitInfo__Fv", calls, none)
+    DC_FUNCTION(0x1741e0, "InitInfo__Fv", void, InitInfo, ())
     {
-        auto &r = call.ctx->r;
-        const World &w = world();
-        if (call.from == 0x174200)
-            goto emptied;
-        call.open(0x10, {{31, 0}});
-        r[4].ud[0] = get(w.editMapInfo);
-        r[5] = {};
-        r[2].ud[0] = 0x20000;
-        r[6].ud[0] = 0x2c260;
-        if (call.callGuest(8, kMemset, 0x174200))
-            return;
-    emptied:
+        World &w = world();
+        at_103568(w.editMapInfo, 0, 0x2c260);
         // Each table: its first word set before the loop (as the original), then each entry's.
-        r[4].ud[0] = sx(0xffffffffu);
-        r[3].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_MEMBER(EditMapInfo, objAnimes[0].type, call.ram, r[3].uw[0] + 0x1a270) = r[4].uw[0];
-        r[6] = {};
-        goto animeTest;
+        Pointer<EditMapInfo>(w.editMapInfo)->objAnimes[0].type = -1;
+        for (int i = 0; turn(i < 128); i++)
+            Pointer<EditMapInfo>(w.editMapInfo)->objAnimes[i].type = -1;
+        Pointer<EditMapInfo>(w.editMapInfo)->partsEffects[0].kind = 0;
+        for (int i2 = 0; turn(i2 < 64); i2++)
+            Pointer<EditMapInfo>(w.editMapInfo)->partsEffects[i2].kind = 0;
+        Pointer<EditMapInfo>(w.editMapInfo)->modelEffects[0].kind = 0;
+        for (int i3 = 0; turn(i3 < 64); i3++)
+            Pointer<EditMapInfo>(w.editMapInfo)->modelEffects[i3].kind = 0;
+        Pointer<EditMapInfo>(w.editMapInfo)->objTimers[0].name = 0;
+        for (int i4 = 0; turn(i4 < 128); i4++)
+            Pointer<EditMapInfo>(w.editMapInfo)->objTimers[i4].name = 0;
+        Pointer<EditMapInfo>(w.editMapInfo)->eventPoints[0].kind = 0;
+        int i5 = 0;
         for (;;)
         {
-            r[5].ud[0] = sx(0xffffffffu);
-            r[4].ud[0] = get(w.editMapInfo);
-            r[3].ud[0] = sx(r[6].uw[0] * 0x90 + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            DC_MEMBER(EditMapInfo, objAnimes[0].type, call.ram, r[3].uw[0] + 0x1a270) = r[5].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 1);
-        animeTest:
-            r[3].ud[0] = lessThan(r[6].ud[0], 128) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x174220))
+            if (i5 >= 256)
                 return;
+            loopTurned();
+            Pointer<EditMapInfo>(w.editMapInfo)->eventPoints[i5].kind = 0;
+            i5++;
         }
-        r[3].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_MEMBER(EditMapInfo, partsEffects[0].kind, call.ram, r[3].uw[0] + 0x20670) = 0;
-        r[5] = {};
-        goto entranceTest;
-    entrance:
-        r[4].ud[0] = get(w.editMapInfo);
-        r[3].ud[0] = sx(r[5].uw[0] * 0x70 + r[4].uw[0]);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_MEMBER(EditMapInfo, partsEffects[0].kind, call.ram, r[3].uw[0] + 0x20670) = 0;
-        r[5].ud[0] = sx(r[5].uw[0] + 1);
-    entranceTest:
-        r[3].ud[0] = lessThan(r[5].ud[0], 64) ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x174270))
-                return;
-            goto entrance;
-        }
-        r[3].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_MEMBER(EditMapInfo, modelEffects[0].kind, call.ram, r[3].uw[0] + 0x1ea70) = 0;
-        r[5] = {};
-        goto jumpTest;
-        for (;;)
-        {
-            r[4].ud[0] = get(w.editMapInfo);
-            r[3].ud[0] = sx(r[5].uw[0] * 0x70 + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            DC_MEMBER(EditMapInfo, modelEffects[0].kind, call.ram, r[3].uw[0] + 0x1ea70) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        jumpTest:
-            r[3].ud[0] = lessThan(r[5].ud[0], 64) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x1742bc))
-                return;
-        }
-        r[3].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_MEMBER(EditMapInfo, objTimers[0].name, call.ram, r[3].uw[0] + 0x22260) = 0;
-        r[5] = {};
-        goto personTest;
-        for (;;)
-        {
-            r[4].ud[0] = get(w.editMapInfo);
-            r[3].ud[0] = sx((r[5].uw[0] << 5) + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            DC_MEMBER(EditMapInfo, objTimers[0].name, call.ram, r[3].uw[0] + 0x22260) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        personTest:
-            r[3].ud[0] = lessThan(r[5].ud[0], 128) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x174308))
-                return;
-        }
-        r[3].ud[0] = get(w.editMapInfo);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_MEMBER(EditMapInfo, eventPoints[0].kind, call.ram, r[3].uw[0] + 0x23270) = 0;
-        r[5] = {};
-        goto timeTest;
-        for (;;)
-        {
-            r[4].ud[0] = get(w.editMapInfo);
-            r[3].ud[0] = sx(r[5].uw[0] * 0x90 + r[4].uw[0]);
-            r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-            DC_MEMBER(EditMapInfo, eventPoints[0].kind, call.ram, r[3].uw[0] + 0x23270) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        timeTest:
-            r[3].ud[0] = lessThan(r[5].ud[0], 256) ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x17434c))
-                return;
-        }
-        call.close(0x10, {{31, 0}});
     }
-    DC_RESUMES(0x1741e0, 0x174200, 0x174220, 0x174270, 0x1742bc, 0x174308, 0x17434c);
 
     // int LoadEditMapData(EDIT_MAP_INFO *info, char *file, int map): the scene file loaded into the load buffer
     // (readBuffer; LoadFile2, else the "g" form of its extension's third letter with LoadFile), the info emptied and
@@ -925,111 +839,71 @@ namespace dc::game
     // eight slots.
 
     // void CommandSCN(void **args): the scene's name, copied to the info's head.
-    DC_ROUTINE(0x174ae0, "CommandSCN__FPPv", calls, none)
+    DC_FUNCTION(0x174ae0, "CommandSCN__FPPv", void, CommandSCN, (int args))
     {
-        auto &r = call.ctx->r;
-        if (call.from == 0x174af8)
-            goto done;
-        call.open(0x10, {{31, 0}});
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = get(world().editMapInfo);
-        if (call.callGuest(8, kStrcpy, 0x174af8))
-            return;
-    done:
-        call.close(0x10, {{31, 0}});
+        at_105568(world().editMapInfo);
     }
-    DC_RESUMES(0x174ae0, 0x174af8);
 
     // void CommandLIGHT_NO(void **args): the light the next commands set, 1..12 (kept 0..11).
-    DC_ROUTINE(0x174b10, "CommandLIGHT_NO__FPPv", leaf, none)
+    DC_FUNCTION(0x174b10, "CommandLIGHT_NO__FPPv", void, CommandLIGHT_NO, (int args))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        r[3].ud[0] = sx(arg(call, r[4].uw[0], 0) - 1);
-        w.editMapLight = static_cast<int32_t>(r[3].uw[0]);
+        w.editMapLight = *Pointer<uint32_t>(*Pointer<uint32_t>(args)) - 1;
         if (w.editMapLight < 0)
             w.editMapLight = 0;
-        r[3].ud[0] = w.editMapLight < 12 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = 11;
-            w.editMapLight = 11;
-        }
+        if (w.editMapLight < 12)
+            return;
+        w.editMapLight = 11;
     }
 
     // void CommandAMBIENT(void **args): the light's ambient colour (+0x70).
-    DC_ROUTINE(0x174b60, "CommandAMBIENT__FPPv", leaf, none)
+    DC_FUNCTION(0x174b60, "CommandAMBIENT__FPPv", void, CommandAMBIENT, (int args))
     {
-        colour(call, 0x70);
+        World &w = world();
+        uint32_t n = args;
+        uint32_t n2 = (w.editMapLight << 4) + w.editMapInfo;
+        *Pointer<uint32_t>(n2 + 112) = *Pointer<uint32_t>(*Pointer<uint32_t>(n));
+        *Pointer<uint32_t>(n2 + 116) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 4));
+        *Pointer<uint32_t>(n2 + 120) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 8));
+        *Pointer<uint32_t>(n2 + 124) = 0x43000000;
     }
 
     // void CommandLIGHT_C(void **args): the light's direction (x, y, z normalized; args 0..2) and colour (args 3..5)
     // for its lamp args[6] (1..4): the direction's parts at +0x130 + 0x10 each, the colour at +0x430, 128 its alpha.
-    DC_ROUTINE(0x174be0, "CommandLIGHT_C__FPPv", calls, none)
+    DC_FUNCTION(0x174be0, "CommandLIGHT_C__FPPv", void, CommandLIGHT_C, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30},
-                                                                    {18, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from != 0x174c4c)
+        Frame<0x70> frame;
+        World &w = world();
+        int n = *Pointer<uint32_t>(args->args[6]);
+        Pointer<FVector>(frame + 0x60)->x = *Pointer<uint32_t>(args->args[0]);
+        int n2 = frame + 0x64;
+        Member(FVector, y, uint32_t(n2)) = *Pointer<uint32_t>(args->args[1]);
+        int n3 = frame + 0x68;
+        Member(FVector, z, uint32_t(n3)) = *Pointer<uint32_t>(args->args[2]);
+        int n4 = frame + 0x6c;
+        Member(FVector, w, uint32_t(n4)) = 0;
+        int n5 = frame + 0x60;
+        sceVu0Normalize(n5, n5);
+        uint32_t n6 = (w.editMapLight << 6) + w.editMapInfo;
+        int n7 = n - 1;
+        int n8 = n7 << 2;
+        Pointer<EditMapInfo>(n8 + n6)->lampDirs[0] = Pointer<FVector>(frame + 0x60)->x;
+        Pointer<EditMapInfo>(n8 + n6)->lampDirs[4] = *Pointer<uint32_t>(n2);
+        Pointer<EditMapInfo>(n8 + n6)->lampDirs[8] = *Pointer<uint32_t>(n3);
+        Pointer<EditMapInfo>(n8 + n6)->lampDirs[12] = *Pointer<uint32_t>(n4);
+        int n9 = n7 << 4;
+        uint32_t n10 = 0;
+        for (;;)
         {
-            call.open(0x70, saves);
-            r[20] = r[4];
-            r[16].ud[0] = sx(word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x18)));
-            DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-            r[17].ud[0] = sx(call.sp() + 0x64);
-            DC_MEMBER(FVector, y, call.ram, r[17].uw[0]) = word(call, DC_ELEMENT(InfoArgs, args, call.ram, r[4].uw[0] + 4));
-            r[2].ud[0] = sx(DC_ELEMENT(InfoArgs, args, call.ram, r[4].uw[0] + 8));
-            f[0] = word(call, r[2].uw[0]);
-            r[18].ud[0] = sx(call.sp() + 0x68);
-            DC_MEMBER(FVector, z, call.ram, r[18].uw[0]) = f[0];
-            r[19].ud[0] = sx(call.sp() + 0x6c);
-            DC_MEMBER(FVector, w, call.ram, r[19].uw[0]) = 0;
-            r[4].ud[0] = sx(call.sp() + 0x60);
-            r[5] = r[4];
-            if (call.callGuest(8, kNormalize, 0x174c4c))
-                return;
-        }
-    {
-        const uint32_t light = (static_cast<uint32_t>(w.editMapLight) << 6) + w.editMapInfo;
-        f[0] = DC_MEMBER(FVector, x, call.ram, call.sp() + 0x60);
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.editMapLight) << 6);
-        r[4].ud[0] = sx(light);
-        r[3].ud[0] = sx(r[16].uw[0] - 1);
-        r[6].ud[0] = sx(r[3].uw[0] << 2);
-        r[4].ud[0] = sx(r[6].uw[0] + light);
-        DC_ELEMENT(EditMapInfo, lampDirs, call.ram, r[4].uw[0] + 0x130) = f[0];
-        for (uint32_t k = 0; k < 3; ++k)
-        {
-            f[0] = word(call, r[17 + k].uw[0]);
-            r[5].ud[0] = get(w.editMapInfo);
-            r[4].ud[0] = sx(r[6].uw[0] + light);
-            DC_ELEMENT(EditMapInfo, lampDirs, call.ram, r[4].uw[0] + 0x140 + 0x10 * k) = f[0];
-        }
-        r[6].ud[0] = sx(r[3].uw[0] << 4);
-        for (uint32_t k = 0; k < 3; ++k)
-        {
-            const uint32_t at = DC_ELEMENT(InfoArgs, args, call.ram, r[20].uw[0] + 0xc + 4 * k);
-            f[0] = word(call, at);
-            if (k == 0)
+            if (n10 >= 3)
             {
-                r[5].ud[0] = get(w.editMapInfo);
-                r[4].ud[0] = sx(light);
+                Pointer<EditMapInfo>(n9 + n6)->lampColors[3] = Float(128.0f).bits;
+                return;
             }
-            else
-                r[4].ud[0] = get(w.editMapInfo);
-            r[3].ud[0] = sx(r[6].uw[0] + light);
-            DC_ELEMENT(EditMapInfo, lampColors, call.ram, r[3].uw[0] + 0x430 + 4 * k) = f[0];
+            Pointer<EditMapInfo>(n9 + n6 + 4 * n10)->lampColors[0] = *Pointer<uint32_t>(Pointer<InfoArgs>(args.address + 4 * n10)->args[3]);
+            n10++;
         }
-        r[5].ud[0] = 0x43000000;
-        r[4].ud[0] = get(w.editMapInfo);
-        r[3].ud[0] = sx(r[6].uw[0] + light);
-        DC_ELEMENT(EditMapInfo, lampColors, call.ram, r[3].uw[0] + 0x43c) = 0x43000000; // 128.0f
     }
-        call.close(0x70, saves);
-    }
-    DC_RESUMES(0x174be0, 0x174c4c);
 
     // void CommandFOG(void **args): the light's fog (20 bytes at +0x8B0): near, far, its colour's three bytes, and
     // two floats.
@@ -1060,15 +934,27 @@ namespace dc::game
     }
 
     // void CommandBG_COL(void **args): the light's background colour (+0x730).
-    DC_ROUTINE(0x174e80, "CommandBG_COL__FPPv", leaf, none)
+    DC_FUNCTION(0x174e80, "CommandBG_COL__FPPv", void, CommandBG_COL, (int args))
     {
-        colour(call, 0x730);
+        World &w = world();
+        uint32_t n = args;
+        uint32_t n2 = (w.editMapLight << 4) + w.editMapInfo;
+        *Pointer<uint32_t>(n2 + 1840) = *Pointer<uint32_t>(*Pointer<uint32_t>(n));
+        *Pointer<uint32_t>(n2 + 1844) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 4));
+        *Pointer<uint32_t>(n2 + 1848) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 8));
+        *Pointer<uint32_t>(n2 + 1852) = 0x43000000;
     }
 
     // void CommandBG_COL2(void **args): the light's second background colour (+0x7F0).
-    DC_ROUTINE(0x174f00, "CommandBG_COL2__FPPv", leaf, none)
+    DC_FUNCTION(0x174f00, "CommandBG_COL2__FPPv", void, CommandBG_COL23, (int args))
     {
-        colour(call, 0x7f0);
+        World &w = world();
+        uint32_t n = args;
+        uint32_t n2 = (w.editMapLight << 4) + w.editMapInfo;
+        *Pointer<uint32_t>(n2 + 2032) = *Pointer<uint32_t>(*Pointer<uint32_t>(n));
+        *Pointer<uint32_t>(n2 + 2036) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 4));
+        *Pointer<uint32_t>(n2 + 2040) = *Pointer<uint32_t>(*Pointer<uint32_t>(n + 8));
+        *Pointer<uint32_t>(n2 + 2044) = 0x43000000;
     }
 
     // void CommandDOF(void **args): the depth of field (+0x183D0): two times (ConvertTime of args 0 and 1), then an
@@ -1125,45 +1011,47 @@ namespace dc::game
 
     // void CommandIMGSub(int a, int b, char *name): the next image (72 bytes at +0x9E0): a and b at +0x40 / +0x44,
     // its file the map's folder + name.
-    DC_ROUTINE(0x175060, "CommandIMGSub__FiiPc", calls, none)
+    DC_FUNCTION(0x175060, "CommandIMGSub__FiiPc", void, CommandIMGSub, (int a, int b, int name))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        if (call.from == 0x1750d8)
-            goto named;
-        call.open(0x10, {{31, 0}});
-        r[7] = r[6];
-        r[6].ud[0] = get(w.editMapInfo);
-        r[3].ud[0] = get(w.editMapImages);
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.editMapImages) * 72 + w.editMapInfo);
-        word(call, r[2].uw[0] + 0xa20) = r[4].uw[0];
-        r[4].ud[0] = get(w.editMapInfo);
-        word(call, r[2].uw[0] + 0xa24) = r[5].uw[0];
-        r[2].ud[0] = sx(static_cast<uint32_t>(w.editMapImages) * 9);
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.editMapImages) * 72);
-        pathArgs(call, w.editMapInfo + r[3].uw[0] + 0x9e0);
-        if (call.callGuest(8, kSprintf, 0x1750d8))
-            return;
-    named:
-        ++w.editMapImages;
-        r[3].ud[0] = get(w.editMapImages);
-        call.close(0x10, {{31, 0}});
+        int n = w.editMapImages * 72 + w.editMapInfo;
+        *Pointer<uint32_t>(n + 2592) = a;
+        *Pointer<uint32_t>(n + 2596) = b;
+        at_105058(w.editMapInfo + w.editMapImages * 72 + 2528, kPathFormat);
+        w.editMapImages++;
     }
-    DC_RESUMES(0x175060, 0x1750d8);
 
     // void CommandSKY(void **args): sky 1..5 (248 bytes each at +0x1BF0) named, made the current owner.
-    DC_ROUTINE(0x1752b0, "CommandSKY__FPPv", calls, none)
+    DC_FUNCTION(0x1752b0, "CommandSKY__FPPv", void, CommandSKY, (int args))
     {
-        skyCommand(call, 5, 0x1bf0, 0x175318);
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args)) - 1;
+        if (n < 0)
+            return;
+        if (n >= 5)
+            return;
+        int n2 = ((n << 5) - n) << 3;
+        at_105058(w.editMapInfo + n2 + 7152, kPathFormat);
+        w.editMapSky = w.editMapInfo + n2 + 7152;
+        w.editMapModel = 0;
+        w.editMapPart = 0;
     }
-    DC_RESUMES(0x1752b0, 0x175318);
 
     // void CommandSUN(void **args): sun 1..4 (248 bytes each at +0x20C8) named, made the current owner.
-    DC_ROUTINE(0x175350, "CommandSUN__FPPv", calls, none)
+    DC_FUNCTION(0x175350, "CommandSUN__FPPv", void, CommandSUN, (int args))
     {
-        skyCommand(call, 4, 0x20c8, 0x1753b8);
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args)) - 1;
+        if (n < 0)
+            return;
+        if (n >= 4)
+            return;
+        int n2 = ((n << 5) - n) << 3;
+        at_105058(w.editMapInfo + n2 + 8392, kPathFormat);
+        w.editMapSky = w.editMapInfo + n2 + 8392;
+        w.editMapModel = 0;
+        w.editMapPart = 0;
     }
-    DC_RESUMES(0x175350, 0x1753b8);
 
     // void CommandGROUND(void **args): the next model (0x2D8 bytes at +0x25A0), kind 1.
     DC_ROUTINE(0x1753f0, "CommandGROUND__FPPv", calls, none)
@@ -1298,45 +1186,23 @@ namespace dc::game
 
     // void CommandEDITAREA(void **args): edit area args[0] (92 bytes at +0xDBA0): its file, two ints and five
     // floats.
-    DC_ROUTINE(0x175a10, "CommandEDITAREA__FPPv", calls, none)
+    DC_FUNCTION(0x175a10, "CommandEDITAREA__FPPv", void, CommandEDITAREA, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from == 0x175a7c)
-            goto props;
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[5].ud[0] = sx(arg(call, r[4].uw[0], 0) * 92);
-        r[16].ud[0] = sx((world().editMapInfo + r[5].uw[0]) + 0xdba0);
-        r[7].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
-        if (r[3].ud[0] == 0)
+        int n = world().editMapInfo + *Pointer<uint32_t>(*Pointer<uint32_t>(args)) * 92 + 56224;
+        if (!*Pointer<uint8_t>(*Pointer<uint32_t>(args + 4)))
+            *Pointer<uint8_t>(n) = 0;
+        else
+            at_105058(n, kPathFormat);
+        uint32_t n2 = 0;
+        for (;;)
         {
-            byte(call, r[16].uw[0]) = 0;
-            goto props;
+            if (n2 >= 7)
+                return;
+            int n3 = *Pointer<uint32_t>(args + 8 + 4 * n2);
+            *Pointer<uint32_t>(n + 64 + 4 * n2) = *Pointer<uint32_t>(n3);
+            n2++;
         }
-        pathArgs(call, r[16].uw[0]);
-        if (call.callGuest(8, kSprintf, 0x175a7c))
-            return;
-    props:
-        for (uint32_t k = 0; k < 7; ++k)
-        {
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 8 + 4 * k));
-            if (k < 2)
-            {
-                r[3].ud[0] = sx(word(call, r[3].uw[0]));
-                word(call, r[16].uw[0] + 0x40 + 4 * k) = r[3].uw[0];
-            }
-            else
-            {
-                f[0] = word(call, r[3].uw[0]);
-                word(call, r[16].uw[0] + 0x40 + 4 * k) = f[0];
-            }
-        }
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x175a10, 0x175a7c);
 
     // void CommandBLD_PARTS(void **args): building part args[0] (0..23; 0x2D8 bytes at +0xDD10), kinds 2, 0.
     DC_ROUTINE(0x175c90, "CommandBLD_PARTS__FPPv", calls, none)
@@ -1355,118 +1221,61 @@ namespace dc::game
     // void CommandPARTS_INFO(void **args): the current parts number's info (292 bytes at +0x12150): its width and
     // depth, its layout (32 halves: '0'..'9' as 0..9, 'x' 0x80, 'd' 0x81, up to width x depth of them), an int and six
     // (int, name) pairs.
-    DC_ROUTINE(0x175e70, "CommandPARTS_INFO__FPPv", calls, none)
+    DC_FUNCTION(0x175e70, "CommandPARTS_INFO__FPPv", void, CommandPARTS_INFO, (int args))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x175f04: goto clear;
-        case 0x175f28: goto layout;
-        case 0x175ffc: goto pair;
-        case 0x176044: goto named;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[4].ud[0] = get(world().editMapPartsNo);
-        if (sd(r[4].ud[0]) < 0)
-            goto done;
-        r[3].ud[0] = sd(r[4].ud[0]) < 24 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-            goto done;
-        r[4].ud[0] = sx(r[4].uw[0] * 292);
-        r[1].ud[0] = 0x12150;
-        r[16].ud[0] = sx((world().editMapInfo + r[4].uw[0]) + 0x12150);
-        r[3].ud[0] = sx(arg(call, r[19].uw[0], 0));
-        DC_MEMBER(InitPartsInfo, width, call.ram, r[16].uw[0]) = r[3].uw[0];
-        r[3].ud[0] = sx(arg(call, r[19].uw[0], 1));
-        DC_MEMBER(InitPartsInfo, depth, call.ram, r[16].uw[0] + 0x4) = r[3].uw[0];
-        r[5] = {}, r[6] = {};
-        r[7].ud[0] = sx(word(call, r[19].uw[0] + 8));
-        r[4] = {};
-        goto clearTest;
-    clear:
-        r[3].ud[0] = sx((r[4].uw[0] << 1) + r[16].uw[0]);
-        half(call, r[3].uw[0] + 8) = 0;
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    clearTest:
-        r[3].ud[0] = sd(r[4].ud[0]) < 32 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x175f04))
-                return;
-            goto clear;
-        }
-        goto layoutTest;
-    layout:
-    {
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(r[3].ud[0] << 56) >> 56);
-        bool set = true;
-        r[3].ud[0] = sd(r[4].ud[0]) < 48 ? 1 : 0;
-        if (r[3].ud[0] == 0 && (r[1].ud[0] = sd(r[4].ud[0]) < 58 ? 1 : 0) != 0)
-            r[4].ud[0] = sx(r[4].uw[0] - 48); // '0'..'9'
-        else if ((r[3].ud[0] = 0x78) == r[4].ud[0])
-            r[4].ud[0] = 0x80; // 'x'
-        else if ((r[3].ud[0] = 0x64) == r[4].ud[0])
-            r[4].ud[0] = 0x81; // 'd'
-        else
-            set = false;
-        if (set)
-        {
-            r[3].ud[0] = sx((r[6].uw[0] << 1) + r[16].uw[0]);
-            half(call, r[3].uw[0] + 8) = static_cast<uint16_t>(r[4].uw[0]);
-            r[6].ud[0] = sx(r[6].uw[0] + 1);
-        }
-        r[4].ud[0] = sx(DC_MEMBER(InitPartsInfo, width, call.ram, r[16].uw[0]));
-        r[3].ud[0] = sx(DC_MEMBER(InitPartsInfo, depth, call.ram, r[16].uw[0] + 0x4));
-        r[3].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[4].uw[0], r[3].uw[0]);
-        r[1].ud[0] = sd(r[6].ud[0]) < sd(r[3].ud[0]) ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto pairs;
-        r[5].ud[0] = sx(r[5].uw[0] + 1);
-    }
-    layoutTest:
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0] + r[5].uw[0])));
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x175f28))
-                return;
-            goto layout;
-        }
-    pairs:
-        r[3].ud[0] = sx(arg(call, r[19].uw[0], 3));
-        DC_MEMBER(InitPartsInfo, word48, call.ram, r[16].uw[0] + 0x48) = r[3].uw[0];
-        r[17].ud[0] = 4;
-        r[18] = {};
-        goto pairTest;
+        World &w = world();
+        int editMapPartsNo = w.editMapPartsNo;
+        if (editMapPartsNo < 0)
+            return;
+        if (editMapPartsNo >= 24)
+            return;
+        Pointer<InitPartsInfo> initPartsInfo(w.editMapInfo + editMapPartsNo * 292 + 0x12150);
+        initPartsInfo->width = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        initPartsInfo->depth = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
+        int i = 0;
+        int i2 = 0;
+        int n = *Pointer<uint32_t>(args + 8);
+        for (int i3 = 0; turn(i3 < 32); i3++)
+            *Pointer<uint16_t>((i3 << 1) + initPartsInfo.address + 8) = 0;
         for (;;)
         {
-        pair:
-            word(call, ((r[18].uw[0] << 2) + r[16].uw[0]) + 0x4c) = word(call, word(call, r[19].uw[0] + (r[17].uw[0] << 2)));
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-            r[3].ud[0] = sx(r[16].uw[0] + (r[18].uw[0] << 5));
-            r[2] = r[17];
-            r[17].ud[0] = sx(r[17].uw[0] + 1);
-            r[2].ud[0] = sx(r[19].uw[0] + (r[2].uw[0] << 2));
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
-            r[4].ud[0] = sx(r[3].uw[0] + 0x64);
-            if (call.callGuest(8, kStrcpy, 0x176044))
-                return;
-        named:
-            r[18].ud[0] = sx(r[18].uw[0] + 1);
-        pairTest:
-            r[3].ud[0] = sd(r[18].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
+            int n2 = int8_t(*Pointer<uint8_t>(n + i));
+            if (!n2)
                 break;
-            if (call.checkpoint(32, 0x175ffc))
-                return;
+            loopTurned();
+            int i4 = int8_t(n2);
+            bool c = true;
+            if (i4 >= 48 && i4 < 58)
+                i4 -= 48;
+            else if (i4 == 120)
+                i4 = 128;
+            else if (i4 == 100)
+                i4 = 129;
+            else
+                c = false;
+            if (c)
+            {
+                *Pointer<uint16_t>((i2 << 1) + initPartsInfo.address + 8) = i4;
+                i2++;
+            }
+            if (i2 >= int(initPartsInfo->width * initPartsInfo->depth))
+                break;
+            i++;
         }
-    done:
-        call.close(0x50, saves);
+        initPartsInfo->word48 = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        int i5 = 4;
+        int i6 = 0;
+        for (;;)
+        {
+            if (i6 >= 6)
+                return;
+            loopTurned();
+            *Pointer<uint32_t>((i6 << 2) + initPartsInfo.address + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + (i5 << 2)));
+            i5 += 2;
+            at_105568(initPartsInfo.address + (i6 << 5) + 100);
+            i6++;
+        }
     }
-    DC_RESUMES(0x175e70, 0x175f04, 0x175f28, 0x175ffc, 0x176044);
 
     // void CommandROAD_PARTS(void **args): road part args[0], kinds 1, 1.
     DC_ROUTINE(0x176080, "CommandROAD_PARTS__FPPv", calls, none)
@@ -1491,85 +1300,41 @@ namespace dc::game
 
     // void CommandRIVER(void **args): river args[0] (0..15; 0x2D8 bytes at +0x14DC0): its model, an int, a float,
     // kinds 1 (river 7: 0x15) and 2 (river 6: 3); rivers 0..7 a second file (+0x1C0) and made the current owner.
-    DC_ROUTINE(0x176350, "CommandRIVER__FPPv", calls, none)
+    DC_FUNCTION(0x176350, "CommandRIVER__FPPv", void, CommandRIVER, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0xc0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1763d4: goto named;
-        case 0x1763e4: goto props;
-        case 0x17647c: goto owner;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        r[18] = r[4];
-        r[16].ud[0] = sx(arg(call, r[4].uw[0], 0));
-        if (sd(r[16].ud[0]) < 0)
-            goto done;
-        r[3].ud[0] = sd(r[16].ud[0]) < 16 ? 1 : 0;
-        if (r[3].ud[0] == 0)
-            goto done;
-        r[3].ud[0] = 0x2d8;
-        r[4].ud[0] = bozo::mult(call.ctx->hi, call.ctx->lo, r[16].uw[0], r[3].uw[0]);
-        r[1].ud[0] = 0x14dc0;
-        r[17].ud[0] = sx((w.editMapInfo + r[4].uw[0]) + 0x14dc0);
-        r[7].ud[0] = sx(word(call, r[18].uw[0] + 4));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
-        if (r[3].ud[0] == 0)
-        {
-            DC_FIELD(MapPartsInfo, names[0].first, call.ram, r[17].uw[0]) = 0;
-            goto props;
-        }
-        pathArgs(call, call.sp() + 0x40);
-        if (call.callGuest(8, kSprintf, 0x1763d4))
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address));
+        if (n < 0)
             return;
-    named:
-        r[4] = r[17];
-        r[5].ud[0] = sx(call.sp() + 0x40);
-        if (call.callGuest(8, kGenMdsName, 0x1763e4))
+        if (n >= 16)
             return;
-    props:
-        r[3].ud[0] = sx(arg(call, r[18].uw[0], 2));
-        DC_FIELD(MapPartsInfo, arg240, call.ram, r[17].uw[0]) = r[3].uw[0];
-        f[0] = word(call, DC_MEMBER(InfoArgs, args[0], call.ram, r[18].uw[0] + 0xc));
-        DC_FIELD(MapPartsInfo, float264, call.ram, r[17].uw[0]) = f[0];
-        DC_FIELD(MapPartsInfo, kind, call.ram, r[17].uw[0]) = 1;
-        r[3].ud[0] = 7;
-        if (r[16].ud[0] == 7)
+        Pointer<MapPartsInfo> mapPartsInfo(w.editMapInfo + n * 728 + 0x14dc0);
+        if (!*Pointer<uint8_t>(*Pointer<uint32_t>(args.address + 4)))
+            mapPartsInfo->names[0].first = 0;
+        else
         {
-            r[3].ud[0] = 0x15;
-            DC_FIELD(MapPartsInfo, kind, call.ram, r[17].uw[0]) = 0x15;
+            at_105058(frame + 0x40, kPathFormat);
+            GenMdsName(mapPartsInfo, frame + 0x40);
         }
-        DC_FIELD(MapPartsInfo, subKind, call.ram, r[17].uw[0]) = 2;
-        r[3].ud[0] = 6;
-        if (r[16].ud[0] == 6)
-        {
-            r[3].ud[0] = 3;
-            DC_FIELD(MapPartsInfo, subKind, call.ram, r[17].uw[0]) = 3;
-        }
-        r[3].ud[0] = sx(r[16].uw[0] + 8);
-        r[1].ud[0] = sd(r[3].ud[0]) < 16 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto done;
-        r[7].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[18].uw[0] + 0x10));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[7].uw[0])));
-        if (r[3].ud[0] == 0)
-        {
-            DC_MEMBER(MapPartsInfo, names[7].first, call.ram, r[17].uw[0] + 0x1c0) = 0;
-            goto owner;
-        }
-        pathArgs(call, r[17].uw[0] + 0x1c0);
-        if (call.callGuest(8, kSprintf, 0x17647c))
+        mapPartsInfo->arg240 = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8));
+        mapPartsInfo->float264 = *Pointer<uint32_t>(args->args[3]);
+        mapPartsInfo->kind = 1;
+        if (n == 7)
+            mapPartsInfo->kind = 21;
+        mapPartsInfo->subKind = 2;
+        if (n == 6)
+            mapPartsInfo->subKind = 3;
+        if (n + 8 >= 16)
             return;
-    owner:
-        w.editMapSky = 0, w.editMapModel = 0, w.editMapPart = r[17].uw[0];
-    done:
-        call.close(0xc0, saves);
+        if (!*Pointer<uint8_t>(args->args[4]))
+            mapPartsInfo->names[7].first = 0;
+        else
+            at_105058(mapPartsInfo.address + 448, kPathFormat);
+        w.editMapSky = 0;
+        w.editMapModel = 0;
+        w.editMapPart = mapPartsInfo.address;
     }
-    DC_RESUMES(0x176350, 0x1763d4, 0x1763e4, 0x17647c);
 
     // void CommandBRIDGE_PARTS(void **args): bridge part args[0], kinds 1, 3.
     DC_ROUTINE(0x1764b0, "CommandBRIDGE_PARTS__FPPv", calls, none)
@@ -1793,90 +1558,48 @@ namespace dc::game
     // void CommandMAPJUMP(void **args): the map jump's target (args[0]) and name (args[1], at 0x1D19B30) noted; an
     // entrance for it at the count (kind 1, the name and target, 10.0 its size), its number in the model's or part's
     // first free slot, counted.
-    DC_ROUTINE(0x176bb0, "CommandMAPJUMP__FPPv", calls, none)
+    DC_FUNCTION(0x176bb0, "CommandMAPJUMP__FPPv", void, CommandMAPJUMP, (int args))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int editMapEntrances, editMapModel, n = 0, editMapPart, i, n2;
+        Pointer<EdEventPoint> edEventPoint;
+        w.editMapJumpTarget = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        at_105568(kJumpName);
+        editMapEntrances = w.editMapEntrances;
+        if (w.editMapEntrances >= 256)
         {
-        case 0x176be0: goto noted;
-        case 0x176c00: goto done;
-        case 0x176c44: goto named;
-        case 0x176c8c: goto slot;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[2].ud[0] = sx(arg(call, r[4].uw[0], 0));
-        w.editMapJumpTarget = static_cast<int32_t>(r[2].uw[0]);
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[2].ud[0] = 0x1d20000;
-        r[4].ud[0] = sx(kJumpName);
-        if (call.callGuest(8, kStrcpy, 0x176be0))
+            at_104698(0x29a848 /* "event over!!!\n" */);
             return;
-    noted:
-        r[3].ud[0] = get(w.editMapEntrances);
-        r[2].ud[0] = w.editMapEntrances < 256 ? 1 : 0;
-        if (r[2].ud[0] == 0)
-        {
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = 0x29a848; // "event over!!!\n"
-            if (call.callGuest(8, kPrintf, 0x176c00))
-                return;
-            goto done;
         }
-        r[2].ud[0] = sx(r[3].uw[0] * 9);
-        r[3].ud[0] = sx(r[3].uw[0] * 144);
-        r[1].ud[0] = 0x23260;
-        r[17].ud[0] = sx((w.editMapInfo + r[3].uw[0]) + 0x23260);
-        r[2].ud[0] = 1;
-        DC_FIELD(EdEventPoint, kind, call.ram, r[17].uw[0]) = 1;
-        r[4].ud[0] = sx(r[17].uw[0] + 0x30);
-        r[2].ud[0] = 0x1d20000;
-        r[5].ud[0] = sx(kJumpName);
-        if (call.callGuest(8, kStrcpy, 0x176c44))
-            return;
-    named:
-        r[3].ud[0] = get(w.editMapJumpTarget);
-        DC_FIELD(EdEventPoint, target, call.ram, r[17].uw[0]) = r[3].uw[0];
-        DC_FIELD(EdEventPoint, side, call.ram, r[17].uw[0]) = 0;
-        r[3].ud[0] = 0x41200000; // 10.0f
-        DC_FIELD(EdEventPoint, size.x, call.ram, r[17].uw[0]) = 0x41200000;
-        DC_FIELD(EdEventPoint, size.y, call.ram, r[17].uw[0]) = 0x41200000;
-        DC_FIELD(EdEventPoint, size.z, call.ram, r[17].uw[0]) = 0x41200000;
-        r[3].ud[0] = get(w.editMapModel);
-        if (r[3].ud[0] != 0)
-            r[16].ud[0] = sx(r[3].uw[0] + 0x2c8);
-        r[3].ud[0] = get(w.editMapPart);
-        if (r[3].ud[0] != 0)
-            r[16].ud[0] = sx(r[3].uw[0] + 0x2c8);
-        r[4] = {};
-        goto slotTest;
-    slot:
-        r[5].ud[0] = sx(r[16].uw[0] + (r[4].uw[0] << 1));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(half(call, r[5].uw[0]))));
-        if (sd(r[3].ud[0]) <= 0)
+        edEventPoint = Pointer<EdEventPoint>(w.editMapInfo + editMapEntrances * 144 + 0x23260);
+        edEventPoint->kind = 1;
+        at_105568(edEventPoint.address + 48);
+        edEventPoint->target = w.editMapJumpTarget;
+        edEventPoint->side = 0;
+        edEventPoint->size.x = Float(10.0f).bits;
+        edEventPoint->size.y = Float(10.0f).bits;
+        edEventPoint->size.z = Float(10.0f).bits;
+        editMapModel = w.editMapModel;
+        if (editMapModel)
+            n = editMapModel + 712;
+        editMapPart = w.editMapPart;
+        if (editMapPart)
+            n = editMapPart + 712;
+        i = 0;
+        for (;;)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int16_t>(w.editMapEntrances)));
-            half(call, r[5].uw[0]) = static_cast<uint16_t>(r[3].uw[0]);
-            goto counted;
+            if (i >= 8)
+                goto L1;
+            loopTurned();
+            n2 = n + (i << 1);
+            if (int16_t(*Pointer<uint16_t>(n2)) <= 0)
+                break;
+            i++;
         }
-        r[4].ud[0] = sx(r[4].uw[0] + 1);
-    slotTest:
-        r[3].ud[0] = sd(r[4].ud[0]) < 8 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x176c8c))
-                return;
-            goto slot;
-        }
-    counted:
-        ++w.editMapEntrances;
-        r[3].ud[0] = get(w.editMapEntrances);
-    done:
-        call.close(0x30, saves);
+        *Pointer<uint16_t>(n2) = w.editMapEntrances;
+    L1:
+        w.editMapEntrances++;
     }
-    DC_RESUMES(0x176bb0, 0x176be0, 0x176c00, 0x176c44, 0x176c8c);
 
     // void CommandPEOPLE(void **args): the next of 16 people (144 bytes at +0x18400): its number, name, four ints, a
     // float, its place (w 1.0), 0, a float, 0.
@@ -1930,79 +1653,43 @@ namespace dc::game
     DC_RESUMES(0x176cf0, 0x176d48);
 
     // void CommandTIME_TABLE_NO(void **args): the timetable the next TIME_TABLEs fill (0..6, else 0).
-    DC_ROUTINE(0x176df0, "CommandTIME_TABLE_NO__FPPv", leaf, none)
+    DC_FUNCTION(0x176df0, "CommandTIME_TABLE_NO__FPPv", void, CommandTIME_TABLE_NO, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = sx(word(call, r[3].uw[0]));
-        if (sd(r[4].ud[0]) < 0)
-            r[4] = {};
-        else if ((r[3].ud[0] = sd(r[4].ud[0]) < 7 ? 1 : 0) == 0)
-            r[4] = {};
-        world().editMapTimeTable = static_cast<int32_t>(r[4].uw[0]);
+        int n = *Pointer<uint32_t>(args->args[0]);
+        if (n < 0)
+            n = 0;
+        else if (n >= 7)
+            n = 0;
+        world().editMapTimeTable = n;
     }
 
     // void CommandTIME_TABLE(void **args): entry args[0] of the timetable (64 bytes; 768 a table, from +0x18D00):
     // its 16 words -1, then args 1..6.
-    DC_ROUTINE(0x176e20, "CommandTIME_TABLE__FPPv", leaf, none)
+    DC_FUNCTION(0x176e20, "CommandTIME_TABLE__FPPv", void, CommandTIME_TABLE, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        const World &w = world();
-        switch (call.from)
-        {
-        case 0x176e68: goto clear;
-        case 0x176e94: goto copy;
-        default: break;
-        }
-        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[6].ud[0] = sx(word(call, r[3].uw[0]));
-        if (sd(r[6].ud[0]) < 0)
+        World &w = world();
+        int n = *Pointer<uint32_t>(args->args[0]);
+        if (n < 0)
             return;
-        r[5].ud[0] = get(w.editMapTimeTable);
-        r[3].ud[0] = sx(r[5].uw[0] * 3);
-        r[5].ud[0] = sx(w.editMapInfo + r[5].uw[0] * 768);
-        r[3].ud[0] = sx(r[5].uw[0] + (r[6].uw[0] << 6));
-        r[1].ud[0] = 0x18d00;
-        r[6].ud[0] = sx(r[3].uw[0] + 0x18d00);
-        r[7] = {};
-        goto clearTest;
-    clear:
-        r[5].ud[0] = sx(0xffffffffu);
-        r[3].ud[0] = sx(r[6].uw[0] + (r[7].uw[0] << 2));
-        DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[3].uw[0]) = 0xffffffff;
-        r[7].ud[0] = sx(r[7].uw[0] + 1);
-    clearTest:
-        r[3].ud[0] = sd(r[7].ud[0]) < 16 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-        {
-            if (call.checkpoint(32, 0x176e68))
-                return;
-            goto clear;
-        }
-        r[7] = {};
-        goto copyTest;
+        int n2 = w.editMapInfo + w.editMapTimeTable * 768 + (n << 6) + 0x18d00;
+        for (int i = 0; turn(i < 16); i++)
+            Element(EditMapInfo, timeTables, uint32_t(n2 + (i << 2))) = -1;
+        int i2 = 0;
         for (;;)
         {
-        copy:
-            r[8].ud[0] = sx(r[7].uw[0] << 2);
-            r[5].ud[0] = sx(word(call, word(call, r[8].uw[0] + r[4].uw[0] + 4)));
-            r[3].ud[0] = sx(r[6].uw[0] + r[8].uw[0]);
-            DC_ELEMENT(EditMapInfo, timeTables, call.ram, r[3].uw[0]) = r[5].uw[0];
-            r[7].ud[0] = sx(r[7].uw[0] + 1);
-        copyTest:
-            r[3].ud[0] = sd(r[7].ud[0]) < 6 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x176e94))
+            if (i2 >= 6)
                 return;
+            loopTurned();
+            int n3 = i2 << 2;
+            Element(EditMapInfo, timeTables, uint32_t(n2 + n3)) = *Pointer<uint32_t>(*Pointer<uint32_t>(n3 + args.address + 4));
+            i2++;
         }
     }
-    DC_RESUMES(0x176e20, 0x176e68, 0x176e94);
 
     // void CommandTIME_STOP(void **args): the info's time stopped (+0x40).
-    DC_ROUTINE(0x176ed0, "CommandTIME_STOP__FPPv", leaf, none)
+    DC_FUNCTION(0x176ed0, "CommandTIME_STOP__FPPv", void, CommandTIME_STOP, (int args))
     {
-        flag(call, 0x40);
+        *Pointer<uint32_t>(world().editMapInfo + 64) = 1;
     }
 
     // void CommandSKY_FOLLOW(void **args): the sky's three follow flags (+0x1BE0).
@@ -2046,717 +1733,360 @@ namespace dc::game
 
     // void CommandEDITAREA_RECT(void **args): the next of 8 edit area boxes (32 bytes at +0x182D0): VectorMaxMin of
     // its two corners (args 3..5 and 0..2).
-    DC_ROUTINE(0x176fb0, "CommandEDITAREA_RECT__FPPv", calls, none)
+    DC_FUNCTION(0x176fb0, "CommandEDITAREA_RECT__FPPv", void, CommandEDITAREA_RECT, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
+        Frame<0x30> frame;
         World &w = world();
-        if (call.from == 0x177048)
-            goto done;
-        call.open(0x30, {{31, 0}});
-        r[5].ud[0] = get(w.editMapAreaRects);
-        r[1].ud[0] = w.editMapAreaRects < 8 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto done;
-        r[1].ud[0] = 0x182d0;
-        r[3].ud[0] = sx((w.editMapInfo + (r[5].uw[0] << 5)) + 0x182d0);
-        r[2].ud[0] = sx(r[5].uw[0] + 1);
-        w.editMapAreaRects = static_cast<int32_t>(r[2].uw[0]);
-        for (uint32_t k = 0; k < 6; ++k)
-        {
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 4 * k));
-            f[0] = word(call, r[2].uw[0]);
-            word(call, call.sp() + (k < 3 ? 0x20 + 4 * k : 0x10 + 4 * (k - 3))) = f[0];
-        }
-        r[4] = r[3];
-        r[5].ud[0] = sx(r[3].uw[0] + 0x10);
-        r[6].ud[0] = sx(call.sp() + 0x10);
-        r[7].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, kVectorMaxMin, 0x177048))
+        int editMapAreaRects = w.editMapAreaRects;
+        if (w.editMapAreaRects >= 8)
             return;
-    done:
-        call.close(0x30, {{31, 0}});
+        int n = w.editMapInfo + (editMapAreaRects << 5) + 0x182d0;
+        w.editMapAreaRects = editMapAreaRects + 1;
+        uint32_t n2 = 0;
+        for (;;)
+        {
+            if (n2 >= 6)
+            {
+                VectorMaxMin(n, n + 16, frame + 0x10, frame + 0x20);
+                return;
+            }
+            *Pointer<uint32_t>(frame + 0 + (n2 < 3 ? 4 * n2 + 32 : 4 * (n2 - 3) + 16)) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4 * n2));
+            n2++;
+        }
     }
-    DC_RESUMES(0x176fb0, 0x177048);
 
     // void CommandBGM_NO(void **args): the map's tune (+0x48), printed.
-    DC_ROUTINE(0x177060, "CommandBGM_NO__FPPv", calls, none)
+    DC_FUNCTION(0x177060, "CommandBGM_NO__FPPv", void, CommandBGM_NO, (int args))
     {
-        soundCommand(call, 0x48, 0x29a858, 0x177090); // "bgm = %d\n"
+        *Pointer<uint32_t>(world().editMapInfo + 72) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        at_104698(0x29a858 /* "bgm = %d\n" */);
     }
-    DC_RESUMES(0x177060, 0x177090);
 
     // void CommandSOUND_SET(void **args): the map's sound set (+0x4C), printed.
-    DC_ROUTINE(0x1770a0, "CommandSOUND_SET__FPPv", calls, none)
+    DC_FUNCTION(0x1770a0, "CommandSOUND_SET__FPPv", void, CommandSOUND_SET, (int args))
     {
-        soundCommand(call, 0x4c, 0x29a870, 0x1770d0); // "sound set = %d\n"
+        *Pointer<uint32_t>(world().editMapInfo + 76) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        at_104698(0x29a870 /* "sound set = %d\n" */);
     }
-    DC_RESUMES(0x1770a0, 0x1770d0);
 
     // void CommandREVERBE(void **args): the two reverbs: each a name looked up (strcasecmp) in the 11 names at
     // 0x269320 (else 0) with its depth; kept (+0x50 / +0x58, +0x54 / +0x5C) and printed.
-    DC_ROUTINE(0x1770e0, "CommandREVERBE__FPPv", calls, none)
+    DC_FUNCTION(0x1770e0, "CommandREVERBE__FPPv", void, CommandREVERBE2, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        const World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        uint32_t stage = 0;
-        switch (call.from)
+        World &w = world();
+        uint32_t n = 0;
+        int i = 0;
+        int args2 = args->args[0];
+        for (;;)
         {
-        case 0x177108: goto compare;
-        case 0x177114: goto compared;
-        case 0x177178: stage = 1; goto compare;
-        case 0x177184: stage = 1; goto compared;
-        case 0x177208: goto printed;
-        case 0x177238: goto done;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[16] = {};
-        r[17].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        goto test;
-    compare:
-        r[5] = r[17];
-        if (call.callGuest(8, kStrcasecmp, stage == 0 ? 0x177114 : 0x177184))
-            return;
-    compared:
-        if (r[2].ud[0] != 0)
-        {
-            r[16].ud[0] = sx(r[16].uw[0] + 1);
-        test:
-            r[3].ud[0] = sx(r[16].uw[0] << 2);
-            r[2].ud[0] = sx(kReverbs + r[3].uw[0]);
-            r[4].ud[0] = sx(word(call, r[2].uw[0]));
-            r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
-            if (r[2].ud[0] != 0)
+            int n2 = *Pointer<uint32_t>((i << 2) + kReverbs);
+            if (*Pointer<uint8_t>(n2))
             {
-                if (call.checkpoint(32, stage == 0 ? 0x177108 : 0x177178))
-                    return;
-                goto compare;
+                loopTurned();
+                if (strcasecmp(n2, args2))
+                {
+                    i++;
+                    continue;
+                }
             }
+            if (i >= 11)
+                i = 0;
+            *Pointer<uint32_t>(w.editMapInfo + 80 + 4 * n) = i;
+            *Pointer<uint32_t>(w.editMapInfo + 88 + 4 * n) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4 + 8 * n));
+            if (n)
+            {
+                at_104698(0x29a8f0);
+                at_104698(0x29a900);
+                return;
+            }
+            n = 1;
+            i = 0;
+            args2 = *Pointer<uint32_t>(args.address + 8);
         }
-        r[1].ud[0] = sd(r[16].ud[0]) < 11 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            r[16] = {};
-        r[2].ud[0] = get(w.editMapInfo);
-        word(call, w.editMapInfo + 0x50 + 4 * stage) = r[16].uw[0];
-        r[3].ud[0] = sx(word(call, word(call, r[18].uw[0] + 4 + 8 * stage)));
-        r[2].ud[0] = get(w.editMapInfo);
-        word(call, w.editMapInfo + 0x58 + 4 * stage) = r[3].uw[0];
-        if (stage == 0)
-        {
-            stage = 1;
-            r[16] = {};
-            r[17].ud[0] = sx(word(call, r[18].uw[0] + 8));
-            goto test;
-        }
-        printReverb(call, 0);
-        if (call.callGuest(8, kPrintf, 0x177208))
-            return;
-    printed:
-        printReverb(call, 1);
-        if (call.callGuest(8, kPrintf, 0x177238))
-            return;
-    done:
-        call.close(0x40, saves);
     }
-    DC_RESUMES(0x1770e0, 0x177108, 0x177114, 0x177178, 0x177184, 0x177208, 0x177238);
 
     // void CommandMOTION_PARTS(void **args): the next of 4 motion parts (100 bytes at +0x17B40): its name and six
     // floats.
-    DC_ROUTINE(0x177260, "CommandMOTION_PARTS__FPPv", calls, none)
+    DC_FUNCTION(0x177260, "CommandMOTION_PARTS__FPPv", void, CommandMOTION_PARTS, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from == 0x1772c4)
-            goto named;
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[4].ud[0] = get(w.editMapMotionParts);
-        r[1].ud[0] = w.editMapMotionParts < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-            goto done;
-        r[3].ud[0] = sx(r[4].uw[0] * 100);
-        r[1].ud[0] = 0x17b40;
-        r[16].ud[0] = sx((w.editMapInfo + r[4].uw[0] * 100) + 0x17b40);
-        r[2].ud[0] = sx(r[4].uw[0] + 1);
-        w.editMapMotionParts = static_cast<int32_t>(r[2].uw[0]);
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-        r[4] = r[16];
-        if (call.callGuest(8, kStrcpy, 0x1772c4))
+        int editMapMotionParts = w.editMapMotionParts;
+        if (w.editMapMotionParts >= 4)
             return;
-    named:
-        for (uint32_t k = 0; k < 6; ++k)
+        int n = w.editMapInfo + editMapMotionParts * 100 + 0x17b40;
+        w.editMapMotionParts = editMapMotionParts + 1;
+        at_105568(n);
+        uint32_t n2 = 0;
+        for (;;)
         {
-            r[3].ud[0] = sx(word(call, r[17].uw[0] + 4 + 4 * k));
-            f[0] = word(call, r[3].uw[0]);
-            word(call, r[16].uw[0] + 0x40 + 4 * k) = f[0];
+            if (n2 >= 6)
+                return;
+            *Pointer<uint32_t>(n + 64 + 4 * n2) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4 + 4 * n2));
+            n2++;
         }
-    done:
-        call.close(0x30, saves);
     }
-    DC_RESUMES(0x177260, 0x1772c4);
 
     // void CommandPEOPLE2(void **args): the next person, the talking kind: its name, -1 -1, two ints, a float, its
     // place 0 (w 1.0), no talk event (-1, 0); made the talker TALK_EVENT / TALK_ROT / TALK_DIR set.
-    DC_ROUTINE(0x177330, "CommandPEOPLE2__FPPv", calls, none)
+    DC_FUNCTION(0x177330, "CommandPEOPLE2__FPPv", void, CommandPEOPLE23, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        if (call.from == 0x177388)
-            goto named;
-        call.open(0x30, saves);
-        if (!personHead(call))
-            goto done;
-        if (call.callGuest(8, kStrcpy, 0x177388))
+        int editMapPeople = w.editMapPeople;
+        bool c;
+        int n = 0;
+        if (w.editMapPeople >= 16)
+            c = false;
+        else
+        {
+            n = w.editMapInfo + editMapPeople * 144 + 0x18400;
+            *Pointer<uint32_t>(n + 68) = editMapPeople;
+            editMapPeople = n;
+            c = true;
+        }
+        if (!c)
             return;
-    named:
-    {
-        const uint32_t p = r[16].uw[0];
-        r[4].ud[0] = sx(0xffffffffu);
-        DC_MEMBER(VillagerInfo, partsNo, call.ram, p + 0x48) = 0xffffffff;
-        DC_MEMBER(VillagerInfo, partsEntry, call.ram, p + 0x4c) = 0xffffffff;
-        r[3].ud[0] = sx(arg(call, r[17].uw[0], 1));
-        DC_MEMBER(VillagerInfo, word50, call.ram, p + 0x50) = r[3].uw[0];
-        r[3].ud[0] = sx(arg(call, r[17].uw[0], 2));
-        DC_MEMBER(VillagerInfo, walks, call.ram, p + 0x54) = r[3].uw[0];
-        f[0] = word(call, word(call, r[17].uw[0] + 0xc));
-        DC_MEMBER(VillagerInfo, walkSpeed, call.ram, p + 0x58) = f[0];
-        DC_MEMBER(VillagerInfo, pos.x, call.ram, p + 0x70) = 0;
-        DC_MEMBER(VillagerInfo, pos.y, call.ram, p + 0x74) = 0;
-        DC_MEMBER(VillagerInfo, pos.z, call.ram, p + 0x78) = 0;
-        r[3].ud[0] = 0x3f800000;
-        DC_MEMBER(VillagerInfo, pos.w, call.ram, p + 0x7c) = 0x3f800000; // 1.0f
-        DC_MEMBER(VillagerInfo, rot.x, call.ram, p + 0x80) = 0;
-        DC_MEMBER(VillagerInfo, rot.y, call.ram, p + 0x84) = 0;
-        DC_MEMBER(VillagerInfo, rot.z, call.ram, p + 0x88) = 0;
-        DC_MEMBER(VillagerInfo, talkEvent, call.ram, p + 0x60) = 0xffffffff;
-        DC_MEMBER(VillagerInfo, talkEventOn, call.ram, p + 0x64) = 0;
-        w.editMapTalker = p;
-        ++w.editMapPeople;
-        r[3].ud[0] = get(w.editMapPeople);
+        at_105568(editMapPeople);
+        uint32_t n2 = n;
+        Pointer<VillagerInfo>(n2)->partsNo = -1;
+        Pointer<VillagerInfo>(n2)->partsEntry = -1;
+        Pointer<VillagerInfo>(n2)->word50 = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
+        Pointer<VillagerInfo>(n2)->walks = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 8));
+        Pointer<VillagerInfo>(n2)->walkSpeed = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 12));
+        Pointer<VillagerInfo>(n2)->pos.x = 0;
+        Pointer<VillagerInfo>(n2)->pos.y = 0;
+        Pointer<VillagerInfo>(n2)->pos.z = 0;
+        Pointer<VillagerInfo>(n2)->pos.w = Float(1.0f).bits;
+        Pointer<VillagerInfo>(n2)->rot.x = 0;
+        Pointer<VillagerInfo>(n2)->rot.y = 0;
+        Pointer<VillagerInfo>(n2)->rot.z = 0;
+        Pointer<VillagerInfo>(n2)->talkEvent = -1;
+        Pointer<VillagerInfo>(n2)->talkEventOn = 0;
+        w.editMapTalker = n2;
+        w.editMapPeople++;
     }
-    done:
-        call.close(0x30, saves);
-    }
-    DC_RESUMES(0x177330, 0x177388);
 
     // void CommandSE_AMBIENT_OFF(void **args): the map's ambient sound off (+0x44).
-    DC_ROUTINE(0x177410, "CommandSE_AMBIENT_OFF__FPPv", leaf, none)
+    DC_FUNCTION(0x177410, "CommandSE_AMBIENT_OFF__FPPv", void, CommandSE_AMBIENT_OFF, (int args))
     {
-        flag(call, 0x44);
+        *Pointer<uint32_t>(world().editMapInfo + 68) = 1;
     }
 
     // void CommandWIND(void **args): the wind (four floats at +0x60).
-    DC_ROUTINE(0x177430, "CommandWIND__FPPv", leaf, none)
+    DC_FUNCTION(0x177430, "CommandWIND__FPPv", void, CommandWIND, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const World &w = world();
-        for (uint32_t k = 0; k < 4; ++k)
+        uint32_t n = 0;
+        for (;;)
         {
-            f[0] = word(call, word(call, r[4].uw[0] + 4 * k));
-            r[3].ud[0] = get(w.editMapInfo);
-            word(call, w.editMapInfo + 0x60 + 4 * k) = f[0];
+            if (n >= 4)
+                return;
+            *Pointer<uint32_t>(world().editMapInfo + 96 + 4 * n) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4 * n));
+            n++;
         }
     }
 
     // void CommandTALK_EVENT(void **args): the talker's event (+0x60) and its argument (+0x64).
-    DC_ROUTINE(0x177480, "CommandTALK_EVENT__FPPv", leaf, none)
+    DC_FUNCTION(0x177480, "CommandTALK_EVENT__FPPv", void, CommandTALK_EVENT, (int args))
     {
-        auto &r = call.ctx->r;
-        const World &w = world();
-        r[5].ud[0] = get(w.editMapTalker);
-        if (r[5].ud[0] == 0)
+        World &w = world();
+        int editMapTalker = w.editMapTalker;
+        if (!editMapTalker)
             return;
-        r[3].ud[0] = sx(arg(call, r[4].uw[0], 0));
-        word(call, r[5].uw[0] + 0x60) = r[3].uw[0];
-        r[4].ud[0] = sx(word(call, word(call, r[4].uw[0] + 4)));
-        r[3].ud[0] = get(w.editMapTalker);
-        word(call, r[3].uw[0] + 0x64) = r[4].uw[0];
+        *Pointer<uint32_t>(editMapTalker + 96) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
+        *Pointer<uint32_t>(w.editMapTalker + 100) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4));
     }
 
     // void CommandCHARA_AMBIENT(void **args): character light args[0] (1..4)'s ambient colour (+0x9A0 + 16 each;
     // alpha 0).
-    DC_ROUTINE(0x1774b0, "CommandCHARA_AMBIENT__FPPv", leaf, none)
+    DC_FUNCTION(0x1774b0, "CommandCHARA_AMBIENT__FPPv", void, CommandCHARA_AMBIENT, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        const World &w = world();
-        r[5].ud[0] = sx(arg(call, r[4].uw[0], 0) - 1);
-        if (sd(r[5].ud[0]) < 0)
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args)) - 1;
+        if (n < 0)
             return;
-        r[3].ud[0] = sd(r[5].ud[0]) < 4 ? 1 : 0;
-        if (r[3].ud[0] == 0)
+        int n2 = n < 4;
+        if (!n2)
             return;
-        r[5].ud[0] = sx(r[5].uw[0] << 4);
-        for (uint32_t k = 0; k < 3; ++k)
+        int n3 = n << 4;
+        uint32_t n4 = 0;
+        for (;;)
         {
-            f[0] = word(call, word(call, r[4].uw[0] + 4 + 4 * k));
-            r[3].ud[0] = sx(r[5].uw[0] + w.editMapInfo);
-            word(call, r[3].uw[0] + 0x9a0 + 4 * k) = f[0];
+            if (n4 >= 3)
+            {
+                Member(FVector, w, uint32_t(n2 + 2476)) = 0;
+                return;
+            }
+            n2 = n3 + world().editMapInfo;
+            *Pointer<uint32_t>(n2 + 2464 + 4 * n4) = *Pointer<uint32_t>(*Pointer<uint32_t>(args + 4 + 4 * n4));
+            n4++;
         }
-        DC_MEMBER(FVector, w, call.ram, r[3].uw[0] + 0x9ac) = 0;
     }
 
     // void CommandTALK_ROT(void **args): the talker's turn (+0x68).
-    DC_ROUTINE(0x177530, "CommandTALK_ROT__FPPv", leaf, none)
+    DC_FUNCTION(0x177530, "CommandTALK_ROT__FPPv", void, CommandTALK_ROT, (int args))
     {
-        talkerWord(call, 0x68);
+        int editMapTalker = world().editMapTalker;
+        if (!editMapTalker)
+            return;
+        *Pointer<uint32_t>(editMapTalker + 104) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
     }
 
     // void CommandTALK_DIR(void **args): the talker's direction (+0x6C).
-    DC_ROUTINE(0x177550, "CommandTALK_DIR__FPPv", leaf, none)
+    DC_FUNCTION(0x177550, "CommandTALK_DIR__FPPv", void, CommandTALK_DIR, (int args))
     {
-        talkerWord(call, 0x6c);
+        int editMapTalker = world().editMapTalker;
+        if (!editMapTalker)
+            return;
+        *Pointer<uint32_t>(editMapTalker + 108) = *Pointer<uint32_t>(*Pointer<uint32_t>(args));
     }
 
     // void CommandPEOPLE_LIST(void **args): the 15 people slots (+0x1A200) from args 0..14.
-    DC_ROUTINE(0x177570, "CommandPEOPLE_LIST__FPPv", leaf, none)
+    DC_FUNCTION(0x177570, "CommandPEOPLE_LIST__FPPv", void, CommandPEOPLE_LIST, (int args))
     {
-        auto &r = call.ctx->r;
-        const World &w = world();
-        if (call.from == 0x17757c)
-            goto slot;
-        r[6] = {};
-        goto test;
-    slot:
-        r[7].ud[0] = sx(r[6].uw[0] << 2);
-        r[5].ud[0] = sx(word(call, word(call, r[4].uw[0] + r[7].uw[0])));
-        r[3].ud[0] = sx(r[7].uw[0] + w.editMapInfo);
-        r[1].ud[0] = sx(r[3].uw[0] + 0x20000);
-        DC_ELEMENT(EditMapInfo, peopleList, call.ram, r[3].uw[0] + 0x1a200) = r[5].uw[0];
-        r[6].ud[0] = sx(r[6].uw[0] + 1);
-    test:
-        r[3].ud[0] = sd(r[6].ud[0]) < 15 ? 1 : 0;
-        if (r[3].ud[0] != 0)
+        int i = 0;
+        for (;;)
         {
-            if (call.checkpoint(32, 0x17757c))
+            if (i >= 15)
                 return;
-            goto slot;
+            loopTurned();
+            int n = i << 2;
+            Pointer<EditMapInfo>(n + world().editMapInfo)->peopleList[0] = *Pointer<uint32_t>(*Pointer<uint32_t>(args + n));
+            i++;
         }
     }
-    DC_RESUMES(0x177570, 0x17757c);
 
     // CommandCD(void **): it calls strcpy.
-    DC_ROUTINE(0x1741a0, "CommandCD__FPPv", calls, v0)
+    DC_FUNCTION(0x1741a0, "CommandCD__FPPv", int, CommandCD, (int a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1741bc: goto L1741bc;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[2].ud[0] = 0x1d20000;
-        r[4].ud[0] = 0x1d19af0;
-        if (call.callGuest(8, 0x105568, 0x1741bc)) // strcpy
-            return;
-    L1741bc:
-        call.close(0x10, saves);
+        return at_105568(0x1d19af0);
     }
-    DC_RESUMES(0x1741a0, 0x1741bc);
 
 
     // CommandFIRE(void **): a leaf (no calls).
-    DC_ROUTINE(0x176970, "CommandFIRE__FPPv", leaf, v0)
+    DC_FUNCTION(0x176970, "CommandFIRE__FPPv", void, CommandFIRE, (int a0))
     {
-        return;
+
     }
 
     // CommandFLAME(void **): a leaf (no calls).
-    DC_ROUTINE(0x176980, "CommandFLAME__FPPv", leaf, v0)
+    DC_FUNCTION(0x176980, "CommandFLAME__FPPv", void, CommandFLAME, (int a0))
     {
-        return;
+
     }
 
     // ConvertTime(float): a leaf (no calls).
-    DC_ROUTINE(0x1740f0, "ConvertTime__Ff", leaf, v0)
+    DC_FUNCTION(0x1740f0, "ConvertTime__Ff", Float, ConvertTime, (Float a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        r[2].ud[0] = 0x41200000;
-        f[12] = bozo::fsub(call.ctx, f[12], r[2].uw[0]);
-        f[0] = 0;
-        {
-            const bool c = bozo::ps2f::lt(f[12], f[0]);
-            call.leaveCondition(c);
-            if (!c)
-                goto L174128;
-        }
-        r[2].ud[0] = 0x41c00000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fadd(call.ctx, f[12], f[0]);
-    L174128:
-        r[2].ud[0] = 0x40000000;
-        f[12] = bozo::fdiv(call.ctx, f[12], r[2].uw[0]);
-        f[0] = f[12];
-        return;
+        Float f = a0 - 10.0f;
+        if (f < 0.0f)
+            f += 24.0f;
+        return f / 2.0f;
     }
 
     // InvertTime(float): a leaf (no calls).
-    DC_ROUTINE(0x174150, "InvertTime__Ff", leaf, v0)
+    DC_FUNCTION(0x174150, "InvertTime__Ff", Float, InvertTime, (Float a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        f[12] = bozo::fadd(call.ctx, bozo::fmul(call.ctx, f[12], 0x40000000u), 0x41200000u);
-        r[2].ud[0] = 0x41c00000;
-        f[0] = r[2].uw[0];
-        {
-            const bool c = bozo::ps2f::le(f[12], f[0]);
-            call.leaveCondition(c);
-            if (c)
-                goto L174190;
-        }
-        f[12] = bozo::fsub(call.ctx, f[12], f[0]);
-    L174190:
-        f[0] = f[12];
-        return;
+        Float f = a0 * 2.0f + 10.0f;
+        if (f <= 24.0f)
+            return f;
+        return f - 24.0f;
     }
 
     // test(void **): a leaf (no calls).
-    DC_ROUTINE(0x1741d0, "test__FPPv", leaf, v0)
+    DC_FUNCTION(0x1741d0, "test__FPPv", int, test, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
-        return;
+        return *Pointer<uint32_t>(a0->args[0]);
     }
 
     // CommandGRD_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x175100, "CommandGRD_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x175100, "CommandGRD_IMG__FPPv", void, CommandGRD_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x175120: goto L175120;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = 1;
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x175060, 0x175120)) // CommandIMGSub
-            return;
-    L175120:
-        call.close(0x10, saves);
+        CommandIMGSub(1, *Pointer<uint32_t>(a0->args[1]), a0->args[0]);
     }
-    DC_RESUMES(0x175100, 0x175120);
 
     // CommandBLD_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x175130, "CommandBLD_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x175130, "CommandBLD_IMG__FPPv", void, CommandBLD_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x175150: goto L175150;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = 2;
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x175060, 0x175150)) // CommandIMGSub
-            return;
-    L175150:
-        call.close(0x10, saves);
+        CommandIMGSub(2, *Pointer<uint32_t>(a0->args[1]), a0->args[0]);
     }
-    DC_RESUMES(0x175130, 0x175150);
 
     // CommandSKY_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x175160, "CommandSKY_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x175160, "CommandSKY_IMG__FPPv", void, CommandSKY_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1751ac: goto L1751ac;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])) - 0x1);
-        if (sd(r[3].ud[0]) < 0)
-            goto L175188;
-        r[1].ud[0] = sd(r[3].ud[0]) < 4 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-        L175188:
-        }
-        else
-        {
-            r[3].ud[0] = sx(r[3].uw[0] + 0x3);
-            r[2].ud[0] = sx(word(call, r[4].uw[0] + 0x8));
-            r[6].ud[0] = sx(word(call, r[4].uw[0] + 0x4));
-            r[4] = r[3];
-            r[5].ud[0] = sx(word(call, r[2].uw[0]));
-            if (call.callGuest(8, 0x175060, 0x1751ac)) // CommandIMGSub
-                return;
-        }
-    L1751ac:
-        call.close(0x10, saves);
+        int n = *Pointer<uint32_t>(a0->args[0]) - 1;
+        if (n < 0)
+            return;
+        if (n >= 4)
+            return;
+        CommandIMGSub(n + 3, *Pointer<uint32_t>(*Pointer<uint32_t>(a0.address + 8)), *Pointer<uint32_t>(a0.address + 4));
     }
-    DC_RESUMES(0x175160, 0x1751ac);
 
     // CommandSUN_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x1751c0, "CommandSUN_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x1751c0, "CommandSUN_IMG__FPPv", void, CommandSUN_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1751e0: goto L1751e0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = 7;
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x175060, 0x1751e0)) // CommandIMGSub
-            return;
-    L1751e0:
-        call.close(0x10, saves);
+        CommandIMGSub(7, *Pointer<uint32_t>(a0->args[1]), a0->args[0]);
     }
-    DC_RESUMES(0x1751c0, 0x1751e0);
 
     // CommandWATER_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x1751f0, "CommandWATER_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x1751f0, "CommandWATER_IMG__FPPv", void, CommandWATER_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x175210: goto L175210;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = 0x15;
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x175060, 0x175210)) // CommandIMGSub
-            return;
-    L175210:
-        call.close(0x10, saves);
+        CommandIMGSub(21, *Pointer<uint32_t>(a0->args[1]), a0->args[0]);
     }
-    DC_RESUMES(0x1751f0, 0x175210);
 
     // CommandFIRE_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x175220, "CommandFIRE_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x175220, "CommandFIRE_IMG__FPPv", void, CommandFIRE_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x175240: goto L175240;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = 0x18;
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x175060, 0x175240)) // CommandIMGSub
-            return;
-    L175240:
-        call.close(0x10, saves);
+        CommandIMGSub(24, *Pointer<uint32_t>(a0->args[1]), a0->args[0]);
     }
-    DC_RESUMES(0x175220, 0x175240);
 
     // CommandFLER_IMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x175250, "CommandFLER_IMG__FPPv", calls, v0)
+    DC_FUNCTION(0x175250, "CommandFLER_IMG__FPPv", void, CommandFLER_IMG, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x175270: goto L175270;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[6].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = 0x17;
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        if (call.callGuest(8, 0x175060, 0x175270)) // CommandIMGSub
-            return;
-    L175270:
-        call.close(0x10, saves);
+        CommandIMGSub(23, *Pointer<uint32_t>(a0->args[1]), a0->args[0]);
     }
-    DC_RESUMES(0x175250, 0x175270);
 
     // CommandIMG(void **): it calls CommandIMGSub.
-    DC_ROUTINE(0x175280, "CommandIMG__FPPv", calls, v0)
+    DC_FUNCTION(0x175280, "CommandIMG__FPPv", void, CommandIMG2, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x1752a0: goto L1752a0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        r[2].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x8));
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[6].ud[0] = sx(DC_MEMBER(InfoArgs, args[0], call.ram, r[4].uw[0] + 0x4));
-        r[4] = r[5];
-        if (call.callGuest(8, 0x175060, 0x1752a0)) // CommandIMGSub
-            return;
-    L1752a0:
-        call.close(0x10, saves);
+        int n = *Pointer<uint32_t>(a0->args[2]);
+        CommandIMGSub(n, n, a0->args[1]);
     }
-    DC_RESUMES(0x175280, 0x1752a0);
 
     // GenMdsName(MAP_PARTS_INFO *, char *): it calls strlen, sprintf.
-    DC_ROUTINE(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", calls, v0)
+    DC_FUNCTION(0x175b00, "GenMdsName__FP14MAP_PARTS_INFOPc", int, GenMdsName, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n = a1 + (at_105680(a1) - 3);
+        if (int8_t(*Pointer<uint8_t>(n)) != 112 || int8_t(*Pointer<uint8_t>(n + 1)) != 116 || int8_t(*Pointer<uint8_t>(n + 2)) != 115)
         {
-        case 0x175b2c: goto L175b2c;
-        case 0x175b70: goto L175b70;
-        case 0x175bb0: goto L175bb0;
-        case 0x175bd0: goto L175bd0;
-        case 0x175be8: goto L175be8;
-        case 0x175c00: goto L175c00;
-        case 0x175c18: goto L175c18;
-        case 0x175c30: goto L175c30;
-        case 0x175c48: goto L175c48;
-        case 0x175c60: goto L175c60;
-        case 0x175c74: goto L175c74;
-        default: break;
+            at_105058(a0, 0x29a7f0);
+            at_105058(a0 + 64, 0x29a7f8);
+            at_105058(a0 + 128, 0x29a800);
+            at_105058(a0 + 192, 0x29a808);
+            at_105058(a0 + 256, 2730000);
+            at_105058(a0 + 320, 0x29a818);
+            at_105058(a0 + 384, 0x29a820);
+            return at_105058(a0 + 448, 0x29a390);
         }
-        call.open(0x40, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[17];
-        r[4] = r[17];
-        if (call.callGuest(8, 0x105680, 0x175b2c)) // strlen
-            return;
-    L175b2c:
-        r[16].ud[0] = sx(r[16].uw[0] + (r[2].uw[0] - 0x3));
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
-        r[2].ud[0] = 0x70;
-        if (r[3].ud[0] == r[2].ud[0])
+        int i = a1;
+        for (;;)
         {
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x1)));
-            r[2].ud[0] = 0x74;
-            if (r[3].ud[0] == r[2].ud[0])
-            {
-                r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0] + 0x2)));
-                r[2].ud[0] = 0x73;
-                if (r[3].ud[0] == r[2].ud[0])
-                {
-                    r[16] = r[17];
-                    goto L175b8c;
-                    for (;;)
-                    {
-                    L175b70:
-                        r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
-                        r[2].ud[0] = 0x2e;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            byte(call, r[16].uw[0]) = static_cast<uint8_t>(0);
-                        }
-                        r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                    L175b8c:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[16].uw[0])));
-                        if (r[2].ud[0] == 0)
-                            break;
-                        if (call.checkpoint(32, 0x175b70))
-                            return;
-                    }
-                    r[4] = r[18];
-                    r[2].ud[0] = 0x2a0000;
-                    r[5].ud[0] = 0x29a7e8;
-                    r[6] = r[17];
-                    if (call.callGuest(8, 0x105058, 0x175bb0)) // sprintf
-                        return;
-                L175bb0:
-                    goto L175c74;
-                }
-            }
+            int n2 = int8_t(*Pointer<uint8_t>(i));
+            if (!n2)
+                return at_105058(a0, 0x29a7e8);
+            loopTurned();
+            if (int8_t(n2) == 46)
+                *Pointer<uint8_t>(i) = 0;
+            i++;
         }
-        r[4] = r[18];
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a7f0;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175bd0)) // sprintf
-            return;
-    L175bd0:
-        r[4].ud[0] = sx(r[18].uw[0] + 0x40);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a7f8;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175be8)) // sprintf
-            return;
-    L175be8:
-        r[4].ud[0] = sx(r[18].uw[0] + 0x80);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a800;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175c00)) // sprintf
-            return;
-    L175c00:
-        r[4].ud[0] = sx(r[18].uw[0] + 0xc0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a808;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175c18)) // sprintf
-            return;
-    L175c18:
-        r[4].ud[0] = sx(r[18].uw[0] + 0x100);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a810;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175c30)) // sprintf
-            return;
-    L175c30:
-        r[4].ud[0] = sx(r[18].uw[0] + 0x140);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a818;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175c48)) // sprintf
-            return;
-    L175c48:
-        r[4].ud[0] = sx(r[18].uw[0] + 0x180);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a820;
-        r[6] = r[17];
-        if (call.callGuest(8, 0x105058, 0x175c60)) // sprintf
-            return;
-    L175c60:
-        r[4].ud[0] = sx(r[18].uw[0] + 0x1c0);
-        r[2].ud[0] = 0x2a0000;
-        r[5].ud[0] = 0x29a390;
-        if (call.callGuest(8, 0x105058, 0x175c74)) // sprintf
-            return;
-    L175c74:
-        call.close(0x40, saves);
     }
-    DC_RESUMES(0x175b00, 0x175b2c, 0x175b70, 0x175bb0, 0x175bd0, 0x175be8, 0x175c00, 0x175c18, 0x175c30, 0x175c48,
-               0x175c60, 0x175c74);
 
     // CommandBRIGHT(void **): a leaf (no calls).
-    DC_ROUTINE(0x176990, "CommandBRIGHT__FPPv", leaf, v0)
+    DC_FUNCTION(0x176990, "CommandBRIGHT__FPPv", void, CommandBRIGHT, (int a0))
     {
-        return;
+
     }
 
     // CommandOBJECT_TIMER(void **): a leaf (no calls).
-    DC_ROUTINE(0x1769a0, "CommandOBJECT_TIMER__FPPv", leaf, v0)
+    DC_FUNCTION(0x1769a0, "CommandOBJECT_TIMER__FPPv", void, CommandOBJECT_TIMER, (int a0))
     {
-        return;
+
     }
 }

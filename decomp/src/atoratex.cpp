@@ -3,6 +3,7 @@
 // AtoraTipHoleTexInfoGet a hole's texture and colour. The hole (gray, gold) and part-tip (obtip, obperson) textures
 // left guest RAM for the native world (world.h: atoraHoleGray..., atoraVilTag, atoraVilName, atoraCompleteTexture);
 // the parts plate's (gp - 0x694C) stays, other routines read it.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -70,55 +71,28 @@ namespace dc::game
 
     // CTexture *RetCTexAtora(int chip, int &u, int &v): the town's (0x1DA80DC, a half) chip data's first word n
     // places it 36 x ((n + 7) % 7) across and 36 x (n / 7) down; chips below 40 are on obtip, the rest on obperson.
-    DC_ROUTINE(0x2181e0, "RetCTexAtora__FiRiRi", calls, v0)
+    DC_FUNCTION(0x2181e0, "RetCTexAtora__FiRiRi", int, RetCTexAtora, (int chip, int u, int v))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x218218: goto chip;
-        default: break;
-        }
-        call.open(0x50, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[6];
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int64_t>(*Ptr<int16_t>{call.ram, kTown}));
-        r[5] = r[19];
-        if (call.callGuest(8, 0x158e80, 0x218218)) // GetEditAtraChipData
-            return;
-    chip:
-        r[5].ud[0] = sx(word(call, r[2].uw[0]));
-        r[2].ud[0] = sx(r[5].uw[0] + 7);
-        r[4].ud[0] = 7;
-        bozo::div(call.ctx->hi, call.ctx->lo, r[2].uw[0], r[4].uw[0]);
-        r[3].ud[0] = call.ctx->hi;
-        r[2].ud[0] = sx(((r[3].uw[0] << 3) + r[3].uw[0]) << 2);
-        word(call, r[18].uw[0]) = r[2].uw[0];
-        bozo::div(call.ctx->hi, call.ctx->lo, r[5].uw[0], r[4].uw[0]);
-        r[3].ud[0] = call.ctx->lo;
-        word(call, r[17].uw[0]) = ((r[3].uw[0] << 3) + r[3].uw[0]) << 2;
-        r[1].ud[0] = static_cast<int64_t>(r[19].ud[0]) < 40 ? 1 : 0;
-        r[2].ud[0] = r[1].ud[0];
-        r[16].ud[0] = sx(r[1].ud[0] != 0 ? w.atoraTipTexture : w.atoraPersonTexture);
-        r[2] = r[16];
-        call.close(0x50, saves);
+        int editAtraChipData = GetEditAtraChipData(*Pointer<int16_t>(kTown), chip);
+        int n = *Pointer<uint32_t>(editAtraChipData);
+        int n2 = (n + 7) % 7;
+        *Pointer<uint32_t>(u) = ((n2 << 3) + n2) << 2;
+        int n3 = n / 7;
+        *Pointer<uint32_t>(v) = ((n3 << 3) + n3) << 2;
+        return chip < 40 ? w.atoraTipTexture : w.atoraPersonTexture;
     }
-    DC_RESUMES(0x2181e0, 0x218218);
 
     // CTexture *AtoraTipHoleTexInfoGet(int gold, u8 *rgb): a gold hole (140, 128, 80) or a gray one (128, 128, 128).
-    DC_ROUTINE(0x2191c0, "AtoraTipHoleTexInfoGet__FiPUc", leaf, v0)
+    DC_FUNCTION(0x2191c0, "AtoraTipHoleTexInfoGet__FiPUc", int, AtoraTipHoleTexInfoGet, (int gold, int rgb))
     {
         World &w = world();
-        const uint32_t rgb = call.arg(1);
-        const bool gold = call.ctx->r[4].ud[0] != 0;
-        *Ptr<uint8_t>{call.ram, rgb} = gold ? 0x8c : 0x80;
-        *Ptr<uint8_t>{call.ram, rgb + 1} = 0x80;
-        *Ptr<uint8_t>{call.ram, rgb + 2} = gold ? 0x50 : 0x80;
-        call.ret(gold ? w.atoraHoleGold : w.atoraHoleGray);
+        uint32_t n = rgb;
+        bool c = gold;
+        *Pointer<uint8_t>(n) = c ? 140 : 128;
+        *Pointer<uint8_t>(n + 1) = 128;
+        *Pointer<uint8_t>(n + 2) = c ? 80 : 128;
+        return c ? w.atoraHoleGold : w.atoraHoleGray;
     }
 
     // void AtoraTexInfoGet(): the eight textures named again.
@@ -360,157 +334,69 @@ namespace dc::game
     DC_RESUMES(0x217fd0, 0x218058, 0x2180c4, 0x218110, 0x218064);
 
     // GetMsgLengthMenu(ClsMes *, int): it calls ClsMes::GetTextLineDataTop_system.
-    DC_ROUTINE(0x218170, "GetMsgLengthMenu__FP6ClsMesi", calls, v0)
+    DC_FUNCTION(0x218170, "GetMsgLengthMenu__FP6ClsMesi", int, GetMsgLengthMenu, (int a0, int a1))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
+        int i = 0;
+        int textLineDataTop_system = ClsMes_GetTextLineDataTop_system(a0, a1);
+        if (!textLineDataTop_system)
+            return 0;
+        while (turn(true))
         {
-        case 0x218188: goto L218188;
-        case 0x218190: goto L218190;
-        default: break;
+            int n = int16_t(*Pointer<uint16_t>(textLineDataTop_system));
+            textLineDataTop_system += 2;
+            if (uint32_t(n + 256) < 2)
+                return i;
+            if (!textLineDataTop_system)
+                return i;
+            i++;
         }
-        call.open(0x20, saves);
-        r[16] = {};
-        if (call.callGuest(8, 0x14f520, 0x218188)) // ClsMes::GetTextLineDataTop_system
-            return;
-    L218188:
-        if (r[2].ud[0] != 0)
-        {
-        L218190:
-            r[3].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(half(call, r[2].uw[0])));
-            r[2].ud[0] = sx(r[2].uw[0] + 0x2);
-            r[3].ud[0] = sx(r[3].uw[0] + 0x100);
-            r[1].ud[0] = r[3].ud[0] < 0x2 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                if (r[2].ud[0] != 0)
-                {
-                    r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-                    if (call.checkpoint(32, 0x218190))
-                        return;
-                    goto L218190;
-                }
-            }
-        }
-        r[2] = r[16];
-        call.close(0x20, saves);
     }
-    DC_RESUMES(0x218170, 0x218188, 0x218190);
 
     // DrawAtoraParts(int, int, int, int, int, int): it calls RetCTexAtora, MenuTextureClip, DrawMenu2DSprite.
-    DC_ROUTINE(0x2182c0, "DrawAtoraParts__Fiiiiii", calls, v0)
+    DC_FUNCTION(0x2182c0, "DrawAtoraParts__Fiiiiii", void, DrawAtoraParts, (int a0, int a1, int a2, int a3, int a4, int a5))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x218374: goto L218374;
-        case 0x2183a4: goto L2183a4;
-        case 0x218410: goto L218410;
-        case 0x218444: goto L218444;
-        default: break;
-        }
-        call.open(0xb0, saves);
-        r[20] = r[4];
-        DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0x6c) = r[5].uw[0];
-        r[19] = r[7];
-        r[18] = r[8];
-        r[17] = r[9];
-        r[3].ud[0] = sd(r[20].ud[0]) < 340 ? 1 : 0;
-        if (r[3].ud[0] != 0)
-            goto L218308;
-        r[1].ud[0] = sd(r[20].ud[0]) < 601 ? 1 : 0;
-        if (r[1].ud[0] == 0)
-        {
-        L218308:
-        }
-        else
-        {
-            r[4].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0x6c));
-            r[3].ud[0] = sd(r[4].ud[0]) < 80 ? 1 : 0;
-            if (r[3].ud[0] != 0)
-                goto L21832c;
-            r[1].ud[0] = sd(r[4].ud[0]) < 301 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-            L21832c:
-                goto L218444;
-            }
-            r[3].ud[0] = sd(r[4].ud[0]) < sd(sx(r[19].uw[0] - 0x23)) ? 1 : 0;
-            if (r[3].ud[0] != 0)
-                goto L218350;
-            r[1].ud[0] = sd(r[4].ud[0]) < sd(r[18].ud[0]) ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-            L218350:
-                goto L218444;
-            }
-            if (sd(r[6].ud[0]) >= 0)
-            {
-                r[4] = r[6];
-                r[5].ud[0] = sx(call.sp() + 0xa4);
-                r[6].ud[0] = sx(call.sp() + 0xa8);
-                if (call.callGuest(8, 0x2181e0, 0x218374)) // RetCTexAtora
-                    return;
-            L218374:
-                r[16] = r[2];
-                if (r[16].ud[0] != 0)
-                {
-                    r[2].ud[0] = 0x24;
-                    DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xac) = r[2].uw[0];
-                    r[4].ud[0] = sx(call.sp() + 0x6c);
-                    r[5].ud[0] = sx(call.sp() + 0xa8);
-                    r[6].ud[0] = sx(call.sp() + 0xac);
-                    r[7] = r[19];
-                    r[8] = r[18];
-                    if (call.callGuest(8, 0x22de80, 0x2183a4)) // MenuTextureClip
-                        return;
-                L2183a4:
-                    r[4].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xac));
-                    r[3].ud[0] = sx(DC_MEMBER(MenuClipV, v, call.ram, call.sp() + 0xa8));
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x70) = word(call, call.sp() + 0xa4);
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x74) = r[3].uw[0];
-                    r[3].ud[0] = 0x24;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x78) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x7c) = r[4].uw[0];
-                    r[5].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0x6c) + 0x1);
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x80) = r[20].uw[0] + 0x2;
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x84) = r[5].uw[0];
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x88) = r[3].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x8c) = r[4].uw[0];
-                    r[2].ud[0] = sx(((r[17].uw[0] << 2) + r[17].uw[0]) << 4);
-                    r[10].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 7));
-                    r[4] = r[16];
-                    r[5].ud[0] = sx(call.sp() + 0x80);
-                    r[6].ud[0] = sx(call.sp() + 0x70);
-                    r[7] = {};
-                    r[8] = {};
-                    r[9] = {};
-                    if (call.callGuest(8, 0x22cf90, 0x218410)) // DrawMenu2DSprite
-                        return;
-                L218410:
-                    r[3].ud[0] = sx(DC_MEMBER(MenuClipHeight, height, call.ram, call.sp() + 0xac));
-                    r[2].ud[0] = sx(DC_MEMBER(ArgSpills, r5, call.ram, call.sp() + 0x6c));
-                    DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x90) = r[20].uw[0];
-                    DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x94) = r[2].uw[0];
-                    r[2].ud[0] = 0x24;
-                    DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x98) = r[2].uw[0];
-                    DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x9c) = r[3].uw[0];
-                    r[4] = r[16];
-                    r[5].ud[0] = sx(call.sp() + 0x90);
-                    r[6].ud[0] = sx(call.sp() + 0x70);
-                    r[7] = r[17];
-                    if (call.callGuest(8, 0x22cf20, 0x218444)) // DrawMenu2DSprite
-                        return;
-                }
-            }
-        }
-    L218444:
-        call.close(0xb0, saves);
+        Frame<0xb0> frame;
+        Member(ArgSpills, r5, frame + 0x6c) = a1;
+        if (a0 < 340)
+            return;
+        if (a0 >= 601)
+            return;
+        int r5 = Member(ArgSpills, r5, frame + 0x6c);
+        if (r5 < 80)
+            return;
+        if (r5 >= 301)
+            return;
+        if (r5 < a3 - 35)
+            return;
+        if (r5 >= a4)
+            return;
+        if (a2 < 0)
+            return;
+        int retCTexAtora = RetCTexAtora(a2, frame + 0xa4, frame + 0xa8);
+        if (!retCTexAtora)
+            return;
+        Pointer<MenuClipHeight>(frame + 0xac)->height = 36;
+        MenuTextureClip(frame + 0x6c, frame + 0xa8, frame + 0xac, a3, a4);
+        int height = Pointer<MenuClipHeight>(frame + 0xac)->height;
+        int v = Pointer<MenuClipV>(frame + 0xa8)->v;
+        Pointer<IntRect>(frame + 0x70)->x = *Pointer<uint32_t>(frame + 0xa4);
+        Member(IntRect, y, frame + 0x74) = v;
+        Member(IntRect, w, frame + 0x78) = 36;
+        Member(IntRect, h, frame + 0x7c) = height;
+        int n = Member(ArgSpills, r5, frame + 0x6c) + 1;
+        Pointer<IntRect>(frame + 0x80)->x = a0 + 2;
+        Member(IntRect, y, frame + 0x84) = n;
+        Member(IntRect, w, frame + 0x88) = 36;
+        Member(IntRect, h, frame + 0x8c) = height;
+        DrawMenu2DSprite2(retCTexAtora, frame + 0x80, frame + 0x70, 0, 0, 0, (((a5 << 2) + a5) << 4) >> 7);
+        int height2 = Pointer<MenuClipHeight>(frame + 0xac)->height;
+        int r52 = Member(ArgSpills, r5, frame + 0x6c);
+        Pointer<IntRect>(frame + 0x90)->x = a0;
+        Member(IntRect, y, frame + 0x94) = r52;
+        Member(IntRect, w, frame + 0x98) = 36;
+        Member(IntRect, h, frame + 0x9c) = height2;
+        DrawMenu2DSprite(retCTexAtora, frame + 0x90, frame + 0x70, a5);
     }
-    DC_RESUMES(0x2182c0, 0x218374, 0x2183a4, 0x218410, 0x218444);
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
     DC_ROUTINE(0x219000, "AtoraTipGetTexPos__FiRiRi", calls, v0)
@@ -569,61 +455,28 @@ namespace dc::game
     DC_RESUMES(0x219000, 0x219034);
 
     // AtoraTipObjectOrPerson(int, int, int, int, int): it calls RetCTexAtora, DrawMenu2DSprite.
-    DC_ROUTINE(0x2190e0, "AtoraTipObjectOrPerson__Fiiiii", calls, v0)
+    DC_FUNCTION(0x2190e0, "AtoraTipObjectOrPerson__Fiiiii", void, AtoraTipObjectOrPerson, (int a0, int a1, int a2, int a3, int a4))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Frame<0x80> frame;
+        int retCTexAtora = RetCTexAtora(a2, frame + 0x78, frame + 0x7c);
+        int n = *Pointer<uint32_t>(frame + 0x7c);
+        Pointer<IntRect>(frame + 0x50)->x = *Pointer<uint32_t>(frame + 0x78);
+        Member(IntRect, y, frame + 0x54) = n;
+        int n2 = frame + 0x58;
+        Member(IntRect, w, uint32_t(n2)) = 36;
+        int n3 = frame + 0x5c;
+        Member(IntRect, h, uint32_t(n3)) = 36;
+        int n4 = 128;
+        int n5 = 128;
+        if (a3)
         {
-        case 0x21911c: goto L21911c;
-        case 0x21919c: goto L21919c;
-        default: break;
+            n4 = 68;
+            n5 = 0;
         }
-        call.open(0x80, saves);
-        r[19] = r[4];
-        r[18] = r[5];
-        r[17] = r[7];
-        r[16] = r[8];
-        r[4] = r[6];
-        r[5].ud[0] = sx(call.sp() + 0x78);
-        r[6].ud[0] = sx(call.sp() + 0x7c);
-        if (call.callGuest(8, 0x2181e0, 0x21911c)) // RetCTexAtora
-            return;
-    L21911c:
-        r[4].ud[0] = sx(word(call, call.sp() + 0x7c));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x50) = word(call, call.sp() + 0x78);
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x54) = r[4].uw[0];
-        r[3].ud[0] = 0x24;
-        r[8].ud[0] = sx(call.sp() + 0x58);
-        DC_MEMBER(IntRect, w, call.ram, r[8].uw[0]) = r[3].uw[0];
-        r[7].ud[0] = sx(call.sp() + 0x5c);
-        DC_MEMBER(IntRect, h, call.ram, r[7].uw[0]) = r[3].uw[0];
-        r[4].ud[0] = 0x80;
-        r[5] = r[4];
-        r[6] = r[4];
-        if (r[17].ud[0] != 0)
-        {
-            r[5].ud[0] = 0x44;
-            r[6] = {};
-        }
-        r[7].ud[0] = sx(DC_MEMBER(IntRect, h, call.ram, r[7].uw[0]) - 0x1);
-        r[3].ud[0] = sx(DC_MEMBER(IntRect, w, call.ram, r[8].uw[0]));
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x60) = r[19].uw[0];
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x64) = r[18].uw[0];
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x68) = r[3].uw[0];
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x6c) = r[7].uw[0];
-        r[7].ud[0] = r[4].ud[0] & 0xff;
-        r[8].ud[0] = r[5].ud[0] & 0xff;
-        r[9].ud[0] = r[6].ud[0] & 0xff;
-        r[4] = r[2];
-        r[5].ud[0] = sx(call.sp() + 0x60);
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        r[10] = r[16];
-        if (call.callGuest(8, 0x22cf90, 0x21919c)) // DrawMenu2DSprite
-            return;
-    L21919c:
-        call.close(0x80, saves);
+        Pointer<IntRect>(frame + 0x60)->x = a0;
+        Member(IntRect, y, frame + 0x64) = a1;
+        Member(IntRect, w, frame + 0x68) = Member(IntRect, w, uint32_t(n2));
+        Member(IntRect, h, frame + 0x6c) = Member(IntRect, h, uint32_t(n3)) - 1;
+        DrawMenu2DSprite2(retCTexAtora, frame + 0x60, frame + 0x50, 128, n4 & 255, n5 & 255, a4);
     }
-    DC_RESUMES(0x2190e0, 0x21911c, 0x21919c);
 }

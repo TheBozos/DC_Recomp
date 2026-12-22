@@ -7,6 +7,7 @@
 // are their only readers and writers. The effect groups (gp - 0x6728, gp - 0x6618) stay in guest RAM: their addresses
 // are passed.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -695,230 +696,60 @@ namespace dc::game
 
     // WaterProcess(): it calls setTexScroll, setTexAnim, MGGetFBuffTex, CTextureManager::GetTexture, MGMoveImage,
     // CCamera::GetRef, CFrame::SetPosition, MGSetGsZBUF and others.
-    DC_OVERLAY_ROUTINE(title, 0x1dc32a0, "WaterProcess__Fv", calls, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dc32a0, "WaterProcess__Fv", int, WaterProcess, ())
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x1dc32b4: goto L1dc32b4;
-        case 0x1dc32bc: goto L1dc32bc;
-        case 0x1dc32c8: goto L1dc32c8;
-        case 0x1dc32fc: goto L1dc32fc;
-        case 0x1dc3324: goto L1dc3324;
-        case 0x1dc3338: goto L1dc3338;
-        case 0x1dc3354: goto L1dc3354;
-        case 0x1dc3380: goto L1dc3380;
-        case 0x1dc3388: goto L1dc3388;
-        case 0x1dc33bc: goto L1dc33bc;
-        case 0x1dc33c8: goto L1dc33c8;
-        case 0x1dc33fc: goto L1dc33fc;
-        case 0x1dc341c: goto L1dc341c;
-        case 0x1dc342c: goto L1dc342c;
-        case 0x1dc3434: goto L1dc3434;
-        case 0x1dc3454: goto L1dc3454;
-        case 0x1dc3460: goto L1dc3460;
-        default: break;
-        }
-        call.open(0x60, saves);
-        if (call.callGuest(8, 0x1dc3880, 0x1dc32b4)) // setTexScroll
-            return;
-    L1dc32b4:
-        if (call.callGuest(8, 0x1dc3ad0, 0x1dc32bc)) // setTexAnim
-            return;
-    L1dc32bc:
-        r[4].ud[0] = sx(call.sp() + 0x48);
-        if (call.callGuest(8, 0x12f130, 0x1dc32c8)) // MGGetFBuffTex
-            return;
-    L1dc32c8:
-        DC_MEMBER(IntRect, x, call.ram, call.sp() + 0x20) = 0;
-        DC_MEMBER(IntRect, y, call.ram, call.sp() + 0x24) = 0;
-        DC_MEMBER(IntRect, w, call.ram, call.sp() + 0x28) = 0x280;
-        DC_MEMBER(IntRect, h, call.ram, call.sp() + 0x2c) = 0xe0;
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = 0x1c75870;
-        r[2].ud[0] = 0x1de0000;
-        r[5].ud[0] = 0x1ddf9c8;
-        r[6].ud[0] = sx(0xffffffff);
-        if (call.callGuest(8, 0x1312d0, 0x1dc32fc)) // CTextureManager::GetTexture
-            return;
-    L1dc32fc:
-        r[6].ud[0] = sx(call.sp() + 0x50);
-        r[2].ud[0] = DC_FIELD(CTexture, tex0, call.ram, r[2].uw[0]);
-        DC_FIELD(GsTex0Reg, value, call.ram, r[6].uw[0]) = r[2].ud[0];
-        r[4].ud[0] = sx(call.sp() + 0x48);
-        r[5].ud[0] = sx(call.sp() + 0x20);
-        r[7] = {};
-        r[8] = {};
-        r[9] = {};
-        if (call.callGuest(8, 0x12f210, 0x1dc3324)) // MGMoveImage
-            return;
-    L1dc3324:
-        r[2].ud[0] = 0x1e10000;
-        r[4].ud[0] = 0x1e095e0;
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x1246a0, 0x1dc3338)) // CCamera::GetRef
-            return;
-    L1dc3338:
-        r[2].ud[0] = 0xffffffffc1500000ull;
-        word(call, call.sp() + 0x34) = r[2].uw[0];
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b460;
-        r[5].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, 0x127ee0, 0x1dc3354)) // CFrame::SetPosition
-            return;
-    L1dc3354:
-        r[4].ud[0] = sx(call.sp() + 0x58);
-        DC_FIELD(GsZbufReg, value, call.ram, r[4].uw[0]) = dword(call, call.gpRelative(-0x7410));
-        r[5].ud[0] = DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x5c);
-        r[3].ud[0] = 0 + 0x1;
-        r[2].ud[0] = (r[5].ud[0] & sx(0xfffffffe)) | r[3].ud[0];
-        DC_MEMBER(GsZbufFields, mask, call.ram, call.sp() + 0x5c) = static_cast<uint8_t>(r[2].uw[0]);
-        if (call.callGuest(8, 0x12eec0, 0x1dc3380)) // MGSetGsZBUF
-            return;
-    L1dc3380:
-        if (call.callGuest(8, 0x1046f8, 0x1dc3388)) // rand
-            return;
-    L1dc3388:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, 0x42000000u, f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1dc33bc)) // fptosi
-            return;
-    L1dc33bc:
-        r[16] = r[2];
-        if (call.callGuest(8, 0x1046f8, 0x1dc33c8)) // rand
-            return;
-    L1dc33c8:
-        f[1] = bozo::ps2f::fromInt(r[2].uw[0]);
-        f[1] = bozo::fmul(call.ctx, 0x42000000u, f[1]);
-        r[2].ud[0] = 0x4f000000;
-        f[0] = r[2].uw[0];
-        f[12] = bozo::fdiv(call.ctx, f[1], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x1dc33fc)) // fptosi
-            return;
-    L1dc33fc:
-        r[3].ud[0] = 0xffffffffbf000000ull;
-        f[12] = r[3].uw[0];
-        r[3].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        r[5] = r[16];
-        r[6] = r[2];
-        if (call.callGuest(8, 0x161370, 0x1dc341c)) // CWater::Shake
-            return;
-    L1dc341c:
-        r[2].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        if (call.callGuest(8, 0x1611d0, 0x1dc342c)) // CWater::Hamon
-            return;
-    L1dc342c:
-        if (call.callGuest(8, 0x12e280, 0x1dc3434)) // GetVif1Packet
-            return;
-    L1dc3434:
-        r[3].ud[0] = 0x1e30000;
-        r[4].ud[0] = 0x1e2b3b0;
-        r[3].ud[0] = 0x1c70000;
-        r[5].ud[0] = 0x1c75520;
-        r[6] = r[2];
-        r[7] = {};
-        if (call.callGuest(8, 0x160f20, 0x1dc3454)) // CWater::DrawVu1
-            return;
-    L1dc3454:
-        r[4].ud[0] = sx(call.gpRelative(-0x7410));
-        if (call.callGuest(8, 0x12eec0, 0x1dc3460)) // MGSetGsZBUF
-            return;
-    L1dc3460:
-    out:
-        call.close(0x60, saves);
+        Frame<0x60> frame;
+        setTexScroll_title();
+        setTexAnim_title();
+        MGGetFBuffTex(frame + 0x48);
+        Pointer<IntRect>(frame + 0x20)->x = 0;
+        Member(IntRect, y, frame + 0x24) = 0;
+        Member(IntRect, w, frame + 0x28) = 640;
+        Member(IntRect, h, frame + 0x2c) = 224;
+        Pointer<CTexture> texture2(CTextureManager_GetTexture2(0x1c75870, 0x1ddf9c8, -1));
+        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x50);
+        gsTex0Reg->value = texture2->tex0;
+        MGMoveImage(frame + 0x48, frame + 0x20, gsTex0Reg, 0, 0, 0);
+        CCamera_GetRef(0x1e095e0, frame + 0x30);
+        *Pointer<uint32_t>(frame + 0x34) = 0xc1500000;
+        CFrame_SetPosition(0x1e2b460, frame + 0x30);
+        Pointer<GsZbufReg> gsZbufReg(frame + 0x58);
+        gsZbufReg->value = *Pointer<uint64_t>(0x2a23e0);
+        Member(GsZbufFields, mask, frame + 0x5c) = (Member(GsZbufFields, mask, frame + 0x5c) & -2) | 1;
+        MGSetGsZBUF(gsZbufReg);
+        int fptosi2 = fptosi(32.0f * Float(at_1046f8()) / 2.1474836e+09f);
+        CWater_Shake(0x1e2b3b0, fptosi2, fptosi(32.0f * Float(at_1046f8()) / 2.1474836e+09f), -0.5f);
+        CWater_Hamon(0x1e2b3b0);
+        CWater_DrawVu1(0x1e2b3b0, 0x1c75520, GetVif1Packet(), 0);
+        return MGSetGsZBUF(0x2a23e0);
     }
-    DC_OVERLAY_RESUMES(title, 0x1dc32a0, 0x1dc32b4, 0x1dc32bc, 0x1dc32c8, 0x1dc32fc, 0x1dc3324, 0x1dc3338, 0x1dc3354,
-                              0x1dc3380, 0x1dc3388, 0x1dc33bc, 0x1dc33c8, 0x1dc33fc, 0x1dc341c, 0x1dc342c, 0x1dc3434,
-                              0x1dc3454, 0x1dc3460);
 
     // KageCheck(int): a leaf (no calls).
-    DC_OVERLAY_ROUTINE(title, 0x1dc3480, "KageCheck__Fi", leaf, v0)
+    DC_OVERLAY_FUNCTION(title, 0x1dc3480, "KageCheck__Fi", int, KageCheck, (int a0))
     {
-        auto &r = call.ctx->r;
-        r[2].ud[0] = 1;
-        if (r[4].ud[0] == r[2].ud[0])
-        {
-            r[2] = {};
-        }
-        else
-        {
-            r[2].ud[0] = 3;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 4;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 5;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 0xe;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 0xf;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 0x10;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[1].ud[0] = 0x1de0000;
-            r[2].ud[0] = sx(opScript(call.ram).act);
-            r[1].ud[0] = sd(r[2].ud[0]) < 7 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-            {
-                r[2].ud[0] = 0x12;
-                if (r[4].ud[0] == r[2].ud[0])
-                {
-                    r[2] = {};
-                    goto L1dc35a0;
-                }
-            }
-            r[2].ud[0] = 0x11;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 0x13;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 0x14;
-            if (r[4].ud[0] == r[2].ud[0])
-            {
-                r[2] = {};
-                goto L1dc35a0;
-            }
-            r[2].ud[0] = 1;
-        }
-    L1dc35a0:
-        return;
+        if (a0 == 1)
+            return 0;
+        if (a0 == 3)
+            return 0;
+        if (a0 == 4)
+            return 0;
+        if (a0 == 5)
+            return 0;
+        if (a0 == 14)
+            return 0;
+        if (a0 == 15)
+            return 0;
+        if (a0 == 16)
+            return 0;
+        if (int(opScript().act) < 7 && a0 == 18)
+            return 0;
+        if (a0 == 17)
+            return 0;
+        if (a0 == 19)
+            return 0;
+        if (a0 == 20)
+            return 0;
+        return 1;
     }
 
     // LightSet(float, float, float, int): it calls sceVu0Normalize, sceVu0CopyMatrix, DistVector, fptosi, rand,

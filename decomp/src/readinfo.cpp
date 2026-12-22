@@ -7,6 +7,7 @@
 // written register by register and resumable at each of their calls. The name lists themselves (0x1C7AE70.., four
 // lists of eight 16-byte names, and the four texture names at 0x1C7B0B0) stay in guest RAM: LoadMDSFile is handed them.
 #include "dc/decomp/ps2float.h"
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -242,18 +243,14 @@ namespace dc::game
 
     // void CommandVERTEX_ANIME(void **args), CommandSHADOW_VERTEX_ANIME: whether the model (or its shadow) has
     // vertex animation.
-    DC_ROUTINE(0x139f70, "CommandVERTEX_ANIME__FPPv", leaf, none)
+    DC_FUNCTION(0x139f70, "CommandVERTEX_ANIME__FPPv", void, CommandVERTEX_ANIME, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
-        world().infoVertexAnime = as(r[3].ud[0]);
+        world().infoVertexAnime = *Pointer<uint32_t>(args->args[0]);
     }
 
-    DC_ROUTINE(0x139f90, "CommandSHADOW_VERTEX_ANIME__FPPv", leaf, none)
+    DC_FUNCTION(0x139f90, "CommandSHADOW_VERTEX_ANIME__FPPv", void, CommandSHADOW_VERTEX_ANIME, (Pointer<InfoArgs> a0))
     {
-        auto &r = call.ctx->r;
-        r[3].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0])));
-        world().infoShadowVertexAnime = as(r[3].ud[0]);
+        world().infoShadowVertexAnime = *Pointer<uint32_t>(a0->args[0]);
     }
 
     // void CommandMODEL(void **args): the character's model. Its virtual 0xC4 first (the old one let go); then the
@@ -261,187 +258,64 @@ namespace dc::game
     // flags; with the MDT and double-buffer name lists when ALLOC_... gave any) into chara + 0xBC, and the info file
     // copied into the allocator (its size in quadwords + 1) at chara + 0xD4, its size at chara + 0xD8. s1 args,
     // s0 the kind; the name lists' pointers at sp + 0x30 and sp + 0x60.
-    DC_ROUTINE(0x139fb0, "CommandMODEL__FPPv", calls, none)
+    DC_FUNCTION(0x139fb0, "CommandMODEL__FPPv", void, CommandMODEL, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
+        Frame<0x90> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Pointer<CCharacter> infoChara(w.infoChara);
+        callAt<void>(Pointer<CCharacterVtbl>(infoChara->vtable)->initialize, int(infoChara.address));
+        int infoFlags = w.infoFlags;
+        int n = infoFlags;
+        if (w.infoVertexAnime)
+            n = 6;
+        if (infoFlags & 16)
+            n = 18;
+        int packFile2 = GetPackFile2(w.infoPack, args->args[0], 0);
+        if (!packFile2)
         {
-        case 0x139fd8: goto released;
-        case 0x13a014: goto found;
-        case 0x13a030: goto out;
-        case 0x13a05c: goto mdtName;
-        case 0x13a0a4: goto dbuffName;
-        case 0x13a0f8: goto loaded;
-        case 0x13a124: goto loaded;
-        case 0x13a144: goto allocated;
-        case 0x13a170: goto out;
-        default: break;
+            at_104698(0x299048 /* "%s not found" */);
+            return;
         }
-        call.open(0x90, saves);
-        r[17] = r[4];
-        r[4].ud[0] = get(w.infoChara);
-        r[25].ud[0] = sx(DC_MEMBER(CCharacterVtbl, initialize, call.ram, DC_FIELD(CCharacter, vtable, call.ram, r[4].uw[0]) + 0xc4));
-        if (call.callGuest(8, r[25].uw[0], 0x139fd8))
-            return;
-    released:
-        r[3].ud[0] = get(w.infoFlags);
-        r[16] = r[3];
-        r[2].ud[0] = get(w.infoVertexAnime);
-        if (r[2].ud[0] != 0)
-            r[16].ud[0] = 6;
-        r[2].ud[0] = r[3].ud[0] & 0x10;
-        if (r[2].ud[0] != 0)
-            r[16].ud[0] = 0x12;
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-        r[4].ud[0] = get(w.infoPack);
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x13a014))
-            return;
-    found:
-        if (r[2].ud[0] == 0)
+        int infoDbuffCount = w.infoDbuffCount;
+        int loadMDSFile2;
+        if (infoDbuffCount <= 0 && w.infoMdtCount <= 0)
+            loadMDSFile2 = LoadMDSFile2(packFile2, w.infoAlloc, n, 0, 0);
+        else
         {
-            r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(kNoFile);
-            if (call.callGuest(8, kPrintf, 0x13a030))
-                return;
-            goto out;
+            int i;
+            for (i = 0; turn(i < w.infoMdtCount); i++)
+                Pointer<CommandModelFrame>(frame + 0)->mdtNames[i] = (i << 4) + kMdtNames;
+            Pointer<CommandModelFrame>(frame + 0)->mdtNames[i] = 0;
+            int i2;
+            for (i2 = 0; turn(i2 < infoDbuffCount); i2++)
+                Pointer<CommandModelFrame>(frame + 0)->dbuffNames[i2] = (i2 << 4) + kDbuffNames;
+            Pointer<CommandModelFrame>(frame + 0)->dbuffNames[i2] = 0;
+            loadMDSFile2 = LoadMDSFile2(packFile2, w.infoAlloc, 0, frame + 0x60, frame + 0x30);
         }
-        r[6].ud[0] = get(w.infoDbuffCount);
-        if (sd(r[6].ud[0]) <= 0)
-        {
-            r[3].ud[0] = get(w.infoMdtCount);
-            if (sd(r[3].ud[0]) <= 0)
-                goto plain;
-        }
-        r[5] = r[0];
-        for (;;)
-        {
-            r[3].ud[0] = get(w.infoMdtCount);
-            r[3].ud[0] = sd(r[5].ud[0]) < sd(r[3].ud[0]) ? 1u : 0u;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13a05c))
-                return;
-        mdtName:
-            r[3].ud[0] = sx(kMdtNames);
-            r[4].ud[0] = sx(r[3].uw[0] + (r[5].uw[0] << 4));
-            r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-            DC_ELEMENT(CommandModelFrame, mdtNames, call.ram, r[3].uw[0] + 0x30) = r[4].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        }
-        r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-        DC_ELEMENT(CommandModelFrame, mdtNames, call.ram, r[3].uw[0] + 0x30) = 0;
-        r[5] = r[0];
-        for (;;)
-        {
-            r[3].ud[0] = sd(r[5].ud[0]) < sd(r[6].ud[0]) ? 1u : 0u;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13a0a4))
-                return;
-        dbuffName:
-            r[3].ud[0] = sx(kDbuffNames);
-            r[4].ud[0] = sx(r[3].uw[0] + (r[5].uw[0] << 4));
-            r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-            DC_ELEMENT(CommandModelFrame, dbuffNames, call.ram, r[3].uw[0] + 0x60) = r[4].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
-        }
-        r[3].ud[0] = sx((r[5].uw[0] << 2) + call.sp());
-        DC_ELEMENT(CommandModelFrame, dbuffNames, call.ram, r[3].uw[0] + 0x60) = 0;
-        r[4] = r[2];
-        r[5].ud[0] = get(w.infoAlloc);
-        r[6] = r[0];
-        r[7].ud[0] = sx(call.sp() + 0x60);
-        r[8].ud[0] = sx(call.sp() + 0x30);
-        if (call.callGuest(8, kLoadMDSFile, 0x13a0f8))
-            return;
-        goto loaded;
-    plain:
-        r[4] = r[2];
-        r[5].ud[0] = get(w.infoAlloc);
-        r[6] = r[16];
-        r[7] = r[0];
-        r[8] = r[0];
-        if (call.callGuest(8, kLoadMDSFile, 0x13a124))
-            return;
-    loaded:
-        r[3].ud[0] = get(w.infoChara);
-        DC_FIELD(CCharacter, rootFrame, call.ram, r[3].uw[0]) = r[2].uw[0];
-        r[2].ud[0] = get(w.infoFileSize);
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(r[2].uw[0]) >> 4));
-        r[5].ud[0] = sx(r[2].uw[0] + 1);
-        r[4].ud[0] = get(w.infoAlloc);
-        if (call.callGuest(8, kAlloc, 0x13a144))
-            return;
-    allocated:
-        r[3].ud[0] = get(w.infoChara);
-        DC_FIELD(CCharacter, infoCopy, call.ram, r[3].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = get(w.infoFileSize);
-        r[2].ud[0] = get(w.infoChara);
-        DC_FIELD(CCharacter, infoSize, call.ram, r[2].uw[0]) = r[3].uw[0];
-        r[2].ud[0] = get(w.infoChara);
-        r[6].ud[0] = get(w.infoFileSize);
-        r[4].ud[0] = sx(DC_FIELD(CCharacter, infoCopy, call.ram, r[2].uw[0]));
-        r[5].ud[0] = get(w.infoFile);
-        if (call.callGuest(8, kMemcpy, 0x13a170))
-            return;
-    out:
-        call.close(0x90, saves);
+        Pointer<CCharacter>(w.infoChara)->rootFrame = loadMDSFile2;
+        int n1_Alloc = CDataAlloc2_1_Alloc(w.infoAlloc, (w.infoFileSize >> 4) + 1);
+        Pointer<CCharacter>(w.infoChara)->infoCopy = n1_Alloc;
+        Pointer<CCharacter>(w.infoChara)->infoSize = w.infoFileSize;
+        at_1033b0(Pointer<CCharacter>(w.infoChara)->infoCopy, w.infoFile, w.infoFileSize);
     }
-    DC_RESUMES(0x139fb0, 0x139fd8, 0x13a014, 0x13a030, 0x13a05c, 0x13a0a4, 0x13a0f8, 0x13a124, 0x13a144, 0x13a170);
 
     // void CommandSHADOW_MODEL(void **args): the shadow's model, the pack's file args[0] loaded (kind 8, 0xE with
     // vertex animation) into chara + 0xC0. s1 args, s0 the kind.
-    DC_ROUTINE(0x13a190, "CommandSHADOW_MODEL__FPPv", calls, none)
+    DC_FUNCTION(0x13a190, "CommandSHADOW_MODEL__FPPv", void, CommandSHADOW_MODEL, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        int n = 8;
+        if (w.infoShadowVertexAnime)
+            n = 14;
+        int packFile2 = GetPackFile2(w.infoPack, args->args[0], 0);
+        if (!packFile2)
         {
-        case 0x13a1cc: goto found;
-        case 0x13a1e8: goto out;
-        case 0x13a20c: goto loaded;
-        default: break;
-        }
-        call.open(0x30, saves);
-        r[17] = r[4];
-        r[16].ud[0] = 8;
-        r[2].ud[0] = get(w.infoShadowVertexAnime);
-        if (r[2].ud[0] != 0)
-            r[16].ud[0] = 0xe;
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-        r[4].ud[0] = get(w.infoPack);
-        r[6] = r[0];
-        if (call.callGuest(8, kGetPackFile, 0x13a1cc))
+            at_104698(0x299048 /* "%s not found" */);
             return;
-    found:
-        if (r[2].ud[0] == 0)
-        {
-            r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[17].uw[0]));
-            r[2].ud[0] = 0x2a0000;
-            r[4].ud[0] = sx(kNoFile);
-            if (call.callGuest(8, kPrintf, 0x13a1e8))
-                return;
-            goto out;
         }
-        r[4] = r[2];
-        r[5].ud[0] = get(w.infoAlloc);
-        r[6] = r[16];
-        r[7] = r[0];
-        r[8] = r[0];
-        if (call.callGuest(8, kLoadMDSFile, 0x13a20c))
-            return;
-    loaded:
-        r[3].ud[0] = get(w.infoChara);
-        DC_FIELD(CCharacter, partFrame, call.ram, r[3].uw[0]) = r[2].uw[0];
-    out:
-        call.close(0x30, saves);
+        int loadMDSFile2 = LoadMDSFile2(packFile2, w.infoAlloc, n, 0, 0);
+        Pointer<CCharacter>(w.infoChara)->partFrame = loadMDSFile2;
     }
-    DC_RESUMES(0x13a190, 0x13a1cc, 0x13a1e8, 0x13a20c);
 
     // void CommandMOTION(void **args): motion args[0] (of 8; with a model): its events cleared, its type (chara +
     // 0xC20 + 4n, motion 0's built in, the others at chara + 0x420 + 0x80n) emptied, and its animation made from the
@@ -449,435 +323,208 @@ namespace dc::game
     // size for each, a name dropped when its file is missing); the model's frame data the first time
     // (AnimeDataInit, chara + 0x2CC). The keys start afresh. s0 the motion type, s1..s2 the names, s3..s7 the
     // info's words.
-    DC_ROUTINE(0x13a230, "CommandMOTION__FPPv", calls, none)
+    DC_FUNCTION(0x13a230, "CommandMOTION__FPPv", void, CommandMOTION, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
+        Frame<0xc0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
+        Pointer<CCharacter> infoChara(w.infoChara);
+        if (!infoChara->rootFrame)
+            return;
+        w.infoMotion = *Pointer<uint32_t>(args->args[0]);
+        CCharacter_ClearEvent(infoChara, w.infoMotion);
+        int infoMotion = w.infoMotion;
+        if (infoMotion < 0)
+            return;
+        if (infoMotion >= 8)
+            return;
+        if (infoMotion > 0)
         {
-        case 0x13a284: goto cleared;
-        case 0x13a2f0: goto emptied;
-        case 0x13a338: goto file1;
-        case 0x13a350: goto file2;
-        case 0x13a368: goto file3;
-        case 0x13a3b0: goto created;
-        case 0x13a3d8: goto initialised;
-        default: break;
+            Pointer<CCharacter> infoChara2(w.infoChara);
+            infoChara2->motionTypes[infoMotion] = infoChara2.address + (infoMotion << 7) + 1056;
         }
-        call.open(0xc0, saves);
-        r[18] = r[4];
-        r[4].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[18].uw[0])));
-        w.infoMotion = as(r[2].ud[0]);
-        r[5].ud[0] = get(w.infoMotion);
-        if (call.callGuest(8, 0x138300, 0x13a284)) // CCharacter::ClearEvent
-            return;
-    cleared:
-        r[4].ud[0] = get(w.infoMotion);
-        if (sd(r[4].ud[0]) < 0)
-            goto out;
-        r[3].ud[0] = sd(r[4].ud[0]) < 8 ? 1u : 0u;
-        if (r[3].ud[0] == 0)
-            goto out;
-        if (sd(r[4].ud[0]) > 0)
-        {
-            r[5].ud[0] = get(w.infoChara);
-            r[3].ud[0] = sx((r[5].uw[0] + (r[4].uw[0] << 7)) + 0x420);
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[5].uw[0]);
-            DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0] + 0xc20) = r[3].uw[0];
-        }
-        r[3].ud[0] = get(w.infoChara);
-        r[2].ud[0] = get(w.infoMotion);
-        r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-        r[16].ud[0] = sx(DC_ELEMENT(CCharacter, motionTypes, call.ram, r[2].uw[0] + 0xc20));
-        r[4] = r[16];
-        r[5] = r[0];
-        r[6].ud[0] = 0x80;
-        if (call.callGuest(8, kMemset, 0x13a2f0))
-            return;
-    emptied:
-        r[17].ud[0] = sx(word(call, r[18].uw[0] + 4));
-        r[5].ud[0] = sx(word(call, r[18].uw[0] + 8));
-        r[18].ud[0] = sx(word(call, r[18].uw[0] + 0xc));
-        r[23].ud[0] = sx(call.sp() + 0x9c);
-        DC_MEMBER(MotionFileInfo, motName, call.ram, r[23].uw[0]) = r[17].uw[0];
-        DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = r[5].uw[0];
-        r[22].ud[0] = sx(call.sp() + 0xa8);
-        DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[22].uw[0]) = r[18].uw[0];
-        r[19].ud[0] = sx(call.sp() + 0x98);
-        DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[19].uw[0]) = 0;
-        r[20].ud[0] = sx(call.sp() + 0xa4);
-        word(call, r[20].uw[0]) = 0;
-        r[21].ud[0] = sx(call.sp() + 0xb0);
-        word(call, r[21].uw[0]) = 0;
-        r[4].ud[0] = get(w.infoPack);
-        r[6] = r[19];
-        if (call.callGuest(8, kGetPackFile, 0x13a338))
-            return;
-    file1:
-        DC_MEMBER(MotionFileInfo, bbpData, call.ram, call.sp() + 0x94) = r[2].uw[0];
-        r[4].ud[0] = get(w.infoPack);
-        r[5] = r[17];
-        r[6] = r[20];
-        if (call.callGuest(8, kGetPackFile, 0x13a350))
-            return;
-    file2:
-        DC_MEMBER(MotionFileInfo, motData, call.ram, call.sp() + 0xa0) = r[2].uw[0];
-        r[4].ud[0] = get(w.infoPack);
-        r[5] = r[18];
-        r[6] = r[21];
-        if (call.callGuest(8, kGetPackFile, 0x13a368))
-            return;
-    file3:
-        DC_MEMBER(MotionFileInfo, wgtData, call.ram, call.sp() + 0xac) = r[2].uw[0];
-        r[2].ud[0] = sx(DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[19].uw[0]));
-        if (r[2].ud[0] == 0)
-            DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = 0;
-        r[2].ud[0] = sx(word(call, r[20].uw[0]));
-        if (r[2].ud[0] == 0)
-            DC_MEMBER(MotionFileInfo, motName, call.ram, r[23].uw[0]) = 0;
-        r[2].ud[0] = sx(word(call, r[21].uw[0]));
-        if (r[2].ud[0] == 0)
-            DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[22].uw[0]) = 0;
-        r[4] = r[16];
-        r[5].ud[0] = get(w.infoMotionAlloc);
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kCreateAnimeDataEX, 0x13a3b0))
-            return;
-    created:
-        r[4].ud[0] = get(w.infoChara);
-        r[7].ud[0] = sx(r[4].uw[0] + 0x2cc);
-        r[3].ud[0] = sx(DC_FIELD(CCharacter, frameData, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-            r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[4].uw[0]));
-            r[5] = r[16];
-            r[6].ud[0] = get(w.infoAlloc);
-            if (call.callGuest(8, kAnimeDataInit, 0x13a3d8))
-                return;
-        }
-    initialised:
-        r[3].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(DC_FIELD(CCharacter, frameData, call.ram, r[3].uw[0]));
-        DC_FIELD(MotionSlot, frameInf, call.ram, r[16].uw[0]) = r[3].uw[0];
+        Pointer<MotionSlot> motionTypes(Pointer<CCharacter>(w.infoChara)->motionTypes[w.infoMotion]);
+        at_103568(motionTypes.address, 0, 128);
+        int n = *Pointer<uint32_t>(args.address + 4);
+        int n2 = *Pointer<uint32_t>(args.address + 8);
+        int n3 = *Pointer<uint32_t>(args.address + 12);
+        int n4 = frame + 0x9c;
+        Member(MotionFileInfo, motName, uint32_t(n4)) = n;
+        Pointer<MotionFileInfo>(frame + 0x90)->bbpName = n2;
+        int n5 = frame + 0xa8;
+        Member(MotionFileInfo, wgtName, uint32_t(n5)) = n3;
+        int n6 = frame + 0x98;
+        Member(MotionFileInfo, bbpSize, uint32_t(n6)) = 0;
+        int n7 = frame + 0xa4;
+        *Pointer<uint32_t>(n7) = 0;
+        int n8 = frame + 0xb0;
+        *Pointer<uint32_t>(n8) = 0;
+        Member(MotionFileInfo, bbpData, frame + 0x94) = GetPackFile2(w.infoPack, n2, n6);
+        Member(MotionFileInfo, motData, frame + 0xa0) = GetPackFile2(w.infoPack, n, n7);
+        Member(MotionFileInfo, wgtData, frame + 0xac) = GetPackFile2(w.infoPack, n3, n8);
+        if (!Member(MotionFileInfo, bbpSize, uint32_t(n6)))
+            Pointer<MotionFileInfo>(frame + 0x90)->bbpName = 0;
+        if (!*Pointer<uint32_t>(n7))
+            Member(MotionFileInfo, motName, uint32_t(n4)) = 0;
+        if (!*Pointer<uint32_t>(n8))
+            Member(MotionFileInfo, wgtName, uint32_t(n5)) = 0;
+        CreateAnimeDataEX(motionTypes, w.infoMotionAlloc, frame + 0x90);
+        Pointer<CCharacter> infoChara3(w.infoChara);
+        int n9 = infoChara3.address + 716;
+        if (!infoChara3->frameData)
+            AnimeDataInit(infoChara3->rootFrame, motionTypes, w.infoAlloc, n9);
+        motionTypes->frameInf = Pointer<CCharacter>(w.infoChara)->frameData;
         w.infoKeyLast = 0;
         w.infoKeyCount = 0;
         w.infoKeys = 0;
-    out:
-        call.close(0xc0, saves);
     }
-    DC_RESUMES(0x13a230, 0x13a284, 0x13a2f0, 0x13a338, 0x13a350, 0x13a368, 0x13a3b0, 0x13a3d8);
 
     // void CommandSHADOW_MOTION(void **args): the motion being read, for the shadow (with a shadow model): its type
     // (chara + 0xC40 + 4n, the others at chara + 0x820 + 0x80n) emptied, marked as having a shadow, and its animation
     // made from the pack's files args[0..2] when any is there (a name dropped when empty); the shadow's frame data the
     // first time (chara + 0x2D0). s0 the motion type, s1..s3 the names, then the info's words.
-    DC_ROUTINE(0x13a420, "CommandSHADOW_MOTION__FPPv", calls, none)
+    DC_FUNCTION(0x13a420, "CommandSHADOW_MOTION__FPPv", void, CommandSHADOW_MOTION, (int args))
     {
-        auto &r = call.ctx->r;
+        Frame<0xc0> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x80}, {23, 0x70}, {22, 0x60}, {21, 0x50},
-                                                                    {20, 0x40}, {19, 0x30}, {18, 0x20}, {17, 0x10},
-                                                                    {16, 0}};
-        switch (call.from)
-        {
-        case 0x13a4c4: goto emptied;
-        case 0x13a510: goto file1;
-        case 0x13a52c: goto file2;
-        case 0x13a548: goto file3;
-        case 0x13a5a8: goto created;
-        case 0x13a5d0: goto initialised;
-        default: break;
-        }
-        call.open(0xc0, saves);
-        r[19] = r[4];
-        r[5].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[5].uw[0]));
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[4].ud[0] = get(w.infoMotion);
-        if (sd(r[4].ud[0]) < 0)
-            goto out;
-        r[3].ud[0] = sd(r[4].ud[0]) < 8 ? 1u : 0u;
-        if (r[3].ud[0] == 0)
-            goto out;
-        if (sd(r[4].ud[0]) > 0)
-        {
-            r[3].ud[0] = sx((r[5].uw[0] + (r[4].uw[0] << 7)) + 0x820);
-            r[2].ud[0] = sx((r[4].uw[0] << 2) + r[5].uw[0]);
-            DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[2].uw[0] + 0xc40) = r[3].uw[0];
-        }
-        r[3].ud[0] = get(w.infoChara);
-        r[2].ud[0] = get(w.infoMotion);
-        r[2].ud[0] = sx((r[2].uw[0] << 2) + r[3].uw[0]);
-        r[16].ud[0] = sx(DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[2].uw[0] + 0xc40));
-        r[4] = r[16];
-        r[5] = r[0];
-        r[6].ud[0] = 0x80;
-        if (call.callGuest(8, kMemset, 0x13a4c4))
+        Pointer<CCharacter> infoChara(w.infoChara);
+        if (!infoChara->partFrame)
             return;
-    emptied:
-        r[2].ud[0] = 1;
+        int infoMotion = w.infoMotion;
+        if (infoMotion < 0)
+            return;
+        if (infoMotion >= 8)
+            return;
+        if (infoMotion > 0)
+            infoChara->shadowMotionTypes[infoMotion] = infoChara.address + (infoMotion << 7) + 2080;
+        Pointer<MotionSlot> shadowMotionTypes(Pointer<CCharacter>(w.infoChara)->shadowMotionTypes[w.infoMotion]);
+        at_103568(shadowMotionTypes.address, 0, 128);
         w.infoShadowMotion = 1;
-        r[17].ud[0] = sx(word(call, r[19].uw[0]));
-        r[18].ud[0] = sx(word(call, r[19].uw[0] + 4));
-        r[19].ud[0] = sx(word(call, r[19].uw[0] + 8));
-        r[6].ud[0] = sx(call.sp() + 0x98);
-        DC_MEMBER(MotionFileInfo, bbpSize, call.ram, r[6].uw[0]) = 0;
-        r[22].ud[0] = sx(call.sp() + 0xa4);
-        word(call, r[22].uw[0]) = 0;
-        r[23].ud[0] = sx(call.sp() + 0xb0);
-        word(call, r[23].uw[0]) = 0;
-        DC_MEMBER(MotionFileInfo, motName, call.ram, call.sp() + 0x9c) = r[17].uw[0];
-        DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = r[18].uw[0];
-        r[20].ud[0] = sx(call.sp() + 0xa8);
-        DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[20].uw[0]) = r[19].uw[0];
-        r[4].ud[0] = get(w.infoPack);
-        r[5] = r[18];
-        if (call.callGuest(8, kGetPackFile, 0x13a510))
+        int n = *Pointer<uint32_t>(args);
+        int n2 = *Pointer<uint32_t>(args + 4);
+        int n3 = *Pointer<uint32_t>(args + 8);
+        int n4 = frame + 0x98;
+        Member(MotionFileInfo, bbpSize, uint32_t(n4)) = 0;
+        int n5 = frame + 0xa4;
+        *Pointer<uint32_t>(n5) = 0;
+        int n6 = frame + 0xb0;
+        *Pointer<uint32_t>(n6) = 0;
+        Member(MotionFileInfo, motName, frame + 0x9c) = n;
+        Pointer<MotionFileInfo>(frame + 0x90)->bbpName = n2;
+        int n7 = frame + 0xa8;
+        Member(MotionFileInfo, wgtName, uint32_t(n7)) = n3;
+        int packFile2 = GetPackFile2(w.infoPack, n2, n4);
+        int n8 = frame + 0x94;
+        Member(MotionFileInfo, bbpData, uint32_t(n8)) = packFile2;
+        int packFile22 = GetPackFile2(w.infoPack, n, n5);
+        int n9 = frame + 0xa0;
+        Member(MotionFileInfo, motData, uint32_t(n9)) = packFile22;
+        int packFile23 = GetPackFile2(w.infoPack, n3, n6);
+        int n10 = frame + 0xac;
+        Member(MotionFileInfo, wgtData, uint32_t(n10)) = packFile23;
+        if (!*Pointer<uint8_t>(n2))
+            Pointer<MotionFileInfo>(frame + 0x90)->bbpName = 0;
+        if (!*Pointer<uint8_t>(n3))
+            Member(MotionFileInfo, wgtName, uint32_t(n7)) = 0;
+        if (!Member(MotionFileInfo, bbpData, uint32_t(n8)) && !Member(MotionFileInfo, motData, uint32_t(n9)) && !Member(MotionFileInfo, wgtData, uint32_t(n10)))
             return;
-    file1:
-        r[21].ud[0] = sx(call.sp() + 0x94);
-        DC_MEMBER(MotionFileInfo, bbpData, call.ram, r[21].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = get(w.infoPack);
-        r[5] = r[17];
-        r[6] = r[22];
-        if (call.callGuest(8, kGetPackFile, 0x13a52c))
-            return;
-    file2:
-        r[17].ud[0] = sx(call.sp() + 0xa0);
-        DC_MEMBER(MotionFileInfo, motData, call.ram, r[17].uw[0]) = r[2].uw[0];
-        r[4].ud[0] = get(w.infoPack);
-        r[5] = r[19];
-        r[6] = r[23];
-        if (call.callGuest(8, kGetPackFile, 0x13a548))
-            return;
-    file3:
-        r[4].ud[0] = sx(call.sp() + 0xac);
-        DC_MEMBER(MotionFileInfo, wgtData, call.ram, r[4].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[18].uw[0])));
-        if (r[3].ud[0] == 0)
-            DC_MEMBER(MotionFileInfo, bbpName, call.ram, call.sp() + 0x90) = 0;
-        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[19].uw[0])));
-        if (r[3].ud[0] == 0)
-            DC_MEMBER(MotionFileInfo, wgtName, call.ram, r[20].uw[0]) = 0;
-        r[3].ud[0] = sx(DC_MEMBER(MotionFileInfo, bbpData, call.ram, r[21].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-            r[3].ud[0] = sx(DC_MEMBER(MotionFileInfo, motData, call.ram, r[17].uw[0]));
-            if (r[3].ud[0] == 0)
-            {
-                r[3].ud[0] = sx(DC_MEMBER(MotionFileInfo, wgtData, call.ram, r[4].uw[0]));
-                if (r[3].ud[0] == 0)
-                    goto out;
-            }
-        }
-        r[4] = r[16];
-        r[5].ud[0] = get(w.infoMotionAlloc);
-        r[6].ud[0] = sx(call.sp() + 0x90);
-        if (call.callGuest(8, kCreateAnimeDataEX, 0x13a5a8))
-            return;
-    created:
-        r[4].ud[0] = get(w.infoChara);
-        r[7].ud[0] = sx(r[4].uw[0] + 0x2d0);
-        r[3].ud[0] = sx(DC_FIELD(CCharacter, shadowFrameData, call.ram, r[4].uw[0]));
-        if (r[3].ud[0] == 0)
-        {
-            r[4].ud[0] = sx(DC_FIELD(CCharacter, partFrame, call.ram, r[4].uw[0]));
-            r[5] = r[16];
-            r[6].ud[0] = get(w.infoAlloc);
-            if (call.callGuest(8, kAnimeDataInit, 0x13a5d0))
-                return;
-        }
-    initialised:
-        r[3].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx(DC_FIELD(CCharacter, shadowFrameData, call.ram, r[3].uw[0]));
-        DC_FIELD(MotionSlot, frameInf, call.ram, r[16].uw[0]) = r[3].uw[0];
-    out:
-        call.close(0xc0, saves);
+        CreateAnimeDataEX(shadowMotionTypes, w.infoMotionAlloc, frame + 0x90);
+        Pointer<CCharacter> infoChara2(w.infoChara);
+        int n11 = infoChara2.address + 720;
+        if (!infoChara2->shadowFrameData)
+            AnimeDataInit(infoChara2->partFrame, shadowMotionTypes, w.infoAlloc, n11);
+        shadowMotionTypes->frameInf = Pointer<CCharacter>(w.infoChara)->shadowFrameData;
     }
-    DC_RESUMES(0x13a420, 0x13a4c4, 0x13a510, 0x13a52c, 0x13a548, 0x13a5a8, 0x13a5d0);
 
     // void CommandKEY_START(void **args): the motion's first key frame (args[0]), at chara + 0x3E0 + 4n.
-    DC_ROUTINE(0x13a610, "CommandKEY_START__FPPv", leaf, none)
+    DC_FUNCTION(0x13a610, "CommandKEY_START__FPPv", void, CommandKEY_START, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        r[6].ud[0] = get(w.infoMotion);
-        if (sd(r[6].ud[0]) < 0)
+        int infoMotion = w.infoMotion;
+        if (infoMotion < 0)
             return;
-        r[3].ud[0] = sd(r[6].ud[0]) < 8 ? 1u : 0u;
-        if (r[3].ud[0] == 0)
+        if (infoMotion >= 8)
             return;
-        w.infoKeyStart = as(sx(word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]))));
-        r[5].ud[0] = get(w.infoKeyStart);
-        r[4].ud[0] = get(w.infoChara);
-        r[3].ud[0] = sx((r[6].uw[0] << 2) + r[4].uw[0]);
-        DC_ELEMENT(CCharacter, motionKeyStart, call.ram, r[3].uw[0] + 0x3e0) = r[5].uw[0];
+        w.infoKeyStart = *Pointer<uint32_t>(args->args[0]);
+        Pointer<CCharacter>(w.infoChara)->motionKeyStart[infoMotion] = w.infoKeyStart;
     }
 
     // void CommandKEY(void **args): the motion's next key (two ints and a float, args[0..2]), in 16-byte slots from
     // the motion allocator's free space (its base + its used count * 16, taken at the first key).
-    DC_ROUTINE(0x13a660, "CommandKEY__FPPv", leaf, none)
+    DC_FUNCTION(0x13a660, "CommandKEY__FPPv", void, CommandKEY, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
         World &w = world();
-        r[3].ud[0] = get(w.infoKeys);
-        if (r[3].ud[0] == 0)
+        if (!w.infoKeys)
         {
-            r[6].ud[0] = get(w.infoMotionAlloc);
-            r[5].ud[0] = sx(DC_FIELD(CDataAlloc2, used, call.ram, r[6].uw[0]) << 4);
-            r[3].ud[0] = sx(DC_FIELD(CDataAlloc2, base, call.ram, r[6].uw[0]) + r[5].uw[0]);
-            w.infoKeys = as(r[3].ud[0]);
+            Pointer<CDataAlloc2> infoMotionAlloc(w.infoMotionAlloc);
+            w.infoKeys = infoMotionAlloc->base + (infoMotionAlloc->used << 4);
         }
-        r[3].ud[0] = get(w.infoKeyCount);
-        r[5].ud[0] = sx(r[3].uw[0] << 4);
-        r[3].ud[0] = get(w.infoKeys);
-        r[5].ud[0] = sx(r[3].uw[0] + r[5].uw[0]);
-        word(call, r[5].uw[0]) = word(call, DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        word(call, r[5].uw[0] + 4) = word(call, word(call, r[4].uw[0] + 4));
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 8));
-        call.ctx->fu[0] = word(call, r[3].uw[0]);
-        word(call, r[5].uw[0] + 8) = call.ctx->fu[0];
-        w.infoKeyCount = as(sx(static_cast<uint32_t>(w.infoKeyCount) + 1));
-        r[3].ud[0] = get(w.infoKeyCount);
-        w.infoKeyLast = as(r[3].ud[0]);
+        int n = w.infoKeys + (w.infoKeyCount << 4);
+        *Pointer<uint32_t>(n) = *Pointer<uint32_t>(args->args[0]);
+        *Pointer<uint32_t>(n + 4) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4));
+        *Pointer<uint32_t>(n + 8) = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8));
+        w.infoKeyCount++;
+        w.infoKeyLast = w.infoKeyCount;
     }
 
     // void CommandMOTION_END(void **args): the motion's keys closed (with keys): their space taken from the motion
     // allocator, an end key (-1, -1, -1.0f) after the last, and the motion type (and its shadow's) pointed at them
     // (+0x64; +0x10 the first key's frame as a float, +0x18 the speed 1.0, +0x24..0x2C cleared); the motion's last
     // key frame (first + count) at chara + 0x400 + 4n. s0 the motion type.
-    DC_ROUTINE(0x13a6e0, "CommandMOTION_END__FPPv", calls, none)
+    DC_FUNCTION(0x13a6e0, "CommandMOTION_END__FPPv", void, CommandMOTION_END, (int args))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        // A motion type pointed at the keys.
-        const auto point = [&](uint32_t type) {
-            r[3].ud[0] = get(w.infoKeys);
-            word(call, type + 0x64) = r[3].uw[0];
-            r[3].ud[0] = sx(word(call, type + 0x64));
-            word(call, type + 0x10) = bozo::ps2f::fromInt(word(call, r[3].uw[0]));
-            f[0] = word(call, call.gpRelative(-0x7f80));
-            word(call, type + 0x18) = f[0];
-            word(call, type + 0x24) = 0;
-            word(call, type + 0x28) = 0;
-            word(call, type + 0x2c) = 0;
-        };
-        // The key slot past the last one.
-        const auto endKey = [&] {
-            r[3].ud[0] = get(w.infoKeyLast);
-            r[3].ud[0] = sx((r[3].uw[0] << 4) + r[4].uw[0]);
-        };
-        if (call.from == 0x13a748)
-            goto allocated;
-        call.open(0x20, saves);
-        r[4].ud[0] = get(w.infoMotion);
-        if (sd(r[4].ud[0]) < 0)
-            goto out;
-        r[1].ud[0] = sd(r[4].ud[0]) < 8 ? 1u : 0u;
-        if (r[1].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = get(w.infoKeys);
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = get(w.infoChara);
-        r[16].ud[0] = sx(DC_ELEMENT(CCharacter, motionTypes, call.ram, ((r[4].uw[0] << 2) + r[3].uw[0]) + 0xc20));
-        r[2].ud[0] = sx(((static_cast<uint32_t>(w.infoKeyLast) + 1) << 4) >> 4);
-        r[5].ud[0] = sx(r[2].uw[0] + 1);
-        r[4].ud[0] = get(w.infoMotionAlloc);
-        if (call.callGuest(8, kAlloc, 0x13a748))
+        int infoMotion = w.infoMotion;
+        if (infoMotion < 0)
             return;
-    allocated:
-        r[5].ud[0] = sx(0xffffffff);
-        r[3].ud[0] = get(w.infoKeyLast);
-        r[4].ud[0] = sx(r[3].uw[0] << 4);
-        r[3].ud[0] = get(w.infoKeys);
-        r[3].ud[0] = sx(r[3].uw[0] + r[4].uw[0]);
-        word(call, r[3].uw[0]) = r[5].uw[0];
-        r[4].ud[0] = get(w.infoKeys);
-        endKey();
-        word(call, r[3].uw[0] + 4) = r[5].uw[0];
-        r[5].ud[0] = sx(0xbf800000); // -1.0f
-        r[4].ud[0] = get(w.infoKeys);
-        endKey();
-        word(call, r[3].uw[0] + 8) = r[5].uw[0];
-        point(r[16].uw[0]);
-        r[3].ud[0] = get(w.infoShadowMotion);
-        if (r[3].ud[0] != 0)
+        if (infoMotion >= 8)
+            return;
+        if (!w.infoKeys)
+            return;
+        int motionTypes = Pointer<CCharacter>(w.infoChara)->motionTypes[infoMotion];
+        CDataAlloc2_1_Alloc(w.infoMotionAlloc, (uint32_t((w.infoKeyLast + 1) << 4) >> 4) + 1);
+        *Pointer<uint32_t>(w.infoKeys + (w.infoKeyLast << 4)) = -1;
+        *Pointer<uint32_t>((w.infoKeyLast << 4) + w.infoKeys + 4) = -1;
+        *Pointer<uint32_t>((w.infoKeyLast << 4) + w.infoKeys + 8) = 0xbf800000;
+        uint32_t n = motionTypes;
+        *Pointer<uint32_t>(n + 100) = w.infoKeys;
+        *Pointer<uint32_t>(n + 16) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(n + 100)))).bits;
+        *Pointer<uint32_t>(n + 24) = *Pointer<uint32_t>(0x2a1870);
+        *Pointer<uint32_t>(n + 36) = 0;
+        *Pointer<uint32_t>(n + 40) = 0;
+        *Pointer<uint32_t>(n + 44) = 0;
+        if (w.infoShadowMotion)
         {
-            r[4].ud[0] = get(w.infoChara);
-            r[3].ud[0] = get(w.infoMotion);
-            r[3].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(CCharacter, shadowMotionTypes, call.ram, r[3].uw[0] + 0xc40));
-            point(r[4].uw[0]);
+            uint32_t shadowMotionTypes = Pointer<CCharacter>(w.infoChara)->shadowMotionTypes[w.infoMotion];
+            *Pointer<uint32_t>(shadowMotionTypes + 100) = w.infoKeys;
+            *Pointer<uint32_t>(shadowMotionTypes + 16) = Float(int(*Pointer<uint32_t>(*Pointer<uint32_t>(shadowMotionTypes + 100)))).bits;
+            *Pointer<uint32_t>(shadowMotionTypes + 24) = *Pointer<uint32_t>(0x2a1870);
+            *Pointer<uint32_t>(shadowMotionTypes + 36) = 0;
+            *Pointer<uint32_t>(shadowMotionTypes + 40) = 0;
+            *Pointer<uint32_t>(shadowMotionTypes + 44) = 0;
         }
-        r[4].ud[0] = get(w.infoKeyStart);
-        r[3].ud[0] = get(w.infoKeyCount);
-        r[5].ud[0] = sx(r[4].uw[0] + r[3].uw[0]);
-        r[4].ud[0] = get(w.infoChara);
-        r[3].ud[0] = get(w.infoMotion);
-        r[3].ud[0] = sx((r[3].uw[0] << 2) + r[4].uw[0]);
-        DC_ELEMENT(CCharacter, motionKeyEnd, call.ram, r[3].uw[0] + 0x400) = r[5].uw[0];
-    out:
-        call.close(0x20, saves);
+        Pointer<CCharacter>(w.infoChara)->motionKeyEnd[w.infoMotion] = w.infoKeyStart + w.infoKeyCount;
     }
-    DC_RESUMES(0x13a6e0, 0x13a748);
 
     // void CommandCLOTH(void **args): a cloth from the pack's file args[0] (InitCloth on the model, in the motion
     // allocator, its input at sp + 0x10), added to the character's cloths (chara + 0xC74).
-    DC_ROUTINE(0x13a840, "CommandCLOTH__FPPv", calls, none)
+    DC_FUNCTION(0x13a840, "CommandCLOTH__FPPv", void, CommandCLOTH, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
+        Frame<0x20> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x13a85c: goto found;
-        case 0x13a89c: goto made;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[5].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[4].ud[0] = get(w.infoPack);
-        r[6].ud[0] = sx(call.sp() + 0x1c);
-        if (call.callGuest(8, kGetPackFile, 0x13a85c))
+        int packFile2 = GetPackFile2(w.infoPack, args->args[0], frame + 0x1c);
+        if (!packFile2)
             return;
-    found:
-        if (r[2].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = sx(call.sp() + 0x14);
-        DC_MEMBER(InputText, size, call.ram, r[3].uw[0]) = 0;
-        r[4].ud[0] = sx(call.sp() + 0x18);
-        DC_MEMBER(InputText, pos, call.ram, r[4].uw[0]) = 0;
-        DC_MEMBER(InputText, text, call.ram, call.sp() + 0x10) = r[2].uw[0];
-        DC_MEMBER(InputText, size, call.ram, r[3].uw[0]) = word(call, call.sp() + 0x1c);
-        DC_MEMBER(InputText, pos, call.ram, r[4].uw[0]) = 0;
-        r[2].ud[0] = get(w.infoChara);
-        r[4].ud[0] = sx(DC_FIELD(CCharacter, rootFrame, call.ram, r[2].uw[0]));
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        r[6].ud[0] = get(w.infoMotionAlloc);
-        if (call.callGuest(8, 0x13f9c0, 0x13a89c)) // InitCloth
-            return;
-    made:
-        r[5].ud[0] = get(w.infoChara);
-        r[3].ud[0] = get(w.infoClothCount);
-        r[4].ud[0] = sx(r[3].uw[0] << 2);
-        DC_ELEMENT(CCharacter, clothSlots, call.ram, DC_FIELD(CCharacter, cloths, call.ram, r[5].uw[0]) + r[4].uw[0]) = r[2].uw[0];
-        r[3].ud[0] = sx(static_cast<uint32_t>(w.infoClothCount) + 1);
-        w.infoClothCount = as(r[3].ud[0]);
-    out:
-        call.close(0x20, saves);
+        int n = frame + 0x14;
+        Member(InputText, size, uint32_t(n)) = 0;
+        int n2 = frame + 0x18;
+        Member(InputText, pos, uint32_t(n2)) = 0;
+        Pointer<InputText>(frame + 0x10)->text = packFile2;
+        Member(InputText, size, uint32_t(n)) = *Pointer<uint32_t>(frame + 0x1c);
+        Member(InputText, pos, uint32_t(n2)) = 0;
+        int initCloth = InitCloth(Pointer<CCharacter>(w.infoChara)->rootFrame, frame + 0x10, w.infoMotionAlloc);
+        Pointer<CCharacter>(Pointer<CCharacter>(w.infoChara)->cloths)->clothSlots[w.infoClothCount - 798] = initCloth;
+        w.infoClothCount++;
     }
-    DC_RESUMES(0x13a840, 0x13a85c, 0x13a89c);
 
     // void CommandBODY_SIZE(void **args): the character's size (three floats to chara + 0xB4, 0xB0, 0xB8).
     DC_ROUTINE(0x13a8d0, "CommandBODY_SIZE__FPPv", leaf, none)
@@ -910,487 +557,220 @@ namespace dc::game
     // void CommandIMG(void **args): texture args[0] (0..3), the pack's file args[1], copied into allocator d (its
     // size in quadwords + 1) when there is one; the copy's address is the texture's slot at 0x1C7B0B0. s1 the
     // texture, s0 the file; its size at sp + 0x3C.
-    DC_ROUTINE(0x13aa50, "CommandIMG__FPPv", calls, none)
+    DC_FUNCTION(0x13aa50, "CommandIMG__FPPv", void, CommandIMG, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
+        Frame<0x40> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x13aaa4: goto found;
-        case 0x13aac8: goto allocated;
-        case 0x13aaf0: goto out;
-        default: break;
-        }
-        call.open(0x40, saves);
-        r[3].ud[0] = get(w.infoAllocD);
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[17].ud[0] = sx(word(call, r[3].uw[0]));
-        if (sd(r[17].ud[0]) < 0)
-            goto out;
-        r[3].ud[0] = sd(r[17].ud[0]) < 4 ? 1u : 0u;
-        if (r[3].ud[0] == 0)
-            goto out;
-        r[5].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[4].ud[0] = get(w.infoPack);
-        r[6].ud[0] = sx(call.sp() + 0x3c);
-        if (call.callGuest(8, kGetPackFile, 0x13aaa4))
+        if (!w.infoAllocD)
             return;
-    found:
-        r[16] = r[2];
-        if (r[16].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = sx(static_cast<uint32_t>(static_cast<int32_t>(DC_MEMBER(CommandIMGFrame, fileSize, call.ram, call.sp() + 0x3c)) >> 4));
-        r[5].ud[0] = sx(r[2].uw[0] + 1);
-        r[4].ud[0] = get(w.infoAllocD);
-        if (call.callGuest(8, kAlloc, 0x13aac8))
+        int n = *Pointer<uint32_t>(args->args[0]);
+        if (n < 0)
             return;
-    allocated:
-        r[3].ud[0] = sx(kTextures + (r[17].uw[0] << 2));
-        word(call, r[3].uw[0]) = r[2].uw[0];
-        r[6].ud[0] = sx(DC_MEMBER(CommandIMGFrame, fileSize, call.ram, call.sp() + 0x3c));
-        r[4].ud[0] = sx(word(call, r[3].uw[0]));
-        r[5] = r[16];
-        if (call.callGuest(8, kMemcpy, 0x13aaf0))
+        if (n >= 4)
             return;
-    out:
-        call.close(0x40, saves);
+        int packFile2 = GetPackFile2(w.infoPack, *Pointer<uint32_t>(args.address + 4), frame + 0x3c);
+        if (!packFile2)
+            return;
+        int n1_Alloc = CDataAlloc2_1_Alloc(w.infoAllocD, (int(Member(CommandIMGFrame, fileSize, frame + 0x3c)) >> 4) + 1);
+        int n2 = (n << 2) + kTextures;
+        *Pointer<uint32_t>(n2) = n1_Alloc;
+        at_1033b0(*Pointer<uint32_t>(n2), packFile2, Member(CommandIMGFrame, fileSize, frame + 0x3c));
     }
-    DC_RESUMES(0x13aa50, 0x13aaa4, 0x13aac8, 0x13aaf0);
 
     // void CommandIMG_END(void **args): the textures named (IMG) loaded. The character's first texture is the
     // first name when none was given; the four names go to chara + 0xC4.., and the given ones, each with the
     // texture block, to a LOADTEXTURE_INFO2 list at sp + 0x10 (12 bytes each, ended by zeros) loaded into the block
     // (CTextureManager at 0x1C75870: LoadTextureBlockEX, the block deleted first unless kept). Then the file's
     // texture animations (CTextureAnime::LoadCFGFile at chara + 0xDC).
-    DC_ROUTINE(0x13ab10, "CommandIMG_END__FPPv", calls, none)
+    DC_FUNCTION(0x13ab10, "CommandIMG_END__FPPv", void, CommandIMG_END, (int args))
     {
-        auto &r = call.ctx->r;
+        Frame<0x50> frame;
         World &w = world();
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
+        Member(TextureFileEntry, slot, frame + 0x14) = 0;
+        Member(TextureFileEntry, value, frame + 0x18) = 0;
+        Pointer<TextureFileEntry>(frame + 0x10)->name = 0;
+        int i = 0;
+        int texName0 = Pointer<CCharacter>(w.infoChara)->texName0;
+        if (texName0 && !*Pointer<uint32_t>(kTextures))
+            *Pointer<uint32_t>(kTextures) = texName0;
+        for (int i2 = 0; turn(i2 < 4); i2++)
         {
-        case 0x13ab5c: goto name;
-        case 0x13ac00: goto deleted;
-        case 0x13ac18: goto loaded;
-        case 0x13ac38: goto out;
-        default: break;
-        }
-        call.open(0x50, saves);
-        DC_MEMBER(TextureFileEntry, slot, call.ram, call.sp() + 0x14) = 0;
-        DC_MEMBER(TextureFileEntry, value, call.ram, call.sp() + 0x18) = 0;
-        DC_MEMBER(TextureFileEntry, name, call.ram, call.sp() + 0x10) = 0;
-        r[6] = r[0];
-        r[3].ud[0] = get(w.infoChara);
-        r[4].ud[0] = sx(DC_FIELD(CCharacter, texName0, call.ram, r[3].uw[0]));
-        if (r[4].ud[0] != 0)
-        {
-            r[1].ud[0] = 0x1c80000;
-            r[3].ud[0] = sx(word(call, kTextures));
-            if (r[3].ud[0] == 0)
-                word(call, kTextures) = r[4].uw[0];
-        }
-        r[5] = r[0];
-        for (;;)
-        {
-            r[3].ud[0] = sd(r[5].ud[0]) < 4 ? 1u : 0u;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x13ab5c))
-                return;
-        name:
-            r[7].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = sx(kTextures);
-            r[8].ud[0] = sx(r[3].uw[0] + r[7].uw[0]);
-            r[4].ud[0] = sx(word(call, r[8].uw[0]));
-            r[3].ud[0] = get(w.infoChara);
-            r[3].ud[0] = sx(r[7].uw[0] + r[3].uw[0]);
-            DC_MEMBER(CCharacter, texName0, call.ram, r[3].uw[0] + 0xc4) = r[4].uw[0];
-            r[7].ud[0] = sx(word(call, r[8].uw[0]));
-            if (r[7].ud[0] != 0)
+            int n = i2 << 2;
+            int n2 = n + kTextures;
+            Pointer<CCharacter>(n + w.infoChara)->texName0 = *Pointer<uint32_t>(n2);
+            int n3 = *Pointer<uint32_t>(n2);
+            if (n3)
             {
-                r[4].ud[0] = get(w.infoTextureBlock);
-                r[3].ud[0] = sx((((r[6].uw[0] << 1) + r[6].uw[0]) << 2) + call.sp());
-                DC_MEMBER(CommandIMGEndFrame, textures[0].slot, call.ram, r[3].uw[0] + 0x14) = r[4].uw[0];
-                DC_MEMBER(CommandIMGEndFrame, textures[0].value, call.ram, r[3].uw[0] + 0x18) = 0;
-                DC_MEMBER(CommandIMGEndFrame, textures[0].name, call.ram, r[3].uw[0] + 0x10) = r[7].uw[0];
-                r[6].ud[0] = sx(r[6].uw[0] + 1);
+                Pointer<CommandIMGEndFrame> commandIMGEndFrame((((i << 1) + i) << 2) + (frame + 0));
+                commandIMGEndFrame->textures[0].slot = w.infoTextureBlock;
+                commandIMGEndFrame->textures[0].value = 0;
+                commandIMGEndFrame->textures[0].name = n3;
+                i++;
             }
-            r[5].ud[0] = sx(r[5].uw[0] + 1);
         }
-        r[3].ud[0] = sx((((r[6].uw[0] << 1) + r[6].uw[0]) << 2) + call.sp());
-        DC_MEMBER(CommandIMGEndFrame, textures[0].slot, call.ram, r[3].uw[0] + 0x14) = 0;
-        DC_MEMBER(CommandIMGEndFrame, textures[0].value, call.ram, r[3].uw[0] + 0x18) = 0;
-        DC_MEMBER(CommandIMGEndFrame, textures[0].name, call.ram, r[3].uw[0] + 0x10) = 0;
-        if (sd(r[6].ud[0]) <= 0)
-            goto loaded;
-        r[2].ud[0] = get(w.infoKeepTextures);
-        if (r[2].ud[0] == 0)
+        Pointer<CommandIMGEndFrame> commandIMGEndFrame2((((i << 1) + i) << 2) + (frame + 0));
+        commandIMGEndFrame2->textures[0].slot = 0;
+        commandIMGEndFrame2->textures[0].value = 0;
+        commandIMGEndFrame2->textures[0].name = 0;
+        if (i > 0)
         {
-            r[2].ud[0] = 0x1c70000;
-            r[4].ud[0] = sx(0x1c75870);
-            r[5].ud[0] = get(w.infoTextureBlock);
-            if (call.callGuest(8, 0x133700, 0x13ac00)) // CTextureManager::DeleteTextureBlock
-                return;
+            if (!w.infoKeepTextures)
+                CTextureManager_DeleteTextureBlock(0x1c75870, w.infoTextureBlock);
+            CTextureManager_LoadTextureBlockEX(0x1c75870, w.infoTextureBlock, frame + 0x10);
         }
-    deleted:
-        r[2].ud[0] = 0x1c70000;
-        r[4].ud[0] = sx(0x1c75870);
-        r[5].ud[0] = get(w.infoTextureBlock);
-        r[6].ud[0] = sx(call.sp() + 0x10);
-        if (call.callGuest(8, 0x1340c0, 0x13ac18)) // CTextureManager::LoadTextureBlockEX
+        int infoFile = w.infoFile;
+        if (!infoFile)
             return;
-    loaded:
-        r[5].ud[0] = get(w.infoFile);
-        if (r[5].ud[0] == 0)
-            goto out;
-        r[2].ud[0] = get(w.infoChara);
-        r[4].ud[0] = sx(r[2].uw[0] + 0xdc);
-        r[6].ud[0] = get(w.infoFileSize);
-        if (call.callGuest(8, 0x167bc0, 0x13ac38)) // CTextureAnime::LoadCFGFile
-            return;
-    out:
-        call.close(0x50, saves);
+        CTextureAnime_LoadCFGFile(w.infoChara + 220, infoFile, w.infoFileSize);
     }
-    DC_RESUMES(0x13ab10, 0x13ab5c, 0x13ac00, 0x13ac18, 0x13ac38);
 
     // void CommandFOOT(void **args): a foot sound for the motion being read (CCharacter::SetFootSound(f, f, motion)).
-    DC_ROUTINE(0x13ac50, "CommandFOOT__FPPv", calls, none)
+    DC_FUNCTION(0x13ac50, "CommandFOOT__FPPv", void, CommandFOOT, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        if (call.from == 0x13ac78)
-            goto out;
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[4].ud[0] = get(world().infoChara);
-        call.ctx->fu[12] = word(call, r[3].uw[0]);
-        call.ctx->fu[13] = word(call, r[2].uw[0]);
-        r[5].ud[0] = get(world().infoMotion);
-        if (call.callGuest(8, 0x1380e0, 0x13ac78))
-            return;
-    out:
-        call.close(0x10, saves);
+        World &w = world();
+        CCharacter_SetFootSound(w.infoChara, asFloat(*Pointer<uint32_t>(args->args[0])), asFloat(*Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4))), w.infoMotion);
     }
-    DC_RESUMES(0x13ac50, 0x13ac78);
 
     // void CommandEVENT(void **args): an event for the motion being read (CCharacter::SetEvent(frame, kind, arg,
     // motion)), unless its kind is negative.
-    DC_ROUTINE(0x13ac90, "CommandEVENT__FPPv", calls, none)
+    DC_FUNCTION(0x13ac90, "CommandEVENT__FPPv", void, CommandEVENT, (Pointer<InfoArgs> args))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        if (call.from == 0x13acc8)
-            goto out;
-        call.open(0x10, saves);
-        r[3].ud[0] = sx(word(call, r[4].uw[0] + 4));
-        r[5].ud[0] = sx(word(call, r[3].uw[0]));
-        if (sd(r[5].ud[0]) < 0)
-            goto out;
-        r[3].ud[0] = sx(DC_FIELD(InfoArgs, args[0], call.ram, r[4].uw[0]));
-        r[2].ud[0] = sx(word(call, r[4].uw[0] + 8));
-        r[4].ud[0] = get(world().infoChara);
-        call.ctx->fu[12] = word(call, r[3].uw[0]);
-        r[6].ud[0] = sx(word(call, r[2].uw[0]));
-        r[7].ud[0] = get(world().infoMotion);
-        if (call.callGuest(8, 0x138240, 0x13acc8))
+        World &w = world();
+        int n = *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 4));
+        if (n < 0)
             return;
-    out:
-        call.close(0x10, saves);
+        CCharacter_SetEvent(w.infoChara, asFloat(*Pointer<uint32_t>(args->args[0])), n, *Pointer<uint32_t>(*Pointer<uint32_t>(args.address + 8)), w.infoMotion);
     }
-    DC_RESUMES(0x13ac90, 0x13acc8);
 
     // CMainChara::Draw(): it calls CCharacter::Draw.
-    DC_ROUTINE(0x139ca0, "Draw__10CMainCharaFv", calls, v0)
+    DC_FUNCTION(0x139ca0, "Draw__10CMainCharaFv", void, CMainChara_Draw, (int self))
     {
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        switch (call.from)
-        {
-        case 0x139cb0: goto L139cb0;
-        default: break;
-        }
-        call.open(0x10, saves);
-        if (call.callGuest(8, 0x139310, 0x139cb0)) // CCharacter::Draw
-            return;
-    L139cb0:
-    out:
-        call.close(0x10, saves);
+        CCharacter_Draw(self);
     }
-    DC_RESUMES(0x139ca0, 0x139cb0);
 
     // CMainChara::Initialize(): it calls CCharacter::Initialize.
-    DC_ROUTINE(0x139cc0, "Initialize__10CMainCharaFv", calls, v0)
+    DC_FUNCTION(0x139cc0, "Initialize__10CMainCharaFv", int, CMainChara_Initialize, (Pointer<CMainChara> self))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x10}, {16, 0}};
-        switch (call.from)
-        {
-        case 0x139cd8: goto L139cd8;
-        default: break;
-        }
-        call.open(0x20, saves);
-        r[16] = r[4];
-        if (call.callGuest(8, 0x1399d0, 0x139cd8)) // CCharacter::Initialize
-            return;
-    L139cd8:
-        DC_FIELD(CMainChara, word11B0, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMainChara, word11B4, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMainChara, word11B8, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMainChara, word11C0, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMainChara, word11C4, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMainChara, word11C8, call.ram, r[16].uw[0]) = 0;
-        DC_FIELD(CMainChara, word11CC, call.ram, r[16].uw[0]) = 0;
-    out:
-        call.close(0x20, saves);
+        int initialize = CCharacter_Initialize(self);
+        self->word11B0 = 0;
+        self->word11B4 = 0;
+        self->word11B8 = 0;
+        self->word11C0 = 0;
+        self->word11C4 = 0;
+        self->word11C8 = 0;
+        self->word11CC = 0;
+        return initialize;
     }
-    DC_RESUMES(0x139cc0, 0x139cd8);
 
     // GetArg(input_str &, int *, void **): it calls SkipSpace, CheckChar, strcpy, atoi, atof, dptofp.
-    DC_ROUTINE(0x13ace0, "GetArg__FR9input_strPiPPv", calls, v0)
+    DC_FUNCTION(0x13ace0, "GetArg__FR9input_strPiPPv", int, GetArg, (Pointer<InputText> a0, int a1, int a2))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x70}, {22, 0x60}, {21, 0x50}, {20, 0x40},
-                                                                    {19, 0x30}, {18, 0x20}, {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x180> frame;
+        if (int(*Pointer<uint32_t>(a1)) < 0)
+            return 1;
+        if (!SkipSpace(a0))
+            return 0;
+        int i = 0;
+        int n;
+        do
         {
-        case 0x13ad30: goto L13ad30;
-        case 0x13ad48: goto L13ad48;
-        case 0x13ad80: goto L13ad80;
-        case 0x13adf8: goto L13adf8;
-        case 0x13ad94: goto L13ad94;
-        case 0x13ae6c: goto L13ae6c;
-        case 0x13aec4: goto L13aec4;
-        case 0x13aed8: goto L13aed8;
-        case 0x13af24: goto L13af24;
-        case 0x13af44: goto L13af44;
-        case 0x13afa8: goto L13afa8;
-        case 0x13afb4: goto L13afb4;
-        case 0x13ad70: goto L13ad70;
-        default: break;
-        }
-        call.open(0x180, saves);
-        r[18] = r[4];
-        r[17] = r[5];
-        r[16] = r[6];
-        r[2].ud[0] = sx(word(call, r[5].uw[0]));
-        if (sd(r[2].ud[0]) < 0)
+            n = i;
+            i++;
+        } while (turn(int(*Pointer<uint32_t>(a1 + (n << 2))) >= 0));
+        int i2 = 0;
+        int pos;
+        int n2;
+        int n3;
+        int n6;
+        int n7;
+        int token;
+        int n8;
+        int token2;
+        int n9;
+        for (;;)
         {
-            r[2].ud[0] = 1;
-        }
-        else
-        {
-            if (call.callGuest(8, 0x13b170, 0x13ad30)) // SkipSpace
-                return;
-        L13ad30:
-            if (r[2].ud[0] == 0)
+            if (i2 >= i - 1)
+                return 1;
+            loopTurned();
+            int i3 = 0;
+            if (!SkipSpace(a0))
+                return 0;
+            while (turn(true))
             {
-                r[2] = {};
-                goto L13afec;
-            }
-            r[19] = {};
-            for (;;)
-            {
-            L13ad48:
-                r[2] = r[19];
-                r[19].ud[0] = sx(r[19].uw[0] + 0x1);
-                r[2].ud[0] = sx(word(call, r[17].uw[0] + (r[2].uw[0] << 2)));
-                if (sd(r[2].ud[0]) < 0)
+                pos = a0->pos;
+                n2 = *Pointer<uint8_t>(a0->text + pos);
+                a0->pos = pos + 1;
+                n3 = 1;
+                if (int(a0->size) < int(a0->pos))
+                    n3 = 0;
+                if (!n3)
+                    return 0;
+                if (n2 == 44 || !CheckChar(int8_t(n2)))
                     break;
-                if (call.checkpoint(32, 0x13ad48))
-                    return;
+                Pointer<InfoGetArgFrame>(i3 + (frame + 0))->token[0] = n2;
+                i3++;
             }
-            r[21] = {};
-            goto L13afd8;
-            for (;;)
+            Pointer<InfoGetArgFrame>(i3 + (frame + 0))->token[0] = 0;
+            int n4 = i2 << 2;
+            int n5 = *Pointer<uint32_t>(a1 + n4);
+            if (n5 != 2)
             {
-            L13ad70:
-                r[22] = {};
-                r[4] = r[18];
-                if (call.callGuest(8, 0x13b170, 0x13ad80)) // SkipSpace
-                    return;
-            L13ad80:
-                if (r[2].ud[0] == 0)
+                int i4 = 1;
+                if (n5 != 1)
                 {
-                    r[2] = {};
-                    goto L13afec;
-                }
-            L13ad94:
-                r[3].ud[0] = sx(DC_FIELD(InputText, pos, call.ram, r[18].uw[0]));
-                r[20].ud[0] = byte(call, DC_FIELD(InputText, text, call.ram, r[18].uw[0]) + r[3].uw[0]);
-                DC_FIELD(InputText, pos, call.ram, r[18].uw[0]) = r[3].uw[0] + 0x1;
-                r[3].ud[0] = sx(DC_FIELD(InputText, size, call.ram, r[18].uw[0]));
-                r[1].ud[0] = sd(r[3].ud[0]) < sd(sx(DC_FIELD(InputText, pos, call.ram, r[18].uw[0]))) ? 1 : 0;
-                r[2].ud[0] = 1;
-                if (r[1].ud[0] != 0) r[2].ud[0] = 0;
-                if (r[2].ud[0] == 0)
-                {
-                    r[2] = {};
-                    goto L13afec;
-                }
-                r[2].ud[0] = 0x2c;
-                if (r[20].ud[0] != r[2].ud[0])
-                {
-                    r[4].ud[0] = static_cast<uint64_t>(sd(r[20].ud[0] << 56) >> 56);
-                    if (call.callGuest(8, 0x13b210, 0x13adf8)) // CheckChar
-                        return;
-                L13adf8:
-                    if (r[2].ud[0] != 0)
+                    if (n5)
+                        return -1;
+                    if (int8_t(Member(InfoGetArgFrame, token[0], frame + 0x80)) != 34)
+                        return -1;
+                    while (turn(true))
                     {
-                        r[2].ud[0] = sx(r[22].uw[0] + call.sp());
-                        DC_ELEMENT(InfoGetArgFrame, token, call.ram, r[2].uw[0] + 0x80) = static_cast<uint8_t>(r[20].uw[0]);
-                        r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                        if (call.checkpoint(32, 0x13ad94))
-                            return;
-                        goto L13ad94;
-                    }
-                }
-                DC_ELEMENT(InfoGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80) = static_cast<uint8_t>(0);
-                r[20].ud[0] = sx(r[21].uw[0] << 2);
-                r[3].ud[0] = sx(word(call, r[17].uw[0] + r[20].uw[0]));
-                r[2].ud[0] = 2;
-                if (r[3].ud[0] != r[2].ud[0])
-                {
-                    r[22].ud[0] = 1;
-                    if (r[3].ud[0] != r[22].ud[0])
-                    {
-                        if (r[3].ud[0] != 0)
-                        {
-                            goto L13afc8;
-                        }
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_MEMBER(InfoGetArgFrame, token[0], call.ram, call.sp() + 0x80)));
-                        r[2].ud[0] = 0x22;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = sx(0xffffffff);
-                            goto L13afec;
-                        }
-                    L13ae6c:
-                        r[4].ud[0] = sx((r[22].uw[0] + call.sp()) + 0x80);
-                        r[3].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(byte(call, r[4].uw[0])));
-                        r[2].ud[0] = 0x22;
-                        if (r[3].ud[0] == r[2].ud[0])
-                        {
-                            byte(call, r[4].uw[0]) = static_cast<uint8_t>(0);
-                        }
-                        else
-                        {
-                            if (r[3].ud[0] == 0)
-                            {
-                                r[2].ud[0] = sx(0xffffffff);
-                                goto L13afec;
-                            }
-                            r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                            if (call.checkpoint(32, 0x13ae6c))
-                                return;
-                            goto L13ae6c;
-                        }
-                        r[2].ud[0] = sx(r[16].uw[0] + r[20].uw[0]);
-                        r[4].ud[0] = sx(word(call, r[2].uw[0]));
-                        r[5].ud[0] = sx(call.sp() + 0x81);
-                        if (call.callGuest(8, 0x105568, 0x13aec4)) // strcpy
-                            return;
-                    L13aec4:
-                        goto L13afd4;
-                    }
-                    r[22] = {};
-                    goto L13af08;
-                    for (;;)
-                    {
-                    L13aed8:
-                        r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
-                        r[2].ud[0] = sd(r[3].ud[0]) < 48 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sd(r[3].ud[0]) < 58 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                                goto L13af04;
-                        }
-                        r[2].ud[0] = sx(0xffffffff);
-                        goto L13afec;
-                    L13af04:
-                        r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                    L13af08:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(InfoGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80)));
-                        if (r[2].ud[0] == 0)
+                        n6 = i4 + (frame + 0) + 128;
+                        n7 = int8_t(*Pointer<uint8_t>(n6));
+                        if (n7 == 34)
                             break;
-                        if (call.checkpoint(32, 0x13aed8))
-                            return;
+                        if (!n7)
+                            return -1;
+                        i4++;
                     }
-                    r[4].ud[0] = sx(call.sp() + 0x80);
-                    if (call.callGuest(8, 0x100238, 0x13af24)) // atoi
-                        return;
-                L13af24:
-                    r[3].ud[0] = sx(word(call, r[16].uw[0] + r[20].uw[0]));
-                    word(call, r[3].uw[0]) = r[2].uw[0];
+                    *Pointer<uint8_t>(n6) = 0;
+                    at_105568(*Pointer<uint32_t>(a2 + n4));
                 }
                 else
                 {
-                    r[22] = {};
-                    goto L13af8c;
+                    int i5 = 0;
                     for (;;)
                     {
-                    L13af44:
-                        r[3].ud[0] = static_cast<uint64_t>(sd(r[2].ud[0] << 56) >> 56);
-                        r[2].ud[0] = sd(r[3].ud[0]) < 48 ? 1 : 0;
-                        if (r[2].ud[0] == 0)
-                        {
-                            r[1].ud[0] = sd(r[3].ud[0]) < 58 ? 1 : 0;
-                            if (r[1].ud[0] != 0)
-                                goto L13af88;
-                        }
-                        r[2].ud[0] = 0x2e;
-                        if (r[3].ud[0] != r[2].ud[0])
-                        {
-                            r[2].ud[0] = 0x2d;
-                            if (r[3].ud[0] != r[2].ud[0])
-                            {
-                                r[2].ud[0] = sx(0xffffffff);
-                                goto L13afec;
-                            }
-                        }
-                    L13af88:
-                        r[22].ud[0] = sx(r[22].uw[0] + 0x1);
-                    L13af8c:
-                        r[2].ud[0] = static_cast<uint64_t>(static_cast<int8_t>(DC_ELEMENT(InfoGetArgFrame, token, call.ram, (r[22].uw[0] + call.sp()) + 0x80)));
-                        if (r[2].ud[0] == 0)
+                        token = int8_t(Pointer<InfoGetArgFrame>(i5 + (frame + 0))->token[0]);
+                        if (!token)
                             break;
-                        if (call.checkpoint(32, 0x13af44))
-                            return;
+                        loopTurned();
+                        n8 = int8_t(token);
+                        if (n8 < 48 || n8 >= 58)
+                            return -1;
+                        i5++;
                     }
-                    r[4].ud[0] = sx(call.sp() + 0x80);
-                    if (call.callGuest(8, 0x100218, 0x13afa8)) // atof
-                        return;
-                L13afa8:
-                    r[4] = r[2];
-                    if (call.callGuest(8, 0x110648, 0x13afb4)) // dptofp
-                        return;
-                L13afb4:
-                    r[2].ud[0] = sx(word(call, r[16].uw[0] + r[20].uw[0]));
-                    word(call, r[2].uw[0]) = f[0];
-                    goto L13afd4;
-                L13afc8:
-                    r[2].ud[0] = sx(0xffffffff);
-                    goto L13afec;
+                    int atoi2 = atoi(frame + 0x80);
+                    *Pointer<uint32_t>(*Pointer<uint32_t>(a2 + n4)) = atoi2;
                 }
-            L13afd4:
-                r[21].ud[0] = sx(r[21].uw[0] + 0x1);
-            L13afd8:
-                r[2].ud[0] = sd(r[21].ud[0]) < sd(sx(r[19].uw[0] - 0x1)) ? 1 : 0;
-                if (r[2].ud[0] == 0)
-                    break;
-                if (call.checkpoint(32, 0x13ad70))
-                    return;
             }
-            r[2].ud[0] = 1;
+            else
+            {
+                int i6 = 0;
+                for (;;)
+                {
+                    token2 = int8_t(Pointer<InfoGetArgFrame>(i6 + (frame + 0))->token[0]);
+                    if (!token2)
+                        break;
+                    loopTurned();
+                    n9 = int8_t(token2);
+                    if ((n9 < 48 || n9 >= 58) && n9 != 46 && n9 != 45)
+                        return -1;
+                    i6++;
+                }
+                Float dptofp2 = dptofp(atof(frame + 0x80));
+                *Pointer<uint32_t>(*Pointer<uint32_t>(a2 + n4)) = dptofp2.bits;
+            }
+            i2++;
         }
-    L13afec:
-    out:
-        call.close(0x180, saves);
     }
-    DC_RESUMES(0x13ace0, 0x13ad30, 0x13ad48, 0x13ad80, 0x13adf8, 0x13ad94, 0x13ae6c, 0x13aec4, 0x13aed8, 0x13af24,
-               0x13af44, 0x13afa8, 0x13afb4, 0x13ad70);
 }

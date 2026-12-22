@@ -3,6 +3,7 @@
 // cursor's two animation counters, each with its first-call byte) left guest RAM for the native world (world.h:
 // option...); these are its only readers and writers. The options' own state (0x1DA8A40.., below kB) stays in guest
 // memory.
+#include "dc/decomp/functions.h"
 #include "dc/decomp/routine.h"
 #include "dc/decomp/records.h"
 #include "dc/decomp/world.h"
@@ -361,37 +362,20 @@ namespace dc::game
         0x21e418);
 
     // void DrawOptionLRCur(int which, int alpha): the left or right arrow (0x2A2150's pair of x), at 0xB4.
-    DC_ROUTINE(0x21e450, "DrawOptionLRCur__Fii", calls, none)
+    DC_FUNCTION(0x21e450, "DrawOptionLRCur__Fii", void, DrawOptionLRCur, (int which, int alpha))
     {
-        auto &r = call.ctx->r;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0}};
-        if (call.from == 0x21e4c0)
-            goto out;
-        call.open(0x40, saves);
-        r[7] = r[5];
-        r[3].ud[0] = sx(call.sp() + 0x38);
-        r[2].ud[0] = *Ptr<uint64_t>{call.ram, call.gpRelative(-0x76a0)};
-        *Ptr<uint64_t>{call.ram, r[3].uw[0]} = r[2].ud[0];
-        r[2].ud[0] = 0x1a0;
-        stack(call, 0x20) = 0x1a0;
-        stack(call, 0x24) = (r[4].uw[0] << 5) + 0x100;
-        stack(call, 0x28) = 0x60;
-        r[3].ud[0] = 0x20;
-        stack(call, 0x2c) = 0x20;
-        stack(call, 0x10) = word(call, ((r[4].uw[0] << 2) + call.sp()) + 0x38);
-        r[2].ud[0] = 0xb4;
-        stack(call, 0x14) = 0xb4;
-        stack(call, 0x18) = 0x60u;
-        stack(call, 0x1c) = r[3].uw[0];
-        r[4].ud[0] = sx(world().optionTexture);
-        r[5].ud[0] = sx(call.sp() + 0x10);
-        r[6].ud[0] = sx(call.sp() + 0x20);
-        if (call.callGuest(8, kSprite, 0x21e4c0))
-            return;
-    out:
-        call.close(0x40, saves);
+        Frame<0x40> frame;
+        *Pointer<uint64_t>(frame + 0x38) = *Pointer<uint64_t>(0x2a2150);
+        *Pointer<uint32_t>(frame + 0x20) = 416;
+        *Pointer<uint32_t>(frame + 0x24) = (which << 5) + 256;
+        *Pointer<uint32_t>(frame + 0x28) = 96;
+        *Pointer<uint32_t>(frame + 0x2c) = 32;
+        *Pointer<uint32_t>(frame + 0x10) = *Pointer<uint32_t>((which << 2) + (frame + 0) + 56);
+        *Pointer<uint32_t>(frame + 0x14) = 180;
+        *Pointer<uint32_t>(frame + 0x18) = 96;
+        *Pointer<uint32_t>(frame + 0x1c) = 32;
+        DrawMenu2DSprite(world().optionTexture, frame + 0x10, frame + 0x20, alpha);
     }
-    DC_RESUMES(0x21e450, 0x21e4c0);
 
     // int MenuOptionKey(): by mode: 1, the options' screen loaded once (its texture block, the options' texture,
     // their help messages unless off), then after 12 frames mode 0; 2, after 24 frames the options left (1
@@ -1328,346 +1312,124 @@ namespace dc::game
 
     // AtoraNameDraw(int): it calls MenuTextureReload, fptosi, SearchAtoraInfo, GetAtraMsgNo, GetMsgLengthMenu,
     // GetMenuLangFlag, GetMsgLengthCharaName, ClsMes::MakeMesWin and others.
-    DC_ROUTINE(0x21dc60, "AtoraNameDraw__Fi", calls, v0)
+    DC_FUNCTION(0x21dc60, "AtoraNameDraw__Fi", int, AtoraNameDraw, (int a0))
     {
-        auto &r = call.ctx->r;
-        auto &f = call.ctx->fu;
-        static constexpr std::initializer_list<Call::Save> saves = {{31, 0x50}, {20, 0x40}, {19, 0x30}, {18, 0x20},
-                                                                    {17, 0x10}, {16, 0}};
-        switch (call.from)
+        Frame<0x70> frame;
+        int i, i2, n, fptosi2, i3, atraMsgNo, msgLengthMenu, fptosi3, n2, i4;
+        int n3, plateAlpha, step, menuAtraEventFlag;
+        Pointer<EditPartRecord> atoraInfo;
+        MenuTextureReload(atoraNameMes().fontTexture);
+        i = int16_t(menuAtoraSel().part) - 1;
+        for (i2 = 0; turn(i2 < 3); i2++)
         {
-        case 0x21dc8c: goto L21dc8c;
-        case 0x21dca4: goto L21dca4;
-        case 0x21dd0c: goto L21dd0c;
-        case 0x21dd4c: goto L21dd4c;
-        case 0x21dd68: goto L21dd68;
-        case 0x21dda0: goto L21dda0;
-        case 0x21ddac: goto L21ddac;
-        case 0x21ddcc: goto L21ddcc;
-        case 0x21de14: goto L21de14;
-        case 0x21de20: goto L21de20;
-        case 0x21dea4: goto L21dea4;
-        case 0x21dd1c: goto L21dd1c;
-        case 0x21df14: goto L21df14;
-        case 0x21dec8: goto L21dec8;
-        case 0x21dfd0: goto L21dfd0;
-        case 0x21dfe0: goto L21dfe0;
-        case 0x21dfe8: goto L21dfe8;
-        case 0x21dff8: goto L21dff8;
-        default: break;
+            n = i2 << 2;
+            Pointer<AtoraNameDrawFrame>(n + (frame + 0))->savedTextVars[0] = Element(ClsMes, textVars, uint32_t(n + 0x1da69b0));
         }
-        call.open(0x70, saves);
-        r[1].ud[0] = 0x1da0000;
-        r[4].ud[0] = sx(atoraNameMes(call.ram).fontTexture);
-        if (call.callGuest(8, 0x22d0e0, 0x21dc8c)) // MenuTextureReload
-            return;
-    L21dc8c:
-        r[1].ud[0] = 0x1db0000;
-        r[2].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).part));
-        r[16].ud[0] = sx(r[2].uw[0] - 0x1);
-        r[6] = {};
-        goto L21dcc4;
-        for (;;)
+        fptosi2 = fptosi(Float(int(menuAtoraSel().listY + 92)) + 130.0f * Float(i));
+        for (i3 = 0; turn(i3 < 3); i3++)
         {
-        L21dca4:
-            r[7].ud[0] = sx(r[6].uw[0] << 2);
-            r[2].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(0x1da69b0u + r[7].uw[0]);
-            r[3].ud[0] = sx(DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]));
-            r[2].ud[0] = sx(r[7].uw[0] + call.sp());
-            DC_ELEMENT(AtoraNameDrawFrame, savedTextVars, call.ram, r[2].uw[0] + 0x60) = r[3].uw[0];
-            r[6].ud[0] = sx(r[6].uw[0] + 0x1);
-        L21dcc4:
-            r[2].ud[0] = sd(r[6].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x21dca4))
-                return;
-        }
-        r[1].ud[0] = 0x1db0000;
-        f[2] = bozo::ps2f::fromInt(menuAtoraSel(call.ram).listY + 0x5c);
-        r[2].ud[0] = 0x43020000;
-        f[1] = r[2].uw[0];
-        f[0] = bozo::fmul(call.ctx, f[1], bozo::ps2f::fromInt(r[16].uw[0]));
-        f[12] = bozo::fadd(call.ctx, f[2], f[0]);
-        if (call.callGuest(8, 0x1110b0, 0x21dd0c)) // fptosi
-            return;
-    L21dd0c:
-        r[17] = r[2];
-        r[18] = {};
-        goto L21deb0;
-        for (;;)
-        {
-        L21dd1c:
-            r[2].ud[0] = sd(r[17].ud[0]) < 96 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            if (fptosi2 >= 96 && fptosi2 < 342)
             {
-                r[1].ud[0] = sd(r[17].ud[0]) < 342 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                    goto L21dd40;
-            }
-            r[19].ud[0] = 0x3e7;
-            goto L21dd78;
-        L21dd40:
-            r[4] = r[16];
-            if (call.callGuest(8, 0x218470, 0x21dd4c)) // SearchAtoraInfo
-                return;
-        L21dd4c:
-            if (r[2].ud[0] != 0)
-            {
-                r[1].ud[0] = 0x1db0000;
-                r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).village));
-                r[5].ud[0] = sx(DC_FIELD(EditPartRecord, partNo, call.ram, r[2].uw[0]));
-                if (call.callGuest(8, 0x218cc0, 0x21dd68)) // GetAtraMsgNo
-                    return;
-            L21dd68:
-                r[19] = r[2];
+                atoraInfo = Pointer<EditPartRecord>(SearchAtoraInfo(i));
+                if (atoraInfo)
+                    atraMsgNo = GetAtraMsgNo(int16_t(menuAtoraSel().village), atoraInfo->partNo);
+                else
+                    atraMsgNo = 999;
             }
             else
+                atraMsgNo = 999;
+            Element(ClsMes, textVars, uint32_t((i3 << 2) + 0x1da69b0)) = atraMsgNo;
+            msgLengthMenu = GetMsgLengthMenu(0x1da52d0, atraMsgNo);
+            if (!GetMenuLangFlag() && atraMsgNo == 1000)
+                msgLengthMenu = GetMsgLengthCharaName(0) + 3;
+            fptosi3 = fptosi(186.0f - 58.0f * (Float(msgLengthMenu) / 10.0f));
+            if (GetMenuLangFlag() > 0)
             {
-                r[19].ud[0] = 0x3e7;
+                if (atraMsgNo == 2001)
+                    fptosi3 += 6;
+                if (atraMsgNo == 2002)
+                    fptosi3 += 8;
             }
-        L21dd78:
-            r[3].ud[0] = sx(r[18].uw[0] << 2);
-            r[2].ud[0] = 0x1da0000;
-            r[2].ud[0] = sx(0x1da69b0u + r[3].uw[0]);
-            DC_ELEMENT(ClsMes, textVars, call.ram, r[2].uw[0]) = r[19].uw[0];
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da52d0;
-            r[5] = r[19];
-            if (call.callGuest(8, 0x218170, 0x21dda0)) // GetMsgLengthMenu
-                return;
-        L21dda0:
-            r[20] = r[2];
-            if (call.callGuest(8, 0x22ba00, 0x21ddac)) // GetMenuLangFlag
-                return;
-        L21ddac:
-            if (r[2].ud[0] == 0)
+            if (i3 >= 0 && i3 < 10)
             {
-                r[2].ud[0] = 0x3e8;
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[4] = {};
-                    if (call.callGuest(8, 0x23cde0, 0x21ddcc)) // GetMsgLengthCharaName
-                        return;
-                L21ddcc:
-                    r[20].ud[0] = sx(r[2].uw[0] + 0x3);
-                }
+                n2 = i3 << 3;
+                Pointer<MesLinePos>(n2 + 0x1da6a20)->x = fptosi3;
+                Member(MesLinePos, y, uint32_t(n2 + 0x1da6a24)) = fptosi2;
             }
-            f[1] = bozo::fmul(call.ctx, 0x42680000u, bozo::fdiv(call.ctx, bozo::ps2f::fromInt(r[20].uw[0]), 0x41200000u));
-            r[2].ud[0] = 0x433a0000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fsub(call.ctx, f[0], f[1]);
-            if (call.callGuest(8, 0x1110b0, 0x21de14)) // fptosi
-                return;
-        L21de14:
-            r[20] = r[2];
-            if (call.callGuest(8, 0x22ba00, 0x21de20)) // GetMenuLangFlag
-                return;
-        L21de20:
-            if (sd(r[2].ud[0]) > 0)
-            {
-                r[2].ud[0] = 0x7d1;
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[20].ud[0] = sx(r[20].uw[0] + 0x6);
-                }
-                r[2].ud[0] = 0x7d2;
-                if (r[19].ud[0] == r[2].ud[0])
-                {
-                    r[20].ud[0] = sx(r[20].uw[0] + 0x8);
-                }
-            }
-            if (sd(r[18].ud[0]) >= 0)
-            {
-                r[1].ud[0] = sd(r[18].ud[0]) < 10 ? 1 : 0;
-                if (r[1].ud[0] != 0)
-                {
-                    r[3].ud[0] = sx(r[18].uw[0] << 3);
-                    r[2].ud[0] = 0x1da0000;
-                    r[2].ud[0] = sx(0x1da6a20u + r[3].uw[0]);
-                    DC_MEMBER(MesLinePos, x, call.ram, r[2].uw[0]) = r[20].uw[0];
-                    r[2].ud[0] = 0x1da0000;
-                    r[2].ud[0] = sx(0x1da6a24u + r[3].uw[0]);
-                    DC_MEMBER(MesLinePos, y, call.ram, r[2].uw[0]) = r[17].uw[0];
-                }
-            }
-            f[1] = bozo::ps2f::fromInt(r[17].uw[0]);
-            r[2].ud[0] = 0x43020000;
-            f[0] = r[2].uw[0];
-            f[12] = bozo::fadd(call.ctx, f[1], f[0]);
-            if (call.callGuest(8, 0x1110b0, 0x21dea4)) // fptosi
-                return;
-        L21dea4:
-            r[17] = r[2];
-            r[16].ud[0] = sx(r[16].uw[0] + 0x1);
-            r[18].ud[0] = sx(r[18].uw[0] + 0x1);
-        L21deb0:
-            r[2].ud[0] = sd(r[18].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] == 0)
+            fptosi2 = fptosi(Float(fptosi2) + 130.0f);
+            i++;
+        }
+        i4 = 0;
+        for (;;)
+        {
+            if (i4 >= 3)
+                goto L1;
+            loopTurned();
+            n3 = i4 << 2;
+            if (Element(ClsMes, textVars, uint32_t(n3 + 0x1da69b0)) ^ Pointer<AtoraNameDrawFrame>(n3 + (frame + 0))->savedTextVars[0])
                 break;
-            if (call.checkpoint(32, 0x21dd1c))
-                return;
+            i4++;
         }
-        r[4] = {};
-        goto L21df20;
-    L21dec8:
-        r[5].ud[0] = sx(r[4].uw[0] << 2);
-        r[2].ud[0] = 0x1da0000;
-        r[3].ud[0] = sx(0x1da69b0u + r[5].uw[0]);
-        r[3].ud[0] = sx(DC_ELEMENT(ClsMes, textVars, call.ram, r[3].uw[0]));
-        r[2].ud[0] = 0 < (r[3].ud[0] ^ sx(DC_ELEMENT(AtoraNameDrawFrame, savedTextVars, call.ram, (r[5].uw[0] + call.sp()) + 0x60))) ? 1 : 0;
-        if (r[2].ud[0] != 0)
+        atoraNameMes().mesId = -1;
+        ClsMes_MakeMesWin(0x1da52d0, 210);
+    L1:
+        plateAlpha = int16_t(menuAtoraSel().plateAlpha);
+        step = menuAtoraSel().step;
+        if (step == 8)
+            plateAlpha = 0;
+        else if (step != 9)
         {
-            r[1].ud[0] = 0x1da0000;
-            atoraNameMes(call.ram).mesId = 0xffffffff;
-            r[2].ud[0] = 0x1da0000;
-            r[4].ud[0] = 0x1da52d0;
-            r[5].ud[0] = 0xd2;
-            if (call.callGuest(8, 0x150550, 0x21df14)) // ClsMes::MakeMesWin
-                return;
-        L21df14:
+            if (step == 7)
+            {
+                plateAlpha = 128 - (menuAtoraSel().frames << 1);
+                if (plateAlpha < 0)
+                    plateAlpha = 0;
+            }
         }
         else
         {
-            r[4].ud[0] = sx(r[4].uw[0] + 0x1);
-        L21df20:
-            r[2].ud[0] = sd(r[4].ud[0]) < 3 ? 1 : 0;
-            if (r[2].ud[0] != 0)
-            {
-                if (call.checkpoint(32, 0x21dec8))
-                    return;
-                goto L21dec8;
-            }
+            plateAlpha = menuAtoraSel().frames << 1;
+            if (plateAlpha >= 129)
+                plateAlpha = 128;
         }
-        r[1].ud[0] = 0x1db0000;
-        r[4].ud[0] = static_cast<uint64_t>(static_cast<int16_t>(menuAtoraSel(call.ram).plateAlpha));
-        r[1].ud[0] = 0x1db0000;
-        r[3].ud[0] = sx(menuAtoraSel(call.ram).step);
-        r[2].ud[0] = 8;
-        if (r[3].ud[0] == r[2].ud[0])
-            goto L21dfb4;
-        r[2].ud[0] = 9;
-        if (r[3].ud[0] != r[2].ud[0])
-        {
-            r[2].ud[0] = 7;
-            if (r[3].ud[0] != r[2].ud[0])
-            {
-                goto L21dfb8;
-            }
-            r[3].ud[0] = 0x80;
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(menuAtoraSel(call.ram).frames << 1);
-            r[4].ud[0] = sx(r[3].uw[0] - r[2].uw[0]);
-            if (sd(r[4].ud[0]) >= 0)
-                goto L21dfb8;
-            r[4] = {};
-        }
-        else
-        {
-            r[1].ud[0] = 0x1db0000;
-            r[2].ud[0] = sx(menuAtoraSel(call.ram).frames);
-            r[4].ud[0] = sx(r[2].uw[0] << 1);
-            r[1].ud[0] = sd(r[4].ud[0]) < 129 ? 1 : 0;
-            if (r[1].ud[0] == 0)
-            {
-                r[4].ud[0] = 0x80;
-                goto L21dfb8;
-            L21dfb4:
-                r[4] = {};
-            }
-        }
-    L21dfb8:
-        r[1].ud[0] = 0x1da0000;
-        atoraNameMes(call.ram).alpha = r[4].uw[0];
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x14dd90, 0x21dfd0)) // ClsMes::Step
-            return;
-    L21dfd0:
-        r[2].ud[0] = 0x1da0000;
-        r[4].ud[0] = 0x1da52d0;
-        if (call.callGuest(8, 0x153310, 0x21dfe0)) // ClsMes::DrawMesWin
-            return;
-    L21dfe0:
-        if (call.callGuest(8, 0x21a090, 0x21dfe8)) // GetMenuAtraEventFlag
-            return;
-    L21dfe8:
-        if (r[2].ud[0] == 0)
-        {
-            if (call.callGuest(8, 0x21d890, 0x21dff8)) // AtoraBoardFadeEffect
-                return;
-        }
-    L21dff8:
-    out:
-        call.close(0x70, saves);
+        atoraNameMes().alpha = plateAlpha;
+        ClsMes_Step(0x1da52d0);
+        ClsMes_DrawMesWin(0x1da52d0);
+        menuAtraEventFlag = GetMenuAtraEventFlag();
+        if (!menuAtraEventFlag)
+            return AtoraBoardFadeEffect();
+        return menuAtraEventFlag;
     }
-    DC_RESUMES(0x21dc60, 0x21dc8c, 0x21dca4, 0x21dd0c, 0x21dd4c, 0x21dd68, 0x21dda0, 0x21ddac, 0x21ddcc, 0x21de14,
-               0x21de20, 0x21dea4, 0x21dd1c, 0x21df14, 0x21dec8, 0x21dfd0, 0x21dfe0, 0x21dfe8, 0x21dff8);
 
     // InitOptionFlag(): a leaf (no calls).
-    DC_ROUTINE(0x21e910, "InitOptionFlag__Fv", leaf, v0)
+    DC_FUNCTION(0x21e910, "InitOptionFlag__Fv", void, InitOptionFlag, ())
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x21e91c: goto L21e91c;
-        default: break;
-        }
-        r[5] = {};
-        goto L21e934;
+        int i = 0;
         for (;;)
         {
-        L21e91c:
-            r[4].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(0x1da8a64u + r[4].uw[0]);
-            word(call, r[3].uw[0]) = 0;
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L21e934:
-            r[3].ud[0] = sd(r[5].ud[0]) < 12 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x21e91c))
+            if (i >= 12)
+            {
+                optionMenu().minimapMode = 1;
                 return;
+            }
+            loopTurned();
+            *Pointer<uint32_t>((i << 2) + 0x1da8a64) = 0;
+            i++;
         }
-        r[3].ud[0] = 1;
-        r[1].ud[0] = 0x1db0000;
-        optionMenu(call.ram).minimapMode = r[3].uw[0];
-        return;
     }
-    DC_RESUMES(0x21e910, 0x21e91c);
 
     // PrevOptionSetFunc(): a leaf (no calls).
-    DC_ROUTINE(0x21e960, "PrevOptionSetFunc__Fv", leaf, v0)
+    DC_FUNCTION(0x21e960, "PrevOptionSetFunc__Fv", void, PrevOptionSetFunc, ())
     {
-        auto &r = call.ctx->r;
-        switch (call.from)
-        {
-        case 0x21e96c: goto L21e96c;
-        default: break;
-        }
-        r[5] = {};
-        goto L21e994;
+        int i = 0;
         for (;;)
         {
-        L21e96c:
-            r[6].ud[0] = sx(r[5].uw[0] << 2);
-            r[3].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(0x1da8a94u + r[6].uw[0]);
-            r[4].ud[0] = sx(DC_ELEMENT(OptionMenu, backup, call.ram, r[3].uw[0]));
-            r[3].ud[0] = 0x1db0000;
-            r[3].ud[0] = sx(0x1da8a64u + r[6].uw[0]);
-            word(call, r[3].uw[0]) = r[4].uw[0];
-            r[5].ud[0] = sx(r[5].uw[0] + 0x1);
-        L21e994:
-            r[3].ud[0] = sd(r[5].ud[0]) < 12 ? 1 : 0;
-            if (r[3].ud[0] == 0)
-                break;
-            if (call.checkpoint(32, 0x21e96c))
+            if (i >= 12)
                 return;
+            loopTurned();
+            int n = i << 2;
+            *Pointer<uint32_t>(n + 0x1da8a64) = Element(OptionMenu, backup, uint32_t(n + 0x1da8a94));
+            i++;
         }
-        return;
     }
-    DC_RESUMES(0x21e960, 0x21e96c);
 }

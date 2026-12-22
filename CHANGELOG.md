@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Setup is much shorter: converting the game's textures takes seconds instead of about six minutes, with the same
+  result, and needs far less memory.
+
 ## [0.9.0] - 2026-12-22
 
 ### Changed

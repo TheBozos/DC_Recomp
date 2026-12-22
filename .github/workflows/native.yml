@@ -24,4 +24,5 @@ jobs:
           python3 -I tests/test_release_tools.py
           python3 -m py_compile tools/make_build_kit.py tools/make_release.py tools/dc_build.py
           python3 -I tests/test_externals.py
+          python3 -I tests/test_texconv.py
           for script in scripts/*.sh; do bash -n "$script"; done

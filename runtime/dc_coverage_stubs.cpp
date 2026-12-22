@@ -73,7 +73,12 @@ extern "C" void __wrap__Z15bozo_cop0_writeP12R5900ContextP7Runtimejj(R5900Contex
         __real__Z15bozo_cop0_writeP12R5900ContextP7Runtimejj(ctx, rt, reg, value);
 }
 
-// INTC_STAT (VSync's wait for the vblank's start) and the serial port (kputchar's).
+// INTC_STAT (VSync's wait for the vblank's start) and the serial port (kputchar's). uint64_t is unsigned long on Linux,
+// the last letter of bozo_io_write's mangled name (CMakeLists.txt's dc_u64_letter).
+#ifndef _WIN32
+#define __real__Z13bozo_io_writeP12R5900ContextP7Runtimejjy __real__Z13bozo_io_writeP12R5900ContextP7Runtimejjm
+#define __wrap__Z13bozo_io_writeP12R5900ContextP7Runtimejjy __wrap__Z13bozo_io_writeP12R5900ContextP7Runtimejjm
+#endif
 extern "C" uint64_t __real__Z12bozo_io_readP12R5900ContextP7Runtimejj(R5900Context *ctx, Runtime *rt, uint32_t address,
                                                                       uint32_t size);
 extern "C" void __real__Z13bozo_io_writeP12R5900ContextP7Runtimejjy(R5900Context *ctx, Runtime *rt, uint32_t address,

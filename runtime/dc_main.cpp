@@ -207,8 +207,9 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < dc_function_count; ++i)
         if (registry.find(dc_function_table[i].address))
             externals.push_back({dc_function_table[i].address, 2u});
-    for (const auto &[table, count] : {std::pair{title_external_table, title_external_count},
-                                       std::pair{dun_external_table, dun_external_count}})
+    using Externals = std::pair<const BozoExternalEntry *, size_t>; // (named: GCC 13 deduces the tables' unsized arrays)
+    for (const auto &[table, count] : {Externals{title_external_table, title_external_count},
+                                       Externals{dun_external_table, dun_external_count}})
         for (size_t i = 0; i < count; ++i)
             if (registry.find(table[i].address))
                 externals.push_back(table[i]);

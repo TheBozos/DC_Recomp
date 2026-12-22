@@ -137,9 +137,11 @@ target_include_directories(dc-headless PRIVATE ${CMAKE_SOURCE_DIR}/decomp/includ
 # DC_DECOMP_STUB_SYSCALLS (runtime/dc_coverage_stubs.cpp): what the engine has no service for, stubbed (coverage).
 target_sources(dc-headless PRIVATE runtime/dc_coverage_stubs.cpp)
 # bozo_syscall, bozo_cop0_read/write and bozo_io_read/write, by their mangled names (C++ linkage).
+# uint64_t's letter in a mangled name: unsigned long long (y) on Windows, unsigned long (m) on Linux.
+set(dc_u64_letter $<IF:$<PLATFORM_ID:Windows>,y,m>)
 target_link_options(dc-headless PRIVATE -Wl,--wrap=_Z12bozo_syscallPhP12R5900ContextP7Runtimej
   -Wl,--wrap=_Z14bozo_cop0_readP12R5900ContextP7Runtimej -Wl,--wrap=_Z15bozo_cop0_writeP12R5900ContextP7Runtimejj
-  -Wl,--wrap=_Z12bozo_io_readP12R5900ContextP7Runtimejj -Wl,--wrap=_Z13bozo_io_writeP12R5900ContextP7Runtimejjy)
+  -Wl,--wrap=_Z12bozo_io_readP12R5900ContextP7Runtimejj -Wl,--wrap=_Z13bozo_io_writeP12R5900ContextP7Runtimejj${dc_u64_letter})
 if(MINGW)
   target_link_options(dc-headless PRIVATE -static)
 endif()

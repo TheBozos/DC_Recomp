@@ -16,17 +16,17 @@ namespace dc::game
 {
     using namespace decomp;
 
-    DC_FUNCTION(0x1f3fa0, "SetEscapeDngFlag__Fi", void, SetEscapeDngFlag, (int a0))
+    DC_FUNCTION(0x1f3fa0, "SetEscapeDngFlag__Fi", void, SetEscapeDngFlag, (int escapeDungeon))
     {
-        world().escapeDungeon = a0;
+        world().escapeDungeon = escapeDungeon;
     }
     DC_FUNCTION(0x1f3fb0, "GetEscapeDngFlag__Fv", int, GetEscapeDngFlag, ())
     {
         return world().escapeDungeon;
     }
-    DC_FUNCTION(0x1f3fc0, "SetInteriorOutFlag__Fi", void, SetInteriorOutFlag, (int a0))
+    DC_FUNCTION(0x1f3fc0, "SetInteriorOutFlag__Fi", void, SetInteriorOutFlag, (int interiorOut))
     {
-        world().interiorOut = a0;
+        world().interiorOut = interiorOut;
     }
     DC_FUNCTION(0x1f3fd0, "GetInteriorOutFlag__Fv", int, GetInteriorOutFlag, ())
     {
@@ -64,17 +64,17 @@ namespace dc::game
     }
 
     // The menu's character effect: whether it is loaded (Set/Get), and the last kind asked for (written only).
-    DC_FUNCTION(0x20d050, "SetMenuCharaEffectReadFlag__Fi", void, SetMenuCharaEffectReadFlag, (int a0))
+    DC_FUNCTION(0x20d050, "SetMenuCharaEffectReadFlag__Fi", void, SetMenuCharaEffectReadFlag, (int menuCharaEffectRead))
     {
-        world().menuCharaEffectRead = a0;
+        world().menuCharaEffectRead = menuCharaEffectRead;
     }
     DC_FUNCTION(0x20d060, "GetMenuCharaEffectReadFlag__Fv", int, GetMenuCharaEffectReadFlag, ())
     {
         return world().menuCharaEffectRead;
     }
-    DC_FUNCTION(0x20d090, "SetOldEffectKind__Fi", void, SetOldEffectKind, (int a0))
+    DC_FUNCTION(0x20d090, "SetOldEffectKind__Fi", void, SetOldEffectKind, (int oldEffectKind))
     {
-        world().oldEffectKind = a0;
+        world().oldEffectKind = oldEffectKind;
     }
     // int GetNowTestNo(): a debug test number, 1 in the shipped game (nothing writes it).
     DC_FUNCTION(0x20d1c0, "GetNowTestNo__Fv", int, GetNowTestNo, ())
@@ -130,88 +130,88 @@ namespace dc::game
     }
 
     // CheckChar(char): a leaf (no calls).
-    DC_FUNCTION(0x140510, "CheckChar__Fc", int, CheckChar2, (int a0))
+    DC_FUNCTION(0x140510, "CheckChar__Fc", int, CheckChar2, (int token))
     {
-        int n = 0;
-        int n2 = int8_t(a0);
-        if (n2 == 32)
-            n = 1;
-        if (n2 == 9)
-            n = 1;
-        if (n2 == 10)
-            n = 1;
-        if (n2 == 13)
+        int flag = 0;
+        int n = int8_t(token);
+        if (n == 32)
+            flag = 1;
+        if (n == 9)
+            flag = 1;
+        if (n == 10)
+            flag = 1;
+        if (n == 13)
             return 0;
-        return !n;
+        return !flag;
     }
 
     // keyCtrl(float, float, MOTION_INFO *): a leaf (no calls).
-    DC_FUNCTION(0x140570, "keyCtrl__FffP11MOTION_INFO", int, keyCtrl, (Float a0, Float a1, int a2))
+    DC_FUNCTION(0x140570, "keyCtrl__FffP11MOTION_INFO", int, keyCtrl, (Float a0, Float lYf, Pointer<MotionInfo> motionInfo))
     {
-        if (0.0f == a1 && 0.0f == a0)
+        if (0.0f == lYf && 0.0f == a0)
             return 0;
         if (a0 < 0.0f)
             a0 *= -1.0f;
-        if (a1 < 0.0f)
-            a1 *= -1.0f;
-        Float f2;
-        if (a0 < a1)
-            f2 = a1;
+        if (lYf < 0.0f)
+            lYf *= -1.0f;
+        Float f;
+        if (a0 < lYf)
+            f = lYf;
         else
-            f2 = a0;
-        Float f3 = 0.8f * (0.1f + f2);
-        *Pointer<uint32_t>(a2 + 40) = f3.bits;
-        if (f3 >= 0.7f)
-            *Pointer<uint32_t>(a2 + 40) = 0x3f333333;
-        if (a0 + a1 < 0.85f)
+            f = a0;
+        Float f2 = 0.8f * (0.1f + f);
+        *Pointer<uint32_t>(motionInfo.address + 40) = f2.bits;
+        if (f2 >= 0.7f)
+            *Pointer<uint32_t>(motionInfo.address + 40) = 0x3f333333;
+        if (a0 + lYf < 0.85f)
             return 2;
         return 1;
     }
 
     // unitRotation(CFrameVu1 *, float): it calls CFrame::GetRotation, fptodp, _dpfle, dpsub, dptofp, _dpfge.
-    DC_FUNCTION(0x140810, "unitRotation__FP9CFrameVu1f", Float, unitRotation, (int a0, Float a1))
+    DC_FUNCTION(0x140810, "unitRotation__FP9CFrameVu1f", Float, unitRotation, (Pointer<CFrameVu1> frameVu1, Float y))
     {
         Frame<0x50> frame;
         Pointer<UnitRotationFrame> unitRotationFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x40);
-        CFrame_GetRotation(a0, vector);
-        Float f2 = a1 - unitRotationFrame->rotation.y;
-        Float f3;
-        if (f2 <= 0.0f)
-            f3 = -1.0f * f2;
+        Pointer<FVector> out(frame + 0x40);
+        CFrame_GetRotation(frameVu1, out);
+        Float y2 = y - unitRotationFrame->rotation.y;
+        Float f;
+        if (y2 <= 0.0f)
+            f = -1.0f * y2;
         else
-            f3 = f2;
-        uint64_t fptodp2 = fptodp(f3);
+            f = y2;
+        uint64_t fptodp2 = fptodp(f);
         if (game_dpfle(fptodp2, 0x400921fb54442d18))
         {
-            uint64_t fptodp3 = fptodp(f3);
+            uint64_t fptodp3 = fptodp(f);
             if (game_dpfle(fptodp3, 0x3fd0c152382d7365))
-                f2 = 0.0f;
+                y2 = 0.0f;
         }
         else
         {
-            uint64_t fptodp3 = fptodp(dptofp(dpsub(0x401921fb54442d18, fptodp(f3))));
+            uint64_t fptodp3 = fptodp(dptofp(dpsub(0x401921fb54442d18, fptodp(f))));
             if (game_dpfle(fptodp3, 0x3fd0c152382d7365))
-                f2 = 0.0f;
+                y2 = 0.0f;
         }
-        if (f2 > 0.0f)
+        if (y2 > 0.0f)
         {
-            uint64_t fptodp3 = fptodp(f2);
+            uint64_t fptodp3 = fptodp(y2);
             if (game_dpfle(fptodp3, 0x400921fb54442d18))
                 unitRotationFrame->rotation.y += 0.2617994f;
             else
                 unitRotationFrame->rotation.y -= 0.2617994f;
         }
-        if (f2 < 0.0f)
+        if (y2 < 0.0f)
         {
-            uint64_t fptodp3 = fptodp(f2);
+            uint64_t fptodp3 = fptodp(y2);
             if (game_dpfge(fptodp3, 0xc00921fb54442d18ull))
                 unitRotationFrame->rotation.y -= 0.2617994f;
             else
                 unitRotationFrame->rotation.y += 0.2617994f;
         }
-        if (0.0f == f2)
-            unitRotationFrame->rotation.y = a1;
+        if (0.0f == y2)
+            unitRotationFrame->rotation.y = y;
         uint64_t fptodp3 = fptodp(unitRotationFrame->rotation.y);
         if (game_dpfle(fptodp3, 0xc00921fb54442d18ull))
             unitRotationFrame->rotation.y += 6.2831855f;
@@ -225,16 +225,16 @@ namespace dc::game
     DC_FUNCTION(0x140aa0, "LoadOverlay__Fi", void, LoadOverlay, (int a0))
     {
         Frame<0xb0> frame;
-        Pointer<uint8_t> bytes(frame + 0x30);
-        int n = binfile[a0];
-        if (!*Pointer<uint8_t>(n))
+        Pointer<uint8_t> bytes2(frame + 0x30);
+        Pointer<uint8_t> bytes(binfile[a0]);
+        if (!*bytes)
             return;
-        if (!strcmp(n, now_binfile))
+        if (!strcmp(bytes, now_binfile))
             return;
         strcpy(now_binfile, binfile[a0]);
         int address = overlayLoadAddress().address;
         int i = 0x251b00 /* "cdrom0:\\" */;
-        int i2 = bytes.address;
+        int i2 = bytes2.address;
         int i3 = 4;
         do
         {
@@ -247,9 +247,9 @@ namespace dc::game
             i2 += 32;
             if (i3 <= 0)
             {
-                strcat(bytes, binfile[a0]);
-                strcat(bytes, 0x299218 /* ";1" */);
-                mwLoadOverlay(bytes.address, address);
+                strcat(bytes2, binfile[a0]);
+                strcat(bytes2, 0x299218 /* ";1" */);
+                mwLoadOverlay(bytes2.address, address);
                 return;
             }
         } while (turn(true));
@@ -267,25 +267,25 @@ namespace dc::game
     }
 
     // EdGetRXf(int): it calls check_key_mode, CGamePad::GetRXf.
-    DC_FUNCTION(0x169800, "EdGetRXf__Fi", Float, EdGetRXf, (int a0))
+    DC_FUNCTION(0x169800, "EdGetRXf__Fi", Float, EdGetRXf, (int buttons))
     {
-        if (check_key_mode(a0))
+        if (check_key_mode(buttons))
             return CGamePad_GetRXf(GamePad);
         return Float(0.0f);
     }
 
     // EdGetRYf(int): it calls check_key_mode, CGamePad::GetRYf.
-    DC_FUNCTION(0x169850, "EdGetRYf__Fi", Float, EdGetRYf, (int a0))
+    DC_FUNCTION(0x169850, "EdGetRYf__Fi", Float, EdGetRYf, (int buttons))
     {
-        if (check_key_mode(a0))
+        if (check_key_mode(buttons))
             return CGamePad_GetRYf(GamePad);
         return Float(0.0f);
     }
 
     // EdGetLXf(int): it calls check_key_mode, CGamePad::GetLXf.
-    DC_FUNCTION(0x1698a0, "EdGetLXf__Fi", Float, EdGetLXf, (int a0))
+    DC_FUNCTION(0x1698a0, "EdGetLXf__Fi", Float, EdGetLXf, (int buttons))
     {
-        if (check_key_mode(a0))
+        if (check_key_mode(buttons))
             return CGamePad_GetLXf(GamePad);
         return Float(0.0f);
     }
@@ -293,34 +293,34 @@ namespace dc::game
     // MoveImageTest(sceVif1Packet *, int, int, int, const CRect<i> &, int, int, int, int, int, int): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x140660, "MoveImageTest__FP13sceVif1PacketiiiRC8CRect<i>iiiiii", int, MoveImageTest, (int a0, int a1, int a2, int a3, Pointer<IntRect> a4, int a5, int a6, int a7, int a8, int a9, int a10))
+    DC_FUNCTION(0x140660, "MoveImageTest__FP13sceVif1PacketiiiRC8CRect<i>iiiiii", int, MoveImageTest, (int vif1Packet, int tex, int tex2, int a3, Pointer<IntRect> intRect, int tex3, int tex4, int a7, int slotPos, int slotPos2, int a10))
     {
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 80, (uint64_t(a7) << 56) | ((uint64_t(a6) << 48) | ((uint64_t(a5) << 32) | ((uint64_t(a3) << 24) | (uint64_t(a1) | (uint64_t(a2) << 16))))));
-        sceVif1PkAddGsAD(a0, 81, (uint64_t(a10) << 59) | ((uint64_t(a9) << 48) | ((uint64_t(a8) << 32) | (uint64_t(a4->x) | (uint64_t(a4->y) << 16)))));
-        sceVif1PkAddGsAD(a0, 82, uint64_t(a4->w) | (uint64_t(a4->h) << 32));
-        sceVif1PkAddGsAD(a0, 83, 2);
-        sceVif1PkCloseGifTag(a0);
-        return sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 80, (uint64_t(a7) << 56) | ((uint64_t(tex4) << 48) | ((uint64_t(tex3) << 32) | ((uint64_t(a3) << 24) | (uint64_t(tex) | (uint64_t(tex2) << 16))))));
+        sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(a10) << 59) | ((uint64_t(slotPos2) << 48) | ((uint64_t(slotPos) << 32) | (uint64_t(intRect->x) | (uint64_t(intRect->y) << 16)))));
+        sceVif1PkAddGsAD(vif1Packet, 82, uint64_t(intRect->w) | (uint64_t(intRect->h) << 32));
+        sceVif1PkAddGsAD(vif1Packet, 83, 2);
+        sceVif1PkCloseGifTag(vif1Packet);
+        return sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x140660);
 
     // SetEnv(sceVif1Packet *): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x140da0, "SetEnv__FP13sceVif1Packet", void, SetEnv, (int a0))
+    DC_FUNCTION(0x140da0, "SetEnv__FP13sceVif1Packet", void, SetEnv, (int vif1Packet))
     {
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, *mgTEX1Env.as<uint64_t>());
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkAddGsAD(a0, 66, *mgAlpha);
-        sceVif1PkAddGsAD(a0, 8, 5);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, *mgTEX1Env.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkAddGsAD(vif1Packet, 66, *mgAlpha);
+        sceVif1PkAddGsAD(vif1Packet, 8, 5);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x140da0);
 }

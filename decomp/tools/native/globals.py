@@ -100,7 +100,9 @@ def choose(votes, T, elfs, taken, known):
             if vt:
                 v = {vt[2][:int(vt[1])] + 'Vtbl': 1} if vt[2][:int(vt[1])] + 'Vtbl' in known else {'u32': 1}
                 size = max(size, T.size(next(iter(v))) or 0)
-            t = seen.get(a) if T.size(seen.get(a) or '') else None
+            if size:  # (a record the table is only a part of)
+                v = {x: c for x, c in v.items() if (T.size(x) or 0) <= size}
+            t = seen.get(a) if T.size(seen.get(a) or '') and (not size or T.size(seen[a]) <= size) else None
             if v and not t:
                 t = max(v, key=lambda x: (v[x] * (1 if x in SIZE else 3), x))
             t = t or {1: 'u8', 2: 'i16', 4: 'u32', 8: 'u64', 16: 'q'}.get(size, 'u8')
@@ -135,6 +137,13 @@ class Globals:
         s = self.starts[i]
         n, t, z = self.at[s]
         return (s, n, t, z) if a < s + z else None
+
+    def after(self, a, far):
+        """What starts next after an address, within so many bytes."""
+        i = bisect.bisect(self.starts, a)
+        if i < len(self.starts) and self.starts[i] - a <= far:
+            return (self.starts[i],) + tuple(self.at[self.starts[i]])
+        return None
 
     def exact(self, a):
         v = self.at.get(a)

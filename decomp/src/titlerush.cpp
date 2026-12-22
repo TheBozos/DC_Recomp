@@ -137,11 +137,11 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dca1c0, "SoundProcess__Fv", void, SoundProcess_title, ())
     {
         Frame<0x110> frame;
-        Pointer<FMatrix> matrix(frame + 0x20);
+        Pointer<FMatrix> lWMatrix(frame + 0x20);
         Pointer<FVector> vector(frame + 0x60);
-        Pointer<FMatrix> matrix2(frame + 0x70);
+        Pointer<FMatrix> lWMatrix2(frame + 0x70);
         Pointer<FVector> vector2(frame + 0xb0);
-        Pointer<FMatrix> matrix3(frame + 0xc0);
+        Pointer<FMatrix> lWMatrix3(frame + 0xc0);
         Pointer<FVector> vector3(frame + 0x100);
         World &w = world();
         if (titleScript().musicFadeOut)
@@ -183,30 +183,30 @@ namespace dc::game
         }
         if (!titleScript().act)
         {
-            int n = w.titleSceneSlot * 4528;
-            if (Member(CCharacter, motionFrame, uint32_t(n + AddressOf(Cam_2, motionFrame).address)) > 10.0f)
+            int titleSceneSlot = w.titleSceneSlot;
+            if (Cam_2[titleSceneSlot].motionFrame > 10.0f)
             {
                 if (!w.rushStepTimer)
                 {
-                    int frame2 = CFrame_SearchFrame(Member(CCharacter, rootFrame, uint32_t(n + AddressOf(Cam_2, rootFrame).address)), 0x1ddfea0 /* "e04a5" */);
+                    Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[titleSceneSlot].rootFrame, 0x1ddfea0 /* "e04a5" */);
                     if (frame2)
                     {
-                        CFrame_GetLWMatrix(frame2, matrix);
-                        vector->x = matrix->m30;
-                        vector->y = matrix->m31;
-                        vector->z = matrix->m32;
+                        CFrame_GetLWMatrix(frame2, lWMatrix);
+                        vector->x = lWMatrix->m30;
+                        vector->y = lWMatrix->m31;
+                        vector->z = lWMatrix->m32;
                         SndSePlay3(346, vector, 100.0f, 1000.0f);
                     }
                 }
                 w.rushStepTimer++;
-                if (w.rushStepTimer < 33)
-                    goto L1;
-                w.rushStepTimer = 0;
-                goto L1;
+                if (w.rushStepTimer >= 33)
+                    w.rushStepTimer = 0;
             }
+            else
+                w.rushStepTimer = 0;
         }
-        w.rushStepTimer = 0;
-    L1:
+        else
+            w.rushStepTimer = 0;
         int act = titleScript().act;
         if ((!act && Cam_2[w.titleSceneSlot].motionFrame > 10.0f) || (act == 7 && Cam_2[w.titleSceneSlot].motionFrame > 10.0f))
         {
@@ -217,19 +217,19 @@ namespace dc::game
             }
             if (!act)
             {
-                int frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfe70 /* "c12a" */);
-                int fptosi2 = fptosi(opChara(g_machine.ram, 1).motionFrame);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfe70 /* "c12a" */);
+                int motionFrame = fptosi(opChara(g_machine.ram, 1).motionFrame);
                 int rushFootWait = w.rushFootWait;
                 if (!rushFootWait)
                 {
-                    if (fptosi2 == 10)
+                    if (motionFrame == 10)
                     {
                         if (frame2)
                         {
-                            CFrame_GetLWMatrix(frame2, matrix2);
-                            vector2->x = matrix2->m30;
-                            vector2->y = matrix2->m31;
-                            vector2->z = matrix2->m32;
+                            CFrame_GetLWMatrix(frame2, lWMatrix2);
+                            vector2->x = lWMatrix2->m30;
+                            vector2->y = lWMatrix2->m31;
+                            vector2->z = lWMatrix2->m32;
                             SndSePlay3(374, vector2, 500.0f, Float(3000));
                         }
                         w.rushFootWait = 5;
@@ -240,19 +240,19 @@ namespace dc::game
             }
             else
             {
-                int frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfea8 /* "chr_a" */);
-                int fptosi2 = fptosi(opChara(g_machine.ram, 0).motionFrame);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, 0x1ddfea8 /* "chr_a" */);
+                int motionFrame = fptosi(opChara(g_machine.ram, 0).motionFrame);
                 int rushFootWait = w.rushFootWait;
                 if (!rushFootWait)
                 {
-                    if (fptosi2 == 20)
+                    if (motionFrame == 20)
                     {
                         if (frame2)
                         {
-                            CFrame_GetLWMatrix(frame2, matrix3);
-                            vector3->x = matrix3->m30;
-                            vector3->y = matrix3->m31;
-                            vector3->z = matrix3->m32;
+                            CFrame_GetLWMatrix(frame2, lWMatrix3);
+                            vector3->x = lWMatrix3->m30;
+                            vector3->y = lWMatrix3->m31;
+                            vector3->z = lWMatrix3->m32;
                             SndSePlay3(374, vector3, 500.0f, Float(3000));
                         }
                         w.rushFootWait = 5;
@@ -273,103 +273,103 @@ namespace dc::game
             w.rushCueWait = rushCueWait - 1;
             return;
         }
-        int fptosi2 = fptosi(Cam_2[w.titleSceneSlot].motionFrame);
-        int n = titleScript().step - 4;
-        if (uint32_t(n) >= 16)
+        int n = fptosi(Cam_2[w.titleSceneSlot].motionFrame);
+        int step = titleScript().step - 4;
+        if (uint32_t(step) >= 16)
             return;
         jumpTable();
-        switch (n)
+        switch (step)
         {
         case 0:
-            if (fptosi2 != 30)
+            if (n != 30)
                 return;
             SndSePlay(54, -1, 0);
             SndSetSeVolf(54, 0.75f, 0);
             w.rushCueWait = 5;
             return;
         case 1:
-            if (fptosi2 == 10)
+            if (n == 10)
             {
                 SndSetSeVolf(54, 0.65f, 0);
                 SndSePlay(616, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 17)
+            if (n == 17)
             {
                 SndSePlay(617, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 23)
+            if (n == 23)
             {
                 SndSePlay(606, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 31)
+            if (n == 31)
             {
                 SndSePlay(607, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 46)
+            if (n == 46)
             {
                 SndSePlay(155, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 50)
+            if (n == 50)
             {
                 SndSePlay(422, -1, 0);
                 SndSePlay(403, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 53)
+            if (n == 53)
             {
                 SndSePlay(610, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 62)
+            if (n == 62)
             {
                 SndSePlay(607, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 65)
+            if (n == 65)
             {
                 SndSePlay(153, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 97)
+            if (n == 97)
             {
                 SndSePlay(606, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 113)
+            if (n == 113)
             {
                 SndSePlay(400, -1, 0);
                 SndSePlay(617, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 119)
+            if (n == 119)
             {
                 SndSePlay(401, -1, 0);
                 SndSePlay(420, -1, 0);
                 SndSePlay(160, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 124)
+            if (n == 124)
             {
                 SndSePlay(612, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 != 130)
+            if (n != 130)
                 return;
             SndSePlay(618, -1, 0);
             w.rushCueWait = 5;
             return;
         case 2:
-            if (fptosi2 == 47)
+            if (n == 47)
             {
                 SndSePlay(345, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (fptosi2 != 124)
+            if (n != 124)
                 return;
             SndSeStop(54, 0);
             w.rushCueWait = 5;
@@ -381,148 +381,148 @@ namespace dc::game
         case 12:
             return;
         case 4:
-            if (fptosi2 == 20)
+            if (n == 20)
             {
                 SndSePlay(395, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 37)
+            if (n == 37)
             {
                 SndSePlay(155, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 57)
+            if (n == 57)
             {
                 SndSePlay(400, -1, 0);
                 w.rushCueWait = 4;
             }
-            if (fptosi2 == 60)
+            if (n == 60)
             {
                 SndSePlay(160, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 71)
+            if (n == 71)
             {
                 SndSePlay(155, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 != 86)
+            if (n != 86)
                 return;
             SndSePlay(396, -1, 0);
             w.rushCueWait = 5;
             return;
         case 7:
-            if (fptosi2 == 140)
+            if (n == 140)
             {
                 SndSePlay(1746, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (fptosi2 == 145)
+            if (n == 145)
             {
                 SndSePlay(1746, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (fptosi2 != 158)
+            if (n != 158)
                 return;
             SndSePlay(1755, -1, 0);
             w.rushCueWait = 10;
             return;
         case 8:
-            if (fptosi2 == 117)
+            if (n == 117)
             {
                 SndSePlay(1747, -1, 0);
                 w.rushCueWait = 10;
             }
-            if (fptosi2 != 160)
+            if (n != 160)
                 return;
             SndSePlay(1749, -1, 0);
             w.rushCueWait = 10;
             return;
         case 10:
-            if (fptosi2 != 87)
+            if (n != 87)
                 return;
             SndSePlay(360, -1, 0);
             w.rushCueWait = 3;
             return;
         case 11:
-            if (fptosi2 == 10)
+            if (n == 10)
             {
                 SndSePlay(362, -1, 0);
                 SndSePlay(366, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 18)
+            if (n == 18)
             {
                 SndSePlay(364, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 40)
+            if (n == 40)
             {
                 SndSePlay(363, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 52)
+            if (n == 52)
             {
                 SndSePlay(364, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 72)
+            if (n == 72)
             {
                 SndSePlay(369, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 88)
+            if (n == 88)
             {
                 SndSePlay(365, -1, 0);
                 SndSePlay(370, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 != 94)
+            if (n != 94)
                 return;
             SndSePlay(368, -1, 0);
             w.rushCueWait = 5;
             return;
         case 13:
-            if (fptosi2 == 2)
+            if (n == 2)
             {
                 SndSePlay(1737, -1, 0);
                 w.rushCueWait = 3;
             }
-            if (fptosi2 == 40)
+            if (n == 40)
             {
                 SndSePlay(1727, -1, 0);
                 w.rushCueWait = 3;
             }
-            if (fptosi2 != 70)
+            if (n != 70)
                 return;
             SndSePlay(1737, -1, 0);
             SndSePlay(1729, -1, 0);
             w.rushCueWait = 3;
             return;
         case 14:
-            if (fptosi2 != 2)
+            if (n != 2)
                 return;
             SndSePlay(300, -1, 0);
             SndSePlay(302, -1, 0);
             w.rushCueWait = 5;
             return;
         default:
-            if (fptosi2 == 26)
+            if (n == 26)
             {
                 SndSePlay(305, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 56)
+            if (n == 56)
             {
                 SndSePlay(305, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 == 86)
+            if (n == 86)
             {
                 SndSePlay(305, -1, 0);
                 w.rushCueWait = 5;
             }
-            if (fptosi2 != 120)
+            if (n != 120)
                 return;
             SndSeStop(300, 0);
             SndSeStop(302, 0);
@@ -542,40 +542,29 @@ namespace dc::game
     {
         Frame<0x100> frame;
         Pointer<RushMotionProcessFrame> rushMotionProcessFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> dir(frame + 0x50);
         Pointer<FMatrix> matrix(frame + 0xc0);
-        Pointer<FVector> vector2(frame + 0xd0);
-        Pointer<FVector> vector3(frame + 0xe0);
+        Pointer<FVector> direction(frame + 0xd0);
+        Pointer<FVector> direction2(frame + 0xe0);
         World &w = world();
-        int fadeRequest = titleScript().fadeRequest;
-        if (fadeRequest != 4)
+        switch (int(titleScript().fadeRequest))
         {
-            if (fadeRequest != 3)
-            {
-                if (fadeRequest != 2)
-                {
-                    if (fadeRequest == 1)
-                    {
-                        CDispFade_FadeInStart(DispFade_3, titleScript().fadeTime, 0);
-                        titleScript().fadeRequest = 0;
-                    }
-                }
-                else
-                {
-                    CDispFade_FadeOutStart(DispFade_3, titleScript().fadeTime, 0);
-                    titleScript().fadeRequest = 0;
-                }
-            }
-            else
-            {
-                CDispFade_FadeInStart(DispFade_3, titleScript().fadeTime, 1);
-                titleScript().fadeRequest = 0;
-            }
-        }
-        else
-        {
+        case 1:
+            CDispFade_FadeInStart(DispFade_3, titleScript().fadeTime, 0);
+            titleScript().fadeRequest = 0;
+            break;
+        case 2:
+            CDispFade_FadeOutStart(DispFade_3, titleScript().fadeTime, 0);
+            titleScript().fadeRequest = 0;
+            break;
+        case 3:
+            CDispFade_FadeInStart(DispFade_3, titleScript().fadeTime, 1);
+            titleScript().fadeRequest = 0;
+            break;
+        case 4:
             CDispFade_FadeOutStart(DispFade_3, titleScript().fadeTime, 1);
             titleScript().fadeRequest = 0;
+            break;
         }
         if (game_dpfeq(0x4060000000000000, fptodp(CDispFade_GetRate(DispFade_3))))
             return;
@@ -589,78 +578,72 @@ namespace dc::game
             titleMotionInfo().speed = titleScript().motionSpeed;
             if (titleScript().word04 != titleScript().step)
                 w.titleSceneSlot++;
-            int n = w.titleSceneSlot * 4528;
-            Member(CCharacter, motionFrame, uint32_t(n + AddressOf(Cam_2, motionFrame).address)) = Float(motionStart);
-            Member(CCharacter, motionCamera, uint32_t(n + AddressOf(Cam_2, motionCamera).address)) = MainCamera_4.as<decomp::CCamera>();
+            int titleSceneSlot = w.titleSceneSlot;
+            Cam_2[titleSceneSlot].motionFrame = Float(motionStart);
+            Cam_2[titleSceneSlot].motionCamera = MainCamera_4.as<CCamera>();
             titleScript().motionReading = 0;
         }
-        int n = AddressOf(Cam_2 + w.titleSceneSlot, motionFrame).address;
-        Float f2 = Float(titleScript().motionEnd - 1);
-        if (Member(CCharacter, motionFrame, uint32_t(n)) > f2)
-            Member(CCharacter, motionFrame, uint32_t(n)) = f2;
+        int titleSceneSlot = w.titleSceneSlot;
+        Float motionFrame = Float(titleScript().motionEnd - 1);
+        if (Cam_2[titleSceneSlot].motionFrame > motionFrame)
+            Cam_2[titleSceneSlot].motionFrame = motionFrame;
         for (int i = 0; turn(i < w.opObjAnimeCount - 1); i++)
             ObjAnimePlay(OP_AnimeSeq + i);
-        for (int i = 0; turn(i < 9); i++)
+        for (int actor = 0; turn(actor < 9); actor++)
         {
-            if (g_CScript_2->actors[i].on)
+            if (g_CScript_2->actors[actor].on)
             {
-                int nextMotion = g_CScript_2->actors[i].nextMotion;
-                if (nextMotion != -1)
+                int nextMotion = g_CScript_2->actors[actor].nextMotion;
+                if (nextMotion != -1 && Chara_3[actor].motionFrame > Float(Chara_3[actor].keyData->motions[int(g_CScript_2->actors[actor].motion)].endFrame - 1))
                 {
-                    int n2 = 1;
-                    if (Chara_3[i].motionFrame <= Float(Chara_3[i].keyData->motions[int(g_CScript_2->actors[i].motion)].endFrame - 1))
-                        n2 = 0;
-                    if (n2)
-                    {
-                        g_CScript_2->actors[i].motion = nextMotion;
-                        g_CScript_2->actors[i].nextMotion = -1;
-                    }
+                    g_CScript_2->actors[actor].motion = nextMotion;
+                    g_CScript_2->actors[actor].nextMotion = -1;
                 }
-                Float motionSpeed = g_CScript_2->actors[i].motionSpeed;
-                Chara_3[i].motionSpeed = motionSpeed;
+                Float motionSpeed = g_CScript_2->actors[actor].motionSpeed;
+                Chara_3[actor].motionSpeed = motionSpeed;
                 if (1.0f == motionSpeed)
                 {
-                    int motion2 = g_CScript_2->actors[i].motion;
-                    if (motion2 != Chara_3[i].motionNo)
+                    int motion2 = g_CScript_2->actors[actor].motion;
+                    if (motion2 != Chara_3[actor].motionNo)
                     {
-                        Chara_3[i].motionFrame = Float(Chara_3[i].keyData->motions[motion2].startFrame);
-                        Chara_3[i].motionNo = motion2;
-                        Chara_3[i].motionFlags = 4;
-                        Chara_3[i].motionOverride = -1.0f;
+                        Chara_3[actor].motionFrame = Float(Chara_3[actor].keyData->motions[motion2].startFrame);
+                        Chara_3[actor].motionNo = motion2;
+                        Chara_3[actor].motionFlags = 4;
+                        Chara_3[actor].motionOverride = -1.0f;
                     }
                     else
                     {
-                        Chara_3[i].motionNo = motion2;
-                        Chara_3[i].motionFlags = 0;
-                        Chara_3[i].motionOverride = -1.0f;
+                        Chara_3[actor].motionNo = motion2;
+                        Chara_3[actor].motionFlags = 0;
+                        Chara_3[actor].motionOverride = -1.0f;
                     }
                 }
                 else
                 {
-                    Chara_3[i].motionNo = g_CScript_2->actors[i].motion;
-                    Chara_3[i].motionFlags = 0;
-                    Chara_3[i].motionOverride = -1.0f;
+                    Chara_3[actor].motionNo = g_CScript_2->actors[actor].motion;
+                    Chara_3[actor].motionFlags = 0;
+                    Chara_3[actor].motionOverride = -1.0f;
                 }
             }
         }
-        int n2 = w.titleSceneSlot * 4528;
-        int n3 = n2 + Cam_2.address;
-        SetMotionEX(Member(CCharacter, rootFrame, uint32_t(n2 + AddressOf(Cam_2, rootFrame).address)), n3 + 736, g_MotionInfo, n3 + 752, frame_info_cam_2);
+        int titleSceneSlot2 = w.titleSceneSlot;
+        int n = (Cam_2 + titleSceneSlot2).address;
+        SetMotionEX(Cam_2[titleSceneSlot2].rootFrame, n + 736, g_MotionInfo, n + 752, frame_info_cam_2);
         if (!titleScript().act)
         {
-            vector->x = 0.2f;
-            vector->z = -0.2f;
-            vector->y = 0.0f;
-            vector->w = 0.0f;
+            dir->x = 0.2f;
+            dir->z = -0.2f;
+            dir->y = 0.0f;
+            dir->w = 0.0f;
         }
         else
         {
-            vector->x = -0.2f;
-            vector->z = 0.2f;
-            vector->y = 0.0f;
-            vector->w = 0.0f;
+            dir->x = -0.2f;
+            dir->z = 0.2f;
+            dir->y = 0.0f;
+            dir->w = 0.0f;
         }
-        CWind_SetDir(Wind_4, vector);
+        CWind_SetDir(Wind_4, dir);
         int act = titleScript().act;
         if (uint32_t(act) < 10)
         {
@@ -708,34 +691,34 @@ namespace dc::game
         rushMotionProcessFrame->frameNames[8] = *Pointer<uint32_t>(0x1ddb140);
         copyBlock(AddressOf(rushMotionProcessFrame, frameNamesActing[0]), 0x1ddb150, 32, 16);
         rushMotionProcessFrame->frameNamesActing[8] = *Pointer<uint32_t>(0x1ddb170);
-        int frame2;
-        for (int i = 0; turn(i < 9); i++)
+        Pointer<CFrame> frame2;
+        for (int actor = 0; turn(actor < 9); actor++)
         {
-            if (g_CScript_2->actors[i].on)
+            if (g_CScript_2->actors[actor].on)
             {
                 if (!titleScript().act)
-                    frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, rushMotionProcessFrame->frameNames[i]);
+                    frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, rushMotionProcessFrame->frameNames[actor]);
                 else
-                    frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, rushMotionProcessFrame->frameNamesActing[i]);
+                    frame2 = CFrame_SearchFrame(Cam_2[w.titleSceneSlot].rootFrame, rushMotionProcessFrame->frameNamesActing[actor]);
                 if (frame2)
                 {
                     if (titleScript().act)
                     {
-                        int step2 = titleScript().step;
-                        if (step2 != 16 && (step2 != 17 || i))
+                        int step = titleScript().step;
+                        if (step != 16 && (step != 17 || actor))
                         {
                             CFrame_GetLWMatrix(frame2, matrix);
-                            Float atan2f2 = atan2f(vector3->x, vector3->z);
-                            int n4 = (Chara_3 + i).address;
-                            CCharacter_SetRotation3(n4, 0.0f, atan2f2, 0.0f);
-                            CCharacter_SetPosition3(n4, matrix->m30, matrix->m31, matrix->m32);
+                            Float atan2f2 = atan2f(direction2->x, direction2->z);
+                            Pointer<CCharacter> character2 = Chara_3 + actor;
+                            CCharacter_SetRotation3(character2, 0.0f, atan2f2, 0.0f);
+                            CCharacter_SetPosition3(character2, matrix->m30, matrix->m31, matrix->m32);
                             goto L1;
                         }
                     }
-                    int n4 = (Chara_3 + i).address;
-                    CCharacter_SetPosition3(n4, 0.0f, 0.0f, 0.0f);
-                    CCharacter_SetRotation3(n4, 0.0f, 0.0f, 0.0f);
-                    CFrame_SetReference(Chara_3[i].rootFrame, frame2);
+                    Pointer<CCharacter> character2 = Chara_3 + actor;
+                    CCharacter_SetPosition3(character2, 0.0f, 0.0f, 0.0f);
+                    CCharacter_SetRotation3(character2, 0.0f, 0.0f, 0.0f);
+                    CFrame_SetReference(Chara_3[actor].rootFrame, frame2);
                 }
             }
         L1:
@@ -744,7 +727,7 @@ namespace dc::game
         int act2 = titleScript().act;
         if (act2 == 1 || act2 == 3 || act2 == 5 || act2 == 7)
         {
-            int frame3;
+            Pointer<CFrame> frame3;
             if (act2 != 7)
                 frame3 = CFrame_SearchFrame(opChara(g_machine.ram, 0).rootFrame, 0x1ddfef0 /* "weapon" */);
             else
@@ -753,8 +736,8 @@ namespace dc::game
             {
                 CFrame_GetLWMatrix(frame3, matrix);
                 sceVu0Normalize(matrix, matrix);
-                sceVu0Normalize(vector2, vector2);
-                sceVu0Normalize(vector3, vector3);
+                sceVu0Normalize(direction, direction);
+                sceVu0Normalize(direction2, direction2);
                 CCharacter_SetPosition3(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), 0.0f, 0.0f, 0.0f);
                 CCharacter_SetRotation3(AddressOf(MainMonstorUnit, baseModels[0].charas[0].motionKeyStart[4]), 0.0f, 0.0f, 0.0f);
                 CFrame_SetTransMatrix(opChara(g_machine.ram, 8).rootFrame, matrix);
@@ -766,13 +749,13 @@ namespace dc::game
                 titleScript().actors[7].on = 1;
             if (titleScript().actors[7].on)
             {
-                int frame3 = CFrame_SearchFrame(opChara(g_machine.ram, 0).rootFrame, 0x1ddfef8 /* "dcol" */);
+                Pointer<CFrame> frame3 = CFrame_SearchFrame(opChara(g_machine.ram, 0).rootFrame, 0x1ddfef8 /* "dcol" */);
                 if (frame3)
                 {
                     CFrame_GetLWMatrix(frame3, matrix);
                     sceVu0Normalize(matrix, matrix);
-                    sceVu0Normalize(vector2, vector2);
-                    sceVu0Normalize(vector3, vector3);
+                    sceVu0Normalize(direction, direction);
+                    sceVu0Normalize(direction2, direction2);
                     CCharacter_SetPosition3(AddressOf(UraEventMan, slots[48]), 0.0f, 0.0f, 0.0f);
                     CCharacter_SetRotation3(AddressOf(UraEventMan, slots[48]), 0.0f, 0.0f, 0.0f);
                     CFrame_SetTransMatrix(opChara(g_machine.ram, 7).rootFrame, matrix);
@@ -782,23 +765,23 @@ namespace dc::game
                     w.rushMotionCue = 0;
                     w.rushMotionCueSet = 1;
                 }
-                int fptosi2 = fptosi(Cam_2[w.titleSceneSlot].motionFrame);
-                int rushMotionCue = w.rushMotionCue;
-                if (rushMotionCue != fptosi2 && (fptosi2 == 12 || fptosi2 == 17 || fptosi2 == 52 || fptosi2 == 111))
+                int rushMotionCue = fptosi(Cam_2[w.titleSceneSlot].motionFrame);
+                int rushMotionCue2 = w.rushMotionCue;
+                if (rushMotionCue2 != rushMotionCue && (rushMotionCue == 12 || rushMotionCue == 17 || rushMotionCue == 52 || rushMotionCue == 111))
                 {
                     titleScript().actors[7].motion = 0;
                     opChara(g_machine.ram, 7).motionNo = 0;
                     opChara(g_machine.ram, 7).motionFlags = 4;
                     opChara(g_machine.ram, 7).motionOverride = -1.0f;
-                    w.rushMotionCue = fptosi2;
+                    w.rushMotionCue = rushMotionCue;
                 }
-                else if (rushMotionCue != fptosi2 && fptosi2 == 119)
+                else if (rushMotionCue2 != rushMotionCue && rushMotionCue == 119)
                 {
                     titleScript().actors[7].motion = 1;
                     opChara(g_machine.ram, 7).motionNo = 1;
                     opChara(g_machine.ram, 7).motionFlags = 4;
                     opChara(g_machine.ram, 7).motionOverride = -1.0f;
-                    w.rushMotionCue = fptosi2;
+                    w.rushMotionCue = rushMotionCue;
                 }
                 else
                 {
@@ -849,9 +832,9 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dc8600, "HamonProcess__Fv", void, HamonProcess, ())
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> color2(frame + 0x50);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x68);
-        sceVu0CopyVector(vector, ambientlight);
+        sceVu0CopyVector(color2, ambientlight);
         int i = 0;
         for (;;)
         {
@@ -863,48 +846,44 @@ namespace dc::game
             loopTurned();
             if (!world().opPause)
             {
-                Float f2 = asFloat(HScale[i]);
-                if (f2 < 3.2f)
-                    HScale[i] = (f2 + 0.005f).bits;
+                Float f = asFloat(HScale[i]);
+                if (f < 3.2f)
+                    HScale[i] = (f + 0.005f).bits;
             }
             if (asFloat(HScale[i]) > 0.0f)
             {
                 if (!se_5[i])
                 {
-                    if (i != 4)
+                    switch (i)
                     {
-                        if (i != 3)
-                        {
-                            if (i != 2)
-                            {
-                                if (i != 1)
-                                {
-                                    if (!i)
-                                        OpPlayVolSE(14, 40, 46, 1.0f);
-                                }
-                                else
-                                    OpPlayVolSE(14, 40, 46, 0.85f);
-                            }
-                            else
-                                OpPlayVolSE(14, 40, 46, 0.6f);
-                        }
-                        else
-                            OpPlayVolSE(14, 40, 46, 0.45f);
-                    }
-                    else
+                    case 0:
+                        OpPlayVolSE(14, 40, 46, 1.0f);
+                        break;
+                    case 1:
+                        OpPlayVolSE(14, 40, 46, 0.85f);
+                        break;
+                    case 2:
+                        OpPlayVolSE(14, 40, 46, 0.6f);
+                        break;
+                    case 3:
+                        OpPlayVolSE(14, 40, 46, 0.45f);
+                        break;
+                    case 4:
                         OpPlayVolSE(14, 40, 46, 0.3f);
+                        break;
+                    }
                     se_5[i] = 1;
                 }
                 if (i < 4)
                 {
-                    Float f2 = asFloat(HScale[i]);
-                    CFrame_SetScale2(Hamon[i], f2, f2, f2);
+                    Float x = asFloat(HScale[i]);
+                    CFrame_SetScale2(Hamon[i], x, x, x);
                     CFrame_SetPosition2(Hamon[i], 0.0f, 0.01f + Float(i) / 100.0f, 0.0f);
-                    Float f3 = 128.0f - 40.0f * asFloat(HScale[i]);
-                    vector->w = f3;
-                    if (f3 < 0.0f)
-                        vector->w = 0.0f;
-                    MGSetAmbient(vector);
+                    Float w = 128.0f - 40.0f * asFloat(HScale[i]);
+                    color2->w = w;
+                    if (w < 0.0f)
+                        color2->w = 0.0f;
+                    MGSetAmbient(color2);
                     gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
                     gsAlphaFields->blend &= -4;
                     gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
@@ -921,42 +900,42 @@ namespace dc::game
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest.
-    DC_OVERLAY_FUNCTION(title, 0x1dc8930, "FaceChange__Fi", void, FaceChange4, (int a0))
+    DC_OVERLAY_FUNCTION(title, 0x1dc8930, "FaceChange__Fi", void, FaceChange4, (int actor))
     {
         int texIdA = titleFace().texIdA;
         if (!texIdA)
             return;
-        Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, texIdA, -1));
-        Pointer<CTexture> texture22(CTextureManager_GetTexture2(TexManager, titleFace().texIdB, -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, texIdA, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, titleFace().texIdB, -1);
+        if (!texture)
+            return;
         if (!texture2)
             return;
-        if (!texture22)
-            return;
-        int n = uint32_t(texture22->tex0) & 16383;
-        int n2 = uint32_t(texture2->tex0) & 16383;
-        int n3 = int(texture22->tex0 >> 14) & 63;
-        int n4 = int(texture2->tex0 >> 14) & 63;
-        titleFace().faceIndexA = g_CScript->actors[a0].eyeCell;
+        int tex = uint32_t(texture2->tex0) & 16383;
+        int tex2 = uint32_t(texture->tex0) & 16383;
+        int tex3 = int(texture2->tex0 >> 14) & 63;
+        int tex4 = int(texture->tex0 >> 14) & 63;
+        titleFace().faceIndexA = g_CScript->actors[actor].eyeCell;
         int faceIndexA = titleFace().faceIndexA;
-        int n5;
+        int x;
         if (faceIndexA < 10)
-            n5 = 0;
+            x = 0;
         else if (faceIndexA < 18)
         {
-            n5 = 128;
+            x = 128;
             faceIndexA -= 10;
         }
         else
         {
-            n5 = 256;
+            x = 256;
             faceIndexA -= 18;
         }
         int cellHeightA = titleFace().cellHeightA;
-        int n6 = titleFace().baseY - cellHeightA * (faceIndexA + 1);
-        MoveImageTest(0, n, n3, 19, Rect(n5, n6, 128, cellHeightA), n2, n4, 19, 0, 128 - cellHeightA - titleFace().offsetA, 0);
-        titleFace().faceIndexB = g_CScript->actors[a0].mouthCell;
+        int y = titleFace().baseY - cellHeightA * (faceIndexA + 1);
+        MoveImageTest(0, tex, tex3, 19, Rect(x, y, 128, cellHeightA), tex2, tex4, 19, 0, 128 - cellHeightA - titleFace().offsetA, 0);
+        titleFace().faceIndexB = g_CScript->actors[actor].mouthCell;
         int cellHeightB = titleFace().cellHeightB;
-        int n7 = titleFace().baseY - cellHeightB * (titleFace().faceIndexB + 1);
-        MoveImageTest(0, n, n3, 19, Rect(384, n7, 128, cellHeightB), n2, n4, 19, 0, 128 - cellHeightB - titleFace().offsetB, 0);
+        int y2 = titleFace().baseY - cellHeightB * (titleFace().faceIndexB + 1);
+        MoveImageTest(0, tex, tex3, 19, Rect(384, y2, 128, cellHeightB), tex2, tex4, 19, 0, 128 - cellHeightB - titleFace().offsetB, 0);
     }
 }

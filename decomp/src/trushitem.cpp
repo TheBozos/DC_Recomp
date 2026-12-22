@@ -34,49 +34,46 @@ namespace dc::game
         Pointer<uint32_t> values(frame + 0xc0);
         Pointer<uint32_t> values2(frame + 0xd0);
         World &w = world();
-        int i;
-        for (int i2 = 0; turn(i2 < 7); i2++)
+        for (int count2 = 0; turn(count2 < 7); count2++)
         {
-            drawTrushItemFrame->items[i2] = 0;
-            drawTrushItemFrame->counts[i2] = 0;
+            drawTrushItemFrame->items[count2] = 0;
+            drawTrushItemFrame->counts[count2] = 0;
         }
         if (!CheckItemThrow(AddressOf(drawTrushItemFrame, items[0]), AddressOf(drawTrushItemFrame, counts[0])) && !g_ItemMenuMode->weaponFlag)
             return;
         int itemCategory = itemMenuMode().itemCategory;
         copyBytes(values, 0x293470, 12);
         copyBytes(values2, 0x293480, 12);
-        int i2 = values2[itemCategory];
-        int i3 = 126;
+        int count2 = values2[itemCategory];
+        int y = 126;
         MenuTextureReload(w.menuTexture);
         if (!w.trushStarted)
         {
             w.trushFrame = 0;
             w.trushStarted = 1;
         }
-        int fptosi2 = fptosi(112.0f + 48.0f * sinf(3.1415927f * Float(w.trushFrame - 60) / 60.0f));
-        int i4 = 0;
-        for (;;)
+        int n = fptosi(112.0f + 48.0f * sinf(3.1415927f * Float(w.trushFrame - 60) / 60.0f));
+        int categoryCount;
+        for (categoryCount = 0; turn(categoryCount < 3); categoryCount++)
         {
-            if (i4 >= 3)
-                goto L1;
-            loopTurned();
-            if (g_ItemMenuMode->categoryBits & (1 << ((i4 + 1) & 31)) && itemCategory == i4)
+            if (g_ItemMenuMode->categoryBits & (1 << ((categoryCount + 1) & 31)) && itemCategory == categoryCount)
                 break;
-            i4++;
         }
-        i = 0;
-        while (turn(i < g_ItemMenuMode->categoryCounts[i4]))
+        if (categoryCount < 3)
         {
-            *intRect2 = {194, 214, 42, 42};
-            *intRect = {312, i3, 42, 41};
-            int n = fptosi2 & 255;
-            DrawMenu2DSprite2(w.statusTexture, intRect, intRect2, n, n, n, 128);
-            DrawIconParts(drawTrushItemFrame->items[i2], 316, i3 + 6, 0, 640, 128, drawTrushItemFrame->counts[i2]);
-            i3 += 46;
-            i++;
-            i2++;
+            int categoryCounts = 0;
+            while (turn(categoryCounts < g_ItemMenuMode->categoryCounts[categoryCount]))
+            {
+                *intRect2 = {194, 214, 42, 42};
+                *intRect = {312, y, 42, 41};
+                int n2 = n & 255;
+                DrawMenu2DSprite2(w.statusTexture, intRect, intRect2, n2, n2, n2, 128);
+                DrawIconParts(drawTrushItemFrame->items[count2], 316, y + 6, 0, 640, 128, drawTrushItemFrame->counts[count2]);
+                y += 46;
+                categoryCounts++;
+                count2++;
+            }
         }
-    L1:
         w.trushFrame++;
         if (w.trushFrame >= 60)
             w.trushFrame = 0;
@@ -89,82 +86,82 @@ namespace dc::game
     }
 
     // int ItemThrowStep(float *, float *): a thrown item's step (its flight and its fall on the floor map).
-    DC_FUNCTION(0x1d4260, "ItemThrowStep__FPfPf", int, ItemThrowStep, (Pointer<FVector> a0, Pointer<FVector> a1))
+    DC_FUNCTION(0x1d4260, "ItemThrowStep__FPfPf", int, ItemThrowStep, (Pointer<FVector> vector, Pointer<FVector> delta))
     {
         Frame<0xb0> frame;
-        Pointer<FVector> vector(frame + 0x70);
-        Pointer<FVector> vector2(frame + 0x80);
-        Pointer<FVector> vector3(frame + 0x90);
-        Pointer<FVector> vector4(frame + 0xa0);
+        Pointer<FVector> q(frame + 0x70);
+        Pointer<FVector> direction(frame + 0x80);
+        Pointer<FVector> vector2(frame + 0x90);
+        Pointer<FVector> direction2(frame + 0xa0);
         World &w = world();
-        *vector = {a0->x + a1->x, a0->y + a1->y, a0->z + a1->z, 1.0f};
-        a1->y -= 0.12f;
-        sceVu0Normalize(vector2, a1);
+        *q = {vector->x + delta->x, vector->y + delta->y, vector->z + delta->z, 1.0f};
+        delta->y -= 0.12f;
+        sceVu0Normalize(direction, delta);
         for (int i = 0; turn(i < 16); i++)
         {
-            for (int i2 = 0; turn(i2 < 16); i2++)
+            for (int radiu = 0; turn(radiu < 16); radiu++)
             {
-                int n = i * 1296 + w.nowMonstorUnit.address;
-                if (Element(MonsterUnitWork, used, uint32_t(i2 * 4 + n + 0x55450)))
+                Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
+                if (nowMonstorUnit->work[i].used[radiu])
                 {
-                    Float distVector2 = DistVector2(n + (i2 << 4) + 0x55250, a0);
-                    if (distVector2 <= 1.5f + w.nowMonstorUnit->work[i].radius[i2])
+                    Float distVector = DistVector2(AddressOf(nowMonstorUnit, work[i].pos[radiu]), vector);
+                    if (distVector <= 1.5f + w.nowMonstorUnit->work[i].radius[radiu])
                         return 2;
                 }
             }
         }
         w.workBuffer->used = 0;
         int n1_Alloc = CDataAlloc2_1_Alloc(w.workBuffer, 2000);
-        int hit = CheckHit(n1_Alloc, setCollisionData(w.nowDngMap, n1_Alloc, a0, 20.0f, 1.5f), a0, vector, vector3, 1, 4);
+        int hit = CheckHit(n1_Alloc, setCollisionData(w.nowDngMap, n1_Alloc, vector, 20.0f, 1.5f), vector, q, vector2, 1, 4);
         if (hit < 0)
         {
-            sceVu0CopyVector(a0, vector);
+            sceVu0CopyVector(vector, q);
             return 0;
         }
-        sceVu0CopyVector(vector4, n1_Alloc + hit * 80 + 48);
-        sceVu0Normalize(vector4, vector4);
-        ReflectionPlane(vector4, vector3, a0, a1);
-        sceVu0CopyVector(a0, vector3);
-        a0->x += 1.3f * vector4->x;
-        a0->y += 1.3f * vector4->y;
-        a0->z += 1.3f * vector4->z;
-        a1->x *= 0.4f;
-        a1->y *= 0.4f;
-        a1->z *= 0.4f;
+        sceVu0CopyVector(direction2, n1_Alloc + hit * 80 + 48);
+        sceVu0Normalize(direction2, direction2);
+        ReflectionPlane(direction2, vector2, vector, delta);
+        sceVu0CopyVector(vector, vector2);
+        vector->x += 1.3f * direction2->x;
+        vector->y += 1.3f * direction2->y;
+        vector->z += 1.3f * direction2->z;
+        delta->x *= 0.4f;
+        delta->y *= 0.4f;
+        delta->z *= 0.4f;
         return 1;
     }
 
     // setShotVector(float *, float, float, float): it calls sceVu0UnitMatrix, sceVu0RotMatrixX, sceVu0RotMatrixY,
     // sceVu0ApplyMatrix.
-    DC_FUNCTION(0x1d4100, "setShotVector__FPffff", void, setShotVector, (Pointer<FVector> a0, Float a1, Float a2, Float a3))
+    DC_FUNCTION(0x1d4100, "setShotVector__FPffff", void, setShotVector, (Pointer<FVector> vector, Float z, Float dunEyeYaw, Float dunEyePitch))
     {
         Frame<0xb0> frame;
         Pointer<FMatrix> matrix(frame + 0x30);
         Pointer<FMatrix> matrix2(frame + 0x70);
-        a0->x = 0.0f;
-        a0->y = 0.0f;
-        a0->z = a1;
-        a0->w = 1.0f;
+        vector->x = 0.0f;
+        vector->y = 0.0f;
+        vector->z = z;
+        vector->w = 1.0f;
         sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixX(matrix, matrix2, a3);
-        sceVu0RotMatrixY(matrix, matrix, a2);
-        sceVu0ApplyMatrix(a0, matrix, a0);
+        sceVu0RotMatrixX(matrix, matrix2, dunEyePitch);
+        sceVu0RotMatrixY(matrix, matrix, dunEyeYaw);
+        sceVu0ApplyMatrix(vector, matrix, vector);
     }
 
     // getCharacterVector(float *, float): it calls CFrame::GetRotation, sceVu0UnitMatrix, sceVu0RotMatrixY,
     // sceVu0RotMatrixX, sceVu0MulMatrix, sceVu0ApplyMatrix.
-    DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", void, getCharacterVector, (int a0, Float a1))
+    DC_FUNCTION(0x1d41a0, "getCharacterVector__FPff", void, getCharacterVector, (Pointer<Float> a0, Float a1))
     {
         Frame<0x110> frame;
         Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> out(frame + 0x40);
         Pointer<FMatrix> matrix(frame + 0x50);
         Pointer<FMatrix> matrix2(frame + 0x90);
         Pointer<FMatrix> matrix3(frame + 0xd0);
         copyBytes(vector, 0x27ead0, 16);
-        CFrame_GetRotation(charaMain().rootFrame, vector2);
+        CFrame_GetRotation(charaMain().rootFrame, out);
         sceVu0UnitMatrix(matrix2);
-        sceVu0RotMatrixY(matrix2, matrix2, vector2->y);
+        sceVu0RotMatrixY(matrix2, matrix2, out->y);
         sceVu0UnitMatrix(matrix3);
         sceVu0RotMatrixX(matrix3, matrix3, a1);
         sceVu0MulMatrix(matrix, matrix2, matrix3);
@@ -174,10 +171,10 @@ namespace dc::game
     // CMainItemModel::GetFreeCashNo(): a leaf (no calls).
     DC_FUNCTION(0x1d4540, "GetFreeCashNo__14CMainItemModelFv", int, CMainItemModel_GetFreeCashNo, (Pointer<CMainItemModel> self))
     {
-        for (int i = 0; turn(i < 6); i++)
+        for (int cashFrame = 0; turn(cashFrame < 6); cashFrame++)
         {
-            if (!self->cashFrames[i])
-                return i;
+            if (!self->cashFrames[cashFrame])
+                return cashFrame;
         }
         return -1;
     }
@@ -185,10 +182,10 @@ namespace dc::game
     // CMainItemModel::GetFreeModelNo(): a leaf (no calls).
     DC_FUNCTION(0x1d4590, "GetFreeModelNo__14CMainItemModelFv", int, CMainItemModel_GetFreeModelNo, (Pointer<CMainItemModel> self))
     {
-        for (int i = 0; turn(i < 16); i++)
+        for (int state = 0; turn(state < 16); state++)
         {
-            if (self->states[i] == -1)
-                return i;
+            if (self->states[state] == -1)
+                return state;
         }
         return -1;
     }
@@ -196,7 +193,7 @@ namespace dc::game
     // CMainItemModel::SetCashModel(int, unsigned int *, unsigned int *, int): it calls CMainItemModel::GetFreeCashNo,
     // CDataAlloc2_1_::Alloc, memcpy, CTextureManager::DeleteTextureBlock, CTextureManager::CleanUpBuffer,
     // CTextureManager::LoadTextureBlockEX, LoadMDSFile, CMainItemModel::GetFreeModelNo.
-    DC_FUNCTION(0x1d45e0, "SetCashModel__14CMainItemModelFiPUiPUii", int, CMainItemModel_SetCashModel, (Pointer<CMainItemModel> self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x1d45e0, "SetCashModel__14CMainItemModelFiPUiPUii", int, CMainItemModel_SetCashModel, (Pointer<CMainItemModel> self, int cashItems, Pointer<int> file, Pointer<int> size, int size2))
     {
         Frame<0xb0> frame;
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x90);
@@ -205,21 +202,21 @@ namespace dc::game
         if (freeCashNo == -1)
             return -1;
         BtItemCashArea[freeCashNo * 4 + 2] = 0;
-        int n = BtItemCashArea[freeCashNo * 4] + (BtItemCashArea[freeCashNo * 4 + 2] << 4);
-        CDataAlloc2_1_Alloc(BtItemCashArea + freeCashNo * 4, (a4 >> 4) + 1);
-        memcpy(n, a3, a4);
+        int name = BtItemCashArea[freeCashNo * 4] + (BtItemCashArea[freeCashNo * 4 + 2] << 4);
+        CDataAlloc2_1_Alloc(BtItemCashArea + freeCashNo * 4, (size2 >> 4) + 1);
+        memcpy(name, size, size2);
         CTextureManager_DeleteTextureBlock(TexManager, freeCashNo + 56);
         CTextureManager_CleanUpBuffer(TexManager);
         uint64_t dword10 = cashModelArgs().dword10;
         copyBytes(textureFileEntry, 0x27eae0, 16);
         *value = dword10;
-        textureFileEntry->name = n;
-        int n2 = freeCashNo + 56;
-        textureFileEntry->slot = n2;
-        CTextureManager_LoadTextureBlockEX(TexManager, n2, textureFileEntry);
-        self->cashFrames[freeCashNo] = Pointer<CFrame>(LoadMDSFile2(a2, BtItemCashArea + freeCashNo * 4, 0, 0, 0));
+        textureFileEntry->name = name;
+        int slot = freeCashNo + 56;
+        textureFileEntry->slot = slot;
+        CTextureManager_LoadTextureBlockEX(TexManager, slot, textureFileEntry);
+        self->cashFrames[freeCashNo] = LoadMDSFile2(file, BtItemCashArea + freeCashNo * 4, 0, 0, 0).as<CFrame>();
         self->cashRefs[freeCashNo] = 1;
-        self->cashItems[freeCashNo] = a1;
+        self->cashItems[freeCashNo] = cashItems;
         int freeModelNo = CMainItemModel_GetFreeModelNo(self);
         self->states[freeModelNo] = 0;
         self->cashes[freeModelNo] = freeCashNo;
@@ -227,36 +224,36 @@ namespace dc::game
     }
 
     // CMainItemModel::DeleteModel(int): it calls printf.
-    DC_FUNCTION(0x1d4770, "DeleteModel__14CMainItemModelFi", void, CMainItemModel_DeleteModel, (Pointer<CMainItemModel> self, int a1))
+    DC_FUNCTION(0x1d4770, "DeleteModel__14CMainItemModelFi", void, CMainItemModel_DeleteModel, (Pointer<CMainItemModel> self, int cashe))
     {
-        Pointer<CMainItemModel> mainItemModel2 = AddressOf(self, cashFrames[int(self->cashes[a1])]).as<CMainItemModel>();
-        mainItemModel2->cashRefs[0]--;
-        Pointer<CMainItemModel> mainItemModel3 = AddressOf(self, cashFrames[int(self->cashes[a1])]).as<CMainItemModel>();
-        if (mainItemModel3->cashRefs[0] <= 0)
+        int cashes = self->cashes[cashe];
+        self->cashRefs[cashes]--;
+        int cashes2 = self->cashes[cashe];
+        if (self->cashRefs[cashes2] <= 0)
         {
-            mainItemModel3->cashFrames[0] = nullptr;
-            self->cashRefs[int(self->cashes[a1])] = 0;
-            printf(0x29ce88 /* "remove !!\n" */, mainItemModel2, AddressOf(self, cashFrames[a1]));
+            self->cashFrames[cashes2] = nullptr;
+            self->cashRefs[self->cashes[cashe]] = 0;
+            printf(0x29ce88 /* "remove !!\n" */, AddressOf(self, cashFrames[cashes]), AddressOf(self, cashFrames[cashe]));
         }
-        self->states[a1] = -1;
-        self->cashes[a1] = -1;
+        self->states[cashe] = -1;
+        self->cashes[cashe] = -1;
     }
 
     // CMainItemModel::SetHandModel(int): it calls CMainItemModel::GetFreeModelNo, CFrame::SetPosition,
     // CFrame::SetRotation, printf.
-    DC_FUNCTION(0x1d4820, "SetHandModel__14CMainItemModelFi", int, CMainItemModel_SetHandModel, (Pointer<CMainItemModel> self, int a1))
+    DC_FUNCTION(0x1d4820, "SetHandModel__14CMainItemModelFi", int, CMainItemModel_SetHandModel, (Pointer<CMainItemModel> self, int cashe))
     {
         int freeModelNo = CMainItemModel_GetFreeModelNo(self);
         if (freeModelNo == -1)
             return -1;
         self->states[freeModelNo] = 1;
-        int n = int(AddressOf(self, frames[freeModelNo]).address);
-        CFrame_SetPosition2(n, 0.0f, 0.0f, 0.0f);
-        CFrame_SetRotation(n, 1.5707964f, 0.0f, 0.0f);
-        self->cashes[freeModelNo] = self->cashes[a1];
-        int n2 = int(AddressOf(self, cashFrames[int(self->cashes[a1])]).address);
-        ++*Pointer<uint32_t>(n2 + 48);
-        printf(0x29cea0 /* "code = %d, lock = %d\n" */, freeModelNo, self->cashRefs[int(self->cashes[a1])]);
+        Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[freeModelNo]);
+        CFrame_SetPosition2(itemModelFrame, 0.0f, 0.0f, 0.0f);
+        CFrame_SetRotation(itemModelFrame, 1.5707964f, 0.0f, 0.0f);
+        self->cashes[freeModelNo] = self->cashes[cashe];
+        int cashes = self->cashes[cashe];
+        self->cashRefs[cashes]++;
+        printf(0x29cea0 /* "code = %d, lock = %d\n" */, freeModelNo, self->cashRefs[self->cashes[cashe]]);
         return freeModelNo;
     }
 }

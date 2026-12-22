@@ -22,70 +22,68 @@ namespace dc::game
     // int _SET_BODY_COL(RS_STACKDATA *args, int count): 1. The frame's name, then its colour (r, and g, b when four
     // arguments are given, else 0). s0 the name; s1 the slot; s2 the unit; s3 the slot x 4; s4 the unit's offset;
     // f20..f22 the colour (saved at sp + 0, 4, 8).
-    DC_FUNCTION(0x1e39f0, "_SET_BODY_COL__FP12RS_STACKDATAi", int, _SET_BODY_COL, (int args, int count2))
+    DC_FUNCTION(0x1e39f0, "_SET_BODY_COL__FP12RS_STACKDATAi", int, _SET_BODY_COL, (Pointer<ScriptStackData> args, int count2))
     {
         World &w = world();
-        int n = args + 8;
-        int stackString3 = GetStackString3(args);
-        int n2 = n + 8;
-        Float stackFloat3 = GetStackFloat3(n);
-        Float stackFloat32 = 0.0f;
-        Float stackFloat33 = 0.0f;
+        int stackString = GetStackString3(args);
+        Float stackFloat = GetStackFloat3(args + 1);
+        Float stackFloat2 = 0.0f;
+        Float stackFloat3 = 0.0f;
         if (count2 == 4)
         {
-            stackFloat32 = GetStackFloat3(n2);
-            stackFloat33 = GetStackFloat3(n2 + 8);
+            stackFloat2 = GetStackFloat3(args + 2);
+            stackFloat3 = GetStackFloat3(args + 3);
         }
         int currentUnit = w.nowMonstorUnit->currentUnit;
-        int i = 0;
-        int frame2;
+        int bodyColourSlot = 0;
+        Pointer<CFrame> frame2;
         for (;;)
         {
-            if (i >= 16)
+            if (bodyColourSlot >= 16)
                 return 1;
             loopTurned();
-            int nowMonstorUnit = w.nowMonstorUnit.address;
-            if (!Element(MonsterUnitWork, used, uint32_t(i * 4 + (currentUnit * 1296 + nowMonstorUnit) + 0x55450)))
+            Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
+            if (!nowMonstorUnit->work[currentUnit].used[bodyColourSlot])
             {
-                frame2 = CFrame_SearchFrame(Member(MonsterModel, charas[0].rootFrame, uint32_t(currentUnit * 13584 + nowMonstorUnit + 0x1fd8c)), stackString3);
+                frame2 = CFrame_SearchFrame(nowMonstorUnit->units[currentUnit].charas[0].rootFrame, stackString);
                 if (frame2)
                     break;
-                printf(0x29d090 /* "[%d]body col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString3);
+                printf(0x29d090 /* "[%d]body col -> %s\n" */, w.nowMonstorUnit->slots[currentUnit].baseModel, stackString);
                 w.bodyColourSlot = -1;
             }
-            i++;
+            bodyColourSlot++;
         }
-        w.nowMonstorUnit->work[currentUnit].used[i] = 1;
-        w.nowMonstorUnit->work[currentUnit].frame[i] = Pointer<CFrame>(frame2);
-        w.nowMonstorUnit->work[currentUnit].radius[i] = stackFloat3;
-        w.nowMonstorUnit->work[currentUnit].frameFrom[i] = stackFloat32;
-        w.nowMonstorUnit->work[currentUnit].frameTo[i] = stackFloat33;
-        for (int i2 = 0; turn(i2 < 5); i2++)
-            w.nowMonstorUnit->work[currentUnit].para5[i2 + i * 5] = 100;
-        for (int i2 = 0; turn(i2 < 6); i2++)
-            w.nowMonstorUnit->work[currentUnit].charRate[i2 + i * 6] = 100;
-        w.bodyColourSlot = i;
+        w.nowMonstorUnit->work[currentUnit].used[bodyColourSlot] = 1;
+        w.nowMonstorUnit->work[currentUnit].frame[bodyColourSlot] = frame2;
+        w.nowMonstorUnit->work[currentUnit].radius[bodyColourSlot] = stackFloat;
+        w.nowMonstorUnit->work[currentUnit].frameFrom[bodyColourSlot] = stackFloat2;
+        w.nowMonstorUnit->work[currentUnit].frameTo[bodyColourSlot] = stackFloat3;
+        for (int i = 0; turn(i < 5); i++)
+            w.nowMonstorUnit->work[currentUnit].para5[i + bodyColourSlot * 5] = 100;
+        for (int i = 0; turn(i < 6); i++)
+            w.nowMonstorUnit->work[currentUnit].charRate[i + bodyColourSlot * 6] = 100;
+        w.bodyColourSlot = bodyColourSlot;
         return 1;
     }
 
     // int _SET_BODY_COL_PARA(RS_STACKDATA *args, int count): 1. Parameter i of the slot set last to value: below 10
     // word i from the five's start, from 10 word i - 10 of the six's; nothing when the last _SET_BODY_COL found no
     // frame. s0 i; s1 the next argument.
-    DC_FUNCTION(0x1e3ca0, "_SET_BODY_COL_PARA__FP12RS_STACKDATAi", int, _SET_BODY_COL_PARA, (int args, int count))
+    DC_FUNCTION(0x1e3ca0, "_SET_BODY_COL_PARA__FP12RS_STACKDATAi", int, _SET_BODY_COL_PARA, (Pointer<ScriptStackData> args, int count2))
     {
         World &w = world();
-        int stackInt3 = GetStackInt3(args);
-        int stackInt32 = GetStackInt3(args + 8);
+        int stackInt = GetStackInt3(args);
+        int stackInt2 = GetStackInt3(args + 1);
         Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int currentUnit = nowMonstorUnit->currentUnit;
         int bodyColourSlot = w.bodyColourSlot;
         if (bodyColourSlot == -1)
             return 1;
-        if (stackInt3 < 10)
-            nowMonstorUnit->work[currentUnit].para5[stackInt3 + bodyColourSlot * 5] = stackInt32;
-        if (stackInt3 < 10)
+        if (stackInt < 10)
+            nowMonstorUnit->work[currentUnit].para5[stackInt + bodyColourSlot * 5] = stackInt2;
+        if (stackInt < 10)
             return 1;
-        w.nowMonstorUnit->work[currentUnit].para5[stackInt3 + w.bodyColourSlot * 6 + 70] = stackInt32;
+        w.nowMonstorUnit->work[currentUnit].para5[stackInt + w.bodyColourSlot * 6 + 70] = stackInt2;
         return 1;
     }
 }

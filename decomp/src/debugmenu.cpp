@@ -204,87 +204,76 @@ namespace dc::game
                     Member(CDungeonEventData, word3C, uint32_t(dunEventMan + i * 64 + 4156)) = -1;
                 }
                 printf(0x29bae8 /* "trap num = %d\n" */, CDungeonMap_SetCharaDoor(w.nowDngMap, w.debugStatus.setting4C));
-                Pointer<DngTreasureBox> nowDngMap = w.nowDngMap.as<DngTreasureBox>();
-                for (int i = 0; turn(i < 48); i++)
+                Pointer<DngMap> nowDngMap = w.nowDngMap;
+                for (int event2 = 0; turn(event2 < 48); event2++)
                 {
-                    Member(DngEvent, kind, i * 80 + nowDngMap.address + 36184) = -1;
-                    Member(DngEvent, word2C, i * 80 + nowDngMap.address + 36220) = 0;
+                    nowDngMap->events[event2].kind = -1;
+                    nowDngMap->events[event2].word2C = 0;
                 }
-                for (int i = 0; turn(i < 24); i++)
+                for (int treasureBoxe = 0; turn(treasureBoxe < 24); treasureBoxe++)
                 {
-                    Pointer<DngTreasureBox>(i * 64 + nowDngMap.address + 46688)->used = 0;
-                    Member(DngTreasureBox, angle, i * 64 + nowDngMap.address + 46732) = 0.0f;
-                    Member(DngTreasureBox, itemTrap, i * 64 + nowDngMap.address + 46736) = 0;
+                    nowDngMap->treasureBoxes[treasureBoxe].used = 0;
+                    nowDngMap->treasureBoxes[treasureBoxe].angle = 0.0f;
+                    nowDngMap->treasureBoxes[treasureBoxe].itemTrap = 0;
                 }
-                Pointer<DngMap>(nowDngMap.address)->treasureBoxCount = 0;
-                for (int i = 0; turn(i < 8); i++)
-                    Member(DngAtlaBall, active, i * 32 + nowDngMap.address + 48276) = 0;
-                Pointer<DngMap>(nowDngMap.address)->atlaBallCount = 0;
-                int i = 0;
+                nowDngMap->treasureBoxCount = 0;
+                for (int atlaBall = 0; turn(atlaBall < 8); atlaBall++)
+                    nowDngMap->atlaBalls[atlaBall].active = 0;
+                nowDngMap->atlaBallCount = 0;
+                int roomLink = 0;
                 for (;;)
                 {
-                    if (i >= 4)
+                    if (roomLink >= 4)
                     {
                         Pointer<DngMap> nowDngMap2 = w.nowDngMap;
                         CDungeonEventMan_SetupEvent(w.dunEventMan, nowDngMap2, nowDngMap2->mapNumber);
                         return 140;
                     }
                     loopTurned();
-                    Member(DngRoomLink, boxSet, i * 24 + nowDngMap.address + 48540) = 0;
-                    i++;
+                    nowDngMap->roomLinks[roomLink].boxSet = 0;
+                    roomLink++;
                 }
             }
-            if (codes != 130)
+            switch (codes)
             {
-                if (codes == 120)
-                {
-                    w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    return 120;
-                }
-                if (codes == 90)
-                {
-                    w.debugStatus.page = 0;
-                    w.debugStatus.setting30 = 0;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    return 90;
-                }
-                if (codes == 80)
-                {
-                    w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    return 80;
-                }
-                if (codes == 100)
-                {
-                    w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    return 100;
-                }
-                if (codes == 60)
-                {
-                    w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    return 60;
-                }
-                if (codes == 40)
-                {
-                    w.debugStatus.page = 0;
-                    CGamePad_AutoRepeatOff(GamePad);
-                    CGamePad_MenuModeOff(GamePad);
-                    return 40;
-                }
-            }
-            else
+            case 40:
+                w.debugStatus.page = 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                return 40;
+            case 60:
+                w.debugStatus.page = 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                return 60;
+            case 80:
+                w.debugStatus.page = 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                return 80;
+            case 90:
+                w.debugStatus.page = 0;
+                w.debugStatus.setting30 = 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                return 90;
+            case 100:
+                w.debugStatus.page = 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                return 100;
+            case 120:
+                w.debugStatus.page = 0;
+                CGamePad_AutoRepeatOff(GamePad);
+                CGamePad_MenuModeOff(GamePad);
+                return 120;
+            case 130:
                 SndSePlay(w.debugStatus.setting48, -1, 0);
+                break;
+            }
         }
-        int i;
-        for (i = 0; turn(DebugInfoCode->codes[i] != 0xffffffff); i++)
+        int code;
+        for (code = 0; turn(DebugInfoCode->codes[code] != 0xffffffff); code++)
         {
         }
         if (!w.debugStatus.setting08)
@@ -292,7 +281,7 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 16384))
             {
                 int debugInfoPage = w.debugInfoPage;
-                if (debugInfoPage == i - 1)
+                if (debugInfoPage == code - 1)
                     w.debugInfoPage = 0;
                 else
                     w.debugInfoPage = debugInfoPage + 1;
@@ -301,292 +290,263 @@ namespace dc::game
             {
                 int debugInfoPage = w.debugInfoPage;
                 if (!debugInfoPage)
-                    w.debugInfoPage = i - 1;
+                    w.debugInfoPage = code - 1;
                 else
                     w.debugInfoPage = debugInfoPage - 1;
             }
             if (CGamePad_Down(GamePad, 8192))
             {
-                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
-                if (codes != 140)
+                switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
-                    if (codes != 130)
+                case 10:
+                    if (!w.debugStatus.setting0C)
+                        w.debugStatus.setting0C = 1;
+                    else
+                        w.debugStatus.setting0C = 0;
+                    break;
+                case 20:
+                    if (!w.debugStatus.setting14)
+                        w.debugStatus.setting14 = 1;
+                    else
+                        w.debugStatus.setting14 = 0;
+                    break;
+                case 30:
+                    if (!w.debugStatus.setting18)
+                        w.debugStatus.setting18 = 1;
+                    else
+                        w.debugStatus.setting18 = 0;
+                    break;
+                case 41:
+                {
+                    w.debugStatus.setting24++;
+                    int setting24 = w.debugStatus.setting24;
+                    if (setting24 != -1)
                     {
-                        if (codes != 120)
-                        {
-                            if (codes != 110)
-                            {
-                                if (codes != 90)
-                                {
-                                    if (codes != 41)
-                                    {
-                                        if (codes != 100)
-                                        {
-                                            if (codes != 150)
-                                            {
-                                                if (codes != 70)
-                                                {
-                                                    if (codes != 50)
-                                                    {
-                                                        if (codes != 30)
-                                                        {
-                                                            if (codes != 20)
-                                                            {
-                                                                if (codes == 10)
-                                                                {
-                                                                    if (!w.debugStatus.setting0C)
-                                                                        w.debugStatus.setting0C = 1;
-                                                                    else
-                                                                        w.debugStatus.setting0C = 0;
-                                                                }
-                                                            }
-                                                            else if (!w.debugStatus.setting14)
-                                                                w.debugStatus.setting14 = 1;
-                                                            else
-                                                                w.debugStatus.setting14 = 0;
-                                                        }
-                                                        else if (!w.debugStatus.setting18)
-                                                            w.debugStatus.setting18 = 1;
-                                                        else
-                                                            w.debugStatus.setting18 = 0;
-                                                    }
-                                                    else if (!w.debugStatus.setting10)
-                                                        w.debugStatus.setting10 = 1;
-                                                    else
-                                                        w.debugStatus.setting10 = 0;
-                                                }
-                                                else if (!w.debugStatus.setting28)
-                                                    w.debugStatus.setting28 = 1;
-                                                else
-                                                    w.debugStatus.setting28 = 0;
-                                            }
-                                            else
-                                            {
-                                                int setting50 = w.debugStatus.setting50;
-                                                if (setting50 == 2)
-                                                    w.debugStatus.setting50 = 0;
-                                                else
-                                                    w.debugStatus.setting50 = setting50 + 1;
-                                            }
-                                        }
-                                        else
-                                        {
-                                            int setting38 = w.debugStatus.setting38;
-                                            if (setting38 < 4)
-                                                w.debugStatus.setting38 = setting38 + 1;
-                                            else
-                                                w.debugStatus.setting38 = 0;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        w.debugStatus.setting24++;
-                                        int setting24 = w.debugStatus.setting24;
-                                        if (setting24 != -1)
-                                        {
-                                            SndBgmLoad(setting24 * 10 + 100);
-                                            SndBgmPlay(0);
-                                        }
-                                        else
-                                            SndBgmStop();
-                                    }
-                                }
-                                else
-                                    w.debugStatus.setting2C++;
-                            }
-                            else if (!w.debugStatus.setting40)
-                                w.debugStatus.setting40 = 1;
-                            else
-                                w.debugStatus.setting40 = 0;
-                        }
-                        else
-                        {
-                            int setting44 = w.debugStatus.setting44;
-                            if (setting44 == 5)
-                                w.debugStatus.setting44 = 0;
-                            else
-                                w.debugStatus.setting44 = setting44 + 1;
-                        }
+                        SndBgmLoad(setting24 * 10 + 100);
+                        SndBgmPlay(0);
                     }
                     else
-                        w.debugStatus.setting48++;
+                        SndBgmStop();
+                    break;
                 }
-                else
+                case 50:
+                    if (!w.debugStatus.setting10)
+                        w.debugStatus.setting10 = 1;
+                    else
+                        w.debugStatus.setting10 = 0;
+                    break;
+                case 70:
+                    if (!w.debugStatus.setting28)
+                        w.debugStatus.setting28 = 1;
+                    else
+                        w.debugStatus.setting28 = 0;
+                    break;
+                case 90:
+                    w.debugStatus.setting2C++;
+                    break;
+                case 100:
+                {
+                    int setting38 = w.debugStatus.setting38;
+                    if (setting38 < 4)
+                        w.debugStatus.setting38 = setting38 + 1;
+                    else
+                        w.debugStatus.setting38 = 0;
+                    break;
+                }
+                case 110:
+                    if (!w.debugStatus.setting40)
+                        w.debugStatus.setting40 = 1;
+                    else
+                        w.debugStatus.setting40 = 0;
+                    break;
+                case 120:
+                {
+                    int setting44 = w.debugStatus.setting44;
+                    if (setting44 == 5)
+                        w.debugStatus.setting44 = 0;
+                    else
+                        w.debugStatus.setting44 = setting44 + 1;
+                    break;
+                }
+                case 130:
+                    w.debugStatus.setting48++;
+                    break;
+                case 140:
                 {
                     int setting4C = w.debugStatus.setting4C;
                     if (setting4C >= 5)
                         w.debugStatus.setting4C = 0;
                     else
                         w.debugStatus.setting4C = setting4C + 1;
+                    break;
+                }
+                case 150:
+                {
+                    int setting50 = w.debugStatus.setting50;
+                    if (setting50 == 2)
+                        w.debugStatus.setting50 = 0;
+                    else
+                        w.debugStatus.setting50 = setting50 + 1;
+                    break;
+                }
                 }
             }
             if (CGamePad_Down(GamePad, 32768))
             {
-                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
-                if (codes == 140)
+                switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
-                    int setting4C = w.debugStatus.setting4C;
-                    if (setting4C <= 0)
-                        w.debugStatus.setting4C = 5;
+                case 10:
+                    if (!w.debugStatus.setting0C)
+                        w.debugStatus.setting0C = 1;
                     else
-                        w.debugStatus.setting4C = setting4C - 1;
+                        w.debugStatus.setting0C = 0;
+                    break;
+                case 20:
+                    if (!w.debugStatus.setting14)
+                        w.debugStatus.setting14 = 1;
+                    else
+                        w.debugStatus.setting14 = 0;
+                    break;
+                case 30:
+                    if (!w.debugStatus.setting18)
+                        w.debugStatus.setting18 = 1;
+                    else
+                        w.debugStatus.setting18 = 0;
+                    break;
+                case 41:
+                {
+                    int setting24 = w.debugStatus.setting24;
+                    if (setting24 >= 0)
+                        w.debugStatus.setting24 = setting24 - 1;
+                    int setting242 = w.debugStatus.setting24;
+                    if (setting242 != -1)
+                    {
+                        SndBgmLoad(setting242 * 10 + 100);
+                        SndBgmPlay(0);
+                    }
+                    else
+                        SndBgmStop();
+                    break;
                 }
-                else if (codes == 130)
-                    w.debugStatus.setting48--;
-                else if (codes == 120)
+                case 50:
+                    if (!w.debugStatus.setting10)
+                        w.debugStatus.setting10 = 1;
+                    else
+                        w.debugStatus.setting10 = 0;
+                    break;
+                case 70:
+                    if (!w.debugStatus.setting28)
+                        w.debugStatus.setting28 = 1;
+                    else
+                        w.debugStatus.setting28 = 0;
+                    break;
+                case 90:
+                {
+                    int setting2C = w.debugStatus.setting2C;
+                    if (setting2C > 0)
+                        w.debugStatus.setting2C = setting2C - 1;
+                    break;
+                }
+                case 100:
+                {
+                    int setting38 = w.debugStatus.setting38;
+                    if (setting38 > 0)
+                        w.debugStatus.setting38 = setting38 - 1;
+                    else
+                        w.debugStatus.setting38 = 4;
+                    break;
+                }
+                case 110:
+                    if (!w.debugStatus.setting40)
+                        w.debugStatus.setting40 = 1;
+                    else
+                        w.debugStatus.setting40 = 0;
+                    break;
+                case 120:
                 {
                     int setting44 = w.debugStatus.setting44;
                     if (!setting44)
                         w.debugStatus.setting44 = 5;
                     else
                         w.debugStatus.setting44 = setting44 - 1;
+                    break;
                 }
-                else if (codes == 110)
+                case 130:
+                    w.debugStatus.setting48--;
+                    break;
+                case 140:
                 {
-                    if (!w.debugStatus.setting40)
-                        w.debugStatus.setting40 = 1;
+                    int setting4C = w.debugStatus.setting4C;
+                    if (setting4C <= 0)
+                        w.debugStatus.setting4C = 5;
                     else
-                        w.debugStatus.setting40 = 0;
+                        w.debugStatus.setting4C = setting4C - 1;
+                    break;
                 }
-                else if (codes != 90)
+                case 150:
                 {
-                    if (codes != 41)
-                    {
-                        if (codes != 100)
-                        {
-                            if (codes != 150)
-                            {
-                                if (codes != 70)
-                                {
-                                    if (codes != 50)
-                                    {
-                                        if (codes != 30)
-                                        {
-                                            if (codes != 20)
-                                            {
-                                                if (codes == 10)
-                                                {
-                                                    if (!w.debugStatus.setting0C)
-                                                        w.debugStatus.setting0C = 1;
-                                                    else
-                                                        w.debugStatus.setting0C = 0;
-                                                }
-                                            }
-                                            else if (!w.debugStatus.setting14)
-                                                w.debugStatus.setting14 = 1;
-                                            else
-                                                w.debugStatus.setting14 = 0;
-                                        }
-                                        else if (!w.debugStatus.setting18)
-                                            w.debugStatus.setting18 = 1;
-                                        else
-                                            w.debugStatus.setting18 = 0;
-                                    }
-                                    else if (!w.debugStatus.setting10)
-                                        w.debugStatus.setting10 = 1;
-                                    else
-                                        w.debugStatus.setting10 = 0;
-                                }
-                                else if (!w.debugStatus.setting28)
-                                    w.debugStatus.setting28 = 1;
-                                else
-                                    w.debugStatus.setting28 = 0;
-                            }
-                            else
-                            {
-                                int setting50 = w.debugStatus.setting50;
-                                if (!setting50)
-                                    w.debugStatus.setting50 = 2;
-                                else
-                                    w.debugStatus.setting50 = setting50 - 1;
-                            }
-                        }
-                        else
-                        {
-                            int setting38 = w.debugStatus.setting38;
-                            if (setting38 > 0)
-                                w.debugStatus.setting38 = setting38 - 1;
-                            else
-                                w.debugStatus.setting38 = 4;
-                        }
-                    }
+                    int setting50 = w.debugStatus.setting50;
+                    if (!setting50)
+                        w.debugStatus.setting50 = 2;
                     else
-                    {
-                        int setting24 = w.debugStatus.setting24;
-                        if (setting24 >= 0)
-                            w.debugStatus.setting24 = setting24 - 1;
-                        int setting242 = w.debugStatus.setting24;
-                        if (setting242 != -1)
-                        {
-                            SndBgmLoad(setting242 * 10 + 100);
-                            SndBgmPlay(0);
-                        }
-                        else
-                            SndBgmStop();
-                    }
+                        w.debugStatus.setting50 = setting50 - 1;
+                    break;
                 }
-                else
-                {
-                    int setting2C = w.debugStatus.setting2C;
-                    if (setting2C > 0)
-                        w.debugStatus.setting2C = setting2C - 1;
                 }
             }
             if (CGamePad_Down(GamePad, 4))
             {
-                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
-                if (codes != 130)
+                switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
-                    if (codes != 100)
-                    {
-                        if (codes == 90)
-                        {
-                            int setting2C = w.debugStatus.setting2C;
-                            if (setting2C > 0)
-                                w.debugStatus.setting2C = setting2C - 10;
-                            if (w.debugStatus.setting2C < 0)
-                                w.debugStatus.setting2C = 0;
-                        }
-                    }
-                    else
-                    {
-                        int setting3C = w.debugStatus.setting3C;
-                        if (setting3C > 0)
-                            w.debugStatus.setting3C = setting3C - 1;
-                        else
-                            w.debugStatus.setting3C = 16;
-                    }
+                case 90:
+                {
+                    int setting2C = w.debugStatus.setting2C;
+                    if (setting2C > 0)
+                        w.debugStatus.setting2C = setting2C - 10;
+                    if (w.debugStatus.setting2C < 0)
+                        w.debugStatus.setting2C = 0;
+                    break;
                 }
-                else
+                case 100:
+                {
+                    int setting3C = w.debugStatus.setting3C;
+                    if (setting3C > 0)
+                        w.debugStatus.setting3C = setting3C - 1;
+                    else
+                        w.debugStatus.setting3C = 16;
+                    break;
+                }
+                case 130:
                 {
                     int setting48 = w.debugStatus.setting48;
                     if (setting48 > 0)
                         w.debugStatus.setting48 = setting48 - 10;
                     if (w.debugStatus.setting48 < 0)
                         w.debugStatus.setting48 = 0;
+                    break;
+                }
                 }
             }
             if (CGamePad_Down(GamePad, 8))
             {
-                int codes = DebugInfoCode->codes[int(w.debugInfoPage)];
-                if (codes != 130)
+                switch (int(DebugInfoCode->codes[int(w.debugInfoPage)]))
                 {
-                    if (codes != 100)
-                    {
-                        if (codes == 90)
-                            w.debugStatus.setting2C += 10;
-                    }
+                case 90:
+                    w.debugStatus.setting2C += 10;
+                    break;
+                case 100:
+                {
+                    int setting3C = w.debugStatus.setting3C;
+                    if (setting3C < 16)
+                        w.debugStatus.setting3C = setting3C + 1;
                     else
-                    {
-                        int setting3C = w.debugStatus.setting3C;
-                        if (setting3C < 16)
-                            w.debugStatus.setting3C = setting3C + 1;
-                        else
-                            w.debugStatus.setting3C = 0;
-                    }
+                        w.debugStatus.setting3C = 0;
+                    break;
                 }
-                else
+                case 130:
                     w.debugStatus.setting48 += 10;
+                    break;
+                }
             }
         }
         return 0;
@@ -598,10 +558,10 @@ namespace dc::game
         Frame<0x170> frame;
         Pointer<DebugInfoDrawFrame> debugInfoDrawFrame(frame + 0x0);
         Pointer<uint32_t> values(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0xc0);
-        Pointer<FVector> vector3(frame + 0xd0);
-        Pointer<FVector> vector4(frame + 0xe0);
+        Pointer<FVector> dataSlotPos(frame + 0xb0);
+        Pointer<FVector> rotation(frame + 0xc0);
+        Pointer<FVector> pos(frame + 0xd0);
+        Pointer<FVector> ref(frame + 0xe0);
         Pointer<uint8_t> bytes(frame + 0x110);
         World &w = world();
         if (w.debugStatus.page != 1)
@@ -609,62 +569,62 @@ namespace dc::game
             if (w.debugStatus.setting10)
             {
                 dbgMsg().textLen = sprintf(AddressOf(DbgMsg, gap01C[0]), 0x29b950 /* " ---Infomation---\n" */);
-                sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-                CObject_GetRotation2(CharaMain, vector2);
-                CCamera_GetPos(w.dunCamera, vector3);
-                CCamera_GetRef(w.dunCamera, vector4);
+                sceVu0CopyVector(dataSlotPos, AddressOf(CharaMain, posX));
+                CObject_GetRotation2(CharaMain, rotation);
+                CCamera_GetPos(w.dunCamera, pos);
+                CCamera_GetRef(w.dunCamera, ref);
                 values[42] = CCameraFollow_GetAngle(w.dunCamera).bits;
                 values[43] = CCameraFollow_GetDistance(w.dunCamera).bits;
                 Float height = CCameraFollow_GetHeight(w.dunCamera);
-                Float x4 = vector->x;
-                int fptosi2 = fptosi((x4 - 80.0f) / 160.0f);
-                int n = fptosi2 * 160;
-                Float y4 = vector->y;
-                Float z = vector->z;
-                int fptosi3 = fptosi((z - 80.0f) / 160.0f);
-                Float f2 = Float(fptosi3 * 160);
-                Float f3 = Float(n);
-                Float f4 = vector3->x - f3 - 160.0f;
-                Float y5 = vector3->y;
-                Float f5 = vector3->z - f2 - 160.0f;
-                Float f6 = vector4->x - f3 - 160.0f;
-                Float y6 = vector4->y;
-                Float f7 = vector4->z - f2 - 160.0f;
-                int fptodp2 = fptodp(x4);
-                int fptodp3 = fptodp(y4);
+                Float x = dataSlotPos->x;
+                int n = fptosi((x - 80.0f) / 160.0f);
+                int n2 = n * 160;
+                Float y = dataSlotPos->y;
+                Float z = dataSlotPos->z;
+                int n3 = fptosi((z - 80.0f) / 160.0f);
+                Float f = Float(n3 * 160);
+                Float f2 = Float(n2);
+                Float x2 = pos->x - f2 - 160.0f;
+                Float y2 = pos->y;
+                Float z2 = pos->z - f - 160.0f;
+                Float x3 = ref->x - f2 - 160.0f;
+                Float y3 = ref->y;
+                Float z3 = ref->z - f - 160.0f;
+                int fptodp2 = fptodp(x);
+                int fptodp3 = fptodp(y);
                 int fptodp4 = fptodp(z);
                 int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b970 /* "gpos %.2f/ %.2f/ %.2f\n" */, fptodp2, fptodp3, fptodp4);
                 dbgMsg().textLen += sprintf2;
-                int fptodp5 = fptodp(x4 - Float(n) - 160.0f);
-                int fptodp6 = fptodp(y4);
-                int fptodp7 = fptodp(z - f2 - 160.0f);
+                int fptodp5 = fptodp(x - Float(n2) - 160.0f);
+                int fptodp6 = fptodp(y);
+                int fptodp7 = fptodp(z - f - 160.0f);
                 int sprintf3 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b990 /* "lpos %.2f/ %.2f/ %.2f\n" */, fptodp5, fptodp6, fptodp7);
                 dbgMsg().textLen += sprintf3;
-                int fptodp8 = fptodp(vector2->x);
-                int fptodp9 = fptodp(vector2->y);
-                int fptodp10 = fptodp(vector2->z);
+                int fptodp8 = fptodp(rotation->x);
+                int fptodp9 = fptodp(rotation->y);
+                int fptodp10 = fptodp(rotation->z);
                 int sprintf4 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b9b0 /* "rot %.2f/ %.2f/ %.2f\n" */, fptodp8, fptodp9, fptodp10);
                 dbgMsg().textLen += sprintf4;
                 int sprintf5 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29b9c8 /* "CAM\n" */);
                 dbgMsg().textLen += sprintf5;
-                int fptodp11 = fptodp(vector3->x);
-                int fptodp12 = fptodp(vector3->y);
-                int fptodp13 = fptodp(vector3->z);
+                int fptodp11 = fptodp(pos->x);
+                int fptodp12 = fptodp(pos->y);
+                int fptodp13 = fptodp(pos->z);
                 int sprintf6 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b9d0 /* "cpos %.2f/ %.2f/ %.2f\n" */, fptodp11, fptodp12, fptodp13);
                 dbgMsg().textLen += sprintf6;
-                int fptodp14 = fptodp(vector4->x);
-                int fptodp15 = fptodp(vector4->y);
-                int fptodp16 = fptodp(vector4->z);
+                int fptodp14 = fptodp(ref->x);
+                int fptodp15 = fptodp(ref->y);
+                int fptodp16 = fptodp(ref->z);
                 int sprintf7 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29b9f0 /* "cref %.2f/ %.2f/ %.2f\n" */, fptodp14, fptodp15, fptodp16);
                 dbgMsg().textLen += sprintf7;
-                int fptodp17 = fptodp(f4);
-                int fptodp18 = fptodp(y5);
-                int fptodp19 = fptodp(f5);
+                int fptodp17 = fptodp(x2);
+                int fptodp18 = fptodp(y2);
+                int fptodp19 = fptodp(z2);
                 int sprintf8 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba10 /* "lcpos %.2f/ %.2f/ %.2f\n" */, fptodp17, fptodp18, fptodp19);
                 dbgMsg().textLen += sprintf8;
-                int fptodp20 = fptodp(f6);
-                int fptodp21 = fptodp(y6);
-                int fptodp22 = fptodp(f7);
+                int fptodp20 = fptodp(x3);
+                int fptodp21 = fptodp(y3);
+                int fptodp22 = fptodp(z3);
                 int sprintf9 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, 0x29ba30 /* "lcref %.2f/ %.2f/ %.2f\n" */, fptodp20, fptodp21, fptodp22);
                 dbgMsg().textLen += sprintf9;
                 int fptodp23 = fptodp(asFloat(values[42]));
@@ -680,7 +640,7 @@ namespace dc::game
                 dbgMsg().textLen += sprintf13;
                 int sprintf14 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29baa0 /* "WeaponList Ver 2000/%d\n" */, *VERSION_VOL);
                 dbgMsg().textLen += sprintf14;
-                CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, vector);
+                CDungeonEventMan_SearchDataSlotPos(w.dunEventMan, dataSlotPos);
                 int dataNum = CDungeonEventMan_GetDataNum(w.dunEventMan);
                 int sprintf15 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29bab8 /* "EventID = %d\n" */, dataNum);
                 dbgMsg().textLen += sprintf15;
@@ -694,13 +654,13 @@ namespace dc::game
             copyBytes(AddressOf(debugInfoDrawFrame, switchNames[0]), 0x2a1fa8, 16);
             uint64_t names45 = debugSetting44Names().names45;
             copyBytes(AddressOf(debugInfoDrawFrame, setting44Names[0]), 0x26b160, 16);
-            *Pointer<uint64_t>(int(AddressOf(debugInfoDrawFrame, setting44Names[4]).address)) = names45;
+            *AddressOf(debugInfoDrawFrame, setting44Names[4]).as<uint64_t>() = names45;
             Float name2 = asFloat(debugSetting50Names().name2);
             copyBytes(AddressOf(debugInfoDrawFrame, setting50Names[0]), 0x26b178, 8);
             debugInfoDrawFrame->setting50Names[2] = name2.bits;
-            for (int i = 0; turn(DebugInfoMsg[i]); i++)
+            for (int code = 0; turn(DebugInfoMsg[code]); code++)
             {
-                if (w.debugInfoPage == i)
+                if (w.debugInfoPage == code)
                 {
                     int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29bad0);
                     dbgMsg().textLen += sprintf2;
@@ -710,141 +670,114 @@ namespace dc::game
                     int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, 0x29bad8);
                     dbgMsg().textLen += sprintf2;
                 }
-                int codes = DebugInfoCode->codes[i];
-                if (codes != 140)
+                switch (int(DebugInfoCode->codes[code]))
                 {
-                    if (codes != 130)
+                case 0:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 10:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 20:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 30:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 40:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting20);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 41:
+                {
+                    int setting24 = w.debugStatus.setting24;
+                    if (setting24 == -1)
                     {
-                        if (codes != 120)
-                        {
-                            if (codes != 90)
-                            {
-                                if (codes != 110)
-                                {
-                                    if (codes != 80)
-                                    {
-                                        if (codes != 100)
-                                        {
-                                            if (codes != 150)
-                                            {
-                                                if (codes != 10)
-                                                {
-                                                    if (codes != 30)
-                                                    {
-                                                        if (codes != 50)
-                                                        {
-                                                            if (codes != 20)
-                                                            {
-                                                                if (codes != 70)
-                                                                {
-                                                                    if (codes != 41)
-                                                                    {
-                                                                        if (codes != 40)
-                                                                        {
-                                                                            if (!codes)
-                                                                            {
-                                                                                int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i]);
-                                                                                dbgMsg().textLen += sprintf2;
-                                                                            }
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], w.debugStatus.setting20);
-                                                                            dbgMsg().textLen += sprintf2;
-                                                                        }
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        int setting24 = w.debugStatus.setting24;
-                                                                        if (setting24 == -1)
-                                                                        {
-                                                                            int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], 0x29b8c8 /* "OFF" */);
-                                                                            dbgMsg().textLen += sprintf2;
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            sprintf(bytes, 0x29bae0 /* "%d" */, setting24 + 1);
-                                                                            int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], bytes);
-                                                                            dbgMsg().textLen += sprintf2;
-                                                                        }
-                                                                    }
-                                                                }
-                                                                else
-                                                                {
-                                                                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
-                                                                    dbgMsg().textLen += sprintf2;
-                                                                }
-                                                            }
-                                                            else
-                                                            {
-                                                                int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->switchNames[w.debugStatus.setting14]);
-                                                                dbgMsg().textLen += sprintf2;
-                                                            }
-                                                        }
-                                                        else
-                                                        {
-                                                            int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
-                                                            dbgMsg().textLen += sprintf2;
-                                                        }
-                                                    }
-                                                    else
-                                                    {
-                                                        int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->switchNames[w.debugStatus.setting18]);
-                                                        dbgMsg().textLen += sprintf2;
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->switchNames[w.debugStatus.setting0C]);
-                                                    dbgMsg().textLen += sprintf2;
-                                                }
-                                            }
-                                            else
-                                            {
-                                                int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
-                                                dbgMsg().textLen += sprintf2;
-                                            }
-                                        }
-                                        else
-                                        {
-                                            int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], w.debugStatus.setting38, w.debugStatus.setting3C);
-                                            dbgMsg().textLen += sprintf2;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i]);
-                                        dbgMsg().textLen += sprintf2;
-                                    }
-                                }
-                                else
-                                {
-                                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
-                                    dbgMsg().textLen += sprintf2;
-                                }
-                            }
-                            else
-                            {
-                                int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], w.debugStatus.setting2C);
-                                dbgMsg().textLen += sprintf2;
-                            }
-                        }
-                        else
-                        {
-                            int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[i], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
-                            dbgMsg().textLen += sprintf2;
-                        }
+                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], 0x29b8c8 /* "OFF" */);
+                        dbgMsg().textLen += sprintf2;
                     }
                     else
                     {
-                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], w.debugStatus.setting48);
+                        sprintf(bytes, 0x29bae0 /* "%d" */, setting24 + 1);
+                        int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], bytes);
                         dbgMsg().textLen += sprintf2;
                     }
+                    break;
                 }
-                else
+                case 50:
                 {
-                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[i], w.debugStatus.setting4C);
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting10]);
                     dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 70:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames[w.debugStatus.setting28]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 80:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 90:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting2C);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 100:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting38, w.debugStatus.setting3C);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 110:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->switchNames2[w.debugStatus.setting40]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 120:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->setting44Names[w.debugStatus.setting44]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 130:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting48);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 140:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + AddressOf(DbgMsg, gap01C[0]).address, DebugInfoMsg[code], w.debugStatus.setting4C);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
+                case 150:
+                {
+                    int sprintf2 = sprintf(dbgMsg().textLen + DbgMsg.address + 28, DebugInfoMsg[code], debugInfoDrawFrame->setting50Names[w.debugStatus.setting50]);
+                    dbgMsg().textLen += sprintf2;
+                    break;
+                }
                 }
             }
             MGFillBox(Rect(512, 640, 4096, 1792), 8, 8, 8, 96);

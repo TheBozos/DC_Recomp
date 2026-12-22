@@ -15,52 +15,52 @@ namespace dc::game
     using namespace decomp;
 
     // void CWater::DrawVu1(RenderInfo *, sceVif1Packet *, ...): the water's packet built.
-    DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x160f20, "DrawVu1__6CWaterFP10RenderInfoP13sceVif1PacketP1", void, CWater_DrawVu1, (Pointer<CWater> self, Pointer<int> out, int a2, int a3))
     {
         Frame<0x90> frame;
-        Pointer<FMatrix> matrix(frame + 0x40);
+        Pointer<FMatrix> lWMatrix(frame + 0x40);
         if (CWater_CheckClip(self))
             return;
-        CFrame_GetLWMatrix(self.address + 176, matrix);
+        CFrame_GetLWMatrix(self.address + 176, lWMatrix);
         CWater_CreateVUData(self, *Pointer<uint32_t>((!*DBuffID << 2) + self.address + 100), g_mgRenderInfo);
-        *Pointer<uint32_t>(a1 + 804) = 0;
-        callAt<int>(self->visualVtable->drawVu1Packet, AddressOf(self, gap06C[4]), a2, matrix, a1, 15, 0, 0, 0);
+        out[201] = 0;
+        self->visualVtable->drawVu1Packet(AddressOf(self, gap06C[4]), a2, lWMatrix, out, 15, 0, 0, 0);
     }
 
     // CWater::CheckClip(): it calls CFrame::GetWorldPosition, VectorMaxMin, MGClipBox.
-    DC_FUNCTION(0x161100, "CheckClip__6CWaterFv", int, CWater_CheckClip, (int self))
+    DC_FUNCTION(0x161100, "CheckClip__6CWaterFv", int, CWater_CheckClip, (Pointer<CWater> self))
     {
         Frame<0xb0> frame;
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> vector3(frame + 0x70);
-        Pointer<FVector> vector4(frame + 0x80);
-        Pointer<FVector> vector5(frame + 0x90);
-        Pointer<FVector> vector6(frame + 0xa0);
-        CFrame_GetWorldPosition(self + 176, vector3, self + 32);
-        CFrame_GetWorldPosition(self + 176, vector4, self + 48);
-        CFrame_GetWorldPosition(self + 176, vector5, self + 64);
-        CFrame_GetWorldPosition(self + 176, vector6, self + 80);
-        VectorMaxMin3(vector, vector2, vector3, vector4, vector5, vector6);
-        return MGClipBox(vector);
+        Pointer<FVector> r(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> out(frame + 0x70);
+        Pointer<FVector> out2(frame + 0x80);
+        Pointer<FVector> out3(frame + 0x90);
+        Pointer<FVector> out4(frame + 0xa0);
+        CFrame_GetWorldPosition(self.address + 176, out, AddressOf(self, cornerX));
+        CFrame_GetWorldPosition(self.address + 176, out2, AddressOf(self, gap02C[4]));
+        CFrame_GetWorldPosition(self.address + 176, out3, AddressOf(self, gap02C[20]));
+        CFrame_GetWorldPosition(self.address + 176, out4, AddressOf(self, gap02C[36]));
+        VectorMaxMin3(r, vector, out, out2, out3, out4);
+        return MGClipBox(r);
     }
 
     // CWater::Hamon(): a leaf (no calls).
     DC_FUNCTION(0x1611d0, "Hamon__6CWaterFv", void, CWater_Hamon, (Pointer<CWater> self))
     {
-        int heightsA = self->heightsA;
-        int heightsB;
-        if (self->heights == heightsA)
-            heightsB = self->heightsB;
+        Pointer<Float> heightsA(self->heightsA);
+        Pointer<Float> heightsB;
+        if (self->heights.address == heightsA.address)
+            heightsB = Pointer<Float>(self->heightsB);
         else
         {
             heightsB = heightsA;
-            heightsA = self->heightsB;
+            heightsA = Pointer<Float>(self->heightsB);
         }
         self->heights = heightsB;
         Float ripple = self->ripple;
-        Float f2 = ripple * ripple;
-        Float f3 = 2.0f * (1.0f - 2.0f * f2);
+        Float f = ripple * ripple;
+        Float f2 = 2.0f * (1.0f - 2.0f * f);
         Float damping = self->damping;
         for (int i = 1; turn(i < self->rows - 1); i++)
         {
@@ -71,22 +71,22 @@ namespace dc::game
                 if (i2 >= columns - 1)
                     break;
                 loopTurned();
-                int n = (i2 + i * columns) << 2;
-                Float f4 = asFloat(*Pointer<uint32_t>(heightsA + n));
-                Float f5 = asFloat(*Pointer<uint32_t>(heightsB + n));
-                *Pointer<uint32_t>(heightsB + n) = ((asFloat(*Pointer<uint32_t>(heightsA + n - columns * 4)) + (asFloat(*Pointer<uint32_t>(heightsA + n - 4)) + asFloat(*Pointer<uint32_t>(heightsA + n + 4)) + asFloat(*Pointer<uint32_t>(heightsA + n + columns * 4)))) * f2 + (f3 * f4 - f5) - damping * (f4 - f5)).bits;
+                int n = i * columns;
+                Float f3 = heightsA[i2 + n];
+                Float f4 = heightsB[i2 + n];
+                heightsB[i2 + n] = (asFloat(*Pointer<uint32_t>(int((heightsA + (i2 + n)).address) - columns * 4)) + (heightsA[i2 + n - 1] + heightsA[i2 + n + 1] + heightsA[i2 + n + columns])) * f + (f2 * f3 - f4) - damping * (f3 - f4);
                 i2++;
             }
         }
     }
 
     // CWater::SetVertex(float *, float *, float *, float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1612e0, "SetVertex__6CWaterFPfPfPfPf", void, CWater_SetVertex, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x1612e0, "SetVertex__6CWaterFPfPfPfPf", void, CWater_SetVertex, (Pointer<CWater> self, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> a3, Pointer<Float> a4))
     {
-        sceVu0CopyVector(self + 32, a1);
-        sceVu0CopyVector(self + 48, a2);
-        sceVu0CopyVector(self + 64, a3);
-        sceVu0CopyVector(self + 80, a4);
+        sceVu0CopyVector(AddressOf(self, cornerX), a1);
+        sceVu0CopyVector(AddressOf(self, gap02C[4]), a2);
+        sceVu0CopyVector(AddressOf(self, gap02C[20]), a3);
+        sceVu0CopyVector(AddressOf(self, gap02C[36]), a4);
     }
 
     // CWater::Shake(int, int, float): a leaf (no calls).
@@ -106,30 +106,31 @@ namespace dc::game
         int n4 = columns - 2;
         if (n4 < n2)
             n2 = n4;
-        int n5 = self->heights + (n2 << 2) + ((n * columns) << 2);
-        *Pointer<uint32_t>(n5) = (asFloat(*Pointer<uint32_t>(n5)) + a3).bits;
+        Pointer<Float> heights = self->heights;
+        int n5 = n * columns;
+        heights[n2 + n5] += a3;
     }
 
     // CWater::SetSize(int, int, CDataAlloc2<1> *): it calls CDataAlloc2_1_::Alloc, CDataAlloc2_1_::Align64,
     // CWater::CreateVUData, CDataAlloc2_1_::Alloc64.
-    DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x161410, "SetSize__6CWaterFiiP14CDataAlloc2<1>", void, CWater_SetSize, (Pointer<CWater> self, int rows, int columns, int a3))
     {
         Frame<0x3b0> frame;
         Pointer<MgRenderInfo> mgRenderInfo2(frame + 0x60);
         Pointer<CDataAlloc2> dataAlloc2(a3);
         if (!dataAlloc2)
             dataAlloc2 = WaterData;
-        int n = ((a1 * a2) >> 2) + 1;
+        int n = ((rows * columns) >> 2) + 1;
         self->heightsA = CDataAlloc2_1_Alloc(dataAlloc2, n);
         self->heightsB = CDataAlloc2_1_Alloc(dataAlloc2, n);
-        self->rows = a1;
-        self->columns = a2;
+        self->rows = rows;
+        self->columns = columns;
         for (int i = 0; turn(i < self->rows * self->columns); i++)
         {
             *Pointer<uint32_t>(self->heightsB + i * 4) = 0;
             *Pointer<uint32_t>(self->heightsA + i * 4) = 0;
         }
-        self->heights = self->heightsA;
+        self->heights = Pointer<Float>(self->heightsA);
         mgRenderInfo2->scissor = 0;
         mgRenderInfo2->drawFlags = 0;
         mgRenderInfo2->scissorForce = 0;
@@ -149,7 +150,7 @@ namespace dc::game
         self->vuDataA = dataAlloc2->base + (dataAlloc2->used << 4);
         int createVUData = CWater_CreateVUData(self, self->vuDataA, mgRenderInfo2);
         CDataAlloc2_1_Alloc(dataAlloc2, createVUData);
-        self->vuDataB = CDataAlloc2_1_Alloc64(dataAlloc2, createVUData);
+        self->vuDataB = CDataAlloc2_1_Alloc64(dataAlloc2, createVUData).address;
         CWater_CreateVUData(self, self->vuDataB, mgRenderInfo2);
         self->vuDataBuilt = 1;
     }

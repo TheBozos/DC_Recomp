@@ -15,23 +15,23 @@ namespace dc::game
 {
     using namespace decomp;
 
-    DC_FUNCTION(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", int, CEditArea_CheckRiverChain, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x16fd00, "CheckRiverChain__9CEditAreaFiiii", int, CEditArea_CheckRiverChain, (Pointer<CEditArea> self, int width, int height, int a3, int a4))
     {
         World &w = world();
-        if (a1 >= 0 && a2 >= 0 && a1 < 16 && a2 < 16 && !*Pointer<uint32_t>(a2 * 4 + (a1 * 64 + self) + 7208))
+        if (width >= 0 && height >= 0 && width < 16 && height < 16 && !*Pointer<uint32_t>(height * 4 + (width * 64 + self.address) + 7208))
         {
-            *Pointer<uint32_t>(a2 * 4 + (a1 * 64 + self) + 7208) = 1;
+            *Pointer<uint32_t>(height * 4 + (width * 64 + self.address) + 7208) = 1;
             if (!w.riverPartStarted)
             {
                 w.riverPartExtra = 0;
                 w.riverPartStarted = 1;
             }
-            w.riverPartExtra = CEditArea_GetPartsExtra(self, a1, a2);
+            w.riverPartExtra = CEditArea_GetPartsExtra(self, width, height);
             int riverPartExtra = w.riverPartExtra;
             if (riverPartExtra == 2 || riverPartExtra == 3 || riverPartExtra == 5)
             {
-                if ((a1 != a3 || a2 != a4) && !CEditArea_CheckRiverChain(self, a1 - 1, a2, a3, a4) && !CEditArea_CheckRiverChain(self, a1 + 1, a2, a3, a4) && !CEditArea_CheckRiverChain(self, a1, a2 - 1, a3, a4))
-                    return CEditArea_CheckRiverChain(self, a1, a2 + 1, a3, a4) != 0;
+                if ((width != a3 || height != a4) && !CEditArea_CheckRiverChain(self, width - 1, height, a3, a4) && !CEditArea_CheckRiverChain(self, width + 1, height, a3, a4) && !CEditArea_CheckRiverChain(self, width, height - 1, a3, a4))
+                    return CEditArea_CheckRiverChain(self, width, height + 1, a3, a4) != 0;
                 return 1;
             }
         }
@@ -39,30 +39,30 @@ namespace dc::game
     }
 
     // CEditArea::PickUpPoly(CCPoly *, CBoxVu0): it calls CEditArea::GetPos, CEditArea::PickUpPoly.
-    DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (int self, int a1, int a2))
+    DC_FUNCTION(0x16fa70, "PickUpPoly__9CEditAreaFP6CCPoly7CBoxVu0", int, CEditArea_PickUpPoly2, (Pointer<CEditArea> self, int a1, int a2))
     {
         Frame<0xa0> frame;
         Pointer<uint32_t> values(frame + 0x60);
-        Pointer<IntVector> intVector(frame + 0x80);
+        Pointer<IntVector> cell(frame + 0x80);
         Quad quad = *Pointer<Quad>(a2 + 16);
-        *Pointer<Quad>(values.address) = *Pointer<Quad>(a2);
+        *values.as<Quad>() = *Pointer<Quad>(a2);
         *Pointer<Quad>(values.address + 16) = quad;
-        CEditArea_GetPos(self, intVector, asFloat(values[4]), asFloat(values[5]), asFloat(values[6]));
-        int x4 = intVector->x;
-        int z = intVector->z;
-        CEditArea_GetPos(self, intVector, asFloat(values[0]), asFloat(values[1]), asFloat(values[2]));
-        int x5 = intVector->x;
-        int z2 = intVector->z;
-        return CEditArea_PickUpPoly(self, a1, Rect(x4 - 1, z - 1, x5 - x4 + 2, z2 - z + 2));
+        CEditArea_GetPos(self, cell, asFloat(values[4]), asFloat(values[5]), asFloat(values[6]));
+        int x = cell->x;
+        int z = cell->z;
+        CEditArea_GetPos(self, cell, asFloat(values[0]), asFloat(values[1]), asFloat(values[2]));
+        int x2 = cell->x;
+        int z2 = cell->z;
+        return CEditArea_PickUpPoly(self, a1, Rect(x - 1, z - 1, x2 - x + 2, z2 - z + 2));
     }
 
     // CEditArea::ChainWorkClear(): a leaf (no calls).
-    DC_FUNCTION(0x16fca0, "ChainWorkClear__9CEditAreaFv", void, CEditArea_ChainWorkClear, (int self))
+    DC_FUNCTION(0x16fca0, "ChainWorkClear__9CEditAreaFv", void, CEditArea_ChainWorkClear, (Pointer<CEditArea> self))
     {
         for (int i = 0; turn(i < 16); i++)
         {
             for (int i2 = 0; turn(i2 < 16); i2++)
-                *Pointer<uint32_t>(i2 * 4 + (i * 64 + self) + 7208) = 0;
+                *Pointer<uint32_t>(i2 * 4 + (i * 64 + self.address) + 7208) = 0;
         }
     }
 
@@ -70,7 +70,7 @@ namespace dc::game
     DC_FUNCTION(0x16fef0, "DrawGrid__9CEditAreaFv", void, CEditArea_DrawGrid, (Pointer<CEditArea> self))
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> position(frame + 0x20);
         self->gridRemakeFrames--;
         if (self->gridChanged)
             self->gridRemakeFrames = 2;
@@ -90,42 +90,42 @@ namespace dc::game
         self->gridChanged = 0;
         if (self->gridRemakeFrames < 0)
             self->gridRemakeFrames = 0;
-        vector->x = self->offsetX;
-        vector->y = self->offsetY;
-        vector->z = self->offsetZ;
-        CFrame_SetPosition(self->gridFrame, vector);
+        position->x = self->offsetX;
+        position->y = self->offsetY;
+        position->z = self->offsetZ;
+        CFrame_SetPosition(self->gridFrame, position);
         MGDraw(self->gridFrame);
     }
 
     // CEditArea::GetPartsRect(CRect<i> &, int *, int): it calls CEditArea::GetPartsID.
-    DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (int self, Pointer<IntRect> a1, int a2, int a3))
+    DC_FUNCTION(0x16fb50, "GetPartsRect__9CEditAreaFR8CRect<i>Pii", int, CEditArea_GetPartsRect, (Pointer<CEditArea> self, Pointer<IntRect> intRect, Pointer<int> a2, int a3))
     {
         int i = 0;
-        for (int x4 = a1->x; turn(x4 < a1->x + a1->w); x4++)
+        for (int width = intRect->x; turn(width < intRect->x + intRect->w); width++)
         {
-            for (int y4 = a1->y; turn(y4 < a1->y + a1->h); y4++)
+            for (int height = intRect->y; turn(height < intRect->y + intRect->h); height++)
             {
                 if (i >= a3)
                     break;
-                int partsID = CEditArea_GetPartsID(self, x4, y4);
+                int partsID = CEditArea_GetPartsID(self, width, height);
                 if (partsID >= 0)
                 {
                     if (!i)
                     {
-                        *Pointer<uint32_t>(a2 + i * 4) = partsID;
+                        a2[i] = partsID;
                         i++;
                     }
                     else
                     {
-                        int n = 0;
+                        int flag = 0;
                         for (int i2 = 0; turn(i2 < i); i2++)
                         {
-                            if (partsID == *Pointer<uint32_t>(a2 + i2 * 4))
-                                n = 1;
+                            if (partsID == a2[i2])
+                                flag = 1;
                         }
-                        if (!n)
+                        if (!flag)
                         {
-                            *Pointer<uint32_t>(a2 + i * 4) = partsID;
+                            a2[i] = partsID;
                             i++;
                         }
                     }

@@ -21,44 +21,49 @@ namespace dc::game
     using namespace decomp;
 
     // void InitMenuMove(int mode, int arg, void *buffer). s0 the buffer, s1 arg, s2 mode.
-    DC_FUNCTION(0x207ef0, "InitMenuMove__FiiP1", void, InitMenuMove, (int mode2, int arg, int buffer2))
+    DC_FUNCTION(0x207ef0, "InitMenuMove__FiiP1", void, InitMenuMove, (int mode, int arg, int buffer2))
     {
         World &w = world();
         Pointer<CSaveData> configData;
-        int n = arg;
-        int n2 = buffer2;
-        w.menuSaveData = w.saveDataPtr.address;
-        w.menuMove.mode = mode2;
-        if (mode2 != 10)
+        int argument = arg;
+        int n = buffer2;
+        w.menuSaveData = w.saveDataPtr;
+        w.menuMove.mode = mode;
+        if (mode != 10)
         {
-            if (mode2 != 1)
+            switch (mode)
             {
-                if (mode2 != 5)
-                {
-                    if (mode2 != 2 && mode2)
-                        goto L1;
-                    // From the town: the first map, the cursor on it.
-                    w.mapEscape = 0;
-                    w.menuMove.map = 1;
-                    w.menuMove.message = 1;
-                    ClsMes_Preset(CommonMenuMes3, 1);
-                    commonMenuMes3().maxRows = 3;
-                    commonMenuMes3().anchorMode = -1;
-                    int map2 = w.menuMove.map;
-                    w.sysCur.y = Float(map2 * 26 + 174);
-                    w.worldMapFrame = 0;
-                    w.worldMapTexture = 0;
-                    goto L1;
-                }
-                w.menuUserStatus = Pointer<CDngStatusData>(CSaveData_GetDngStatus(w.menuSaveData));
-                w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29db68 /* "stayfram" */, -1);
+            case 0:
+            case 2:
+            {
+                // From the town: the first map, the cursor on it.
+                w.mapEscape = 0;
+                w.menuMove.map = 1;
+                w.menuMove.message = 1;
+                ClsMes_Preset(CommonMenuMes3, 1);
+                commonMenuMes3().maxRows = 3;
+                commonMenuMes3().anchorMode = -1;
+                int map = w.menuMove.map;
+                w.sysCur.y = Float(map * 26 + 174);
+                w.worldMapFrame = 0;
+                w.worldMapTexture = 0;
+                goto L1;
+            }
+            case 1:
+                break;
+            case 5:
+                w.menuUserStatus = CSaveData_GetDngStatus(w.menuSaveData);
+                w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29db68 /* "stayfram" */, -1).address;
                 CGamePad_MenuModeOn(GamePad, 120);
                 arg = 61440;
                 buffer2 = 30;
                 CGamePad_SetAutoRepeat(GamePad, 61440, 30, 5);
+                break;
+            default:
+                goto L1;
             }
             // The world map: the game cleared (the config's + 0x38) opens the demon shaft once its map is visited.
-            Pointer<CSaveData> configData2(CSaveData_GetConfigData(w.saveDataPtr));
+            Pointer<CSaveData> configData2 = CSaveData_GetConfigData(w.saveDataPtr);
             if (configData2->config14)
             {
                 arg = menuGrobalMapNoTbl().mapNos[13];
@@ -74,7 +79,7 @@ namespace dc::game
                     goto L2;
                 }
             }
-            configData = Pointer<CSaveData>(CSaveData_GetConfigData(w.saveDataPtr));
+            configData = CSaveData_GetConfigData(w.saveDataPtr);
             if (!configData->config14)
                 printf(0x29dba8 /* "not clear \n" */, arg, buffer2);
             if (CSaveData_QuestDungeon(w.saveDataPtr, 5, 0) <= 0)
@@ -88,11 +93,11 @@ namespace dc::game
             printf(0x29dbf0 /* "Now select map = %d\n" */, w.menuMove.map);
             printf(0x29dc10 /* "Now Load MapNo = %d\n" */, w.menuMove.loadedMap);
             w.worldMapEntry = TownOrDngPos + w.menuMove.map;
-            w.menuMove.argument = n;
-            int menuCalcBufAlignment = MenuCalcBufAlignment(n2);
+            w.menuMove.argument = argument;
+            int menuCalcBufAlignment = MenuCalcBufAlignment(n);
             w.menuMove.speed = 15;
             StartLoadWorldMap(w.menuMove.loadedMap, menuCalcBufAlignment);
-            if (mode2 == 5)
+            if (mode == 5)
             {
                 do
                 {
@@ -110,8 +115,8 @@ namespace dc::game
             w.mapEscape = -1;
             ClsMes_Preset(CommonMenuMes3, 1);
             commonMenuMes3().maxRows = 3;
-            int map2 = w.menuMove.map;
-            w.sysCur.y = Float(map2 * 26 + 174);
+            int map = w.menuMove.map;
+            w.sysCur.y = Float(map * 26 + 174);
         }
     L1:
         w.menuMove.step = 1;
@@ -122,25 +127,20 @@ namespace dc::game
 
     // int GetVisitInfo(int map, int flag): a town (its entry at 0x2935A0, less 200 past it) visited (VisitMap; the
     // story flag's 1 or 5 with the town's map 1 makes it 1), or a dungeon reached (QuestDungeon).
-    DC_FUNCTION(0x20ab00, "GetVisitInfo__Fii", int, GetVisitInfo, (int map2, int flag2))
+    DC_FUNCTION(0x20ab00, "GetVisitInfo__Fii", int, GetVisitInfo, (int map, int flag))
     {
         World &w = world();
         static constexpr uint32_t kTowns[] = {15, 13, 11, 10, 8, 7, 5, 4, 2};
-        int mapNos = g_MenuGrobalMapNoTbl->mapNos[map2];
+        int mapNos = g_MenuGrobalMapNoTbl->mapNos[map];
         if (mapNos >= 200)
             mapNos -= 200;
         bool c = false;
         for (uint32_t n = 0; n < 9 && !c; n++)
-            c = uint64_t(map2) == uint64_t(kTowns[int(n)]);
-        int n;
-        if (c || !map2)
-            n = 0;
-        else
-            n = 1;
-        if (n)
+            c = uint64_t(map) == uint64_t(kTowns[int(n)]);
+        if (!c && map)
             return CSaveData_QuestDungeon(w.menuSaveData, mapNos, 0);
         int visitMap = CSaveData_VisitMap(w.menuSaveData, mapNos, 0);
-        int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(flag2);
+        int nowGetGameFlagForBtlMenu = NowGetGameFlagForBtlMenu(flag);
         if (nowGetGameFlagForBtlMenu != 5 && nowGetGameFlagForBtlMenu != 1)
             return visitMap;
         if (mapNos == 1)
@@ -187,27 +187,27 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<MenuMoveKeyFrame> menuMoveKeyFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> out(frame + 0x60);
+        Pointer<FVector> local(frame + 0x70);
         Pointer<uint16_t> values(frame + 0xc8);
         World &w = world();
-        int n = 1;
-        int n2 = 0;
+        int flag = 1;
+        int flag2 = 0;
         int mesId = commonMenuMes3().mesId;
-        int n3 = 0;
-        int step2 = w.menuMove.step;
-        if (uint32_t(step2) < 8)
+        int mesId2 = 0;
+        int step = w.menuMove.step;
+        if (uint32_t(step) < 8)
         {
             jumpTable();
-            switch (step2)
+            switch (step)
             {
             case 0:
             {
-                int map2 = w.menuMove.map;
-                int mode2 = w.menuMove.mode;
-                if (mode2 != 5 && mode2 != 1)
+                int map = w.menuMove.map;
+                int mode = w.menuMove.mode;
+                if (mode != 5 && mode != 1)
                 {
-                    if (mode2 == 2 || mode2 == 10 || !mode2)
+                    if (mode == 2 || mode == 10 || !mode)
                     {
                         if (CGamePad_Down(GamePad, 20480))
                         {
@@ -218,47 +218,44 @@ namespace dc::game
                         }
                         if (CGamePad_Down(GamePad, 64))
                         {
-                            n2 = 1;
+                            flag2 = 1;
                             if (!w.menuMove.map)
                             {
-                                n = 0;
-                                int mode3 = w.menuMove.mode;
-                                if (mode3 != 2)
+                                flag = 0;
+                                switch (w.menuMove.mode)
                                 {
-                                    if (mode3 != 10)
+                                case 0:
+                                {
+                                    CMonstorUnit_GetMonstorNum(w.nowMonstorUnit);
+                                    int escapeDungeonMode = EscapeDungeonMode();
+                                    if (escapeDungeonMode)
                                     {
-                                        if (!mode3)
-                                        {
-                                            CMonstorUnit_GetMonstorNum(w.nowMonstorUnit);
-                                            int escapeDungeonMode = EscapeDungeonMode();
-                                            if (escapeDungeonMode)
-                                            {
-                                                if (escapeDungeonMode == 1)
-                                                    CDngStatusData_LostItem(w.menuUserStatus, 175);
-                                            }
-                                            else
-                                            {
-                                                Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
-                                                int money = menuUserStatus->money;
-                                                int n4 = money >> 1;
-                                                if (money - n4 >= 65535)
-                                                    menuUserStatus->money = 65535;
-                                                else
-                                                    menuUserStatus->money = money + (0 - n4);
-                                            }
-                                            w.mapEscape = 1;
-                                        }
+                                        if (escapeDungeonMode == 1)
+                                            CDngStatusData_LostItem(w.menuUserStatus, 175);
                                     }
                                     else
-                                        w.mapEscape = 200;
+                                    {
+                                        Pointer<CDngStatusData> menuUserStatus = w.menuUserStatus;
+                                        int money = menuUserStatus->money;
+                                        int n = money >> 1;
+                                        if (money - n >= 65535)
+                                            menuUserStatus->money = 65535;
+                                        else
+                                            menuUserStatus->money = money + (0 - n);
+                                    }
+                                    w.mapEscape = 1;
+                                    break;
                                 }
-                                else
-                                {
+                                case 2:
                                     SetInteriorOutFlag(1);
                                     w.battleEffectCount = 0.0f;
                                     w.menuMove.step = 7;
                                     w.menuMove.frames = 0;
-                                    n = 1;
+                                    flag = 1;
+                                    break;
+                                case 10:
+                                    w.mapEscape = 200;
+                                    break;
                                 }
                                 ComMenuSePlay(1);
                             }
@@ -269,25 +266,24 @@ namespace dc::game
                                 ComMenuSePlay(2);
                             }
                         }
-                        int mode3 = w.menuMove.mode;
-                        if (mode3 != 2)
+                        switch (w.menuMove.mode)
                         {
-                            if (mode3 != 10)
-                            {
-                                if (!mode3)
-                                {
-                                    int escapeDungeonMode = EscapeDungeonMode();
-                                    int n4 = int16_t(*Pointer<uint16_t>(0x2a20bc));
-                                    *Pointer<uint32_t>(values.address) = *Pointer<uint32_t>(0x2a20b8);
-                                    values[2] = n4;
-                                    mesId = int16_t(values[escapeDungeonMode]);
-                                }
-                            }
-                            else
-                                mesId = 310;
+                        case 0:
+                        {
+                            int escapeDungeonMode = EscapeDungeonMode();
+                            int n = int16_t(*Pointer<uint16_t>(0x2a20bc));
+                            *values.as<uint32_t>() = *Pointer<uint32_t>(0x2a20b8);
+                            values[2] = n;
+                            mesId = int16_t(values[escapeDungeonMode]);
+                            break;
                         }
-                        else
+                        case 2:
                             mesId = 311;
+                            break;
+                        case 10:
+                            mesId = 310;
+                            break;
+                        }
                     }
                 }
                 else
@@ -297,36 +293,36 @@ namespace dc::game
                         w.menuMove.map = 4;
                     if (CGamePad_Down(GamePad, 64))
                     {
-                        n2 = 1;
+                        flag2 = 1;
                         w.mapEscape = g_MenuGrobalMapNoTbl->mapNos[w.menuMove.map];
                         if (w.menuMove.mode != 5 && w.mapNo == w.mapEscape)
                         {
-                            n = 1;
+                            flag = 1;
                             ComMenuSePlay(2);
                         }
                         else
                         {
                             ComMenuSePlay(1);
                             w.menuMove.step = 3;
-                            copyBytes(vector2, 0x293700, 16);
-                            CFrame_GetWorldPosition(w.worldMapFrame, vector, vector2);
-                            mapMoveStep().x = -vector->x / 15.0f;
-                            mapMoveStep().y = -vector->y / 15.0f;
+                            copyBytes(local, 0x293700, 16);
+                            CFrame_GetWorldPosition(w.worldMapFrame, out, local);
+                            mapMoveStep().x = -out->x / 15.0f;
+                            mapMoveStep().y = -out->y / 15.0f;
                             mapMoveStep().z = 2.4f;
                         }
                     }
                     mesId = 312;
                 }
-                if (map2 != w.menuMove.map)
+                if (map != w.menuMove.map)
                     ComMenuSePlay(0);
-                if (!n2 && CGamePad_Down(GamePad, 32))
+                if (!flag2 && CGamePad_Down(GamePad, 32))
                 {
-                    int mode3 = w.menuMove.mode;
-                    if (mode3 != 2)
+                    int mode2 = w.menuMove.mode;
+                    if (mode2 != 2)
                     {
-                        if (mode3 != 10 && mode3 != 1)
+                        if (mode2 != 10 && mode2 != 1)
                         {
-                            if (mode3 != 5 && !mode3)
+                            if (mode2 != 5 && !mode2)
                                 w.mapEscape = 0;
                         }
                         else
@@ -347,11 +343,11 @@ namespace dc::game
             case 1:
             {
                 int toFromSelect = ToFromSelect(0);
-                int n4 = 1;
-                int mode2 = w.menuMove.mode;
-                if (mode2 != 5 && mode2 != 1)
+                int flag3 = 1;
+                int mode = w.menuMove.mode;
+                if (mode != 5 && mode != 1)
                 {
-                    if (mode2 == 2 || mode2 == 10 || !mode2)
+                    if (mode == 2 || mode == 10 || !mode)
                         w.menuMove.message = 1;
                 }
                 else if (!w.menuMove.message)
@@ -359,26 +355,26 @@ namespace dc::game
                     w.menuMove.message = LoadWorldMap();
                     if (w.menuMove.message)
                         ComMenuSePlay(155);
-                    n4 = 0;
+                    flag3 = 0;
                 }
                 else
                 {
-                    n4 = 0;
+                    flag3 = 0;
                     if (menuCharaFrame().motionState == 3)
                     {
-                        n4 = 1;
+                        flag3 = 1;
                         w.sysCur.x = 328.0f;
                         w.sysCur.y = 164.0f;
                         GetTownOrDngPos();
                     }
                 }
-                if (toFromSelect && w.menuMove.frames >= 21 && w.menuMove.message && n4)
+                if (toFromSelect && w.menuMove.frames >= 21 && w.menuMove.message && flag3)
                 {
                     if (w.menuMove.mode != 5)
                         w.battleMenuFlag = 5;
                     w.menuMove.step = 0;
-                    int mode3 = w.menuMove.mode;
-                    if (mode3 == 1 || mode3 == 5)
+                    int mode2 = w.menuMove.mode;
+                    if (mode2 == 1 || mode2 == 5)
                     {
                         w.sysCur.x = 328.0f;
                         w.sysCur.y = 164.0f;
@@ -389,9 +385,7 @@ namespace dc::game
             case 2:
             {
                 int toFromSelect = ToFromSelect(1);
-                if (w.menuMove.mode == 5)
-                    toFromSelect = 1;
-                if (toFromSelect && w.menuMove.frames >= 21)
+                if ((w.menuMove.mode == 5 || toFromSelect) && w.menuMove.frames >= 21)
                 {
                     w.menuMove.message = 0;
                     ForBackMenu();
@@ -417,22 +411,22 @@ namespace dc::game
                 break;
             case 4:
             {
-                int n4 = w.menuMove.map - 3;
-                if (uint32_t(n4) < 11)
+                int map = w.menuMove.map - 3;
+                if (uint32_t(map) < 11)
                 {
                     jumpTable();
-                    switch (n4)
+                    switch (map)
                     {
                     case 2:
                     case 3:
                     case 9:
                         break;
                     default:
-                        n3 = 314;
+                        mesId2 = 314;
                         goto L1;
                     }
                 }
-                n3 = 313;
+                mesId2 = 313;
             L1:
                 if (CGamePad_Down(GamePad, 64))
                 {
@@ -440,17 +434,17 @@ namespace dc::game
                     int mapNo = w.mapNo;
                     if (mapNo != w.mapEscape)
                     {
-                        n = 0;
+                        flag = 0;
                         ComMenuSePlay(1);
                     }
                     else if (w.menuMove.mode == 5)
                     {
-                        n = 0;
+                        flag = 0;
                         w.mapEscape = mapNo;
                     }
                     else
                     {
-                        n = 1;
+                        flag = 1;
                         ComMenuSePlay(2);
                     }
                 }
@@ -482,32 +476,32 @@ namespace dc::game
                 if (w.battleEffectCount > 44.0f)
                 {
                     ExitBattleMenu(1);
-                    n = 0;
+                    flag = 0;
                 }
                 break;
             }
         }
         copyBlock(AddressOf(menuMoveKeyFrame, mapNumbers[0]), 0x293710, 64, 16);
-        int n4 = menuMoveKeyFrame->mapNumbers[w.menuMove.map] + 10;
-        if (mesId == 312 && commonMenuMes3().textVars[0] != n4)
+        int textVars = menuMoveKeyFrame->mapNumbers[w.menuMove.map] + 10;
+        if (mesId == 312 && commonMenuMes3().textVars[0] != textVars)
         {
-            commonMenuMes3().textVars[0] = n4;
+            commonMenuMes3().textVars[0] = textVars;
             commonMenuMes3().mesId = -1;
         }
-        if (uint32_t(n3 - 313) < 2 && commonMenuMes2().textVars[0] != n4)
+        if (uint32_t(mesId2 - 313) < 2 && commonMenuMes2().textVars[0] != textVars)
         {
-            commonMenuMes2().textVars[0] = n4;
-            GetMsgLengthMenu(CommonMenuMes2, n4);
-            n3 = 314;
-            commonMenuMes2().textVars[0] = n4;
+            commonMenuMes2().textVars[0] = textVars;
+            GetMsgLengthMenu(CommonMenuMes2, textVars);
+            mesId2 = 314;
+            commonMenuMes2().textVars[0] = textVars;
             commonMenuMes2().mesId = -1;
         }
         if (commonMenuMes3().mesId != mesId)
             ClsMes_MakeMesWin(CommonMenuMes3, mesId);
-        if (commonMenuMes2().mesId == n3)
-            return n;
-        ClsMes_MakeMesWin(CommonMenuMes2, n3);
-        return n;
+        if (commonMenuMes2().mesId == mesId2)
+            return flag;
+        ClsMes_MakeMesWin(CommonMenuMes2, mesId2);
+        return flag;
     }
 
     // void DrawMenuMove(): the world map drawn: its texture, the places, the marker, the names.
@@ -517,207 +511,207 @@ namespace dc::game
         Pointer<DrawMenuMoveFrame> drawMenuMoveFrame(frame + 0x0);
         Pointer<MesWinSize> mesWinSize(frame + 0x80);
         Pointer<IntRect> intRect(frame + 0xd0);
-        World &w = world();
-        if (w.menuMove.mode == 5)
+        if (world().menuMove.mode == 5)
         {
             MenuWorldTrans(MenuCamera);
             FrameImageDraw(64, 128);
         }
         BtlMenuTexBlockEnter();
-        int n = 128;
-        int step2 = w.menuMove.step;
-        if (step2 != 2)
+        int alpha = 128;
+        int step = world().menuMove.step;
+        if (step != 2)
         {
-            if (step2 == 1)
+            if (step == 1)
             {
-                int frames = w.menuMove.frames;
-                n = frames * 6;
+                int frames = world().menuMove.frames;
+                alpha = frames * 6;
             }
         }
         else
-            n = 128 - (w.menuMove.frames << 3);
-        if (n >= 129)
-            n = 128;
-        if (n < 0)
-            n = 0;
-        Float f2 = 4.0f;
-        int mode2 = w.menuMove.mode;
-        int x4 = 0;
-        int y4 = 0;
-        if (mode2 != 1 && mode2 != 5)
+            alpha = 128 - (world().menuMove.frames << 3);
+        if (alpha >= 129)
+            alpha = 128;
+        if (alpha < 0)
+            alpha = 0;
+        Float f = 4.0f;
+        int x = 0;
+        int y = 0;
+        switch (world().menuMove.mode)
         {
-            if (mode2 != 10 && mode2 != 2)
+        case 0:
+        {
+            DrawEscapeItem(50, 320, alpha);
+            int cellW = 320 - (commonMenuMes3().cellW >> 1);
+            ClsMes_NeedMesWinWH(CommonMenuMes3, commonMenuMes3().mesId, mesWinSize);
+            commonMenuMes3().x = cellW - (mesWinSize->widthPx >> 1) + 10;
+            commonMenuMes3().y = 126;
+            commonMenuMes3().fitToText = 1;
+            if (world().menuMove.step == 2)
+                commonMenuMes3().fitToText = 0;
+            commonMenuMes3().alpha = alpha;
+            MenuTextureReload(world().battleMenuReadBlock);
+            DrawDngYesNoDialog(280, 220, alpha);
+            x = 246;
+            int map = world().menuMove.map;
+            y = map * 28 + 210;
+            break;
+        }
+        case 1:
+        case 5:
+        {
+            Pointer<WorldMapPlace> worldMapEntry = world().worldMapEntry;
+            if (worldMapEntry)
             {
-                if (!mode2)
-                {
-                    DrawEscapeItem(50, 320, n);
-                    int n2 = 320 - (commonMenuMes3().cellW >> 1);
-                    ClsMes_NeedMesWinWH(CommonMenuMes3, commonMenuMes3().mesId, mesWinSize);
-                    commonMenuMes3().x = n2 - (mesWinSize->widthPx >> 1) + 10;
-                    commonMenuMes3().y = 126;
-                    commonMenuMes3().fitToText = 1;
-                    if (w.menuMove.step == 2)
-                        commonMenuMes3().fitToText = 0;
-                    commonMenuMes3().alpha = n;
-                    MenuTextureReload(w.battleMenuReadBlock);
-                    DrawDngYesNoDialog(280, 220, n);
-                    x4 = 246;
-                    int map2 = w.menuMove.map;
-                    y4 = map2 * 28 + 210;
-                }
+                x = worldMapEntry->x;
+                y = worldMapEntry->y;
             }
             else
             {
-                int n2 = 320 - (commonMenuMes3().cellW >> 1);
-                ClsMes_NeedMesWinWH(CommonMenuMes3, commonMenuMes3().mesId, mesWinSize);
-                int widthPx = mesWinSize->widthPx;
-                commonMenuMes3().x = n2 - (widthPx >> 1) + 10;
-                if (w.menuMove.mode == 10 && commonMenuMes3().mesId > 0 && widthPx >= 40)
+                int mapNoTransFunc = MapNoTransFunc(world().mapNo);
+                copyBlock(AddressOf(drawMenuMoveFrame, placeXY[0]), 0x293750, 60, 16);
+                x = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2];
+                y = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2 + 1];
+                world().sysCur.x = Float(x);
+                world().sysCur.y = Float(y);
+            }
+            f = 3.0f;
+            int n = 128;
+            if (world().menuMove.step == 2)
+                n = alpha;
+            if (world().menuMove.message && menuCharaFrame().rootFrame)
+                DrawWorldMap(n);
+            break;
+        }
+        case 2:
+        case 10:
+        {
+            int cellW = 320 - (commonMenuMes3().cellW >> 1);
+            ClsMes_NeedMesWinWH(CommonMenuMes3, commonMenuMes3().mesId, mesWinSize);
+            int widthPx = mesWinSize->widthPx;
+            commonMenuMes3().x = cellW - (widthPx >> 1) + 10;
+            if (world().menuMove.mode == 10 && commonMenuMes3().mesId > 0 && widthPx >= 40)
+            {
+                int heightPx = mesWinSize->heightPx;
+                if (heightPx < 201)
+                {
+                    commonMenuMes3().y = 148;
+                    MenuHelpWinDraw23(commonMenuMes3().x - 26, commonMenuMes3().y - 4, 8.0f + Float(widthPx), 2.0f + Float(heightPx), alpha, 0, 0, world().stayTexture);
+                }
+            }
+            if (world().menuMove.mode == 2 && commonMenuMes3().mesId > 0)
+            {
+                int widthPx2 = mesWinSize->widthPx;
+                if (widthPx2 >= 40)
                 {
                     int heightPx = mesWinSize->heightPx;
                     if (heightPx < 201)
                     {
-                        commonMenuMes3().y = 148;
-                        MenuHelpWinDraw23(commonMenuMes3().x - 26, commonMenuMes3().y - 4, 8.0f + Float(widthPx), 2.0f + Float(heightPx), n, 0, 0, w.stayTexture);
+                        commonMenuMes3().y = 146;
+                        MenuHelpWinDraw23(commonMenuMes3().x - 26, commonMenuMes3().y - 4, 8.0f + Float(widthPx2), 2.0f + Float(heightPx), alpha, 0, 0, world().stayTexture);
                     }
                 }
-                if (w.menuMove.mode == 2 && commonMenuMes3().mesId > 0)
-                {
-                    int widthPx2 = mesWinSize->widthPx;
-                    if (widthPx2 >= 40)
-                    {
-                        int heightPx = mesWinSize->heightPx;
-                        if (heightPx < 201)
-                        {
-                            commonMenuMes3().y = 146;
-                            MenuHelpWinDraw23(commonMenuMes3().x - 26, commonMenuMes3().y - 4, 8.0f + Float(widthPx2), 2.0f + Float(heightPx), n, 0, 0, w.stayTexture);
-                        }
-                    }
-                }
-                commonMenuMes3().fitToText = 0;
-                commonMenuMes3().alpha = n;
-                MenuTextureReload(w.battleMenuReadBlock);
-                DrawDngYesNoDialog(280, 216, n);
-                x4 = 246;
-                int map2 = w.menuMove.map;
-                y4 = map2 * 28 + 210;
             }
+            commonMenuMes3().fitToText = 0;
+            commonMenuMes3().alpha = alpha;
+            MenuTextureReload(world().battleMenuReadBlock);
+            DrawDngYesNoDialog(280, 216, alpha);
+            x = 246;
+            int map = world().menuMove.map;
+            y = map * 28 + 210;
+            break;
         }
-        else
-        {
-            Pointer<WorldMapPlace> worldMapEntry = w.worldMapEntry;
-            if (worldMapEntry)
-            {
-                x4 = worldMapEntry->x;
-                y4 = worldMapEntry->y;
-            }
-            else
-            {
-                int mapNoTransFunc = MapNoTransFunc(w.mapNo);
-                copyBlock(AddressOf(drawMenuMoveFrame, placeXY[0]), 0x293750, 60, 16);
-                x4 = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2];
-                y4 = drawMenuMoveFrame->placeXY[mapNoTransFunc * 2 + 1];
-                w.sysCur.x = Float(x4);
-                w.sysCur.y = Float(y4);
-            }
-            f2 = 3.0f;
-            int n2 = 128;
-            if (w.menuMove.step == 2)
-                n2 = n;
-            if (w.menuMove.message && menuCharaFrame().rootFrame)
-                DrawWorldMap(n2);
         }
-        Float x5 = w.sysCur.x;
-        w.sysCur.x = x5 + (Float(x4) - x5) / f2;
-        Float y5 = w.sysCur.y;
-        w.sysCur.y = y5 + (Float(y4) - y5) / f2;
-        int n2 = 1;
-        int mode3 = w.menuMove.mode;
-        if (mode3 == 5 || mode3 == 1)
+        Float x2 = world().sysCur.x;
+        world().sysCur.x = x2 + (Float(x) - x2) / f;
+        Float y2 = world().sysCur.y;
+        world().sysCur.y = y2 + (Float(y) - y2) / f;
+        int flag = 1;
+        int mode = world().menuMove.mode;
+        if (mode == 5 || mode == 1)
         {
-            if (Float(abs(fptosi(w.sysCur.x - Float(x4)))) > 4.0f && Float(abs(fptosi(w.sysCur.y - Float(y4)))) > 4.0f)
-                n2 = 0;
-            int step3 = w.menuMove.step;
-            if (step3 != 4 || step3 != 2)
+            if (Float(abs(fptosi(world().sysCur.x - Float(x)))) > 4.0f && Float(abs(fptosi(world().sysCur.y - Float(y)))) > 4.0f)
+                flag = 0;
+            int step2 = world().menuMove.step;
+            if (step2 != 4 || step2 != 2)
                 commonMenuMes3().fitToText = 0;
         }
-        int n3 = x4 + 26;
-        int n4 = y4 - 2;
-        Float f3 = 1.0f;
-        int mode4 = w.menuMove.mode;
-        if (mode4 != 5 && mode4 != 1)
+        int n = x + 26;
+        int n2 = y - 2;
+        Float f2 = 1.0f;
+        int mode2 = world().menuMove.mode;
+        if (mode2 != 5 && mode2 != 1)
         {
-            if (mode4 == 2 || mode4 == 10 || !mode4)
-                f3 = 98.0f;
+            if (mode2 == 2 || mode2 == 10 || !mode2)
+                f2 = 98.0f;
         }
         else
         {
             GetMenuLangFlag();
-            f3 = Float(ClsMes_GetMesWidth_system(CommonMenuMes3, commonMenuMes3().textVars[0]));
-            uint64_t litodp2 = litodp(x4);
-            commonMenuMes3().x = dptoli(dpsub(litodp2, dpdiv(fptodp(f3), 0x4000000000000000)));
-            commonMenuMes3().y = y4 - 34;
+            f2 = Float(ClsMes_GetMesWidth_system(CommonMenuMes3, commonMenuMes3().textVars[0]));
+            uint64_t litodp2 = litodp(x);
+            commonMenuMes3().x = dptoli(dpsub(litodp2, dpdiv(fptodp(f2), 0x4000000000000000)));
+            commonMenuMes3().y = y - 34;
         }
-        int fptosi2 = fptosi(w.sysCur.x);
-        int fptosi3 = fptosi(w.sysCur.y);
-        int step3 = w.menuMove.step;
-        if (step3 != 4)
+        int x3 = fptosi(world().sysCur.x);
+        int y3 = fptosi(world().sysCur.y);
+        int step2 = world().menuMove.step;
+        if (step2 != 4)
         {
-            if (step3 != 2 && step3 != 1 && !step3)
+            if (step2 != 2 && step2 != 1 && !step2)
             {
-                int mode5 = w.menuMove.mode;
-                if (mode5 != 5 && mode5 != 1)
+                int mode3 = world().menuMove.mode;
+                if (mode3 != 5 && mode3 != 1)
                 {
-                    if (mode5 == 2 || mode5 == 10 || !mode5)
+                    if (mode3 == 2 || mode3 == 10 || !mode3)
                     {
-                        int fptosi4 = fptosi(f3);
-                        DrawMenuWaku(Float(n3), Float(n4), fptosi4, 26, 0, w.stayTexture, 128);
-                        DrawMenuObjectVibe(fptosi2, fptosi3, 1, 64);
+                        int w = fptosi(f2);
+                        DrawMenuWaku(Float(n), Float(n2), w, 26, 0, world().stayTexture, 128);
+                        DrawMenuObjectVibe(x3, y3, 1, 64);
                     }
                 }
                 else
                 {
-                    MenuTextureReload(w.menuMove.argument);
+                    MenuTextureReload(world().menuMove.argument);
                     DrawMapCheck(128);
                     *intRect = {224, 0, 32, 32};
-                    DrawObjectVibe(fptosi2 + 2, fptosi3 + 2, w.worldMapTexture, intRect, 10, 80);
-                    DrawObjectVibe(fptosi2, fptosi3, w.worldMapTexture, intRect, 128, 128);
+                    DrawObjectVibe(x3 + 2, y3 + 2, world().worldMapTexture, intRect, 10, 80);
+                    DrawObjectVibe(x3, y3, world().worldMapTexture, intRect, 128, 128);
                     commonMenuMes3().fitToText = 0;
-                    MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + f3, 0.0f, 128, 0, 0, w.stayTexture);
+                    MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + f2, 0.0f, 128, 0, 0, world().stayTexture);
                 }
             }
         }
         else
-            MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + f3, 0.0f, 128, 0, 0, w.stayTexture);
+            MenuHelpWinDraw23(commonMenuMes3().x - 24, commonMenuMes3().y - 14, 1.0f + f2, 0.0f, 128, 0, 0, world().stayTexture);
         MenuTextureReload(commonMenuMes3().fontTexture);
-        if (n2)
+        if (flag)
         {
-            int step4 = w.menuMove.step;
-            if (step4 != 4 || step4 != 2)
+            int step3 = world().menuMove.step;
+            if (step3 != 4 || step3 != 2)
             {
-                if (step4 != 6)
+                if (step3 != 6)
                 {
-                    if (step4 == 3)
+                    if (step3 == 3)
                     {
-                        int frames = w.menuMove.frames;
-                        n = 128 - frames * 10;
+                        int frames = world().menuMove.frames;
+                        alpha = 128 - frames * 10;
                     }
                 }
                 else
                 {
-                    int frames = w.menuMove.frames;
-                    n = frames * 6;
+                    int frames = world().menuMove.frames;
+                    alpha = frames * 6;
                 }
-                if (n < 0)
-                    n = 0;
-                if (n >= 129)
-                    n = 128;
-                commonMenuMes3().alpha = n;
+                if (alpha < 0)
+                    alpha = 0;
+                if (alpha >= 129)
+                    alpha = 128;
+                commonMenuMes3().alpha = alpha;
                 ClsMes_Step(CommonMenuMes3);
                 ClsMes_DrawMesWin(CommonMenuMes3);
             }
         }
-        if (w.menuMove.step == 4)
+        if (world().menuMove.step == 4)
         {
             GetMainMenuRightHelpWinLangOffset(AddressOf(drawMenuMoveFrame, helpX), AddressOf(drawMenuMoveFrame, helpY), AddressOf(drawMenuMoveFrame, helpW), AddressOf(drawMenuMoveFrame, helpH));
             if (GetMenuLangFlag() > 0)
@@ -725,36 +719,36 @@ namespace dc::game
                 drawMenuMoveFrame->helpX -= 12.0f;
                 drawMenuMoveFrame->helpW = 1.2f + drawMenuMoveFrame->helpW;
             }
-            int fptosi4 = fptosi(drawMenuMoveFrame->helpX);
-            int fptosi5 = fptosi(drawMenuMoveFrame->helpY);
-            MenuHelpWinDraw(fptosi4, fptosi5, drawMenuMoveFrame->helpW, drawMenuMoveFrame->helpH, 128);
+            int x4 = fptosi(drawMenuMoveFrame->helpX);
+            int y4 = fptosi(drawMenuMoveFrame->helpY);
+            MenuHelpWinDraw(x4, y4, drawMenuMoveFrame->helpW, drawMenuMoveFrame->helpH, 128);
             GetMainMenuRightHelpMsgLangOffset(AddressOf(drawMenuMoveFrame, msgX), AddressOf(drawMenuMoveFrame, msgY));
             commonMenuMes2().x = fptosi(drawMenuMoveFrame->helpX + Float(drawMenuMoveFrame->msgX));
             commonMenuMes2().y = fptosi(drawMenuMoveFrame->helpY + Float(drawMenuMoveFrame->msgY));
             ClsMes_Step(CommonMenuMes2);
             ClsMes_DrawMesWin(CommonMenuMes2);
         }
-        if (w.menuMove.mode == 5)
+        if (world().menuMove.mode == 5)
         {
-            MenuTextureReload(w.menuMove.argument);
-            int n5 = 216;
+            MenuTextureReload(world().menuMove.argument);
+            int w = 216;
             if (GetMenuLangFlag() > 0)
-                n5 = 222;
-            DrawMenu2DSprite(w.worldMapTexture, Rect(60, 40, n5, 40), Rect(0, 0, n5, 40), 128);
+                w = 222;
+            DrawMenu2DSprite(world().worldMapTexture, Rect(60, 40, w, 40), Rect(0, 0, w, 40), 128);
         }
-        if (w.menuMove.step == 7 && GetInteriorOutFlag())
+        if (world().menuMove.step == 7 && GetInteriorOutFlag())
         {
-            int frames = w.menuMove.frames;
-            int n5 = frames * 3;
-            if (n5 >= 129)
-                n5 = 128;
-            AllFadeForMenu(n5);
+            int frames = world().menuMove.frames;
+            int frames2 = frames * 3;
+            if (frames2 >= 129)
+                frames2 = 128;
+            AllFadeForMenu(frames2);
         }
-        int step4 = w.menuMove.step;
-        if (step4 != 4 && step4)
-            w.menuMove.frames++;
+        int step3 = world().menuMove.step;
+        if (step3 != 4 && step3)
+            world().menuMove.frames++;
         else
-            w.menuMove.frames = 0;
+            world().menuMove.frames = 0;
     }
 
     // int LoadWorldMap(): the world map's texture and marker loaded; 1 when done.
@@ -763,8 +757,8 @@ namespace dc::game
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0x30);
         Pointer<uint8_t> bytes(frame + 0x50);
-        Pointer<char> text(frame + 0x70);
-        Pointer<char> text2(frame + 0x90);
+        Pointer<char> packFile(frame + 0x70);
+        Pointer<char> name(frame + 0x90);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0xb0);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0xbc);
         Pointer<TextureFileEntry> textureFileEntry3(frame + 0xc8);
@@ -773,10 +767,10 @@ namespace dc::game
         World &w = world();
         if (ReadBGSync())
             return 0;
-        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
         copyBytes(values, 0x2937e0 /* "w_map_1%d.img" */, 64);
-        sprintf(text, values, w.menuMove.loadedMap + 1);
-        sprintf(text2, bytes, w.menuMove.loadedMap + 1);
+        sprintf(packFile, values, w.menuMove.loadedMap + 1);
+        sprintf(name, bytes, w.menuMove.loadedMap + 1);
         copyBlock(textureFileEntry, 0x293820, 60, 16);
         int argument = w.menuMove.argument;
         textureFileEntry->slot = argument;
@@ -784,7 +778,7 @@ namespace dc::game
         textureFileEntry3->slot = argument;
         textureFileEntry4->slot = argument;
         textureFileEntry2->name = GetPackFile2(readBGFile->data, 0x29dd30 /* "w_map_02.img" */, 0);
-        textureFileEntry3->name = GetPackFile2(readBGFile->data, text, 0);
+        textureFileEntry3->name = GetPackFile2(readBGFile->data, packFile, 0);
         textureFileEntry4->name = GetPackFile2(readBGFile->data, 0x29dd40 /* "menumove.img" */, 0);
         CTextureManager_DeleteTextureBlock(TexManager, w.menuMove.argument);
         copyBytes(values2, 0x2a20c0, 8);
@@ -793,15 +787,15 @@ namespace dc::game
         CTextureManager_CleanUpTextureList(TexManager);
         BtlMenuTexBlockEnter();
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
-        w.worldMapTexture = CTextureManager_GetTexture2(TexManager, 0x29dd50 /* "menumove" */, -1);
+        w.worldMapTexture = CTextureManager_GetTexture2(TexManager, 0x29dd50 /* "menumove" */, -1).address;
         if (w.menuMove.mode == 5)
             InitMenuMesSet(5, GetPackFile2(readBGFile->data, 0x29d5b8 /* "allmenu.mes" */, 0));
-        int n = readBGFile->data + (((((readBGFile->size >> 6) + 1) << 6) >> 4) << 4);
+        int base = readBGFile->data + (((((readBGFile->size >> 6) + 1) << 6) >> 4) << 4);
         CCharacter_Initialize(MenuCharaFrame);
-        menuExCashBuffer().base = n;
+        menuExCashBuffer().base = base;
         menuExCashBuffer().size = 53120;
         menuExCashBuffer().used = 0;
-        CCharacter_LoadPackData2(MenuCharaFrame, readBGFile->data, text2, MenuExCashBuffer, MenuExCashBuffer, 0);
+        CCharacter_LoadPackData2(MenuCharaFrame, readBGFile->data, name, MenuExCashBuffer, MenuExCashBuffer, 0);
         mapMovePos().z = 0.0f;
         mapMovePos().y = 0.0f;
         mapMovePos().x = 0.0f;
@@ -810,7 +804,7 @@ namespace dc::game
         menuCharaFrame().motionNo = 0;
         menuCharaFrame().motionFlags = 2;
         menuCharaFrame().motionOverride = -1.0f;
-        w.worldMapFrame = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + w.menuMove.map);
+        w.worldMapFrame = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + w.menuMove.map).address;
         return 1;
     }
 
@@ -818,9 +812,9 @@ namespace dc::game
     DC_FUNCTION(0x20a860, "WorldMapMoveKey__Fv", void, WorldMapMoveKey, ())
     {
         Frame<0x30> frame;
-        Pointer<IntPoint> intPoint(frame + 0x28);
+        Pointer<IntPoint> nearWorldPos2(frame + 0x28);
         World &w = world();
-        *intPoint = {fptosi(w.sysCur.x), fptosi(w.sysCur.y)};
+        *nearWorldPos2 = {fptosi(w.sysCur.x), fptosi(w.sysCur.y)};
         int n = 0;
         if (CGamePad_Down(GamePad, 4096))
             n = 1;
@@ -832,14 +826,14 @@ namespace dc::game
             n = n | 4;
         if (n <= 0)
             return;
-        int nearWorldPos = GetNearWorldPos(n, intPoint);
+        int nearWorldPos = GetNearWorldPos(n, nearWorldPos2);
         if (nearWorldPos >= 16)
             return;
         if (nearWorldPos < 0)
             return;
         w.worldMapEntry = TownOrDngPos + nearWorldPos;
         w.menuMove.map = nearWorldPos;
-        w.worldMapFrame = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + w.menuMove.map);
+        w.worldMapFrame = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + w.menuMove.map).address;
     }
 
     // void DrawMapCheck(int): the world map's places' marks drawn (16).
@@ -853,18 +847,18 @@ namespace dc::game
         copyBlock(AddressOf(drawMapCheckFrame, markOffsets[0]), 0x293860, 64, 16);
         *intRect = {0, 0, 16, 15};
         *intRect2 = {0, 104, 21, 21};
-        for (int i = 0; turn(i < 16); i++)
+        for (int markOffset = 0; turn(markOffset < 16); markOffset++)
         {
-            if ((TownOrDngPos + i).address && TownOrDngPos[i].open > 0)
+            if ((TownOrDngPos + markOffset).address && TownOrDngPos[markOffset].open > 0)
             {
-                int frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + i);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + markOffset);
                 if (frame2)
                 {
                     Get3DPosTo2DPos(frame2, AddressOf(drawMapCheckFrame, screenPos));
-                    intRect->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[i].x;
-                    intRect->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[i].y;
+                    intRect->x = drawMapCheckFrame->screenPos.x + drawMapCheckFrame->markOffsets[markOffset].x;
+                    intRect->y = drawMapCheckFrame->screenPos.y + drawMapCheckFrame->markOffsets[markOffset].y;
                     intRect2->x = 0;
-                    if (w.menuMove.mapHalf == i)
+                    if (w.menuMove.mapHalf == markOffset)
                         intRect2->x += 20;
                     DrawMenu2DSprite(w.worldMapTexture, intRect, intRect2, 128);
                 }
@@ -878,54 +872,54 @@ namespace dc::game
     {
         Frame<0x60> frame;
         Pointer<GetTownOrDngPosFrame> getTownOrDngPosFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> ref(frame + 0x30);
+        Pointer<FVector> pos(frame + 0x40);
         MenuWorldTrans(MenuCamera);
         CCharacter_SetScale2(MenuCharaFrame, 2.2f, 2.2f, 2.2f);
         CCharacter_SetPosition(MenuCharaFrame, mapo);
-        copyBytes(vector, 0x2936e0, 32);
-        CCamera_SetRef(MenuCamera, vector);
-        CCamera_SetPos(MenuCamera, vector2);
-        for (int i = 0; turn(i < 16); i++)
+        copyBytes(ref, 0x2936e0, 32);
+        CCamera_SetRef(MenuCamera, ref);
+        CCamera_SetPos(MenuCamera, pos);
+        for (int map = 0; turn(map < 16); map++)
         {
-            if ((TownOrDngPos + i).address)
+            if ((TownOrDngPos + map).address)
             {
-                if (!GetVisitInfo(i, world().menuMove.mode))
-                    TownOrDngPos[i].open = -1;
+                if (!GetVisitInfo(map, world().menuMove.mode))
+                    TownOrDngPos[map].open = -1;
                 else
-                    TownOrDngPos[i].open = 1;
-                int frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + i);
+                    TownOrDngPos[map].open = 1;
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(menuCharaFrame().rootFrame, TownOrDngPos + map);
                 if (!frame2)
-                    printf(0x29dc30 /* "%d is NULL nothing\n" */, i);
+                    printf(0x29dc30 /* "%d is NULL nothing\n" */, map);
                 else
                 {
                     Get3DPosTo2DPos(frame2, AddressOf(getTownOrDngPosFrame, screen[0]));
-                    TownOrDngPos[i].x = getTownOrDngPosFrame->screen[0] - 4;
-                    TownOrDngPos[i].y = getTownOrDngPosFrame->screen[1] - 42;
+                    TownOrDngPos[map].x = getTownOrDngPosFrame->screen[0] - 4;
+                    TownOrDngPos[map].y = getTownOrDngPosFrame->screen[1] - 42;
                 }
             }
         }
     }
 
     // StartLoadWorldMap(int, ...): it calls GetPathReadDifferntLang, strcat, StartReadBG, LoadFileBG.
-    DC_FUNCTION(0x209f80, "StartLoadWorldMap__FiP1", void, StartLoadWorldMap, (int a0, int a1))
+    DC_FUNCTION(0x209f80, "StartLoadWorldMap__FiP1", void, StartLoadWorldMap, (int loadedMap, int dest))
     {
         Frame<0x90> frame;
-        Pointer<char> text(frame + 0x30);
+        Pointer<char> path(frame + 0x30);
         Pointer<uint32_t> values(frame + 0x70);
-        Pointer<uint8_t> bytes(frame + 0x8c);
-        if (a0 < 0)
+        Pointer<uint8_t> size(frame + 0x8c);
+        if (loadedMap < 0)
             return;
-        if (a0 >= 6)
+        if (loadedMap >= 6)
             return;
-        GetPathReadDifferntLang(text);
-        strcat(text, 0x29dd00 /* "map/" */);
+        GetPathReadDifferntLang(path);
+        strcat(path, 0x29dd00 /* "map/" */);
         uint64_t pack45 = worldMapPacks().pack45;
         copyBytes(values, 0x2937c0, 16);
         *Pointer<uint64_t>(values.address + 16) = pack45;
-        strcat(text, values[a0]);
+        strcat(path, values[loadedMap]);
         StartReadBG();
-        LoadFileBG(text, a1, bytes);
+        LoadFileBG(path, dest, size);
     }
 
     // LocalDrawWorldMap(): it calls CCharacter::SetScale, CCharacter::SetPosition, CCharacter::Step, CCharacter::Draw.
@@ -938,98 +932,98 @@ namespace dc::game
     }
 
     // DrawWorldMap(int): it calls MenuTextureReload, MenuPolygonDraw.
-    DC_FUNCTION(0x20a3e0, "DrawWorldMap__Fi", void, DrawWorldMap, (int a0))
+    DC_FUNCTION(0x20a3e0, "DrawWorldMap__Fi", void, DrawWorldMap, (int alpha))
     {
         MenuTextureReload(world().menuMove.argument);
-        MenuPolygonDraw(a0, 0x20a370);
+        MenuPolygonDraw(alpha, 0x20a370);
     }
 
     // MenuDataSwap(MAP_JUMP_COMPARE *, MAP_JUMP_COMPARE *): it calls memcpy.
-    DC_FUNCTION(0x20a430, "MenuDataSwap__FP16MAP_JUMP_COMPAREP16MAP_JUMP_COMPARE", void, MenuDataSwap, (int a0, int a1))
+    DC_FUNCTION(0x20a430, "MenuDataSwap__FP16MAP_JUMP_COMPAREP16MAP_JUMP_COMPARE", void, MenuDataSwap, (Pointer<MapJumpCompare> mapJumpCompare, Pointer<MapJumpCompare> mapJumpCompare2))
     {
         Frame<0x50> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
-        memcpy(bytes, a0, 20);
-        memcpy(a0, a1, 20);
-        memcpy(a1, bytes, 20);
+        memcpy(bytes, mapJumpCompare, 20);
+        memcpy(mapJumpCompare, mapJumpCompare2, 20);
+        memcpy(mapJumpCompare2, bytes, 20);
     }
 
     // GetNearWorldPos(int, int *): a leaf (no calls).
-    DC_FUNCTION(0x20a4a0, "GetNearWorldPos__FiPi", int, GetNearWorldPos, (int a0, int a1))
+    DC_FUNCTION(0x20a4a0, "GetNearWorldPos__FiPi", int, GetNearWorldPos, (int a0, Pointer<int> a1))
     {
         Frame<0x1d0> frame;
-        Pointer<uint8_t> bytes(frame + 0x0);
+        Pointer<MapJumpCompare> mapJumpCompare(frame + 0x90);
         World &w = world();
         if (!a0)
             return -1;
-        Pointer<WorldMapPlace> worldMapPlace = TownOrDngPos + w.menuMove.map;
+        int map = w.menuMove.map;
+        Float f = 0.0f;
         Float f2 = 0.0f;
-        Float f3 = 0.0f;
         int n = a0 & 1;
         if (n)
-            f3 = Float(0.0f) - 1.0f;
+            f2 = -1.0f;
         int n2 = a0 & 2;
         if (n2)
-            f3 += 1.0f;
+            f2 += 1.0f;
         int n3 = a0 & 8;
         if (n3)
-            f2 = Float(0.0f) + 1.0f;
+            f = 1.0f;
         int n4 = a0 & 4;
         if (n4)
-            f2 -= 1.0f;
-        Float dptofp2 = dptofp(sqrt(fptodp(f2 * f2 + f3 * f3)));
+            f -= 1.0f;
+        Float dptofp2 = dptofp(sqrt(fptodp(f * f + f2 * f2)));
+        if (0.0f != dptofp2)
+            f /= dptofp2;
         if (0.0f != dptofp2)
             f2 /= dptofp2;
-        if (0.0f != dptofp2)
-            f3 /= dptofp2;
-        for (int i = 0; turn(i < 16); i++)
+        for (int place = 0; turn(place < 16); place++)
         {
-            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->place = i;
-            if (TownOrDngPos[i].open > 0 && i != w.menuMove.map)
-                Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->usable = 1;
+            mapJumpCompare[place].place = place;
+            if (TownOrDngPos[place].open > 0 && place != w.menuMove.map)
+                mapJumpCompare[place].usable = 1;
             else
-                Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->usable = 0;
-            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dx = TownOrDngPos[i].x - worldMapPlace->x;
-            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dy = TownOrDngPos[i].y - worldMapPlace->y;
-            int dx2 = Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dx;
-            int dy = Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dy;
-            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->distance2 = dx2 * dx2 + dy * dy;
-            Float dptofp3 = dptofp(sqrt(litodp(Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->distance2)));
-            Float f4 = Float(Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dx);
-            Float f5 = Float(Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->dy);
+                mapJumpCompare[place].usable = 0;
+            mapJumpCompare[place].dx = TownOrDngPos[place].x - TownOrDngPos[map].x;
+            mapJumpCompare[place].dy = TownOrDngPos[place].y - TownOrDngPos[map].y;
+            int dx = mapJumpCompare[place].dx;
+            int dy = mapJumpCompare[place].dy;
+            mapJumpCompare[place].distance2 = dx * dx + dy * dy;
+            Float dptofp3 = dptofp(sqrt(litodp(mapJumpCompare[place].distance2)));
+            Float dx2 = Float(mapJumpCompare[place].dx);
+            Float dy2 = Float(mapJumpCompare[place].dy);
             if (0.0f != dptofp3)
             {
-                f4 /= dptofp3;
-                f5 /= dptofp3;
+                dx2 /= dptofp3;
+                dy2 /= dptofp3;
             }
-            Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->score = f4 * f2 + f5 * f3;
+            mapJumpCompare[place].score = dx2 * f + dy2 * f2;
         }
         int i = 0;
         while (turn(i < 16))
         {
-            int n5 = 0;
-            for (int i2 = i + 1; turn(i2 < 16); i2++)
+            int i2;
+            for (i2 = i + 1; turn(i2 < 16); i2++)
             {
-                if (Pointer<MapJumpCompare>(i * 20 + bytes.address + 144)->score < Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->score)
-                {
-                    MenuDataSwap(i * 20 + bytes.address + 144, i2 * 20 + bytes.address + 144);
-                    n5 = 1;
+                if (mapJumpCompare[i].score < mapJumpCompare[i2].score)
                     break;
-                }
             }
-            if (!n5)
-                i++;
+            if (i2 < 16)
+            {
+                MenuDataSwap(mapJumpCompare + i, mapJumpCompare + i2);
+                continue;
+            }
+            i++;
         }
         int place = -1;
         int n5 = 600000;
         for (int i2 = 0; turn(i2 < 16); i2++)
         {
-            if (Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->usable > 0 && (!n || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dy < 0) && (!n2 || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dy > 0) && (!n3 || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dx > 0) && (!n4 || Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->dx < 0))
+            if (mapJumpCompare[i2].usable > 0 && (!n || mapJumpCompare[i2].dy < 0) && (!n2 || mapJumpCompare[i2].dy > 0) && (!n3 || mapJumpCompare[i2].dx > 0) && (!n4 || mapJumpCompare[i2].dx < 0))
             {
-                int distance2 = Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->distance2;
+                int distance2 = mapJumpCompare[i2].distance2;
                 if (distance2 < n5)
                 {
-                    place = Pointer<MapJumpCompare>(i2 * 20 + bytes.address + 144)->place;
+                    place = mapJumpCompare[i2].place;
                     n5 = distance2;
                 }
             }

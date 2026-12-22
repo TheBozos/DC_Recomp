@@ -18,7 +18,9 @@ class Types:
         self.unions = set()
         self.records = frozenset()
 
-    def read(self, text):
+    def read(self, text, own=False):
+        """own: a source's, whose types replace the headers' of the same names."""
+        mine = set()
         text = re.sub(r'//[^\n]*', '', text)
         self._laid = {}
         self.unions.update(re.findall(r'\bunion\s+(\w+)\s*\{', text))
@@ -37,6 +39,11 @@ class Types:
                     flat += '='
                 elif d == 0:
                     flat += ch
+            if own and m[1] in self.structs and m[1] not in mine:
+                self.structs[m[1]] = {}
+                self.offsets = {q: o for q, o in self.offsets.items() if q[0] != m[1]}
+                self.sizes.pop(m[1], None)
+                mine.add(m[1])
             f = self.structs.setdefault(m[1], {})
             for s in flat.split(';'):
                 q = re.match(r'\s*(?:mutable\s+|const\s+)*([A-Za-z_][\w:]*)\s*(&?)\s+?(&?)\s*(\w+(?:\s*\[[^\]]*\])*(?:\s*=[^,;]*)?(?:\s*,\s*\w+(?:\s*\[[^\]]*\])*(?:\s*=[^,;]*)?)*)\s*=?\s*$', s)
@@ -50,6 +57,11 @@ class Types:
             self.sizes[m[1]] = int(m[2], 0)
         for m in re.finditer(r'static_assert\(offsetof\((\w+), (\w+)\) == (0x[0-9A-Fa-f]+|\d+)', text):
             self.offsets[m[1], m[2]] = int(m[3], 0)
+        for T in mine:
+            for at, f, *_ in self.laid(T) or ():
+                self.offsets.setdefault((T, f), at)
+            if self._laid[T]:
+                self.sizes.setdefault(T, self._laid[T][1])
         for m in re.finditer(r'inline (\w+?)(Fields)? (&?)(\w+)\(uint8_t \*ram(?: = g_machine\.ram)?(, uint32_t \w+)?\)', text):
             self.views[m[4]] = (INT.get(m[1], m[1]), bool(m[5]))
         for m in re.finditer(r'constexpr (?:uint32_t|int32_t|int|int16_t|uint16_t|uint8_t|uint64_t|int64_t) ([^;(){]*);', text):

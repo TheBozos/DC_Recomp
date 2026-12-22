@@ -17,30 +17,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    struct CGamePad
-    {
-        uint32_t unknown000;
-        uint32_t held;          // + 0x04: the buttons down (1 bit each)
-        int32_t ly, lx, ry, rx; // + 0x08 .. + 0x14: the sticks, raw (0..255, 128 centred)
-        uint8_t unknown018[0x50 - 0x18];
-        uint32_t held2;         // + 0x50: the buttons down, as On2/Down2 read them
-        uint8_t unknown054[0x9C - 0x54];
-        uint32_t heldBefore;    // + 0x9C: `held` the frame before
-        uint8_t unknown0a0[0xE8 - 0xA0];
-        uint32_t held2Before;   // + 0xE8: `held2` the frame before
-        uint8_t unknown0ec[0x454 - 0xEC];
-        uint32_t menuMode;      // + 0x454: MenuModeOn
-        uint32_t unknown458;
-        uint32_t keyLock;       // + 0x45C: KeyLock: while set, no button reads as down
-        uint32_t unknown460;
-        uint32_t vibration;     // + 0x464: VibrationEnable
-    };
-    static_assert(offsetof(CGamePad, held2) == 0x50);
-    static_assert(offsetof(CGamePad, heldBefore) == 0x9C);
-    static_assert(offsetof(CGamePad, held2Before) == 0xE8);
-    static_assert(offsetof(CGamePad, keyLock) == 0x45C);
-    static_assert(offsetof(CGamePad, vibration) == 0x464);
-
     DC_FUNCTION(0x12b230, "AxisCalibration__Fi", int, AxisCalibration, (int a0))
     {
         int n = a0 - 128;
@@ -51,41 +27,40 @@ namespace dc::game
             n2 = (n + 50) * 128 / 78;
         else
             n2 = 0;
-        int n3 = n2;
-        int n4 = a0 - 128;
-        return n3;
+        int n3 = a0 - 128;
+        return n2;
     }
 
     // int CGamePad::GetLX() ...: a stick, calibrated (AxisCalibration, its call returning to `site`).
     DC_FUNCTION(0x12b2b0, "GetRX__8CGamePadFv", int, CGamePad_GetRX, (Pointer<CGamePad> self))
     {
-        return AxisCalibration(self->rx);
+        return AxisCalibration(self->pads[0].rightX);
     }
     DC_FUNCTION(0x12b2e0, "GetRY__8CGamePadFv", int, CGamePad_GetRY, (Pointer<CGamePad> self))
     {
-        return AxisCalibration(self->ry);
+        return AxisCalibration(self->pads[0].rightY);
     }
     DC_FUNCTION(0x12b310, "GetLX__8CGamePadFv", int, CGamePad_GetLX, (Pointer<CGamePad> self))
     {
-        return AxisCalibration(self->lx);
+        return AxisCalibration(self->pads[0].leftX);
     }
     DC_FUNCTION(0x12b340, "GetLY__8CGamePadFv", int, CGamePad_GetLY, (Pointer<CGamePad> self))
     {
-        return AxisCalibration(self->ly);
+        return AxisCalibration(self->pads[0].leftY);
     }
-    DC_FUNCTION(0x12b690, "GetRXf__8CGamePadFv", Float, CGamePad_GetRXf, (int self))
+    DC_FUNCTION(0x12b690, "GetRXf__8CGamePadFv", Float, CGamePad_GetRXf, (Pointer<CGamePad> self))
     {
         return Float(CGamePad_GetRX(self)) / 128.0f;
     }
-    DC_FUNCTION(0x12b6d0, "GetRYf__8CGamePadFv", Float, CGamePad_GetRYf, (int self))
+    DC_FUNCTION(0x12b6d0, "GetRYf__8CGamePadFv", Float, CGamePad_GetRYf, (Pointer<CGamePad> self))
     {
         return Float(CGamePad_GetRY(self)) / 128.0f;
     }
-    DC_FUNCTION(0x12b710, "GetLXf__8CGamePadFv", Float, CGamePad_GetLXf, (int self))
+    DC_FUNCTION(0x12b710, "GetLXf__8CGamePadFv", Float, CGamePad_GetLXf, (Pointer<CGamePad> self))
     {
         return Float(CGamePad_GetLX(self)) / 128.0f;
     }
-    DC_FUNCTION(0x12b750, "GetLYf__8CGamePadFv", Float, CGamePad_GetLYf, (int self))
+    DC_FUNCTION(0x12b750, "GetLYf__8CGamePadFv", Float, CGamePad_GetLYf, (Pointer<CGamePad> self))
     {
         return Float(CGamePad_GetLY(self)) / 128.0f;
     }
@@ -93,33 +68,33 @@ namespace dc::game
     // int CGamePad::On(int buttons): any of them down.
     DC_FUNCTION(0x12b810, "On__8CGamePadFi", int, CGamePad_On, (Pointer<CGamePad> self, int buttons))
     {
-        return !self->keyLock && self->held & buttons;
+        return !self->keyLock && self->pads[0].buttons & buttons;
     }
     DC_FUNCTION(0x12b840, "On2__8CGamePadFi", int, CGamePad_On2, (Pointer<CGamePad> self, int a1))
     {
-        return !self->keyLock && self->held2 & a1;
+        return !self->keyLock && self->pads[1].buttons & a1;
     }
 
     // int CGamePad::Down(int buttons): any of them pressed this frame (down now, not the frame before).
     DC_FUNCTION(0x12b870, "Down__8CGamePadFi", int, CGamePad_Down, (Pointer<CGamePad> self, int buttons))
     {
-        return !self->keyLock && self->held & ~self->heldBefore & buttons;
+        return !self->keyLock && self->pads[0].buttons & ~self->padsBefore[0].buttons & buttons;
     }
     DC_FUNCTION(0x12b8b0, "Down2__8CGamePadFi", int, CGamePad_Down2, (Pointer<CGamePad> self, int a1))
     {
-        return !self->keyLock && self->held2 & ~self->held2Before & a1;
+        return !self->keyLock && self->pads[1].buttons & ~self->padsBefore[1].buttons & a1;
     }
 
-    DC_FUNCTION(0x12b9b0, "VibrationEnable__8CGamePadFi", void, CGamePad_VibrationEnable, (Pointer<CGamePad> self, int a1))
+    DC_FUNCTION(0x12b9b0, "VibrationEnable__8CGamePadFi", void, CGamePad_VibrationEnable, (Pointer<CGamePad> self, int vibration))
     {
-        self->vibration = a1;
+        self->vibration = vibration;
     }
 
     // int pad_button_read(PAD_STATUS *status, int port, int slot): scePadRead into sp + 0x30; 0 when it reads
     // nothing or its first byte (the result) is not 0. Else the buttons (bytes 2, 3, active low) inverted into
     // status + 0 and kept (world.h: padLastButtons), the sticks (bytes 4..7) into + 0x10, + 0xC, + 8, + 4, and the
     // mode (byte 1's upper four bits) returned.
-    DC_FUNCTION(0x12a830, "pad_button_read__FP10PAD_STATUSii", int, pad_button_read, (int status, int port, int slot))
+    DC_FUNCTION(0x12a830, "pad_button_read__FP10PAD_STATUSii", int, pad_button_read, (Pointer<PadStatus> status, int port, int slot))
     {
         Frame<0x50> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
@@ -134,13 +109,13 @@ namespace dc::game
             return 0;
         if (!bytes[0])
         {
-            int n2 = ((bytes[2] << 8) | bytes[3]) ^ 65535;
-            *Pointer<uint32_t>(status) = n2 & 65535;
-            *Pointer<uint32_t>(status + 16) = bytes[4];
-            *Pointer<uint32_t>(status + 12) = bytes[5];
-            *Pointer<uint32_t>(status + 8) = bytes[6];
-            *Pointer<uint32_t>(status + 4) = bytes[7];
-            w.padLastButtons = n2;
+            int padLastButtons = ((bytes[2] << 8) | bytes[3]) ^ 65535;
+            status->buttons = padLastButtons & 65535;
+            status->rightX = bytes[4];
+            status->rightY = bytes[5];
+            status->leftX = bytes[6];
+            status->leftY = bytes[7];
+            w.padLastButtons = padLastButtons;
             n = bytes[1] >> 4;
         }
         return n;
@@ -148,7 +123,7 @@ namespace dc::game
 
     // void CGamePad::UpDate(): the pad read for the frame (its buttons, their presses and repeats, the sticks; the
     // warp's hook wraps it).
-    DC_FUNCTION(0x12ad70, "UpDate__8CGamePadFv", void, CGamePad_UpDate, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12ad70, "UpDate__8CGamePadFv", void, CGamePad_UpDate, (Pointer<CGamePad> self))
     {
         World &w = world();
         if (!w.padCountSet)
@@ -162,7 +137,7 @@ namespace dc::game
         read_pad(AddressOf(self, pads[1]), 1, 0);
         for (int i = 0; turn(i < 2); i++)
         {
-            int menuMode = Pointer<decomp::CGamePad>(i * 4 + self.address)->menuMode;
+            int menuMode = Pointer<CGamePad>(i * 4 + self.address)->menuMode;
             if (menuMode < 0)
                 menuMode = 0;
             if (menuMode > 0)
@@ -180,40 +155,40 @@ namespace dc::game
             }
         }
         int n = 1;
-        int i = 0;
-        while (turn(i < 32))
+        int count2 = 0;
+        while (turn(count2 < 32))
         {
             int mask = self->repeats[0].mask;
             if (mask & n)
             {
                 if (!(n & (self->pads[0].buttons & mask)))
                 {
-                    self->repeats[0].counts[i] = 0;
+                    self->repeats[0].counts[count2] = 0;
                     self->repeats[0].repeating &= ~n;
                 }
                 else
                 {
-                    self->repeats[0].counts[i]++;
-                    if (self->repeats[0].counts[i] >= self->repeats[0].delays[i])
+                    self->repeats[0].counts[count2]++;
+                    if (self->repeats[0].counts[count2] >= self->repeats[0].delays[count2])
                         self->repeats[0].repeating |= n;
                 }
-                if (self->repeats[0].counts[i] >= self->repeats[0].intervals[i] && self->repeats[0].repeating & n)
+                if (self->repeats[0].counts[count2] >= self->repeats[0].intervals[count2] && self->repeats[0].repeating & n)
                 {
                     self->pads[0].buttons &= ~n;
-                    self->repeats[0].counts[i] = 0;
+                    self->repeats[0].counts[count2] = 0;
                 }
             }
-            i++;
+            count2++;
             n = n << 1;
         }
-        for (int i2 = 0; turn(i2 < 2); i2++)
+        for (int i = 0; turn(i < 2); i++)
         {
-            int buttons = self->pads[i2].buttons;
+            int buttons = self->pads[i].buttons;
             if (buttons & 4096 && buttons & 16384)
-                self->pads[i2].buttons &= -20481;
-            int buttons2 = self->pads[i2].buttons;
+                self->pads[i].buttons &= -20481;
+            int buttons2 = self->pads[i].buttons;
             if (buttons2 & 8192 && buttons2 & 32768)
-                self->pads[i2].buttons = buttons2 & -40961;
+                self->pads[i].buttons = buttons2 & -40961;
         }
         self->keyLock2 = 1;
         self->pads[1].buttons = 0;
@@ -233,7 +208,7 @@ namespace dc::game
     }
 
     // CGamePad::Init(): it calls sceGsSyncV, printf.
-    DC_FUNCTION(0x12a610, "Init__8CGamePadFv", void, CGamePad_Init, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12a610, "Init__8CGamePadFv", void, CGamePad_Init, (Pointer<CGamePad> self))
     {
         self->keyLock = 0;
         self->keyLock2 = 0;
@@ -245,27 +220,27 @@ namespace dc::game
         self->word138 = 0;
         self->word13C = 0;
         self->word140 = 0;
-        for (int i = 0; turn(i < 2); i++)
+        for (int repeat = 0; turn(repeat < 2); repeat++)
         {
-            self->pads[i].phase = 0;
-            self->pads[i].buttons = 0;
-            self->pads[i].rightY = 0;
-            self->pads[i].rightX = 0;
-            self->pads[i].leftY = 0;
-            self->pads[i].leftX = 0;
-            for (int i2 = 0; turn(i2 < 6); i2++)
+            self->pads[repeat].phase = 0;
+            self->pads[repeat].buttons = 0;
+            self->pads[repeat].rightY = 0;
+            self->pads[repeat].rightX = 0;
+            self->pads[repeat].leftY = 0;
+            self->pads[repeat].leftX = 0;
+            for (int motor = 0; turn(motor < 6); motor++)
             {
-                self->pads[i].motors[i2] = 0;
-                self->pads[i].motorTimers[i] = 0;
+                self->pads[repeat].motors[motor] = 0;
+                self->pads[repeat].motorTimers[repeat] = 0;
             }
-            Pointer<decomp::CGamePad>(i * 4 + self.address)->menuMode = 0;
-            self->repeats[i].mask = 0;
-            self->repeats[i].repeating = 0;
-            for (int i2 = 0; turn(i2 < 32); i2++)
+            Pointer<CGamePad>(repeat * 4 + self.address)->menuMode = 0;
+            self->repeats[repeat].mask = 0;
+            self->repeats[repeat].repeating = 0;
+            for (int count2 = 0; turn(count2 < 32); count2++)
             {
-                self->repeats[i].counts[i2] = 0;
-                self->repeats[i].intervals[i2] = 0;
-                self->repeats[i].delays[i2] = 0;
+                self->repeats[repeat].counts[count2] = 0;
+                self->repeats[repeat].intervals[count2] = 0;
+                self->repeats[repeat].delays[count2] = 0;
             }
         }
         sceGsSyncV();
@@ -281,99 +256,99 @@ namespace dc::game
     DC_WAITS(0x12a610);
 
     // CGamePad::GetRX2(): it calls AxisCalibration.
-    DC_FUNCTION(0x12b370, "GetRX2__8CGamePadFv", int, CGamePad_GetRX2, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b370, "GetRX2__8CGamePadFv", int, CGamePad_GetRX2, (Pointer<CGamePad> self))
     {
         return AxisCalibration(self->pads[1].rightX);
     }
 
     // CGamePad::GetRY2(): it calls AxisCalibration.
-    DC_FUNCTION(0x12b3a0, "GetRY2__8CGamePadFv", int, CGamePad_GetRY2, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b3a0, "GetRY2__8CGamePadFv", int, CGamePad_GetRY2, (Pointer<CGamePad> self))
     {
         return AxisCalibration(self->pads[1].rightY);
     }
 
     // CGamePad::GetLX2(): it calls AxisCalibration.
-    DC_FUNCTION(0x12b3d0, "GetLX2__8CGamePadFv", int, CGamePad_GetLX2, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b3d0, "GetLX2__8CGamePadFv", int, CGamePad_GetLX2, (Pointer<CGamePad> self))
     {
         return AxisCalibration(self->pads[1].leftX);
     }
 
     // CGamePad::GetLY2(): it calls AxisCalibration.
-    DC_FUNCTION(0x12b400, "GetLY2__8CGamePadFv", int, CGamePad_GetLY2, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b400, "GetLY2__8CGamePadFv", int, CGamePad_GetLY2, (Pointer<CGamePad> self))
     {
         return AxisCalibration(self->pads[1].leftY);
     }
 
     // CGamePad::AllOn(): it calls CGamePad::GetRX, CGamePad::GetRY, CGamePad::GetLX, CGamePad::GetLY, CGamePad::GetRX2,
     // CGamePad::GetRY2, CGamePad::GetLX2, CGamePad::GetLY2.
-    DC_FUNCTION(0x12b430, "AllOn__8CGamePadFv", int, CGamePad_AllOn, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b430, "AllOn__8CGamePadFv", int, CGamePad_AllOn, (Pointer<CGamePad> self))
     {
         int n = self->pads[1].buttons | self->pads[0].buttons | CGamePad_GetRX(self);
-        int n2 = n | CGamePad_GetRY(self);
-        int n3 = CGamePad_GetLX(self) | n2;
-        int n4 = CGamePad_GetLY(self) | n3;
-        int n5 = CGamePad_GetRX2(self) | n4;
-        int n6 = CGamePad_GetRY2(self) | n5;
-        int n7 = CGamePad_GetLX2(self) | n6;
-        return CGamePad_GetLY2(self) | n7;
+        int rY = n | CGamePad_GetRY(self);
+        int lX = CGamePad_GetLX(self) | rY;
+        int lY = CGamePad_GetLY(self) | lX;
+        int rX2 = CGamePad_GetRX2(self) | lY;
+        int rY2 = CGamePad_GetRY2(self) | rX2;
+        int lX2 = CGamePad_GetLX2(self) | rY2;
+        return CGamePad_GetLY2(self) | lX2;
     }
 
     // CGamePad::CancelAutoRepeat(int): a leaf (no calls).
-    DC_FUNCTION(0x12b4f0, "CancelAutoRepeat__8CGamePadFi", void, CGamePad_CancelAutoRepeat, (Pointer<decomp::CGamePad> self, int a1))
+    DC_FUNCTION(0x12b4f0, "CancelAutoRepeat__8CGamePadFi", void, CGamePad_CancelAutoRepeat, (Pointer<CGamePad> self, int a1))
     {
         int n = 1;
-        int i = 0;
-        while (turn(i < 32))
+        int count2 = 0;
+        while (turn(count2 < 32))
         {
             if (a1 & n)
             {
                 uint64_t n2 = ~uint64_t(n);
                 self->repeats[0].mask &= int(n2);
                 self->repeats[0].repeating &= int(n2);
-                self->repeats[0].counts[i] = 0;
-                self->repeats[0].delays[i] = 0;
-                self->repeats[0].intervals[i] = 0;
+                self->repeats[0].counts[count2] = 0;
+                self->repeats[0].delays[count2] = 0;
+                self->repeats[0].intervals[count2] = 0;
             }
-            i++;
+            count2++;
             n = n << 1;
         }
     }
 
     // CGamePad::SetAutoRepeat(int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x12b560, "SetAutoRepeat__8CGamePadFiii", void, CGamePad_SetAutoRepeat, (Pointer<decomp::CGamePad> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x12b560, "SetAutoRepeat__8CGamePadFiii", void, CGamePad_SetAutoRepeat, (Pointer<CGamePad> self, int a1, int delays, int intervals))
     {
         int n = 1;
-        int i = 0;
-        while (turn(i < 32))
+        int count2 = 0;
+        while (turn(count2 < 32))
         {
             int mask = self->repeats[0].mask;
             if (!(mask & n) && a1 & n)
             {
                 self->repeats[0].mask = mask | n;
                 self->repeats[0].repeating &= ~n;
-                self->repeats[0].counts[i] = 0;
-                self->repeats[0].delays[i] = a2;
-                self->repeats[0].intervals[i] = a3;
+                self->repeats[0].counts[count2] = 0;
+                self->repeats[0].delays[count2] = delays;
+                self->repeats[0].intervals[count2] = intervals;
             }
-            i++;
+            count2++;
             n = n << 1;
         }
     }
 
     // CGamePad::KeyLock(int): a leaf (no calls).
-    DC_FUNCTION(0x12b5e0, "KeyLock__8CGamePadFi", void, CGamePad_KeyLock, (Pointer<decomp::CGamePad> self, int a1))
+    DC_FUNCTION(0x12b5e0, "KeyLock__8CGamePadFi", void, CGamePad_KeyLock, (Pointer<CGamePad> self, int keyLock))
     {
-        self->keyLock = a1;
+        self->keyLock = keyLock;
     }
 
     // CGamePad::KeyLock2(int): a leaf (no calls).
-    DC_FUNCTION(0x12b5f0, "KeyLock2__8CGamePadFi", void, CGamePad_KeyLock2, (Pointer<decomp::CGamePad> self, int a1))
+    DC_FUNCTION(0x12b5f0, "KeyLock2__8CGamePadFi", void, CGamePad_KeyLock2, (Pointer<CGamePad> self, int keyLock2))
     {
-        self->keyLock2 = a1;
+        self->keyLock2 = keyLock2;
     }
 
     // CGamePad::GetPadOn(): a leaf (no calls).
-    DC_FUNCTION(0x12b600, "GetPadOn__8CGamePadFv", int, CGamePad_GetPadOn, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b600, "GetPadOn__8CGamePadFv", int, CGamePad_GetPadOn, (Pointer<CGamePad> self))
     {
         if (self->keyLock)
             return 0;
@@ -381,7 +356,7 @@ namespace dc::game
     }
 
     // CGamePad::GetPadDown(): a leaf (no calls).
-    DC_FUNCTION(0x12b630, "GetPadDown__8CGamePadFv", int, CGamePad_GetPadDown, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b630, "GetPadDown__8CGamePadFv", int, CGamePad_GetPadDown, (Pointer<CGamePad> self))
     {
         if (self->keyLock)
             return 0;
@@ -389,7 +364,7 @@ namespace dc::game
     }
 
     // CGamePad::GetPadUp(): a leaf (no calls).
-    DC_FUNCTION(0x12b660, "GetPadUp__8CGamePadFv", int, CGamePad_GetPadUp, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b660, "GetPadUp__8CGamePadFv", int, CGamePad_GetPadUp, (Pointer<CGamePad> self))
     {
         if (self->keyLock)
             return 0;
@@ -397,56 +372,56 @@ namespace dc::game
     }
 
     // CGamePad::GetLXf2(): it calls CGamePad::GetLX2.
-    DC_FUNCTION(0x12b790, "GetLXf2__8CGamePadFv", Float, CGamePad_GetLXf2, (int self))
+    DC_FUNCTION(0x12b790, "GetLXf2__8CGamePadFv", Float, CGamePad_GetLXf2, (Pointer<CGamePad> self))
     {
         return Float(CGamePad_GetLX2(self)) / 128.0f;
     }
 
     // CGamePad::GetLYf2(): it calls CGamePad::GetLY2.
-    DC_FUNCTION(0x12b7d0, "GetLYf2__8CGamePadFv", Float, CGamePad_GetLYf2, (int self))
+    DC_FUNCTION(0x12b7d0, "GetLYf2__8CGamePadFv", Float, CGamePad_GetLYf2, (Pointer<CGamePad> self))
     {
         return Float(CGamePad_GetLY2(self)) / 128.0f;
     }
 
     // CGamePad::AutoRepeatOff(): it calls CGamePad::CancelAutoRepeat.
-    DC_FUNCTION(0x12b8f0, "AutoRepeatOff__8CGamePadFv", void, CGamePad_AutoRepeatOff, (int self))
+    DC_FUNCTION(0x12b8f0, "AutoRepeatOff__8CGamePadFv", void, CGamePad_AutoRepeatOff, (Pointer<CGamePad> self))
     {
         CGamePad_CancelAutoRepeat(self, -1);
     }
 
     // CGamePad::MenuModeOn(int): a leaf (no calls).
-    DC_FUNCTION(0x12b920, "MenuModeOn__8CGamePadFi", void, CGamePad_MenuModeOn, (Pointer<decomp::CGamePad> self, int a1))
+    DC_FUNCTION(0x12b920, "MenuModeOn__8CGamePadFi", void, CGamePad_MenuModeOn, (Pointer<CGamePad> self, int menuMode))
     {
-        self->menuMode = a1;
+        self->menuMode = menuMode;
     }
 
     // CGamePad::MenuModeOff(): a leaf (no calls).
-    DC_FUNCTION(0x12b930, "MenuModeOff__8CGamePadFv", void, CGamePad_MenuModeOff, (Pointer<decomp::CGamePad> self))
+    DC_FUNCTION(0x12b930, "MenuModeOff__8CGamePadFv", void, CGamePad_MenuModeOff, (Pointer<CGamePad> self))
     {
         self->menuMode = 0;
     }
 
     // CGamePad::SetVibration(int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x12b940, "SetVibration__8CGamePadFiii", void, CGamePad_SetVibration, (Pointer<decomp::CGamePad> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x12b940, "SetVibration__8CGamePadFiii", void, CGamePad_SetVibration, (Pointer<CGamePad> self, int motor, int motors, int motorTimers))
     {
         if (!self->vibration)
             return;
-        if (a1 < 0)
+        if (motor < 0)
             return;
-        if (a1 >= 2)
+        if (motor >= 2)
             return;
-        if (a3 < 0)
+        if (motorTimers < 0)
             return;
-        if (a3 >= 1201)
+        if (motorTimers >= 1201)
             return;
-        self->pads[0].motorTimers[a1] = a3;
-        if (!a1)
-            a2 = a2 != 0;
-        self->pads[0].motors[a1] = a2;
+        self->pads[0].motorTimers[motor] = motorTimers;
+        if (!motor)
+            motors = motors != 0;
+        self->pads[0].motors[motor] = motors;
     }
 
     // CGamePad::StopVibration(): it calls CGamePad::SetVibration, CGamePad::Step.
-    DC_FUNCTION(0x12b9c0, "StopVibration__8CGamePadFv", void, CGamePad_StopVibration, (int self))
+    DC_FUNCTION(0x12b9c0, "StopVibration__8CGamePadFv", void, CGamePad_StopVibration, (Pointer<CGamePad> self))
     {
         CGamePad_SetVibration(self, 0, 0, 0);
         CGamePad_SetVibration(self, 1, 0, 0);
@@ -454,29 +429,29 @@ namespace dc::game
     }
 
     // CSpriteTable::AddTable(int, int, MG_SPRITE *, int, int): it calls CSpriteTable::GetNext.
-    DC_FUNCTION(0x12be90, "AddTable__12CSpriteTableFiiP9MG_SPRITEii", void, CSpriteTable_AddTable, (Pointer<CSpriteTable> self, int a1, int a2, Pointer<MgSprite> a3, int a4, int a5))
+    DC_FUNCTION(0x12be90, "AddTable__12CSpriteTableFiiP9MG_SPRITEii", void, CSpriteTable_AddTable, (Pointer<CSpriteTable> self, int x, int y, Pointer<MgSprite> mgSprite, int tail, int a5))
     {
-        if (a4 < 0)
-            a4 = 0;
+        if (tail < 0)
+            tail = 0;
         int count2 = self->count;
-        if (a4 >= count2)
-            a4 = count2 - 1;
-        Pointer<SpriteTableEntry> tails = self->tails[a4];
+        if (tail >= count2)
+            tail = count2 - 1;
+        Pointer<SpriteTableEntry> tails = self->tails[tail];
         if (!tails)
             return;
-        tails->tex0 = a3->tex0;
-        tails->x = a1;
-        tails->y = a2;
-        tails->width = a3->width;
-        tails->height = a3->height;
-        tails->u = a3->u;
-        tails->v = a3->v;
-        tails->texWidth = a3->width;
-        tails->texHeight = a3->height;
-        tails->red = a3->red;
-        tails->green = a3->green;
-        tails->blue = a3->blue;
-        tails->alpha = a3->alpha;
+        tails->tex0 = mgSprite->tex0;
+        tails->x = x;
+        tails->y = y;
+        tails->width = mgSprite->width;
+        tails->height = mgSprite->height;
+        tails->u = mgSprite->u;
+        tails->v = mgSprite->v;
+        tails->texWidth = mgSprite->width;
+        tails->texHeight = mgSprite->height;
+        tails->red = mgSprite->red;
+        tails->green = mgSprite->green;
+        tails->blue = mgSprite->blue;
+        tails->alpha = mgSprite->alpha;
         if (a5 & 1)
             tails->x -= tails->width;
         if (a5 & 2)
@@ -486,38 +461,38 @@ namespace dc::game
         if (a5 & 8)
             tails->y -= int16_t(tails->height >> 1);
         tails->next = Pointer<SpriteTableEntry>(CSpriteTable_GetNext(self));
-        self->tails[a4] = tails->next;
+        self->tails[tail] = tails->next;
     }
 
     // CSpriteTable::AddTable(int, int, sceGsTex0 *, RECT *, int, int): it calls CSpriteTable::AddTable.
-    DC_FUNCTION(0x12bff0, "AddTable__12CSpriteTableFiiP9sceGsTex0P4RECTii", void, CSpriteTable_AddTable2, (int self, int a1, int a2, Pointer<GsTex0Reg> a3, Pointer<ScreenRect> a4, int a5, int a6))
+    DC_FUNCTION(0x12bff0, "AddTable__12CSpriteTableFiiP9sceGsTex0P4RECTii", void, CSpriteTable_AddTable2, (Pointer<CSpriteTable> self, int x, int y, Pointer<GsTex0Reg> gsTex0Reg, Pointer<ScreenRect> screenRect, int tail, int a6))
     {
         Frame<0x40> frame;
         Pointer<MgSprite> mgSprite(frame + 0x10);
-        mgSprite->tex0 = a3->value;
-        Float y4 = asFloat(a4->y);
-        Float width = asFloat(a4->width);
-        Float height = asFloat(a4->height);
-        mgSprite->u = a4->x;
-        mgSprite->v = y4.bits;
+        mgSprite->tex0 = gsTex0Reg->value;
+        Float y2 = asFloat(screenRect->y);
+        Float width = asFloat(screenRect->width);
+        Float height = asFloat(screenRect->height);
+        mgSprite->u = screenRect->x;
+        mgSprite->v = y2.bits;
         mgSprite->width = width.bits;
         mgSprite->height = height.bits;
         mgSprite->red = 128;
         mgSprite->green = 128;
         mgSprite->blue = 128;
         mgSprite->alpha = 128;
-        CSpriteTable_AddTable(self, a1, a2, mgSprite, a5, a6);
+        CSpriteTable_AddTable(self, x, y, mgSprite, tail, a6);
     }
 
     // CSpriteTable::Initialize(SPRITE_TABLE *, int, int): it calls CSpriteTable::ClearPointer.
-    DC_FUNCTION(0x12c060, "Initialize__12CSpriteTableFP12SPRITE_TABLEii", void, CSpriteTable_Initialize, (Pointer<CSpriteTable> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x12c060, "Initialize__12CSpriteTableFP12SPRITE_TABLEii", void, CSpriteTable_Initialize, (Pointer<CSpriteTable> self, Pointer<CSpriteTable> entries, int entryCount, int count2))
     {
-        self->count = a3;
+        self->count = count2;
         if (self->count >= 17)
             self->count = 16;
-        self->entries = a1;
-        self->entryCount = a2;
-        self->entriesEnd = a1 + a2 * 56;
+        self->entries = entries;
+        self->entryCount = entryCount;
+        self->entriesEnd = entries.address + entryCount * 56;
         CSpriteTable_ClearPointer(self);
     }
 
@@ -534,12 +509,12 @@ namespace dc::game
     // CSpriteTable::ClearPointer(): it calls CSpriteTable::GetNext.
     DC_FUNCTION(0x12c0f0, "ClearPointer__12CSpriteTableFv", void, CSpriteTable_ClearPointer, (Pointer<CSpriteTable> self))
     {
-        self->nextFree = self->entries;
-        for (int i = 0; turn(i < self->count); i++)
+        self->nextFree = self->entries.address;
+        for (int head = 0; turn(head < self->count); head++)
         {
-            self->heads[i] = Pointer<SpriteTableEntry>(CSpriteTable_GetNext(self));
-            self->heads[i]->next = nullptr;
-            self->tails[i] = self->heads[i];
+            self->heads[head] = Pointer<SpriteTableEntry>(CSpriteTable_GetNext(self));
+            self->heads[head]->next = nullptr;
+            self->tails[head] = self->heads[head];
         }
     }
 
@@ -632,14 +607,14 @@ namespace dc::game
     // MGInitVSyncCallBack(void (*)() *): a leaf (no calls). It spins while the VSync callback runs (gp - 0x73e4), then
     // sets the callback; its spin's checkpoint is its own entry (a thread let go there comes back as a new call).
     // It waits: DC_WAITS.
-    DC_FUNCTION(0x12c700, "MGInitVSyncCallBack__FPFi_i", void, MGInitVSyncCallBack, (int a0))
+    DC_FUNCTION(0x12c700, "MGInitVSyncCallBack__FPFi_i", void, MGInitVSyncCallBack, (int vsyncCallback))
     {
         World &w = world();
         do
         {
             if (!w.vsyncCallbackActive)
             {
-                w.vsyncCallback = a0;
+                w.vsyncCallback = vsyncCallback;
                 return;
             }
         } while (turn(true));
@@ -670,161 +645,163 @@ namespace dc::game
 
     // read_pad(PAD_STATUS *, int, int): it calls scePadGetState, scePadInfoMode, scePadSetMainMode, scePadInfoAct,
     // scePadSetActAlign, pad_button_read.
-    DC_FUNCTION(0x12a900, "read_pad__FP10PAD_STATUSii", void, read_pad, (Pointer<PadStatus> a0, int a1, int a2))
+    DC_FUNCTION(0x12a900, "read_pad__FP10PAD_STATUSii", void, read_pad, (Pointer<PadStatus> status, int port, int slot))
     {
-        a0->padState = scePadGetState(a1, a2);
-        if (!a0->padState)
-            a0->phase = 0;
-        int n = 0;
-        int phase = a0->phase;
-        if (phase == 71)
+        status->padState = scePadGetState(port, slot);
+        if (!status->padState)
+            status->phase = 0;
+        int flag = 0;
+        int phase = status->phase;
+        switch (phase)
         {
-            if (scePadGetState(a1, a2) != 5)
-                a0->phase = 99;
-        }
-        else if (phase == 70)
-        {
-            if (!scePadInfoAct(a1, a2, -1, 0))
-                a0->phase = 99;
-            a0->actAlign0 = 0;
-            a0->actAlign1 = 1;
+        case 42:
+            if (scePadGetState(port, slot) != 5)
+                status->phase = 0;
+            break;
+        case 70:
+            if (!scePadInfoAct(port, slot, -1, 0))
+                status->phase = 99;
+            status->actAlign0 = 0;
+            status->actAlign1 = 1;
             for (int i = 2; turn(i < 6); i++)
-                *Pointer<uint8_t>(i + a0.address + 46) = 255;
-            if (scePadSetActAlign(a1, a2, int(AddressOf(a0, actAlign0).address)))
-                a0->phase++;
-        }
-        else if (phase == 42)
-        {
-            if (scePadGetState(a1, a2) != 5)
-                a0->phase = 0;
-        }
-        else
-        {
-            if (phase != 41)
+                *Pointer<uint8_t>(i + status.address + 46) = 255;
+            if (scePadSetActAlign(port, slot, int(AddressOf(status, actAlign0).address)))
+                status->phase++;
+            break;
+        case 71:
+            if (scePadGetState(port, slot) != 5)
+                status->phase = 99;
+            break;
+        default:
+            switch (phase)
             {
-                if (phase != 40)
+            case 0:
+            {
+                int padState = status->padState;
+                if (padState != 6 && padState != 2)
+                    break;
+                int scePadInfoMode2 = scePadInfoMode(port, slot, 1, 0);
+                if (!scePadInfoMode2)
+                    break;
+                status->padId = scePadInfoMode(port, slot, 2, 0);
+                int padId = status->padId;
+                if (padId > 0)
+                    scePadInfoMode2 = padId;
+                if (scePadInfoMode2 == 768)
                 {
-                    if (phase)
-                    {
-                        int padState = a0->padState;
-                        if (padState != 6 && padState != 2)
-                            goto L1;
-                        int pad_button_read2 = pad_button_read(a0, a1, a2);
-                        a0->readMode = pad_button_read2;
-                        if (!pad_button_read2)
-                            goto L1;
-                        int lastReadMode = a0->lastReadMode;
-                        if (lastReadMode && a0->readMode != lastReadMode)
-                        {
-                            a0->lastReadMode = 0;
-                            a0->phase = 0;
-                        }
-                        else
-                            n = 1;
-                        a0->lastReadMode = a0->readMode;
-                        goto L1;
-                    }
-                    int padState = a0->padState;
-                    if (padState != 6 && padState != 2)
-                        goto L1;
-                    int scePadInfoMode2 = scePadInfoMode(a1, a2, 1, 0);
-                    if (!scePadInfoMode2)
-                        goto L1;
-                    a0->padId = scePadInfoMode(a1, a2, 2, 0);
-                    int padId = a0->padId;
-                    if (padId > 0)
-                        scePadInfoMode2 = padId;
-                    if (scePadInfoMode2 == 768)
-                    {
-                        a0->phase = 99;
-                        goto L1;
-                    }
-                    if (scePadInfoMode2 == 256)
-                    {
-                        a0->phase = 99;
-                        goto L1;
-                    }
-                    if (scePadInfoMode2 == 7)
-                    {
-                        a0->phase = 70;
-                        goto L1;
-                    }
-                    if (scePadInfoMode2 == 6)
-                    {
-                        a0->phase = 99;
-                        goto L1;
-                    }
-                    if (scePadInfoMode2 == 5)
-                    {
-                        a0->phase = 99;
-                        goto L1;
-                    }
-                    if (scePadInfoMode2 != 4)
-                    {
-                        a0->phase = 99;
-                        goto L1;
-                    }
-                    a0->phase = 40;
-                    goto L1;
+                    status->phase = 99;
+                    break;
                 }
-                if (!scePadInfoMode(a1, a2, 2, 0))
+                if (scePadInfoMode2 == 256)
                 {
-                    a0->phase = 99;
-                    goto L1;
+                    status->phase = 99;
+                    break;
                 }
-                a0->phase++;
+                if (scePadInfoMode2 == 7)
+                {
+                    status->phase = 70;
+                    break;
+                }
+                if (scePadInfoMode2 == 6)
+                {
+                    status->phase = 99;
+                    break;
+                }
+                if (scePadInfoMode2 == 5)
+                {
+                    status->phase = 99;
+                    break;
+                }
+                if (scePadInfoMode2 != 4)
+                {
+                    status->phase = 99;
+                    break;
+                }
+                status->phase = 40;
+                break;
             }
-            if (scePadSetMainMode(a1, a2, 1, 3) == 1)
-                a0->phase++;
+            default:
+            {
+                int padState = status->padState;
+                if (padState != 6 && padState != 2)
+                    break;
+                int pad_button_read2 = pad_button_read(status, port, slot);
+                status->readMode = pad_button_read2;
+                if (!pad_button_read2)
+                    break;
+                int lastReadMode = status->lastReadMode;
+                if (lastReadMode && status->readMode != lastReadMode)
+                {
+                    status->lastReadMode = 0;
+                    status->phase = 0;
+                }
+                else
+                    flag = 1;
+                status->lastReadMode = status->readMode;
+                break;
+            }
+            case 40:
+                if (!scePadInfoMode(port, slot, 2, 0))
+                {
+                    status->phase = 99;
+                    break;
+                }
+                status->phase++;
+                [[fallthrough]];
+            case 41:
+                if (scePadSetMainMode(port, slot, 1, 3) == 1)
+                    status->phase++;
+                break;
+            }
+            break;
         }
-    L1:
-        if (!n)
+        if (!flag)
         {
-            a0->buttons = 0;
-            a0->leftY = 128;
-            a0->leftX = 128;
-            a0->rightY = 128;
-            a0->rightX = 128;
+            status->buttons = 0;
+            status->leftY = 128;
+            status->leftX = 128;
+            status->rightY = 128;
+            status->rightX = 128;
         }
-        if (a0->readMode != 4)
+        if (status->readMode != 4)
             return;
-        a0->leftY = 128;
-        a0->leftX = 128;
-        a0->rightY = 128;
-        a0->rightX = 128;
+        status->leftY = 128;
+        status->leftX = 128;
+        status->rightY = 128;
+        status->rightX = 128;
     }
     DC_REPLACED(0x12a900);
 
     // CGamePad::Step(): it calls scePadSetActDirect.
-    DC_FUNCTION(0x12b140, "Step__8CGamePadFv", void, CGamePad_Step, (Pointer<PadStatus> self))
+    DC_FUNCTION(0x12b140, "Step__8CGamePadFv", void, CGamePad_Step, (Pointer<CGamePad> self))
     {
         int i = 0;
         for (;;)
         {
             if (i >= 2)
             {
-                scePadSetActDirect(0, 0, int(AddressOf(self, gap02A[2]).address));
+                scePadSetActDirect(0, 0, int(AddressOf(self, pads[0].motors[0]).address));
                 return;
             }
             loopTurned();
-            if (!Pointer<decomp::CGamePad>(self.address)->vibration)
+            if (!self->vibration)
             {
-                self[i].motors[4] = 0;
-                self[i].motors[5] = 0;
+                self->pads[i].motors[0] = 0;
+                self->pads[i].motors[1] = 0;
             }
-            if (self->motorTimers[i * 19 + 1] > 0)
-                self->motorTimers[i * 19 + 1]--;
+            if (self->pads[i].motorTimers[0] > 0)
+                self->pads[i].motorTimers[0]--;
             else
             {
-                self->motorTimers[i * 19 + 1] = 0;
-                self[i].motors[4] = 0;
+                self->pads[i].motorTimers[0] = 0;
+                self->pads[i].motors[0] = 0;
             }
-            if (self->motorTimers[i * 19 + 2] > 0)
-                self->motorTimers[i * 19 + 2]--;
+            if (self->pads[i].motorTimers[1] > 0)
+                self->pads[i].motorTimers[1]--;
             else
             {
-                self->motorTimers[i * 19 + 2] = 0;
-                self[i].motors[5] = 0;
+                self->pads[i].motorTimers[1] = 0;
+                self->pads[i].motors[1] = 0;
             }
             i++;
         }
@@ -861,22 +838,22 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 20, 1);
         sceVif1PkAddGsAD(vif1Packet, 0, 342);
         int i2 = 0;
-        for (int i3 = self->count - 1; turn(i3 >= 0); i3--)
+        for (int head = self->count - 1; turn(head >= 0); head--)
         {
-            Pointer<SpriteTableEntry> heads = self->heads[i3];
-            while (turn(heads.address != self->tails[i3].address))
+            Pointer<SpriteTableEntry> heads = self->heads[head];
+            while (turn(heads.address != self->tails[head].address))
             {
                 *value = 1.0f;
                 sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(int16_t(heads->alpha)) << 24) | ((uint64_t(int16_t(heads->blue)) << 16) | (uint64_t(int16_t(heads->red)) | (uint64_t(int16_t(heads->green)) << 8)))));
                 sceVif1PkAddGsAD(vif1Packet, 6, heads->tex0);
-                int x4 = heads->x;
-                int y4 = heads->y;
-                int n = ((x4 + heads->width) << 4) + 27647;
-                int n2 = (((y4 + heads->height) << 4) >> 1) + 30975;
+                int x = heads->x;
+                int y = heads->y;
+                int width = ((x + heads->width) << 4) + 27647;
+                int height = (((y + heads->height) << 4) >> 1) + 30975;
                 sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(heads->u << 4) | (uint64_t(heads->v << 4) << 16));
-                sceVif1PkAddGsAD(vif1Packet, 12, uint64_t((x4 << 4) + 27648) | (uint64_t(((y4 << 4) >> 1) + 30976) << 16));
+                sceVif1PkAddGsAD(vif1Packet, 12, uint64_t((x << 4) + 27648) | (uint64_t(((y << 4) >> 1) + 30976) << 16));
                 sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((heads->u + heads->texWidth) << 4) | (uint64_t((heads->v + heads->texHeight) << 4) << 16));
-                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(n) | (uint64_t(n2) << 16));
+                sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(width) | (uint64_t(height) << 16));
                 sceVif1PkAddGsAD(vif1Packet, 63, 0);
                 heads = heads->next;
                 i++;
@@ -928,8 +905,8 @@ namespace dc::game
     DC_FUNCTION(0x12c800, "StoreImage__Fv", void, StoreImage, ())
     {
         Frame<0x140> frame;
-        Pointer<uint8_t> bytes(frame + 0x40);
-        Pointer<uint8_t> bytes2(frame + 0xc0);
+        Pointer<uint8_t> bytes3(frame + 0x40);
+        Pointer<uint8_t> bytes4(frame + 0xc0);
         if (!*init_4)
         {
             *image_num = 0;
@@ -945,22 +922,22 @@ namespace dc::game
         int sceOpen2 = 0;
         if (i)
         {
-            strcpy(bytes2, 0x298e20 /* "host0:y:/ps2/capture/" */);
+            strcpy(bytes4, 0x298e20 /* "host0:y:/ps2/capture/" */);
             int n3 = *image_num;
             *image_num = n3 + 1;
-            sprintf(bytes, 0x298e38 /* "%si%5d.tga" */, bytes2, n3);
-            int i2 = bytes.address;
+            sprintf(bytes3, 0x298e38 /* "%si%5d.tga" */, bytes4, n3);
+            Pointer<uint8_t> bytes = bytes3.as<uint8_t>();
             for (;;)
             {
-                int n4 = int8_t(*Pointer<uint8_t>(i2));
+                int n4 = int8_t(*bytes);
                 if (!n4)
                     break;
                 loopTurned();
                 if (int8_t(n4) == 32)
-                    *Pointer<uint8_t>(i2) = 48;
-                i2++;
+                    *bytes = 48;
+                bytes++;
             }
-            sceOpen2 = sceOpen(bytes, 1538);
+            sceOpen2 = sceOpen(bytes3, 1538);
         }
         sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap000[96]), 2048, 2048, 0);
         sceGsSetHalfOffset(AddressOf(g_mgDBuff, gap104[76]), 2048, 2048, 0);
@@ -968,17 +945,17 @@ namespace dc::game
         sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
         sceGsSyncPath(0);
-        int n3 = *DmaCH1;
-        *Pointer<uint8_t>(n3) = (*Pointer<uint8_t>(n3) & -65) | 64;
+        Pointer<uint8_t> bytes(*DmaCH1);
+        *bytes = (*bytes & -65) | 64;
         sceDmaSend(*DmaCH1, *(vifpacket + (n * 32 + 4)).as<uint32_t>());
         sceGsSyncPath(0);
-        int n4 = !*DBuffID;
-        int n5 = n4 * 7;
-        sceGsSetDefStoreImage(gs_simage, int16_t(n5 * 320), 10, 0, 0, 0, 640, 224);
+        int n3 = !*DBuffID;
+        int n4 = n3 * 7;
+        sceGsSetDefStoreImage(gs_simage, int16_t(n4 * 320), 10, 0, 0, 0, 640, 224);
         FlushCache();
-        int n6 = *movie_count;
-        int i2 = n6 & 1;
-        if (n6 < 0 && i2)
+        int n5 = *movie_count;
+        int i2 = n5 & 1;
+        if (n5 < 0 && i2)
             i2 -= 2;
         if (i2)
             sceGsExecStoreImage(gs_simage, 0x2100000);
@@ -992,58 +969,58 @@ namespace dc::game
         sceGsSwapDBuff(g_mgDBuff, *DBuffID);
         FlushCache();
         sceGsSyncPath(0);
-        int n7 = *DmaCH1;
-        *Pointer<uint8_t>(n7) = (*Pointer<uint8_t>(n7) & -65) | 64;
+        Pointer<uint8_t> bytes2(*DmaCH1);
+        *bytes2 = (*bytes2 & -65) | 64;
         sceDmaSend(*DmaCH1, *(vifpacket + (n * 32 + 4)).as<uint32_t>());
         sceGsSyncPath(0);
-        int n8 = !*DBuffID;
-        int n9 = n8 * 7;
-        sceGsSetDefStoreImage(gs_simage, int16_t(n9 * 320), 10, 0, 0, 0, 640, 224);
+        int n6 = !*DBuffID;
+        int n7 = n6 * 7;
+        sceGsSetDefStoreImage(gs_simage, int16_t(n7 * 320), 10, 0, 0, 0, 640, 224);
         FlushCache();
-        int n10 = *movie_count;
-        int i3 = n10 & 1;
-        if (n10 < 0 && i3)
+        int n8 = *movie_count;
+        int i3 = n8 & 1;
+        if (n8 < 0 && i3)
             i3 -= 2;
         if (i3)
             sceGsExecStoreImage(gs_simage, 0x2200000);
         else
             sceGsExecStoreImage(gs_simage, 0x2400000);
         sceGsSyncPath(0);
-        int n11 = *movie_count;
-        int i4 = n11 & 1;
-        if (n11 < 0 && i4)
+        int n9 = *movie_count;
+        int i4 = n9 & 1;
+        if (n9 < 0 && i4)
             i4 -= 2;
         if (i4)
         {
             sceWrite(sceOpen2, tga_head.address, 18);
             for (int i5 = 0; turn(i5 < 224); i5++)
             {
-                int n12 = 223 - i5;
-                int n13 = ((n12 * 640) >> 2) << 4;
+                int n10 = 223 - i5;
+                int n11 = (n10 * 640) >> 2;
                 int i6 = 0;
                 for (int i7 = 0; turn(i7 < 2560); i7 += 4)
                 {
-                    int n14 = *Pointer<uint8_t>(n13 + 0x2100000 + i7);
-                    *Pointer<uint8_t>(n13 + 0x2100000 + i7) = *Pointer<uint8_t>(n13 + 0x2100000 + i7 + 2);
-                    *Pointer<uint8_t>(n13 + 0x2100000 + i7 + 2) = n14;
-                    int n15 = *Pointer<uint8_t>(n13 + 0x2200000 + i7);
-                    *Pointer<uint8_t>(n13 + 0x2200000 + i7) = *Pointer<uint8_t>(n13 + 0x2200000 + i7 + 2);
-                    *Pointer<uint8_t>(n13 + 0x2200000 + i7 + 2) = n15;
-                    *Pointer<uint8_t>(n13 + 0x2100000 + i6) = *Pointer<uint8_t>(n13 + 0x2100000 + i7);
-                    *Pointer<uint8_t>(n13 + 0x2100000 + i6 + 1) = *Pointer<uint8_t>(n13 + 0x2100000 + i7 + 1);
-                    *Pointer<uint8_t>(n13 + 0x2100000 + i6 + 2) = *Pointer<uint8_t>(n13 + 0x2100000 + i7 + 2);
-                    *Pointer<uint8_t>(n13 + 0x2200000 + i6) = *Pointer<uint8_t>(n13 + 0x2200000 + i7);
-                    *Pointer<uint8_t>(n13 + 0x2200000 + i6 + 1) = *Pointer<uint8_t>(n13 + 0x2200000 + i7 + 1);
-                    *Pointer<uint8_t>(n13 + 0x2200000 + i6 + 2) = *Pointer<uint8_t>(n13 + 0x2200000 + i7 + 2);
+                    int n12 = *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7) = *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7 + 2);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7 + 2) = n12;
+                    int n13 = *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7) = *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7 + 2);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7 + 2) = n13;
+                    *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i6) = *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i6 + 1) = *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7 + 1);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i6 + 2) = *Pointer<uint8_t>(n11 * 16 + 0x2100000 + i7 + 2);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i6) = *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i6 + 1) = *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7 + 1);
+                    *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i6 + 2) = *Pointer<uint8_t>(n11 * 16 + 0x2200000 + i7 + 2);
                     i6 += 3;
                 }
-                sceWrite(sceOpen2, n13 + 0x2200000, 1920);
-                sceWrite(sceOpen2, n13 + 0x2100000, 1920);
+                sceWrite(sceOpen2, n11 * 16 + 0x2200000, 1920);
+                sceWrite(sceOpen2, n11 * 16 + 0x2100000, 1920);
             }
         }
-        int n12 = *movie_count;
-        int i5 = n12 & 1;
-        if (n12 < 0 && i5)
+        int n10 = *movie_count;
+        int i5 = n10 & 1;
+        if (n10 < 0 && i5)
             i5 -= 2;
         if (i5)
             sceClose(sceOpen2);

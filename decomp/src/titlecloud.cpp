@@ -29,7 +29,7 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1db6710, "DrawCloud__Fv", void, DrawCloud, ())
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> color2(frame + 0x20);
         World &w = world();
         if (!w.titleCloudStarted)
         {
@@ -49,8 +49,8 @@ namespace dc::game
             setCloudTexScroll();
         Float titleCloudSize = w.titleCloudSize;
         CFrame_SetScale2(titleCloudSky().rootFrame, titleCloudSize, titleCloudSize, titleCloudSize);
-        int step2 = opScript().step;
-        if (step2 != 44 && step2 != 16)
+        int step = opScript().step;
+        if (step != 44 && step != 16)
         {
             CCharacter_SetPosition3(Cloud, 0.0f, 50.0f, 15.0f);
             CCharacter_SetRotation3(Cloud, 0.0f, 0.0f, 0.0f);
@@ -60,19 +60,19 @@ namespace dc::game
             CCharacter_SetPosition3(Cloud, 0.0f, 30.0f, -10.0f);
             CCharacter_SetRotation3(Cloud, 0.0f, 3.1415927f, 0.0f);
         }
-        MGGetAmbient(vector);
+        MGGetAmbient(color2);
         MGSetAmbient(ambient_2);
         CCharacter_Draw(Cloud);
         SmokeProcess();
-        MGSetAmbient(vector);
+        MGSetAmbient(color2);
         if (w.opPause)
             return;
         Float titleCloudSize2 = w.titleCloudSize;
         if (game_dpflt(fptodp(titleCloudSize2), 0x3ff0000000000000))
             w.titleCloudSize = 0.005f + titleCloudSize2;
-        Float f2 = asFloat(*Pointer<uint32_t>(kFade));
-        if (f2 >= 80.0f)
+        Float f = asFloat(*Pointer<uint32_t>(kFade));
+        if (f >= 80.0f)
             return;
-        *Pointer<uint32_t>(kFade) = (f2 + 1.0f).bits;
+        *Pointer<uint32_t>(kFade) = (f + 1.0f).bits;
     }
 }

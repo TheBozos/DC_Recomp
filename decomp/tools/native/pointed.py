@@ -15,6 +15,16 @@ NAMED = {'CRect<i>': 'IntRect', 'CPoint<i>': 'IntPoint', 'spRGBA': 'SpriteRgba',
 WORD = {'c': 'i8', 's': 'i16', 'i': 'i32', 'f': 'f32'}  # 'i*': one int, or several
 
 
+def param_names(s):
+    """The parameters' names by the comment above the routine."""
+    pn = s.get('pn')
+    if not any(pn or ()) and '__FP12RS_STACKDATAi' in s['sym'] and len(s['params']) == 2:
+        return ['args', 'argCount']
+    if pn is not None and s['method'] and len(pn) == len(s['params']) - 1:
+        pn = ['self'] + pn
+    return pn if pn is not None and len(pn) == len(s['params']) else None
+
+
 @functools.lru_cache(None)
 def pointed(sym):
     """One a parameter, without the object itself: a struct's name, 'f*' for floats, or None."""
@@ -48,6 +58,6 @@ def pointed(sym):
             return tuple(out)  # (what follows is not worth reading)
         else:
             i += 1
-            c = 'FMatrix' if c == 'f' and many == ['4'] else c + '*' if c in WORD and not many else None
-        out.append(c if depth == 1 or not depth and c and c[-1] != '*' and c not in ('FMatrix', 'RS_STACKDATA') else None)  # (an object by value goes by its address too)
+            c = 'args' if c == 'v' and depth == 2 else 'FMatrix' if c == 'f' and many == ['4'] else c + '*' if c in WORD and not many else None
+        out.append(c if depth == 1 or c == 'args' or not depth and c and c[-1] != '*' and c not in ('FMatrix', 'RS_STACKDATA') else None)  # (an object by value goes by its address too)
     return tuple(out)

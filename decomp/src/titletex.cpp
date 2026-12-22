@@ -32,29 +32,29 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x80);
         World &w = world();
         *Pointer<Quad>(frame + 0x70) = *Pointer<Quad>(0x1dd77b0);
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddeb68 /* "i01e01" */, -1);
-        int texture22 = CTextureManager_GetTexture2(TexManager, 0x1ddeb70 /* "i01e01_a" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddeb68 /* "i01e01" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddeb70 /* "i01e01_a" */, -1);
+        if (!texture)
+            return;
         if (!texture2)
             return;
-        if (!texture22)
-            return;
-        int n = *Pointer<uint32_t>(texture2 + 40) & 16383;
-        int n2 = int(*Pointer<uint64_t>(texture2 + 40) >> 14) & 63;
-        int n3 = *Pointer<uint32_t>(texture22 + 40) & 16383;
-        int n4 = int(*Pointer<uint64_t>(texture22 + 40) >> 14) & 63;
+        int tex = *AddressOf(texture, tex0).as<uint32_t>() & 16383;
+        int tex2 = int(texture->tex0 >> 14) & 63;
+        int tex3 = *AddressOf(texture2, tex0).as<uint32_t>() & 16383;
+        int tex4 = int(texture2->tex0 >> 14) & 63;
         if (!w.titleTexAnimeStarted)
         {
             w.titleTexAnimePhase = 0.0f;
             w.titleTexAnimeStarted = 1;
         }
-        int fptosi2 = fptosi(w.titleTexAnimePhase);
-        *intRect = {0, fptosi2 << 6, 64, 64};
-        for (uint32_t n5 = 0; n5 < 3; n5++)
-            *Pointer<uint64_t>(values.address + 8 * n5) = 0;
-        MoveImageTest(0, n3, n4, 0, intRect, n, n2, 0, values[0], values[1], values[2]);
-        Float f2 = w.titleTexAnimePhase + 0.5f;
-        w.titleTexAnimePhase = f2;
-        if (f2 <= 7.0f)
+        int titleTexAnimePhase = fptosi(w.titleTexAnimePhase);
+        *intRect = {0, titleTexAnimePhase << 6, 64, 64};
+        for (uint32_t n = 0; n < 3; n++)
+            values[n] = 0;
+        MoveImageTest(0, tex3, tex4, 0, intRect, tex, tex2, 0, values[0], values[1], values[2]);
+        Float titleTexAnimePhase2 = w.titleTexAnimePhase + 0.5f;
+        w.titleTexAnimePhase = titleTexAnimePhase2;
+        if (titleTexAnimePhase2 <= 7.0f)
             return;
         w.titleTexAnimePhase = 0.0f;
     }
@@ -71,13 +71,13 @@ namespace dc::game
         else
             w.titleTexAnimPhase = 0.0f;
         w.titleTexAnimFrame = fptosi(w.titleTexAnimPhase);
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddf9e8 /* "e01b23" */, -1);
-        int texture22 = CTextureManager_GetTexture2(TexManager, 0x1ddf9f0 /* "e01b22" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1ddf9e8 /* "e01b23" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1ddf9f0 /* "e01b22" */, -1);
+        if (!texture)
+            return;
         if (!texture2)
             return;
-        if (!texture22)
-            return;
-        MGMoveImage(texture2 + 40, Rect(0, w.titleTexAnimFrame << 6, 64, 64), texture22 + 40, 0, 0, 0);
+        MGMoveImage(AddressOf(texture, tex0), Rect(0, w.titleTexAnimFrame << 6, 64, 64), AddressOf(texture2, tex0), 0, 0, 0);
     }
     // void setCloudTexScroll(): the cloud texture's scroll: the position runs down from 126 by 0.5 a frame (back to
     // 126 at 0); as an int it splits 0x1DDDF98's 128-line texture into the two bands moved into 0x1DDDF90's by
@@ -106,71 +106,71 @@ namespace dc::game
         else
             w.cloudScroll = cloudScroll - 0.5f;
         w.cloudScrollLine = fptosi(w.cloudScroll);
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x1dddf90 /* "cloud" */, -1);
-        int texture22 = CTextureManager_GetTexture2(TexManager, 0x1dddf98 /* "cloudan" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dddf90 /* "cloud" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x1dddf98 /* "cloudan" */, -1);
+        if (!texture)
+            return;
         if (!texture2)
             return;
-        if (!texture22)
-            return;
-        int n = *Pointer<uint32_t>(texture2 + 40) & 16383;
-        int n2 = *Pointer<uint32_t>(texture22 + 40) & 16383;
-        int n3 = int(*Pointer<uint64_t>(texture2 + 40) >> 14) & 63;
-        int n4 = int(*Pointer<uint64_t>(texture22 + 40) >> 14) & 63;
+        int tex = *AddressOf(texture, tex0).as<uint32_t>() & 16383;
+        int tex2 = *AddressOf(texture2, tex0).as<uint32_t>() & 16383;
+        int tex3 = int(texture->tex0 >> 14) & 63;
+        int tex4 = int(texture2->tex0 >> 14) & 63;
         int cloudScrollLine = w.cloudScrollLine;
         if (cloudScrollLine != 128)
         {
-            MoveImageTest(0, n2, n4, 0, Rect(0, cloudScrollLine, 128, 128 - cloudScrollLine), n, n3, 0, 0, 0, 0);
+            MoveImageTest(0, tex2, tex4, 0, Rect(0, cloudScrollLine, 128, 128 - cloudScrollLine), tex, tex3, 0, 0, 0, 0);
         }
         int cloudScrollLine2 = w.cloudScrollLine;
         if (!cloudScrollLine2)
             return;
-        MoveImageTest(0, n2, n4, 0, Rect(0, 0, 128, cloudScrollLine2), n, n3, 0, 0, 128 - cloudScrollLine2, 0);
+        MoveImageTest(0, tex2, tex4, 0, Rect(0, 0, 128, cloudScrollLine2), tex, tex3, 0, 0, 128 - cloudScrollLine2, 0);
     }
 
     // FaceChange(int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, CTextureManager::GetTexture, MoveImageTest and others.
-    DC_OVERLAY_FUNCTION(title, 0x1dbba90, "FaceChange__Fi", void, FaceChange_title, (int a0))
+    DC_OVERLAY_FUNCTION(title, 0x1dbba90, "FaceChange__Fi", void, FaceChange_title, (int actor))
     {
-        int texIdA = face_2[a0].texIdA;
+        int texIdA = face_2[actor].texIdA;
         if (!texIdA)
             return;
-        Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, texIdA, -1));
-        Pointer<CTexture> texture22(CTextureManager_GetTexture2(TexManager, face_2[a0].texIdB, -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, texIdA, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, face_2[actor].texIdB, -1);
+        if (!texture)
+            return;
         if (!texture2)
             return;
-        if (!texture22)
-            return;
-        int n = uint32_t(texture22->tex0) & 16383;
-        int n2 = uint32_t(texture2->tex0) & 16383;
-        int n3 = int(texture22->tex0 >> 14) & 63;
-        int n4 = int(texture2->tex0 >> 14) & 63;
-        face_2[a0].faceIndexA = g_CScript->actors[a0].eyeCell;
-        int cellHeightA = face_2[a0].cellHeightA;
-        int baseY = face_2[a0].baseY;
-        int n5 = cellHeightA * (face_2[a0].faceIndexA + 1);
-        MoveImageTest(0, n, n3, 19, Rect(0, baseY - n5, 128, cellHeightA), n2, n4, 19, 0, 128 - cellHeightA - face_2[a0].offsetA, 0);
-        Float talkTime = g_CScript->actors[a0].talkTime;
+        int tex = uint32_t(texture2->tex0) & 16383;
+        int tex2 = uint32_t(texture->tex0) & 16383;
+        int tex3 = int(texture2->tex0 >> 14) & 63;
+        int tex4 = int(texture->tex0 >> 14) & 63;
+        face_2[actor].faceIndexA = g_CScript->actors[actor].eyeCell;
+        int cellHeightA = face_2[actor].cellHeightA;
+        int baseY = face_2[actor].baseY;
+        int faceIndexA = cellHeightA * (face_2[actor].faceIndexA + 1);
+        MoveImageTest(0, tex, tex3, 19, Rect(0, baseY - faceIndexA, 128, cellHeightA), tex2, tex4, 19, 0, 128 - cellHeightA - face_2[actor].offsetA, 0);
+        Float talkTime = g_CScript->actors[actor].talkTime;
         Float motionSpeed = opScript().motionSpeed;
         if (talkTime < motionSpeed)
         {
-            g_CScript->actors[a0].mouthCell = 0;
-            g_CScript->actors[a0].talking = 0;
+            g_CScript->actors[actor].mouthCell = 0;
+            g_CScript->actors[actor].talking = 0;
         }
         else
         {
-            g_CScript->actors[a0].talkTime = talkTime - motionSpeed;
-            if (g_CScript->actors[a0].talking && !(fptosi(100.0f * g_CScript->actors[a0].talkTime) % 6))
+            g_CScript->actors[actor].talkTime = talkTime - motionSpeed;
+            if (g_CScript->actors[actor].talking && !(fptosi(100.0f * g_CScript->actors[actor].talkTime) % 6))
             {
-                int rand2 = rand();
-                int i = rand2 & 3;
-                if (rand2 < 0 && i)
-                    i -= 4;
-                g_CScript->actors[a0].mouthCell = i;
+                int n = rand();
+                int mouthCell = n & 3;
+                if (n < 0 && mouthCell)
+                    mouthCell -= 4;
+                g_CScript->actors[actor].mouthCell = mouthCell;
             }
         }
-        face_2[a0].faceIndexB = g_CScript->actors[a0].mouthCell;
-        int cellHeightB = face_2[a0].cellHeightB;
-        int n6 = face_2[a0].baseY - cellHeightB * (face_2[a0].faceIndexB + 1);
-        MoveImageTest(0, n, n3, 19, Rect(128, n6, 128, cellHeightB), n2, n4, 19, 0, 128 - cellHeightB - face_2[a0].offsetB, 0);
+        face_2[actor].faceIndexB = g_CScript->actors[actor].mouthCell;
+        int cellHeightB = face_2[actor].cellHeightB;
+        int y = face_2[actor].baseY - cellHeightB * (face_2[actor].faceIndexB + 1);
+        MoveImageTest(0, tex, tex3, 19, Rect(128, y, 128, cellHeightB), tex2, tex4, 19, 0, 128 - cellHeightB - face_2[actor].offsetB, 0);
     }
 }

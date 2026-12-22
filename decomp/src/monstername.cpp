@@ -35,7 +35,7 @@ namespace dc::game
     // void MonsterNameInit(ClsMes *mes, short *text, uchar *colours): none given is printed (0x29E1A0). Else the
     // window 70 x 10, its state cleared (InitMesWinTbl), its slots emptied (10 at + 0x16E0, 8 at + 0x1708, 10 pairs
     // at + 0x1750), Preset(4), its kind 26, the colours, shown, the text and the system text (systemMesEntry's) set.
-    DC_FUNCTION(0x20eb80, "MonsterNameInit__FP6ClsMesPsPUc", void, MonsterNameInit, (Pointer<ClsMes> mes, int text, int colours))
+    DC_FUNCTION(0x20eb80, "MonsterNameInit__FP6ClsMesPsPUc", void, MonsterNameInit, (Pointer<ClsMes> mes, Pointer<int16_t> text, Pointer<char> colours))
     {
         World &w = world();
         w.monsterNameMes = nullptr;
@@ -67,8 +67,8 @@ namespace dc::game
         mes->alpha = 128;
         for (int i = 0; turn(i < 10); i++)
             mes->textVars[i] = -1;
-        for (int i = 0; turn(i < 8); i++)
-            mes->numbers[i] = 0;
+        for (int number = 0; turn(number < 8); number++)
+            mes->numbers[number] = 0;
         mes->number = 0;
         mes->numberSigned = 0;
         mes->numberZero = 1;
@@ -78,10 +78,10 @@ namespace dc::game
         mes->cursorLine = -1;
         mes->cursorY = 0;
         mes->cursorOnly = 0;
-        for (int i = 0; turn(i < 10); i++)
+        for (int line = 0; turn(line < 10); line++)
         {
-            mes->lines[i].x = -1;
-            mes->lines[i].y = -1;
+            mes->lines[line].x = -1;
+            mes->lines[line].y = -1;
         }
         ClsMes_Preset(w.monsterNameMes, 4);
         w.monsterNameMes->fontTexture = 26;
@@ -90,7 +90,7 @@ namespace dc::game
         ClsMes_SetBuff(w.monsterNameMes, text);
         ClsMes_SetBuff_system(w.monsterNameMes, w.systemMesEntry);
         w.monsterNameDraw = 1;
-        Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
+        Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
         if (configData)
             w.monsterNameDraw = !configData->monsterNames;
         w.monsterName2 = 0;
@@ -103,11 +103,11 @@ namespace dc::game
         Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (!monsterNameMes)
             return;
-        int n = monster + 3000;
-        if (monsterNameMes->mesId == n)
+        int mesId = monster + 3000;
+        if (monsterNameMes->mesId == mesId)
             return;
-        ClsMes_MakeMesWin(monsterNameMes, n);
-        if (n == 3000)
+        ClsMes_MakeMesWin(monsterNameMes, mesId);
+        if (mesId == 3000)
         {
             w.monsterNameMes->fitToText = 0;
             return;
@@ -117,20 +117,20 @@ namespace dc::game
 
     // void MonsterNamePosSet(int x, int y): the window centred on x (half 7 x its columns left) at y rounded up to
     // even.
-    DC_FUNCTION(0x20ee10, "MonsterNamePosSet__Fii", void, MonsterNamePosSet, (int x4, int y4))
+    DC_FUNCTION(0x20ee10, "MonsterNamePosSet__Fii", void, MonsterNamePosSet, (int x, int y))
     {
         World &w = world();
         Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (!monsterNameMes)
             return;
         int cols = monsterNameMes->cols;
-        monsterNameMes->x = x4 - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
-        int i = y4 & 1;
-        if (y4 < 0 && i)
+        monsterNameMes->x = x - int(int64_t(uint64_t(cols * 7) << 33) >> 33);
+        int i = y & 1;
+        if (y < 0 && i)
             i -= 2;
         if (i)
-            y4++;
-        w.monsterNameMes->y = y4;
+            y++;
+        w.monsterNameMes->y = y;
     }
 
     // void MonsterNameDraw(): with the window, drawn names and the config's (saveDataPtr's) + 0x20 clear, a name
@@ -143,19 +143,19 @@ namespace dc::game
             return;
         if (!GetMonsterNameDrawFlag())
             return;
-        Pointer<CSaveData> configData(CSaveData_GetConfigData(w.saveDataPtr));
+        Pointer<CSaveData> configData = CSaveData_GetConfigData(w.saveDataPtr);
         if (configData->monsterNames)
             return;
         Pointer<ClsMes> monsterNameMes = w.monsterNameMes;
         if (monsterNameMes->mesId < 0)
             return;
         int n = monsterNameMes->cellW * monsterNameMes->cols + 32;
-        int x4 = monsterNameMes->x;
+        int x = monsterNameMes->x;
         bool c = false;
-        if (x4 >= 34 && x4 < 621)
+        if (x >= 34 && x < 621)
         {
-            int y4 = monsterNameMes->y;
-            if (y4 >= 30 && y4 < 409 && n < 251 && n >= 10)
+            int y = monsterNameMes->y;
+            if (y >= 30 && y < 409 && n < 251 && n >= 10)
                 c = true;
         }
         if (!c)

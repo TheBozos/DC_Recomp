@@ -1,8 +1,6 @@
 // Collision tests against triangles: whether a point is inside one, where a line meets one. Both are runs of calls to
 // the VU0 vector helpers (sceVu0SubVector, OuterProduct, InnerProduct...: guest code, decompiled in vector.cpp), kept
 // as the original makes them, on vectors in its frame.
-#include "chain.h"
-
 #include "dc/decomp/ps2float.h"
 #include "dc/decomp/functions.h"
 #include "dc/decomp/globals.h"
@@ -65,13 +63,13 @@ namespace dc::game
     }
 
     // ReflectionPlane(float *, float *, float *, float *): it calls DistPlanePoint, sceVu0ScaleVector, sceVu0SubVector.
-    DC_FUNCTION(0x123180, "ReflectionPlane__FPfPfPfPf", int, ReflectionPlane, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x123180, "ReflectionPlane__FPfPfPfPf", int, ReflectionPlane, (Pointer<Float> a0, Pointer<Float> a1, Pointer<Float> a2, Pointer<Float> delta))
     {
         Frame<0x70> frame;
         Pointer<FVector> vector(frame + 0x60);
         sceVu0ScaleVector(vector, a0, -(2.0f * DistPlanePoint(a0, a1, a2)));
-        sceVu0SubVector(a3, a1, a2);
-        sceVu0SubVector(a3, a3, vector);
+        sceVu0SubVector(delta, a1, a2);
+        sceVu0SubVector(delta, delta, vector);
         return 0x40000000;
     }
 }

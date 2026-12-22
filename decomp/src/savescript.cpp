@@ -19,456 +19,423 @@ namespace dc::game
     using namespace decomp;
 
     // int _SGET_TIME(RS_STACKDATA *, int): the script command that pushes the play time (GetNowTime).
-    DC_FUNCTION(0x195ad0, "_SGET_TIME__FP12RS_STACKDATAi", int, _SGET_TIME, (int a0, int a1))
+    DC_FUNCTION(0x195ad0, "_SGET_TIME__FP12RS_STACKDATAi", int, _SGET_TIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack2(a0, CSaveData_GetNowTime(world().saveDataPtr));
+        SetStack2(args, CSaveData_GetNowTime(world().saveDataPtr));
         return 1;
     }
 
     // int _SSET_TIME(RS_STACKDATA *, int): the script command that sets the play time (SetNowTime).
-    DC_FUNCTION(0x195a90, "_SSET_TIME__FP12RS_STACKDATAi", int, _SSET_TIME, (int a0, int a1))
+    DC_FUNCTION(0x195a90, "_SSET_TIME__FP12RS_STACKDATAi", int, _SSET_TIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        Float stackFloat = GetStackFloat(a0);
-        CSaveData_SetNowTime(world().saveDataPtr, stackFloat);
+        Float f = GetStackFloat(args);
+        CSaveData_SetNowTime(world().saveDataPtr, f);
         return 1;
     }
 
     // int _SADD_TIME(RS_STACKDATA *, int): the script command that adds to the play time (AddNowTime).
-    DC_FUNCTION(0x195b20, "_SADD_TIME__FP12RS_STACKDATAi", int, _SADD_TIME, (int a0, int a1))
+    DC_FUNCTION(0x195b20, "_SADD_TIME__FP12RS_STACKDATAi", int, _SADD_TIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        Float stackFloat = GetStackFloat(a0);
-        CSaveData_AddNowTime(world().saveDataPtr, stackFloat);
+        Float f = GetStackFloat(args);
+        CSaveData_AddNowTime(world().saveDataPtr, f);
         return 1;
     }
 
     // int _SGET_DAY(RS_STACKDATA *, int): the script command that pushes the day (GetDay).
-    DC_FUNCTION(0x195a40, "_SGET_DAY__FP12RS_STACKDATAi", int, _SGET_DAY, (int a0, int a1))
+    DC_FUNCTION(0x195a40, "_SGET_DAY__FP12RS_STACKDATAi", int, _SGET_DAY, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack(a0, CSaveData_GetDay(world().saveDataPtr));
+        SetStack(args, CSaveData_GetDay(world().saveDataPtr));
         return 1;
     }
 
     // int _SGET_GAME_FLAG(RS_STACKDATA *, int): the script command that pushes a game flag (GetGameFlag).
-    DC_FUNCTION(0x194f90, "_SGET_GAME_FLAG__FP12RS_STACKDATAi", int, _SGET_GAME_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x194f90, "_SGET_GAME_FLAG__FP12RS_STACKDATAi", int, _SGET_GAME_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a1 != 2)
+        if (argCount != 2)
             return 0;
-        int stackInt = GetStackInt(a0);
-        SetStack(a0 + 8, CSaveData_GetGameFlag(world().saveDataPtr, stackInt));
+        int n = GetStackInt(args);
+        SetStack(args + 1, CSaveData_GetGameFlag(world().saveDataPtr, n));
         return 1;
     }
 
     // int _SSET_GAME_FLAG(RS_STACKDATA *, int): the script command that sets a game flag (SetGameFlag).
-    DC_FUNCTION(0x194f10, "_SSET_GAME_FLAG__FP12RS_STACKDATAi", int, _SSET_GAME_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x194f10, "_SSET_GAME_FLAG__FP12RS_STACKDATAi", int, _SSET_GAME_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a1 != 2)
+        if (argCount != 2)
             return 0;
-        int stackInt = GetStackInt(a0);
-        int stackInt2 = GetStackInt(a0 + 8);
-        CSaveData_SetGameFlag(world().saveDataPtr, stackInt, stackInt2);
+        int n = GetStackInt(args);
+        int n2 = GetStackInt(args + 1);
+        CSaveData_SetGameFlag(world().saveDataPtr, n, n2);
         return 1;
     }
 
     // int _SGET_GAME_INT_FLAG(RS_STACKDATA *, int): the script command that pushes an int flag (GetGameIntFlag).
-    DC_FUNCTION(0x195080, "_SGET_GAME_INT_FLAG__FP12RS_STACKDATAi", int, _SGET_GAME_INT_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x195080, "_SGET_GAME_INT_FLAG__FP12RS_STACKDATAi", int, _SGET_GAME_INT_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a1 != 2)
+        if (argCount != 2)
             return 0;
-        int stackInt = GetStackInt(a0);
-        SetStack(a0 + 8, CSaveData_GetGameIntFlag(world().saveDataPtr, stackInt));
+        int n = GetStackInt(args);
+        SetStack(args + 1, CSaveData_GetGameIntFlag(world().saveDataPtr, n));
         return 1;
     }
 
     // int _SSET_GAME_INT_FLAG(RS_STACKDATA *, int): the script command that sets an int flag (SetGameIntFlag).
-    DC_FUNCTION(0x195000, "_SSET_GAME_INT_FLAG__FP12RS_STACKDATAi", int, _SSET_GAME_INT_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x195000, "_SSET_GAME_INT_FLAG__FP12RS_STACKDATAi", int, _SSET_GAME_INT_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a1 != 2)
+        if (argCount != 2)
             return 0;
-        int stackInt = GetStackInt(a0);
-        int stackInt2 = GetStackInt(a0 + 8);
-        CSaveData_SetGameIntFlag(world().saveDataPtr, stackInt, stackInt2);
+        int n = GetStackInt(args);
+        int n2 = GetStackInt(args + 1);
+        CSaveData_SetGameIntFlag(world().saveDataPtr, n, n2);
         return 1;
     }
 
     // int _SGET_PARTY_NUM(RS_STACKDATA *, int): the script command that pushes the party's size (the dungeon status's).
-    DC_FUNCTION(0x195430, "_SGET_PARTY_NUM__FP12RS_STACKDATAi", int, _SGET_PARTY_NUM, (int a0, int a1))
+    DC_FUNCTION(0x195430, "_SGET_PARTY_NUM__FP12RS_STACKDATAi", int, _SGET_PARTY_NUM, (Pointer<ScriptStackData> args, int argCount))
     {
-        World &w = world();
-        Pointer<CDngStatusData> dngStatus(CSaveData_GetDngStatus(w.saveDataPtr));
-        SetStack(a0, dngStatus->partySize);
+        Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
+        SetStack(args, dngStatus->partySize);
         return 1;
     }
 
     // int _SSET_PARTY_NUM(RS_STACKDATA *, int): the script command that sets the party's size in the dungeon status.
-    DC_FUNCTION(0x195480, "_SSET_PARTY_NUM__FP12RS_STACKDATAi", int, _SSET_PARTY_NUM, (int a0, int a1))
+    DC_FUNCTION(0x195480, "_SSET_PARTY_NUM__FP12RS_STACKDATAi", int, _SSET_PARTY_NUM, (Pointer<ScriptStackData> args, int argCount))
     {
-        World &w = world();
-        Pointer<CDngStatusData> dngStatus(CSaveData_GetDngStatus(w.saveDataPtr));
-        dngStatus->partySize = GetStackInt(a0);
+        Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
+        dngStatus->partySize = GetStackInt(args);
         return 1;
     }
 
     // int _SADD_VISIT_MAP(RS_STACKDATA *, int): the script command that marks a map visited (VisitMap) and pushes its
     // quest dungeon (QuestDungeon).
-    DC_FUNCTION(0x195540, "_SADD_VISIT_MAP__FP12RS_STACKDATAi", int, _SADD_VISIT_MAP, (int a0, int a1))
+    DC_FUNCTION(0x195540, "_SADD_VISIT_MAP__FP12RS_STACKDATAi", int, _SADD_VISIT_MAP, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        int n = a0 + 8;
-        int n2 = GetStackInt(a0) - 1;
-        int stackInt = 1;
-        if (a1 >= 2)
-        {
-            int n3 = n;
-            n = n3 + 8;
-            stackInt = GetStackInt(n3);
-        }
+        Pointer<ScriptStackData> arg = args + 1;
+        int n = GetStackInt(args) - 1;
+        int n2 = 1;
+        if (argCount >= 2)
+            n2 = GetStackInt(arg++);
         int visitMap;
-        if (n2 < 200)
-            visitMap = CSaveData_VisitMap(w.saveDataPtr, n2, stackInt);
+        if (n < 200)
+            visitMap = CSaveData_VisitMap(w.saveDataPtr, n, n2);
         else
-            visitMap = CSaveData_QuestDungeon(w.saveDataPtr, n2, stackInt);
-        if (a1 < 3)
+            visitMap = CSaveData_QuestDungeon(w.saveDataPtr, n, n2);
+        if (argCount < 3)
             return 1;
-        SetStack(n, visitMap);
+        SetStack(arg, visitMap);
         return 1;
     }
 
     // int _SET_QUEST_DUNGEON(RS_STACKDATA *, int): the script command that sets a quest dungeon (QuestDungeon).
-    DC_FUNCTION(0x1bd540, "_SET_QUEST_DUNGEON__FP12RS_STACKDATAi", int, _SET_QUEST_DUNGEON, (int a0, int a1))
+    DC_FUNCTION(0x1bd540, "_SET_QUEST_DUNGEON__FP12RS_STACKDATAi", int, _SET_QUEST_DUNGEON, (Pointer<ScriptStackData> args, int argCount))
     {
-        int stackInt2 = GetStackInt2(a0);
-        int stackInt22 = GetStackInt2(a0 + 8);
-        CSaveData_QuestDungeon(world().saveDataPtr, stackInt2, stackInt22);
+        int stackInt = GetStackInt2(args);
+        int stackInt2 = GetStackInt2(args + 1);
+        CSaveData_QuestDungeon(world().saveDataPtr, stackInt, stackInt2);
         return 1;
     }
 
     // int _SGET_DUNGEON_STATUS(RS_STACKDATA *, int): the script command that pushes a dungeon's status (QuestDungeon)
     // and the dungeon status's.
-    DC_FUNCTION(0x195370, "_SGET_DUNGEON_STATUS__FP12RS_STACKDATAi", int, _SGET_DUNGEON_STATUS, (int a0, int a1))
+    DC_FUNCTION(0x195370, "_SGET_DUNGEON_STATUS__FP12RS_STACKDATAi", int, _SGET_DUNGEON_STATUS, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        int dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        if (stackInt < 0 || stackInt >= 6)
+        Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
+        int deepestFloor = GetStackInt(args);
+        if (deepestFloor < 0 || deepestFloor >= 6)
             return 0;
-        SetStack(n, CSaveData_QuestDungeon(w.saveDataPtr, stackInt, 0));
-        SetStack(n + 8, Pointer<CDngStatusData>(stackInt + dngStatus)->deepestFloors[0]);
+        SetStack(args + 1, CSaveData_QuestDungeon(w.saveDataPtr, deepestFloor, 0));
+        SetStack(args + 2, dngStatus->deepestFloors[deepestFloor]);
         return 1;
     }
 
     // int _SATRA_PARTS_GET(RS_STACKDATA *, int): the script command that gives an Atla part (AtraPartsGet).
-    DC_FUNCTION(0x1957d0, "_SATRA_PARTS_GET__FP12RS_STACKDATAi", int, _SATRA_PARTS_GET, (int a0, int a1))
+    DC_FUNCTION(0x1957d0, "_SATRA_PARTS_GET__FP12RS_STACKDATAi", int, _SATRA_PARTS_GET, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(a0) - 1;
-        int stackInt = GetStackInt(a0 + 8);
-        return CSaveData_AtraPartsGet(world().saveDataPtr, n, stackInt);
+        int n = GetStackInt(args) - 1;
+        int n2 = GetStackInt(args + 1);
+        return CSaveData_AtraPartsGet(world().saveDataPtr, n, n2);
     }
 
     // int _SATRA_CHIP_GET(RS_STACKDATA *, int): the script command that gives an Atla chip (AtraChipGet).
-    DC_FUNCTION(0x195830, "_SATRA_CHIP_GET__FP12RS_STACKDATAi", int, _SATRA_CHIP_GET, (int a0, int a1))
+    DC_FUNCTION(0x195830, "_SATRA_CHIP_GET__FP12RS_STACKDATAi", int, _SATRA_CHIP_GET, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = GetStackInt(a0) - 1;
-        int stackInt = GetStackInt(a0 + 8);
-        return CSaveData_AtraChipGet(world().saveDataPtr, n, stackInt);
+        int n = GetStackInt(args) - 1;
+        int n2 = GetStackInt(args + 1);
+        return CSaveData_AtraChipGet(world().saveDataPtr, n, n2);
     }
 
     // int _SGET_ATRA_PARTS_NUM(RS_STACKDATA *, int): the script command that pushes a village's Atla parts count (the
     // edit parts info's).
-    DC_FUNCTION(0x195990, "_SGET_ATRA_PARTS_NUM__FP12RS_STACKDATAi", int, _SGET_ATRA_PARTS_NUM, (int a0, int a1))
+    DC_FUNCTION(0x195990, "_SGET_ATRA_PARTS_NUM__FP12RS_STACKDATAi", int, _SGET_ATRA_PARTS_NUM, (Pointer<ScriptStackData> args, int argCount))
     {
-        World &w = world();
+        int argCount2 = 0;
+        int n = GetStackInt(args) - 1;
         int i = 0;
-        int n = a0 + 8;
-        int n2 = GetStackInt(a0) - 1;
-        int i2 = 0;
         for (;;)
         {
-            if (i2 >= 24)
+            if (i >= 24)
             {
-                SetStack(n, i);
+                SetStack(args + 1, argCount2);
                 return 1;
             }
             loopTurned();
-            Pointer<SavePartInfo> editPartsInfo2(CSaveData_GetEditPartsInfo(w.saveDataPtr, n2, i2));
+            Pointer<SavePartInfo> editPartsInfo2 = CSaveData_GetEditPartsInfo(world().saveDataPtr, n, i);
             if (editPartsInfo2 && editPartsInfo2->inUse)
-                i++;
-            i2++;
+                argCount2++;
+            i++;
         }
     }
 
     // int _SGET_EQUIP_WEAPON(RS_STACKDATA *, int): the script command that pushes a character's equipped weapon (in the
     // old numbering: TransWepNoNewToOld).
-    DC_FUNCTION(0x195690, "_SGET_EQUIP_WEAPON__FP12RS_STACKDATAi", int, _SGET_EQUIP_WEAPON, (int a0, int a1))
+    DC_FUNCTION(0x195690, "_SGET_EQUIP_WEAPON__FP12RS_STACKDATAi", int, _SGET_EQUIP_WEAPON, (Pointer<ScriptStackData> args, int argCount))
     {
-        int dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        if (stackInt < 0 || stackInt >= 6)
+        Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
+        int weaponSlot = GetStackInt(args);
+        if (weaponSlot < 0 || weaponSlot >= 6)
             return 0;
-        SetStack(n, TransWepNoNewToOld(Pointer<WeaponHave>(Pointer<CDngStatusData>(stackInt + dngStatus)->weaponSlots[0] * 248 + (stackInt * 2728 + dngStatus) + 17676)->weaponId));
+        SetStack(args + 1, TransWepNoNewToOld(dngStatus->charaWeapons[weaponSlot].weapons[dngStatus->weaponSlots[weaponSlot]].weaponId));
         return 1;
     }
 
     // int _SGET_NPC_TALK_MES(RS_STACKDATA *, int): the script command that pushes an NPC's talk message
     // (GetGrdNPCData).
-    DC_FUNCTION(0x18f890, "_SGET_NPC_TALK_MES__FP12RS_STACKDATAi", int, _SGET_NPC_TALK_MES, (int a0, int a1))
+    DC_FUNCTION(0x18f890, "_SGET_NPC_TALK_MES__FP12RS_STACKDATAi", int, _SGET_NPC_TALK_MES, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        if (a1 < 2)
+        if (argCount < 2)
             return 0;
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        Pointer<SaveGrdNpc> grdNPCData(CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, stackInt));
+        int n = GetStackInt(args);
+        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, n);
         if (!grdNPCData)
             return 0;
-        SetStack(n, grdNPCData->talkMes);
+        SetStack(args + 1, grdNPCData->talkMes);
         return 1;
     }
 
     // int _SSET_NPC_TALK_MES(RS_STACKDATA *, int): the script command that sets an NPC's talk message (GetGrdNPCData).
-    DC_FUNCTION(0x18f910, "_SSET_NPC_TALK_MES__FP12RS_STACKDATAi", int, _SSET_NPC_TALK_MES, (int a0, int a1))
+    DC_FUNCTION(0x18f910, "_SSET_NPC_TALK_MES__FP12RS_STACKDATAi", int, _SSET_NPC_TALK_MES, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        Pointer<SaveGrdNpc> grdNPCData(CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, stackInt));
+        int n = GetStackInt(args);
+        Pointer<SaveGrdNpc> grdNPCData = CSaveData_GetGrdNPCData(w.saveDataPtr, w.edNowMap, n);
         if (!grdNPCData)
             return 0;
-        grdNPCData->talkMes = GetStackInt(n);
+        grdNPCData->talkMes = GetStackInt(args + 1);
         return 1;
     }
 
     // int _SSET_REQUEST_EVENT_FLAG(RS_STACKDATA *, int): the script command that sets a request event flag
     // (GetGrdData).
-    DC_FUNCTION(0x1954d0, "_SSET_REQUEST_EVENT_FLAG__FP12RS_STACKDATAi", int, _SSET_REQUEST_EVENT_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x1954d0, "_SSET_REQUEST_EVENT_FLAG__FP12RS_STACKDATAi", int, _SSET_REQUEST_EVENT_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        World &w = world();
-        int n = a0 + 8;
-        int n2 = GetStackInt(a0) - 1;
-        Pointer<SaveGround> grdData(CSaveData_GetGrdData(w.saveDataPtr, n2));
+        int n = GetStackInt(args) - 1;
+        Pointer<SaveGround> grdData = CSaveData_GetGrdData(world().saveDataPtr, n);
         if (!grdData)
             return 0;
-        grdData->requestEvent = GetStackInt(n);
+        grdData->requestEvent = GetStackInt(args + 1);
         return 1;
     }
 
     // int _SSKILL_GET(RS_STACKDATA *, int): the script command that gives a character a skill (the dungeon status's).
-    DC_FUNCTION(0x195610, "_SSKILL_GET__FP12RS_STACKDATAi", int, _SSKILL_GET, (int a0, int a1))
+    DC_FUNCTION(0x195610, "_SSKILL_GET__FP12RS_STACKDATAi", int, _SSKILL_GET, (Pointer<ScriptStackData> args, int argCount))
     {
-        World &w = world();
-        Pointer<CDngStatusData> dngStatus(CSaveData_GetDngStatus(w.saveDataPtr));
-        int stackInt = GetStackInt(a0);
-        if (stackInt < 0 || stackInt >= 6)
+        Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
+        int specialSkill = GetStackInt(args);
+        if (specialSkill < 0 || specialSkill >= 6)
             return 0;
-        dngStatus->specialSkills[stackInt] = 1;
+        dngStatus->specialSkills[specialSkill] = 1;
         return 1;
     }
 
     // int _SITEM_LOST(RS_STACKDATA *, int): the script command that takes an item away (CDngStatusData::LostItem).
-    DC_FUNCTION(0x195770, "_SITEM_LOST__FP12RS_STACKDATAi", int, _SITEM_LOST, (int a0, int a1))
+    DC_FUNCTION(0x195770, "_SITEM_LOST__FP12RS_STACKDATAi", int, _SITEM_LOST, (Pointer<ScriptStackData> args, int argCount))
     {
-        int dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
-        CDngStatusData_LostItem(dngStatus, GetStackInt(a0));
+        Pointer<CDngStatusData> dngStatus = CSaveData_GetDngStatus(world().saveDataPtr);
+        CDngStatusData_LostItem(dngStatus, GetStackInt(args));
         return 1;
     }
 
     // int _CHECK_MARDAN(RS_STACKDATA *, int): the script command that pushes whether the Mardan sword was given (the
     // save data's flag).
-    DC_FUNCTION(0x1bd400, "_CHECK_MARDAN__FP12RS_STACKDATAi", int, _CHECK_MARDAN, (int a0, int a1))
+    DC_FUNCTION(0x1bd400, "_CHECK_MARDAN__FP12RS_STACKDATAi", int, _CHECK_MARDAN, (Pointer<ScriptStackData> args, int argCount))
     {
         World &w = world();
-        SetStack3(a0, Field(CSaveData, mardanCatches, w.saveDataPtr.address));
+        SetStack3(args, Field(CSaveData, mardanCatches, w.saveDataPtr.address));
         return 1;
     }
 
     // int _SGET_REQUEST(RS_STACKDATA *, int): the script command that pushes a request's state (GetGrdData).
-    DC_FUNCTION(0x195890, "_SGET_REQUEST__FP12RS_STACKDATAi", int, _SGET_REQUEST, (int a0, int a1))
+    DC_FUNCTION(0x195890, "_SGET_REQUEST__FP12RS_STACKDATAi", int, _SGET_REQUEST, (Pointer<ScriptStackData> args, int argCount))
     {
-        World &w = world();
-        int n = a0 + 8;
-        int n2 = GetStackInt(a0) - 1;
-        Pointer<SaveGround> grdData(CSaveData_GetGrdData(w.saveDataPtr, n2));
+        int n = GetStackInt(args) - 1;
+        Pointer<SaveGround> grdData = CSaveData_GetGrdData(world().saveDataPtr, n);
         if (!grdData)
         {
-            SetStack(n, 0);
+            SetStack(args + 1, 0);
             return 0;
         }
         int i = 0;
-        for (int i2 = 0; turn(i2 < 24); i2++)
+        for (int request = 0; turn(request < 24); request++)
         {
-            if (grdData->requests[i2])
+            if (grdData->requests[request])
                 i++;
         }
         int goalCount = grdData->goalCount;
         if (i == goalCount)
-            SetStack(n, 100);
+            SetStack(args + 1, 100);
         else
         {
-            int n3 = i * 5;
-            SetStack(n, n3 * 20 / goalCount);
+            int n2 = i * 5;
+            SetStack(args + 1, n2 * 20 / goalCount);
         }
         return 1;
     }
 
     // _GET_NPC_PARTS_NO(RS_STACKDATA *, int): it calls GetStackInt, SetStack.
-    DC_FUNCTION(0x18e9f0, "_GET_NPC_PARTS_NO__FP12RS_STACKDATAi", int, _GET_NPC_PARTS_NO, (int a0, int a1))
+    DC_FUNCTION(0x18e9f0, "_GET_NPC_PARTS_NO__FP12RS_STACKDATAi", int, _GET_NPC_PARTS_NO, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a1 < 2)
+        if (argCount < 2)
             return 0;
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        if (stackInt < 0 || stackInt >= 16)
+        int n = GetStackInt(args);
+        if (n < 0 || n >= 16)
             return 0;
-        SetStack(n, *Pointer<uint32_t>(stackInt * 144 + edEventInfo().villagerInfo + 72));
+        SetStack(args + 1, edEventInfo().villagerInfo[n * 36 + 18]);
         return 1;
     }
 
     // _SET_NPC_MOTION(RS_STACKDATA *, int): it calls GetStackInt, GetNPC, GetStackFloat.
-    DC_FUNCTION(0x18ea80, "_SET_NPC_MOTION__FP12RS_STACKDATAi", int, _SET_NPC_MOTION, (int a0, int a1))
+    DC_FUNCTION(0x18ea80, "_SET_NPC_MOTION__FP12RS_STACKDATAi", int, _SET_NPC_MOTION, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
+        int villagerCount = GetStackInt(args);
         Pointer<CCharacter> player;
-        if (stackInt == -1)
+        if (villagerCount == -1)
             player = edEventInfo().player;
         else
-            player = Pointer<CCharacter>(GetNPC(stackInt));
+            player = Pointer<CCharacter>(GetNPC(villagerCount));
         if (!player)
             return 0;
-        int n2 = n + 8;
-        int stackInt2 = GetStackInt(n);
-        Float stackFloat = -1.0f;
-        if (a1 >= 3)
+        Pointer<ScriptStackData> arg = args + 2;
+        int motionNo = GetStackInt(args + 1);
+        Float motionOverride = -1.0f;
+        if (argCount >= 3)
+            motionOverride = GetStackFloat(arg++);
+        if (argCount == 4)
         {
-            int n3 = n2;
-            n2 = n3 + 8;
-            stackFloat = GetStackFloat(n3);
-        }
-        if (a1 == 4)
-        {
-            int stackInt3 = GetStackInt(n2);
-            player->motionNo = stackInt2;
-            player->motionFlags = stackInt3;
+            int motionFlags = GetStackInt(arg);
+            player->motionNo = motionNo;
+            player->motionFlags = motionFlags;
             player->motionOverride = -1.0f;
         }
         else
         {
-            player->motionNo = stackInt2;
+            player->motionNo = motionNo;
             player->motionFlags = 0;
             player->motionOverride = -1.0f;
         }
-        if (stackFloat > 0.0f)
-            player->motionOverride = stackFloat;
+        if (motionOverride > 0.0f)
+            player->motionOverride = motionOverride;
         return 1;
     }
 
     // _SET_NPC_ANIME(RS_STACKDATA *, int): it calls GetStackInt, GetNPC, CCharacter::ClearTexAnime,
     // CCharacter::TexAnimeOn, CCharacter::TexAnimeOff.
-    DC_FUNCTION(0x18ebb0, "_SET_NPC_ANIME__FP12RS_STACKDATAi", int, _SET_NPC_ANIME, (int a0, int a1))
+    DC_FUNCTION(0x18ebb0, "_SET_NPC_ANIME__FP12RS_STACKDATAi", int, _SET_NPC_ANIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        int player;
-        if (stackInt == -1)
-            player = edEventInfo().player.address;
+        int villagerCount = GetStackInt(args);
+        Pointer<CCharacter> player;
+        if (villagerCount == -1)
+            player = edEventInfo().player;
         else
-            player = GetNPC(stackInt);
-        int n2 = player;
-        if (!n2)
+            player = Pointer<CCharacter>(GetNPC(villagerCount));
+        if (!player)
             return 0;
-        int n3 = n + 8;
-        int stackInt2 = GetStackInt(n);
-        int stackInt3 = 1;
-        if (a1 == 3)
-            stackInt3 = GetStackInt(n3);
-        if (stackInt2 == -1 && !stackInt3)
-            CCharacter_ClearTexAnime(n2);
-        if (stackInt3)
-            CCharacter_TexAnimeOn(n2, stackInt2);
+        int n = GetStackInt(args + 1);
+        int n2 = 1;
+        if (argCount == 3)
+            n2 = GetStackInt(args + 2);
+        if (n == -1 && !n2)
+            CCharacter_ClearTexAnime(player);
+        if (n2)
+            CCharacter_TexAnimeOn(player, n);
         else
-            CCharacter_TexAnimeOff(n2, stackInt2);
+            CCharacter_TexAnimeOff(player, n);
         return 1;
     }
 
     // _TURN_NPC(RS_STACKDATA *, int): it calls GetStackInt, _TURN_CHARA, GetNPC, GetPosition, GetStackFloat,
     // turn_chara.
-    DC_FUNCTION(0x18ecd0, "_TURN_NPC__FP12RS_STACKDATAi", int, _TURN_NPC, (int a0, int a1))
+    DC_FUNCTION(0x18ecd0, "_TURN_NPC__FP12RS_STACKDATAi", int, _TURN_NPC, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x40> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        if (stackInt == -1)
-            return _TURN_CHARA(n, a1 - 1);
-        int nPC = GetNPC(stackInt);
+        Pointer<FVector> in(frame + 0x30);
+        int villagerCount = GetStackInt(args);
+        if (villagerCount == -1)
+            return _TURN_CHARA(args + 1, argCount - 1);
+        Pointer<CCharacter> nPC(GetNPC(villagerCount));
         if (!nPC)
             return 0;
-        GetPosition(n, vector);
-        turn_chara(nPC, vector, GetStackFloat(n + 24));
+        GetPosition(args + 1, in);
+        turn_chara(nPC, in, GetStackFloat(args + 4));
         return 1;
     }
 
     // _NPC_DRAW(RS_STACKDATA *, int): it calls GetStackInt, GetChara.
-    DC_FUNCTION(0x18ed90, "_NPC_DRAW__FP12RS_STACKDATAi", int, _NPC_DRAW, (int a0, int a1))
+    DC_FUNCTION(0x18ed90, "_NPC_DRAW__FP12RS_STACKDATAi", int, _NPC_DRAW, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        for (int i = 0; turn(i < a1 - 1); i++)
+        Pointer<ScriptStackData> arg = args + 1;
+        int npcDraw = GetStackInt(args);
+        for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int stackInt2 = GetStackInt(n2);
-            if (GetChara(stackInt2))
+            int villagerCount = GetStackInt(arg++);
+            if (GetChara(villagerCount).address)
             {
-                if (stackInt2 < 0)
-                    edEventInfo().npcDraw = stackInt;
-                if (stackInt2 >= 0 && stackInt2 < 16)
-                    g_EdEventInfo->npcDrawOf[stackInt2] = stackInt;
+                if (villagerCount < 0)
+                    edEventInfo().npcDraw = npcDraw;
+                if (villagerCount >= 0 && villagerCount < 16)
+                    g_EdEventInfo->npcDrawOf[villagerCount] = npcDraw;
             }
         }
         return 1;
     }
 
     // _NPC_DRAW_SHADOW(RS_STACKDATA *, int): it calls GetStackInt, GetChara.
-    DC_FUNCTION(0x18ee60, "_NPC_DRAW_SHADOW__FP12RS_STACKDATAi", int, _NPC_DRAW_SHADOW, (int a0, int a1))
+    DC_FUNCTION(0x18ee60, "_NPC_DRAW_SHADOW__FP12RS_STACKDATAi", int, _NPC_DRAW_SHADOW, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        for (int i = 0; turn(i < a1 - 1); i++)
+        Pointer<ScriptStackData> arg = args + 1;
+        int npcDrawShadow = GetStackInt(args);
+        for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int stackInt2 = GetStackInt(n2);
-            if (GetChara(stackInt2))
+            int villagerCount = GetStackInt(arg++);
+            if (GetChara(villagerCount).address)
             {
-                if (stackInt2 < 0)
-                    edEventInfo().npcDrawShadow = stackInt;
-                if (stackInt2 >= 0 && stackInt2 < 16)
-                    g_EdEventInfo->npcDrawShadowOf[stackInt2] = stackInt;
+                if (villagerCount < 0)
+                    edEventInfo().npcDrawShadow = npcDrawShadow;
+                if (villagerCount >= 0 && villagerCount < 16)
+                    g_EdEventInfo->npcDrawShadowOf[villagerCount] = npcDrawShadow;
             }
         }
         return 1;
     }
 
     // _SET_NPC_FOOT_SOUND(RS_STACKDATA *, int): it calls GetStackInt, GetChara, CCharacter::FootSoundEnable.
-    DC_FUNCTION(0x18ef30, "_SET_NPC_FOOT_SOUND__FP12RS_STACKDATAi", int, _SET_NPC_FOOT_SOUND, (int a0, int a1))
+    DC_FUNCTION(0x18ef30, "_SET_NPC_FOOT_SOUND__FP12RS_STACKDATAi", int, _SET_NPC_FOOT_SOUND, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        for (int i = 0; turn(i < a1 - 1); i++)
+        Pointer<ScriptStackData> arg = args + 1;
+        int npcFootSound = GetStackInt(args);
+        for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int stackInt2 = GetStackInt(n2);
-            int chara2 = GetChara(stackInt2);
+            int villagerCount = GetStackInt(arg++);
+            Pointer<CCharacter> chara2 = GetChara(villagerCount);
             if (chara2)
             {
-                if (stackInt2 < 0)
-                    edEventInfo().npcFootSound = stackInt;
-                if (stackInt2 >= 0 && stackInt2 < 16)
-                    g_EdEventInfo->npcFootSoundOf[stackInt2] = stackInt;
-                if (stackInt == 2)
+                if (villagerCount < 0)
+                    edEventInfo().npcFootSound = npcFootSound;
+                if (villagerCount >= 0 && villagerCount < 16)
+                    g_EdEventInfo->npcFootSoundOf[villagerCount] = npcFootSound;
+                if (npcFootSound == 2)
                     CCharacter_FootSoundEnable(chara2, 1);
             }
         }
@@ -476,207 +443,176 @@ namespace dc::game
     }
 
     // _SET_NPC_FLOOR_ID(RS_STACKDATA *, int): it calls GetStackInt, GetChara, CCharacter::SetFootSoundID.
-    DC_FUNCTION(0x18f020, "_SET_NPC_FLOOR_ID__FP12RS_STACKDATAi", int, _SET_NPC_FLOOR_ID, (int a0, int a1))
+    DC_FUNCTION(0x18f020, "_SET_NPC_FLOOR_ID__FP12RS_STACKDATAi", int, _SET_NPC_FLOOR_ID, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int chara2 = GetChara(GetStackInt(a0));
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        CCharacter_SetFootSoundID(chara2, GetStackInt(n));
+        CCharacter_SetFootSoundID(chara2, GetStackInt(args + 1));
         return 1;
     }
 
     // _NPC_STEP(RS_STACKDATA *, int): a leaf (no calls).
-    DC_FUNCTION(0x18f0a0, "_NPC_STEP__FP12RS_STACKDATAi", int, _NPC_STEP, (int a0, int a1))
+    DC_FUNCTION(0x18f0a0, "_NPC_STEP__FP12RS_STACKDATAi", int, _NPC_STEP, (Pointer<ScriptStackData> args, int argCount))
     {
         return 1;
     }
 
     // _NPC_COL(RS_STACKDATA *, int): it calls GetStackInt.
-    DC_FUNCTION(0x18f0b0, "_NPC_COL__FP12RS_STACKDATAi", int, _NPC_COL, (int a0, int a1))
+    DC_FUNCTION(0x18f0b0, "_NPC_COL__FP12RS_STACKDATAi", int, _NPC_COL, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        for (int i = 0; turn(i < a1 - 1); i++)
+        Pointer<ScriptStackData> arg = args + 1;
+        int npcCollision = GetStackInt(args);
+        for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int stackInt2 = GetStackInt(n2);
-            if (stackInt2 >= 0)
-                g_EdEventInfo->npcCollisionOf[stackInt2] = stackInt;
-            if (stackInt2 == -1)
-                edEventInfo().npcCollision = stackInt;
+            int n = GetStackInt(arg++);
+            if (n >= 0)
+                g_EdEventInfo->npcCollisionOf[n] = npcCollision;
+            if (n == -1)
+                edEventInfo().npcCollision = npcCollision;
         }
         return 1;
     }
 
     // _NPC_STOP(RS_STACKDATA *, int): it calls GetStackInt.
-    DC_FUNCTION(0x18f160, "_NPC_STOP__FP12RS_STACKDATAi", int, _NPC_STOP, (int a0, int a1))
+    DC_FUNCTION(0x18f160, "_NPC_STOP__FP12RS_STACKDATAi", int, _NPC_STOP, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        for (int i = 0; turn(i < a1 - 1); i++)
+        Pointer<ScriptStackData> arg = args + 1;
+        int npcStop = GetStackInt(args);
+        for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int stackInt2 = GetStackInt(n2);
-            if (stackInt2 >= 0)
-                g_EdEventInfo->npcStopOf[stackInt2] = stackInt;
-            if (stackInt2 == -1)
-                edEventInfo().npcStop = stackInt;
+            int n = GetStackInt(arg++);
+            if (n >= 0)
+                g_EdEventInfo->npcStopOf[n] = npcStop;
+            if (n == -1)
+                edEventInfo().npcStop = npcStop;
         }
         return 1;
     }
 
     // _NPC_DRAW_BEFORE(RS_STACKDATA *, int): it calls GetStackInt.
-    DC_FUNCTION(0x18f210, "_NPC_DRAW_BEFORE__FP12RS_STACKDATAi", int, _NPC_DRAW_BEFORE, (int a0, int a1))
+    DC_FUNCTION(0x18f210, "_NPC_DRAW_BEFORE__FP12RS_STACKDATAi", int, _NPC_DRAW_BEFORE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        for (int i = 0; turn(i < a1 - 1); i++)
+        Pointer<ScriptStackData> arg = args + 1;
+        int npcDrawBefore = GetStackInt(args);
+        for (int i = 0; turn(i < argCount - 1); i++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int stackInt2 = GetStackInt(n2);
-            if (stackInt2 >= 0)
-                g_EdEventInfo->npcDrawBefore[stackInt2] = stackInt;
+            int n = GetStackInt(arg++);
+            if (n >= 0)
+                g_EdEventInfo->npcDrawBefore[n] = npcDrawBefore;
         }
         return 1;
     }
 
     // _INIT_NPC_CLOTH(RS_STACKDATA *, int): it calls GetStackInt, GetNPC.
-    DC_FUNCTION(0x18f2b0, "_INIT_NPC_CLOTH__FP12RS_STACKDATAi", int, _INIT_NPC_CLOTH, (int a0, int a1))
+    DC_FUNCTION(0x18f2b0, "_INIT_NPC_CLOTH__FP12RS_STACKDATAi", int, _INIT_NPC_CLOTH, (Pointer<ScriptStackData> args, int argCount))
     {
-        int stackInt = GetStackInt(a0);
+        int villagerCount = GetStackInt(args);
         Pointer<CNPCharacter> player;
-        if (stackInt == -1)
+        if (villagerCount == -1)
             player = edEventInfo().player.as<CNPCharacter>();
         else
-            player = Pointer<CNPCharacter>(GetNPC(stackInt));
+            player = Pointer<CNPCharacter>(GetNPC(villagerCount));
         if (!player)
             return 0;
-        callAt<void>(player->vtable->clothStep, player, -1);
+        player->vtable->clothStep(player, -1);
         return 1;
     }
 
     // _NPC_CLOTH_FLOOR(RS_STACKDATA *, int): it calls GetStackInt, GetChara.
-    DC_FUNCTION(0x18f330, "_NPC_CLOTH_FLOOR__FP12RS_STACKDATAi", int, _NPC_CLOTH_FLOOR, (int a0, int a1))
+    DC_FUNCTION(0x18f330, "_NPC_CLOTH_FLOOR__FP12RS_STACKDATAi", int, _NPC_CLOTH_FLOOR, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        int stackInt = GetStackInt(n);
-        callAt<void>(chara2->vtable->clothFloor, chara2, stackInt);
+        int n = GetStackInt(args + 1);
+        chara2->vtable->clothFloor(chara2, n);
         return 1;
     }
 
     // _NPC_CLOTH_STEP(RS_STACKDATA *, int): it calls GetStackInt, GetChara.
-    DC_FUNCTION(0x18f3b0, "_NPC_CLOTH_STEP__FP12RS_STACKDATAi", int, _NPC_CLOTH_STEP, (int a0, int a1))
+    DC_FUNCTION(0x18f3b0, "_NPC_CLOTH_STEP__FP12RS_STACKDATAi", int, _NPC_CLOTH_STEP, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        int stackInt = 1;
-        if (a1 >= 2)
-            stackInt = GetStackInt(n);
-        for (int i = 0; turn(i < stackInt); i++)
-            callAt<void>(chara2->vtable->clothStep, chara2, 0);
+        int n = 1;
+        if (argCount >= 2)
+            n = GetStackInt(args + 1);
+        for (int i = 0; turn(i < n); i++)
+            chara2->vtable->clothStep(chara2, 0);
         return 1;
     }
 
     // _SET_NPC_AMBIENT(RS_STACKDATA *, int): it calls GetStackInt, GetChara, sceVu0CopyVector.
-    DC_FUNCTION(0x18f480, "_SET_NPC_AMBIENT__FP12RS_STACKDATAi", int, _SET_NPC_AMBIENT, (int a0, int a1))
+    DC_FUNCTION(0x18f480, "_SET_NPC_AMBIENT__FP12RS_STACKDATAi", int, _SET_NPC_AMBIENT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
         Pointer<FVector> vector(frame + 0x40);
-        int n = a0 + 8;
-        Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
+        Pointer<ScriptStackData> arg = args + 1;
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
         copyBytes(vector, 0x269bb0, 16);
-        if (a1 == 1)
+        if (argCount == 1)
         {
             sceVu0CopyVector(AddressOf(chara2, ambientAddR), vector);
             return 1;
         }
-        if (uint32_t(a1 - 2) < 2)
+        if (uint32_t(argCount - 2) < 2)
         {
-            int n2 = n;
-            n = n2 + 8;
-            Float f2 = Float(GetStackInt(n2));
-            chara2->ambientAddR = f2;
-            chara2->ambientAddG = f2;
-            chara2->ambientAddB = f2;
+            Float ambientAddB = Float(GetStackInt(arg++));
+            chara2->ambientAddR = ambientAddB;
+            chara2->ambientAddG = ambientAddB;
+            chara2->ambientAddB = ambientAddB;
         }
-        if (a1 >= 4)
+        if (argCount >= 4)
         {
-            int n2 = n;
-            int n3 = n2 + 8;
-            chara2->ambientAddR = Float(GetStackInt(n2));
-            int n4 = n3 + 8;
-            chara2->ambientAddG = Float(GetStackInt(n3));
-            n = n4 + 8;
-            chara2->ambientAddB = Float(GetStackInt(n4));
+            chara2->ambientAddR = Float(GetStackInt(arg++));
+            chara2->ambientAddG = Float(GetStackInt(arg++));
+            chara2->ambientAddB = Float(GetStackInt(arg++));
         }
-        if (a1 >= 5)
-            chara2->ambientAlpha = Float(GetStackInt(n));
+        if (argCount >= 5)
+            chara2->ambientAlpha = Float(GetStackInt(arg));
         return 1;
     }
 
     // _SET_NPC_BODY_SIZE(RS_STACKDATA *, int): it calls GetStackInt, GetChara, GetStackFloat.
-    DC_FUNCTION(0x18f5f0, "_SET_NPC_BODY_SIZE__FP12RS_STACKDATAi", int, _SET_NPC_BODY_SIZE, (int a0, int a1))
+    DC_FUNCTION(0x18f5f0, "_SET_NPC_BODY_SIZE__FP12RS_STACKDATAi", int, _SET_NPC_BODY_SIZE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
+        Pointer<ScriptStackData> arg = args + 1;
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        if (a1 >= 2)
-        {
-            int n2 = n;
-            n = n2 + 8;
-            chara2->bodyRadius = GetStackFloat(n2);
-        }
-        if (a1 >= 3)
-        {
-            int n2 = n;
-            n = n2 + 8;
-            chara2->shopTalkScale = GetStackFloat(n2);
-        }
-        if (a1 >= 4)
-            chara2->bodySizeC = GetStackFloat(n);
+        if (argCount >= 2)
+            chara2->bodyRadius = GetStackFloat(arg++);
+        if (argCount >= 3)
+            chara2->shopTalkScale = GetStackFloat(arg++);
+        if (argCount >= 4)
+            chara2->bodySizeC = GetStackFloat(arg);
         return 1;
     }
 
     // _GET_NPC_BODY_SIZE(RS_STACKDATA *, int): it calls GetStackInt, GetChara, SetStack.
-    DC_FUNCTION(0x18f6b0, "_GET_NPC_BODY_SIZE__FP12RS_STACKDATAi", int, _GET_NPC_BODY_SIZE, (int a0, int a1))
+    DC_FUNCTION(0x18f6b0, "_GET_NPC_BODY_SIZE__FP12RS_STACKDATAi", int, _GET_NPC_BODY_SIZE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<CCharacter> chara2(GetChara(GetStackInt(a0)));
+        Pointer<ScriptStackData> arg = args + 1;
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        if (a1 >= 2)
-        {
-            int n2 = n;
-            n = n2 + 8;
-            SetStack2(n2, chara2->bodyRadius);
-        }
-        if (a1 >= 3)
-        {
-            int n2 = n;
-            n = n2 + 8;
-            SetStack2(n2, chara2->shopTalkScale);
-        }
-        if (a1 >= 4)
-            SetStack2(n, chara2->bodySizeC);
+        if (argCount >= 2)
+            SetStack2(arg++, chara2->bodyRadius);
+        if (argCount >= 3)
+            SetStack2(arg++, chara2->shopTalkScale);
+        if (argCount >= 4)
+            SetStack2(arg, chara2->bodySizeC);
         return 1;
     }
 
     // _NPC_PLIGHT_INIT(RS_STACKDATA *, int): it calls GetStackInt, GetChara, CCharacter::ClearPointLight.
-    DC_FUNCTION(0x18f770, "_NPC_PLIGHT_INIT__FP12RS_STACKDATAi", int, _NPC_PLIGHT_INIT, (int a0, int a1))
+    DC_FUNCTION(0x18f770, "_NPC_PLIGHT_INIT__FP12RS_STACKDATAi", int, _NPC_PLIGHT_INIT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int chara2 = GetChara(GetStackInt(a0));
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
         CCharacter_ClearPointLight(chara2);
@@ -685,81 +621,69 @@ namespace dc::game
 
     // _SET_NPC_PLIGHT(RS_STACKDATA *, int): it calls GetStackInt, GetChara, GetPosition, GetStackFloat,
     // CCharacter::SetPointLight.
-    DC_FUNCTION(0x18f7c0, "_SET_NPC_PLIGHT__FP12RS_STACKDATAi", int, _SET_NPC_PLIGHT, (int a0, int a1))
+    DC_FUNCTION(0x18f7c0, "_SET_NPC_PLIGHT__FP12RS_STACKDATAi", int, _SET_NPC_PLIGHT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x60> frame;
         Pointer<SetNpcPlightFrame> setNpcPlightFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x30);
-        int n = a0 + 8;
-        int chara2 = GetChara(GetStackInt(a0));
+        Pointer<FVector> in(frame + 0x30);
+        Pointer<CCharacter> chara2 = GetChara(GetStackInt(args));
         if (!chara2)
             return 0;
-        GetPosition(n, vector);
-        int n2 = n + 24;
-        for (int i = 0; turn(i < 5); i++)
-        {
-            int n3 = n2;
-            n2 = n3 + 8;
-            setNpcPlightFrame->args[i] = GetStackFloat(n3);
-        }
-        return CCharacter_SetPointLight(chara2, vector, setNpcPlightFrame->args[0], setNpcPlightFrame->args[1], setNpcPlightFrame->args[2], setNpcPlightFrame->args[3], setNpcPlightFrame->args[4], 128.0f);
+        GetPosition(args + 1, in);
+        Pointer<ScriptStackData> arg = args + 4;
+        for (int arg2 = 0; turn(arg2 < 5); arg2++)
+            setNpcPlightFrame->args[arg2] = GetStackFloat(arg++);
+        return CCharacter_SetPointLight(chara2, in, setNpcPlightFrame->args[0], setNpcPlightFrame->args[1], setNpcPlightFrame->args[2], setNpcPlightFrame->args[3], setNpcPlightFrame->args[4], 128.0f);
     }
 
     // GetMes(int): a leaf (no calls).
-    DC_FUNCTION(0x18f990, "GetMes__Fi", int, GetMes, (int a0))
+    DC_FUNCTION(0x18f990, "GetMes__Fi", Pointer<ClsMes>, GetMes, (int a0))
     {
         if (a0 >= 0 && a0 < 8)
-            return g_EdEventInfo->mesWin[a0].address;
-        return 0;
+            return g_EdEventInfo->mesWin[a0];
+        return nullptr;
     }
 
     // _MES_MAKE(RS_STACKDATA *, int): it calls GetStackInt, GetMes, CCamera::GetCameraMatrix, CCamera::GetPos,
     // MGSetViewMatrix, printf, ClsMes::MakeMesWin.
-    DC_FUNCTION(0x18f9d0, "_MES_MAKE__FP12RS_STACKDATAi", int, _MES_MAKE, (int a0, int a1))
+    DC_FUNCTION(0x18f9d0, "_MES_MAKE__FP12RS_STACKDATAi", int, _MES_MAKE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0xb0> frame;
         Pointer<FMatrix> matrix(frame + 0x60);
-        Pointer<FVector> vector(frame + 0xa0);
-        int n = a0 + 8;
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<FVector> pos(frame + 0xa0);
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        int camera2 = edEventInfo().camera.address;
+        Pointer<CCameraFollow> camera2 = edEventInfo().camera;
         if (camera2)
         {
             CCamera_GetCameraMatrix(camera2, matrix);
-            CCamera_GetPos(edEventInfo().camera, vector);
-            MGSetViewMatrix2(matrix, vector);
+            CCamera_GetPos(edEventInfo().camera, pos);
+            MGSetViewMatrix2(matrix, pos);
         }
-        int n2 = n + 8;
-        int stackInt = GetStackInt(n);
-        if (a1 >= 3)
-        {
-            int n3 = n2;
-            n2 = n3 + 8;
-            mes->number = GetStackInt(n3);
-        }
-        if (a1 >= 4)
+        Pointer<ScriptStackData> arg = args + 2;
+        int n = GetStackInt(args + 1);
+        if (argCount >= 3)
+            mes->number = GetStackInt(arg++);
+        if (argCount >= 4)
         {
             for (int i = 0; turn(i < 4); i++)
                 mes->textVars[i] = -1;
-            for (int i = 4; turn(a1 >= i); i++)
+            for (int i = 4; turn(argCount >= i); i++)
             {
-                int n3 = n2;
-                n2 = n3 + 8;
-                int stackInt2 = GetStackInt(n3);
-                *Pointer<uint32_t>(i * 4 + mes.address + 5840) = stackInt2;
-                printf(0x29b0f8 /* "%d %d\n" */, i - 4, stackInt2);
+                int n2 = GetStackInt(arg++);
+                *Pointer<uint32_t>(i * 4 + mes.address + 5840) = n2;
+                printf(0x29b0f8 /* "%d %d\n" */, i - 4, n2);
             }
         }
-        ClsMes_MakeMesWin(mes, stackInt);
+        ClsMes_MakeMesWin(mes, n);
         return 1;
     }
 
     // _MES_CLOSE(RS_STACKDATA *, int): it calls GetStackInt, GetMes.
-    DC_FUNCTION(0x18fb60, "_MES_CLOSE__FP12RS_STACKDATAi", int, _MES_CLOSE, (int a0, int a1))
+    DC_FUNCTION(0x18fb60, "_MES_CLOSE__FP12RS_STACKDATAi", int, _MES_CLOSE, (Pointer<ScriptStackData> args, int argCount))
     {
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
         mes->textSpeed = mes->textSpeedNormal;
@@ -769,9 +693,9 @@ namespace dc::game
     }
 
     // _MES_NEXTPAGE(RS_STACKDATA *, int): it calls GetStackInt, GetMes, ClsMes::GoNextPage.
-    DC_FUNCTION(0x18fbc0, "_MES_NEXTPAGE__FP12RS_STACKDATAi", int, _MES_NEXTPAGE, (int a0, int a1))
+    DC_FUNCTION(0x18fbc0, "_MES_NEXTPAGE__FP12RS_STACKDATAi", int, _MES_NEXTPAGE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int mes = GetMes(GetStackInt(a0));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
         ClsMes_GoNextPage(mes);
@@ -780,25 +704,25 @@ namespace dc::game
 
     // _SET_MES_AUTOSET(RS_STACKDATA *, int): it calls GetStackInt, GetMes, CCamera::GetCameraMatrix, CCamera::GetPos,
     // MGSetViewMatrix, ClsMes::AutoSet, GetNPC, ClsMes::AutoSetSub.
-    DC_FUNCTION(0x18fc10, "_SET_MES_AUTOSET__FP12RS_STACKDATAi", int, _SET_MES_AUTOSET, (int a0, int a1))
+    DC_FUNCTION(0x18fc10, "_SET_MES_AUTOSET__FP12RS_STACKDATAi", int, _SET_MES_AUTOSET, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0xb0> frame;
         Pointer<FMatrix> matrix(frame + 0x40);
-        Pointer<FVector> vector(frame + 0x80);
+        Pointer<FVector> pos(frame + 0x80);
         Pointer<int> values(frame + 0x90);
-        Pointer<int> value(frame + 0xa0);
-        int n = a0 + 8;
-        int mes = GetMes(GetStackInt(a0));
+        Pointer<int> intVector(frame + 0xa0);
+        Pointer<ScriptStackData> arg = args + 1;
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        int camera2 = edEventInfo().camera.address;
+        Pointer<CCameraFollow> camera2 = edEventInfo().camera;
         if (camera2)
         {
             CCamera_GetCameraMatrix(camera2, matrix);
-            CCamera_GetPos(edEventInfo().camera, vector);
-            MGSetViewMatrix2(matrix, vector);
+            CCamera_GetPos(edEventInfo().camera, pos);
+            MGSetViewMatrix2(matrix, pos);
         }
-        if (a1 == 5)
+        if (argCount == 5)
         {
             int i = 0;
             for (;;)
@@ -809,182 +733,166 @@ namespace dc::game
                     return 1;
                 }
                 loopTurned();
-                int n2 = n;
-                n = n2 + 8;
-                values[i] = GetStackInt(n2);
+                values[i] = GetStackInt(arg++);
                 i++;
             }
         }
-        if (a1 != 3)
+        if (argCount != 3)
             return 0;
-        int n2 = n;
-        int stackInt = GetStackInt(n2);
-        int stackInt2 = GetStackInt(n2 + 8);
-        int player;
-        if (stackInt == -1)
-            player = edEventInfo().player.address;
+        int villagerCount = GetStackInt(arg);
+        int villagerCount2 = GetStackInt(arg + 1);
+        Pointer<CCharacter> player;
+        if (villagerCount == -1)
+            player = edEventInfo().player;
         else
-            player = GetNPC(stackInt);
-        int player2;
-        if (stackInt2 == -1)
-            player2 = edEventInfo().player.address;
+            player = Pointer<CCharacter>(GetNPC(villagerCount));
+        Pointer<CCharacter> player2;
+        if (villagerCount2 == -1)
+            player2 = edEventInfo().player;
         else
-            player2 = GetNPC(stackInt2);
-        ClsMes_AutoSetSub(mes, player, player2, value);
-        ClsMes_AutoSet(mes, value);
+            player2 = Pointer<CCharacter>(GetNPC(villagerCount2));
+        ClsMes_AutoSetSub(mes, player, player2, intVector);
+        ClsMes_AutoSet(mes, intVector);
         return 1;
     }
 
     // _SET_MES_SHIPPO(RS_STACKDATA *, int): it calls GetStackInt, GetMes.
-    DC_FUNCTION(0x18fdd0, "_SET_MES_SHIPPO__FP12RS_STACKDATAi", int, _SET_MES_SHIPPO, (int a0, int a1))
+    DC_FUNCTION(0x18fdd0, "_SET_MES_SHIPPO__FP12RS_STACKDATAi", int, _SET_MES_SHIPPO, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        int n2 = n + 8;
-        mes->tailOn = GetStackInt(n);
-        if (a1 >= 3)
-        {
-            int n3 = n2;
-            n2 = n3 + 8;
-            mes->tailLength = GetStackInt(n3);
-        }
-        if (a1 >= 4)
-            mes->tailHalfWidth = GetStackInt(n2);
+        Pointer<ScriptStackData> arg = args + 2;
+        mes->tailOn = GetStackInt(args + 1);
+        if (argCount >= 3)
+            mes->tailLength = GetStackInt(arg++);
+        if (argCount >= 4)
+            mes->tailHalfWidth = GetStackInt(arg);
         return 1;
     }
 
     // _SET_MES_POS(RS_STACKDATA *, int): it calls GetStackInt, GetMes.
-    DC_FUNCTION(0x18fe90, "_SET_MES_POS__FP12RS_STACKDATAi", int, _SET_MES_POS, (int a0, int a1))
+    DC_FUNCTION(0x18fe90, "_SET_MES_POS__FP12RS_STACKDATAi", int, _SET_MES_POS, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        mes->anchorMode = GetStackInt(n);
+        mes->anchorMode = GetStackInt(args + 1);
         return 1;
     }
 
     // _SET_MES_DRAWSPEED(RS_STACKDATA *, int): it calls GetStackInt, GetMes, GetStackFloat.
-    DC_FUNCTION(0x18ff00, "_SET_MES_DRAWSPEED__FP12RS_STACKDATAi", int, _SET_MES_DRAWSPEED, (int a0, int a1))
+    DC_FUNCTION(0x18ff00, "_SET_MES_DRAWSPEED__FP12RS_STACKDATAi", int, _SET_MES_DRAWSPEED, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int mes = GetMes(GetStackInt(a0));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        *Pointer<uint32_t>(mes + 164) = GetStackFloat(n).bits;
+        mes->textSpeed = GetStackFloat(args + 1);
         return 1;
     }
 
     // _SET_MES_CURSOR(RS_STACKDATA *, int): it calls GetStackInt, GetMes.
-    DC_FUNCTION(0x18ff70, "_SET_MES_CURSOR__FP12RS_STACKDATAi", int, _SET_MES_CURSOR, (int a0, int a1))
+    DC_FUNCTION(0x18ff70, "_SET_MES_CURSOR__FP12RS_STACKDATAi", int, _SET_MES_CURSOR, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        mes->cursorLine = GetStackInt(n);
+        mes->cursorLine = GetStackInt(args + 1);
         return 1;
     }
 
     // _SET_MES_OKURI(RS_STACKDATA *, int): it calls GetStackInt, GetMes.
-    DC_FUNCTION(0x18ffe0, "_SET_MES_OKURI__FP12RS_STACKDATAi", int, _SET_MES_OKURI, (int a0, int a1))
+    DC_FUNCTION(0x18ffe0, "_SET_MES_OKURI__FP12RS_STACKDATAi", int, _SET_MES_OKURI, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        mes->endCursor = GetStackInt(n);
+        mes->endCursor = GetStackInt(args + 1);
         return 1;
     }
 
     // _SET_MES_WIN_FLAG(RS_STACKDATA *, int): it calls GetStackInt, GetMes.
-    DC_FUNCTION(0x190050, "_SET_MES_WIN_FLAG__FP12RS_STACKDATAi", int, _SET_MES_WIN_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x190050, "_SET_MES_WIN_FLAG__FP12RS_STACKDATAi", int, _SET_MES_WIN_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        Pointer<ClsMes> mes(GetMes(GetStackInt(a0)));
+        Pointer<ClsMes> mes = GetMes(GetStackInt(args));
         if (!mes)
             return 0;
-        mes->fitToText = GetStackInt(n);
+        mes->fitToText = GetStackInt(args + 1);
         return 1;
     }
 
     // _ASQ_MOVE(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetPosition, CActionSeq::MoveSeq.
-    DC_FUNCTION(0x194250, "_ASQ_MOVE__FP12RS_STACKDATAi", int, _ASQ_MOVE, (int a0, int a1))
+    DC_FUNCTION(0x194250, "_ASQ_MOVE__FP12RS_STACKDATAi", int, _ASQ_MOVE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<FVector> in(frame + 0x40);
+        Pointer<ScriptStackData> arg = args + 1;
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        if (a1 == 5)
+        if (argCount == 5)
         {
-            GetPosition(n, vector);
-            int n2 = n + 24;
-            n = n2 + 8;
-            CActionSeq_MoveSeq2(actSeq, vector, GetStackInt(n2));
+            GetPosition(arg, in);
+            Pointer<ScriptStackData> arg2 = arg + 3;
+            arg = arg2 + 1;
+            CActionSeq_MoveSeq2(actSeq, in, GetStackInt(arg2));
         }
-        if (a1 == 2)
-            CActionSeq_MoveSeq(actSeq, GetStackInt(n));
+        if (argCount == 2)
+            CActionSeq_MoveSeq(actSeq, GetStackInt(arg));
         return 1;
     }
 
     // _ASQ_MOVE_STEP(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetPosition, GetStackFloat,
     // CActionSeq::MoveSeq.
-    DC_FUNCTION(0x194330, "_ASQ_MOVE_STEP__FP12RS_STACKDATAi", int, _ASQ_MOVE_STEP, (int a0, int a1))
+    DC_FUNCTION(0x194330, "_ASQ_MOVE_STEP__FP12RS_STACKDATAi", int, _ASQ_MOVE_STEP, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x40> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<FVector> in(frame + 0x30);
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        GetPosition(n, vector);
-        CActionSeq_MoveSeq3(actSeq, vector, GetStackFloat(n + 24));
+        GetPosition(args + 1, in);
+        CActionSeq_MoveSeq3(actSeq, in, GetStackFloat(args + 4));
         return 1;
     }
 
     // _ASQ_ROT_REF(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetPosition, GetStackFloat,
     // CActionSeq::RotRefSeq.
-    DC_FUNCTION(0x1943c0, "_ASQ_ROT_REF__FP12RS_STACKDATAi", int, _ASQ_ROT_REF, (int a0, int a1))
+    DC_FUNCTION(0x1943c0, "_ASQ_ROT_REF__FP12RS_STACKDATAi", int, _ASQ_ROT_REF, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x40> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<FVector> in(frame + 0x30);
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        GetPosition(n, vector);
-        CActionSeq_RotRefSeq(actSeq, vector, GetStackFloat(n + 24));
+        GetPosition(args + 1, in);
+        CActionSeq_RotRefSeq(actSeq, in, GetStackFloat(args + 4));
         return 1;
     }
 
     // _ASQ_ROT_ANGLE(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetStackFloat, GetWorldRot,
     // CActionSeq::RotAngleSeq.
-    DC_FUNCTION(0x194450, "_ASQ_ROT_ANGLE__FP12RS_STACKDATAi", int, _ASQ_ROT_ANGLE, (int a0, int a1))
+    DC_FUNCTION(0x194450, "_ASQ_ROT_ANGLE__FP12RS_STACKDATAi", int, _ASQ_ROT_ANGLE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<FVector> worldRot(frame + 0x40);
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        vector->w = 0.0f;
-        vector->z = 0.0f;
-        vector->x = 0.0f;
-        vector->y = GetStackFloat(n);
-        GetWorldRot(vector, vector);
-        Float stackFloat = GetStackFloat(n + 8);
-        CActionSeq_RotAngleSeq(actSeq, vector->y, stackFloat);
+        worldRot->w = 0.0f;
+        worldRot->z = 0.0f;
+        worldRot->x = 0.0f;
+        worldRot->y = GetStackFloat(args + 1);
+        GetWorldRot(worldRot, worldRot);
+        Float params = GetStackFloat(args + 2);
+        CActionSeq_RotAngleSeq(actSeq, worldRot->y, params);
         return 1;
     }
 
     // _ASQ_CLEAR_ROT(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::ClearRotSeq.
-    DC_FUNCTION(0x194510, "_ASQ_CLEAR_ROT__FP12RS_STACKDATAi", int, _ASQ_CLEAR_ROT, (int a0, int a1))
+    DC_FUNCTION(0x194510, "_ASQ_CLEAR_ROT__FP12RS_STACKDATAi", int, _ASQ_CLEAR_ROT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
         CActionSeq_ClearRotSeq(actSeq);
@@ -992,9 +900,9 @@ namespace dc::game
     }
 
     // _ASQ_WAIT_ROT(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::WaitRotSeq.
-    DC_FUNCTION(0x194560, "_ASQ_WAIT_ROT__FP12RS_STACKDATAi", int, _ASQ_WAIT_ROT, (int a0, int a1))
+    DC_FUNCTION(0x194560, "_ASQ_WAIT_ROT__FP12RS_STACKDATAi", int, _ASQ_WAIT_ROT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
         CActionSeq_WaitRotSeq(actSeq);
@@ -1002,341 +910,308 @@ namespace dc::game
     }
 
     // _ASQ_ROT_MOVE(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetStackFloat, CActionSeq::RotMoveSeq.
-    DC_FUNCTION(0x1945b0, "_ASQ_ROT_MOVE__FP12RS_STACKDATAi", int, _ASQ_ROT_MOVE, (int a0, int a1))
+    DC_FUNCTION(0x1945b0, "_ASQ_ROT_MOVE__FP12RS_STACKDATAi", int, _ASQ_ROT_MOVE, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        CActionSeq_RotMoveSeq(actSeq, GetStackFloat(n));
+        CActionSeq_RotMoveSeq(actSeq, GetStackFloat(args + 1));
         return 1;
     }
 
     // _ASQ_SET_ROT(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetRotation, GetStackFloat, GetWorldRot,
     // CActionSeq::SetRot.
-    DC_FUNCTION(0x194620, "_ASQ_SET_ROT__FP12RS_STACKDATAi", int, _ASQ_SET_ROT, (int a0, int a1))
+    DC_FUNCTION(0x194620, "_ASQ_SET_ROT__FP12RS_STACKDATAi", int, _ASQ_SET_ROT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        int i = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<FVector> worldRot(frame + 0x40);
+        Pointer<ScriptStackData> arg = args + 1;
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        if (a1 == 4)
+        if (argCount == 4)
         {
-            GetRotation(i, vector);
-            i += 24;
+            GetRotation(arg, worldRot);
+            arg += 3;
         }
-        if (a1 == 2)
+        if (argCount == 2)
         {
-            vector->z = 0.0f;
-            vector->x = 0.0f;
-            vector->y = GetStackFloat(i);
-            GetWorldRot(vector, vector);
+            worldRot->z = 0.0f;
+            worldRot->x = 0.0f;
+            worldRot->y = GetStackFloat(arg);
+            GetWorldRot(worldRot, worldRot);
         }
-        CActionSeq_SetRot(actSeq, vector);
+        CActionSeq_SetRot(actSeq, worldRot);
         return 1;
     }
 
     // _ASQ_DELAY_ROT(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::SetDelayRot.
-    DC_FUNCTION(0x1946f0, "_ASQ_DELAY_ROT__FP12RS_STACKDATAi", int, _ASQ_DELAY_ROT, (int a0, int a1))
+    DC_FUNCTION(0x1946f0, "_ASQ_DELAY_ROT__FP12RS_STACKDATAi", int, _ASQ_DELAY_ROT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        CActionSeq_SetDelayRot(actSeq, GetStackInt(n));
+        CActionSeq_SetDelayRot(actSeq, GetStackInt(args + 1));
         return 1;
     }
 
     // _ASQ_MOTION_TRG(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::MotionTrg.
-    DC_FUNCTION(0x194770, "_ASQ_MOTION_TRG__FP12RS_STACKDATAi", int, _ASQ_MOTION_TRG, (int a0, int a1))
+    DC_FUNCTION(0x194770, "_ASQ_MOTION_TRG__FP12RS_STACKDATAi", int, _ASQ_MOTION_TRG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        int stackInt = 0;
-        if (a1 == 2)
-            stackInt = GetStackInt(n);
-        CActionSeq_MotionTrg(actSeq, stackInt);
+        int frames = 0;
+        if (argCount == 2)
+            frames = GetStackInt(args + 1);
+        CActionSeq_MotionTrg(actSeq, frames);
         return 1;
     }
 
     // asq_motion_play(int, RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, GetStackFloat, fptosi,
     // CActionSeq::MotionSeq.
-    DC_FUNCTION(0x194810, "asq_motion_play__FiP12RS_STACKDATAi", int, asq_motion_play, (int a0, int a1, int a2))
+    DC_FUNCTION(0x194810, "asq_motion_play__FiP12RS_STACKDATAi", int, asq_motion_play, (int params, Pointer<ScriptStackData> scriptStackData, int argCount))
     {
-        int n = a1 + 8;
-        int actSeq = GetActSeq(GetStackInt(a1));
+        Pointer<ScriptStackData> arg = scriptStackData + 1;
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(scriptStackData));
         if (!actSeq)
             return 0;
-        int n2 = n + 8;
-        int stackInt = GetStackInt(n);
-        Float stackFloat = -1.0f;
-        if (a2 >= 3)
-        {
-            int n3 = n2;
-            n2 = n3 + 8;
-            stackFloat = GetStackFloat(n3);
-        }
-        int fptosi2 = 0;
-        if (a2 >= 4)
-            fptosi2 = fptosi(GetStackFloat(n2));
-        CActionSeq_MotionSeq(actSeq, stackInt, a0, stackFloat, fptosi2 & 4);
+        Pointer<ScriptStackData> arg2 = arg + 1;
+        int params2 = GetStackInt(arg);
+        Float params3 = -1.0f;
+        if (argCount >= 3)
+            params3 = GetStackFloat(arg2++);
+        int n = 0;
+        if (argCount >= 4)
+            n = fptosi(GetStackFloat(arg2));
+        CActionSeq_MotionSeq(actSeq, params2, params, params3, n & 4);
         return 1;
     }
 
     // _ASQ_MOTION_PLAY(RS_STACKDATA *, int): it calls asq_motion_play.
-    DC_FUNCTION(0x194920, "_ASQ_MOTION_PLAY__FP12RS_STACKDATAi", int, _ASQ_MOTION_PLAY, (int a0, int a1))
+    DC_FUNCTION(0x194920, "_ASQ_MOTION_PLAY__FP12RS_STACKDATAi", int, _ASQ_MOTION_PLAY, (Pointer<ScriptStackData> args, int argCount))
     {
-        return asq_motion_play(5, a0, a1);
+        return asq_motion_play(5, args, argCount);
     }
 
     // _ASQ_MOTION_STOP(RS_STACKDATA *, int): it calls asq_motion_play.
-    DC_FUNCTION(0x194950, "_ASQ_MOTION_STOP__FP12RS_STACKDATAi", int, _ASQ_MOTION_STOP, (int a0, int a1))
+    DC_FUNCTION(0x194950, "_ASQ_MOTION_STOP__FP12RS_STACKDATAi", int, _ASQ_MOTION_STOP, (Pointer<ScriptStackData> args, int argCount))
     {
-        return asq_motion_play(6, a0, a1);
+        return asq_motion_play(6, args, argCount);
     }
 
     // _ASQ_MOTION_NEXT(RS_STACKDATA *, int): it calls asq_motion_play.
-    DC_FUNCTION(0x194980, "_ASQ_MOTION_NEXT__FP12RS_STACKDATAi", int, _ASQ_MOTION_NEXT, (int a0, int a1))
+    DC_FUNCTION(0x194980, "_ASQ_MOTION_NEXT__FP12RS_STACKDATAi", int, _ASQ_MOTION_NEXT, (Pointer<ScriptStackData> args, int argCount))
     {
-        return asq_motion_play(7, a0, a1);
+        return asq_motion_play(7, args, argCount);
     }
 
     // _ASQ_ANIME_TRG(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::AnimeTrg.
-    DC_FUNCTION(0x1949b0, "_ASQ_ANIME_TRG__FP12RS_STACKDATAi", int, _ASQ_ANIME_TRG, (int a0, int a1))
+    DC_FUNCTION(0x1949b0, "_ASQ_ANIME_TRG__FP12RS_STACKDATAi", int, _ASQ_ANIME_TRG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        int stackInt = 0;
-        if (a1 == 2)
-            stackInt = GetStackInt(n);
-        CActionSeq_AnimeTrg(actSeq, stackInt);
+        int frames = 0;
+        if (argCount == 2)
+            frames = GetStackInt(args + 1);
+        CActionSeq_AnimeTrg(actSeq, frames);
         return 1;
     }
 
     // _ASQ_ANIME(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::AnimeSeq.
-    DC_FUNCTION(0x194a50, "_ASQ_ANIME__FP12RS_STACKDATAi", int, _ASQ_ANIME, (int a0, int a1))
+    DC_FUNCTION(0x194a50, "_ASQ_ANIME__FP12RS_STACKDATAi", int, _ASQ_ANIME, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        int stackInt = 1;
-        int stackInt2 = 0;
-        int stackInt3 = 0;
-        int n2 = n + 8;
-        int stackInt4 = GetStackInt(n);
-        if (a1 >= 3)
-        {
-            int n3 = n2;
-            n2 = n3 + 8;
-            stackInt = GetStackInt(n3);
-        }
-        if (a1 >= 4)
-        {
-            int n3 = n2;
-            n2 = n3 + 8;
-            stackInt2 = GetStackInt(n3);
-        }
-        if (a1 >= 5)
-            stackInt3 = GetStackInt(n2);
-        CActionSeq_AnimeSeq(actSeq, stackInt4, stackInt, stackInt2, stackInt3);
+        int params = 1;
+        int frames = 0;
+        int params2 = 0;
+        Pointer<ScriptStackData> arg = args + 2;
+        int params3 = GetStackInt(args + 1);
+        if (argCount >= 3)
+            params = GetStackInt(arg++);
+        if (argCount >= 4)
+            frames = GetStackInt(arg++);
+        if (argCount >= 5)
+            params2 = GetStackInt(arg);
+        CActionSeq_AnimeSeq(actSeq, params3, params, frames, params2);
         return 1;
     }
 
     // _ASQ_CHECK(RS_STACKDATA *, int): it calls GetStackInt, GetActSeq, CActionSeq::CheckEnd, SetStack.
-    DC_FUNCTION(0x194b70, "_ASQ_CHECK__FP12RS_STACKDATAi", int, _ASQ_CHECK, (int a0, int a1))
+    DC_FUNCTION(0x194b70, "_ASQ_CHECK__FP12RS_STACKDATAi", int, _ASQ_CHECK, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        int actSeq = GetActSeq(GetStackInt(a0));
+        Pointer<CActionSeq> actSeq = GetActSeq(GetStackInt(args));
         if (!actSeq)
             return 0;
-        SetStack(n, !CActionSeq_CheckEnd(actSeq));
+        SetStack(args + 1, !CActionSeq_CheckEnd(actSeq));
         return 1;
     }
 
     // _OBJ_ANIME_INIT(RS_STACKDATA *, int): it calls GetStackInt, ClearObjAnime.
-    DC_FUNCTION(0x194bf0, "_OBJ_ANIME_INIT__FP12RS_STACKDATAi", int, _OBJ_ANIME_INIT, (int a0, int a1))
+    DC_FUNCTION(0x194bf0, "_OBJ_ANIME_INIT__FP12RS_STACKDATAi", int, _OBJ_ANIME_INIT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0;
-        for (int i = 0; turn(i < a1); i++)
-        {
-            int n2 = n;
-            n = n2 + 8;
-            ClearObjAnime(GetStackInt(n2));
-        }
+        Pointer<ScriptStackData> arg = args;
+        for (int i = 0; turn(i < argCount); i++)
+            ClearObjAnime(GetStackInt(arg++));
         return 1;
     }
 
     // _OBJ_ANIME(RS_STACKDATA *, int): it calls GetStackInt, sceVu0CopyVector, GetStackFloat, init_obj_anime.
-    DC_FUNCTION(0x194c70, "_OBJ_ANIME__FP12RS_STACKDATAi", int, _OBJ_ANIME, (int a0, int a1))
+    DC_FUNCTION(0x194c70, "_OBJ_ANIME__FP12RS_STACKDATAi", int, _OBJ_ANIME, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0xa0> frame;
         Pointer<FVector> vector(frame + 0x70);
         Pointer<FVector> vector2(frame + 0x80);
         Pointer<FVector> vector3(frame + 0x90);
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        int n2 = n + 8;
-        int stackInt2 = GetStackInt(n);
-        int n3 = n2 + 8;
-        int stackInt3 = GetStackInt(n2);
-        int n4 = n3 + 8;
-        int stackInt4 = GetStackInt(n3);
+        int n = GetStackInt(args);
+        int n2 = GetStackInt(args + 1);
+        int type = GetStackInt(args + 2);
+        int mode = GetStackInt(args + 3);
         copyBytes(vector, 0x269c30, 16);
         sceVu0CopyVector(vector2, vector);
         sceVu0CopyVector(vector3, vector);
-        int n5 = n4 + 8;
-        vector->x = GetStackFloat(n4);
-        int n6 = n5 + 8;
-        vector->y = GetStackFloat(n5);
-        int n7 = n6 + 8;
-        vector->z = GetStackFloat(n6);
-        if (!stackInt3)
+        vector->x = GetStackFloat(args + 4);
+        vector->y = GetStackFloat(args + 5);
+        Pointer<ScriptStackData> arg = args + 7;
+        vector->z = GetStackFloat(args + 6);
+        if (!type)
         {
             vector->x = 180.0f * vector->x / 3.141592f;
             vector->y = 180.0f * vector->y / 3.141592f;
             vector->z = 180.0f * vector->z / 3.141592f;
         }
-        if (a1 >= 10)
+        if (argCount >= 10)
         {
-            int n8 = n7;
-            int n9 = n8 + 8;
-            vector2->x = GetStackFloat(n8);
-            int n10 = n9 + 8;
-            vector2->y = GetStackFloat(n9);
-            n7 = n10 + 8;
-            vector2->z = GetStackFloat(n10);
-            if (!stackInt3)
+            vector2->x = GetStackFloat(arg++);
+            vector2->y = GetStackFloat(arg++);
+            vector2->z = GetStackFloat(arg++);
+            if (!type)
             {
                 vector2->x = 180.0f * vector2->x / 3.141592f;
                 vector2->y = 180.0f * vector2->y / 3.141592f;
                 vector2->z = 180.0f * vector2->z / 3.141592f;
             }
         }
-        if (a1 >= 13)
+        if (argCount >= 13)
         {
-            int n8 = n7;
-            int n9 = n8 + 8;
-            vector3->x = GetStackFloat(n8);
-            vector3->y = GetStackFloat(n9);
-            vector3->z = GetStackFloat(n9 + 8);
-            if (!stackInt3)
+            Pointer<ScriptStackData> arg2 = arg + 1;
+            vector3->x = GetStackFloat(arg);
+            vector3->y = GetStackFloat(arg2);
+            vector3->z = GetStackFloat(arg2 + 1);
+            if (!type)
             {
                 vector3->x = 180.0f * vector3->x / 3.141592f;
                 vector3->y = 180.0f * vector3->y / 3.141592f;
                 vector3->z = 180.0f * vector3->z / 3.141592f;
             }
         }
-        init_obj_anime(stackInt, stackInt2, stackInt3, stackInt4, vector, vector2, vector3);
+        init_obj_anime(n, n2, type, mode, vector, vector2, vector3);
         return 1;
     }
 
     // _SITEM_GET(RS_STACKDATA *, int): it calls GetStackInt, GetAddAttachItem, EdGetItem.
-    DC_FUNCTION(0x1950f0, "_SITEM_GET__FP12RS_STACKDATAi", int, _SITEM_GET, (int a0, int a1))
+    DC_FUNCTION(0x1950f0, "_SITEM_GET__FP12RS_STACKDATAi", int, _SITEM_GET, (Pointer<ScriptStackData> args, int argCount))
     {
         int n = -1;
-        int stackInt = GetStackInt(a0);
-        if (GetAddAttachItem(stackInt))
+        int side = GetStackInt(args);
+        if (GetAddAttachItem(side))
             n = 3;
-        EdGetItem(stackInt, 1, n);
+        EdGetItem(side, 1, n);
         return 1;
     }
 
     // _SSET_MAP_FLAG(RS_STACKDATA *, int): it calls GetStackInt, EdSetMapFlag.
-    DC_FUNCTION(0x195160, "_SSET_MAP_FLAG__FP12RS_STACKDATAi", int, _SSET_MAP_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x195160, "_SSET_MAP_FLAG__FP12RS_STACKDATAi", int, _SSET_MAP_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int stackInt = GetStackInt(a0);
-        EdSetMapFlag(stackInt, !GetStackInt(a0 + 8));
+        int n = GetStackInt(args);
+        EdSetMapFlag(n, !GetStackInt(args + 1));
         return 1;
     }
 
     // _SGET_MAP_FLAG(RS_STACKDATA *, int): it calls GetStackInt, EdGetMapFlag, SetStack.
-    DC_FUNCTION(0x1951c0, "_SGET_MAP_FLAG__FP12RS_STACKDATAi", int, _SGET_MAP_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x1951c0, "_SGET_MAP_FLAG__FP12RS_STACKDATAi", int, _SGET_MAP_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack(a0 + 8, !EdGetMapFlag(GetStackInt(a0)));
+        SetStack(args + 1, !EdGetMapFlag(GetStackInt(args)));
         return 1;
     }
 
     // _SET_WORK_FLAG(RS_STACKDATA *, int): it calls GetStackInt, SetWorkFlag.
-    DC_FUNCTION(0x195220, "_SET_WORK_FLAG__FP12RS_STACKDATAi", int, _SET_WORK_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x195220, "_SET_WORK_FLAG__FP12RS_STACKDATAi", int, _SET_WORK_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        int stackInt = GetStackInt(a0);
-        return SetWorkFlag(stackInt, GetStackInt(a0 + 8));
+        int n = GetStackInt(args);
+        return SetWorkFlag(n, GetStackInt(args + 1));
     }
 
     // _GET_WORK_FLAG(RS_STACKDATA *, int): it calls GetStackInt, GetWorkFlag, SetStack.
-    DC_FUNCTION(0x195280, "_GET_WORK_FLAG__FP12RS_STACKDATAi", int, _GET_WORK_FLAG, (int a0, int a1))
+    DC_FUNCTION(0x195280, "_GET_WORK_FLAG__FP12RS_STACKDATAi", int, _GET_WORK_FLAG, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack(a0 + 8, GetWorkFlag(GetStackInt(a0)));
+        SetStack(args + 1, GetWorkFlag(GetStackInt(args)));
         return 1;
     }
 
     // _SITEM_CHECK(RS_STACKDATA *, int): it calls GetStackInt, EdCheckItem, SetStack.
-    DC_FUNCTION(0x1952d0, "_SITEM_CHECK__FP12RS_STACKDATAi", int, _SITEM_CHECK, (int a0, int a1))
+    DC_FUNCTION(0x1952d0, "_SITEM_CHECK__FP12RS_STACKDATAi", int, _SITEM_CHECK, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack(a0 + 8, EdCheckItem(GetStackInt(a0)));
+        SetStack(args + 1, EdCheckItem(GetStackInt(args)));
         return 1;
     }
 
     // _SITEM_CHECK_ALL(RS_STACKDATA *, int): it calls GetStackInt, PlayerAllItemCheck, SetStack.
-    DC_FUNCTION(0x195320, "_SITEM_CHECK_ALL__FP12RS_STACKDATAi", int, _SITEM_CHECK_ALL, (int a0, int a1))
+    DC_FUNCTION(0x195320, "_SITEM_CHECK_ALL__FP12RS_STACKDATAi", int, _SITEM_CHECK_ALL, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack(a0 + 8, PlayerAllItemCheck(GetStackInt(a0)));
+        SetStack(args + 1, PlayerAllItemCheck(GetStackInt(args)));
         return 1;
     }
 
     // _SADD_MAXITEM(RS_STACKDATA *, int): it calls GetStackInt, EdAddMaxItem.
-    DC_FUNCTION(0x195740, "_SADD_MAXITEM__FP12RS_STACKDATAi", int, _SADD_MAXITEM, (int a0, int a1))
+    DC_FUNCTION(0x195740, "_SADD_MAXITEM__FP12RS_STACKDATAi", int, _SADD_MAXITEM, (Pointer<ScriptStackData> args, int argCount))
     {
-        EdAddMaxItem(GetStackInt(a0));
+        EdAddMaxItem(GetStackInt(args));
         return 1;
     }
 
     // _SEQUIP_DEFAULT_WEAPON(RS_STACKDATA *, int): it calls GetStackInt, EquipDefaultWeapon.
-    DC_FUNCTION(0x195b60, "_SEQUIP_DEFAULT_WEAPON__FP12RS_STACKDATAi", int, _SEQUIP_DEFAULT_WEAPON, (int a0, int a1))
+    DC_FUNCTION(0x195b60, "_SEQUIP_DEFAULT_WEAPON__FP12RS_STACKDATAi", int, _SEQUIP_DEFAULT_WEAPON, (Pointer<ScriptStackData> args, int argCount))
     {
-        EquipDefaultWeapon(GetStackInt(a0));
+        EquipDefaultWeapon(GetStackInt(args));
         return 1;
     }
 
     // _NO_RESET_CHARA_NO(RS_STACKDATA *, int): a leaf (no calls).
-    DC_FUNCTION(0x1bd440, "_NO_RESET_CHARA_NO__FP12RS_STACKDATAi", int, _NO_RESET_CHARA_NO, (int a0, int a1))
+    DC_FUNCTION(0x1bd440, "_NO_RESET_CHARA_NO__FP12RS_STACKDATAi", int, _NO_RESET_CHARA_NO, (Pointer<ScriptStackData> args, int argCount))
     {
         btEventInfo().noResetCharaNo = 1;
         return 1;
     }
 
     // _CHECK_CHR_HELP(RS_STACKDATA *, int): it calls SetStack.
-    DC_FUNCTION(0x1bd460, "_CHECK_CHR_HELP__FP12RS_STACKDATAi", int, _CHECK_CHR_HELP, (int a0, int a1))
+    DC_FUNCTION(0x1bd460, "_CHECK_CHR_HELP__FP12RS_STACKDATAi", int, _CHECK_CHR_HELP, (Pointer<ScriptStackData> args, int argCount))
     {
-        SetStack3(a0, btEventInfo().charaHelp);
+        SetStack3(args, btEventInfo().charaHelp);
         return 1;
     }
 
     // _HOLD_ITEM_EVENT(RS_STACKDATA *, int): it calls GetStackInt, CDungeonEventMan::SearchItemEventHold.
-    DC_FUNCTION(0x1bd490, "_HOLD_ITEM_EVENT__FP12RS_STACKDATAi", int, _HOLD_ITEM_EVENT, (int a0, int a1))
+    DC_FUNCTION(0x1bd490, "_HOLD_ITEM_EVENT__FP12RS_STACKDATAi", int, _HOLD_ITEM_EVENT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int stackInt2 = GetStackInt2(a0);
-        CDungeonEventMan_SearchItemEventHold(DngEventMan, stackInt2);
-        CDungeonEventMan_SearchItemEventHold(UraEventMan, stackInt2);
+        int stackInt = GetStackInt2(args);
+        CDungeonEventMan_SearchItemEventHold(DngEventMan, stackInt);
+        CDungeonEventMan_SearchItemEventHold(UraEventMan, stackInt);
         return 1;
     }
 
     // _STOP_BATTLE_BGM(RS_STACKDATA *, int): it calls BtBattleMusic_Stop.
-    DC_FUNCTION(0x1bd4f0, "_STOP_BATTLE_BGM__FP12RS_STACKDATAi", int, _STOP_BATTLE_BGM, (int a0, int a1))
+    DC_FUNCTION(0x1bd4f0, "_STOP_BATTLE_BGM__FP12RS_STACKDATAi", int, _STOP_BATTLE_BGM, (Pointer<ScriptStackData> args, int argCount))
     {
         BtBattleMusic_Stop();
         return 1;
     }
 
     // _NO_STATUS_RECOVER(RS_STACKDATA *, int): a leaf (no calls).
-    DC_FUNCTION(0x1bd520, "_NO_STATUS_RECOVER__FP12RS_STACKDATAi", int, _NO_STATUS_RECOVER, (int a0, int a1))
+    DC_FUNCTION(0x1bd520, "_NO_STATUS_RECOVER__FP12RS_STACKDATAi", int, _NO_STATUS_RECOVER, (Pointer<ScriptStackData> args, int argCount))
     {
         btEventInfo().noStatusRecover = 1;
         return 1;

@@ -21,20 +21,20 @@ namespace dc::game
     // void EdSetSystemMes(int message, int frames, int pos, int wait, int *values, int value): its values copied (4,
     // to 0x1D242F0, -1 for a negative one, when given; one more to 0x1D24338 when >= 0), the window made, the state
     // set. s1 message, s0 frames; a1 the index, t0 the list; the loop's head 0x173414.
-    DC_FUNCTION(0x1733e0, "EdSetSystemMes__FiiiiPii", void, EdSetSystemMes, (int message, int frames, int pos3, int wait2, int values, int value))
+    DC_FUNCTION(0x1733e0, "EdSetSystemMes__FiiiiPii", void, EdSetSystemMes, (int message, int frames, int pos, int wait, Pointer<int> values, int value))
     {
         World &w = world();
-        w.edSystemMesWait = wait2;
-        w.edSystemMesPos = pos3;
+        w.edSystemMesWait = wait;
+        w.edSystemMesPos = pos;
         if (values)
         {
             for (int i = 0; turn(i < 4); i++)
             {
                 EditSystemMes->textVars[i] = -1;
-                int n = *Pointer<uint32_t>(values);
-                if (n >= 0)
-                    EditSystemMes->textVars[i] = n;
-                values += 4;
+                int textVars = *values;
+                if (textVars >= 0)
+                    EditSystemMes->textVars[i] = textVars;
+                values++;
             }
         }
         if (value >= 0)
@@ -49,17 +49,17 @@ namespace dc::game
     // after the text (its width (+ 0x18) times 16 - (+ 0x28 - 30), halved...), any other hides them (-1). Then as
     // EdSetSystemMes, whose message becomes the help (frames: the help's), the system message none again. t2 the
     // values, t1 value; at 0x1D20000 as the original leaves it.
-    DC_FUNCTION(0x1734a0, "EdSetHelpMes__FiiiPii", void, EdSetHelpMes, (int message, int frames, int pos3, int values, int value))
+    DC_FUNCTION(0x1734a0, "EdSetHelpMes__FiiiPii", void, EdSetHelpMes, (int message, int frames, int pos, Pointer<int> values, int value))
     {
         World &w = world();
         if (message == 120)
         {
-            int n = 16 - (editSystemMes().cols - 30);
-            if (n < 0)
-                n = 0;
+            int cols = 16 - (editSystemMes().cols - 30);
+            if (cols < 0)
+                cols = 0;
             int edHelpY = w.edHelpY;
             int edHelpX = w.edHelpX;
-            editHelpPlaces().icon0X = edHelpX + ((n * editSystemMes().cellW) >> 1);
+            editHelpPlaces().icon0X = edHelpX + ((cols * editSystemMes().cellW) >> 1);
             editHelpPlaces().icon0Y = edHelpY;
             editHelpPlaces().icon1X = edHelpX + 180;
             editHelpPlaces().icon1Y = edHelpY;
@@ -78,7 +78,7 @@ namespace dc::game
         editSystemMes().minWidth = w.edHelpIconX;
         editSystemMes().minHeight = w.edHelpIconY;
         editSystemMes().anchorMode = edSystemMesPos;
-        EdSetSystemMes(message, frames, pos3, 0, values, value);
+        EdSetSystemMes(message, frames, pos, 0, values, value);
         editSystemMes().anchorMode = w.edSystemMesPos;
         w.edHelpMes = w.edSystemMes;
         w.edHelpMesLeft = w.edSystemMesLeft;
@@ -231,10 +231,10 @@ namespace dc::game
         w.edHelpIconY = 0;
         copyBytes(values, 0x266fa0, 16);
         values[0] = bait + 100;
-        int n = 200;
+        int message = 200;
         if (bait >= 0)
-            n = 201;
-        EdSetHelpMes(n, 2, 9, values, -1);
+            message = 201;
+        EdSetHelpMes(message, 2, 9, values, -1);
     }
 
     // void EdFishingLostEsaMes(): the "bait lost" line (0xD2, 0xB4 frames, 8).

@@ -20,13 +20,13 @@ namespace dc::game
     // int _LOAD_CHR_FILE(RS_STACKDATA *args, int count): see above; 1 (StartReadBG; each string argument's file name
     // (GetFileName into sp + 0x50) printed (0x29B0F0) and read (0x13EAB0, its size at sp + 0xDC)). s3 the
     // arguments, s2 their count, s1 the file, s0 where the next goes.
-    DC_FUNCTION(0x18c350, "_LOAD_CHR_FILE__FP12RS_STACKDATAi", int, _LOAD_CHR_FILE, (int args, int count2))
+    DC_FUNCTION(0x18c350, "_LOAD_CHR_FILE__FP12RS_STACKDATAi", int, _LOAD_CHR_FILE, (Pointer<ScriptStackData> args, int count2))
     {
         Frame<0xe0> frame;
-        Pointer<char> text(frame + 0x50);
+        Pointer<char> fileName(frame + 0x50);
         Pointer<FileSize> fileSize(frame + 0xdc);
         World &w = world();
-        int n = args;
+        Pointer<ScriptStackData> arg = args;
         StartReadBG();
         int readBuffer = w.readBuffer;
         for (int i = 0; turn(i < 16); i++)
@@ -40,15 +40,13 @@ namespace dc::game
                 return 1;
             }
             loopTurned();
-            int n2 = n;
-            n = n2 + 8;
-            int stackString = GetStackString(n2);
-            if (stackString)
+            int n = GetStackString(arg++);
+            if (n)
             {
-                GetFileName(text, stackString);
-                printf(0x29b0f0 /* "%s\n" */, text);
+                GetFileName(fileName, n);
+                printf(0x29b0f0 /* "%s\n" */, fileName);
                 chr_file[i] = readBuffer;
-                LoadFileBG(text, chr_file[i], fileSize);
+                LoadFileBG(fileName, chr_file[i], fileSize);
                 readBuffer += ((((fileSize->size >> 6) + 1) << 6) >> 4) << 4;
             }
             i++;
@@ -57,7 +55,7 @@ namespace dc::game
 
     // int _LOAD_SYNC(RS_STACKDATA *args, int count): 0 without an argument; else the reads waited for (ReadBGSync),
     // the result set into the first (SetStack), the flag cleared, 1.
-    DC_FUNCTION(0x18c470, "_LOAD_SYNC__FP12RS_STACKDATAi", int, _LOAD_SYNC, (int args, int count2))
+    DC_FUNCTION(0x18c470, "_LOAD_SYNC__FP12RS_STACKDATAi", int, _LOAD_SYNC, (Pointer<ScriptStackData> args, int count2))
     {
         if (count2 <= 0)
             return 0;
@@ -68,52 +66,51 @@ namespace dc::game
 
     // _LOAD_CHARA(RS_STACKDATA *, int): it calls GetStackInt, GetStackString, get_pack_file, get_buffer,
     // CCharacter::SetMotionCamera, PrintMemory, GetNPC, CFrameAttr::CFrameAttr and others.
-    DC_FUNCTION(0x18c4d0, "_LOAD_CHARA__FP12RS_STACKDATAi", int, _LOAD_CHARA, (int a0, int a1))
+    DC_FUNCTION(0x18c4d0, "_LOAD_CHARA__FP12RS_STACKDATAi", int, _LOAD_CHARA, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0xa0> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x40);
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        if (stackInt == -1)
+        int villagerCount = GetStackInt(args);
+        if (villagerCount == -1)
         {
             Pointer<CCharacter> player = edEventInfo().player;
-            int stackString = GetStackString(n);
-            if (!stackString)
+            int n = GetStackString(args + 1);
+            if (!n)
                 return 0;
             int _pack_file = get_pack_file();
             if (!_pack_file)
                 return 0;
             int _buffer = get_buffer();
             int _buffer2 = get_buffer();
-            callAt<void>(player->vtable->loadPackData2, player, _pack_file, stackString, _buffer, edEventInfo().playerExtTex, _buffer2, 0);
+            player->vtable->loadPackData2(player, _pack_file, n, _buffer, edEventInfo().playerExtTex, _buffer2, 0);
             CCharacter_SetMotionCamera(player, edEventInfo().camera);
             PrintMemory();
             return 1;
         }
-        Pointer<CNPCharacter> nPC(GetNPC(stackInt));
+        Pointer<CNPCharacter> nPC(GetNPC(villagerCount));
         if (!nPC)
             return 0;
-        int stackString = GetStackString(n);
-        if (!stackString)
+        int n = GetStackString(args + 1);
+        if (!n)
             return 0;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
         int _buffer = get_buffer();
         int _buffer2 = get_buffer();
-        callAt<void>(Pointer<CCharacter>(nPC.address)->vtable->loadPackData2, nPC, _pack_file, stackString, _buffer, edEventInfo().charaBlockBase + stackInt, _buffer2, 0);
-        nPC->textureGroup = edEventInfo().charaBlockBase + stackInt;
+        nPC.as<CCharacter>()->vtable->loadPackData2(nPC, _pack_file, n, _buffer, edEventInfo().charaBlockBase + villagerCount, _buffer2, 0);
+        nPC->textureGroup = edEventInfo().charaBlockBase + villagerCount;
         nPC->on = 1;
         nPC->homeReady = 1;
         nPC->shown = 1;
-        Pointer<CCharacter>(nPC.address)->ambientAlpha = 128.0f;
+        nPC.as<CCharacter>()->ambientAlpha = 128.0f;
         CFrameAttr_construct(frameAttributes);
         frameAttributes->scissor = 0;
         frameAttributes->renderByte = 1;
-        g_EdEventInfo->npcDrawOf[stackInt] = 1;
-        g_EdEventInfo->npcDrawShadowOf[stackInt] = 1;
+        g_EdEventInfo->npcDrawOf[villagerCount] = 1;
+        g_EdEventInfo->npcDrawShadowOf[villagerCount] = 1;
         CCharacter_SetMotionCamera(nPC, edEventInfo().camera);
-        int rootFrame = Pointer<CCharacter>(nPC.address)->rootFrame.address;
+        Pointer<CFrame> rootFrame = nPC.as<CCharacter>()->rootFrame;
         if (rootFrame)
             CFrame_SetAttr(rootFrame, frameAttributes, 1, 4);
         PrintMemory();
@@ -122,72 +119,68 @@ namespace dc::game
 
     // _LOAD_CHARA_TEXTURE(RS_STACKDATA *, int): it calls GetStackInt, GetNPC, get_pack_file, GetStackString,
     // GetPackFile, get_buffer, CDataAlloc2_1_::Alloc, memcpy and others.
-    DC_FUNCTION(0x18c710, "_LOAD_CHARA_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_CHARA_TEXTURE, (int a0, int a1))
+    DC_FUNCTION(0x18c710, "_LOAD_CHARA_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_CHARA_TEXTURE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x160> frame;
         Pointer<LoadCharaTextureScriptFrame> loadCharaTextureScriptFrame(frame + 0x0);
-        int n = a0 + 8;
-        int stackInt = GetStackInt(a0);
-        Pointer<CNPCharacter> nPC(GetNPC(stackInt));
+        Pointer<ScriptStackData> arg = args + 1;
+        int villagerCount = GetStackInt(args);
+        Pointer<CNPCharacter> nPC(GetNPC(villagerCount));
         if (!nPC)
             return 0;
         if (nPC->texName0)
             return 1;
-        int n2 = edEventInfo().charaBlockBase + stackInt;
+        int slot = edEventInfo().charaBlockBase + villagerCount;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
-        int i;
-        for (i = 0; turn(i < a1 - 1); i++)
+        int texture;
+        for (texture = 0; turn(texture < argCount - 1); texture++)
         {
-            int n3 = n;
-            n = n3 + 8;
-            int packFile2 = GetPackFile2(_pack_file, GetStackString(n3), AddressOf(loadCharaTextureScriptFrame, fileSize));
-            if (packFile2)
+            int packFile = GetPackFile2(_pack_file, GetStackString(arg++), AddressOf(loadCharaTextureScriptFrame, fileSize));
+            if (packFile)
             {
-                int _buffer = get_buffer();
+                Pointer<CDataAlloc2> _buffer(get_buffer());
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (loadCharaTextureScriptFrame->fileSize >> 4) + 1);
-                memcpy(n1_Alloc, packFile2, loadCharaTextureScriptFrame->fileSize);
-                loadCharaTextureScriptFrame->textures[i].slot = n2;
-                loadCharaTextureScriptFrame->textures[i].value = 0;
-                loadCharaTextureScriptFrame->textures[i].name = n1_Alloc;
+                memcpy(n1_Alloc, packFile, loadCharaTextureScriptFrame->fileSize);
+                loadCharaTextureScriptFrame->textures[texture].slot = slot;
+                loadCharaTextureScriptFrame->textures[texture].value = 0;
+                loadCharaTextureScriptFrame->textures[texture].name = n1_Alloc;
             }
         }
-        loadCharaTextureScriptFrame->textures[i].name = 0;
-        CTextureManager_DeleteTextureBlock(TexManager, n2);
+        loadCharaTextureScriptFrame->textures[texture].name = 0;
+        CTextureManager_DeleteTextureBlock(TexManager, slot);
         CTextureManager_CleanUpBuffer(TexManager);
-        CTextureManager_LoadTextureBlockEX(TexManager, n2, AddressOf(loadCharaTextureScriptFrame, textures[0]));
-        nPC->textureGroup = n2;
+        CTextureManager_LoadTextureBlockEX(TexManager, slot, AddressOf(loadCharaTextureScriptFrame, textures[0]));
+        nPC->textureGroup = slot;
         return 1;
     }
 
     // _LOAD_SPRITE_TEXTURE(RS_STACKDATA *, int): it calls get_pack_file, GetStackString, GetPackFile, get_buffer,
     // CDataAlloc2_1_::Alloc, memcpy, CTextureManager::DeleteTextureBlock, CTextureManager::CleanUpBuffer and others.
-    DC_FUNCTION(0x18c8e0, "_LOAD_SPRITE_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_SPRITE_TEXTURE, (int a0, int a1))
+    DC_FUNCTION(0x18c8e0, "_LOAD_SPRITE_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_SPRITE_TEXTURE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x140> frame;
         Pointer<LoadSpriteTextureScriptFrame> loadSpriteTextureScriptFrame(frame + 0x0);
-        int n = a0;
+        Pointer<ScriptStackData> arg = args;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
-        int i;
-        for (i = 0; turn(i < a1); i++)
+        int texture;
+        for (texture = 0; turn(texture < argCount); texture++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int packFile2 = GetPackFile2(_pack_file, GetStackString(n2), AddressOf(loadSpriteTextureScriptFrame, fileSize));
-            if (packFile2)
+            int packFile = GetPackFile2(_pack_file, GetStackString(arg++), AddressOf(loadSpriteTextureScriptFrame, fileSize));
+            if (packFile)
             {
-                int _buffer = get_buffer();
+                Pointer<CDataAlloc2> _buffer(get_buffer());
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (loadSpriteTextureScriptFrame->fileSize >> 4) + 1);
-                memcpy(n1_Alloc, packFile2, loadSpriteTextureScriptFrame->fileSize);
-                loadSpriteTextureScriptFrame->textures[i].slot = 45;
-                loadSpriteTextureScriptFrame->textures[i].value = 0;
-                loadSpriteTextureScriptFrame->textures[i].name = n1_Alloc;
+                memcpy(n1_Alloc, packFile, loadSpriteTextureScriptFrame->fileSize);
+                loadSpriteTextureScriptFrame->textures[texture].slot = 45;
+                loadSpriteTextureScriptFrame->textures[texture].value = 0;
+                loadSpriteTextureScriptFrame->textures[texture].name = n1_Alloc;
             }
         }
-        loadSpriteTextureScriptFrame->textures[i].name = 0;
+        loadSpriteTextureScriptFrame->textures[texture].name = 0;
         CTextureManager_DeleteTextureBlock(TexManager, 45);
         CTextureManager_CleanUpBuffer(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, 45, AddressOf(loadSpriteTextureScriptFrame, textures[0]));
@@ -196,31 +189,29 @@ namespace dc::game
 
     // _LOAD_BG_SPRITE_TEXTURE(RS_STACKDATA *, int): it calls get_pack_file, GetStackString, GetPackFile, get_buffer,
     // CDataAlloc2_1_::Alloc, memcpy, CTextureManager::DeleteTextureBlock, CTextureManager::CleanUpBuffer and others.
-    DC_FUNCTION(0x18ca50, "_LOAD_BG_SPRITE_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_BG_SPRITE_TEXTURE, (int a0, int a1))
+    DC_FUNCTION(0x18ca50, "_LOAD_BG_SPRITE_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_BG_SPRITE_TEXTURE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x140> frame;
         Pointer<LoadBgSpriteTextureScriptFrame> loadBgSpriteTextureScriptFrame(frame + 0x0);
-        int n = a0;
+        Pointer<ScriptStackData> arg = args;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
-        int i;
-        for (i = 0; turn(i < a1); i++)
+        int texture;
+        for (texture = 0; turn(texture < argCount); texture++)
         {
-            int n2 = n;
-            n = n2 + 8;
-            int packFile2 = GetPackFile2(_pack_file, GetStackString(n2), AddressOf(loadBgSpriteTextureScriptFrame, fileSize));
-            if (packFile2)
+            int packFile = GetPackFile2(_pack_file, GetStackString(arg++), AddressOf(loadBgSpriteTextureScriptFrame, fileSize));
+            if (packFile)
             {
-                int _buffer = get_buffer();
+                Pointer<CDataAlloc2> _buffer(get_buffer());
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (loadBgSpriteTextureScriptFrame->fileSize >> 4) + 1);
-                memcpy(n1_Alloc, packFile2, loadBgSpriteTextureScriptFrame->fileSize);
-                loadBgSpriteTextureScriptFrame->textures[i].slot = 46;
-                loadBgSpriteTextureScriptFrame->textures[i].value = 0;
-                loadBgSpriteTextureScriptFrame->textures[i].name = n1_Alloc;
+                memcpy(n1_Alloc, packFile, loadBgSpriteTextureScriptFrame->fileSize);
+                loadBgSpriteTextureScriptFrame->textures[texture].slot = 46;
+                loadBgSpriteTextureScriptFrame->textures[texture].value = 0;
+                loadBgSpriteTextureScriptFrame->textures[texture].name = n1_Alloc;
             }
         }
-        loadBgSpriteTextureScriptFrame->textures[i].name = 0;
+        loadBgSpriteTextureScriptFrame->textures[texture].name = 0;
         CTextureManager_DeleteTextureBlock(TexManager, 46);
         CTextureManager_CleanUpBuffer(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, 46, AddressOf(loadBgSpriteTextureScriptFrame, textures[0]));
@@ -229,37 +220,35 @@ namespace dc::game
 
     // _LOAD_TEXTURE(RS_STACKDATA *, int): it calls GetStackInt, get_pack_file, GetStackString, GetPackFile, get_buffer,
     // CDataAlloc2_1_::Alloc, memcpy, CTextureManager::DeleteTextureBlock and others.
-    DC_FUNCTION(0x18cbc0, "_LOAD_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_TEXTURE, (int a0, int a1))
+    DC_FUNCTION(0x18cbc0, "_LOAD_TEXTURE__FP12RS_STACKDATAi", int, _LOAD_TEXTURE, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x150> frame;
         Pointer<LoadTextureScriptFrame> loadTextureScriptFrame(frame + 0x0);
-        int n = a0 + 8;
-        int n2 = GetStackInt(a0) + 45;
-        if (n2 >= 50 || n2 < 45)
+        Pointer<ScriptStackData> arg = args + 1;
+        int slot = GetStackInt(args) + 45;
+        if (slot >= 50 || slot < 45)
             return 0;
         int _pack_file = get_pack_file();
         if (!_pack_file)
             return 0;
-        int i;
-        for (i = 0; turn(i < a1 - 1); i++)
+        int texture;
+        for (texture = 0; turn(texture < argCount - 1); texture++)
         {
-            int n3 = n;
-            n = n3 + 8;
-            int packFile2 = GetPackFile2(_pack_file, GetStackString(n3), AddressOf(loadTextureScriptFrame, fileSize));
-            if (packFile2)
+            int packFile = GetPackFile2(_pack_file, GetStackString(arg++), AddressOf(loadTextureScriptFrame, fileSize));
+            if (packFile)
             {
-                int _buffer = get_buffer();
+                Pointer<CDataAlloc2> _buffer(get_buffer());
                 int n1_Alloc = CDataAlloc2_1_Alloc(_buffer, (loadTextureScriptFrame->fileSize >> 4) + 1);
-                memcpy(n1_Alloc, packFile2, loadTextureScriptFrame->fileSize);
-                loadTextureScriptFrame->textures[i].slot = n2;
-                loadTextureScriptFrame->textures[i].value = 0;
-                loadTextureScriptFrame->textures[i].name = n1_Alloc;
+                memcpy(n1_Alloc, packFile, loadTextureScriptFrame->fileSize);
+                loadTextureScriptFrame->textures[texture].slot = slot;
+                loadTextureScriptFrame->textures[texture].value = 0;
+                loadTextureScriptFrame->textures[texture].name = n1_Alloc;
             }
         }
-        loadTextureScriptFrame->textures[i].name = 0;
-        CTextureManager_DeleteTextureBlock(TexManager, n2);
+        loadTextureScriptFrame->textures[texture].name = 0;
+        CTextureManager_DeleteTextureBlock(TexManager, slot);
         CTextureManager_CleanUpBuffer(TexManager);
-        CTextureManager_LoadTextureBlockEX(TexManager, n2, AddressOf(loadTextureScriptFrame, textures[0]));
+        CTextureManager_LoadTextureBlockEX(TexManager, slot, AddressOf(loadTextureScriptFrame, textures[0]));
         return 1;
     }
 }

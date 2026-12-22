@@ -86,23 +86,23 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbdcf0, "BattleActionPlay_Ozumond__Fi", void, BattleActionPlay_Ozumond, (int still))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        Pointer<FVector> vector2(frame + 0x50);
-        Pointer<FVector> vector3(frame + 0x60);
+        Pointer<FVector> out(frame + 0x40);
+        Pointer<FVector> out2(frame + 0x50);
+        Pointer<FVector> direction(frame + 0x60);
         World &w = world();
         Pointer<WeaponHave> nowWeaponHave = w.nowWeaponHave;
-        int n = (nowWeaponHave->attack >> 1) + (nowWeaponHave->magic >> 1);
+        int power = (nowWeaponHave->attack >> 1) + (nowWeaponHave->magic >> 1);
         if (StatusErrCheck(8))
-            n = n << 1;
-        Float f2 = 1.5f - 0.01f * Float(w.nowWeaponHave->speed);
+            power = power << 1;
+        Float f = 1.5f - 0.01f * Float(w.nowWeaponHave->speed);
         if (btActStatus().attackKind != 11)
             return;
         if (!CGamePad_On(GamePad, w.dunActionButton))
             btActStatus().buttonReleased = 1;
         SndSeSeqPlayStop(400, 5, 0);
-        Float f3 = btActStatus().gauge - f2;
-        btActStatus().gauge = f3;
-        if (f3 <= 0.0f)
+        Float gauge = btActStatus().gauge - f;
+        btActStatus().gauge = gauge;
+        if (gauge <= 0.0f)
         {
             btActStatus().effectState = 0;
             btActStatus().motion = 0;
@@ -114,27 +114,27 @@ namespace dc::game
         btActStatus().motion = 11;
         if (still)
         {
-            setShotVector(vector2, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-            vector->y += 10.0f;
+            setShotVector(out2, 3.5f, w.dunEyeYaw, w.dunEyePitch);
+            sceVu0CopyVector(out, AddressOf(CharaMain, posX));
+            out->y += 10.0f;
         }
         else
         {
-            getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, vector);
-            getCharacterVector(vector2, 0.0f);
+            getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out);
+            getCharacterVector(out2, 0.0f);
         }
-        sceVu0CopyVector(vector3, vector2);
-        Float x4 = vector->x;
-        vector2->x += x4;
-        Float y4 = vector->y;
-        vector2->y += y4;
-        Float z = vector->z;
-        vector2->z += z;
+        sceVu0CopyVector(direction, out2);
+        Float x = out->x;
+        out2->x += x;
+        Float y = out->y;
+        out2->y += y;
+        Float z = out->z;
+        out2->z += z;
         if (w.dunTarget)
         {
-            vector3->x = btActStatus().tipX - x4;
-            vector3->y = btActStatus().tipY - y4;
-            vector3->z = btActStatus().tipZ - z;
+            direction->x = btActStatus().tipX - x;
+            direction->y = btActStatus().tipY - y;
+            direction->z = btActStatus().tipZ - z;
         }
         if (!w.ozumondEffectStarted)
         {
@@ -147,8 +147,8 @@ namespace dc::game
             w.ozumondEffectTimer = 0;
             if (!still)
             {
-                int frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */);
-                CSHOT_EFFECT_Set(w.dunShotEffect, vector, vector2, -1, -1, 0, frame2, -1);
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */);
+                CSHOT_EFFECT_Set(w.dunShotEffect, out, out2, -1, -1, 0, frame2, -1);
             }
         }
         if (!w.ozumondShotStarted)
@@ -160,9 +160,9 @@ namespace dc::game
         if (w.ozumondShotTimer >= 10)
         {
             w.ozumondShotTimer = 0;
-            sceVu0Normalize(vector3, vector3);
-            sceVu0ScaleVectorXYZ(vector3, vector3, 10.0f);
-            CSHOT_MACHINGUN_Set(OzumondShot, vector, vector3, n, 0);
+            sceVu0Normalize(direction, direction);
+            sceVu0ScaleVectorXYZ(direction, direction, 10.0f);
+            CSHOT_MACHINGUN_Set(OzumondShot, out, direction, power, 0);
             btActStatus().sinceAttack = 0;
             SwordDmgCheck1(0.5f, 0);
         }
@@ -187,9 +187,9 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbe0c0, "BattleActionPlay_Ozumond_H__Fi", void, BattleActionPlay_Ozumond_H, (int aimed))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        Pointer<FVector> vector2(frame + 0x50);
-        Pointer<FVector> vector3(frame + 0x60);
+        Pointer<FVector> out2(frame + 0x40);
+        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> vector2(frame + 0x60);
         World &w = world();
         Pointer<WeaponHave> nowWeaponHave = w.nowWeaponHave;
         int element = nowWeaponHave->element;
@@ -211,26 +211,26 @@ namespace dc::game
             SndSeSeqPlayStop(409, 5, 0);
             if (aimed)
             {
-                setShotVector(vector2, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-                sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-                vector->y += 10.0f;
+                setShotVector(vector, 3.5f, w.dunEyeYaw, w.dunEyePitch);
+                sceVu0CopyVector(out2, AddressOf(CharaMain, posX));
+                out2->y += 10.0f;
             }
             else
             {
-                getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, vector);
-                getCharacterVector(vector2, 0.0f);
+                getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out2);
+                getCharacterVector(vector, 0.0f);
             }
-            sceVu0CopyVector(vector3, vector2);
-            vector2->x += vector->x;
-            vector2->y += vector->y;
-            vector2->z += vector->z;
-            int dunShotEffect = w.dunShotEffect;
-            int n;
+            sceVu0CopyVector(vector2, vector);
+            vector->x += out2->x;
+            vector->y += out2->y;
+            vector->z += out2->z;
+            Pointer<CShotEffect> dunShotEffect = w.dunShotEffect;
+            int out;
             if (w.dunTarget)
-                n = AddressOf(g_BtActStatus, tipX).address;
+                out = AddressOf(g_BtActStatus, tipX).address;
             else
-                n = vector2.address;
-            if (CSHOT_EFFECT_Set(dunShotEffect, vector, n, 5, element, 0, 0, -1) != -1)
+                out = vector.address;
+            if (CSHOT_EFFECT_Set(dunShotEffect, out2, out, 5, element, 0, 0, -1) != -1)
             {
                 CSHOT_EFFECT_SetVsMonster(w.dunShotEffect, AddressOf(w.nowWeaponHave, vsValues[0]));
                 CSHOT_EFFECT_SetWepStatus(w.dunShotEffect, w.nowWeaponHave->statusFlags);
@@ -262,10 +262,10 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(dun, 0x1dbe3a0, "BattleActionPlay_Ozumond_F__Fi", void, BattleActionPlay_Ozumond_F, (int aimed))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
-        Pointer<FVector> vector3(frame + 0x50);
-        Pointer<FVector> vector4(frame + 0x60);
+        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> direction(frame + 0x40);
+        Pointer<FVector> out2(frame + 0x50);
+        Pointer<FVector> direction2(frame + 0x60);
         World &w = world();
         if (!w.ozumondFStarted)
         {
@@ -288,16 +288,16 @@ namespace dc::game
                 btActStatus().sinceAttack = 0;
                 if (aimed)
                 {
-                    setShotVector(vector2, 1.0f, w.dunEyeYaw, w.dunEyePitch);
-                    sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-                    vector->y += 10.0f;
+                    setShotVector(direction, 1.0f, w.dunEyeYaw, w.dunEyePitch);
+                    sceVu0CopyVector(out, AddressOf(CharaMain, posX));
+                    out->y += 10.0f;
                 }
                 else
                 {
-                    getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, vector);
-                    getCharacterVector(vector2, 0.0f);
+                    getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out);
+                    getCharacterVector(direction, 0.0f);
                 }
-                CSHOT_FIREBAR_Init(g_OzumondFire, vector, vector2, 0, 0);
+                CSHOT_FIREBAR_Init(g_OzumondFire, out, direction, 0, 0);
             }
             if (!CGamePad_On(GamePad, w.dunActionButton))
             {
@@ -313,9 +313,9 @@ namespace dc::game
             return;
         btActStatus().motion = 11;
         SndSeSeqPlayStop(404, 5, 0);
-        Float f2 = btActStatus().gauge - 0.5f;
-        btActStatus().gauge = f2;
-        if (f2 <= 0.0f)
+        Float gauge = btActStatus().gauge - 0.5f;
+        btActStatus().gauge = gauge;
+        if (gauge <= 0.0f)
         {
             btActStatus().effectState = 0;
             btActStatus().motion = 0;
@@ -326,16 +326,16 @@ namespace dc::game
         }
         if (aimed)
         {
-            setShotVector(vector4, 3.5f, w.dunEyeYaw, w.dunEyePitch);
-            sceVu0CopyVector(vector3, AddressOf(CharaMain, posX));
-            vector3->y += 10.0f;
+            setShotVector(direction2, 3.5f, w.dunEyeYaw, w.dunEyePitch);
+            sceVu0CopyVector(out2, AddressOf(CharaMain, posX));
+            out2->y += 10.0f;
         }
         else
         {
-            getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, vector3);
-            getCharacterVector(vector4, 0.0f);
+            getFramePos(w.dunPlayerChara->rootFrame, 0x1dc2f98 /* "dcol0" */, out2);
+            getCharacterVector(direction2, 0.0f);
         }
-        CSHOT_FIREBAR_Set(g_OzumondFire, vector3, vector4, attack, w.nowWeaponHave->element);
+        CSHOT_FIREBAR_Set(g_OzumondFire, out2, direction2, attack, w.nowWeaponHave->element);
         w.ozumondFTimer++;
         if (w.ozumondFTimer >= 30)
         {

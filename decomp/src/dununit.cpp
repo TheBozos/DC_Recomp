@@ -30,16 +30,16 @@ namespace dc::game
     // offset (-0x6C08, -0x7908 in 1/16 and 1/8 pixel) to screen pixels), drawn as four 16 x 16 sprites (set2DSprite,
     // without bilinear filtering) with the size (16 * size, the first time) as their alpha's byte; then the target's
     // life. s0 the texture, s1 and s2 the corners' y words; f20..f22 the arguments.
-    DC_OVERLAY_FUNCTION(dun, 0x1dbfed0, "DrawtargetCursor__FPffff", void, DrawtargetCursor, (int pos3, Float x4, Float y4, Float size))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbfed0, "DrawtargetCursor__FPffff", void, DrawtargetCursor, (Pointer<Float> pos, Float x, Float y, Float size))
     {
         Frame<0xf0> frame;
         Pointer<int> values(frame + 0x50);
         Pointer<int> values2(frame + 0x60);
         World &w = world();
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x1dc33c8 /* "d01e04" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x1dc33c8 /* "d01e04" */, -1);
         setbilinear(0);
-        *Pointer<uint32_t>(pos3 + 12) = 0x3f800000;
-        if (MGRotTransPers3DSprite(values, values2, pos3, x4, y4, 0))
+        pos[3] = 1.0f;
+        if (MGRotTransPers3DSprite(values, values2, pos, x, y, 0))
         {
             values[0] -= 27656;
             values[1] -= 30984;
@@ -54,10 +54,10 @@ namespace dc::game
                 w.targetCursorSize = fptosi(16.0f * size);
                 w.targetCursorStarted = 1;
             }
-            set2DSprite3(0, texture2, Rect(values[0], values[1], 16, 16), Rect(0, 32, 16, 16), w.targetCursorSize & 255);
-            set2DSprite3(0, texture2, Rect(values2[0], values[1], 16, 16), Rect(0, 0, 16, 16), w.targetCursorSize & 255);
-            set2DSprite3(0, texture2, Rect(values[0], values2[1], 16, 16), Rect(0, 48, 16, 16), w.targetCursorSize & 255);
-            set2DSprite3(0, texture2, Rect(values2[0], values2[1], 16, 16), Rect(0, 16, 16, 16), w.targetCursorSize & 255);
+            set2DSprite3(0, texture, Rect(values[0], values[1], 16, 16), Rect(0, 32, 16, 16), w.targetCursorSize & 255);
+            set2DSprite3(0, texture, Rect(values2[0], values[1], 16, 16), Rect(0, 0, 16, 16), w.targetCursorSize & 255);
+            set2DSprite3(0, texture, Rect(values[0], values2[1], 16, 16), Rect(0, 48, 16, 16), w.targetCursorSize & 255);
+            set2DSprite3(0, texture, Rect(values2[0], values2[1], 16, 16), Rect(0, 16, 16, 16), w.targetCursorSize & 255);
         }
         setbilinear(1);
         DrawTargetLife();
@@ -85,9 +85,9 @@ namespace dc::game
         }
         if (!w.damageOn)
             return w.damageColor;
-        Float f2 = w.damagePhase + 0.3926991f;
-        w.damagePhase = f2;
-        w.damageColor = 128.0f + 80.0f * sinf(f2);
+        Float damagePhase = w.damagePhase + 0.3926991f;
+        w.damagePhase = damagePhase;
+        w.damageColor = 128.0f + 80.0f * sinf(damagePhase);
         if (w.damagePhase < 9.424778f)
             return w.damageColor;
         w.damageOn = 0;
@@ -118,21 +118,21 @@ namespace dc::game
     // int unitAmbientAnime(float *colour): while the pulse is on, colour = 64 + amplitude * sin(phase) for r, g, b and
     // 128 for a; the phase steps by 2 pi / period, wrapping (2 pi, 0x2A18A0's float) as a turn is counted down (twice
     // when one is left over, as the original does); the pulse ends when none is left. 1 while on, else 0.
-    DC_OVERLAY_FUNCTION(dun, 0x1dc1050, "unitAmbientAnime__FPf", void, unitAmbientAnime, (int colour))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc1050, "unitAmbientAnime__FPf", void, unitAmbientAnime, (Pointer<Float> colour))
     {
         World &w = world();
         if (!w.ambientOn)
             return;
         Float sinf2 = sinf(w.ambientPhase);
-        *Pointer<uint32_t>(colour) = (64.0f + asFloat(*unitAmbientAnime_rgb.as<uint32_t>()) * sinf2).bits;
+        *colour = 64.0f + asFloat(*unitAmbientAnime_rgb) * sinf2;
         Float sinf3 = sinf(w.ambientPhase);
-        *Pointer<uint32_t>(colour + 4) = (64.0f + asFloat(*(unitAmbientAnime_rgb + 4).as<uint32_t>()) * sinf3).bits;
+        colour[1] = 64.0f + asFloat(unitAmbientAnime_rgb[1]) * sinf3;
         Float sinf4 = sinf(w.ambientPhase);
-        *Pointer<uint32_t>(colour + 8) = (64.0f + asFloat(*(unitAmbientAnime_rgb + 8).as<uint32_t>()) * sinf4).bits;
-        *Pointer<uint32_t>(colour + 12) = 0x43000000;
-        Float f2 = w.ambientPhase + 3.1415927f / w.ambientPeriod;
-        w.ambientPhase = f2;
-        if (f2 > 3.1415927f)
+        colour[2] = 64.0f + asFloat(unitAmbientAnime_rgb[2]) * sinf4;
+        colour[3] = 128.0f;
+        Float ambientPhase = w.ambientPhase + 3.1415927f / w.ambientPeriod;
+        w.ambientPhase = ambientPhase;
+        if (ambientPhase > 3.1415927f)
         {
             w.ambientCount--;
             int ambientCount = w.ambientCount;
@@ -160,105 +160,106 @@ namespace dc::game
 
     // void SetNearLockOnTarget(int, int): the nearest monster in front locked on (dunLockOnSet, dunLockOnIndex), its
     // lock-on cursor (dunLockOnFrame) placed on it, grown (dunCursorScale 8.0f).
-    DC_OVERLAY_FUNCTION(dun, 0x1dc0160, "SetNearLockOnTarget__Fii", int, SetNearLockOnTarget, (int a0, int a1))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc0160, "SetNearLockOnTarget__Fii", int, SetNearLockOnTarget, (int dunCursorTarget, int a1))
     {
         Frame<0x360> frame;
         Pointer<SetNearLockOnTargetFrame> setNearLockOnTargetFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0xc0);
-        Pointer<FVector> vector2(frame + 0xd0);
-        Pointer<FVector> vector3(frame + 0x260);
+        Pointer<FVector> out(frame + 0xc0);
+        Pointer<FVector> direction(frame + 0xd0);
+        Pointer<FVector> vector(frame + 0xe0);
+        Pointer<FVector> direction2(frame + 0x260);
         Pointer<FMatrix> matrix(frame + 0x270);
         Pointer<FMatrix> matrix2(frame + 0x2b0);
         World &w = world();
-        int i = a0;
+        int i = dunCursorTarget;
         uint64_t reachScale45 = lockOnReachTable().reachScale45;
         *Pointer<Quad>(frame + 0x340) = *Pointer<Quad>(0x1dc1b20);
-        *Pointer<uint64_t>(int(AddressOf(setNearLockOnTargetFrame, reach[4]).address)) = reachScale45;
+        *AddressOf(setNearLockOnTargetFrame, reach[4]).as<uint64_t>() = reachScale45;
         Float reach = setNearLockOnTargetFrame->reach[w.dunStatus->chara];
-        CFrame_GetRotation(w.dunMainChara, vector);
-        *vector3 = *Pointer<FVector>(0x1dc28f0);
+        CFrame_GetRotation(w.dunMainChara, out);
+        *direction2 = *Pointer<FVector>(0x1dc28f0);
         sceVu0UnitMatrix(matrix);
-        sceVu0RotMatrixY(matrix2, matrix, vector->y);
-        sceVu0ApplyMatrix(vector3, matrix2, vector3);
-        sceVu0Normalize(vector3, vector3);
-        int i2 = 0;
-        sceVu0CopyVector(vector, w.dunMainChara + 544);
-        for (int i3 = 0; turn(i3 < 16); i3++)
-            setNearLockOnTargetFrame->candidates[i3] = -1;
-        for (int i3 = 0; turn(i3 < 16); i3++)
+        sceVu0RotMatrixY(matrix2, matrix, out->y);
+        sceVu0ApplyMatrix(direction2, matrix2, direction2);
+        sceVu0Normalize(direction2, direction2);
+        int candidate = 0;
+        sceVu0CopyVector(out, w.dunMainChara + 544);
+        for (int candidate2 = 0; turn(candidate2 < 16); candidate2++)
+            setNearLockOnTargetFrame->candidates[candidate2] = -1;
+        for (int slot = 0; turn(slot < 16); slot++)
         {
-            MonstorPicupInner[i3] = 0;
-            int nowMonstorUnit = w.nowMonstorUnit.address;
-            if (Pointer<MonsterSlot>(i3 * 400 + nowMonstorUnit + 0x1e3d0)->state == 2 && Member(MonsterSlot, life, uint32_t(i3 * 400 + nowMonstorUnit + 0x1e3f4)) > 0)
+            MonstorPicupInner[slot] = 0;
+            Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
+            if (nowMonstorUnit->slots[slot].state == 2 && nowMonstorUnit->slots[slot].life > 0)
             {
-                if (i3 >= 0 && i3 < 17)
-                    setNearLockOnTargetFrame->mimicState = Member(MonsterSlot, mimicState, uint32_t(i3 * 400 + nowMonstorUnit + 0x1e4a4));
-                if (setNearLockOnTargetFrame->mimicState && Member(MonsterSlot, lockOnSw, uint32_t(i3 * 400 + nowMonstorUnit + 0x1e4ec)))
+                if (slot >= 0 && slot < 17)
+                    setNearLockOnTargetFrame->mimicState = nowMonstorUnit->slots[slot].mimicState;
+                if (setNearLockOnTargetFrame->mimicState && nowMonstorUnit->slots[slot].lockOnSw)
                 {
-                    callAt<void>(Member(MonsterModel, charas[0].vtable, uint32_t(nowMonstorUnit + i3 * 13584 + 0x1fd70))->getPositionPtr, nowMonstorUnit + i3 * 13584 + 0x1fcd0, AddressOf(setNearLockOnTargetFrame, monsterPos[i3]));
-                    Float distVector2 = DistVector2(vector, AddressOf(setNearLockOnTargetFrame, monsterPos[i3]));
-                    if (distVector2 < w.nowMonstorUnit->slots[i3].lockOnDist * reach)
+                    nowMonstorUnit->units[slot].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[slot]), vector + slot);
+                    Float distVector = DistVector2(out, vector + slot);
+                    if (distVector < w.nowMonstorUnit->slots[slot].lockOnDist * reach)
                     {
-                        vector2->x = Pointer<FVector>(int(AddressOf(setNearLockOnTargetFrame, monsterPos[i3]).address))->x - vector->x;
-                        vector2->z = setNearLockOnTargetFrame->monsterPos[i3].z - vector->z;
-                        vector2->y = 0.0f;
-                        vector2->w = 1.0f;
-                        sceVu0Normalize(vector2, vector2);
-                        Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector3, vector2);
-                        MonstorPicupInner[i3] = sceVu0InnerProduct2.bits;
+                        direction->x = vector[slot].x - out->x;
+                        direction->z = setNearLockOnTargetFrame->monsterPos[slot].z - out->z;
+                        direction->y = 0.0f;
+                        direction->w = 1.0f;
+                        sceVu0Normalize(direction, direction);
+                        Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction2, direction);
+                        MonstorPicupInner[slot] = sceVu0InnerProduct2.bits;
                         if (sceVu0InnerProduct2 >= 0.25f)
                         {
-                            setNearLockOnTargetFrame->candidates[i2] = i3;
-                            setNearLockOnTargetFrame->candidateDist[i2] = distVector2;
-                            i2++;
+                            setNearLockOnTargetFrame->candidates[candidate] = slot;
+                            setNearLockOnTargetFrame->candidateDist[candidate] = distVector;
+                            candidate++;
                         }
                     }
                 }
             }
         }
-        if (!i2)
+        if (!candidate)
         {
             LockOffTargte();
             return 0;
         }
-        int i3 = 0;
-        for (int i4 = 0; turn(i4 < 16); i4++)
-            setNearLockOnTargetFrame->sorted[i4] = -1;
-        while (turn(i3 < i2))
+        int i2 = 0;
+        for (int i3 = 0; turn(i3 < 16); i3++)
+            setNearLockOnTargetFrame->sorted[i3] = -1;
+        while (turn(i2 < candidate))
         {
-            int i4;
-            for (i4 = 0; turn(setNearLockOnTargetFrame->candidates[i4] == -1); i4++)
+            int candidate2;
+            for (candidate2 = 0; turn(setNearLockOnTargetFrame->candidates[candidate2] == -1); candidate2++)
             {
             }
-            Float candidateDist = setNearLockOnTargetFrame->candidateDist[i4];
-            for (int i5 = 0; turn(i5 < i2); i5++)
+            Float candidateDist = setNearLockOnTargetFrame->candidateDist[candidate2];
+            for (int candidate3 = 0; turn(candidate3 < candidate); candidate3++)
             {
-                if (i5 != i3 && setNearLockOnTargetFrame->candidates[i5] != -1)
+                if (candidate3 != i2 && setNearLockOnTargetFrame->candidates[candidate3] != -1)
                 {
-                    Float candidateDist2 = setNearLockOnTargetFrame->candidateDist[i5];
+                    Float candidateDist2 = setNearLockOnTargetFrame->candidateDist[candidate3];
                     if (candidateDist2 < candidateDist)
                     {
                         candidateDist = candidateDist2;
-                        i4 = i5;
+                        candidate2 = candidate3;
                     }
                 }
             }
-            setNearLockOnTargetFrame->sorted[i3] = setNearLockOnTargetFrame->candidates[i4];
-            setNearLockOnTargetFrame->candidates[i4] = -1;
-            i3++;
+            setNearLockOnTargetFrame->sorted[i2] = setNearLockOnTargetFrame->candidates[candidate2];
+            setNearLockOnTargetFrame->candidates[candidate2] = -1;
+            i2++;
         }
         int sorted;
         if (!a1)
         {
-            if (i2 == 1)
+            if (candidate == 1)
                 sorted = setNearLockOnTargetFrame->sorted[0];
             else
             {
-                if (i >= i2)
+                if (i >= candidate)
                     i = 0;
                 if (w.dunLockOnIndex == setNearLockOnTargetFrame->sorted[i])
                     i++;
-                if (i >= i2)
+                if (i >= candidate)
                     i = 0;
                 sorted = setNearLockOnTargetFrame->sorted[i];
             }
@@ -271,17 +272,17 @@ namespace dc::game
             return 0;
         }
         if (w.dunLockOnIndex == sorted && !a1)
-            return i2;
+            return candidate;
         if (sorted != -1)
         {
-            Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[sorted]);
-            callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
-            vector->y += w.nowMonstorUnit->units[sorted].charas[0].shopTalkScale;
-            CFrame_SetPosition(w.dunLockOnFrame, vector);
+            Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
+            nowMonstorUnit->units[sorted].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit, units[sorted]), out);
+            out->y += w.nowMonstorUnit->units[sorted].charas[0].shopTalkScale;
+            CFrame_SetPosition(w.dunLockOnFrame, out);
             w.dunLockOnSet = 1;
             w.dunCursorScale = 8.0f;
-            vector->w = 1.0f;
-            if (MGRotTransPers(AddressOf(setNearLockOnTargetFrame, screen[0]), vector, 0))
+            out->w = 1.0f;
+            if (MGRotTransPers(AddressOf(setNearLockOnTargetFrame, screen[0]), out, 0))
             {
                 SetMonsterNameDrawFlag(1);
                 MonsterNamePosSet(int(setNearLockOnTargetFrame->screen[0] - 27648) >> 4, int(setNearLockOnTargetFrame->screen[1] - 30976) >> 4);
@@ -300,89 +301,88 @@ namespace dc::game
             }
         }
         w.dunLockOnIndex = sorted;
-        return i2;
+        return candidate;
     }
 
     // void setTargetCursor(int): the target cursor over the locked or targeted monster, its grow and step.
-    DC_OVERLAY_FUNCTION(dun, 0x1dc07a0, "setTargetCursor__Fi", void, setTargetCursor, (int a0))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc07a0, "setTargetCursor__Fi", void, setTargetCursor, (int dunTarget))
     {
         Frame<0xc0> frame;
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> vector3(frame + 0x70);
-        Pointer<FVector> vector4(frame + 0x80);
-        Pointer<int> values(frame + 0x90);
-        Pointer<uint32_t> values2(frame + 0xa0);
+        Pointer<FVector> out(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> vector2(frame + 0x70);
+        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<int> out2(frame + 0x90);
+        Pointer<uint32_t> values(frame + 0xa0);
         World &w = world();
         uint64_t reachScale45 = lockOnReachTable().reachScale45;
-        *Pointer<Quad>(values2.address) = *Pointer<Quad>(0x1dc1b20);
-        *Pointer<uint64_t>(values2.address + 16) = reachScale45;
-        Float f2 = asFloat(values2[w.dunStatus->chara]);
-        if (!a0)
+        *values.as<Quad>() = *Pointer<Quad>(0x1dc1b20);
+        *Pointer<uint64_t>(values.address + 16) = reachScale45;
+        Float f = asFloat(values[w.dunStatus->chara]);
+        if (!dunTarget)
         {
             w.dunCursorStep = SetNearLockOnTarget(0, 1);
             return;
         }
-        int n = 1;
-        int nowMonstorUnit = w.nowMonstorUnit.address;
+        int flag = 1;
+        Pointer<CMonstorUnit> nowMonstorUnit = w.nowMonstorUnit;
         int dunLockOnIndex = w.dunLockOnIndex;
-        if (Pointer<MonsterSlot>(dunLockOnIndex * 400 + nowMonstorUnit + 0x1e3d0)->state != 2 || Member(MonsterSlot, life, uint32_t(dunLockOnIndex * 400 + nowMonstorUnit + 0x1e3f4)) <= 0)
-            n = 0;
-        if (!Member(MonsterSlot, lockOnSw, uint32_t(dunLockOnIndex * 400 + nowMonstorUnit + 0x1e4ec)))
-            n = 0;
-        sceVu0CopyVector(vector2, w.dunMainChara + 544);
-        Pointer<MonsterModel> monsterModel = AddressOf(w.nowMonstorUnit, units[w.dunLockOnIndex]);
-        callAt<void>(monsterModel->charas[0].vtable->getPositionPtr, monsterModel, vector);
-        Float distVector2 = DistVector2(vector2, vector);
-        int nowMonstorUnit2 = w.nowMonstorUnit.address;
+        if (nowMonstorUnit->slots[dunLockOnIndex].state != 2 || nowMonstorUnit->slots[dunLockOnIndex].life <= 0)
+            flag = 0;
+        if (!nowMonstorUnit->slots[dunLockOnIndex].lockOnSw)
+            flag = 0;
+        sceVu0CopyVector(vector, w.dunMainChara + 544);
+        Pointer<CMonstorUnit> nowMonstorUnit2 = w.nowMonstorUnit;
         int dunLockOnIndex2 = w.dunLockOnIndex;
-        if (distVector2 >= Member(MonsterSlot, lockOnDist, uint32_t(dunLockOnIndex2 * 400 + nowMonstorUnit2 + 0x1e4e8)) * f2)
-            n = 0;
-        if (Member(MonsterSlot, half040, uint32_t(dunLockOnIndex2 * 400 + nowMonstorUnit2 + 0x1e410)) != 2)
-        {
-            sceVu0CopyVector(vector3, vector2);
-            sceVu0CopyVector(vector4, vector);
-            vector4->y = 0.0f;
-            vector3->y = 0.0f;
-            Float distVector22 = DistVector2(vector3, vector4);
-            if (distVector22 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector2->y > 10.0f + vector->y)
-                n = 0;
-            Float f3 = vector2->y - vector->y;
-            if (f3 < 0.0f)
-                f3 = -f3;
-            if (f3 >= 80.0f)
-                n = 0;
-        }
-        vector->y += 8.0f;
-        vector->w = 1.0f;
+        nowMonstorUnit2->units[dunLockOnIndex2].charas[0].vtable->getPositionPtr(AddressOf(nowMonstorUnit2, units[dunLockOnIndex2]), out);
+        Float distVector = DistVector2(vector, out);
+        Pointer<CMonstorUnit> nowMonstorUnit3 = w.nowMonstorUnit;
         int dunLockOnIndex3 = w.dunLockOnIndex;
-        int n2 = dunLockOnIndex3 * 5;
-        int n3 = n2 * 80 + w.nowMonstorUnit.address;
-        if (Member(MonsterSlot, lockOnTrg, uint32_t(n3 + 0x1e4cc)))
-            sceVu0CopyVector(vector, n3 + 0x1e4d0);
-        sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), vector);
-        int dunLockOnIndex4 = w.dunLockOnIndex;
-        int n4 = dunLockOnIndex4 * 5;
-        int n5 = n4 * 80 + w.nowMonstorUnit.address;
-        Float dunCursorScale = w.dunCursorScale;
-        Float f3 = (12.0f + dunCursorScale) * Member(MonsterSlot, lockOnWidth, uint32_t(n5 + 0x1e4e0));
-        Float f4 = (6.0f + dunCursorScale / 2.0f) * Member(MonsterSlot, lockOnHeight, uint32_t(n5 + 0x1e4e4));
-        if (Member(MonsterSlot, half042, uint32_t(n5 + 0x1e412)) > 0 && Member(MonsterSlot, half040, uint32_t(n5 + 0x1e410)) != 2)
+        if (distVector >= nowMonstorUnit3->slots[dunLockOnIndex3].lockOnDist * f)
+            flag = 0;
+        if (nowMonstorUnit3->slots[dunLockOnIndex3].half040 != 2)
         {
-            enemyLifeGage().lifeMax = Member(MonsterSlot, maxLife, uint32_t(n5 + 0x1e3f0));
-            enemyLifeGage().lifeNow = Member(MonsterSlot, life, uint32_t(n5 + 0x1e3f4));
+            sceVu0CopyVector(vector2, vector);
+            sceVu0CopyVector(vector3, out);
+            vector3->y = 0.0f;
+            vector2->y = 0.0f;
+            Float distVector2 = DistVector2(vector2, vector3);
+            if (distVector2 <= 8.0f + w.nowMonstorUnit->slots[w.dunLockOnIndex].radius && vector->y > 10.0f + out->y)
+                flag = 0;
+            Float y = vector->y - out->y;
+            if (y < 0.0f)
+                y = -y;
+            if (y >= 80.0f)
+                flag = 0;
+        }
+        out->y += 8.0f;
+        out->w = 1.0f;
+        int dunLockOnIndex4 = w.dunLockOnIndex;
+        Pointer<CMonstorUnit> nowMonstorUnit4 = w.nowMonstorUnit;
+        if (nowMonstorUnit4->slots[dunLockOnIndex4].lockOnTrg)
+            sceVu0CopyVector(out, AddressOf(nowMonstorUnit4, slots[dunLockOnIndex4].gap100[0]));
+        sceVu0CopyVector(AddressOf(g_BtActStatus, tipX), out);
+        int dunLockOnIndex5 = w.dunLockOnIndex;
+        Pointer<CMonstorUnit> nowMonstorUnit5 = w.nowMonstorUnit;
+        Float dunCursorScale = w.dunCursorScale;
+        Float x = (12.0f + dunCursorScale) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnWidth;
+        Float y = (6.0f + dunCursorScale / 2.0f) * nowMonstorUnit5->slots[dunLockOnIndex5].lockOnHeight;
+        if (nowMonstorUnit5->slots[dunLockOnIndex5].half042 > 0 && nowMonstorUnit5->slots[dunLockOnIndex5].half040 != 2)
+        {
+            enemyLifeGage().lifeMax = nowMonstorUnit5->slots[dunLockOnIndex5].maxLife;
+            enemyLifeGage().lifeNow = nowMonstorUnit5->slots[dunLockOnIndex5].life;
             enemyLifeGage().targetSet = 1;
             enemyLifeGage().gaugeX = 640;
             enemyLifeGage().gaugeY = 0;
         }
-        vector->y += 10.0f;
-        vector->w = 1.0f;
-        if (MGRotTransPers(values, vector, 0))
+        out->y += 10.0f;
+        out->w = 1.0f;
+        if (MGRotTransPers(out2, out, 0))
         {
             MonsterNameMake(w.nowMonstorUnit->slots[w.dunLockOnIndex].half042);
-            MonsterNamePosSet(values[0] - 27648 >> 4, values[1] - 30976 >> 4);
-            enemyLifeGage().gaugeX = values[0] - 27648 >> 4;
-            enemyLifeGage().gaugeY = (values[1] - 30976 >> 4) + 42;
+            MonsterNamePosSet(out2[0] - 27648 >> 4, out2[1] - 30976 >> 4);
+            enemyLifeGage().gaugeX = out2[0] - 27648 >> 4;
+            enemyLifeGage().gaugeY = (out2[1] - 30976 >> 4) + 42;
             SetMonsterNameDrawFlag(1);
         }
         else
@@ -390,14 +390,14 @@ namespace dc::game
             SetMonsterNameDrawFlag(0);
             enemyLifeGage().targetSet = 0;
         }
-        DrawtargetCursor(AddressOf(g_BtActStatus, tipX), f3, f4, w.dunCursorScale);
+        DrawtargetCursor(AddressOf(g_BtActStatus, tipX), x, y, w.dunCursorScale);
         int weaponId = w.nowWeaponHave->weaponId;
         if ((weaponId == 303 || weaponId == 312) && w.dunTarget && w.nowMonstorUnit->slots[w.dunLockOnIndex].half042 > 0 && fptosi(100.0f * Float(rand()) / 2.1474836e+09f) < 3)
         {
             int half042 = w.nowMonstorUnit->slots[w.dunLockOnIndex].half042;
             CDngMessageMan_SetSteevMes(g_DngMessMan, half042 * 10 + 4000);
         }
-        if (n)
+        if (flag)
         {
             Float dunCursorScale2 = w.dunCursorScale;
             if (dunCursorScale2 <= 0.0f)
@@ -423,56 +423,56 @@ namespace dc::game
     }
 
     // void unitBlowActionRot(float *): the main character turned toward a blow's direction.
-    DC_OVERLAY_FUNCTION(dun, 0x1dc0e80, "unitBlowActionRot__FPf", void, unitBlowActionRot, (Pointer<FVector> a0))
+    DC_OVERLAY_FUNCTION(dun, 0x1dc0e80, "unitBlowActionRot__FPf", void, unitBlowActionRot, (Pointer<FVector> vector))
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x20);
+        Pointer<FVector> out(frame + 0x20);
         World &w = world();
-        CFrame_GetRotation(w.dunMainChara, vector);
-        Float atan2f2 = atan2f(a0->x, a0->z);
-        vector->y = atan2f2;
-        Float f2 = atan2f2 - 3.1415927f;
-        vector->y = f2;
-        if (f2 <= -3.1415927f)
-            vector->y += 6.2831855f;
-        CFrame_SetRotation(w.dunMainChara, vector->x, vector->y, vector->z);
+        CFrame_GetRotation(w.dunMainChara, out);
+        Float atan2f2 = atan2f(vector->x, vector->z);
+        out->y = atan2f2;
+        Float y = atan2f2 - 3.1415927f;
+        out->y = y;
+        if (y <= -3.1415927f)
+            out->y += 6.2831855f;
+        CFrame_SetRotation(w.dunMainChara, out->x, out->y, out->z);
     }
 
     // void DelActiveItem(int): an active item's model removed.
-    DC_OVERLAY_FUNCTION(dun, 0x1dbf9d0, "DelActiveItem__Fi", void, DelActiveItem, (int a0))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbf9d0, "DelActiveItem__Fi", void, DelActiveItem, (int slotModel))
     {
-        int n = (a0 << 1) + (world().dunStatus.address + 17248);
-        if (Element(CDngStatusData, slotCounts, uint32_t(n + 6)) != 1)
+        Pointer<CDngStatusData> dunStatus = world().dunStatus;
+        if (dunStatus->slotCounts[slotModel - 1] != 1)
         {
-            Element(CDngStatusData, slotCounts, uint32_t(n + 6))--;
+            dunStatus->slotCounts[slotModel - 1]--;
             return;
         }
-        Element(CDngStatusData, slotItems, uint32_t(n)) = -1;
-        Element(CDngStatusData, slotCounts, uint32_t(n + 6)) = 0;
-        int slotModels = g_activeItem->slotModels[a0];
+        dunStatus->slotItems[slotModel - 1] = -1;
+        dunStatus->slotCounts[slotModel - 1] = 0;
+        int slotModels = g_activeItem->slotModels[slotModel];
         if (slotModels == -1)
             return;
         CMainItemModel_DeleteModel(activeItem().modelMan, slotModels);
-        g_activeItem->slotModels[a0] = -1;
+        g_activeItem->slotModels[slotModel] = -1;
     }
 
     // int Run_TrapCircle(MAP_TRAP_CIRCLE *): a trap circle's effect on the player (ailments, the weapon).
-    DC_OVERLAY_FUNCTION(dun, 0x1dbfa70, "Run_TrapCircle__FP15MAP_TRAP_CIRCLE", int, Run_TrapCircle, (Pointer<TrapCircle> a0))
+    DC_OVERLAY_FUNCTION(dun, 0x1dbfa70, "Run_TrapCircle__FP15MAP_TRAP_CIRCLE", int, Run_TrapCircle, (Pointer<TrapCircle> trapCircle2))
     {
         World &w = world();
-        if (!a0)
+        if (!trapCircle2)
             return 0;
         Pointer<CDngStatusData> dunStatus = w.dunStatus;
         int money = dunStatus->money;
         int chara2 = dunStatus->chara;
-        int weaponSlots = dunStatus->weaponSlots[chara2];
-        int n = int(AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlots]).address);
-        int n2 = -1;
-        int n3 = 0;
-        int effect = a0->effect;
-        int weaponId = dunStatus->charaWeapons[chara2].weapons[weaponSlots].weaponId;
-        int n4 = defWeapon_6[chara2];
-        if (weaponId == n4 || weaponId == n4 + 1)
+        int weaponSlot = dunStatus->weaponSlots[chara2];
+        Pointer<WeaponHave> weaponHave = AddressOf(dunStatus, charaWeapons[chara2].weapons[weaponSlot]);
+        int n = -1;
+        int se = 0;
+        int effect = trapCircle2->effect;
+        int weaponId = dunStatus->charaWeapons[chara2].weapons[weaponSlot].weaponId;
+        int n2 = defWeapon_6[chara2];
+        if (weaponId == n2 || weaponId == n2 + 1)
             effect = 0;
         if (uint32_t(effect) < 10)
         {
@@ -481,64 +481,64 @@ namespace dc::game
             {
             case 0:
                 BtSetStatusErr(8);
-                n3 = 225;
+                se = 225;
                 break;
             case 1:
             {
-                int n5 = fptosi(Float(money) * 1.2f) + 10;
-                if (money + n5 >= 65535)
+                int n3 = fptosi(Float(money) * 1.2f) + 10;
+                if (money + n3 >= 65535)
                     dunStatus->money = 65535;
                 else
-                    dunStatus->money += n5;
-                n3 = 225;
+                    dunStatus->money += n3;
+                se = 225;
                 break;
             }
             case 2:
-                n2 = 0;
-                n3 = 225;
+                n = 0;
+                se = 225;
                 break;
             case 3:
-                n2 = 2;
-                n3 = 225;
+                n = 2;
+                se = 225;
                 break;
             case 4:
-                n2 = 4;
-                n3 = 225;
+                n = 4;
+                se = 225;
                 break;
             case 5:
                 CMonstorUnit_AllBin2(w.nowMonstorUnit);
-                n3 = 226;
+                se = 226;
                 break;
             case 6:
             {
-                Float f2 = Float(money);
-                int fptosi2 = fptosi(f2 - 0.2f * f2);
-                if (fptosi2 <= 0)
-                    fptosi2 = 0;
-                dunStatus->money = fptosi2;
-                n3 = 226;
+                Float f = Float(money);
+                int money2 = fptosi(f - 0.2f * f);
+                if (money2 <= 0)
+                    money2 = 0;
+                dunStatus->money = money2;
+                se = 226;
                 break;
             }
             case 7:
-                n2 = 1;
-                n3 = 226;
+                n = 1;
+                se = 226;
                 break;
             case 8:
-                n2 = 3;
-                n3 = 226;
+                n = 3;
+                se = 226;
                 break;
             default:
-                n2 = 5;
-                n3 = 226;
+                n = 5;
+                se = 226;
                 break;
             }
         }
-        if (n2 != -1)
+        if (n != -1)
         {
-            WeaponDataChangeByRGate(n, n2);
+            WeaponDataChangeByRGate(weaponHave, n);
             SetWeaponAttachStatus(w.nowWeaponHave);
         }
-        SndSePlay(n3, -1, 0);
+        SndSePlay(se, -1, 0);
         return effect;
     }
 }

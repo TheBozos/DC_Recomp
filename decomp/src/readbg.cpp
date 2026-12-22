@@ -15,11 +15,6 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kRequests = 0x1cbb0c0, kRequestSize = 0x9c;
-    }
-
     // void InitReadBG(): every request free; no frame served yet. a1 the request, v1 its address (i * 39 * 4).
     DC_FUNCTION(0x13ea50, "InitReadBG__Fv", void, InitReadBG, ())
     {
@@ -62,7 +57,7 @@ namespace dc::game
             if (readBGRequest->busy && !readBGRequest->done)
                 break;
             i++;
-            readBGRequest = Pointer<ReadBGRequest>(readBGRequest.address + kRequestSize);
+            readBGRequest++;
         }
         if (i == 32)
             return;
@@ -84,13 +79,13 @@ namespace dc::game
     }
 
     // GetReadBGFile(int): a leaf (no calls).
-    DC_FUNCTION(0x13ec60, "GetReadBGFile__Fi", int, GetReadBGFile, (int a0))
+    DC_FUNCTION(0x13ec60, "GetReadBGFile__Fi", Pointer<ReadBGRequest>, GetReadBGFile, (int menuCharaSlot))
     {
-        if (a0 < 0 || a0 >= 32)
-            return 0;
-        if (!bg_read_info[a0].busy)
-            return 0;
-        return (bg_read_info + a0).address;
+        if (menuCharaSlot < 0 || menuCharaSlot >= 32)
+            return nullptr;
+        if (!bg_read_info[menuCharaSlot].busy)
+            return nullptr;
+        return bg_read_info + menuCharaSlot;
     }
 
     // StartReadBG(): it calls InitReadBG.

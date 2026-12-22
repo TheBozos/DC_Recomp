@@ -30,9 +30,9 @@ namespace dc::game
     DC_FUNCTION(0x232fe0, "EastKingEventKey__Fv", int, EastKingEventKey, ())
     {
         Frame<0x30> frame;
-        Pointer<int> value(frame + 0x2c);
+        Pointer<int> done(frame + 0x2c);
         World &w = world();
-        int n = 0;
+        int flag = 0;
         ReadBG();
         switch (uint64_t(int16_t(uint16_t(w.eastKing.state))))
         {
@@ -59,8 +59,8 @@ namespace dc::game
             if (CGamePad_Down(GamePad, 64) && ClsMes_State(EastKingMsgCls) == 3)
             {
                 int which = int16_t(uint16_t(w.eastKing.which));
-                int n2 = which * 5;
-                if (EastKingMsgMax[which] + (n2 * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
+                int n = which * 5;
+                if (EastKingMsgMax[which] + (n * 20 + 100) < int16_t(uint16_t(w.eastKingMsg.message)) + 1)
                 {
                     w.eastKing.state = 1;
                     w.eastKing.frames = 0;
@@ -85,12 +85,12 @@ namespace dc::game
             if (w.eastKing.frames == 58)
             {
                 StartReadBG();
-                SndBgmLoadBG(w.eastKingPrevBgm, w.eastKingBgmBuffer, value);
+                SndBgmLoadBG(w.eastKingPrevBgm, w.eastKingBgmBuffer, done);
             }
             w.eastKing.frames++;
             if (w.eastKing.frames >= 65 && !SndBgmSyncBG())
             {
-                n = 1;
+                flag = 1;
                 SndBgmFadeIn(60, w.eastKingBgmVol, 0);
                 SndBgmPlay(0);
             }
@@ -107,33 +107,33 @@ namespace dc::game
             break;
         }
         SndStep();
-        return n;
+        return flag;
     }
 
     // void InitEastKingEvent(int which, int *record, uchar *buffer): its pack (the language's eastk/st<which+1>.pak)
     // read whole into the buffer (aligned), the music's buffer after it (aligned, + 256), the music playing kept and
     // the event's music (22) loaded there from the pack. The event's record: not ready, the first word of record,
     // which, state 0 at count 0, the answers at 100 (which + 1), the rest 0; the game flag 230 + which set once.
-    DC_FUNCTION(0x232e30, "InitEastKingEvent__FiPiP1", void, InitEastKingEvent, (int which, int record, int buffer2))
+    DC_FUNCTION(0x232e30, "InitEastKingEvent__FiPiP1", void, InitEastKingEvent, (int which, Pointer<int> record, int buffer2))
     {
         Frame<0x90> frame;
-        Pointer<char> text(frame + 0x40);
-        Pointer<int> value(frame + 0x8c);
+        Pointer<char> path(frame + 0x40);
+        Pointer<int> done(frame + 0x8c);
         World &w = world();
-        GetPathReadDifferntLang(text);
-        strcat(text, 0x29f298 /* "eastk/st%d.pak" */);
-        sprintf(text, text, which + 1);
+        GetPathReadDifferntLang(path);
+        strcat(path, 0x29f298 /* "eastk/st%d.pak" */);
+        sprintf(path, path, which + 1);
         w.eastKing.buffer = buffer2;
         w.eastKing.buffer = MenuCalcBufAlignment(w.eastKing.buffer);
         StartReadBG();
-        LoadFileBG(text, w.eastKing.buffer, value);
+        LoadFileBG(path, w.eastKing.buffer, done);
         ReadBG();
-        w.eastKingBgmBuffer = w.eastKing.buffer + ((*value >> 4) << 4) + 256;
+        w.eastKingBgmBuffer = w.eastKing.buffer + ((*done >> 4) << 4) + 256;
         w.eastKingBgmBuffer = MenuCalcBufAlignment(w.eastKingBgmBuffer);
         w.eastKingPrevBgm = SndGetBgmNo();
-        SndBgmLoadBG(22, w.eastKingBgmBuffer, value);
+        SndBgmLoadBG(22, w.eastKingBgmBuffer, done);
         w.eastKing.ready = 0;
-        w.eastKing.argument = *Pointer<uint32_t>(record);
+        w.eastKing.argument = *record;
         w.eastKing.which = which;
         w.eastKing.state = 0;
         w.eastKing.frames = 0;

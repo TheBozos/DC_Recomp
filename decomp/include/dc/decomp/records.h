@@ -21,6 +21,7 @@ namespace dc::decomp
     struct BtShotEffect;
     struct CBound;
     struct CCamera;
+    struct CCameraFollow;
     struct CCameraVtbl;
     struct CCharacter;
     struct CCharacterVtbl;
@@ -37,21 +38,26 @@ namespace dc::decomp
     struct CFrameVu1;
     struct CMainChara;
     struct CMapParts;
+    struct CNPCharacter;
     struct CObjectFrameVtbl;
     struct CSaveData;
+    struct CSpriteTable;
     struct CTexAnimeData;
     struct CTexture;
     struct CVisualVtbl;
     struct CVisualVu1;
     struct CVisualVu1Vtbl;
+    struct CWind;
     struct ClsMes;
     struct DngNpc;
     struct EdEventPoint;
     struct EditEffectInfo;
+    struct EditObjectTimer;
     struct EditPartFunction;
     struct EditPartRecord;
     struct EditPartsInfo;
     struct EditPartsInfoHeader;
+    struct FMatrix;
     struct FVector;
     struct ItemPack;
     struct MdtHeader;
@@ -71,6 +77,7 @@ namespace dc::decomp
     struct ScriptStackData;
     struct SpriteTableEntry;
     struct UseItemData;
+    struct VillagerInfo;
     struct WeaponHave;
 
     // An object's bytes in one place: all in a native block's home (or the blocks after it, one after the other), or
@@ -740,8 +747,8 @@ namespace dc::decomp
         int32_t itemList[16]; // + 0x3C: the item window's items (_ITEM_USE_WINDOW's script arguments, -1 after the last), handed to the dungeon's item window (btmini)
         uint32_t itemListed; // + 0x7C: 1 when the item window script gave a list of items to choose from
         uint32_t itemResultPtr; // + 0x80: where the item window's chosen item is written (script variable, 0 none)
-        uint32_t entranceResultPtr; // + 0x84: where the entrance window's choice is written (script variable, 0 none)
-        uint32_t escapeResultPtr; // + 0x88: where the escape window's choice is written (script variable, 0 none)
+        Pointer<int> entranceResultPtr; // + 0x84: where the entrance window's choice is written (script variable, 0 none)
+        Pointer<int> escapeResultPtr; // + 0x88: where the escape window's choice is written (script variable, 0 none)
         uint32_t floorTitleOff; // + 0x8C: 1 when the script switched the floor title off
         uint32_t fadeBetween; // + 0x90: nonzero when the screen fades at a script change (1 by default)
         int32_t beeNo; // + 0x94: the bee's number set by INIT_BEE (-1 none)
@@ -802,13 +809,13 @@ namespace dc::decomp
         uint32_t mapJumpBgmPlay; // + 0x34: whether the music plays at a map jump (MAP_JUMP_BGM_PLAY, 1 by default)
         int32_t soundOffCount; // + 0x38: the script's sound-off count, 0..10 (SOUND_OFF_COUNT)
         Float projection; // + 0x3C: the projection the script set (a float, -1.0 none)
-        Pointer<CCamera> camera; // + 0x40: the event's follow camera (CCameraFollow *)
+        Pointer<CCameraFollow> camera; // + 0x40: the event's follow camera (CCameraFollow *)
         int32_t resetCamera; // + 0x44: when positive the follow camera is put behind the player when the event ends (RESET_CAMERA)
         Float resetCameraAngle; // + 0x48: the angle added to the player's when that camera is reset
         Pointer<CCharacter> player; // + 0x4C: the player's character (CCharacter *)
         int32_t playerTexAnime; // + 0x50: the player's texture animation table (0 in the dungeon)
         uint32_t playerTexAnimeCount; // + 0x54: the number of entries in that table (0x80)
-        int32_t villagers; // + 0x58: the town's villager characters (0x14A0 bytes each)
+        Pointer<CNPCharacter> villagers; // + 0x58: the town's villager characters (0x14A0 bytes each)
         uint32_t npcCollision; // + 0x5C: whether the NPCs collide (NPC_COL)
         uint32_t npcDraw; // + 0x60: whether the NPCs are drawn (NPC_DRAW, 1 by default)
         uint32_t npcDrawShadow; // + 0x64: whether the NPCs' shadows are drawn (NPC_DRAW_SHADOW, 1 by default)
@@ -823,7 +830,7 @@ namespace dc::decomp
         uint32_t npcDrawBefore[16]; // + 0x1B4: each villager's _NPC_DRAW_BEFORE switch (0 from EdInitEventParamSimple)
         int32_t charaBlockBase; // + 0x1F4: the first texture block for the characters the script loads (0x36)
         int32_t villagerCount; // + 0x1F8: the number of villagers (10)
-        int32_t villagerInfo; // + 0x1FC: the table of the town's villager records (GetVillagerInfo)
+        Pointer<int> villagerInfo; // + 0x1FC: the table of the town's villager records (GetVillagerInfo)
         Pointer<ClsMes> mesWin[8]; // + 0x200: the message windows (ClsMes *): 0 and 1 the town's (EditInit), 1 also the script's message buffer owner, 1 and 2 the dungeon's (btsystemscript), 4 EditInit's fifth
         Float nowTime; // + 0x220: the town's time of day (a float)
         uint8_t gap224[0xC];
@@ -989,7 +996,7 @@ namespace dc::decomp
         uint32_t bankAData; // + 0x00: IOP heap address of bank A's loaded data (freed when it is reloaded)
         uint32_t bankAOffset; // + 0x04: bank A's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
         uint32_t bankAIop[10]; // + 0x8: bank A's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
-        int32_t bankAEe[10]; // + 0x30: bank A's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
+        Pointer<int> bankAEe[10]; // + 0x30: bank A's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         int32_t bankACount; // + 0x58: number of entries loaded in bank A (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint32_t fadeCh0On; // + 0x5C: channel 0x0's fade flag (set by Fade, cleared when the target is reached)
         int32_t fadeCh0Target; // + 0x60: channel 0x0's fade target volume (int)
@@ -1010,7 +1017,7 @@ namespace dc::decomp
         uint32_t bankEData; // + 0x100: IOP heap address of bank E's loaded data (freed when it is reloaded)
         uint32_t bankEOffset; // + 0x104: bank E's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
         uint32_t bankEIop[10]; // + 0x108: bank E's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
-        int32_t bankEEe[10]; // + 0x130: bank E's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
+        Pointer<int> bankEEe[10]; // + 0x130: bank E's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         int32_t bankECount; // + 0x158: number of entries loaded in bank E (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint32_t fadeCh1On; // + 0x15C: channel 0x1's fade flag (set by Fade, cleared when the target is reached)
         int32_t fadeCh1Target; // + 0x160: channel 0x1's fade target volume (int)
@@ -1031,7 +1038,7 @@ namespace dc::decomp
         uint32_t bankIData; // + 0x200: IOP heap address of bank I's loaded data (freed when it is reloaded)
         int32_t bankIOffset; // + 0x204: bank I's offset value passed to TransHdBd (derived from the neighbouring bank's and the loaded size + 0x10)
         uint32_t bankIIop[10]; // + 0x208: bank I's entries' IOP addresses (LoadSeq_* writes them, LoadHdBd_* frees them)
-        int32_t bankIEe[10]; // + 0x230: bank I's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
+        Pointer<int> bankIEe[10]; // + 0x230: bank I's entries' EE data (LoadSoundFileFromPack; SQ_Play reads their + 0xC)
         int32_t bankICount; // + 0x258: number of entries loaded in bank I (its lists at +8 and +0x30; bounds SQ_Play's index)
         uint32_t fadeCh2On; // + 0x25C: channel 0x2's fade flag (set by Fade, cleared when the target is reached)
         int32_t fadeCh2Target; // + 0x260: channel 0x2's fade target volume (int)
@@ -1329,10 +1336,10 @@ namespace dc::decomp
         MesLinePos lines[10]; // + 0x1750: the lines' place overrides (the constructor and EdMenuLoop set all 10 pairs to -1)
         uint32_t textBuf; // + 0x17A0: pointer to the message data (set by SetBuff)
         uint32_t systemText; // + 0x17A4: the system text's buffer (int16 *; SetBuff_system sets it; 0 none: the _system functions return -1)
-        int32_t messageData; // + 0x17A8: the message data's address (its int16 at + 2 read too; LoadMessage sets it)
+        Pointer<int16_t> messageData; // + 0x17A8: the message data's address (its int16 at + 2 read too; LoadMessage sets it)
         int32_t systemTextData; // + 0x17AC: the system text's data: the buffer plus the int16 at its +2 (SetBuff_system)
-        uint32_t glyphBuf; // + 0x17B0: pointer to the window's 256-byte glyph work buffer (cleared by MyTextureMake_InitAll)
-        uint32_t blinkClut; // + 0x17B4: a palette buffer DrawMesWin loads with SetClut, its colour at +0x190 switched every 28 frames of pageFrames (0 none)
+        Pointer<char> glyphBuf; // + 0x17B0: pointer to the window's 256-byte glyph work buffer (cleared by MyTextureMake_InitAll)
+        Pointer<int> blinkClut; // + 0x17B4: a palette buffer DrawMesWin loads with SetClut, its colour at +0x190 switched every 28 frames of pageFrames (0 none)
     };
     static_assert(sizeof(ClsMes) == 0x17B8);
     static_assert(offsetof(ClsMes, x) == 0x0);
@@ -1742,7 +1749,7 @@ namespace dc::decomp
         uint8_t gap028[0x4];
         int32_t boardScroll; // + 0x2C: the personal board's first visible row
         uint8_t gap030[0x10];
-        int32_t tipList; // + 0x40: the tips' list (a pointer to halves, one tip number per row, -1 none; the sort's list)
+        Pointer<uint16_t> tipList; // + 0x40: the tips' list (a pointer to halves, one tip number per row, -1 none; the sort's list)
         uint8_t gap044[0x13A];
         uint16_t choicePart; // + 0x17E: the part last chosen on the board (half; written, never read)
         Float vibeX; // + 0x180: the board's object's x (eased)
@@ -1978,11 +1985,11 @@ namespace dc::decomp
         Float scale; // + 0x00: a float (bits): the town's clock (editNowTime) or the interior's scale; passed as the float to EdGetEvent and EdEventPointCpPoly
         Pointer<CMainChara> chara; // + 0x04: the player's character (edChara in the town, interiorChara inside)
         Pointer<CCamera> camera; // + 0x08: the camera EdMoveChara follows and turns with (CCameraFollow: SetFollow, SetAngle, SetHeight, SetDistance)
-        uint32_t viewCamera; // + 0x0C: the second camera that takes the first one's eye and reference (CCamera::SetPos, SetRef)
+        Pointer<CCamera> viewCamera; // + 0x0C: the second camera that takes the first one's eye and reference (CCamera::SetPos, SetRef)
         uint32_t eventLock; // + 0x10: the event lock (the town's edEventLock; 0 inside): EdMoveChara sets the key lock's bit 0 when it is not 0
         uint8_t gap014[0x4];
         uint32_t inside; // + 0x18: 1 in an interior (MoveCharacter), 0 in the town (MoveChara)
-        uint32_t ground; // + 0x1C: the town's ground (CEditGround; editGround; set by MoveChara only)
+        Pointer<CEditGround> ground; // + 0x1C: the town's ground (CEditGround; editGround; set by MoveChara only)
         int32_t parts; // + 0x20: the interior's parts table (96 bytes a part; set by MoveCharacter only)
         int32_t partsNum; // + 0x24: the number of parts in the table (interiorPartsNum; set by MoveCharacter only)
         uint32_t eventHit; // + 0x28: 1 when EdGetEvent found an event point this frame (cleared each frame by EdMoveChara)
@@ -2549,11 +2556,11 @@ namespace dc::decomp
     struct CTextureAnime
     {
         uint32_t enabled[24]; // + 0x0: the slots' on flags (Enable sets 1, Disable 0; TexAnime skips a slot at 0; Initialize clears them)
-        Pointer<CTexAnimeData> first[24]; // + 0x60: the slots' first entries (CTexAnimeData *: NewTexAnimeGroupData sets it when 0; TexAnime goes back to it after the last)
+        Pointer<uint16_t> first[24]; // + 0x60: the slots' first entries (CTexAnimeData *: NewTexAnimeGroupData sets it when 0; TexAnime goes back to it after the last)
         Pointer<CTexAnimeData> last[24]; // + 0xC0: the slots' last entries (CTexAnimeData *: NewTexAnimeGroupData appends after it)
         Pointer<CTexAnimeData> current[24]; // + 0x120: the slots' entries playing (CTexAnimeData *: TexAnime plays it and moves on through next; Disable resets it to first)
         int32_t frames[24]; // + 0x180: the frames the slots' entries have been shown (TexAnime counts them unless texAnimeStopped; past the entry's duration it moves on and sets 0)
-        uint32_t animeData; // + 0x1E0: the CTexAnimeData pool (0x58-byte entries; half 0 is -1 when free); set by Initialize(data, n)
+        Pointer<CTexAnimeData> animeData; // + 0x1E0: the CTexAnimeData pool (0x58-byte entries; half 0 is -1 when free); set by Initialize(data, n)
         int32_t animeDataCount; // + 0x1E4: the pool's entry count; set by Initialize
     };
     static_assert(sizeof(CTextureAnime) == 0x1E8);
@@ -2595,7 +2602,7 @@ namespace dc::decomp
         Float shopTalkScale; // + 0xB4: a float the shop talk message position is scaled by (SetShopTalkMsgPos)
         Float bodySizeC; // + 0xB8: the body size's third value (BODY_SIZE's third, 60.0 at reset)
         Pointer<CFrame> rootFrame; // + 0xBC: the model's root CFrame pointer (parts are searched by name in it; the motion's target)
-        uint32_t partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
+        Pointer<CFrame> partFrame; // + 0xC0: a second CFrame pointer, searched by name in motionDrive
         uint32_t texName0; // + 0xC4: the first of the four texture names (pointers, +0xC4..+0xD0, from the info file's IMG_END); the one DeleteExtendTexture reloads into the block
         uint32_t texName1; // + 0xC8: the second texture name (pointer; 0 none)
         uint32_t texName2; // + 0xCC: the third texture name (pointer; 0 none)
@@ -2640,7 +2647,7 @@ namespace dc::decomp
         uint32_t motionNo; // + 0xC68: the motion number played (negative = none), set from the battle action (0x1DC448C)
         uint32_t wordC6C; // + 0xC6C: used by Initialize, __as
         uint32_t motionState; // + 0xC70: the motion's state set by Step (0 none, 1 changed, 2 playing, 3 in its last stretch); MenuMoveKey tests 3
-        int32_t cloths; // + 0xC74: the cloths (pointer to 4 CCloth pointers, normally its own at +0xC78; drawn and stepped when not 0)
+        Pointer<int> cloths; // + 0xC74: the cloths (pointer to 4 CCloth pointers, normally its own at +0xC78; drawn and stepped when not 0)
         Pointer<CCloth> clothSlots[4]; // + 0xC78: the character's own cloth list (CCloth *; InitCloth's, at the info's cloth count; cloths points here)
         uint8_t gapC88[0x10];
         uint32_t clothWind; // + 0xC98: the wind (CWind pointer, 0x1E2AC90 in the title) the cloth is blown by; copied into each cloth entry's +0x50
@@ -2888,7 +2895,7 @@ namespace dc::decomp
     struct MenuWepLevelUp
     {
         uint8_t gap000[0x1C0];
-        int32_t objectTable; // + 0x1C0: pointer stored at +0xa0 of the CObject at 0x1DAAA00, set to 0x2A12B0 by the constructor and used for a virtual call at +0xc4
+        Pointer<int> objectTable; // + 0x1C0: pointer stored at +0xa0 of the CObject at 0x1DAAA00, set to 0x2A12B0 by the constructor and used for a virtual call at +0xc4
         uint8_t gap1C4[0xBCC];
         uint32_t state; // + 0xD90: the item menu's state; ItemMenuMainKey acts on the confirm key only when it is 3
         uint8_t gapD94[0x540];
@@ -2929,7 +2936,7 @@ namespace dc::decomp
     // MenuWepLevelUp by its fields, each looked up on its own: an object across a native region's end (above).
     struct MenuWepLevelUpFields
     {
-        int32_t &objectTable;
+        Pointer<int> &objectTable;
         uint32_t &state;
         Pointer<WeaponHave> &weaponPtr;
         uint16_t &boardEntry;
@@ -2950,8 +2957,8 @@ namespace dc::decomp
     {
         const uint32_t o = kMenuWepLevelUp;
         if (uint8_t *p = viewWhole(ram, o, 0x1330))
-            return {*reinterpret_cast<int32_t *>(p + 0x1C0), *reinterpret_cast<uint32_t *>(p + 0xD90), *reinterpret_cast<Pointer<WeaponHave> *>(p + 0x12D4), *reinterpret_cast<uint16_t *>(p + 0x12DE), *reinterpret_cast<int8_t *>(p + 0x12E0), *reinterpret_cast<int8_t *>(p + 0x12E1), *reinterpret_cast<int16_t *>(p + 0x12E2), *reinterpret_cast<uint32_t *>(p + 0x12E4), *reinterpret_cast<int16_t *>(p + 0x12E8), *reinterpret_cast<int16_t *>(p + 0x1300), *reinterpret_cast<int16_t *>(p + 0x1302), *reinterpret_cast<Float *>(p + 0x1310), *reinterpret_cast<int16_t *>(p + 0x1314), *reinterpret_cast<int16_t *>(p + 0x1316), *reinterpret_cast<int16_t *>(p + 0x1318)};
-        return {*Ptr<int32_t>{ram, o + 0x1C0}, *Ptr<uint32_t>{ram, o + 0xD90}, *Ptr<Pointer<WeaponHave>>{ram, o + 0x12D4}, *Ptr<uint16_t>{ram, o + 0x12DE}, *Ptr<int8_t>{ram, o + 0x12E0}, *Ptr<int8_t>{ram, o + 0x12E1}, *Ptr<int16_t>{ram, o + 0x12E2}, *Ptr<uint32_t>{ram, o + 0x12E4}, *Ptr<int16_t>{ram, o + 0x12E8}, *Ptr<int16_t>{ram, o + 0x1300}, *Ptr<int16_t>{ram, o + 0x1302}, *Ptr<Float>{ram, o + 0x1310}, *Ptr<int16_t>{ram, o + 0x1314}, *Ptr<int16_t>{ram, o + 0x1316}, *Ptr<int16_t>{ram, o + 0x1318}};
+            return {*reinterpret_cast<Pointer<int> *>(p + 0x1C0), *reinterpret_cast<uint32_t *>(p + 0xD90), *reinterpret_cast<Pointer<WeaponHave> *>(p + 0x12D4), *reinterpret_cast<uint16_t *>(p + 0x12DE), *reinterpret_cast<int8_t *>(p + 0x12E0), *reinterpret_cast<int8_t *>(p + 0x12E1), *reinterpret_cast<int16_t *>(p + 0x12E2), *reinterpret_cast<uint32_t *>(p + 0x12E4), *reinterpret_cast<int16_t *>(p + 0x12E8), *reinterpret_cast<int16_t *>(p + 0x1300), *reinterpret_cast<int16_t *>(p + 0x1302), *reinterpret_cast<Float *>(p + 0x1310), *reinterpret_cast<int16_t *>(p + 0x1314), *reinterpret_cast<int16_t *>(p + 0x1316), *reinterpret_cast<int16_t *>(p + 0x1318)};
+        return {*Ptr<Pointer<int>>{ram, o + 0x1C0}, *Ptr<uint32_t>{ram, o + 0xD90}, *Ptr<Pointer<WeaponHave>>{ram, o + 0x12D4}, *Ptr<uint16_t>{ram, o + 0x12DE}, *Ptr<int8_t>{ram, o + 0x12E0}, *Ptr<int8_t>{ram, o + 0x12E1}, *Ptr<int16_t>{ram, o + 0x12E2}, *Ptr<uint32_t>{ram, o + 0x12E4}, *Ptr<int16_t>{ram, o + 0x12E8}, *Ptr<int16_t>{ram, o + 0x1300}, *Ptr<int16_t>{ram, o + 0x1302}, *Ptr<Float>{ram, o + 0x1310}, *Ptr<int16_t>{ram, o + 0x1314}, *Ptr<int16_t>{ram, o + 0x1316}, *Ptr<int16_t>{ram, o + 0x1318}};
     }
     // </view MenuWepLevelUp>
 
@@ -3209,7 +3216,7 @@ namespace dc::decomp
         uint32_t y; // + 0x0C: the message's y
         uint8_t gap010[0x8];
         uint32_t workArea; // + 0x18: the message's work area (BattleMenuInit points it at the menu model buffer)
-        int32_t windowPtr; // + 0x1C: pointer to the message's window object (its +0x2c and +0x30 set to 16 by InitWeaponSelect)
+        Pointer<int> windowPtr; // + 0x1C: pointer to the message's window object (its +0x2c and +0x30 set to 16 by InitWeaponSelect)
     };
     static_assert(sizeof(MenuMes) == 0x20);
     static_assert(offsetof(MenuMes, drawFlag) == 0x0);
@@ -3815,7 +3822,7 @@ namespace dc::decomp
         uint32_t word11DC; // + 0x11DC: StepNPC steps the character (its vtable's + 8 entry) only while it is not -1
         FVector drawPlaces[16]; // + 0x11E0: the reserved draws' places (ReservNPC_Draw's three floats, at drawCount)
         uint32_t drawDirs[16]; // + 0x12E0: the reserved draws' directions (ReservNPC_Draw's last int): DrawNPCDraw turns the NPC by -90 degrees a step from it
-        uint32_t drawCount; // + 0x1320: the draws reserved this frame (ReservNPC_Draw adds one, its place in the vectors from + 0x11E0; ClearNPC_Cash clears it; DrawNPCDraw draws them)
+        int32_t drawCount; // + 0x1320: the draws reserved this frame (ReservNPC_Draw adds one, its place in the vectors from + 0x11E0; ClearNPC_Cash clears it; DrawNPCDraw draws them)
         uint8_t gap1324[0xC];
     };
     static_assert(sizeof(DngNpc) == 0x1330);
@@ -3887,7 +3894,7 @@ namespace dc::decomp
         int32_t dummyCount; // + 0x460: the dummy models placed (buildDummyModel adds one, up to 8; DrawDummyModel draws them near the camera; 0 when the map is set up)
         uint32_t gateKeyNo; // + 0x464: the floor's gate key's number (_GET_GATEKEY_NO)
         uint32_t randomSeed; // + 0x468: the random floor's seed (srand's argument; the debug page prints it)
-        uint32_t dummyModels[3]; // + 0x46C: the dummy models' frames (TEIGI_DUMMY_MODEL: dummyModelCount of them)
+        Pointer<CFrameVu1> dummyModels[3]; // + 0x46C: the dummy models' frames (TEIGI_DUMMY_MODEL: dummyModelCount of them)
         uint32_t bgModels[6]; // + 0x478: the BG models' frames (cleared by initalize; DrawBGModel draws them, bgModelCount of them)
         CDungeonParts parts[72]; // + 0x490: the floor's map parts (a cell's part indexes them: DrawMiniMap, CheckHealingWater)
         uint32_t cellMarks[400]; // + 0x8710: the 20 x 20 cells' minimap marks (FlushCheckMask and initalize clear them; DrawMiniMap reads each cell's)
@@ -3900,15 +3907,15 @@ namespace dc::decomp
         int32_t treasureBoxCount; // + 0xBC60: the treasure boxes set (SetTreasureBox adds one; up to 24 from + 0xB660, 0x40 bytes each)
         uint32_t treasureBoxTop0; // + 0xBC64: ibox_t.mds's frame: a type-0 box's top, drawn at the box + (0, 8, -5) turned by the box's angle (DrawItemBox)
         int32_t treasureBoxModel0; // + 0xBC68: ibox_0.mds's frame: a type-0 box, drawn at the box's place (BtMapJumpLoad loads it, DrawItemBox)
-        uint32_t treasureBoxCollision; // + 0xBC6C: ibox_a.mds's collision frame: set at each box for its polygons (setCollisionData, MoveChara), for both box types
+        Pointer<CFrame> treasureBoxCollision; // + 0xBC6C: ibox_a.mds's collision frame: set at each box for its polygons (setCollisionData, MoveChara), for both box types
         uint32_t treasureBoxTop1; // + 0xBC70: iboxs_t.mds's frame: a type-1 box's top, drawn at the box + (0, 3, -3) turned by the box's angle
         int32_t treasureBoxModel1; // + 0xBC74: iboxs_0.mds's frame: a type-1 box, drawn at the box's place
         uint32_t treasureBoxCollision1; // + 0xBC78: iboxs_a.mds's collision frame (BtMapJumpLoad); nothing reads it: both box types collide with + 0xBC6C
-        uint32_t nearWaterModel; // + 0xBC7C: a frame DrawWater draws at the nearest water cell (160 x column, 0, 160 x row) when its water + 0x5C is set; only ever cleared (initalize, initSubmap)
+        Pointer<CFrame> nearWaterModel; // + 0xBC7C: a frame DrawWater draws at the nearest water cell (160 x column, 0, 160 x row) when its water + 0x5C is set; only ever cleared (initalize, initSubmap)
         DngAtlaBall atlaBalls[8]; // + 0xBC80: the Atla balls
         int32_t atlaBallCount; // + 0xBD80: the Atla balls set (SetAtraBoll adds one; their place, flag and turn from + 0xBC80, 32 bytes each)
         uint32_t atlaBallModel; // + 0xBD84: dun/etc/atr.mds's frame (LoadData): every Atla ball drawn with it, bobbing by a sine (DrawAtraBoll)
-        uint32_t atlaBallCollision; // + 0xBD88: dun/etc/atrcol.mds's collision frame (LoadData): set at each Atla ball within 400 for its polygons (CreateCollision)
+        Pointer<CFrame> atlaBallCollision; // + 0xBD88: dun/etc/atrcol.mds's collision frame (LoadData): set at each Atla ball within 400 for its polygons (CreateCollision)
         DngRoomLink roomLinks[4]; // + 0xBD8C: the random floor's room links (GetRoomLinkInfo; buildRandomMap, BtCleatRandomMap and DebugInfomationIF clear their boxSet too)
         uint32_t mapNumber; // + 0xBDEC: the dungeon's map number (set from the script; passed to buildEventData, DrawMapCalc and SetupEvent)
         DngNpc npcs[4]; // + 0xBDF0: the floor's NPCs (SetNPC, StepNPC, NPCSetMotion take one by its index)
@@ -3977,14 +3984,14 @@ namespace dc::decomp
         int32_t &treasureBoxCount;
         uint32_t &treasureBoxTop0;
         int32_t &treasureBoxModel0;
-        uint32_t &treasureBoxCollision;
+        Pointer<CFrame> &treasureBoxCollision;
         uint32_t &treasureBoxTop1;
         int32_t &treasureBoxModel1;
         uint32_t &treasureBoxCollision1;
-        uint32_t &nearWaterModel;
+        Pointer<CFrame> &nearWaterModel;
         int32_t &atlaBallCount;
         uint32_t &atlaBallModel;
-        uint32_t &atlaBallCollision;
+        Pointer<CFrame> &atlaBallCollision;
         uint32_t &mapNumber;
     };
     // the current floor's map, built by BtCleatRandomMap and BtCleatFreeMap and used as the current map (nowDngMap) while playing
@@ -3993,8 +4000,8 @@ namespace dc::decomp
     {
         const uint32_t o = kMainDungeonMap;
         if (uint8_t *p = viewWhole(ram, o, 0x10B10))
-            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<Float *>(p + 0x70), *reinterpret_cast<Float *>(p + 0x74), *reinterpret_cast<Float *>(p + 0x78), *reinterpret_cast<Float *>(p + 0x7C), *reinterpret_cast<Float *>(p + 0x3B0), *reinterpret_cast<uint32_t *>(p + 0x3B4), *reinterpret_cast<uint32_t *>(p + 0x3B8), *reinterpret_cast<int32_t *>(p + 0x460), *reinterpret_cast<uint32_t *>(p + 0x464), *reinterpret_cast<uint32_t *>(p + 0x468), *reinterpret_cast<uint32_t *>(p + 0x46c), *reinterpret_cast<uint32_t *>(p + 0x470), *reinterpret_cast<uint32_t *>(p + 0x474), *reinterpret_cast<int32_t *>(p + 0xB650), *reinterpret_cast<int32_t *>(p + 0xBC60), *reinterpret_cast<uint32_t *>(p + 0xBC64), *reinterpret_cast<int32_t *>(p + 0xBC68), *reinterpret_cast<uint32_t *>(p + 0xBC6C), *reinterpret_cast<uint32_t *>(p + 0xBC70), *reinterpret_cast<int32_t *>(p + 0xBC74), *reinterpret_cast<uint32_t *>(p + 0xBC78), *reinterpret_cast<uint32_t *>(p + 0xBC7C), *reinterpret_cast<int32_t *>(p + 0xBD80), *reinterpret_cast<uint32_t *>(p + 0xBD84), *reinterpret_cast<uint32_t *>(p + 0xBD88), *reinterpret_cast<uint32_t *>(p + 0xBDEC)};
-        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<Float>{ram, o + 0x70}, *Ptr<Float>{ram, o + 0x74}, *Ptr<Float>{ram, o + 0x78}, *Ptr<Float>{ram, o + 0x7C}, *Ptr<Float>{ram, o + 0x3B0}, *Ptr<uint32_t>{ram, o + 0x3B4}, *Ptr<uint32_t>{ram, o + 0x3B8}, *Ptr<int32_t>{ram, o + 0x460}, *Ptr<uint32_t>{ram, o + 0x464}, *Ptr<uint32_t>{ram, o + 0x468}, *Ptr<uint32_t>{ram, o + 0x46c}, *Ptr<uint32_t>{ram, o + 0x470}, *Ptr<uint32_t>{ram, o + 0x474}, *Ptr<int32_t>{ram, o + 0xB650}, *Ptr<int32_t>{ram, o + 0xBC60}, *Ptr<uint32_t>{ram, o + 0xBC64}, *Ptr<int32_t>{ram, o + 0xBC68}, *Ptr<uint32_t>{ram, o + 0xBC6C}, *Ptr<uint32_t>{ram, o + 0xBC70}, *Ptr<int32_t>{ram, o + 0xBC74}, *Ptr<uint32_t>{ram, o + 0xBC78}, *Ptr<uint32_t>{ram, o + 0xBC7C}, *Ptr<int32_t>{ram, o + 0xBD80}, *Ptr<uint32_t>{ram, o + 0xBD84}, *Ptr<uint32_t>{ram, o + 0xBD88}, *Ptr<uint32_t>{ram, o + 0xBDEC}};
+            return {*reinterpret_cast<uint32_t *>(p + 0x0), *reinterpret_cast<uint32_t *>(p + 0x4), *reinterpret_cast<Float *>(p + 0x70), *reinterpret_cast<Float *>(p + 0x74), *reinterpret_cast<Float *>(p + 0x78), *reinterpret_cast<Float *>(p + 0x7C), *reinterpret_cast<Float *>(p + 0x3B0), *reinterpret_cast<uint32_t *>(p + 0x3B4), *reinterpret_cast<uint32_t *>(p + 0x3B8), *reinterpret_cast<int32_t *>(p + 0x460), *reinterpret_cast<uint32_t *>(p + 0x464), *reinterpret_cast<uint32_t *>(p + 0x468), *reinterpret_cast<uint32_t *>(p + 0x46c), *reinterpret_cast<uint32_t *>(p + 0x470), *reinterpret_cast<uint32_t *>(p + 0x474), *reinterpret_cast<int32_t *>(p + 0xB650), *reinterpret_cast<int32_t *>(p + 0xBC60), *reinterpret_cast<uint32_t *>(p + 0xBC64), *reinterpret_cast<int32_t *>(p + 0xBC68), *reinterpret_cast<Pointer<CFrame> *>(p + 0xBC6C), *reinterpret_cast<uint32_t *>(p + 0xBC70), *reinterpret_cast<int32_t *>(p + 0xBC74), *reinterpret_cast<uint32_t *>(p + 0xBC78), *reinterpret_cast<Pointer<CFrame> *>(p + 0xBC7C), *reinterpret_cast<int32_t *>(p + 0xBD80), *reinterpret_cast<uint32_t *>(p + 0xBD84), *reinterpret_cast<Pointer<CFrame> *>(p + 0xBD88), *reinterpret_cast<uint32_t *>(p + 0xBDEC)};
+        return {*Ptr<uint32_t>{ram, o + 0x0}, *Ptr<uint32_t>{ram, o + 0x4}, *Ptr<Float>{ram, o + 0x70}, *Ptr<Float>{ram, o + 0x74}, *Ptr<Float>{ram, o + 0x78}, *Ptr<Float>{ram, o + 0x7C}, *Ptr<Float>{ram, o + 0x3B0}, *Ptr<uint32_t>{ram, o + 0x3B4}, *Ptr<uint32_t>{ram, o + 0x3B8}, *Ptr<int32_t>{ram, o + 0x460}, *Ptr<uint32_t>{ram, o + 0x464}, *Ptr<uint32_t>{ram, o + 0x468}, *Ptr<uint32_t>{ram, o + 0x46c}, *Ptr<uint32_t>{ram, o + 0x470}, *Ptr<uint32_t>{ram, o + 0x474}, *Ptr<int32_t>{ram, o + 0xB650}, *Ptr<int32_t>{ram, o + 0xBC60}, *Ptr<uint32_t>{ram, o + 0xBC64}, *Ptr<int32_t>{ram, o + 0xBC68}, *Ptr<Pointer<CFrame>>{ram, o + 0xBC6C}, *Ptr<uint32_t>{ram, o + 0xBC70}, *Ptr<int32_t>{ram, o + 0xBC74}, *Ptr<uint32_t>{ram, o + 0xBC78}, *Ptr<Pointer<CFrame>>{ram, o + 0xBC7C}, *Ptr<int32_t>{ram, o + 0xBD80}, *Ptr<uint32_t>{ram, o + 0xBD84}, *Ptr<Pointer<CFrame>>{ram, o + 0xBD88}, *Ptr<uint32_t>{ram, o + 0xBDEC}};
     }
     // the ura (back) dungeon's map: a field-by-field copy of the main map made by BtCleatRandomMap, then rebuilt with its own events
     constexpr uint32_t kUraDungeonMap = 0x1DD56F0; // in the dungeon overlay
@@ -4568,7 +4575,7 @@ namespace dc::decomp
     // The opening scene C's table of the map's frame pointers (12 words, 0x1E2ACC0 in .bss; src/opening.cpp MapLoad, MapLoad2, OpC_InitProcess, OpC_InitProcess5): a typed view.
     struct TaimatsuFrames
     {
-        Pointer<CFrame> frames[12]; // + 0x00: frame i (CFrame *); frames[8] set by MapLoad (entry 0x29) / MapLoad2 (entry 0x1A), given to the animation init in OpC_InitProcess, OpC_InitProcess5
+        Pointer<CFrameVu1> frames[12]; // + 0x00: frame i (CFrame *); frames[8] set by MapLoad (entry 0x29) / MapLoad2 (entry 0x1A), given to the animation init in OpC_InitProcess, OpC_InitProcess5
     };
     static_assert(sizeof(TaimatsuFrames) == 0x30);
     static_assert(offsetof(TaimatsuFrames, frames) == 0x0);
@@ -4856,7 +4863,7 @@ namespace dc::decomp
         FVector rotVelocity; // + 0x70: its rotation's velocity (CObject's)
         FVector rotAcceleration; // + 0x80: its rotation's acceleration (CObject's)
         FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
-        uint32_t vtable; // + 0xA0: the vtable pointer (CHitMark's, 0x2A1720), set by the static constructor
+        Pointer<int> vtable; // + 0xA0: the vtable pointer (CHitMark's, 0x2A1720), set by the static constructor
         uint8_t gap0A4[0xC];
         FVector sparkPos[32]; // + 0xB0: the sparks' places (Set starts them; Step adds the velocity each step and tests this y plus the y of the vector at + 0x10 against floorY)
         FVector sparkVel[32]; // + 0x2B0: the sparks' velocities (Set sets them; Step adds them to the places and takes fallAccel off the y)
@@ -5031,7 +5038,7 @@ namespace dc::decomp
         FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         Pointer<CObjectFrameVtbl> vtable; // + 0xA0: the vtable pointer (CObject's slot; its +0x14 is SetPosition, +0x30 SetRotation)
         uint8_t gap0A4[0xC];
-        Pointer<CFrameVu1> frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
+        Pointer<CFrame> frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the part's CFrame pointer (EditInLoop's SetCameraPos frame; LoadData copies each part's into its map record's +0x14)
         uint32_t changed; // + 0xC0: set by SetRotation and the like (CObjectFrame's)
         uint32_t shown; // + 0xC4: flag: the part is drawn (CObjectFrame's; Draw and DrawLOD skip it at 0)
         uint8_t gap0C8[0x8];
@@ -5048,7 +5055,7 @@ namespace dc::decomp
         uint32_t turns; // + 0xF8: its direction in quarter turns (SetRotY sets it and the rotation's y; GetWidth and GetHeight swap on odd turns)
         uint32_t lastLodFrame; // + 0xFC: the last non-null frame of the four at +0xB0
         uint32_t word100; // + 0x100: used by Initialize (0 there)
-        Pointer<CFrameVu1> subFrame; // + 0x104: a further frame (CFrameVu1 *; FrameObjectOnOff switches it; CopyCMapParts copies it)
+        Pointer<CFrame> subFrame; // + 0x104: a further frame (CFrameVu1 *; FrameObjectOnOff switches it; CopyCMapParts copies it)
         Pointer<EditPartRecord> partsInfo; // + 0x108: the part's info record (width at +0x1C, depth at +0x20, data at +0xE4; 0 none)
         uint32_t word10C; // + 0x10C: used by LoadPTS (a count from the PTS file's +0x74, of the 0xC0-byte entries at +0x110)
         uint32_t word110; // + 0x110: used by LoadPTS (a pointer from the PTS file's +0x70, to 0xC0-byte entries)
@@ -5183,7 +5190,7 @@ namespace dc::decomp
         int16_t userIds[8]; // + 0xA050: the parts' user id (Set's third argument, kept as a half; userIds2 the second)
         int16_t userIds2[8]; // + 0xA060: the parts' second user id (1 from Set; SetUserID2; Step reads it)
         int32_t setArg2[8]; // + 0xA070: the parts' value from Set's fourth argument (int; Set's r8)
-        uint32_t vsMonsters[8]; // + 0xA090: the parts' monster string (SetVsMonster's char *; Step copies it to the collision entry's + 0x64)
+        Pointer<char> vsMonsters[8]; // + 0xA090: the parts' monster string (SetVsMonster's char *; Step copies it to the collision entry's + 0x64)
         int32_t loops[8]; // + 0xA0B0: the parts' loop setting (-1 from Set; SetLoop; Step reads it)
         Float randomRates[8]; // + 0xA0D0: the parts' random rate (-1.0 from Set; SetRandomRate; Draw reads it)
         int32_t lifeTimes[8]; // + 0xA0F0: the parts' life time in frames (-1 from Set; SetLifeTime; Step counts a positive one down)
@@ -5247,7 +5254,7 @@ namespace dc::decomp
     // The town's sprite table (SpriteTable, 0x1D48E70 in .bss; a CSpriteTable, 148 bytes; zeroed by the static constructor, src/statics.cpp; set up in src/edrun.cpp): a typed view.
     struct CSpriteTable
     {
-        uint32_t entries; // + 0x00: pointer to the SPRITE_TABLE entries (0x38 bytes each; Initialize's argument; 0 from the static constructor)
+        Pointer<CSpriteTable> entries; // + 0x00: pointer to the SPRITE_TABLE entries (0x38 bytes each; Initialize's argument; 0 from the static constructor)
         int32_t count; // + 0x04: the entries (at most 16; 0 from the static constructor)
         uint32_t entryCount; // + 0x8: the SPRITE_TABLE entries there are (Initialize's first int; entriesEnd is entries + it x 0x38)
         Pointer<SpriteTableEntry> heads[16]; // + 0x0C: each layer's first SPRITE_TABLE entry (ClearPointer gives each a fresh one; DrawTable walks them by next)
@@ -5761,7 +5768,7 @@ namespace dc::decomp
     {
         uint32_t tipId; // + 0x00: the Atla tip it needs (negative: none; CEditPartsInfo::Initialize copies it to the piece's tipId)
         uint32_t word04; // + 0x04: -1 in the data (copied to the piece's word04)
-        uint32_t names[4]; // + 0x08: its names (char *: "taru", "entotu", ...; empty ones point at "")
+        Pointer<uint8_t> names[4]; // + 0x08: its names (char *: "taru", "entotu", ...; empty ones point at "")
         uint32_t person; // + 0x18: the person it stands for (-1 none; copied to the piece's person)
     };
     static_assert(sizeof(AtlaPartsPiece) == 0x1C);
@@ -5799,7 +5806,7 @@ namespace dc::decomp
         int32_t tipId; // + 0x00: the Atla tip it needs (negative: none; 40 or more a person; CheckComplete, AtoraAllTipGet)
         uint32_t word04; // + 0x04: the data piece's + 4 (-1 in the default data); 0 or more another piece of the part (AtoraMsgNoGet then also asks that one is got)
         uint32_t got; // + 0x08: the tip is got (0 at set-up; saved as a half; CheckComplete reads it)
-        uint32_t names[4]; // + 0x0C: its names (char *: the data piece's, those not empty)
+        Pointer<uint8_t> names[4]; // + 0x0C: its names (char *: the data piece's, those not empty)
         int32_t person; // + 0x1C: the person it stands for (0 or more: AlreadyPeopleTalk)
     };
     static_assert(sizeof(EditPartPiece) == 0x20);
@@ -5846,7 +5853,7 @@ namespace dc::decomp
     struct EditPartsInfo
     {
         int32_t goalCount; // + 0x00: the requests to meet (the request routines set it, 10 for Matatagi's; EditLoop ends the editing, FadeOutToEvent(0x83, 9), when as many flags are set; saved)
-        uint32_t requests[24]; // + 0x04: the requests' flags (1 when met: MatatagiRequest, QueensRequest, the fishing's; GetRequest; requests[16] set on map 1 before game flag 0x14 makes EditLoop FadeOutToEvent(0xB, 0xA); saved)
+        int32_t requests[24]; // + 0x04: the requests' flags (1 when met: MatatagiRequest, QueensRequest, the fishing's; GetRequest; requests[16] set on map 1 before game flag 0x14 makes EditLoop FadeOutToEvent(0xB, 0xA); saved)
         EditPartRecord records[24]; // + 0x64: the parts (GetPartsInfo: 0 outside 0..23)
         int32_t word1624; // + 0x1624: Initialize(int) sets 0
     };
@@ -6134,8 +6141,8 @@ namespace dc::decomp
     // second's: a typed view.
     struct DunMonsterTables
     {
-        uint32_t tables[8]; // + 0x00: dungeon i's floors' monsters (0 after the seventh), BtLoadMonstor(0)'s
-        uint32_t tables2[8]; // + 0x20: dungeon i's floors' monsters for BtLoadMonstor's other argument
+        Pointer<int> tables[8]; // + 0x00: dungeon i's floors' monsters (0 after the seventh), BtLoadMonstor(0)'s
+        Pointer<int> tables2[8]; // + 0x20: dungeon i's floors' monsters for BtLoadMonstor's other argument
     };
     static_assert(sizeof(DunMonsterTables) == 0x40);
     static_assert(offsetof(DunMonsterTables, tables) == 0x0);
@@ -7132,7 +7139,7 @@ namespace dc::decomp
     struct DunPrizeTables
     {
         Pointer<PieroPrizeSet> prizes[16]; // + 0x00: the clown's prizes for a dungeon and a kind (PieroPrizes *, [dungeon + 7 x kind])
-        uint32_t chances[8]; // + 0x40: the dungeon's chance for each item (an int16 * by item number: GetPieroItem keeps a pick when rand's percent is below it)
+        Pointer<uint16_t> chances[8]; // + 0x40: the dungeon's chance for each item (an int16 * by item number: GetPieroItem keeps a pick when rand's percent is below it)
         uint32_t putAreas[8]; // + 0x60: the dungeon's put-area table (PutAreaRecords *, ended by a part of -1: CDungeonMap::DrawMap's markers, SearchiDoPutArea)
         int32_t deepFloors[8]; // + 0x80: the floor the dungeon's deep half starts at (GetPieroItem's deep prizes, PresetSmallItemNo_Get's lists)
     };
@@ -7240,7 +7247,7 @@ namespace dc::decomp
     // gp - 0x6F20 when the list opens, counts them to the first empty name, and draws them): a typed view.
     struct EdMapListNames
     {
-        uint32_t names[64]; // + 0x00: entry i's name (char *; an empty one ends the list)
+        Pointer<uint8_t> names[64]; // + 0x00: entry i's name (char *; an empty one ends the list)
     };
     static_assert(sizeof(EdMapListNames) == 0x100);
     static_assert(offsetof(EdMapListNames, names) == 0x0);
@@ -7254,7 +7261,7 @@ namespace dc::decomp
     struct TeigiLoads
     {
         uint8_t filePaths[72][0x40]; // + 0x0000: model i's path (strcpy'd)
-        Pointer<CFrame> files[72]; // + 0x1200: model i's frame (CFrame *: LoadMDSFile's, given SetAttr and SetFrameAttr)
+        Pointer<CFrameVu1> files[72]; // + 0x1200: model i's frame (CFrame *: LoadMDSFile's, given SetAttr and SetFrameAttr)
         uint8_t colPaths[144][0x40]; // + 0x1320: collision i's path (strcpy'd)
         Pointer<CFrame> cols[144]; // + 0x3720: collision i (LoadCollisionFile's)
     };
@@ -7688,11 +7695,11 @@ namespace dc::decomp
     // The system config file (sys_config, SV_CONFIG_SYS, 64 bytes at 0x1DA0880 in .bss/.data; src/saveusers.cpp LoadSysConfig, SaveToMc): a typed view.
     struct SvConfigSys
     {
-        uint8_t gap000[0x11];
+        int8_t gap000[0x11];
         uint8_t lastSave0; // + 0x11: the save number last written by SaveToMc (1 in a new config), in the first 18-byte block
-        uint8_t gap012[0x11];
+        int8_t gap012[0x11];
         uint8_t lastSave1; // + 0x23: the same save number, in the second 18-byte block
-        uint8_t gap024[0x11];
+        int8_t gap024[0x11];
         uint8_t lastSave2; // + 0x35: the same save number, in the third 18-byte block
         uint8_t gap036[0xA];
     };
@@ -8419,7 +8426,7 @@ namespace dc::decomp
     // A collision bound for the cloths (CBound, 0x130 bytes: a box between two ends set on one or two frames, its size, centre, direction and matrices; InCheck tests a point against it; src/misc.cpp): a typed view.
     struct CBound
     {
-        uint32_t word00; // + 0x00: used by InitParam (cleared)
+        Pointer<CBound> word00; // + 0x00: used by InitParam (cleared)
         uint32_t word04; // + 0x04: used by InitParam (cleared)
         uint8_t gap008[0x8];
         Float sizeX; // + 0x10: the bound's size along its x (the constructor's and SetDir(CFrame *, ...)'s; InCheck)
@@ -8619,12 +8626,12 @@ namespace dc::decomp
         int32_t columns; // + 0x30: the grid's columns (the constructor's second int)
         Float word34; // + 0x34: the constructor's float (1.0 by default); used by InitParam, __ct
         uint32_t followFull; // + 0x38: non-zero: the whole grid moves with the anchor unscaled (as when the anchor moves more than 10.0)
-        Pointer<CFrameVu1> anchorFrame; // + 0x3C: the CFrame the cloth hangs from (its LW matrix is taken in Clear and Step; 0 none)
+        Pointer<CFrame> anchorFrame; // + 0x3C: the CFrame the cloth hangs from (its LW matrix is taken in Clear and Step; 0 none)
         uint32_t word40; // + 0x40: zeroed by InitParam
         Pointer<CBound> bounds; // + 0x44: the head of a CBound list the points collide with (linked by +0; CBound::UpDate)
         uint32_t floorOn; // + 0x48: 1 at init; non-zero keeps the points at or above floorY
         Float floorY; // + 0x4C: the floor's y
-        uint32_t wind; // + 0x50: the CWind whose noise (GetWindNoise) pushes the points (0 none)
+        Pointer<CWind> wind; // + 0x50: the CWind whose noise (GetWindNoise) pushes the points (0 none)
         Float windScale; // + 0x54: the wind noise's scale (1.0)
         Float normalScale; // + 0x58: scales each point's summed cross-product normal before it is normalized into +0x5110 (1.0)
         uint8_t gap05C[0x38];
@@ -8715,7 +8722,7 @@ namespace dc::decomp
         Float minY; // + 0x14: the bounding box's smallest y
         Float minZ; // + 0x18: the bounding box's smallest z
         uint8_t gap01C[0x4];
-        uint32_t vtable; // + 0x20: the vtable pointer, after the members (CreateBBox calls its +0x10 slot, GetVertexAddress)
+        Pointer<int> vtable; // + 0x20: the vtable pointer, after the members (CreateBBox calls its +0x10 slot, GetVertexAddress)
     };
     static_assert(sizeof(CCollision) == 0x24);
     static_assert(offsetof(CCollision, maxX) == 0x0);
@@ -8839,7 +8846,7 @@ namespace dc::decomp
         Box3 bbox; // + 0x00: the bounding box (the base CCollision's, made by CreateBBox; PickUpNearPoly tests a box against it)
         uint8_t gap020[0x10];
         Pointer<MdtHeader> mdtData; // + 0x30: the collision's MDT data (0: every method returns 0; its + 0xC the vertex count, + 0x10 the vertices' offset, + 0x28 the polygon block's offset, that block's + 0x14 the polygon count)
-        uint32_t polyList; // + 0x34: the polygons with their boxes (0x70 bytes each: a CCPoly's 0x50 bytes, then the box's two corners at + 0x50 and + 0x60), gathered by PickUpNearPoly(CCPoly *, const CBoxVu0 &)
+        Pointer<Float> polyList; // + 0x34: the polygons with their boxes (0x70 bytes each: a CCPoly's 0x50 bytes, then the box's two corners at + 0x50 and + 0x60), gathered by PickUpNearPoly(CCPoly *, const CBoxVu0 &)
         int32_t polyCount; // + 0x38: the polygons at + 0x34
     };
     static_assert(sizeof(CCollisionMDT) == 0x3C);
@@ -8937,7 +8944,7 @@ namespace dc::decomp
         int8_t owner; // + 0x0A: its character (a signed byte: BtGetWeaponNamePath3 takes the character's first weapon number, 0x26B190 + 4 x it, off the weapon's for its model path)
         int8_t slots[6]; // + 0x0B: a signed byte per attachment slot: positive when the weapon has it (WeaponAllValueSet and the build-up's sums count that slot's attachment only then)
         uint8_t gap011[0x1];
-        uint16_t elementValues[5]; // + 0x12: its five element values (int16; the new weapon's bytes, its element the largest's)
+        int16_t elementValues[5]; // + 0x12: its five element values (int16; the new weapon's bytes, its element the largest's)
         int16_t vsValues[10]; // + 0x1C: its ten values against the monster kinds (int16; the new weapon's bytes)
         uint16_t expBase; // + 0x30: the ABS its first level up needs (GetWeaponMaxExp)
         int16_t expPerLevel; // + 0x32: the ABS each level adds to that (GetWeaponMaxExp)
@@ -9416,7 +9423,7 @@ namespace dc::decomp
     {
         int32_t rows; // + 0x00: the grid's rows (SetSize's first int; Shake wraps its first index by it)
         int32_t columns; // + 0x04: the grid's points per row (SetSize's second int; the heights are indexed row x columns + column)
-        int32_t heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
+        Pointer<Float> heights; // + 0x08: the current heights buffer (one of the two below, floats, one per point; Hamon swaps them each step)
         int32_t heightsA; // + 0x0C: the first heights buffer (SetSize allocates it, rows x columns floats)
         int32_t heightsB; // + 0x10: the second heights buffer (SetSize allocates it)
         uint8_t gap014[0xC];
@@ -9430,7 +9437,7 @@ namespace dc::decomp
         uint8_t gap06C[0xC];
         Pointer<CVisualVu1Vtbl> visualVtable; // + 0x78: the vtable pointer of the visual at + 0x70 (a CVisualVu1 kind, 0x2A1660), set by the constructor; DrawVu1 draws through its + 0x1C entry
         uint8_t gap07C[0xC];
-        uint32_t visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
+        Pointer<int> visualVuData; // + 0x88: the visual's VU data address (its + 0x18; CreateVUData sets it to the buffer it builds)
         uint32_t visualVuDataSize; // + 0x8C: the visual's VU data size in quadwords (its + 0x1C; CreateVUData sets it)
         uint8_t red; // + 0x90: the water's color's red (0x80 from the constructor; SetColor; CopyParam copies the four as a word)
         uint8_t green; // + 0x91: its green
@@ -9491,7 +9498,7 @@ namespace dc::decomp
     // interior's water (0x1D536F0, editin's LoadData, StepWater and DrawWaterSurface) is one too.
     struct CGroundWater
     {
-        uint8_t name[0x20]; // + 0x00: the water's name (strcpy'd from its info)
+        int8_t name[0x20]; // + 0x00: the water's name (strcpy'd from its info)
         uint32_t on; // + 0x20: 1 once set up (StepWater skips the water while 0)
         uint32_t groundWater[3]; // + 0x24: three flags from its info (WaterSurfaceInfo groundWater): the water follows the camera along x, y, z (the interior's DrawWaterSurface)
         uint8_t gap030[0x4];
@@ -9536,16 +9543,16 @@ namespace dc::decomp
         Float clipZ; // + 0x15F28: its z
         Float clipDist; // + 0x15F2C: set by EditAreaClip (1200.0, or -1.0) and EventMode (-1.0); EditAreaClip compares with it
         Pointer<CMapParts> partsTable; // + 0x15F30: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetMapParts, YellowRequest, Save and Load index it
-        int32_t riverParts; // + 0x15F34: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRiverParts, SetMapParts and DeleteMapParts use it
-        int32_t roadParts; // + 0x15F38: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRoadParts copies a road part's frames and bounds from it
+        Pointer<CMapParts> riverParts; // + 0x15F34: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRiverParts, SetMapParts and DeleteMapParts use it
+        Pointer<int> roadParts; // + 0x15F38: a table of CMapParts (0x2A0 bytes each; 0 by Initialize): SetRoadParts copies a road part's frames and bounds from it
         uint8_t gap15F3C[0x4];
         CMapParts moreParts[64]; // + 0x15F40: 64 more CMapParts (the constructor's second __construct_array of them)
         uint32_t word20740; // + 0x20740: 0 from Initialize (a loop over one entry)
         uint32_t groundModelState; // + 0x20744: 2 once LoadGroundData has loaded the ground models (0 from the constructor)
         Float word20748; // + 0x20748: 1.0 from the constructor
-        uint32_t groundModel0; // + 0x2074C: a ground model LoadGroundData loads (LoadMDSFile; 0 for the maps it does not load them for)
-        uint32_t groundModel1; // + 0x20750: a second ground model (as groundModel0)
-        uint32_t groundModel2; // + 0x20754: a third ground model (as groundModel0)
+        Pointer<CFrameVu1> groundModel0; // + 0x2074C: a ground model LoadGroundData loads (LoadMDSFile; 0 for the maps it does not load them for)
+        Pointer<CFrameVu1> groundModel1; // + 0x20750: a second ground model (as groundModel0)
+        Pointer<CFrameVu1> groundModel2; // + 0x20754: a third ground model (as groundModel0)
         Pointer<EdEventPoint> peoplePoints[128]; // + 0x20758: the event points villagers stand on (EdEventPoint *: LoadPTS adds those of kind 1, peoplePointCount of them; GetPeoplePos walks them; Initialize clears them)
         int32_t peoplePointCount; // + 0x20958: the points in peoplePoints (0 from Initialize; LoadPTS adds one)
         uint32_t waterOff; // + 0x2095C: set by the script's _DRAW_EDIT_WATER (its argument 0), 0 from Initialize: DrawWater and DrawRipple skip the water while it is set
@@ -9625,13 +9632,13 @@ namespace dc::decomp
         Float alpha; // + 0xC4: the alpha, 0..1 (clamped; times 128 for the sprite)
         Float alphaStep; // + 0xC8: the alpha's change a step
         uint32_t blendFlags; // + 0xCC: the blending (the parameters' +0xB4): non-zero stops z-buffer writes, bit 0 additive, bit 1 subtractive
-        uint32_t texture; // + 0xD0: the texture (the parameters' +0xBC; Draw skips the effect at 0)
+        Pointer<CTexture> texture; // + 0xD0: the texture (the parameters' +0xBC; Draw skips the effect at 0)
         uint8_t gap0D4[0xC];
         uint32_t texRectX; // + 0xE0: the texture rectangle's x (a CRect<int> at + 0xE0 given to set3DSprite; zeroed by Initialize; replaced by the animation list entry's + 0x10 each Draw)
         uint32_t texRectY; // + 0xE4: the texture rectangle's y
         uint32_t texRectW; // + 0xE8: the texture rectangle's width
         uint32_t texRectH; // + 0xEC: the texture rectangle's height
-        uint32_t animList; // + 0xF0: the texture animation list (the parameters' +0xD0; entries: frame limit, texture at +4, uv rectangle at +0x10, next at +0x20)
+        Pointer<int> animList; // + 0xF0: the texture animation list (the parameters' +0xD0; entries: frame limit, texture at +4, uv rectangle at +0x10, next at +0x20)
         uint32_t animPeriod; // + 0xF4: the animation's period in frames (the frame modulo this picks the list entry)
     };
     static_assert(sizeof(CEffect) == 0xF8);
@@ -9801,8 +9808,8 @@ namespace dc::decomp
         Float posZ; // + 0x28: the fire's z
         uint8_t gap02C[0x4];
         uint32_t texSet; // + 0x30: 1 after SetTexture
-        uint32_t texture0; // + 0x34: the first texture (looked up by name in DrawFire when 0)
-        uint32_t texture1; // + 0x38: the second texture (looked up by name in DrawFire when 0)
+        Pointer<CTexture> texture0; // + 0x34: the first texture (looked up by name in DrawFire when 0)
+        Pointer<CTexture> texture1; // + 0x38: the second texture (looked up by name in DrawFire when 0)
     };
     static_assert(sizeof(CFireOmni) == 0x3C);
     static_assert(offsetof(CFireOmni, word00) == 0x0);
@@ -9855,7 +9862,7 @@ namespace dc::decomp
         uint8_t gap09C[0xA4];
         Pointer<CCharacterVtbl> firstModelVtable; // + 0x140: the first model's (the CCharacter at + 0xA0) vtable pointer (CCharacter's, 0x2A12B0), set by the constructor
         uint8_t gap144[0x18];
-        uint32_t firstModelFrame; // + 0x15C: the first model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
+        Pointer<CFrame> firstModelFrame; // + 0x15C: the first model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
         uint8_t gap160[0xBA0];
         uint32_t firstModelMotionOverride; // + 0xD00: the first model's motion override (its CCharacter + 0xC60; SetMotion sets -1.0)
         uint32_t firstModelMotionFlags; // + 0xD04: the first model's motion flags (its CCharacter + 0xC64; SetMotion's second argument)
@@ -9863,7 +9870,7 @@ namespace dc::decomp
         uint8_t gapD0C[0x5E4];
         Pointer<CCharacterVtbl> secondModelVtable; // + 0x12F0: the second model's (the CCharacter at + 0x1250) vtable pointer (CCharacter's, 0x2A12B0), set by the constructor
         uint8_t gap12F4[0x18];
-        uint32_t secondModelFrame; // + 0x130C: the second model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
+        Pointer<CFrame> secondModelFrame; // + 0x130C: the second model's root frame (its CCharacter + 0xBC; SetReference, DeleteReference)
         uint8_t gap1310[0xBA0];
         uint32_t secondModelMotionOverride; // + 0x1EB0: the second model's motion override (its CCharacter + 0xC60; SetMotion sets -1.0)
         uint32_t secondModelMotionFlags; // + 0x1EB4: the second model's motion flags (its CCharacter + 0xC64; SetMotion's second argument)
@@ -9972,7 +9979,7 @@ namespace dc::decomp
     // The game's 3D frames (CFrame: a model's node, its collision, bounding box, name, parent, children and brother, its world, inverse and local matrices, scale, position and rotation; src/frame.cpp): a typed view.
     struct CFrame
     {
-        uint32_t collisionFlags; // + 0x00: the frame's collision flags (1 from Initialize): PickUpNearPoly gathers its own polygons with bit 0 (and a collision at + 4), skips its children with bit 1 or 2, and does nothing when it is 4
+        Pointer<CFrame> collisionFlags; // + 0x00: the frame's collision flags (1 from Initialize): PickUpNearPoly gathers its own polygons with bit 0 (and a collision at + 4), skips its children with bit 1 or 2, and does nothing when it is 4
         Pointer<CCollision> collision; // + 0x04: the frame's collision (CCollision *; SetCollision; 0 from Initialize; PickUpNearPoly gathers its polygons)
         uint8_t gap008[0x8];
         Float boxAX; // + 0x10: the bounding box's first corner, x (x, y, z at + 0x10..0x18, the other corner at + 0x20..0x28; 0 from Initialize; GetBoundBox, ScaleBoundBox)
@@ -10377,14 +10384,14 @@ namespace dc::decomp
         FVector scale; // + 0x90: its scale (CObject's: 1.0 each from Initialize)
         Pointer<CObjectFrameVtbl> vtable; // + 0xA0: the vtable pointer (CObject's slot; the constructor sets 0x2A1530 then 0x2A1490)
         uint8_t gap0A4[0xC];
-        Pointer<CFrameVu1> frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; CObjectFrame's: the first of four, one per level of detail)
+        Pointer<CFrame> frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; CObjectFrame's: the first of four, one per level of detail)
         uint32_t changed; // + 0xC0: set by SetRotation and the like (CObjectFrame's)
         uint32_t shown; // + 0xC4: flag: the object is drawn (CObjectFrame's; Draw, DrawLOD, DrawShade and DrawShadow skip it at 0)
         uint8_t gap0C8[0x8];
-        uint32_t collisionFrame; // + 0xD0: the collision model's frame (LoadCollisionFile; GetCollisionFrame returns it)
-        uint32_t shadowFrame; // + 0xD4: the shadow model's frame (DrawShadow draws it with MGDrawShadow)
-        uint32_t shadeFrame; // + 0xD8: the shade model's frame (DrawShade draws it with MGDrawShade)
-        uint32_t collisionFrame2; // + 0xDC: a second collision model's frame (LoadPTS; FrameObjectOnOff)
+        Pointer<CFrame> collisionFrame; // + 0xD0: the collision model's frame (LoadCollisionFile; GetCollisionFrame returns it)
+        Pointer<CFrame> shadowFrame; // + 0xD4: the shadow model's frame (DrawShadow draws it with MGDrawShadow)
+        Pointer<CFrame> shadeFrame; // + 0xD8: the shade model's frame (DrawShade draws it with MGDrawShade)
+        Pointer<CFrame> collisionFrame2; // + 0xDC: a second collision model's frame (LoadPTS; FrameObjectOnOff)
         Float shadowY; // + 0xE0: the shadow's y offset (-8.0 to start)
         int32_t category; // + 0xE4: its draw category: an index into CMap's 16 CategoryAttr (-1 by Initialize: CMap::Draw skips it; 15 for interior parts, a town map record's +0x248)
         int32_t index; // + 0xE8: the object's number in its table (-1 free: Draw and DrawLOD skip it)
@@ -10489,9 +10496,9 @@ namespace dc::decomp
         int32_t step; // + 0xC4: the operation's step
         int32_t fd; // + 0xC8: the open file's descriptor (-1 at set-up)
         uint32_t wordCC; // + 0xCC: Initialize sets 0x1D9EF80; used by Initialize
-        int32_t saveImage; // + 0xD0: SetBuff's 64-aligned buffer with the save data (0x131C0 bytes) and the version
+        Pointer<uint8_t> saveImage; // + 0xD0: SetBuff's 64-aligned buffer with the save data (0x131C0 bytes) and the version
         uint32_t checksums; // + 0xD4: the per-64-byte block sums after the version (+0x20)
-        int32_t readBuffer; // + 0xD8: the buffer LoadFromMc and Convert read into
+        Pointer<uint8_t> readBuffer; // + 0xD8: the buffer LoadFromMc and Convert read into
         Pointer<CSaveData> infoBuffer; // + 0xDC: GetSaveFileInfoFromMc's buffer (SetBuff sets it to the same place as +0xD8)
         uint32_t wordE0; // + 0xE0: 61 at set-up and on SetFuncNo(1)
         int32_t doneBytes; // + 0xE4: the bytes done
@@ -10639,7 +10646,7 @@ namespace dc::decomp
         int16_t half0F6; // + 0xF6: SetupViewMonstor's second int (-1 none): CheckDmg sets + 0xF8 on the kill when it is set
         int16_t half0F8; // + 0xF8: set to 1 by CheckDmg on the kill when + 0xF6 is not -1
         uint8_t gap0FA[0x2];
-        uint32_t lockOnTrg; // + 0xFC: set by _STATUS_SET_LOCKON_TRG; setTargetCursor tests it
+        Pointer<CFrame> lockOnTrg; // + 0xFC: set by _STATUS_SET_LOCKON_TRG; setTargetCursor tests it
         uint8_t gap100[0x10];
         Float lockOnWidth; // + 0x110: the lock-on cursor's width factor (_STATUS_SET_LOCKON_TRG sets it with the target, CleanViewMonstor resets it; setTargetCursor: x (12 + the cursor scale))
         Float lockOnHeight; // + 0x114: the lock-on cursor's height factor (as lockOnWidth; setTargetCursor: x (6 + half the cursor scale))
@@ -10767,13 +10774,13 @@ namespace dc::decomp
     struct CRunScript
     {
         int32_t extCount; // + 0x00: the number of extension functions (ext_func sets it)
-        int32_t extTable; // + 0x04: the extension functions' table (ext_func sets it; an extension call runs table[n])
+        Pointer<int> extTable; // + 0x04: the extension functions' table (ext_func sets it; an extension call runs table[n])
         uint32_t stackSize; // + 0x08: the value stack's size in slots
-        int32_t stackBase; // + 0x0C: the value stack's first slot (RS_STACKDATA *, 8 bytes each)
+        Pointer<ScriptStackData> stackBase; // + 0x0C: the value stack's first slot (RS_STACKDATA *, 8 bytes each)
         Pointer<ScriptStackData> stackTop; // + 0x10: the value stack's top
         uint32_t stackLimit; // + 0x14: the value stack's end (base + size * 8)
         uint32_t callStackSize; // + 0x18: the call stack's size in entries
-        int32_t callStackBase; // + 0x1C: the call stack's first entry (RS_CALLDATA *, 12 bytes each)
+        Pointer<RsCallData> callStackBase; // + 0x1C: the call stack's first entry (RS_CALLDATA *, 12 bytes each)
         Pointer<RsCallData> callStackTop; // + 0x20: the call stack's top
         uint32_t callStackLimit; // + 0x24: the call stack's end
         Pointer<ScriptStackData> frameBase; // + 0x28: the current function's first stack slot
@@ -10893,7 +10900,7 @@ namespace dc::decomp
         Float offsetZ; // + 0x08: its z
         uint32_t offsetW; // + 0x0C: its w (1.0)
         uint32_t vec10[4]; // + 0x10: a second vector Step passes to CSHOT_E::Set
-        uint32_t frame; // + 0x20: the model's frame the shot leaves from (CFrame::SearchFrame's result in SET_SHOT)
+        Pointer<CFrame> frame; // + 0x20: the model's frame the shot leaves from (CFrame::SearchFrame's result in SET_SHOT)
         uint32_t state; // + 0x24: 1 once SET_SHOT has set the shot; Step fires it at 2 (CSHOT_E::Set), then clears it
         int32_t dmg; // + 0x28: -1, or the script's int (SET_SHOT's kind 5): Step passes it to CSHOT_E::SetDmg when it is not -1
         uint8_t gap02C[0x4];
@@ -11173,8 +11180,8 @@ namespace dc::decomp
         Float fade; // + 0xCEC: the villager's fade (0..128; the ambient's alpha in Draw; Step raises it while shown, lowers it while not; drawn only above 0)
         uint8_t gapCF0[0x4C0];
         uint32_t seqOn; // + 0x11B0: set by ClearSeq: PlaySeq plays the sequences only while set (the town clears it for a moment around a step)
-        int32_t seqNow; // + 0x11B4: the sequence playing (0..7 in the ring from + 0x11C0; NextSeq moves it on while it differs from seqNext)
-        int32_t seqNext; // + 0x11B8: the ring's next free sequence (0..7; GetNextSeq hands it out and moves it on)
+        uint32_t seqNow; // + 0x11B4: the sequence playing (0..7 in the ring from + 0x11C0; NextSeq moves it on while it differs from seqNext)
+        uint32_t seqNext; // + 0x11B8: the ring's next free sequence (0..7; GetNextSeq hands it out and moves it on)
         uint8_t gap11BC[0x4];
         NpcSeq seqs[8]; // + 0x11C0: the queued moves, a ring (seqNow plays, seqNext is filled next)
         int32_t partsNo; // + 0x1440: the map part the villager belongs to (its VillagerInfo's partsNo, copied by EdLoadVillager's callers and EdInitVillagerOnOff; -1 with no info; cleared by Initialize)
@@ -11297,7 +11304,7 @@ namespace dc::decomp
         uint32_t scaleW; // + 0x9C: its scale's w (CObject's)
         Pointer<CObjectFrameVtbl> vtable; // + 0xA0: the vtable pointer (CObject's slot; OPMdsLoad calls its + 0x10 with a vector)
         uint8_t gap0A4[0xC];
-        Pointer<CFrameVu1> frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; Initialize's argument): the first of four, one per level of detail (+ 0xB0 + 4 i, SetFrame, FrameObjectOnOff), DrawLOD picking among them; 0: nothing drawn
+        Pointer<CFrame> frames[4]; // + 0xB0: the frames drawn, one per level of detail (CFrameVu1 *; CObjectFrame's: Initialize sets the first and zeroes the others, SetFrame sets one; Draw draws the first, DrawLOD picks one); the first: the frame drawn (CFrameVu1 *; Initialize's argument): the first of four, one per level of detail (+ 0xB0 + 4 i, SetFrame, FrameObjectOnOff), DrawLOD picking among them; 0: nothing drawn
         uint32_t changed; // + 0xC0: set to 1 by SetRotation, SetMoment, SetRotVelocity and SetRotAcceleration (0 from Initialize)
         uint32_t visible; // + 0xC4: 1 from Initialize; 0: Draw and DrawLOD draw nothing
     };
@@ -11605,15 +11612,15 @@ namespace dc::decomp
     // A script reader (CScriptInterpreter: walks a text script command by command, matching each command against a TAG_PARAM table (100 bytes each) and calls against an SPI_FUNC_PARAM table (104 bytes each), its argument strings kept in a 1024-byte buffer from + 0x18; src/misc.cpp): a typed view.
     struct CScriptInterpreter
     {
-        int32_t script; // + 0x00: the script's text (char *, SetScript)
+        Pointer<char> script; // + 0x00: the script's text (char *, SetScript)
         int32_t scriptSize; // + 0x04: the script's length in bytes (SetScript; reading stops past it)
         int32_t readPos; // + 0x08: the read position: the offset of the next character in the script (0 from SetScript)
         int32_t command; // + 0x0C: the command just read: its index in the TAG_PARAM table (-1 = none or not a command; GetNextTAG returns it)
         int32_t bufferUsed; // + 0x10: the bytes used in the argument string buffer from + 0x18 (0 from SetScript)
         int32_t tagCount; // + 0x14: the TAG_PARAM table's entries (SetTAG)
         uint8_t gap018[0x400];
-        int32_t tags; // + 0x418: the TAG_PARAM table (SetTAG; 0 = none: GetNextTAG returns -1): each entry's first word the command's name, from + 4 its argument kinds
-        int32_t functions; // + 0x41C: the SPI_FUNC_PARAM table (SetFunction; 0 = none): each entry's first word the function's name
+        Pointer<int> tags; // + 0x418: the TAG_PARAM table (SetTAG; 0 = none: GetNextTAG returns -1): each entry's first word the command's name, from + 4 its argument kinds
+        Pointer<int> functions; // + 0x41C: the SPI_FUNC_PARAM table (SetFunction; 0 = none): each entry's first word the function's name
         int32_t functionCount; // + 0x420: the SPI_FUNC_PARAM table's entries (SetFunction)
     };
     static_assert(sizeof(CScriptInterpreter) == 0x424);
@@ -11756,7 +11763,7 @@ namespace dc::decomp
         Float scrollV; // + 0x48: the scroll's v step a frame
         Float scrollOffU; // + 0x4C: the scroll's u offset so far (wraps by the width)
         Float scrollOffV; // + 0x50: the scroll's v offset so far (wraps by the height)
-        Pointer<CTexAnimeData> next; // + 0x54: the next entry in the chain (CTexAnimeData *; 0 last: the slot goes back to its first entry)
+        Pointer<uint16_t> next; // + 0x54: the next entry in the chain (CTexAnimeData *; 0 last: the slot goes back to its first entry)
     };
     static_assert(sizeof(CTexAnimeData) == 0x58);
     static_assert(offsetof(CTexAnimeData, dstHeight) == 0x24);
@@ -11798,9 +11805,9 @@ namespace dc::decomp
         uint8_t gap009[0x1F];
         uint64_t tex0; // + 0x28: the GS TEX0 setting (its place, size and pixel format)
         uint64_t tex1; // + 0x30: the GS TEX1 setting (filtering and mipmap LOD; EnterTextureEX sets it when the texture has mip levels)
-        uint32_t pixels; // + 0x38: level 0's pixels (an array of 4 level pointers at +0x38)
-        uint32_t pixels1; // + 0x3C: mip level 1's pixels
-        uint32_t pixels2; // + 0x40: mip level 2's pixels
+        Pointer<char> pixels; // + 0x38: level 0's pixels (an array of 4 level pointers at +0x38)
+        Pointer<char> pixels1; // + 0x3C: mip level 1's pixels
+        Pointer<char> pixels2; // + 0x40: mip level 2's pixels
         uint32_t pixels3; // + 0x44: mip level 3's pixels
         uint32_t palette; // + 0x48: the palette (8-bit textures; 0 none)
         uint32_t preSwizzled; // + 0x4C: flag: its 8-bit texels are stored pre-swizzled (EnterTextureEX's last argument)
@@ -11922,7 +11929,7 @@ namespace dc::decomp
         uint8_t gap00C[0xC];
         uint32_t vuData; // + 0x18: the VU data drawn (the base CVisualVu1's): DrawVu1 sets it to + 0x28 or + 0x2C by the frame's buffer index (gp - 0x7440), or to a fresh allocation
         uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords (the base CVisualVu1's)
-        uint32_t mdtData; // + 0x20: the model's MDT data (SetMDTDataAddress, GetMDTDataAddress; RemakeData does nothing without it)
+        Pointer<int> mdtData; // + 0x20: the model's MDT data (SetMDTDataAddress, GetMDTDataAddress; RemakeData does nothing without it)
         uint32_t allocEachDraw; // + 0x24: nonzero: DrawVu1 draws from a fresh 64-aligned allocation of + 0x1C quadwords
         uint32_t vuData0; // + 0x28: the VU data for buffer index 0 (one of two, + 0x28 and + 0x2C, picked by gp - 0x7440)
         uint32_t vuData1; // + 0x2C: the VU data for buffer index 1
@@ -11942,7 +11949,7 @@ namespace dc::decomp
     struct CVisualShadow
     {
         uint8_t gap000[0x18];
-        uint32_t vuData; // + 0x18: the VU data drawn from (set from +0x28/+0x2C, or to CreateVUdataShadow's buffer)
+        Pointer<int> vuData; // + 0x18: the VU data drawn from (set from +0x28/+0x2C, or to CreateVUdataShadow's buffer)
         uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords
         uint32_t mdtData; // + 0x20: the model's MDT data
         uint8_t gap024[0x4];
@@ -11966,7 +11973,7 @@ namespace dc::decomp
         uint8_t gap00C[0x4];
         uint32_t word10; // + 0x10: used by Initialize, __as (cleared, copied)
         uint32_t word14; // + 0x14: used by Initialize, __as (cleared, copied)
-        uint32_t vuData; // + 0x18: the VU data's address (CreateVUdataFromMDT and CreateVUdataFromMDTRemake set it to their buffer; 0 = none: DrawVu1 draws nothing)
+        Pointer<int> vuData; // + 0x18: the VU data's address (CreateVUdataFromMDT and CreateVUdataFromMDTRemake set it to their buffer; 0 = none: DrawVu1 draws nothing)
         uint32_t vuDataSize; // + 0x1C: the VU data's size in quadwords (set by CreateVUdataFromMDT and CreateVUdataFromMDTRemake; DrawVu1 puts it in a DMA ref tag, 0x30000000 | it, with vuData)
     };
     static_assert(sizeof(CVisualVu1) == 0x20);
@@ -12032,7 +12039,7 @@ namespace dc::decomp
     // A weapon's element effect in the dungeon (CWeaponElement: fire, cold, thunder, wind or holy particles around a followed position, up to 32, their offsets from + 0x20 (16 bytes each) and sizes, alphas and speeds in arrays of 32 from + 0x420; Set picks the kind, Step and Draw run its routines; src/bgm.cpp, src/btsystemscript.cpp): a typed view.
     struct CWeaponElement
     {
-        uint32_t anchor; // + 0x00: the position followed (float *, Set's first argument): Draw_Cold, Draw_Holy, Draw_Thunder and Draw_Wind draw the particles at it plus their offsets
+        Pointer<FMatrix> anchor; // + 0x00: the position followed (float *, Set's first argument): Draw_Cold, Draw_Holy, Draw_Thunder and Draw_Wind draw the particles at it plus their offsets
         uint8_t gap004[0x1C];
         FVector offsets[32]; // + 0x20: the particles' places around the centre (the Init_ and Step_ routines draw x, y and z within the spread, w 1.0; Draw_ adds them to the centre)
         FVector velocities[32]; // + 0x220: the particles' moves a frame (Init_Thunder: random, scaled; Step_Thunder and Step_Wind add them to the offsets)
@@ -12098,7 +12105,7 @@ namespace dc::decomp
         CCharacter model; // + 0x120: the effect's model (Draw calls its vtable's + 8 and + 0xAC entries; no root frame: Draw skips it; Initialize clears the frame)
         uint32_t word12D0; // + 0x12D0: used by Initialize (cleared)
         Pointer<WeaponHave> weaponHave; // + 0x12D4: the weapon worked on (WEAPON_HAVE *): copied in (0xF8 bytes) and back out by SetLevelUpValue; its values raised by SetLevelUpWeaponData
-        uint32_t word12D8; // + 0x12D8: used by SetBuildUp, SetLevelUpValue, SetStatusBreak, WepRecover (their third argument kept)
+        Pointer<CCharacter> word12D8; // + 0x12D8: used by SetBuildUp, SetLevelUpValue, SetStatusBreak, WepRecover (their third argument kept)
         int16_t motionNo; // + 0x12DC: the effect model's motion (half; 0 for the level-up, status break, build-up and recover; CureEffect: from the kind)
         int16_t weaponIndex; // + 0x12DE: the weapon's index (half; -1 from Initialize; IsLastWeapon's and SetWeaponBuildValue's argument)
         uint8_t byte12E0; // + 0x12E0: used by Initialize (cleared)
@@ -12275,7 +12282,7 @@ namespace dc::decomp
         uint32_t source; // + 0x00: where the held entry came from: 0 the board, 1 the Atla menu's tips list (AtoraMenuTipCancel gives it back there), 4 or 5 in the item menu (5 from ItemTrushKey); the shops clear it or swap it with a shop flag
         uint32_t kind; // + 0x04: the held entry's kind: 0 an item, 1 a weapon, 2 an attachment (the personal board's pushes; PersonalBoardItemCancel gives it back by it); the shop's bag tab; 9 in the weapon menu's attachments
         int32_t menuPart; // + 0x08: the Atla menu's part the entry was taken in (AtoraBoardKey sets it; AtoraMenuTipCancel sets the menu back to it; -1 from AtoraTipInfoInit)
-        uint32_t fromSlot; // + 0x0C: the slot the held entry was taken from (the board's, the bag's or the tips list's cursor; -1 from AtoraTipInfoInit)
+        int32_t fromSlot; // + 0x0C: the slot the held entry was taken from (the board's, the bag's or the tips list's cursor; -1 from AtoraTipInfoInit)
         int16_t itemId; // + 0x10: the held item's number (int16; -1 none; in the Atla menu the held tip)
         int16_t count; // + 0x12: the held item's count (int16; swapped with the pack's counts at its + 0xDC)
     };
@@ -12306,7 +12313,7 @@ namespace dc::decomp
         Float params[4]; // + 0x60: its parameters (CWater::SetParam)
         uint32_t groundWater[3]; // + 0x70: three ints copied to the ground's water at + 0x24
         uint8_t gap07C[0x4];
-        uint32_t shakes[16]; // + 0x80: four shakes of 16 bytes (two values made floats, then the command's third and second arguments; free when + 8 and + 0xC are 0)
+        Float shakes[16]; // + 0x80: four shakes of 16 bytes (two values made floats, then the command's third and second arguments; free when + 8 and + 0xC are 0)
     };
     static_assert(sizeof(WaterSurfaceInfo) == 0xC0);
     static_assert(offsetof(WaterSurfaceInfo, name) == 0x0);
@@ -12525,7 +12532,7 @@ namespace dc::decomp
         uint32_t word20; // + 0x20: used by InitPersonalBoardMode (cleared)
         Pointer<ItemPack> itemPack; // + 0x24: the character's item pack (the user status's + 0x4360: its size byte, the items at + 0xE, the counts at + 0xDC); PersonalRetMax reads its first byte
         Pointer<AttachList> entries; // + 0x28: the board's entries (the user status's + 0x84FC; 32 bytes each, CommonIconDraw kind 2)
-        int32_t atoraParts; // + 0x2C: the atora parts (int16 each; CommonIconDraw kinds 3..8)
+        Pointer<uint16_t> atoraParts; // + 0x2C: the atora parts (int16 each; CommonIconDraw kinds 3..8)
         uint8_t gap030[0x4];
         uint32_t haveKind; // + 0x34: the held entry's kind (the IHAVEITEM at + 0x30, InitHaveData's: its + 4; 0 an item, 1 a weapon, 2 an attachment: PersonalBoardItemCancel gives it back by it)
         uint8_t gap038[0x4];
@@ -12726,7 +12733,7 @@ namespace dc::decomp
         uint32_t mapFlag; // + 0x14: a map flag (the function data's + 0x24): when above 0 and set, CheckEditEffect hides the effect
         Float hourFrom; // + 0x18: the hour the effect starts showing (ConvertTime of the function data's + 0x18; float bits)
         Float hourTo; // + 0x1C: the hour it stops (ConvertTime of the function data's + 0x1C; float bits; the window may wrap past midnight)
-        uint32_t frame; // + 0x20: the CFrame it follows (SearchFrame by the name at + 0, else the part's own frame; 0 none)
+        Pointer<CFrame> frame; // + 0x20: the CFrame it follows (SearchFrame by the name at + 0, else the part's own frame; 0 none)
         uint8_t gap024[0x18];
         uint32_t posW; // + 0x3C: the w of the position at + 0x30 (1.0; the position is the function data's + 0x40, in the frame's space)
         uint8_t gap040[0x10];
@@ -12763,7 +12770,7 @@ namespace dc::decomp
     {
         uint8_t gap000[0x10];
         uint32_t kind; // + 0x10: the function's kind (1 a ground (the Georama editor's), 2 a map jump, 3, 4, 5, 0xC, 0xD, 0xE, 0xF, 0x15 effects, 6 an object animation, 7 a camera box, 9 (the editor's list), 0xA / 0xB a door, 0x10 an event point's second point, 0x11 to 0x14 event points)
-        uint32_t frame; // + 0x14: its part's number (GetFuncPoint), then LoadData makes it the part's CFrame (the frame SetCameraPos searches, SearchMapJump's GetWorldPosition)
+        int32_t frame; // + 0x14: its part's number (GetFuncPoint), then LoadData makes it the part's CFrame (the frame SetCameraPos searches, SearchMapJump's GetWorldPosition)
         Float hourFrom; // + 0x18: the hour it starts (ConvertTime makes the effect's or event point's)
         Float hourTo; // + 0x1C: the hour it ends (ConvertTime)
         uint32_t id; // + 0x20: its number: the jump's or door's (kind 2, 0xA, 0xB); kinds 0x10, 0x13, 0x14 matched to their event point by it; a camera box's priority (non-zero boxes win)
@@ -12804,7 +12811,7 @@ namespace dc::decomp
         uint32_t depth; // + 0x0C: the part's depth in cells (INIT_PARTSINFO's + 0x4)
         uint32_t word10; // + 0x10: INIT_PARTSINFO's + 0x48; used by EdInitToEPInfo
         uint8_t gap014[0x28];
-        int32_t cellMap; // + 0x3C: the cell map (width * depth bytes after the header)
+        Pointer<uint8_t> cellMap; // + 0x3C: the cell map (width * depth bytes after the header)
         uint8_t gap040[0x38];
     };
     static_assert(sizeof(EditPartsInfoHeader) == 0x78);
@@ -13026,7 +13033,7 @@ namespace dc::decomp
         int32_t vertexOffset; // + 0x10: the vertices' offset from the header (16-byte vectors; CCloth::Initialize copies one per grid point to + 0x1110)
         uint8_t gap014[0x8];
         uint32_t colourCount; // + 0x1C: the vertex colours (0: none; SkyColor sets them)
-        int32_t colourOffset; // + 0x20: the vertex colours' offset from the header (16-byte float colours, 1.0 the full value)
+        uint32_t colourOffset; // + 0x20: the vertex colours' offset from the header (16-byte float colours, 1.0 the full value)
         uint8_t gap024[0x4];
         int32_t polygonOffset; // + 0x28: the polygon block's offset from the header (its + 0x8 the count, its entries from + 0x10)
         uint8_t gap02C[0x4];
@@ -13073,13 +13080,13 @@ namespace dc::decomp
     // A model's three motion files found in its pack (CMotionModel::LoadPack: name.bbp, name.mot, name.wgt; each its name, data, size), given to CreateAnimeDataEX.
     struct MotionFileInfo
     {
-        uint32_t bbpName; // + 0x00: the .bbp file's name (0 when GetPackFile did not find it: CreateAnimeDataEX skips the copy)
+        Pointer<uint8_t> bbpName; // + 0x00: the .bbp file's name (0 when GetPackFile did not find it: CreateAnimeDataEX skips the copy)
         uint32_t bbpData; // + 0x04: the .bbp file's data in the pack (GetPackFile); copied into the motion's + 0x0
         int32_t bbpSize; // + 0x08: the .bbp file's size in bytes (GetPackFile's out); the copy's length
         uint32_t motName; // + 0x0C: the .mot file's name (0 when not found: no key lists)
         Pointer<MotFileList> motData; // + 0x10: the .mot file's data: 32-byte list records, each followed by its keys (32 bytes each), built into the motion's + 0x4 Mot_List chain
         uint8_t gap014[0x4];
-        uint32_t wgtName; // + 0x18: the .wgt file's name (0 when not found)
+        Pointer<uint8_t> wgtName; // + 0x18: the .wgt file's name (0 when not found)
         Pointer<MotFileList> wgtData; // + 0x1C: the .wgt file's data: records as the .mot's, built into the motion's + 0x8 Mot_List chain
         uint8_t gap020[0x4];
     };
@@ -13196,7 +13203,7 @@ namespace dc::decomp
         Pointer<CCamera> camera; // + 0x20: the camera the motion moves (CCamera *; not 0: MotionProc sets its position and its reference point (SetPos, SetRef) from the key lists)
         uint32_t lookAtOn; // + 0x24: non-zero: SetMotionEX turns lookFrame toward the target (LookAt)
         uint32_t lookFrame; // + 0x28: the CFrameVu1 turned by LookAt (its first argument)
-        uint32_t lookTarget; // + 0x2C: the CFrameVu1 looked at (0: the point at + 0x30 instead)
+        Pointer<CFrameVu1> lookTarget; // + 0x2C: the CFrameVu1 looked at (0: the point at + 0x30 instead)
         uint8_t gap030[0x10];
         uint32_t lookConstraint; // + 0x40: LookAt's _FRAMECONSTRAINT argument
     };
@@ -13277,7 +13284,7 @@ namespace dc::decomp
     {
         uint8_t gap000[0x8];
         Pointer<NameTree> firstChild; // + 0x08: the first child node (0 none; the children linked through their next; add_tree appends there)
-        uint32_t next; // + 0x0C: the next sibling (0 none)
+        Pointer<NameTree> next; // + 0x0C: the next sibling (0 none)
     };
     static_assert(sizeof(NameTree) == 0x10);
     static_assert(offsetof(NameTree, firstChild) == 0x8);
@@ -13332,7 +13339,7 @@ namespace dc::decomp
     struct PtsPart
     {
         uint8_t gap000[0x4];
-        int32_t infoOffset; // + 0x04: its info block's offset from this header (a PtsInfo)
+        uint32_t infoOffset; // + 0x04: its info block's offset from this header (a PtsInfo)
         uint8_t gap008[0x40];
         int32_t lodOffsets[4]; // + 0x48: its model's four levels of detail (LoadMDSFile takes the first, LoadMDSFileLOD all four)
         int32_t lodSizes[4]; // + 0x58: their sizes
@@ -13384,7 +13391,7 @@ namespace dc::decomp
         Float rotationZ; // + 0x38
         int32_t table3C; // + 0x3C: an offset made a pointer
         uint8_t gap040[0x18];
-        int32_t tables[6]; // + 0x58: six offsets made pointers (0 for none)
+        uint32_t tables[6]; // + 0x58: six offsets made pointers (0 for none)
         Pointer<EditPartFunction> functions; // + 0x70: its functions' offset (EPARTS_FUNC_DATA, 0xC0 bytes each; GetFuncPoint copies them out), made a pointer: CMapParts.word110
         int32_t functionCount; // + 0x74: how many (CMapParts.word10C)
     };
@@ -13634,11 +13641,11 @@ namespace dc::decomp
     struct ArgSpills
     {
         uint32_t r4; // + 0x00: the routine's r4 on entry (its 1st argument register)
-        int32_t r5; // + 0x04: the routine's r5 on entry (its 2nd argument register)
-        uint32_t r6; // + 0x08: the routine's r6 on entry (its 3rd argument register)
+        Pointer<VillagerInfo> r5; // + 0x04: the routine's r5 on entry (its 2nd argument register)
+        Pointer<FMatrix> r6; // + 0x08: the routine's r6 on entry (its 3rd argument register)
         int32_t r7; // + 0x0C: the routine's r7 on entry (its 4th argument register)
-        int32_t r8; // + 0x10: the routine's r8 on entry (its 5th argument register)
-        int32_t r9; // + 0x14: the routine's r9 on entry (its 6th argument register)
+        Pointer<EditEffectInfo> r8; // + 0x10: the routine's r8 on entry (its 5th argument register)
+        Pointer<EditObjectTimer> r9; // + 0x14: the routine's r9 on entry (its 6th argument register)
         uint32_t r10; // + 0x18: the routine's r10 on entry (its 7th argument register)
         uint32_t r11; // + 0x1C: the routine's r11 on entry (its 8th argument register)
     };
@@ -13790,43 +13797,43 @@ namespace dc::decomp
     struct CObjectFrameVtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        uint32_t step; // + 0x08: CObject::Step()
-        uint32_t setMass; // + 0x0C: CObject::SetMass(float)
-        uint32_t setPositionVec; // + 0x10: CObject::SetPosition(CVector3<f>)
-        uint32_t setPositionPtr; // + 0x14: CObject::SetPosition(float *) in CObjectFrame/CMapObject; CMapParts::SetPosition(float *) in CMapParts
-        uint32_t setPositionXyz; // + 0x18: CObject::SetPosition(float, float, float) in CObjectFrame/CMapObject; CMapParts::SetPosition(float, float, float) in CMapParts
-        uint32_t setVelocity; // + 0x1C: CObject::SetVelocity(CVector3<f>)
-        uint32_t setAcceleration; // + 0x20: CObject::SetAcceleration(CVector3<f>)
-        uint32_t setGravity; // + 0x24: CObject::SetGravity(CVector3<f>)
-        uint32_t setMoment; // + 0x28: CObjectFrame::SetMoment(CVector3<f>)
-        uint32_t setRotationVec; // + 0x2C: CObjectFrame::SetRotation(CVector3<f>)
-        uint32_t setRotationXyz; // + 0x30: CObjectFrame::SetRotation(float, float, float) in CObjectFrame/CMapObject; CMapParts::SetRotation(float, float, float) in CMapParts
-        uint32_t setRotationPtr; // + 0x34: CObject::SetRotation(float *)
-        uint32_t setRotVelocity; // + 0x38: CObjectFrame::SetRotVelocity(CVector3<f>)
-        uint32_t setRotAcceleration; // + 0x3C: CObjectFrame::SetRotAcceleration(CVector3<f>)
-        uint32_t getMass; // + 0x40: CObject::GetMass()
-        uint32_t getPosition; // + 0x44: CObject::GetPosition(CVector3<f> *)
-        uint32_t getVelocityVec; // + 0x48: CObject::GetVelocity(CVector3<f> *)
-        uint32_t getAccelerationVec; // + 0x4C: CObject::GetAcceleration(CVector3<f> *)
-        uint32_t getGravityVec; // + 0x50: CObject::GetGravity(CVector3<f> *)
-        uint32_t getMomentVec; // + 0x54: CObject::GetMoment(CVector3<f> *)
-        uint32_t getRotationPtr; // + 0x58: CObject::GetRotation(float *)
-        uint32_t getRotationVec; // + 0x5C: CObject::GetRotation(CVector3<f> *)
-        uint32_t getRotVelocityVec; // + 0x60: CObject::GetRotVelocity(CVector3<f> *)
-        uint32_t getRotAccelerationVec; // + 0x64: CObject::GetRotAcceleration(CVector3<f> *)
-        uint32_t getVelocity; // + 0x68: CObject::GetVelocity()
-        uint32_t getAcceleration; // + 0x6C: CObject::GetAcceleration()
-        uint32_t getGravity; // + 0x70: CObject::GetGravity()
-        uint32_t getMoment; // + 0x74: CObject::GetMoment()
-        uint32_t getRotation; // + 0x78: CObject::GetRotation()
-        uint32_t getRotVelocity; // + 0x7C: CObject::GetRotVelocity()
-        uint32_t getRotAcceleration; // + 0x80: CObject::GetRotAcceleration()
-        uint32_t setScaleXyz; // + 0x84: CObject::SetScale(float, float, float)
-        uint32_t setScalePtr; // + 0x88: CObject::SetScale(float *)
-        uint32_t getScale; // + 0x8C: CObject::GetScale(float *)
-        uint32_t frameObjectOnOff; // + 0x90: CObjectFrame::FrameObjectOnOff(char *, int) in CObjectFrame; CMapObject::FrameObjectOnOff(char *, int) in CMapObject; CMapParts::FrameObjectOnOff(char *, int) in CMapParts
-        uint32_t draw; // + 0x94: CObjectFrame::Draw() in CObjectFrame; CMapObject::Draw() in CMapObject/CMapParts
-        uint32_t drawLOD; // + 0x98: CObjectFrame::DrawLOD(float *, int, int, int *) in CObjectFrame; CMapObject::DrawLOD(float *, int, int, int *) in CMapObject; CMapParts::DrawLOD(float *, int, int, int *) in CMapParts
+        Method<void(Address)> step; // + 0x08: CObject::Step()
+        Method<void(Address, Float)> setMass; // + 0x0C: CObject::SetMass(float)
+        Method<void(Address, Address)> setPositionVec; // + 0x10: CObject::SetPosition(CVector3<f>)
+        Method<void(Address, Address)> setPositionPtr; // + 0x14: CObject::SetPosition(float *) in CObjectFrame/CMapObject; CMapParts::SetPosition(float *) in CMapParts
+        Method<void(Address, Float, Float, Float)> setPositionXyz; // + 0x18: CObject::SetPosition(float, float, float) in CObjectFrame/CMapObject; CMapParts::SetPosition(float, float, float) in CMapParts
+        Method<void(Address, Address)> setVelocity; // + 0x1C: CObject::SetVelocity(CVector3<f>)
+        Method<void(Address, Address)> setAcceleration; // + 0x20: CObject::SetAcceleration(CVector3<f>)
+        Method<void(Address, Address)> setGravity; // + 0x24: CObject::SetGravity(CVector3<f>)
+        Method<void(Address, Address)> setMoment; // + 0x28: CObjectFrame::SetMoment(CVector3<f>)
+        Method<void(Address, Address)> setRotationVec; // + 0x2C: CObjectFrame::SetRotation(CVector3<f>)
+        Method<void(Address, Float, Float, Float)> setRotationXyz; // + 0x30: CObjectFrame::SetRotation(float, float, float) in CObjectFrame/CMapObject; CMapParts::SetRotation(float, float, float) in CMapParts
+        Method<void(Address, Address)> setRotationPtr; // + 0x34: CObject::SetRotation(float *)
+        Method<void(Address, Address)> setRotVelocity; // + 0x38: CObjectFrame::SetRotVelocity(CVector3<f>)
+        Method<void(Address, Address)> setRotAcceleration; // + 0x3C: CObjectFrame::SetRotAcceleration(CVector3<f>)
+        Method<Float(Address)> getMass; // + 0x40: CObject::GetMass()
+        Method<void(Address, Address)> getPosition; // + 0x44: CObject::GetPosition(CVector3<f> *)
+        Method<void(Address, Address)> getVelocityVec; // + 0x48: CObject::GetVelocity(CVector3<f> *)
+        Method<void(Address, Address)> getAccelerationVec; // + 0x4C: CObject::GetAcceleration(CVector3<f> *)
+        Method<void(Address, Address)> getGravityVec; // + 0x50: CObject::GetGravity(CVector3<f> *)
+        Method<void(Address, Address)> getMomentVec; // + 0x54: CObject::GetMoment(CVector3<f> *)
+        Method<void(Address, Address)> getRotationPtr; // + 0x58: CObject::GetRotation(float *)
+        Method<void(Address, Address)> getRotationVec; // + 0x5C: CObject::GetRotation(CVector3<f> *)
+        Method<void(Address, Address)> getRotVelocityVec; // + 0x60: CObject::GetRotVelocity(CVector3<f> *)
+        Method<void(Address, Address)> getRotAccelerationVec; // + 0x64: CObject::GetRotAcceleration(CVector3<f> *)
+        Method<int(Address)> getVelocity; // + 0x68: CObject::GetVelocity()
+        Method<int(Address)> getAcceleration; // + 0x6C: CObject::GetAcceleration()
+        Method<int(Address)> getGravity; // + 0x70: CObject::GetGravity()
+        Method<int(Address)> getMoment; // + 0x74: CObject::GetMoment()
+        Method<int(Address)> getRotation; // + 0x78: CObject::GetRotation()
+        Method<int(Address)> getRotVelocity; // + 0x7C: CObject::GetRotVelocity()
+        Method<int(Address)> getRotAcceleration; // + 0x80: CObject::GetRotAcceleration()
+        Method<void(Address, Float, Float, Float)> setScaleXyz; // + 0x84: CObject::SetScale(float, float, float)
+        Method<void(Address, Address)> setScalePtr; // + 0x88: CObject::SetScale(float *)
+        Method<void(Address, Address)> getScale; // + 0x8C: CObject::GetScale(float *)
+        Method<void(Address, Address, int)> frameObjectOnOff; // + 0x90: CObjectFrame::FrameObjectOnOff(char *, int) in CObjectFrame; CMapObject::FrameObjectOnOff(char *, int) in CMapObject; CMapParts::FrameObjectOnOff(char *, int) in CMapParts
+        Method<void(Address)> draw; // + 0x94: CObjectFrame::Draw() in CObjectFrame; CMapObject::Draw() in CMapObject/CMapParts
+        Method<void(Address, Address, int, int, Address)> drawLOD; // + 0x98: CObjectFrame::DrawLOD(float *, int, int, int *) in CObjectFrame; CMapObject::DrawLOD(float *, int, int, int *) in CMapObject; CMapParts::DrawLOD(float *, int, int, int *) in CMapParts
     };
     static_assert(sizeof(CObjectFrameVtbl) == 0x9C);
     static_assert(offsetof(CObjectFrameVtbl, step) == 0x8);
@@ -13875,54 +13882,54 @@ namespace dc::decomp
     struct CCharacterVtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        uint32_t step; // + 0x08: CCharacter::Step() in CCharacter/CMainChara; CNPCharacter::Step() in CNPCharacter
-        uint32_t setMass; // + 0x0C: CObject::SetMass(float)
-        uint32_t setPositionVec; // + 0x10: CCharacter::SetPosition(CVector3<f>)
-        uint32_t setPositionPtr; // + 0x14: CCharacter::SetPosition(float *)
-        uint32_t setPositionXyz; // + 0x18: CCharacter::SetPosition(float, float, float)
-        uint32_t setVelocity; // + 0x1C: CObject::SetVelocity(CVector3<f>)
-        uint32_t setAcceleration; // + 0x20: CObject::SetAcceleration(CVector3<f>)
-        uint32_t setGravity; // + 0x24: CObject::SetGravity(CVector3<f>)
-        uint32_t setMoment; // + 0x28: CObject::SetMoment(CVector3<f>)
-        uint32_t setRotationVec; // + 0x2C: CCharacter::SetRotation(CVector3<f>)
-        uint32_t setRotationXyz; // + 0x30: CCharacter::SetRotation(float, float, float)
-        uint32_t setRotationPtr; // + 0x34: CCharacter::SetRotation(float *)
-        uint32_t setRotVelocity; // + 0x38: CObject::SetRotVelocity(CVector3<f>)
-        uint32_t setRotAcceleration; // + 0x3C: CObject::SetRotAcceleration(CVector3<f>)
-        uint32_t getMass; // + 0x40: CObject::GetMass()
-        uint32_t getPositionVec; // + 0x44: CObject::GetPosition(CVector3<f> *)
-        uint32_t getVelocityVec; // + 0x48: CObject::GetVelocity(CVector3<f> *)
-        uint32_t getAccelerationVec; // + 0x4C: CObject::GetAcceleration(CVector3<f> *)
-        uint32_t getGravityVec; // + 0x50: CObject::GetGravity(CVector3<f> *)
-        uint32_t getMomentVec; // + 0x54: CObject::GetMoment(CVector3<f> *)
-        uint32_t getRotationPtr; // + 0x58: CObject::GetRotation(float *)
-        uint32_t getRotationVec; // + 0x5C: CObject::GetRotation(CVector3<f> *)
-        uint32_t getRotVelocityVec; // + 0x60: CObject::GetRotVelocity(CVector3<f> *)
-        uint32_t getRotAccelerationVec; // + 0x64: CObject::GetRotAcceleration(CVector3<f> *)
-        uint32_t getVelocity; // + 0x68: CObject::GetVelocity()
-        uint32_t getAcceleration; // + 0x6C: CObject::GetAcceleration()
-        uint32_t getGravity; // + 0x70: CObject::GetGravity()
-        uint32_t getMoment; // + 0x74: CObject::GetMoment()
-        uint32_t getRotation; // + 0x78: CObject::GetRotation()
-        uint32_t getRotVelocity; // + 0x7C: CObject::GetRotVelocity()
-        uint32_t getRotAcceleration; // + 0x80: CObject::GetRotAcceleration()
-        uint32_t setScaleXyz; // + 0x84: CCharacter::SetScale(float, float, float)
-        uint32_t setScalePtr; // + 0x88: CCharacter::SetScale(float *)
-        uint32_t getScale; // + 0x8C: CObject::GetScale(float *)
-        uint32_t shadowStep; // + 0x90: CCharacter::ShadowStep() in CCharacter/CMainChara; CNPCharacter::ShadowStep() in CNPCharacter
-        int32_t clothStep; // + 0x94: CCharacter::ClothStep(int)
-        int32_t clothFloor; // + 0x98: CCharacter::ClothFloor(int)
-        int32_t stopCloth; // + 0x9C: CCharacter::StopCloth(int)
-        uint32_t getPositionPtr; // + 0xA0: CCharacter::GetPosition(float *)
-        uint32_t getWorldPosition; // + 0xA4: CCharacter::GetWorldPosition(float *)
-        uint32_t pickUpPoly; // + 0xA8: CCharacter::PickUpPoly(float *, CCPoly *) in CCharacter/CMainChara; CNPCharacter::PickUpPoly(float *, CCPoly *) in CNPCharacter
-        uint32_t draw; // + 0xAC: CCharacter::Draw() in CCharacter; CNPCharacter::Draw() in CNPCharacter; CMainChara::Draw() in CMainChara
-        uint32_t drawShadow; // + 0xB0: CCharacter::DrawShadow() in CCharacter/CMainChara; CNPCharacter::DrawShadow() in CNPCharacter
-        uint32_t loadPackData; // + 0xB4: CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *)
-        uint32_t loadPackDataAlloc3; // + 0xB8: CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, CDataAlloc2<1> *)
-        uint32_t loadPackData2; // + 0xBC: CCharacter::LoadPackData2(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int)
-        uint32_t loadPackData3; // + 0xC0: CCharacter::LoadPackData3(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int, int)
-        uint32_t initialize; // + 0xC4: CCharacter::Initialize() in CCharacter; CNPCharacter::Initialize() in CNPCharacter; CMainChara::Initialize() in CMainChara
+        Method<void(Address)> step; // + 0x08: CCharacter::Step() in CCharacter/CMainChara; CNPCharacter::Step() in CNPCharacter
+        Method<void(Address, Float)> setMass; // + 0x0C: CObject::SetMass(float)
+        Method<int(Address, Address)> setPositionVec; // + 0x10: CCharacter::SetPosition(CVector3<f>)
+        Method<void(Address, Address)> setPositionPtr; // + 0x14: CCharacter::SetPosition(float *)
+        Method<void(Address, Float, Float, Float)> setPositionXyz; // + 0x18: CCharacter::SetPosition(float, float, float)
+        Method<void(Address, Address)> setVelocity; // + 0x1C: CObject::SetVelocity(CVector3<f>)
+        Method<void(Address, Address)> setAcceleration; // + 0x20: CObject::SetAcceleration(CVector3<f>)
+        Method<void(Address, Address)> setGravity; // + 0x24: CObject::SetGravity(CVector3<f>)
+        Method<void(Address, Address)> setMoment; // + 0x28: CObject::SetMoment(CVector3<f>)
+        Method<int(Address, Address)> setRotationVec; // + 0x2C: CCharacter::SetRotation(CVector3<f>)
+        Method<void(Address, Float, Float, Float)> setRotationXyz; // + 0x30: CCharacter::SetRotation(float, float, float)
+        Method<void(Address, Address)> setRotationPtr; // + 0x34: CCharacter::SetRotation(float *)
+        Method<void(Address, Address)> setRotVelocity; // + 0x38: CObject::SetRotVelocity(CVector3<f>)
+        Method<void(Address, Address)> setRotAcceleration; // + 0x3C: CObject::SetRotAcceleration(CVector3<f>)
+        Method<Float(Address)> getMass; // + 0x40: CObject::GetMass()
+        Method<void(Address, Address)> getPositionVec; // + 0x44: CObject::GetPosition(CVector3<f> *)
+        Method<void(Address, Address)> getVelocityVec; // + 0x48: CObject::GetVelocity(CVector3<f> *)
+        Method<void(Address, Address)> getAccelerationVec; // + 0x4C: CObject::GetAcceleration(CVector3<f> *)
+        Method<void(Address, Address)> getGravityVec; // + 0x50: CObject::GetGravity(CVector3<f> *)
+        Method<void(Address, Address)> getMomentVec; // + 0x54: CObject::GetMoment(CVector3<f> *)
+        Method<void(Address, Address)> getRotationPtr; // + 0x58: CObject::GetRotation(float *)
+        Method<void(Address, Address)> getRotationVec; // + 0x5C: CObject::GetRotation(CVector3<f> *)
+        Method<void(Address, Address)> getRotVelocityVec; // + 0x60: CObject::GetRotVelocity(CVector3<f> *)
+        Method<void(Address, Address)> getRotAccelerationVec; // + 0x64: CObject::GetRotAcceleration(CVector3<f> *)
+        Method<int(Address)> getVelocity; // + 0x68: CObject::GetVelocity()
+        Method<int(Address)> getAcceleration; // + 0x6C: CObject::GetAcceleration()
+        Method<int(Address)> getGravity; // + 0x70: CObject::GetGravity()
+        Method<int(Address)> getMoment; // + 0x74: CObject::GetMoment()
+        Method<int(Address)> getRotation; // + 0x78: CObject::GetRotation()
+        Method<int(Address)> getRotVelocity; // + 0x7C: CObject::GetRotVelocity()
+        Method<int(Address)> getRotAcceleration; // + 0x80: CObject::GetRotAcceleration()
+        Method<void(Address, Float, Float, Float)> setScaleXyz; // + 0x84: CCharacter::SetScale(float, float, float)
+        Method<void(Address, Address)> setScalePtr; // + 0x88: CCharacter::SetScale(float *)
+        Method<void(Address, Address)> getScale; // + 0x8C: CObject::GetScale(float *)
+        Method<void(Address)> shadowStep; // + 0x90: CCharacter::ShadowStep() in CCharacter/CMainChara; CNPCharacter::ShadowStep() in CNPCharacter
+        Method<void(Address, int)> clothStep; // + 0x94: CCharacter::ClothStep(int)
+        Method<void(Address, int)> clothFloor; // + 0x98: CCharacter::ClothFloor(int)
+        Method<void(Address, int)> stopCloth; // + 0x9C: CCharacter::StopCloth(int)
+        Method<void(Address, Address)> getPositionPtr; // + 0xA0: CCharacter::GetPosition(float *)
+        Method<void(Address, Address)> getWorldPosition; // + 0xA4: CCharacter::GetWorldPosition(float *)
+        Method<int(Address, Address, Address)> pickUpPoly; // + 0xA8: CCharacter::PickUpPoly(float *, CCPoly *) in CCharacter/CMainChara; CNPCharacter::PickUpPoly(float *, CCPoly *) in CNPCharacter
+        Method<void(Address)> draw; // + 0xAC: CCharacter::Draw() in CCharacter; CNPCharacter::Draw() in CNPCharacter; CMainChara::Draw() in CMainChara
+        Method<void(Address)> drawShadow; // + 0xB0: CCharacter::DrawShadow() in CCharacter/CMainChara; CNPCharacter::DrawShadow() in CNPCharacter
+        Method<int(Address, Address, Address, Address, Address)> loadPackData; // + 0xB4: CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *)
+        Method<void(Address, Address, Address, Address, Address, Address)> loadPackDataAlloc3; // + 0xB8: CCharacter::LoadPackData(unsigned int *, char *, CDataAlloc2<1> *, CDataAlloc2<1> *, CDataAlloc2<1> *)
+        Method<void(Address, Address, Address, Address, int, Address, int)> loadPackData2; // + 0xBC: CCharacter::LoadPackData2(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int)
+        Method<void(Address, Address, Address, Address, int, Address, int, int)> loadPackData3; // + 0xC0: CCharacter::LoadPackData3(unsigned int *, char *, CDataAlloc2<1> *, int, CDataAlloc2<1> *, int, int)
+        Method<int(Address)> initialize; // + 0xC4: CCharacter::Initialize() in CCharacter; CNPCharacter::Initialize() in CNPCharacter; CMainChara::Initialize() in CMainChara
     };
     static_assert(sizeof(CCharacterVtbl) == 0xC8);
     static_assert(offsetof(CCharacterVtbl, step) == 0x8);
@@ -13982,9 +13989,9 @@ namespace dc::decomp
     struct CCameraVtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        int32_t step; // + 0x08: CCamera::Step(int)
-        uint32_t stay; // + 0x0C: CCamera::Stay()
-        uint32_t destructor; // + 0x10: CCamera::~CCamera()
+        Method<void(Address, int)> step; // + 0x08: CCamera::Step(int)
+        Method<void(Address)> stay; // + 0x0C: CCamera::Stay()
+        Method<int(Address, int)> destructor; // + 0x10: CCamera::~CCamera()
     };
     static_assert(sizeof(CCameraVtbl) == 0x14);
     static_assert(offsetof(CCameraVtbl, step) == 0x8);
@@ -13999,9 +14006,9 @@ namespace dc::decomp
     struct CFrameVtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        uint32_t drawVu1; // + 0x08: CFrame::DrawVu1(unsigned int *, RenderInfo *) in CFrame; CFrameVu1::DrawVu1(unsigned int *, RenderInfo *) in CFrameVu1
-        uint32_t drawVu1Packet; // + 0x0C: CFrame::DrawVu1(sceVif1Packet *, RenderInfo *) in CFrame; CFrameVu1::DrawVu1(sceVif1Packet *, RenderInfo *) in CFrameVu1
-        uint32_t initialize; // + 0x10: CFrame::Initialize() in CFrame; CFrameVu1::Initialize() in CFrameVu1
+        Method<int(Address, Address, Address)> drawVu1; // + 0x08: CFrame::DrawVu1(unsigned int *, RenderInfo *) in CFrame; CFrameVu1::DrawVu1(unsigned int *, RenderInfo *) in CFrameVu1
+        Method<int(Address, Address, Address)> drawVu1Packet; // + 0x0C: CFrame::DrawVu1(sceVif1Packet *, RenderInfo *) in CFrame; CFrameVu1::DrawVu1(sceVif1Packet *, RenderInfo *) in CFrameVu1
+        Method<int(Address)> initialize; // + 0x10: CFrame::Initialize() in CFrame; CFrameVu1::Initialize() in CFrameVu1
     };
     static_assert(sizeof(CFrameVtbl) == 0x14);
     static_assert(offsetof(CFrameVtbl, drawVu1) == 0x8);
@@ -14016,7 +14023,7 @@ namespace dc::decomp
     struct CVisualVtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        uint32_t initialize; // + 0x08: CVisual::Initialize()
+        Method<void(Address)> initialize; // + 0x08: CVisual::Initialize()
     };
     static_assert(sizeof(CVisualVtbl) == 0xC);
     static_assert(offsetof(CVisualVtbl, initialize) == 0x8);
@@ -14029,12 +14036,12 @@ namespace dc::decomp
     struct CVisualVu1Vtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        uint32_t initialize; // + 0x08: CVisualVu1::Initialize()
-        uint32_t setMDTDataAddress; // + 0x0C: CVisualVu1::SetMDTDataAddress(unsigned int *)
-        uint32_t getMDTDataAddress; // + 0x10: CVisualVu1::GetMDTDataAddress()
-        uint32_t remakeData; // + 0x14: CVisualVu1::RemakeData(unsigned int *)
-        uint32_t drawVu1; // + 0x18: CVisualVu1::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
-        uint32_t drawVu1Packet; // + 0x1C: CVisualVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        Method<void(Address)> initialize; // + 0x08: CVisualVu1::Initialize()
+        Method<void(Address, Address)> setMDTDataAddress; // + 0x0C: CVisualVu1::SetMDTDataAddress(unsigned int *)
+        Method<int(Address)> getMDTDataAddress; // + 0x10: CVisualVu1::GetMDTDataAddress()
+        Method<int(Address, Address)> remakeData; // + 0x14: CVisualVu1::RemakeData(unsigned int *)
+        Method<int(Address, Address, Address, Address, Address, Address, int, int)> drawVu1; // + 0x18: CVisualVu1::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        Method<int(Address, Address, Address, Address, Address, Address, int, int)> drawVu1Packet; // + 0x1C: CVisualVu1::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
     };
     static_assert(sizeof(CVisualVu1Vtbl) == 0x20);
     static_assert(offsetof(CVisualVu1Vtbl, initialize) == 0x8);
@@ -14052,14 +14059,14 @@ namespace dc::decomp
     struct CClothVtbl
     {
         uint32_t header[2]; // + 0x00: zero (the gcc 2 vtable's offset and type words)
-        uint32_t initialize; // + 0x08: CVisualVu1::Initialize()
-        uint32_t setMDTDataAddress; // + 0x0C: CVisualVu1::SetMDTDataAddress(unsigned int *)
-        uint32_t getMDTDataAddress; // + 0x10: CVisualVu1::GetMDTDataAddress()
-        uint32_t remakeData; // + 0x14: CVisualVu1::RemakeData(unsigned int *)
-        uint32_t drawVu1; // + 0x18: CCloth::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
-        uint32_t drawVu1Packet; // + 0x1C: CCloth::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
-        uint32_t initializeAlloc; // + 0x20: CCloth::Initialize(CDataAlloc2<1> *)
-        uint32_t initializeMdt; // + 0x24: CCloth::Initialize(MDT_HEADER *, CDataAlloc2<1> *)
+        Method<void(Address)> initialize; // + 0x08: CVisualVu1::Initialize()
+        Method<void(Address, Address)> setMDTDataAddress; // + 0x0C: CVisualVu1::SetMDTDataAddress(unsigned int *)
+        Method<int(Address)> getMDTDataAddress; // + 0x10: CVisualVu1::GetMDTDataAddress()
+        Method<int(Address, Address)> remakeData; // + 0x14: CVisualVu1::RemakeData(unsigned int *)
+        Method<int(Address, Address, Address, Address, Address, Address, int, int)> drawVu1; // + 0x18: CCloth::DrawVu1(unsigned int *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        Method<int(Address, Address, Address, Address, Address, Address, int, int)> drawVu1Packet; // + 0x1C: CCloth::DrawVu1(sceVif1Packet *, float (*)[4], RenderInfo *, VU1_PROGRAM, i *, int)
+        Method<void(Address, Address)> initializeAlloc; // + 0x20: CCloth::Initialize(CDataAlloc2<1> *)
+        Method<void(Address, Address, Address)> initializeMdt; // + 0x24: CCloth::Initialize(MDT_HEADER *, CDataAlloc2<1> *)
     };
     static_assert(sizeof(CClothVtbl) == 0x28);
     static_assert(offsetof(CClothVtbl, initialize) == 0x8);
@@ -14122,7 +14129,7 @@ namespace dc::decomp
         int16_t to; // + 0x02: its second vertex
         int16_t matched; // + 0x04: 1 once the edge is found shared (a later edge running to -> from with a normal within gp - 0x7F6C)
         uint8_t gap006[0x2];
-        uint32_t flagAddr; // + 0x08: the address of the triangle entry's word for this edge (+ 0x8, + 0x14 or + 0x20), set to 1 when shared
+        Pointer<int> flagAddr; // + 0x08: the address of the triangle entry's word for this edge (+ 0x8, + 0x14 or + 0x20), set to 1 when shared
     };
     static_assert(sizeof(ShadowEdge) == 0xC);
     static_assert(offsetof(ShadowEdge, from) == 0x0);
@@ -14682,9 +14689,9 @@ namespace dc::decomp
         uint32_t target; // + 0x04: where it leads (the map jump's target)
         uint32_t mapFlag; // + 0x08: its function's map flag (used when above 0: CheckEventPoint wants it not yet set)
         int32_t partsNo; // + 0x0C: its part's number in edBuildParts, or -1 for a part without one (then object)
-        uint32_t kind; // + 0x10: its kind (0 free: GetNewEventPoint takes the first such; 1 LoadPTS's, then EdInitEventPoint's 2 (a marker model), 3 (a sprite), 4, 5; CheckEventPoint wants it above 0)
+        int32_t kind; // + 0x10: its kind (0 free: GetNewEventPoint takes the first such; 1 LoadPTS's, then EdInitEventPoint's 2 (a marker model), 3 (a sprite), 4, 5; CheckEventPoint wants it above 0)
         uint32_t object; // + 0x14: the part (a CMapParts) it moves with when that has no number (partsNo -1), else 0
-        uint32_t frame; // + 0x18: the frame of its part named by its function's frameName (CFrame::SearchFrame; 0 for none); CheckEventPoint wants it shown
+        Pointer<int16_t> frame; // + 0x18: the frame of its part named by its function's frameName (CFrame::SearchFrame; 0 for none); CheckEventPoint wants it shown
         int32_t side; // + 0x1C: its function's params.x made an int (1 or -1 for a door's kind 0xA / 0xB)
         int32_t value20; // + 0x20: its function's params.y made an int (a kind 3 sprite's count)
         int32_t value24; // + 0x24: its function's params.z made an int (a kind 2 point's dungeon floor: CheckEventPoint wants the dungeon reached that far)
@@ -15066,7 +15073,7 @@ namespace dc::decomp
         uint32_t cashItems[6]; // + 0x018: the cached models' items (Step picks the landing effect by it)
         int32_t cashRefs[6]; // + 0x030: the cached models' users (1 from SetCashModel, one more for each SetHandModel / SetThrowModel; DeleteModel frees the cache at 0)
         int32_t states[16]; // + 0x048: the models' states (-1 free; 0 a cached template; 1 in hand: Draw hangs it on a frame of the main character's; 2 thrown: Step runs ItemThrowStep; 3 a third Draw / Step case)
-        uint32_t cashes[16]; // + 0x088: the cache each model uses (its texture block is that + 0x38)
+        int32_t cashes[16]; // + 0x088: the cache each model uses (its texture block is that + 0x38)
         uint8_t gap0C8[0x8];
         ItemModelFrame frames[16]; // + 0x0D0: the models' frames (their positions copied each Draw / Step)
         FVector throwVecs[16]; // + 0x26D0: the thrown models' vectors (SetThrowModel's; ItemThrowStep's)
@@ -15283,7 +15290,7 @@ namespace dc::decomp
         uint32_t columns; // + 0x120: the area's width in cells (the 4th argument)
         uint32_t row; // + 0x124: the area's first row (the 3rd argument)
         uint32_t column; // + 0x128: the area's first column (the 2nd argument)
-        int32_t cells; // + 0x12C: the map's cells (the 1st argument: MAPPARTS, 20 to a row of 0x140 bytes)
+        Pointer<CMapParts> cells; // + 0x12C: the map's cells (the 1st argument: MAPPARTS, 20 to a row of 0x140 bytes)
         Float points[2352]; // + 0x130: the points offered, 0x30 bytes each (at most 196): a point's four corners' x, y, z
         Float cornerX[4]; // + 0x25F0: the box's four corners' x (the record's two x's, x10)
         Float cornerY[4]; // + 0x2600: the four corners' y
@@ -15363,7 +15370,7 @@ namespace dc::decomp
     struct TeigiMdsLoadFrame
     {
         uint8_t gap000[0xC0];
-        uint32_t slot; // + 0xC0: the part's slot being filled (0..5: its words at + 0x640 and vectors at + 0x5A0, x10)
+        int32_t slot; // + 0xC0: the part's slot being filled (0..5: its words at + 0x640 and vectors at + 0x5A0, x10)
         uint8_t gap0C4[0xC];
         uint8_t waterRed; // + 0xD0: the water's red (the entry's 8th value, fptoui'd; CDungeonParts.waterR)
         uint8_t gap0D1[0xF];
@@ -15547,7 +15554,7 @@ namespace dc::decomp
         uint32_t entryOffset; // + 0x110: the entry's offset in the table (entry * 0x24)
         uint8_t gap114[0xC];
         uint8_t pathNames[0x1C0]; // + 0x120: seven 64-byte name buffers (their first bytes cleared at the start)
-        uint32_t pathPtrs[7]; // + 0x2E0: the seven buffers' addresses (char *)
+        Pointer<uint8_t> pathPtrs[7]; // + 0x2E0: the seven buffers' addresses (char *)
         uint8_t gap2FC[0x4];
         MapPartsByName loaded[64]; // + 0x300: the parts loaded so far by name (the first bytes cleared; a part's parent found here by strcmp)
     };
@@ -15634,7 +15641,7 @@ namespace dc::decomp
         uint8_t gap0E4[0xC];
         uint32_t markerDrawn; // + 0xF0: set once a marker is drawn
         uint8_t gap0F4[0xC];
-        uint32_t turnsAddr; // + 0x100: the address of the turn count the cell's part copies
+        Pointer<int> turnsAddr; // + 0x100: the address of the turn count the cell's part copies
         uint8_t gap104[0xC];
         uint32_t cornerOffset; // + 0x110: the current corner's offset (corner * 0x10)
         uint8_t gap114[0xC];
@@ -16120,7 +16127,7 @@ namespace dc::decomp
         uint32_t sub; // + 0xCC: the sub model section
         uint32_t collision2; // + 0xD0: the second collision section
         uint8_t gap0D4[0xC];
-        uint32_t frames[4]; // + 0xE0: the part's LOD frames (CMapParts frames; InitObjAnime's CFrame **; the loop that clears them runs on over the next five)
+        Pointer<CFrame> frames[4]; // + 0xE0: the part's LOD frames (CMapParts frames; InitObjAnime's CFrame **; the loop that clears them runs on over the next five)
         uint32_t extraModelA; // + 0xF0: the part's extra model frame
         uint32_t collisionFrame; // + 0xF4: its collision frame (CMapObject::GetCollisionFrame)
         uint32_t extraModelB; // + 0xF8: the second extra model frame
@@ -16444,7 +16451,7 @@ namespace dc::decomp
     // CDungeonMap::CreatPartsList(int *, int, int, int)'s stack frame: the four neighbours' offsets (x, y pairs, from 0x27A070) a cell's sides are checked by.
     struct CreatPartsListFrame
     {
-        int32_t sides[8]; // + 0x00: the four neighbours' offsets: an x and a y each
+        uint32_t sides[8]; // + 0x00: the four neighbours' offsets: an x and a y each
     };
     static_assert(sizeof(CreatPartsListFrame) == 0x20);
     static_assert(offsetof(CreatPartsListFrame, sides) == 0x0);
@@ -17373,7 +17380,7 @@ namespace dc::decomp
     struct SetRoomDividFrame
     {
         uint8_t gap000[0x50];
-        int32_t lineX[64]; // + 0x50: the line's start cell x
+        uint32_t lineX[64]; // + 0x50: the line's start cell x
         uint32_t lineZ[64]; // + 0x150: the line's start cell z
         uint32_t lineLength[64]; // + 0x250: its length in cells (the room's width or depth)
         uint32_t lineAlongZ[64]; // + 0x350: 0: the line runs along x; 1: along z
@@ -17564,7 +17571,7 @@ namespace dc::decomp
     {
         int32_t flagCounts[3]; // + 0x00: the three flag lists' lengths (ShopFlagCounts' copy)
         uint8_t gap00C[0x4];
-        int32_t flagLists[3]; // + 0x10: the three flag lists (shopItemFlags, shopWeaponFlags, shopAttachFlags)
+        Pointer<int> flagLists[3]; // + 0x10: the three flag lists (shopItemFlags, shopWeaponFlags, shopAttachFlags)
         uint8_t gap01C[0x4];
     };
     static_assert(sizeof(CheckBuyItemFunc2Frame) == 0x20);
@@ -17947,7 +17954,7 @@ namespace dc::decomp
     {
         uint8_t gap000[0x80];
         uint8_t name[0x200]; // + 0x80: the function's name, read up to '(' (strcmp'd against the function table's names)
-        uint32_t argPlaces[24]; // + 0x280: where each argument went (GetArg's results, by the function's argument kinds)
+        Pointer<Float> argPlaces[24]; // + 0x280: where each argument went (GetArg's results, by the function's argument kinds)
     };
     static_assert(sizeof(ScriptCallFunctionFrame) == 0x2E0);
     static_assert(offsetof(ScriptCallFunctionFrame, name) == 0x80);
@@ -19045,7 +19052,7 @@ namespace dc::decomp
     {
         uint8_t gap000[0xA8];
         uint32_t size; // + 0xA8: entry i's size
-        uint32_t name; // + 0xAC: entry i's name (char *): its extension compared (strcasecmp)
+        Pointer<uint8_t> name; // + 0xAC: entry i's name (char *): its extension compared (strcasecmp)
     };
     static_assert(sizeof(GetPackFileExtFrame) == 0xB0);
     static_assert(offsetof(GetPackFileExtFrame, size) == 0xA8);
@@ -19704,7 +19711,7 @@ namespace dc::decomp
     {
         uint8_t gap000[0x80];
         uint8_t nameBuffers[0x400]; // + 0x80: 32 name buffers of 0x20 bytes each (cleared first): GetElementObjName fills them
-        uint32_t names[32]; // + 0x480: the name buffers' addresses (char *): GetElementObjName's list; a leading '*' or '-' picks how the object is switched
+        Pointer<uint8_t> names[32]; // + 0x480: the name buffers' addresses (char *): GetElementObjName's list; a leading '*' or '-' picks how the object is switched
         uint32_t onOffValues[2]; // + 0x500: the two values handed to frameObjectOnOff (from gp - 0x7870): a '-' name takes the one the int picks, a '*' name the second
         uint8_t gap508[0x8];
     };

@@ -58,6 +58,10 @@ def exprs(s):
     return []
 
 
+def size_of(e):
+    return 1 + sum(size_of(x) for x in e if type(x) is tuple) if type(e) is tuple else 0
+
+
 def texprs(t):
     return [t[1]] if t[0] in ('if', 'switch') else [t[1]] if t[0] == 'ret' and len(t) > 1 and t[1] else []
 
@@ -834,16 +838,126 @@ class Webs:
             b.s = [remap(s, f) for s in b.s]
             b.t = tremap(b.t, f)
 
+    def methods(self, table):
+        """A call through an object's table of virtual methods: with what the method takes, not all the caller's registers held."""
+        def bare(e):
+            while e[0] == 'cv' and SIZE.get(e[1]) == 4 and SIZE.get(e[2][1]) == 4:
+                e = e[2]
+            return e
+
+        from kinds import field
+
+        def told(target, args, params, ret):
+            x = bare(target)
+            l = x[2] if x[0] == 'mem' else None
+            if not l:
+                return None
+            f = field(l, self.L.T)
+            m = table.get(f"{f[0].split('::')[-1]}.{f[1]}") if f else None
+            if not m or m['ret'] != ret and ret != 'v' or any(p in 'lq' for p in m['params']):
+                return None
+            ints, flts = [a for a, p in zip(args, params) if p != 'f'], [a for a, p in zip(args, params) if p == 'f']
+            if len(ints) < sum(p != 'f' for p in m['params']) or len(flts) < m['params'].count('f'):
+                return None
+            s = dict(m, addr=None, virtual=f"{f[0].split('::')[-1]}.{f[1]}")
+            if ret == 'v':
+                s['ret'] = 'v' if m['ret'] == 'v' else m['ret']
+            return tuple(flts.pop(0) if p == 'f' else ints.pop(0) for p in m['params']), s
+
+        def f(e):
+            e = subs(e, f)
+            if e[0] == 'callx' and e[4][0] is None:
+                r = told(e[2], e[3], e[4][1], e[4][2])
+                if r:
+                    self.sigs[tuple_sig(r[1])] = r[1]
+                    return e[:3] + (r[0], tuple_sig(r[1]))
+            return e
+        for b in self.g.b.values():
+            out = []
+            for s in b.s:
+                s = remap(s, f)
+                if s[0] == 'call' and s[3].get('addr') is None and s[3].get('varargs'):
+                    r = told(s[1], s[2], s[3]['params'], s[3]['ret'])
+                    if r:
+                        self.sigs[tuple_sig(r[1])] = r[1]
+                        s = (s[0], s[1], r[0], r[1]) + s[4:]
+                out.append(s)
+            b.s = out
+            b.t = tremap(b.t, f)
+
+    rows = ()  # the arguments of a script's function
+
+    def apart(self):
+        """An address or offset kept in a variable, made from something that can't be worked out again (a member, a call's
+        result) times a size: that value gets a variable of its own, so that addresses() can put the rest where it is used."""
+        d, u = self.count()
+        reach, made = set(), {}
+
+        def see(e, deep):
+            if e[0] == 'loc':
+                if deep:
+                    reach.add(e[2])
+            elif e[0] == 'mem':
+                lsubs(e[2], lambda x: (see(x, True), x)[1])
+            else:
+                subs(e, lambda x: (see(x, deep), x)[1])
+        for b in self.g.b.values():
+            for s in b.s:
+                if s[0] == 'store':
+                    lsubs(s[1], lambda x: (see(x, True), x)[1])
+                    see(s[2], False)
+                    continue
+                if s[0] == 'set':
+                    made.setdefault(s[1], set()).update(locs(s[2]))
+                for e in exprs(s):
+                    see(e, False)
+            for e in texprs(b.t):
+                see(e, False)
+        todo = list(reach)
+        while todo:
+            for l in made.get(todo.pop(), ()):
+                if l not in reach:
+                    reach.add(l)
+                    todo.append(l)
+        n = 0
+        for b in self.g.b.values():
+            out = []
+            for s in b.s:
+                if s[0] == 'set' and len(d[s[1]]) == 1 and self.vt[s[1]] in ('i32', 'u32') and s[1] in reach and u.get(s[1], 0) > 1:
+                    new = []
+
+                    def part(e, top):
+                        if e[0] == 'cv' and SIZE.get(e[1]) == 4 and SIZE.get(e[2][1]) == 4 and e[2][1] != 'f32':
+                            return conv(part(e[2], top), e[1])
+                        if e[0] in ('+', '-') and SIZE.get(e[1]) == 4:
+                            return e[:2] + (part(e[2], False), part(e[3], False))
+                        if e[0] in ('*', '<<') and SIZE.get(e[1]) == 4 and e[3][0] == 'k':
+                            return e[:2] + (part(e[2], False), e[3])
+                        if top or e[0] in ('k', 'loc', 'sp') or SIZE.get(e[1], 16) > 4 or e[1] == 'f32':
+                            return e
+                        w = ('w', f'part{len(self.vt)}')
+                        self.vt[w], self.info[w] = 'i32', ('part', 0)
+                        new.append(('set', w, conv(e, 'i32')))
+                        return conv(('loc', 'i32', w), e[1])
+                    e = part(s[2], True)
+                    if new and (len(new) == 1 or 'callx' not in str(new)) and offset(times(e)):
+                        out += new
+                        s = ('set', s[1], e)
+                        n += 1
+                out.append(s)
+            b.s = out
+        return n
+
     def addresses(self):
         """An address the original worked out once and kept (i * 5, * 80, + the object) worked out where it is used, from
         the index: only so can the member be named. Only where nothing it is made of has changed since."""
-        done = False
-        for _ in range(12):
+        done, refused, rows = False, set(), set()
+        for _ in range(60):
             d, u = self.count()
             cand = {}
             for b in self.g.b.values():
                 for s in b.s:
-                    if s[0] == 'set' and len(d[s[1]]) == 1 and self.vt[s[1]] in ('i32', 'u32') and u.get(s[1]) and \
+                    if s[0] == 'set' and len(d[s[1]]) == 1 and self.vt[s[1]] in ('i32', 'u32') and u.get(s[1]) and s[1] not in refused and \
                             s[2][0] in ('+', '-', '*', '<<', 'cv') and offset(times(s[2])) and s[1] not in locs(s[2]) and locs(s[2]):
                         cand[s[1]] = times(s[2])
             if not cand:
@@ -882,7 +996,11 @@ class Webs:
                     if w in inside and not inside >= set(ls):
                         inside.update(ls)
                         again = True
-            cand = {w: e for w, e in cand.items() if w in inside and (plainly.get(w, 0) < 2 or large(e))}
+            for w, e in cand.items():  # a script's arguments, one after the other: args + 1, args + 2
+                ls, x = locs(e), e[2] if e[0] == 'cv' else e
+                if len(ls) == 1 and x[0] == '+' and x[3][0] == 'k' and (ls[0] in rows or ls[0] in self.rows):
+                    rows.add(w)
+            cand = {w: e for w, e in cand.items() if w in rows or w in inside and (plainly.get(w, 0) < 2 or large(e))}
             cand = {w: e for w, e in cand.items() if not any(l in cand for l in locs(e))}  # the innermost first
             if not cand:
                 break
@@ -931,8 +1049,9 @@ class Webs:
             for n in order:
                 through(self.g.b[n], into(n), use)
             good = {w: e for w, e in cand.items() if not bit[w] & bad[0]}
+            refused |= {w for w in cand if bit[w] & bad[0]}
             if not good:
-                break
+                continue
             f = lambda e: self.fit(good[e[2]], e[1]) if e[0] == 'loc' and e[2] in good else simp(subs(e, f), self)
             for b in self.g.b.values():
                 b.s = [remap(s, f) for s in b.s if not (s[0] == 'set' and s[1] in good)]
@@ -1075,6 +1194,76 @@ class Webs:
             b.s = [remap(s, f) for s in b.s]
             b.t = tremap(b.t, f)
 
+    def thread(self):
+        """c = 0; goto J; J: if (c) ...  ->  the branch it takes: a comparison the original keeps in a register first."""
+        def known(e, w, v):
+            while e[0] == 'cv' and e[1] != 'f32' and e[2][1] != 'f32':
+                e = e[2]
+            if e[0] == 'loc' and e[2] == w:
+                return bool(v)
+            if e[0] == 'cmp' and e[2] in ('==', '!=') and e[4][0] == 'k' and len(e[4]) == 3 and e[4][2] == 0:
+                x = known(e[3], w, v)
+                return None if x is None else x == (e[2] == '!=')
+            return None
+        for _ in range(20):
+            num = {n: i for i, n in enumerate(self.g.order())}
+            preds, change = self.g.preds(), False
+            for n, b in list(self.g.b.items()):
+                j = self.g.b.get(b.t[1]) if b.t[0] == 'goto' and n in num else None
+                if j is None or j.t[0] != 'if' or [s for s in j.s if s[0] != 'note'] or any(num.get(p, -1) >= num[b.t[1]] for p in preds[b.t[1]]):
+                    continue
+                s = next((s for s in reversed(b.s) if s[0] != 'note'), None)
+                if not s or s[0] != 'set' or s[2][0] != 'k' or s[2][1] == 'f32' or type(s[2][2]) is not int:
+                    continue
+                r = known(j.t[1], s[1], s[2][2])
+                to = j.t[2] if r else j.t[3]
+                if r is not None and len(preds[b.t[1]]) <= 3 and not self.read_from(to, s[1]):
+                    del b.s[max(i for i, x in enumerate(b.s) if x is s)]
+                    b.t = ('goto', to)
+                    preds[b.t[1]] = [*preds[b.t[1]], n]
+                    change = True
+                    break
+            if not change:
+                break
+        self.g.clean()
+
+    def read_from(self, n, w):
+        """Whether w's value is read on some way from the block n on."""
+        seen, todo = set(), [n]
+        while todo:
+            n = todo.pop()
+            if n in seen:
+                continue
+            seen.add(n)
+            b, over = self.g.b[n], False
+            for s in b.s:
+                if any(w in locs(e) for e in exprs(s)):
+                    return True
+                if s[0] == 'set' and s[1] == w or s[0] == 'call' and s[4] == w:
+                    over = True
+                    break
+            if not over:
+                if any(w in locs(e) for e in texprs(b.t)):
+                    return True
+                todo += b.succ()
+        return False
+
+    def in_test(self, c, other):
+        """x = p->a; if (x < 3) ...  ->  the test with what it reads in it, when nothing after it reads x."""
+        if other not in c.t[2:]:
+            return None
+        sets, t = [s for s in c.s if s[0] != 'note'], c.t[1]
+        if len(sets) > 3 or any(s[0] != 'set' or 'callx' in str(s[2]) or s[2][1] in ('q', 'v') for s in sets):
+            return None
+        for s in reversed(sets):
+            w, e = s[1], s[2]
+            uses = locs(t).count(w)
+            if uses > 2 or uses == 2 and size_of(e) > 6 or uses and size_of(e) > 14 or w in locs(e) or any(self.read_from(m, w) for m in c.t[2:4]):
+                return None
+            f = lambda x: (conv(e, x[1]) if x[1] != e[1] else e) if x[0] == 'loc' and x[2] == w else subs(x, f)
+            t = f(t)
+        return t
+
     def conditions(self):
         """Branches that only choose between the same two places become one: a || b, a && b."""
         change = True
@@ -1087,8 +1276,13 @@ class Webs:
                 for yes in (True, False):
                     m = b.t[2] if yes else b.t[3]
                     c = self.g.b.get(m)
-                    if m == n or c is None or c.t[0] != 'if' or [s for s in c.s if s[0] != 'note'] or preds[m] != [n] or m == self.g.root:
+                    if m == n or c is None or c.t[0] != 'if' or preds[m] != [n] or m == self.g.root:
                         continue
+                    if [s for s in c.s if s[0] != 'note']:
+                        t = self.in_test(c, (b.t[3] if yes else b.t[2]))
+                        if t is None:
+                            continue
+                        c.s, c.t = [s for s in c.s if s[0] == 'note'], ('if', t) + c.t[2:]
                     other = b.t[3] if yes else b.t[2]
                     x = b.t[1] if yes else negate(b.t[1])  # x: goes on to the second test
                     if c.t[3] == other:
@@ -1132,7 +1326,7 @@ def times(e):
     return e[:2] + (times(e[2]), times(e[3])) if e[0] in ('+', '-') else e
 
 
-def offset(e, n=15):
+def offset(e, n=40):
     """Whether an expression is only sums and constant multiples of variables and constants, and short."""
     todo, at = [e], 0
     while todo:
@@ -1195,7 +1389,7 @@ def answers(sig):
 
 
 def tuple_sig(s):
-    return (s.get('addr'), tuple(s['params']), s['ret'], s.get('from'))
+    return (s.get('addr'), tuple(s['params']), s['ret'], s.get('from')) + ((s['virtual'],) if s.get('virtual') else ())
 
 
 def simp(e, W):

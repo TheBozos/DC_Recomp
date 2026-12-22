@@ -21,10 +21,11 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 sys.setrecursionlimit(20000)
 from cparse import Parser, Unsupported, find_brace
-from emit import Emit
+from emit import KEYWORDS, Emit
+from pointed import param_names
 from flow import CLOBBER, FLT_ARGS, INT_ARGS, Graph, Webs, exprs, locs, texprs, walk
 from image import Image
-from layout import Types
+from layout import SIZE, Types
 from lower import idioms, prune,  Lower, conv, helpers
 from shape import loops, shape
 
@@ -183,8 +184,11 @@ class Files:
             self.T.read(read(p))
         self.records = {n: dict(f) for n, f in self.T.structs.items()}
         self.rsizes, self.roffsets = dict(self.T.sizes), dict(self.T.offsets)
+        self.shared = Types()  # the headers' own, whatever a source calls by the same names
+        self.shared.__dict__.update(structs=dict(self.records), sizes=self.rsizes, offsets=self.roffsets, consts=dict(self.T.consts), views=dict(self.T.views),
+                                    unions=set(self.T.unions), records=frozenset(self.records))
         for p in sorted(glob.glob(SRC + '/*.h')):
-            self.T.read(read(p))
+            self.T.read(read(p), True)
         self.hh = ''.join(read(p) for p in sorted(glob.glob(SRC + '/*.h')))
         self.img = {m: Image(f'{gen}/{m}.elf') for m in ('dc', 'title', 'dun')}
 
@@ -192,7 +196,7 @@ class Files:
         F = Types()
         F.__dict__.update(structs=dict(self.T.structs), sizes=dict(self.T.sizes), offsets=dict(self.T.offsets), views=dict(self.T.views),
                           consts=dict(self.T.consts), unions=set(self.T.unions), records=frozenset(self.records))
-        F.read(text)
+        F.read(text, True)
         # a source's own type of a name records.h has too: DC_FIELD and the views name records.h's
         for n in self.records:
             if self.records[n] != F.structs.get(n):
@@ -201,6 +205,11 @@ class Files:
                 for (a, f), o in list(self.roffsets.items()):
                     if a == n:
                         F.offsets['decomp::' + n, f] = o
+        over = {n for n in self.records if 'decomp::' + n in F.structs}
+        for n, ms in list(F.structs.items()) if over else ():  # (a record's members are records)
+            if (n.startswith('decomp::') or n in self.records and n not in over) and any(t in over for t, _ in ms.values()):
+                F.structs[n] = {f: ('decomp::' + t if t in over else t, d) for f, (t, d) in ms.items()}
+        F._laid = {}
         return F
 
 
@@ -533,16 +542,34 @@ def routine(F, T, consts, funcs, text, m, sigs, collect=None, floats=None, hande
     W.fold()
     if W.pool:
         W.constant_pool()
+    W.methods(sigs.t.get('methods', {}))
     W.booleans()
+    W.thread()
+    W.fold()
     W.conditions()
     W.fold()
     W.booleans()
+    if re.search(r'__FP12RS_STACKDATA', m[4]) and ('r', 4) in W.params:
+        W.rows = {W.params['r', 4]}
+    W.apart()
     if W.addresses():
         W.fold()
+    W.methods(sigs.t.get('methods', {}))
+    W.fold()
     W.unset()
-    from shape import outer_turns
+    from shape import asked_again, outer_turns, tidy
     from copies import copies
-    body, _ = copies(loops(outer_turns(shape(g))))
+    from cases import cases
+    body = shape(g)
+    for _ in range(4):
+        new = tidy(cases(body))
+        if new == body:
+            break
+        body = new
+    body = tidy(asked_again(body))
+    body, _ = copies(loops(outer_turns(body)))
+    from steps import steps
+    body = steps(body, W.vt, set(W.params.values()))
     return own, W, L, body
 
 
@@ -624,7 +651,8 @@ def names_table():
     for p in sorted(glob.glob(SRC + '/*.cpp')):
         text = read(p)
         for m in ROUTINE.finditer(text):
-            t[key(int(m[3], 16), m[2])] = {'sym': m[4], 'module': m[2] or '', 'ret': {'v0': 'i', 'f0': 'f', 'none': 'v'}[m[6]], 'ours': True}
+            t[key(int(m[3], 16), m[2])] = {'sym': m[4], 'module': m[2] or '', 'ret': {'v0': 'i', 'f0': 'f', 'none': 'v'}[m[6]], 'ours': True,
+                                           'pn': docs(text, text.rindex('\n', 0, m.start()) + 1)}
         for m in NATIVE.finditer(text):
             r = m[5].strip()
             t[key(int(m[3], 16), m[2])] = {'sym': m[4], 'module': m[2] or '', 'ours': True,
@@ -935,24 +963,72 @@ def signatures(gen):
                 m, j = f'{n}{j}', j + 1
             given.add(m)
             t[kk]['name'] = m
+    methods = virtuals(gen, t, imgs)
     header(t)
-    json.dump(dict(t, floats=sorted(flo)), open(CACHE, 'w'), indent=0)
+    json.dump(dict(t, floats=sorted(flo), methods=methods), open(CACHE, 'w'), indent=0)
     return t, bad, odd
+
+
+def virtuals(gen, t, imgs):
+    """What each virtual method takes: {'CObjectFrameVtbl.step': its signature}, from the class's own table in the game."""
+    import globals as data
+    T, sg, out = Files(gen).T, Signatures(t), {}
+    tables = {}
+    for m in ('dc', 'dun', 'title'):
+        for a, (name, _) in data.Elf(f'{gen}/{m}.elf').data.items():
+            v = re.match(r'__vt__(\d+)(\w+)$', name)
+            if v:
+                tables.setdefault(v[2][:int(v[1])] + 'Vtbl', (m if m != 'dc' else '', a))
+    for S, (m, a) in tables.items():
+        for at, f, kind, dims, _ in T.laid(S) or ():
+            if dims:
+                continue
+            to = imgs[m].word(a + at)
+            s = to and sg.find(to, m)
+            if s and s['params'] is not None and not s.get('varargs'):
+                out[f'{S}.{f}'] = {k: s.get(k) for k in ('sym', 'name', 'params', 'ret', 'method', 'pn', 'named')}
+    print(len(out), 'virtual methods')
+    return out
+
+
+def shared():
+    """The records every source sees: {name as the sources write it: its namespace}."""
+    out = {}
+    for p, space in [(os.path.join(HEADERS, 'records.h'), 'decomp')] + [(p, 'game') for p in sorted(glob.glob(SRC + '/*.h'))]:
+        for n in re.findall(r'^    struct (?:alignas\(\w+\) )?(\w+)[^;\n]*\n    \{', read(p), re.M):
+            if space == 'decomp':
+                out['decomp::' + n] = 'decomp'
+            out[n] = space
+    return out
 
 
 def header(t):
     c = {'i': 'int', 'p': 'Address', 'f': 'Float', 'l': 'uint64_t', 'q': 'Quad', 'v': 'void'}
+    where, ahead = shared(), []
+    used = {s['answers'].lstrip('*') for s in t.values() if s.get('answers')}
+    for space in ('decomp', 'game'):
+        names = sorted({x.split('::')[-1] for x in used if where.get(x) == space})
+        ahead += ['namespace dc::' + space, '{'] + [f'    struct {x};' for x in names] + ['}', ''] if names else []
     out = ['// Dark Cloud decompilation: the game\'s functions, to call (game.h, Function): `CObject_SetPosition(object, x, y, z);`.',
            '// Generated by decomp/tools/native/native.py --signatures, from the symbols\' names and every call in the sources.', '#pragma once', '',
-           '#include "dc/decomp/game.h"', '', 'namespace dc::game::functions', '{', '    using namespace decomp;', '']
+           '#include "dc/decomp/game.h"', '', *ahead, 'namespace dc::game::functions', '{', '    using namespace decomp;', '']
     for kk in sorted(t, key=lambda x: (t[x]['module'], int(x.split(':')[-1], 16))):
         s = t[kk]
         if not s.get('called') and not s['ours']:
             continue
         a = kk.split(':')[-1]
-        ps = ', '.join(c[p] for p in s['params'])
+        ns = param_names(s) or s.get('named') or []
+        ns = [n if n and not re.fullmatch(r'a\d+', n) else '' for n in ns] if len(ns) == len(s['params']) else [''] * len(s['params'])
+        ns = [n if n not in ns[:i] else '' for i, n in enumerate(ns)]
+        ps = ', '.join(c[p] + (' ' + n if n and n not in RESERVED | KEYWORDS else '') for p, n in zip(s['params'], ns))
         kind = 'Variadic' if s.get('varargs') else 'Function'
-        out.append(f'    inline constexpr {kind}<{a}, {c[s["ret"]]}({ps})> {s["name"]}{{}}; // {s["sym"]}')
+        T = s.get('answers')
+        r = c[s['ret']]
+        if T:
+            q = T.lstrip('*')
+            n = 1 + len(T) - len(q)
+            r = 'Pointer<' * n + {'i32': 'int', 'u32': 'uint32_t', 'f32': 'Float', 'i8': 'char', 'u8': 'uint8_t', 'i16': 'int16_t', 'u16': 'uint16_t', 'u64': 'uint64_t', 'i64': 'int64_t', 'q': 'Quad'}.get(q, q) + '>' * n
+        out.append(f'    inline constexpr {kind}<{a}, {r}({ps})> {s["name"]}{{}}; // {s["sym"]}')
     out += ['}', 'namespace dc::game', '{', '    using namespace functions;', '}', '']
     open(os.path.join(INC, 'functions.h'), 'w', newline='\n', encoding='utf-8').write('\n'.join(out))
 
@@ -967,6 +1043,24 @@ def save(path, text):
             if i == 19:
                 raise
             time.sleep(0.2)
+
+
+def virtual_calls(text, methods):
+    """callAt<void>(chara->vtable->initialize, chara) -> chara->vtable->initialize(chara), in what is written by hand."""
+    count, void = {}, {k.split('.')[1] for k, s in methods.items() if s['ret'] == 'v'}
+    for k, s in methods.items():
+        count.setdefault(k.split('.')[1], set()).add(len(s['params']))
+    out, at = [], 0
+    for m in re.finditer(r'callAt<(\w+)>\(((?:[^(),]|\([^()]*\))*vtable->(\w+)), ', text):
+        i, d, n = m.end(), 1, 1
+        while d:
+            d += {'(': 1, ')': -1}.get(text[i], 0)
+            n += d == 1 and text[i] == ','
+            i += 1
+        if count.get(m[3]) == {n} and (m[1] == 'void' or m[3] not in void):
+            out += [text[at:m.start()], m[2], '(']
+            at = m.end()
+    return ''.join(out) + text[at:]
 
 
 def convert_file(args):
@@ -1023,29 +1117,33 @@ def convert_file(args):
         try:
             Lower.last = None
             own, W, L, body = got = routine(F, T, T.consts, funcs, text, m, sigs)
-            pn = docs(text, text.rindex('\n', 0, m.start()) + 1)
-            if pn is not None and own['method'] and len(pn) == len(own['params']) - 1:
-                pn = ['self'] + pn
-            if pn is not None and len(pn) != len(own['params']):
-                pn = None
-
+            pn = param_names(own)
             if pn and W.memframe:  # (frame is the stack's)
                 pn = ['cframe' if n == 'frame' else n for n in pn]
 
             def callee(a):
                 s = sigs.find(a, m[2] or '')
                 return (s['name'], s) if s else (None, None)
+            hidden = set()
+
             def emit(W, body):
-                E = Emit(W, own, pn, callee, fnames | views | {'frame'} | gnames, strings, floats)
+                E = Emit(W, own, pn, callee, fnames | views | {'frame'} | {n for n in gnames if len(n) > 4} | hidden, strings, floats)
                 E.kinds = kind
                 E.names = data.Globals(table.get('globals', {}), m[2] or '', elfs, pool) if table.get('globals') else None
                 return E, E.run(body, 2)
             E, lines = emit(W, body)
+            both = lambda E: E.names and E.names.used & ({*E.name.values()} | {n for _, n in E.framed.values()} | {n for _, _, n in E.plist})
+            if both(E):  # (a variable may have the name of data the routine doesn't mention)
+                hidden |= both(E)
+                E, lines = emit(W, body)
             if W.memframe:  # the words apart from the objects handed out: variables too
                 try:
                     _, W2, L2, body2 = routine(F, T, T.consts, funcs, text, m, sigs, handed=E.handed(E.body))
                     if W2.late:
                         E, lines = emit(W2, body2)
+                        if both(E):
+                            hidden |= both(E)
+                            E, lines = emit(W2, body2)
                         W, L = W2, L2
                 except Unsupported as x:
                     if os.environ.get('LATE'):
@@ -1058,9 +1156,9 @@ def convert_file(args):
             out = ''.join(f'        Pointer<{t}> {n}(frame + {max(o, ~o):#x});\n' for o, (t, n) in sorted(E.framed.items(), key=lambda x: max(x[0], ~x[0])) if re.search(rf'\b{n}\b', out)) + out
             if getattr(W, 'memframe', False) and 'frame + ' in out or re.search(r'\bframe\b', out) and W.memframe:
                 out = f'        Frame<{L.frame:#x}> frame;\n' + out
-            ct = lambda t: f'Pointer<{t[1:]}>' if t[0] == '*' else {'F': 'Float', 'u64': 'uint64_t', 'i32': 'int', 'q': 'Quad'}.get(t, t)
+            ct = lambda t: f'Pointer<{E.ptype(t[1:])}>' if t[0] == '*' else {'F': 'Float', 'u64': 'uint64_t', 'i32': 'int', 'q': 'Quad'}.get(t, t)
             ps = ', '.join(f'{ct(t)} {n}' for t, _, n in E.plist)
-            rt = {'v': 'void', 'i': 'int', 'l': 'uint64_t', 'f': 'Float'}[own['ret']]
+            rt = f"Pointer<{E.ptype(own['answers'])}>" if own.get('answers') else {'v': 'void', 'i': 'int', 'l': 'uint64_t', 'f': 'Float'}[own['ret']]
             head = f'DC_{m[1] or ""}FUNCTION({m[2] + ", " if m[2] else ""}{m[3]}, "{m[4]}", {rt}, {own["name"]}, ({ps}))'
             new = head + '\n    {\n' + out + '\n    }'
             end = find_brace(text, m.end())
@@ -1089,7 +1187,7 @@ def convert_file(args):
             text = text.replace('#include "dc/decomp/functions.h"\n', '#include "dc/decomp/functions.h"\n#include "dc/decomp/globals.h"\n', 1)
         if 'dc/decomp/functions.h' not in text:
             text = re.sub(r'#include "dc/decomp/routine.h"\n', '#include "dc/decomp/functions.h"\n#include "dc/decomp/globals.h"\n#include "dc/decomp/routine.h"\n', text, count=1)
-        save(os.path.join(OUT, os.path.basename(path)), text)
+        save(os.path.join(OUT, os.path.basename(path)), virtual_calls(text, table.get('methods', {})))
     return done, bad, shown if not write else [], used
 
 
@@ -1110,7 +1208,7 @@ def votes_file(args):
     T = F.of(text)
     funcs = helpers(F.hh + text, T)
     sigs = Signatures(table)
-    out = {}
+    out, names = {}, {}
     for m in ROUTINE.finditer(text):
         try:
             own, W, L, body = routine(F, T, T.consts, funcs, text, m, sigs)
@@ -1118,8 +1216,14 @@ def votes_file(args):
             def callee(a):
                 s = sigs.find(a, m[2] or '')
                 return (s['name'], s) if s else (None, None)
-            E = Emit(W, own, None, callee, set(), {}, set())
+            E = Emit(W, own, param_names(own), callee, set(), {}, set())
             E.run(body, 2)
+            names[key(int(m[3], 16), m[2])] = [n for _, _, n in E.plist]
+            for n, c in E.passes(E.body).items():
+                for i, d in c.items():
+                    p = names.setdefault('>' + n, {}).setdefault(i, {})
+                    for x, k in d.items():
+                        p[x] = p.get(x, 0) + k
             V = kinds.Votes(E, out)
             V.module = m[2] or ''
             V.body(E.body)
@@ -1127,7 +1231,7 @@ def votes_file(args):
             pass
     mine = {k if k[0] == '%' else '%' + k: v for k, v in out.items() if k[0] != '&' and (k[0] == '%' or k.split('.')[0] not in F.records)}
     out = {k: v for k, v in out.items() if k not in mine and '%' + k not in mine}
-    return path, {k: v for k, v in out.items() if k not in mine}, mine
+    return path, {k: v for k, v in out.items() if k not in mine}, mine, names
 
 
 def field_kinds(gen):
@@ -1135,22 +1239,43 @@ def field_kinds(gen):
     import kinds
     table = json.load(open(CACHE))
     files = sorted(glob.glob(SRC + '/*.cpp'), key=lambda p: -os.path.getsize(p))
-    votes, mine = {}, {}
-    for path, v, own in run(gen, files, votes_file, (table,)):
+    votes, mine, passed = {}, {}, {}
+    for path, v, own, names in run(gen, files, votes_file, (table,)):
+        for kk, ns in names.items():
+            if kk[0] == '>':
+                for i, d in ns.items():
+                    p = passed.setdefault(kk[1:], {}).setdefault(i, {})
+                    for x, k in d.items():
+                        p[x] = p.get(x, 0) + k
+            elif kk in table:
+                table[kk]['named'] = ns
         for f, c in v.items():
             d = votes.setdefault(f, {})
             for x, n in c.items():
                 d[x] = d.get(x, 0) + n
         if own:
             mine[os.path.basename(path)] = own
+    seen = shared()
+    for s in table.values():
+        if isinstance(s, dict) and s.get('name') in passed:
+            d = passed[s['name']].pop('=', {})
+            T = max(sorted(d), key=d.get, default='-')
+            s.pop('answers', None)
+            if s['ret'] == 'i' and not s.get('varargs') and not re.search(r'operator_new|new_array|[Mm]alloc', s['name']) and T != '-' and d[T] * 3 >= 2 * sum(d.values()):
+                q = T.lstrip('*')
+                if q in SIZE or q in seen:
+                    s['answers'] = T[1:]
+            best = {i: max(sorted(d), key=d.get) for i, d in passed[s['name']].items()}
+            s['passed'] = {i: x for i, x in best.items() if passed[s['name']][i][x] * 5 >= 2 * sum(passed[s['name']][i].values())}
     F = Files(gen)
-    T = F.T
+    T = F.shared
     kind = kinds.decide(votes, T, F.records)
     done = {}
     for h in ('records.h', 'world.h'):
         text, got = kinds.declare(read(os.path.join(HEADERS, h)), kind, T)
+        text = kinds.virtuals(text, table.get('methods', {}))
         done.update(got)
-        ahead = sorted({k[1:].replace('decomp::', '') for k in got.values() if k[0] == '*'})
+        ahead = sorted({k[1:].replace('decomp::', '') for k in got.values() if k[0] == '*' and k[1:] not in kinds.ELEMENT})
         text = re.sub(r'(\nnamespace dc::(?:decomp|game)\n\{\n)', lambda m: m[1] + ''.join(f'    struct {x};\n' for x in ahead) + '\n', text, count=1)
         save(os.path.join(INC, h), text)
     table['kinds'], table['own'], table['votes'] = done, mine, votes
@@ -1161,6 +1286,7 @@ def field_kinds(gen):
         taken.update(re.findall(r'\b(?:struct|class|union|enum|enum class|using)\s+(\w+)', read(p)))
     table['globals'] = data.choose(votes, T, elfs, taken, F.records)
     json.dump(table, open(CACHE, 'w'), indent=0)
+    header({k: s for k, s in table.items() if isinstance(s, dict) and 'sym' in s})
     n = lambda c: sum(k[0] == c for k in done.values())
     print(len(votes), 'fields used;', n('F'), 'floats,', n('*'), 'pointers,', n('S'), 'signed;', len(kind) - len(done), 'not declared so')
     print(sorted(set(kind) - set(done))[:40])

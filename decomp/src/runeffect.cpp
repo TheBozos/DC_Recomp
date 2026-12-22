@@ -24,30 +24,30 @@ namespace dc::game
         Pointer<IntVector> intVector2(frame + 0x80);
         Pointer<IntVector> intVector3(frame + 0x90);
         Pointer<IntVector> intVector4(frame + 0xa0);
-        Pointer<FVector> vector(frame + 0xb0);
-        Pointer<FVector> vector2(frame + 0xc0);
+        Pointer<FVector> out(frame + 0xb0);
+        Pointer<FVector> vector(frame + 0xc0);
         Pointer<SpriteRgba> spriteRgba(frame + 0xfc);
         World &w = world();
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0f0 /* "fx_foot" */, -1);
-        int texture22 = CTextureManager_GetTexture2(TexManager, 0x29a0f8 /* "fx_foot2" */, -1);
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0f0 /* "fx_foot" */, -1);
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0f8 /* "fx_foot2" */, -1);
+        if (!texture)
+            return;
         if (!texture2)
             return;
-        if (!texture22)
-            return;
-        copyBytes(vector2, 0x266910, 16);
-        MGCalcColor(vector, vector2);
-        vector->x += 80.0f;
-        vector->y += 60.0f;
-        vector->z += 40.0f;
-        if (vector->x > 255.0f)
-            vector->x = 255.0f;
-        if (vector->y > 255.0f)
-            vector->y = 255.0f;
-        if (vector->z > 255.0f)
-            vector->z = 255.0f;
+        copyBytes(vector, 0x266910, 16);
+        MGCalcColor(out, vector);
+        out->x += 80.0f;
+        out->y += 60.0f;
+        out->z += 40.0f;
+        if (out->x > 255.0f)
+            out->x = 255.0f;
+        if (out->y > 255.0f)
+            out->y = 255.0f;
+        if (out->z > 255.0f)
+            out->z = 255.0f;
         if (self->lit)
         {
-            *spriteRgba = {fptosi(vector->x), fptosi(vector->y), fptosi(vector->z), 128};
+            *spriteRgba = {fptosi(out->x), fptosi(out->y), fptosi(out->z), 128};
         }
         else
         {
@@ -57,25 +57,21 @@ namespace dc::game
         for (int i = 0; turn(i < 8); i++)
         {
             int framesLeft = self->framesLeft[i];
-            if (framesLeft)
+            if (framesLeft && MGRotTransPers3DSprite(intVector, intVector2, AddressOf(self, places[i]), 12.0f - 0.5f * Float(framesLeft), 5.5f - 0.25f * Float(framesLeft), 0) == 1)
             {
-                Float f2 = Float(framesLeft);
-                if (MGRotTransPers3DSprite(intVector, intVector2, AddressOf(self, places[i]), 12.0f - 0.5f * f2, 5.5f - 0.25f * f2, 0) == 1)
+                *intVector3 = {intVector2->x, intVector->y, intVector->z};
+                intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
+                *intVector4 = {intVector->x, intVector2->y, intVector2->z};
+                intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
+                int framesLeft2 = uint8_t(self->framesLeft[i]);
+                spriteRgba->alpha = framesLeft2 * 10;
+                if (w.runDustSide)
                 {
-                    *intVector3 = {intVector2->x, intVector->y, intVector->z};
-                    intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
-                    *intVector4 = {intVector->x, intVector2->y, intVector2->z};
-                    intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
-                    int framesLeft2 = uint8_t(self->framesLeft[i]);
-                    spriteRgba->alpha = framesLeft2 * 10;
-                    if (w.runDustSide)
-                    {
-                        set3DSprite3(0, texture2, Rect(0, 0, 32, 32), intVector, intVector3, intVector4, intVector2, spriteRgba);
-                    }
-                    else
-                    {
-                        set3DSprite3(0, texture22, Rect(0, 0, 32, 32), intVector, intVector3, intVector4, intVector2, spriteRgba);
-                    }
+                    set3DSprite3(0, texture, Rect(0, 0, 32, 32), intVector, intVector3, intVector4, intVector2, spriteRgba);
+                }
+                else
+                {
+                    set3DSprite3(0, texture2, Rect(0, 0, 32, 32), intVector, intVector3, intVector4, intVector2, spriteRgba);
                 }
             }
         }
@@ -89,40 +85,40 @@ namespace dc::game
     }
 
     // CRunEffect::Lighting(int): a leaf (no calls).
-    DC_FUNCTION(0x163470, "Lighting__10CRunEffectFi", void, CRunEffect_Lighting, (Pointer<CRunEffect> self, int a1))
+    DC_FUNCTION(0x163470, "Lighting__10CRunEffectFi", void, CRunEffect_Lighting, (Pointer<CRunEffect> self, int lit))
     {
-        self->lit = a1;
+        self->lit = lit;
     }
 
     // CRunEffect::Set(float *): a leaf (no calls).
-    DC_FUNCTION(0x1638f0, "Set__10CRunEffectFPf", void, CRunEffect_Set, (Pointer<CRunEffect> self, Pointer<FVector> a1))
+    DC_FUNCTION(0x1638f0, "Set__10CRunEffectFPf", void, CRunEffect_Set, (Pointer<CRunEffect> self, Pointer<FVector> vector))
     {
-        int n = -1;
+        int place = -1;
         for (int i = 0; turn(i < 8); i++)
         {
             if (!self->framesLeft[i])
-                n = i;
+                place = i;
         }
-        if (n == -1)
+        if (place == -1)
             return;
-        self->places[n].x = a1->x;
-        self->places[n].y = a1->y;
-        self->places[n].z = a1->z;
-        self->places[n].w = 1.0f;
-        self->rises[n] = 0.3f;
-        self->framesLeft[n] = 16;
+        self->places[place].x = vector->x;
+        self->places[place].y = vector->y;
+        self->places[place].z = vector->z;
+        self->places[place].w = 1.0f;
+        self->rises[place] = 0.3f;
+        self->framesLeft[place] = 16;
     }
 
     // CRunEffect::Step(): a leaf (no calls).
     DC_FUNCTION(0x163980, "Step__10CRunEffectFv", void, CRunEffect_Step, (Pointer<CRunEffect> self))
     {
-        for (int i = 0; turn(i < 8); i++)
+        for (int rise = 0; turn(rise < 8); rise++)
         {
-            if (self->framesLeft[i])
+            if (self->framesLeft[rise])
             {
-                self->framesLeft[i]--;
-                self->rises[i] -= 0.03f;
-                self->places[i].y += self->rises[i];
+                self->framesLeft[rise]--;
+                self->rises[rise] -= 0.03f;
+                self->places[rise].y += self->rises[rise];
             }
         }
     }
@@ -138,30 +134,30 @@ namespace dc::game
     }
 
     // CCandleEffect::SetTexture(CTexture *): a leaf (no calls).
-    DC_FUNCTION(0x163a90, "SetTexture__13CCandleEffectFP8CTexture", void, CCandleEffect_SetTexture, (Pointer<CCandleEffect> self, int a1))
+    DC_FUNCTION(0x163a90, "SetTexture__13CCandleEffectFP8CTexture", void, CCandleEffect_SetTexture, (Pointer<CCandleEffect> self, Pointer<CTexture> texture))
     {
-        self->texture = Pointer<CTexture>(a1);
+        self->texture = texture;
     }
 
     // CCandleEffect::SetScale(float, float): a leaf (no calls).
-    DC_FUNCTION(0x163aa0, "SetScale__13CCandleEffectFff", void, CCandleEffect_SetScale, (Pointer<CCandleEffect> self, Float a1, Float a2))
+    DC_FUNCTION(0x163aa0, "SetScale__13CCandleEffectFff", void, CCandleEffect_SetScale, (Pointer<CCandleEffect> self, Float scaleX, Float scaleY))
     {
-        self->scaleX = a1;
-        self->scaleY = a2;
+        self->scaleX = scaleX;
+        self->scaleY = scaleY;
     }
 
     // CCandleEffect::SetPosition(float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x163ab0, "SetPosition__13CCandleEffectFPf", void, CCandleEffect_SetPosition, (int self, int a1))
+    DC_FUNCTION(0x163ab0, "SetPosition__13CCandleEffectFPf", void, CCandleEffect_SetPosition, (Pointer<CCandleEffect> self, Pointer<Float> a1))
     {
-        sceVu0CopyVector(self + 16, a1);
+        sceVu0CopyVector(AddressOf(self, posX), a1);
     }
 
     // CCandleEffect::Step(): a leaf (no calls).
     DC_FUNCTION(0x163ae0, "Step__13CCandleEffectFv", void, CCandleEffect_Step, (Pointer<CCandleEffect> self))
     {
-        Float f2 = self->animFrame + 0.3f;
-        self->animFrame = f2;
-        if (f2 <= 8.0f)
+        Float animFrame = self->animFrame + 0.3f;
+        self->animFrame = animFrame;
+        if (animFrame <= 8.0f)
             return;
         self->animFrame = 0.0f;
     }
@@ -170,15 +166,15 @@ namespace dc::game
     DC_FUNCTION(0x163d20, "Draw__9C3DSpriteFv", void, C3DSprite_Draw, (Pointer<C3DSprite> self))
     {
         Frame<0x50> frame;
-        Pointer<int> value(frame + 0x20);
-        Pointer<int> value2(frame + 0x30);
+        Pointer<int> intVector(frame + 0x20);
+        Pointer<int> intVector2(frame + 0x30);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x40);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x48);
-        Pointer<uint8_t> bytes(frame + 0x48);
+        Pointer<uint8_t> gsZbufReg(frame + 0x48);
         if (!self->texture)
             return;
         self->posW = 1.0f;
-        if (!MGRotTransPers3DSprite(value, value2, self, self->width, self->height, 0))
+        if (!MGRotTransPers3DSprite(intVector, intVector2, self, self->width, self->height, 0))
             return;
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
         if (self->alphaBlend > 0)
@@ -193,10 +189,10 @@ namespace dc::game
         {
             gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
             gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-            MGSetGsZBUF(bytes);
+            MGSetGsZBUF(gsZbufReg);
         }
         int vif1Packet = GetVif1Packet();
-        set3DSprite(vif1Packet, self->texture, AddressOf(self, texRectX), value, value2, AddressOf(self, colorR));
+        set3DSprite(vif1Packet, self->texture, AddressOf(self, texRectX), intVector, intVector2, AddressOf(self, colorR));
         if (self->alphaBlend)
             MGSetGsALPHA(mgAlpha);
         if (!self->zBuffer)
@@ -214,7 +210,7 @@ namespace dc::game
         values[1] = 0;
         values[2] = 0;
         values[3] = 0;
-        *Pointer<Quad>(int(AddressOf(self, texRectX).address)) = *Pointer<Quad>(values.address);
+        *AddressOf(self, texRectX).as<Quad>() = *values.as<Quad>();
         self->colorA = 128;
         self->colorG = 128;
         self->colorB = 128;
@@ -224,48 +220,48 @@ namespace dc::game
     }
 
     // CEffect::SetEffect(CEffectParam *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x163ee0, "SetEffect__7CEffectFP12CEffectParam", void, CEffect_SetEffect, (Pointer<CEffect> self, Pointer<CEffectParam> a1))
+    DC_FUNCTION(0x163ee0, "SetEffect__7CEffectFP12CEffectParam", void, CEffect_SetEffect, (Pointer<CEffect> self, Pointer<CEffectParam> effectParam))
     {
         self->active = 1;
         self->frame = 0;
-        self->flat = a1->flat;
-        self->life = a1->life;
-        self->posWaveFlags = a1->swayFlags;
-        self->scaleWaveFlags = a1->sizeSwayFlags;
-        self->width = a1->width;
-        self->height = a1->height;
-        sceVu0CopyVector(AddressOf(self, posX), AddressOf(a1, posX));
+        self->flat = effectParam->flat;
+        self->life = effectParam->life;
+        self->posWaveFlags = effectParam->swayFlags;
+        self->scaleWaveFlags = effectParam->sizeSwayFlags;
+        self->width = effectParam->width;
+        self->height = effectParam->height;
+        sceVu0CopyVector(AddressOf(self, posX), AddressOf(effectParam, posX));
         self->posW = 1.0f;
-        sceVu0CopyVector(AddressOf(self, gap030[0]), AddressOf(a1, velX));
-        sceVu0CopyVector(AddressOf(self, gap030[16]), AddressOf(a1, accelX));
-        sceVu0CopyVector(AddressOf(self, waveAmpX), AddressOf(a1, waveAmpX));
-        sceVu0CopyVector(AddressOf(self, waveFreqX), AddressOf(a1, waveFreqX));
-        sceVu0CopyVector(AddressOf(self, scaleX), AddressOf(a1, sizeX));
-        sceVu0CopyVector(AddressOf(self, scaleVelX), AddressOf(a1, scaleVelX));
-        sceVu0CopyVector(AddressOf(self, scaleWaveAmpX), AddressOf(a1, scaleWaveAmpX));
-        sceVu0CopyVector(AddressOf(self, scaleWaveFreqX), AddressOf(a1, scaleWaveFreqX));
-        self->fadeMode = a1->fadeMode;
-        self->blendFlags = a1->blend;
-        self->texture = a1->texture;
-        *Pointer<Quad>(int(AddressOf(self, texRectX).address)) = *Pointer<Quad>(int(AddressOf(a1, texU).address));
-        self->animList = a1->texAnime;
-        self->animPeriod = a1->texAnimeLoop;
+        sceVu0CopyVector(AddressOf(self, gap030[0]), AddressOf(effectParam, velX));
+        sceVu0CopyVector(AddressOf(self, gap030[16]), AddressOf(effectParam, accelX));
+        sceVu0CopyVector(AddressOf(self, waveAmpX), AddressOf(effectParam, waveAmpX));
+        sceVu0CopyVector(AddressOf(self, waveFreqX), AddressOf(effectParam, waveFreqX));
+        sceVu0CopyVector(AddressOf(self, scaleX), AddressOf(effectParam, sizeX));
+        sceVu0CopyVector(AddressOf(self, scaleVelX), AddressOf(effectParam, scaleVelX));
+        sceVu0CopyVector(AddressOf(self, scaleWaveAmpX), AddressOf(effectParam, scaleWaveAmpX));
+        sceVu0CopyVector(AddressOf(self, scaleWaveFreqX), AddressOf(effectParam, scaleWaveFreqX));
+        self->fadeMode = effectParam->fadeMode;
+        self->blendFlags = effectParam->blend;
+        self->texture = Pointer<CTexture>(effectParam->texture);
+        *AddressOf(self, texRectX).as<Quad>() = *AddressOf(effectParam, texU).as<Quad>();
+        self->animList = Pointer<int>(effectParam->texAnime);
+        self->animPeriod = effectParam->texAnimeLoop;
         int fadeMode = self->fadeMode;
         if (fadeMode == 2)
         {
-            self->alpha = a1->alpha;
-            self->alphaStep = -a1->alpha / Float(self->life);
+            self->alpha = effectParam->alpha;
+            self->alphaStep = -effectParam->alpha / Float(self->life);
             return;
         }
         if (fadeMode == 1)
         {
-            self->alpha = a1->alpha;
-            self->alphaStep = (1.0f - a1->alpha) / Float(self->life);
+            self->alpha = effectParam->alpha;
+            self->alphaStep = (1.0f - effectParam->alpha) / Float(self->life);
             return;
         }
         if (fadeMode)
             return;
-        self->alpha = a1->alpha;
+        self->alpha = effectParam->alpha;
         self->alphaStep = 0.0f;
     }
 
@@ -274,21 +270,21 @@ namespace dc::game
     DC_FUNCTION(0x163b20, "Draw__13CCandleEffectFv", void, CCandleEffect_Draw, (Pointer<CCandleEffect> self))
     {
         Frame<0xa0> frame;
-        Pointer<int> values(frame + 0x50);
-        Pointer<int> values2(frame + 0x60);
+        Pointer<int> intVector(frame + 0x50);
+        Pointer<int> intVector2(frame + 0x60);
         Pointer<IntRect> intRect(frame + 0x70);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x88);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x90);
-        Pointer<uint8_t> bytes(frame + 0x90);
+        Pointer<uint8_t> gsZbufReg(frame + 0x90);
         Pointer<SpriteRgba> spriteRgba(frame + 0x9c);
         if (!self->texture)
             return;
         if (!self->active)
             return;
-        if (!MGRotTransPers3DSprite(values, values2, Vector(self->posX, self->posY, self->posZ, 1.0f), self->scaleX, self->scaleY, 0))
+        if (!MGRotTransPers3DSprite(intVector, intVector2, Vector(self->posX, self->posY, self->posZ, 1.0f), self->scaleX, self->scaleY, 0))
             return;
-        int n = values[1];
-        values2[1] = n + ((values2[1] - n) >> 1);
+        int n = intVector[1];
+        intVector2[1] = n + ((intVector2[1] - n) >> 1);
         *spriteRgba = *Pointer<SpriteRgba>(0x2a1efc);
         copyBytes(gsAlphaFields, mgAlpha, 8);
         gsAlphaFields->blend &= -4;
@@ -297,39 +293,39 @@ namespace dc::game
         gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        MGSetGsZBUF(bytes);
-        int n2 = 7 - fptosi(self->animFrame);
-        int i = n2 & 3;
-        if (n2 < 0 && i)
+        MGSetGsZBUF(gsZbufReg);
+        int animFrame = 7 - fptosi(self->animFrame);
+        int i = animFrame & 3;
+        if (animFrame < 0 && i)
             i -= 4;
         MGSetGsALPHA(gsAlphaFields);
-        *intRect = {i << 5, (n2 >> 2) << 5, 32, 32};
+        *intRect = {i << 5, (animFrame >> 2) << 5, 32, 32};
         int vif1Packet = GetVif1Packet();
-        set3DSprite(vif1Packet, self->texture, intRect, values, values2, spriteRgba);
+        set3DSprite(vif1Packet, self->texture, intRect, intVector, intVector2, spriteRgba);
         MGSetGsALPHA(mgAlpha);
         MGSetGsZBUF(mgZBuffer);
     }
 
     // CRunEffect::CRunEffect(): a leaf (no calls).
-    DC_FUNCTION(0x1639f0, "__ct__10CRunEffectFv", int, CRunEffect_construct, (Pointer<CRunEffect> self))
+    DC_FUNCTION(0x1639f0, "__ct__10CRunEffectFv", Pointer<CRunEffect>, CRunEffect_construct, (Pointer<CRunEffect> self))
     {
-        int i = 0;
+        int rise = 0;
         for (;;)
         {
-            if (i >= 8)
+            if (rise >= 8)
             {
                 self->lit = 0;
-                return self.address;
+                return self;
             }
             loopTurned();
-            self->rises[i] = 0.0f;
-            self->framesLeft[i] = 0;
-            i++;
+            self->rises[rise] = 0.0f;
+            self->framesLeft[rise] = 0;
+            rise++;
         }
     }
 
     // CCandleEffect::CCandleEffect(): it calls CCandleEffect::Initialize.
-    DC_FUNCTION(0x163a60, "__ct__13CCandleEffectFv", int, CCandleEffect_construct, (int self))
+    DC_FUNCTION(0x163a60, "__ct__13CCandleEffectFv", Pointer<CCandleEffect>, CCandleEffect_construct, (Pointer<CCandleEffect> self))
     {
         CCandleEffect_Initialize(self);
         return self;
@@ -338,7 +334,7 @@ namespace dc::game
     // blendTextuerTest(sceVif1Packet *, int, int, int, const CRect<i> &, CTexture *, const CRect<i> &, const CRect<i>
     // &, float, float): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, fptosi, rand, sceVif1PkCloseGifTag and others.
-    DC_FUNCTION(0x162d80, "blendTextuerTest__FP13sceVif1PacketiiiRC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>ff", void, blendTextuerTest, (int a0, int a1, int a2, int a3, Pointer<IntRect> a4, int a5, Pointer<IntRect> a6, Pointer<IntRect> a7, Float a8, Float a9))
+    DC_FUNCTION(0x162d80, "blendTextuerTest__FP13sceVif1PacketiiiRC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>ff", void, blendTextuerTest, (int vif1Packet, int a1, int a2, int a3, Pointer<IntRect> intRect, Pointer<CTexture> texture, Pointer<IntRect> intRect2, Pointer<IntRect> intRect3, Float a8, Float rasterPhase))
     {
         Frame<0xe0> frame;
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0xb8);
@@ -349,75 +345,75 @@ namespace dc::game
         Pointer<Float> value(frame + 0xdc);
         *value = 1.0f;
         MGGetFBuffTex(gsTex0Reg);
-        Float f2 = a8 / Float(10000);
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 63, 0);
-        sceVif1PkAddGsAD(a0, 6, gsTex0Reg->value);
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 76, (uint64_t(a3) << 24) | (uint64_t(a1 >> 5) | (uint64_t(a2) << 16)));
+        Float f = a8 / Float(10000);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 63, 0);
+        sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(a3) << 24) | (uint64_t(a1 >> 5) | (uint64_t(a2) << 16)));
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
         uint32_t n = 0;
         int i = 0;
         int i2 = 0;
-        Float f3 = 0.0f;
-        for (int i3 = 0; turn(i3 < a4->h); i3 += 2)
+        Float f2 = 0.0f;
+        for (int h = 0; turn(h < intRect->h); h += 2)
         {
-            int i4 = i2 + fptosi(a9);
-            if (i4 >= 8)
-                i4 -= 8;
-            int fptosi2 = fptosi(16.0f * (f2 * (f3 * asFloat(waveAnimeCnt[i4]))));
+            int i3 = i2 + fptosi(rasterPhase);
+            if (i3 >= 8)
+                i3 -= 8;
+            int n2 = fptosi(16.0f * (f * (f2 * asFloat(waveAnimeCnt[i3]))));
             i += 2;
-            int x4 = a4->x;
-            int n2 = (x4 << 4) + fptosi2;
-            if (n2 < 0)
-                n2 = 0;
-            int n3 = fptosi2 + ((x4 + a4->w) << 4);
-            if (n3 >= 10225)
-                n3 = 10224;
-            sceVif1PkAddGsAD(a0, 6, gsTex0Reg->value);
-            sceVif1PkAddGsAD(a0, 0, 278);
-            sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(n2) | (uint64_t(int((a4->y + n) << 4)) << 16));
-            sceVif1PkAddGsAD(a0, 4, (uint64_t((i3 << 4) + 30976) << 16) | 27648);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(n3) | (uint64_t((a4->y + i) << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t((a4->w << 4) + 27648) | (uint64_t(((i3 + 2) << 4) + 30976) << 16));
+            int x = intRect->x;
+            int n3 = (x << 4) + n2;
+            if (n3 < 0)
+                n3 = 0;
+            int w = n2 + ((x + intRect->w) << 4);
+            if (w >= 10225)
+                w = 10224;
+            sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
+            sceVif1PkAddGsAD(vif1Packet, 0, 278);
+            sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(n3) | (uint64_t(int((intRect->y + n) << 4)) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((h << 4) + 30976) << 16) | 27648);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(w) | (uint64_t((intRect->y + i) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->w << 4) + 27648) | (uint64_t(((h + 2) << 4) + 30976) << 16));
             n = i;
             i2++;
             if (i2 >= 8)
-                f3 = 1.3f * Float(rand()) / 2.1474836e+09f;
+                f2 = 1.3f * Float(rand()) / 2.1474836e+09f;
             if (i2 >= 8)
                 i2 = 0;
         }
-        sceVif1PkAddGsAD(a0, 63, 0);
+        sceVif1PkAddGsAD(vif1Packet, 63, 0);
         copyBytes(gsAlphaFields, mgAlpha, 8);
         gsAlphaFields->blend = (gsAlphaFields->blend & -4) | 2;
         gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
         gsAlphaFields->blend = (gsAlphaFields->blend & -49) | 32;
         gsAlphaFields->blend = (gsAlphaFields->blend & -193) | 64;
-        sceVif1PkAddGsAD(a0, 66, *gsAlphaFields.as<uint64_t>());
-        sceVif1PkAddGsAD(a0, 0, 342);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-        sceVif1PkAddGsAD(a0, 6, *Pointer<uint64_t>(a5 + 40));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a7->x << 4) | (uint64_t(a7->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a6->x << 4) + 27648) | (uint64_t((a6->y << 4) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a7->x + a7->w) << 4) | (uint64_t((a7->y + a7->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a6->x + a6->w) << 4) + 27648) | (uint64_t(((a6->y + a6->h) << 4) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0xba)) << 54) >> 58) << 24) | (uint64_t((*gsTex0Reg.as<uint16_t>() & 16383) >> 5) | (((gsTex0Reg->value << 44) >> 58) << 16)));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkAddGsAD(a0, 66, *mgAlpha);
-        sceVif1PkAddGsAD(a0, 63, 0);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 0, 342);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect3->x << 4) | (uint64_t(intRect3->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect2->x << 4) + 27648) | (uint64_t((intRect2->y << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect3->x + intRect3->w) << 4) | (uint64_t((intRect3->y + intRect3->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect2->x + intRect2->w) << 4) + 27648) | (uint64_t(((intRect2->y + intRect2->h) << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0xba)) << 54) >> 58) << 24) | (uint64_t((*gsTex0Reg.as<uint16_t>() & 16383) >> 5) | (((gsTex0Reg->value << 44) >> 58) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkAddGsAD(vif1Packet, 66, *mgAlpha);
+        sceVif1PkAddGsAD(vif1Packet, 63, 0);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x162d80);
 }

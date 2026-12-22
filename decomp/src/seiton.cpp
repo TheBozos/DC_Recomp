@@ -17,60 +17,60 @@ namespace dc::game
 {
     using namespace decomp;
 
-    DC_FUNCTION(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", int, SeitonShopItemBoardSub, (Pointer<ItemPack> a0))
+    DC_FUNCTION(0x1ebc70, "SeitonShopItemBoardSub__FP9ITEM_PACK", int, SeitonShopItemBoardSub, (Pointer<ItemPack> itemPack))
     {
         World &w = world();
         int seitonShopItem = w.seitonShopItem;
-        for (int i = 0; turn(i < 9); i++)
+        for (int rank = 0; turn(rank < 9); rank++)
         {
-            sort_table[seitonShopItem].rank = i;
+            sort_table[seitonShopItem].rank = rank;
             seitonShopItem++;
             if (seitonShopItem >= 9)
                 seitonShopItem = 0;
         }
         sort_table->rank = 9;
-        int n = 0;
-        for (int i = 0; turn(i < a0->size - 1); i++)
+        int flag = 0;
+        for (int count2 = 0; turn(count2 < itemPack->size - 1); count2++)
         {
-            for (int i2 = i + 1; turn(i2 < a0->size); i2++)
+            for (int count3 = count2 + 1; turn(count3 < itemPack->size); count3++)
             {
-                if (CompItem1(a0->items[i], a0->items[i2]) > 0)
+                if (CompItem1(itemPack->items[count2], itemPack->items[count3]) > 0)
                 {
-                    SwapItem(a0, i, i2);
+                    SwapItem(itemPack, count2, count3);
                     int shopItemFlags = w.shopItemFlags;
-                    MenuDataSwap3(shopItemFlags + (i << 2), shopItemFlags + (i2 << 2));
-                    n = 1;
+                    MenuDataSwap3(shopItemFlags + (count2 << 2), shopItemFlags + (count3 << 2));
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
-    DC_FUNCTION(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", int, SeitonItemBoardSub, (Pointer<ItemPack> a0))
+    DC_FUNCTION(0x231920, "SeitonItemBoardSub__FP9ITEM_PACK", int, SeitonItemBoardSub, (Pointer<ItemPack> itemPack))
     {
         int seitonItem = world().seitonItem;
-        for (int i = 0; turn(i < 9); i++)
+        for (int rank = 0; turn(rank < 9); rank++)
         {
-            sort_table_2[seitonItem].rank = i;
+            sort_table_2[seitonItem].rank = rank;
             seitonItem++;
             if (seitonItem >= 9)
                 seitonItem = 0;
         }
         sort_table_2->rank = 9;
-        int n = 0;
-        for (int i = 0; turn(i < a0->size - 1); i++)
+        int flag = 0;
+        for (int count2 = 0; turn(count2 < itemPack->size - 1); count2++)
         {
-            for (int i2 = i + 1; turn(i2 < a0->size); i2++)
+            for (int count3 = count2 + 1; turn(count3 < itemPack->size); count3++)
             {
-                if (CompItem(a0->items[i], a0->items[i2]) > 0)
+                if (CompItem(itemPack->items[count2], itemPack->items[count3]) > 0)
                 {
-                    SwapItem(a0, i, i2);
-                    n = 1;
+                    SwapItem(itemPack, count2, count3);
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
-    DC_FUNCTION(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", int, SeitonShopAttachBoardSub, (int a0))
+    DC_FUNCTION(0x1ebf40, "SeitonShopAttachBoardSub__FP11ATTACH_LIST", int, SeitonShopAttachBoardSub, (Pointer<AttachList> attachList))
     {
         World &w = world();
         int seitonShopAttach = w.seitonShopAttach;
@@ -82,25 +82,25 @@ namespace dc::game
                 seitonShopAttach = 0;
         }
         *asort_table = 5;
-        int n = 0;
+        int flag = 0;
         for (int i = 0; turn(i < 39); i++)
         {
             for (int i2 = i + 1; turn(i2 < 40); i2++)
             {
-                int n2 = a0 + (i << 5);
-                int n3 = a0 + (i2 << 5);
-                if (CompAttach1(n2, n3) > 0)
+                Pointer<AttachList> attachList2 = attachList + i;
+                Pointer<AttachList> attachList3 = attachList + i2;
+                if (CompAttach1(attachList2, attachList3) > 0)
                 {
-                    MenuDataSwap5(n2, n3);
-                    int shopAttachFlags = w.shopAttachFlags;
+                    MenuDataSwap5(attachList2, attachList3);
+                    int shopAttachFlags = w.shopAttachFlags.address;
                     MenuDataSwap3(shopAttachFlags + (i << 2), shopAttachFlags + (i2 << 2));
-                    n = 1;
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
-    DC_FUNCTION(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub, (int a0))
+    DC_FUNCTION(0x231c70, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub, (Pointer<AttachList> attachList))
     {
         int seitonAttach = world().seitonAttach;
         for (int i = 0; turn(i < 5); i++)
@@ -111,49 +111,49 @@ namespace dc::game
                 seitonAttach = 0;
         }
         *asort_table_2 = 5;
-        int n = 0;
+        int flag = 0;
         for (int i = 0; turn(i < 39); i++)
         {
             for (int i2 = i + 1; turn(i2 < 40); i2++)
             {
-                int n2 = a0 + (i << 5);
-                int n3 = a0 + (i2 << 5);
-                if (CompAttach(n2, n3) > 0)
+                Pointer<AttachList> attachList2 = attachList + i;
+                Pointer<AttachList> attachList3 = attachList + i2;
+                if (CompAttach(attachList2, attachList3) > 0)
                 {
-                    MenuDataSwap5(n2, n3);
-                    n = 1;
+                    MenuDataSwap5(attachList2, attachList3);
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
-    DC_FUNCTION(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", int, CStockItem_SeitonChargeItemBoardSub, (int self))
+    DC_FUNCTION(0x23fb40, "SeitonChargeItemBoardSub__10CStockItemFv", int, CStockItem_SeitonChargeItemBoardSub, (Pointer<CStockItem> self))
     {
-        int seitonChargeItem = world().seitonChargeItem;
-        for (int i = 0; turn(i < 9); i++)
+        int rank = world().seitonChargeItem;
+        for (int ranks = 0; turn(ranks < 9); ranks++)
         {
-            sort_table_3->ranks[seitonChargeItem] = i;
-            seitonChargeItem++;
-            if (seitonChargeItem >= 9)
-                seitonChargeItem = 0;
+            sort_table_3->ranks[rank] = ranks;
+            rank++;
+            if (rank >= 9)
+                rank = 0;
         }
         sort_table_3->ranks[0] = 9;
-        int n = 0;
-        for (int i = 0; turn(i < 59); i++)
+        int flag = 0;
+        for (int item = 0; turn(item < 59); item++)
         {
-            for (int i2 = i + 1; turn(i2 < 60); i2++)
+            for (int item2 = item + 1; turn(item2 < 60); item2++)
             {
-                if (CompChargeItem(int16_t(*Pointer<uint16_t>(self + i * 2)), int16_t(*Pointer<uint16_t>(self + i2 * 2))) > 0)
+                if (CompChargeItem(self->items[item], self->items[item2]) > 0)
                 {
-                    MenuDataSwap2(self + i * 2, self + i2 * 2);
-                    MenuDataSwap2(self + i * 2 + 120, self + i2 * 2 + 120);
-                    n = 1;
+                    MenuDataSwap2(AddressOf(self, items[item]), AddressOf(self, items[item2]));
+                    MenuDataSwap2(AddressOf(self, counts[item]), AddressOf(self, counts[item2]));
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
-    DC_FUNCTION(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub2, (int a0))
+    DC_FUNCTION(0x23fdf0, "SeitonAttachBoardSub__FP11ATTACH_LIST", int, SeitonAttachBoardSub2, (Pointer<AttachList> attachList))
     {
         int seitonChargeAttach = world().seitonChargeAttach;
         for (int i = 0; turn(i < 5); i++)
@@ -164,21 +164,21 @@ namespace dc::game
                 seitonChargeAttach = 0;
         }
         *asort_table_3 = 5;
-        int n = 0;
+        int flag = 0;
         for (int i = 0; turn(i < 29); i++)
         {
             for (int i2 = i + 1; turn(i2 < 30); i2++)
             {
-                int n2 = a0 + (i << 5);
-                int n3 = a0 + (i2 << 5);
-                if (CompChargeAttach(n2, n3) > 0)
+                Pointer<AttachList> attachList2 = attachList + i;
+                Pointer<AttachList> attachList3 = attachList + i2;
+                if (CompChargeAttach(attachList2, attachList3) > 0)
                 {
-                    MenuDataSwap5(n2, n3);
-                    n = 1;
+                    MenuDataSwap5(attachList2, attachList3);
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
     DC_FUNCTION(0x21c160, "SeitonAtoraTipBoardSub__Fv", int, SeitonAtoraTipBoardSub, ())
     {
@@ -191,79 +191,79 @@ namespace dc::game
                 seitonAtoraTip = 0;
         }
         *tip_table = 3;
-        int n = 0;
-        int tipList = menuAtoraSel().tipList;
+        int flag = 0;
+        Pointer<uint16_t> tipList = menuAtoraSel().tipList;
         for (int i = 0; turn(i < 119); i++)
         {
             for (int i2 = i + 1; turn(i2 < 120); i2++)
             {
-                if (CompTip(int16_t(*Pointer<uint16_t>(tipList + i * 2)), int16_t(*Pointer<uint16_t>(tipList + i2 * 2))) > 0)
+                if (CompTip(int16_t(tipList[i]), int16_t(tipList[i2])) > 0)
                 {
-                    MenuDataSwap2(tipList + i * 2, tipList + i2 * 2);
-                    n = 1;
+                    MenuDataSwap2(tipList + i, tipList + i2);
+                    flag = 1;
                 }
             }
         }
-        return n;
+        return flag;
     }
 
-    DC_FUNCTION(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", void, SeitonShopItemBoard, (int a0))
+    DC_FUNCTION(0x1ebdb0, "SeitonShopItemBoard__FP9ITEM_PACK", void, SeitonShopItemBoard, (Pointer<ItemPack> itemPack))
     {
         World &w = world();
-        if (!a0)
+        if (!itemPack)
             return;
         for (int i = 0; turn(i < 9); i++)
         {
-            if (SeitonShopItemBoardSub(a0))
+            if (SeitonShopItemBoardSub(itemPack))
                 return;
             w.seitonShopItem++;
             if (w.seitonShopItem >= 9)
                 w.seitonShopItem = 1;
         }
     }
-    DC_FUNCTION(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", void, SeitonItemBoard, (int a0))
+    DC_FUNCTION(0x231a40, "SeitonItemBoard__FP9ITEM_PACK", void, SeitonItemBoard, (Pointer<ItemPack> itemPack))
     {
         World &w = world();
-        if (!a0)
+        if (!itemPack)
             return;
         for (int i = 0; turn(i < 9); i++)
         {
-            if (SeitonItemBoardSub(a0))
+            if (SeitonItemBoardSub(itemPack))
                 return;
             w.seitonItem++;
             if (w.seitonItem >= 9)
                 w.seitonItem = 1;
         }
     }
-    DC_FUNCTION(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", void, SeitonShopAttachBoard, (int a0))
+    DC_FUNCTION(0x1ec080, "SeitonShopAttachBoard__FP11ATTACH_LIST", void, SeitonShopAttachBoard, (Pointer<AttachList> attachList))
     {
         World &w = world();
-        if (!a0)
+        if (!attachList)
             return;
         for (int i = 0; turn(i < 5); i++)
         {
-            if (SeitonShopAttachBoardSub(a0))
+            if (SeitonShopAttachBoardSub(attachList))
                 break;
             w.seitonShopAttach++;
             if (w.seitonShopAttach >= 5)
                 w.seitonShopAttach = 0;
         }
     }
-    DC_FUNCTION(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", void, SeitonAttachBoard, (int a0))
+    DC_FUNCTION(0x231d90, "SeitonAttachBoard__FP11ATTACH_LIST", void, SeitonAttachBoard, (Pointer<AttachList> attachList))
     {
         World &w = world();
-        if (!a0)
+        if (!attachList)
             return;
         for (int i = 0; turn(i < 5); i++)
         {
-            if (SeitonAttachBoardSub(a0))
+            if (SeitonAttachBoardSub(attachList))
                 break;
             w.seitonAttach++;
             if (w.seitonAttach >= 5)
                 w.seitonAttach = 0;
         }
     }
-    DC_FUNCTION(0x23fc70, "SeitonItem__10CStockItemFv", void, CStockItem_SeitonItem, (int self))
+    DC_FUNCTION(0x23fc70, "SeitonItem__10CStockItemFv", void, CStockItem_SeitonItem, (Pointer<CStockItem> self))
     {
         World &w = world();
         for (int i = 0; turn(i < 9); i++)
@@ -275,12 +275,12 @@ namespace dc::game
                 w.seitonChargeItem = 1;
         }
     }
-    DC_FUNCTION(0x23ff10, "SeitonAttach__10CStockItemFv", void, CStockItem_SeitonAttach, (int self))
+    DC_FUNCTION(0x23ff10, "SeitonAttach__10CStockItemFv", void, CStockItem_SeitonAttach, (Pointer<CStockItem> self))
     {
         World &w = world();
         for (int i = 0; turn(i < 5); i++)
         {
-            if (SeitonAttachBoardSub2(self + 7680))
+            if (SeitonAttachBoardSub2(AddressOf(self, attachments[0])))
                 return;
             w.seitonChargeAttach++;
             if (w.seitonChargeAttach >= 5)
@@ -301,42 +301,42 @@ namespace dc::game
     }
 
     // CompItem1(int, int): it calls GetItemData.
-    DC_FUNCTION(0x1ebb50, "CompItem1__Fii", int, CompItem1, (int a0, int a1))
+    DC_FUNCTION(0x1ebb50, "CompItem1__Fii", int, CompItem1, (int item, int item2))
     {
-        Pointer<UseItemData> itemData(GetItemData(a0));
-        Pointer<UseItemData> itemData2(GetItemData(a1));
+        Pointer<UseItemData> itemData = GetItemData(item);
+        Pointer<UseItemData> itemData2 = GetItemData(item2);
         int rank = 0;
         int rank2 = 0;
         if (itemData)
             rank = sort_table[itemData->type].rank;
         if (itemData2)
             rank2 = sort_table[itemData2->type].rank;
-        if (a0 < 132)
+        if (item < 132)
             rank = 9;
-        if (a1 < 132)
+        if (item2 < 132)
             rank2 = 9;
         if (rank2 < rank)
             return 1;
         if (rank < rank2)
             return -1;
-        if (a1 < a0)
+        if (item2 < item)
             return 1;
-        if (a0 >= a1)
+        if (item >= item2)
             return 0;
         return -1;
     }
 
     // CompAttach1(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_FUNCTION(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach1, (Pointer<AttachList> a0, Pointer<AttachList> a1))
+    DC_FUNCTION(0x1ebe40, "CompAttach1__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach1, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
-        Pointer<SortRank> sortRank = (asort_table + GetAttachKind(a0->itemId)).as<SortRank>();
+        Pointer<SortRank> sortRank = (asort_table + GetAttachKind(attachList->itemId)).as<SortRank>();
         int rank = sortRank->rank;
-        Pointer<SortRank> sortRank2 = (asort_table + GetAttachKind(a1->itemId)).as<SortRank>();
+        Pointer<SortRank> sortRank2 = (asort_table + GetAttachKind(attachList2->itemId)).as<SortRank>();
         int rank2 = sortRank2->rank;
-        int itemId = a0->itemId;
+        int itemId = attachList->itemId;
         if (itemId < 81)
             rank = 5;
-        int itemId2 = a1->itemId;
+        int itemId2 = attachList2->itemId;
         if (itemId2 < 81)
             rank2 = 5;
         if (rank2 < rank)
@@ -385,67 +385,67 @@ namespace dc::game
     }
 
     // SwapItem(ITEM_PACK *, int, int): a leaf (no calls).
-    DC_FUNCTION(0x2317c0, "SwapItem__FP9ITEM_PACKii", void, SwapItem, (Pointer<ItemPack> a0, int a1, int a2))
+    DC_FUNCTION(0x2317c0, "SwapItem__FP9ITEM_PACKii", void, SwapItem, (Pointer<ItemPack> itemPack, int count2, int count3))
     {
-        int items = a0->items[a1];
-        int counts = a0->counts[a1];
-        a0->items[a1] = uint16_t(a0->items[a2]);
-        a0->counts[a1] = uint16_t(a0->counts[a2]);
-        a0->items[a2] = items;
-        a0->counts[a2] = counts;
+        int items = itemPack->items[count2];
+        int counts = itemPack->counts[count2];
+        itemPack->items[count2] = uint16_t(itemPack->items[count3]);
+        itemPack->counts[count2] = uint16_t(itemPack->counts[count3]);
+        itemPack->items[count3] = items;
+        itemPack->counts[count3] = counts;
     }
 
     // CompItem(int, int): it calls GetItemData.
-    DC_FUNCTION(0x231800, "CompItem__Fii", int, CompItem, (int a0, int a1))
+    DC_FUNCTION(0x231800, "CompItem__Fii", int, CompItem, (int item, int item2))
     {
-        Pointer<UseItemData> itemData(GetItemData(a0));
-        Pointer<UseItemData> itemData2(GetItemData(a1));
+        Pointer<UseItemData> itemData = GetItemData(item);
+        Pointer<UseItemData> itemData2 = GetItemData(item2);
         int rank = 0;
         int rank2 = 0;
         if (itemData)
             rank = sort_table_2[itemData->type].rank;
         if (itemData2)
             rank2 = sort_table_2[itemData2->type].rank;
-        if (a0 < 132)
+        if (item < 132)
             rank = 9;
-        if (a1 < 132)
+        if (item2 < 132)
             rank2 = 9;
         if (rank2 < rank)
             return 1;
         if (rank < rank2)
             return -1;
-        if (a1 < a0)
+        if (item2 < item)
             return 1;
-        if (a0 >= a1)
+        if (item >= item2)
             return 0;
         return -1;
     }
 
     // GetAttachKind(int): a leaf (no calls).
-    DC_FUNCTION(0x231ad0, "GetAttachKind__Fi", int, GetAttachKind, (int a0))
+    DC_FUNCTION(0x231ad0, "GetAttachKind__Fi", int, GetAttachKind, (int itemId))
     {
-        if (a0 >= 81 && a0 < 91)
+        if (itemId >= 81 && itemId < 91)
             return 1;
-        if (a0 >= 91 && a0 < 96)
+        if (itemId >= 91 && itemId < 96)
             return 2;
-        if (a0 >= 96 && a0 < 110)
+        if (itemId >= 96 && itemId < 110)
             return 3;
-        if (a0 >= 111 && a0 < 122)
+        if (itemId >= 111 && itemId < 122)
             return 4;
         return 5;
     }
 
     // CompAttach(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_FUNCTION(0x231b70, "CompAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach, (Pointer<AttachList> a0, Pointer<AttachList> a1))
+    DC_FUNCTION(0x231b70, "CompAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompAttach, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
-        Pointer<SortRank> sortRank = (asort_table_2 + GetAttachKind(a0->itemId)).as<SortRank>();
+        Pointer<SortRank> sortRank = (asort_table_2 + GetAttachKind(attachList->itemId)).as<SortRank>();
         int rank = sortRank->rank;
-        Pointer<SortRank> sortRank2 = (asort_table_2 + GetAttachKind(a1->itemId)).as<SortRank>();
+        Pointer<SortRank> sortRank2 = (asort_table_2 + GetAttachKind(attachList2->itemId)).as<SortRank>();
         int rank2 = sortRank2->rank;
-        int itemId = a0->itemId;
+        int itemId = attachList->itemId;
         if (itemId < 81)
             rank = 5;
-        int itemId2 = a1->itemId;
+        int itemId2 = attachList2->itemId;
         if (itemId2 < 81)
             rank2 = 5;
         if (rank2 < rank)
@@ -460,11 +460,11 @@ namespace dc::game
     }
 
     // WhatIsKindofItem(int): it calls GetCommonItemInfo.
-    DC_FUNCTION(0x231e20, "WhatIsKindofItem__Fi", int, WhatIsKindofItem, (int a0))
+    DC_FUNCTION(0x231e20, "WhatIsKindofItem__Fi", int, WhatIsKindofItem, (int item))
     {
         Frame<0x20> frame;
         Pointer<WhatIsKindofItemFrame> whatIsKindofItemFrame(frame + 0x0);
-        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
+        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
         if (!commonItemInfo)
             return -1;
         Float kind2 = asFloat(itemKindTable().kind2);
@@ -474,61 +474,61 @@ namespace dc::game
     }
 
     // WhoIsWeaponEquip(int): it calls GetCommonItemInfo, GetWeaponDataInfo.
-    DC_FUNCTION(0x231e90, "WhoIsWeaponEquip__Fi", int, WhoIsWeaponEquip, (int a0))
+    DC_FUNCTION(0x231e90, "WhoIsWeaponEquip__Fi", int, WhoIsWeaponEquip, (int item))
     {
-        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
+        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
         if (!commonItemInfo)
             return -1;
         if (commonItemInfo->kind != 2)
             return -1;
-        Pointer<WeaponData> weaponDataInfo(GetWeaponDataInfo(commonItemInfo->index));
+        Pointer<WeaponData> weaponDataInfo = GetWeaponDataInfo(commonItemInfo->index);
         if (weaponDataInfo)
             return weaponDataInfo->owner;
         return -1;
     }
 
     // CompChargeItem(int, int): it calls GetItemData.
-    DC_FUNCTION(0x23fa20, "CompChargeItem__Fii", int, CompChargeItem, (int a0, int a1))
+    DC_FUNCTION(0x23fa20, "CompChargeItem__Fii", int, CompChargeItem, (int item, int item2))
     {
-        Pointer<UseItemData> itemData(GetItemData(a0));
-        Pointer<UseItemData> itemData2(GetItemData(a1));
+        Pointer<UseItemData> itemData = GetItemData(item);
+        Pointer<UseItemData> itemData2 = GetItemData(item2);
         int ranks = 0;
         int ranks2 = 0;
         if (itemData)
             ranks = sort_table_3->ranks[itemData->type];
         if (itemData2)
             ranks2 = sort_table_3->ranks[itemData2->type];
-        if (a0 < 132)
+        if (item < 132)
             ranks = 9;
-        if (a1 < 132)
+        if (item2 < 132)
             ranks2 = 9;
         if (ranks2 < ranks)
             return 1;
         if (ranks < ranks2)
             return -1;
-        if (a1 < a0)
+        if (item2 < item)
             return 1;
-        if (a0 >= a1)
+        if (item >= item2)
             return 0;
         return -1;
     }
 
     // CompChargeAttach(ATTACH_LIST *, ATTACH_LIST *): it calls GetAttachKind.
-    DC_FUNCTION(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompChargeAttach, (Pointer<AttachList> a0, Pointer<AttachList> a1))
+    DC_FUNCTION(0x23fcf0, "CompChargeAttach__FP11ATTACH_LISTP11ATTACH_LIST", int, CompChargeAttach, (Pointer<AttachList> attachList, Pointer<AttachList> attachList2))
     {
-        int n = (asort_table_3 + GetAttachKind(a0->itemId)).address;
-        int n2 = *Pointer<uint32_t>(n);
-        int n3 = (asort_table_3 + GetAttachKind(a1->itemId)).address;
-        int n4 = *Pointer<uint32_t>(n3);
-        int itemId = a0->itemId;
+        Pointer<int> words = (asort_table_3 + GetAttachKind(attachList->itemId)).as<int>();
+        int n = *words;
+        Pointer<int> words2 = (asort_table_3 + GetAttachKind(attachList2->itemId)).as<int>();
+        int n2 = *words2;
+        int itemId = attachList->itemId;
         if (itemId < 81)
-            n2 = 5;
-        int itemId2 = a1->itemId;
+            n = 5;
+        int itemId2 = attachList2->itemId;
         if (itemId2 < 81)
-            n4 = 5;
-        if (n4 < n2)
+            n2 = 5;
+        if (n2 < n)
             return 1;
-        if (n2 < n4)
+        if (n < n2)
             return -1;
         if (itemId2 < itemId)
             return 1;

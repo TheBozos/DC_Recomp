@@ -109,8 +109,11 @@ def prune(text, elsewhere=frozenset()):
     def mentions(t):
         t, routine = plain(t), t.startswith(('DC_FUNCTION', 'DC_OVERLAY_FUNCTION'))
         w = set(re.findall(r'(?<![.>])\b[A-Za-z_]\w*\b', re.sub(r'->', '>>', t)))
+        if re.match(r'(?:struct|class|union)\b', t.strip()):  # (its members' names)
+            w -= {x for x in w & funcs if not re.search(rf'(?<![.>:])\b{x}\s*\(', t)}
         if routine:  # (a local of its own may have a helper's name: those are called)
-            w -= {x for x in w & funcs if not re.search(rf'(?<![.>:])\b{x}\s*[(<]', t)}
+            w -= {x for x in w & funcs if not re.search(rf'(?<![.>:])\b{x}\s*(?:\(|<[\w:, ]+>\s*\()', t)}
+            w -= {x for x in w & funcs if re.search(rf'\bauto {x} = \[', t)}
         return w
     words = [mentions(t) for _, _, t, _ in flat]
     by = {}

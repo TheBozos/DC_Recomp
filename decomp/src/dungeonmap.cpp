@@ -17,19 +17,19 @@ namespace dc::game
 
     // int _SET_DUNGEON_MAP(RS_STACKDATA *args, int count): 1. The args pointer moves on in v1, which GetStackString
     // leaves alone.
-    DC_FUNCTION(0x1bc4a0, "_SET_DUNGEON_MAP__FP12RS_STACKDATAi", int, _SET_DUNGEON_MAP, (int args, int count))
+    DC_FUNCTION(0x1bc4a0, "_SET_DUNGEON_MAP__FP12RS_STACKDATAi", int, _SET_DUNGEON_MAP, (Pointer<ScriptStackData> args, int count2))
     {
         World &w = world();
-        int stackString2 = GetStackString2(args);
-        w.dungeonMap = GetStackInt2(args + 8);
-        strcpy(BtLoadMapFileName, stackString2);
+        int stackString = GetStackString2(args);
+        w.dungeonMap = GetStackInt2(args + 1);
+        strcpy(BtLoadMapFileName, stackString);
         mainDungeonMap().mapNumber = w.dungeonMap;
         return 1;
     }
 
     // int _ALL_DRAW_FLAG(RS_STACKDATA *args, int count): with one argument the dungeon's all-draw flag set from it
     // (GetStackInt: dunAllDraw, which motionDrive and MainDraw read); 1.
-    DC_FUNCTION(0x1bcfa0, "_ALL_DRAW_FLAG__FP12RS_STACKDATAi", int, _ALL_DRAW_FLAG, (int args, int count2))
+    DC_FUNCTION(0x1bcfa0, "_ALL_DRAW_FLAG__FP12RS_STACKDATAi", int, _ALL_DRAW_FLAG, (Pointer<ScriptStackData> args, int count2))
     {
         if (count2 != 1)
             return 1;
@@ -39,126 +39,120 @@ namespace dc::game
 
     // int _SET_EVENT_SW(RS_STACKDATA *, int): the script's event switch set (the dungeon's event manager's
     // SearchDataSwitch).
-    DC_FUNCTION(0x1bc5d0, "_SET_EVENT_SW__FP12RS_STACKDATAi", int, _SET_EVENT_SW, (int a0, int a1))
+    DC_FUNCTION(0x1bc5d0, "_SET_EVENT_SW__FP12RS_STACKDATAi", int, _SET_EVENT_SW, (Pointer<ScriptStackData> args, int argCount))
     {
-        int stackInt2 = GetStackInt2(a0);
-        int stackInt22 = GetStackInt2(a0 + 8);
-        CDungeonEventMan_SearchDataSwitch(world().dunEventMan, stackInt2, stackInt22);
+        int stackInt = GetStackInt2(args);
+        int stackInt2 = GetStackInt2(args + 1);
+        CDungeonEventMan_SearchDataSwitch(world().dunEventMan, stackInt, stackInt2);
         return 1;
     }
 
     // _GET_OBJHDL_POS(RS_STACKDATA *, int): it calls GetStackInt, GetObjHDL, CFrame::GetWorldPosition, SetStack.
-    DC_FUNCTION(0x1bc100, "_GET_OBJHDL_POS__FP12RS_STACKDATAi", int, _GET_OBJHDL_POS, (int a0, int a1))
+    DC_FUNCTION(0x1bc100, "_GET_OBJHDL_POS__FP12RS_STACKDATAi", int, _GET_OBJHDL_POS, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
-        copyBytes(vector, 0x26b2e0, 16);
-        int n = a0 + 8;
-        Pointer<BtObjHandle> objHDL(GetObjHDL(GetStackInt2(a0)));
+        Pointer<FVector> local(frame + 0x30);
+        Pointer<FVector> out(frame + 0x40);
+        copyBytes(local, 0x26b2e0, 16);
+        Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt2(args));
         if (!objHDL->kind)
         {
-            int frame2 = objHDL->frame.address;
+            Pointer<CFrame> frame2 = objHDL->frame;
             if (frame2)
-                CFrame_GetWorldPosition(frame2, vector2, vector);
+                CFrame_GetWorldPosition(frame2, out, local);
         }
         if (objHDL->kind == 1)
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(npc->chara.vtable->getPositionPtr, npc, vector2);
+                npc->chara.vtable->getPositionPtr(npc, out);
         }
-        int n2 = n + 8;
-        SetStack4(n, vector2->x);
-        SetStack4(n2, vector2->y);
-        SetStack4(n2 + 8, vector2->z);
+        SetStack4(args + 1, out->x);
+        SetStack4(args + 2, out->y);
+        SetStack4(args + 3, out->z);
         return 1;
     }
 
     // _GET_OBJHDL_ROT(RS_STACKDATA *, int): it calls GetStackInt, GetObjHDL, CFrame::GetLWMatrix, atan2f, SetStack.
-    DC_FUNCTION(0x1bc1f0, "_GET_OBJHDL_ROT__FP12RS_STACKDATAi", int, _GET_OBJHDL_ROT, (int a0, int a1))
+    DC_FUNCTION(0x1bc1f0, "_GET_OBJHDL_ROT__FP12RS_STACKDATAi", int, _GET_OBJHDL_ROT, (Pointer<ScriptStackData> args, int argCount))
     {
         Frame<0x80> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FMatrix> matrix(frame + 0x40);
-        copyBytes(vector, 0x26b2f0, 16);
-        int n = a0 + 8;
-        Pointer<BtObjHandle> objHDL(GetObjHDL(GetStackInt2(a0)));
+        Pointer<FVector> xyz(frame + 0x30);
+        Pointer<FMatrix> lWMatrix(frame + 0x40);
+        copyBytes(xyz, 0x26b2f0, 16);
+        Pointer<BtObjHandle> objHDL = GetObjHDL(GetStackInt2(args));
         if (!objHDL->kind)
         {
-            int frame2 = objHDL->frame.address;
+            Pointer<CFrame> frame2 = objHDL->frame;
             if (frame2)
             {
-                CFrame_GetLWMatrix(frame2, matrix);
-                vector->x = 0.0f;
-                vector->y = atan2f(matrix->m20, matrix->m22);
-                vector->z = 0.0f;
-                vector->w = 1.0f;
+                CFrame_GetLWMatrix(frame2, lWMatrix);
+                xyz->x = 0.0f;
+                xyz->y = atan2f(lWMatrix->m20, lWMatrix->m22);
+                xyz->z = 0.0f;
+                xyz->w = 1.0f;
             }
         }
         if (objHDL->kind == 1)
         {
             Pointer<DngNpc> npc = objHDL->npc;
             if (npc)
-                callAt<void>(npc->chara.vtable->getRotationPtr, npc, vector);
+                npc->chara.vtable->getRotationPtr(npc, xyz);
         }
-        int n2 = n + 8;
-        SetStack4(n, vector->x);
-        SetStack4(n2, vector->y);
-        SetStack4(n2 + 8, vector->z);
+        SetStack4(args + 1, xyz->x);
+        SetStack4(args + 2, xyz->y);
+        SetStack4(args + 3, xyz->z);
         return 1;
     }
 
     // _SET_URA_DUNGEON(RS_STACKDATA *, int): a leaf (no calls).
-    DC_FUNCTION(0x1bc300, "_SET_URA_DUNGEON__FP12RS_STACKDATAi", int, _SET_URA_DUNGEON, (int a0, int a1))
+    DC_FUNCTION(0x1bc300, "_SET_URA_DUNGEON__FP12RS_STACKDATAi", int, _SET_URA_DUNGEON, (Pointer<ScriptStackData> args, int argCount))
     {
         btEventInfo().request = 2;
         return 1;
     }
 
     // _GET_EVENT_POS(RS_STACKDATA *, int): it calls SetStack.
-    DC_FUNCTION(0x1bc320, "_GET_EVENT_POS__FP12RS_STACKDATAi", int, _GET_EVENT_POS, (int a0, int a1))
+    DC_FUNCTION(0x1bc320, "_GET_EVENT_POS__FP12RS_STACKDATAi", int, _GET_EVENT_POS, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        SetStack4(a0, btEventInfo().posX);
-        SetStack4(n, btEventInfo().posY);
-        SetStack4(n + 8, btEventInfo().posZ);
+        SetStack4(args, btEventInfo().posX);
+        SetStack4(args + 1, btEventInfo().posY);
+        SetStack4(args + 2, btEventInfo().posZ);
         return 1;
     }
 
     // _GET_EVENT_ROT(RS_STACKDATA *, int): it calls SetStack.
-    DC_FUNCTION(0x1bc380, "_GET_EVENT_ROT__FP12RS_STACKDATAi", int, _GET_EVENT_ROT, (int a0, int a1))
+    DC_FUNCTION(0x1bc380, "_GET_EVENT_ROT__FP12RS_STACKDATAi", int, _GET_EVENT_ROT, (Pointer<ScriptStackData> args, int argCount))
     {
-        int n = a0 + 8;
-        SetStack4(a0, btEventInfo().rotX);
-        SetStack4(n, btEventInfo().rotY);
-        SetStack4(n + 8, btEventInfo().rotZ);
+        SetStack4(args, btEventInfo().rotX);
+        SetStack4(args + 1, btEventInfo().rotY);
+        SetStack4(args + 2, btEventInfo().rotZ);
         return 1;
     }
 
     // _OPEN_ENTRANCE_WINDOW(RS_STACKDATA *, int): a leaf (no calls).
-    DC_FUNCTION(0x1bc3e0, "_OPEN_ENTRANCE_WINDOW__FP12RS_STACKDATAi", int, _OPEN_ENTRANCE_WINDOW, (Pointer<ScriptStackData> a0, int a1))
+    DC_FUNCTION(0x1bc3e0, "_OPEN_ENTRANCE_WINDOW__FP12RS_STACKDATAi", int, _OPEN_ENTRANCE_WINDOW, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a0->type != 3)
+        if (args->type != 3)
             return 0;
-        btEventInfo().entranceResultPtr = a0->value;
+        btEventInfo().entranceResultPtr = Pointer<int>(args->value);
         btEventInfo().request = 3;
         return 1;
     }
 
     // _OPEN_ESCAPE_WINDOW(RS_STACKDATA *, int): it calls BtBattleMusic_Stop.
-    DC_FUNCTION(0x1bc420, "_OPEN_ESCAPE_WINDOW__FP12RS_STACKDATAi", int, _OPEN_ESCAPE_WINDOW, (Pointer<ScriptStackData> a0, int a1))
+    DC_FUNCTION(0x1bc420, "_OPEN_ESCAPE_WINDOW__FP12RS_STACKDATAi", int, _OPEN_ESCAPE_WINDOW, (Pointer<ScriptStackData> args, int argCount))
     {
-        if (a0->type != 3)
+        if (args->type != 3)
             return 0;
-        btEventInfo().escapeResultPtr = a0->value;
+        btEventInfo().escapeResultPtr = Pointer<int>(args->value);
         BtBattleMusic_Stop();
         btEventInfo().request = 6;
         return 1;
     }
 
     // _GO_DUNGEON(RS_STACKDATA *, int): a leaf (no calls).
-    DC_FUNCTION(0x1bc480, "_GO_DUNGEON__FP12RS_STACKDATAi", int, _GO_DUNGEON, (int a0, int a1))
+    DC_FUNCTION(0x1bc480, "_GO_DUNGEON__FP12RS_STACKDATAi", int, _GO_DUNGEON, (Pointer<ScriptStackData> args, int argCount))
     {
         btEventInfo().request = 4;
         return 1;

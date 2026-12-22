@@ -8,6 +8,8 @@
 #include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
+#include <utility>
 
 namespace dc::decomp
 {
@@ -63,7 +65,11 @@ namespace dc::decomp
         friend constexpr Pointer operator+(Pointer p, int n) { return Pointer(p.address + static_cast<uint32_t>(n) * size()); }
         friend constexpr Pointer operator-(Pointer p, int n) { return Pointer(p.address - static_cast<uint32_t>(n) * size()); }
         Pointer &operator++() { return *this = *this + 1; }
+        Pointer &operator--() { return *this = *this - 1; }
+        Pointer operator++(int) { return std::exchange(*this, *this + 1); }
+        Pointer operator--(int) { return std::exchange(*this, *this - 1); }
         Pointer &operator+=(int n) { return *this = *this + n; }
+        Pointer &operator-=(int n) { return *this = *this - n; }
         friend constexpr auto operator<=>(Pointer, Pointer) = default;
         template <typename U>
         constexpr Pointer<U> as() const { return Pointer<U>(address); }
@@ -83,5 +89,21 @@ namespace dc::decomp
         constexpr Address(std::nullptr_t) {}
         template <typename T>
         constexpr Address(Pointer<T> p) : address(p.address) {}
+    };
+
+    template <bool Named, typename R, typename... P>
+    R callWith(uint32_t address, P... p); // (game.h)
+
+    // A member of an object's table of virtual methods: the routine's address, called as the method it is:
+    // object->vtable->setPositionPtr(object, position).
+    template <typename Signature>
+    struct Method;
+    template <typename R, typename... P>
+    struct Method<R(P...)>
+    {
+        uint32_t address;
+
+        operator uint32_t() const { return address; }
+        R operator()(std::type_identity_t<P>... p) const { return callWith<false, R, P...>(address, p...); }
     };
 }

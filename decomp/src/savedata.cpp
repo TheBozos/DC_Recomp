@@ -11,40 +11,38 @@ namespace dc::game
     using namespace decomp;
 
     namespace
-    {
-        constexpr uint32_t kDngStatus = 0x540c;   // CDngStatusData, inside the record
-        constexpr uint32_t kMapFlags = 0x106e8;   // [80 maps][16 words] of flag bits
+    {   // [80 maps][16 words] of flag bits
         constexpr int32_t kMaps = 80, kFlagWords = 16;
 
     }
 
-    DC_FUNCTION(0x1581e0, "GetDngStatus__9CSaveDataFv", int, CSaveData_GetDngStatus, (int self))
+    DC_FUNCTION(0x1581e0, "GetDngStatus__9CSaveDataFv", Pointer<CDngStatusData>, CSaveData_GetDngStatus, (Pointer<CSaveData> self))
     {
-        return self + kDngStatus;
+        return AddressOf(self, dngStatus);
     }
 
     // CConfigData *CSaveData::GetConfigData(): the record itself (the config is its first member).
-    DC_FUNCTION(0x157b30, "GetConfigData__9CSaveDataFv", int, CSaveData_GetConfigData, (int self))
+    DC_FUNCTION(0x157b30, "GetConfigData__9CSaveDataFv", Pointer<CSaveData>, CSaveData_GetConfigData, (Pointer<CSaveData> self))
     {
         return self;
     }
 
-    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (int self, int a1, int a2))
+    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int mapNo, int a2))
     {
-        if (a1 < 0 || a1 >= kMaps || a2 < 0)
+        if (mapNo < 0 || mapNo >= kMaps || a2 < 0)
             return 0;
         int n = a2 >> 5;
         if (n >= kFlagWords)
             return 0;
-        return (*Pointer<uint32_t>(n * 4 + a1 * 64 + self + kMapFlags) & (1 << (a2 & 31))) != 0;
+        return (self->mapFlags[n + mapNo * 16] & (1 << (a2 & 31))) != 0;
     }
 
     // int EdGetMapFlag(int flag): the current map's flag (flag > 0), from the save record.
-    DC_FUNCTION(0x178050, "EdGetMapFlag__Fi", int, EdGetMapFlag, (int flag2))
+    DC_FUNCTION(0x178050, "EdGetMapFlag__Fi", int, EdGetMapFlag, (int flag))
     {
         World &w = world();
-        if (flag2 <= 0)
+        if (flag <= 0)
             return 0;
-        return CSaveData_GetMapFlag(w.saveDataPtr, w.mapNo, flag2);
+        return CSaveData_GetMapFlag(w.saveDataPtr, w.mapNo, flag);
     }
 }

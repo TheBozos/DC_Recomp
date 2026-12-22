@@ -45,83 +45,87 @@ namespace dc::game
     DC_FUNCTION(0x1661e0, "ObjAnimePlay__FP13OBJ_ANIME_SEQ", void, ObjAnimePlay, (Pointer<ObjAnimeSeq> seq))
     {
         Frame<0x90> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        Pointer<FVector> vector2(frame + 0x70);
-        Pointer<FVector> vector3(frame + 0x80);
+        Pointer<FVector> position(frame + 0x60);
+        Pointer<FVector> scale(frame + 0x70);
+        Pointer<FVector> out(frame + 0x80);
         if (!world().objAnimeStopped)
         {
             int type = seq->type;
             if (type >= 0)
             {
-                if (type == 3)
+                switch (type)
                 {
-                    int frames = seq->frames[0].address;
-                    if (frames)
+                case 0:
+                {
+                    // Type 0: the rotation, degrees * pi / 180.
+                    Pointer<CFrame> frame2 = seq->frames[0];
+                    if (frame2)
                     {
-                        sceVu0CopyVector(frames + 208, AddressOf(seq, value[0]));
-                        *Pointer<uint8_t>(frames + 196) = 1;
+                        Float x = 3.1415927f * seq->value[0] / 180.0f;
+                        Float y = 3.1415927f * seq->value[1] / 180.0f;
+                        Float z = 3.1415927f * seq->value[2] / 180.0f;
+                        CFrame_SetRotType(frame2, 2);
+                        CFrame_SetRotation(seq->frames[0], x, y, z);
                     }
+                    break;
                 }
-                else if (type == 2)
+                case 1:
                 {
-                    int frames = seq->frames[0].address;
-                    if (frames)
-                        CFrame_SetScale(frames, AddressOf(seq, value[0]));
+                    Pointer<CFrame> frame2 = seq->frames[0];
+                    if (frame2)
+                        CFrame_SetPosition(frame2, AddressOf(seq, value[0]));
+                    break;
                 }
-                else if (type != 1)
+                case 2:
                 {
-                    if (!type)
+                    Pointer<CFrame> frame2 = seq->frames[0];
+                    if (frame2)
+                        CFrame_SetScale(frame2, AddressOf(seq, value[0]));
+                    break;
+                }
+                case 3:
+                {
+                    Pointer<CFrame> frame2 = seq->frames[0];
+                    if (frame2)
                     {
-                        // Type 0: the rotation, degrees * pi / 180.
-                        int frames = seq->frames[0].address;
+                        sceVu0CopyVector(AddressOf(frame2, attr.ambientR), AddressOf(seq, value[0]));
+                        frame2->attr.ownLight = 1;
+                    }
+                    break;
+                }
+                }
+                Pointer<CFrame> frame2 = seq->frames[0];
+                if (frame2)
+                {
+                    sceVu0CopyVector(position, AddressOf(frame2, posX));
+                    Pointer<CFrame> frame3 = seq->frames[0];
+                    scale->x = frame3->scaleX;
+                    scale->y = frame3->scaleY;
+                    scale->z = frame3->scaleZ;
+                    CFrame_GetRotation(seq->frames[0], out);
+                    for (int frame4 = 1; turn(frame4 < 10); frame4++)
+                    {
+                        Pointer<CFrame> frames = seq->frames[frame4];
                         if (frames)
                         {
-                            Float f2 = 3.1415927f * seq->value[0] / 180.0f;
-                            Float f3 = 3.1415927f * seq->value[1] / 180.0f;
-                            Float f4 = 3.1415927f * seq->value[2] / 180.0f;
                             CFrame_SetRotType(frames, 2);
-                            CFrame_SetRotation(seq->frames[0], f2, f3, f4);
-                        }
-                    }
-                }
-                else
-                {
-                    int frames = seq->frames[0].address;
-                    if (frames)
-                        CFrame_SetPosition(frames, AddressOf(seq, value[0]));
-                }
-                int frames = seq->frames[0].address;
-                if (frames)
-                {
-                    sceVu0CopyVector(vector, frames + 544);
-                    Pointer<CFrame> frames2 = seq->frames[0];
-                    vector2->x = frames2->scaleX;
-                    vector2->y = frames2->scaleY;
-                    vector2->z = frames2->scaleZ;
-                    CFrame_GetRotation(seq->frames[0], vector3);
-                    for (int i = 1; turn(i < 10); i++)
-                    {
-                        int frames3 = seq->frames[i].address;
-                        if (frames3)
-                        {
-                            CFrame_SetRotType(frames3, 2);
-                            CFrame_SetRotation(seq->frames[i], vector3->x, vector3->y, vector3->z);
-                            CFrame_SetPosition(seq->frames[i], vector);
-                            CFrame_SetScale(seq->frames[i], vector2);
+                            CFrame_SetRotation(seq->frames[frame4], out->x, out->y, out->z);
+                            CFrame_SetPosition(seq->frames[frame4], position);
+                            CFrame_SetScale(seq->frames[frame4], scale);
                             if (seq->type == 3)
                             {
-                                int n = int(AddressOf(seq->frames[i], attr).address);
-                                sceVu0CopyVector(n + 32, AddressOf(seq, value[0]));
-                                *Pointer<uint8_t>(n + 20) = 1;
+                                Pointer<CFrame> frames2 = seq->frames[frame4];
+                                sceVu0CopyVector(AddressOf(frames2, attr.ambientR), AddressOf(seq, value[0]));
+                                frames2->attr.ownLight = 1;
                             }
                         }
                     }
                 }
-                int mode2 = seq->mode;
-                if (uint32_t(mode2) < 8)
+                int mode = seq->mode;
+                if (uint32_t(mode) < 8)
                 {
                     jumpTable();
-                    switch (mode2)
+                    switch (mode)
                     {
                     case 0:
                     {
@@ -175,15 +179,15 @@ namespace dc::game
                     case 4:
                         for (int i = 0; turn(i < 3); i++)
                         {
-                            Float f2 = (seq->end[i] - seq->start[i]) * (Float(rand()) / 2.1474836e+09f);
-                            seq->value[i] = seq->start[i] + f2;
+                            Float f = (seq->end[i] - seq->start[i]) * (Float(rand()) / 2.1474836e+09f);
+                            seq->value[i] = seq->start[i] + f;
                         }
                         break;
                     case 5:
                         for (int i = 0; turn(i < 3); i++)
                         {
-                            Float f2 = Float(rand()) / 2.1474836e+09f - 0.5f;
-                            seq->value[i] += seq->speed[i] * f2;
+                            Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
+                            seq->value[i] += seq->speed[i] * f;
                             Float start = seq->start[i];
                             if (seq->value[i] < start)
                                 seq->value[i] = start;
@@ -194,20 +198,20 @@ namespace dc::game
                         break;
                     case 6:
                     {
-                        Float f2 = (seq->end[0] - seq->start[0]) * (Float(rand()) / 2.1474836e+09f);
-                        Float f3 = seq->start[0] + f2;
-                        seq->value[0] = f3;
-                        seq->value[1] = f3;
+                        Float f = (seq->end[0] - seq->start[0]) * (Float(rand()) / 2.1474836e+09f);
+                        Float start = seq->start[0] + f;
+                        seq->value[0] = start;
+                        seq->value[1] = start;
                         seq->value[2] = seq->value[0];
                         break;
                     }
                     default:
                     {
-                        Float f2 = Float(rand()) / 2.1474836e+09f - 0.5f;
-                        Float f3 = seq->value[0] + seq->speed[0] * f2;
-                        seq->value[0] = f3;
+                        Float f = Float(rand()) / 2.1474836e+09f - 0.5f;
+                        Float speed2 = seq->value[0] + seq->speed[0] * f;
+                        seq->value[0] = speed2;
                         Float start = seq->start[0];
-                        if (f3 < start)
+                        if (speed2 < start)
                             seq->value[0] = start;
                         Float end = seq->end[0];
                         if (seq->value[0] > end)
@@ -252,130 +256,130 @@ namespace dc::game
     }
 
     // InitObjAnime(CFrame *, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165d00, "InitObjAnime__FP6CFrameP13OBJ_ANIME_SEQ", int, InitObjAnime, (int a0, Pointer<ObjAnimeSeq> a1))
+    DC_FUNCTION(0x165d00, "InitObjAnime__FP6CFrameP13OBJ_ANIME_SEQ", int, InitObjAnime, (Pointer<CFrame> frames, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        int i;
-        for (i = 0; turn(i < 10); i++)
-            a1->frames[i] = nullptr;
-        if (a1->type < 0)
+        int frame2;
+        for (frame2 = 0; turn(frame2 < 10); frame2++)
+            objAnimeSeq->frames[frame2] = nullptr;
+        if (objAnimeSeq->type < 0)
             return 0;
-        if (a1->frameName)
-            a1->frames[0] = Pointer<CFrame>(CFrame_SearchFrame(a0, a1));
+        if (objAnimeSeq->frameName)
+            objAnimeSeq->frames[0] = CFrame_SearchFrame(frames, objAnimeSeq);
         else
-            a1->frames[i] = Pointer<CFrame>(a0);
-        if (!a1->frames[0])
+            objAnimeSeq->frames[frame2] = frames;
+        if (!objAnimeSeq->frames[0])
             return 0;
-        sceVu0CopyVector(AddressOf(a1, value[0]), AddressOf(a1, start[0]));
+        sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
         return 1;
     }
 
     // InitObjAnime(CFrame **, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", void, InitObjAnime2, (int a0, Pointer<ObjAnimeSeq> a1))
+    DC_FUNCTION(0x165dd0, "InitObjAnime__FPP6CFrameP13OBJ_ANIME_SEQ", void, InitObjAnime2, (Pointer<int> a0, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
-        if (a1->type < 0)
+        if (objAnimeSeq->type < 0)
             return;
-        for (int i = 0; turn(i < 10); i++)
-            a1->frames[i] = nullptr;
-        int i = 0;
+        for (int frame2 = 0; turn(frame2 < 10); frame2++)
+            objAnimeSeq->frames[frame2] = nullptr;
+        int frame2 = 0;
         for (;;)
         {
-            if (i >= 4)
+            if (frame2 >= 4)
             {
-                sceVu0CopyVector(AddressOf(a1, value[0]), AddressOf(a1, start[0]));
+                sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
                 return;
             }
             loopTurned();
-            a1->frames[i] = nullptr;
-            int n = *Pointer<uint32_t>(a0 + i * 4);
-            if (n)
+            objAnimeSeq->frames[frame2] = nullptr;
+            Pointer<CFrame> frames(a0[frame2]);
+            if (frames)
             {
-                if (a1->frameName)
-                    a1->frames[i] = Pointer<CFrame>(CFrame_SearchFrame(n, a1));
+                if (objAnimeSeq->frameName)
+                    objAnimeSeq->frames[frame2] = CFrame_SearchFrame(frames, objAnimeSeq);
                 else
-                    a1->frames[i] = Pointer<CFrame>(n);
+                    objAnimeSeq->frames[frame2] = frames;
+            }
+            frame2++;
+        }
+    }
+
+    // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
+    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (Pointer<int> a0, int a1, Pointer<ObjAnimeSeq> objAnimeSeq))
+    {
+        int n = a1;
+        int frame2 = 0;
+        if (objAnimeSeq->type < 0)
+            return;
+        if (n >= 11)
+            n = 10;
+        for (int frame3 = 0; turn(frame3 < 10); frame3++)
+            objAnimeSeq->frames[frame3] = nullptr;
+        int i = 0;
+        for (;;)
+        {
+            if (i >= n)
+            {
+                sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(objAnimeSeq, start[0]));
+                return;
+            }
+            loopTurned();
+            Pointer<CFrame> frames(a0[i]);
+            if (frames)
+            {
+                if (objAnimeSeq->frameName)
+                    objAnimeSeq->frames[frame2] = CFrame_SearchFrame(frames, objAnimeSeq);
+                else
+                    objAnimeSeq->frames[frame2] = frames;
+                if (objAnimeSeq->frames[frame2])
+                    frame2++;
             }
             i++;
         }
     }
 
-    // InitObjAnime(CFrame **, int, OBJ_ANIME_SEQ *): it calls CFrame::SearchFrame, sceVu0CopyVector.
-    DC_FUNCTION(0x165ed0, "InitObjAnime__FPP6CFrameiP13OBJ_ANIME_SEQ", void, InitObjAnime3, (int a0, int a1, Pointer<ObjAnimeSeq> a2))
-    {
-        int n = a1;
-        int i = 0;
-        if (a2->type < 0)
-            return;
-        if (n >= 11)
-            n = 10;
-        for (int i2 = 0; turn(i2 < 10); i2++)
-            a2->frames[i2] = nullptr;
-        int i2 = 0;
-        for (;;)
-        {
-            if (i2 >= n)
-            {
-                sceVu0CopyVector(AddressOf(a2, value[0]), AddressOf(a2, start[0]));
-                return;
-            }
-            loopTurned();
-            int n2 = *Pointer<uint32_t>(a0 + i2 * 4);
-            if (n2)
-            {
-                if (a2->frameName)
-                    a2->frames[i] = Pointer<CFrame>(CFrame_SearchFrame(n2, a2));
-                else
-                    a2->frames[i] = Pointer<CFrame>(n2);
-                if (a2->frames[i])
-                    i++;
-            }
-            i2++;
-        }
-    }
-
     // InitObjAnime(CFrame **, int, EPARTS_FUNC_DATA *, OBJ_ANIME_SEQ *): it calls fptosi, strcpy, sceVu0CopyVector,
     // sceVu0SubVector, sceVu0ScaleVector, InitObjAnime.
-    DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int a0, int a1, Pointer<EditPartFunction> a2, Pointer<ObjAnimeSeq> a3))
+    DC_FUNCTION(0x166010, "InitObjAnime__FPP6CFrameiP16EPARTS_FUNC_DATAP13OBJ_ANIME_SEQ", int, InitObjAnime4, (int a0, int a1, Pointer<EditPartFunction> editPartFunction, Pointer<ObjAnimeSeq> objAnimeSeq))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        if (a2->kind != 6)
+        Pointer<FVector> delta(frame + 0x60);
+        if (editPartFunction->kind != 6)
             return 0;
-        a3->type = fptosi(a2->point.x);
-        a3->mode = fptosi(a2->point.y);
-        strcpy(a3, AddressOf(a2, frameName));
-        sceVu0CopyVector(AddressOf(a3, start[0]), AddressOf(a2, dir));
-        int fptosi2 = fptosi(a2->point.z);
-        if (fptosi2 > 0)
+        objAnimeSeq->type = fptosi(editPartFunction->point.x);
+        objAnimeSeq->mode = fptosi(editPartFunction->point.y);
+        strcpy(objAnimeSeq, AddressOf(editPartFunction, frameName));
+        sceVu0CopyVector(AddressOf(objAnimeSeq, start[0]), AddressOf(editPartFunction, dir));
+        int z = fptosi(editPartFunction->point.z);
+        if (z > 0)
         {
-            sceVu0SubVector(vector, AddressOf(a2, params), AddressOf(a2, dir));
-            sceVu0ScaleVector(AddressOf(a3, speed[0]), vector, 1.0f / Float(fptosi2));
+            sceVu0SubVector(delta, AddressOf(editPartFunction, params), AddressOf(editPartFunction, dir));
+            sceVu0ScaleVector(AddressOf(objAnimeSeq, speed[0]), delta, 1.0f / Float(z));
         }
         else
-            sceVu0CopyVector(AddressOf(a3, speed[0]), AddressOf(a2, low));
-        sceVu0CopyVector(AddressOf(a3, end[0]), AddressOf(a2, params));
-        InitObjAnime3(a0, a1, a3);
-        if (fptosi2 > 0)
-            sceVu0CopyVector(AddressOf(a3, value[0]), AddressOf(a2, low));
-        a3->word88 = a2->mapFlag;
+            sceVu0CopyVector(AddressOf(objAnimeSeq, speed[0]), AddressOf(editPartFunction, low));
+        sceVu0CopyVector(AddressOf(objAnimeSeq, end[0]), AddressOf(editPartFunction, params));
+        InitObjAnime3(a0, a1, objAnimeSeq);
+        if (z > 0)
+            sceVu0CopyVector(AddressOf(objAnimeSeq, value[0]), AddressOf(editPartFunction, low));
+        objAnimeSeq->word88 = editPartFunction->mapFlag;
         return 1;
     }
 
     // end_check(float, float, float): a leaf (no calls).
-    DC_FUNCTION(0x166170, "end_check__Ffff", int, end_check, (Float a0, Float a1, Float a2))
+    DC_FUNCTION(0x166170, "end_check__Ffff", int, end_check, (Float a0, Float end, Float speed2))
     {
-        if (a2 <= 0.0f)
+        if (speed2 <= 0.0f)
         {
-            if (a0 < a1)
+            if (a0 < end)
                 return 1;
             return 0;
         }
-        if (a0 <= a1)
+        if (a0 <= end)
             return 0;
         return 1;
     }
 
     // OBJ_ANIME_SEQ::OBJ_ANIME_SEQ(): it calls OBJ_ANIME_SEQ::Initialize.
-    DC_FUNCTION(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", int, OBJ_ANIME_SEQ_construct, (int self))
+    DC_FUNCTION(0x165cb0, "__ct__13OBJ_ANIME_SEQFv", Pointer<ObjAnimeSeq>, OBJ_ANIME_SEQ_construct, (Pointer<ObjAnimeSeq> self))
     {
         OBJ_ANIME_SEQ_Initialize(self);
         return self;

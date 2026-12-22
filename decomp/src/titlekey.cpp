@@ -76,13 +76,13 @@ namespace dc::game
     DC_OVERLAY_FUNCTION(title, 0x1dc6c70, "EffectSeireiKing__Ff", void, EffectSeireiKing, (Float alpha))
     {
         Frame<0x70> frame;
-        Pointer<FMatrix> matrix(frame + 0x20);
+        Pointer<FMatrix> lWMatrix(frame + 0x20);
         Pointer<FVector> vector(frame + 0x60);
         World &w = world();
-        int frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
+        Pointer<CFrame> frame2 = CFrame_SearchFrame(Cam[w.opDancerScene].rootFrame, 0x1ddfe18 /* "hikari" */);
         if (!frame2)
             return;
-        CFrame_GetLWMatrix(frame2, matrix);
+        CFrame_GetLWMatrix(frame2, lWMatrix);
         CTextureManager_ReloadTexture(TexManager, 0, 4);
         for (uint32_t n = 0; n < 3; n++)
             *Pointer<uint32_t>(vector.address + 4 * n) = *Pointer<uint32_t>(frame + 0x50 + 4 * n);

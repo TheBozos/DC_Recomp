@@ -26,27 +26,27 @@ namespace dc::game
 
     // CTexture *RetCTexAtora(int chip, int &u, int &v): the town's (0x1DA80DC, a half) chip data's first word n
     // places it 36 x ((n + 7) % 7) across and 36 x (n / 7) down; chips below 40 are on obtip, the rest on obperson.
-    DC_FUNCTION(0x2181e0, "RetCTexAtora__FiRiRi", int, RetCTexAtora, (int chip, int u, int v))
+    DC_FUNCTION(0x2181e0, "RetCTexAtora__FiRiRi", Pointer<CTexture>, RetCTexAtora, (int chip, Pointer<int> u, Pointer<int> v))
     {
         World &w = world();
-        int editAtraChipData = GetEditAtraChipData(g_MenuAtoraSel->village, chip);
-        int n = *Pointer<uint32_t>(editAtraChipData);
+        Pointer<int> editAtraChipData = GetEditAtraChipData(g_MenuAtoraSel->village, chip);
+        int n = *editAtraChipData;
         int n2 = (n + 7) % 7;
-        *Pointer<uint32_t>(u) = n2 * 36;
+        *u = n2 * 36;
         int n3 = n / 7;
-        *Pointer<uint32_t>(v) = n3 * 36;
-        return chip < 40 ? w.atoraTipTexture : w.atoraPersonTexture;
+        *v = n3 * 36;
+        return Pointer<CTexture>(chip < 40 ? w.atoraTipTexture : w.atoraPersonTexture);
     }
 
     // CTexture *AtoraTipHoleTexInfoGet(int gold, u8 *rgb): a gold hole (140, 128, 80) or a gray one (128, 128, 128).
-    DC_FUNCTION(0x2191c0, "AtoraTipHoleTexInfoGet__FiPUc", int, AtoraTipHoleTexInfoGet, (int gold, int rgb))
+    DC_FUNCTION(0x2191c0, "AtoraTipHoleTexInfoGet__FiPUc", Pointer<CTexture>, AtoraTipHoleTexInfoGet, (int gold, Pointer<char> rgb))
     {
         World &w = world();
         bool c = gold;
-        *Pointer<uint8_t>(rgb) = c ? 140 : 128;
-        *Pointer<uint8_t>(rgb + 1) = 128;
-        *Pointer<uint8_t>(rgb + 2) = c ? 80 : 128;
-        return c ? w.atoraHoleGold : w.atoraHoleGray;
+        *rgb = c ? 140 : 128;
+        rgb[1] = -128;
+        rgb[2] = c ? 80 : 128;
+        return Pointer<CTexture>(c ? w.atoraHoleGold : w.atoraHoleGray);
     }
 
     // void AtoraTexInfoGet(): the eight textures named again.
@@ -54,13 +54,13 @@ namespace dc::game
     {
         World &w = world();
         const int textures = 0x1c75870, any = -1;
-        w.atoraCompleteTexture = CTextureManager_GetTexture2(textures, 0x29ea08, any);
-        w.atoraPlateTexture = CTextureManager_GetTexture2(textures, 0x29ea18, w.atoraPartsBlock);
-        w.atoraHoleGray = CTextureManager_GetTexture2(textures, 0x29ea20, w.atoraPartsBlock);
-        w.atoraHoleGold = CTextureManager_GetTexture2(textures, 0x29ea30, w.atoraPartsBlock);
-        w.atoraTipTexture = CTextureManager_GetTexture2(textures, 0x29ea40, w.atoraPartsBlock);
-        w.atoraPersonTexture = CTextureManager_GetTexture2(textures, 0x29ea48, w.atoraPartsBlock);
-        w.atoraVilTag = CTextureManager_GetTexture2(textures, 0x29ea58, w.atoraVillageBlock);
+        w.atoraCompleteTexture = CTextureManager_GetTexture2(textures, 0x29ea08, any).address;
+        w.atoraPlateTexture = CTextureManager_GetTexture2(textures, 0x29ea18, w.atoraPartsBlock).address;
+        w.atoraHoleGray = CTextureManager_GetTexture2(textures, 0x29ea20, w.atoraPartsBlock).address;
+        w.atoraHoleGold = CTextureManager_GetTexture2(textures, 0x29ea30, w.atoraPartsBlock).address;
+        w.atoraTipTexture = CTextureManager_GetTexture2(textures, 0x29ea40, w.atoraPartsBlock).address;
+        w.atoraPersonTexture = CTextureManager_GetTexture2(textures, 0x29ea48, w.atoraPartsBlock).address;
+        w.atoraVilTag = CTextureManager_GetTexture2(textures, 0x29ea58, w.atoraVillageBlock).address;
         w.atoraVilName = CTextureManager_GetTexture2(textures, 0x29ea60, w.atoraVillageBlock);
     }
 
@@ -86,18 +86,18 @@ namespace dc::game
         Member(TextureFileEntry, name, frame + 0x2c) = GetPackFile2(file->data, frame + 0x50, 0);
         CTextureManager_DeleteTextureBlock(textures, w.atoraPartsBlock);
         CTextureManager_LoadTextureBlockEX(textures, -1, frame + 0x20);
-        w.atoraCompleteTexture = CTextureManager_GetTexture2(textures, 0x29ea08, -1);
-        w.atoraPlateTexture = CTextureManager_GetTexture2(textures, 0x29ea18, w.atoraPartsBlock);
-        w.atoraHoleGray = CTextureManager_GetTexture2(textures, 0x29ea20, w.atoraPartsBlock);
-        w.atoraHoleGold = CTextureManager_GetTexture2(textures, 0x29ea30, w.atoraPartsBlock);
-        w.atoraTipTexture = CTextureManager_GetTexture2(textures, 0x29ea40, w.atoraPartsBlock);
-        w.atoraPersonTexture = CTextureManager_GetTexture2(textures, 0x29ea48, w.atoraPartsBlock);
+        w.atoraCompleteTexture = CTextureManager_GetTexture2(textures, 0x29ea08, -1).address;
+        w.atoraPlateTexture = CTextureManager_GetTexture2(textures, 0x29ea18, w.atoraPartsBlock).address;
+        w.atoraHoleGray = CTextureManager_GetTexture2(textures, 0x29ea20, w.atoraPartsBlock).address;
+        w.atoraHoleGold = CTextureManager_GetTexture2(textures, 0x29ea30, w.atoraPartsBlock).address;
+        w.atoraTipTexture = CTextureManager_GetTexture2(textures, 0x29ea40, w.atoraPartsBlock).address;
+        w.atoraPersonTexture = CTextureManager_GetTexture2(textures, 0x29ea48, w.atoraPartsBlock).address;
         return 1;
     }
 
     // DrawMenuNumber(int, int, int, RECT, CTexture *, int, int, int, int): it calls GetNumberKeta, MenuTextureClip,
     // DrawMenu2DSprite.
-    DC_FUNCTION(0x217fd0, "DrawMenuNumber__Fiii4RECTP8CTextureiiii", int, DrawMenuNumber2, (int a0, int a1, int a2, Pointer<ScreenRect> a3, int a4, int a5, int a6, int a7, int a8))
+    DC_FUNCTION(0x217fd0, "DrawMenuNumber__Fiii4RECTP8CTextureiiii", int, DrawMenuNumber2, (int btGetFloorLevel, int dungeon, int y, Pointer<ScreenRect> screenRect, Pointer<CTexture> texture, int a5, int top, int bottom, int alpha))
     {
         Frame<0xf0> frame;
         Pointer<uint32_t> values(frame + 0xb0);
@@ -105,47 +105,47 @@ namespace dc::game
         Pointer<MenuClipY> menuClipY(frame + 0xe4);
         Pointer<MenuClipV> menuClipV(frame + 0xe8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xec);
-        int n = a0;
-        int i = a1;
-        Float y4 = asFloat(a3->y);
-        Float width = asFloat(a3->width);
-        Float height = asFloat(a3->height);
-        values[0] = a3->x;
-        values[1] = y4.bits;
+        int n = btGetFloorLevel;
+        int x = dungeon;
+        Float y2 = asFloat(screenRect->y);
+        Float width = asFloat(screenRect->width);
+        Float height = asFloat(screenRect->height);
+        values[0] = screenRect->x;
+        values[1] = y2.bits;
         values[2] = width.bits;
         values[3] = height.bits;
-        if (!a4)
+        if (!texture)
             return 0;
-        for (int numberKeta = GetNumberKeta(a0); turn(numberKeta > 0); numberKeta--)
+        for (int numberKeta = GetNumberKeta(btGetFloorLevel); turn(numberKeta > 0); numberKeta--)
         {
-            menuClipY->y = a2;
-            int n2 = values[2];
-            i -= n2 - a5;
-            uint32_t n3 = values[0] + n2 * (n % 10);
+            menuClipY->y = y;
+            int w = values[2];
+            x -= w - a5;
+            uint32_t x2 = values[0] + w * (n % 10);
             menuClipV->v = values[1];
             menuClipHeight->height = values[3];
-            MenuTextureClip(menuClipY, menuClipV, menuClipHeight, a6, a7);
+            MenuTextureClip(menuClipY, menuClipV, menuClipHeight, top, bottom);
             int height2 = menuClipHeight->height;
             int v = menuClipV->v;
-            *intRect = {n3, v, n2, height2};
-            int y5 = menuClipY->y;
-            DrawMenu2DSprite(a4, Rect(i, y5, n2, height2 - 1), intRect, a8);
+            *intRect = {x2, v, w, height2};
+            int y3 = menuClipY->y;
+            DrawMenu2DSprite(texture, Rect(x, y3, w, height2 - 1), intRect, alpha);
             n = n / 10;
         }
-        return i;
+        return x;
     }
 
     // GetMsgLengthMenu(ClsMes *, int): it calls ClsMes::GetTextLineDataTop_system.
-    DC_FUNCTION(0x218170, "GetMsgLengthMenu__FP6ClsMesi", int, GetMsgLengthMenu, (int a0, int a1))
+    DC_FUNCTION(0x218170, "GetMsgLengthMenu__FP6ClsMesi", int, GetMsgLengthMenu, (Pointer<ClsMes> clsMes, int atraMsgNo))
     {
         int i = 0;
-        int textLineDataTop_system = ClsMes_GetTextLineDataTop_system(a0, a1);
+        Pointer<uint16_t> textLineDataTop_system = ClsMes_GetTextLineDataTop_system(clsMes, atraMsgNo);
         if (!textLineDataTop_system)
             return 0;
         do
         {
-            int n = int16_t(*Pointer<uint16_t>(textLineDataTop_system));
-            textLineDataTop_system += 2;
+            int n = int16_t(*textLineDataTop_system);
+            textLineDataTop_system++;
             if (uint32_t(n + 256) < 2)
                 return i;
             if (!textLineDataTop_system)
@@ -155,54 +155,54 @@ namespace dc::game
     }
 
     // DrawAtoraParts(int, int, int, int, int, int): it calls RetCTexAtora, MenuTextureClip, DrawMenu2DSprite.
-    DC_FUNCTION(0x2182c0, "DrawAtoraParts__Fiiiiii", void, DrawAtoraParts, (int a0, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x2182c0, "DrawAtoraParts__Fiiiiii", void, DrawAtoraParts, (int x, int r5, int chip, int top, int bottom, int scale))
     {
         Frame<0xb0> frame;
         Pointer<ArgSpills> argSpills(frame + 0x68);
         Pointer<IntRect> intRect(frame + 0x70);
-        Pointer<int> value(frame + 0xa4);
+        Pointer<int> u(frame + 0xa4);
         Pointer<MenuClipV> menuClipV(frame + 0xa8);
         Pointer<MenuClipHeight> menuClipHeight(frame + 0xac);
-        argSpills->r5 = a1;
-        if (a0 < 340)
+        argSpills->r5 = Pointer<VillagerInfo>(r5);
+        if (x < 340)
             return;
-        if (a0 >= 601)
+        if (x >= 601)
             return;
-        int r5 = argSpills->r5;
-        if (r5 < 80)
+        int r52 = argSpills->r5.address;
+        if (r52 < 80)
             return;
-        if (r5 >= 301)
+        if (r52 >= 301)
             return;
-        if (r5 < a3 - 35)
+        if (r52 < top - 35)
             return;
-        if (r5 >= a4)
+        if (r52 >= bottom)
             return;
-        if (a2 < 0)
+        if (chip < 0)
             return;
-        int retCTexAtora = RetCTexAtora(a2, value, menuClipV);
+        Pointer<CTexture> retCTexAtora = RetCTexAtora(chip, u, menuClipV);
         if (!retCTexAtora)
             return;
         menuClipHeight->height = 36;
-        MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, a3, a4);
+        MenuTextureClip(AddressOf(argSpills, r5), menuClipV, menuClipHeight, top, bottom);
         int height = menuClipHeight->height;
         int v = menuClipV->v;
-        *intRect = {*value, v, 36, height};
-        int n = argSpills->r5 + 1;
-        DrawMenu2DSprite2(retCTexAtora, Rect(a0 + 2, n, 36, height), intRect, 0, 0, 0, (a5 * 80) >> 7);
+        *intRect = {*u, v, 36, height};
+        int y = AddressOf(argSpills->r5, name[1]).address;
+        DrawMenu2DSprite2(retCTexAtora, Rect(x + 2, y, 36, height), intRect, 0, 0, 0, (scale * 80) >> 7);
         int height2 = menuClipHeight->height;
-        int r52 = argSpills->r5;
-        DrawMenu2DSprite(retCTexAtora, Rect(a0, r52, 36, height2), intRect, a5);
+        Pointer<VillagerInfo> r53 = argSpills->r5;
+        DrawMenu2DSprite(retCTexAtora, Rect(x, r53.address, 36, height2), intRect, scale);
     }
 
     // AtoraTipGetTexPos(int, int &, int &): it calls GetEditAtraChipData.
-    DC_FUNCTION(0x219000, "AtoraTipGetTexPos__FiRiRi", void, AtoraTipGetTexPos, (int a0, int a1, int a2))
+    DC_FUNCTION(0x219000, "AtoraTipGetTexPos__FiRiRi", void, AtoraTipGetTexPos, (int chip, Pointer<int> out, Pointer<int> out2))
     {
-        int editAtraChipData = GetEditAtraChipData(menuAtoraSel().village, a0);
-        int n = *Pointer<uint32_t>(editAtraChipData);
-        if (a0 >= 40)
+        Pointer<int> editAtraChipData = GetEditAtraChipData(menuAtoraSel().village, chip);
+        int n = *editAtraChipData;
+        if (chip >= 40)
         {
-            *Pointer<uint32_t>(a1) = 144;
-            *Pointer<uint32_t>(a2) = 180;
+            *out = 144;
+            *out2 = 180;
             return;
         }
         if (n < 0)
@@ -210,28 +210,28 @@ namespace dc::game
         if (n >= 40)
             return;
         int n2 = n % 7;
-        *Pointer<uint32_t>(a1) = n2 * 36;
+        *out = n2 * 36;
         int n3 = n / 7;
-        *Pointer<uint32_t>(a2) = n3 * 36;
+        *out2 = n3 * 36;
     }
 
     // AtoraTipObjectOrPerson(int, int, int, int, int): it calls RetCTexAtora, DrawMenu2DSprite.
-    DC_FUNCTION(0x2190e0, "AtoraTipObjectOrPerson__Fiiiii", void, AtoraTipObjectOrPerson, (int a0, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x2190e0, "AtoraTipObjectOrPerson__Fiiiii", void, AtoraTipObjectOrPerson, (int x, int y, int chip, int atoraAllTipGet, int alpha))
     {
         Frame<0x80> frame;
         Pointer<IntRect> intRect(frame + 0x50);
-        Pointer<int> value(frame + 0x78);
-        Pointer<int> value2(frame + 0x7c);
-        int retCTexAtora = RetCTexAtora(a2, value, value2);
-        int n = *value2;
-        *intRect = {*value, n, 36, 36};
+        Pointer<int> u(frame + 0x78);
+        Pointer<int> value(frame + 0x7c);
+        Pointer<CTexture> retCTexAtora = RetCTexAtora(chip, u, value);
+        int y2 = *value;
+        *intRect = {*u, y2, 36, 36};
+        int n = 128;
         int n2 = 128;
-        int n3 = 128;
-        if (a3)
+        if (atoraAllTipGet)
         {
-            n2 = 68;
-            n3 = 0;
+            n = 68;
+            n2 = 0;
         }
-        DrawMenu2DSprite2(retCTexAtora, Rect(a0, a1, intRect->w, intRect->h - 1), intRect, 128, n2 & 255, n3 & 255, a4);
+        DrawMenu2DSprite2(retCTexAtora, Rect(x, y, intRect->w, intRect->h - 1), intRect, 128, n & 255, n2 & 255, alpha);
     }
 }

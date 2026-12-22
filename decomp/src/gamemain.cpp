@@ -496,10 +496,11 @@ namespace dc::game
     {
         Frame<0x70> frame;
         Pointer<ScreenRect> screenRect(frame + 0x60);
+        World &w = world();
         setbilinear(1);
         for (int i = 0; turn(i < 5); i++)
             *Pointer<uint32_t>(i * 4 + Alpha.address) = 64;
-        *Pointer<uint32_t>((world().langsetCursor << 2) + Alpha.address) = 128;
+        *Pointer<uint32_t>((w.langsetCursor << 2) + Alpha.address) = 128;
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
         screenRect->x = 158;
         screenRect->y = 0;
@@ -512,37 +513,37 @@ namespace dc::game
         screenRect->y = Float(Float::raw(0x5f)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
-        int n2 = Fader_Get(g_Fade, langsetAlpha().row0Alpha);
+        int row0Alpha = Fader_Get(g_Fade, langsetAlpha().row0Alpha);
         int vif1Packet2 = GetVif1Packet();
-        set2DSprite4(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n2 & 255);
+        set2DSprite4(vif1Packet2, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row0Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x9c)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
-        int n3 = Fader_Get(g_Fade, langsetAlpha().row1Alpha);
+        int row1Alpha = Fader_Get(g_Fade, langsetAlpha().row1Alpha);
         int vif1Packet3 = GetVif1Packet();
-        set2DSprite4(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n3 & 255);
+        set2DSprite4(vif1Packet3, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row1Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0xd9)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
-        int n4 = Fader_Get(g_Fade, langsetAlpha().row2Alpha);
+        int row2Alpha = Fader_Get(g_Fade, langsetAlpha().row2Alpha);
         int vif1Packet4 = GetVif1Packet();
-        set2DSprite4(vif1Packet4, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n4 & 255);
+        set2DSprite4(vif1Packet4, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row2Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x116)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
-        int n5 = Fader_Get(g_Fade, langsetAlpha().row3Alpha);
+        int row3Alpha = Fader_Get(g_Fade, langsetAlpha().row3Alpha);
         int vif1Packet5 = GetVif1Packet();
-        set2DSprite4(vif1Packet5, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n5 & 255);
+        set2DSprite4(vif1Packet5, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row3Alpha & 255);
         screenRect->x = 158;
         screenRect->y = Float(Float::raw(0x153)).bits;
         screenRect->width = Float(Float::raw(0x144)).bits;
         screenRect->height = Float(Float::raw(0x3c)).bits;
-        int n6 = Fader_Get(g_Fade, langsetAlpha().row4Alpha);
+        int row4Alpha = Fader_Get(g_Fade, langsetAlpha().row4Alpha);
         int vif1Packet6 = GetVif1Packet();
-        set2DSprite4(vif1Packet6, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, n6 & 255);
+        set2DSprite4(vif1Packet6, CTextureManager_GetTexture2(TexManager, 0x29fe10 /* "lang_set" */, -1), screenRect, screenRect, row4Alpha & 255);
     }
 
     // Fader::In(): a leaf (no calls).
@@ -574,11 +575,11 @@ namespace dc::game
     }
 
     // MapJump(int, int): a leaf (no calls).
-    DC_FUNCTION(0x141d30, "MapJump__Fii", void, MapJump, (int a0, int a1))
+    DC_FUNCTION(0x141d30, "MapJump__Fii", void, MapJump, (int nextMapNo, int startEventNo))
     {
         World &w = world();
-        w.nextMapNo = a0;
-        w.startEventNo = a1;
+        w.nextMapNo = nextMapNo;
+        w.startEventNo = startEventNo;
     }
 
     // LangsetLoop(): it calls sceVif1PkCall, sceVif1PkTerminate, Fader::In, LangsetProc, Fader::Out, LangsetDraw.

@@ -18,16 +18,16 @@ namespace dc::game
     using namespace decomp;
 
     // set2DSprite_Start(sceVif1Packet *, CTexture *): it calls sceVif1PkTerminate.
-    DC_FUNCTION(0x14c220, "set2DSprite_Start__FP13sceVif1PacketP8CTexture", void, set2DSprite_Start, (Pointer<Vif1Packet> a0, Pointer<CTexture> a1))
+    DC_FUNCTION(0x14c220, "set2DSprite_Start__FP13sceVif1PacketP8CTexture", void, set2DSprite_Start, (Pointer<Vif1Packet> vif1Packet, Pointer<CTexture> texture))
     {
         Frame<0x40> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x30);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x38);
         Pointer<uint64_t> values(frame + 0x38);
-        if (!a1)
+        if (!texture)
             return;
-        sceVif1PkTerminate(a0.address);
-        *data_top = a0->current;
+        sceVif1PkTerminate(vif1Packet.address);
+        *data_top = vif1Packet->current;
         *pdata = *data_top;
         int n = *pdata;
         *dma_cnt = n;
@@ -43,7 +43,7 @@ namespace dc::game
         *Pointer<uint64_t>(n + 40) = 63;
         *Pointer<uint64_t>(n + 48) = (uint64_t(int(*linear_2)) << 5) | 65;
         *Pointer<uint64_t>(n + 56) = 20;
-        *Pointer<uint64_t>(n + 64) = a1->tex0;
+        *Pointer<uint64_t>(n + 64) = texture->tex0;
         *Pointer<uint64_t>(n + 72) = 6;
         *Pointer<uint64_t>(n + 80) = 470;
         *Pointer<uint64_t>(n + 88) = 0;
@@ -65,484 +65,484 @@ namespace dc::game
 
     // set2DSprite_Core(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, unsigned char, unsigned char,
     // unsigned char, unsigned char): a leaf (no calls).
-    DC_FUNCTION(0x14c3c0, "set2DSprite_Core__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>UcUcUcUc", void, set2DSprite_Core, (int a0, int a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x14c3c0, "set2DSprite_Core__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>UcUcUcUc", void, set2DSprite_Core, (int a0, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int red, int green, int blue, int a7))
     {
-        if (!a1)
+        if (!texture)
             return;
-        int n = *pdata;
-        *Pointer<uint64_t>(n) = (uint64_t(a7 & 255) << 24) | ((uint64_t(a6 & 255) << 16) | (uint64_t(a4 & 255) | (uint64_t(a5 & 255) << 8)));
-        *Pointer<uint64_t>(n + 8) = 1;
-        *Pointer<uint64_t>(n + 16) = uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16);
-        *Pointer<uint64_t>(n + 24) = 3;
-        *Pointer<uint64_t>(n + 32) = uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16);
-        *Pointer<uint64_t>(n + 40) = 4;
-        *Pointer<uint64_t>(n + 48) = uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16);
-        *Pointer<uint64_t>(n + 56) = 3;
-        *Pointer<uint64_t>(n + 64) = uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16);
-        *Pointer<uint64_t>(n + 72) = 4;
-        *pdata = n + 80;
+        Pointer<uint64_t> words(*pdata);
+        *words = (uint64_t(a7 & 255) << 24) | ((uint64_t(blue & 255) << 16) | (uint64_t(red & 255) | (uint64_t(green & 255) << 8)));
+        words[1] = 1;
+        words[2] = uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16);
+        words[3] = 3;
+        words[4] = uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16);
+        words[5] = 4;
+        words[6] = uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16);
+        words[7] = 3;
+        words[8] = uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16);
+        words[9] = 4;
+        *pdata = int((words + 10).address);
     }
     DC_REPLACED(0x14c3c0);
 
     // set2DSprite_End(sceVif1Packet *, CTexture *): it calls sceVif1PkReserve.
-    DC_FUNCTION(0x14c4f0, "set2DSprite_End__FP13sceVif1PacketP8CTexture", void, set2DSprite_End, (int a0, int a1))
+    DC_FUNCTION(0x14c4f0, "set2DSprite_End__FP13sceVif1PacketP8CTexture", void, set2DSprite_End, (int vif1Packet, Pointer<CTexture> a1))
     {
-        int n = *pdata;
-        *Pointer<uint64_t>(n) = *mgPixelTest;
-        *Pointer<uint64_t>(n + 8) = 71;
-        *Pointer<uint64_t>(n + 16) = *mgZBuffer;
-        *Pointer<uint64_t>(n + 24) = 78;
-        *pdata = n + 32;
-        int n2 = *dma_cnt;
-        int n3 = (int(*pdata - *data_top) >> 4) - 1;
-        *Pointer<uint32_t>(n2) = n3 | 0x10000000;
-        *Pointer<uint32_t>(n2 + 12) = n3 | 0x50000000;
-        *Pointer<uint32_t>(n2 + 16) = (n3 - 1) | 32768;
-        sceVif1PkReserve(a0, (int(*pdata - *data_top) >> 4) << 2);
+        Pointer<uint64_t> words(*pdata);
+        *words = *mgPixelTest;
+        words[1] = 71;
+        words[2] = *mgZBuffer;
+        words[3] = 78;
+        *pdata = int((words + 4).address);
+        Pointer<int> words2(*dma_cnt);
+        int n = (int(*pdata - *data_top) >> 4) - 1;
+        *words2 = n | 0x10000000;
+        words2[3] = n | 0x50000000;
+        words2[4] = (n - 1) | 32768;
+        sceVif1PkReserve(vif1Packet, (int(*pdata - *data_top) >> 4) << 2);
     }
     DC_REPLACED(0x14c4f0);
 
     // SetClut(...): it calls sceVif1PkRefLoadImage.
-    DC_FUNCTION(0x14c5a0, "SetClut__FP13sceVif1PacketP8CTextureP1", void, SetClut, (int a0, Pointer<CTexture> a1, int a2))
+    DC_FUNCTION(0x14c5a0, "SetClut__FP13sceVif1PacketP8CTextureP1", void, SetClut, (int a0, Pointer<CTexture> texture, int blinkClut))
     {
         Frame<0x30> frame;
         Pointer<uint64_t> value(frame + 0x28);
-        *value = a1->tex0;
-        sceVif1PkRefLoadImage(a0, int((*value << 13) >> 50) & 65535, 0, 1, a2, 64, 0, 0, 16, 16);
+        *value = texture->tex0;
+        sceVif1PkRefLoadImage(a0, int((*value << 13) >> 50) & 65535, 0, 1, blinkClut, 64, 0, 0, 16, 16);
     }
     DC_REPLACED(0x14c5a0);
 
     // Myset2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, unsigned char, unsigned char,
     // unsigned char, unsigned char): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x14cd80, "Myset2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>UcUcUcUc", void, Myset2DSprite, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x14cd80, "Myset2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>UcUcUcUc", void, Myset2DSprite, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int a4, int a5, int a6, int a7))
     {
         Frame<0xa0> frame;
         Pointer<Float> values(frame + 0x90);
         values[3] = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 470);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 470);
         copyBytes(values, mgZBuffer, 8);
-        sceVif1PkAddGsAD(a0, 78, *Pointer<uint64_t>(values.address));
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(values[3].bits) << 32) | ((uint64_t(a7 & 255) << 24) | ((uint64_t(a6 & 255) << 16) | (uint64_t(a4 & 255) | (uint64_t(a5 & 255) << 8)))));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 78, *values.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(values[3].bits) << 32) | ((uint64_t(a7 & 255) << 24) | ((uint64_t(a6 & 255) << 16) | (uint64_t(a4 & 255) | (uint64_t(a5 & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x14cd80);
 
     // setAlphaFlag(sceVif1Packet *, sceGsAlpha *): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15bc20, "setAlphaFlag__FP13sceVif1PacketP10sceGsAlpha", int, setAlphaFlag, (int a0, Pointer<GsAlphaReg> a1))
+    DC_FUNCTION(0x15bc20, "setAlphaFlag__FP13sceVif1PacketP10sceGsAlpha", int, setAlphaFlag, (int vif1Packet, Pointer<GsAlphaReg> gsAlphaReg))
     {
         Frame<0x40> frame;
         Pointer<Quad> value(frame + 0x30);
         *value = Quad{};
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *value);
-        sceVif1PkAddGsAD(a0, 66, a1->value);
-        sceVif1PkCloseGifTag(a0);
-        return sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *value);
+        sceVif1PkAddGsAD(vif1Packet, 66, gsAlphaReg->value);
+        sceVif1PkCloseGifTag(vif1Packet);
+        return sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15bc20);
 
     // set2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, int, int): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15bd00, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>ii", void, set2DSprite2, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, int a3, int a4))
+    DC_FUNCTION(0x15bd00, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>ii", void, set2DSprite2, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, int texU, int texV))
     {
         Frame<0x80> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x70);
         Pointer<uint64_t> values(frame + 0x70);
         Pointer<Float> value(frame + 0x7c);
-        if (!a1)
+        if (!texture)
             return;
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-        sceVif1PkAddGsAD(a0, 0, 342);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 342);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3 << 4) | (uint64_t(a4 << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3 + a2->w) << 4) | (uint64_t((a4 + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(texU << 4) | (uint64_t(texV << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((texU + intRect->w) << 4) | (uint64_t((texV + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15bd00);
 
     // set2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15c000, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>", void, set2DSprite, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3))
+    DC_FUNCTION(0x15c000, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>", void, set2DSprite, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2))
     {
         Frame<0x70> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x58);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x60);
         Pointer<uint64_t> values(frame + 0x60);
         Pointer<Float> value(frame + 0x6c);
-        if (!a1)
+        if (!texture)
             return;
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-        sceVif1PkAddGsAD(a0, 0, 470);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 470);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15c000);
 
     // set2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, unsigned char): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15c310, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>Uc", void, set2DSprite3, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4))
+    DC_FUNCTION(0x15c310, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>Uc", void, set2DSprite3, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int alpha))
     {
         Frame<0x80> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x70);
         Pointer<uint64_t> values(frame + 0x70);
         Pointer<Float> value(frame + 0x7c);
-        if (!a1)
+        if (!texture)
             return;
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-        sceVif1PkAddGsAD(a0, 0, 470);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 470);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(a4 & 255) << 24) | 0x808080 | (uint64_t(value->bits) << 32));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(alpha & 255) << 24) | 0x808080 | (uint64_t(value->bits) << 32));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15c310);
 
     // set2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, unsigned char, unsigned char,
     // unsigned char, unsigned char): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag,
     // sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15c630, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>UcUcUcUc", void, set2DSprite6, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x15c630, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>UcUcUcUc", void, set2DSprite6, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int cellValue, int cellValue2, int blue, int alpha))
     {
         Frame<0xb0> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x98);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xa0);
         Pointer<uint64_t> values(frame + 0xa0);
         Pointer<Float> value(frame + 0xac);
-        if (!a1)
+        if (!texture)
             return;
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-        sceVif1PkAddGsAD(a0, 0, 470);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 470);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a7 & 255) << 24) | ((uint64_t(a6 & 255) << 16) | (uint64_t(a4 & 255) | (uint64_t(a5 & 255) << 8)))));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(alpha & 255) << 24) | ((uint64_t(blue & 255) << 16) | (uint64_t(cellValue & 255) | (uint64_t(cellValue2 & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15c630);
 
     // set2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, spRGBA *, spRGBA *, spRGBA *, spRGBA
     // *, int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15c980, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBAi", void, set2DSprite7, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, int a6, int a7, int a8))
+    DC_FUNCTION(0x15c980, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBAi", void, set2DSprite7, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, Pointer<SpriteRgba> spriteRgba, Pointer<SpriteRgba> spriteRgba2, Pointer<SpriteRgba> spriteRgba3, Pointer<SpriteRgba> spriteRgba4, int a8))
     {
         Frame<0xb0> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x98);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xa0);
         Pointer<uint64_t> values(frame + 0xa0);
         Pointer<Float> value(frame + 0xac);
-        if (!a1)
+        if (!texture)
             return;
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-        sceVif1PkAddGsAD(a0, 0, 348);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 348);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
         if (a8)
         {
-            uint64_t n = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a4 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a4 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a4)) | (uint64_t(*Pointer<uint8_t>(a4 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-            uint64_t n2 = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a5 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a5 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a5)) | (uint64_t(*Pointer<uint8_t>(a5 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n2);
-            sceVif1PkAddGsAD(a0, 3, (uint64_t(a3->y << 4) << 16) | uint64_t((a3->x + a3->w) << 4));
-            sceVif1PkAddGsAD(a0, 4, (uint64_t((a2->y << 3) + 30976) << 16) | uint64_t(((a2->x + a2->w) << 4) + 27647));
-            uint64_t n3 = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a6 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a6 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a6)) | (uint64_t(*Pointer<uint8_t>(a6 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n3);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-            uint64_t n4 = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a7 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a7 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a7)) | (uint64_t(*Pointer<uint8_t>(a7 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n4);
-            sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
+            uint64_t tex = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+            uint64_t tex2 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex2);
+            sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect2->w) << 4));
+            sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((intRect->y << 3) + 30976) << 16) | uint64_t(((intRect->x + intRect->w) << 4) + 27647));
+            uint64_t tex3 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex3);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+            uint64_t tex4 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex4);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
         }
         else
         {
-            uint64_t n = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a5 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a5 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a5)) | (uint64_t(*Pointer<uint8_t>(a5 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n);
-            sceVif1PkAddGsAD(a0, 3, (uint64_t(a3->y << 4) << 16) | uint64_t((a3->x + a3->w) << 4));
-            sceVif1PkAddGsAD(a0, 4, (uint64_t((a2->y << 3) + 30976) << 16) | uint64_t(((a2->x + a2->w) << 4) + 27647));
-            uint64_t n2 = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a4 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a4 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a4)) | (uint64_t(*Pointer<uint8_t>(a4 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n2);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t((a2->y << 3) + 30976) << 16));
-            uint64_t n3 = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a7 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a7 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a7)) | (uint64_t(*Pointer<uint8_t>(a7 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n3);
-            sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t(((a2->x + a2->w) << 4) + 27647) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
-            uint64_t n4 = (uint64_t(value->bits) << 32) | ((uint64_t(*Pointer<uint8_t>(a6 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a6 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a6)) | (uint64_t(*Pointer<uint8_t>(a6 + 1)) << 8))));
-            sceVif1PkAddGsAD(a0, 1, n4);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
-            sceVif1PkAddGsAD(a0, 4, uint64_t((a2->x << 4) + 27648) | (uint64_t(((a2->y + a2->h) << 3) + 30976) << 16));
+            uint64_t tex = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex);
+            sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect2->w) << 4));
+            sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((intRect->y << 3) + 30976) << 16) | uint64_t(((intRect->x + intRect->w) << 4) + 27647));
+            uint64_t tex2 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex2);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+            uint64_t tex3 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex3);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+            uint64_t tex4 = (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8))));
+            sceVif1PkAddGsAD(vif1Packet, 1, tex4);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
         }
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15c980);
 
     // set3DColSprite(sceVif1Packet *, int *, int *, int *, int *, spRGBA *, spRGBA *, spRGBA *, spRGBA *): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15d1b0, "set3DColSprite__FP13sceVif1PacketPiPiPiPiP6spRGBAP6spRGBAP6spRGBAP6spRGBA", void, set3DColSprite, (int a0, Pointer<IntVector> a1, Pointer<IntVector> a2, Pointer<IntVector> a3, Pointer<IntVector> a4, Pointer<SpriteRgba> a5, Pointer<SpriteRgba> a6, Pointer<SpriteRgba> a7, int a8))
+    DC_FUNCTION(0x15d1b0, "set3DColSprite__FP13sceVif1PacketPiPiPiPiP6spRGBAP6spRGBAP6spRGBAP6spRGBA", void, set3DColSprite, (int vif1Packet, Pointer<IntVector> intVector, Pointer<IntVector> intVector2, Pointer<IntVector> intVector3, Pointer<IntVector> intVector4, Pointer<SpriteRgba> spriteRgba, Pointer<SpriteRgba> spriteRgba2, Pointer<SpriteRgba> spriteRgba3, Pointer<SpriteRgba> spriteRgba4))
     {
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 0, 332);
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(a5->alpha) << 24) | ((uint64_t(a5->blue) << 16) | (uint64_t(a5->red) | (uint64_t(a5->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a1->z) << 32) | (uint64_t(a1->x) | (uint64_t(a1->y) << 16)));
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(a6->alpha) << 24) | ((uint64_t(a6->blue) << 16) | (uint64_t(a6->red) | (uint64_t(a6->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a2->z) << 32) | (uint64_t(a2->x) | (uint64_t(a2->y) << 16)));
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(a7->alpha) << 24) | ((uint64_t(a7->blue) << 16) | (uint64_t(a7->red) | (uint64_t(a7->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a3->z) << 32) | (uint64_t(a3->x) | (uint64_t(a3->y) << 16)));
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(*Pointer<uint8_t>(a8 + 3)) << 24) | ((uint64_t(*Pointer<uint8_t>(a8 + 2)) << 16) | (uint64_t(*Pointer<uint8_t>(a8)) | (uint64_t(*Pointer<uint8_t>(a8 + 1)) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a4->z) << 32) | (uint64_t(a4->x) | (uint64_t(a4->y) << 16)));
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 0, 332);
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector->z) << 32) | (uint64_t(intVector->x) | (uint64_t(intVector->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector2->z) << 32) | (uint64_t(intVector2->x) | (uint64_t(intVector2->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector3->z) << 32) | (uint64_t(intVector3->x) | (uint64_t(intVector3->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector4->z) << 32) | (uint64_t(intVector4->x) | (uint64_t(intVector4->y) << 16)));
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15d1b0);
 
     // set3DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, int *, int *, int *, int *, spRGBA *): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15d4b0, "set3DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiPiPiP6spRGBA", void, set3DSprite3, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntVector> a3, Pointer<IntVector> a4, Pointer<IntVector> a5, Pointer<IntVector> a6, Pointer<SpriteRgba> a7))
+    DC_FUNCTION(0x15d4b0, "set3DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiPiPiP6spRGBA", void, set3DSprite3, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntVector> intVector, Pointer<IntVector> intVector2, Pointer<IntVector> intVector3, Pointer<IntVector> intVector4, Pointer<SpriteRgba> spriteRgba))
     {
-        if (!a1)
+        if (!texture)
             return;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 340);
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(a7->alpha) << 24) | ((uint64_t(a7->blue) << 16) | (uint64_t(a7->red) | (uint64_t(a7->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a2->x << 4) | (uint64_t(a2->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a3->z) << 32) | (uint64_t(a3->x) | (uint64_t(a3->y) << 16)));
-        sceVif1PkAddGsAD(a0, 3, (uint64_t(a2->y << 4) << 16) | uint64_t((a2->x + a2->w) << 4));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a4->z) << 32) | (uint64_t(a4->x) | (uint64_t(a4->y) << 16)));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a2->x << 4) | (uint64_t((a2->y + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a5->z) << 32) | (uint64_t(a5->x) | (uint64_t(a5->y) << 16)));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a2->x + a2->w) << 4) | (uint64_t((a2->y + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a6->z) << 32) | (uint64_t(a6->x) | (uint64_t(a6->y) << 16)));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 340);
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x << 4) | (uint64_t(intRect->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector->z) << 32) | (uint64_t(intVector->x) | (uint64_t(intVector->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect->y << 4) << 16) | uint64_t((intRect->x + intRect->w) << 4));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector2->z) << 32) | (uint64_t(intVector2->x) | (uint64_t(intVector2->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x << 4) | (uint64_t((intRect->y + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector3->z) << 32) | (uint64_t(intVector3->x) | (uint64_t(intVector3->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect->x + intRect->w) << 4) | (uint64_t((intRect->y + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector4->z) << 32) | (uint64_t(intVector4->x) | (uint64_t(intVector4->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15d4b0);
 
     // set3DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, int *, int *, spRGBA *): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15d790, "set3DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiP6spRGBA", void, set3DSprite, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntVector> a3, Pointer<IntVector> a4, Pointer<SpriteRgba> a5))
+    DC_FUNCTION(0x15d790, "set3DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiP6spRGBA", void, set3DSprite, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntVector> intVector, Pointer<IntVector> intVector2, Pointer<SpriteRgba> spriteRgba))
     {
-        if (!a1)
+        if (!texture)
             return;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 342);
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(a5->alpha) << 24) | ((uint64_t(a5->blue) << 16) | (uint64_t(a5->red) | (uint64_t(a5->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a2->x << 4) | (uint64_t(a2->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a3->z) << 32) | (uint64_t(a3->x) | (uint64_t(a3->y) << 16)));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a2->x + a2->w) << 4) | (uint64_t((a2->y + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(a4->z) << 32) | (uint64_t(a4->x) | (uint64_t(a4->y) << 16)));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 342);
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x << 4) | (uint64_t(intRect->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector->z) << 32) | (uint64_t(intVector->x) | (uint64_t(intVector->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect->x + intRect->w) << 4) | (uint64_t((intRect->y + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(intVector2->z) << 32) | (uint64_t(intVector2->x) | (uint64_t(intVector2->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15d790);
 
     // set3DSpriteFog(sceVif1Packet *, CTexture *, const CRect<i> &, int *, int *, int *, int *, unsigned char): it
     // calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag,
     // sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15d9a0, "set3DSpriteFog__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiPiPiUc", void, set3DSpriteFog2, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, int a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x15d9a0, "set3DSpriteFog__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiPiPiUc", void, set3DSpriteFog2, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<int> a3, Pointer<int> a4, Pointer<int> a5, Pointer<int> a6, int a7))
     {
-        if (!a1)
+        if (!texture)
             return;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 372);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(a7 & 255) << 24) | 0x808080 | 0x3f80000000000000);
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a2->x << 4) | (uint64_t(a2->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(int(*Pointer<uint32_t>(a3 + 12))) << 56) | ((uint64_t(int(*Pointer<uint32_t>(a3 + 8))) << 32) | (uint64_t(int(*Pointer<uint32_t>(a3))) | (uint64_t(int(*Pointer<uint32_t>(a3 + 4))) << 16))));
-        sceVif1PkAddGsAD(a0, 3, (uint64_t(a2->y << 4) << 16) | uint64_t((a2->x + a2->w) << 4));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(int(*Pointer<uint32_t>(a4 + 12))) << 56) | ((uint64_t(int(*Pointer<uint32_t>(a4 + 8))) << 32) | (uint64_t(int(*Pointer<uint32_t>(a4))) | (uint64_t(int(*Pointer<uint32_t>(a4 + 4))) << 16))));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a2->x << 4) | (uint64_t((a2->y + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(int(*Pointer<uint32_t>(a5 + 12))) << 56) | ((uint64_t(int(*Pointer<uint32_t>(a5 + 8))) << 32) | (uint64_t(int(*Pointer<uint32_t>(a5))) | (uint64_t(int(*Pointer<uint32_t>(a5 + 4))) << 16))));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a2->x + a2->w) << 4) | (uint64_t((a2->y + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(int(*Pointer<uint32_t>(a6 + 12))) << 56) | ((uint64_t(int(*Pointer<uint32_t>(a6 + 8))) << 32) | (uint64_t(int(*Pointer<uint32_t>(a6))) | (uint64_t(int(*Pointer<uint32_t>(a6 + 4))) << 16))));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 372);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(a7 & 255) << 24) | 0x808080 | 0x3f80000000000000);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x << 4) | (uint64_t(intRect->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a3[3]) << 56) | ((uint64_t(a3[2]) << 32) | (uint64_t(*a3) | (uint64_t(a3[1]) << 16))));
+        sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect->y << 4) << 16) | uint64_t((intRect->x + intRect->w) << 4));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a4[3]) << 56) | ((uint64_t(a4[2]) << 32) | (uint64_t(*a4) | (uint64_t(a4[1]) << 16))));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x << 4) | (uint64_t((intRect->y + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a5[3]) << 56) | ((uint64_t(a5[2]) << 32) | (uint64_t(*a5) | (uint64_t(a5[1]) << 16))));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect->x + intRect->w) << 4) | (uint64_t((intRect->y + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a6[3]) << 56) | ((uint64_t(a6[2]) << 32) | (uint64_t(*a6) | (uint64_t(a6[1]) << 16))));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15d9a0);
 
     // set3DSpriteFog(sceVif1Packet *, CTexture *, const CRect<i> &, int *, int *, spRGBA *): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15dca0, "set3DSpriteFog__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiP6spRGBA", void, set3DSpriteFog, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, int a3, int a4, Pointer<SpriteRgba> a5))
+    DC_FUNCTION(0x15dca0, "set3DSpriteFog__FP13sceVif1PacketP8CTextureRC8CRect<i>PiPiP6spRGBA", void, set3DSpriteFog, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<int> a3, Pointer<int> a4, Pointer<SpriteRgba> spriteRgba))
     {
-        if (!a1)
+        if (!texture)
             return;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 374);
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(a5->alpha) << 24) | ((uint64_t(a5->blue) << 16) | (uint64_t(a5->red) | (uint64_t(a5->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a2->x << 4) | (uint64_t(a2->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(int(*Pointer<uint32_t>(a3 + 12))) << 56) | ((uint64_t(int(*Pointer<uint32_t>(a3 + 8))) << 32) | (uint64_t(int(*Pointer<uint32_t>(a3))) | (uint64_t(int(*Pointer<uint32_t>(a3 + 4))) << 16))));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a2->x + a2->w) << 4) | (uint64_t((a2->y + a2->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t(int(*Pointer<uint32_t>(a4 + 12))) << 56) | ((uint64_t(int(*Pointer<uint32_t>(a4 + 8))) << 32) | (uint64_t(int(*Pointer<uint32_t>(a4))) | (uint64_t(int(*Pointer<uint32_t>(a4 + 4))) << 16))));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 374);
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect->x << 4) | (uint64_t(intRect->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a3[3]) << 56) | ((uint64_t(a3[2]) << 32) | (uint64_t(*a3) | (uint64_t(a3[1]) << 16))));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect->x + intRect->w) << 4) | (uint64_t((intRect->y + intRect->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t(a4[3]) << 56) | ((uint64_t(a4[2]) << 32) | (uint64_t(*a4) | (uint64_t(a4[1]) << 16))));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15dca0);
 
     // setColSprite(sceVif1Packet *, int *, int *, int *, int *, unsigned char, unsigned char, unsigned char, unsigned
     // char): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15ded0, "setColSprite__FP13sceVif1PacketPiPiPiPiUcUcUcUc", void, setColSprite, (int a0, Pointer<IntVector> a1, Pointer<IntVector> a2, Pointer<IntVector> a3, Pointer<IntVector> a4, int a5, int a6, int a7, int a8))
+    DC_FUNCTION(0x15ded0, "setColSprite__FP13sceVif1PacketPiPiPiPiUcUcUcUc", void, setColSprite, (int vif1Packet, Pointer<IntVector> intVector, Pointer<IntVector> intVector2, Pointer<IntVector> intVector3, Pointer<IntVector> intVector4, int a5, int a6, int a7, int a8))
     {
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 68);
-        sceVif1PkAddGsAD(a0, 1, 0x3f80000000000000 | ((uint64_t(uint8_t(a8)) << 24) | ((uint64_t(a7 & 255) << 16) | (uint64_t(a5 & 255) | (uint64_t(a6 & 255) << 8)))));
-        sceVif1PkAddGsAD(a0, 5, (uint64_t(a1->z) << 32) | (uint64_t(a1->x) | (uint64_t(a1->y) << 16)));
-        sceVif1PkAddGsAD(a0, 5, (uint64_t(a2->z) << 32) | (uint64_t(a2->x) | (uint64_t(a2->y) << 16)));
-        sceVif1PkAddGsAD(a0, 5, (uint64_t(a3->z) << 32) | (uint64_t(a3->x) | (uint64_t(a3->y) << 16)));
-        sceVif1PkAddGsAD(a0, 5, (uint64_t(a4->z) << 32) | (uint64_t(a4->x) | (uint64_t(a4->y) << 16)));
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 63, 0);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 68);
+        sceVif1PkAddGsAD(vif1Packet, 1, 0x3f80000000000000 | ((uint64_t(uint8_t(a8)) << 24) | ((uint64_t(a7 & 255) << 16) | (uint64_t(a5 & 255) | (uint64_t(a6 & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 5, (uint64_t(intVector->z) << 32) | (uint64_t(intVector->x) | (uint64_t(intVector->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 5, (uint64_t(intVector2->z) << 32) | (uint64_t(intVector2->x) | (uint64_t(intVector2->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 5, (uint64_t(intVector3->z) << 32) | (uint64_t(intVector3->x) | (uint64_t(intVector3->y) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 5, (uint64_t(intVector4->z) << 32) | (uint64_t(intVector4->x) | (uint64_t(intVector4->y) << 16)));
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 63, 0);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15ded0);
 
     // set2DSpriteC4(sceVif1Packet *, const CRect<i> &, spRGBA *, spRGBA *, spRGBA *, spRGBA *): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x15e120, "set2DSpriteC4__FP13sceVif1PacketRC8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBA", void, set2DSpriteC4, (int a0, Pointer<IntRect> a1, Pointer<SpriteRgba> a2, Pointer<SpriteRgba> a3, Pointer<SpriteRgba> a4, Pointer<SpriteRgba> a5))
+    DC_FUNCTION(0x15e120, "set2DSpriteC4__FP13sceVif1PacketRC8CRect<i>P6spRGBAP6spRGBAP6spRGBAP6spRGBA", void, set2DSpriteC4, (int vif1Packet, Pointer<IntRect> intRect, Pointer<SpriteRgba> spriteRgba, Pointer<SpriteRgba> spriteRgba2, Pointer<SpriteRgba> spriteRgba3, Pointer<SpriteRgba> spriteRgba4))
     {
         Frame<0x90> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x78);
@@ -550,40 +550,40 @@ namespace dc::game
         Pointer<uint64_t> values(frame + 0x80);
         Pointer<Float> value(frame + 0x8c);
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 0, 76);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 0, 76);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a2->alpha) << 24) | ((uint64_t(a2->blue) << 16) | (uint64_t(a2->red) | (uint64_t(a2->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a1->x << 4) + 27648) | (uint64_t((a1->y << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a3->alpha) << 24) | ((uint64_t(a3->blue) << 16) | (uint64_t(a3->red) | (uint64_t(a3->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, (uint64_t((a1->y << 3) + 30976) << 16) | uint64_t(((a1->x + a1->w) << 4) + 27647));
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a4->alpha) << 24) | ((uint64_t(a4->blue) << 16) | (uint64_t(a4->red) | (uint64_t(a4->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a1->x << 4) + 27648) | (uint64_t(((a1->y + a1->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a5->alpha) << 24) | ((uint64_t(a5->blue) << 16) | (uint64_t(a5->red) | (uint64_t(a5->green) << 8)))));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a1->x + a1->w) << 4) + 27647) | (uint64_t(((a1->y + a1->h) << 3) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba->alpha) << 24) | ((uint64_t(spriteRgba->blue) << 16) | (uint64_t(spriteRgba->red) | (uint64_t(spriteRgba->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba2->alpha) << 24) | ((uint64_t(spriteRgba2->blue) << 16) | (uint64_t(spriteRgba2->red) | (uint64_t(spriteRgba2->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, (uint64_t((intRect->y << 3) + 30976) << 16) | uint64_t(((intRect->x + intRect->w) << 4) + 27647));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba3->alpha) << 24) | ((uint64_t(spriteRgba3->blue) << 16) | (uint64_t(spriteRgba3->red) | (uint64_t(spriteRgba3->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(spriteRgba4->alpha) << 24) | ((uint64_t(spriteRgba4->blue) << 16) | (uint64_t(spriteRgba4->red) | (uint64_t(spriteRgba4->green) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27647) | (uint64_t(((intRect->y + intRect->h) << 3) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15e120);
 
     // set2DSprite(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, int, int, float): it calls
     // sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, cosf, sinf, fptosi, __fixunssfdi
     // and others.
-    DC_FUNCTION(0x15e540, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>iif", void, set2DSprite5, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, Float a6))
+    DC_FUNCTION(0x15e540, "set2DSprite__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>iif", void, set2DSprite5, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int a4, int a5, Float titleSpin))
     {
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0xc0);
@@ -592,69 +592,69 @@ namespace dc::game
         Pointer<GsZbufFields> gsZbufFields(frame + 0xf0);
         Pointer<uint64_t> values3(frame + 0xf0);
         Pointer<Float> value(frame + 0xfc);
-        if (a1)
+        if (texture)
         {
             *value = 1.0f;
-            sceVif1PkCnt(a0, 0);
-            sceVif1PkOpenDirectCode(a0, 0);
-            sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-            sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-            sceVif1PkAddGsAD(a0, 0, 468);
+            sceVif1PkCnt(vif1Packet, 0);
+            sceVif1PkOpenDirectCode(vif1Packet, 0);
+            sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+            sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+            sceVif1PkAddGsAD(vif1Packet, 0, 468);
             copyBytes(gsTestFields, mgPixelTest, 8);
             gsTestFields->alphaTest &= -2;
             *gsTestFields.as<uint16_t>() &= -4081;
             gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
             gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
             gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-            sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+            sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
             copyBytes(values3, mgZBuffer, 8);
             gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-            Float f2 = Float(0 - a4);
-            values[2] = f2.bits;
-            values[0] = f2.bits;
-            int x4 = a2->x;
-            Float f3 = Float(x4 + a2->w + 1 - (x4 + a4));
-            values[3] = f3.bits;
-            values[1] = f3.bits;
-            Float f4 = Float(0 - a5);
-            values2[1] = f4.bits;
-            values2[0] = f4.bits;
-            int y4 = a2->y;
-            Float f5 = Float(y4 + a2->h + 1 - (y4 + a5));
-            values2[3] = f5.bits;
-            values2[2] = f5.bits;
+            Float f = Float(0 - a4);
+            values[2] = f.bits;
+            values[0] = f.bits;
+            int x = intRect->x;
+            Float w = Float(x + intRect->w + 1 - (x + a4));
+            values[3] = w.bits;
+            values[1] = w.bits;
+            Float f2 = Float(0 - a5);
+            values2[1] = f2.bits;
+            values2[0] = f2.bits;
+            int y = intRect->y;
+            Float h = Float(y + intRect->h + 1 - (y + a5));
+            values2[3] = h.bits;
+            values2[2] = h.bits;
             for (int i = 0; turn(i < 4); i++)
             {
-                Float cosf2 = cosf(a6);
-                Float f6 = asFloat(values2[i]);
-                Float sinf2 = sinf(a6);
-                Float f7 = asFloat(values[i]);
-                Float f8 = f7 * cosf(a6);
-                Float f9 = f8 - f6 * sinf(a6);
-                int fptosi2 = fptosi(f6 * cosf2 + f7 * sinf2);
-                values[i] = Float(((fptosi2 + a2->x) << 4) + 27648).bits;
-                int fptosi3 = fptosi(f9);
-                values2[i] = Float(((fptosi3 + a2->y) << 3) + 30976).bits;
+                Float cosf2 = cosf(titleSpin);
+                Float f3 = asFloat(values2[i]);
+                Float sinf2 = sinf(titleSpin);
+                Float f4 = asFloat(values[i]);
+                Float cosf3 = f4 * cosf(titleSpin);
+                Float sinf3 = cosf3 - f3 * sinf(titleSpin);
+                int n = fptosi(f3 * cosf2 + f4 * sinf2);
+                values[i] = Float(((n + intRect->x) << 4) + 27648).bits;
+                int n2 = fptosi(sinf3);
+                values2[i] = Float(((n2 + intRect->y) << 3) + 30976).bits;
             }
-            sceVif1PkAddGsAD(a0, 78, values3[0]);
-            sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-            sceVif1PkAddGsAD(a0, 6, a1->tex0);
-            sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
+            sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+            sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
             int game_fixunssfdi2 = game_fixunssfdi(asFloat(values[0]));
-            sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
-            sceVif1PkAddGsAD(a0, 3, (uint64_t(a3->y << 4) << 16) | uint64_t((a3->x + a2->w) << 4));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect->w) << 4));
             int game_fixunssfdi3 = game_fixunssfdi(asFloat(values[1]));
-            sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
-            sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
             int game_fixunssfdi4 = game_fixunssfdi(asFloat(values[2]));
-            sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
-            sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
             int game_fixunssfdi5 = game_fixunssfdi(asFloat(values[3]));
-            sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
-            sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-            sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-            sceVif1PkCloseGifTag(a0);
-            sceVif1PkCloseDirectCode(a0);
+            sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
+            sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+            sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+            sceVif1PkCloseGifTag(vif1Packet);
+            sceVif1PkCloseDirectCode(vif1Packet);
         }
     }
     DC_REPLACED(0x15e540);
@@ -662,7 +662,7 @@ namespace dc::game
     // set2DSpriteRot(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, int, int, float, unsigned char,
     // unsigned char, unsigned char, unsigned char): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sinf, cosf, fptosi, __fixunssfdi and others.
-    DC_FUNCTION(0x15ead0, "set2DSpriteRot__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>iifUcUcUcUc", void, set2DSpriteRot2, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, Float a6, int a7, int a8, int a9, int a10))
+    DC_FUNCTION(0x15ead0, "set2DSpriteRot__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>iifUcUcUcUc", void, set2DSpriteRot2, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int pivotX, int pivotY, Float angle2, int red, int green, int blue, int alpha))
     {
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0xc0);
@@ -672,70 +672,70 @@ namespace dc::game
         Pointer<uint64_t> values3(frame + 0xf0);
         Pointer<Float> value(frame + 0xfc);
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, (uint64_t(int(*linear)) << 5) | 65);
-        sceVif1PkAddGsAD(a0, 0, 468);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, (uint64_t(int(*linear)) << 5) | 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 468);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values3, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        Float f2 = Float((0 - a4) << 4);
-        values[2] = f2.bits;
-        values[0] = f2.bits;
-        Float f3 = Float(((a2->w - a4) << 4) - 1);
-        values[3] = f3.bits;
-        values[1] = f3.bits;
-        Float f4 = Float((0 - a5) << 4);
-        values2[1] = f4.bits;
-        values2[0] = f4.bits;
-        Float f5 = Float(((a2->h - a5) << 4) - 1);
-        values2[3] = f5.bits;
-        values2[2] = f5.bits;
+        Float f = Float((0 - pivotX) << 4);
+        values[2] = f.bits;
+        values[0] = f.bits;
+        Float w = Float(((intRect->w - pivotX) << 4) - 1);
+        values[3] = w.bits;
+        values[1] = w.bits;
+        Float f2 = Float((0 - pivotY) << 4);
+        values2[1] = f2.bits;
+        values2[0] = f2.bits;
+        Float h = Float(((intRect->h - pivotY) << 4) - 1);
+        values2[3] = h.bits;
+        values2[2] = h.bits;
         for (int i = 0; turn(i < 4); i++)
         {
-            Float sinf2 = sinf(a6);
-            Float f6 = asFloat(values2[i]);
-            Float cosf2 = cosf(a6);
-            Float f7 = asFloat(values[i]);
-            Float f8 = -f7 * sinf(a6);
-            Float f9 = f8 + f6 * cosf(a6);
-            int fptosi2 = fptosi(-f6 * sinf2 - f7 * cosf2);
-            values[i] = Float(fptosi2 + (a2->x << 4) + 27648).bits;
-            values2[i] = Float(fptosi(0.5f * f9) + (a2->y << 3) + 30976).bits;
+            Float sinf2 = sinf(angle2);
+            Float f3 = asFloat(values2[i]);
+            Float cosf2 = cosf(angle2);
+            Float f4 = asFloat(values[i]);
+            Float sinf3 = -f4 * sinf(angle2);
+            Float cosf3 = sinf3 + f3 * cosf(angle2);
+            int n = fptosi(-f3 * sinf2 - f4 * cosf2);
+            values[i] = Float(n + (intRect->x << 4) + 27648).bits;
+            values2[i] = Float(fptosi(0.5f * cosf3) + (intRect->y << 3) + 30976).bits;
         }
-        sceVif1PkAddGsAD(a0, 78, values3[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | ((uint64_t(uint8_t(a10)) << 24) | ((uint64_t(uint8_t(a9)) << 16) | (uint64_t(a7 & 255) | (uint64_t(a8 & 255) << 8)))));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(uint8_t(alpha)) << 24) | ((uint64_t(uint8_t(blue)) << 16) | (uint64_t(red & 255) | (uint64_t(green & 255) << 8)))));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         int game_fixunssfdi2 = game_fixunssfdi(asFloat(values[0]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
-        sceVif1PkAddGsAD(a0, 3, (uint64_t(a3->y << 4) << 16) | uint64_t((a3->x + a2->w) << 4));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect->w) << 4));
         int game_fixunssfdi3 = game_fixunssfdi(asFloat(values[1]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
         int game_fixunssfdi4 = game_fixunssfdi(asFloat(values[2]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
         int game_fixunssfdi5 = game_fixunssfdi(asFloat(values[3]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x15ead0);
 
     // set2DSpriteRot(sceVif1Packet *, CTexture *, const CRect<i> &, const CRect<i> &, int, int, float, unsigned char):
     // it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, cosf, sinf, fptosi,
     // __fixunssfdi and others.
-    DC_FUNCTION(0x1831d0, "set2DSpriteRot__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>iifUc", void, set2DSpriteRot, (int a0, Pointer<CTexture> a1, Pointer<IntRect> a2, Pointer<IntRect> a3, int a4, int a5, Float a6, int a7))
+    DC_FUNCTION(0x1831d0, "set2DSpriteRot__FP13sceVif1PacketP8CTextureRC8CRect<i>RC8CRect<i>iifUc", void, set2DSpriteRot, (int vif1Packet, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, int a4, int a5, Float editNowTime, int a7))
     {
         Frame<0x100> frame;
         Pointer<uint32_t> values(frame + 0xc0);
@@ -745,63 +745,63 @@ namespace dc::game
         Pointer<uint64_t> values3(frame + 0xf0);
         Pointer<Float> value(frame + 0xfc);
         *value = 1.0f;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 65);
-        sceVif1PkAddGsAD(a0, 0, 468);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 65);
+        sceVif1PkAddGsAD(vif1Packet, 0, 468);
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         *gsTestFields.as<uint16_t>() &= -4081;
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -15) | 2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values3, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        Float f2 = Float((0 - a4) << 4);
-        values[2] = f2.bits;
-        values[0] = f2.bits;
-        Float f3 = Float(((a2->w - a4) << 4) - 1);
-        values[3] = f3.bits;
-        values[1] = f3.bits;
-        Float f4 = Float((0 - a5) << 4);
-        values2[1] = f4.bits;
-        values2[0] = f4.bits;
-        Float f5 = Float(((a2->h - a5) << 4) - 1);
-        values2[3] = f5.bits;
-        values2[2] = f5.bits;
+        Float f = Float((0 - a4) << 4);
+        values[2] = f.bits;
+        values[0] = f.bits;
+        Float w = Float(((intRect->w - a4) << 4) - 1);
+        values[3] = w.bits;
+        values[1] = w.bits;
+        Float f2 = Float((0 - a5) << 4);
+        values2[1] = f2.bits;
+        values2[0] = f2.bits;
+        Float h = Float(((intRect->h - a5) << 4) - 1);
+        values2[3] = h.bits;
+        values2[2] = h.bits;
         for (int i = 0; turn(i < 4); i++)
         {
-            Float cosf2 = cosf(a6);
-            Float f6 = asFloat(values2[i]);
-            Float sinf2 = sinf(a6);
-            Float f7 = asFloat(values[i]);
-            Float f8 = f7 * cosf(a6);
-            Float f9 = f8 - f6 * sinf(a6);
-            int fptosi2 = fptosi(f6 * cosf2 + f7 * sinf2);
-            values[i] = Float(fptosi2 + (a2->x << 4) + 27648).bits;
-            values2[i] = Float(fptosi(0.5f * f9) + (a2->y << 3) + 30976).bits;
+            Float cosf2 = cosf(editNowTime);
+            Float f3 = asFloat(values2[i]);
+            Float sinf2 = sinf(editNowTime);
+            Float f4 = asFloat(values[i]);
+            Float cosf3 = f4 * cosf(editNowTime);
+            Float sinf3 = cosf3 - f3 * sinf(editNowTime);
+            int n = fptosi(f3 * cosf2 + f4 * sinf2);
+            values[i] = Float(n + (intRect->x << 4) + 27648).bits;
+            values2[i] = Float(fptosi(0.5f * sinf3) + (intRect->y << 3) + 30976).bits;
         }
-        sceVif1PkAddGsAD(a0, 78, values3[0]);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(a7 & 255) << 24) | 0x808080 | (uint64_t(value->bits) << 32));
-        sceVif1PkAddGsAD(a0, 6, a1->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t(a3->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 78, values3[0]);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(a7 & 255) << 24) | 0x808080 | (uint64_t(value->bits) << 32));
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
         int game_fixunssfdi2 = game_fixunssfdi(asFloat(values[0]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
-        sceVif1PkAddGsAD(a0, 3, (uint64_t(a3->y << 4) << 16) | uint64_t((a3->x + a2->w) << 4));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi2) | (uint64_t(game_fixunssfdi(asFloat(values2[0]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, (uint64_t(intRect2->y << 4) << 16) | uint64_t((intRect2->x + intRect->w) << 4));
         int game_fixunssfdi3 = game_fixunssfdi(asFloat(values[1]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a3->x << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi3) | (uint64_t(game_fixunssfdi(asFloat(values2[1]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
         int game_fixunssfdi4 = game_fixunssfdi(asFloat(values[2]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a3->x + a3->w) << 4) | (uint64_t((a3->y + a3->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi4) | (uint64_t(game_fixunssfdi(asFloat(values2[2]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
         int game_fixunssfdi5 = game_fixunssfdi(asFloat(values[3]));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(game_fixunssfdi5) | (uint64_t(game_fixunssfdi(asFloat(values2[3]))) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x1831d0);
 }

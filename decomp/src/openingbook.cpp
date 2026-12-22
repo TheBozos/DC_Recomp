@@ -30,11 +30,11 @@ namespace dc::game
         Pointer<uint8_t> bytes(frame + 0x68);
         World &w = world();
         ReadBG();
-        int step2 = w.openBook.step;
-        if (uint32_t(step2) >= 6)
+        int step = w.openBook.step;
+        if (uint32_t(step) >= 6)
             return 0;
         jumpTable();
-        switch (step2)
+        switch (step)
         {
         case 0:
             if (!w.openBook.shown && !ReadBGSync())
@@ -43,7 +43,7 @@ namespace dc::game
                 int textureBlock = w.openBook.textureBlock;
                 values[1] = textureBlock;
                 values[4] = textureBlock;
-                Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+                Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
                 values[3] = GetPackFile2(readBGFile->data, 0x29f6f8 /* "opentex.img" */, 0);
                 CTextureManager_DeleteTextureBlock(TexManager, w.openBook.textureBlock);
                 CTextureManager_CleanUpTextureList(TexManager);
@@ -51,7 +51,7 @@ namespace dc::game
                 // The menu buffer: past the file's data (its size rounded down to 16), 16 more, aligned.
                 w.openingBookBuffer = readBGFile->data + ((readBGFile->size >> 4) << 4) + 16;
                 w.openingBookBuffer = MenuCalcBufAlignment(w.openingBookBuffer);
-                int packFile2 = GetPackFile2(readBGFile->data, 0x29f708 /* "opmes.bin" */, 0);
+                int packFile = GetPackFile2(readBGFile->data, 0x29f708 /* "opmes.bin" */, 0);
                 // The message window: its place, size and defaults.
                 CommonMenuMes2->cols = 70;
                 CommonMenuMes2->rows = 10;
@@ -75,8 +75,8 @@ namespace dc::game
                 CommonMenuMes2->alpha = 128;
                 for (int i = 0; turn(i < 10); i++)
                     CommonMenuMes2->textVars[i] = -1;
-                for (int i = 0; turn(i < 8); i++)
-                    CommonMenuMes2->numbers[i] = 0;
+                for (int number = 0; turn(number < 8); number++)
+                    CommonMenuMes2->numbers[number] = 0;
                 CommonMenuMes2->number = 0;
                 CommonMenuMes2->numberSigned = 0;
                 CommonMenuMes2->numberZero = 1;
@@ -86,10 +86,10 @@ namespace dc::game
                 CommonMenuMes2->cursorLine = -1;
                 CommonMenuMes2->cursorY = 0;
                 CommonMenuMes2->cursorOnly = 0;
-                for (int i = 0; turn(i < 10); i++)
+                for (int line = 0; turn(line < 10); line++)
                 {
-                    CommonMenuMes2->lines[i].x = -1;
-                    CommonMenuMes2->lines[i].y = -1;
+                    CommonMenuMes2->lines[line].x = -1;
+                    CommonMenuMes2->lines[line].y = -1;
                 }
                 ClsMes_SetMesFukidashi(CommonMenuMes2, 4);
                 CommonMenuMes2->textSpeed = 0.0f;
@@ -102,14 +102,14 @@ namespace dc::game
                 if (menuLangFlag > 0)
                     CommonMenuMes2->cellW--;
                 CommonMenuMes2->fontTexture = 26;
-                CommonMenuMes2->glyphBuf = MesWinTexBuff_02.address;
-                ClsMes_SetBuff(CommonMenuMes2, packFile2);
+                CommonMenuMes2->glyphBuf = MesWinTexBuff_02.as<char>();
+                ClsMes_SetBuff(CommonMenuMes2, packFile);
                 CommonMenuMes2->alpha = w.openBook.windowWord;
                 w.openBook.shown = 1;
                 w.openBook.fade = 128;
                 int n = *Pointer<int16_t>(0x2a2214);
                 int n2 = *Pointer<uint8_t>(0x2a2216);
-                *Pointer<uint32_t>(bytes.address) = *Pointer<uint32_t>(0x2a2210);
+                *bytes.as<uint32_t>() = *Pointer<uint32_t>(0x2a2210);
                 *Pointer<uint16_t>(bytes.address + 4) = n;
                 bytes[6] = n2;
                 CommonMenuMes2->y = int8_t(bytes[menuLangFlag]) + 300;
@@ -174,17 +174,17 @@ namespace dc::game
     }
 
     // void InitOpeningBook(...): the opening book set up (its pages read).
-    DC_FUNCTION(0x23ce60, "InitOpeningBook__FP1Pi", void, InitOpeningBook, (int a0, int a1))
+    DC_FUNCTION(0x23ce60, "InitOpeningBook__FP1Pi", void, InitOpeningBook, (int readBuffer, Pointer<uint16_t> a1))
     {
         World &w = world();
-        int readBuffer = a0;
-        if (!a0)
-            readBuffer = w.readBuffer;
-        int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer);
+        int readBuffer2 = readBuffer;
+        if (!readBuffer)
+            readBuffer2 = w.readBuffer;
+        int menuCalcBufAlignment = MenuCalcBufAlignment(readBuffer2);
         StartReadBG();
         LoadFileBGMenuData(0x29f6c8 /* "openbook.pak" */, menuCalcBufAlignment);
-        w.openBook.textureBlock = *Pointer<uint16_t>(a1);
-        w.openBook.nameKind = *Pointer<uint16_t>(a1 + 4);
+        w.openBook.textureBlock = *a1;
+        w.openBook.nameKind = a1[2];
         w.openBook.shown = 0;
         w.openBook.step = 0;
         w.openBook.page = 0;

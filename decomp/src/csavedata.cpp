@@ -31,37 +31,37 @@ namespace dc::game
     }
 
     // SV_CONFIG_SYS *CSaveData::GetConfigData(): the config (at the data's start).
-    DC_FUNCTION(0x157b30, "GetConfigData__9CSaveDataFv", int, CSaveData_GetConfigData, (int self))
+    DC_FUNCTION(0x157b30, "GetConfigData__9CSaveDataFv", Pointer<CSaveData>, CSaveData_GetConfigData, (Pointer<CSaveData> self))
     {
         return self;
     }
 
     // void CSaveData::ConvertConfig(SV_CONFIG_SYS *): the config to the system's copy.
-    DC_FUNCTION(0x158940, "ConvertConfig__9CSaveDataFP13SV_CONFIG_SYS", void, CSaveData_ConvertConfig, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x158940, "ConvertConfig__9CSaveDataFP13SV_CONFIG_SYS", void, CSaveData_ConvertConfig, (Pointer<CSaveData> self, Pointer<SvConfigSys> svConfigSys))
     {
         self->configCursorPos = self->menuCursor.reset;
         self->config15 = self->dngStatus.minimapMode;
-        memset(a1, 0, 64);
+        memset(svConfigSys, 0, 64);
         for (int i = 0; turn(i < 3); i++)
         {
             for (int i2 = 0; turn(i2 < 18); i2++)
-                *Pointer<uint8_t>(a1 + i * 18 + i2) = uint8_t(self->gap000[i2 * 4]);
+                svConfigSys->gap000[i * 18 + i2] = uint8_t(self->gap000[i2 * 4]);
         }
     }
 
     // void CSaveData::InvertConfig(SV_CONFIG_SYS *): the config from the system's copy, the menu cursor placed.
-    DC_FUNCTION(0x158a00, "InvertConfig__9CSaveDataFP13SV_CONFIG_SYS", int, CSaveData_InvertConfig, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x158a00, "InvertConfig__9CSaveDataFP13SV_CONFIG_SYS", int, CSaveData_InvertConfig, (Pointer<CSaveData> self, Pointer<SvConfigSys> svConfigSys))
     {
         for (int i = 0; turn(i < 18); i++)
         {
-            int n = int8_t(*Pointer<uint8_t>(i + a1));
-            if (int8_t(*Pointer<uint8_t>(i + a1 + 18)) != n)
+            int gap000 = svConfigSys->gap000[i];
+            if (svConfigSys->gap012[i] != gap000)
                 return 0;
-            if (int8_t(*Pointer<uint8_t>(i + a1 + 36)) != n)
+            if (svConfigSys->gap024[i] != gap000)
                 return 0;
         }
         for (int i = 0; turn(i < 18); i++)
-            *Pointer<uint32_t>(self.address + i * 4) = int8_t(*Pointer<uint8_t>(a1 + i));
+            *Pointer<uint32_t>(self.address + i * 4) = svConfigSys->gap000[i];
         self->menuCursor.reset = self->configCursorPos;
         if (self->menuCursor.reset)
             CMenuCursor_InitPos(AddressOf(self, menuCursor));
@@ -70,16 +70,16 @@ namespace dc::game
     }
 
     // CMenuCursor *CSaveData::GetMenuCursor(): the menu cursor (+0x650).
-    DC_FUNCTION(0x157b40, "GetMenuCursor__9CSaveDataFv", int, CSaveData_GetMenuCursor, (int self))
+    DC_FUNCTION(0x157b40, "GetMenuCursor__9CSaveDataFv", Pointer<CMenuCursor>, CSaveData_GetMenuCursor, (Pointer<CSaveData> self))
     {
-        return self + 1616;
+        return AddressOf(self, menuCursor);
     }
 
     // char *CSaveData::GetCharaName(int): a character's name (64 bytes each from +0x48).
-    DC_FUNCTION(0x157b50, "GetCharaName__9CSaveDataFi", int, CSaveData_GetCharaName, (int self, int a1))
+    DC_FUNCTION(0x157b50, "GetCharaName__9CSaveDataFi", int, CSaveData_GetCharaName, (Pointer<CSaveData> self, int chara2))
     {
-        if (a1 >= 0 && a1 < 6)
-            return self + (a1 << 6) + 72;
+        if (chara2 >= 0 && chara2 < 6)
+            return int(AddressOf(self, charaNames[chara2]).address);
         return 0;
     }
 
@@ -90,9 +90,9 @@ namespace dc::game
     }
 
     // void CSaveData::SetNowTime(float): the time of day set.
-    DC_FUNCTION(0x157bc0, "SetNowTime__9CSaveDataFf", void, CSaveData_SetNowTime, (Pointer<CSaveData> self, Float a1))
+    DC_FUNCTION(0x157bc0, "SetNowTime__9CSaveDataFf", void, CSaveData_SetNowTime, (Pointer<CSaveData> self, Float nowTime))
     {
-        self->nowTime = a1;
+        self->nowTime = nowTime;
     }
 
     // void CSaveData::AddNowTime(float): the time of day moved on; past its day, the day turns (AddDay).
@@ -124,9 +124,9 @@ namespace dc::game
     }
 
     // void CSaveData::SetDay(int): the day set.
-    DC_FUNCTION(0x157cc0, "SetDay__9CSaveDataFi", void, CSaveData_SetDay, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x157cc0, "SetDay__9CSaveDataFi", void, CSaveData_SetDay, (Pointer<CSaveData> self, int day))
     {
-        self->day = a1;
+        self->day = day;
         if (self->day >= 9999)
             self->day = 9998;
         if (self->day >= 0)
@@ -142,9 +142,9 @@ namespace dc::game
     }
 
     // void CSaveData::SetFishingPoint(int): the fishing points (+0x1DC) set.
-    DC_FUNCTION(0x157d80, "SetFishingPoint__9CSaveDataFi", void, CSaveData_SetFishingPoint, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x157d80, "SetFishingPoint__9CSaveDataFi", void, CSaveData_SetFishingPoint, (Pointer<CSaveData> self, int fishingPoints))
     {
-        self->fishingPoints = a1;
+        self->fishingPoints = fishingPoints;
         if (self->fishingPoints >= 10000)
             self->fishingPoints = 9999;
         if (self->fishingPoints >= 0)
@@ -153,9 +153,9 @@ namespace dc::game
     }
 
     // void CSaveData::AddFishingPoint(int): fishing points added.
-    DC_FUNCTION(0x157d40, "AddFishingPoint__9CSaveDataFi", void, CSaveData_AddFishingPoint, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x157d40, "AddFishingPoint__9CSaveDataFi", void, CSaveData_AddFishingPoint, (Pointer<CSaveData> self, int fishFp))
     {
-        self->fishingPoints += a1;
+        self->fishingPoints += fishFp;
         if (self->fishingPoints >= 10000)
             self->fishingPoints = 9999;
         if (self->fishingPoints >= 0)
@@ -164,12 +164,12 @@ namespace dc::game
     }
 
     // int CSaveData::GetFishingRank(int): a fish's rank (16 bytes each from +0x1E0).
-    DC_FUNCTION(0x157f40, "GetFishingRank__9CSaveDataFi", int, CSaveData_GetFishingRank, (int self, int a1))
+    DC_FUNCTION(0x157f40, "GetFishingRank__9CSaveDataFi", int, CSaveData_GetFishingRank, (Pointer<CSaveData> self, int fishRank))
     {
-        if (a1 < 0 || a1 >= 64)
+        if (fishRank < 0 || fishRank >= 64)
             return 0;
-        if (Member(SaveFishRank, size, uint32_t(a1 * 16 + self + 484)) > 0.0f && Pointer<SaveFishRank>(a1 * 16 + self + 480)->fish >= 0)
-            return a1 * 16 + self + 480;
+        if (self->fishRanks[fishRank].size > 0.0f && self->fishRanks[fishRank].fish >= 0)
+            return int(AddressOf(self, fishRanks[fishRank]).address);
         return 0;
     }
 
@@ -178,13 +178,13 @@ namespace dc::game
     {
         if (a1 < 0)
             return 0;
-        int n = a1 >> 5;
-        if (n >= 256)
+        int gameFlag = a1 >> 5;
+        if (gameFlag >= 256)
             return 0;
         int i = a1 & 31;
         if (a1 < 0 && i)
             i -= 32;
-        return (self->gameFlags[n] & (1 << (i & 31))) != 0;
+        return (self->gameFlags[gameFlag] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetGameFlag(int, int): a game flag set or cleared.
@@ -192,56 +192,56 @@ namespace dc::game
     {
         if (a1 < 0)
             return;
-        int n = a1 >> 5;
-        if (n >= 256)
+        int gameFlag = a1 >> 5;
+        if (gameFlag >= 256)
             return;
         int i = a1 & 31;
         if (a1 < 0 && i)
             i -= 32;
-        int n2 = 1 << (i & 31);
-        self->gameFlags[n] &= ~n2;
+        int n = 1 << (i & 31);
+        self->gameFlags[gameFlag] &= ~n;
         if (a2)
-            self->gameFlags[n] |= n2;
+            self->gameFlags[gameFlag] |= n;
     }
 
     // int CSaveData::GetGameIntFlag(int): an int flag (+0x10668).
-    DC_FUNCTION(0x158320, "GetGameIntFlag__9CSaveDataFi", int, CSaveData_GetGameIntFlag, (Pointer<CSaveData> self, int a1))
+    DC_FUNCTION(0x158320, "GetGameIntFlag__9CSaveDataFi", int, CSaveData_GetGameIntFlag, (Pointer<CSaveData> self, int gameIntFlag))
     {
-        if (a1 >= 32)
+        if (gameIntFlag >= 32)
             return 0;
-        return self->gameIntFlags[a1];
+        return self->gameIntFlags[gameIntFlag];
     }
 
     // int CSaveData::SetGameIntFlag(int, int): an int flag set.
-    DC_FUNCTION(0x158360, "SetGameIntFlag__9CSaveDataFii", void, CSaveData_SetGameIntFlag, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x158360, "SetGameIntFlag__9CSaveDataFii", void, CSaveData_SetGameIntFlag, (Pointer<CSaveData> self, int gameIntFlag, int gameIntFlags))
     {
-        if (a1 >= 32)
+        if (gameIntFlag >= 32)
             return;
-        self->gameIntFlags[a1] = a2;
+        self->gameIntFlags[gameIntFlag] = gameIntFlags;
     }
 
     // void *CSaveData::GetGrdData(int): the ground data (+0x67C).
-    DC_FUNCTION(0x157fb0, "GetGrdData__9CSaveDataFi", int, CSaveData_GetGrdData, (int self, int a1))
+    DC_FUNCTION(0x157fb0, "GetGrdData__9CSaveDataFi", Pointer<SaveGround>, CSaveData_GetGrdData, (Pointer<CSaveData> self, int a1))
     {
         if (a1 >= 0 && a1 < 6)
-            return self + a1 * 3000 + 1660;
-        return 0;
+            return AddressOf(self, grounds[a1]);
+        return nullptr;
     }
 
     // CEditPartsInfo *CSaveData::GetEditPartsInfo(int, int): a village's edit parts info (from +0x6E4).
-    DC_FUNCTION(0x157ff0, "GetEditPartsInfo__9CSaveDataFii", int, CSaveData_GetEditPartsInfo, (int self, int a1, int a2))
+    DC_FUNCTION(0x157ff0, "GetEditPartsInfo__9CSaveDataFii", Pointer<SavePartInfo>, CSaveData_GetEditPartsInfo, (Pointer<CSaveData> self, int dungeon, int record))
     {
-        if (a1 < 0 || a1 >= 6)
-            return 0;
-        if (a2 >= 0 && a2 < 24)
-            return self + a1 * 3000 + a2 * 24 + 1764;
-        return 0;
+        if (dungeon < 0 || dungeon >= 6)
+            return nullptr;
+        if (record >= 0 && record < 24)
+            return AddressOf(self, grounds[dungeon].parts[record]);
+        return nullptr;
     }
 
     // int CSaveData::GetMapFlag(int, int): a map flag (bits from +0x106E8, 16 words a map).
-    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x1583a0, "GetMapFlag__9CSaveDataFii", int, CSaveData_GetMapFlag, (Pointer<CSaveData> self, int mapNo, int a2))
     {
-        if (a1 < 0 || a1 >= 80)
+        if (mapNo < 0 || mapNo >= 80)
             return 0;
         if (a2 < 0)
             return 0;
@@ -251,143 +251,143 @@ namespace dc::game
         int i = a2 & 31;
         if (a2 < 0 && i)
             i -= 32;
-        return (self->mapFlags[a1 * 16 + n] & (1 << (i & 31))) != 0;
+        return (self->mapFlags[n + mapNo * 16] & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapFlag(int, int, int): a map flag set or cleared.
-    DC_FUNCTION(0x158440, "SetMapFlag__9CSaveDataFiii", void, CSaveData_SetMapFlag, (Pointer<CSaveData> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x158440, "SetMapFlag__9CSaveDataFiii", void, CSaveData_SetMapFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag, int a3))
     {
-        if (a1 < 0 || a1 >= 80)
+        if (mapNo < 0 || mapNo >= 80)
             return;
-        if (a2 < 0)
+        if (mapFlag < 0)
             return;
-        int n = a2 >> 5;
+        int n = mapFlag >> 5;
         if (n >= 16)
             return;
-        int i = a2 & 31;
-        if (a2 < 0 && i)
+        int i = mapFlag & 31;
+        if (mapFlag < 0 && i)
             i -= 32;
         int n2 = 1 << (i & 31);
-        self->mapFlags[a1 * 16 + n] &= ~n2;
+        self->mapFlags[n + mapNo * 16] &= ~n2;
         if (a3)
-            self->mapFlags[a1 * 16 + n] |= n2;
+            self->mapFlags[n + mapNo * 16] |= n2;
     }
 
     // int CSaveData::GetMapInitFlag(int, int): a map-init flag (bits from +0x11AE8, 16 words a map).
-    DC_FUNCTION(0x158500, "GetMapInitFlag__9CSaveDataFii", int, CSaveData_GetMapInitFlag, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x158500, "GetMapInitFlag__9CSaveDataFii", int, CSaveData_GetMapInitFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag))
     {
-        if (a1 < 0 || a1 >= 80)
+        if (mapNo < 0 || mapNo >= 80)
             return 0;
-        if (a2 < 0)
+        if (mapFlag < 0)
             return 0;
-        int n = a2 >> 5;
+        int n = mapFlag >> 5;
         if (n >= 16)
             return 0;
-        int i = a2 & 31;
-        if (a2 < 0 && i)
+        int i = mapFlag & 31;
+        if (mapFlag < 0 && i)
             i -= 32;
-        return (Field(CSaveData, mapInitFlags[a1 * 16 + n], self.address) & (1 << (i & 31))) != 0;
+        return (Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) & (1 << (i & 31))) != 0;
     }
 
     // int CSaveData::SetMapInitFlag(int, int, int): a map-init flag set or cleared.
-    DC_FUNCTION(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", void, CSaveData_SetMapInitFlag, (Pointer<CSaveData> self, int a1, int a2, int a3))
+    DC_FUNCTION(0x1585a0, "SetMapInitFlag__9CSaveDataFiii", void, CSaveData_SetMapInitFlag, (Pointer<CSaveData> self, int mapNo, int mapFlag, int a3))
     {
-        if (a1 < 0 || a1 >= 80)
+        if (mapNo < 0 || mapNo >= 80)
             return;
-        if (a2 < 0)
+        if (mapFlag < 0)
             return;
-        int n = a2 >> 5;
+        int n = mapFlag >> 5;
         if (n >= 16)
             return;
-        int i = a2 & 31;
-        if (a2 < 0 && i)
+        int i = mapFlag & 31;
+        if (mapFlag < 0 && i)
             i -= 32;
         int n2 = 1 << (i & 31);
-        Field(CSaveData, mapInitFlags[a1 * 16 + n], self.address) &= ~n2;
+        Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) &= ~n2;
         if (a3)
-            Field(CSaveData, mapInitFlags[a1 * 16 + n], self.address) |= n2;
+            Field(CSaveData, mapInitFlags[n + mapNo * 16], self.address) |= n2;
     }
 
     // void CSaveData::GetParts(int, int *): a part's counts (16 bytes each from +0x924).
-    DC_FUNCTION(0x158060, "GetParts__9CSaveDataFiPi", int, CSaveData_GetParts, (int self, int a1, int a2))
+    DC_FUNCTION(0x158060, "GetParts__9CSaveDataFiPi", Pointer<TownPartsRecord>, CSaveData_GetParts, (Pointer<CSaveData> self, int ground, Pointer<int> out))
     {
-        if (a1 < 0 || a1 >= 6)
-            return 0;
+        if (ground < 0 || ground >= 6)
+            return nullptr;
         int i;
         for (i = 0; turn(i < 130); i++)
         {
-            if (Pointer<TownPartsRecord>(self + a1 * 3000 + 2340 + i * 16)->partsNo < 0)
+            if (self->grounds[ground].placed[i].partsNo < 0)
                 break;
         }
-        *Pointer<uint32_t>(a2) = i;
-        return self + a1 * 3000 + 2340;
+        *out = i;
+        return AddressOf(self, grounds[ground].placed[0]);
     }
 
     // void *CSaveData::GetGrdNPCData(int, int): an NPC's data (from +0x1144).
-    DC_FUNCTION(0x1580d0, "GetGrdNPCData__9CSaveDataFii", int, CSaveData_GetGrdNPCData, (int self, int a1, int a2))
+    DC_FUNCTION(0x1580d0, "GetGrdNPCData__9CSaveDataFii", Pointer<SaveGrdNpc>, CSaveData_GetGrdNPCData, (Pointer<CSaveData> self, int a1, int edNowTalkCharaInfoID))
     {
         if (a1 < 11)
         {
             if (a1 < 0 || a1 >= 6)
-                return 0;
-            if (a2 >= 0 && a2 < 20)
-                return self + a1 * 3000 + a2 * 12 + 4420;
-            return 0;
+                return nullptr;
+            if (edNowTalkCharaInfoID >= 0 && edNowTalkCharaInfoID < 20)
+                return AddressOf(self, grounds[a1].npcs[edNowTalkCharaInfoID]);
+            return nullptr;
         }
         int i = 0;
         do
         {
             int n = sub_map[i];
             if (n < 0)
-                return 0;
+                return nullptr;
             if (a1 == n)
-                return self + i * 12 + 21196;
+                return AddressOf(self, mapNpcs[i]);
             i++;
         } while (turn(true));
     }
 
     // int CSaveData::VisitMap(int, int): whether a map was visited, or marks it.
-    DC_FUNCTION(0x158800, "VisitMap__9CSaveDataFii", int, CSaveData_VisitMap, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x158800, "VisitMap__9CSaveDataFii", int, CSaveData_VisitMap, (Pointer<CSaveData> self, int mapVisit, int a2))
     {
-        if (a1 < 0 || a1 >= 80)
+        if (mapVisit < 0 || mapVisit >= 80)
             return 0;
-        Field(CSaveData, mapVisits[a1], self.address) += a2;
-        if (Field(CSaveData, mapVisits[a1], self.address) >= 10000)
-            Field(CSaveData, mapVisits[a1], self.address) = 9999;
-        return Field(CSaveData, mapVisits[a1], self.address);
+        Field(CSaveData, mapVisits[mapVisit], self.address) += a2;
+        if (Field(CSaveData, mapVisits[mapVisit], self.address) >= 10000)
+            Field(CSaveData, mapVisits[mapVisit], self.address) = 9999;
+        return Field(CSaveData, mapVisits[mapVisit], self.address);
     }
 
     // int CSaveData::QuestDungeon(int, int): a dungeon's quest count (int16s from +0x12F88; the Demon Shaft's an int at +0x12F98), added to, capped at 9999.
-    DC_FUNCTION(0x158870, "QuestDungeon__9CSaveDataFii", int, CSaveData_QuestDungeon, (Pointer<CSaveData> self, int a1, int a2))
+    DC_FUNCTION(0x158870, "QuestDungeon__9CSaveDataFii", int, CSaveData_QuestDungeon, (Pointer<CSaveData> self, int dungeonQuest, int stackInt))
     {
-        if (a1 == 6)
+        if (dungeonQuest == 6)
         {
-            Field(CSaveData, demonShaftQuest, self.address) += a2;
+            Field(CSaveData, demonShaftQuest, self.address) += stackInt;
             if (Field(CSaveData, demonShaftQuest, self.address) >= 10000)
                 Field(CSaveData, demonShaftQuest, self.address) = 9999;
             return Field(CSaveData, demonShaftQuest, self.address);
         }
-        if (a1 < 0 || a1 >= 6)
+        if (dungeonQuest < 0 || dungeonQuest >= 6)
             return 0;
-        Field(CSaveData, dungeonQuests[a1], self.address) += a2;
-        if (Field(CSaveData, dungeonQuests[a1], self.address) >= 10000)
-            Field(CSaveData, dungeonQuests[a1], self.address) = 9999;
-        return Field(CSaveData, dungeonQuests[a1], self.address);
+        Field(CSaveData, dungeonQuests[dungeonQuest], self.address) += stackInt;
+        if (Field(CSaveData, dungeonQuests[dungeonQuest], self.address) >= 10000)
+            Field(CSaveData, dungeonQuests[dungeonQuest], self.address) = 9999;
+        return Field(CSaveData, dungeonQuests[dungeonQuest], self.address);
     }
 
     // void *CSaveData::GetElemData(int): an element's data (256 bytes each from +0x4CCC).
-    DC_FUNCTION(0x1581a0, "GetElemData__9CSaveDataFi", int, CSaveData_GetElemData, (int self, int a1))
+    DC_FUNCTION(0x1581a0, "GetElemData__9CSaveDataFi", int, CSaveData_GetElemData, (Pointer<CSaveData> self, int a1))
     {
         if (a1 >= 0 && a1 < 6)
-            return self + (a1 << 8) + 19660;
+            return int(AddressOf(self, elems[a1]).address);
         return 0;
     }
 
     // int CSaveData::AtraChipGet(int, int): an Atla chip got (its element data).
-    DC_FUNCTION(0x158760, "AtraChipGet__9CSaveDataFii", int, CSaveData_AtraChipGet, (int self, int a1, int a2))
+    DC_FUNCTION(0x158760, "AtraChipGet__9CSaveDataFii", int, CSaveData_AtraChipGet, (Pointer<CSaveData> self, int chara2, int chips))
     {
-        Pointer<SaveElemData> elemData(CSaveData_GetElemData(self, a1));
-        if (a2 < 0)
+        Pointer<SaveElemData> elemData(CSaveData_GetElemData(self, chara2));
+        if (chips < 0)
             return 0;
         if (!elemData)
             return 0;
@@ -396,7 +396,7 @@ namespace dc::game
         {
             if (elemData->chips[0] < 0)
             {
-                elemData->chips[0] = a2;
+                elemData->chips[0] = chips;
                 return 1;
             }
             i++;
@@ -406,15 +406,15 @@ namespace dc::game
     }
 
     // CDngStatusData *CSaveData::GetDngStatus(): the dungeon status (+0x540C).
-    DC_FUNCTION(0x1581e0, "GetDngStatus__9CSaveDataFv", int, CSaveData_GetDngStatus, (int self))
+    DC_FUNCTION(0x1581e0, "GetDngStatus__9CSaveDataFv", Pointer<CDngStatusData>, CSaveData_GetDngStatus, (Pointer<CSaveData> self))
     {
-        return self + 21516;
+        return AddressOf(self, dngStatus);
     }
 
     // CStockItem *CSaveData::GetStockItem(): the stock (+0xE0A8: + 0x60B0 + 0x7FF8).
-    DC_FUNCTION(0x1581f0, "GetStockItem__9CSaveDataFv", int, CSaveData_GetStockItem, (int self))
+    DC_FUNCTION(0x1581f0, "GetStockItem__9CSaveDataFv", Pointer<CStockItem>, CSaveData_GetStockItem, (Pointer<CSaveData> self))
     {
-        return self + 57512;
+        return AddressOf(self, stock);
     }
 
     // void CSaveData::Initialize(): the save data cleared (memset), the dungeon status and the stock set up.
@@ -423,25 +423,25 @@ namespace dc::game
         memset(self, 0, 0x131c0);
         self->word1CC = -1;
         self->nowTime = 0.0f;
-        for (int i = 0; turn(i < 6); i++)
+        for (int elem = 0; turn(elem < 6); elem++)
         {
-            for (int i2 = 0; turn(i2 < 128); i2++)
-                self->elems[i].chips[i2] = -1;
+            for (int chip = 0; turn(chip < 128); chip++)
+                self->elems[elem].chips[chip] = -1;
         }
-        Pointer<SavePartInfo> savePartInfo = AddressOf(self, grounds[0]).as<SavePartInfo>();
+        Pointer<SaveGround> saveGround = AddressOf(self, grounds[0]);
         int i = 0;
         while (turn(i < 6))
         {
-            memset(savePartInfo, 0, 3000);
-            for (int i2 = 0; turn(i2 < 24); i2++)
+            memset(saveGround, 0, 3000);
+            for (int part = 0; turn(part < 24); part++)
             {
-                for (int i3 = 0; turn(i3 < 6); i3++)
-                    savePartInfo->piecesGot[i2 * 12 + i3 + 52] = 0;
+                for (int i2 = 0; turn(i2 < 6); i2++)
+                    saveGround->parts[part].piecesGot[i2] = 0;
             }
             for (int i2 = 0; turn(i2 < 130); i2++)
-                Pointer<SaveGround>(savePartInfo.address)->placed[i2].partsNo = -1;
+                saveGround->placed[i2].partsNo = -1;
             i++;
-            savePartInfo = Pointer<SavePartInfo>(savePartInfo.address + 3000);
+            saveGround++;
         }
         CDngStatusData_Initialize(AddressOf(self, dngStatus));
         CStockItem_Initialize(AddressOf(self, stock));
@@ -451,69 +451,69 @@ namespace dc::game
     }
 
     // void CSaveData::SetFishingRank(int, float): a fish's rank set by its size.
-    DC_FUNCTION(0x157dc0, "SetFishingRank__9CSaveDataFif", void, CSaveData_SetFishingRank, (int self, int a1, Float a2))
+    DC_FUNCTION(0x157dc0, "SetFishingRank__9CSaveDataFif", void, CSaveData_SetFishingRank, (Pointer<CSaveData> self, int fish, Float size))
     {
         Frame<0x10> frame;
         Pointer<SetFishingRankFrame> setFishingRankFrame(frame + 0x0);
-        Float f2 = -1.0f;
-        int n = -1;
-        int i;
-        for (i = 0; turn(i < 64); i++)
+        Float f = -1.0f;
+        int fishRank = -1;
+        int fishRank2;
+        for (fishRank2 = 0; turn(fishRank2 < 64); fishRank2++)
         {
-            Float size = Member(SaveFishRank, size, uint32_t(i * 16 + self + 484));
-            if (size <= 0.0f)
+            Float size2 = self->fishRanks[fishRank2].size;
+            if (size2 <= 0.0f)
             {
-                Member(SaveFishRank, size, uint32_t(i * 16 + self + 484)) = a2;
-                Pointer<SaveFishRank>(i * 16 + self + 480)->fish = a1;
+                self->fishRanks[fishRank2].size = size;
+                self->fishRanks[fishRank2].fish = fish;
                 break;
             }
-            if (f2 < 0.0f || f2 > size)
+            if (f < 0.0f || f > size2)
             {
-                n = i;
-                f2 = size;
+                fishRank = fishRank2;
+                f = size2;
             }
         }
-        if (i == 64 && n >= 0)
+        if (fishRank2 == 64 && fishRank >= 0)
         {
-            Member(SaveFishRank, size, uint32_t(n * 16 + self + 484)) = a2;
-            Pointer<SaveFishRank>(n * 16 + self + 480)->fish = a1;
+            self->fishRanks[fishRank].size = size;
+            self->fishRanks[fishRank].fish = fish;
         }
-        for (int i2 = 0; turn(i2 < 63); i2++)
+        for (int fishRank3 = 0; turn(fishRank3 < 63); fishRank3++)
         {
-            for (int i3 = i2 + 1; turn(i3 < 64); i3++)
+            for (int fishRank4 = fishRank3 + 1; turn(fishRank4 < 64); fishRank4++)
             {
-                if (Member(SaveFishRank, size, uint32_t(i2 * 16 + self + 484)) < Member(SaveFishRank, size, uint32_t(i3 * 16 + self + 484)))
+                if (self->fishRanks[fishRank3].size < self->fishRanks[fishRank4].size)
                 {
-                    Float size = Member(SaveFishRank, size, uint32_t(i2 * 16 + self + 484));
-                    Float word08 = asFloat(Member(SaveFishRank, word08, uint32_t(i2 * 16 + self + 488)));
-                    Float word0C = asFloat(Member(SaveFishRank, word0C, uint32_t(i2 * 16 + self + 492)));
-                    setFishingRankFrame->swap.fish = Pointer<SaveFishRank>(i2 * 16 + self + 480)->fish;
-                    setFishingRankFrame->swap.size = size;
+                    Float size2 = self->fishRanks[fishRank3].size;
+                    Float word08 = asFloat(self->fishRanks[fishRank3].word08);
+                    Float word0C = asFloat(self->fishRanks[fishRank3].word0C);
+                    setFishingRankFrame->swap.fish = self->fishRanks[fishRank3].fish;
+                    setFishingRankFrame->swap.size = size2;
                     setFishingRankFrame->swap.word08 = word08.bits;
                     setFishingRankFrame->swap.word0C = word0C.bits;
-                    Pointer<SaveFishRank>(i2 * 16 + self + 480)->fish = Pointer<SaveFishRank>(i3 * 16 + self + 480)->fish;
-                    Member(SaveFishRank, size, uint32_t(i2 * 16 + self + 484)) = Member(SaveFishRank, size, uint32_t(i3 * 16 + self + 484));
-                    Member(SaveFishRank, word08, uint32_t(i2 * 16 + self + 488)) = Member(SaveFishRank, word08, uint32_t(i3 * 16 + self + 488));
-                    Member(SaveFishRank, word0C, uint32_t(i2 * 16 + self + 492)) = Member(SaveFishRank, word0C, uint32_t(i3 * 16 + self + 492));
-                    Float size2 = setFishingRankFrame->swap.size;
+                    self->fishRanks[fishRank3].fish = self->fishRanks[fishRank4].fish;
+                    self->fishRanks[fishRank3].size = self->fishRanks[fishRank4].size;
+                    self->fishRanks[fishRank3].word08 = self->fishRanks[fishRank4].word08;
+                    self->fishRanks[fishRank3].word0C = self->fishRanks[fishRank4].word0C;
+                    Float size3 = setFishingRankFrame->swap.size;
                     Float word082 = asFloat(setFishingRankFrame->swap.word08);
                     Float word0C2 = asFloat(setFishingRankFrame->swap.word0C);
-                    Pointer<SaveFishRank>(i3 * 16 + self + 480)->fish = setFishingRankFrame->swap.fish;
-                    Member(SaveFishRank, size, uint32_t(i3 * 16 + self + 484)) = size2;
-                    Member(SaveFishRank, word08, uint32_t(i3 * 16 + self + 488)) = word082.bits;
-                    Member(SaveFishRank, word0C, uint32_t(i3 * 16 + self + 492)) = word0C2.bits;
+                    self->fishRanks[fishRank4].fish = setFishingRankFrame->swap.fish;
+                    self->fishRanks[fishRank4].size = size3;
+                    self->fishRanks[fishRank4].word08 = word082.bits;
+                    self->fishRanks[fishRank4].word0C = word0C2.bits;
                 }
             }
         }
     }
 
     // int CSaveData::AtraPartsGet(int, int): an Atla part got (its village's edit parts info).
-    DC_FUNCTION(0x158660, "AtraPartsGet__9CSaveDataFii", int, CSaveData_AtraPartsGet, (int self, int a1, int a2))
+    DC_FUNCTION(0x158660, "AtraPartsGet__9CSaveDataFii", int, CSaveData_AtraPartsGet, (Pointer<CSaveData> self, int village, int partNo))
     {
-        Pointer<SavePartInfo> editPartsInfo2(CSaveData_GetEditPartsInfo(self, a1, a2));
+        Pointer<SavePartInfo> editPartsInfo2 = CSaveData_GetEditPartsInfo(self, village, partNo);
         if (!editPartsInfo2)
             return 0;
-        int editAtraPartsData = GetEditAtraPartsData(a1, a2);
+        int editAtraPartsData = GetEditAtraPartsData(village, partNo);
         if (!editAtraPartsData)
             return 0;
         if (int(*Pointer<uint32_t>(editAtraPartsData + 4)) > 0)
@@ -551,92 +551,92 @@ namespace dc::game
     }
 
     // CObject::SetPosition(float *): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x157b00, "SetPosition__7CObjectFPf", void, CObject_SetPosition2, (int self, int a1))
+    DC_FUNCTION(0x157b00, "SetPosition__7CObjectFPf", void, CObject_SetPosition2, (Pointer<CObject> self, Pointer<Float> a1))
     {
-        sceVu0CopyVector(self + 16, a1);
+        sceVu0CopyVector(AddressOf(self, position), a1);
     }
 
     // GetEditAtraData(int, int): a leaf (no calls).
-    DC_FUNCTION(0x158d80, "GetEditAtraData__Fii", int, GetEditAtraData, (int a0, int a1))
+    DC_FUNCTION(0x158d80, "GetEditAtraData__Fii", Pointer<int>, GetEditAtraData, (int mapNo, int a1))
     {
-        if (a0 < 0 || a0 >= 6)
-            return 0;
+        if (mapNo < 0 || mapNo >= 6)
+            return nullptr;
         if (a1 < 0 || a1 >= 100)
-            return 0;
-        int n = a0 * 15;
-        return (EditElementData + (a1 * 12 + n * 80)).address;
+            return nullptr;
+        int n = mapNo * 15;
+        return (EditElementData + (a1 * 12 + n * 80)).as<int>();
     }
 
     // GetEditAtraPartsData(int, int): a leaf (no calls).
-    DC_FUNCTION(0x158e00, "GetEditAtraPartsData__Fii", int, GetEditAtraPartsData, (int a0, int a1))
+    DC_FUNCTION(0x158e00, "GetEditAtraPartsData__Fii", int, GetEditAtraPartsData, (int village, int partNo))
     {
-        if (a0 < 0 || a0 >= 6)
+        if (village < 0 || village >= 6)
             return 0;
-        if (a1 >= 0 && a1 < 24)
-            return (EditPartsData + (a1 * 188 + a0 * 4700)).address;
+        if (partNo >= 0 && partNo < 24)
+            return (EditPartsData + (partNo * 188 + village * 4700)).address;
         return 0;
     }
 
     // GetEditAtraChipData(int, int): it calls GetEditAtraData.
-    DC_FUNCTION(0x158e80, "GetEditAtraChipData__Fii", int, GetEditAtraChipData, (int a0, int a1))
+    DC_FUNCTION(0x158e80, "GetEditAtraChipData__Fii", Pointer<int>, GetEditAtraChipData, (int village, int a1))
     {
-        return GetEditAtraData(a0, a1 + 40);
+        return GetEditAtraData(village, a1 + 40);
     }
 
     // LensFlare(CTexture *, float *, unsigned char, unsigned char, unsigned char): it calls MGRotTransPers2D, fptosi,
     // setbilinear, set2DSprite, MGFillBox.
-    DC_FUNCTION(0x158eb0, "LensFlare__FP8CTexturePfUcUcUc", void, LensFlare, (int a0, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x158eb0, "LensFlare__FP8CTexturePfUcUcUc", void, LensFlare, (Pointer<CTexture> texture, Pointer<Float> a1, int red, int green, int blue))
     {
         Frame<0x140> frame;
         Pointer<LensFlareFrame> lensFlareFrame(frame + 0x0);
         Pointer<IntRect> intRect(frame + 0x130);
-        lensFlareFrame->red = a2;
-        lensFlareFrame->green = a3;
-        lensFlareFrame->blue = a4;
-        if (!a0)
+        lensFlareFrame->red = red;
+        lensFlareFrame->green = green;
+        lensFlareFrame->blue = blue;
+        if (!texture)
             return;
         int mGRotTransPers2D = MGRotTransPers2D(AddressOf(lensFlareFrame, screen), a1, 0);
-        int x4 = lensFlareFrame->screen.x;
-        int y4 = lensFlareFrame->screen.y;
+        int x = lensFlareFrame->screen.x;
+        int y = lensFlareFrame->screen.y;
         copyBytes(AddressOf(lensFlareFrame, ghostPlaces[0]), 0x25df70, 64);
-        for (int i = 0; turn(i < 8); i++)
+        for (int ghostPlace = 0; turn(ghostPlace < 8); ghostPlace++)
         {
-            Float ghostPlaces = lensFlareFrame->ghostPlaces[i];
-            int fptosi2 = fptosi(64.0f * lensFlareFrame->ghostSizes[i]);
-            int fptosi3 = fptosi(Float(320 - x4) * ghostPlaces);
-            int n = fptosi2 >> 1;
-            int n2 = fptosi3 + x4 - n;
-            int n3 = fptosi(Float(224 - y4) * ghostPlaces) + y4 - n;
-            if (mGRotTransPers2D && x4 >= 0 && x4 < 640 && y4 >= 0 && y4 < 448)
+            Float ghostPlaces = lensFlareFrame->ghostPlaces[ghostPlace];
+            int h = fptosi(64.0f * lensFlareFrame->ghostSizes[ghostPlace]);
+            int n = fptosi(Float(320 - x) * ghostPlaces);
+            int n2 = h >> 1;
+            int x2 = n + x - n2;
+            int y2 = fptosi(Float(224 - y) * ghostPlaces) + y - n2;
+            if (mGRotTransPers2D && x >= 0 && x < 640 && y >= 0 && y < 448)
             {
                 setbilinear(1);
-                set2DSprite(0, a0, Rect(n2, n3, fptosi2, fptosi2), Rect(0, 0, 64, 64));
+                set2DSprite(0, texture, Rect(x2, y2, h, h), Rect(0, 0, 64, 64));
             }
         }
         if (!mGRotTransPers2D)
             return;
-        if (x4 < 0)
+        if (x < 0)
             return;
-        if (x4 >= 640)
+        if (x >= 640)
             return;
-        if (y4 < 0)
+        if (y < 0)
             return;
-        if (y4 >= 448)
+        if (y >= 448)
             return;
         int n = 0;
         int n2 = 0;
-        if (x4 >= 320)
-            n = 320 - (x4 - 320);
-        if (x4 < 320)
-            n = x4;
-        if (y4 >= 224)
-            n2 = 224 - (y4 - 224);
-        if (y4 < 224)
-            n2 = y4;
-        Float f2 = Float((n + n2) >> 1) / 2.7f;
-        fptosi(f2);
+        if (x >= 320)
+            n = 320 - (x - 320);
+        if (x < 320)
+            n = x;
+        if (y >= 224)
+            n2 = 224 - (y - 224);
+        if (y < 224)
+            n2 = y;
+        Float f = Float((n + n2) >> 1) / 2.7f;
+        fptosi(f);
         *intRect = {0, 0, 10240, 3584};
-        int n3 = fptosi(f2) & 255;
+        int n3 = fptosi(f) & 255;
         MGFillBox(intRect, lensFlareFrame->red, lensFlareFrame->green, lensFlareFrame->blue, n3);
     }
 
@@ -647,7 +647,7 @@ namespace dc::game
         Pointer<Quad> values(frame + 0x0);
         values[1] = *Pointer<Quad>(a1);
         values[0] = values[1];
-        *Pointer<Quad>(int(AddressOf(self, rotAcceleration).address)) = values[1];
+        *AddressOf(self, rotAcceleration).as<Quad>() = values[1];
         self->changed = 1;
     }
 }

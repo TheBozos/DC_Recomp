@@ -23,36 +23,6 @@ namespace dc::game
     {
         constexpr uint32_t kTextures = 0x1c75870, kSheet = 0x1ddfe40;
 
-        uint64_t sx(uint32_t v) { return static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(v))); }
-        int64_t sd(uint64_t v) { return static_cast<int64_t>(v); }
-
-        // A blink clock: count to 31, then the next step of steps.
-        void blink(const Call &call, int32_t &count, int32_t &step, int64_t steps)
-        {
-            auto &r = call.ctx->r;
-            count = static_cast<int32_t>(static_cast<uint32_t>(count) + 1);
-            r[2].ud[0] = sx(static_cast<uint32_t>(count));
-            r[1].ud[0] = sd(r[2].ud[0]) < 31 ? 1 : 0;
-            if (r[1].ud[0] != 0)
-                return;
-            count = 0;
-            step = static_cast<int32_t>(static_cast<uint32_t>(step) + 1);
-            r[2].ud[0] = sx(static_cast<uint32_t>(step));
-            r[1].ud[0] = sd(r[2].ud[0]) < steps ? 1 : 0;
-            if (r[1].ud[0] == 0)
-                step = 0;
-        }
-        // An alpha fading out: down by 8 while above 0.
-        void fade(const Call &call, int32_t &alpha)
-        {
-            auto &r = call.ctx->r;
-            r[2].ud[0] = sx(static_cast<uint32_t>(alpha));
-            if (sd(r[2].ud[0]) <= 0)
-                return;
-            r[2].ud[0] = sx(r[2].uw[0] - 8);
-            alpha = static_cast<int32_t>(r[2].uw[0]);
-        }
-
         // The fixed sprites: the screen rectangle at sp + at, the texture's at sp + at + 0x10 (set2DSprite's two
         // CRects), what r2..r4 hold after the original stores them (kKeep: untouched), the texture's name, the alpha
         // (0: 128, else 1 + its index in the alphas) and the return address of the first of its three calls.
@@ -174,7 +144,7 @@ namespace dc::game
         Local<IntRect> screen, picture;
         const auto draw = [&](uint32_t name, int alpha) {
             const int packet = GetVif1Packet();
-            const int texture = CTextureManager_GetTexture2(kTextures, name, -1);
+            const int texture = CTextureManager_GetTexture2(kTextures, name, -1).address;
             set2DSprite3(packet, texture, &screen, &picture, alpha);
         };
         const auto sprites = [&](int from, int to) {

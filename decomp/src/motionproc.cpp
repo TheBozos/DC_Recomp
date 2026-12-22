@@ -130,149 +130,149 @@ namespace dc::game
 
     // int CreateAnimeDataEX(tagMOTION_TYPE *, CDataAlloc2<1> *, MOTION_FILE_INFO *): a motion's animation data built
     // from its file.
-    DC_FUNCTION(0x149090, "CreateAnimeDataEX__FP14tagMOTION_TYPEP14CDataAlloc2<1>P16MOTION_FILE_INFO", int, CreateAnimeDataEX, (Pointer<MotionType> a0, int a1, Pointer<MotionFileInfo> a2))
+    DC_FUNCTION(0x149090, "CreateAnimeDataEX__FP14tagMOTION_TYPEP14CDataAlloc2<1>P16MOTION_FILE_INFO", int, CreateAnimeDataEX, (Pointer<MotionType> motionType, Pointer<CDataAlloc2> dataAlloc2, Pointer<MotionFileInfo> motionFileInfo))
     {
-        if (a2->bbpName)
+        if (motionFileInfo->bbpName)
         {
-            a0->bbpData = CDataAlloc2_1_Alloc(a1, (a2->bbpSize >> 4) + 1);
-            memcpy(a0->bbpData, a2->bbpData, a2->bbpSize);
+            motionType->bbpData = CDataAlloc2_1_Alloc(dataAlloc2, (motionFileInfo->bbpSize >> 4) + 1);
+            memcpy(motionType->bbpData, motionFileInfo->bbpData, motionFileInfo->bbpSize);
         }
-        if (a2->motName)
+        if (motionFileInfo->motName)
         {
-            Pointer<MotFileList> motData = a2->motData;
-            a0->motKeys = nullptr;
+            Pointer<MotFileList> motData = motionFileInfo->motData;
+            motionType->motKeys = nullptr;
             Pointer<MotFileList> motFileList;
             do
             {
                 motFileList = motData;
-                Pointer<MotionKeyList> n1_Alloc(CDataAlloc2_1_Alloc(a1, 3));
+                Pointer<MotionKeyList> n1_Alloc(CDataAlloc2_1_Alloc(dataAlloc2, 3));
                 n1_Alloc->frame = motData->frame;
                 n1_Alloc->parentFrame = motData->parentFrame;
                 n1_Alloc->keyCount = motData->keyCount;
                 n1_Alloc->kind = motData->kind;
-                n1_Alloc->keys = CDataAlloc2_1_Alloc(a1, (n1_Alloc->keyCount << 5 >> 4) + 1);
-                int n = motData.address + 32;
-                int n2 = n1_Alloc->keyCount << 5;
-                motData = Pointer<MotFileList>(n + n2);
-                memcpy(n1_Alloc->keys, n, n2);
-                int motKeys = a0->motKeys.address;
+                n1_Alloc->keys = CDataAlloc2_1_Alloc(dataAlloc2, (n1_Alloc->keyCount << 5 >> 4) + 1);
+                Pointer<MotFileList> motFileList2 = motData + 1;
+                int keyCount = n1_Alloc->keyCount << 5;
+                motData = Pointer<MotFileList>(motFileList2.address + keyCount);
+                memcpy(n1_Alloc->keys, motFileList2, keyCount);
+                Pointer<MotionKeyList> motKeys = motionType->motKeys;
                 if (!motKeys)
                     n1_Alloc->next = nullptr;
                 else
-                    n1_Alloc->next = Pointer<MotionKeyList>(motKeys);
-                a0->motKeys = n1_Alloc;
+                    n1_Alloc->next = motKeys;
+                motionType->motKeys = n1_Alloc;
             } while (turn(uint64_t(motFileList->more)));
-            int n = 0;
+            Pointer<MotionKeyList> motKeys(nullptr);
             for (;;)
             {
-                Pointer<MotionKeyList> motKeys = a0->motKeys;
-                if (!motKeys)
+                Pointer<MotionKeyList> motKeys2 = motionType->motKeys;
+                if (!motKeys2)
                     break;
                 loopTurned();
-                int n2 = n;
-                n = motKeys.address;
-                a0->motKeys = motKeys->next;
-                motKeys->next = Pointer<MotionKeyList>(n2);
+                int next = motKeys.address;
+                motKeys = motKeys2;
+                motionType->motKeys = motKeys2->next;
+                motKeys2->next = Pointer<MotionKeyList>(next);
             }
-            a0->motKeys = Pointer<MotionKeyList>(n);
+            motionType->motKeys = motKeys;
         }
-        if (!a2->wgtName)
+        if (!motionFileInfo->wgtName)
             return 1;
-        Pointer<MotFileList> wgtData = a2->wgtData;
-        a0->wgtKeys = nullptr;
+        Pointer<MotFileList> wgtData = motionFileInfo->wgtData;
+        motionType->wgtKeys = nullptr;
         Pointer<MotFileList> motFileList;
         do
         {
             motFileList = wgtData;
-            Pointer<MotionKeyList> n1_Alloc(CDataAlloc2_1_Alloc(a1, 3));
+            Pointer<MotionKeyList> n1_Alloc(CDataAlloc2_1_Alloc(dataAlloc2, 3));
             n1_Alloc->frame = wgtData->frame;
             n1_Alloc->parentFrame = wgtData->parentFrame;
             n1_Alloc->keyCount = wgtData->keyCount;
             n1_Alloc->kind = wgtData->kind;
-            n1_Alloc->keys = CDataAlloc2_1_Alloc(a1, (n1_Alloc->keyCount << 5 >> 4) + 1);
-            int n = wgtData.address + 32;
-            int n2 = n1_Alloc->keyCount << 5;
-            wgtData = Pointer<MotFileList>(n + n2);
-            memcpy(n1_Alloc->keys, n, n2);
-            int wgtKeys = a0->wgtKeys.address;
+            n1_Alloc->keys = CDataAlloc2_1_Alloc(dataAlloc2, (n1_Alloc->keyCount << 5 >> 4) + 1);
+            Pointer<MotFileList> motFileList2 = wgtData + 1;
+            int keyCount = n1_Alloc->keyCount << 5;
+            wgtData = Pointer<MotFileList>(motFileList2.address + keyCount);
+            memcpy(n1_Alloc->keys, motFileList2, keyCount);
+            Pointer<MotionKeyList> wgtKeys = motionType->wgtKeys;
             if (!wgtKeys)
                 n1_Alloc->next = nullptr;
             else
-                n1_Alloc->next = Pointer<MotionKeyList>(wgtKeys);
-            a0->wgtKeys = n1_Alloc;
+                n1_Alloc->next = wgtKeys;
+            motionType->wgtKeys = n1_Alloc;
         } while (turn(uint64_t(motFileList->more)));
-        int n = 0;
+        Pointer<MotionKeyList> wgtKeys(nullptr);
         for (;;)
         {
-            Pointer<MotionKeyList> wgtKeys = a0->wgtKeys;
-            if (!wgtKeys)
+            Pointer<MotionKeyList> wgtKeys2 = motionType->wgtKeys;
+            if (!wgtKeys2)
             {
-                a0->wgtKeys = Pointer<MotionKeyList>(n);
+                motionType->wgtKeys = wgtKeys;
                 return 1;
             }
             loopTurned();
-            int n2 = n;
-            n = wgtKeys.address;
-            a0->wgtKeys = wgtKeys->next;
-            wgtKeys->next = Pointer<MotionKeyList>(n2);
+            int next = wgtKeys.address;
+            wgtKeys = wgtKeys2;
+            motionType->wgtKeys = wgtKeys2->next;
+            wgtKeys2->next = Pointer<MotionKeyList>(next);
         }
     }
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF *): a frame tree's animation data
     // set up.
-    DC_FUNCTION(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", int, AnimeDataInit2, (int a0, Pointer<MotionType> a1, int a2, Pointer<FrameInf> a3))
+    DC_FUNCTION(0x1493a0, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>P12tagFRAME_INF", int, AnimeDataInit2, (Pointer<CFrame> frame2, Pointer<MotionType> motionType, Pointer<CDataAlloc2> dataAlloc2, Pointer<FrameInf> frameInf))
     {
         Frame<0xe0> frame;
         Pointer<FMatrix> matrix(frame + 0xa0);
-        Pointer<MotionKeyList> wgtKeys = a1->wgtKeys;
-        int frame2 = -1;
-        int frameNum = CFrame_GetFrameNum(a0);
+        Pointer<MotionKeyList> wgtKeys = motionType->wgtKeys;
+        int frame3 = -1;
+        int frameNum = CFrame_GetFrameNum(frame2);
         for (int i = 0; turn(i < frameNum); i++)
         {
-            a1 = Pointer<MotionType>(a0 + i * 624 + 464);
-            sceVu0CopyMatrix(a3.address + i * 208 + 16, a1);
-            a3[i].parent = int(*Pointer<uint32_t>(a0 + i * 624 + 272) - a0) / 624;
+            motionType = AddressOf(frame2, gap144[i * 624 + 140]).as<MotionType>();
+            sceVu0CopyMatrix(AddressOf(frameInf + i, matrix), motionType);
+            frameInf[i].parent = int(*Pointer<uint32_t>(frame2.address + i * 624 + 272) - frame2.address) / 624;
         }
         while (turn(wgtKeys))
         {
             if (wgtKeys->kind != 200)
             {
                 int parentFrame = wgtKeys->parentFrame;
-                int n = *Pointer<uint32_t>(a0 + parentFrame * 624 + 272);
+                int n = *Pointer<uint32_t>(frame2.address + parentFrame * 624 + 272);
                 for (int i = 0; turn(uint32_t(i) < uint32_t(parentFrame)); i++)
                 {
-                    if (n == a0 + i * 624)
+                    if (n == frame2.address + i * 624)
                         break;
                 }
-                int frame3 = wgtKeys->frame;
-                if (frame2 != frame3)
+                int frame4 = wgtKeys->frame;
+                if (frame3 != frame4)
                 {
-                    int n2 = *Pointer<uint32_t>(a0 + frame3 * 624 + 272);
-                    for (int i = 0; turn(uint32_t(i) < uint32_t(frame3)); i++)
+                    int n2 = *Pointer<uint32_t>(frame2.address + frame4 * 624 + 272);
+                    for (int i = 0; turn(uint32_t(i) < uint32_t(frame4)); i++)
                     {
-                        if (n2 == a0 + i * 624)
+                        if (n2 == frame2.address + i * 624)
                             break;
                     }
-                    Pointer<CVisualVu1> visual(CFrameVu1_GetVisual(a0 + frame3 * 624));
+                    Pointer<CVisualVu1> visual = CFrameVu1_GetVisual(frame2.address + frame4 * 624);
                     if (visual)
                     {
-                        int n3 = callAt<int>(visual->vtable->getMDTDataAddress, visual, a1);
-                        int n4 = n3 + *Pointer<uint32_t>(n3 + 16);
-                        int n1_Alloc = CDataAlloc2_1_Alloc(a2, (*Pointer<uint32_t>(n3 + 12) << 4 >> 4) + 1);
-                        a3[wgtKeys->frame].bones = n1_Alloc;
-                        a3[wgtKeys->frame].boneQuads = *Pointer<uint32_t>(n3 + 12);
+                        Pointer<int> mDTDataAddress(visual->vtable->getMDTDataAddress(visual));
+                        int n3 = mDTDataAddress.address + mDTDataAddress[4];
+                        int n1_Alloc = CDataAlloc2_1_Alloc(dataAlloc2, (uint32_t(mDTDataAddress[3] << 4) >> 4) + 1);
+                        frameInf[wgtKeys->frame].bones = n1_Alloc;
+                        frameInf[wgtKeys->frame].boneQuads = mDTDataAddress[3];
                         sceVu0UnitMatrix(matrix);
-                        int frame4 = wgtKeys->frame;
-                        a1 = Pointer<MotionType>(a3.address + frame4 * 208 + 16);
-                        sceVu0CopyMatrix(matrix, a1);
-                        for (int i = 0; turn(uint32_t(i) < *Pointer<uint32_t>(n3 + 12)); i++)
+                        int frame5 = wgtKeys->frame;
+                        motionType = AddressOf(frameInf + frame5, matrix).as<MotionType>();
+                        sceVu0CopyMatrix(matrix, motionType);
+                        for (int i = 0; turn(uint32_t(i) < uint32_t(mDTDataAddress[3])); i++)
                         {
-                            int n5 = i << 4;
-                            a1 = AddressOf(matrix, m00).as<MotionType>();
-                            sceVu0ApplyMatrix(a3[wgtKeys->frame].bones + n5, a1, n4 + n5);
+                            int n4 = i << 4;
+                            motionType = AddressOf(matrix, m00).as<MotionType>();
+                            sceVu0ApplyMatrix(frameInf[wgtKeys->frame].bones + n4, motionType, n3 + n4);
                         }
                     }
-                    frame2 = wgtKeys->frame;
+                    frame3 = wgtKeys->frame;
                 }
             }
             wgtKeys = wgtKeys->next;
@@ -282,224 +282,224 @@ namespace dc::game
 
     // int AnimeDataInit(CFrame *, tagMOTION_TYPE *, CDataAlloc2<1> *, tagFRAME_INF **): the same, for a list of frame
     // infos.
-    DC_FUNCTION(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", int, AnimeDataInit, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x149300, "AnimeDataInit__FP6CFrameP14tagMOTION_TYPEP14CDataAlloc2<1>PP12tagFRAME_INF", int, AnimeDataInit, (Pointer<CFrame> frame2, int motionTypes, Pointer<CDataAlloc2> dataAlloc2, Pointer<int> a3))
     {
-        int n = CFrame_GetFrameNum(a0) + 10;
-        *Pointer<uint32_t>(a3) = CDataAlloc2_1_Alloc64(a2, (uint32_t(n * 208) >> 4) + 1);
-        return AnimeDataInit2(a0, a1, a2, *Pointer<uint32_t>(a3));
+        int frameNum = CFrame_GetFrameNum(frame2) + 10;
+        *a3 = CDataAlloc2_1_Alloc64(dataAlloc2, (uint32_t(frameNum * 208) >> 4) + 1).address;
+        return AnimeDataInit2(frame2, motionTypes, dataAlloc2, *a3);
     }
 
     // SetMotionEX(CFrame *, tagMOTION_TYPE *, MOTION_INFO *, MOTION_STATE *, tagFRAME_INF *): it calls fptoui,
     // MotionProc, LookAt, MotionProc2.
-    DC_FUNCTION(0x148d00, "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", void, SetMotionEX, (int a0, Pointer<MotionType> a1, Pointer<MotionInfo> a2, Pointer<MotionState> a3, int a4))
+    DC_FUNCTION(0x148d00, "SetMotionEX__FP6CFrameP14tagMOTION_TYPEP11MOTION_INFOP12MOTION_STATEP12tagFRAME_INF", void, SetMotionEX, (Pointer<CFrame> frame2, Pointer<MotionType> type, Pointer<MotionInfo> motionInfo, Pointer<MotionState> motionState, int inf))
     {
-        int motion2 = a3->motion;
-        if (a3->motionPlaying != motion2 || a3->blending)
+        int motion2 = motionState->motion;
+        if (motionState->motionPlaying != motion2 || motionState->blending)
         {
-            if (!a3->blending)
-                a3->blend = 0.0f;
-            a3->blending = 1;
-            a3->key = fptoui(a3->time);
-            a3->blend += a3->blendStep;
-            a3->motionPlaying = a3->motion;
-            if (a3->blend >= 1.0f)
+            if (!motionState->blending)
+                motionState->blend = 0.0f;
+            motionState->blending = 1;
+            motionState->key = fptoui(motionState->time);
+            motionState->blend += motionState->blendStep;
+            motionState->motionPlaying = motionState->motion;
+            if (motionState->blend >= 1.0f)
             {
-                int nextKey = a3->nextKey;
-                Float f2;
+                int nextKey = motionState->nextKey;
+                Float time;
                 if (nextKey >= 0)
-                    f2 = Float(nextKey);
+                    time = Float(nextKey);
                 else
                 {
-                    Float f3 = Float(int((uint32_t(nextKey) >> 1) | (nextKey & 1)));
-                    f2 = f3 + f3;
+                    Float f = Float(int((uint32_t(nextKey) >> 1) | (nextKey & 1)));
+                    time = f + f;
                 }
-                a3->time = f2;
-                a3->key = a3->nextKey;
-                a3->blend = 0.0f;
-                a3->blending = 0;
+                motionState->time = time;
+                motionState->key = motionState->nextKey;
+                motionState->blend = 0.0f;
+                motionState->blending = 0;
             }
-            for (int motKeys = a1->motKeys.address; turn(motKeys); motKeys = MotionProc(a0, a3, motKeys))
+            for (Pointer<MotionKeyList> motKeys = type->motKeys; turn(motKeys); motKeys = Pointer<MotionKeyList>(MotionProc(frame2, motionState, motKeys)))
             {
             }
-            if (a3->lookAtOn)
+            if (motionState->lookAtOn)
             {
-                int lookTarget = a3->lookTarget;
+                Pointer<CFrameVu1> lookTarget = motionState->lookTarget;
                 if (lookTarget)
-                    LookAt2(a3->lookFrame, lookTarget, a3->lookConstraint);
+                    LookAt2(motionState->lookFrame, lookTarget, motionState->lookConstraint);
                 else
-                    LookAt(a3->lookFrame, AddressOf(a3, gap030[0]), a3->lookConstraint);
+                    LookAt(motionState->lookFrame, AddressOf(motionState, gap030[0]), motionState->lookConstraint);
             }
-            for (int wgtKeys = a1->wgtKeys.address; turn(wgtKeys); wgtKeys = MotionProc2(a0, a1, a4, wgtKeys))
+            for (Pointer<MotionKeyList> wgtKeys = type->wgtKeys; turn(wgtKeys); wgtKeys = Pointer<MotionKeyList>(MotionProc2(frame2, type, inf, wgtKeys)))
             {
             }
             return;
         }
-        a3->motionPlaying = motion2;
-        a3->key = fptoui(a3->time);
-        a3->nextKey = a3->key + 1;
-        int key = a3->key;
-        Float f2;
+        motionState->motionPlaying = motion2;
+        motionState->key = fptoui(motionState->time);
+        motionState->nextKey = motionState->key + 1;
+        int key = motionState->key;
+        Float f;
         if (key >= 0)
-            f2 = Float(key);
+            f = Float(key);
         else
         {
-            Float f3 = Float(int((uint32_t(key) >> 1) | (key & 1)));
+            Float f2 = Float(int((uint32_t(key) >> 1) | (key & 1)));
+            f = f2 + f2;
+        }
+        motionState->blend = motionState->time - f;
+        Pointer<MotionKeyList> motKeys = type->motKeys;
+        while (turn(motKeys))
+            motKeys = Pointer<MotionKeyList>(MotionProc(frame2, motionState, motKeys));
+        if (motionState->lookAtOn)
+        {
+            Pointer<CFrameVu1> lookTarget = motionState->lookTarget;
+            if (lookTarget)
+                LookAt2(motionState->lookFrame, lookTarget, motionState->lookConstraint);
+            else
+                LookAt(motionState->lookFrame, AddressOf(motionState, gap030[0]), motionState->lookConstraint);
+        }
+        Pointer<MotionKeyList> wgtKeys = type->wgtKeys;
+        while (turn(wgtKeys))
+            wgtKeys = Pointer<MotionKeyList>(MotionProc2(frame2, type, inf, wgtKeys));
+        Float time = motionState->time + motionInfo[int(motionState->motion)].step;
+        motionState->time = time;
+        int fptoui2 = fptoui(time);
+        int motion3 = motionState->motion;
+        int endFrame = motionInfo[motion3].endFrame;
+        if (uint32_t(fptoui2) < uint32_t(endFrame))
+            return;
+        motionState->time -= Float(endFrame) - Float(motionInfo[motion3].startFrame);
+        motionState->key = motionInfo[int(motionState->motion)].startFrame;
+        motionState->nextKey = motionState->key + 1;
+        int key2 = motionState->key;
+        Float f2;
+        if (key2 >= 0)
+            f2 = Float(key2);
+        else
+        {
+            Float f3 = Float(int((uint32_t(key2) >> 1) | (key2 & 1)));
             f2 = f3 + f3;
         }
-        a3->blend = a3->time - f2;
-        int motKeys = a1->motKeys.address;
-        while (turn(motKeys))
-            motKeys = MotionProc(a0, a3, motKeys);
-        if (a3->lookAtOn)
-        {
-            int lookTarget = a3->lookTarget;
-            if (lookTarget)
-                LookAt2(a3->lookFrame, lookTarget, a3->lookConstraint);
-            else
-                LookAt(a3->lookFrame, AddressOf(a3, gap030[0]), a3->lookConstraint);
-        }
-        int wgtKeys = a1->wgtKeys.address;
-        while (turn(wgtKeys))
-            wgtKeys = MotionProc2(a0, a1, a4, wgtKeys);
-        Float f3 = a3->time + asFloat(*Pointer<uint32_t>((a3->motion << 4) + a2.address + 8));
-        a3->time = f3;
-        int fptoui2 = fptoui(f3);
-        int n = (a3->motion << 4) + a2.address;
-        int n2 = *Pointer<uint32_t>(n + 4);
-        if (uint32_t(fptoui2) < uint32_t(n2))
-            return;
-        a3->time -= Float(n2) - Float(int(*Pointer<uint32_t>(n)));
-        a3->key = a2[int(a3->motion)].startFrame;
-        a3->nextKey = a3->key + 1;
-        int key2 = a3->key;
-        Float f4;
-        if (key2 >= 0)
-            f4 = Float(key2);
-        else
-        {
-            Float f5 = Float(int((uint32_t(key2) >> 1) | (key2 & 1)));
-            f4 = f5 + f5;
-        }
-        a3->blend = a3->time - f4;
+        motionState->blend = motionState->time - f2;
     }
 
     // NextMotionTime_GET_EX(MOTION_INFO *, MOTION_STATE *): it calls fptosi.
-    DC_FUNCTION(0x1496c0, "NextMotionTime_GET_EX__FP11MOTION_INFOP12MOTION_STATE", int, NextMotionTime_GET_EX, (int a0, Pointer<MotionState> a1))
+    DC_FUNCTION(0x1496c0, "NextMotionTime_GET_EX__FP11MOTION_INFOP12MOTION_STATE", int, NextMotionTime_GET_EX, (Pointer<MotionInfo> motionInfo, Pointer<MotionState> motionState))
     {
-        int n = a0 + (a1->motionPlaying << 4);
-        int n2 = *Pointer<uint32_t>(n);
-        int n3 = a0 + (a1->motion << 4);
-        int n4 = *Pointer<uint32_t>(n3);
-        int n5 = *Pointer<uint32_t>(n3 + 4);
-        int fptosi2 = fptosi(Float(n4) + (a1->time - Float(n2)) / Float(int(*Pointer<uint32_t>(n + 4) - n2)) * Float(n5 - n4));
-        if (n5 < fptosi2)
-            fptosi2 = n5;
-        if (fptosi2 < n4)
-            return n4;
-        return fptosi2;
+        int motionPlaying = motionState->motionPlaying;
+        int startFrame = motionInfo[motionPlaying].startFrame;
+        int motion2 = motionState->motion;
+        int startFrame2 = motionInfo[motion2].startFrame;
+        int endFrame = motionInfo[motion2].endFrame;
+        int n = fptosi(Float(startFrame2) + (motionState->time - Float(startFrame)) / Float(motionInfo[motionPlaying].endFrame - startFrame) * Float(endFrame - startFrame2));
+        if (endFrame < n)
+            n = endFrame;
+        if (n < startFrame2)
+            return startFrame2;
+        return n;
     }
 
     // SetRotationMatrixFromDir(float (*)[4], float *, float): it calls cosf, sinf, sceVu0UnitMatrix, sceVu0Normalize.
-    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", void, SetRotationMatrixFromDir, (Pointer<FMatrix> a0, int a1, Float a2))
+    DC_FUNCTION(0x149790, "SetRotationMatrixFromDir__FPA4_fPff", void, SetRotationMatrixFromDir, (Pointer<FMatrix> matrix, Pointer<Float> a1, Float acosf2))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x40);
-        Float cosf2 = cosf(a2);
-        Float sinf2 = sinf(a2);
-        Float f2 = 1.0f - cosf2;
-        sceVu0UnitMatrix(a0);
-        sceVu0Normalize(vector, a1);
-        Float x4 = vector->x;
-        a0->m00 = cosf2 + f2 * (x4 * x4);
-        a0->m01 = f2 * (vector->x * vector->y) - vector->z * sinf2;
-        a0->m02 = f2 * (vector->x * vector->z) + vector->y * sinf2;
-        a0->m10 = f2 * (vector->y * vector->x) + vector->z * sinf2;
-        Float y4 = vector->y;
-        a0->m11 = cosf2 + f2 * (y4 * y4);
-        a0->m12 = f2 * (vector->y * vector->z) - vector->x * sinf2;
-        a0->m20 = f2 * (vector->z * vector->x) - vector->y * sinf2;
-        a0->m21 = f2 * (vector->z * vector->y) + vector->x * sinf2;
-        Float z = vector->z;
-        a0->m22 = cosf2 + f2 * (z * z);
+        Pointer<FVector> direction(frame + 0x40);
+        Float cosf2 = cosf(acosf2);
+        Float sinf2 = sinf(acosf2);
+        Float f = 1.0f - cosf2;
+        sceVu0UnitMatrix(matrix);
+        sceVu0Normalize(direction, a1);
+        Float x = direction->x;
+        matrix->m00 = cosf2 + f * (x * x);
+        matrix->m01 = f * (direction->x * direction->y) - direction->z * sinf2;
+        matrix->m02 = f * (direction->x * direction->z) + direction->y * sinf2;
+        matrix->m10 = f * (direction->y * direction->x) + direction->z * sinf2;
+        Float y = direction->y;
+        matrix->m11 = cosf2 + f * (y * y);
+        matrix->m12 = f * (direction->y * direction->z) - direction->x * sinf2;
+        matrix->m20 = f * (direction->z * direction->x) - direction->y * sinf2;
+        matrix->m21 = f * (direction->z * direction->y) + direction->x * sinf2;
+        Float z = direction->z;
+        matrix->m22 = cosf2 + f * (z * z);
     }
 
     // LookAt(CFrameVu1 *, float *, _FRAMECONSTRAINT): it calls sceVu0UnitMatrix, CFrame::GetLWMatrix, sceVu0CopyMatrix,
     // sceVu0Normalize, sceVu0SubVector, sceVu0InnerProduct, DistVector, sceVu0OuterProduct and others.
-    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", void, LookAt, (Pointer<CFrameVu1> a0, int a1, int a2))
+    DC_FUNCTION(0x149910, "LookAt__FP9CFrameVu1Pf16_FRAMECONSTRAINT", void, LookAt, (Pointer<CFrameVu1> frameVu1, Pointer<Float> a1, int lookConstraint))
     {
         Frame<0x190> frame;
-        Pointer<FVector> vector(frame + 0x50);
-        Pointer<FVector> vector2(frame + 0x60);
-        Pointer<FVector> vector3(frame + 0x70);
-        Pointer<FVector> vector4(frame + 0x80);
-        Pointer<FVector> vector5(frame + 0x90);
-        Pointer<FVector> vector6(frame + 0xa0);
-        Pointer<FVector> vector7(frame + 0xb0);
-        Pointer<FVector> vector8(frame + 0xc0);
-        Pointer<FMatrix> matrix(frame + 0xd0);
-        Pointer<FVector> vector9(frame + 0xe0);
-        Pointer<FVector> vector10(frame + 0xf0);
-        Pointer<FVector> vector11(frame + 0x100);
-        Pointer<FMatrix> matrix2(frame + 0x110);
-        Pointer<FVector> vector12(frame + 0x120);
-        Pointer<FVector> vector13(frame + 0x130);
-        Pointer<FMatrix> matrix3(frame + 0x150);
+        Pointer<FVector> direction(frame + 0x50);
+        Pointer<FVector> vector(frame + 0x60);
+        Pointer<FVector> direction2(frame + 0x70);
+        Pointer<FVector> direction3(frame + 0x80);
+        Pointer<FVector> normal(frame + 0x90);
+        Pointer<FVector> rotationMatrixFromDir(frame + 0xa0);
+        Pointer<FVector> direction4(frame + 0xb0);
+        Pointer<FVector> delta(frame + 0xc0);
+        Pointer<FMatrix> lWMatrix(frame + 0xd0);
+        Pointer<FVector> vector2(frame + 0xe0);
+        Pointer<FVector> vector3(frame + 0xf0);
+        Pointer<FVector> vector4(frame + 0x100);
+        Pointer<FMatrix> matrix(frame + 0x110);
+        Pointer<FVector> vector5(frame + 0x120);
+        Pointer<FVector> vector6(frame + 0x130);
+        Pointer<FMatrix> matrix2(frame + 0x150);
+        sceVu0UnitMatrix(lWMatrix);
+        CFrame_GetLWMatrix(frameVu1->frame.parent, lWMatrix);
         sceVu0UnitMatrix(matrix);
-        CFrame_GetLWMatrix(a0->frame.parent, matrix);
-        sceVu0UnitMatrix(matrix2);
-        sceVu0CopyMatrix(matrix2, AddressOf(a0, frame.gap144[140]));
-        if (a2 == 2)
-            sceVu0Normalize(vector, matrix2);
-        if (a2 == 1)
-            sceVu0Normalize(vector, vector12);
-        if (!a2)
-            sceVu0Normalize(vector, vector13);
+        sceVu0CopyMatrix(matrix, AddressOf(frameVu1, frame.gap144[140]));
+        if (lookConstraint == 2)
+            sceVu0Normalize(direction, matrix);
+        if (lookConstraint == 1)
+            sceVu0Normalize(direction, vector5);
+        if (!lookConstraint)
+            sceVu0Normalize(direction, vector6);
+        direction->w = 1.0f;
+        delta->w = 1.0f;
+        sceVu0SubVector(delta, a1, vector4);
+        vector->x = sceVu0InnerProduct(delta, lWMatrix);
+        vector->y = sceVu0InnerProduct(delta, vector2);
+        vector->z = sceVu0InnerProduct(delta, vector3);
         vector->w = 1.0f;
-        vector8->w = 1.0f;
-        sceVu0SubVector(vector8, a1, vector11);
-        vector2->x = sceVu0InnerProduct(vector8, matrix);
-        vector2->y = sceVu0InnerProduct(vector8, vector9);
-        vector2->z = sceVu0InnerProduct(vector8, vector10);
-        vector2->w = 1.0f;
-        if (DistVector(vector2) <= 1e-07f)
+        if (DistVector(vector) <= 1e-07f)
             return;
-        sceVu0Normalize(vector4, vector2);
-        vector4->w = 1.0f;
-        sceVu0Normalize(vector3, vector);
-        vector3->w = 1.0f;
-        sceVu0OuterProduct(vector5, vector3, vector4);
-        sceVu0Normalize(vector6, vector5);
-        vector6->w = 1.0f;
-        sceVu0OuterProduct(vector5, vector6, vector3);
-        sceVu0Normalize(vector7, vector5);
-        vector7->w = 1.0f;
-        Float sceVu0InnerProduct2 = sceVu0InnerProduct(vector4, vector7);
+        sceVu0Normalize(direction3, vector);
+        direction3->w = 1.0f;
+        sceVu0Normalize(direction2, direction);
+        direction2->w = 1.0f;
+        sceVu0OuterProduct(normal, direction2, direction3);
+        sceVu0Normalize(rotationMatrixFromDir, normal);
+        rotationMatrixFromDir->w = 1.0f;
+        sceVu0OuterProduct(normal, rotationMatrixFromDir, direction2);
+        sceVu0Normalize(direction4, normal);
+        direction4->w = 1.0f;
+        Float sceVu0InnerProduct2 = sceVu0InnerProduct(direction3, direction4);
         if (sceVu0InnerProduct2 >= 0.99999f)
             return;
-        sceVu0UnitMatrix(matrix3);
+        sceVu0UnitMatrix(matrix2);
         Float acosf2 = acosf(sceVu0InnerProduct2);
         if (acosf2 > 0.7853982f)
             acosf2 = 0.7853982f;
-        if (acosf(sceVu0InnerProduct(vector3, vector4)) <= 1.5707964f)
-            SetRotationMatrixFromDir(matrix3, vector6, acosf2);
+        if (acosf(sceVu0InnerProduct(direction2, direction3)) <= 1.5707964f)
+            SetRotationMatrixFromDir(matrix2, rotationMatrixFromDir, acosf2);
         else
-            SetRotationMatrixFromDir(matrix3, vector6, -acosf2);
-        MulMatrix(matrix2, matrix3, matrix2);
-        CFrame_SetTransMatrix(a0, matrix2);
+            SetRotationMatrixFromDir(matrix2, rotationMatrixFromDir, -acosf2);
+        MulMatrix(matrix, matrix2, matrix);
+        CFrame_SetTransMatrix(frameVu1, matrix);
     }
 
     // LookAt(CFrameVu1 *, CFrameVu1 *, _FRAMECONSTRAINT): it calls CFrame::GetLWMatrix, LookAt.
-    DC_FUNCTION(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", void, LookAt2, (int a0, int a1, int a2))
+    DC_FUNCTION(0x149bd0, "LookAt__FP9CFrameVu1P9CFrameVu116_FRAMECONSTRAINT", void, LookAt2, (Pointer<CFrameVu1> frameVu, Pointer<CFrameVu1> frameVu1, int lookConstraint))
     {
         Frame<0x70> frame;
-        Pointer<FMatrix> matrix(frame + 0x30);
+        Pointer<FMatrix> lWMatrix(frame + 0x30);
         Pointer<FVector> vector(frame + 0x60);
-        CFrame_GetLWMatrix(a1, matrix);
-        LookAt(a0, vector, a2);
+        CFrame_GetLWMatrix(frameVu1, lWMatrix);
+        LookAt(frameVu, vector, lookConstraint);
     }
 
     // PickUpNearPoly(CCPoly *, CBoxVu0, CCPoly *, int): it calls VectorMaxMin, memcpy.
-    DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x149c30, "PickUpNearPoly__FP6CCPoly7CBoxVu0P6CCPolyi", int, PickUpNearPoly, (int a0, int a1, int cpoly2, int cpolyCount))
     {
         Frame<0xa0> frame;
         Pointer<Quad> value(frame + 0x60);
@@ -513,10 +513,10 @@ namespace dc::game
         int i = 0;
         loadVector(ctx->vu0_vf[10], value.address);
         loadVector(ctx->vu0_vf[11], value2.address);
-        int i2 = a2;
+        int i2 = cpoly2;
         int i3 = a0;
         int i4 = 0;
-        while (turn(i4 < a3))
+        while (turn(i4 < cpolyCount))
         {
             VectorMaxMin2(vector, vector2, i2, i2 + 16, i2 + 32);
             loadVector(ctx->vu0_vf[12], vector.address);

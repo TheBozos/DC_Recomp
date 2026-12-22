@@ -65,29 +65,29 @@ namespace dc::game
     // flag (+ 0x14, when > 0) not set, the hour inside its window (+ 0x18 to + 0x1C, which may wrap past midnight),
     // and its frame (+ 0x20, when there) and every parent (+ 0x110) on (+ 0xB0 bit 0). 1, or v0 cleared whole. s0
     // info, f20 now; v1 walks the frames, its loop's head 0x166CC8.
-    DC_FUNCTION(0x166bb0, "CheckEditEffect__FP16EDIT_EFFECT_INFOf", int, CheckEditEffect, (int info, Float now))
+    DC_FUNCTION(0x166bb0, "CheckEditEffect__FP16EDIT_EFFECT_INFOf", int, CheckEditEffect, (Pointer<EditEffectInfo> info, Float now))
     {
-        if (int(*Pointer<uint32_t>(info + 16)) > 0)
+        if (info->kind > 0)
         {
-            int n = *Pointer<uint32_t>(info + 20);
-            if (n <= 0 || !EdGetMapFlag(n))
+            int mapFlag = info->mapFlag;
+            if (mapFlag <= 0 || !EdGetMapFlag(mapFlag))
             {
-                uint32_t n2 = *Pointer<uint32_t>(info + 24);
-                uint32_t n3 = *Pointer<uint32_t>(info + 28);
-                if ((Float::raw(n2) <= Float::raw(n3) || Float::raw(n2) <= now || Float::raw(n3) > now) && (Float::raw(n2) >= Float::raw(n3) || (Float::raw(n2) <= now && Float::raw(n3) > now)))
+                uint32_t hourFrom = info->hourFrom.bits;
+                uint32_t hourTo = info->hourTo.bits;
+                if ((Float::raw(hourFrom) <= Float::raw(hourTo) || Float::raw(hourFrom) <= now || Float::raw(hourTo) > now) && (Float::raw(hourFrom) >= Float::raw(hourTo) || (Float::raw(hourFrom) <= now && Float::raw(hourTo) > now)))
                 {
-                    int n4 = *Pointer<uint32_t>(info + 32);
-                    if (n4)
+                    Pointer<CFrame> frame2 = info->frame;
+                    if (!frame2)
+                        return 1;
+                    if (frame2->attr.drawFlags & 1)
                     {
-                        if (!(*Pointer<int16_t>(n4 + 176) & 1))
-                            return 0;
-                        for (int n5 = *Pointer<uint32_t>(n4 + 272); turn(n5); n5 = *Pointer<uint32_t>(n5 + 272))
+                        for (Pointer<CFrame> parent = frame2->parent; turn(parent); parent = parent->parent)
                         {
-                            if (!(*Pointer<int16_t>(n5 + 176) & 1))
+                            if (!(*AddressOf(parent, attr).as<int16_t>() & 1))
                                 return 0;
                         }
+                        return 1;
                     }
-                    return 1;
                 }
             }
         }
@@ -95,77 +95,70 @@ namespace dc::game
     }
 
     // InitEditEffect(CFrame *, EDIT_EFFECT_INFO *): it calls CFrame::SearchFrame.
-    DC_FUNCTION(0x166970, "InitEditEffect__FP6CFrameP16EDIT_EFFECT_INFO", void, InitEditEffect, (int a0, Pointer<EditEffectInfo> a1))
+    DC_FUNCTION(0x166970, "InitEditEffect__FP6CFrameP16EDIT_EFFECT_INFO", void, InitEditEffect, (Pointer<CFrame> frame2, Pointer<EditEffectInfo> editEffectInfo))
     {
-        if (!a0)
+        if (!frame2)
         {
-            a1->frame = 0;
+            editEffectInfo->frame = nullptr;
             return;
         }
-        a1->frame = CFrame_SearchFrame(a0, a1);
-        if (a1->frame)
+        editEffectInfo->frame = CFrame_SearchFrame(frame2, editEffectInfo);
+        if (editEffectInfo->frame)
             return;
-        a1->frame = a0;
+        editEffectInfo->frame = frame2;
     }
 
     // InitEditEffect(CFrame *, EPARTS_FUNC_DATA *, EDIT_EFFECT_INFO *): it calls strcpy, ConvertTime, InitEditEffect.
-    DC_FUNCTION(0x1669d0, "InitEditEffect__FP6CFrameP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFO", int, InitEditEffect2, (int a0, Pointer<EditPartFunction> a1, Pointer<EditEffectInfo> a2))
+    DC_FUNCTION(0x1669d0, "InitEditEffect__FP6CFrameP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFO", int, InitEditEffect2, (Pointer<CFrame> frame2, Pointer<EditPartFunction> editPartFunction, Pointer<EditEffectInfo> editEffectInfo))
     {
-        int kind = a1->kind;
-        if (kind != 21)
+        switch (int(editPartFunction->kind))
         {
-            if (kind != 15)
-            {
-                if (kind != 14)
-                {
-                    if (kind != 4)
-                    {
-                        if (kind != 12)
-                        {
-                            if (kind != 13 && kind != 5)
-                            {
-                                if (kind != 3)
-                                    return 0;
-                                a2->kind = 1;
-                            }
-                            else
-                                a2->kind = 3;
-                        }
-                        else
-                            a2->kind = 2;
-                    }
-                    else
-                        a2->kind = 4;
-                }
-                else
-                    a2->kind = 5;
-            }
-            else
-                a2->kind = 6;
+        case 3:
+            editEffectInfo->kind = 1;
+            break;
+        case 4:
+            editEffectInfo->kind = 4;
+            break;
+        case 5:
+        case 13:
+            editEffectInfo->kind = 3;
+            break;
+        case 12:
+            editEffectInfo->kind = 2;
+            break;
+        case 14:
+            editEffectInfo->kind = 5;
+            break;
+        case 15:
+            editEffectInfo->kind = 6;
+            break;
+        case 21:
+            editEffectInfo->kind = 7;
+            break;
+        default:
+            return 0;
         }
+        editEffectInfo->mapFlag = editPartFunction->mapFlag;
+        if (editPartFunction->frameName)
+            strcpy(editEffectInfo, AddressOf(editPartFunction, frameName));
         else
-            a2->kind = 7;
-        a2->mapFlag = a1->mapFlag;
-        if (a1->frameName)
-            strcpy(a2, AddressOf(a1, frameName));
-        else
-            strcpy(a2, a0 + 280);
-        a2->hourFrom = ConvertTime(a1->hourFrom);
-        a2->hourTo = ConvertTime(a1->hourTo);
+            strcpy(editEffectInfo, AddressOf(frame2, name));
+        editEffectInfo->hourFrom = ConvertTime(editPartFunction->hourFrom);
+        editEffectInfo->hourTo = ConvertTime(editPartFunction->hourTo);
         int i = 0;
         for (;;)
         {
             if (i >= 4)
             {
-                a2->posW = 0x3f800000;
-                InitEditEffect(a0, a2);
+                editEffectInfo->posW = 0x3f800000;
+                InitEditEffect(frame2, editEffectInfo);
                 return 1;
             }
             loopTurned();
-            *Pointer<uint32_t>(int(AddressOf(a2, gap024[i * 4 + 12]).address)) = *Pointer<uint32_t>(i * 4 + a1.address + 64);
-            *Pointer<uint32_t>(i * 4 + a2.address + 64) = *Pointer<uint32_t>(i * 4 + a1.address + 80);
-            *Pointer<uint32_t>(i * 4 + a2.address + 80) = *Pointer<uint32_t>(i * 4 + a1.address + 96);
-            *Pointer<uint32_t>(i * 4 + a2.address + 96) = *Pointer<uint32_t>(i * 4 + a1.address + 112);
+            *AddressOf(editEffectInfo, gap024[i * 4 + 12]).as<uint32_t>() = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 64);
+            *Pointer<uint32_t>(i * 4 + editEffectInfo.address + 64) = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 80);
+            *Pointer<uint32_t>(i * 4 + editEffectInfo.address + 80) = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 96);
+            *Pointer<uint32_t>(i * 4 + editEffectInfo.address + 96) = *Pointer<uint32_t>(i * 4 + editPartFunction.address + 112);
             i++;
         }
     }
@@ -177,8 +170,8 @@ namespace dc::game
         CFireOmni_FireStep(Fire);
         CCandleEffect_Step(Candle);
         CCandleEffect_SetTexture(Candle, CTextureManager_GetTexture2(TexManager, 0x29a150 /* "rousoku" */, -1));
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x29a158 /* "lightling" */, -1);
-        CFireOmni_SetTexture(Fire, texture2, CTextureManager_GetTexture2(TexManager, 0x29a168 /* "blender" */, -1));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a158 /* "lightling" */, -1);
+        CFireOmni_SetTexture(Fire, texture, CTextureManager_GetTexture2(TexManager, 0x29a168 /* "blender" */, -1));
     }
 
     // EditEffectStep2(): it calls CFireOmni::FireCreate.
@@ -189,62 +182,62 @@ namespace dc::game
 
     // EdMenuLoop(ClsMes *): it calls ClsMes::Step, CGamePad::Down, ClsMes::State, ClsMes::InitMesWinTbl,
     // ClsMes::GoNextPage.
-    DC_FUNCTION(0x173f00, "EdMenuLoop__FP6ClsMes", int, EdMenuLoop, (Pointer<ClsMes> a0))
+    DC_FUNCTION(0x173f00, "EdMenuLoop__FP6ClsMes", int, EdMenuLoop, (Pointer<ClsMes> clsMes))
     {
-        if (!a0)
+        if (!clsMes)
             return 1;
-        ClsMes_Step(a0);
+        ClsMes_Step(clsMes);
         if (CGamePad_Down(GamePad, 96))
         {
-            if (ClsMes_State(a0) == 3)
+            if (ClsMes_State(clsMes) == 3)
             {
-                a0->textSpeed = a0->textSpeedNormal;
-                a0->mesId = -1;
-                a0->fadeIn = 0;
-                a0->cols = 70;
-                a0->rows = 10;
-                a0->lineCount = 0;
-                a0->textWidthPx = 0;
-                a0->textHeightPx = 0;
-                a0->fade = 0.0f;
-                a0->fadeIn = 1;
-                a0->textSpeed = a0->textSpeedNormal;
-                a0->pageEnd = 0;
-                a0->shownChars = 0.0f;
-                a0->entriesDone = 0;
-                a0->pageStart = 0;
-                a0->pageLast = 0;
-                ClsMes_InitMesWinTbl(a0);
-                a0->clutDefault = a0->clutNow;
-                a0->waitFrames = 0;
-                a0->pageFrames = 0;
-                a0->pageAutoFrames = 0;
-                a0->mesId = -1;
-                a0->alpha = 128;
+                clsMes->textSpeed = clsMes->textSpeedNormal;
+                clsMes->mesId = -1;
+                clsMes->fadeIn = 0;
+                clsMes->cols = 70;
+                clsMes->rows = 10;
+                clsMes->lineCount = 0;
+                clsMes->textWidthPx = 0;
+                clsMes->textHeightPx = 0;
+                clsMes->fade = 0.0f;
+                clsMes->fadeIn = 1;
+                clsMes->textSpeed = clsMes->textSpeedNormal;
+                clsMes->pageEnd = 0;
+                clsMes->shownChars = 0.0f;
+                clsMes->entriesDone = 0;
+                clsMes->pageStart = 0;
+                clsMes->pageLast = 0;
+                ClsMes_InitMesWinTbl(clsMes);
+                clsMes->clutDefault = clsMes->clutNow;
+                clsMes->waitFrames = 0;
+                clsMes->pageFrames = 0;
+                clsMes->pageAutoFrames = 0;
+                clsMes->mesId = -1;
+                clsMes->alpha = 128;
                 for (int i = 0; turn(i < 10); i++)
-                    a0->textVars[i] = -1;
-                for (int i = 0; turn(i < 8); i++)
-                    a0->numbers[i] = 0;
-                a0->number = 0;
-                a0->numberSigned = 0;
-                a0->numberZero = 1;
-                a0->numberNarrow = 0;
-                a0->extraW = -1;
-                a0->extraH = -1;
-                a0->cursorLine = -1;
-                a0->cursorY = 0;
-                a0->cursorOnly = 0;
-                for (int i = 0; turn(i < 10); i++)
+                    clsMes->textVars[i] = -1;
+                for (int number = 0; turn(number < 8); number++)
+                    clsMes->numbers[number] = 0;
+                clsMes->number = 0;
+                clsMes->numberSigned = 0;
+                clsMes->numberZero = 1;
+                clsMes->numberNarrow = 0;
+                clsMes->extraW = -1;
+                clsMes->extraH = -1;
+                clsMes->cursorLine = -1;
+                clsMes->cursorY = 0;
+                clsMes->cursorOnly = 0;
+                for (int line = 0; turn(line < 10); line++)
                 {
-                    a0->lines[i].x = -1;
-                    a0->lines[i].y = -1;
+                    clsMes->lines[line].x = -1;
+                    clsMes->lines[line].y = -1;
                 }
                 return 1;
             }
-            if (ClsMes_State(a0) == 5)
-                ClsMes_GoNextPage(a0);
+            if (ClsMes_State(clsMes) == 5)
+                ClsMes_GoNextPage(clsMes);
             else
-                a0->textSpeed = 0.0f;
+                clsMes->textSpeed = 0.0f;
         }
         return 0;
     }

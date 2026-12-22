@@ -150,18 +150,18 @@ namespace dc::game
     DC_FUNCTION(0x1d3bf0, "BtEscape_Init__Fv", void, BtEscape_Init, ())
     {
         Frame<0x20> frame;
-        Pointer<int> value(frame + 0x1c);
+        Pointer<int> size(frame + 0x1c);
         World &w = world();
         BtCashBuffer->base = w.readBuffer;
         BtCashBuffer->size = 280000;
         BtCashBuffer->used = 0;
         StartReadBG();
-        int n = BtCashBuffer->base + (BtCashBuffer->used << 4);
-        w.btEscapeData = n;
-        LoadFileBG(0x29c730 /* "dun/effect/escape.chr" */, n, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        SndSPSeLoadBG(8, BtCashBuffer->base + (BtCashBuffer->used << 4), value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
+        int btEscapeData = BtCashBuffer->base + (BtCashBuffer->used << 4);
+        w.btEscapeData = btEscapeData;
+        LoadFileBG(0x29c730 /* "dun/effect/escape.chr" */, btEscapeData, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        SndSPSeLoadBG(8, BtCashBuffer->base + (BtCashBuffer->used << 4), size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         dngMessMan().pending = 0;
         w.dunStatus->pickUpShown = 1;
         w.dunHudFlag3 = 1;
@@ -185,17 +185,17 @@ namespace dc::game
     DC_FUNCTION(0x1d3d40, "BtEscape_Loop__Fv", int, BtEscape_Loop, ())
     {
         Frame<0x40> frame;
-        Pointer<FVector> vector(frame + 0x20);
-        Pointer<FVector> vector2(frame + 0x30);
+        Pointer<FVector> position(frame + 0x20);
+        Pointer<FVector> rotation(frame + 0x30);
         World &w = world();
-        int n = 0;
+        int flag = 0;
         int btEscapeStep = w.btEscapeStep;
         if (btEscapeStep == 1)
         {
             if (EdFadeOutCheck())
-                n = 1;
+                flag = 1;
             autoCamTrial();
-            return n;
+            return flag;
         }
         if (btEscapeStep)
             return 0;
@@ -207,10 +207,10 @@ namespace dc::game
             escapeEffect().motionOverride = -1.0f;
             escapeEffect().motionFrame = 10.0f;
             w.btEscapeShown = 1;
-            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-            CObject_GetRotation2(CharaMain, vector2);
-            CCharacter_SetPosition(EscapeEffect, vector);
-            CCharacter_SetRotation(EscapeEffect, vector2);
+            sceVu0CopyVector(position, AddressOf(CharaMain, posX));
+            CObject_GetRotation2(CharaMain, rotation);
+            CCharacter_SetPosition(EscapeEffect, position);
+            CCharacter_SetRotation(EscapeEffect, rotation);
             EdFadeInit();
             EdFadeOut(120, 0.0f, 0.0f, 0.0f);
             SndSPSePlay(8, -1);
@@ -228,23 +228,23 @@ namespace dc::game
     DC_FUNCTION(0x1d3560, "BtGetGateKey_Init__Fi", void, BtGetGateKey_Init, (int item))
     {
         Frame<0xa0> frame;
-        Pointer<char> text(frame + 0x10);
-        Pointer<char> text2(frame + 0x50);
+        Pointer<char> path(frame + 0x10);
+        Pointer<char> path2(frame + 0x50);
         Pointer<FileSize> fileSize(frame + 0x9c);
         World &w = world();
         w.btGateKeyItem = item;
-        BtGetItemNamePath(text, text2, item);
+        BtGetItemNamePath(path, path2, item);
         btCashBuffer().base = w.readBuffer;
         btCashBuffer().size = 280000;
         btCashBuffer().used = 0;
         StartReadBG();
-        int n = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupModel = n;
-        LoadFileBG(text, n, fileSize);
+        int btPickupModel = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupModel = btPickupModel;
+        LoadFileBG(path, btPickupModel, fileSize);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((fileSize->size >> 6) + 1) << 6) >> 4);
-        int n2 = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupImage = n2;
-        LoadFileBG(text2, n2, fileSize);
+        int btPickupImage = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupImage = btPickupImage;
+        LoadFileBG(path2, btPickupImage, fileSize);
         CDataAlloc2_1_Alloc(BtCashBuffer, (((fileSize->size >> 6) + 1) << 6) >> 4);
         ResetMovePower();
         dngMessMan().pending = 0;
@@ -265,9 +265,9 @@ namespace dc::game
     DC_FUNCTION(0x1d36a0, "BtGetGateKey_Loop__Fv", int, BtGetGateKey_Loop, ())
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x20);
-        Pointer<FVector> vector2(frame + 0x30);
-        Pointer<FVector> vector3(frame + 0x40);
+        Pointer<FVector> pos(frame + 0x20);
+        Pointer<FVector> ref(frame + 0x30);
+        Pointer<FVector> vector(frame + 0x40);
         World &w = world();
         int btGetStep = w.btGetStep;
         if (btGetStep == 3)
@@ -286,16 +286,16 @@ namespace dc::game
             w.btGateKeyShown = 0;
             btActStatus().keepAnimated = 0;
             ClearSystemMes();
-            w.dunCamera = MainCamera_3.as<decomp::CCamera>();
+            w.dunCamera = MainCamera_3.as<CCamera>();
             return 1;
         }
         if (btGetStep == 2)
         {
-            Float f2 = Float(charaMain().keyData->motions[34].endFrame);
+            Float f = Float(charaMain().keyData->motions[34].endFrame);
             Float motionFrame = charaMain().motionFrame;
-            if (motionFrame < f2 - 0.5f)
+            if (motionFrame < f - 0.5f)
                 return 0;
-            if (motionFrame > f2)
+            if (motionFrame > f)
                 return 0;
             ItemGetMes(w.btGateKeyItem, -1, 40, 1);
             btActStatus().motion = 35;
@@ -309,8 +309,8 @@ namespace dc::game
             if (!ReadBGSync())
             {
                 SetTempTexture(28, w.btPickupImage);
-                w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0);
-                int frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x29c728 /* "item" */);
+                w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0).address;
+                Pointer<CFrame> frame2 = CFrame_SearchFrame(charaMain().rootFrame, 0x29c728 /* "item" */);
                 CFrame_SetReference(w.btItemModel, frame2);
                 CFrame_SetPosition2(w.btItemModel, 0.0f, 0.0f, 0.0f);
                 CFrame_SetRotation(w.btItemModel, 0.0f, 0.0f, 0.0f);
@@ -329,18 +329,18 @@ namespace dc::game
         w.dunHudFlag = 1;
         btActStatus().motion = 34;
         CCameraFollow_FollowOff(SubCamera);
-        sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
-        vector2->y += 12.0f;
-        CCamera_SetRef(SubCamera, vector2);
-        sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-        getCharacterVector(vector3, 0.0f);
-        sceVu0ScaleVectorXYZ(vector3, vector3, 40.0f);
-        vector->x += vector3->x;
-        vector->y += 20.0f + vector3->y;
-        vector->z += vector3->z;
-        CCamera_SetPos(SubCamera, vector);
-        w.dunCamera = SubCamera.as<decomp::CCamera>();
-        Pointer<decomp::CCamera> dunCamera = w.dunCamera;
+        sceVu0CopyVector(ref, AddressOf(CharaMain, posX));
+        ref->y += 12.0f;
+        CCamera_SetRef(SubCamera, ref);
+        sceVu0CopyVector(pos, AddressOf(CharaMain, posX));
+        getCharacterVector(vector, 0.0f);
+        sceVu0ScaleVectorXYZ(vector, vector, 40.0f);
+        pos->x += vector->x;
+        pos->y += 20.0f + vector->y;
+        pos->z += vector->z;
+        CCamera_SetPos(SubCamera, pos);
+        w.dunCamera = SubCamera.as<CCamera>();
+        Pointer<CCamera> dunCamera = w.dunCamera;
         callAt<void>(dunCamera->vtable->step, dunCamera, -1);
         CCameraFollow_FollowOff(w.dunCamera);
         SndSePlay(296, -1, 0);
@@ -409,7 +409,7 @@ namespace dc::game
     DC_FUNCTION(0x1d2c70, "BtAtraGetShort_Loop__Fii", int, BtAtraGetShort_Loop, (int chara2, int slot))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x50);
+        Pointer<FVector> position(frame + 0x50);
         World &w = world();
         int btAtraShortStep = w.btAtraShortStep;
         if (uint32_t(btAtraShortStep) >= 6)
@@ -433,27 +433,27 @@ namespace dc::game
                 sceVu0CopyVector(atraGetPos, AddressOf(CharaMain, posX));
                 CObject_GetRotation2(CharaMain, atraGetRot);
                 w.dunBattleTold = 1;
-                int nowDngMap = w.nowDngMap.address;
-                int n = Member(DngEvent, index, uint32_t(w.btAtraShortRow * 80 + nowDngMap + 36216)) << 5;
-                CCharacter_SetPosition(g_shortAtraEffect, nowDngMap + n + 48256);
+                Pointer<DngMap> nowDngMap = w.nowDngMap;
+                int index = nowDngMap->events[w.btAtraShortRow].index;
+                CCharacter_SetPosition(g_shortAtraEffect, AddressOf(nowDngMap, atlaBalls[index]));
                 CCharacter_SetRotation3(g_shortAtraEffect, 0.0f, 0.0f, 0.0f);
                 shortAtraEffect().motionNo = 0;
                 shortAtraEffect().motionFlags = 6;
                 shortAtraEffect().motionOverride = -1.0f;
                 w.dunLampLevel = 0.0f;
-                Pointer<DngEvent> nowDngMap2 = w.nowDngMap.as<DngEvent>();
-                int id = w.dunStatus->atlaKinds[Pointer<DngMap>(n + nowDngMap2.address)->atlaBalls[0].atlaNo + chara2 * 100].id;
+                Pointer<DngMap> nowDngMap2 = w.nowDngMap;
+                int id = w.dunStatus->atlaKinds[nowDngMap2->atlaBalls[index].atlaNo + chara2 * 100].id;
                 w.btAtraShortMes = id;
-                Pointer<DngMap>(nowDngMap2.address)->atlaBalls[int(Member(DngEvent, index, w.btAtraShortRow * 80 + nowDngMap2.address + 36216))].active = 0;
+                nowDngMap2->atlaBalls[int(nowDngMap2->events[w.btAtraShortRow].index)].active = 0;
                 w.nowDngMap->events[w.btAtraShortRow].kind = -1;
-                getAtraToSaveData(id, Pointer<DngMap>(n + w.nowDngMap.address)->atlaBalls[0].atlaNo, w.saveDataPtr, chara2, slot);
-                sceVu0CopyVector(vector, w.nowDngMap.address + n + 48256);
-                CCharacter_SetPosition(CharaMain, vector);
+                getAtraToSaveData(id, w.nowDngMap->atlaBalls[index].atlaNo, w.saveDataPtr, chara2, slot);
+                sceVu0CopyVector(position, AddressOf(w.nowDngMap, atlaBalls[index]));
+                CCharacter_SetPosition(CharaMain, position);
                 CCharacter_SetRotation3(CharaMain, 0.0f, 0.0f, 0.0f);
                 btActStatus().motion = 46;
                 w.dunBattleTold = 1;
                 CCameraFollow_assign(SubCamera, MainCamera_3);
-                w.dunCamera = SubCamera.as<decomp::CCamera>();
+                w.dunCamera = SubCamera.as<CCamera>();
                 CCameraFollow_FollowOff(w.dunCamera);
                 CCharacter_SetMotionCamera(g_shortAtraEffect, w.dunCamera);
                 w.btAtraShortStep++;
@@ -509,7 +509,7 @@ namespace dc::game
             SetMIniMapStatus(1);
             dngMessMan().pending = 1;
             w.dunLampState = 0;
-            w.dunCamera = MainCamera_3.as<decomp::CCamera>();
+            w.dunCamera = MainCamera_3.as<CCamera>();
             CCharacter_SetRotation3(CharaMain, 0.0f, -3.1415927f, 0.0f);
             w.dunHudFlag3 = 0;
             w.dunHudFlag4 = 0;
@@ -538,28 +538,40 @@ namespace dc::game
     DC_FUNCTION(0x1d2460, "BtGetTreasureboxSmall_Loop__Fv", int, BtGetTreasureboxSmall_Loop, ())
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> position(frame + 0x30);
+        Pointer<FVector> position2(frame + 0x40);
         World &w = world();
         int btBoxStep = w.btBoxStep;
-        if (btBoxStep == 10)
+        switch (btBoxStep)
         {
-            if (!CGamePad_Down(GamePad, 96))
+        case 2:
+        {
+            setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            Float motionFrame = itemOpenSmallFx().motionFrame;
+            if (motionFrame > 19.0f && motionFrame < 20.4f)
+            {
+                SndSePlay(207, -1, 0);
+                SndSPSePlay(2, -1);
+            }
+            Float motionFrame2 = itemOpenSmallFx().motionFrame;
+            if (motionFrame2 > 50.0f && motionFrame2 <= 55.0f)
+            {
+                Float btTreasureScale = 0.2f * (motionFrame2 - 50.0f);
+                w.btTreasureScale = btTreasureScale;
+                CFrame_SetScale2(w.btItemModel, btTreasureScale, btTreasureScale, btTreasureScale);
+            }
+            if (itemOpenSmallFx().motionFrame < 79.0f)
                 return 0;
-            ClearSystemMes();
-            dngMessMan().pending = 1;
-            w.dunStatus->pickUpShown = 0;
-            btActStatus().keepAnimated = 0;
-            Pointer<DngMap> nowDngMap = w.nowDngMap;
-            nowDngMap->treasureBoxes[int(nowDngMap->events[w.btBoxIndex].index)].angle = 0.0f;
-            SetMIniMapStatus(1);
-            w.dunHudFlag3 = 0;
-            w.dunHudFlag4 = 0;
-            w.dunHudFlag2 = 0;
-            w.dunHudFlag = 0;
-            return 1;
+            btActStatus().motion = 43;
+            w.btSmallBoxShown = 2;
+            int btItemCount = w.btItemCount;
+            if (!btItemCount)
+                btItemCount = -1;
+            ItemGetMes(w.btItem, btItemCount, 40, 1);
+            w.btBoxStep++;
+            return 0;
         }
-        if (btBoxStep == 3)
+        case 3:
         {
             setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
             if (!CGamePad_Down(GamePad, 96))
@@ -577,9 +589,9 @@ namespace dc::game
             }
             else
                 CDngStatusData_GetItem(w.dunStatus, btItem, w.btItemCount);
-            sceVu0CopyVector(vector2, AddressOf(CharaMain, posX));
-            vector2->z += 10.0f;
-            CCharacter_SetPosition(CharaMain, vector2);
+            sceVu0CopyVector(position2, AddressOf(CharaMain, posX));
+            position2->z += 10.0f;
+            CCharacter_SetPosition(CharaMain, position2);
             CCharacter_SetRotation3(CharaMain, 0.0f, -3.1415927f, 0.0f);
             ClearSystemMes();
             btActStatus().motion = 0;
@@ -592,35 +604,26 @@ namespace dc::game
             w.dunHudFlag2 = 0;
             w.dunHudFlag = 0;
             w.btSmallBoxShown = 0;
-            w.dunCamera = MainCamera_3.as<decomp::CCamera>();
+            w.dunCamera = MainCamera_3.as<CCamera>();
             return 1;
         }
-        if (btBoxStep == 2)
+        case 10:
         {
-            setCameraPassData(itemOpenSmallFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
-            Float motionFrame = itemOpenSmallFx().motionFrame;
-            if (motionFrame > 19.0f && motionFrame < 20.4f)
-            {
-                SndSePlay(207, -1, 0);
-                SndSPSePlay(2, -1);
-            }
-            Float motionFrame2 = itemOpenSmallFx().motionFrame;
-            if (motionFrame2 > 50.0f && motionFrame2 <= 55.0f)
-            {
-                Float f2 = 0.2f * (motionFrame2 - 50.0f);
-                w.btTreasureScale = f2;
-                CFrame_SetScale2(w.btItemModel, f2, f2, f2);
-            }
-            if (itemOpenSmallFx().motionFrame < 79.0f)
+            if (!CGamePad_Down(GamePad, 96))
                 return 0;
-            btActStatus().motion = 43;
-            w.btSmallBoxShown = 2;
-            int btItemCount = w.btItemCount;
-            if (!btItemCount)
-                btItemCount = -1;
-            ItemGetMes(w.btItem, btItemCount, 40, 1);
-            w.btBoxStep++;
-            return 0;
+            ClearSystemMes();
+            dngMessMan().pending = 1;
+            w.dunStatus->pickUpShown = 0;
+            btActStatus().keepAnimated = 0;
+            Pointer<DngMap> nowDngMap = w.nowDngMap;
+            nowDngMap->treasureBoxes[int(nowDngMap->events[w.btBoxIndex].index)].angle = 0.0f;
+            SetMIniMapStatus(1);
+            w.dunHudFlag3 = 0;
+            w.dunHudFlag4 = 0;
+            w.dunHudFlag2 = 0;
+            w.dunHudFlag = 0;
+            return 1;
+        }
         }
         if (btBoxStep != 1)
         {
@@ -630,7 +633,7 @@ namespace dc::game
             {
                 SndSPSeSyncBG();
                 SetTempTexture(28, w.btPickupImage);
-                w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0);
+                w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0).address;
                 CCharacter_LoadPackData(CharaMain, w.btPickupPack, 0x29c670 /* "base2.cfg" */, BtCashBuffer, BtCashBuffer);
                 btActStatus().shadowOn = 0;
                 w.btBoxStep++;
@@ -645,26 +648,26 @@ namespace dc::game
         w.dunHudFlag2 = 1;
         w.dunHudFlag = 1;
         Pointer<DngMap> nowDngMap = w.nowDngMap;
-        int n = nowDngMap->events[w.btBoxIndex].index << 6;
-        sceVu0CopyVector(vector, nowDngMap.address + n + 46704);
-        Pointer<DngMap>(n + w.nowDngMap.address)->treasureBoxes[0].angle = -30.0f;
-        Pointer<DngMap>(n + w.nowDngMap.address)->treasureBoxes[0].closed = 0;
-        CFrame_SetPosition(itemOpenSmall().model, vector);
-        CFrame_SetPosition(itemOpenSmallFx().mds, vector);
+        int index = nowDngMap->events[w.btBoxIndex].index;
+        sceVu0CopyVector(position, AddressOf(nowDngMap, treasureBoxes[index].posX));
+        w.nowDngMap->treasureBoxes[index].angle = -30.0f;
+        w.nowDngMap->treasureBoxes[index].closed = 0;
+        CFrame_SetPosition(itemOpenSmall().model, position);
+        CFrame_SetPosition(itemOpenSmallFx().mds, position);
         CFrame_SetRotation(itemOpenSmallFx().mds, 0.0f, 0.0f, 0.0f);
-        vector->y += 13.0f;
-        CFrame_SetPosition(w.btItemModel, vector);
-        vector->y -= 13.0f;
+        position->y += 13.0f;
+        CFrame_SetPosition(w.btItemModel, position);
+        position->y -= 13.0f;
         CFrame_SetScale2(w.btItemModel, 0.01f, 0.01f, 0.01f);
         w.btTreasureScale = 0.1f;
-        CCharacter_SetPosition(CharaMain, vector);
+        CCharacter_SetPosition(CharaMain, position);
         CCharacter_SetRotation3(CharaMain, 0.0f, 0.0f, 0.0f);
         btActStatus().motion = 42;
         itemOpenSmall().motionFrame = 10.0f;
         itemOpenSmallFx().motionFrame = 10.0f;
         w.btSmallBoxShown = 1;
         CCameraFollow_assign(SubCamera, MainCamera_3);
-        w.dunCamera = SubCamera.as<decomp::CCamera>();
+        w.dunCamera = SubCamera.as<CCamera>();
         CCameraFollow_FollowOff(w.dunCamera);
         autoCamTrial();
         w.btBoxStep++;
@@ -681,9 +684,9 @@ namespace dc::game
     {
         Frame<0xf0> frame;
         Pointer<BtGetTreasureboxSmallInitFrame> btGetTreasureboxSmallInitFrame(frame + 0x0);
-        Pointer<char> text(frame + 0x60);
-        Pointer<char> text2(frame + 0xa0);
-        Pointer<int> value(frame + 0xec);
+        Pointer<char> path(frame + 0x60);
+        Pointer<char> path2(frame + 0xa0);
+        Pointer<int> size(frame + 0xec);
         World &w = world();
         Pointer<DngMap> nowDngMap = w.nowDngMap;
         int unit = nowDngMap->treasureBoxes[int(nowDngMap->events[w.btBoxIndex].index)].unit;
@@ -720,31 +723,31 @@ namespace dc::game
         printf(0x29c690 /* "get attach vol = %d\n" */, createAttachVolume2);
         w.btItem = unit;
         w.btItemCount = createAttachVolume2;
-        strcpy(text, 0x29c6b0 /* "dun/item/main_data/" */);
-        strcat(text, *(ComItemInfo + (unit * 4 + 2172)).as<uint32_t>());
-        strcpy(text2, text);
-        strcat(text, 0x29c6c8 /* ".mds" */);
-        strcat(text2, 0x29c6d0 /* ".img" */);
-        printf(0x29c6d8 /* "[%d]%s\n" */, unit, text);
-        printf(0x29c6d8 /* "[%d]%s\n" */, unit, text2);
+        strcpy(path, 0x29c6b0 /* "dun/item/main_data/" */);
+        strcat(path, *(ComItemInfo + (unit * 4 + 2172)).as<uint32_t>());
+        strcpy(path2, path);
+        strcat(path, 0x29c6c8 /* ".mds" */);
+        strcat(path2, 0x29c6d0 /* ".img" */);
+        printf(0x29c6d8 /* "[%d]%s\n" */, unit, path);
+        printf(0x29c6d8 /* "[%d]%s\n" */, unit, path2);
         btCashBuffer().base = w.readBuffer;
         btCashBuffer().size = 280000;
         btCashBuffer().used = 0;
         StartReadBG();
-        int n = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupModel = n;
-        LoadFileBG(text, n, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        int n2 = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupImage = n2;
-        LoadFileBG(text2, n2, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        int n3 = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupPack = n3;
-        LoadFileBG(btGetTreasureboxSmallInitFrame->boxPacks[w.dunStatus->chara], n3, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        SndSPSeLoadBG(2, btCashBuffer().base + (btCashBuffer().used << 4), value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
+        int btPickupModel = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupModel = btPickupModel;
+        LoadFileBG(path, btPickupModel, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        int btPickupImage = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupImage = btPickupImage;
+        LoadFileBG(path2, btPickupImage, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        int btPickupPack = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupPack = btPickupPack;
+        LoadFileBG(btGetTreasureboxSmallInitFrame->boxPacks[w.dunStatus->chara], btPickupPack, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        SndSPSeLoadBG(2, btCashBuffer().base + (btCashBuffer().used << 4), size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         CFrame_SetRotation(itemOpenSmall().model, 0.0f, 0.0f, 0.0f);
         dngMessMan().pending = 0;
         w.dunStatus->pickUpShown = 1;
@@ -762,23 +765,23 @@ namespace dc::game
     DC_FUNCTION(0x1d2af0, "BtAtraGetShort_Init__Fv", void, BtAtraGetShort_Init, ())
     {
         Frame<0x20> frame;
-        Pointer<int> value(frame + 0x1c);
+        Pointer<int> size(frame + 0x1c);
         World &w = world();
         w.btAtraShortStarted = 1;
         btCashBuffer().base = w.readBuffer;
         btCashBuffer().size = 280000;
         btCashBuffer().used = 0;
         StartReadBG();
-        int n = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupPack = n;
-        LoadFileBG(0x29c5b0 /* "dun/mainchara/c01d_ex00.chr" */, n, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        int n2 = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btAtraShortEffect = n2;
-        LoadFileBG(0x29c6e0 /* "dun/effect/saget.chr" */, n2, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        SndSPSeLoadBG(1, btCashBuffer().base + (btCashBuffer().used << 4), value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
+        int btPickupPack = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupPack = btPickupPack;
+        LoadFileBG(0x29c5b0 /* "dun/mainchara/c01d_ex00.chr" */, btPickupPack, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        int btAtraShortEffect = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btAtraShortEffect = btAtraShortEffect;
+        LoadFileBG(0x29c6e0 /* "dun/effect/saget.chr" */, btAtraShortEffect, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        SndSPSeLoadBG(1, btCashBuffer().base + (btCashBuffer().used << 4), size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         dngMessMan().pending = 0;
         ResetMovePower();
         w.dunStatus->pickUpShown = 1;
@@ -802,11 +805,63 @@ namespace dc::game
     DC_FUNCTION(0x1d1810, "BtGetTreasureboxBig_Loop__Fv", int, BtGetTreasureboxBig_Loop, ())
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> position(frame + 0x30);
+        Pointer<FVector> position2(frame + 0x40);
         World &w = world();
         int btBoxStep = w.btBoxStep;
-        if (btBoxStep == 10)
+        switch (btBoxStep)
+        {
+        case 2:
+        {
+            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            Float motionFrame = itemOpenBigFx().motionFrame;
+            if (motionFrame > 14.0f && motionFrame < 15.0f)
+            {
+                SndSePlay(206, -1, 0);
+                SndSPSePlay(2, -1);
+            }
+            Float motionFrame2 = itemOpenBigFx().motionFrame;
+            if (motionFrame2 > 50.0f && motionFrame2 <= 55.0f)
+            {
+                Float btBigScale = w.btBigTarget / 5.0f * (motionFrame2 - 50.0f);
+                w.btBigScale = btBigScale;
+                CFrame_SetScale2(w.btItemModel, btBigScale, btBigScale, btBigScale);
+            }
+            if (itemOpenBigFx().motionFrame < 79.0f)
+                return 0;
+            w.btBigBoxShown = 2;
+            btActStatus().motion = 45;
+            w.btBoxStep++;
+            ItemGetMes(w.btBigItem, -1, 40, 1);
+            return 0;
+        }
+        case 3:
+            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
+            if (!CGamePad_Down(GamePad, 96))
+                return 0;
+            btActStatus().shadowOn = 1;
+            CTextureManager_DeleteTextureBlock(TexManager, 28);
+            CTextureManager_CleanUpTextureList(TexManager);
+            CDngStatusData_GetItem(w.dunStatus, w.btBigItem, 0);
+            CCameraFollow_FollowOn(w.dunCamera);
+            sceVu0CopyVector(position, AddressOf(CharaMain, posX));
+            position->z += 10.0f;
+            CCharacter_SetPosition(CharaMain, position);
+            CCharacter_SetRotation3(CharaMain, 0.0f, -3.1415927f, 0.0f);
+            btActStatus().motion = 0;
+            dngMessMan().pending = 1;
+            w.dunStatus->pickUpShown = 0;
+            SetMIniMapStatus(1);
+            w.dunHudFlag3 = 0;
+            w.dunHudFlag4 = 0;
+            w.dunHudFlag2 = 0;
+            w.dunHudFlag = 0;
+            w.btBigBoxShown = 0;
+            btActStatus().keepAnimated = 0;
+            ClearSystemMes();
+            w.dunCamera = MainCamera_3.as<CCamera>();
+            return 1;
+        case 10:
         {
             if (!CGamePad_Down(GamePad, 96))
                 return 0;
@@ -823,57 +878,6 @@ namespace dc::game
             w.dunHudFlag = 0;
             return 1;
         }
-        if (btBoxStep == 3)
-        {
-            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
-            if (!CGamePad_Down(GamePad, 96))
-                return 0;
-            btActStatus().shadowOn = 1;
-            CTextureManager_DeleteTextureBlock(TexManager, 28);
-            CTextureManager_CleanUpTextureList(TexManager);
-            CDngStatusData_GetItem(w.dunStatus, w.btBigItem, 0);
-            CCameraFollow_FollowOn(w.dunCamera);
-            sceVu0CopyVector(vector, AddressOf(CharaMain, posX));
-            vector->z += 10.0f;
-            CCharacter_SetPosition(CharaMain, vector);
-            CCharacter_SetRotation3(CharaMain, 0.0f, -3.1415927f, 0.0f);
-            btActStatus().motion = 0;
-            dngMessMan().pending = 1;
-            w.dunStatus->pickUpShown = 0;
-            SetMIniMapStatus(1);
-            w.dunHudFlag3 = 0;
-            w.dunHudFlag4 = 0;
-            w.dunHudFlag2 = 0;
-            w.dunHudFlag = 0;
-            w.btBigBoxShown = 0;
-            btActStatus().keepAnimated = 0;
-            ClearSystemMes();
-            w.dunCamera = MainCamera_3.as<decomp::CCamera>();
-            return 1;
-        }
-        if (btBoxStep == 2)
-        {
-            setCameraPassData(itemOpenBigFx().mds, w.dunCamera, 0x29c680 /* "cam" */, 0x29c688 /* "int" */);
-            Float motionFrame = itemOpenBigFx().motionFrame;
-            if (motionFrame > 14.0f && motionFrame < 15.0f)
-            {
-                SndSePlay(206, -1, 0);
-                SndSPSePlay(2, -1);
-            }
-            Float motionFrame2 = itemOpenBigFx().motionFrame;
-            if (motionFrame2 > 50.0f && motionFrame2 <= 55.0f)
-            {
-                Float f2 = w.btBigTarget / 5.0f * (motionFrame2 - 50.0f);
-                w.btBigScale = f2;
-                CFrame_SetScale2(w.btItemModel, f2, f2, f2);
-            }
-            if (itemOpenBigFx().motionFrame < 79.0f)
-                return 0;
-            w.btBigBoxShown = 2;
-            btActStatus().motion = 45;
-            w.btBoxStep++;
-            ItemGetMes(w.btBigItem, -1, 40, 1);
-            return 0;
         }
         if (btBoxStep != 1)
         {
@@ -882,7 +886,7 @@ namespace dc::game
             if (!SndSPSeSyncBG() && !ReadBGSync())
             {
                 SetTempTexture(28, w.btPickupImage);
-                w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0);
+                w.btItemModel = LoadMDSFile2(w.btPickupModel, BtCashBuffer, 0, 0, 0).address;
                 CCharacter_LoadPackData(CharaMain, w.btPickupPack, 0x29c670 /* "base2.cfg" */, BtCashBuffer, BtCashBuffer);
                 btActStatus().shadowOn = 0;
                 w.btBoxStep++;
@@ -897,58 +901,52 @@ namespace dc::game
         w.dunHudFlag2 = 1;
         w.dunHudFlag = 1;
         Pointer<DngMap> nowDngMap = w.nowDngMap;
-        int n = nowDngMap->events[w.btBoxIndex].index << 6;
-        sceVu0CopyVector(vector, nowDngMap.address + n + 46704);
-        Pointer<DngMap>(n + w.nowDngMap.address)->treasureBoxes[0].angle = -30.0f;
-        Pointer<DngMap>(n + w.nowDngMap.address)->treasureBoxes[0].closed = 0;
-        CFrame_SetPosition(itemOpenBig().model, vector);
-        CFrame_SetPosition(itemOpenBigFx().mds, vector);
+        int index = nowDngMap->events[w.btBoxIndex].index;
+        sceVu0CopyVector(position, AddressOf(nowDngMap, treasureBoxes[index].posX));
+        w.nowDngMap->treasureBoxes[index].angle = -30.0f;
+        w.nowDngMap->treasureBoxes[index].closed = 0;
+        CFrame_SetPosition(itemOpenBig().model, position);
+        CFrame_SetPosition(itemOpenBigFx().mds, position);
         CFrame_SetRotation(itemOpenBigFx().mds, 0.0f, 0.0f, 0.0f);
-        sceVu0CopyVector(vector2, vector);
-        vector2->x -= 5.0f;
-        vector2->y += 13.0f;
-        int btBigKind = w.btBigKind;
-        if (btBigKind == 3)
+        sceVu0CopyVector(position2, position);
+        position2->x -= 5.0f;
+        position2->y += 13.0f;
+        switch (int(w.btBigKind))
         {
-            CFrame_SetRotation(w.btItemModel, 0.0f, 1.570796f, 0.0f);
-            vector2->x += 3.5f;
-            CFrame_SetPosition(w.btItemModel, vector2);
-            w.btBigTarget = 2.0f;
-        }
-        else
-        {
-            if (btBigKind == 2)
-            {
-                CFrame_SetRotation(w.btItemModel, -1.5707964f, 3.141592f, 0.0f);
-                vector2->x += 2.5f;
-                CFrame_SetPosition(w.btItemModel, vector2);
-            }
-            else if (btBigKind == 1)
-            {
-                CFrame_SetRotation(w.btItemModel, -1.5707964f, -1.5707964f, 0.0f);
-                vector2->x += 3.5f;
-                CFrame_SetPosition(w.btItemModel, vector2);
-            }
-            else
-            {
-                if (btBigKind)
-                    goto L1;
-                CFrame_SetRotation(w.btItemModel, 1.5707964f, 0.0f, 1.5707964f);
-                CFrame_SetPosition(w.btItemModel, vector2);
-            }
+        case 0:
+            CFrame_SetRotation(w.btItemModel, 1.5707964f, 0.0f, 1.5707964f);
+            CFrame_SetPosition(w.btItemModel, position2);
             w.btBigTarget = 1.0f;
+            break;
+        case 1:
+            CFrame_SetRotation(w.btItemModel, -1.5707964f, -1.5707964f, 0.0f);
+            position2->x += 3.5f;
+            CFrame_SetPosition(w.btItemModel, position2);
+            w.btBigTarget = 1.0f;
+            break;
+        case 2:
+            CFrame_SetRotation(w.btItemModel, -1.5707964f, 3.141592f, 0.0f);
+            position2->x += 2.5f;
+            CFrame_SetPosition(w.btItemModel, position2);
+            w.btBigTarget = 1.0f;
+            break;
+        case 3:
+            CFrame_SetRotation(w.btItemModel, 0.0f, 1.570796f, 0.0f);
+            position2->x += 3.5f;
+            CFrame_SetPosition(w.btItemModel, position2);
+            w.btBigTarget = 2.0f;
+            break;
         }
-    L1:
         CFrame_SetScale2(w.btItemModel, 0.01f, 0.01f, 0.01f);
         w.btBigScale = 0.1f;
-        CCharacter_SetPosition(CharaMain, vector);
+        CCharacter_SetPosition(CharaMain, position);
         CCharacter_SetRotation3(CharaMain, 0.0f, 0.0f, 0.0f);
         btActStatus().motion = 44;
         itemOpenBig().word88 = 10.0f;
         itemOpenBigFx().motionFrame = 10.0f;
         w.btBigBoxShown = 1;
         CCameraFollow_assign(SubCamera, MainCamera_3);
-        w.dunCamera = SubCamera.as<decomp::CCamera>();
+        w.dunCamera = SubCamera.as<CCamera>();
         CCameraFollow_FollowOff(w.dunCamera);
         autoCamTrial();
         w.btBoxStep++;
@@ -967,9 +965,9 @@ namespace dc::game
     {
         Frame<0xd0> frame;
         Pointer<BtGetTreasureboxBigInitFrame> btGetTreasureboxBigInitFrame(frame + 0x0);
-        Pointer<char> text(frame + 0x40);
-        Pointer<char> text2(frame + 0x80);
-        Pointer<int> value(frame + 0xcc);
+        Pointer<char> path(frame + 0x40);
+        Pointer<char> path2(frame + 0x80);
+        Pointer<int> size(frame + 0xcc);
         World &w = world();
         Pointer<DngMap> nowDngMap = w.nowDngMap;
         int unit = nowDngMap->treasureBoxes[int(nowDngMap->events[w.btBoxIndex].index)].unit;
@@ -1006,25 +1004,25 @@ namespace dc::game
         copyBytes(AddressOf(btGetTreasureboxBigInitFrame, boxPacks[0]), 0x27e7d0, 24);
         w.btBigItem = unit;
         w.nowDngMap->events[w.btBoxIndex].kind = -1;
-        BtGetItemNamePath(text, text2, unit);
+        BtGetItemNamePath(path, path2, unit);
         btCashBuffer().base = w.readBuffer;
         btCashBuffer().size = 280000;
         btCashBuffer().used = 0;
         StartReadBG();
-        int n = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupModel = n;
-        LoadFileBG(text, n, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        int n2 = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupImage = n2;
-        LoadFileBG(text2, n2, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        int n3 = btCashBuffer().base + (btCashBuffer().used << 4);
-        w.btPickupPack = n3;
-        LoadFileBG(btGetTreasureboxBigInitFrame->boxPacks[w.dunStatus->chara], n3, value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
-        SndSPSeLoadBG(2, btCashBuffer().base + (btCashBuffer().used << 4), value);
-        CDataAlloc2_1_Alloc(BtCashBuffer, (((*value >> 6) + 1) << 6) >> 4);
+        int btPickupModel = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupModel = btPickupModel;
+        LoadFileBG(path, btPickupModel, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        int btPickupImage = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupImage = btPickupImage;
+        LoadFileBG(path2, btPickupImage, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        int btPickupPack = btCashBuffer().base + (btCashBuffer().used << 4);
+        w.btPickupPack = btPickupPack;
+        LoadFileBG(btGetTreasureboxBigInitFrame->boxPacks[w.dunStatus->chara], btPickupPack, size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
+        SndSPSeLoadBG(2, btCashBuffer().base + (btCashBuffer().used << 4), size);
+        CDataAlloc2_1_Alloc(BtCashBuffer, (((*size >> 6) + 1) << 6) >> 4);
         CFrame_SetRotation(itemOpenBig().model, 0.0f, 0.0f, 0.0f);
         dngMessMan().pending = 0;
         w.dunStatus->pickUpShown = 1;
@@ -1044,8 +1042,8 @@ namespace dc::game
         Pointer<char> text(frame + 0x50);
         Pointer<char> text2(frame + 0x90);
         Pointer<char> text3(frame + 0xd0);
-        Pointer<char> text4(frame + 0x110);
-        Pointer<char> text5(frame + 0x150);
+        Pointer<char> file(frame + 0x110);
+        Pointer<char> file2(frame + 0x150);
         Pointer<FileSize> fileSize(frame + 0x19c);
         World &w = world();
         printf(0x29c518 /* "%d -> %d\n" */, w.dunStatus->chara, chara2);
@@ -1056,26 +1054,26 @@ namespace dc::game
         LoadFile(charaNameTbl[chara2], w.readBuffer, fileSize);
         wait_now_loading_vsync();
         fileSize->size = uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2;
-        int n = w.readBuffer + (fileSize->size << 2);
-        BtGetWeaponNamePath3(text, text4, defWeapon_4[chara2]);
-        BtGetWeaponNamePath3(text2, text4, defWeapon_4[chara2] + 1);
-        int dunStatus2 = w.dunStatus.address;
-        BtGetWeaponNamePath3(text3, text4, Pointer<WeaponHave>(Pointer<CDngStatusData>(chara2 + dunStatus2)->weaponSlots[0] * 248 + (chara2 * 2728 + dunStatus2) + 17676)->weaponId);
-        sprintf(text4, 0x29c530 /* "commenu/weapon/%s" */, text);
-        LoadFile(text4, n, fileSize);
-        int n2 = n + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
-        sprintf(text4, 0x29c530 /* "commenu/weapon/%s" */, text2);
-        LoadFile(text4, n2, 0);
-        int n3 = n2 + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
-        sprintf(text4, 0x29c530 /* "commenu/weapon/%s" */, text3);
-        LoadFile(text4, n3, 0);
+        int readBuffer = w.readBuffer + (fileSize->size << 2);
+        BtGetWeaponNamePath3(text, file, defWeapon_4[chara2]);
+        BtGetWeaponNamePath3(text2, file, defWeapon_4[chara2] + 1);
+        Pointer<CDngStatusData> dunStatus2 = w.dunStatus;
+        BtGetWeaponNamePath3(text3, file, dunStatus2->charaWeapons[chara2].weapons[dunStatus2->weaponSlots[chara2]].weaponId);
+        sprintf(file, 0x29c530 /* "commenu/weapon/%s" */, text);
+        LoadFile(file, readBuffer, fileSize);
+        int readBuffer2 = readBuffer + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
+        sprintf(file, 0x29c530 /* "commenu/weapon/%s" */, text2);
+        LoadFile(file, readBuffer2, 0);
+        int readBuffer3 = readBuffer2 + ((uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2) << 2);
+        sprintf(file, 0x29c530 /* "commenu/weapon/%s" */, text3);
+        LoadFile(file, readBuffer3, 0);
         wait_now_loading_vsync();
-        LoadChara2(chara2, 0, w.readBuffer, n, n2, n3);
+        LoadChara2(chara2, 0, w.readBuffer, readBuffer, readBuffer2, readBuffer3);
         SetWeaponAttachStatus(w.nowWeaponHave);
-        int main_EffectPtr = Get_Main_EffectPtr(chara2, w.nowWeaponHave->element);
-        sprintf(text5, 0x29c550 /* "dun/mainchara/wep_eff/%s.chr" */, main_EffectPtr);
-        printf(0x29c570 /* "[%d] %s\n" */, chara2, text5);
-        LoadFile(text5, w.readBuffer, fileSize);
+        Pointer<BtShotEffect> main_EffectPtr = Get_Main_EffectPtr(chara2, w.nowWeaponHave->element);
+        sprintf(file2, 0x29c550 /* "dun/mainchara/wep_eff/%s.chr" */, main_EffectPtr);
+        printf(0x29c570 /* "[%d] %s\n" */, chara2, file2);
+        LoadFile(file2, w.readBuffer, fileSize);
         wait_now_loading_vsync();
         printf(0x29c580 /* "fsize = %d\n" */, fileSize->size);
         MainChara_Effect(main_EffectPtr, w.readBuffer, 0);
@@ -1108,24 +1106,24 @@ namespace dc::game
     DC_WAITS(0x1d13a0);
 
     // void BtSetActiveItemModel(unsigned *): the active items' models loaded (waits for the load).
-    DC_FUNCTION(0x1d3ed0, "BtSetActiveItemModel__FPUi", void, BtSetActiveItemModel, (int a0))
+    DC_FUNCTION(0x1d3ed0, "BtSetActiveItemModel__FPUi", void, BtSetActiveItemModel, (Pointer<int> file))
     {
         Frame<0x120> frame;
-        Pointer<char> text(frame + 0x90);
-        Pointer<char> text2(frame + 0xd0);
+        Pointer<char> file2(frame + 0x90);
+        Pointer<char> file3(frame + 0xd0);
         Pointer<FileSize> fileSize(frame + 0x118);
         Pointer<FileSize> fileSize2(frame + 0x11c);
-        int n = int(AddressOf(world().dunStatus, packSize).address);
+        int dunStatus = int(AddressOf(world().dunStatus, packSize).address);
         for (int i = 0; turn(i < 3); i++)
         {
-            int slotItems = Element(CDngStatusData, slotItems, uint32_t(i * 2 + n + 2));
+            int slotItems = Element(CDngStatusData, slotItems, uint32_t(i * 2 + dunStatus + 2));
             if (slotItems != -1)
             {
-                BtGetItemNamePath(text, text2, slotItems);
-                LoadFile(text, a0, fileSize);
+                BtGetItemNamePath(file2, file3, slotItems);
+                LoadFile(file2, file, fileSize);
                 wait_now_loading_vsync();
                 fileSize->size = uint32_t(((fileSize->size >> 6) + 1) << 6) >> 2;
-                LoadFile(text2, a0 + (fileSize->size << 2), fileSize2);
+                LoadFile(file3, file + fileSize->size, fileSize2);
                 wait_now_loading_vsync();
                 int slotModels = g_activeItem->slotModels[i + 1];
                 if (slotModels != -1)
@@ -1134,11 +1132,11 @@ namespace dc::game
                     g_activeItem->slotModels[i + 1] = -1;
                 }
                 int size = fileSize2->size;
-                int n2 = a0 + (fileSize->size << 2);
+                int size2 = int((file + fileSize->size).address);
                 int slotModels2 = g_activeItem->slotModels[i + 1];
                 if (slotModels2 != -1)
                     CMainItemModel_DeleteModel(activeItem().modelMan, slotModels2);
-                g_activeItem->slotModels[i + 1] = CMainItemModel_SetCashModel(activeItem().modelMan, slotItems, a0, n2, size);
+                g_activeItem->slotModels[i + 1] = CMainItemModel_SetCashModel(activeItem().modelMan, slotItems, file, size2, size);
                 g_activeItem->slotFlags[i + 1] = 0;
                 g_activeItem->itemIds[i + 1] = slotItems;
             }
@@ -1147,7 +1145,7 @@ namespace dc::game
     DC_WAITS(0x1d3ed0);
 
     // int checkItemUsed(int): whether an item can be used on the active character now.
-    DC_FUNCTION(0x1d5580, "checkItemUsed__Fi", int, checkItemUsed, (int a0))
+    DC_FUNCTION(0x1d5580, "checkItemUsed__Fi", int, checkItemUsed, (int slotItem))
     {
         Pointer<CDngStatusData> dunStatus = world().dunStatus;
         int chara2 = dunStatus->chara;
@@ -1156,30 +1154,28 @@ namespace dc::game
         int hp = dunStatus->hp[chara2];
         int hpMax = dunStatus->hpMax[chara2];
         int statusErrors = dunStatus->statusErrors[chara2];
-        int slotItems = dunStatus->slotItems[a0];
-        if (slotItems == -1)
-            return 0;
-        if (slotItems == 170 || slotItems == 155 || slotItems == 149 || slotItems == 148)
+        int slotItems = dunStatus->slotItems[slotItem];
+        switch (slotItems)
         {
+        case -1:
+            return 0;
+        case 148:
+        case 149:
+        case 155:
+        case 170:
             if (int16_t(hp) >= int16_t(hpMax))
                 return 0;
             return 1;
-        }
-        if (slotItems == 154)
-        {
-            if (!(statusErrors & 116))
+        case 151:
+            if (!(statusErrors & 16))
                 return 0;
             return 1;
-        }
-        if (slotItems == 153)
-        {
+        case 153:
             if (!(statusErrors & 64))
                 return 0;
             return 1;
-        }
-        if (slotItems == 151)
-        {
-            if (!(statusErrors & 16))
+        case 154:
+            if (!(statusErrors & 116))
                 return 0;
             return 1;
         }
@@ -1191,106 +1187,106 @@ namespace dc::game
     }
 
     // void usedActiveItem(CUserStatus *, int): an active item used: its life, water or ailment cure.
-    DC_FUNCTION(0x1d56f0, "usedActiveItem__FP11CUserStatusi", void, usedActiveItem, (Pointer<CDngStatusData> a0, int a1))
+    DC_FUNCTION(0x1d56f0, "usedActiveItem__FP11CUserStatusi", void, usedActiveItem, (Pointer<CDngStatusData> dngStatusData, int itemIds))
     {
         World &w = world();
-        int chara2 = a0->chara;
-        if (a1 == 170)
+        int chara2 = dngStatusData->chara;
+        if (itemIds == 170)
         {
-            CUserStatus_AddNowLife(a0, chara2, 200, 100.0f);
-            CUserStatus_AddDrink(a0, a0->chara, -20, 5.0f);
+            CUserStatus_AddNowLife(dngStatusData, chara2, 200, 100.0f);
+            CUserStatus_AddDrink(dngStatusData, dngStatusData->chara, -20, 5.0f);
             return;
         }
-        if (ITEM_LIST[a1 - 81].kind & 4)
+        if (ITEM_LIST[itemIds - 81].kind & 4)
         {
-            int n = 0;
-            if (ITEM_LIST[a1 - 81].effects & 64)
+            int amount = 0;
+            if (ITEM_LIST[itemIds - 81].effects & 64)
             {
-                CUserStatus_AddNowLife(a0, chara2, ITEM_LIST[a1 - 81].amounts[0], 100.0f);
-                n = 1;
+                CUserStatus_AddNowLife(dngStatusData, chara2, ITEM_LIST[itemIds - 81].amounts[0], 100.0f);
+                amount = 1;
             }
-            if (ITEM_LIST[a1 - 81].effects & 128)
-                CUserStatus_AddDrink(a0, a0->chara, ITEM_LIST[a1 - 81].amounts[n], 5.0f);
+            if (ITEM_LIST[itemIds - 81].effects & 128)
+                CUserStatus_AddDrink(dngStatusData, dngStatusData->chara, ITEM_LIST[itemIds - 81].amounts[amount], 5.0f);
         }
-        if (!(ITEM_LIST[a1 - 81].kind & 1))
+        if (!(ITEM_LIST[itemIds - 81].kind & 1))
             return;
-        if (ITEM_LIST[a1 - 81].effects & 4096)
+        if (ITEM_LIST[itemIds - 81].effects & 4096)
         {
             BtSetStatusErr(8);
             SndSePlay(111, -1, 0);
         }
-        if (ITEM_LIST[a1 - 81].effects & 0x20000)
+        if (ITEM_LIST[itemIds - 81].effects & 0x20000)
         {
-            Pointer<CDngStatusData> dngStatusData((chara2 << 2) + w.dunStatus.address);
-            if (dngStatusData->statusErrors[0] & 64)
-                dngStatusData->statusErrors[0] = 0;
+            Pointer<CDngStatusData> dunStatus = w.dunStatus;
+            if (dunStatus->statusErrors[chara2] & 64)
+                dunStatus->statusErrors[chara2] = 0;
         }
-        if (ITEM_LIST[a1 - 81].effects & 32768)
+        if (ITEM_LIST[itemIds - 81].effects & 32768)
         {
-            Pointer<CDngStatusData> dngStatusData((chara2 << 2) + w.dunStatus.address);
-            if (dngStatusData->statusErrors[0] & 16)
-                dngStatusData->statusErrors[0] = 0;
+            Pointer<CDngStatusData> dunStatus = w.dunStatus;
+            if (dunStatus->statusErrors[chara2] & 16)
+                dunStatus->statusErrors[chara2] = 0;
         }
-        if (!(ITEM_LIST[a1 - 81].effects & 0x3c000))
+        if (!(ITEM_LIST[itemIds - 81].effects & 0x3c000))
             return;
-        Pointer<CDngStatusData> dngStatusData((chara2 << 2) + w.dunStatus.address);
-        int statusErrors = dngStatusData->statusErrors[0];
+        Pointer<CDngStatusData> dunStatus = w.dunStatus;
+        int statusErrors = dunStatus->statusErrors[chara2];
         if (!statusErrors && statusErrors == 8)
             return;
-        dngStatusData->statusErrors[0] = 0;
+        dunStatus->statusErrors[chara2] = 0;
     }
 
     // GetWeaponData(int): it calls GetItemTypeInfo.
-    DC_FUNCTION(0x1d0f50, "GetWeaponData__Fi", int, GetWeaponData, (int a0))
+    DC_FUNCTION(0x1d0f50, "GetWeaponData__Fi", Pointer<WeaponData>, GetWeaponData, (int item))
     {
         Frame<0x20> frame;
-        Pointer<char> text(frame + 0x1c);
-        int itemTypeInfo = GetItemTypeInfo(a0, text);
-        if (text[0] == 2 && itemTypeInfo >= 0)
-            return (WeaponList + itemTypeInfo * 76).address;
-        return 0;
+        Pointer<char> itemTypeInfo2(frame + 0x1c);
+        int itemTypeInfo = GetItemTypeInfo(item, itemTypeInfo2);
+        if (itemTypeInfo2[0] == 2 && itemTypeInfo >= 0)
+            return (WeaponList + itemTypeInfo * 76).as<WeaponData>();
+        return nullptr;
     }
 
     // GetCommonItemDataMsg(int): it calls GetCommonItemInfo.
-    DC_FUNCTION(0x1d0fc0, "GetCommonItemDataMsg__Fi", int, GetCommonItemDataMsg, (int a0))
+    DC_FUNCTION(0x1d0fc0, "GetCommonItemDataMsg__Fi", int, GetCommonItemDataMsg, (int item))
     {
-        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(a0));
+        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
         if (commonItemInfo)
             return commonItemInfo->message;
         return 0;
     }
 
     // GetCommonItemDataSystemMsg(int): it calls GetCommonItemDataMsg.
-    DC_FUNCTION(0x1d1000, "GetCommonItemDataSystemMsg__Fi", int, GetCommonItemDataSystemMsg, (int a0))
+    DC_FUNCTION(0x1d1000, "GetCommonItemDataSystemMsg__Fi", int, GetCommonItemDataSystemMsg, (int item))
     {
-        return GetCommonItemDataMsg(a0) + 100;
+        return GetCommonItemDataMsg(item) + 100;
     }
 
     // ParabolicInitialVector(float *, float *, float *, float, float): a leaf (no calls).
-    DC_FUNCTION(0x1d4080, "ParabolicInitialVector__FPfPfPfff", void, ParabolicInitialVector, (Pointer<FVector> a0, Pointer<FVector> a1, Pointer<FVector> a2, Float a3, Float a4))
+    DC_FUNCTION(0x1d4080, "ParabolicInitialVector__FPfPfPfff", void, ParabolicInitialVector, (Pointer<FVector> vector, Pointer<FVector> vector2, Pointer<FVector> vector3, Float a3, Float a4))
     {
-        a0->x = (a2->x - a1->x) / a4;
-        a0->y = (2.0f * (a2->y - a1->y) - a4 * (a3 * a4)) / (2.0f * a4);
-        a0->z = (a2->z - a1->z) / a4;
-        a0->w = 1.0f;
-        a0->y *= -1.0f;
+        vector->x = (vector3->x - vector2->x) / a4;
+        vector->y = (2.0f * (vector3->y - vector2->y) - a4 * (a3 * a4)) / (2.0f * a4);
+        vector->z = (vector3->z - vector2->z) / a4;
+        vector->w = 1.0f;
+        vector->y *= -1.0f;
     }
 
     // CMainItemModel::Initialize(): it calls CFrame::SetPosition, CFrame::SetRotation.
     DC_FUNCTION(0x1d5340, "Initialize__14CMainItemModelFv", void, CMainItemModel_Initialize, (Pointer<CMainItemModel> self))
     {
-        for (int i = 0; turn(i < 6); i++)
+        for (int cashFrame = 0; turn(cashFrame < 6); cashFrame++)
         {
-            self->cashFrames[i] = nullptr;
-            self->cashRefs[i] = 0;
-            self->throwTimers[i] = 0;
+            self->cashFrames[cashFrame] = nullptr;
+            self->cashRefs[cashFrame] = 0;
+            self->throwTimers[cashFrame] = 0;
         }
-        for (int i = 0; turn(i < 16); i++)
+        for (int state = 0; turn(state < 16); state++)
         {
-            self->states[i] = -1;
-            int n = int(AddressOf(self, frames[i]).address);
-            CFrame_SetPosition2(n, 0.0f, 0.0f, 0.0f);
-            CFrame_SetRotation(n, 3.1415927f, 0.0f, 0.0f);
+            self->states[state] = -1;
+            Pointer<ItemModelFrame> itemModelFrame = AddressOf(self, frames[state]);
+            CFrame_SetPosition2(itemModelFrame, 0.0f, 0.0f, 0.0f);
+            CFrame_SetRotation(itemModelFrame, 3.1415927f, 0.0f, 0.0f);
         }
     }
 
@@ -1300,22 +1296,22 @@ namespace dc::game
         int selectedSlot = self->selectedSlot;
         if (selectedSlot <= 0)
             return 0;
-        int n = *Pointer<uint32_t>(selectedSlot * 4 + self.address + 4);
-        int n2 = -1;
-        if (n == -1)
+        int selectedSlot2 = self[selectedSlot + 1].selectedSlot;
+        int n = -1;
+        if (selectedSlot2 == -1)
             return 0;
-        if (n != 170 && n != 155 && n != 154 && n != 153 && n != 149 && n != 148)
+        if (selectedSlot2 != 170 && selectedSlot2 != 155 && selectedSlot2 != 154 && selectedSlot2 != 153 && selectedSlot2 != 149 && selectedSlot2 != 148)
         {
-            if (n == 151 || n == 150 || n == 147 || n == 146 || n == 145)
-                n2 = 2;
+            if (selectedSlot2 == 151 || selectedSlot2 == 150 || selectedSlot2 == 147 || selectedSlot2 == 146 || selectedSlot2 == 145)
+                n = 2;
         }
         else
-            n2 = 4;
-        if (n2 != -1)
-            return n2;
-        if (int16_t(*(WeaponList + (n * 20 + 9108)).as<uint16_t>()) & 2)
+            n = 4;
+        if (n != -1)
+            return n;
+        if (int16_t(*(WeaponList + (selectedSlot2 * 20 + 9108)).as<uint16_t>()) & 2)
             return 1;
-        if (n == 235)
+        if (selectedSlot2 == 235)
             return 3;
         return 0;
     }

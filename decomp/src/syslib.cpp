@@ -231,47 +231,47 @@ namespace dc::game
     DC_REPLACED(0x115328); // the engine answers it by name
 
     // sceVif1PkRef(): it calls sceVif1PkTerminate.
-    DC_FUNCTION(0x120cd8, "sceVif1PkRef", void, sceVif1PkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x120cd8, "sceVif1PkRef", void, sceVif1PkRef, (Pointer<int> vif1Packet, int a1, int a2, int a3, int a4, int a5))
     {
-        sceVif1PkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(n) = a5 | (a2 | 0x30000000);
-        *Pointer<uint32_t>(n + 4) = a1 & 0x9fffffff;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(n + 8) = a3;
-        *Pointer<uint32_t>(n + 12) = a4;
+        sceVif1PkTerminate(vif1Packet.address);
+        Pointer<int> words(*vif1Packet);
+        *words = a5 | (a2 | 0x30000000);
+        words[1] = a1 & 0x9fffffff;
+        *vif1Packet = int((words + 4).address);
+        words[2] = a3;
+        words[3] = a4;
     }
     DC_REPLACED(0x120cd8);
 
     // sceVif1PkAddCode(): a leaf (no calls).
-    DC_FUNCTION(0x121010, "sceVif1PkAddCode", void, sceVif1PkAddCode, (int a0, int a1))
+    DC_FUNCTION(0x121010, "sceVif1PkAddCode", void, sceVif1PkAddCode, (Pointer<int> a0, int a1))
     {
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(n) = a1;
-        *Pointer<uint32_t>(a0) = n + 4;
+        Pointer<int> words(*a0);
+        *words = a1;
+        *a0 = int((words + 1).address);
     }
     DC_REPLACED(0x121010);
 
     // sceVif1PkRefLoadImage(): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD,
     // sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, sceVif1PkAlign, sceVif1PkAddCode and others.
-    DC_FUNCTION(0x121058, "sceVif1PkRefLoadImage", void, sceVif1PkRefLoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
+    DC_FUNCTION(0x121058, "sceVif1PkRefLoadImage", void, sceVif1PkRefLoadImage, (int vif1Packet, int a1, int a2, int a3, int blinkClut, int a5, int a6, int a7, int a8, int a9))
     {
         Frame<0xc0> frame;
         Pointer<StackArgs> stackArgs(frame + 0x0);
         int i = a5;
-        int i2 = a4;
+        int i2 = blinkClut;
         uint64_t vifTagHi = loadImageTags().vifTagHi;
         stackArgs->arg9 = loadImageTags().vifTagLo;
         stackArgs->arg10 = vifTagHi;
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *stackArgs.as<Quad>());
-        sceVif1PkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
-        sceVif1PkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
-        sceVif1PkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
-        sceVif1PkAddGsAD(a0, 83, 0);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *stackArgs.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
+        sceVif1PkAddGsAD(vif1Packet, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
+        sceVif1PkAddGsAD(vif1Packet, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
+        sceVif1PkAddGsAD(vif1Packet, 83, 0);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
         if (i)
         {
             do
@@ -279,21 +279,20 @@ namespace dc::game
                 int n = 32767;
                 if (uint32_t(i) <= 32767)
                     n = i;
-                sceVif1PkCnt(a0, 0);
-                sceVif1PkAlign(a0, 2, 3);
-                sceVif1PkAddCode(a0, 0x50000001);
-                int sceVif1PkReserve2 = sceVif1PkReserve(a0, 4);
+                sceVif1PkCnt(vif1Packet, 0);
+                sceVif1PkAlign(vif1Packet, 2, 3);
+                sceVif1PkAddCode(vif1Packet, 0x50000001);
+                Pointer<uint64_t> sceVif1PkReserve2 = sceVif1PkReserve(vif1Packet, 4);
                 uint64_t n2 = uint64_t(uint32_t(n));
-                int n3 = n;
-                uint64_t n4 = n2 | 0x800000000008000;
-                int n5 = n | 0x51000000;
-                uint64_t n6 = n2 | 0x800000000000000;
-                *Pointer<uint64_t>(sceVif1PkReserve2 + 8) = 0;
+                uint64_t n3 = n2 | 0x800000000008000;
+                int n4 = n | 0x51000000;
+                uint64_t n5 = n2 | 0x800000000000000;
+                sceVif1PkReserve2[1] = 0;
                 if (!(n ^ i))
-                    n6 = n4;
-                *Pointer<uint64_t>(sceVif1PkReserve2) = n6;
+                    n5 = n3;
+                *sceVif1PkReserve2 = n5;
                 i -= n;
-                sceVif1PkRef(a0, i2, n3, 0, n5, 0);
+                sceVif1PkRef(vif1Packet, i2, n, 0, n4, 0);
                 i2 += n << 4;
             } while (turn(i));
         }
@@ -332,28 +331,28 @@ namespace dc::game
     DC_REPLACED(0x1142c0); // the engine answers it by name
 
     // sceGifPkInit(): a leaf (no calls).
-    DC_FUNCTION(0x120750, "sceGifPkInit", void, sceGifPkInit, (int a0, int a1))
+    DC_FUNCTION(0x120750, "sceGifPkInit", void, sceGifPkInit, (Pointer<int> out, int a1))
     {
-        *Pointer<uint32_t>(a0) = a1;
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0 + 4) = a1;
+        *out = a1;
+        out[2] = 0;
+        out[1] = a1;
     }
     DC_REPLACED(0x120750); // the port's native renderer builds its packets
 
     // sceGifPkReset(): a leaf (no calls).
-    DC_FUNCTION(0x120760, "sceGifPkReset", void, sceGifPkReset, (int a0))
+    DC_FUNCTION(0x120760, "sceGifPkReset", void, sceGifPkReset, (Pointer<int> a0))
     {
-        int n = *Pointer<uint32_t>(a0 + 4);
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0) = n;
+        int n = a0[1];
+        a0[2] = 0;
+        *a0 = n;
     }
     DC_REPLACED(0x120760); // the port's native renderer builds its packets
 
     // sceGifPkTerminate(): a leaf (no calls).
-    DC_FUNCTION(0x120770, "sceGifPkTerminate", int, sceGifPkTerminate, (int a0))
+    DC_FUNCTION(0x120770, "sceGifPkTerminate", int, sceGifPkTerminate, (Pointer<int> a0))
     {
-        int i = *Pointer<uint32_t>(a0);
-        int n = *Pointer<uint32_t>(a0 + 8);
+        int i = *a0;
+        Pointer<int> words(a0[2]);
         if (i & 12)
         {
             do
@@ -362,93 +361,93 @@ namespace dc::game
                 i += 4;
             } while (turn(i & 12));
         }
-        int n2 = i - n;
-        if (n)
-            *Pointer<uint32_t>(n) += (n2 >> 4) - 1;
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0) = i;
+        int n = i - words.address;
+        if (words)
+            *words += (n >> 4) - 1;
+        a0[2] = 0;
+        *a0 = i;
         return i;
     }
     DC_REPLACED(0x120770); // the port's native renderer builds its packets
 
     // sceGifPkCnt(): it calls sceGifPkTerminate.
-    DC_FUNCTION(0x1207c8, "sceGifPkCnt", void, sceGifPkCnt, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x1207c8, "sceGifPkCnt", void, sceGifPkCnt, (Pointer<int> a0, int a1, int a2, int a3))
     {
-        int sceGifPkTerminate2 = sceGifPkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(a0 + 8) = sceGifPkTerminate2;
-        *Pointer<uint32_t>(n) = a3 | 0x10000000;
-        *Pointer<uint32_t>(n + 8) = a1;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(n + 12) = a2;
-        *Pointer<uint32_t>(n + 4) = 0;
+        int sceGifPkTerminate2 = sceGifPkTerminate(a0.address);
+        Pointer<int> words(*a0);
+        a0[2] = sceGifPkTerminate2;
+        *words = a3 | 0x10000000;
+        words[2] = a1;
+        *a0 = int((words + 4).address);
+        words[3] = a2;
+        words[1] = 0;
     }
     DC_REPLACED(0x1207c8); // the port's native renderer builds its packets
 
     // sceGifPkRef(): it calls sceGifPkTerminate.
-    DC_FUNCTION(0x120840, "sceGifPkRef", void, sceGifPkRef, (int a0, int a1, int a2, int a3, int a4, int a5))
+    DC_FUNCTION(0x120840, "sceGifPkRef", void, sceGifPkRef, (Pointer<int> a0, int a1, int a2, int a3, int a4, int a5))
     {
-        sceGifPkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(n) = a5 | (a2 | 0x30000000);
-        *Pointer<uint32_t>(n + 4) = a1 & 0x9fffffff;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(n + 8) = a3;
-        *Pointer<uint32_t>(n + 12) = a4;
+        sceGifPkTerminate(a0.address);
+        Pointer<int> words(*a0);
+        *words = a5 | (a2 | 0x30000000);
+        words[1] = a1 & 0x9fffffff;
+        *a0 = int((words + 4).address);
+        words[2] = a3;
+        words[3] = a4;
     }
     DC_REPLACED(0x120840); // the port's native renderer builds its packets
 
     // sceGifPkEnd(): it calls sceGifPkTerminate.
-    DC_FUNCTION(0x1208d8, "sceGifPkEnd", void, sceGifPkEnd, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x1208d8, "sceGifPkEnd", void, sceGifPkEnd, (Pointer<int> a0, int a1, int a2, int a3))
     {
-        int sceGifPkTerminate2 = sceGifPkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(a0 + 8) = sceGifPkTerminate2;
-        *Pointer<uint32_t>(n) = a3 | 0x70000000;
-        *Pointer<uint32_t>(n + 8) = a1;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(n + 12) = a2;
-        *Pointer<uint32_t>(n + 4) = 0;
+        int sceGifPkTerminate2 = sceGifPkTerminate(a0.address);
+        Pointer<int> words(*a0);
+        a0[2] = sceGifPkTerminate2;
+        *words = a3 | 0x70000000;
+        words[2] = a1;
+        *a0 = int((words + 4).address);
+        words[3] = a2;
+        words[1] = 0;
     }
     DC_REPLACED(0x1208d8); // the port's native renderer builds its packets
 
     // sceGifPkReserve(): a leaf (no calls).
-    DC_FUNCTION(0x120950, "sceGifPkReserve", int, sceGifPkReserve, (int a0, int a1))
+    DC_FUNCTION(0x120950, "sceGifPkReserve", Pointer<uint64_t>, sceGifPkReserve, (Pointer<int> a0, int a1))
     {
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(a0) = n + (a1 << 2);
-        return n;
+        int n = *a0;
+        *a0 = n + (a1 << 2);
+        return Pointer<uint64_t>(n);
     }
     DC_REPLACED(0x120950); // the port's native renderer builds its packets
 
     // sceGifPkOpenGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120968, "sceGifPkOpenGifTag", void, sceGifPkOpenGifTag, (int a0, Quad a1))
+    DC_FUNCTION(0x120968, "sceGifPkOpenGifTag", void, sceGifPkOpenGifTag, (Pointer<int> a0, Quad a1))
     {
-        int n = *Pointer<uint32_t>(a0);
+        int n = *a0;
         *Pointer<Quad>(n) = a1;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(a0 + 12) = n;
+        *a0 = n + 16;
+        a0[3] = n;
     }
     DC_REPLACED(0x120968); // the port's native renderer builds its packets
 
     // sceGifPkCloseGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120980, "sceGifPkCloseGifTag", void, sceGifPkCloseGifTag, (int a0))
+    DC_FUNCTION(0x120980, "sceGifPkCloseGifTag", void, sceGifPkCloseGifTag, (Pointer<int> a0))
     {
-        int n = *Pointer<uint32_t>(a0 + 12);
-        int n2 = 16;
-        int n3 = *Pointer<uint32_t>(a0);
-        uint64_t n4 = *Pointer<uint64_t>(n);
-        int i = n3;
-        uint64_t n5 = n4 & 0xc00000000000000;
-        int n6 = ((n3 - n) >> 3) - 2;
-        uint64_t n7 = n4 >> 60;
-        int n8 = uint32_t(n6) >> 1;
-        if (n7)
-            n2 = n7;
-        if (n5)
-            n8 = n6;
-        *Pointer<uint32_t>(a0 + 12) = 0;
-        *Pointer<uint64_t>(n) = n4 + uint64_t(uint32_t(n8 + n2 - 1) / uint32_t(n2));
+        Pointer<uint64_t> words(a0[3]);
+        int n = 16;
+        int n2 = *a0;
+        uint64_t n3 = *words;
+        int i = n2;
+        uint64_t n4 = n3 & 0xc00000000000000;
+        int n5 = ((int(n2 - words.address)) >> 3) - 2;
+        uint64_t n6 = n3 >> 60;
+        int n7 = uint32_t(n5) >> 1;
+        if (n6)
+            n = n6;
+        if (n4)
+            n7 = n5;
+        a0[3] = 0;
+        *words = n3 + uint64_t(uint32_t(n7 + n - 1) / uint32_t(n));
         if (i & 12)
         {
             do
@@ -457,23 +456,23 @@ namespace dc::game
                 i += 4;
             } while (turn(i & 12));
         }
-        *Pointer<uint32_t>(a0) = i;
+        *a0 = i;
     }
     DC_REPLACED(0x120980); // the port's native renderer builds its packets
 
     // sceGifPkAddGsAD(): a leaf (no calls).
-    DC_FUNCTION(0x120a20, "sceGifPkAddGsAD", void, sceGifPkAddGsAD, (int a0, int a1, uint64_t a2))
+    DC_FUNCTION(0x120a20, "sceGifPkAddGsAD", void, sceGifPkAddGsAD, (Pointer<int> a0, int a1, uint64_t a2))
     {
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint64_t>(n) = a2;
-        *Pointer<uint64_t>(n + 8) = uint64_t(uint32_t(a1));
-        *Pointer<uint32_t>(a0) = n + 16;
+        Pointer<uint64_t> words(*a0);
+        *words = a2;
+        words[1] = uint64_t(uint32_t(a1));
+        *a0 = int((words + 2).address);
     }
     DC_REPLACED(0x120a20); // the port's native renderer builds its packets
 
     // sceGifPkRefLoadImage(): it calls sceGifPkCnt, sceGifPkOpenGifTag, sceGifPkAddGsAD, sceGifPkCloseGifTag,
     // sceGifPkReserve, sceGifPkRef.
-    DC_FUNCTION(0x120a48, "sceGifPkRefLoadImage", void, sceGifPkRefLoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
+    DC_FUNCTION(0x120a48, "sceGifPkRefLoadImage", void, sceGifPkRefLoadImage, (int a0, int fixVramTop, int a2, int a3, int a4, int a5, int a6, int a7, int width, int height))
     {
         Frame<0xc0> frame;
         Pointer<StackArgs> stackArgs(frame + 0x0);
@@ -484,9 +483,9 @@ namespace dc::game
         stackArgs->arg10 = gifTagHi;
         sceGifPkCnt(a0, 0, 0, 0);
         sceGifPkOpenGifTag(a0, *stackArgs.as<Quad>());
-        sceGifPkAddGsAD(a0, 80, (uint64_t(a1 & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
+        sceGifPkAddGsAD(a0, 80, (uint64_t(fixVramTop & 65535) << 32) | (uint64_t(a3 & 65535) << 48) | (uint64_t(a2 & 255) << 56));
         sceGifPkAddGsAD(a0, 81, (uint64_t(a6) << 32) | (uint64_t(a7) << 48));
-        sceGifPkAddGsAD(a0, 82, uint64_t(uint32_t(a8)) | (uint64_t(a9) << 32));
+        sceGifPkAddGsAD(a0, 82, uint64_t(uint32_t(width)) | (uint64_t(height) << 32));
         sceGifPkAddGsAD(a0, 83, 0);
         sceGifPkCloseGifTag(a0);
         if (i)
@@ -497,17 +496,16 @@ namespace dc::game
                 if (uint32_t(i) <= 32767)
                     n = i;
                 sceGifPkCnt(a0, 0, 0, 0);
-                int sceGifPkReserve2 = sceGifPkReserve(a0, 4);
+                Pointer<uint64_t> sceGifPkReserve2 = sceGifPkReserve(a0, 4);
                 uint64_t n2 = uint64_t(uint32_t(n));
-                int n3 = n;
-                uint64_t n4 = n2 | 0x800000000008000;
-                *Pointer<uint64_t>(sceGifPkReserve2 + 8) = 0;
-                uint64_t n5 = n2 | 0x800000000000000;
+                uint64_t n3 = n2 | 0x800000000008000;
+                sceGifPkReserve2[1] = 0;
+                uint64_t n4 = n2 | 0x800000000000000;
                 if (!(n ^ i))
-                    n5 = n4;
-                *Pointer<uint64_t>(sceGifPkReserve2) = n5;
+                    n4 = n3;
+                *sceGifPkReserve2 = n4;
                 i -= n;
-                sceGifPkRef(a0, i2, n3, 0, 0, 0);
+                sceGifPkRef(a0, i2, n, 0, 0, 0);
                 i2 += n << 4;
             } while (turn(i));
         }
@@ -515,28 +513,28 @@ namespace dc::game
     DC_REPLACED(0x120a48); // the port's native renderer builds its packets
 
     // sceVif1PkInit(): a leaf (no calls).
-    DC_FUNCTION(0x120c08, "sceVif1PkInit", void, sceVif1PkInit, (int a0, int a1))
+    DC_FUNCTION(0x120c08, "sceVif1PkInit", void, sceVif1PkInit, (Pointer<int> out, int a1))
     {
-        *Pointer<uint32_t>(a0) = a1;
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0 + 4) = a1;
+        *out = a1;
+        out[2] = 0;
+        out[1] = a1;
     }
     DC_REPLACED(0x120c08); // the port's native renderer builds its packets
 
     // sceVif1PkReset(): a leaf (no calls).
-    DC_FUNCTION(0x120c18, "sceVif1PkReset", void, sceVif1PkReset, (int a0))
+    DC_FUNCTION(0x120c18, "sceVif1PkReset", void, sceVif1PkReset, (Pointer<int> a0))
     {
-        int n = *Pointer<uint32_t>(a0 + 4);
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0) = n;
+        int n = a0[1];
+        a0[2] = 0;
+        *a0 = n;
     }
     DC_REPLACED(0x120c18); // the port's native renderer builds its packets
 
     // sceVif1PkTerminate(): a leaf (no calls).
-    DC_FUNCTION(0x120c28, "sceVif1PkTerminate", int, sceVif1PkTerminate, (int a0))
+    DC_FUNCTION(0x120c28, "sceVif1PkTerminate", int, sceVif1PkTerminate, (Pointer<int> vif1Packet))
     {
-        int i = *Pointer<uint32_t>(a0);
-        int n = *Pointer<uint32_t>(a0 + 8);
+        int i = *vif1Packet;
+        Pointer<int> words(vif1Packet[2]);
         if (i & 12)
         {
             do
@@ -545,109 +543,109 @@ namespace dc::game
                 i += 4;
             } while (turn(i & 12));
         }
-        int n2 = i - n;
-        if (n)
-            *Pointer<uint32_t>(n) += (n2 >> 4) - 1;
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0) = i;
+        int n = i - words.address;
+        if (words)
+            *words += (n >> 4) - 1;
+        vif1Packet[2] = 0;
+        *vif1Packet = i;
         return i;
     }
     DC_REPLACED(0x120c28); // the port's native renderer builds its packets
 
     // sceVif1PkCnt(): it calls sceVif1PkTerminate.
-    DC_FUNCTION(0x120c80, "sceVif1PkCnt", void, sceVif1PkCnt, (int a0, int a1))
+    DC_FUNCTION(0x120c80, "sceVif1PkCnt", void, sceVif1PkCnt, (Pointer<int> vif1Packet, int a1))
     {
-        int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
-        *Pointer<uint32_t>(n) = a1 | 0x10000000;
-        *Pointer<uint32_t>(a0 + 12) = 0;
-        *Pointer<uint32_t>(a0) = n + 8;
-        *Pointer<uint32_t>(n + 4) = 0;
+        int sceVif1PkTerminate2 = sceVif1PkTerminate(vif1Packet.address);
+        Pointer<int> words(*vif1Packet);
+        vif1Packet[2] = sceVif1PkTerminate2;
+        *words = a1 | 0x10000000;
+        vif1Packet[3] = 0;
+        *vif1Packet = int((words + 2).address);
+        words[1] = 0;
     }
     DC_REPLACED(0x120c80); // the port's native renderer builds its packets
 
     // sceVif1PkCall(): it calls sceVif1PkTerminate.
-    DC_FUNCTION(0x120d70, "sceVif1PkCall", void, sceVif1PkCall, (int a0, int a1, int a2))
+    DC_FUNCTION(0x120d70, "sceVif1PkCall", void, sceVif1PkCall, (Pointer<int> vif1Packet, int a1, int a2))
     {
-        int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(n) = a2 | 0x50000000;
-        *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
-        *Pointer<uint32_t>(n + 4) = a1 & 0x9fffffff;
-        *Pointer<uint32_t>(a0) = n + 8;
-        *Pointer<uint32_t>(a0 + 12) = 0;
+        int sceVif1PkTerminate2 = sceVif1PkTerminate(vif1Packet.address);
+        Pointer<int> words(*vif1Packet);
+        *words = a2 | 0x50000000;
+        vif1Packet[2] = sceVif1PkTerminate2;
+        words[1] = a1 & 0x9fffffff;
+        *vif1Packet = int((words + 2).address);
+        vif1Packet[3] = 0;
     }
     DC_REPLACED(0x120d70); // the port's native renderer builds its packets
 
     // sceVif1PkEnd(): it calls sceVif1PkTerminate.
-    DC_FUNCTION(0x120de0, "sceVif1PkEnd", void, sceVif1PkEnd, (int a0, int a1))
+    DC_FUNCTION(0x120de0, "sceVif1PkEnd", void, sceVif1PkEnd, (Pointer<int> vif1Packet, int a1))
     {
-        int sceVif1PkTerminate2 = sceVif1PkTerminate(a0);
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(a0 + 8) = sceVif1PkTerminate2;
-        *Pointer<uint32_t>(n) = a1 | 0x70000000;
-        *Pointer<uint32_t>(a0 + 12) = 0;
-        *Pointer<uint32_t>(a0) = n + 8;
-        *Pointer<uint32_t>(n + 4) = 0;
+        int sceVif1PkTerminate2 = sceVif1PkTerminate(vif1Packet.address);
+        Pointer<int> words(*vif1Packet);
+        vif1Packet[2] = sceVif1PkTerminate2;
+        *words = a1 | 0x70000000;
+        vif1Packet[3] = 0;
+        *vif1Packet = int((words + 2).address);
+        words[1] = 0;
     }
     DC_REPLACED(0x120de0); // the port's native renderer builds its packets
 
     // sceVif1PkOpenDirectCode(): it calls sceVif1PkAlign.
-    DC_FUNCTION(0x120e38, "sceVif1PkOpenDirectCode", void, sceVif1PkOpenDirectCode, (int a0, int a1))
+    DC_FUNCTION(0x120e38, "sceVif1PkOpenDirectCode", void, sceVif1PkOpenDirectCode, (Pointer<int> vif1Packet, int a1))
     {
-        sceVif1PkAlign(a0, 2, 3);
-        int n = *Pointer<uint32_t>(a0);
-        int n2 = 0x50000000;
-        int n3 = n + 4;
+        sceVif1PkAlign(vif1Packet.address, 2, 3);
+        Pointer<int> words(*vif1Packet);
+        int n = 0x50000000;
+        int n2 = int((words + 1).address);
         if (a1)
-            n2 = 0xd0000000;
-        *Pointer<uint32_t>(a0) = n3;
-        *Pointer<uint32_t>(a0 + 12) = n;
-        *Pointer<uint32_t>(n) = n2;
+            n = 0xd0000000;
+        *vif1Packet = n2;
+        vif1Packet[3] = words.address;
+        *words = n;
     }
     DC_REPLACED(0x120e38); // the port's native renderer builds its packets
 
     // sceVif1PkCloseDirectCode(): a leaf (no calls).
-    DC_FUNCTION(0x120e90, "sceVif1PkCloseDirectCode", int, sceVif1PkCloseDirectCode, (int a0))
+    DC_FUNCTION(0x120e90, "sceVif1PkCloseDirectCode", int, sceVif1PkCloseDirectCode, (Pointer<int> vif1Packet))
     {
-        int n = *Pointer<uint32_t>(a0 + 12);
-        int n2 = *Pointer<uint32_t>(a0) - 4;
-        *Pointer<uint32_t>(a0 + 12) = 0;
-        int n3 = uint32_t((n2 - n) >> 2) >> 2;
-        *Pointer<uint32_t>(n) += n3;
-        return n3;
+        Pointer<int> words(vif1Packet[3]);
+        int n = *vif1Packet - 4;
+        vif1Packet[3] = 0;
+        int n2 = uint32_t((int(n - words.address)) >> 2) >> 2;
+        *words += n2;
+        return n2;
     }
     DC_REPLACED(0x120e90); // the port's native renderer builds its packets
 
     // sceVif1PkOpenGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120ec0, "sceVif1PkOpenGifTag", void, sceVif1PkOpenGifTag, (int a0, Quad a1))
+    DC_FUNCTION(0x120ec0, "sceVif1PkOpenGifTag", void, sceVif1PkOpenGifTag, (Pointer<int> vif1Packet, Quad a1))
     {
-        int n = *Pointer<uint32_t>(a0);
+        int n = *vif1Packet;
         *Pointer<Quad>(n) = a1;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(a0 + 20) = n;
+        *vif1Packet = n + 16;
+        vif1Packet[5] = n;
     }
     DC_REPLACED(0x120ec0); // the port's native renderer builds its packets
 
     // sceVif1PkCloseGifTag(): a leaf (no calls).
-    DC_FUNCTION(0x120ed8, "sceVif1PkCloseGifTag", void, sceVif1PkCloseGifTag, (int a0))
+    DC_FUNCTION(0x120ed8, "sceVif1PkCloseGifTag", void, sceVif1PkCloseGifTag, (Pointer<int> vif1Packet))
     {
-        int n = *Pointer<uint32_t>(a0 + 20);
-        int n2 = 16;
-        int n3 = *Pointer<uint32_t>(a0);
-        uint64_t n4 = *Pointer<uint64_t>(n);
-        int i = n3;
-        uint64_t n5 = n4 & 0xc00000000000000;
-        int n6 = ((n3 - n) >> 3) - 2;
-        uint64_t n7 = n4 >> 60;
-        int n8 = uint32_t(n6) >> 1;
-        if (n7)
-            n2 = n7;
-        if (n5)
-            n8 = n6;
-        *Pointer<uint32_t>(a0 + 20) = 0;
-        *Pointer<uint64_t>(n) = n4 + uint64_t(uint32_t(n8 + n2 - 1) / uint32_t(n2));
+        Pointer<uint64_t> words(vif1Packet[5]);
+        int n = 16;
+        int n2 = *vif1Packet;
+        uint64_t n3 = *words;
+        int i = n2;
+        uint64_t n4 = n3 & 0xc00000000000000;
+        int n5 = ((int(n2 - words.address)) >> 3) - 2;
+        uint64_t n6 = n3 >> 60;
+        int n7 = uint32_t(n5) >> 1;
+        if (n6)
+            n = n6;
+        if (n4)
+            n7 = n5;
+        vif1Packet[5] = 0;
+        *words = n3 + uint64_t(uint32_t(n7 + n - 1) / uint32_t(n));
         if (i & 12)
         {
             do
@@ -656,23 +654,23 @@ namespace dc::game
                 i += 4;
             } while (turn(i & 12));
         }
-        *Pointer<uint32_t>(a0) = i;
+        *vif1Packet = i;
     }
     DC_REPLACED(0x120ed8); // the port's native renderer builds its packets
 
     // sceVif1PkReserve(): a leaf (no calls).
-    DC_FUNCTION(0x120f78, "sceVif1PkReserve", int, sceVif1PkReserve, (int a0, int a1))
+    DC_FUNCTION(0x120f78, "sceVif1PkReserve", Pointer<uint64_t>, sceVif1PkReserve, (Pointer<int> vif1Packet, int drawVu))
     {
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(a0) = n + (a1 << 2);
-        return n;
+        int n = *vif1Packet;
+        *vif1Packet = n + (drawVu << 2);
+        return Pointer<uint64_t>(n);
     }
     DC_REPLACED(0x120f78); // the port's native renderer builds its packets
 
     // sceVif1PkAlign(): a leaf (no calls).
-    DC_FUNCTION(0x120f90, "sceVif1PkAlign", void, sceVif1PkAlign, (int a0, int a1, int a2))
+    DC_FUNCTION(0x120f90, "sceVif1PkAlign", void, sceVif1PkAlign, (Pointer<int> vif1Packet, int a1, int a2))
     {
-        int n = *Pointer<uint32_t>(a0);
+        int n = *vif1Packet;
         int n2 = -1u >> ((32 - ((a1 + 2) & 31)) & 31);
         int n3 = (n & ~n2) + (a2 << 2);
         int n4 = n3 + 1;
@@ -684,26 +682,26 @@ namespace dc::game
         *Pointer<uint32_t>(n) = 0;
         for (;;)
         {
-            *Pointer<uint32_t>(a0) = n5;
+            *vif1Packet = n5;
             if (uint32_t(n5) >= uint32_t(n3))
                 return;
             loopTurned();
-            int n6 = n5;
-            n5 = n6 + 4;
-            *Pointer<uint32_t>(n6) = 0;
+            Pointer<int> words(n5);
+            n5 = int((words + 1).address);
+            *words = 0;
         }
     }
     DC_REPLACED(0x120f90); // the port's native renderer builds its packets
 
     // sceVif1PkAddGsAD(): a leaf (no calls).
-    DC_FUNCTION(0x121028, "sceVif1PkAddGsAD", void, sceVif1PkAddGsAD, (int a0, int a1, uint64_t a2))
+    DC_FUNCTION(0x121028, "sceVif1PkAddGsAD", void, sceVif1PkAddGsAD, (Pointer<int> vif1Packet, int a1, uint64_t tex))
     {
-        int n = *Pointer<uint32_t>(a0);
-        *Pointer<uint32_t>(n) = a2;
-        *Pointer<uint32_t>(n + 4) = int64_t(a2) >> 32;
-        *Pointer<uint32_t>(a0) = n + 16;
-        *Pointer<uint32_t>(n + 8) = a1;
-        *Pointer<uint32_t>(n + 12) = 0;
+        Pointer<int> words(*vif1Packet);
+        *words = tex;
+        words[1] = int64_t(tex) >> 32;
+        *vif1Packet = int((words + 4).address);
+        words[2] = a1;
+        words[3] = 0;
     }
     DC_REPLACED(0x121028); // the port's native renderer builds its packets
 

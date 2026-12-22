@@ -47,9 +47,8 @@ namespace dc::game
         Frame<0x40> frame;
         Pointer<uint32_t> values(frame + 0x0);
         World &w = world();
-        int vif1Packet;
         uint32_t n = 32;
-        uint32_t n2 = 0x2995a8 /* "memory01" */;
+        uint32_t name = 0x2995a8 /* "memory01" */;
         // A screen's return sites: from 0x12E280, GetTexture, 0x15BD00, the two pad checks.
         menuDebugFont().textLen = 0;
         CTextureManager_ReloadTexture(TexManager, GetVif1Packet(), 0);
@@ -57,48 +56,47 @@ namespace dc::game
         {
         case 4:
             return 1;
-        case 3:
-            n = 48;
-            n2 = 0x2995b8 /* "memory02" */;
-            break;
-        case 2:
-            break;
         case 0:
         {
             if (w.memCheckWait > 0)
-                goto L1;
+                break;
             int saveEnableCheck = SaveEnableCheck();
             if (saveEnableCheck == -1)
             {
                 w.memCheckState = 3;
-                goto L1;
+                break;
             }
             if (!saveEnableCheck)
             {
                 w.memCheckState = 2;
-                goto L1;
+                break;
             }
             if (saveEnableCheck == 1)
                 return 1;
-            goto L1;
+            break;
         }
-        default:
-            goto L1;
-        }
-        *Pointer<uint32_t>(values.address + n) = 0;
-        *Pointer<uint32_t>(values.address + n + 4) = 0;
-        *Pointer<uint32_t>(values.address + n + 8) = 640;
-        *Pointer<uint32_t>(values.address + n + 12) = 448;
-        vif1Packet = GetVif1Packet();
-        set2DSprite2(vif1Packet, CTextureManager_GetTexture2(TexManager, n2, -1), values.address + n, 0, 0);
-        if (CGamePad_Down(GamePad, 32))
+        case 3:
+            n = 48;
+            name = 0x2995b8 /* "memory02" */;
+            [[fallthrough]];
+        case 2:
         {
-            w.memCheckState = 0;
-            w.memCheckWait = 3;
+            *Pointer<uint32_t>(values.address + n) = 0;
+            *Pointer<uint32_t>(values.address + n + 4) = 0;
+            *Pointer<uint32_t>(values.address + n + 8) = 640;
+            *Pointer<uint32_t>(values.address + n + 12) = 448;
+            int vif1Packet = GetVif1Packet();
+            set2DSprite2(vif1Packet, CTextureManager_GetTexture2(TexManager, name, -1), values.address + n, 0, 0);
+            if (CGamePad_Down(GamePad, 32))
+            {
+                w.memCheckState = 0;
+                w.memCheckWait = 3;
+            }
+            if (CGamePad_Down(GamePad, 64))
+                w.memCheckState = 4;
+            break;
         }
-        if (CGamePad_Down(GamePad, 64))
-            w.memCheckState = 4;
-    L1:
+        }
         w.memCheckWait--;
         if (w.memCheckWait < 0)
             w.memCheckWait = 0;
@@ -121,9 +119,9 @@ namespace dc::game
         CTextureManager_LoadTextureBlock(TexManager, -1, w.readBuffer);
         LoadFileMenuData(0x299688 /* "stayframe.img" */, w.readBuffer);
         CTextureManager_EnterFixTextureZ(TexManager, w.readBuffer);
-        w.stayFrameTexture = CTextureManager_GetTexture2(TexManager, 0x299698 /* "stayframe" */, -1);
+        w.stayFrameTexture = CTextureManager_GetTexture2(TexManager, 0x299698 /* "stayframe" */, -1).address;
         ClsMes_SetBuff_system(CommonMenuMes2, w.systemMesEntry);
-        editSystemMes().glyphBuf = MesWinTexBuff_01.address;
+        editSystemMes().glyphBuf = MesWinTexBuff_01.as<char>();
         InitMenuSave(w.saveMenuMode, 1, w.readBuffer);
     }
 
@@ -158,114 +156,114 @@ namespace dc::game
     }
 
     // MAP_NPC_MODEL::__as(const MAP_NPC_MODEL &): it calls CCharacter::__as.
-    DC_FUNCTION(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", void, MAP_NPC_MODEL_assign, (Pointer<MAP_NPC_MODEL> self, Pointer<MAP_NPC_MODEL> a1))
+    DC_FUNCTION(0x142c90, "__as__13MAP_NPC_MODELFRC13MAP_NPC_MODEL", void, MAP_NPC_MODEL_assign, (Pointer<MAP_NPC_MODEL> self, Pointer<MAP_NPC_MODEL> character2))
     {
-        CCharacter_assign(self, a1);
-        self->word11B0 = a1->word11B0;
-        self->word11B4 = a1->word11B4;
-        self->word11B8 = a1->word11B8;
-        self->word11BC = a1->word11BC;
-        self->word11C0 = a1->word11C0;
-        self->word11C4 = a1->word11C4;
-        self->word11C8 = a1->word11C8;
-        self->word11CC = a1->word11CC;
-        self->word11D0 = a1->word11D0;
-        self->word11D4 = a1->word11D4;
-        self->word11D8 = a1->word11D8;
-        self->word11DC = a1->word11DC;
-        copyBlock(AddressOf(self, gap11E0[0]), AddressOf(a1, gap11E0[0]), 256, 8);
-        int i = int(AddressOf(a1, gap11E0[256]).address);
-        int i2 = int(AddressOf(self, gap11E0[256]).address);
-        int i3 = 8;
+        CCharacter_assign(self, character2);
+        self->word11B0 = character2->word11B0;
+        self->word11B4 = character2->word11B4;
+        self->word11B8 = character2->word11B8;
+        self->word11BC = character2->word11BC;
+        self->word11C0 = character2->word11C0;
+        self->word11C4 = character2->word11C4;
+        self->word11C8 = character2->word11C8;
+        self->word11CC = character2->word11CC;
+        self->word11D0 = character2->word11D0;
+        self->word11D4 = character2->word11D4;
+        self->word11D8 = character2->word11D8;
+        self->word11DC = character2->word11DC;
+        copyBlock(AddressOf(self, gap11E0[0]), AddressOf(character2, gap11E0[0]), 256, 8);
+        Pointer<int> words = AddressOf(character2, gap11E0[256]).as<int>();
+        Pointer<int> words2 = AddressOf(self, gap11E0[256]).as<int>();
+        int i = 8;
         do
         {
-            int n = *Pointer<uint32_t>(i);
-            int n2 = *Pointer<uint32_t>(i + 4);
-            i += 8;
-            i3--;
-            *Pointer<uint32_t>(i2) = n;
-            *Pointer<uint32_t>(i2 + 4) = n2;
-            i2 += 8;
-            if (i3 <= 0)
+            int n = *words;
+            int n2 = words[1];
+            words += 2;
+            i--;
+            *words2 = n;
+            words2[1] = n2;
+            words2 += 2;
+            if (i <= 0)
             {
-                self->word1320 = a1->word1320;
+                self->word1320 = character2->word1320;
                 return;
             }
         } while (turn(true));
     }
 
     // CCharacter::__as(const CCharacter &): it calls CObject::__as.
-    DC_FUNCTION(0x142da0, "__as__10CCharacterFRC10CCharacter", void, CCharacter_assign, (Pointer<CCharacter> self, Pointer<CCharacter> a1))
+    DC_FUNCTION(0x142da0, "__as__10CCharacterFRC10CCharacter", void, CCharacter_assign, (Pointer<CCharacter> self, Pointer<CCharacter> character2))
     {
-        CObject_assign(self, a1);
-        self->bodyRadius = a1->bodyRadius;
-        self->shopTalkScale = a1->shopTalkScale;
-        self->bodySizeC = a1->bodySizeC;
-        self->rootFrame = a1->rootFrame;
-        self->partFrame = a1->partFrame;
-        self->texName0 = a1->texName0;
-        self->texName1 = a1->texName1;
-        self->texName2 = a1->texName2;
-        self->texName3 = a1->texName3;
-        self->infoCopy = a1->infoCopy;
-        self->infoSize = a1->infoSize;
-        copyBlock(AddressOf(self, texAnime), AddressOf(a1, texAnime), 496, 8);
-        self->frameData = a1->frameData;
-        self->shadowFrameData = a1->shadowFrameData;
-        copyBlock(AddressOf(self, gap2D4[12]), AddressOf(a1, gap2D4[12]), 128, 32);
-        copyBlock(AddressOf(self, gap35C[4]), AddressOf(a1, gap35C[4]), 128, 32);
-        copyBlock(AddressOf(self, motionKeyStart[0]), AddressOf(a1, motionKeyStart[0]), 32, 8);
-        copyBlock(AddressOf(self, motionKeyEnd[0]), AddressOf(a1, motionKeyEnd[0]), 32, 8);
-        copyBlock(AddressOf(self, gap420[0]), AddressOf(a1, gap420[0]), 1024, 8);
-        copyBlock(AddressOf(self, gap420[1024]), AddressOf(a1, gap420[1024]), 1024, 8);
-        copyBlock(AddressOf(self, motionTypes[0]), AddressOf(a1, motionTypes[0]), 32, 8);
-        copyBlock(AddressOf(self, shadowMotionTypes[0]), AddressOf(a1, shadowMotionTypes[0]), 32, 8);
-        self->motionOverride = a1->motionOverride;
-        self->motionFlags = a1->motionFlags;
-        self->motionNo = a1->motionNo;
-        self->wordC6C = a1->wordC6C;
-        self->motionState = a1->motionState;
-        self->cloths = a1->cloths;
-        copyBlock(AddressOf(self, clothSlots[0]), AddressOf(a1, clothSlots[0]), 32, 8);
-        self->clothWind = a1->clothWind;
-        self->lightDim = a1->lightDim;
-        self->tintTarget = a1->tintTarget;
-        copyBlock(AddressOf(self, tintColors[0]), AddressOf(a1, tintColors[0]), 32, 8);
-        Float tint = a1->tint[1];
-        Float tint2 = a1->tint[2];
-        Float tint3 = a1->tint[3];
-        self->tint[0] = a1->tint[0];
+        CObject_assign(self, character2);
+        self->bodyRadius = character2->bodyRadius;
+        self->shopTalkScale = character2->shopTalkScale;
+        self->bodySizeC = character2->bodySizeC;
+        self->rootFrame = character2->rootFrame;
+        self->partFrame = character2->partFrame;
+        self->texName0 = character2->texName0;
+        self->texName1 = character2->texName1;
+        self->texName2 = character2->texName2;
+        self->texName3 = character2->texName3;
+        self->infoCopy = character2->infoCopy;
+        self->infoSize = character2->infoSize;
+        copyBlock(AddressOf(self, texAnime), AddressOf(character2, texAnime), 496, 8);
+        self->frameData = character2->frameData;
+        self->shadowFrameData = character2->shadowFrameData;
+        copyBlock(AddressOf(self, gap2D4[12]), AddressOf(character2, gap2D4[12]), 128, 32);
+        copyBlock(AddressOf(self, gap35C[4]), AddressOf(character2, gap35C[4]), 128, 32);
+        copyBlock(AddressOf(self, motionKeyStart[0]), AddressOf(character2, motionKeyStart[0]), 32, 8);
+        copyBlock(AddressOf(self, motionKeyEnd[0]), AddressOf(character2, motionKeyEnd[0]), 32, 8);
+        copyBlock(AddressOf(self, gap420[0]), AddressOf(character2, gap420[0]), 1024, 8);
+        copyBlock(AddressOf(self, gap420[1024]), AddressOf(character2, gap420[1024]), 1024, 8);
+        copyBlock(AddressOf(self, motionTypes[0]), AddressOf(character2, motionTypes[0]), 32, 8);
+        copyBlock(AddressOf(self, shadowMotionTypes[0]), AddressOf(character2, shadowMotionTypes[0]), 32, 8);
+        self->motionOverride = character2->motionOverride;
+        self->motionFlags = character2->motionFlags;
+        self->motionNo = character2->motionNo;
+        self->wordC6C = character2->wordC6C;
+        self->motionState = character2->motionState;
+        self->cloths = character2->cloths;
+        copyBlock(AddressOf(self, clothSlots[0]), AddressOf(character2, clothSlots[0]), 32, 8);
+        self->clothWind = character2->clothWind;
+        self->lightDim = character2->lightDim;
+        self->tintTarget = character2->tintTarget;
+        copyBlock(AddressOf(self, tintColors[0]), AddressOf(character2, tintColors[0]), 32, 8);
+        Float tint = character2->tint[1];
+        Float tint2 = character2->tint[2];
+        Float tint3 = character2->tint[3];
+        self->tint[0] = character2->tint[0];
         self->tint[1] = tint;
         self->tint[2] = tint2;
         self->tint[3] = tint3;
-        self->ambientAddR = a1->ambientAddR;
-        self->ambientAddG = a1->ambientAddG;
-        self->ambientAddB = a1->ambientAddB;
-        self->ambientAlpha = a1->ambientAlpha;
-        self->lightScale = a1->lightScale;
-        self->wordCF4 = a1->wordCF4;
-        self->wordCF8 = a1->wordCF8;
-        self->lightScaleMin = a1->lightScaleMin;
-        copyBlock(AddressOf(self, pointLights[0]), AddressOf(a1, pointLights[0]), 96, 8);
-        copyBlock(AddressOf(self, footSounds[0]), AddressOf(a1, footSounds[0]), 120, 8);
-        self->footSoundId = a1->footSoundId;
-        self->footSoundOn = a1->footSoundOn;
-        self->footSoundWait = a1->footSoundWait;
-        self->eventsOn = a1->eventsOn;
-        copyBlock(AddressOf(self, events[0]), AddressOf(a1, events[0]), 640, 8);
-        int i = int(AddressOf(a1, slots1068[0]).address);
-        int i2 = int(AddressOf(self, slots1068[0]).address);
-        int i3 = 40;
+        self->ambientAddR = character2->ambientAddR;
+        self->ambientAddG = character2->ambientAddG;
+        self->ambientAddB = character2->ambientAddB;
+        self->ambientAlpha = character2->ambientAlpha;
+        self->lightScale = character2->lightScale;
+        self->wordCF4 = character2->wordCF4;
+        self->wordCF8 = character2->wordCF8;
+        self->lightScaleMin = character2->lightScaleMin;
+        copyBlock(AddressOf(self, pointLights[0]), AddressOf(character2, pointLights[0]), 96, 8);
+        copyBlock(AddressOf(self, footSounds[0]), AddressOf(character2, footSounds[0]), 120, 8);
+        self->footSoundId = character2->footSoundId;
+        self->footSoundOn = character2->footSoundOn;
+        self->footSoundWait = character2->footSoundWait;
+        self->eventsOn = character2->eventsOn;
+        copyBlock(AddressOf(self, events[0]), AddressOf(character2, events[0]), 640, 8);
+        Pointer<CharaSlot1068> charaSlot1068 = AddressOf(character2, slots1068[0]);
+        Pointer<CharaSlot1068> charaSlot10682 = AddressOf(self, slots1068[0]);
+        int i = 40;
         do
         {
-            int n = *Pointer<uint32_t>(i);
-            int n2 = *Pointer<uint32_t>(i + 4);
-            i += 8;
-            i3--;
-            *Pointer<uint32_t>(i2) = n;
-            *Pointer<uint32_t>(i2 + 4) = n2;
-            i2 += 8;
-            if (i3 <= 0)
+            int id = charaSlot1068->id;
+            int time = charaSlot1068->time.bits;
+            charaSlot1068 = AddressOf(charaSlot1068, word08).as<CharaSlot1068>();
+            i--;
+            charaSlot10682->id = id;
+            charaSlot10682->time.bits = time;
+            charaSlot10682 = AddressOf(charaSlot10682, word08).as<CharaSlot1068>();
+            if (i <= 0)
                 return;
         } while (turn(true));
     }

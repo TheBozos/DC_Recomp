@@ -20,7 +20,7 @@ namespace dc::game
     using namespace decomp;
 
     // CTexture::CTexture(): a texture record set up (its vtable, Initialize).
-    DC_FUNCTION(0x130ef0, "__ct__8CTextureFv", int, CTexture_construct, (int self))
+    DC_FUNCTION(0x130ef0, "__ct__8CTextureFv", Pointer<CTexture>, CTexture_construct, (Pointer<CTexture> self))
     {
         CTexture_Initialize(self);
         return self;
@@ -32,9 +32,9 @@ namespace dc::game
         self->name = 0;
         self->group = 0;
         self->pixels3 = 0;
-        self->pixels2 = 0;
-        self->pixels1 = 0;
-        self->pixels = 0;
+        self->pixels2 = nullptr;
+        self->pixels1 = nullptr;
+        self->pixels = nullptr;
         self->palette = 0;
         self->tex1 = 0;
         self->tex0 = 0;
@@ -45,7 +45,7 @@ namespace dc::game
     }
 
     // CTextureBlock::CTextureBlock(): a texture block set up.
-    DC_FUNCTION(0x130f60, "__ct__13CTextureBlockFv", int, CTextureBlock_construct, (int self))
+    DC_FUNCTION(0x130f60, "__ct__13CTextureBlockFv", Pointer<CTextureBlock>, CTextureBlock_construct, (Pointer<CTextureBlock> self))
     {
         CTextureBlock_Initialize(self);
         return self;
@@ -65,7 +65,7 @@ namespace dc::game
     }
 
     // void CTextureManager::Initialize(int): the manager set up for so many textures (the records, the blocks).
-    DC_FUNCTION(0x130fc0, "Initialize__15CTextureManagerFi", int, CTextureManager_Initialize, (Pointer<CTextureManager> self, int a1))
+    DC_FUNCTION(0x130fc0, "Initialize__15CTextureManagerFi", int, CTextureManager_Initialize, (Pointer<CTextureManager> self, int fixVramTop))
     {
         textureData().used = 0;
         CTextureManager_SetBuffer(self, textureData().base + (textureData().used << 4), textureData().size);
@@ -75,14 +75,14 @@ namespace dc::game
             CTexture_Initialize(AddressOf(self, textures[i]));
         self->lastRecord = 1;
         self->word04 = 8960;
-        for (int i = 0; turn(i < 72); i++)
+        for (int block = 0; turn(block < 72); block++)
         {
-            self->blocks[i].vramStart = 6720;
-            self->blocks[i].vramEnd = 6720;
+            self->blocks[block].vramStart = 6720;
+            self->blocks[block].vramEnd = 6720;
         }
-        self->vramTop = a1;
+        self->vramTop = fixVramTop;
         self->vramLimit = self->vramTop;
-        self->fixVramTop = a1;
+        self->fixVramTop = fixVramTop;
         int strcpy2 = strcpy(AddressOf(self, textures[0].name), 0x298e98 /* "work" */);
         self->textures[0].tex0 = 0x628029a40;
         self->textures[0].group = -1;
@@ -91,31 +91,31 @@ namespace dc::game
     }
 
     // void CTextureManager::SetBuffer(unsigned char *, int): the buffer the pixels are kept in.
-    DC_FUNCTION(0x131130, "SetBuffer__15CTextureManagerFP1i", void, CTextureManager_SetBuffer, (Pointer<CTextureManager> self, int a1, int a2))
+    DC_FUNCTION(0x131130, "SetBuffer__15CTextureManagerFP1i", void, CTextureManager_SetBuffer, (Pointer<CTextureManager> self, int bufBase, int bufSize))
     {
-        self->bufBase = a1;
-        self->bufSize = a2;
-        int bufBase = self->bufBase;
-        int n = bufBase & 127;
+        self->bufBase = bufBase;
+        self->bufSize = bufSize;
+        int bufBase2 = self->bufBase;
+        int n = bufBase2 & 127;
         if (n)
         {
             int n2 = (128 - n) >> 4;
-            self->bufBase = bufBase + (n2 << 4);
+            self->bufBase = bufBase2 + (n2 << 4);
             self->bufSize -= n2;
         }
         self->bufUsed = 0;
     }
 
     // CTexture *CTextureManager::SearchTexture(char *): a texture by name (SearchTextureName, then GetTexture).
-    DC_FUNCTION(0x131320, "SearchTexture__15CTextureManagerFPc", int, CTextureManager_SearchTexture, (int self, int a1))
+    DC_FUNCTION(0x131320, "SearchTexture__15CTextureManagerFPc", Pointer<CTexture>, CTextureManager_SearchTexture, (Pointer<CTextureManager> self, Pointer<char> name))
     {
-        Pointer<CTexture> texture(self + 4424);
+        Pointer<CTexture> texture = AddressOf(self, textures[1]);
         int i = 1;
         while (turn(i < 196))
         {
             if (i == 196)
             {
-                printf(0x298ea0 /* "Texture Over!!\n" */, a1);
+                printf(0x298ea0 /* "Texture Over!!\n" */, name);
                 do
                 {
                 } while (turn(true));
@@ -123,126 +123,127 @@ namespace dc::game
             if (!texture->name)
                 break;
             i++;
-            texture = Pointer<CTexture>(texture.address + 80);
+            texture++;
         }
-        CTextureManager_SearchTextureName(self, a1, -1);
-        return texture.address;
+        CTextureManager_SearchTextureName(self, name, -1);
+        return texture;
     }
 
     // int CTextureManager::EnterTextureEX(int, char *, unsigned char *, ...): a texture entered at a given record: its
     // name, size, kind, pixels and palette, and its GS place.
-    DC_FUNCTION(0x131b60, "EnterTextureEX__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTextureEX, (Pointer<CTextureBlock> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, uint64_t a13, int a14))
+    DC_FUNCTION(0x131b60, "EnterTextureEX__15CTextureManagerFiPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterTextureEX, (Pointer<CTextureManager> self, int block, Pointer<char> name, Pointer<char> pixels, int width, int height, int kind, Pointer<char> clut, int a8, int a9, Pointer<char> pixels1, Pointer<char> pixels2, Pointer<char> a12, uint64_t a13, int preSwizzled))
     {
-        uint32_t n = a7;
-        if (!*Pointer<uint8_t>(a2))
+        uint32_t palette = clut.address;
+        if (!*name)
             return;
-        Pointer<CTexture> texture(CTextureManager_SearchTexture(self, a2));
-        if (!a3 || !a10)
+        Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name);
+        if (!pixels || !pixels1)
             a9 = 0;
-        int n2;
-        if (a6 != 4)
+        int n;
+        switch (kind)
         {
-            if (a6 != 3)
-            {
-                if (a6 != 1)
-                    return;
-                n2 = 19;
-            }
-            else
-                n2 = 1;
+        case 1:
+            n = 19;
+            break;
+        case 3:
+            n = 1;
+            break;
+        case 4:
+            n = 0;
+            break;
+        default:
+            return;
         }
-        else
-            n2 = 0;
         int i = 0;
         int i2 = 0;
-        int n3 = a4;
-        while (turn(n3 >= 2))
+        int n2 = width;
+        while (turn(n2 >= 2))
         {
-            n3 = n3 >> 1;
+            n2 = n2 >> 1;
             i++;
         }
-        int n4 = 1;
+        int n3 = 1;
         for (int i3 = 0; turn(i3 < i); i3++)
-            n4 = n4 << 1;
-        if (a4 != n4)
+            n3 = n3 << 1;
+        if (width != n3)
             i++;
-        int n5 = a5;
-        while (turn(n5 >= 2))
+        int n4 = height;
+        while (turn(n4 >= 2))
         {
-            n5 = n5 >> 1;
+            n4 = n4 >> 1;
             i2++;
         }
-        int n6 = 1;
+        int n5 = 1;
         for (int i3 = 0; turn(i3 < i2); i3++)
-            n6 = n6 << 1;
-        if (a5 != n6)
+            n5 = n5 << 1;
+        if (height != n5)
             i2++;
-        uint64_t n7 = uint64_t(a4 >> 6);
-        if (int64_t(n7) <= 0)
-            n7 = 1;
+        uint64_t n6 = uint64_t(width >> 6);
+        if (int64_t(n6) <= 0)
+            n6 = 1;
+        int n7 = 0;
         int n8 = 0;
-        int n9 = 0;
-        uint64_t n10 = uint64_t((a6 * (a4 * a5)) >> 8);
-        int vramStart = Member(CTextureBlock, vramStart, a1 * 60 + self.address + 56);
-        int vramEnd = Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60);
-        Member(CTextureBlock, exEntered, a1 * 60 + self.address + 68) = 1;
-        if (n2 == 19 || !n2 || n2 == 1)
+        uint64_t tex0 = uint64_t((kind * (width * height)) >> 8);
+        int vramStart = self->blocks[block].vramStart;
+        int vramEnd = self->blocks[block].vramEnd;
+        self->blocks[block].exEntered = 1;
+        if (n == 19 || !n || n == 1)
         {
-            n8 = vramEnd;
-            if (!a3)
+            n7 = vramEnd;
+            if (!pixels)
             {
-                vramStart += int(uint32_t(n10));
+                vramStart += int(uint32_t(tex0));
                 vramEnd = vramStart;
-                if (n2 == 19)
+                if (n == 19)
                 {
-                    n9 = vramStart;
+                    n8 = vramStart;
                     vramStart += 4;
                     vramEnd = vramStart;
                 }
                 else
-                    n9 = 0;
+                    n8 = 0;
             }
             else
             {
-                texture->pixels = a3;
-                vramEnd += int(uint32_t(n10));
+                texture->pixels = pixels;
+                vramEnd += int(uint32_t(tex0));
                 if (a9)
                 {
-                    texture->pixels1 = a10;
-                    int n11 = int(uint32_t(n10)) >> 2;
-                    texture->pixels2 = a11;
-                    vramEnd = vramEnd + n11 + (n11 >> 2);
+                    texture->pixels1 = pixels1;
+                    int n9 = int(uint32_t(tex0)) >> 2;
+                    texture->pixels2 = pixels2;
+                    vramEnd = vramEnd + n9 + (n9 >> 2);
                 }
-                if (n2 == 19)
+                if (n == 19)
                 {
-                    n9 = vramEnd;
-                    texture->palette = n;
+                    n8 = vramEnd;
+                    texture->palette = palette;
                     vramEnd += 4;
-                    n10 = (uint64_t(n9) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14)))) | 0x400000000) | 0x2000000000000000;
-                    texture->tex0 = n10;
+                    tex0 = (uint64_t(n8) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n) << 20) | (uint64_t(n7) | (uint64_t(int(n6)) << 14)))) | 0x400000000) | 0x2000000000000000;
+                    texture->tex0 = tex0;
                 }
                 else
                 {
                     texture->palette = 0;
-                    n10 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14)))) | 0x400000000;
-                    texture->tex0 = n10;
+                    tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n) << 20) | (uint64_t(n7) | (uint64_t(int(n6)) << 14)))) | 0x400000000;
+                    texture->tex0 = tex0;
                 }
             }
         }
-        if (!a3)
+        if (!pixels)
         {
-            n10 = 19;
-            if (n2 != 19)
+            tex0 = 19;
+            if (n != 19)
             {
-                n8 = n8;
-                n7 = (uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14));
-                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n7) | 0x400000000;
+                n7 = n7;
+                n6 = (uint64_t(n) << 20) | (uint64_t(n7) | (uint64_t(int(n6)) << 14));
+                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n6) | 0x400000000;
             }
             else
             {
-                n8 = n8;
-                n7 = (uint64_t(n2) << 20) | (uint64_t(n8) | (uint64_t(int(n7)) << 14));
-                texture->tex0 = (uint64_t(n9) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n7) | 0x400000000) | 0x2000000000000000;
+                n7 = n7;
+                n6 = (uint64_t(n) << 20) | (uint64_t(n7) | (uint64_t(int(n6)) << 14));
+                texture->tex0 = (uint64_t(n8) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | n6) | 0x400000000) | 0x2000000000000000;
             }
         }
         int i3 = vramEnd & 31;
@@ -250,193 +251,193 @@ namespace dc::game
             i3 -= 32;
         if (i3)
             vramEnd += 32 - i3;
-        Member(CTextureBlock, vramStart, a1 * 60 + self.address + 56) = vramStart;
-        Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60) = vramEnd;
-        if (Pointer<CTextureManager>(self.address)->vramLimit < Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60))
+        self->blocks[block].vramStart = vramStart;
+        self->blocks[block].vramEnd = vramEnd;
+        if (self->vramLimit < self->blocks[block].vramEnd)
         {
-            printf(0x298ed0 /* "VRAM is not enough\n" */, n7, n8, n9, n10, vramStart, vramEnd, a1 * 60 + self.address + 56);
-            printf(0x298ee8 /* "%s %d\n" */, a2, Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60));
+            printf(0x298ed0 /* "VRAM is not enough\n" */, n6, n7, n8, tex0, vramStart, vramEnd, AddressOf(self, blocks[block].vramStart));
+            printf(0x298ee8 /* "%s %d\n" */, name, self->blocks[block].vramEnd);
             do
             {
             } while (turn(true));
         }
-        strcpy(AddressOf(texture, name), a2);
-        texture->width = a4;
-        texture->height = a5;
-        texture->kind = a6;
-        texture->group = a1;
-        texture->preSwizzled = a14;
-        if (a6 > 0 && a9)
+        strcpy(AddressOf(texture, name), name);
+        texture->width = width;
+        texture->height = height;
+        texture->kind = kind;
+        texture->group = block;
+        texture->preSwizzled = preSwizzled;
+        if (kind > 0 && a9)
         {
             texture->tex1 = 0xffffff8800000368ull;
             if (a13)
                 texture->tex1 = (((uint64_t(int(a13 >> 16) & 255) << 59) >> 62) << 19) | 872 | (uint64_t(int(a13 >> 32) & 65535 & 4095) << 32);
         }
-        Pointer<CTextureManager>(self.address)->lastRecord = 195;
+        self->lastRecord = 195;
     }
 
     // int CTextureManager::EnterIMGFile(unsigned char *, int, int, int): the textures of a picture file (IMG) entered,
     // each by its header.
-    DC_FUNCTION(0x132ba0, "EnterIMGFile__15CTextureManagerFPUciii", void, CTextureManager_EnterIMGFile, (int self, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x132ba0, "EnterIMGFile__15CTextureManagerFPUciii", void, CTextureManager_EnterIMGFile, (Pointer<CTextureManager> self, Pointer<int> name, int block, int arg10, int a4))
     {
         Frame<0xe0> frame;
         Pointer<StackArgs> stackArgs(frame + 0x0);
         Pointer<uint32_t> values(frame + 0xd0);
-        int n, n2, mipMapCount;
-        if (!a1)
+        int clut, image, n;
+        if (!name)
             return;
-        int n3 = 0;
-        if (!memcmp(a1, 0x298ef0 /* "IM2" */, 3))
-            n3 = 1;
-        int i = a1 + 16;
-        int n4;
-        for (int i2 = 0; turn(uint32_t(i2) < *Pointer<uint32_t>(a1 + 4)); i2++)
+        int arg15 = 0;
+        if (!memcmp(name, 0x298ef0 /* "IM2" */, 3))
+            arg15 = 1;
+        Pointer<int> name2 = name + 4;
+        int kind;
+        for (int i = 0; turn(uint32_t(i) < uint32_t(name[1])); i++)
         {
-            Pointer<Tim2Header> tim2Header(a1 + *Pointer<uint32_t>(i + 32));
-            int imageWidth = tim2Header->imageWidth;
-            int imageHeight = tim2Header->imageHeight;
-            int imageType = tim2Header->imageType;
+            int n2 = name2[8];
+            int imageWidth = Pointer<Tim2Header>(name.address + n2)->imageWidth;
+            int imageHeight = Pointer<Tim2Header>(name.address + n2)->imageHeight;
+            int imageType = Pointer<Tim2Header>(name.address + n2)->imageType;
             if (imageType != 5)
             {
-                n4 = 4;
+                kind = 4;
                 if (imageType != 4)
                 {
                     if (imageType != 3)
                     {
-                        n4 = 2;
+                        kind = 2;
                         if (imageType != 2)
                         {
                             if (imageType != 1)
                             {
-                                i += 48;
+                                name2 += 12;
                                 goto L1;
                             }
                         }
                         else
-                            n4 = 3;
+                            kind = 3;
                     }
                 }
                 else
-                    n4 = 0;
+                    kind = 0;
             }
             else
-                n4 = 1;
-            n = 0;
-            n2 = tim2Header.address + 16 + tim2Header->headerSize;
-            if (n4 < 2)
-                n = n2 + tim2Header->imageSize;
+                kind = 1;
+            clut = 0;
+            image = name.address + n2 + 16 + *Pointer<uint16_t>(name.address + n2 + 28);
+            if (kind < 2)
+                clut = image + *Pointer<uint32_t>(name.address + n2 + 24);
             copyBytes(values, 0x250b70, 16);
-            mipMapCount = tim2Header->mipMapCount;
-            if (mipMapCount >= 2)
+            n = *Pointer<uint8_t>(name.address + n2 + 33);
+            if (n >= 2)
             {
-                int i3 = n2 + *Pointer<uint32_t>(tim2Header.address + 80);
-                for (int i4 = 1; turn(i4 < mipMapCount); i4++)
+                int mipImages = image + *Pointer<uint32_t>(name.address + n2 + 80);
+                for (int mipImage = 1; turn(mipImage < n); mipImage++)
                 {
-                    stackArgs.as<EnterIMGFileFrame>()->mipImages[i4] = i3;
-                    i3 += int(*Pointer<uint32_t>(i4 * 4 + (tim2Header.address + 16) + 64));
+                    stackArgs.as<EnterIMGFileFrame>()->mipImages[mipImage] = mipImages;
+                    mipImages += int(*Pointer<uint32_t>(mipImage * 4 + (name.address + n2 + 16) + 64));
                 }
             }
             if (!a4)
             {
-                if (a2 >= 0)
+                if (block >= 0)
                 {
-                    stackArgs->arg9 = uint64_t(tim2Header->clutColors);
-                    stackArgs->arg10 = uint64_t(a3);
+                    stackArgs->arg9 = uint64_t(*Pointer<uint16_t>(name.address + n2 + 30));
+                    stackArgs->arg10 = uint64_t(arg10);
                     stackArgs->arg11 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[1]);
                     stackArgs->arg12 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[2]);
                     stackArgs->arg13 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[3]);
-                    stackArgs->arg14 = *Pointer<uint64_t>(tim2Header.address + 48);
-                    stackArgs->arg15 = uint64_t(n3);
-                    CTextureManager_EnterTexture(self, a2, i, n2, imageWidth, imageHeight, n4, n, stackArgs->arg9, stackArgs->arg10, int(stackArgs->arg11), int(stackArgs->arg12), int(stackArgs->arg13), stackArgs->arg14, stackArgs->arg15);
+                    stackArgs->arg14 = *Pointer<uint64_t>(name.address + n2 + 48);
+                    stackArgs->arg15 = uint64_t(arg15);
+                    CTextureManager_EnterTexture(self, block, name2, image, imageWidth, imageHeight, kind, clut, stackArgs->arg9, stackArgs->arg10, int(stackArgs->arg11), int(stackArgs->arg12), int(stackArgs->arg13), stackArgs->arg14, stackArgs->arg15);
                 }
                 else
                 {
-                    stackArgs->arg9 = uint64_t(a3);
+                    stackArgs->arg9 = uint64_t(arg10);
                     stackArgs->arg10 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[1]);
                     stackArgs->arg11 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[2]);
                     stackArgs->arg12 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[3]);
-                    stackArgs->arg13 = *Pointer<uint64_t>(tim2Header.address + 48);
-                    stackArgs->arg14 = uint64_t(n3);
-                    CTextureManager_EnterFixTexture(self, i, n2, imageWidth, imageHeight, n4, n, tim2Header->clutColors, stackArgs->arg9, int(stackArgs->arg10), int(stackArgs->arg11), int(stackArgs->arg12), stackArgs->arg13, stackArgs->arg14);
+                    stackArgs->arg13 = *Pointer<uint64_t>(name.address + n2 + 48);
+                    stackArgs->arg14 = uint64_t(arg15);
+                    CTextureManager_EnterFixTexture(self, name2, image, imageWidth, imageHeight, kind, clut, *Pointer<uint16_t>(name.address + n2 + 30), stackArgs->arg9, int(stackArgs->arg10), int(stackArgs->arg11), int(stackArgs->arg12), stackArgs->arg13, stackArgs->arg14);
                 }
             }
-            else if (a2 >= 0)
+            else if (block >= 0)
             {
-                stackArgs->arg9 = uint64_t(tim2Header->clutColors);
-                stackArgs->arg10 = uint64_t(a3);
+                stackArgs->arg9 = uint64_t(*Pointer<uint16_t>(name.address + n2 + 30));
+                stackArgs->arg10 = uint64_t(arg10);
                 stackArgs->arg11 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[1]);
                 stackArgs->arg12 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[2]);
                 stackArgs->arg13 = uint64_t(stackArgs.as<EnterIMGFileFrame>()->mipImages[3]);
-                stackArgs->arg14 = *Pointer<uint64_t>(tim2Header.address + 48);
-                stackArgs->arg15 = uint64_t(n3);
-                CTextureManager_EnterTextureEX(self, a2, i, n2, imageWidth, imageHeight, n4, n, stackArgs->arg9, stackArgs->arg10, int(stackArgs->arg11), int(stackArgs->arg12), int(stackArgs->arg13), stackArgs->arg14, stackArgs->arg15);
+                stackArgs->arg14 = *Pointer<uint64_t>(name.address + n2 + 48);
+                stackArgs->arg15 = uint64_t(arg15);
+                CTextureManager_EnterTextureEX(self, block, name2, image, imageWidth, imageHeight, kind, clut, stackArgs->arg9, stackArgs->arg10, int(stackArgs->arg11), int(stackArgs->arg12), int(stackArgs->arg13), stackArgs->arg14, stackArgs->arg15);
             }
-            i += 48;
+            name2 += 12;
         L1:
             ;
         }
     }
 
     // void CTextureManager::BeginEnterTextureBlock(int): a block's textures begin (the record count kept).
-    DC_FUNCTION(0x133580, "BeginEnterTextureBlock__15CTextureManagerFi", void, CTextureManager_BeginEnterTextureBlock, (Pointer<CTextureBlock> self, int a1))
+    DC_FUNCTION(0x133580, "BeginEnterTextureBlock__15CTextureManagerFi", void, CTextureManager_BeginEnterTextureBlock, (Pointer<CTextureManager> self, int block))
     {
-        if (a1 < 0)
+        if (block < 0)
             return;
-        if (a1 >= 72)
+        if (block >= 72)
             return;
-        if (!Member(CTextureBlock, vramStart, a1 * 60 + self.address + 56))
-            Member(CTextureBlock, vramStart, a1 * 60 + self.address + 56) = 6720;
-        if (!Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60))
-            Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60) = 6720;
-        Member(CTextureBlock, pixelStart, a1 * 60 + self.address + 76) = Pointer<CTextureManager>(self.address)->bufBase + (Pointer<CTextureManager>(self.address)->bufUsed << 4);
-        Member(CTextureBlock, pixelEnd, a1 * 60 + self.address + 80) = Pointer<CTextureManager>(self.address)->bufBase + (Pointer<CTextureManager>(self.address)->bufUsed << 4);
-        Member(CTextureBlock, loaded, a1 * 60 + self.address + 64) = 0;
+        if (!self->blocks[block].vramStart)
+            self->blocks[block].vramStart = 6720;
+        if (!self->blocks[block].vramEnd)
+            self->blocks[block].vramEnd = 6720;
+        self->blocks[block].pixelStart = self->bufBase + (self->bufUsed << 4);
+        self->blocks[block].pixelEnd = self->bufBase + (self->bufUsed << 4);
+        self->blocks[block].loaded = 0;
     }
 
     // void CTextureManager::EndEnterTextureBlock(int): a block's textures end (its count and size).
-    DC_FUNCTION(0x133620, "EndEnterTextureBlock__15CTextureManagerFi", void, CTextureManager_EndEnterTextureBlock, (Pointer<CTextureBlock> self, int a1))
+    DC_FUNCTION(0x133620, "EndEnterTextureBlock__15CTextureManagerFi", void, CTextureManager_EndEnterTextureBlock, (Pointer<CTextureManager> self, int block))
     {
-        if (a1 < 0)
+        if (block < 0)
             return;
-        if (a1 >= 72)
+        if (block >= 72)
             return;
-        Member(CTextureBlock, pixelEnd, a1 * 60 + self.address + 80) = Pointer<CTextureManager>(self.address)->bufBase + (Pointer<CTextureManager>(self.address)->bufUsed << 4);
-        if (Member(CTextureBlock, pixelEnd, a1 * 60 + self.address + 80) == Member(CTextureBlock, pixelStart, a1 * 60 + self.address + 76))
+        self->blocks[block].pixelEnd = self->bufBase + (self->bufUsed << 4);
+        if (self->blocks[block].pixelEnd == self->blocks[block].pixelStart)
         {
-            Member(CTextureBlock, pixelStart, a1 * 60 + self.address + 76) = 0;
-            Member(CTextureBlock, pixelEnd, a1 * 60 + self.address + 80) = 0;
+            self->blocks[block].pixelStart = 0;
+            self->blocks[block].pixelEnd = 0;
         }
-        int bufUsed = Pointer<CTextureManager>(self.address)->bufUsed;
-        if (Pointer<CTextureManager>(self.address)->bufSize < bufUsed)
+        int bufUsed = self->bufUsed;
+        if (self->bufSize < bufUsed)
         {
-            printf(0x298eb0 /* "texture buffer over!!\n" */, bufUsed, a1 * 60 + self.address + 76, a1 * 60, a1 * 60 + self.address + 80);
+            printf(0x298eb0 /* "texture buffer over!!\n" */, bufUsed, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
             do
             {
             } while (turn(true));
         }
-        int fixVramTop = Pointer<CTextureManager>(self.address)->fixVramTop;
-        if (fixVramTop >= Member(CTextureBlock, vramEnd, a1 * 60 + self.address + 60))
+        int fixVramTop = self->fixVramTop;
+        if (fixVramTop >= self->blocks[block].vramEnd)
             return;
-        printf(0x298f00 /* "fix texture over!!\n" */, fixVramTop, a1 * 60 + self.address + 76, a1 * 60, a1 * 60 + self.address + 80);
+        printf(0x298f00 /* "fix texture over!!\n" */, fixVramTop, AddressOf(self, blocks[block].pixelStart), block * 60, AddressOf(self, blocks[block].pixelEnd));
         do
         {
         } while (turn(true));
     }
 
     // void CTextureManager::DeleteTextureBlock(int): a block's textures cleared.
-    DC_FUNCTION(0x133700, "DeleteTextureBlock__15CTextureManagerFi", int, CTextureManager_DeleteTextureBlock, (int self, int a1))
+    DC_FUNCTION(0x133700, "DeleteTextureBlock__15CTextureManagerFi", int, CTextureManager_DeleteTextureBlock, (Pointer<CTextureManager> self, int a1))
     {
-        int n = a1;
-        if (n >= 72)
+        int group = a1;
+        if (group >= 72)
             return 0;
-        if (n >= 0 && n < 72)
-            CTextureBlock_Initialize(self + n * 60 + 24);
-        if (n < 0)
-            n = -1;
-        for (int i = 0; turn(i < 196); i++)
+        if (group >= 0 && group < 72)
+            CTextureBlock_Initialize(AddressOf(self, blocks[group]));
+        if (group < 0)
+            group = -1;
+        for (int texture = 0; turn(texture < 196); texture++)
         {
-            if (n < 0 || Pointer<CTexture>(i * 80 + self + 4344)->group == n)
-                CTexture_Initialize(self + i * 80 + 4344);
+            if (group < 0 || self->textures[texture].group == group)
+                CTexture_Initialize(AddressOf(self, textures[texture]));
         }
         return 1;
     }
@@ -446,67 +447,67 @@ namespace dc::game
     {
         Frame<0x240> frame;
         Pointer<CleanUpBufferFrame> cleanUpBufferFrame(frame + 0x0);
-        for (int i = 0; turn(i < 72); i++)
+        for (int blocks = 0; turn(blocks < 72); blocks++)
         {
-            cleanUpBufferFrame->starts[i] = self->blocks[i].pixelStart;
-            cleanUpBufferFrame->blocks[i] = i;
+            cleanUpBufferFrame->starts[blocks] = self->blocks[blocks].pixelStart;
+            cleanUpBufferFrame->blocks[blocks] = blocks;
         }
-        for (int i = 0; turn(i < 71); i++)
+        for (int block = 0; turn(block < 71); block++)
         {
-            for (int i2 = i + 1; turn(i2 < 72); i2++)
+            for (int block2 = block + 1; turn(block2 < 72); block2++)
             {
-                int starts = cleanUpBufferFrame->starts[i];
-                int starts2 = cleanUpBufferFrame->starts[i2];
+                int starts = cleanUpBufferFrame->starts[block];
+                int starts2 = cleanUpBufferFrame->starts[block2];
                 if (uint32_t(starts2) < uint32_t(starts))
                 {
-                    int blocks = cleanUpBufferFrame->blocks[i];
-                    cleanUpBufferFrame->starts[i] = starts2;
-                    cleanUpBufferFrame->blocks[i] = cleanUpBufferFrame->blocks[i2];
-                    cleanUpBufferFrame->starts[i2] = starts;
-                    cleanUpBufferFrame->blocks[i2] = blocks;
+                    int blocks = cleanUpBufferFrame->blocks[block];
+                    cleanUpBufferFrame->starts[block] = starts2;
+                    cleanUpBufferFrame->blocks[block] = cleanUpBufferFrame->blocks[block2];
+                    cleanUpBufferFrame->starts[block2] = starts;
+                    cleanUpBufferFrame->blocks[block2] = blocks;
                 }
             }
         }
         self->bufUsed = 0;
-        for (int i = 0; turn(i < 72); i++)
+        for (int block = 0; turn(block < 72); block++)
         {
-            int blocks = cleanUpBufferFrame->blocks[i];
+            int blocks = cleanUpBufferFrame->blocks[block];
             if (blocks > 0)
             {
-                int starts = cleanUpBufferFrame->starts[i];
+                int starts = cleanUpBufferFrame->starts[block];
                 if (starts)
                 {
                     int n = int(self->blocks[blocks].pixelEnd - self->blocks[blocks].pixelStart) >> 4;
-                    int i2 = self->bufBase + (self->bufUsed << 4);
-                    int n2 = ((starts - i2) >> 4) << 4;
-                    self->blocks[blocks].pixelStart = i2;
-                    self->blocks[blocks].pixelEnd = i2 + (n << 4);
-                    for (int i3 = 0; turn(i3 < n); i3++)
+                    int pixelStart = self->bufBase + (self->bufUsed << 4);
+                    int n2 = ((starts - pixelStart) >> 4) << 4;
+                    self->blocks[blocks].pixelStart = pixelStart;
+                    self->blocks[blocks].pixelEnd = pixelStart + (n << 4);
+                    for (int i = 0; turn(i < n); i++)
                     {
-                        *Pointer<Quad>(i2) = *Pointer<Quad>(starts);
+                        *Pointer<Quad>(pixelStart) = *Pointer<Quad>(starts);
                         starts += 16;
-                        i2 += 16;
+                        pixelStart += 16;
                     }
-                    for (int i3 = 0; turn(i3 < 196 && n2); i3++)
+                    for (int texture = 0; turn(texture < 196 && n2); texture++)
                     {
-                        if (self->textures[i3].group == blocks)
+                        if (self->textures[texture].group == blocks)
                         {
-                            for (int i4 = 0; turn(i4 < 4); i4++)
+                            for (int i = 0; turn(i < 4); i++)
                             {
-                                if (*Pointer<uint32_t>(i4 * 4 + (self.address + i3 * 80 + 4344) + 56))
-                                    *Pointer<uint32_t>(i4 * 4 + (self.address + i3 * 80 + 4344) + 56) -= n2;
+                                if (*Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56))
+                                    *Pointer<uint32_t>(i * 4 + (self.address + texture * 80 + 4344) + 56) -= n2;
                             }
-                            int palette = self->textures[i3].palette;
+                            int palette = self->textures[texture].palette;
                             if (palette)
-                                self->textures[i3].palette = palette - n2;
+                                self->textures[texture].palette = palette - n2;
                         }
                     }
                     self->bufUsed += n;
-                    int i3 = n & 7;
-                    if (n < 0 && i3)
-                        i3 -= 8;
-                    if (i3)
-                        self->bufUsed += 8 - i3;
+                    int i = n & 7;
+                    if (n < 0 && i)
+                        i -= 8;
+                    if (i)
+                        self->bufUsed += 8 - i;
                 }
             }
         }
@@ -514,45 +515,45 @@ namespace dc::game
     }
 
     // int CTextureManager::EnterTextureFile(LOADTEXTURE_INFO *): a texture file's textures entered.
-    DC_FUNCTION(0x134260, "EnterTextureFile__15CTextureManagerFP16LOADTEXTURE_INFO", void, CTextureManager_EnterTextureFile, (Pointer<CTextureManager> self, int a1))
+    DC_FUNCTION(0x134260, "EnterTextureFile__15CTextureManagerFP16LOADTEXTURE_INFO", void, CTextureManager_EnterTextureFile, (Pointer<CTextureManager> self, int defaultLoadList))
     {
-        self->defaultLoadList = a1;
+        self->defaultLoadList = defaultLoadList;
     }
 
     // int CTextureManager::LoadTextureBlockEX(int, LOADTEXTURE_INFO2 *): a block loaded from a list of files.
-    DC_FUNCTION(0x1340c0, "LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlockEX, (int self, int a1, int a2))
+    DC_FUNCTION(0x1340c0, "LoadTextureBlockEX__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlockEX, (Pointer<CTextureManager> self, int slot, int a2))
     {
         Frame<0xe0> frame;
         Pointer<LoadTextureBlockEXFrame> loadTextureBlockEXFrame(frame + 0x0);
-        Pointer<char> text(frame + 0xb0);
-        for (int i = 0; turn(i < 72); i++)
+        Pointer<char> name2(frame + 0xb0);
+        for (int slot2 = 0; turn(slot2 < 72); slot2++)
         {
-            if (a1 < 0 || a1 == i)
+            if (slot < 0 || slot == slot2)
             {
                 Pointer<TextureFileEntry> textureFileEntry(a2);
-                int n = 0;
+                int flag = 0;
                 do
                 {
-                    int name2 = textureFileEntry->name;
-                    if (!name2 || !*Pointer<uint8_t>(name2))
+                    Pointer<uint8_t> name(textureFileEntry->name);
+                    if (!name || !*name)
                         break;
-                    if (textureFileEntry->slot == i)
+                    if (textureFileEntry->slot == slot2)
                     {
-                        if (!n)
-                            CTextureManager_BeginEnterTextureBlock(self, i);
-                        n = 1;
+                        if (!flag)
+                            CTextureManager_BeginEnterTextureBlock(self, slot2);
+                        flag = 1;
                         loadTextureBlockEXFrame->dummyWidth = 32;
                         loadTextureBlockEXFrame->dummyHeight = 32;
                         loadTextureBlockEXFrame->dummyKind = 4;
-                        if (GetDummyInfo(textureFileEntry->name, text, AddressOf(loadTextureBlockEXFrame, dummyWidth), AddressOf(loadTextureBlockEXFrame, dummyHeight), AddressOf(loadTextureBlockEXFrame, dummyKind)))
-                            CTextureManager_EnterTextureEX(TexManager, textureFileEntry->slot, text, 0, loadTextureBlockEXFrame->dummyWidth, loadTextureBlockEXFrame->dummyHeight, loadTextureBlockEXFrame->dummyKind, 0, 0, 0, 0, 0, 0, 0, 0);
+                        if (GetDummyInfo(textureFileEntry->name, name2, AddressOf(loadTextureBlockEXFrame, dummyWidth), AddressOf(loadTextureBlockEXFrame, dummyHeight), AddressOf(loadTextureBlockEXFrame, dummyKind)))
+                            CTextureManager_EnterTextureEX(TexManager, textureFileEntry->slot, name2, 0, loadTextureBlockEXFrame->dummyWidth, loadTextureBlockEXFrame->dummyHeight, loadTextureBlockEXFrame->dummyKind, 0, 0, 0, 0, 0, 0, 0, 0);
                         else
                             CTextureManager_EnterIMGFile(self, textureFileEntry->name, textureFileEntry->slot, textureFileEntry->value, 1);
                     }
-                    textureFileEntry = Pointer<TextureFileEntry>(textureFileEntry.address + 12);
+                    textureFileEntry++;
                 } while (turn(true));
-                if (n)
-                    CTextureManager_EndEnterTextureBlock(self, i);
+                if (flag)
+                    CTextureManager_EndEnterTextureBlock(self, slot2);
             }
         }
         return 0;
@@ -560,127 +561,127 @@ namespace dc::game
 
     // int CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO *, unsigned int *): a block loaded from a list of
     // files.
-    DC_FUNCTION(0x133d60, "LoadTextureBlock__15CTextureManagerFiP16LOADTEXTURE_INFOPUi", void, CTextureManager_LoadTextureBlock3, (int self, int a1, int a2, int a3))
+    DC_FUNCTION(0x133d60, "LoadTextureBlock__15CTextureManagerFiP16LOADTEXTURE_INFOPUi", void, CTextureManager_LoadTextureBlock3, (Pointer<CTextureManager> self, int a1, int defaultLoadList, Pointer<int> readBuffer))
     {
         Frame<0xf0> frame;
         Pointer<LoadTextureBlockFrame> loadTextureBlockFrame(frame + 0x0);
-        Pointer<char> text(frame + 0xc0);
-        for (int i = 0; turn(i < 72); i++)
+        Pointer<char> name2(frame + 0xc0);
+        for (int slot = 0; turn(slot < 72); slot++)
         {
-            if (a1 < 0 || a1 == i)
+            if (a1 < 0 || a1 == slot)
             {
-                Pointer<TextureFileEntry> textureFileEntry(a2);
-                int n = 0;
+                Pointer<TextureFileEntry> textureFileEntry(defaultLoadList);
+                int flag = 0;
                 do
                 {
-                    int name2 = textureFileEntry->name;
-                    if (!name2 || !*Pointer<uint8_t>(name2))
+                    Pointer<uint8_t> name(textureFileEntry->name);
+                    if (!name || !*name)
                         break;
-                    if (textureFileEntry->slot == i)
+                    if (textureFileEntry->slot == slot)
                     {
-                        if (!n)
-                            CTextureManager_BeginEnterTextureBlock(self, i);
-                        n = 1;
+                        if (!flag)
+                            CTextureManager_BeginEnterTextureBlock(self, slot);
+                        flag = 1;
                         loadTextureBlockFrame->dummyWidth = 32;
                         loadTextureBlockFrame->dummyHeight = 32;
                         loadTextureBlockFrame->dummyKind = 4;
-                        if (GetDummyInfo(textureFileEntry->name, text, AddressOf(loadTextureBlockFrame, dummyWidth), AddressOf(loadTextureBlockFrame, dummyHeight), AddressOf(loadTextureBlockFrame, dummyKind)))
-                            CTextureManager_EnterTexture(TexManager, textureFileEntry->slot, text, 0, loadTextureBlockFrame->dummyWidth, loadTextureBlockFrame->dummyHeight, loadTextureBlockFrame->dummyKind, 0, 0, 0, 0, 0, 0, 0, 0);
-                        else if (LoadFile2(textureFileEntry->name, a3, 0, 0))
-                            CTextureManager_EnterIMGFile(self, a3, textureFileEntry->slot, textureFileEntry->value, 0);
+                        if (GetDummyInfo(textureFileEntry->name, name2, AddressOf(loadTextureBlockFrame, dummyWidth), AddressOf(loadTextureBlockFrame, dummyHeight), AddressOf(loadTextureBlockFrame, dummyKind)))
+                            CTextureManager_EnterTexture(TexManager, textureFileEntry->slot, name2, 0, loadTextureBlockFrame->dummyWidth, loadTextureBlockFrame->dummyHeight, loadTextureBlockFrame->dummyKind, 0, 0, 0, 0, 0, 0, 0, 0);
+                        else if (LoadFile2(textureFileEntry->name, readBuffer, 0, 0))
+                            CTextureManager_EnterIMGFile(self, readBuffer, textureFileEntry->slot, textureFileEntry->value, 0);
                     }
-                    textureFileEntry = Pointer<TextureFileEntry>(textureFileEntry.address + 12);
+                    textureFileEntry++;
                 } while (turn(true));
-                if (n)
-                    CTextureManager_EndEnterTextureBlock(self, i);
+                if (flag)
+                    CTextureManager_EndEnterTextureBlock(self, slot);
             }
         }
     }
 
     // int CTextureManager::LoadTextureBlock(int, LOADTEXTURE_INFO2 *): a block loaded from a list of files.
-    DC_FUNCTION(0x133f20, "LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlock2, (int self, int a1, int a2))
+    DC_FUNCTION(0x133f20, "LoadTextureBlock__15CTextureManagerFiP17LOADTEXTURE_INFO2", int, CTextureManager_LoadTextureBlock2, (Pointer<CTextureManager> self, int a1, int a2))
     {
         Frame<0xe0> frame;
         Pointer<LoadTextureBlock2Frame> loadTextureBlock2Frame(frame + 0x0);
-        Pointer<char> text(frame + 0xb0);
-        for (int i = 0; turn(i < 72); i++)
+        Pointer<char> name2(frame + 0xb0);
+        for (int slot = 0; turn(slot < 72); slot++)
         {
-            if (a1 < 0 || a1 == i)
+            if (a1 < 0 || a1 == slot)
             {
                 Pointer<TextureFileEntry> textureFileEntry(a2);
-                int n = 0;
+                int flag = 0;
                 do
                 {
-                    int name2 = textureFileEntry->name;
-                    if (!name2 || !*Pointer<uint8_t>(name2))
+                    Pointer<uint8_t> name(textureFileEntry->name);
+                    if (!name || !*name)
                         break;
-                    if (textureFileEntry->slot == i)
+                    if (textureFileEntry->slot == slot)
                     {
-                        if (!n)
-                            CTextureManager_BeginEnterTextureBlock(self, i);
-                        n = 1;
+                        if (!flag)
+                            CTextureManager_BeginEnterTextureBlock(self, slot);
+                        flag = 1;
                         loadTextureBlock2Frame->dummyWidth = 32;
                         loadTextureBlock2Frame->dummyHeight = 32;
                         loadTextureBlock2Frame->dummyKind = 4;
-                        if (GetDummyInfo(textureFileEntry->name, text, AddressOf(loadTextureBlock2Frame, dummyWidth), AddressOf(loadTextureBlock2Frame, dummyHeight), AddressOf(loadTextureBlock2Frame, dummyKind)))
-                            CTextureManager_EnterTexture(TexManager, textureFileEntry->slot, text, 0, loadTextureBlock2Frame->dummyWidth, loadTextureBlock2Frame->dummyHeight, loadTextureBlock2Frame->dummyKind, 0, 0, 0, 0, 0, 0, 0, 0);
+                        if (GetDummyInfo(textureFileEntry->name, name2, AddressOf(loadTextureBlock2Frame, dummyWidth), AddressOf(loadTextureBlock2Frame, dummyHeight), AddressOf(loadTextureBlock2Frame, dummyKind)))
+                            CTextureManager_EnterTexture(TexManager, textureFileEntry->slot, name2, 0, loadTextureBlock2Frame->dummyWidth, loadTextureBlock2Frame->dummyHeight, loadTextureBlock2Frame->dummyKind, 0, 0, 0, 0, 0, 0, 0, 0);
                         else
                             CTextureManager_EnterIMGFile(self, textureFileEntry->name, textureFileEntry->slot, textureFileEntry->value, 0);
                     }
-                    textureFileEntry = Pointer<TextureFileEntry>(textureFileEntry.address + 12);
+                    textureFileEntry++;
                 } while (turn(true));
-                if (n)
-                    CTextureManager_EndEnterTextureBlock(self, i);
+                if (flag)
+                    CTextureManager_EndEnterTextureBlock(self, slot);
             }
         }
         return 0;
     }
 
     // int CTextureManager::LoadTextureBlock(int, unsigned int *): a block loaded (the default list).
-    DC_FUNCTION(0x133d30, "LoadTextureBlock__15CTextureManagerFiPUi", void, CTextureManager_LoadTextureBlock, (Pointer<CTextureManager> self, int a1, int a2))
+    DC_FUNCTION(0x133d30, "LoadTextureBlock__15CTextureManagerFiPUi", void, CTextureManager_LoadTextureBlock, (Pointer<CTextureManager> self, int a1, Pointer<int> readBuffer))
     {
-        CTextureManager_LoadTextureBlock3(self, a1, self->defaultLoadList, a2);
+        CTextureManager_LoadTextureBlock3(self, a1, self->defaultLoadList, readBuffer);
     }
 
     // void CTextureTexAnime::Copy(CTexture *): an animated texture's record copied from a texture.
-    DC_FUNCTION(0x167060, "Copy__16CTextureTexAnimeFP8CTexture", void, CTextureTexAnime_Copy, (Pointer<CTextureTexAnime> self, Pointer<CTexture> a1))
+    DC_FUNCTION(0x167060, "Copy__16CTextureTexAnimeFP8CTexture", void, CTextureTexAnime_Copy, (Pointer<CTextureTexAnime> self, Pointer<CTexture> texture))
     {
-        if (!a1)
+        if (!texture)
             return;
-        self->textureId = uint16_t(a1->group);
-        self->width = uint16_t(a1->width);
-        self->height = uint16_t(a1->height);
-        self->kind = uint16_t(a1->kind);
-        self->tex0 = a1->tex0;
-        self->mipTbp1 = a1->tex1;
+        self->textureId = uint16_t(texture->group);
+        self->width = uint16_t(texture->width);
+        self->height = uint16_t(texture->height);
+        self->kind = uint16_t(texture->kind);
+        self->tex0 = texture->tex0;
+        self->mipTbp1 = texture->tex1;
     }
 
     // void CTextureManager::CleanUpTextureList(): the texture records packed (the cleared ones taken out).
-    DC_FUNCTION(0x133a60, "CleanUpTextureList__15CTextureManagerFv", int, CTextureManager_CleanUpTextureList, (int self))
+    DC_FUNCTION(0x133a60, "CleanUpTextureList__15CTextureManagerFv", int, CTextureManager_CleanUpTextureList, (Pointer<CTextureManager> self))
     {
-        for (int i = 1; turn(i < 195); i++)
+        for (int texture = 1; turn(texture < 195); texture++)
         {
-            int i2 = self + i * 80 + 4344;
-            if (!Member(CTexture, name, uint32_t(self + i * 80 + 4352)))
+            Pointer<CTexture> texture2 = AddressOf(self, textures[texture]);
+            if (!self->textures[texture].name)
             {
-                for (int i3 = i + 1; turn(i3 < 196); i3++)
+                for (int texture3 = texture + 1; turn(texture3 < 196); texture3++)
                 {
-                    int n = self + i3 * 80 + 4344;
-                    if (Member(CTexture, name, uint32_t(self + i3 * 80 + 4352)))
+                    Pointer<CTexture> texture4 = AddressOf(self, textures[texture3]);
+                    if (self->textures[texture3].name)
                     {
-                        int i4 = 5;
-                        int i5 = n;
+                        int i = 5;
+                        Pointer<uint64_t> words = texture4.as<uint64_t>();
                         do
                         {
-                            uint64_t n2 = *Pointer<uint64_t>(i5);
-                            uint64_t n3 = *Pointer<uint64_t>(i5 + 8);
-                            i5 += 16;
-                            i4--;
-                            *Pointer<uint64_t>(i2) = n2;
-                            *Pointer<uint64_t>(i2 + 8) = n3;
-                            i2 += 16;
-                        } while (turn(i4 > 0));
-                        CTexture_Initialize(n);
+                            uint64_t n = *words;
+                            uint64_t n2 = words[1];
+                            words += 2;
+                            i--;
+                            *texture2.as<uint64_t>() = n;
+                            *AddressOf(texture2, name).as<uint64_t>() = n2;
+                            texture2 = AddressOf(texture2, gap009[7]).as<CTexture>();
+                        } while (turn(i > 0));
+                        CTexture_Initialize(texture4);
                         break;
                     }
                 }
@@ -690,93 +691,93 @@ namespace dc::game
     }
 
     // GetStr(char *, char *): a leaf (no calls).
-    DC_FUNCTION(0x133b50, "GetStr__FPcPc", int, GetStr, (int a0, int a1))
+    DC_FUNCTION(0x133b50, "GetStr__FPcPc", int, GetStr, (Pointer<char> a0, Pointer<char> out))
     {
         int i = 0;
-        if (!*Pointer<uint8_t>(a0))
+        if (!*a0)
             return 0;
         for (;;)
         {
-            int n = int8_t(*Pointer<uint8_t>(a0));
+            int n = *a0;
             if (n == 35)
                 break;
             loopTurned();
-            *Pointer<uint8_t>(a1 + i) = n;
+            out[i] = n;
             i++;
-            if (!*Pointer<uint8_t>(a0))
+            if (!*a0)
                 break;
             a0++;
         }
-        *Pointer<uint8_t>(a1 + i) = 0;
+        out[i] = 0;
         return i + 1;
     }
 
     // GetDummyInfo(char *, char *, int *, int *, int *): it calls GetStr, atoi, strcpy.
-    DC_FUNCTION(0x133bb0, "GetDummyInfo__FPcPcPiPiPi", int, GetDummyInfo, (int a0, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x133bb0, "GetDummyInfo__FPcPcPiPiPi", int, GetDummyInfo, (Pointer<char> name, Pointer<char> a1, Pointer<int> out, Pointer<int> out2, Pointer<int> out3))
     {
         Frame<0xd0> frame;
-        Pointer<char> text(frame + 0x90);
-        Pointer<char> text2(frame + 0xb8);
-        Pointer<char> text3(frame + 0xc0);
-        Pointer<char> text4(frame + 0xc8);
-        if (int8_t(*Pointer<uint8_t>(a0)) != 35)
+        Pointer<char> out4(frame + 0x90);
+        Pointer<char> out5(frame + 0xb8);
+        Pointer<char> out6(frame + 0xc0);
+        Pointer<char> out7(frame + 0xc8);
+        if (*name != 35)
             return 0;
-        int n = a0 + 1;
-        int atoi2 = 32;
-        int atoi3 = 32;
-        int atoi4 = 4;
-        copyBytes(text, 0x250b80, 32);
-        int str = GetStr(n, text);
+        int n = int((name + 1).address);
+        int n2 = 32;
+        int n3 = 32;
+        int n4 = 4;
+        copyBytes(out4, 0x250b80, 32);
+        int str = GetStr(n, out4);
         if (str < 2)
-            text[0] = 0;
-        int n2 = n + str;
-        int str2 = GetStr(n2, text2);
-        int n3 = n2 + str2;
+            out4[0] = 0;
+        int n5 = n + str;
+        int str2 = GetStr(n5, out5);
+        int n6 = n5 + str2;
         if (str2 >= 2)
-            atoi2 = atoi(text2);
-        int str3 = GetStr(n3, text3);
-        int n4 = n3 + str3;
+            n2 = atoi(out5);
+        int str3 = GetStr(n6, out6);
+        int n7 = n6 + str3;
         if (str3 >= 2)
-            atoi3 = atoi(text3);
-        if (GetStr(n4, text4) >= 2)
-            atoi4 = atoi(text4);
-        strcpy(a1, text);
-        *Pointer<uint32_t>(a2) = atoi2;
-        *Pointer<uint32_t>(a3) = atoi3;
-        *Pointer<uint32_t>(a4) = atoi4;
+            n3 = atoi(out6);
+        if (GetStr(n7, out7) >= 2)
+            n4 = atoi(out7);
+        strcpy(a1, out4);
+        *out = n2;
+        *out2 = n3;
+        *out3 = n4;
         return 1;
     }
 
     // PageConv8to32(int, int, unsigned char *, unsigned char *): it calls memset, memcpy, BlockConv8to32.
-    DC_FUNCTION(0x134270, "PageConv8to32__FiiPUcPUc", void, PageConv8to32, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x134270, "PageConv8to32__FiiPUcPUc", void, PageConv8to32, (int a0, int a1, Pointer<char> a2, Pointer<char> a3))
     {
         Frame<0x3b0> frame;
-        Pointer<uint32_t> values(frame + 0x0);
-        Pointer<uint32_t> values2(frame + 0xb0);
-        Pointer<uint32_t> values3(frame + 0x130);
+        Pointer<uint32_t> value(frame + 0xa0);
+        Pointer<uint32_t> values(frame + 0xb0);
+        Pointer<uint32_t> values2(frame + 0x130);
         Pointer<char> text(frame + 0x1b0);
-        Pointer<char> text2(frame + 0x2b0);
+        Pointer<char> out(frame + 0x2b0);
         int i = 0;
         for (int i2 = 0; turn(i2 < 4); i2++)
         {
             for (int i3 = 0; turn(i3 < 8); i3++)
             {
-                int n = (block_table32[i] << 2) + values.address;
-                *Pointer<uint32_t>(n + 176) = i3;
-                *Pointer<uint32_t>(n + 304) = i2;
+                int n = block_table32[i];
+                values[n] = i3;
+                values2[n] = i2;
                 i++;
             }
         }
         int n = a0 >> 4;
-        values[40] = a1 >> 4;
+        *value = a1 >> 4;
         memset(text, 0, 256);
-        memset(text2, 0, 256);
-        for (int i2 = 0; turn(i2 < int(values[40])); i2++)
+        memset(out, 0, 256);
+        for (int i2 = 0; turn(i2 < int(*value)); i2++)
         {
             for (int i3 = 0; turn(i3 < n); i3++)
             {
                 int i4 = text.address;
-                int i5 = a2 + (i2 << 11) + (i3 << 4);
+                int i5 = int((a2 + (i2 * 2048 + i3 * 16)).address);
                 int n2 = block_table8[i3 + i2 * n];
                 for (int i6 = 0; turn(i6 < 16); i6++)
                 {
@@ -784,9 +785,9 @@ namespace dc::game
                     i4 += 16;
                     i5 += 128;
                 }
-                BlockConv8to32(text, text2);
-                int i6 = text2.address;
-                int i7 = a3 + (values3[n2] << 11) + (values2[n2] << 5);
+                BlockConv8to32(text, out);
+                int i6 = out.address;
+                int i7 = int((a3 + (values2[n2] * 2048 + values[n2] * 32)).address);
                 for (int i8 = 0; turn(i8 < 8); i8++)
                 {
                     memcpy(i7, i6, 32);
@@ -798,7 +799,7 @@ namespace dc::game
     }
 
     // BlockConv8to32(unsigned char *, unsigned char *): a leaf (no calls).
-    DC_FUNCTION(0x134490, "BlockConv8to32__FPUcPUc", void, BlockConv8to32, (int a0, int a1))
+    DC_FUNCTION(0x134490, "BlockConv8to32__FPUcPUc", void, BlockConv8to32, (Pointer<char> a0, Pointer<char> out))
     {
         int i = 0;
         for (int i2 = 0; turn(uint32_t(i2) < 4); i2++)
@@ -808,9 +809,9 @@ namespace dc::game
             {
                 for (int i5 = 0; turn(uint32_t(i5) < 4); i5++)
                 {
-                    int n = (lut + i3 * 4).address;
+                    Pointer<int> words = (lut + i3 * 4).as<int>();
                     i3++;
-                    *Pointer<uint8_t>(a1 + i) = *Pointer<uint8_t>(a0 + *Pointer<uint32_t>(n));
+                    out[i] = uint8_t(a0[*words]);
                     i++;
                 }
             }
@@ -819,15 +820,15 @@ namespace dc::game
     }
 
     // Conv8to32(int, int, unsigned char *, unsigned char *): it calls memset, memcpy, PageConv8to32.
-    DC_FUNCTION(0x134530, "Conv8to32__FiiPUcPUc", int, Conv8to32, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x134530, "Conv8to32__FiiPUcPUc", int, Conv8to32, (int w, int h, Pointer<char> mip, Pointer<char> pixels))
     {
         Frame<0x40d0> frame;
         Pointer<char> text(frame + 0xd0);
         Pointer<char> text2(frame + 0x20d0);
-        int n = a0;
-        int n2 = a1;
-        uint32_t n3 = a2;
-        uint32_t n4 = a3;
+        int n = w;
+        int n2 = h;
+        uint32_t n3 = mip.address;
+        uint32_t n4 = pixels.address;
         memset(text, 0, 8192);
         memset(text2, 0, 8192);
         int n5 = ((n - 1) >> 7) + 1;
@@ -875,163 +876,171 @@ namespace dc::game
     }
 
     // CTextureManager::print_buff_info(): a leaf (no calls).
-    DC_FUNCTION(0x134750, "print_buff_info__15CTextureManagerFv", void, CTextureManager_print_buff_info, (int self))
+    DC_FUNCTION(0x134750, "print_buff_info__15CTextureManagerFv", void, CTextureManager_print_buff_info, (Pointer<CTextureManager> self))
     {
     }
 
     // DrawEditEffect(EDIT_EFFECT_INFO *, CCamera *, CEffectGroup *): it calls CFrame::GetWorldPosition, setbilinear,
     // CCandleEffect::SetPosition, CCandleEffect::SetScale, CCandleEffect::Draw, CFireOmni::DrawFire, EffectSmoke.
-    DC_FUNCTION(0x166e10, "DrawEditEffect__FP16EDIT_EFFECT_INFOP7CCameraP12CEffectGroup", void, DrawEditEffect, (Pointer<EditEffectInfo> a0, int a1, int a2))
+    DC_FUNCTION(0x166e10, "DrawEditEffect__FP16EDIT_EFFECT_INFOP7CCameraP12CEffectGroup", void, DrawEditEffect, (Pointer<EditEffectInfo> editEffectInfo, Pointer<CCamera> camera2, Pointer<CEffectGroup> group))
     {
         Frame<0x70> frame;
-        Pointer<FVector> vector(frame + 0x60);
-        if (!a0)
+        Pointer<FVector> out(frame + 0x60);
+        if (!editEffectInfo)
             return;
-        if (a0->kind <= 0)
+        if (editEffectInfo->kind <= 0)
             return;
-        int frame2 = a0->frame;
+        Pointer<CFrame> frame2 = editEffectInfo->frame;
         if (!frame2)
             return;
-        CFrame_GetWorldPosition(frame2, vector, AddressOf(a0, gap024[12]));
-        Float scaleX = a0->scaleX;
-        Float f2 = scaleX;
-        int kind = a0->kind;
+        CFrame_GetWorldPosition(frame2, out, AddressOf(editEffectInfo, gap024[12]));
+        Float scaleX = editEffectInfo->scaleX;
+        Float f = scaleX;
+        int kind = editEffectInfo->kind;
         if (kind == 4)
         {
-            if (!a2)
+            if (!group)
                 return;
-            EffectSmoke(a2, vector, scaleX, 13);
+            EffectSmoke(group, out, scaleX, 13);
             return;
         }
-        if (kind != 3 && kind != 2 && kind != 1)
+        switch (kind)
         {
-            if (kind != 6)
-                return;
+        case 6:
             setbilinear(1);
-            CCandleEffect_SetPosition(Candle, vector);
-            CCandleEffect_SetScale(Candle, a0->scaleX, a0->scaleY);
+            CCandleEffect_SetPosition(Candle, out);
+            CCandleEffect_SetScale(Candle, editEffectInfo->scaleX, editEffectInfo->scaleY);
             CCandleEffect_Draw(Candle);
-            f2 *= 0.1f;
-            vector->y -= 4.0f;
-            if (a0->word60 > 0.0f)
+            f *= 0.1f;
+            out->y -= 4.0f;
+            if (editEffectInfo->word60 > 0.0f)
                 return;
+            [[fallthrough]];
+        case 3:
+        case 2:
+        case 1:
+        {
+            Float z = 0.1f * out->z;
+            Float y = 0.1f * out->y;
+            editFire().posX = 10.0f * (0.1f * out->x);
+            editFire().posY = 10.0f * y;
+            editFire().posZ = 10.0f * z;
+            editFire().posW = 1.0f;
+            out->w = 1.0f;
+            int kind2 = editEffectInfo->kind;
+            int n = 0;
+            if (kind2 == 1)
+                n = 3;
+            if (kind2 == 2)
+                n = 1;
+            if (kind2 == 3)
+                n = 2;
+            if (kind2 == 6)
+                n = 2;
+            setbilinear(1);
+            CFireOmni_DrawFire(Fire, 1, 1, camera2, out, f, n, 15.0f);
+            return;
         }
-        Float f3 = 0.1f * vector->z;
-        Float f4 = 0.1f * vector->y;
-        editFire().posX = 10.0f * (0.1f * vector->x);
-        editFire().posY = 10.0f * f4;
-        editFire().posZ = 10.0f * f3;
-        editFire().posW = 1.0f;
-        vector->w = 1.0f;
-        int kind2 = a0->kind;
-        int n = 0;
-        if (kind2 == 1)
-            n = 3;
-        if (kind2 == 2)
-            n = 1;
-        if (kind2 == 3)
-            n = 2;
-        if (kind2 == 6)
-            n = 2;
-        setbilinear(1);
-        CFireOmni_DrawFire(Fire, 1, 1, a1, vector, f2, n, 15.0f);
+        default:
+            return;
+        }
     }
 
     // CTextureManager::SearchTextureName(char *, int): a leaf (no calls).
-    DC_FUNCTION(0x131180, "SearchTextureName__15CTextureManagerFPci", int, CTextureManager_SearchTextureName, (Pointer<CTextureManager> self, int a1, int a2))
+    DC_FUNCTION(0x131180, "SearchTextureName__15CTextureManagerFPci", int, CTextureManager_SearchTextureName, (Pointer<CTextureManager> self, Pointer<char> name, int group))
     {
         int lastRecord = self->lastRecord;
         Pointer<CTexture> texture = AddressOf(self, textures[lastRecord]);
         int n;
         while (turn(lastRecord >= 0))
         {
-            if (texture->name && (a2 < 0 || a2 == texture->group))
+            if (texture->name && (group < 0 || group == texture->group))
             {
-                int i = a1;
-                int i2 = int(AddressOf(texture, name).address);
+                Pointer<char> text = name;
+                Pointer<uint8_t> bytes = AddressOf(texture, name).as<uint8_t>();
                 for (;;)
                 {
-                    n = int8_t(*Pointer<uint8_t>(i));
+                    n = *text;
                     if (!n)
                         break;
-                    int n2 = int8_t(*Pointer<uint8_t>(i2));
+                    int n2 = int8_t(*bytes);
                     if (!n2)
                         break;
                     loopTurned();
                     if (int8_t(n) != int8_t(n2))
                         break;
-                    i++;
-                    i2++;
+                    text++;
+                    bytes++;
                 }
-                if (!int8_t(n) && !*Pointer<uint8_t>(i2))
+                if (!int8_t(n) && !*bytes)
                     return lastRecord;
             }
             lastRecord--;
-            texture = Pointer<CTexture>(texture.address - 80);
+            texture--;
         }
         return -1;
     }
 
     // MGDrawShadowFast(CFrame *, float *, float *): it calls sceVu0CopyVector, MGSetGsZBUF, MGSetGsTEST, sceVif1PkCall,
     // MGDraw.
-    DC_FUNCTION(0x1303b0, "MGDrawShadowFast__FP6CFramePfPf", void, MGDrawShadowFast, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1303b0, "MGDrawShadowFast__FP6CFramePfPf", void, MGDrawShadowFast, (Pointer<CFrame> frame2, Pointer<Float> a1, Pointer<Float> a2))
     {
-        if (!a0)
+        if (!frame2)
             return;
         sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[0]), a1);
         sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[16]), a2);
         mgRenderInfo().drawMode = 1;
-        MGDraw(a0);
+        MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
     }
 
     // MGDrawShadowFast2(CFrame *, float *, float *): it calls sceVu0CopyVector, MGSetGsZBUF, MGSetGsTEST,
     // sceVif1PkCall, MGDraw.
-    DC_FUNCTION(0x1304d0, "MGDrawShadowFast2__FP6CFramePfPf", void, MGDrawShadowFast2, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1304d0, "MGDrawShadowFast2__FP6CFramePfPf", void, MGDrawShadowFast2, (Pointer<CFrame> frame2, Pointer<Float> a1, Pointer<Float> a2))
     {
-        if (!a0)
+        if (!frame2)
             return;
         sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[0]), a1);
         sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[16]), a2);
         mgRenderInfo().drawMode = 1;
-        MGDraw(a0);
+        MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
     }
 
     // MGDrawShadow(CFrame *, float *, float *): it calls sceVu0CopyVector, MGSetGsZBUF, MGSetGsTEST, sceVif1PkCall,
     // sceVu0CopyMatrix, MGDraw.
-    DC_FUNCTION(0x1305f0, "MGDrawShadow__FP6CFramePfPf", void, MGDrawShadow, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1305f0, "MGDrawShadow__FP6CFramePfPf", void, MGDrawShadow, (Pointer<CFrame> frame2, Pointer<Float> a1, Pointer<Float> a2))
     {
         Frame<0xc0> frame;
         Pointer<FMatrix> matrix(frame + 0x30);
         Pointer<FMatrix> matrix2(frame + 0x70);
-        if (!a0)
+        if (!frame2)
             return;
         sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[0]), a1);
         sceVu0CopyVector(AddressOf(g_mgRenderInfo, gap2B0[16]), a2);
         mgRenderInfo().drawMode = 2;
         sceVu0CopyMatrix(matrix, AddressOf(g_mgRenderInfo, gap230[0]));
         sceVu0CopyMatrix(matrix2, AddressOf(g_mgRenderInfo, screen00));
-        MGDraw(a0);
+        MGDraw(frame2);
         sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, gap230[0]), matrix);
         sceVu0CopyMatrix(AddressOf(g_mgRenderInfo, screen00), matrix2);
         mgRenderInfo().drawMode = 0;
     }
 
     // MGDrawShade(CFrame *): it calls MGSetGsZBUF, MGSetGsTEST, MGSetGsALPHA, MGDraw.
-    DC_FUNCTION(0x130760, "MGDrawShade__FP6CFrame", void, MGDrawShade, (int a0))
+    DC_FUNCTION(0x130760, "MGDrawShade__FP6CFrame", void, MGDrawShade, (Pointer<CFrame> frame2))
     {
         Frame<0x40> frame;
         Pointer<GsZbufFields> gsZbufFields(frame + 0x28);
-        Pointer<uint8_t> bytes(frame + 0x28);
+        Pointer<uint8_t> gsZbufReg(frame + 0x28);
         Pointer<GsTestFields> gsTestFields(frame + 0x30);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x38);
-        if (!a0)
+        if (!frame2)
             return;
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        MGSetGsZBUF(bytes);
+        MGSetGsZBUF(gsZbufReg);
         gsTestFields->alphaTest &= -2;
         gsTestFields->alphaFail &= -65;
         MGSetGsTEST(gsTestFields);
@@ -1042,135 +1051,121 @@ namespace dc::game
         gsAlphaFields->blend &= -193;
         MGSetGsALPHA(gsAlphaFields);
         mgRenderInfo().drawMode = 8;
-        MGDraw(a0);
+        MGDraw(frame2);
         mgRenderInfo().drawMode = 0;
     }
 
     // SetTextureInfo(CTexture *, char *, TM2_head *): it calls strcpy.
-    DC_FUNCTION(0x134760, "SetTextureInfo__FP8CTexturePcP8TM2_head", void, SetTextureInfo, (Pointer<CTexture> a0, int a1, Pointer<Tim2Header> a2))
+    DC_FUNCTION(0x134760, "SetTextureInfo__FP8CTexturePcP8TM2_head", void, SetTextureInfo, (Pointer<CTexture> texture, Pointer<char> a1, Pointer<Tim2Header> tim2Header))
     {
         Frame<0x90> frame;
         Pointer<SetTextureInfoFrame> setTextureInfoFrame(frame + 0x0);
-        int imageWidth = a2->imageWidth;
-        int imageHeight = a2->imageHeight;
+        int imageWidth = tim2Header->imageWidth;
+        int imageHeight = tim2Header->imageHeight;
         int n = 0;
-        int imageType = a2->imageType;
-        int n2 = 0;
-        if (imageType != 5)
+        int kind = 0;
+        switch (tim2Header->imageType)
         {
-            if (imageType != 4)
-            {
-                if (imageType != 3)
-                {
-                    if (imageType != 2)
-                    {
-                        if (imageType == 1)
-                        {
-                            n = 2;
-                            n2 = 2;
-                        }
-                    }
-                    else
-                    {
-                        n = 1;
-                        n2 = 3;
-                    }
-                }
-                else
-                    n2 = 4;
-            }
-            else
-            {
-                n = 20;
-                n2 = 0;
-            }
-        }
-        else
-        {
+        case 1:
+            n = 2;
+            kind = 2;
+            break;
+        case 2:
+            n = 1;
+            kind = 3;
+            break;
+        case 3:
+            kind = 4;
+            break;
+        case 4:
+            n = 20;
+            kind = 0;
+            break;
+        case 5:
             n = 19;
-            n2 = 1;
+            kind = 1;
+            break;
         }
-        int n3 = 0;
-        int n4 = a2.address + 16 + a2->headerSize;
-        if (n2 < 2)
-            n3 = n4 + a2->imageSize;
+        int palette = 0;
+        int pixels = tim2Header.address + 16 + tim2Header->headerSize;
+        if (kind < 2)
+            palette = pixels + tim2Header->imageSize;
         copyBytes(AddressOf(setTextureInfoFrame, mipPixels[0]), 0x250ea0, 16);
-        int mipMapCount = a2->mipMapCount;
+        int mipMapCount = tim2Header->mipMapCount;
         if (mipMapCount >= 2)
         {
-            int i = n4 + *Pointer<uint32_t>(a2.address + 80);
-            for (int i2 = 1; turn(i2 < mipMapCount); i2++)
+            int mipPixels = pixels + *(tim2Header + 2).as<uint32_t>();
+            for (int mipPixel = 1; turn(mipPixel < mipMapCount); mipPixel++)
             {
-                setTextureInfoFrame->mipPixels[i2] = i;
-                i += int(*Pointer<uint32_t>(i2 * 4 + (a2.address + 16) + 64));
+                setTextureInfoFrame->mipPixels[mipPixel] = mipPixels;
+                mipPixels += int(*Pointer<uint32_t>(mipPixel * 4 + (tim2Header.address + 16) + 64));
             }
         }
-        strcpy(AddressOf(a0, name), a1);
-        a0->width = imageWidth;
-        a0->height = imageHeight;
-        a0->kind = n2;
-        a0->pixels = n4;
-        for (int i = 1; turn(i < 4); i++)
-            *Pointer<uint32_t>(i * 4 + a0.address + 56) = setTextureInfoFrame->mipPixels[i];
-        a0->palette = n3;
+        strcpy(AddressOf(texture, name), a1);
+        texture->width = imageWidth;
+        texture->height = imageHeight;
+        texture->kind = kind;
+        texture->pixels = Pointer<char>(pixels);
+        for (int mipPixel = 1; turn(mipPixel < 4); mipPixel++)
+            *Pointer<uint32_t>(mipPixel * 4 + texture.address + 56) = setTextureInfoFrame->mipPixels[mipPixel];
+        texture->palette = palette;
         int i = 0;
         int i2 = 0;
-        int n5 = imageWidth;
-        while (turn(n5 >= 2))
+        int n2 = imageWidth;
+        while (turn(n2 >= 2))
         {
-            n5 = n5 >> 1;
+            n2 = n2 >> 1;
             i++;
         }
-        int n6 = 1;
+        int n3 = 1;
         for (int i3 = 0; turn(i3 < i); i3++)
-            n6 = n6 << 1;
-        if (imageWidth != n6)
+            n3 = n3 << 1;
+        if (imageWidth != n3)
             i++;
-        int n7 = imageHeight;
-        while (turn(n7 >= 2))
+        int n4 = imageHeight;
+        while (turn(n4 >= 2))
         {
-            n7 = n7 >> 1;
+            n4 = n4 >> 1;
             i2++;
         }
-        int n8 = 1;
+        int n5 = 1;
         for (int i3 = 0; turn(i3 < i2); i3++)
-            n8 = n8 << 1;
-        if (imageHeight != n8)
+            n5 = n5 << 1;
+        if (imageHeight != n5)
             i2++;
-        int n9 = imageWidth >> 6;
-        if (n9 <= 0)
-            n9 = 1;
-        if (a0->kind >= 2)
+        int n6 = imageWidth >> 6;
+        if (n6 <= 0)
+            n6 = 1;
+        if (texture->kind >= 2)
         {
-            a0->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n9) << 14) | (uint64_t(n) << 20))) | 0x400000000;
+            texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 14) | (uint64_t(n) << 20))) | 0x400000000;
             return;
         }
-        a0->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n9) << 14) | (uint64_t(n) << 20))) | 0x2000000400000000;
+        texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 14) | (uint64_t(n) << 20))) | 0x2000000400000000;
     }
 
     // MGMoveFrameBuffImage(sceGsTex0 *, int, int, int): it calls MGGetFBuffTex, MGGetFBuffBackTex, MGMoveImage.
-    DC_FUNCTION(0x12f970, "MGMoveFrameBuffImage__FP9sceGsTex0iii", void, MGMoveFrameBuffImage, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x12f970, "MGMoveFrameBuffImage__FP9sceGsTex0iii", void, MGMoveFrameBuffImage, (Pointer<GsTex0Reg> gsTex0Reg, int a1, int a2, int a3))
     {
         Frame<0x70> frame;
-        Pointer<uint8_t> bytes(frame + 0x0);
-        Pointer<GsTex0Reg> gsTex0Reg(frame + 0x40);
-        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x48);
+        Pointer<GsTex0Reg> gsTex0Reg2(frame + 0x40);
+        Pointer<GsTex0Reg> gsTex0Reg3(frame + 0x48);
         Pointer<IntRect> intRect(frame + 0x50);
-        MGGetFBuffTex(gsTex0Reg);
-        MGGetFBuffBackTex(gsTex0Reg2);
-        for (int i = 0; turn(i < 224); i++)
+        MGGetFBuffTex(gsTex0Reg2);
+        MGGetFBuffBackTex(gsTex0Reg3);
+        for (int y = 0; turn(y < 224); y++)
         {
-            *intRect = {0, i, 640, 1};
-            int n = i << 1;
-            MGMoveImage((!*VSyncField << 3) + bytes.address + 64, intRect, a0, 0, n, 0);
-            MGMoveImage((*VSyncField << 3) + bytes.address + 64, Rect(0, i, 640, 1), a0, 0, n + 1, 0);
+            *intRect = {0, y, 640, 1};
+            int dstY = y << 1;
+            MGMoveImage(gsTex0Reg2 + !*VSyncField, intRect, gsTex0Reg, 0, dstY, 0);
+            MGMoveImage(gsTex0Reg2 + int(*VSyncField), Rect(0, y, 640, 1), gsTex0Reg, 0, dstY + 1, 0);
         }
     }
     DC_REPLACED(0x12f970);
 
     // MGFillBox(const CRect<i> &, unsigned char, unsigned char, unsigned char, unsigned char): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x12fa70, "MGFillBox__FRC8CRect<i>UcUcUcUc", int, MGFillBox, (Pointer<IntRect> a0, int a1, int a2, int a3, int a4))
+    DC_FUNCTION(0x12fa70, "MGFillBox__FRC8CRect<i>UcUcUcUc", int, MGFillBox, (Pointer<IntRect> intRect, int x, int y, int z, int a4))
     {
         Frame<0x80> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x68);
@@ -1194,9 +1189,9 @@ namespace dc::game
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
         sceVif1PkAddGsAD(*g_Vif1Packet, 78, values[0]);
-        sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a4 & 255) << 24) | ((uint64_t(a3 & 255) << 16) | (uint64_t(a1 & 255) | (uint64_t(a2 & 255) << 8)))));
-        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(a0->x + 27648) | (uint64_t(a0->y + 30976) << 16));
-        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(a0->x + 27648 + a0->w) | (uint64_t(a0->y + 30976 + a0->h) << 16));
+        sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(value->bits) << 32) | ((uint64_t(a4 & 255) << 24) | ((uint64_t(z & 255) << 16) | (uint64_t(x & 255) | (uint64_t(y & 255) << 8)))));
+        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(intRect->x + 27648) | (uint64_t(intRect->y + 30976) << 16));
+        sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t(intRect->x + 27648 + intRect->w) | (uint64_t(intRect->y + 30976 + intRect->h) << 16));
         sceVif1PkAddGsAD(*g_Vif1Packet, 63, 0);
         sceVif1PkAddGsAD(*g_Vif1Packet, 71, *mgPixelTest);
         sceVif1PkAddGsAD(*g_Vif1Packet, 78, *mgZBuffer);
@@ -1251,7 +1246,7 @@ namespace dc::game
 
     // MGClearScreen(unsigned char, unsigned char, unsigned char, unsigned char): it calls sceVif1PkCnt,
     // sceVif1PkOpenDirectCode, sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x130000, "MGClearScreen__FUcUcUcUc", int, MGClearScreen, (int a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x130000, "MGClearScreen__FUcUcUcUc", int, MGClearScreen, (int clearR0, int clearG0, int clearB0, int clearA0))
     {
         Frame<0x70> frame;
         Pointer<GsTestFields> gsTestFields(frame + 0x58);
@@ -1284,7 +1279,7 @@ namespace dc::game
         sceVif1PkAddGsAD(*g_Vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
         sceVif1PkAddGsAD(*g_Vif1Packet, 20, 1);
         sceVif1PkAddGsAD(*g_Vif1Packet, 0, 326);
-        sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(a3 & 255) << 24) | ((uint64_t(a2 & 255) << 16) | (uint64_t(a0 & 255) | (uint64_t(a1 & 255) << 8))));
+        sceVif1PkAddGsAD(*g_Vif1Packet, 1, (uint64_t(clearA0 & 255) << 24) | ((uint64_t(clearB0 & 255) << 16) | (uint64_t(clearR0 & 255) | (uint64_t(clearG0 & 255) << 8))));
         for (int i = 0; turn(i < 10240); i += 256)
         {
             sceVif1PkAddGsAD(*g_Vif1Packet, 4, uint64_t((i + 27648) | 0x79000000));
@@ -1306,14 +1301,14 @@ namespace dc::game
 
     // MGBeginDrawShadow(sceGsTex0): it calls GetVif1Packet, MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x1308a0, "MGBeginDrawShadow__F9sceGsTex0", void, MGBeginDrawShadow, (int a0))
+    DC_FUNCTION(0x1308a0, "MGBeginDrawShadow__F9sceGsTex0", void, MGBeginDrawShadow, (Pointer<GsTex0Reg> gsTex0Reg))
     {
         Frame<0x50> frame;
         Pointer<uint16_t> values(frame + 0x38);
         Pointer<GsTestFields> gsTestFields(frame + 0x40);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x48);
         Pointer<uint64_t> values2(frame + 0x48);
-        *Pointer<uint64_t>(values.address) = uint64_t(a0);
+        *values.as<uint64_t>() = uint64_t(int(gsTex0Reg.address));
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest = (gsTestFields->alphaTest & -2) | 1;
         *gsTestFields.as<uint16_t>() &= -4081;
@@ -1329,7 +1324,7 @@ namespace dc::game
         sceVif1PkOpenDirectCode(vif1Packet, 0);
         sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
-        sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(values[1]) << 54) >> 58) << 24) | (uint64_t((values[0] & 16383) >> 5) | (((*Pointer<uint64_t>(values.address) << 44) >> 58) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(values[1]) << 54) >> 58) << 24) | (uint64_t((values[0] & 16383) >> 5) | (((*values.as<uint64_t>() << 44) >> 58) << 16)));
         sceVif1PkAddGsAD(vif1Packet, 66, *mgAlpha);
         sceVif1PkAddGsAD(*g_Vif1Packet, 71, *gsTestFields.as<uint64_t>());
         sceVif1PkAddGsAD(*g_Vif1Packet, 78, values2[0]);
@@ -1341,13 +1336,13 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
         sceVif1PkCloseGifTag(vif1Packet);
         sceVif1PkCloseDirectCode(vif1Packet);
-        *Shadow_WorkTex = *Pointer<uint64_t>(values.address);
+        *Shadow_WorkTex = *values.as<uint64_t>();
     }
     DC_REPLACED(0x1308a0);
 
     // MGEndDrawShadow(unsigned char): it calls GetVif1Packet, sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x130b30, "MGEndDrawShadow__FUc", void, MGEndDrawShadow, (int a0))
+    DC_FUNCTION(0x130b30, "MGEndDrawShadow__FUc", void, MGEndDrawShadow, (int shadowAlphaFar))
     {
         Frame<0x60> frame;
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x38);
@@ -1377,9 +1372,9 @@ namespace dc::game
         sceVif1PkAddGsAD(vif1Packet, 63, 0);
         sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(0x2a2462)) << 54) >> 58) << 24) | (uint64_t((*Shadow_SaveFrameBuff.as<uint16_t>() & 16383) >> 5) | (((*Shadow_SaveFrameBuff << 44) >> 58) << 16)));
         bytes[1] = (bytes[1] & -129) | 128;
-        bytes[0] = a0;
+        bytes[0] = shadowAlphaFar;
         *Pointer<uint32_t>(frame + 0x5c) = 0x3f800000;
-        sceVif1PkAddGsAD(vif1Packet, 59, *Pointer<uint64_t>(bytes.address));
+        sceVif1PkAddGsAD(vif1Packet, 59, *bytes.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
@@ -1403,81 +1398,82 @@ namespace dc::game
     // CTextureManager::EnterFixTexture(char *, unsigned char *, int, int, int, unsigned char *, int, int, unsigned char
     // *, unsigned char *, unsigned char *, unsigned long, int): it calls CTextureManager::SearchTexture, sceGifPkInit,
     // sceDmaGetChan, sceGifPkReset, sceGifPkRefLoadImage, sceGifPkCnt, sceGifPkOpenGifTag, sceGifPkAddGsAD and others.
-    DC_FUNCTION(0x1320e0, "EnterFixTexture__15CTextureManagerFPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterFixTexture, (Pointer<CTextureManager> self, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, uint64_t a12, int a13))
+    DC_FUNCTION(0x1320e0, "EnterFixTexture__15CTextureManagerFPcPUciiiPUciiPUcPUcPUcUli", void, CTextureManager_EnterFixTexture, (Pointer<CTextureManager> self, Pointer<char> name, Pointer<char> image, int imageWidth, int imageHeight, int kind, Pointer<char> clut, int a7, int a8, Pointer<char> a9, Pointer<char> a10, Pointer<char> a11, uint64_t a12, int a13))
     {
         Frame<0x190> frame;
         Pointer<EnterFixTextureFrame> enterFixTextureFrame(frame + 0x0);
-        uint32_t n = a1;
-        uint32_t n2 = a2;
-        uint32_t n3 = a3;
-        uint32_t n4 = a4;
-        uint32_t n5 = a6;
-        if (!*Pointer<uint8_t>(a1))
+        uint32_t n = name.address;
+        uint32_t n2 = image.address;
+        uint32_t width = imageWidth;
+        uint32_t height = imageHeight;
+        uint32_t n3 = clut.address;
+        if (!*name)
             return;
-        Pointer<CTexture> texture(CTextureManager_SearchTexture(self, a1));
+        Pointer<CTexture> texture = CTextureManager_SearchTexture(self, name);
         if (!n2 || !a9)
             a8 = 0;
-        int n6;
-        if (a5 != 4)
+        int n4;
+        switch (kind)
         {
-            if (a5 != 3)
-            {
-                if (a5 != 1)
-                    return;
-                n6 = 19;
-            }
-            else
-                n6 = 1;
+        case 1:
+            n4 = 19;
+            break;
+        case 3:
+            n4 = 1;
+            break;
+        case 4:
+            n4 = 0;
+            break;
+        default:
+            return;
         }
-        else
-            n6 = 0;
         int i = 0;
         int i2 = 0;
-        int n7 = n3;
+        int n5 = width;
+        while (turn(n5 >= 2))
+        {
+            n5 = n5 >> 1;
+            i++;
+        }
+        int n6 = 1;
+        for (int i3 = 0; turn(i3 < i); i3++)
+            n6 = n6 << 1;
+        if (width != n6)
+            i++;
+        int n7 = height;
         while (turn(n7 >= 2))
         {
             n7 = n7 >> 1;
-            i++;
+            i2++;
         }
         int n8 = 1;
-        for (int i3 = 0; turn(i3 < i); i3++)
-            n8 = n8 << 1;
-        if (n3 != n8)
-            i++;
-        int n9 = n4;
-        while (turn(n9 >= 2))
-        {
-            n9 = n9 >> 1;
-            i2++;
-        }
-        int n10 = 1;
         for (int i3 = 0; turn(i3 < i2); i3++)
-            n10 = n10 << 1;
-        if (n4 != n10)
+            n8 = n8 << 1;
+        if (height != n8)
             i2++;
-        uint32_t n11 = int(n3) >> 1;
-        uint32_t n12 = int(n4) >> 1;
-        uint32_t n13 = int(n11) >> 1;
-        uint32_t n14 = int(n12) >> 1;
-        int n15 = int(n3) >> 6;
-        if (n15 <= 0)
-            n15 = 1;
-        uint32_t n16 = n15 >> 1;
-        int n17 = n16;
-        uint32_t n18 = n17;
-        if (n17 <= 0)
-            n18 = 1;
-        uint32_t n19 = int(n18) >> 1;
-        if (int(n19) <= 0)
-            n19 = 1;
-        uint32_t n20 = 0;
+        uint32_t width2 = int(width) >> 1;
+        uint32_t height2 = int(height) >> 1;
+        uint32_t width3 = int(width2) >> 1;
+        uint32_t height3 = int(height2) >> 1;
+        int n9 = int(width) >> 6;
+        if (n9 <= 0)
+            n9 = 1;
+        uint32_t n10 = n9 >> 1;
+        int n11 = n10;
+        uint32_t n12 = n11;
+        if (n11 <= 0)
+            n12 = 1;
+        uint32_t n13 = int(n12) >> 1;
+        if (int(n13) <= 0)
+            n13 = 1;
+        uint32_t n14 = 0;
         uint32_t fixVramTop = 0;
-        uint32_t n21 = a5 * (n3 * n4);
-        int i3 = int(n21) >> 8;
+        uint32_t n15 = kind * (width * height);
+        int i3 = int(n15) >> 8;
         if (a8)
         {
-            int n22 = i3 >> 2;
-            i3 = (n22 >> 2) + (i3 + n22);
+            int n16 = i3 >> 2;
+            i3 = (n16 >> 2) + (i3 + n16);
         }
         int i4 = i3 & 31;
         if (i3 < 0 && i4)
@@ -1489,12 +1485,12 @@ namespace dc::game
         sceGifPkInit(frame + 0x180, texData.address);
         uint32_t sceDmaGetChan2 = sceDmaGetChan(2);
         sceGifPkReset(frame + 0x180);
-        if (n6 == 19 || !n6 || n6 == 1)
+        if (n4 == 19 || !n4 || n4 == 1)
         {
-            n20 = fixVramTop2;
+            n14 = fixVramTop2;
             if (!n2)
             {
-                if (n6)
+                if (n4)
                 {
                     fixVramTop = self->fixVramTop;
                     self->fixVramTop = fixVramTop - 32;
@@ -1504,39 +1500,39 @@ namespace dc::game
             }
             else
             {
-                if (n6 == 19 && a13)
-                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, 0, uint16_t(n16), n2, int(n21) >> 4, 0, 0, n11, n12);
+                if (n4 == 19 && a13)
+                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, 0, uint16_t(n10), n2, int(n15) >> 4, 0, 0, width2, height2);
                 else
-                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, n6 & 255, n15 & 65535, n2, int(n21) >> 4, 0, 0, n3, n4);
-                int n22 = fixVramTop2 + i3;
+                    sceGifPkRefLoadImage(frame + 0x180, fixVramTop2 & 65535, n4 & 255, n9 & 65535, n2, int(n15) >> 4, 0, 0, width, height);
+                int n16 = fixVramTop2 + i3;
                 if (a8)
                 {
                     if (a9)
-                        sceGifPkRefLoadImage(frame + 0x180, n22 & 65535, n6 & 255, uint16_t(n18), a9, (int(a5 * (n11 * n12))) >> 4, 0, 0, n11, n12);
-                    int n23 = n22 + (i3 >> 2);
+                        sceGifPkRefLoadImage(frame + 0x180, n16 & 65535, n4 & 255, uint16_t(n12), a9.address, (int(kind * (width2 * height2))) >> 4, 0, 0, width2, height2);
+                    int n17 = n16 + (i3 >> 2);
                     if (a10)
-                        sceGifPkRefLoadImage(frame + 0x180, n23 & 65535, n6 & 255, uint16_t(n19), a10, (int(a5 * (n13 * n14))) >> 4, 0, 0, n13, n14);
+                        sceGifPkRefLoadImage(frame + 0x180, n17 & 65535, n4 & 255, uint16_t(n13), a10.address, (int(kind * (width3 * height3))) >> 4, 0, 0, width3, height3);
                 }
-                if (n6 == 19)
+                if (n4 == 19)
                 {
                     self->fixVramTop -= 32;
                     fixVramTop = self->fixVramTop;
-                    sceGifPkRefLoadImage(frame + 0x180, uint16_t(fixVramTop), 0, 1, n5, 64, 0, 0, 16, 16);
-                    texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000) | 0x2000000000000000;
+                    sceGifPkRefLoadImage(frame + 0x180, uint16_t(fixVramTop), 0, 1, n3, 64, 0, 0, 16, 16);
+                    texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n4) << 20) | (uint64_t(int(n14)) | (uint64_t(n9) << 14)))) | 0x400000000) | 0x2000000000000000;
                 }
                 else
                 {
                     texture->palette = 0;
-                    texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000;
+                    texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n4) << 20) | (uint64_t(int(n14)) | (uint64_t(n9) << 14)))) | 0x400000000;
                 }
             }
         }
         if (!n2)
         {
-            if (n6 != 19)
-                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000;
+            if (n4 != 19)
+                texture->tex0 = (uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n4) << 20) | (uint64_t(int(n14)) | (uint64_t(n9) << 14)))) | 0x400000000;
             else
-                texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n6) << 20) | (uint64_t(int(n20)) | (uint64_t(n15) << 14)))) | 0x400000000) | 0x2000000000000000;
+                texture->tex0 = (uint64_t(int(fixVramTop)) << 37) | ((uint64_t(i2) << 30) | ((uint64_t(i) << 26) | ((uint64_t(n4) << 20) | (uint64_t(int(n14)) | (uint64_t(n9) << 14)))) | 0x400000000) | 0x2000000000000000;
         }
         sceGifPkCnt(frame + 0x180, 0, 0, 0);
         sceGifPkOpenGifTag(frame + 0x180, *g_GiftagAD.as<Quad>());
@@ -1549,11 +1545,11 @@ namespace dc::game
             sceDmaSend(sceDmaGetChan2, enterFixTextureFrame->packet.base);
         sceGsSyncPath(0);
         strcpy(AddressOf(texture, name), n);
-        texture->width = n3;
-        texture->height = n4;
-        texture->kind = a5;
+        texture->width = width;
+        texture->height = height;
+        texture->kind = kind;
         texture->group = -1;
-        if (a5 > 0 && a8)
+        if (kind > 0 && a8)
         {
             texture->tex1 = 0xffffff8800000368ull;
             if (a12)
@@ -1565,153 +1561,153 @@ namespace dc::game
 
     // CTextureManager::EnterFixTextureZ(unsigned char *): it calls CTextureManager::SearchTexture, strcpy,
     // sceGifPkInit, sceDmaGetChan, sceGifPkReset, sceGifPkRefLoadImage, sceGifPkCnt, sceGifPkOpenGifTag and others.
-    DC_FUNCTION(0x132930, "EnterFixTextureZ__15CTextureManagerFPUc", void, CTextureManager_EnterFixTextureZ, (int self, int a1))
+    DC_FUNCTION(0x132930, "EnterFixTextureZ__15CTextureManagerFPUc", void, CTextureManager_EnterFixTextureZ, (Pointer<CTextureManager> self, Pointer<int> readBuffer))
     {
         Frame<0xa0> frame;
-        Pointer<uint32_t> values(frame + 0x90);
-        int n = a1 + 16;
-        int n2 = a1 + *Pointer<uint32_t>(a1 + 48);
-        int n3 = *Pointer<uint16_t>(n2 + 36);
-        int n4 = *Pointer<uint16_t>(n2 + 38);
-        if (n3 != 640)
+        Pointer<uint32_t> out(frame + 0x90);
+        int n = int((readBuffer + 4).address);
+        int n2 = readBuffer[12];
+        int width = *Pointer<uint16_t>(readBuffer.address + n2 + 36);
+        int height = *Pointer<uint16_t>(readBuffer.address + n2 + 38);
+        if (width != 640)
             return;
-        if (n4 != 224)
+        if (height != 224)
             return;
-        if (*Pointer<uint8_t>(n2 + 35) != 5)
+        if (*Pointer<uint8_t>(readBuffer.address + n2 + 35) != 5)
             return;
-        int n5 = n2 + 16 + *Pointer<uint16_t>(n2 + 28);
-        int n6 = n5 + *Pointer<uint32_t>(n2 + 24);
-        Pointer<CTexture> texture(CTextureManager_SearchTexture(self, n));
+        int n3 = readBuffer.address + n2 + 16 + *Pointer<uint16_t>(readBuffer.address + n2 + 28);
+        int n4 = n3 + *Pointer<uint32_t>(readBuffer.address + n2 + 24);
+        Pointer<CTexture> texture = CTextureManager_SearchTexture(self, n);
         strcpy(AddressOf(texture, name), n);
-        texture->width = n3;
-        texture->height = n4;
+        texture->width = width;
+        texture->height = height;
         texture->kind = 1;
         texture->group = 73;
         texture->tex0 = 0x2007fc0629b29180;
-        sceGifPkInit(values.address, texData.address);
+        sceGifPkInit(out.address, texData.address);
         int sceDmaGetChan2 = sceDmaGetChan(2);
-        sceGifPkReset(values.address);
-        sceGifPkRefLoadImage(values.address, 4480, 27, 10, n5, (n3 * n4) >> 4, 0, 0, n3, n4);
-        sceGifPkRefLoadImage(values.address, 16352, 0, 1, n6, 64, 0, 0, 16, 16);
-        sceGifPkCnt(values.address, 0, 0, 0);
-        sceGifPkOpenGifTag(values.address, *g_GiftagAD.as<Quad>());
-        sceGifPkAddGsAD(values.address, 63, 0);
-        sceGifPkCloseGifTag(values.address);
-        sceGifPkEnd(values.address, 0, 0, 0);
-        sceGifPkTerminate(values.address);
+        sceGifPkReset(out.address);
+        sceGifPkRefLoadImage(out.address, 4480, 27, 10, n3, (width * height) >> 4, 0, 0, width, height);
+        sceGifPkRefLoadImage(out.address, 16352, 0, 1, n4, 64, 0, 0, 16, 16);
+        sceGifPkCnt(out.address, 0, 0, 0);
+        sceGifPkOpenGifTag(out.address, *g_GiftagAD.as<Quad>());
+        sceGifPkAddGsAD(out.address, 63, 0);
+        sceGifPkCloseGifTag(out.address);
+        sceGifPkEnd(out.address, 0, 0, 0);
+        sceGifPkTerminate(out.address);
         FlushCache();
-        if (n5)
-            sceDmaSend(sceDmaGetChan2, values[1]);
+        if (n3)
+            sceDmaSend(sceDmaGetChan2, out[1]);
         sceGsSyncPath(0);
     }
     DC_REPLACED(0x132930);
 
     // LoadImage(unsigned int *, int, int, int, i *, int, int, int, int): a leaf (no calls).
-    DC_FUNCTION(0x132e90, "LoadImage__FPUiiiiP1iiiii", int, LoadImage, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9))
+    DC_FUNCTION(0x132e90, "LoadImage__FPUiiiiP1iiiii", int, LoadImage, (Pointer<int> out, int a1, int a2, int a3, int palette, int a5, int a6, int a7, int width, int height))
     {
-        *Pointer<uint32_t>(a0) = 0x10000005;
-        *Pointer<uint32_t>(a0 + 4) = 0;
-        *Pointer<uint32_t>(a0 + 8) = 0;
-        *Pointer<uint32_t>(a0 + 12) = 0x50000005;
-        *Pointer<uint32_t>(a0 + 16) = 4;
-        *Pointer<uint32_t>(a0 + 20) = 0x10000000;
-        *Pointer<uint32_t>(a0 + 24) = 14;
-        *Pointer<uint32_t>(a0 + 28) = 0;
+        *out = 0x10000005;
+        out[1] = 0;
+        out[2] = 0;
+        out[3] = 0x50000005;
+        out[4] = 4;
+        out[5] = 0x10000000;
+        out[6] = 14;
+        out[7] = 0;
         uint64_t n = (uint64_t(a2) << 56) | ((uint64_t(a1) << 32) | (uint64_t(a3) << 48));
-        *Pointer<uint32_t>(a0 + 32) = n;
-        *Pointer<uint32_t>(a0 + 36) = int(n >> 32) & -1;
-        *Pointer<uint32_t>(a0 + 40) = 80;
-        *Pointer<uint32_t>(a0 + 44) = 0;
+        out[8] = n;
+        out[9] = int(n >> 32) & -1;
+        out[10] = 80;
+        out[11] = 0;
         uint64_t n2 = (uint64_t(a6) << 32) | (uint64_t(a7) << 48);
-        *Pointer<uint32_t>(a0 + 48) = n2;
-        *Pointer<uint32_t>(a0 + 52) = int(n2 >> 32) & -1;
-        *Pointer<uint32_t>(a0 + 56) = 81;
-        *Pointer<uint32_t>(a0 + 60) = 0;
-        uint64_t n3 = uint64_t(a8) | (uint64_t(a9) << 32);
-        *Pointer<uint32_t>(a0 + 64) = n3;
-        *Pointer<uint32_t>(a0 + 68) = int(n3 >> 32) & -1;
-        *Pointer<uint32_t>(a0 + 72) = 82;
-        *Pointer<uint32_t>(a0 + 76) = 0;
-        *Pointer<uint32_t>(a0 + 80) = 0;
-        *Pointer<uint32_t>(a0 + 84) = 0;
-        *Pointer<uint32_t>(a0 + 88) = 83;
-        *Pointer<uint32_t>(a0 + 92) = 0;
-        int i = a0 + 96;
+        out[12] = n2;
+        out[13] = int(n2 >> 32) & -1;
+        out[14] = 81;
+        out[15] = 0;
+        uint64_t n3 = uint64_t(width) | (uint64_t(height) << 32);
+        out[16] = n3;
+        out[17] = int(n3 >> 32) & -1;
+        out[18] = 82;
+        out[19] = 0;
+        out[20] = 0;
+        out[21] = 0;
+        out[22] = 83;
+        out[23] = 0;
+        Pointer<int> words = out + 24;
         while (turn(a5 > 0))
         {
             int n4 = 16384;
             if (a5 < 16384)
                 n4 = a5;
-            *Pointer<uint32_t>(i) = 0x10000001;
-            *Pointer<uint32_t>(i + 4) = 0;
-            *Pointer<uint32_t>(i + 8) = 0;
-            *Pointer<uint32_t>(i + 12) = 0x50000001;
-            *Pointer<uint32_t>(i + 16) = n4 | 32768;
-            *Pointer<uint32_t>(i + 20) = 0x8000000;
-            *Pointer<uint32_t>(i + 24) = 0;
-            *Pointer<uint32_t>(i + 28) = 0;
-            *Pointer<uint32_t>(i + 32) = n4 | 0x30000000;
-            *Pointer<uint32_t>(i + 36) = a4;
-            *Pointer<uint32_t>(i + 40) = 0;
-            *Pointer<uint32_t>(i + 44) = n4 | 0x50000000;
-            i += 48;
-            a4 += n4 << 4;
+            *words = 0x10000001;
+            words[1] = 0;
+            words[2] = 0;
+            words[3] = 0x50000001;
+            words[4] = n4 | 32768;
+            words[5] = 0x8000000;
+            words[6] = 0;
+            words[7] = 0;
+            words[8] = n4 | 0x30000000;
+            words[9] = palette;
+            words[10] = 0;
+            words[11] = n4 | 0x50000000;
+            words += 12;
+            palette += n4 << 4;
             a5 -= 16384;
         }
-        return (i - a0) >> 2;
+        return (int(words.address - out.address)) >> 2;
     }
 
     // CTextureManager::ReloadTexture(sceVif1Packet *, int): it calls sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode, sceVif1PkTerminate,
     // LoadImage and others.
-    DC_FUNCTION(0x133070, "ReloadTexture__15CTextureManagerFP13sceVif1Packeti", void, CTextureManager_ReloadTexture, (Pointer<CTextureBlock> self, Pointer<Vif1Packet> a1, int a2))
+    DC_FUNCTION(0x133070, "ReloadTexture__15CTextureManagerFP13sceVif1Packeti", void, CTextureManager_ReloadTexture, (Pointer<CTextureManager> self, Pointer<Vif1Packet> vif1Packet, int block))
     {
         Frame<0x110> frame;
         Pointer<ReloadTextureFrame> reloadTextureFrame(frame + 0x0);
-        if (a2 < 0 || a2 >= 72)
+        if (block < 0 || block >= 72)
         {
-            Pointer<CTextureManager>(self.address)->reloadedBlock = -1;
+            self->reloadedBlock = -1;
             return;
         }
-        if (Pointer<CTextureManager>(self.address)->reloadedBlock == a2 && Member(CTextureBlock, loaded, a2 * 60 + self.address + 64))
+        if (self->reloadedBlock == block && self->blocks[block].loaded)
             return;
-        sceVif1PkCnt(a1.address, 0);
-        sceVif1PkOpenDirectCode(a1.address, 0);
-        sceVif1PkOpenGifTag(a1.address, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a1.address, 63, 0);
-        sceVif1PkCloseGifTag(a1.address);
-        sceVif1PkCloseDirectCode(a1.address);
-        sceVif1PkTerminate(a1.address);
-        int current = a1->current;
+        sceVif1PkCnt(vif1Packet.address, 0);
+        sceVif1PkOpenDirectCode(vif1Packet.address, 0);
+        sceVif1PkOpenGifTag(vif1Packet.address, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet.address, 63, 0);
+        sceVif1PkCloseGifTag(vif1Packet.address);
+        sceVif1PkCloseDirectCode(vif1Packet.address);
+        sceVif1PkTerminate(vif1Packet.address);
+        int current = vif1Packet->current;
         uint32_t n = current;
-        Pointer<CTextureManager>(self.address)->reloadedBlock = a2;
-        for (int i = 0; turn(i < 72); i++)
+        self->reloadedBlock = block;
+        for (int block2 = 0; turn(block2 < 72); block2++)
         {
-            if (i != a2)
+            if (block2 != block)
             {
-                int vramEnd = Member(CTextureBlock, vramEnd, a2 * 60 + self.address + 60);
-                if (Member(CTextureBlock, overwrittenTo, i * 60 + self.address + 72) < vramEnd)
-                    Member(CTextureBlock, overwrittenTo, i * 60 + self.address + 72) = vramEnd;
+                int vramEnd = self->blocks[block].vramEnd;
+                if (self->blocks[block2].overwrittenTo < vramEnd)
+                    self->blocks[block2].overwrittenTo = vramEnd;
             }
         }
-        int overwrittenTo = Member(CTextureBlock, overwrittenTo, a2 * 60 + self.address + 72);
-        int vramEnd = Member(CTextureBlock, vramEnd, a2 * 60 + self.address + 60);
+        int overwrittenTo = self->blocks[block].overwrittenTo;
+        int vramEnd = self->blocks[block].vramEnd;
         if (vramEnd >= overwrittenTo && overwrittenTo > 0)
         {
-            if (Member(CTextureBlock, vramStart, a2 * 60 + self.address + 56) >= overwrittenTo)
+            if (self->blocks[block].vramStart >= overwrittenTo)
                 overwrittenTo = vramEnd;
         }
         else
             overwrittenTo = vramEnd;
-        Member(CTextureBlock, overwrittenTo, a2 * 60 + self.address + 72) = 0;
-        Pointer<CTexture> texture(self.address + 4424);
-        int i = 1;
-        while (turn(i < Pointer<CTextureManager>(self.address)->lastRecord))
+        self->blocks[block].overwrittenTo = 0;
+        Pointer<CTexture> texture = AddressOf(self, textures[1]);
+        int lastRecord = 1;
+        while (turn(lastRecord < self->lastRecord))
         {
-            if (texture->group == a2)
+            if (texture->group == block)
             {
                 reloadTextureFrame->tex0 = texture->tex0;
-                if (overwrittenTo >= (uint16_t(reloadTextureFrame->tex0) & 16383) || !Pointer<CTextureManager>(self.address)->blocks[a2].loaded)
+                if (overwrittenTo >= (uint16_t(reloadTextureFrame->tex0) & 16383) || !self->blocks[block].loaded)
                 {
                     int width = texture->width;
                     int height = texture->height;
@@ -1749,17 +1745,17 @@ namespace dc::game
                     }
                 }
             }
-            i++;
-            texture = Pointer<CTexture>(texture.address + 80);
+            lastRecord++;
+            texture++;
         }
-        sceVif1PkReserve(a1.address, (int(current - n)) >> 2);
-        Pointer<CTextureManager>(self.address)->blocks[a2].loaded = 1;
-        sceVif1PkCnt(a1.address, 0);
-        sceVif1PkOpenDirectCode(a1.address, 0);
-        sceVif1PkOpenGifTag(a1.address, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a1.address, 63, 0);
-        sceVif1PkCloseGifTag(a1.address);
-        sceVif1PkCloseDirectCode(a1.address);
+        sceVif1PkReserve(vif1Packet.address, (int(current - n)) >> 2);
+        self->blocks[block].loaded = 1;
+        sceVif1PkCnt(vif1Packet.address, 0);
+        sceVif1PkOpenDirectCode(vif1Packet.address, 0);
+        sceVif1PkOpenGifTag(vif1Packet.address, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet.address, 63, 0);
+        sceVif1PkCloseGifTag(vif1Packet.address);
+        sceVif1PkCloseDirectCode(vif1Packet.address);
     }
     DC_REPLACED(0x133070);
 }

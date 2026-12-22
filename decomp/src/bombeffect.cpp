@@ -21,7 +21,7 @@ namespace dc::game
     // 0x6C, the blast's collision set in the floor's collision data (dunCollision: CCollisionData::Set(pos, b, 45 *
     // scale, a, 3), radius 20 * scale; its entry's + 0x70 and + 0x74 10); above scale 1 the light (dunBombLight) at
     // pos, its + 0xC 1.0, range 30 * scale twice, 15 * scale, on. The collision's index, -1 with none free or none set.
-    DC_FUNCTION(0x1d5940, "SetBombEffect__FPfiif", int, SetBombEffect, (int pos3, int a2, int b, Float scale))
+    DC_FUNCTION(0x1d5940, "SetBombEffect__FPfiif", int, SetBombEffect, (Pointer<Float> pos, int a, int b, Float scale))
     {
         World &w = world();
         int i = 0;
@@ -36,10 +36,10 @@ namespace dc::game
                 break;
             i++;
         }
-        CItemBombEffect_SetBomb(w.dunBombEffects + n, pos3, scale);
+        CItemBombEffect_SetBomb(w.dunBombEffects + n, pos, scale);
         SndSePlay(108, -1, 0);
-        int fptosi2 = fptosi(45.0f * scale);
-        int set = CCollisionData_Set(w.dunCollision, pos3, b, fptosi2, 20.0f * scale, 0.0f, a2, 3, 0, 0);
+        int life = fptosi(45.0f * scale);
+        int set = CCollisionData_Set(w.dunCollision, pos, b, life, 20.0f * scale, 0.0f, a, 3, 0, 0);
         if (set != -1)
         {
             Pointer<CCollisionData> dunCollision = w.dunCollision;
@@ -49,11 +49,11 @@ namespace dc::game
         if (scale <= 1.0f)
             return set;
         Pointer<CShockWave> dunBombLight = w.dunBombLight;
-        sceVu0CopyVector(dunBombLight, pos3);
+        sceVu0CopyVector(dunBombLight, pos);
         dunBombLight->posW = 1.0f;
-        Float f2 = 30.0f * scale;
-        dunBombLight->sizeGrowth = f2;
-        dunBombLight->baseSize = f2;
+        Float baseSize = 30.0f * scale;
+        dunBombLight->sizeGrowth = baseSize;
+        dunBombLight->baseSize = baseSize;
         dunBombLight->size = 0.0f;
         dunBombLight->duration = 15.0f * scale;
         dunBombLight->phase = 0.0f;
@@ -64,12 +64,12 @@ namespace dc::game
 
     // CItemBombEffect::Draw(CCamera *): it calls CCamera::GetPos, MGSetGsALPHA, MGSetGsZBUF, sceVu0Normalize,
     // MGRotTransPers3DSprite, CTextureManager::GetTexture, fptoui, set3DSprite.
-    DC_FUNCTION(0x1d5b30, "Draw__15CItemBombEffectFP7CCamera", void, CItemBombEffect_Draw, (Pointer<CItemBombEffect> self, int a1))
+    DC_FUNCTION(0x1d5b30, "Draw__15CItemBombEffectFP7CCamera", void, CItemBombEffect_Draw, (Pointer<CItemBombEffect> self, Pointer<CCamera> camera2))
     {
         Frame<0x130> frame;
-        Pointer<FVector> vector(frame + 0xa0);
-        Pointer<FVector> vector2(frame + 0xb0);
-        Pointer<FVector> vector3(frame + 0xc0);
+        Pointer<FVector> pos(frame + 0xa0);
+        Pointer<FVector> direction(frame + 0xb0);
+        Pointer<FVector> pos2(frame + 0xc0);
         Pointer<IntVector> intVector(frame + 0xd0);
         Pointer<IntVector> intVector2(frame + 0xe0);
         Pointer<IntVector> intVector3(frame + 0xf0);
@@ -77,8 +77,8 @@ namespace dc::game
         Pointer<IntRect> intRect(frame + 0x110);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0x120);
         Pointer<GsZbufFields> gsZbufFields(frame + 0x128);
-        Pointer<uint8_t> bytes(frame + 0x128);
-        CCamera_GetPos(a1, vector);
+        Pointer<uint8_t> gsZbufReg(frame + 0x128);
+        CCamera_GetPos(camera2, pos);
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
         gsAlphaFields->blend &= -4;
         gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
@@ -87,7 +87,7 @@ namespace dc::game
         MGSetGsALPHA(gsAlphaFields);
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        MGSetGsZBUF(bytes);
+        MGSetGsZBUF(gsZbufReg);
         int i = 0;
         for (;;)
         {
@@ -103,26 +103,26 @@ namespace dc::game
                 int n = i;
                 if (i >= 3)
                     n = 3;
-                int n2 = uvTable[n].col << 6;
-                int n3 = uvTable[n].row << 6;
-                vector2->x = vector->x - self->puffPos[i].x;
-                vector2->y = 0.0f;
-                vector2->z = vector->z - self->puffPos[i].z;
-                sceVu0Normalize(vector2, vector2);
-                Float f2 = Float(i);
-                vector2->x *= 2.0f * Float(self->puffPhase[i]) + 5.0f * f2;
-                vector2->z *= 5.0f * f2 + 2.0f * Float(self->puffPhase[i]);
-                *vector3 = {vector2->x + self->puffPos[i].x, vector2->y + self->puffPos[i].y, vector2->z + self->puffPos[i].z, 1.0f};
-                Float f3 = self->puffSize[i] * self->scale;
-                if (MGRotTransPers3DSprite(intVector, intVector2, vector3, f3, f3 / 2.0f, 0) == 1)
+                int x = uvTable[n].col << 6;
+                int y = uvTable[n].row << 6;
+                direction->x = pos->x - self->puffPos[i].x;
+                direction->y = 0.0f;
+                direction->z = pos->z - self->puffPos[i].z;
+                sceVu0Normalize(direction, direction);
+                Float f = Float(i);
+                direction->x *= 2.0f * Float(self->puffPhase[i]) + 5.0f * f;
+                direction->z *= 5.0f * f + 2.0f * Float(self->puffPhase[i]);
+                *pos2 = {direction->x + self->puffPos[i].x, direction->y + self->puffPos[i].y, direction->z + self->puffPos[i].z, 1.0f};
+                Float f2 = self->puffSize[i] * self->scale;
+                if (MGRotTransPers3DSprite(intVector, intVector2, pos2, f2, f2 / 2.0f, 0) == 1)
                 {
                     *intVector3 = {intVector2->x, intVector->y, intVector->z};
                     intVector3.as<IntVector4>()->w = intVector.as<IntVector4>()->w;
                     *intVector4 = {intVector->x, intVector2->y, intVector2->z};
                     intVector4.as<IntVector4>()->w = intVector2.as<IntVector4>()->w;
-                    *intRect = {n2, n3, 64, 64};
-                    int texture2 = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
-                    set3DSprite2(0, texture2, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
+                    *intRect = {x, y, 64, 64};
+                    Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
+                    set3DSprite2(0, texture, intRect, intVector, intVector3, intVector4, intVector2, fptoui(self->puffAlpha[i]));
                 }
             }
             i++;
@@ -136,42 +136,19 @@ namespace dc::game
         {
             if (self->puffActive[i] == 1)
             {
-                int puffPhase = self->puffPhase[i];
-                if (puffPhase == 3)
+                switch (self->puffPhase[i])
                 {
+                case 0:
                     self->puffFrame[i]++;
-                    self->puffSize[i] += 0.1f;
-                    self->puffAlpha[i] -= 2.0f;
-                    if (self->puffFrame[i] >= 40)
-                        self->puffActive[i] = 0;
-                }
-                else if (puffPhase == 2)
-                {
-                    self->puffFrame[i]++;
-                    self->puffSize[i] += 0.3f;
-                    self->puffAlpha[i] -= 3.0f;
-                    if (self->puffFrame[i] >= 20)
+                    self->puffSize[i] += 2.0f;
+                    self->puffAlpha[i] += 8.0f;
+                    if (self->puffFrame[i] >= 3)
                     {
                         self->puffFrame[i] = 0;
                         self->puffPhase[i]++;
                     }
-                }
-                else if (puffPhase != 1)
-                {
-                    if (!puffPhase)
-                    {
-                        self->puffFrame[i]++;
-                        self->puffSize[i] += 2.0f;
-                        self->puffAlpha[i] += 8.0f;
-                        if (self->puffFrame[i] >= 3)
-                        {
-                            self->puffFrame[i] = 0;
-                            self->puffPhase[i]++;
-                        }
-                    }
-                }
-                else
-                {
+                    break;
+                case 1:
                     self->puffFrame[i]++;
                     self->puffSize[i] += 1.0f;
                     self->puffAlpha[i] += 8.0f;
@@ -180,26 +157,44 @@ namespace dc::game
                         self->puffFrame[i] = 0;
                         self->puffPhase[i]++;
                     }
+                    break;
+                case 2:
+                    self->puffFrame[i]++;
+                    self->puffSize[i] += 0.3f;
+                    self->puffAlpha[i] -= 3.0f;
+                    if (self->puffFrame[i] >= 20)
+                    {
+                        self->puffFrame[i] = 0;
+                        self->puffPhase[i]++;
+                    }
+                    break;
+                case 3:
+                    self->puffFrame[i]++;
+                    self->puffSize[i] += 0.1f;
+                    self->puffAlpha[i] -= 2.0f;
+                    if (self->puffFrame[i] >= 40)
+                        self->puffActive[i] = 0;
+                    break;
                 }
             }
         }
     }
 
     // CItemBombEffect::SetBomb(float *, float): it calls sceVu0CopyVector.
-    DC_FUNCTION(0x1d60a0, "SetBomb__15CItemBombEffectFPff", void, CItemBombEffect_SetBomb, (Pointer<CItemBombEffect> self, int a1, Float a2))
+    DC_FUNCTION(0x1d60a0, "SetBomb__15CItemBombEffectFPff", void, CItemBombEffect_SetBomb, (Pointer<CItemBombEffect> self, Pointer<Float> pos, Float scale))
     {
         int i = 0;
         for (;;)
         {
             if (i >= 5)
             {
-                self->scale = a2;
+                self->scale = scale;
                 self->puffPhase[0] = 2;
                 self->puffPhase[1] = 1;
                 return;
             }
             loopTurned();
-            sceVu0CopyVector(AddressOf(self, puffPos[i]), a1);
+            sceVu0CopyVector(AddressOf(self, puffPos[i]), pos);
             self->puffPhase[i] = 0;
             self->puffFrame[i] = 0 - i * 3;
             self->puffAlpha[i] = 128.0f;
@@ -229,32 +224,32 @@ namespace dc::game
 
     // CShockWave::Draw(CCamera *): it calls CCamera::GetPos, sceVu0Normalize, sceVu0CopyVector, MGRotTransPers,
     // MGSetGsALPHA, MGSetGsZBUF, CTextureManager::GetTexture, fptoui and others.
-    DC_FUNCTION(0x1d61e0, "Draw__10CShockWaveFP7CCamera", void, CShockWave_Draw, (Pointer<CShockWave> self, int a1))
+    DC_FUNCTION(0x1d61e0, "Draw__10CShockWaveFP7CCamera", void, CShockWave_Draw, (Pointer<CShockWave> self, Pointer<CCamera> camera2))
     {
         Frame<0xf0> frame;
         Pointer<FVector> vector(frame + 0x30);
         Pointer<FVector> vector2(frame + 0x40);
         Pointer<FVector> vector3(frame + 0x50);
         Pointer<FVector> vector4(frame + 0x60);
-        Pointer<int> value(frame + 0x70);
-        Pointer<int> value2(frame + 0x80);
-        Pointer<int> value3(frame + 0x90);
-        Pointer<int> value4(frame + 0xa0);
-        Pointer<FVector> vector5(frame + 0xb0);
-        Pointer<FVector> vector6(frame + 0xc0);
+        Pointer<int> intVector(frame + 0x70);
+        Pointer<int> intVector2(frame + 0x80);
+        Pointer<int> intVector3(frame + 0x90);
+        Pointer<int> intVector4(frame + 0xa0);
+        Pointer<FVector> pos(frame + 0xb0);
+        Pointer<FVector> direction(frame + 0xc0);
         Pointer<IntRect> intRect(frame + 0xd0);
         Pointer<GsAlphaFields> gsAlphaFields(frame + 0xe0);
         Pointer<GsZbufFields> gsZbufFields(frame + 0xe8);
-        Pointer<uint8_t> bytes(frame + 0xe8);
+        Pointer<uint8_t> gsZbufReg(frame + 0xe8);
         if (!self->active)
             return;
-        CCamera_GetPos(a1, vector5);
-        vector6->x = vector5->x - self->posX;
-        vector6->y = 0.0f;
-        vector6->z = vector5->z - self->posZ;
-        sceVu0Normalize(vector6, vector6);
-        vector6->x *= 10.0f;
-        vector6->z *= 10.0f;
+        CCamera_GetPos(camera2, pos);
+        direction->x = pos->x - self->posX;
+        direction->y = 0.0f;
+        direction->z = pos->z - self->posZ;
+        sceVu0Normalize(direction, direction);
+        direction->x *= 10.0f;
+        direction->z *= 10.0f;
         sceVu0CopyVector(vector, self);
         vector->x -= self->size;
         vector->z -= self->size;
@@ -267,13 +262,13 @@ namespace dc::game
         sceVu0CopyVector(vector4, self);
         vector4->x += self->size;
         vector4->z += self->size;
-        if (!MGRotTransPers(value, vector, 0))
+        if (!MGRotTransPers(intVector, vector, 0))
             return;
-        if (!MGRotTransPers(value2, vector2, 0))
+        if (!MGRotTransPers(intVector2, vector2, 0))
             return;
-        if (!MGRotTransPers(value3, vector3, 0))
+        if (!MGRotTransPers(intVector3, vector3, 0))
             return;
-        if (!MGRotTransPers(value4, vector4, 0))
+        if (!MGRotTransPers(intVector4, vector4, 0))
             return;
         gsAlphaFields.as<GsAlphaReg>()->value = *mgAlpha;
         gsAlphaFields->blend &= -4;
@@ -283,10 +278,10 @@ namespace dc::game
         MGSetGsALPHA(gsAlphaFields);
         gsZbufFields.as<GsZbufReg>()->value = *mgZBuffer;
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        MGSetGsZBUF(bytes);
+        MGSetGsZBUF(gsZbufReg);
         *intRect = {128, 0, 64, 64};
-        int texture2 = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
-        set3DSprite2(0, texture2, intRect, value, value2, value3, value4, fptoui(self->alpha));
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29ceb8 /* "bomb_ex" */, -1);
+        set3DSprite2(0, texture, intRect, intVector, intVector2, intVector3, intVector4, fptoui(self->alpha));
         MGSetGsALPHA(0);
         MGSetGsZBUF(0);
     }

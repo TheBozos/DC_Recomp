@@ -19,17 +19,11 @@ namespace dc::game
 {
     using namespace decomp;
 
-    namespace
-    {
-        constexpr uint32_t kChara = 0x1ea1d20, kChara2 = 0x1ea2ed0, kEffects = 0x1f06660, kShotA = 0x1e8da60,
-                           kShotB = 0x1e97bc0, kShotAlloc = 0x1f06680;
-    }
-
     // void MainChara_Effect(BT_SHOT_EFFECT *effect, uint *pack, int reload): both shot effects initialised; with an
     // effect, the textures (block 0x10) thrown out first when reloading, the first effect's entry (its pack, 16
     // textures, 6) and its result printed; Osmond's (5) and Ruby's (3) second effect from their tables (0x1DC2214,
     // 0x1DC21FC) with the effect file; the current effect (dunShotEffect) the first.
-    DC_OVERLAY_FUNCTION(dun, 0x1dba230, "MainChara_Effect__FP14BT_SHOT_EFFECTPUii", void, MainChara_Effect, (int effect, int pack, int reload))
+    DC_OVERLAY_FUNCTION(dun, 0x1dba230, "MainChara_Effect__FP14BT_SHOT_EFFECTPUii", void, MainChara_Effect, (Pointer<BtShotEffect> effect, Pointer<int> pack, int reload))
     {
         World &w = world();
         CSHOT_EFFECT_Initialize(CharaMainEffect);
@@ -51,7 +45,7 @@ namespace dc::game
             CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[0], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
         if (w.dunStatus->chara == 3)
             CSHOT_EFFECT_Entry2(CharaMainEffectCrash, MyEffectEntry_Tbl->effects[0], w.dunCharaShotData, 16, WEffectModelBuffer, 6);
-        w.dunShotEffect = kShotA;
+        w.dunShotEffect = CharaMainEffect;
     }
 
     // void LoadChara2(int chara, int keep, uint *pack, uint *weapon, uint *a4, uint *a5): s5 the character, s4 keep
@@ -62,17 +56,17 @@ namespace dc::game
     // effect file copied into the allocator; Ruby (3): her effect file; each size rounded up to 64 bytes and
     // allocated in 16-byte units. The allocator's free part noted (0x1F06670.. to 0x33450 units), then the weapon
     // (LoadWeapon2) and the memory map printed.
-    DC_OVERLAY_FUNCTION(dun, 0x1dba3c0, "LoadChara2__FiiPUiPUiPUiPUi", void, LoadChara2, (int chara2, int keep, int pack, int weapon, int a4, int a5))
+    DC_OVERLAY_FUNCTION(dun, 0x1dba3c0, "LoadChara2__FiiPUiPUiPUiPUi", void, LoadChara2, (int chara2, int keep, Pointer<int> pack, Pointer<int> weapon, Pointer<int> size, Pointer<int> size2))
     {
         Frame<0x1e0> frame;
         Pointer<FrameAttributes> frameAttributes(frame + 0x80);
-        Pointer<FVector> vector(frame + 0xe0);
-        Pointer<FVector> vector2(frame + 0xf0);
+        Pointer<FVector> position(frame + 0xe0);
+        Pointer<FVector> out(frame + 0xf0);
         Pointer<FrameAttributes> frameAttributes2(frame + 0x100);
         Pointer<FrameAttributes> frameAttributes3(frame + 0x160);
         Pointer<uint32_t> values(frame + 0x1c0);
-        Pointer<int> value(frame + 0x1d8);
-        Pointer<int> value2(frame + 0x1dc);
+        Pointer<int> packFile3(frame + 0x1d8);
+        Pointer<int> packFile4(frame + 0x1dc);
         World &w = world();
         CFrameAttr_construct(frameAttributes);
         frameAttributes->renderByte = 1;
@@ -80,8 +74,8 @@ namespace dc::game
         frameAttributes->renderBit = 0;
         if (!keep)
         {
-            sceVu0CopyVector(vector, w.dunMainChara + 544);
-            CFrame_GetRotation(w.dunMainChara, vector2);
+            sceVu0CopyVector(position, w.dunMainChara + 544);
+            CFrame_GetRotation(w.dunMainChara, out);
         }
         CTextureManager_DeleteTextureBlock(TexManager, 17);
         CTextureManager_DeleteTextureBlock(TexManager, 29);
@@ -115,71 +109,71 @@ namespace dc::game
         CFrame_SetAttr(charaMain().rootFrame, frameAttributes, 1, 4);
         if (!keep)
         {
-            CFrame_SetPosition(charaMain().rootFrame, vector);
-            CFrame_SetRotation(charaMain().rootFrame, vector2->x, vector2->y, vector2->z);
-            CCharacter_SetPosition(CharaMain, vector);
-            CCharacter_SetRotation3(CharaMain, vector2->x, vector2->y, vector2->z);
+            CFrame_SetPosition(charaMain().rootFrame, position);
+            CFrame_SetRotation(charaMain().rootFrame, out->x, out->y, out->z);
+            CCharacter_SetPosition(CharaMain, position);
+            CCharacter_SetRotation3(CharaMain, out->x, out->y, out->z);
         }
         w.dunMainChara = charaMain().rootFrame.address;
         if (chara2 == 5)
         {
             uint64_t n = *Pointer<uint64_t>(0x1dc2830 /* "F" */);
-            *Pointer<Quad>(values.address) = *Pointer<Quad>(0x1dc2820);
+            *values.as<Quad>() = *Pointer<Quad>(0x1dc2820);
             *Pointer<uint64_t>(values.address + 16) = n;
-            int packFile2 = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, value);
+            int packFile = GetPackFile2(pack, 0x1dc3188 /* "c05w_h.img" */, packFile3);
             int n2 = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(n2, packFile2, *value);
-            *value = (((*value >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *value);
+            memcpy(n2, packFile, *packFile3);
+            *packFile3 = (((*packFile3 >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile3);
             values[0] = n2;
             CTextureManager_DeleteTextureBlock(TexManager, 70);
             CTextureManager_LoadTextureBlockEX(TexManager, 70, values);
-            int packFile22 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, value);
+            int packFile2 = GetPackFile2(pack, 0x1dc3198 /* "mgan01.chr" */, packFile3);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(w.dunCharaShotData, packFile22, *value);
-            *value = (((*value >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *value);
+            memcpy(w.dunCharaShotData, packFile2, *packFile3);
+            *packFile3 = (((*packFile3 >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile3);
         }
         if (chara2 == 3)
         {
-            int packFile2 = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, value2);
+            int packFile = GetPackFile2(pack, 0x1dc31a8 /* "c05_f03.chr" */, packFile4);
             w.dunCharaShotData = charaModelBuffer().base + (charaModelBuffer().used << 4);
-            memcpy(w.dunCharaShotData, packFile2, *value2);
-            *value2 = (((*value2 >> 6) + 1) << 6) >> 4;
-            CDataAlloc2_1_Alloc(CharaModelBuffer, *value2);
+            memcpy(w.dunCharaShotData, packFile, *packFile4);
+            *packFile4 = (((*packFile4 >> 6) + 1) << 6) >> 4;
+            CDataAlloc2_1_Alloc(CharaModelBuffer, *packFile4);
         }
         int used = charaModelBuffer().used;
         weaponModelBuffer().base = charaModelBuffer().base + (used << 4);
         weaponModelBuffer().size = 210000 - used;
         weaponModelBuffer().used = 0;
-        LoadWeapon2(weapon, a4, a5, chara2, 0);
+        LoadWeapon2(weapon, size, size2, chara2, 0);
         MemoryMapDump();
     }
 
     // void *Get_Main_EffectPtr(int, int): a character's effect by its kind.
-    DC_OVERLAY_FUNCTION(dun, 0x1dba060, "Get_Main_EffectPtr__Fii", int, Get_Main_EffectPtr, (int a0, int a1))
+    DC_OVERLAY_FUNCTION(dun, 0x1dba060, "Get_Main_EffectPtr__Fii", Pointer<BtShotEffect>, Get_Main_EffectPtr, (int weaponSlot, int element))
     {
-        if (uint32_t(a0) >= 6)
-            return 0;
+        if (uint32_t(weaponSlot) >= 6)
+            return nullptr;
         jumpTable();
-        switch (a0)
+        switch (weaponSlot)
         {
         case 0:
-            return myEffectEntryTbl().effects[0];
+            return Pointer<BtShotEffect>(myEffectEntryTbl().effects[0]);
         case 1:
-            return myEffectEntryTbl().effects[1];
+            return Pointer<BtShotEffect>(myEffectEntryTbl().effects[1]);
         case 2:
-            return myEffectEntryTbl().effects[2];
+            return Pointer<BtShotEffect>(myEffectEntryTbl().effects[2]);
         case 3:
-            if (a1 < 0 || a1 >= 5)
-                a1 = 0;
-            return MyEffectEntry_Tbl->effects[a1 + 3];
+            if (element < 0 || element >= 5)
+                element = 0;
+            return Pointer<BtShotEffect>(MyEffectEntry_Tbl->effects[element + 3]);
         case 4:
-            return myEffectEntryTbl().effects[8];
+            return Pointer<BtShotEffect>(myEffectEntryTbl().effects[8]);
         default:
         {
-            int dunStatus = world().dunStatus.address;
-            int weaponId = Pointer<WeaponHave>(Pointer<CDngStatusData>(a0 + dunStatus)->weaponSlots[0] * 248 + (a0 * 2728 + dunStatus) + 17676)->weaponId;
+            Pointer<CDngStatusData> dunStatus = world().dunStatus;
+            int weaponId = dunStatus->charaWeapons[weaponSlot].weapons[dunStatus->weaponSlots[weaponSlot]].weaponId;
             int n = 0;
             btActStatus().weaponEffectKind = 0;
             if (weaponId == 365)
@@ -222,7 +216,7 @@ namespace dc::game
                 n = 2;
                 btActStatus().weaponEffectKind = 1;
             }
-            return MyEffectEntry_Tbl->effects[n + 9];
+            return Pointer<BtShotEffect>(MyEffectEntry_Tbl->effects[n + 9]);
         }
         }
     }
@@ -251,49 +245,49 @@ namespace dc::game
             return;
         if (element >= 6)
             return;
-        int n = wep_rgb[element].blue >> 2;
-        int n2 = n & 255;
-        int n3 = wep_rgb[element].green >> 2;
-        int n4 = n3 & 255;
-        int n5 = wep_rgb[element].red >> 2;
-        int n6 = n5 & 255;
-        weaponFx().colorR2 = n5;
-        weaponFx().colorR = n5;
-        weaponFx().colorG2 = n3;
-        weaponFx().colorG = n3;
-        weaponFx().colorB2 = n;
-        weaponFx().colorB = n;
-        Float f2;
-        if (n6 >= 0)
-            f2 = Float(n6);
+        int colorB = wep_rgb[element].blue >> 2;
+        int n = colorB & 255;
+        int colorG = wep_rgb[element].green >> 2;
+        int n2 = colorG & 255;
+        int colorR = wep_rgb[element].red >> 2;
+        int n3 = colorR & 255;
+        weaponFx().colorR2 = colorR;
+        weaponFx().colorR = colorR;
+        weaponFx().colorG2 = colorG;
+        weaponFx().colorG = colorG;
+        weaponFx().colorB2 = colorB;
+        weaponFx().colorB = colorB;
+        Float f;
+        if (n3 >= 0)
+            f = Float(n3);
         else
         {
-            Float f3 = Float(int((uint32_t(n6) >> 1) | (n6 & 1)));
-            f2 = f3 + f3;
+            Float f2 = Float(int((uint32_t(n3) >> 1) | (n3 & 1)));
+            f = f2 + f2;
         }
-        int fptoui2 = fptoui(f2 / 10.0f);
+        int fptoui2 = fptoui(f / 10.0f);
         weaponFx().glowR2 = fptoui2;
         weaponFx().glowR = fptoui2;
-        Float f3;
-        if (n4 >= 0)
-            f3 = Float(n4);
+        Float f2;
+        if (n2 >= 0)
+            f2 = Float(n2);
         else
         {
-            Float f4 = Float(int((uint32_t(n4) >> 1) | (n4 & 1)));
-            f3 = f4 + f4;
+            Float f3 = Float(int((uint32_t(n2) >> 1) | (n2 & 1)));
+            f2 = f3 + f3;
         }
-        int fptoui3 = fptoui(f3 / 10.0f);
+        int fptoui3 = fptoui(f2 / 10.0f);
         weaponFx().glowG2 = fptoui3;
         weaponFx().glowG = fptoui3;
-        Float f4;
-        if (n2 >= 0)
-            f4 = Float(n2);
+        Float f3;
+        if (n >= 0)
+            f3 = Float(n);
         else
         {
-            Float f5 = Float(int((uint32_t(n2) >> 1) | (n2 & 1)));
-            f4 = f5 + f5;
+            Float f4 = Float(int((uint32_t(n) >> 1) | (n & 1)));
+            f3 = f4 + f4;
         }
-        int fptoui4 = fptoui(f4 / 10.0f);
+        int fptoui4 = fptoui(f3 / 10.0f);
         weaponFx().glowB2 = fptoui4;
         weaponFx().glowB = fptoui4;
     }

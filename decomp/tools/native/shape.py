@@ -126,7 +126,7 @@ def ends(ss):
     if not ss:
         return False
     s = ss[-1]
-    if s[0] in ('goto', 'ret', 'break', 'continue'):
+    if s[0] in ('goto', 'ret', 'break', 'continue', 'fall'):
         return True
     if s[0] == 'if':
         return ends(s[2]) and ends(s[3])
@@ -190,6 +190,9 @@ def seq(ss, follow, brk, cont, inswitch, n):
         nxt = frozenset(f) if j < len(ss) else frozenset(f) | follow
         if s[0] == 'label':
             if n.get(s[1]):
+                k = same_tail(out, ss, i, follow)
+                if k:
+                    del out[-k:]
                 out.append(s)
             i += 1
             continue
@@ -266,6 +269,27 @@ def seq(ss, follow, brk, cont, inswitch, n):
                     m = None
                 if i == m:
                     continue
+            # if (c) { A; goto L; } S; L:  ->  if (c) { A } else { S }
+            if not b and rest and ends(a):
+                r = skipped(ss, i, a, follow, n)
+                if r:
+                    m, to = r
+                    out.append(('if', c, seq(a, to, brk, cont, inswitch, n), seq(ss[i + 1:m], to, brk, cont, inswitch, n)))
+                    i = m
+                    continue
+            # if (c) A else { if (d) goto L; B } S; L:  ->  S, being short, at the end of A and of B
+            if rest:
+                m = i + 1
+                while m < len(ss) and ss[m][0] != 'label':
+                    m += 1
+                to = frozenset(x[1] for x in ss[m:] if x[0] == 'label' and all(y[0] == 'label' for y in ss[m:ss.index(x)]))
+                if all(x[0] == 'label' for x in ss[m:]):
+                    to |= follow
+                r = pushed(('if', c, a, b), ss[i + 1:m], to)
+                if r:
+                    out.append(r)
+                    i = m
+                    continue
             # if (c) { if (d) S }  ->  if (c && d) S
             if not b and len(a) == 1 and a[0][0] == 'if' and not a[0][3]:
                 c, a = ('&&', 'b', c, a[0][1]), a[0][2]
@@ -283,12 +307,143 @@ def seq(ss, follow, brk, cont, inswitch, n):
             for q, (v, b) in enumerate(s[2]):
                 b = seq(b, nxt | {'b'}, nxt, cont, True, n)
                 cs.append((v, b))
+            r = swapped(ss, i, cs, follow)
+            if r:
+                cs, i = r
+                out.append(('switch', s[1], cs))
+                continue
             out.append(('switch', s[1], cs))
             i += 1
             continue
         out.append(s)
         i += 1
     return out
+
+
+def pushed(s, tail, to):
+    if weight(tail) > 2 or not tail or any(x[0] not in ('s', 'ret') for x in tail):
+        return None
+    n = [0]
+
+    def jumps(b):
+        return any(x[0] == 'goto' and len(x) == 2 and x[1] in to or x[0] == 'if' and (jumps(x[2]) or jumps(x[3])) for x in b)
+
+    def push(b):
+        if b and b[-1][0] == 'if' and (jumps(b[-1][2]) or jumps(b[-1][3])):
+            return b[:-1] + [('if', b[-1][1], push(b[-1][2]), push(b[-1][3]))]
+        if ends(b):
+            return b
+        n[0] += 1
+        return b + tail
+    if not jumps([s]):
+        return None
+    r = push([s])
+    return r[0] if n[0] <= 3 and len(r) == 1 else None
+
+
+def same_tail(out, ss, i, follow):
+    """A; continue; L: A  ->  L: A: how many of the statements before the label at i do what comes after it."""
+    m = i + 1
+    while m < len(ss) and ss[m][0] != 'label':
+        m += 1
+    u, to = ss[i + 1:m], frozenset(x[1] for x in ss[m:m + 1])
+    if m == len(ss):
+        to |= follow
+    if not u or len(u) + 1 > len(out) + ends(u):
+        return 0
+    if ends(u):
+        return len(u) if out[-len(u):] == u else 0
+    x = out[-1]
+    goes = x[0] == 'goto' and len(x) == 2 and x[1] in to or x == ('break',) and 'b' in to or \
+        x == ('continue',) and any(type(y) is tuple for y in to)
+    return len(u) + 1 if goes and out[-len(u) - 1:-1] == u else 0
+
+
+def last(ss):
+    """The labels the statements' ends jump to."""
+    if not ss:
+        return set()
+    s = ss[-1]
+    if s[0] == 'goto' and len(s) == 2:
+        return {s[1]}
+    return last(s[2]) | last(s[3]) if s[0] == 'if' else set()
+
+
+def skipped(ss, i, a, follow, n):
+    """(where the label is, the labels there) when an if's code, ss[i], ends in a jump over what follows it here."""
+    to = last(a)
+    if not to:
+        return None
+    for m in range(i + 1, len(ss)):
+        if ss[m][0] == 'label':
+            f, j = {ss[m][1]}, m + 1
+            while j < len(ss) and ss[j][0] == 'label':
+                f.add(ss[j][1])
+                j += 1
+            if f & to:
+                return (m, frozenset(f) | (follow if j == len(ss) else frozenset())) if m > i + 1 else None
+            if outer(ss, i + 1, m, ss[m][1], n):
+                return None
+    return (len(ss), follow) if follow & to else None
+
+
+def swapped(ss, i, cs, follow):
+    """switch (x) { case 1: A; break; case 2: B; goto L; } T; return; L:  ->  the short way out where its break was."""
+    m = i + 1
+    while m < len(ss) and ss[m][0] != 'label':
+        m += 1
+    t, to = ss[i + 1:m], set()
+    while m < len(ss) and ss[m][0] == 'label':
+        to.add(ss[m][1])
+        m += 1
+    if m == len(ss):
+        to |= follow
+    if not t or not to or loose(t) and t != [('break',)]:
+        return None
+    if not any(v is None for v, _ in cs):
+        cs = cs + [(None, [])]
+    default = next(b for v, b in cs if v is None)
+    if not any(b and b[-1] == ('fall',) for _, b in cs):
+        cs = [(v, b) for v, b in cs if v is None or b != default]
+    n = [0, 0]  # the ways out, the jumps
+
+    def inner(b):  # a switch at the statements' end: its breaks go where theirs do
+        return bool(b) and (b[-1][0] == 'switch' or b[-1][0] == 'if' and (inner(b[-1][2]) or inner(b[-1][3])))
+
+    def out():
+        n[0] += 1
+        return t + ([] if ends(t) else [('break',)])
+
+    def put(b):
+        r = []
+        for x in b:
+            if x[0] == 'break':
+                r += out()
+            elif x[0] == 'goto' and x[1] in to and len(x) == 2:
+                n[1] += 1
+                r.append(('break',))
+            else:
+                r.append(('if', x[1], put(x[2]), put(x[3])) if x[0] == 'if' else x)
+        return r
+
+    def fill(b):
+        if inner(b):
+            x = b[-1]
+            if x[0] == 'if':
+                return put(b[:-1]) + [('if', x[1], fill(x[2]), fill(x[3]))]
+            vs = x[2] if any(v is None for v, _ in x[2]) else x[2] + [(None, [])]
+            return put(b[:-1]) + [('switch', x[1], [(v, fill(c)) for v, c in vs])]
+        return put(b) + ([] if ends(b) else out())
+    new = [(v, fill(b)) for v, b in cs]
+    if n[0] == 2 and n[1] and weight(t) > 1:  # case 3: A; break; case 2: break; } T; L:  ->  case 3: A (falls through) case 2: T
+        bare = [i for i, (v, b) in enumerate(cs) if b in ([], [('break',)])]
+        more = [i for i, (v, b) in enumerate(cs) if i not in bare and not ends(b) and not inner(b) and not breaks(b)]
+        if len(bare) == 1 and len(more) == 1 and cs[more[0]][0] is not None:
+            x, y = more[0], bare[0]
+            return [new[i] for i in range(len(cs)) if i not in (x, y)] + [(cs[x][0], put(cs[x][1]) + [('fall',)]), new[y]], i + 1 + len(t)
+    if not n[1] or not (n[0] == 1 or len(t) == 1 and n[0] <= max(2 * n[1], 3) or weight(t) <= 3 and n[0] <= min(3, n[1])):
+        return None
+    return new, i + 1 + len(t)
 
 
 def level(ss, kind):
@@ -479,6 +634,46 @@ def has(ss, kind):
 
 
 TURN = ('s', ('turn',))
+
+
+def asked_again(ss):
+    """for (;;) { if (c) goto L; ... break; ... }  ->  for (;;) { if (c) break; ... } if (c) goto L;  where c is as it was at each break."""
+    from flow import locs
+
+    def still(c, b):
+        t = str(c)
+        if "'mem'" in t or "'callx'" in t:
+            return False
+        ws, m = set(locs(c)), len(b)
+        while m and b[m - 1][0] == 's':
+            m -= 1
+        return not ws & set(sets(b[:m]))
+
+    def sets(b):
+        for s in b:
+            if s[0] == 's' and s[1][0] == 'set':
+                yield s[1][1]
+            elif s[0] == 's' and s[1][0] == 'call' and s[1][4]:
+                yield s[1][4]
+            for x in s[1:] if s[0] != 's' else ():
+                if type(x) is list:
+                    yield from sets(x) if not x or type(x[0][0]) is str else (w for _, y in x for w in sets(y))
+    out = []
+    for s in ss:
+        if s[0] == 'if':
+            s = ('if', s[1], asked_again(s[2]), asked_again(s[3]))
+        elif s[0] == 'switch':
+            s = ('switch', s[1], [(v, asked_again(b)) for v, b in s[2]])
+        elif s[0] == 'loop':
+            b = asked_again(s[2])
+            a = b[0] if b else None
+            if a and a[0] == 'if' and not a[3] and len(a[2]) == 1 and a[2][0][0] == 'goto' and len(a[2][0]) == 2 and breaks(b) and still(a[1], b):
+                out.append(('loop', s[1], [('if', a[1], [('break',)], [])] + b[1:]))
+                s = ('if', a[1], a[2], [])
+            else:
+                s = ('loop', s[1], b)
+        out.append(s)
+    return out
 
 
 def outer_turns(ss):

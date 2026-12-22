@@ -35,7 +35,7 @@ namespace dc::game::data
     inline constexpr Pointer<MesFuchiPass> FuchiTbl_E{0x253f20};
     inline constexpr Pointer<uint8_t> EditPartsData{0x2540d0};
     inline constexpr Pointer<uint8_t> EditElementData{0x25af00};
-    inline constexpr Pointer<uint8_t> AtraAppearData{0x25df30};
+    inline constexpr Pointer<uint32_t> AtraAppearData{0x25df30};
     inline constexpr Pointer<uint32_t> sub_map{0x25df50};
     inline constexpr Pointer<SeTableEntry> se_info{0x25dfb0};
     inline constexpr Pointer<uint32_t> cap_se_info{0x265ba0};
@@ -68,8 +68,8 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> esa_info{0x26ae90};
     inline constexpr Pointer<FishLinePair> hook_link{0x26af80};
     inline constexpr Pointer<FishLinePair> uki_link{0x26afa0};
-    inline constexpr Pointer<uint8_t> maxFloorTbl{0x26b000};
-    inline constexpr Pointer<uint8_t> defWeapon{0x26b020};
+    inline constexpr Pointer<uint32_t> maxFloorTbl{0x26b000};
+    inline constexpr Pointer<uint32_t> defWeapon{0x26b020};
     inline constexpr Pointer<DebugInfoPages> DebugInfoCode{0x26b0e0};
     inline constexpr Pointer<uint32_t> DebugInfoMsg{0x26b120};
     inline constexpr Pointer<uint32_t> defWeapon_2{0x26b190};
@@ -79,13 +79,13 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> defWeapon_3{0x26b530};
     inline constexpr Pointer<uint8_t> ItemPutListTbl12{0x275790};
     inline constexpr Pointer<uint32_t> ItemPutListPtr{0x2763d0};
-    inline constexpr Pointer<uint8_t> PieroItemListPtr{0x279cf0};
-    inline constexpr Pointer<uint8_t> ItemSetRateTbl{0x279d30};
-    inline constexpr Pointer<uint8_t> ItemFreeAreaAll{0x279d50};
-    inline constexpr Pointer<uint8_t> floorNum{0x279d70};
+    inline constexpr Pointer<uint32_t> PieroItemListPtr{0x279cf0};
+    inline constexpr Pointer<uint32_t> ItemSetRateTbl{0x279d30};
+    inline constexpr Pointer<uint32_t> ItemFreeAreaAll{0x279d50};
+    inline constexpr Pointer<uint32_t> floorNum{0x279d70};
     inline constexpr Pointer<uint32_t> noEntryTbl{0x279e00};
-    inline constexpr Pointer<uint8_t> CenterFloorTbl{0x279e20};
-    inline constexpr Pointer<uint8_t> MaxFloorTbl{0x279e40};
+    inline constexpr Pointer<uint32_t> CenterFloorTbl{0x279e20};
+    inline constexpr Pointer<uint32_t> MaxFloorTbl{0x279e40};
     inline constexpr Pointer<PartsFilterRule> chainTableDoor{0x279eb0};
     inline constexpr Pointer<PartsFilterRule> chainTableRoad{0x279ee0};
     inline constexpr Pointer<PartsFilterRule> chainTableRoom{0x279fa0};
@@ -103,8 +103,8 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> maxFloorTbl_2{0x27eb50};
     inline constexpr Pointer<MonsterShotEffects> BtEntryEffectTbl{0x27fa70};
     inline constexpr Pointer<MonsterParams> MonstorTable{0x27fb00};
-    inline constexpr Pointer<uint8_t> BtEnemyLayoutList{0x2917b0};
-    inline constexpr Pointer<uint8_t> BtUraEnemyLayoutList{0x2917d0};
+    inline constexpr Pointer<uint32_t> BtEnemyLayoutList{0x2917b0};
+    inline constexpr Pointer<uint32_t> BtUraEnemyLayoutList{0x2917d0};
     inline constexpr Pointer<StatusPallet> elmColor{0x291850};
     inline constexpr Pointer<BtExtendFunc> ext_func_info_3{0x2918a0};
     inline constexpr Pointer<uint8_t> ItemShopList2{0x292020};
@@ -128,9 +128,9 @@ namespace dc::game::data
     inline constexpr Pointer<uint32_t> charaFile{0x293bd0};
     inline constexpr Pointer<uint32_t> tip_table{0x293eb0};
     inline constexpr Pointer<uint32_t> SaveMenuFunc{0x293f60};
-    inline constexpr Pointer<uint8_t> maxFloorTbl_3{0x294150};
+    inline constexpr Pointer<uint32_t> maxFloorTbl_3{0x294150};
     inline constexpr Pointer<Quad> menudebugpos{0x2942f0};
-    inline constexpr Pointer<uint8_t> menudebugrot{0x294300};
+    inline constexpr Pointer<uint32_t> menudebugrot{0x294300};
     inline constexpr Pointer<uint32_t> menudebugrscale{0x294310};
     inline constexpr Pointer<uint32_t> ItemTemplete{0x2943c0};
     inline constexpr Pointer<uint8_t> AllMenuTextureDir{0x294460};
@@ -335,8 +335,8 @@ namespace dc::game::data
     inline constexpr Pointer<EbKey> eb_key{0x1d18f70};
     inline constexpr Pointer<EdMoveCharaInfo> g_EdMoveCharaInfo{0x1d19670};
     inline constexpr Pointer<SoundSrc> sound_src{0x1d19720};
-    inline constexpr Pointer<Quad> now_play_se{0x1d19940};
-    inline constexpr Pointer<Quad> now_play_se_flag{0x1d19950};
+    inline constexpr Pointer<uint32_t> now_play_se{0x1d19940};
+    inline constexpr Pointer<uint32_t> now_play_se_flag{0x1d19950};
     inline constexpr Pointer<Dof> g_dof{0x1d19960};
     inline constexpr Pointer<uint8_t> thd_light{0x1d19980};
     inline constexpr Pointer<uint32_t> thd_color{0x1d199c0};
@@ -382,8 +382,8 @@ namespace dc::game::data
     inline constexpr Pointer<uint8_t> TalkCamera{0x1d34e40};
     inline constexpr Pointer<CCamera> EventCamera{0x1d35140};
     inline constexpr Pointer<CCameraFollow> ViewCamera{0x1d35440};
-    inline constexpr Pointer<Quad> SkyFrame_2{0x1d35730};
-    inline constexpr Pointer<Quad> SunFrame{0x1d35740};
+    inline constexpr Pointer<uint32_t> SkyFrame_2{0x1d35730};
+    inline constexpr Pointer<uint32_t> SunFrame{0x1d35740};
     inline constexpr Pointer<SystemEffect> g_SystemEffect{0x1d35750};
     inline constexpr Pointer<FVector> fix_chara_pos{0x1d35950};
     inline constexpr Pointer<FVector> fix_chara_rot{0x1d35960};
@@ -403,8 +403,8 @@ namespace dc::game::data
     inline constexpr Pointer<ClsMes> name_mes{0x1d3a090};
     inline constexpr Pointer<EdMapListNames> menu_2{0x1d3b850};
     inline constexpr Pointer<CCharacter> chara{0x1d3b950};
-    inline constexpr Pointer<uint8_t> appear_table{0x1d3cb00};
-    inline constexpr Pointer<uint8_t> select_table{0x1d3cb30};
+    inline constexpr Pointer<uint32_t> appear_table{0x1d3cb00};
+    inline constexpr Pointer<uint32_t> select_table{0x1d3cb30};
     inline constexpr Pointer<VillagerAppear> appear{0x1d3cb60};
     inline constexpr Pointer<uint8_t> restore_info{0x1d3cc20};
     inline constexpr Pointer<FadeColour> fade_col{0x1d3d1c0};
@@ -459,7 +459,7 @@ namespace dc::game::data
     inline constexpr Pointer<HookPoints> g_hookp{0x1d562b0};
     inline constexpr Pointer<FVector> hookop{0x1d562e0};
     inline constexpr Pointer<FVector> hookv{0x1d56310};
-    inline constexpr Pointer<uint8_t> hook_dist{0x1d56340};
+    inline constexpr Pointer<uint32_t> hook_dist{0x1d56340};
     inline constexpr Pointer<Ukip> g_ukip{0x1d56350};
     inline constexpr Pointer<FVector> ukiop{0x1d56390};
     inline constexpr Pointer<FVector> ukiv{0x1d563d0};
@@ -486,14 +486,14 @@ namespace dc::game::data
     inline constexpr Pointer<uint8_t> pathName{0x1d81e20};
     inline constexpr Pointer<ObjAnimeSeq> FrameObjAnim{0x1d81f20};
     inline constexpr Pointer<uint8_t> filePathList{0x1d83a20};
-    inline constexpr Pointer<uint8_t> frameList{0x1d84c20};
+    inline constexpr Pointer<uint32_t> frameList{0x1d84c20};
     inline constexpr Pointer<uint8_t> filePathColList{0x1d84d40};
-    inline constexpr Pointer<uint8_t> frameListCol{0x1d87140};
+    inline constexpr Pointer<uint32_t> frameListCol{0x1d87140};
     inline constexpr Pointer<BeeCell> BeeTbl{0x1d87380};
     inline constexpr Pointer<uint8_t> MonsterTexAnim{0x1d88c80};
     inline constexpr Pointer<uint32_t> PUSH_INT_DATA{0x1d8fa80};
-    inline constexpr Pointer<uint8_t> GL_INT{0x1d8fc80};
-    inline constexpr Pointer<uint8_t> ext_func_2{0x1d8fcb0};
+    inline constexpr Pointer<uint32_t> GL_INT{0x1d8fc80};
+    inline constexpr Pointer<uint32_t> ext_func_2{0x1d8fcb0};
     inline constexpr Pointer<CDataAlloc2> ShopCashBuffer{0x1d900b0};
     inline constexpr Pointer<CDataAlloc2> ShopCashBuffer2{0x1d900c0};
     inline constexpr Pointer<ShopMenu> g_ShopMenu{0x1d900d0};
@@ -514,7 +514,7 @@ namespace dc::game::data
     inline constexpr Pointer<uint8_t> SaveFileInfo{0x1d9ef80};
     inline constexpr Pointer<uint8_t> mcdmybuf{0x1da0840};
     inline constexpr Pointer<SvConfigSys> sys_config{0x1da0880};
-    inline constexpr Pointer<uint8_t> MenuCamera{0x1da08d0};
+    inline constexpr Pointer<CCamera> MenuCamera{0x1da08d0};
     inline constexpr Pointer<ClsMes> CommonMenuMes1{0x1da0b90};
     inline constexpr Pointer<ClsMes> CommonMenuMes2{0x1da2350};
     inline constexpr Pointer<ClsMes> CommonMenuMes3{0x1da3b10};
@@ -534,7 +534,7 @@ namespace dc::game::data
     inline constexpr Pointer<MenuTrushMarks> MenuTrushMark{0x1da9010};
     inline constexpr Pointer<ClsMes> EastKingMsgCls{0x1da9080};
     inline constexpr Pointer<ManualMenu> g_ManualMenu{0x1daa870};
-    inline constexpr Pointer<uint8_t> ManualMenuTex{0x1daa8b0};
+    inline constexpr Pointer<uint32_t> ManualMenuTex{0x1daa8b0};
     inline constexpr Pointer<CDataAlloc2> MenuEffectCashBuffer{0x1daa8d0};
     inline constexpr Pointer<MenuWepLevelUp> g_MenuWepLevelUp{0x1daa8e0};
     inline constexpr Pointer<CMenuItemStep> ItemVolumeStep{0x1dabc10};
@@ -626,10 +626,10 @@ namespace dc::game::data
     inline constexpr Pointer<CCharacter> Chara_3{0x1defee0};
     inline constexpr Pointer<CDungeonEventMan> DngEventMan{0x1df36b0};
     inline constexpr Pointer<CDungeonEventMan> UraEventMan{0x1df5eb0};
-    inline constexpr Pointer<uint8_t> main_light{0x1df86b0};
+    inline constexpr Pointer<uint32_t> main_light{0x1df86b0};
     inline constexpr Pointer<uint8_t> main_lightcolor{0x1df86f0};
     inline constexpr Pointer<FVector> main_ambientlight{0x1df8730};
-    inline constexpr Pointer<uint8_t> sub_light{0x1df8740};
+    inline constexpr Pointer<uint32_t> sub_light{0x1df8740};
     inline constexpr Pointer<uint8_t> sub_lightcolor{0x1df8780};
     inline constexpr Pointer<FVector> sub_ambientlight{0x1df87c0};
     inline constexpr Pointer<CMonstorUnit> MainMonstorUnit{0x1df87d0};
@@ -639,8 +639,8 @@ namespace dc::game::data
     inline constexpr Pointer<TitleMotionInfo> Op_MotionInfo{0x1e0cde0};
     inline constexpr Pointer<ClsMes> Mes1{0x1e0cdf0};
     inline constexpr Pointer<CDispFade> DispFade_2{0x1e0e5b0};
-    inline constexpr Pointer<uint8_t> ColModel{0x1e0e610};
-    inline constexpr Pointer<uint8_t> ShadowModel{0x1e0e710};
+    inline constexpr Pointer<uint32_t> ColModel{0x1e0e610};
+    inline constexpr Pointer<uint32_t> ShadowModel{0x1e0e710};
     inline constexpr Pointer<OpPLight> pointLight{0x1e0e810};
     inline constexpr Pointer<uint8_t> teigiBuff{0x1e0f440};
     inline constexpr Pointer<OpArgText> argStrBuff_2{0x1e10440};
@@ -650,9 +650,9 @@ namespace dc::game::data
     inline constexpr Pointer<CMap> OP_BuildingMap2{0x1e1af40};
     inline constexpr Pointer<CMap> OP_GroundMap{0x1e1ba30};
     inline constexpr Pointer<ObjAnimeSeq> OP_AnimeSeq{0x1e1c520};
-    inline constexpr Pointer<uint8_t> OP_FirePosition{0x1e1d720};
-    inline constexpr Pointer<uint8_t> OP_FireScale{0x1e1dd20};
-    inline constexpr Pointer<uint8_t> OP_FireFlg{0x1e1dea0};
+    inline constexpr Pointer<FVector> OP_FirePosition{0x1e1d720};
+    inline constexpr Pointer<uint32_t> OP_FireScale{0x1e1dd20};
+    inline constexpr Pointer<uint32_t> OP_FireFlg{0x1e1dea0};
     inline constexpr Pointer<CFire> g_CFire{0x1e1e020};
     inline constexpr Pointer<TitleVec4> DancerPos{0x1e1e060};
     inline constexpr Pointer<TitleVec4> DancerRot{0x1e1e290};
@@ -699,7 +699,7 @@ namespace dc::game::data
     inline constexpr Pointer<CDataAlloc2> DummyDataBuffer{0x1e50ae0};
     inline constexpr Pointer<uint8_t> TexAnimeData_3{0x1e50af0};
     inline constexpr Pointer<CRunEffect> CRunFx{0x1e51540};
-    inline constexpr Pointer<uint8_t> Camera{0x1e51620};
+    inline constexpr Pointer<CCamera> Camera{0x1e51620};
     inline constexpr Pointer<CCameraFollow> FCamera{0x1e518f0};
     inline constexpr Pointer<CCharacter> Cloud_2{0x1e51be0};
     inline constexpr Pointer<CCharacter> Logo{0x1e52d90};
@@ -747,7 +747,7 @@ namespace dc::game::data
     inline constexpr Pointer<ClsMes> BtEventMes1{0x1ebc320};
     inline constexpr Pointer<CHitMark> WeaponCrashEffect{0x1ebdae0};
     inline constexpr Pointer<uint8_t> HitMark{0x1ebe140};
-    inline constexpr Pointer<uint8_t> HitPointMark{0x1ec4740};
+    inline constexpr Pointer<CHitPointMark> HitPointMark{0x1ec4740};
     inline constexpr Pointer<CHitPointMark> MyHitPointMark{0x1ec4940};
     inline constexpr Pointer<HealEffect> g_HealEffect{0x1ec4b40};
     inline constexpr Pointer<CMainItemModel> g_mainItemModel{0x1ec5060};
@@ -786,7 +786,7 @@ namespace dc::game::data
     inline constexpr Pointer<FVector> ref_off{0x1f068a0};
     inline constexpr Pointer<FVector> ruby_effect_pos{0x1f068b0};
     inline constexpr Pointer<RubyEffectVec> ruby_effect_vec{0x1f068c0};
-    inline constexpr Pointer<uint8_t> unitAmbientAnime_rgb{0x1f068d0};
+    inline constexpr Pointer<uint32_t> unitAmbientAnime_rgb{0x1f068d0};
     inline constexpr Pointer<CDebugFont> CDbgMsg{0x1f068e0};
 }
 namespace dc::game

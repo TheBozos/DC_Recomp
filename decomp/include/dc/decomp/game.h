@@ -351,7 +351,7 @@ namespace dc::decomp
 
 // The address of a member of the object at `base`, as the game keeps it: AddressOf(self, units[i]) is a Pointer to it.
 #define AddressOf(base, f)                                                                                             \
-    (::dc::decomp::memberAt(base, [&](auto &object) -> auto & { return object.f; }))
+    (::dc::decomp::memberAt(base, [&](auto &itsObject) -> auto & { return itsObject.f; }))
 
 #define DC_FUNCTION(address, symbol, returns, name, parameters)                                                        \
     static returns DC_DECOMP_CAT(dc_body_, address) parameters;                                                        \

@@ -50,61 +50,63 @@ namespace dc::game
     // after). Then the texture (if any) given to 0x173E00, the pad's menu mode on (120), the 20 bytes at 0x266F70
     // copied to sp + 0x10, and the menu of the kind (0x29A2B0's 11 entries) opened: the edit menu (6 when it ends
     // there), else 8.
-    DC_FUNCTION(0x172d30, "EdInitModeFinish__FP7CCameraP8CTexture", int, EdInitModeFinish, (int camera, int texture))
+    DC_FUNCTION(0x172d30, "EdInitModeFinish__FP7CCameraP8CTexture", int, EdInitModeFinish, (Pointer<CCamera> camera2, Pointer<CTexture> texture))
     {
         Frame<0x30> frame;
-        Pointer<int> values(frame + 0x10);
+        Pointer<int> params(frame + 0x10);
         World &w = world();
-        bool c = false;
-        int n = w.edMenuFrames + 1;
-        w.edMenuFrames = n;
-        if (n >= 4)
+        bool kind = false;
+        int edMenuFrames = w.edMenuFrames + 1;
+        w.edMenuFrames = edMenuFrames;
+        if (edMenuFrames >= 4)
             w.edMenuFrames = 4;
         if (w.edMenuFrames < 4)
             return 0;
         if (texture)
             EdSaveFrameImage(texture);
         CGamePad_MenuModeOn(GamePad, 120);
-        copyBytes(values, 0x266f70, 20);
+        copyBytes(params, 0x266f70, 20);
         int edMenuKind = w.edMenuKind;
         if (uint32_t(edMenuKind) < 11)
         {
             jumpTable();
-            int dngStatus;
+            Pointer<CDngStatusData> dngStatus;
             switch (edMenuKind)
             {
             case 1:
-                EditMenuInit(values, !w.editMenuStatus.mode);
+                EditMenuInit(params, !w.editMenuStatus.mode);
                 return 6;
             case 2:
-                BattleMenuInit(values, 1);
-                return 8;
+                BattleMenuInit(params, 1);
+                break;
             case 3:
             case 4:
-                ShopNoInput(values, w.edMenuShop, 1);
-                return 8;
+                ShopNoInput(params, w.edMenuShop, 1);
+                break;
             case 5:
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
+                // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
+                InitEventItemSelect(16, use_item_list, AddressOf(dngStatus, packSize), 180, 210, 1, kind);
                 break;
             case 6:
                 InitNameRegist(w.edMenuNameChara, 16, 0);
-                return 8;
+                break;
             case 7:
                 InitMenuMove(5, 16, w.readBuffer);
-                return 8;
+                break;
             case 8:
-                InitFishingExchange(0, values, 0);
-                return 8;
+                InitFishingExchange(0, params, 0);
+                break;
             case 9:
                 dngStatus = CSaveData_GetDngStatus(w.saveDataPtr);
-                c = true;
+                kind = true;
+                // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
+                InitEventItemSelect(16, use_item_list, AddressOf(dngStatus, packSize), 180, 210, 1, kind);
                 break;
             default:
-                InitFishRecordView(0, values, 0);
-                return 8;
+                InitFishRecordView(0, params, 0);
+                break;
             }
-            // InitEventItemSelect(16, 0x1D19A00, the pack + 0x4360, 180, 210, 1, 0 or 1).
-            InitEventItemSelect(16, use_item_list, dngStatus + 17248, 180, 210, 1, c);
         }
         return 8;
     }
@@ -122,12 +124,12 @@ namespace dc::game
         {
         case 2:
         {
-            int n = !BattleMenuCursor();
+            int battleMenuCursor = !BattleMenuCursor();
             BattleMenuDraw();
-            if (!n)
-                return n;
+            if (!battleMenuCursor)
+                return battleMenuCursor;
             EdClearItemOverFlag();
-            return n;
+            return battleMenuCursor;
         }
         case 3:
         case 4:
@@ -145,9 +147,9 @@ namespace dc::game
         }
         case 7:
         {
-            int n = !MenuMoveKey();
+            int menuMoveKey = !MenuMoveKey();
             DrawMenuMove();
-            return n;
+            return menuMoveKey;
         }
         case 8:
             commonShopLoop = FishingExchangeLoop();
@@ -160,42 +162,42 @@ namespace dc::game
     }
 
     // EnterPartsEffect(CMapParts *, EPARTS_FUNC_DATA *, EDIT_EFFECT_INFO *, int): it calls InitEditEffect.
-    DC_FUNCTION(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", void, EnterPartsEffect, (Pointer<CMapParts> a0, int a1, int a2, int a3))
+    DC_FUNCTION(0x172ac0, "EnterPartsEffect__FP9CMapPartsP16EPARTS_FUNC_DATAP16EDIT_EFFECT_INFOi", void, EnterPartsEffect, (Pointer<CMapParts> mapParts, int editPartFunction, Pointer<EditEffectInfo> editEffectInfo, int a3))
     {
-        Pointer<EditEffectInfo> editEffectInfo(a2);
+        Pointer<EditEffectInfo> effects = editEffectInfo;
         int i = 1;
         while (turn(a3 >= i))
         {
             if (i == a3)
                 return;
-            if (editEffectInfo->kind <= 0)
+            if (effects->kind <= 0)
                 break;
             i++;
-            editEffectInfo = Pointer<EditEffectInfo>(editEffectInfo.address + 112);
+            effects++;
         }
-        if (!InitEditEffect2(a0->frames[0], a1, editEffectInfo))
+        if (!InitEditEffect2(mapParts->frames[0], editPartFunction, effects))
             return;
-        for (int i2 = 0; turn(i2 < 24); i2++)
+        for (int effect = 0; turn(effect < 24); effect++)
         {
-            if (!a0->effectUsed[i2])
+            if (!mapParts->effectUsed[effect])
             {
-                a0->effectUsed[i2] = 1;
-                a0->effects[i2] = editEffectInfo;
+                mapParts->effectUsed[effect] = 1;
+                mapParts->effects[effect] = effects;
                 return;
             }
         }
     }
 
     // ConvertItemNo(int): it calls TransWepNo.
-    DC_FUNCTION(0x172b90, "ConvertItemNo__Fi", int, ConvertItemNo, (int a0))
+    DC_FUNCTION(0x172b90, "ConvertItemNo__Fi", int, ConvertItemNo, (int side))
     {
-        return TransWepNo(a0);
+        return TransWepNo(side);
     }
 
     // InvertItemNo(int): it calls TransWepNoNewToOld.
-    DC_FUNCTION(0x172bb0, "InvertItemNo__Fi", int, InvertItemNo, (int a0))
+    DC_FUNCTION(0x172bb0, "InvertItemNo__Fi", int, InvertItemNo, (int weaponId))
     {
-        return TransWepNoNewToOld(a0);
+        return TransWepNoNewToOld(weaponId);
     }
 
     // EdUseItemInit(): a leaf (no calls).
@@ -207,12 +209,12 @@ namespace dc::game
     }
 
     // EdSetUseItem(int *): it calls ConvertItemNo.
-    DC_FUNCTION(0x172c00, "EdSetUseItem__FPi", void, EdSetUseItem, (int a0))
+    DC_FUNCTION(0x172c00, "EdSetUseItem__FPi", void, EdSetUseItem, (Pointer<int> a0))
     {
-        for (int i = 0; turn(i < 32); i++)
+        for (int item = 0; turn(item < 32); item++)
         {
-            use_item_list->items[i] = ConvertItemNo(*Pointer<uint32_t>(a0 + i * 4));
-            if (use_item_list->items[i] < 0)
+            use_item_list->items[item] = ConvertItemNo(a0[item]);
+            if (use_item_list->items[item] < 0)
                 return;
         }
     }

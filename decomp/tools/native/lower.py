@@ -531,6 +531,9 @@ class Lower:
                 raise Unsupported('member of a local')
             T = b[1]
             m = self.T.member(T, a[2])
+            if not m and b[2][0] == 'at' and not b[3] and self.T.member('decomp::' + T, a[2]):  # the record's, by the name both have
+                T = 'decomp::' + T
+                b, m = ('lv', T, ('at', T) + b[2][2:], b[3]), self.T.member(T, a[2])
             if not m:
                 raise Unsupported(f'member {T}.{a[2]}')
             t = m[0] if not m[1] else ('arr', m[0], tuple(m[1]))

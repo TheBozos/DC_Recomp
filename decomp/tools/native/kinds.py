@@ -114,6 +114,15 @@ class Votes:
             at = next((x[0] for x in o or () if x[1] == f), None)
             if at is not None:
                 self.data(('k', 'u32', self.E.terms(b[3], []) - at), b[1])
+                if b[0] == 'el' and l[1] in SIZE:  # a table with a name of its own in the middle of a record
+                    self.data(('k', 'u32', self.E.terms(b[3], [])), l[1])
+        if b[0] == 'at' and b[1] in SIZE and not l[3] and b[1] not in ('q', 'u64'):  # words by a pointer to them
+            a = []
+            c = self.E.terms(b[2], a)
+            z = SIZE[b[1]]
+            ones = [x for x in a if self.E.multiple(x)[0] == 1]
+            if len(ones) == 1 and ones[0][0] == 'mem' and c % z == 0 and abs(c) < 0x10000 and all(self.E.multiple(x)[0] % z == 0 for x in a if x is not ones[0]):
+                self.vote(ones[0], '*' + {4: 'i32', 2: b[1], 1: b[1]}[z])
         if b[0] == 'at' and b[1] not in SIZE:
             a = b[2]
             self.vote(a, '*' + b[1])
@@ -185,6 +194,9 @@ def decide(votes, T, known=None):
         if t not in SIZE:
             continue
         ptr = {x: n for x, n in v.items() if x[0] == '*' and (known is None or x[1:] in known)}
+        words = {x: n for x, n in v.items() if x[0] == '*' and x[1:] in ELEMENT}
+        if not ptr and len(words) == 1:
+            ptr = words
         n = lambda *x: sum(v.get(y, 0) for y in x)
         if t in ('u32', 'i32') and ptr and max(ptr.values()) > n('F', 'S', 'U') and max(ptr.values()) * 2 > sum(ptr.values()):
             kind[k] = max(ptr, key=ptr.get)
@@ -210,6 +222,7 @@ def decide(votes, T, known=None):
     return kind
 
 
+ELEMENT = {'i8': 'char', 'u8': 'uint8_t', 'i16': 'int16_t', 'u16': 'uint16_t', 'i32': 'int', 'f32': 'Float'}
 NAMES = {'F': 'Float', 'u32': 'int32_t', 'u16': 'int16_t', 'u8': 'int8_t'}
 
 
@@ -223,10 +236,26 @@ def literal(b):
     return f'Float::raw({b:#x})'
 
 
-NOT = {'BtActStatus.motion', 'World.shopItemFlags'}  # (a number; one of a table of members)
+NOT = {'BtActStatus.motion', 'World.shopItemFlags',  # (a number; one of a table of members)
+       'World.bgmBgTo', 'World.sndSetBgTo', 'World.sndVoiceBgTo', 'World.sndSPSeBgTo', 'World.atoraVilTag', 'World.opMessages'}
 
 
 FLOATS = {f'World.setsumei{x}{i}' for x in ('X', 'Y', 'Angle') for i in range(1, 6)}  # (reached through a table of members)
+
+
+def virtuals(text, methods):
+    """The tables' members as the methods they are: Method<void(Address, int)> step; -- called as one."""
+    c = {'i': 'int', 'p': 'Address', 'f': 'Float', 'l': 'uint64_t', 'q': 'Quad', 'v': 'void'}
+    out, cur = [], None
+    for line in text.split('\n'):
+        m = re.match(r'\s*struct (\w+)\s*$', line)
+        cur = m[1] if m else cur
+        q = re.match(r'(\s*)u?int32_t (\w+);', line)
+        s = q and methods.get(f'{cur}.{q[2]}')
+        if s:
+            line = f"{q[1]}Method<{c[s['ret']]}({', '.join(c[p] for p in s['params'])})> {q[2]};" + line[q.end():]
+        out.append(line)
+    return '\n'.join(out)
 
 
 def declare(text, kind, T, own=''):
@@ -248,7 +277,7 @@ def declare(text, kind, T, own=''):
                 i[0] += 1
                 d = done.get(f'{own}{view}.{names[i[0]]}') if i[0] < len(names) else None
                 t = T.member(view, names[i[0]]) if d else None
-                return q[0] if not d or not t else q[0].replace(q[1], f'Pointer<{d[1:]}>' if d[0] == '*' else NAMES[d if d == 'F' else t[0]])
+                return q[0] if not d or not t else q[0].replace(q[1], f'Pointer<{ELEMENT.get(d[1:], d[1:])}>' if d[0] == '*' else NAMES[d if d == 'F' else t[0]])
             line = re.sub(r'(?<=[{ ])\*(?:reinterpret_cast|Ptr)<(\w+)', piece, line)
         m = re.match(r'(\s*)(?:uint32_t|int32_t|uint16_t|uint8_t) (&?)(\w+)((?:\[[^\]]*\])*)( = [^;]*)?;', line)
         k = m and kind.get(f'{own}{cur}.{m[3]}')
@@ -270,18 +299,20 @@ def declare(text, kind, T, own=''):
                 k = 'S'
         if k and T.member(cur, m[3]):
             t0 = T.member(cur, m[3])[0]
-            t = f'Pointer<{k[1:]}>' if k[0] == '*' else NAMES[k if k == 'F' else t0]
+            t = f'Pointer<{ELEMENT.get(k[1:], k[1:])}>' if k[0] == '*' else NAMES[k if k == 'F' else t0]
             done[f'{own}{cur}.{m[3]}'] = k
             done.setdefault('', set()).add(cur)
             if k == 'F':
                 line = re.sub(r' \((?:as )?float bits\)|, (?:as )?float bits(?=\))|(?<=\()float bits[;:,] ', '', line)
             init = m[5] or ''
-            if init and k == 'F':
+            if init[3:].strip() == '{}':
+                pass
+            elif init and k == 'F':
                 v = T.const(init[3:])
                 init = f' = {literal(v & 0xffffffff)}' if v is not None else init
             elif init and k[0] == '*':
                 v = T.const(init[3:])
-                init = '' if v == 0 else f' = Pointer<{k[1:]}>({init[3:]})'
+                init = '' if v == 0 else f' = Pointer<{ELEMENT.get(k[1:], k[1:])}>({init[3:]})'
             elif init and T.const(init[3:]) is not None:
                 n = 8 * SIZE[t0]
                 v = T.const(init[3:]) & (1 << n) - 1

@@ -53,25 +53,25 @@ namespace dc::game
             w.nowLoadingOff = 0;
             return;
         }
-        int i = bytes.address;
-        int i2 = i & 63;
-        if (i < 0 && i2)
-            i2 -= 64;
-        if (i2)
-            i += 64 - i2;
+        int tim2Header = bytes.address;
+        int i = tim2Header & 63;
+        if (tim2Header < 0 && i)
+            i -= 64;
+        if (i)
+            tim2Header += 64 - i;
         w.nowLoadingWord = 0;
-        int i3 = 0x254030 /* "img" */;
-        int i4 = bytes2.address;
-        int i5 = 4;
+        int i2 = 0x254030 /* "img" */;
+        int i3 = bytes2.address;
+        int i4 = 4;
         uint32_t n = 0x154040;
         for (;;)
         {
-            Quad quad = *Pointer<Quad>(i3);
+            Quad quad = *Pointer<Quad>(i2);
+            i2 += 16;
+            i4--;
+            *Pointer<Quad>(i3) = quad;
             i3 += 16;
-            i5--;
-            *Pointer<Quad>(i4) = quad;
-            i4 += 16;
-            if (i5 > 0)
+            if (i4 > 0)
                 loopTurned();
             else
             {
@@ -80,9 +80,9 @@ namespace dc::game
                 int languageCode = w.languageCode;
                 if (languageCode > 0)
                     sprintf(bytes2, 0x299ba8 /* "img_%d" */, languageCode);
-                i3 = 0x254070;
-                i4 = text.address;
-                i5 = 4;
+                i2 = 0x254070;
+                i3 = text.address;
+                i4 = 4;
                 n = 0x154094;
             }
         }
@@ -95,18 +95,18 @@ namespace dc::game
         if (scene == 801)
         {
             sprintf(text, 0x299bd0 /* "%s/title.img" */, bytes2);
-            if (!LoadFile2(text, i, value, 0))
+            if (!LoadFile2(text, tim2Header, value, 0))
                 return;
-            LoadTexture4(0x299be0 /* "SCElogo" */, i, nl_tex, 6720, 10000);
-            LoadTexture4(0x299be8 /* "L5logo" */, i, nl_tex2, 8000, 10100);
+            LoadTexture4(0x299be0 /* "SCElogo" */, tim2Header, nl_tex, 6720, 10000);
+            LoadTexture4(0x299be8 /* "L5logo" */, tim2Header, nl_tex2, 8000, 10100);
         }
         else
         {
             if (!text[0])
                 return;
-            if (!LoadFile2(text, i, value, 0))
+            if (!LoadFile2(text, tim2Header, value, 0))
                 return;
-            LoadTexture3(i, nl_tex, 6720, 8000);
+            LoadTexture3(tim2Header, nl_tex, 6720, 8000);
         }
         w.loadingTitleNo = scene;
         w.loadingStartCount = 20;
@@ -129,11 +129,11 @@ namespace dc::game
     DC_WAITS(0x153fc0);
 
     // CActionSeq::Initialize(ACT_SEQ *, int): it calls CActionSeq::ClearSeq.
-    DC_FUNCTION(0x154b30, "Initialize__10CActionSeqFP7ACT_SEQi", void, CActionSeq_Initialize, (Pointer<CActionSeq> self, int a1, int a2))
+    DC_FUNCTION(0x154b30, "Initialize__10CActionSeqFP7ACT_SEQi", void, CActionSeq_Initialize, (Pointer<CActionSeq> self, Pointer<ActSeq> seqPool, int seqCount))
     {
         CActionSeq_ClearSeq(self);
-        self->seqPool = Pointer<ActSeq>(a1);
-        self->seqCount = a2;
+        self->seqPool = seqPool;
+        self->seqCount = seqCount;
     }
 
     // CActionSeq::ClearSeq(): a leaf (no calls).
@@ -161,116 +161,116 @@ namespace dc::game
     }
 
     // CActionSeq::GetNextSeq(): a leaf (no calls).
-    DC_FUNCTION(0x154c20, "GetNextSeq__10CActionSeqFv", int, CActionSeq_GetNextSeq, (Pointer<CActionSeq> self))
+    DC_FUNCTION(0x154c20, "GetNextSeq__10CActionSeqFv", Pointer<ActSeq>, CActionSeq_GetNextSeq, (Pointer<CActionSeq> self))
     {
         Pointer<ActSeq> seqPool = self->seqPool;
-        int i = 0;
-        while (turn(i < self->seqCount))
+        int seqCount = 0;
+        while (turn(seqCount < self->seqCount))
         {
             if (!seqPool->kind)
             {
                 seqPool->next = nullptr;
-                return seqPool.address;
+                return seqPool;
             }
-            i++;
-            seqPool = Pointer<ActSeq>(seqPool.address + 32);
+            seqCount++;
+            seqPool++;
         }
-        return 0;
+        return nullptr;
     }
 
     // CActionSeq::SyncChara(CCharacter *): it calls CActionSeq::SetPos, CActionSeq::SetRot.
-    DC_FUNCTION(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", void, CActionSeq_SyncChara, (Pointer<CActionSeq> self, Pointer<CCharacter> a1))
+    DC_FUNCTION(0x154c70, "SyncChara__10CActionSeqFP10CCharacter", void, CActionSeq_SyncChara, (Pointer<CActionSeq> self, Pointer<CCharacter> chara2))
     {
         Frame<0x50> frame;
-        Pointer<FVector> vector(frame + 0x30);
-        Pointer<FVector> vector2(frame + 0x40);
-        self->chara = a1;
-        if (!a1)
+        Pointer<FVector> out(frame + 0x30);
+        Pointer<FVector> rot(frame + 0x40);
+        self->chara = chara2;
+        if (!chara2)
             return;
-        callAt<void>(a1->vtable->getPositionPtr, a1, vector);
-        callAt<void>(a1->vtable->getRotationPtr, a1, vector2);
-        CActionSeq_SetPos(self, vector);
-        CActionSeq_SetRot(self, vector2);
+        chara2->vtable->getPositionPtr(chara2, out);
+        chara2->vtable->getRotationPtr(chara2, rot);
+        CActionSeq_SetPos(self, out);
+        CActionSeq_SetRot(self, rot);
     }
 
     // CActionSeq::NextMoveSeq(): it calls CActionSeq::GetNextSeq.
-    DC_FUNCTION(0x154d00, "NextMoveSeq__10CActionSeqFv", int, CActionSeq_NextMoveSeq, (Pointer<CActionSeq> self))
+    DC_FUNCTION(0x154d00, "NextMoveSeq__10CActionSeqFv", Pointer<ActSeq>, CActionSeq_NextMoveSeq, (Pointer<CActionSeq> self))
     {
-        Pointer<ActSeq> nextSeq(CActionSeq_GetNextSeq(self));
+        Pointer<ActSeq> nextSeq = CActionSeq_GetNextSeq(self);
         if (!nextSeq)
-            return 0;
+            return nullptr;
         Pointer<ActSeq> moveTail = self->moveTail;
         if (moveTail)
             moveTail->next = nextSeq;
         self->moveTail = nextSeq;
         nextSeq->next = nullptr;
         if (self->moveHead)
-            return nextSeq.address;
+            return nextSeq;
         self->moveHead = nextSeq;
-        return nextSeq.address;
+        return nextSeq;
     }
 
     // CActionSeq::NextMotionSeq(): it calls CActionSeq::GetNextSeq.
-    DC_FUNCTION(0x154d70, "NextMotionSeq__10CActionSeqFv", int, CActionSeq_NextMotionSeq, (Pointer<CActionSeq> self))
+    DC_FUNCTION(0x154d70, "NextMotionSeq__10CActionSeqFv", Pointer<ActSeq>, CActionSeq_NextMotionSeq, (Pointer<CActionSeq> self))
     {
-        Pointer<ActSeq> nextSeq(CActionSeq_GetNextSeq(self));
+        Pointer<ActSeq> nextSeq = CActionSeq_GetNextSeq(self);
         if (!nextSeq)
-            return 0;
+            return nullptr;
         Pointer<ActSeq> motionTail = self->motionTail;
         if (motionTail)
             motionTail->next = nextSeq;
         self->motionTail = nextSeq;
         nextSeq->next = nullptr;
         if (self->motionHead)
-            return nextSeq.address;
+            return nextSeq;
         self->motionHead = nextSeq;
-        return nextSeq.address;
+        return nextSeq;
     }
 
     // CActionSeq::NextAnimeSeq(): it calls CActionSeq::GetNextSeq.
-    DC_FUNCTION(0x154de0, "NextAnimeSeq__10CActionSeqFv", int, CActionSeq_NextAnimeSeq, (Pointer<CActionSeq> self))
+    DC_FUNCTION(0x154de0, "NextAnimeSeq__10CActionSeqFv", Pointer<ActSeq>, CActionSeq_NextAnimeSeq, (Pointer<CActionSeq> self))
     {
-        Pointer<ActSeq> nextSeq(CActionSeq_GetNextSeq(self));
+        Pointer<ActSeq> nextSeq = CActionSeq_GetNextSeq(self);
         if (!nextSeq)
-            return 0;
+            return nullptr;
         Pointer<ActSeq> animeTail = self->animeTail;
         if (animeTail)
             animeTail->next = nextSeq;
         self->animeTail = nextSeq;
         nextSeq->next = nullptr;
         if (self->animeHead)
-            return nextSeq.address;
+            return nextSeq;
         self->animeHead = nextSeq;
-        return nextSeq.address;
+        return nextSeq;
     }
 
     // CActionSeq::MoveSeq(float *, int): it calls CActionSeq::NextMoveSeq, sceVu0CopyVector.
-    DC_FUNCTION(0x154e50, "MoveSeq__10CActionSeqFPfi", void, CActionSeq_MoveSeq2, (int self, int a1, int a2))
+    DC_FUNCTION(0x154e50, "MoveSeq__10CActionSeqFPfi", void, CActionSeq_MoveSeq2, (Pointer<CActionSeq> self, Pointer<Float> a1, int frames))
     {
-        Pointer<ActSeq> nextMoveSeq(CActionSeq_NextMoveSeq(self));
+        Pointer<ActSeq> nextMoveSeq = CActionSeq_NextMoveSeq(self);
         if (!nextMoveSeq)
             return;
         nextMoveSeq->kind = 2;
         sceVu0CopyVector(AddressOf(nextMoveSeq, params[0]), a1);
-        sceVu0CopyVector(self + 48, a1);
-        nextMoveSeq->frames = a2;
+        sceVu0CopyVector(AddressOf(self, gap008[40]), a1);
+        nextMoveSeq->frames = frames;
     }
 
     // CActionSeq::MoveSeq(float *, float): it calls DistVector, fptosi, fptodp, _dpfgt, CActionSeq::MoveSeq.
-    DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (int self, int a1, Float a2))
+    DC_FUNCTION(0x154ee0, "MoveSeq__10CActionSeqFPff", void, CActionSeq_MoveSeq3, (Pointer<CActionSeq> self, Pointer<Float> a1, Float a2))
     {
-        Float f2 = DistVector2(a1, self + 48) / a2;
-        int fptosi2 = fptosi(f2);
-        int i = fptosi2;
-        if (game_dpfgt(fptodp(f2 - Float(fptosi2)), 0))
-            i++;
-        CActionSeq_MoveSeq2(self, a1, i);
+        Float distVector = DistVector2(a1, AddressOf(self, gap008[40])) / a2;
+        int n = fptosi(distVector);
+        int frames = n;
+        if (game_dpfgt(fptodp(distVector - Float(n)), 0))
+            frames++;
+        CActionSeq_MoveSeq2(self, a1, frames);
     }
 
     // CActionSeq::MoveSeq(int): it calls CActionSeq::MoveSeq.
-    DC_FUNCTION(0x154f90, "MoveSeq__10CActionSeqFi", void, CActionSeq_MoveSeq, (int self, int a1))
+    DC_FUNCTION(0x154f90, "MoveSeq__10CActionSeqFi", void, CActionSeq_MoveSeq, (Pointer<CActionSeq> self, int frames))
     {
-        CActionSeq_MoveSeq2(self, self + 48, a1);
+        CActionSeq_MoveSeq2(self, AddressOf(self, gap008[40]), frames);
     }
 
     // VSyncCallBack_Load(int): the loading screen's vblank callback (init_now_loading sets it). The field from the GS
@@ -352,7 +352,7 @@ namespace dc::game
     DC_WAITS(0x154320);
 
     // CActionSeq::CActionSeq(): it calls CActionSeq::Initialize.
-    DC_FUNCTION(0x154b80, "__ct__10CActionSeqFv", int, CActionSeq_construct, (int self))
+    DC_FUNCTION(0x154b80, "__ct__10CActionSeqFv", Pointer<CActionSeq>, CActionSeq_construct, (Pointer<CActionSeq> self))
     {
         CActionSeq_Initialize(self, 0, 0);
         return self;
@@ -360,47 +360,47 @@ namespace dc::game
 
     // LoadTexture(char *, unsigned char *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage,
     // FlushCache, sceGsExecLoadImage.
-    DC_FUNCTION(0x154770, "LoadTexture__FPcPUcP8CTextureii", void, LoadTexture4, (int a0, int a1, Pointer<CTexture> a2, int a3, int a4))
+    DC_FUNCTION(0x154770, "LoadTexture__FPcPUcP8CTextureii", void, LoadTexture4, (Pointer<char> a0, Pointer<char> a1, Pointer<CTexture> texture, int a3, int a4))
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x50);
-        SetTextureInfo2(a2, a0, a1);
-        sceGsSetDefLoadImage(bytes, int16_t(a3), int16_t((a2->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a2.address + 42)) << 54) >> 58), 0, 0, a2->width, a2->height);
+        SetTextureInfo2(texture, a0, a1);
+        sceGsSetDefLoadImage(bytes, int16_t(a3), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
         FlushCache();
-        sceGsExecLoadImage(bytes, a2->pixels);
-        if (!a2->kind)
+        sceGsExecLoadImage(bytes, texture->pixels);
+        if (!texture->kind)
             sceGsSetDefLoadImage(bytes, int16_t(a4), 1, 0, 0, 0, 8, 2);
-        if (a2->kind == 1)
+        if (texture->kind == 1)
             sceGsSetDefLoadImage(bytes, int16_t(a4), 1, 0, 0, 0, 16, 16);
         FlushCache();
-        if (a2->kind < 2)
-            sceGsExecLoadImage(bytes, a2->palette);
-        *Pointer<uint16_t>(int(AddressOf(a2, tex0).address)) = (uint16_t(a2->tex0) & -16384) | (a3 & 16383);
-        *Pointer<uint8_t>(a2.address + 44) = (*Pointer<uint8_t>(a2.address + 44) & -5) | 4;
-        a2->tex0 = (a2->tex0 & 0xfff8001fffffffffull) | (uint64_t(a4 & 16383) << 37);
+        if (texture->kind < 2)
+            sceGsExecLoadImage(bytes, texture->palette);
+        *AddressOf(texture, tex0).as<uint16_t>() = (uint16_t(texture->tex0) & -16384) | (a3 & 16383);
+        *Pointer<uint8_t>(texture.address + 44) = (*Pointer<uint8_t>(texture.address + 44) & -5) | 4;
+        texture->tex0 = (texture->tex0 & 0xfff8001fffffffffull) | (uint64_t(a4 & 16383) << 37);
     }
     DC_REPLACED(0x154770);
 
     // LoadTexture(TM2_head *, CTexture *, int, int): it calls SetTextureInfo, sceGsSetDefLoadImage, FlushCache,
     // sceGsExecLoadImage.
-    DC_FUNCTION(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", void, LoadTexture3, (int a0, Pointer<CTexture> a1, int a2, int a3))
+    DC_FUNCTION(0x154950, "LoadTexture__FP8TM2_headP8CTextureii", void, LoadTexture3, (int tim2Header, Pointer<CTexture> texture, int a2, int a3))
     {
         Frame<0xb0> frame;
         Pointer<uint8_t> bytes(frame + 0x50);
-        SetTextureInfo(a1, 0x299bf0 /* "maptitle" */, a0);
-        sceGsSetDefLoadImage(bytes, int16_t(a2), int16_t((a1->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(a1.address + 42)) << 54) >> 58), 0, 0, a1->width, a1->height);
+        SetTextureInfo(texture, 0x299bf0 /* "maptitle" */, tim2Header);
+        sceGsSetDefLoadImage(bytes, int16_t(a2), int16_t((texture->tex0 << 44) >> 58), int16_t((uint64_t(*Pointer<uint16_t>(texture.address + 42)) << 54) >> 58), 0, 0, texture->width, texture->height);
         FlushCache();
-        sceGsExecLoadImage(bytes, a1->pixels);
-        if (!a1->kind)
+        sceGsExecLoadImage(bytes, texture->pixels);
+        if (!texture->kind)
             sceGsSetDefLoadImage(bytes, int16_t(a3), 1, 0, 0, 0, 8, 2);
-        if (a1->kind == 1)
+        if (texture->kind == 1)
             sceGsSetDefLoadImage(bytes, int16_t(a3), 1, 0, 0, 0, 16, 16);
         FlushCache();
-        if (a1->kind < 2)
-            sceGsExecLoadImage(bytes, a1->palette);
-        *Pointer<uint16_t>(int(AddressOf(a1, tex0).address)) = (uint16_t(a1->tex0) & -16384) | (a2 & 16383);
-        *Pointer<uint8_t>(a1.address + 44) = (*Pointer<uint8_t>(a1.address + 44) & -5) | 4;
-        a1->tex0 = (a1->tex0 & 0xfff8001fffffffffull) | (uint64_t(a3 & 16383) << 37);
+        if (texture->kind < 2)
+            sceGsExecLoadImage(bytes, texture->palette);
+        *AddressOf(texture, tex0).as<uint16_t>() = (uint16_t(texture->tex0) & -16384) | (a2 & 16383);
+        *Pointer<uint8_t>(texture.address + 44) = (*Pointer<uint8_t>(texture.address + 44) & -5) | 4;
+        texture->tex0 = (texture->tex0 & 0xfff8001fffffffffull) | (uint64_t(a3 & 16383) << 37);
     }
     DC_REPLACED(0x154950);
 }

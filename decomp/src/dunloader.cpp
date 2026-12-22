@@ -28,17 +28,17 @@ namespace dc::game
         Frame<0x90> frame;
         Pointer<uint8_t> bytes(frame + 0x30);
         World &w = world();
-        int n = 0;
+        int flag = 0;
         if (!w.dunLoaderStarted)
         {
             w.dunLoaderSelect = 0;
             w.dunLoaderStarted = 1;
         }
         dunLoaderFont().textLen = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, gap01C[0]).address, 0x1dc3530 /* "- MapInfomationFile Loader -\n" */);
-        for (int i = 0; turn(i < 7); i++)
+        for (int dunLoaderSelect = 0; turn(dunLoaderSelect < 7); dunLoaderSelect++)
         {
-            strcpy(bytes, MapInfoNameArea[i]);
-            int sprintf2 = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, gap01C[0]).address, w.dunLoaderSelect == i ? 0x1dc3550 /* ">>[%2d] %s\n" */ : 0x1dc3560 /* "  [%2d] %s\n" */, i + 1, bytes);
+            strcpy(bytes, MapInfoNameArea[dunLoaderSelect]);
+            int sprintf2 = sprintf(dunLoaderFont().textLen + AddressOf(CDbgMsg, gap01C[0]).address, w.dunLoaderSelect == dunLoaderSelect ? 0x1dc3550 /* ">>[%2d] %s\n" */ : 0x1dc3560 /* "  [%2d] %s\n" */, dunLoaderSelect + 1, bytes);
             dunLoaderFont().textLen += sprintf2;
         }
         if (CGamePad_Down(GamePad, 4096))
@@ -60,10 +60,10 @@ namespace dc::game
             w.mainDungeon = dunLoaderSelect;
             MapJump(w.dunNumber + 200, -1);
             MGSetBGColor2(0.0f, 0.0f, 0.0f, 128.0f);
-            n = 1;
+            flag = 1;
         }
         CTextureManager_ReloadTexture(TexManager, 0, 12);
         CDebugFont_Draw(CDbgMsg);
-        return n;
+        return flag;
     }
 }

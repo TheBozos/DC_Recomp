@@ -24,10 +24,10 @@ namespace dc::game
     DC_FUNCTION(0x1edbf0, "ItemShopMemoryAlloc__Fv", void, ItemShopMemoryAlloc, ())
     {
         World &w = world();
-        w.shopFlags = CDataAlloc2_1_Alloc(ShopCashBuffer, 120);
+        w.shopFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 120));
         w.shopItemFlags = CDataAlloc2_1_Alloc(ShopCashBuffer, 400);
-        w.shopWeaponFlags = CDataAlloc2_1_Alloc(ShopCashBuffer, 240);
-        w.shopAttachFlags = CDataAlloc2_1_Alloc(ShopCashBuffer, 160);
+        w.shopWeaponFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 240));
+        w.shopAttachFlags = Pointer<int>(CDataAlloc2_1_Alloc(ShopCashBuffer, 160));
         memset(w.shopFlags, 0, 120);
         memset(w.shopItemFlags, 0, 400);
         memset(w.shopWeaponFlags, 0, 240);
@@ -46,88 +46,87 @@ namespace dc::game
         World &w = world();
         int i = -1;
         shopCancelGoodReturn2Frame->boardKind = -1;
-        int shopParty = w.shopParty.address;
-        for (int i2 = 0; turn(i2 < 100); i2++)
+        Pointer<CDngStatusData> shopParty = w.shopParty;
+        for (int count2 = 0; turn(count2 < 100); count2++)
         {
-            if (*Pointer<uint32_t>(w.shopItemFlags + i2 * 4) == 1)
+            if (*Pointer<uint32_t>(w.shopItemFlags + count2 * 4) == 1)
             {
                 i++;
-                Pointer<ShopGood>(w.itemShopHeld.address + i * 252)->item = uint16_t(Pointer<ItemPack>(shopParty + 17248)->items[i2]);
-                Pointer<ShopGood>(i * 252 + w.itemShopHeld.address)->count = Pointer<ItemPack>(shopParty + 17248)->counts[i2];
-                Pointer<ItemPack>(shopParty + 17248)->items[i2] = 0;
-                Pointer<ItemPack>(shopParty + 17248)->counts[i2] = 0;
-                *Pointer<uint32_t>(w.shopItemFlags + i2 * 4) = 0;
+                w.itemShopHeld[i].item = uint16_t(AddressOf(shopParty, packSize).as<ItemPack>()->items[count2]);
+                w.itemShopHeld[i].count = AddressOf(shopParty, packSize).as<ItemPack>()->counts[count2];
+                AddressOf(shopParty, packSize).as<ItemPack>()->items[count2] = 0;
+                AddressOf(shopParty, packSize).as<ItemPack>()->counts[count2] = 0;
+                *Pointer<uint32_t>(w.shopItemFlags + count2 * 4) = 0;
             }
         }
         for (int i2 = 0; turn(i2 < 60); i2++)
         {
-            if (*Pointer<uint32_t>(w.shopWeaponFlags + i2 * 4) == 1)
+            if (w.shopWeaponFlags[i2] == 1)
             {
-                Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[i2 / 10].weapons[i2 % 10]);
-                int weaponId = weaponHave->weaponId;
+                Pointer<CDngStatusData> shopParty2 = w.shopParty;
+                int charaWeapon = i2 / 10;
+                int weapon = i2 % 10;
+                int weaponId = shopParty2->charaWeapons[charaWeapon].weapons[weapon].weaponId;
                 if (weaponId >= 257)
                 {
                     i++;
-                    Pointer<ShopGood> shopGood(w.itemShopHeld.address + i * 252);
-                    shopGood->item = weaponId;
-                    memcpy(AddressOf(shopGood, count), weaponHave, 248);
-                    InitHaveWep(weaponHave);
-                    *Pointer<uint32_t>(w.shopWeaponFlags + i2 * 4) = 0;
+                    Pointer<ShopGood> itemShopHeld = w.itemShopHeld;
+                    itemShopHeld[i].item = weaponId;
+                    memcpy(AddressOf(itemShopHeld + i, count), AddressOf(shopParty2, charaWeapons[charaWeapon].weapons[weapon]), 248);
+                    InitHaveWep(AddressOf(shopParty2, charaWeapons[charaWeapon].weapons[weapon]));
+                    w.shopWeaponFlags[i2] = 0;
                 }
             }
         }
         for (int i2 = 0; turn(i2 < 40); i2++)
         {
-            if (*Pointer<uint32_t>(w.shopAttachFlags + i2 * 4) == 1 && shopParty + 34044)
+            if (w.shopAttachFlags[i2] == 1 && int(AddressOf(shopParty, attachStock[0]).address))
             {
                 i++;
-                Pointer<ShopGood> shopGood(w.itemShopHeld.address + i * 252);
-                shopGood->item = uint16_t(Pointer<AttachList>(shopParty + 34044 + i2 * 32)->itemId);
-                memcpy(AddressOf(shopGood, count), shopParty + 34044 + i2 * 32, 32);
-                InitHaveAttach(shopParty + 34044 + i2 * 32);
-                *Pointer<uint32_t>(w.shopAttachFlags + i2 * 4) = 0;
+                Pointer<ShopGood> itemShopHeld = w.itemShopHeld;
+                itemShopHeld[i].item = uint16_t(shopParty->attachStock[i2].itemId);
+                memcpy(AddressOf(itemShopHeld + i, count), AddressOf(shopParty, attachStock[i2]), 32);
+                InitHaveAttach(AddressOf(shopParty, attachStock[i2]));
+                w.shopAttachFlags[i2] = 0;
             }
         }
-        int shopItemFlags = 0;
+        Pointer<int> shopItemFlags;
         for (int i2 = 0; turn(i2 < 30); i2++)
         {
-            if (*Pointer<uint32_t>(w.shopFlags + i2 * 4) == 2)
+            if (w.shopFlags[i2] == 2)
             {
-                int item = Pointer<ShopGood>(w.shopList.address + i2 * 252)->item;
+                int item = w.shopList[i2].item;
                 if (item >= 81)
                 {
                     int boardSpace = GetBoardSpace(item, AddressOf(shopCancelGoodReturn2Frame, boardKind));
                     if (boardSpace >= 0)
                     {
-                        int boardKind = shopCancelGoodReturn2Frame->boardKind;
-                        if (boardKind != 2)
+                        switch (shopCancelGoodReturn2Frame->boardKind)
                         {
-                            if (boardKind != 1)
-                            {
-                                if (!boardKind)
-                                {
-                                    Pointer<ItemPack>(shopParty + 17248)->items[boardSpace] = item;
-                                    Pointer<ItemPack>(shopParty + 17248)->counts[boardSpace] = Pointer<ShopGood>(i2 * 252 + w.shopList.address)->count;
-                                    shopItemFlags = w.shopItemFlags;
-                                }
-                            }
-                            else
-                            {
-                                Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[boardSpace / 10].weapons[boardSpace % 10]);
-                                memcpy(weaponHave, w.shopList.address + i2 * 252 + 4, 248);
-                                weaponHave->weaponId = item;
-                                shopItemFlags = w.shopWeaponFlags;
-                            }
+                        case 0:
+                            AddressOf(shopParty, packSize).as<ItemPack>()->items[boardSpace] = item;
+                            AddressOf(shopParty, packSize).as<ItemPack>()->counts[boardSpace] = w.shopList[i2].count;
+                            shopItemFlags = Pointer<int>(w.shopItemFlags);
+                            break;
+                        case 1:
+                        {
+                            Pointer<CDngStatusData> shopParty2 = w.shopParty;
+                            int charaWeapon = boardSpace / 10;
+                            int weapon = boardSpace % 10;
+                            memcpy(AddressOf(shopParty2, charaWeapons[charaWeapon].weapons[weapon]), AddressOf(w.shopList + i2, count), 248);
+                            shopParty2->charaWeapons[charaWeapon].weapons[weapon].weaponId = item;
+                            shopItemFlags = w.shopWeaponFlags;
+                            break;
                         }
-                        else
-                        {
-                            memcpy(shopParty + 34044 + boardSpace * 32, w.shopList.address + i2 * 252 + 4, 32);
-                            Pointer<AttachList>(shopParty + 34044 + boardSpace * 32)->itemId = item;
+                        case 2:
+                            memcpy(AddressOf(shopParty, attachStock[boardSpace]), AddressOf(w.shopList + i2, count), 32);
+                            shopParty->attachStock[boardSpace].itemId = item;
                             shopItemFlags = w.shopAttachFlags;
+                            break;
                         }
-                        *Pointer<uint32_t>(shopItemFlags + boardSpace * 4) = 2;
-                        memset(w.shopList.address + i2 * 252, 0, 252);
-                        *Pointer<uint32_t>(w.shopFlags + i2 * 4) = 0;
+                        shopItemFlags[boardSpace] = 2;
+                        memset(w.shopList + i2, 0, 252);
+                        w.shopFlags[i2] = 0;
                     }
                 }
             }
@@ -135,13 +134,13 @@ namespace dc::game
         int i2 = 0;
         for (int i3 = 0; turn(i3 < 30); i3++)
         {
-            if (Pointer<ShopGood>(w.shopList.address + i3 * 252)->item < 81)
+            if (w.shopList[i3].item < 81)
             {
                 if (i < i2)
                     return;
-                *Pointer<uint32_t>(w.shopFlags + i3 * 4) = 1;
-                memcpy(w.shopList.address + i3 * 252, w.itemShopHeld.address + i2 * 252, 252);
-                Pointer<ShopGood>(w.shopList.address + i3 * 252)->item = uint16_t(Pointer<ShopGood>(w.itemShopHeld.address + i2 * 252)->item);
+                w.shopFlags[i3] = 1;
+                memcpy(w.shopList + i3, w.itemShopHeld + i2, 252);
+                w.shopList[i3].item = uint16_t(w.itemShopHeld[i2].item);
                 i2++;
             }
         }
@@ -161,20 +160,20 @@ namespace dc::game
         int townBlock = shopMenu().townBlock;
         values[1] = townBlock;
         values[4] = townBlock;
-        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
         values[3] = GetPackFile2(readBGFile->data, 0x29d190 /* "itemshop.img" */, 0);
         CTextureManager_DeleteTextureBlock(TexManager, shopMenu().townBlock);
         CTextureManager_CleanUpTextureList(TexManager);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, values);
-        w.shopTexture = CTextureManager_GetTexture2(TexManager, 0x29d1a0 /* "shopbrd" */, shopMenu().townBlock);
-        w.perBrdTexture = Pointer<CTexture>(CTextureManager_GetTexture2(TexManager, 0x29d1a8 /* "perbrd" */, shopMenu().townBlock));
-        w.weaponIconTexture = Pointer<CTexture>(CTextureManager_GetTexture2(TexManager, 0x29d1b0 /* "wepicon" */, shopMenu().townBlock));
+        w.shopTexture = CTextureManager_GetTexture2(TexManager, 0x29d1a0 /* "shopbrd" */, shopMenu().townBlock).address;
+        w.perBrdTexture = CTextureManager_GetTexture2(TexManager, 0x29d1a8 /* "perbrd" */, shopMenu().townBlock);
+        w.weaponIconTexture = CTextureManager_GetTexture2(TexManager, 0x29d1b0 /* "wepicon" */, shopMenu().townBlock);
         w.itemIconTexture = CTextureManager_GetTexture2(TexManager, 0x29d1b8 /* "itemicon" */, shopMenu().townBlock);
         shopMenu().texturesLoaded = 1;
-        int packFile2 = GetPackFile2(readBGFile->data, 0x29d1c8 /* "itemshop.bin" */, 0);
-        int packFile22 = GetPackFile2(readBGFile->data, 0x29d1d8 /* "shopman.bin" */, 0);
-        InitMenuMesSet(2, packFile2);
-        ClsMes_SetBuff(CommonMenuMes3, packFile22);
+        int packFile = GetPackFile2(readBGFile->data, 0x29d1c8 /* "itemshop.bin" */, 0);
+        int packFile2 = GetPackFile2(readBGFile->data, 0x29d1d8 /* "shopman.bin" */, 0);
+        InitMenuMesSet(2, packFile);
+        ClsMes_SetBuff(CommonMenuMes3, packFile2);
     }
 
     // void ChargeShopLRDraw(int): the charge shop's L / R marks drawn.
@@ -183,29 +182,29 @@ namespace dc::game
         Frame<0xa0> frame;
         Pointer<IntRect> intRect(frame + 0x70);
         World &w = world();
+        int x = -1;
         int n = -1;
-        int n2 = -1;
         int focus = shopMenu().focus;
         if (focus != 1)
         {
             if (!focus)
             {
-                n = 56;
-                n2 = 216;
+                x = 56;
+                n = 216;
             }
         }
         else
         {
-            n = 326;
-            n2 = 230;
+            x = 326;
+            n = 230;
         }
-        if (n <= 0)
+        if (x <= 0)
             return;
         *intRect = {98, 20, 26, 24};
-        int fptosi2 = fptosi(66.0f + 4.0f * sinf(3.1415927f * Float(w.cursorVibeCnt % 79 - 40) / 40.0f));
-        DrawMenu2DSprite(w.perBrdTexture, Rect(n, fptosi2, intRect->w, intRect->h), intRect, a0);
+        int y = fptosi(66.0f + 4.0f * sinf(3.1415927f * Float(w.cursorVibeCnt % 79 - 40) / 40.0f));
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x, y, intRect->w, intRect->h), intRect, a0);
         intRect->x += intRect->w;
-        DrawMenu2DSprite(w.perBrdTexture, Rect(n + n2, fptosi2, intRect->w, intRect->h), intRect, a0);
+        DrawMenu2DSprite(w.perBrdTexture, Rect(x + n, y, intRect->w, intRect->h), intRect, a0);
     }
 
     // void ItemShopDraw2(): the item shop drawn.
@@ -218,23 +217,23 @@ namespace dc::game
         World &w = world();
         setbilinear(0);
         MenuWorldTrans(MenuCamera);
-        int n = 64;
+        int phaseFrames = 64;
         int phase = shopMenu().phase;
         if (phase != 2)
         {
             if (phase == 1)
             {
-                int phaseFrames = shopMenu().phaseFrames;
-                n = 128 - phaseFrames * 3;
+                int phaseFrames2 = shopMenu().phaseFrames;
+                phaseFrames = 128 - phaseFrames2 * 3;
             }
         }
         else
-            n = (shopMenu().phaseFrames << 2) + 64;
-        if (n < 64)
-            n = 64;
-        if (n >= 129)
-            n = 128;
-        FrameImageDraw(n, 128);
+            phaseFrames = (shopMenu().phaseFrames << 2) + 64;
+        if (phaseFrames < 64)
+            phaseFrames = 64;
+        if (phaseFrames >= 129)
+            phaseFrames = 128;
+        FrameImageDraw(phaseFrames, 128);
         if (shopMenu().texturesLoaded)
         {
             MenuTextureReload(shopMenu().townBlock);
@@ -242,13 +241,13 @@ namespace dc::game
             int bagFirstRow = shopMenu().bagFirstRow;
             Float bagScrollY = shopMenu().bagScrollY;
             shopMenu().bagScrollY = bagScrollY + (Float(127 - bagFirstRow * 40) - bagScrollY) / 4.0f;
-            int n2 = 360;
-            int fptosi2 = fptosi(shopMenu().bagScrollY);
-            int n3 = 0;
+            int n = 360;
+            int bagScrollY2 = fptosi(shopMenu().bagScrollY);
+            int n2 = 0;
             if (shopMenu().bagTab == 1)
-                n3 = 2;
-            DrawPerBoardDraw(n3, personalRetMax, 360, fptosi2, 129, 289, w.perBrdTexture, 128);
-            CommonIconDraw(shopMenu().bagTab, personalRetMax, 362, fptosi2 + 6, 129, 289, 128);
+                n2 = 2;
+            DrawPerBoardDraw(n2, personalRetMax, 360, bagScrollY2, 129, 289, w.perBrdTexture, 128);
+            CommonIconDraw(shopMenu().bagTab, personalRetMax, 362, bagScrollY2 + 6, 129, 289, 128);
             PersonalBoardOptionDraw(shopMenu().bagTab, personalRetMax, 340, 120, w.perBrdTexture, 128);
             CommonTrushDraw(562, 268, 128);
             CommonMoneyBoardDraw(355, 288, w.shopParty->money, 128);
@@ -263,37 +262,37 @@ namespace dc::game
             {
                 if (!focus || focus == 2)
                 {
-                    n2 = 34;
+                    n = 34;
                     goodsFirstRow = shopMenu().goodsFirstRow;
                 }
             }
             else
             {
-                n2 = 324;
+                n = 324;
                 goodsFirstRow = shopMenu().bagFirstRow;
             }
-            int n4 = 0;
+            int space = 0;
             if (w.shopHaveItems->itemId >= 81)
-                n4 = 2;
+                space = 2;
             else if (focus != 2)
             {
                 if (focus)
                 {
                     if (focus == 1)
                     {
-                        int n5 = SearchBoardNowPosItemExist(shopMenu().bagTab, shopMenu().cursor) < 81;
-                        n4 = 1;
-                        if (n5)
-                            n4 = 0;
+                        int n3 = SearchBoardNowPosItemExist(shopMenu().bagTab, shopMenu().cursor) < 81;
+                        space = 1;
+                        if (n3)
+                            space = 0;
                     }
                 }
-                else if (Pointer<ShopGood>(w.shopList.address + shopMenu().cursor * 252)->item >= 82)
-                    n4 = 1;
+                else if (w.shopList[shopMenu().cursor].item >= 82)
+                    space = 1;
             }
-            int n5 = 0;
+            int flag = 0;
             if (shopMenu().focus == 2)
-                n5 = 1;
-            ShopCurDraw(n2, 132, shopMenu().cursor, goodsFirstRow, n5, n4, 128);
+                flag = 1;
+            ShopCurDraw(n, 132, shopMenu().cursor, goodsFirstRow, flag, space, 128);
             DrawShopIcon(76, 42, 0, 128);
             int focus2 = shopMenu().focus;
             if (focus2 != 1)
@@ -301,62 +300,60 @@ namespace dc::game
                 if (!focus2)
                 {
                     int cursor = shopMenu().cursor;
-                    int item = Pointer<ShopGood>(w.shopList.address + cursor * 252)->item;
+                    int item = w.shopList[cursor].item;
                     if (item >= 81)
                     {
-                        int n6 = 0;
-                        if (*Pointer<uint32_t>(w.shopFlags + cursor * 4) == 2)
-                            n6 = 1;
-                        int n7 = n6;
-                        int calItemMoney = CalItemMoney(item, n7);
+                        int sold = 0;
+                        if (w.shopFlags[cursor] == 2)
+                            sold = 1;
+                        int number = CalItemMoney(item, sold);
                         if (item >= 257)
-                            calItemMoney += WeaponCalMoney(w.shopList.address + cursor * 252 + 4, n7);
-                        if (calItemMoney < 0)
-                            calItemMoney = 1;
-                        int n8 = cursor % 5;
-                        int n9 = cursor / 5;
-                        DrawBigSellTicket(n6, calItemMoney, n8 * 40 + 74, fptosi(6.0f + shopMenu().goodsScrollY + Float(n9 * 40)), 128);
+                            number += WeaponCalMoney(AddressOf(w.shopList + cursor, count), sold);
+                        if (number < 0)
+                            number = 1;
+                        int n3 = cursor % 5;
+                        int n4 = cursor / 5;
+                        DrawBigSellTicket(sold, number, n3 * 40 + 74, fptosi(6.0f + shopMenu().goodsScrollY + Float(n4 * 40)), 128);
                     }
                 }
             }
             else if (shopMenu().phase == 14)
             {
-                int bagTab = shopMenu().bagTab;
                 int items = 0;
-                if (bagTab != 1)
+                switch (int(shopMenu().bagTab))
                 {
-                    if (bagTab != 2)
-                    {
-                        if (!bagTab)
-                            items = Pointer<ItemPack>(AddressOf(w.shopParty, packSize).address)->items[shopMenu().cursor];
-                    }
-                    else
-                        items = w.shopParty->attachStock[shopMenu().cursor].itemId;
-                }
-                else
+                case 0:
+                    items = AddressOf(w.shopParty, packSize).as<ItemPack>()->items[shopMenu().cursor];
+                    break;
+                case 1:
                 {
                     int cursor = shopMenu().cursor;
                     items = w.shopParty->charaWeapons[cursor / 10].weapons[cursor % 10].weaponId;
+                    break;
                 }
-                int fptosi3 = fptosi(6.0f + shopMenu().bagScrollY);
-                int calItemMoney = CalItemMoney(items, 1);
+                case 2:
+                    items = w.shopParty->attachStock[shopMenu().cursor].itemId;
+                    break;
+                }
+                int bagScrollY3 = fptosi(6.0f + shopMenu().bagScrollY);
+                int number = CalItemMoney(items, 1);
                 if (items >= 257)
                 {
                     int cursor = shopMenu().cursor;
-                    int n6 = cursor % 10;
-                    calItemMoney += WeaponCalMoney(AddressOf(w.shopParty, charaWeapons[cursor / 10].weapons[n6]), 1);
+                    int n3 = cursor % 10;
+                    number += WeaponCalMoney(AddressOf(w.shopParty, charaWeapons[cursor / 10].weapons[n3]), 1);
                 }
-                if (calItemMoney <= 0)
-                    calItemMoney = 1;
+                if (number <= 0)
+                    number = 1;
                 int cursor = shopMenu().cursor;
-                int n6 = cursor % 5;
-                int n7 = cursor / 5;
-                DrawBigSellTicket(1, calItemMoney, n6 * 40 + 362, fptosi3 + n7 * 40, 128);
+                int n3 = cursor % 5;
+                int n4 = cursor / 5;
+                DrawBigSellTicket(1, number, n3 * 40 + 362, bagScrollY3 + n4 * 40, 128);
             }
             DrawSellTicket22(362, fptosi(6.0f + shopMenu().bagScrollY), 129, 289, 128);
-            int fptosi3 = fptosi(asFloat(*ShopHelpWinPos));
-            int fptosi4 = fptosi(asFloat(ShopHelpWinPos[1]));
-            MenuHelpWinDraw(fptosi3, fptosi4, asFloat(*ShopHelpWinW), asFloat(*ShopHelpWinH), 128);
+            int x = fptosi(asFloat(*ShopHelpWinPos));
+            int y = fptosi(asFloat(ShopHelpWinPos[1]));
+            MenuHelpWinDraw(x, y, asFloat(*ShopHelpWinW), asFloat(*ShopHelpWinH), 128);
             GetMainMenuRightHelpMsgLangOffset(AddressOf(itemShopDraw2Frame, helpMsgX), AddressOf(itemShopDraw2Frame, helpMsgY));
             commonMenuMes2().x = fptosi(asFloat(*ShopHelpWinPos) + Float(itemShopDraw2Frame->helpMsgX));
             commonMenuMes2().y = fptosi(asFloat(ShopHelpWinPos[1]) + Float(itemShopDraw2Frame->helpMsgY));
@@ -388,19 +385,19 @@ namespace dc::game
             else
             {
                 *value = *Pointer<uint32_t>(0x2a2008);
-                int n2 = int16_t(*Pointer<uint16_t>(int(AddressOf(itemShopDraw2Frame, mesOffsets[phase2 * 2 + 2]).address)));
-                if (commonMenuMes1().mesId != n2)
-                    ClsMes_MakeMesWin(CommonMenuMes1, n2);
+                int mesId = int16_t(*AddressOf(itemShopDraw2Frame, mesOffsets[phase2 * 2 + 2]).as<uint16_t>());
+                if (commonMenuMes1().mesId != mesId)
+                    ClsMes_MakeMesWin(CommonMenuMes1, mesId);
                 Float lang4And5 = asFloat(itemShopMesOffsets().lang4And5);
                 int lang6 = itemShopMesOffsets().lang6;
                 copyBytes(AddressOf(itemShopDraw2Frame, mesOffsets[0]), 0x2929c0, 8);
-                *Pointer<uint32_t>(int(AddressOf(itemShopDraw2Frame, mesOffsets[8]).address)) = lang4And5.bits;
-                *Pointer<uint16_t>(int(AddressOf(itemShopDraw2Frame, mesOffsets[12]).address)) = lang6;
-                Pointer<ItemShopDraw2Frame> itemShopDraw2Frame2((shopMenu().language << 1) + bytes.address);
-                commonMenuMes1().x = itemShopDraw2Frame2->mesOffsets[0] + 300;
+                *AddressOf(itemShopDraw2Frame, mesOffsets[8]).as<uint32_t>() = lang4And5.bits;
+                *AddressOf(itemShopDraw2Frame, mesOffsets[12]).as<uint16_t>() = lang6;
+                int language = shopMenu().language;
+                commonMenuMes1().x = Pointer<ItemShopDraw2Frame>(language * 2 + bytes.address)->mesOffsets[0] + 300;
                 commonMenuMes1().y = 190;
                 if (shopMenu().phase == 14)
-                    commonMenuMes1().x = itemShopDraw2Frame2->mesOffsets[1] + 100;
+                    commonMenuMes1().x = Pointer<ItemShopDraw2Frame>(language * 2 + bytes.address)->mesOffsets[1] + 100;
                 commonMenuMes1().fitToText = 1;
                 ClsMes_Step(CommonMenuMes1);
                 ClsMes_DrawMesWin(CommonMenuMes1);
@@ -412,7 +409,7 @@ namespace dc::game
     }
 
     // int ShopIconMove::IconAutoMove(int, int): a shop icon moved toward its place; whether it arrived.
-    DC_FUNCTION(0x1e69a0, "IconAutoMove__12ShopIconMoveFii", void, ShopIconMove_IconAutoMove, (Pointer<ShopIconMove> self, int a1, int a2))
+    DC_FUNCTION(0x1e69a0, "IconAutoMove__12ShopIconMoveFii", void, ShopIconMove_IconAutoMove, (Pointer<ShopIconMove> self, int shopNoInput, int a2))
     {
         Frame<0x80> frame;
         Pointer<int16_t> value(frame + 0x7c);
@@ -427,7 +424,7 @@ namespace dc::game
         int n4 = n3 * 40;
         int n5;
         int n6;
-        if (a1)
+        if (shopNoInput)
         {
             n5 = n2 + 362;
             n6 = n4 + 134;
@@ -442,10 +439,10 @@ namespace dc::game
             n5 = n2 + 62;
             n6 = n4 + 144;
         }
-        Float f2 = Float(n5 - fptosi(self->x)) / 4.0f;
-        self->x += f2;
-        Float f3 = Float(n6 - fptosi(self->y)) / 4.0f;
-        self->y += f3;
+        Float x = Float(n5 - fptosi(self->x)) / 4.0f;
+        self->x += x;
+        Float y = Float(n6 - fptosi(self->y)) / 4.0f;
+        self->y += y;
         int i = 0;
         if (a2 || Float(abs(fptosi(self->x - Float(n5)))) < 4.0f)
         {
@@ -460,51 +457,52 @@ namespace dc::game
         if (i >= 2)
         {
             int whatIsKindofItem = WhatIsKindofItem(self->item);
-            int n7 = 0;
-            if (whatIsKindofItem != 1)
+            Pointer<int> words;
+            switch (whatIsKindofItem)
             {
-                if (whatIsKindofItem != 2)
+            case 0:
+                if (self->toBag)
                 {
-                    if (!whatIsKindofItem)
-                    {
-                        if (self->toBag)
-                        {
-                            *value = uint16_t(self->item);
-                            *value2 = uint16_t(self->data.weaponId);
-                            CStockItem_SetItemToPos(w.shopBag, self->slot, value, value2);
-                        }
-                        else
-                        {
-                            int n8 = AddressOf(w.shopParty, packSize).address;
-                            Element(CDngStatusData, items, uint32_t((self->slot << 1) + n8 + 14)) = uint16_t(self->item);
-                            Element(CDngStatusData, itemCounts, uint32_t((self->slot << 1) + n8 + 220)) = uint16_t(self->data.weaponId);
-                            n7 = w.shopItemFlags + (self->slot << 2);
-                        }
-                    }
+                    *value = uint16_t(self->item);
+                    *value2 = uint16_t(self->data.weaponId);
+                    CStockItem_SetItemToPos(w.shopBag, self->slot, value, value2);
                 }
-                else if (self->toBag)
+                else
+                {
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    shopParty->items[self->slot] = uint16_t(self->item);
+                    shopParty->itemCounts[self->slot] = uint16_t(self->data.weaponId);
+                    words = Pointer<int>(w.shopItemFlags + (self->slot << 2));
+                }
+                break;
+            case 1:
+                if (self->toBag)
+                    CStockItem_SetWepToPos(w.shopBag, self->slot, AddressOf(self, data));
+                else
+                {
+                    int slot = self->slot;
+                    int weapon = slot % 10;
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    int charaWeapon = slot / 10;
+                    memcpy(AddressOf(shopParty, charaWeapons[charaWeapon].weapons[weapon]), AddressOf(self, data), 248);
+                    shopParty->charaWeapons[charaWeapon].weapons[weapon].weaponId = uint16_t(self->item);
+                    words = w.shopWeaponFlags + self->slot;
+                }
+                break;
+            case 2:
+                if (self->toBag)
                     CStockItem_SetAttachToPos(w.shopBag, self->slot, AddressOf(self, data));
                 else
                 {
-                    Pointer<AttachList> attachList = AddressOf(w.shopParty, attachStock[0]);
-                    memcpy(attachList.address + (self->slot << 5), AddressOf(self, data), 32);
-                    attachList[self->slot].itemId = uint16_t(self->item);
-                    n7 = w.shopAttachFlags + (self->slot << 2);
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    memcpy(AddressOf(shopParty, attachStock[self->slot]), AddressOf(self, data), 32);
+                    shopParty->attachStock[self->slot].itemId = uint16_t(self->item);
+                    words = w.shopAttachFlags + self->slot;
                 }
-            }
-            else if (self->toBag)
-                CStockItem_SetWepToPos(w.shopBag, self->slot, AddressOf(self, data));
-            else
-            {
-                int slot = self->slot;
-                int n8 = slot % 10;
-                Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[slot / 10].weapons[n8]);
-                memcpy(weaponHave, AddressOf(self, data), 248);
-                weaponHave->weaponId = uint16_t(self->item);
-                n7 = w.shopWeaponFlags + (self->slot << 2);
+                break;
             }
             if (w.shopNoInput)
-                *Pointer<uint32_t>(n7) = 2;
+                *words = 2;
             self->half02 = -1;
             self->slot = -1;
             self->cell = -1;
@@ -516,20 +514,20 @@ namespace dc::game
     }
 
     // int ShopNoInput(int *, int, int): whether the shop takes no input this frame (shopNoInput).
-    DC_FUNCTION(0x1e6f40, "ShopNoInput__FPiii", void, ShopNoInput, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1e6f40, "ShopNoInput__FPiii", void, ShopNoInput, (Pointer<int> a0, int edMenuShop, int a2))
     {
         World &w = world();
-        if (a1 < 0 || a1 >= 201)
-            a1 = 0;
-        if (a1 < 100)
+        if (edMenuShop < 0 || edMenuShop >= 201)
+            edMenuShop = 0;
+        if (edMenuShop < 100)
         {
-            if (a1 >= 21)
-                a1 = 0;
-            InitItemShop2(a0, a1, a2);
+            if (edMenuShop >= 21)
+                edMenuShop = 0;
+            InitItemShop2(a0, edMenuShop, a2);
             w.shopNoInput = 1;
             return;
         }
-        int n = a1 - 100;
+        int n = edMenuShop - 100;
         if (n >= 6)
             n = 0;
         InitChargeShop(a0, n, a2);
@@ -559,17 +557,17 @@ namespace dc::game
     }
 
     // int IsEnableCharge(int): whether a weapon can be charged.
-    DC_FUNCTION(0x1e7840, "IsEnableCharge__Fi", int, IsEnableCharge, (int a0))
+    DC_FUNCTION(0x1e7840, "IsEnableCharge__Fi", int, IsEnableCharge, (int item))
     {
         World &w = world();
-        int n = 0;
-        if (a0 < 257)
+        int flag = 0;
+        if (item < 257)
         {
-            if (a0 == 242)
+            if (item == 242)
                 return 0;
             return 1;
         }
-        int whoIsWeaponEquip = WhoIsWeaponEquip(a0);
+        int whoIsWeaponEquip = WhoIsWeaponEquip(item);
         Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[whoIsWeaponEquip].weapons[0]);
         int defaultWeaponNo = GetDefaultWeaponNo(whoIsWeaponEquip);
         for (int i = 0; turn(i < 10); i++)
@@ -577,35 +575,35 @@ namespace dc::game
             int weaponId = weaponHave[i].weaponId;
             if (weaponId == defaultWeaponNo || weaponId == defaultWeaponNo + 1)
             {
-                n = 1;
+                flag = 1;
                 break;
             }
         }
         if (w.shopParty->partySize - 1 < whoIsWeaponEquip)
-            n = 1;
+            flag = 1;
         if (shopMenu().heldGoods >= 0)
             return 0;
-        return n;
+        return flag;
     }
 
     // void ShopMenuInit(int *, int, int): the shop opened: its had data (shopHaveItems, shopHaveWeapons,
     // shopHaveAttach), the pad's repeat and menu mode.
-    DC_FUNCTION(0x1e7950, "ShopMenuInit__FPiii", void, ShopMenuInit, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1e7950, "ShopMenuInit__FPiii", void, ShopMenuInit, (Pointer<uint16_t> a0, int shopId, int initArg))
     {
         World &w = world();
-        int menuCalcBufAlignment = MenuCalcBufAlignment(BtlMenuBufferSet(a2));
+        int menuCalcBufAlignment = MenuCalcBufAlignment(BtlMenuBufferSet(initArg));
         shopCashBuffer().base = menuCalcBufAlignment;
         shopCashBuffer().size = edMenuBuffer().size >> 1;
         shopCashBuffer().used = 0;
-        w.shopParty = Pointer<CDngStatusData>(CSaveData_GetDngStatus(w.saveDataPtr));
+        w.shopParty = CSaveData_GetDngStatus(w.saveDataPtr);
         shopMenu().language = GetMenuLangFlag();
         StartReadBG();
         CDataAlloc2_1_Alloc(ShopCashBuffer, (LoadFileBGMenuData(0x29d150 /* "itemshop.pak" */, menuCalcBufAlignment) >> 4) + 258);
-        shopMenu().shopId = a1;
-        shopMenu().initArg = a2;
-        shopMenu().townBlock = *Pointer<uint16_t>(a0);
+        shopMenu().shopId = shopId;
+        shopMenu().initArg = initArg;
+        shopMenu().townBlock = *a0;
         shopMenu().texturesLoaded = 0;
-        shopMenu().keeperBlock = *Pointer<uint16_t>(a0 + 4);
+        shopMenu().keeperBlock = a0[2];
         shopMenu().keeperState = 1;
         shopMenu().fadeLevel = 0;
         shopMenu().focus = 1;
@@ -617,7 +615,7 @@ namespace dc::game
         shopMenu().half174 = 0;
         shopMenu().phaseFrames = 0;
         shopMenu().phase = 1;
-        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29d160 /* "stayframe" */, -1);
+        w.stayTexture = CTextureManager_GetTexture2(TexManager, 0x29d160 /* "stayframe" */, -1).address;
         CMenuItemStep_CheckItemVolume(ItemVolumeStep);
         shopDataMove().half02 = -1;
         shopDataMove().destSlot = -1;
@@ -636,14 +634,14 @@ namespace dc::game
     {
         Pointer<CDngStatusData> shopParty = world().shopParty;
         shopParty->byte4361 = 0;
-        for (int i = 0; turn(i < 3); i++)
+        for (int slotCount = 0; turn(slotCount < 3); slotCount++)
         {
-            if (shopParty->slotItems[i] >= 132)
-                shopParty->byte4361 += int8_t(uint8_t(uint16_t(shopParty->slotCounts[i])));
+            if (shopParty->slotItems[slotCount] >= 132)
+                shopParty->byte4361 += int8_t(uint8_t(uint16_t(shopParty->slotCounts[slotCount])));
         }
-        for (int i = 0; turn(i < shopParty->packSize); i++)
+        for (int item = 0; turn(item < shopParty->packSize); item++)
         {
-            if (shopParty->items[i] >= 132)
+            if (shopParty->items[item] >= 132)
                 shopParty->byte4361++;
         }
         DeleteMenuTrushMark();
@@ -657,7 +655,7 @@ namespace dc::game
     }
 
     // void InitChargeShop(int *, int, int): the charge shop set up.
-    DC_FUNCTION(0x1e8490, "InitChargeShop__FPiii", void, InitChargeShop, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1e8490, "InitChargeShop__FPiii", void, InitChargeShop, (Pointer<int> a0, int a1, int a2))
     {
         World &w = world();
         if (a1 >= 100)
@@ -665,24 +663,24 @@ namespace dc::game
         ShopMenuInit(a0, a1, a2);
         shopMenu().cursor = 0;
         shopMenu().focus = 1;
-        int n = shopMenu().cursor % 5;
-        shopMenu().cursorX = Float(n * 40 + 340);
+        int cursor = shopMenu().cursor % 5;
+        shopMenu().cursorX = Float(cursor * 40 + 340);
         shopMenu().cursorY = 120.0f;
-        w.shopBag = Pointer<CStockItem>(CSaveData_GetStockItem(w.saveDataPtr));
-        int n2 = int16_t(*ChargeShopMax) / 5;
+        w.shopBag = CSaveData_GetStockItem(w.saveDataPtr);
+        int n = int16_t(*ChargeShopMax) / 5;
         shopMenu().goodsFirstRow = 0;
         int goodsFirstRow = shopMenu().goodsFirstRow;
         shopMenu().goodsScrollY = Float(138 - goodsFirstRow * 40);
         int goodsFirstRow2 = shopMenu().goodsFirstRow;
-        Float f2;
+        Float f;
         if (goodsFirstRow2 >= 0)
-            f2 = Float(goodsFirstRow2);
+            f = Float(goodsFirstRow2);
         else
         {
-            Float f3 = Float(int((uint32_t(goodsFirstRow2) >> 1) | (goodsFirstRow2 & 1)));
-            f2 = f3 + f3;
+            Float f2 = Float(int((uint32_t(goodsFirstRow2) >> 1) | (goodsFirstRow2 & 1)));
+            f = f2 + f2;
         }
-        shopMenu().scrollBarPos = 142.0f + 114.0f * f2 / Float(n2);
+        shopMenu().scrollBarPos = 142.0f + 114.0f * f / Float(n);
         shopMenu().half174 = 0;
         GetMainMenuRightHelpWinLangOffset(ShopHelpWinPos, ShopHelpWinPos + 1, ShopHelpWinW, ShopHelpWinH);
     }
@@ -696,7 +694,7 @@ namespace dc::game
         Pointer<WeaponHave> weaponHave2(frame + 0x290);
         Pointer<AttachList> attachList(frame + 0x390);
         World &w = world();
-        int n = 0;
+        int flag = 0;
         if (!shopMenu().texturesLoaded)
         {
             if (ReadBGSync())
@@ -706,7 +704,9 @@ namespace dc::game
             return 0;
         }
         int phase = shopMenu().phase;
-        if (!phase)
+        switch (phase)
+        {
+        case 0:
         {
             if (!shopMenu().keeperState)
                 shopMenu().keeperState = ShopPersonBuild(0, shopMenu().shopId);
@@ -736,15 +736,15 @@ namespace dc::game
                     {
                         if (sideColumn == 2)
                         {
-                            int n2 = int16_t(itemId);
-                            if (n2 < 81)
+                            int n = int16_t(itemId);
+                            if (n < 81)
                                 ComMenuSePlay(2);
                             else
                             {
-                                if (IsEnableTrushThrow(n2))
+                                if (IsEnableTrushThrow(n))
                                 {
-                                    *Pointer<uint16_t>(AddressOf(g_ShopMenu, gap024[0]).address) = 1;
-                                    *Pointer<uint32_t>(AddressOf(g_ShopMenu, gap024[4]).address) = 0;
+                                    *AddressOf(g_ShopMenu, gap024[0]).as<uint16_t>() = 1;
+                                    *AddressOf(g_ShopMenu, gap024[4]).as<uint32_t>() = 0;
                                     InitAllHaveData();
                                 }
                                 ComMenuSePlay(2);
@@ -793,18 +793,18 @@ namespace dc::game
                         int boardNowPosItemExist = int16_t(SearchBoardNowPosItemExist(shopMenu().bagTab, shopMenu().cursor));
                         if (shopMenu().bagTab == 1)
                         {
-                            int n2 = int16_t(boardNowPosItemExist);
-                            int whoIsWeaponEquip = WhoIsWeaponEquip(n2);
-                            if (n2 < 257)
+                            int item = int16_t(boardNowPosItemExist);
+                            int whoIsWeaponEquip = WhoIsWeaponEquip(item);
+                            if (item < 257)
                                 ComMenuSePlay(2);
                             else
                             {
-                                if (whoIsWeaponEquip == IsDefaultWeapon(n2))
+                                if (whoIsWeaponEquip == IsDefaultWeapon(item))
                                 {
                                     SetItemShopTalkMode(7, 1);
                                     isEnableCharge = 0;
                                 }
-                                if (shopMenu().cursor % 10 == Pointer<CDngStatusData>(whoIsWeaponEquip + w.shopParty.address)->weaponSlots[0])
+                                if (shopMenu().cursor % 10 == w.shopParty->weaponSlots[whoIsWeaponEquip])
                                 {
                                     SetItemShopTalkMode(7, 1);
                                     isEnableCharge = 0;
@@ -825,9 +825,9 @@ namespace dc::game
                         if (int16_t(boardNowPosItemExist) < 81)
                         {
                             SetItemShopTalkMode(0, 0);
-                            isEnableCharge = 0;
+                            ComMenuSePlay(2);
                         }
-                        if (isEnableCharge)
+                        else if (isEnableCharge)
                         {
                             shopMenu().phase = 17;
                             ComMenuSePlay(1);
@@ -841,7 +841,7 @@ namespace dc::game
             {
                 ComMenuSePlay(2);
                 Pointer<HaveItem> shopHaveItems = w.shopHaveItems;
-                int n2 = int(AddressOf(shopHaveItems, itemId).address);
+                int n = int(AddressOf(shopHaveItems, itemId).address);
                 if (shopHaveItems->itemId < 81)
                     SetItemShopTalkMode(24, 1);
                 else
@@ -854,28 +854,27 @@ namespace dc::game
                     }
                     else
                     {
-                        int kind = shopHaveItems->kind;
-                        if (kind != 2)
+                        switch (int(shopHaveItems->kind))
                         {
-                            if (kind != 1)
-                            {
-                                if (!kind)
-                                    CStockItem_SetItemToPos(w.shopBag, shopHaveItems->fromSlot, n2, AddressOf(shopHaveItems, count));
-                            }
-                            else
-                            {
-                                CStockItem_GetWeaponInfo(w.shopBag, shopHaveItems->fromSlot, weaponHave2);
-                                int weaponId = weaponHave2->weaponId;
-                                CStockItem_SetWepToPos(w.shopBag, w.shopHaveItems->fromSlot, w.shopHaveWeapons);
-                                w.shopHaveItems->itemId = weaponId;
-                            }
+                        case 0:
+                            CStockItem_SetItemToPos(w.shopBag, shopHaveItems->fromSlot, n, AddressOf(shopHaveItems, count));
+                            break;
+                        case 1:
+                        {
+                            CStockItem_GetWeaponInfo(w.shopBag, shopHaveItems->fromSlot, weaponHave2);
+                            int weaponId = weaponHave2->weaponId;
+                            CStockItem_SetWepToPos(w.shopBag, w.shopHaveItems->fromSlot, w.shopHaveWeapons);
+                            w.shopHaveItems->itemId = weaponId;
+                            break;
                         }
-                        else
+                        case 2:
                         {
                             CStockItem_GetAttachInfo(w.shopBag, shopHaveItems->fromSlot, attachList);
                             int itemId = attachList->itemId;
                             CStockItem_SetAttachToPos(w.shopBag, w.shopHaveItems->fromSlot, w.shopHaveAttach);
                             w.shopHaveItems->itemId = itemId;
+                            break;
+                        }
                         }
                         if (w.shopHaveItems->itemId < 81)
                             InitAllHaveData();
@@ -885,251 +884,178 @@ namespace dc::game
             if (chargeSelectKey == 1)
             {
                 shopMenu().focus = 0;
-                int n2 = shopMenu().goodsFirstRow + (shopMenu().cursor / 5 - shopMenu().bagFirstRow);
-                shopMenu().cursor = n2 * 5 + 4;
+                int n = shopMenu().goodsFirstRow + (shopMenu().cursor / 5 - shopMenu().bagFirstRow);
+                shopMenu().cursor = n * 5 + 4;
             }
             int cursor2 = shopMenu().cursor;
             if (cursor != cursor2 || bagTab != shopMenu().bagTab)
             {
                 int goodsFirstRow = shopMenu().goodsFirstRow;
-                int n2 = int16_t(ChargeShopMax[int(shopMenu().bagTab)]) / 5;
-                int n3 = n2 - 4;
-                if (n3 < 0)
-                    n3 = 0;
-                if (n3 < goodsFirstRow)
+                int bagTab2 = int16_t(ChargeShopMax[int(shopMenu().bagTab)]) / 5;
+                int n = bagTab2 - 4;
+                if (n < 0)
+                    n = 0;
+                if (n < goodsFirstRow)
                 {
                     shopMenu().goodsFirstRow = cursor2 / 5 - 3;
                     if (shopMenu().goodsFirstRow < 0)
                         shopMenu().goodsFirstRow = 0;
                     int goodsFirstRow2 = shopMenu().goodsFirstRow;
                     shopMenu().goodsScrollY = Float(138 - goodsFirstRow2 * 40);
-                    if (n2 <= 0)
-                        n2 = 4;
+                    if (bagTab2 <= 0)
+                        bagTab2 = 4;
                     int goodsFirstRow3 = shopMenu().goodsFirstRow;
-                    Float f2;
+                    Float f;
                     if (goodsFirstRow3 >= 0)
-                        f2 = Float(goodsFirstRow3);
+                        f = Float(goodsFirstRow3);
                     else
                     {
-                        Float f3 = Float(int((uint32_t(goodsFirstRow3) >> 1) | (goodsFirstRow3 & 1)));
-                        f2 = f3 + f3;
+                        Float f2 = Float(int((uint32_t(goodsFirstRow3) >> 1) | (goodsFirstRow3 & 1)));
+                        f = f2 + f2;
                     }
-                    shopMenu().scrollBarPos = 142.0f + 114.0f * f2 / Float(n2);
+                    shopMenu().scrollBarPos = 142.0f + 114.0f * f / Float(bagTab2);
                 }
                 ComMenuSePlay(0);
             }
+            break;
         }
-        else if (phase != 24)
-        {
-            if (phase != 25)
+        case 17:
+            if (CGamePad_Down(GamePad, 32))
             {
-                if (phase != 18)
-                {
-                    if (phase != 17)
-                    {
-                        if (phase != 10 && phase != 7)
-                        {
-                            if (phase != 8)
-                            {
-                                if (phase == 3)
-                                {
-                                    commonMenuMes3().endCursor = 1;
-                                    if (!CGamePad_Down(GamePad, 61440) && !CGamePad_AllOn(GamePad))
-                                        goto L1;
-                                    shopMenu().phase = 0;
-                                    ComMenuSePlay(2);
-                                    commonMenuMes3().endCursor = 0;
-                                    goto L1;
-                                }
-                                if (phase == 2)
-                                {
-                                    shopMenu().fadeLevel -= 8;
-                                    if (shopMenu().fadeLevel <= 0)
-                                        shopMenu().fadeLevel = 0;
-                                    if (shopMenu().phaseFrames < 27 || shopMenu().fadeLevel > 0)
-                                        goto L1;
-                                    n = 1;
-                                    goto L1;
-                                }
-                                if (phase != 1)
-                                    goto L1;
-                                shopMenu().fadeLevel += 8;
-                                if (shopMenu().fadeLevel >= 128)
-                                    shopMenu().fadeLevel = 128;
-                                if (shopMenu().phaseFrames < 21 || !shopMenu().texturesLoaded || shopMenu().fadeLevel < 128)
-                                    goto L1;
-                                shopMenu().phase = 0;
-                                goto L1;
-                            }
-                            commonMenuMes3().endCursor = 1;
-                            if (CGamePad_Down(GamePad, 61440))
-                            {
-                                shopMenu().phase = 0;
-                                ComMenuSePlay(2);
-                                commonMenuMes3().endCursor = 0;
-                            }
-                        }
-                        commonMenuMes3().endCursor = 1;
-                        if (CGamePad_Down(GamePad, 96))
-                        {
-                            SetItemShopTalkMode(0, 0);
-                            ComMenuSePlay(2);
-                            commonMenuMes3().endCursor = 0;
-                        }
-                    }
-                    else if (CGamePad_Down(GamePad, 32))
-                    {
-                        shopMenu().phase = 0;
-                        ComMenuSePlay(2);
-                    }
-                    else if (CGamePad_Down(GamePad, 80))
-                    {
-                        if (shopDataMove().boardSlot >= 0)
-                        {
-                            ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
-                            shopDataMove().half02 = -1;
-                            shopDataMove().destSlot = -1;
-                            shopDataMove().boardSlot = -1;
-                            shopDataMove().item = -1;
-                            shopDataMove().y = 0.0f;
-                            shopDataMove().x = 0.0f;
-                            memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
-                        }
-                        int nowModeSpace = CStockItem_GetNowModeSpace(w.shopBag, shopMenu().bagTab);
-                        int goodsFirstRow = shopMenu().goodsFirstRow;
-                        int n2 = nowModeSpace - goodsFirstRow * 5;
-                        int cursor = int16_t(uint16_t(shopMenu().cursor));
-                        int bagTab = shopMenu().bagTab;
-                        int items = 0;
-                        if (bagTab != 1)
-                        {
-                            if (bagTab != 2)
-                            {
-                                if (!bagTab)
-                                {
-                                    int n3 = (int16_t(cursor) << 1) + (w.shopParty.address + 17248);
-                                    items = Element(CDngStatusData, items, uint32_t(n3 + 14));
-                                    chargeShopKeyFrame->iconData[0] = Element(CDngStatusData, itemCounts, uint32_t(n3 + 220));
-                                    printf(0x29d230 /* "charge vol = %d\n" */, chargeShopKeyFrame->iconData[0]);
-                                    Element(CDngStatusData, items, uint32_t(n3 + 14)) = -1;
-                                    Element(CDngStatusData, itemCounts, uint32_t(n3 + 220)) = 0;
-                                }
-                            }
-                            else
-                            {
-                                Pointer<AttachList> attachList2 = AddressOf(w.shopParty, attachStock[int16_t(cursor)]);
-                                items = attachList2->itemId;
-                                memcpy(AddressOf(chargeShopKeyFrame, iconData[0]), attachList2, 32);
-                                memset(attachList2, 0, 32);
-                            }
-                        }
-                        else
-                        {
-                            int n3 = int16_t(cursor);
-                            int n4 = n3 % 10;
-                            Pointer<WeaponHave> weaponHave3 = AddressOf(w.shopParty, charaWeapons[n3 / 10].weapons[n4]);
-                            items = weaponHave3->weaponId;
-                            memcpy(AddressOf(chargeShopKeyFrame, iconData[0]), weaponHave3, 248);
-                            memset(weaponHave3, 0, 248);
-                        }
-                        int cursor2 = shopMenu().cursor;
-                        int n3 = cursor2 / 5 - shopMenu().bagFirstRow;
-                        int n4 = cursor2 % 5;
-                        ShopIconMove_IconMoveTarSet(g_ShopDataMove, nowModeSpace, n2, items, AddressOf(chargeShopKeyFrame, iconData[0]), Float(n4 * 40 + 342), Float(n3 * 40 + 148), 1);
-                        if (n2 < 0 || n2 >= 20)
-                        {
-                            ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
-                            shopDataMove().half02 = -1;
-                            shopDataMove().destSlot = -1;
-                            shopDataMove().boardSlot = -1;
-                            shopDataMove().item = -1;
-                            shopDataMove().y = 0.0f;
-                            shopDataMove().x = 0.0f;
-                            memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
-                        }
-                        SetItemShopTalkMode(0, 0);
-                        ComMenuSePlay(1);
-                    }
-                }
-                else if (CGamePad_Down(GamePad, 80))
-                {
-                    if (shopDataMove().boardSlot >= 0)
-                    {
-                        ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
-                        shopDataMove().half02 = -1;
-                        shopDataMove().destSlot = -1;
-                        shopDataMove().boardSlot = -1;
-                        shopDataMove().item = -1;
-                        shopDataMove().y = 0.0f;
-                        shopDataMove().x = 0.0f;
-                        memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
-                    }
-                    chargeShopKeyFrame->goodItem = 0;
-                    memset(weaponHave, 0, 248);
-                    int bagTab = shopMenu().bagTab;
-                    if (bagTab != 1)
-                    {
-                        if (bagTab != 2)
-                        {
-                            if (!bagTab)
-                            {
-                                chargeShopKeyFrame->goodCount = 0;
-                                CStockItem_SetItemToPos(w.shopBag, shopMenu().cursor, AddressOf(chargeShopKeyFrame, goodItem), AddressOf(chargeShopKeyFrame, goodCount));
-                                chargeShopKeyFrame->bagData[0] = chargeShopKeyFrame->goodCount;
-                            }
-                        }
-                        else
-                        {
-                            CStockItem_SetAttachToPos(w.shopBag, shopMenu().cursor, weaponHave);
-                            chargeShopKeyFrame->goodItem = chargeShopKeyFrame->bagData[0];
-                        }
-                    }
-                    else
-                    {
-                        CStockItem_SetWepToPos(w.shopBag, shopMenu().cursor, weaponHave);
-                        chargeShopKeyFrame->goodItem = chargeShopKeyFrame->bagData[0];
-                    }
-                    int boardSpace = GetBoardSpace(chargeShopKeyFrame->goodItem, AddressOf(chargeShopKeyFrame, boardKind));
-                    int bagFirstRow = shopMenu().bagFirstRow;
-                    int n2 = boardSpace - bagFirstRow * 5;
-                    int cursor = shopMenu().cursor;
-                    int n3 = cursor / 5 - shopMenu().goodsFirstRow;
-                    int n4 = cursor % 5;
-                    ShopIconMove_IconMoveTarSet(g_ShopDataMove, boardSpace, n2, chargeShopKeyFrame->goodItem, weaponHave, Float(n4 * 40 + 52), Float(n3 * 40 + 148), 0);
-                    if (n2 < 0 || n2 >= 20)
-                    {
-                        ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
-                        shopDataMove().half02 = -1;
-                        shopDataMove().destSlot = -1;
-                        shopDataMove().boardSlot = -1;
-                        shopDataMove().item = -1;
-                        shopDataMove().y = 0.0f;
-                        shopDataMove().x = 0.0f;
-                        memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
-                    }
-                    SetItemShopTalkMode(0, 0);
-                    ComMenuSePlay(1);
-                }
-                else if (CGamePad_Down(GamePad, 32))
-                {
-                    shopMenu().phase = 0;
-                    ComMenuSePlay(2);
-                }
+                shopMenu().phase = 0;
+                ComMenuSePlay(2);
             }
-            else
+            else if (CGamePad_Down(GamePad, 80))
             {
-                commonMenuMes3().endCursor = 1;
-                if (CGamePad_Down(GamePad, 96))
+                if (shopDataMove().boardSlot >= 0)
                 {
-                    shopMenu().phase = 2;
-                    shopMenu().phaseFrames = 0;
-                    commonMenuMes3().endCursor = 0;
-                    ComMenuSePlay(1);
+                    ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
+                    shopDataMove().half02 = -1;
+                    shopDataMove().destSlot = -1;
+                    shopDataMove().boardSlot = -1;
+                    shopDataMove().item = -1;
+                    shopDataMove().y = 0.0f;
+                    shopDataMove().x = 0.0f;
+                    memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
                 }
+                int nowModeSpace = CStockItem_GetNowModeSpace(w.shopBag, shopMenu().bagTab);
+                int goodsFirstRow = shopMenu().goodsFirstRow;
+                int cell = nowModeSpace - goodsFirstRow * 5;
+                int cursor = int16_t(uint16_t(shopMenu().cursor));
+                int items = 0;
+                switch (int(shopMenu().bagTab))
+                {
+                case 0:
+                {
+                    int item = int16_t(cursor);
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    items = shopParty->items[item];
+                    chargeShopKeyFrame->iconData[0] = shopParty->itemCounts[item];
+                    printf(0x29d230 /* "charge vol = %d\n" */, chargeShopKeyFrame->iconData[0]);
+                    shopParty->items[item] = -1;
+                    shopParty->itemCounts[item] = 0;
+                    break;
+                }
+                case 1:
+                {
+                    int n = int16_t(cursor);
+                    int weapon = n % 10;
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    int charaWeapon = n / 10;
+                    items = shopParty->charaWeapons[charaWeapon].weapons[weapon].weaponId;
+                    memcpy(AddressOf(chargeShopKeyFrame, iconData[0]), AddressOf(shopParty, charaWeapons[charaWeapon].weapons[weapon]), 248);
+                    memset(AddressOf(shopParty, charaWeapons[charaWeapon].weapons[weapon]), 0, 248);
+                    break;
+                }
+                case 2:
+                {
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    int n = int16_t(cursor);
+                    items = shopParty->attachStock[n].itemId;
+                    memcpy(AddressOf(chargeShopKeyFrame, iconData[0]), AddressOf(shopParty, attachStock[n]), 32);
+                    memset(AddressOf(shopParty, attachStock[n]), 0, 32);
+                    break;
+                }
+                }
+                int cursor2 = shopMenu().cursor;
+                int bagFirstRow = cursor2 / 5 - shopMenu().bagFirstRow;
+                int n = cursor2 % 5;
+                ShopIconMove_IconMoveTarSet(g_ShopDataMove, nowModeSpace, cell, items, AddressOf(chargeShopKeyFrame, iconData[0]), Float(n * 40 + 342), Float(bagFirstRow * 40 + 148), 1);
+                if (cell < 0 || cell >= 20)
+                {
+                    ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
+                    shopDataMove().half02 = -1;
+                    shopDataMove().destSlot = -1;
+                    shopDataMove().boardSlot = -1;
+                    shopDataMove().item = -1;
+                    shopDataMove().y = 0.0f;
+                    shopDataMove().x = 0.0f;
+                    memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
+                }
+                SetItemShopTalkMode(0, 0);
+                ComMenuSePlay(1);
             }
-        }
-        else
-        {
+            break;
+        case 18:
+            if (CGamePad_Down(GamePad, 80))
+            {
+                if (shopDataMove().boardSlot >= 0)
+                {
+                    ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
+                    shopDataMove().half02 = -1;
+                    shopDataMove().destSlot = -1;
+                    shopDataMove().boardSlot = -1;
+                    shopDataMove().item = -1;
+                    shopDataMove().y = 0.0f;
+                    shopDataMove().x = 0.0f;
+                    memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
+                }
+                chargeShopKeyFrame->goodItem = 0;
+                memset(weaponHave, 0, 248);
+                switch (int(shopMenu().bagTab))
+                {
+                case 0:
+                    chargeShopKeyFrame->goodCount = 0;
+                    CStockItem_SetItemToPos(w.shopBag, shopMenu().cursor, AddressOf(chargeShopKeyFrame, goodItem), AddressOf(chargeShopKeyFrame, goodCount));
+                    chargeShopKeyFrame->bagData[0] = chargeShopKeyFrame->goodCount;
+                    break;
+                case 1:
+                    CStockItem_SetWepToPos(w.shopBag, shopMenu().cursor, weaponHave);
+                    chargeShopKeyFrame->goodItem = chargeShopKeyFrame->bagData[0];
+                    break;
+                case 2:
+                    CStockItem_SetAttachToPos(w.shopBag, shopMenu().cursor, weaponHave);
+                    chargeShopKeyFrame->goodItem = chargeShopKeyFrame->bagData[0];
+                    break;
+                }
+                int boardSpace = GetBoardSpace(chargeShopKeyFrame->goodItem, AddressOf(chargeShopKeyFrame, boardKind));
+                int bagFirstRow = shopMenu().bagFirstRow;
+                int cell = boardSpace - bagFirstRow * 5;
+                int cursor = shopMenu().cursor;
+                int goodsFirstRow = cursor / 5 - shopMenu().goodsFirstRow;
+                int n = cursor % 5;
+                ShopIconMove_IconMoveTarSet(g_ShopDataMove, boardSpace, cell, chargeShopKeyFrame->goodItem, weaponHave, Float(n * 40 + 52), Float(goodsFirstRow * 40 + 148), 0);
+                if (cell < 0 || cell >= 20)
+                {
+                    ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
+                    shopDataMove().half02 = -1;
+                    shopDataMove().destSlot = -1;
+                    shopDataMove().boardSlot = -1;
+                    shopDataMove().item = -1;
+                    shopDataMove().y = 0.0f;
+                    shopDataMove().x = 0.0f;
+                    memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
+                }
+                SetItemShopTalkMode(0, 0);
+                ComMenuSePlay(1);
+            }
+            else if (CGamePad_Down(GamePad, 32))
+            {
+                shopMenu().phase = 0;
+                ComMenuSePlay(2);
+            }
+            break;
+        case 24:
             commonMenuMes3().endCursor = 0;
             if (CGamePad_Down(GamePad, 64))
             {
@@ -1143,118 +1069,176 @@ namespace dc::game
                 ComMenuSePlay(2);
                 commonMenuMes3().endCursor = 0;
             }
+            break;
+        case 25:
+            commonMenuMes3().endCursor = 1;
+            if (CGamePad_Down(GamePad, 96))
+            {
+                shopMenu().phase = 2;
+                shopMenu().phaseFrames = 0;
+                commonMenuMes3().endCursor = 0;
+                ComMenuSePlay(1);
+            }
+            break;
+        default:
+            switch (phase)
+            {
+            case 1:
+                shopMenu().fadeLevel += 8;
+                if (shopMenu().fadeLevel >= 128)
+                    shopMenu().fadeLevel = 128;
+                if (shopMenu().phaseFrames < 21 || !shopMenu().texturesLoaded || shopMenu().fadeLevel < 128)
+                    break;
+                shopMenu().phase = 0;
+                break;
+            case 2:
+                shopMenu().fadeLevel -= 8;
+                if (shopMenu().fadeLevel <= 0)
+                    shopMenu().fadeLevel = 0;
+                if (shopMenu().phaseFrames < 27 || shopMenu().fadeLevel > 0)
+                    break;
+                flag = 1;
+                break;
+            case 3:
+                commonMenuMes3().endCursor = 1;
+                if (!CGamePad_Down(GamePad, 61440) && !CGamePad_AllOn(GamePad))
+                    break;
+                shopMenu().phase = 0;
+                ComMenuSePlay(2);
+                commonMenuMes3().endCursor = 0;
+                break;
+            case 8:
+                commonMenuMes3().endCursor = 1;
+                if (CGamePad_Down(GamePad, 61440))
+                {
+                    shopMenu().phase = 0;
+                    ComMenuSePlay(2);
+                    commonMenuMes3().endCursor = 0;
+                }
+                [[fallthrough]];
+            case 7:
+            case 10:
+                commonMenuMes3().endCursor = 1;
+                if (CGamePad_Down(GamePad, 96))
+                {
+                    SetItemShopTalkMode(0, 0);
+                    ComMenuSePlay(2);
+                    commonMenuMes3().endCursor = 0;
+                }
+                break;
+            }
+            break;
         }
-    L1:
-        int n2 = 0;
+        int mesId = 0;
         int items = 0;
         int attachVolumeForMsg = 0;
-        int n3 = -1;
+        int textVars = -1;
         int cursor = shopMenu().cursor;
         int itemId = w.shopHaveItems->itemId;
         if (itemId >= 81)
         {
             items = itemId;
-            Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(itemId));
+            Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(itemId);
             if (commonItemInfo)
-                n2 = commonItemInfo->message + 500;
+                mesId = commonItemInfo->message + 500;
             attachVolumeForMsg = GetAttachVolumeForMsg(w.shopHaveAttach);
             if (w.shopHaveItems->itemId == 90)
-                n3 = w.shopHaveAttach->weaponId + 100;
+                textVars = w.shopHaveAttach->weaponId + 100;
         }
         int focus = shopMenu().focus;
         if (focus != 1)
         {
             if (!focus)
             {
-                int bagTab = shopMenu().bagTab;
-                if (bagTab != 2)
+                switch (int(shopMenu().bagTab))
                 {
-                    if (bagTab != 1)
-                    {
-                        if (!bagTab)
-                            items = w.shopBag->items[cursor];
-                    }
+                case 0:
+                    items = w.shopBag->items[cursor];
+                    break;
+                case 1:
+                {
+                    Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(w.shopBag->weapons[cursor].weaponId);
+                    if (commonItemInfo)
+                        items = commonItemInfo->message;
                     else
-                    {
-                        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(w.shopBag->weapons[cursor].weaponId));
-                        if (commonItemInfo)
-                            items = commonItemInfo->message;
-                        else
-                            items = -1;
-                        if (items >= 257)
-                            attachVolumeForMsg = w.shopBag->weapons[cursor].level;
-                    }
+                        items = -1;
+                    if (items >= 257)
+                        attachVolumeForMsg = w.shopBag->weapons[cursor].level;
+                    break;
                 }
-                else
+                case 2:
                 {
-                    int n4 = cursor * 32 + w.shopBag.address;
-                    items = Pointer<AttachList>(n4 + 7680)->itemId;
+                    Pointer<CStockItem> shopBag = w.shopBag;
+                    items = shopBag->attachments[cursor].itemId;
                     if (items >= 81)
                     {
-                        n2 = items + 500;
-                        attachVolumeForMsg = GetAttachVolumeForMsg(n4 + 7680);
+                        mesId = items + 500;
+                        attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(shopBag, attachments[cursor]));
                         if (items == 90)
-                            n3 = w.shopBag->attachments[cursor].weaponId + 100;
+                            textVars = w.shopBag->attachments[cursor].weaponId + 100;
                     }
+                    break;
+                }
                 }
             }
         }
         else
         {
-            int bagTab = shopMenu().bagTab;
-            if (bagTab == 2)
+            switch (int(shopMenu().bagTab))
             {
-                Pointer<AttachList> attachList2 = AddressOf(w.shopParty, attachStock[cursor]);
-                items = attachList2->itemId;
-                if (items >= 81)
-                {
-                    n2 = items + 500;
-                    attachVolumeForMsg = GetAttachVolumeForMsg(attachList2);
-                    if (items == 90)
-                        n3 = attachList2->weaponId + 100;
-                }
-            }
-            else if (bagTab != 1)
+            case 0:
+                items = w.shopParty->items[cursor];
+                if (items >= 132)
+                    mesId = items + 500;
+                break;
+            case 1:
             {
-                if (!bagTab)
-                {
-                    items = w.shopParty->items[cursor];
-                    if (items >= 132)
-                        n2 = items + 500;
-                }
-            }
-            else
-            {
-                int n4 = cursor % 10;
-                Pointer<WeaponHave> weaponHave3 = AddressOf(w.shopParty, charaWeapons[cursor / 10].weapons[n4]);
-                Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(weaponHave3->weaponId));
+                int weapon = cursor % 10;
+                Pointer<CDngStatusData> shopParty = w.shopParty;
+                int charaWeapon = cursor / 10;
+                Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(shopParty->charaWeapons[charaWeapon].weapons[weapon].weaponId);
                 if (commonItemInfo)
                     items = commonItemInfo->message;
                 else
                     items = -1;
                 if (items >= 0)
                 {
-                    n2 = items + 500;
-                    attachVolumeForMsg = weaponHave3->level;
+                    mesId = items + 500;
+                    attachVolumeForMsg = shopParty->charaWeapons[charaWeapon].weapons[weapon].level;
                 }
+                break;
+            }
+            case 2:
+            {
+                Pointer<CDngStatusData> shopParty = w.shopParty;
+                items = shopParty->attachStock[cursor].itemId;
+                if (items >= 81)
+                {
+                    mesId = items + 500;
+                    attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(shopParty, attachStock[cursor]));
+                    if (items == 90)
+                        textVars = shopParty->attachStock[cursor].weaponId + 100;
+                }
+                break;
+            }
             }
             if (shopMenu().sideColumn == 2)
-                n2 = 1000;
+                mesId = 1000;
         }
         if (items > 0)
-            n2 = items + 500;
-        if (commonMenuMes2().mesId == n2 && (n3 <= 0 || commonMenuMes2().textVars[0] == n3) && commonMenuMes2().number == attachVolumeForMsg)
-            return n;
+            mesId = items + 500;
+        if (commonMenuMes2().mesId == mesId && (textVars <= 0 || commonMenuMes2().textVars[0] == textVars) && commonMenuMes2().number == attachVolumeForMsg)
+            return flag;
         commonMenuMes2().numberSigned = 1;
         commonMenuMes2().number = attachVolumeForMsg;
-        if (n3 > 0)
-            commonMenuMes2().textVars[0] = n3;
-        if (n2 < 501)
-            n2 = 0;
-        printf(0x29d248 /* "msgno = %d\n" */, n2);
+        if (textVars > 0)
+            commonMenuMes2().textVars[0] = textVars;
+        if (mesId < 501)
+            mesId = 0;
+        printf(0x29d248 /* "msgno = %d\n" */, mesId);
         commonMenuMes2().mesId = -1;
-        ClsMes_MakeMesWin(CommonMenuMes2, n2);
-        return n;
+        ClsMes_MakeMesWin(CommonMenuMes2, mesId);
+        return flag;
     }
 
     // int ChargeSelectKey(): the charge shop's selection keys.
@@ -1263,14 +1247,14 @@ namespace dc::game
         Frame<0x190> frame;
         Pointer<ChargeSelectKeyFrame> chargeSelectKeyFrame(frame + 0x0);
         Pointer<AttachList> attachList(frame + 0x60);
-        Pointer<WeaponHave> weaponHave(frame + 0x80);
+        Pointer<WeaponHave> weaponHave2(frame + 0x80);
         World &w = world();
         if (w.shopHaveItems->itemId < 81 && BoardModeChangeKey())
         {
             PersonalBoardLimmitCheck();
             ChargeShopLimmitCheck();
         }
-        int n = int16_t(ChargeShopMax[int(shopMenu().bagTab)]);
+        int bagTab = int16_t(ChargeShopMax[int(shopMenu().bagTab)]);
         if (CGamePad_Down(GamePad, 4096))
         {
             shopMenu().cursor -= 5;
@@ -1284,7 +1268,7 @@ namespace dc::game
         if (CGamePad_Down(GamePad, 16384))
         {
             int cursor = shopMenu().cursor;
-            if (cursor < n - 5)
+            if (cursor < bagTab - 5)
                 shopMenu().cursor = cursor + 5;
             if (shopMenu().goodsFirstRow + 3 < shopMenu().cursor / 5)
                 shopMenu().goodsFirstRow++;
@@ -1301,15 +1285,15 @@ namespace dc::game
             if (cursor % 5 == 4)
             {
                 shopMenu().focus = 1;
-                int n2 = shopMenu().bagFirstRow + (shopMenu().cursor / 5 - shopMenu().goodsFirstRow);
-                shopMenu().cursor = n2 * 5;
+                int n = shopMenu().bagFirstRow + (shopMenu().cursor / 5 - shopMenu().goodsFirstRow);
+                shopMenu().cursor = n * 5;
             }
             else
                 shopMenu().cursor = cursor + 1;
         }
         if (!shopMenu().focus)
         {
-            int n2 = 2;
+            int n = 2;
             memcpy(AddressOf(chargeSelectKeyFrame, keptItems[0]), w.shopHaveItems, 20);
             if (CGamePad_Down(GamePad, 64))
             {
@@ -1320,37 +1304,35 @@ namespace dc::game
                     SetItemShopTalkMode(7, 1);
                     return 0;
                 }
-                int bagTab = shopMenu().bagTab;
+                int bagTab2 = shopMenu().bagTab;
                 int whatIsKindofItem = WhatIsKindofItem(w.shopHaveItems->itemId);
-                if (bagTab != whatIsKindofItem && whatIsKindofItem != -1)
-                    n2 = 2;
+                if (bagTab2 != whatIsKindofItem && whatIsKindofItem != -1)
+                    n = 2;
                 else
                 {
-                    if (bagTab != 2)
+                    switch (bagTab2)
                     {
-                        if (bagTab != 1)
+                    case 0:
+                    {
+                        Pointer<HaveItem> shopHaveItems = w.shopHaveItems;
+                        CStockItem_SetItemToPos(w.shopBag, shopMenu().cursor, AddressOf(shopHaveItems, itemId), AddressOf(shopHaveItems, count));
+                        break;
+                    }
+                    case 1:
+                    {
+                        CStockItem_SetWepToPos(w.shopBag, shopMenu().cursor, w.shopHaveWeapons);
+                        int weaponId = w.shopHaveWeapons->weaponId;
+                        if (weaponId < 81)
                         {
-                            if (!bagTab)
-                            {
-                                int shopHaveItems = w.shopHaveItems.address;
-                                CStockItem_SetItemToPos(w.shopBag, shopMenu().cursor, shopHaveItems + 16, shopHaveItems + 18);
-                            }
+                            w.shopHaveItems->itemId = -1;
+                            InitHaveWep(w.shopHaveWeapons);
+                            shopMenu().heldGoods = -1;
                         }
                         else
-                        {
-                            CStockItem_SetWepToPos(w.shopBag, shopMenu().cursor, w.shopHaveWeapons);
-                            int weaponId = w.shopHaveWeapons->weaponId;
-                            if (weaponId < 81)
-                            {
-                                w.shopHaveItems->itemId = -1;
-                                InitHaveWep(w.shopHaveWeapons);
-                                shopMenu().heldGoods = -1;
-                            }
-                            else
-                                w.shopHaveItems->itemId = weaponId;
-                        }
+                            w.shopHaveItems->itemId = weaponId;
+                        break;
                     }
-                    else
+                    case 2:
                     {
                         CStockItem_SetAttachToPos(w.shopBag, shopMenu().cursor, w.shopHaveAttach);
                         int itemId2 = w.shopHaveAttach->itemId;
@@ -1362,6 +1344,8 @@ namespace dc::game
                         }
                         else
                             w.shopHaveItems->itemId = itemId2;
+                        break;
+                    }
                     }
                     w.shopHaveItems->source = 0;
                 }
@@ -1373,9 +1357,9 @@ namespace dc::game
                     shopHaveItems->source = 0;
                     w.shopHaveItems->kind = shopMenu().bagTab;
                     w.shopHaveItems->fromSlot = shopMenu().cursor;
-                    n2 = 1;
+                    n = 1;
                 }
-                if (!memcmp(AddressOf(chargeSelectKeyFrame, keptItems[0]), w.shopHaveItems, 20) && n2 == 2)
+                if (!memcmp(AddressOf(chargeSelectKeyFrame, keptItems[0]), w.shopHaveItems, 20) && n == 2)
                     ComMenuSePlay(2);
                 else
                     ComMenuSePlay(1);
@@ -1387,73 +1371,67 @@ namespace dc::game
                     ComMenuSePlay(2);
                     return 0;
                 }
-                int n3 = 1;
-                int bagTab = shopMenu().bagTab;
-                if (bagTab != 1)
+                int flag = 1;
+                switch (int(shopMenu().bagTab))
                 {
-                    if (bagTab != 2)
-                    {
-                        if (!bagTab)
-                            CStockItem_GetItemInfo(w.shopBag, shopMenu().cursor, AddressOf(chargeSelectKeyFrame, goodItem), AddressOf(chargeSelectKeyFrame, goodCount));
-                    }
-                    else
-                    {
-                        CStockItem_GetAttachInfo(w.shopBag, shopMenu().cursor, attachList);
-                        chargeSelectKeyFrame->goodItem = uint16_t(attachList->itemId);
-                    }
-                }
-                else
-                {
-                    CStockItem_GetWeaponInfo(w.shopBag, shopMenu().cursor, weaponHave);
-                    chargeSelectKeyFrame->goodItem = uint16_t(weaponHave->weaponId);
+                case 0:
+                    CStockItem_GetItemInfo(w.shopBag, shopMenu().cursor, AddressOf(chargeSelectKeyFrame, goodItem), AddressOf(chargeSelectKeyFrame, goodCount));
+                    break;
+                case 1:
+                    CStockItem_GetWeaponInfo(w.shopBag, shopMenu().cursor, weaponHave2);
+                    chargeSelectKeyFrame->goodItem = uint16_t(weaponHave2->weaponId);
+                    break;
+                case 2:
+                    CStockItem_GetAttachInfo(w.shopBag, shopMenu().cursor, attachList);
+                    chargeSelectKeyFrame->goodItem = uint16_t(attachList->itemId);
+                    break;
                 }
                 GetBoardSpace(chargeSelectKeyFrame->goodItem, AddressOf(chargeSelectKeyFrame, boardKind));
                 chargeSelectKeyFrame->modeMaxNum = 0;
                 int i = 0;
                 int packSize = 0;
                 GetNowModeMaxNum(shopMenu().bagTab, AddressOf(chargeSelectKeyFrame, modeMaxNum));
-                int boardKind = chargeSelectKeyFrame->boardKind;
-                if (boardKind != 2)
+                switch (int(chargeSelectKeyFrame->boardKind))
                 {
-                    if (boardKind != 1)
-                    {
-                        if (!boardKind)
-                        {
-                            Pointer<CDngStatusData> shopParty = w.shopParty;
-                            packSize = shopParty->packSize;
-                            for (int i2 = 0; turn(i2 < 3); i2++)
-                            {
-                                if (shopParty->slotItems[i2] >= 132)
-                                    i += shopParty->slotCounts[i2];
-                            }
-                            for (int i2 = 0; turn(i2 < packSize); i2++)
-                            {
-                                if (shopParty->items[i2] >= 132)
-                                    i++;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        packSize = 10;
-                        int n4 = WhoIsWeaponEquip(chargeSelectKeyFrame->goodItem) * 2728;
-                        Pointer<WeaponHave> weaponHave2(w.shopParty.address + n4 + 17676);
-                        for (int i2 = 0; turn(i2 < 10); i2++)
-                        {
-                            if (weaponHave2[i2].weaponId >= 257)
-                                i++;
-                        }
-                    }
-                }
-                else
+                case 0:
                 {
-                    packSize = 40;
-                    Pointer<AttachList> attachList2 = AddressOf(w.shopParty, attachStock[0]);
-                    for (int i2 = 0; turn(i2 < 40); i2++)
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    packSize = shopParty->packSize;
+                    for (int slotCount = 0; turn(slotCount < 3); slotCount++)
                     {
-                        if (attachList2[i2].itemId >= 81)
+                        if (shopParty->slotItems[slotCount] >= 132)
+                            i += shopParty->slotCounts[slotCount];
+                    }
+                    for (int item = 0; turn(item < packSize); item++)
+                    {
+                        if (shopParty->items[item] >= 132)
                             i++;
                     }
+                    break;
+                }
+                case 1:
+                {
+                    packSize = 10;
+                    int n2 = WhoIsWeaponEquip(chargeSelectKeyFrame->goodItem) * 2728;
+                    Pointer<WeaponHave> weaponHave(w.shopParty.address + n2 + 17676);
+                    for (int i2 = 0; turn(i2 < 10); i2++)
+                    {
+                        if (weaponHave[i2].weaponId >= 257)
+                            i++;
+                    }
+                    break;
+                }
+                case 2:
+                {
+                    packSize = 40;
+                    Pointer<AttachList> shopParty = AddressOf(w.shopParty, attachStock[0]);
+                    for (int i2 = 0; turn(i2 < 40); i2++)
+                    {
+                        if (shopParty[i2].itemId >= 81)
+                            i++;
+                    }
+                    break;
+                }
                 }
                 if (shopDataMove().item > 0)
                     i++;
@@ -1461,15 +1439,15 @@ namespace dc::game
                     chargeSelectKeyFrame->modeMaxNum = 1;
                 if (chargeSelectKeyFrame->modeMaxNum && chargeSelectKeyFrame->goodItem >= 81)
                 {
-                    n3 = 0;
+                    flag = 0;
                     SetItemShopTalkMode(10, 1);
                 }
                 if (chargeSelectKeyFrame->goodItem < 81)
                 {
-                    n3 = 0;
+                    flag = 0;
                     SetItemShopTalkMode(0, 0);
                 }
-                if (n3)
+                if (flag)
                 {
                     shopMenu().phase = 18;
                     ComMenuSePlay(1);
@@ -1479,10 +1457,10 @@ namespace dc::game
             }
             else if (CGamePad_Down(GamePad, 128))
             {
-                int bagTab = shopMenu().bagTab;
-                if (bagTab != 2)
+                int bagTab2 = shopMenu().bagTab;
+                if (bagTab2 != 2)
                 {
-                    if (bagTab != 1 && !bagTab)
+                    if (bagTab2 != 1 && !bagTab2)
                         CStockItem_SeitonItem(w.shopBag);
                 }
                 else
@@ -1503,32 +1481,32 @@ namespace dc::game
         Float word08 = asFloat(buyMoneyCheckTable().word08);
         copyBytes(values, 0x2927a0 /* "d" */, 8);
         values[2] = word08.bits;
-        Pointer<ItemPack> itemPack = AddressOf(w.shopParty, packSize).as<ItemPack>();
-        for (int i2 = 0; turn(i2 < 100); i2++)
+        Pointer<ItemPack> shopParty = AddressOf(w.shopParty, packSize).as<ItemPack>();
+        for (int item = 0; turn(item < 100); item++)
         {
-            if (*Pointer<uint32_t>(w.shopItemFlags + i2 * 4) == 1)
-                i += CalItemMoney(itemPack->items[i2], 0);
+            if (*Pointer<uint32_t>(w.shopItemFlags + item * 4) == 1)
+                i += CalItemMoney(shopParty->items[item], 0);
         }
-        for (int i2 = 0; turn(i2 < 6); i2++)
+        for (int charaWeapon = 0; turn(charaWeapon < 6); charaWeapon++)
         {
-            for (int i3 = 0; turn(i3 < 10); i3++)
+            for (int weapon = 0; turn(weapon < 10); weapon++)
             {
-                if (*Pointer<uint32_t>(w.shopWeaponFlags + i2 * 40 + i3 * 4) == 1)
+                if (w.shopWeaponFlags[charaWeapon * 10 + weapon] == 1)
                 {
-                    Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[i2].weapons[i3]);
-                    int n = i + CalItemMoney(weaponHave->weaponId, 0);
-                    i = n + WeaponCalMoney(weaponHave, 0);
+                    Pointer<CDngStatusData> shopParty2 = w.shopParty;
+                    int n = i + CalItemMoney(shopParty2->charaWeapons[charaWeapon].weapons[weapon].weaponId, 0);
+                    i = n + WeaponCalMoney(AddressOf(shopParty2, charaWeapons[charaWeapon].weapons[weapon]), 0);
                 }
             }
         }
-        int i2 = int(AddressOf(w.shopParty, attachStock[0]).address);
-        int i3 = 0;
-        while (turn(i3 < 40))
+        Pointer<AttachList> attachList = AddressOf(w.shopParty, attachStock[0]);
+        int i2 = 0;
+        while (turn(i2 < 40))
         {
-            if (*Pointer<uint32_t>(w.shopAttachFlags + i3 * 4) == 1)
-                i += CalItemMoney(int16_t(*Pointer<uint16_t>(i2)), 0);
-            i3++;
-            i2 += 32;
+            if (w.shopAttachFlags[i2] == 1)
+                i += CalItemMoney(attachList->itemId, 0);
+            i2++;
+            attachList++;
         }
         return i;
     }
@@ -1540,14 +1518,14 @@ namespace dc::game
         int i = 0;
         for (int i2 = 0; turn(i2 < 30); i2++)
         {
-            if (*Pointer<uint32_t>(w.shopFlags + i2 * 4) == 2)
+            if (w.shopFlags[i2] == 2)
             {
-                int item = Pointer<ShopGood>(w.shopList.address + i2 * 252)->item;
+                int item = w.shopList[i2].item;
                 if (item >= 81)
                 {
                     int calItemMoney = CalItemMoney(item, 1);
                     if (item >= 257)
-                        calItemMoney += WeaponCalMoney(w.shopList.address + i2 * 252 + 4, 1);
+                        calItemMoney += WeaponCalMoney(AddressOf(w.shopList + i2, count), 1);
                     i += calItemMoney;
                 }
             }
@@ -1559,41 +1537,41 @@ namespace dc::game
     DC_FUNCTION(0x1eb600, "IncludeBuyItem2__Fv", void, IncludeBuyItem2, ())
     {
         World &w = world();
-        int buyMoneyCheck2 = BuyMoneyCheck2();
-        int n = SellMoneyCheck2() - buyMoneyCheck2;
+        int buyMoneyCheck = BuyMoneyCheck2();
+        int sellMoneyCheck = SellMoneyCheck2() - buyMoneyCheck;
         for (int i = 0; turn(i < 30); i++)
         {
-            int n2 = w.shopFlags + (i << 2);
-            if (*Pointer<uint32_t>(n2) == 2)
+            Pointer<int> shopFlags = w.shopFlags;
+            if (shopFlags[i] == 2)
             {
-                *Pointer<uint32_t>(n2) = 0;
-                memset(w.shopList.address + i * 252, 0, 252);
+                shopFlags[i] = 0;
+                memset(w.shopList + i, 0, 252);
             }
         }
         for (int i = 0; turn(i < 100); i++)
         {
-            int n2 = w.shopItemFlags + (i << 2);
-            if (*Pointer<uint32_t>(n2) == 1)
-                *Pointer<uint32_t>(n2) = 2;
+            Pointer<int> shopItemFlags(w.shopItemFlags);
+            if (shopItemFlags[i] == 1)
+                shopItemFlags[i] = 2;
         }
         for (int i = 0; turn(i < 60); i++)
         {
-            int n2 = w.shopWeaponFlags + (i << 2);
-            if (*Pointer<uint32_t>(n2) == 1)
-                *Pointer<uint32_t>(n2) = 2;
+            Pointer<int> shopWeaponFlags = w.shopWeaponFlags;
+            if (shopWeaponFlags[i] == 1)
+                shopWeaponFlags[i] = 2;
         }
         for (int i = 0; turn(i < 40); i++)
         {
-            int n2 = w.shopAttachFlags + (i << 2);
-            if (*Pointer<uint32_t>(n2) == 1)
-                *Pointer<uint32_t>(n2) = 2;
+            Pointer<int> shopAttachFlags = w.shopAttachFlags;
+            if (shopAttachFlags[i] == 1)
+                shopAttachFlags[i] = 2;
         }
         Pointer<CDngStatusData> shopParty = w.shopParty;
-        int n2 = shopParty->money + n;
-        if (n2 >= 65535)
+        int money = shopParty->money + sellMoneyCheck;
+        if (money >= 65535)
             shopParty->money = 65535;
         else
-            shopParty->money = n2;
+            shopParty->money = money;
         ItemShopGoodInitialize(shopMenu().shopId);
         ItemPosInfoInit();
     }
@@ -1607,45 +1585,45 @@ namespace dc::game
         int n = 1;
         for (int i = 0; turn(i < 30); i++)
         {
-            if (*Pointer<uint32_t>(w.shopFlags + i * 4) == 2)
+            if (w.shopFlags[i] == 2)
             {
                 n = 3;
                 break;
             }
         }
         int i = 0;
-        int n2 = int(AddressOf(w.shopParty, packSize).address);
-        for (int i2 = 0; turn(i2 < 3); i2++)
+        Pointer<CDngStatusData> shopParty = w.shopParty;
+        for (int slotCount = 0; turn(slotCount < 3); slotCount++)
         {
-            if (Element(CDngStatusData, slotItems, uint32_t(i2 * 2 + n2 + 2)) >= 132)
-                i += Element(CDngStatusData, slotCounts, uint32_t(i2 * 2 + n2 + 8));
+            if (shopParty->slotItems[slotCount] >= 132)
+                i += shopParty->slotCounts[slotCount];
         }
-        int i2 = 0;
+        int item = 0;
         int packSize;
         for (;;)
         {
-            packSize = Member(CDngStatusData, packSize, uint32_t(n2));
-            if (i2 >= packSize)
+            packSize = shopParty->packSize;
+            if (item >= packSize)
                 break;
             loopTurned();
-            if (Element(CDngStatusData, items, uint32_t(i2 * 2 + n2 + 14)) >= 132)
+            if (shopParty->items[item] >= 132)
                 i++;
-            i2++;
+            item++;
         }
         Float attachCount = asFloat(shopFlagCounts().attachCount);
         copyBytes(AddressOf(checkBuyItemFunc2Frame, flagCounts[0]), 0x2927b0 /* "d" */, 8);
         checkBuyItemFunc2Frame->flagCounts[2] = attachCount.bits;
         Float attachFlags = asFloat(shopFlagLists().attachFlags);
         copyBytes(AddressOf(checkBuyItemFunc2Frame, flagLists[0]), 0x2927c0, 8);
-        checkBuyItemFunc2Frame->flagLists[2] = attachFlags.bits;
-        checkBuyItemFunc2Frame->flagLists[0] = w.shopItemFlags;
+        checkBuyItemFunc2Frame->flagLists[2] = Pointer<int>(attachFlags.bits);
+        checkBuyItemFunc2Frame->flagLists[0] = Pointer<int>(w.shopItemFlags);
         checkBuyItemFunc2Frame->flagLists[1] = w.shopWeaponFlags;
         checkBuyItemFunc2Frame->flagLists[2] = w.shopAttachFlags;
-        for (int i3 = 0; turn(i3 < 3); i3++)
+        for (int flagCount = 0; turn(flagCount < 3); flagCount++)
         {
-            for (int i4 = 0; turn(i4 < checkBuyItemFunc2Frame->flagCounts[i3]); i4++)
+            for (int flagCounts = 0; turn(flagCounts < checkBuyItemFunc2Frame->flagCounts[flagCount]); flagCounts++)
             {
-                if (*Pointer<uint32_t>(checkBuyItemFunc2Frame->flagLists[i3] + i4 * 4) == 1)
+                if (checkBuyItemFunc2Frame->flagLists[flagCount][flagCounts] == 1)
                 {
                     n = n | 4;
                     break;
@@ -1667,27 +1645,25 @@ namespace dc::game
         World &w = world();
         if (shopMenu().shopId != 1)
             return;
-        int n = 0;
-        int n2 = int(AddressOf(w.shopParty, charaWeapons[0]).address);
-        for (int i = 0; turn(i < 10); i++)
+        int flag = 0;
+        Pointer<CharaWeapons> shopParty = AddressOf(w.shopParty, charaWeapons[0]);
+        for (int weapon = 0; turn(weapon < 10); weapon++)
         {
-            if (int16_t(*Pointer<uint16_t>(n2 + i * 248)) == 5)
+            if (shopParty->weapons[weapon].weaponId == 5)
             {
-                n = 1;
+                flag = 1;
                 break;
             }
         }
-        if (shopDataMove().item == 5)
-            n = 1;
-        if (!n)
+        if (shopDataMove().item != 5 && !flag)
             return;
         for (int i = 0; turn(i < 30); i++)
         {
-            Pointer<ShopGood> shopGood(w.shopList.address + i * 252);
-            if (shopGood->item == 5 && *Pointer<uint32_t>(w.shopFlags + i * 4) == 1)
+            Pointer<ShopGood> shopList = w.shopList;
+            if (shopList[i].item == 5 && w.shopFlags[i] == 1)
             {
-                memset(shopGood, 0, 252);
-                *Pointer<uint32_t>(w.shopFlags + i * 4) = 0;
+                memset(shopList + i, 0, 252);
+                w.shopFlags[i] = 0;
                 return;
             }
         }
@@ -1701,64 +1677,64 @@ namespace dc::game
         {
             shopMenu().focus = 0;
             shopMenu().sideColumn = 1;
-            int n = shopMenu().goodsFirstRow + 3;
-            shopMenu().cursor = n * 5 + 3;
+            int goodsFirstRow = shopMenu().goodsFirstRow + 3;
+            shopMenu().cursor = goodsFirstRow * 5 + 3;
         }
         if (CGamePad_Down(GamePad, 64))
         {
             shopMenu().keyHandled = 1;
-            int n = 0;
+            int se = 0;
             if (w.shopHaveItems->itemId >= 81)
-                n = 2;
+                se = 2;
             else
             {
-                int buyItemFunc2 = CheckBuyItemFunc2();
-                if (buyItemFunc2 & 1)
+                int buyItemFunc = CheckBuyItemFunc2();
+                if (buyItemFunc & 1)
                 {
-                    n = 2;
+                    se = 2;
                     SetItemShopTalkMode(23, 1);
                 }
-                if (buyItemFunc2 & 2 || buyItemFunc2 & 4)
+                if (buyItemFunc & 2 || buyItemFunc & 4)
                 {
                     int money = w.shopParty->money;
-                    int buyMoneyCheck2 = BuyMoneyCheck2();
-                    int n2 = money + (SellMoneyCheck2() - buyMoneyCheck2);
-                    if (n2 < 0)
+                    int buyMoneyCheck = BuyMoneyCheck2();
+                    int sellMoneyCheck = money + (SellMoneyCheck2() - buyMoneyCheck);
+                    if (sellMoneyCheck < 0)
                     {
                         SetItemShopTalkMode(21, 1);
-                        n = 2;
+                        se = 2;
                     }
-                    else if (n2 >= 0x10000)
+                    else if (sellMoneyCheck >= 0x10000)
                     {
                         SetItemShopTalkMode(22, 1);
-                        n = 2;
+                        se = 2;
                     }
                     else
                     {
                         SetItemShopTalkMode(12, 1);
-                        n = 1;
+                        se = 1;
                     }
                 }
-                if (buyItemFunc2 & 8)
+                if (buyItemFunc & 8)
                     SetItemShopTalkMode(10, 1);
             }
-            ComMenuSePlay(n);
+            ComMenuSePlay(se);
         }
         if (!CGamePad_Down(GamePad, 8192))
             return;
         shopMenu().focus = 1;
-        int n = shopMenu().bagFirstRow + 3;
-        shopMenu().cursor = n * 5;
+        int bagFirstRow = shopMenu().bagFirstRow + 3;
+        shopMenu().cursor = bagFirstRow * 5;
     }
 
     // void ItemPosInfoInit(): the goods' places set.
     DC_FUNCTION(0x1edd00, "ItemPosInfoInit__Fv", void, ItemPosInfoInit, ())
     {
         World &w = world();
-        int n = int(AddressOf(w.shopParty, packSize).address);
+        int shopParty = int(AddressOf(w.shopParty, packSize).address);
         for (int i = 0; turn(i < 100); i++)
         {
-            if (Element(CDngStatusData, items, uint32_t(i * 2 + n + 14)) >= 132)
+            if (Element(CDngStatusData, items, uint32_t(i * 2 + shopParty + 14)) >= 132)
                 *Pointer<uint32_t>(w.shopItemFlags + i * 4) = 2;
             else
                 *Pointer<uint32_t>(w.shopItemFlags + i * 4) = 0;
@@ -1769,57 +1745,59 @@ namespace dc::game
             for (int i2 = 0; turn(i2 < 10); i2++)
             {
                 if (weaponHave[i2].weaponId >= 257)
-                    *Pointer<uint32_t>(w.shopWeaponFlags + i * 40 + i2 * 4) = 2;
+                    w.shopWeaponFlags[i * 10 + i2] = 2;
                 else
-                    *Pointer<uint32_t>(w.shopWeaponFlags + i * 40 + i2 * 4) = 0;
+                    w.shopWeaponFlags[i * 10 + i2] = 0;
             }
         }
-        Pointer<AttachList> attachList = AddressOf(w.shopParty, attachStock[0]);
+        Pointer<AttachList> shopParty2 = AddressOf(w.shopParty, attachStock[0]);
         for (int i = 0; turn(i < 40); i++)
         {
-            if (attachList[i].itemId >= 81)
-                *Pointer<uint32_t>(w.shopAttachFlags + i * 4) = 2;
+            if (shopParty2[i].itemId >= 81)
+                w.shopAttachFlags[i] = 2;
             else
-                *Pointer<uint32_t>(w.shopAttachFlags + i * 4) = 0;
+                w.shopAttachFlags[i] = 0;
         }
     }
 
     // void ItemShopGoodInitialize(int): the item shop's goods set up.
-    DC_FUNCTION(0x1edea0, "ItemShopGoodInitialize__Fi", void, ItemShopGoodInitialize, (int a0))
+    DC_FUNCTION(0x1edea0, "ItemShopGoodInitialize__Fi", void, ItemShopGoodInitialize, (int shopId))
     {
         World &w = world();
-        int itemShopList = GetItemShopList(a0);
+        Pointer<uint16_t> itemShopList = GetItemShopList(shopId);
         for (int i = 0; turn(i < 20); i++)
         {
-            int n = int16_t(*Pointer<uint16_t>(itemShopList + i * 2));
-            if (n >= 81)
+            int item = int16_t(itemShopList[i]);
+            if (item >= 81)
             {
-                int whatIsKindofItem = WhatIsKindofItem(n);
-                if (!whatIsKindofItem)
+                int whatIsKindofItem = WhatIsKindofItem(item);
+                switch (whatIsKindofItem)
                 {
-                    int itemDataToHaveCopy = ItemDataToHaveCopy(n);
-                    Pointer<ShopGood>(i * 252 + w.shopList.address)->count = itemDataToHaveCopy;
-                }
-                else if (whatIsKindofItem != 2)
+                case 0:
                 {
-                    if (whatIsKindofItem != 1)
-                        memset(w.shopList.address + i * 252, 0, 252);
-                    else
-                        WepDataListToHaveCopy(n, w.shopList.address + i * 252 + 4);
+                    int itemDataToHaveCopy = ItemDataToHaveCopy(item);
+                    w.shopList[i].count = itemDataToHaveCopy;
+                    break;
                 }
-                else
-                {
-                    AttachDataListToHaveCopy(n, w.shopList.address + i * 252 + 4);
-                    if (n >= 91 && n < 95)
-                        Element(AttachList, values, n * 2 + (i * 252 + w.shopList.address) - 170) = 1;
+                case 1:
+                    WepDataListToHaveCopy(item, AddressOf(w.shopList + i, count));
+                    break;
+                case 2:
+                    AttachDataListToHaveCopy(item, AddressOf(w.shopList + i, count));
+                    if (item >= 91 && item < 95)
+                        Element(AttachList, values, item * 2 + (i * 252 + w.shopList.address) - 170) = 1;
+                    break;
+                default:
+                    memset(w.shopList + i, 0, 252);
+                    break;
                 }
-                Pointer<ShopGood>(w.shopList.address + i * 252)->item = n;
-                *Pointer<uint32_t>(w.shopFlags + i * 4) = 1;
+                w.shopList[i].item = item;
+                w.shopFlags[i] = 1;
             }
             else
             {
-                memset(w.shopList.address + i * 252, 0, 252);
-                *Pointer<uint32_t>(w.shopFlags + i * 4) = 0;
+                memset(w.shopList + i, 0, 252);
+                w.shopFlags[i] = 0;
             }
         }
         int i = 20;
@@ -1832,18 +1810,18 @@ namespace dc::game
                 return;
             }
             loopTurned();
-            *Pointer<uint32_t>(w.shopFlags + i * 4) = 0;
-            memset(w.shopList.address + i * 252, 0, 252);
+            w.shopFlags[i] = 0;
+            memset(w.shopList + i, 0, 252);
             i++;
         }
     }
 
     // void InitItemShop2(int *, int, int): the item shop set up.
-    DC_FUNCTION(0x1ee0f0, "InitItemShop2__FPiii", void, InitItemShop2, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1ee0f0, "InitItemShop2__FPiii", void, InitItemShop2, (Pointer<int> a0, int edMenuShop, int a2))
     {
-        ShopMenuInit(a0, a1, a2);
+        ShopMenuInit(a0, edMenuShop, a2);
         ItemShopMemoryAlloc();
-        ItemShopGoodInitialize(a1);
+        ItemShopGoodInitialize(edMenuShop);
         ItemPosInfoInit();
         InitAllHaveData();
         world().shopHaveItems->source = 0;
@@ -1851,21 +1829,21 @@ namespace dc::game
         shopMenu().focus = 0;
         shopMenu().goodsFirstRow = 0;
         int goodsFirstRow = shopMenu().goodsFirstRow;
-        Float f2;
+        Float f;
         if (goodsFirstRow >= 0)
-            f2 = Float(goodsFirstRow);
+            f = Float(goodsFirstRow);
         else
         {
-            Float f3 = Float(int((uint32_t(goodsFirstRow) >> 1) | (goodsFirstRow & 1)));
-            f2 = f3 + f3;
+            Float f2 = Float(int((uint32_t(goodsFirstRow) >> 1) | (goodsFirstRow & 1)));
+            f = f2 + f2;
         }
-        shopMenu().scrollBarPos = 142.0f + 114.0f * f2 / 6.0f;
+        shopMenu().scrollBarPos = 142.0f + 114.0f * f / 6.0f;
         int goodsFirstRow2 = shopMenu().goodsFirstRow;
         shopMenu().goodsScrollY = Float(126 - goodsFirstRow2 * 40);
         shopMenu().cursorX = 86.0f;
         shopMenu().cursorY = 152.0f;
-        int n = shopMenu().cursor % 5;
-        shopMenu().cursorX = Float(n * 40 + 340);
+        int cursor = shopMenu().cursor % 5;
+        shopMenu().cursorX = Float(cursor * 40 + 340);
         shopMenu().cursorY = 120.0f;
         GetMainMenuRightHelpWinLangOffset(ShopHelpWinPos, ShopHelpWinPos + 1, ShopHelpWinW, ShopHelpWinH);
     }
@@ -1933,7 +1911,7 @@ namespace dc::game
         {
             shopMenu().keyHandled = 1;
             int cursor = shopMenu().cursor;
-            if (Pointer<ShopGood>(w.shopList.address + cursor * 252)->item < 81 && w.shopHaveItems->itemId < 81)
+            if (w.shopList[cursor].item < 81 && w.shopHaveItems->itemId < 81)
             {
                 ComMenuSePlay(2);
                 return;
@@ -1944,7 +1922,7 @@ namespace dc::game
                 int itemId = w.shopHaveItems->itemId;
                 if (itemId >= 132)
                 {
-                    Pointer<UseItemData> itemData(GetItemData(itemId));
+                    Pointer<UseItemData> itemData = GetItemData(itemId);
                     if (itemData)
                     {
                         if (itemData->kind & 16)
@@ -1968,69 +1946,70 @@ namespace dc::game
                 SetItemShopTalkMode(4, 1);
                 return;
             }
-            int n = *Pointer<uint32_t>(w.shopFlags + cursor * 4);
-            int source = w.shopHaveItems->source;
+            int source = w.shopFlags[cursor];
+            int source2 = w.shopHaveItems->source;
             memset(AddressOf(itemShopSelectKey2Frame, goodCount), 0, 496);
-            Pointer<ShopGood> shopGood(w.shopList.address + cursor * 252);
-            int whatIsKindofItem = WhatIsKindofItem(shopGood->item);
-            itemShopSelectKey2Frame->goodItem = shopGood->item;
-            if (whatIsKindofItem != 2)
+            Pointer<ShopGood> shopList = w.shopList;
+            int whatIsKindofItem = WhatIsKindofItem(shopList[cursor].item);
+            itemShopSelectKey2Frame->goodItem = shopList[cursor].item;
+            switch (whatIsKindofItem)
             {
-                if (whatIsKindofItem != 1)
-                {
-                    if (whatIsKindofItem)
-                        InitShopItemListData(shopGood);
-                    else
-                        itemShopSelectKey2Frame->goodCount = shopGood->count;
-                }
-                else
-                    memcpy(AddressOf(itemShopSelectKey2Frame, goodCount), AddressOf(shopGood, count), 248);
+            case 0:
+                itemShopSelectKey2Frame->goodCount = shopList[cursor].count;
+                break;
+            case 1:
+                memcpy(AddressOf(itemShopSelectKey2Frame, goodCount), AddressOf(shopList + cursor, count), 248);
+                break;
+            case 2:
+                memcpy(AddressOf(itemShopSelectKey2Frame, goodCount), AddressOf(shopList + cursor, count), 32);
+                break;
+            default:
+                InitShopItemListData(shopList + cursor);
+                break;
             }
-            else
-                memcpy(AddressOf(itemShopSelectKey2Frame, goodCount), AddressOf(shopGood, count), 32);
             int whatIsKindofItem2 = WhatIsKindofItem(w.shopHaveItems->itemId);
             Pointer<HaveItem> shopHaveItems = w.shopHaveItems;
             itemShopSelectKey2Frame->heldItem = shopHaveItems->itemId;
-            if (whatIsKindofItem2 != 2)
+            switch (whatIsKindofItem2)
             {
-                if (whatIsKindofItem2 != 1)
-                {
-                    if (!whatIsKindofItem2)
-                        itemShopSelectKey2Frame->heldCount = shopHaveItems->count;
-                }
-                else
-                    memcpy(AddressOf(itemShopSelectKey2Frame, heldCount), w.shopHaveWeapons, 248);
-            }
-            else
+            case 0:
+                itemShopSelectKey2Frame->heldCount = shopHaveItems->count;
+                break;
+            case 1:
+                memcpy(AddressOf(itemShopSelectKey2Frame, heldCount), w.shopHaveWeapons, 248);
+                break;
+            case 2:
                 memcpy(AddressOf(itemShopSelectKey2Frame, heldCount), w.shopHaveAttach, 32);
-            if (whatIsKindofItem != 2)
-            {
-                if (whatIsKindofItem != 1)
-                {
-                    if (!whatIsKindofItem)
-                        w.shopHaveItems->count = itemShopSelectKey2Frame->goodCount;
-                }
-                else
-                    memcpy(w.shopHaveWeapons, AddressOf(itemShopSelectKey2Frame, goodCount), 248);
+                break;
             }
-            else
+            switch (whatIsKindofItem)
+            {
+            case 0:
+                w.shopHaveItems->count = itemShopSelectKey2Frame->goodCount;
+                break;
+            case 1:
+                memcpy(w.shopHaveWeapons, AddressOf(itemShopSelectKey2Frame, goodCount), 248);
+                break;
+            case 2:
                 memcpy(w.shopHaveAttach, AddressOf(itemShopSelectKey2Frame, goodCount), 32);
-            w.shopHaveItems->itemId = itemShopSelectKey2Frame->goodItem;
-            if (whatIsKindofItem2 != 2)
-            {
-                if (whatIsKindofItem2 != 1)
-                {
-                    if (!whatIsKindofItem2)
-                        shopGood->count = itemShopSelectKey2Frame->heldCount;
-                }
-                else
-                    memcpy(AddressOf(shopGood, count), AddressOf(itemShopSelectKey2Frame, heldCount), 248);
+                break;
             }
-            else
-                memcpy(AddressOf(shopGood, count), AddressOf(itemShopSelectKey2Frame, heldCount), 32);
-            shopGood->item = itemShopSelectKey2Frame->heldItem;
-            w.shopHaveItems->source = n;
-            *Pointer<uint32_t>(w.shopFlags + cursor * 4) = source;
+            w.shopHaveItems->itemId = itemShopSelectKey2Frame->goodItem;
+            switch (whatIsKindofItem2)
+            {
+            case 0:
+                shopList[cursor].count = itemShopSelectKey2Frame->heldCount;
+                break;
+            case 1:
+                memcpy(AddressOf(shopList + cursor, count), AddressOf(itemShopSelectKey2Frame, heldCount), 248);
+                break;
+            case 2:
+                memcpy(AddressOf(shopList + cursor, count), AddressOf(itemShopSelectKey2Frame, heldCount), 32);
+                break;
+            }
+            shopList[cursor].item = itemShopSelectKey2Frame->heldItem;
+            w.shopHaveItems->source = source;
+            w.shopFlags[cursor] = source2;
             Pointer<HaveItem> shopHaveItems2 = w.shopHaveItems;
             if (shopHaveItems2->itemId < 81)
             {
@@ -2054,92 +2033,88 @@ namespace dc::game
                 return;
             }
             int cursor = shopMenu().cursor;
-            if (*Pointer<uint32_t>(w.shopFlags + cursor * 4) == 1)
+            if (w.shopFlags[cursor] == 1)
             {
                 int money = w.shopParty->money;
-                int item = Pointer<ShopGood>(w.shopList.address + cursor * 252)->item;
+                int item = w.shopList[cursor].item;
                 int calItemMoney = CalItemMoney(item, 0);
-                int n = 1;
+                int flag = 1;
                 if (item < 81)
-                    n = 0;
+                    flag = 0;
                 if (money < calItemMoney)
                 {
-                    n = 0;
+                    flag = 0;
                     SetItemShopTalkMode(21, 1);
                 }
                 itemShopSelectKey2Frame->boardKind = WhatIsKindofItem(item);
                 if (GetBoardSpace(item, AddressOf(itemShopSelectKey2Frame, boardKind)) < 0)
                 {
-                    n = 0;
+                    flag = 0;
                     SetItemShopTalkMode(11, 1);
                 }
-                int n2 = 0;
                 int packSize = 0;
                 int i = 0;
                 int whoIsWeaponEquip = WhoIsWeaponEquip(item);
-                int boardKind = itemShopSelectKey2Frame->boardKind;
-                if (boardKind != 2)
+                switch (int(itemShopSelectKey2Frame->boardKind))
                 {
-                    if (boardKind != 1)
-                    {
-                        if (!boardKind)
-                        {
-                            Pointer<CDngStatusData> shopParty = w.shopParty;
-                            packSize = shopParty->packSize;
-                            for (int i2 = 0; turn(i2 < 3); i2++)
-                            {
-                                if (shopParty->slotItems[i2] >= 132)
-                                    i += shopParty->slotCounts[i2];
-                            }
-                            for (int i2 = 0; turn(i2 < packSize); i2++)
-                            {
-                                if (shopParty->items[i2] >= 132)
-                                    i++;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        packSize = 10;
-                        Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[whoIsWeaponEquip].weapons[0]);
-                        for (int i2 = 0; turn(i2 < 10); i2++)
-                        {
-                            if (weaponHave[i2].weaponId >= 257)
-                                i++;
-                        }
-                    }
-                }
-                else
+                case 0:
                 {
-                    packSize = 40;
-                    Pointer<AttachList> attachList = AddressOf(w.shopParty, attachStock[0]);
-                    for (int i2 = 0; turn(i2 < 40); i2++)
+                    Pointer<CDngStatusData> shopParty = w.shopParty;
+                    packSize = shopParty->packSize;
+                    for (int slotCount = 0; turn(slotCount < 3); slotCount++)
                     {
-                        if (attachList[i2].itemId >= 81)
+                        if (shopParty->slotItems[slotCount] >= 132)
+                            i += shopParty->slotCounts[slotCount];
+                    }
+                    for (int item2 = 0; turn(item2 < packSize); item2++)
+                    {
+                        if (shopParty->items[item2] >= 132)
                             i++;
                     }
+                    break;
+                }
+                case 1:
+                {
+                    packSize = 10;
+                    Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[whoIsWeaponEquip].weapons[0]);
+                    for (int i2 = 0; turn(i2 < 10); i2++)
+                    {
+                        if (weaponHave[i2].weaponId >= 257)
+                            i++;
+                    }
+                    break;
+                }
+                case 2:
+                {
+                    packSize = 40;
+                    Pointer<AttachList> shopParty = AddressOf(w.shopParty, attachStock[0]);
+                    for (int i2 = 0; turn(i2 < 40); i2++)
+                    {
+                        if (shopParty[i2].itemId >= 81)
+                            i++;
+                    }
+                    break;
+                }
                 }
                 if (shopDataMove().item > 0)
                     i++;
                 for (int i2 = 0; turn(i2 < 30); i2++)
                 {
-                    int boardKind2 = itemShopSelectKey2Frame->boardKind;
-                    if (boardKind2 >= 0 && boardKind2 == WhatIsKindofItem(Pointer<ShopGood>(w.shopList.address + i2 * 252)->item) && *Pointer<uint32_t>(w.shopFlags + i2 * 4) == 2)
+                    int boardKind = itemShopSelectKey2Frame->boardKind;
+                    if (boardKind >= 0 && boardKind == WhatIsKindofItem(w.shopList[i2].item) && w.shopFlags[i2] == 2)
                     {
-                        if (boardKind2 != 1)
+                        if (boardKind != 1)
                             i++;
-                        else if (whoIsWeaponEquip == WhoIsWeaponEquip(Pointer<ShopGood>(w.shopList.address + i2 * 252)->item))
+                        else if (whoIsWeaponEquip == WhoIsWeaponEquip(w.shopList[i2].item))
                             i++;
                     }
                 }
                 if (i >= packSize)
-                    n2 = 1;
-                if (n2)
                 {
-                    n = 0;
+                    flag = 0;
                     SetItemShopTalkMode(11, 1);
                 }
-                if (n)
+                if (flag)
                 {
                     shopMenu().phase = 13;
                     ComMenuSePlay(1);
@@ -2162,7 +2137,7 @@ namespace dc::game
         Frame<0x3a0> frame;
         Pointer<ItemShopKey2Frame> itemShopKey2Frame(frame + 0x0);
         World &w = world();
-        int n = 0;
+        int flag = 0;
         if (!shopMenu().texturesLoaded)
         {
             if (!ReadBGSync())
@@ -2177,7 +2152,7 @@ namespace dc::game
             if (uint32_t(phase) < 26)
             {
                 jumpTable();
-                int shopItemFlags = 0;
+                Pointer<int> shopItemFlags;
                 switch (phase)
                 {
                 case 0:
@@ -2186,21 +2161,15 @@ namespace dc::game
                         shopMenu().keeperState = ShopPersonBuild(1, shopMenu().shopId);
                     int cursor = shopMenu().cursor;
                     int bagTab = shopMenu().bagTab;
-                    int focus = shopMenu().focus;
-                    if (focus != 1)
+                    switch (shopMenu().focus)
                     {
-                        if (focus)
-                        {
-                            if (focus == 2)
-                                CheckSideKey2();
-                        }
-                        else
-                            ItemShopSelectKey2();
-                    }
-                    else
+                    case 0:
+                        ItemShopSelectKey2();
+                        break;
+                    case 1:
                     {
                         int personalBoardKey = PersonalBoardKey();
-                        int shopItemFlags2 = 0;
+                        Pointer<int> shopItemFlags2;
                         if (!personalBoardKey && CGamePad_Down(GamePad, 64))
                         {
                             Pointer<HaveItem> shopHaveItems = w.shopHaveItems;
@@ -2214,8 +2183,8 @@ namespace dc::game
                                     int itemId = w.shopHaveItems->itemId;
                                     if (itemId >= 81 && source != 1 && IsEnableTrushThrow(itemId))
                                     {
-                                        *Pointer<uint16_t>(AddressOf(g_ShopMenu, gap024[0]).address) = 1;
-                                        *Pointer<uint32_t>(AddressOf(g_ShopMenu, gap024[4]).address) = 0;
+                                        *AddressOf(g_ShopMenu, gap024[0]).as<uint16_t>() = 1;
+                                        *AddressOf(g_ShopMenu, gap024[4]).as<uint32_t>() = 0;
                                         w.shopHaveItems->itemId = 0;
                                     }
                                 }
@@ -2224,19 +2193,19 @@ namespace dc::game
                             {
                                 int cursor2 = shopMenu().cursor;
                                 int bagTab2 = shopMenu().bagTab;
-                                if (bagTab2 != 2)
+                                switch (bagTab2)
                                 {
-                                    if (bagTab2 != 1)
-                                    {
-                                        if (!bagTab2)
-                                            shopItemFlags2 = w.shopItemFlags;
-                                    }
-                                    else
-                                        shopItemFlags2 = w.shopWeaponFlags;
-                                }
-                                else
+                                case 0:
+                                    shopItemFlags2 = Pointer<int>(w.shopItemFlags);
+                                    break;
+                                case 1:
+                                    shopItemFlags2 = w.shopWeaponFlags;
+                                    break;
+                                case 2:
                                     shopItemFlags2 = w.shopAttachFlags;
-                                int n2 = *Pointer<uint32_t>(shopItemFlags2 + cursor2 * 4);
+                                    break;
+                                }
+                                int source2 = shopItemFlags2[cursor2];
                                 if (bagTab2 == 1 && source == 1)
                                 {
                                     int itemId = shopHaveItems->itemId;
@@ -2250,8 +2219,8 @@ namespace dc::game
                                     ComMenuSePlay(2);
                                 else
                                 {
-                                    w.shopHaveItems->source = n2;
-                                    *Pointer<uint32_t>(shopItemFlags2 + cursor2 * 4) = source;
+                                    w.shopHaveItems->source = source2;
+                                    shopItemFlags2[cursor2] = source;
                                     Pointer<HaveItem> shopHaveItems2 = w.shopHaveItems;
                                     if (shopHaveItems2->itemId < 81)
                                     {
@@ -2273,20 +2242,19 @@ namespace dc::game
                                 return 0;
                             }
                             int boardNowPosItemExist = SearchBoardNowPosItemExist(shopMenu().bagTab, shopMenu().cursor);
-                            int bagTab2 = shopMenu().bagTab;
-                            if (bagTab2 != 1)
+                            switch (int(shopMenu().bagTab))
                             {
-                                if (bagTab2 != 2)
-                                {
-                                    if (!bagTab2)
-                                        shopItemFlags2 = w.shopItemFlags + (shopMenu().cursor << 2);
-                                }
-                                else
-                                    shopItemFlags2 = w.shopAttachFlags + (shopMenu().cursor << 2);
+                            case 0:
+                                shopItemFlags2 = Pointer<int>(w.shopItemFlags + (shopMenu().cursor << 2));
+                                break;
+                            case 1:
+                                shopItemFlags2 = w.shopWeaponFlags + shopMenu().cursor;
+                                break;
+                            case 2:
+                                shopItemFlags2 = w.shopAttachFlags + shopMenu().cursor;
+                                break;
                             }
-                            else
-                                shopItemFlags2 = w.shopWeaponFlags + (shopMenu().cursor << 2);
-                            if (*Pointer<uint32_t>(shopItemFlags2) == 1)
+                            if (*shopItemFlags2 == 1)
                                 ComMenuSePlay(2);
                             else
                             {
@@ -2297,7 +2265,7 @@ namespace dc::game
                                 {
                                     if (boardNowPosItemExist < 258 && boardNowPosItemExist >= 132)
                                     {
-                                        Pointer<UseItemData> itemData(GetItemData(boardNowPosItemExist));
+                                        Pointer<UseItemData> itemData = GetItemData(boardNowPosItemExist);
                                         if (itemData && (itemData->kind & 16 || w.shopHaveItems->itemId == 185))
                                         {
                                             isEnableCharge = 0;
@@ -2317,7 +2285,7 @@ namespace dc::game
                                             isEnableCharge = 0;
                                         }
                                         int cursor2 = shopMenu().cursor;
-                                        if (cursor2 % 10 == Pointer<CDngStatusData>(cursor2 / 10 + w.shopParty.address)->weaponSlots[0])
+                                        if (cursor2 % 10 == w.shopParty->weaponSlots[cursor2 / 10])
                                         {
                                             isEnableCharge = 0;
                                             SetItemShopTalkMode(5, 1);
@@ -2329,8 +2297,8 @@ namespace dc::game
                                 if (boardNowPosItemExist >= 257)
                                 {
                                     int cursor2 = shopMenu().cursor;
-                                    int n2 = cursor2 % 10;
-                                    calItemMoney += WeaponCalMoney(AddressOf(w.shopParty, charaWeapons[cursor2 / 10].weapons[n2]), 1);
+                                    int n = cursor2 % 10;
+                                    calItemMoney += WeaponCalMoney(AddressOf(w.shopParty, charaWeapons[cursor2 / 10].weapons[n]), 1);
                                 }
                                 if (calItemMoney <= 0)
                                     calItemMoney = 1;
@@ -2354,9 +2322,14 @@ namespace dc::game
                         if (personalBoardKey)
                         {
                             shopMenu().focus = 0;
-                            int n2 = shopMenu().goodsFirstRow + (shopMenu().cursor / 5 - shopMenu().bagFirstRow);
-                            shopMenu().cursor = n2 * 5 + 4;
+                            int n = shopMenu().goodsFirstRow + (shopMenu().cursor / 5 - shopMenu().bagFirstRow);
+                            shopMenu().cursor = n * 5 + 4;
                         }
+                        break;
+                    }
+                    case 2:
+                        CheckSideKey2();
+                        break;
                     }
                     if (!shopMenu().keyHandled && CGamePad_Down(GamePad, 32))
                     {
@@ -2369,15 +2342,15 @@ namespace dc::game
                             {
                                 commonMenuMes3().mesId = -1;
                                 shopMenu().talkPhase = 1;
-                                int buyItemFunc2 = CheckBuyItemFunc2();
-                                if (buyItemFunc2 & 1)
+                                int buyItemFunc = CheckBuyItemFunc2();
+                                if (buyItemFunc & 1)
                                     shopMenu().phase = 24;
-                                if (buyItemFunc2 & 6)
+                                if (buyItemFunc & 6)
                                 {
                                     shopMenu().phase = 6;
                                     shopMenu().focus = 2;
                                 }
-                                if (buyItemFunc2 & 8)
+                                if (buyItemFunc & 8)
                                     shopMenu().phase = 10;
                             }
                             else
@@ -2390,97 +2363,96 @@ namespace dc::game
                             {
                                 if (source == 1)
                                 {
-                                    int n2 = -1;
+                                    int n = -1;
                                     for (int i = 0; turn(i < 30); i++)
                                     {
-                                        if (!*Pointer<uint32_t>(w.shopFlags + i * 4))
+                                        if (!w.shopFlags[i])
                                         {
-                                            n2 = i;
+                                            n = i;
                                             break;
                                         }
                                     }
-                                    if (n2 < 0)
+                                    if (n < 0)
                                         ComMenuSePlay(2);
                                     else
                                     {
-                                        Pointer<ShopGood> shopGood(w.shopList.address + n2 * 252);
+                                        Pointer<ShopGood> shopList = w.shopList;
                                         memset(AddressOf(itemShopKey2Frame, shopData[0]), 0, 496);
-                                        int whatIsKindofItem = WhatIsKindofItem(shopGood->item);
-                                        if (whatIsKindofItem != 2)
+                                        int whatIsKindofItem = WhatIsKindofItem(shopList[n].item);
+                                        switch (whatIsKindofItem)
                                         {
-                                            if (whatIsKindofItem != 1)
-                                            {
-                                                if (!whatIsKindofItem)
-                                                    itemShopKey2Frame->shopData[0] = shopGood->count;
-                                            }
-                                            else
-                                                memcpy(AddressOf(itemShopKey2Frame, shopData[0]), AddressOf(shopGood, count), 248);
+                                        case 0:
+                                            itemShopKey2Frame->shopData[0] = shopList[n].count;
+                                            break;
+                                        case 1:
+                                            memcpy(AddressOf(itemShopKey2Frame, shopData[0]), AddressOf(shopList + n, count), 248);
+                                            break;
+                                        case 2:
+                                            memcpy(AddressOf(itemShopKey2Frame, shopData[0]), AddressOf(shopList + n, count), 32);
+                                            break;
                                         }
-                                        else
-                                            memcpy(AddressOf(itemShopKey2Frame, shopData[0]), AddressOf(shopGood, count), 32);
                                         int whatIsKindofItem2 = WhatIsKindofItem(w.shopHaveItems->itemId);
-                                        if (whatIsKindofItem2 != 2)
+                                        switch (whatIsKindofItem2)
                                         {
-                                            if (whatIsKindofItem2 != 1)
-                                            {
-                                                if (!whatIsKindofItem2)
-                                                    itemShopKey2Frame->bagData[0] = w.shopHaveItems->count;
-                                            }
-                                            else
-                                                memcpy(AddressOf(itemShopKey2Frame, bagData[0]), w.shopHaveWeapons, 248);
-                                        }
-                                        else
+                                        case 0:
+                                            itemShopKey2Frame->bagData[0] = w.shopHaveItems->count;
+                                            break;
+                                        case 1:
+                                            memcpy(AddressOf(itemShopKey2Frame, bagData[0]), w.shopHaveWeapons, 248);
+                                            break;
+                                        case 2:
                                             memcpy(AddressOf(itemShopKey2Frame, bagData[0]), w.shopHaveAttach, 32);
-                                        if (whatIsKindofItem != 2)
-                                        {
-                                            if (whatIsKindofItem != 1)
-                                            {
-                                                if (!whatIsKindofItem)
-                                                    w.shopHaveItems->count = itemShopKey2Frame->shopData[0];
-                                            }
-                                            else
-                                                memcpy(w.shopHaveWeapons, AddressOf(itemShopKey2Frame, shopData[0]), 248);
+                                            break;
                                         }
-                                        else
+                                        switch (whatIsKindofItem)
+                                        {
+                                        case 0:
+                                            w.shopHaveItems->count = itemShopKey2Frame->shopData[0];
+                                            break;
+                                        case 1:
+                                            memcpy(w.shopHaveWeapons, AddressOf(itemShopKey2Frame, shopData[0]), 248);
+                                            break;
+                                        case 2:
                                             memcpy(w.shopHaveAttach, AddressOf(itemShopKey2Frame, shopData[0]), 32);
-                                        if (whatIsKindofItem2 != 2)
-                                        {
-                                            if (whatIsKindofItem2 != 1)
-                                            {
-                                                if (!whatIsKindofItem2)
-                                                    shopGood->count = itemShopKey2Frame->bagData[0];
-                                            }
-                                            else
-                                                memcpy(AddressOf(shopGood, count), AddressOf(itemShopKey2Frame, bagData[0]), 248);
+                                            break;
                                         }
-                                        else
-                                            memcpy(AddressOf(shopGood, count), AddressOf(itemShopKey2Frame, bagData[0]), 32);
-                                        MenuDataSwap3(w.shopHaveItems, w.shopFlags + (n2 << 2));
-                                        MenuDataSwap2(AddressOf(w.shopHaveItems, itemId), shopGood);
+                                        switch (whatIsKindofItem2)
+                                        {
+                                        case 0:
+                                            shopList[n].count = itemShopKey2Frame->bagData[0];
+                                            break;
+                                        case 1:
+                                            memcpy(AddressOf(shopList + n, count), AddressOf(itemShopKey2Frame, bagData[0]), 248);
+                                            break;
+                                        case 2:
+                                            memcpy(AddressOf(shopList + n, count), AddressOf(itemShopKey2Frame, bagData[0]), 32);
+                                            break;
+                                        }
+                                        MenuDataSwap3(w.shopHaveItems, w.shopFlags + n);
+                                        MenuDataSwap2(AddressOf(w.shopHaveItems, itemId), shopList + n);
                                     }
                                 }
                             }
                             else
                             {
                                 itemShopKey2Frame->swapKind = WhatIsKindofItem(itemId);
-                                int swapKind = itemShopKey2Frame->swapKind;
-                                if (swapKind != 2)
+                                switch (int(itemShopKey2Frame->swapKind))
                                 {
-                                    if (swapKind != 1)
-                                    {
-                                        if (!swapKind)
-                                            shopItemFlags = w.shopItemFlags;
-                                    }
-                                    else
-                                        shopItemFlags = w.shopWeaponFlags;
-                                }
-                                else
+                                case 0:
+                                    shopItemFlags = Pointer<int>(w.shopItemFlags);
+                                    break;
+                                case 1:
+                                    shopItemFlags = w.shopWeaponFlags;
+                                    break;
+                                case 2:
                                     shopItemFlags = w.shopAttachFlags;
+                                    break;
+                                }
                                 int boardSpace = GetBoardSpace(itemId, AddressOf(itemShopKey2Frame, swapKind));
                                 int personalRetMax = PersonalRetMax(itemShopKey2Frame->swapKind);
                                 if (boardSpace >= 0 && boardSpace < personalRetMax)
                                 {
-                                    int n2 = *Pointer<uint32_t>(shopItemFlags + boardSpace * 4);
+                                    int source2 = shopItemFlags[boardSpace];
                                     w.shopHaveItems->kind = itemShopKey2Frame->swapKind;
                                     w.shopHaveItems->fromSlot = boardSpace;
                                     int heldGoods = shopMenu().heldGoods;
@@ -2489,10 +2461,10 @@ namespace dc::game
                                     if (heldGoods >= 0)
                                     {
                                         int whoIsWeaponEquip = WhoIsWeaponEquip(itemId2);
-                                        Pointer<CDngStatusData>(whoIsWeaponEquip + w.shopParty.address)->weaponSlots[0] = boardSpace % 10;
+                                        w.shopParty->weaponSlots[whoIsWeaponEquip] = boardSpace % 10;
                                     }
-                                    w.shopHaveItems->source = n2;
-                                    *Pointer<uint32_t>(shopItemFlags + boardSpace * 4) = source;
+                                    w.shopHaveItems->source = source2;
+                                    shopItemFlags[boardSpace] = source;
                                 }
                                 else
                                     ComMenuSePlay(2);
@@ -2506,9 +2478,9 @@ namespace dc::game
                         {
                             if (!bagTab2)
                             {
-                                int n2 = int(AddressOf(w.shopParty, packSize).address);
-                                SeitonShopItemBoard(n2);
-                                SetMenuTrushMark(n2);
+                                Pointer<ItemPack> itemPack = AddressOf(w.shopParty, packSize).as<ItemPack>();
+                                SeitonShopItemBoard(itemPack);
+                                SetMenuTrushMark(itemPack);
                             }
                         }
                         else
@@ -2517,94 +2489,91 @@ namespace dc::game
                     }
                     if (cursor != shopMenu().cursor || bagTab != shopMenu().bagTab)
                         ComMenuSePlay(0);
-                    int n2 = 0;
+                    int mesId = 0;
                     int attachVolumeForMsg = 0;
-                    int weaponMsgNo2 = -1;
+                    int weaponMsgNo = -1;
                     int itemId = w.shopHaveItems->itemId;
                     if (itemId >= 81)
                     {
-                        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(itemId));
+                        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(itemId);
                         if (commonItemInfo)
-                            n2 = commonItemInfo->message + 500;
+                            mesId = commonItemInfo->message + 500;
                         attachVolumeForMsg = GetAttachVolumeForMsg(w.shopHaveAttach);
                         if (w.shopHaveItems->itemId == 90)
-                            weaponMsgNo2 = GetWeaponMsgNo2(w.shopHaveAttach->weaponId);
+                            weaponMsgNo = GetWeaponMsgNo2(w.shopHaveAttach->weaponId);
                     }
                     int item = -1;
                     int cursor2 = shopMenu().cursor;
-                    int focus2 = shopMenu().focus;
-                    if (focus2 != 1)
+                    switch (shopMenu().focus)
                     {
-                        if (focus2)
+                    case 0:
+                    {
+                        Pointer<ShopGood> shopList = w.shopList;
+                        item = shopList[cursor2].item;
+                        if (item >= 257)
+                            attachVolumeForMsg = AddressOf(shopList + cursor2, count).as<WeaponHave>()->level;
+                        if (item >= 91 && item < 95)
+                            attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(shopList + cursor2, count));
+                        if (item == 90)
                         {
-                            if (focus2 == 2)
-                                n2 = 1203;
+                            weaponMsgNo = GetWeaponMsgNo2(AddressOf(w.shopList + cursor2, count).as<AttachList>()->weaponId);
+                            attachVolumeForMsg = AddressOf(w.shopList + cursor2, count).as<AttachList>()->weaponLevel;
                         }
-                        else
-                        {
-                            Pointer<ShopGood> shopGood(w.shopList.address + cursor2 * 252);
-                            item = shopGood->item;
-                            if (item >= 257)
-                                attachVolumeForMsg = Pointer<WeaponHave>(int(AddressOf(shopGood, count).address))->level;
-                            if (item >= 91 && item < 95)
-                                attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(shopGood, count));
-                            if (item == 90)
-                            {
-                                weaponMsgNo2 = GetWeaponMsgNo2(Pointer<AttachList>(cursor2 * 252 + w.shopList.address + 4)->weaponId);
-                                attachVolumeForMsg = Pointer<AttachList>(cursor2 * 252 + w.shopList.address + 4)->weaponLevel;
-                            }
-                        }
+                        break;
                     }
-                    else
-                    {
-                        int bagTab2 = shopMenu().bagTab;
-                        if (bagTab2 != 2)
+                    case 1:
+                        switch (int(shopMenu().bagTab))
                         {
-                            if (bagTab2 != 1)
-                            {
-                                if (!bagTab2)
-                                    item = w.shopParty->items[cursor2];
-                            }
-                            else
-                            {
-                                int n3 = cursor2 % 10;
-                                Pointer<WeaponHave> weaponHave = AddressOf(w.shopParty, charaWeapons[cursor2 / 10].weapons[n3]);
-                                item = weaponHave->weaponId;
-                                attachVolumeForMsg = weaponHave->level;
-                            }
+                        case 0:
+                            item = w.shopParty->items[cursor2];
+                            break;
+                        case 1:
+                        {
+                            int weapon = cursor2 % 10;
+                            Pointer<CDngStatusData> shopParty = w.shopParty;
+                            int charaWeapon = cursor2 / 10;
+                            item = shopParty->charaWeapons[charaWeapon].weapons[weapon].weaponId;
+                            attachVolumeForMsg = shopParty->charaWeapons[charaWeapon].weapons[weapon].level;
+                            break;
                         }
-                        else
+                        case 2:
                         {
-                            Pointer<AttachList> attachList = AddressOf(w.shopParty, attachStock[cursor2]);
-                            if (attachList)
+                            Pointer<CDngStatusData> shopParty = w.shopParty;
+                            if (int(AddressOf(shopParty, attachStock[cursor2]).address))
                             {
-                                item = attachList->itemId;
+                                item = shopParty->attachStock[cursor2].itemId;
                                 if (item > 0)
                                 {
-                                    attachVolumeForMsg = GetAttachVolumeForMsg(attachList);
-                                    if (attachList->itemId == 90)
-                                        weaponMsgNo2 = GetWeaponMsgNo2(attachList->weaponId);
+                                    attachVolumeForMsg = GetAttachVolumeForMsg(AddressOf(shopParty, attachStock[cursor2]));
+                                    if (shopParty->attachStock[cursor2].itemId == 90)
+                                        weaponMsgNo = GetWeaponMsgNo2(shopParty->attachStock[cursor2].weaponId);
                                 }
                             }
+                            break;
                         }
+                        }
+                        break;
+                    case 2:
+                        mesId = 1203;
+                        break;
                     }
                     if (item >= 81)
                     {
-                        Pointer<ItemInfo> commonItemInfo(GetCommonItemInfo(item));
+                        Pointer<ItemInfo> commonItemInfo = GetCommonItemInfo(item);
                         if (commonItemInfo)
-                            n2 = commonItemInfo->message + 500;
+                            mesId = commonItemInfo->message + 500;
                     }
-                    if (commonMenuMes2().mesId != n2 || (weaponMsgNo2 > 0 && commonMenuMes2().textVars[0] != weaponMsgNo2 + 100) || commonMenuMes2().number != attachVolumeForMsg)
+                    if (commonMenuMes2().mesId != mesId || (weaponMsgNo > 0 && commonMenuMes2().textVars[0] != weaponMsgNo + 100) || commonMenuMes2().number != attachVolumeForMsg)
                     {
                         commonMenuMes2().numberSigned = 1;
                         commonMenuMes2().numberZero = 0;
                         commonMenuMes2().number = attachVolumeForMsg;
-                        if (weaponMsgNo2 > 0)
-                            commonMenuMes2().textVars[0] = weaponMsgNo2 + 100;
-                        if (n2 < 501)
-                            n2 = 0;
+                        if (weaponMsgNo > 0)
+                            commonMenuMes2().textVars[0] = weaponMsgNo + 100;
+                        if (mesId < 501)
+                            mesId = 0;
                         commonMenuMes2().mesId = -1;
-                        ClsMes_MakeMesWin(CommonMenuMes2, n2);
+                        ClsMes_MakeMesWin(CommonMenuMes2, mesId);
                     }
                     break;
                 }
@@ -2620,7 +2589,7 @@ namespace dc::game
                     if (shopMenu().fadeLevel <= 0)
                         shopMenu().fadeLevel = 0;
                     if (shopMenu().phaseFrames >= 27 && shopMenu().fadeLevel <= 0)
-                        n = 1;
+                        flag = 1;
                     break;
                 case 3:
                     if (CGamePad_Down(GamePad, 61536))
@@ -2641,31 +2610,29 @@ namespace dc::game
                         else
                         {
                             Pointer<CDngStatusData> shopParty = w.shopParty;
-                            int sellKind = itemShopKey2Frame->sellKind;
-                            if (sellKind == 2)
+                            switch (int(itemShopKey2Frame->sellKind))
                             {
-                                memcpy(AddressOf(shopParty, attachStock[boardSpace]), w.shopHaveAttach, 32);
-                                shopParty->attachStock[boardSpace].itemId = itemId;
-                            }
-                            else if (sellKind != 1)
+                            case 0:
+                                shopParty->items[boardSpace] = itemId;
+                                shopParty->itemCounts[boardSpace] = uint16_t(w.shopHaveItems->count);
+                                break;
+                            case 1:
                             {
-                                if (!sellKind)
-                                {
-                                    shopParty->items[boardSpace] = itemId;
-                                    shopParty->itemCounts[boardSpace] = uint16_t(w.shopHaveItems->count);
-                                }
-                            }
-                            else
-                            {
-                                int n2 = boardSpace / 10;
-                                int n3 = boardSpace % 10;
-                                memcpy(AddressOf(shopParty, charaWeapons[n2].weapons[n3]), w.shopHaveWeapons, 248);
-                                shopParty->charaWeapons[n2].weapons[n3].weaponId = itemId;
+                                int charaWeapon = boardSpace / 10;
+                                int weaponSlots = boardSpace % 10;
+                                memcpy(AddressOf(shopParty, charaWeapons[charaWeapon].weapons[weaponSlots]), w.shopHaveWeapons, 248);
+                                shopParty->charaWeapons[charaWeapon].weapons[weaponSlots].weaponId = itemId;
                                 if (shopMenu().heldGoods >= 0)
                                 {
-                                    Pointer<CDngStatusData>(n2 + w.shopParty.address)->weaponSlots[0] = n3;
+                                    w.shopParty->weaponSlots[charaWeapon] = weaponSlots;
                                     shopMenu().heldGoods = -1;
                                 }
+                                break;
+                            }
+                            case 2:
+                                memcpy(AddressOf(shopParty, attachStock[boardSpace]), w.shopHaveAttach, 32);
+                                shopParty->attachStock[boardSpace].itemId = itemId;
+                                break;
                             }
                             InitAllHaveData();
                             ComMenuSePlay(2);
@@ -2729,7 +2696,7 @@ namespace dc::game
                         ClsMes_MakeMesWin(CommonMenuMes1, 1204);
                     if (CGamePad_Down(GamePad, 80))
                     {
-                        int item = Pointer<ShopGood>(w.shopList.address + shopMenu().cursor * 252)->item;
+                        int item = w.shopList[shopMenu().cursor].item;
                         if (shopDataMove().boardSlot >= 0)
                         {
                             ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
@@ -2745,37 +2712,34 @@ namespace dc::game
                         itemShopKey2Frame->buyKind = WhatIsKindofItem(item);
                         int boardSpace = GetBoardSpace(item, AddressOf(itemShopKey2Frame, buyKind));
                         int bagFirstRow = shopMenu().bagFirstRow;
-                        int n2 = boardSpace - bagFirstRow * 5;
-                        int buyKind = itemShopKey2Frame->buyKind;
-                        if (buyKind != 2)
+                        int cell = boardSpace - bagFirstRow * 5;
+                        switch (int(itemShopKey2Frame->buyKind))
                         {
-                            if (buyKind != 1)
-                            {
-                                if (!buyKind)
-                                {
-                                    itemShopKey2Frame->iconData[0] = Pointer<ShopGood>(shopMenu().cursor * 252 + w.shopList.address)->count;
-                                    shopItemFlags = w.shopItemFlags;
-                                }
-                            }
-                            else
-                            {
-                                int cursor = shopMenu().cursor;
-                                memcpy(AddressOf(itemShopKey2Frame, iconData[0]), w.shopList.address + cursor * 252 + 4, 248);
-                                shopItemFlags = w.shopWeaponFlags;
-                            }
-                        }
-                        else
+                        case 0:
+                            itemShopKey2Frame->iconData[0] = w.shopList[shopMenu().cursor].count;
+                            shopItemFlags = Pointer<int>(w.shopItemFlags);
+                            break;
+                        case 1:
                         {
                             int cursor = shopMenu().cursor;
-                            memcpy(AddressOf(itemShopKey2Frame, iconData[0]), w.shopList.address + cursor * 252 + 4, 32);
+                            memcpy(AddressOf(itemShopKey2Frame, iconData[0]), AddressOf(w.shopList + cursor, count), 248);
+                            shopItemFlags = w.shopWeaponFlags;
+                            break;
+                        }
+                        case 2:
+                        {
+                            int cursor = shopMenu().cursor;
+                            memcpy(AddressOf(itemShopKey2Frame, iconData[0]), AddressOf(w.shopList + cursor, count), 32);
                             shopItemFlags = w.shopAttachFlags;
+                            break;
+                        }
                         }
                         shopMenu().bagTab = itemShopKey2Frame->buyKind;
                         int cursor = shopMenu().cursor;
-                        int n3 = cursor / 5 - shopMenu().goodsFirstRow;
-                        int n4 = cursor % 5;
-                        ShopIconMove_IconMoveTarSet(g_ShopDataMove, boardSpace, n2, item, AddressOf(itemShopKey2Frame, iconData[0]), Float(n4 * 40 + 52), Float(n3 * 40 + 148), 0);
-                        if (n2 < 0 || n2 >= 20)
+                        int goodsFirstRow = cursor / 5 - shopMenu().goodsFirstRow;
+                        int n = cursor % 5;
+                        ShopIconMove_IconMoveTarSet(g_ShopDataMove, boardSpace, cell, item, AddressOf(itemShopKey2Frame, iconData[0]), Float(n * 40 + 52), Float(goodsFirstRow * 40 + 148), 0);
+                        if (cell < 0 || cell >= 20)
                         {
                             ShopIconMove_IconAutoMove(g_ShopDataMove, w.shopNoInput, 1);
                             shopDataMove().half02 = -1;
@@ -2786,7 +2750,7 @@ namespace dc::game
                             shopDataMove().x = 0.0f;
                             memset(AddressOf(g_ShopDataMove, gap012[2]), 0, 248);
                         }
-                        *Pointer<uint32_t>(shopItemFlags + boardSpace * 4) = 2;
+                        shopItemFlags[boardSpace] = 2;
                         PersonalBoardLimmitCheck();
                         ShopSpecialFunc();
                         Pointer<CDngStatusData> shopParty = w.shopParty;
@@ -2808,37 +2772,38 @@ namespace dc::game
                     if (CGamePad_Down(GamePad, 80))
                     {
                         int cursor = int16_t(uint16_t(shopMenu().cursor));
-                        int bagTab = shopMenu().bagTab;
                         int items = 0;
                         Pointer<WeaponHave> weaponHave;
-                        if (bagTab != 1)
+                        switch (int(shopMenu().bagTab))
                         {
-                            if (bagTab != 2)
-                            {
-                                if (!bagTab)
-                                {
-                                    int n2 = (int16_t(cursor) << 1) + (w.shopParty.address + 17248);
-                                    items = Element(CDngStatusData, items, uint32_t(n2 + 14));
-                                    Element(CDngStatusData, items, uint32_t(n2 + 14)) = -1;
-                                    Element(CDngStatusData, itemCounts, uint32_t(n2 + 220)) = 0;
-                                    shopItemFlags = w.shopItemFlags;
-                                }
-                            }
-                            else
-                            {
-                                Pointer<AttachList> attachList = AddressOf(w.shopParty, attachStock[int16_t(cursor)]);
-                                items = attachList->itemId;
-                                memset(attachList, 0, 32);
-                                shopItemFlags = w.shopAttachFlags;
-                            }
+                        case 0:
+                        {
+                            int item = int16_t(cursor);
+                            Pointer<CDngStatusData> shopParty = w.shopParty;
+                            items = shopParty->items[item];
+                            shopParty->items[item] = -1;
+                            shopParty->itemCounts[item] = 0;
+                            shopItemFlags = Pointer<int>(w.shopItemFlags);
+                            break;
                         }
-                        else
+                        case 1:
                         {
-                            int n2 = int16_t(cursor);
-                            int n3 = n2 % 10;
-                            weaponHave = AddressOf(w.shopParty, charaWeapons[n2 / 10].weapons[n3]);
+                            int n = int16_t(cursor);
+                            int n2 = n % 10;
+                            weaponHave = AddressOf(w.shopParty, charaWeapons[n / 10].weapons[n2]);
                             items = weaponHave->weaponId;
                             shopItemFlags = w.shopWeaponFlags;
+                            break;
+                        }
+                        case 2:
+                        {
+                            Pointer<CDngStatusData> shopParty = w.shopParty;
+                            int n = int16_t(cursor);
+                            items = shopParty->attachStock[n].itemId;
+                            memset(AddressOf(shopParty, attachStock[n]), 0, 32);
+                            shopItemFlags = w.shopAttachFlags;
+                            break;
+                        }
                         }
                         int calItemMoney = CalItemMoney(items, 1);
                         if (items >= 257)
@@ -2847,12 +2812,12 @@ namespace dc::game
                             memset(weaponHave, 0, 248);
                         }
                         Pointer<CDngStatusData> shopParty = w.shopParty;
-                        int n2 = shopParty->money + calItemMoney;
-                        if (n2 >= 65535)
+                        int money = shopParty->money + calItemMoney;
+                        if (money >= 65535)
                             shopParty->money = 65535;
                         else
-                            shopParty->money = n2;
-                        *Pointer<uint32_t>(shopItemFlags + (int16_t(cursor) << 2)) = 0;
+                            shopParty->money = money;
+                        shopItemFlags[int16_t(cursor)] = 0;
                         shopMenu().phase = 0;
                         ComMenuSePlay(154);
                     }
@@ -2890,34 +2855,34 @@ namespace dc::game
                 }
             }
         }
-        return n;
+        return flag;
     }
 
     // GetItemShopList(int): a leaf (no calls).
-    DC_FUNCTION(0x1e68d0, "GetItemShopList__Fi", int, GetItemShopList, (int a0))
+    DC_FUNCTION(0x1e68d0, "GetItemShopList__Fi", Pointer<uint16_t>, GetItemShopList, (int shopId))
     {
-        return (ItemShopList2 + a0 * 40).address;
+        return (ItemShopList2 + shopId * 40).as<uint16_t>();
     }
 
     // InitShopItemListData(SHOP_ITEMLIST *): it calls memset.
-    DC_FUNCTION(0x1e68f0, "InitShopItemListData__FP13SHOP_ITEMLIST", void, InitShopItemListData, (Pointer<ShopListItem> a0))
+    DC_FUNCTION(0x1e68f0, "InitShopItemListData__FP13SHOP_ITEMLIST", void, InitShopItemListData, (Pointer<ShopListItem> shopListItem))
     {
-        if (!a0)
+        if (!shopListItem)
             return;
-        a0->itemId = 0;
-        memset(AddressOf(a0, gap002[2]), 0, 248);
+        shopListItem->itemId = 0;
+        memset(AddressOf(shopListItem, gap002[2]), 0, 248);
     }
 
     // ShopIconMove::IconMoveTarSet(int, int, int, MENU_ITEMDATA *, float, float, int): it calls memcpy.
-    DC_FUNCTION(0x1e6930, "IconMoveTarSet__12ShopIconMoveFiiiP13MENU_ITEMDATAffi", void, ShopIconMove_IconMoveTarSet, (Pointer<ShopIconMove> self, int a1, int a2, int a3, int a4, Float a5, Float a6, int a7))
+    DC_FUNCTION(0x1e6930, "IconMoveTarSet__12ShopIconMoveFiiiP13MENU_ITEMDATAffi", void, ShopIconMove_IconMoveTarSet, (Pointer<ShopIconMove> self, int slot, int cell, int item, int a4, Float x, Float y, int toBag))
     {
-        self->toBag = a7;
-        self->item = a3;
-        self->slot = a1;
-        self->cell = a2;
+        self->toBag = toBag;
+        self->item = item;
+        self->slot = slot;
+        self->cell = cell;
         memcpy(AddressOf(self, data), a4, 248);
-        self->x = a5;
-        self->y = a6;
+        self->x = x;
+        self->y = y;
     }
 
     // ShopIconMove::IconAutoMoveDraw(): it calls WhatIsKindofItem, fptosi, DrawIconParts.
@@ -2935,57 +2900,57 @@ namespace dc::game
             level = self->data.level;
         if (item2 >= 91 && item2 < 95)
             level = Element(AttachList, values, item2 * 2 + self.address - 154);
-        int fptosi2 = fptosi(self->x);
-        DrawIconParts(item2, fptosi2, fptosi(self->y), 0, 640, 128, level);
+        int x = fptosi(self->x);
+        DrawIconParts(item2, x, fptosi(self->y), 0, 640, 128, level);
     }
 
     // GetItemMoney(int, int): a leaf (no calls).
-    DC_FUNCTION(0x1e6ef0, "GetItemMoney__Fii", int, GetItemMoney, (int a0, int a1))
+    DC_FUNCTION(0x1e6ef0, "GetItemMoney__Fii", int, GetItemMoney, (int item, int sold))
     {
-        if (a1)
-            return int16_t(*Pointer<uint16_t>(a0 * 4 + 0x291a3e));
-        return int16_t(*Pointer<uint16_t>(a0 * 4 + AddressOf(ext_func_info_3 + 51, no).address));
+        if (sold)
+            return int16_t(*Pointer<uint16_t>(item * 4 + 0x291a3e));
+        return int16_t(*Pointer<uint16_t>(item * 4 + AddressOf(ext_func_info_3 + 51, no).address));
     }
 
     // ShopPolySetInit(int, int): it calls CCharacter::SetPosition, CCharacter::SetScale, CCharacter::SetRotation.
-    DC_FUNCTION(0x1e7080, "ShopPolySetInit__Fii", void, ShopPolySetInit, (int a0, int a1))
+    DC_FUNCTION(0x1e7080, "ShopPolySetInit__Fii", void, ShopPolySetInit, (int a0, int shopId))
     {
         Frame<0x430> frame;
         Pointer<uint32_t> values(frame + 0x10);
         Pointer<uint32_t> values2(frame + 0x1c0);
-        Pointer<FVector> vector(frame + 0x400);
-        Pointer<FVector> vector2(frame + 0x410);
-        Pointer<FVector> vector3(frame + 0x420);
+        Pointer<FVector> position(frame + 0x400);
+        Pointer<FVector> scale(frame + 0x410);
+        Pointer<FVector> rotation(frame + 0x420);
         copyBlock(values, 0x2922f0, 432, 16);
         copyBlock(values2, 0x2924a0, 576, 32);
-        vector->x.bits = *Pointer<uint32_t>(a1 * 12 + (a0 * 216 + (frame + 0)) + 16);
-        vector->y.bits = *Pointer<uint32_t>(a1 * 12 + (a0 * 216 + (frame + 0)) + 20);
-        vector->z = 1.0f;
-        vector->w = 0.0f;
+        position->x.bits = *Pointer<uint32_t>(shopId * 12 + (a0 * 216 + (frame + 0)) + 16);
+        position->y.bits = *Pointer<uint32_t>(shopId * 12 + (a0 * 216 + (frame + 0)) + 20);
+        position->z = 1.0f;
+        position->w = 0.0f;
         int i = 0;
         for (;;)
         {
             if (i >= 4)
             {
-                CCharacter_SetPosition(MenuCharaFrame, vector);
-                CCharacter_SetScale(MenuCharaFrame, vector2);
-                CCharacter_SetRotation(MenuCharaFrame, vector3);
+                CCharacter_SetPosition(MenuCharaFrame, position);
+                CCharacter_SetScale(MenuCharaFrame, scale);
+                CCharacter_SetRotation(MenuCharaFrame, rotation);
                 return;
             }
             loopTurned();
-            values2[i + 148] = *Pointer<uint32_t>(a1 * 12 + (a0 * 216 + (frame + 0)) + 24);
-            values2[i + 152] = *Pointer<uint32_t>(i * 4 + (a1 * 16 + (a0 * 288 + (frame + 0))) + 448);
+            values2[i + 148] = *Pointer<uint32_t>(shopId * 12 + (a0 * 216 + (frame + 0)) + 24);
+            values2[i + 152] = *Pointer<uint32_t>(i * 4 + (shopId * 16 + (a0 * 288 + (frame + 0))) + 448);
             i++;
         }
     }
 
     // SetItemShopTalkMode(int, int): a leaf (no calls).
-    DC_FUNCTION(0x1e71d0, "SetItemShopTalkMode__Fii", void, SetItemShopTalkMode, (int a0, int a1))
+    DC_FUNCTION(0x1e71d0, "SetItemShopTalkMode__Fii", void, SetItemShopTalkMode, (int phase, int talkPhase))
     {
-        if (a0 >= 0)
-            shopMenu().phase = a0;
-        if (a1 >= 0)
-            shopMenu().talkPhase = a1;
+        if (phase >= 0)
+            shopMenu().phase = phase;
+        if (talkPhase >= 0)
+            shopMenu().talkPhase = talkPhase;
         if (shopMenu().talkPhase != 1)
             return;
         commonMenuMes3().mesId = -1;
@@ -2993,109 +2958,108 @@ namespace dc::game
     }
 
     // ShopIconDraw(short *, unsigned char *, int, int, int, int, int, int): it calls DrawIconParts.
-    DC_FUNCTION(0x1e7220, "ShopIconDraw__FPsPUciiiiii", void, ShopIconDraw, (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7))
+    DC_FUNCTION(0x1e7220, "ShopIconDraw__FPsPUciiiiii", void, ShopIconDraw, (Pointer<int16_t> a0, Pointer<char> a1, int a2, int a3, int a4, int z, int alpha, int a7))
     {
-        uint32_t n = a7;
-        int i = a3;
-        int i2 = a4;
-        for (int i3 = 0; turn(i3 < a2); i3++)
+        uint32_t alpha2 = a7;
+        int x = a3;
+        int y = a4;
+        for (int i = 0; turn(i < a2); i++)
         {
-            DrawIconParts(int16_t(*Pointer<uint16_t>(a0 + i3 * 2)), i, i2, a5, a6, n, *Pointer<uint8_t>(a1 + i3));
-            i += 40;
-            if (i3 % 5 == 4)
+            DrawIconParts(a0[i], x, y, z, alpha, alpha2, uint8_t(a1[i]));
+            x += 40;
+            if (i % 5 == 4)
             {
-                i = a3;
-                i2 += 40;
+                x = a3;
+                y += 40;
             }
         }
     }
 
     // ShopCurDraw(int, int, int, int, int, int, int): it calls fptosi, DrawMenuWaku, DrawMenuVibeItem,
     // DrawMenuObjectVibe.
-    DC_FUNCTION(0x1e74d0, "ShopCurDraw__Fiiiiiii", void, ShopCurDraw, (int a0, int a1, int a2, int a3, int a4, int a5, int a6))
+    DC_FUNCTION(0x1e74d0, "ShopCurDraw__Fiiiiiii", void, ShopCurDraw, (int a0, int a1, int cursor, int goodsFirstRow, int a4, int space, int alpha))
     {
-        World &w = world();
-        int n = (a5 << 5) + 64;
-        int n2 = 38;
+        int x = (space << 5) + 64;
+        int w = 38;
+        Float f = 0;
         Float f2 = 0;
-        Float f3 = 0;
-        int n3 = 0;
-        int n4 = 0;
+        int n = 0;
+        int n2 = 0;
         if (a4 != 1)
         {
             if (!a4)
             {
-                int n5 = a2 % 5;
-                f2 = Float(a0 + n5 * 40);
-                int n6 = a2 / 5 - a3;
-                if (n6 < 0)
-                    n6 = 0;
-                if (n6 >= 4)
-                    n6 = 3;
-                f3 = Float(a1 + n6 * 40);
+                int n3 = cursor % 5;
+                f = Float(a0 + n3 * 40);
+                int n4 = cursor / 5 - goodsFirstRow;
+                if (n4 < 0)
+                    n4 = 0;
+                if (n4 >= 4)
+                    n4 = 3;
+                f2 = Float(a1 + n4 * 40);
                 if (shopMenu().sideColumn == 2)
                 {
-                    f2 = Float(a0 + 210);
-                    f3 = Float(a1 + 140);
+                    f = Float(a0 + 210);
+                    f2 = Float(a1 + 140);
                 }
-                n3 = fptosi(f2) + 30;
-                n4 = fptosi(f3) - 10;
+                n = fptosi(f) + 30;
+                n2 = fptosi(f2) - 10;
             }
         }
         else
         {
-            f2 = Float(a0 + 144);
-            f3 = Float(a1 + 158);
-            n3 = fptosi(f2) + 30;
-            n4 = fptosi(f3) - 10;
-            n2 = 100;
+            f = Float(a0 + 144);
+            f2 = Float(a1 + 158);
+            n = fptosi(f) + 30;
+            n2 = fptosi(f2) - 10;
+            w = 100;
         }
-        DrawMenuWaku(Float(n3), Float(n4), n2, 38, 0, w.stayTexture, a6);
-        if (a5)
+        DrawMenuWaku(Float(n), Float(n2), w, 38, 0, world().stayTexture, alpha);
+        if (space)
         {
-            f2 += 34.0f;
-            f3 += 20.0f;
+            f += 34.0f;
+            f2 += 20.0f;
         }
         Float cursorX = shopMenu().cursorX;
-        shopMenu().cursorX = cursorX + (f2 - cursorX) / 4.0f;
+        shopMenu().cursorX = cursorX + (f - cursorX) / 4.0f;
         Float cursorY = shopMenu().cursorY;
-        shopMenu().cursorY = cursorY + (f3 - cursorY) / 4.0f;
-        if (a5 == 2)
+        shopMenu().cursorY = cursorY + (f2 - cursorY) / 4.0f;
+        if (space == 2)
         {
-            int fptosi2 = fptosi(shopMenu().cursorX);
-            DrawMenuVibeItem(fptosi2, fptosi(shopMenu().cursorY), 0, -14, a6);
+            int cursorX2 = fptosi(shopMenu().cursorX);
+            DrawMenuVibeItem(cursorX2, fptosi(shopMenu().cursorY), 0, -14, alpha);
         }
-        int fptosi2 = fptosi(shopMenu().cursorX);
-        DrawMenuObjectVibe(fptosi2, fptosi(shopMenu().cursorY), 1, n);
-        w.cursorVibeCnt++;
-        if (w.cursorVibeCnt < 0x202fbf00)
+        int x2 = fptosi(shopMenu().cursorX);
+        DrawMenuObjectVibe(x2, fptosi(shopMenu().cursorY), 1, x);
+        world().cursorVibeCnt++;
+        if (world().cursorVibeCnt < 0x202fbf00)
             return;
-        w.cursorVibeCnt = 0;
+        world().cursorVibeCnt = 0;
     }
 
     // ShopFadeoutDraw(): it calls FrameImageDraw.
     DC_FUNCTION(0x1e7ea0, "ShopFadeoutDraw__Fv", void, ShopFadeoutDraw, ())
     {
-        int n = 0;
+        int stepFrames = 0;
         int phase = shopMenu().phase;
         if (phase != 2)
         {
             if (phase == 1)
             {
                 int phaseFrames = shopMenu().phaseFrames;
-                n = 128 - phaseFrames * 3;
+                stepFrames = 128 - phaseFrames * 3;
             }
         }
         else
         {
             int phaseFrames = shopMenu().phaseFrames;
-            n = phaseFrames * 3 + 64;
+            stepFrames = phaseFrames * 3 + 64;
         }
-        if (n < 0)
-            n = 0;
-        if (n >= 129)
-            n = 128;
-        FrameImageDraw(64, n);
+        if (stepFrames < 0)
+            stepFrames = 0;
+        if (stepFrames >= 129)
+            stepFrames = 128;
+        FrameImageDraw(64, stepFrames);
         int phase2 = shopMenu().phase;
         if (phase2 == 25 || !phase2)
         {
@@ -3109,15 +3073,15 @@ namespace dc::game
 
     // ShopPersonReadStart(int, int): it calls ItemShopGetPacFileName, MenuCalcBufAlignment, StartReadBG, LoadFileBG,
     // ReadBG.
-    DC_FUNCTION(0x1e7fa0, "ShopPersonReadStart__Fii", void, ShopPersonReadStart, (int a0, int a1))
+    DC_FUNCTION(0x1e7fa0, "ShopPersonReadStart__Fii", void, ShopPersonReadStart, (int a0, int shopId))
     {
         Frame<0x70> frame;
-        Pointer<char> text(frame + 0x20);
-        Pointer<uint8_t> bytes(frame + 0x6c);
-        ItemShopGetPacFileName(a0, a1, text);
+        Pointer<char> path(frame + 0x20);
+        Pointer<uint8_t> size(frame + 0x6c);
+        ItemShopGetPacFileName(a0, shopId, path);
         int menuCalcBufAlignment = MenuCalcBufAlignment(shopCashBuffer().base + (shopCashBuffer().used << 4));
         StartReadBG();
-        if (!LoadFileBG(text, menuCalcBufAlignment, bytes))
+        if (!LoadFileBG(path, menuCalcBufAlignment, size))
             return;
         ReadBG();
         shopMenu().keeperState = 0;
@@ -3126,37 +3090,37 @@ namespace dc::game
     // ShopPersonBuild(int, int): it calls ReadBGSync, ItemShopGetImgFileName, GetReadBGFile, GetPackFile,
     // CTextureManager::DeleteTextureBlock, CTextureManager::LoadTextureBlockEX, CCharacter::Initialize,
     // CCharacter::LoadPackData and others.
-    DC_FUNCTION(0x1e8040, "ShopPersonBuild__Fii", int, ShopPersonBuild, (int a0, int a1))
+    DC_FUNCTION(0x1e8040, "ShopPersonBuild__Fii", int, ShopPersonBuild, (int a0, int shopId))
     {
         Frame<0xe0> frame;
         Pointer<ShopPersonBuildFrame> shopPersonBuildFrame(frame + 0x0);
-        Pointer<char> text(frame + 0x50);
+        Pointer<char> packFile(frame + 0x50);
         Pointer<TextureFileEntry> textureFileEntry(frame + 0x90);
         Pointer<TextureFileEntry> textureFileEntry2(frame + 0x9c);
-        Pointer<FVector> vector(frame + 0xc0);
+        Pointer<FVector> position(frame + 0xc0);
         if (!shopMenu().keeperState && ReadBGSync())
             return 0;
-        ItemShopGetImgFileName(a0, a1, text);
-        Pointer<ReadBGRequest> readBGFile(GetReadBGFile(0));
+        ItemShopGetImgFileName(a0, shopId, packFile);
+        Pointer<ReadBGRequest> readBGFile = GetReadBGFile(0);
         int data = readBGFile->data;
-        int n = data + (((readBGFile->size >> 4) + 1) << 4);
+        int base = data + (((readBGFile->size >> 4) + 1) << 4);
         copyBlock(textureFileEntry, 0x292710, 36, 16);
         int keeperBlock = shopMenu().keeperBlock;
         textureFileEntry->slot = keeperBlock;
         textureFileEntry2->slot = keeperBlock;
-        textureFileEntry2->name = GetPackFile2(data, text, AddressOf(shopPersonBuildFrame, buffer2Size));
+        textureFileEntry2->name = GetPackFile2(data, packFile, AddressOf(shopPersonBuildFrame, buffer2Size));
         CTextureManager_DeleteTextureBlock(TexManager, shopMenu().keeperBlock);
         CTextureManager_LoadTextureBlockEX(TexManager, -1, textureFileEntry);
         shopPersonBuildFrame->buffer2Size = edMenuBuffer().size - shopCashBuffer().size;
         int buffer2Size = shopPersonBuildFrame->buffer2Size;
-        shopCashBuffer2().base = n;
+        shopCashBuffer2().base = base;
         shopCashBuffer2().size = buffer2Size;
         shopCashBuffer2().used = 0;
         CCharacter_Initialize(MenuCharaFrame);
         CCharacter_LoadPackData2(MenuCharaFrame, data, 0x29d210 /* "info.cfg" */, ShopCashBuffer2, ShopCashBuffer2, 0);
-        copyBytes(vector, 0x292740, 16);
-        CCharacter_SetPosition(MenuCharaFrame, vector);
-        ShopPolySetInit(a0, a1);
+        copyBytes(position, 0x292740, 16);
+        CCharacter_SetPosition(MenuCharaFrame, position);
+        ShopPolySetInit(a0, shopId);
         if (!menuCharaFrame().rootFrame)
         {
             printf(0x29d220 /* "Frame is NULL\n" */);
@@ -3179,11 +3143,11 @@ namespace dc::game
     DC_FUNCTION(0x1e82b0, "LocalShopPersonDraw__Fv", void, LocalShopPersonDraw, ())
     {
         Frame<0x30> frame;
-        Pointer<FVector> vector(frame + 0x10);
-        Pointer<FVector> vector2(frame + 0x20);
-        copyBytes(vector, 0x292750, 32);
-        CCamera_SetRef(MenuCamera, vector);
-        CCamera_SetPos(MenuCamera, vector2);
+        Pointer<FVector> ref(frame + 0x10);
+        Pointer<FVector> pos(frame + 0x20);
+        copyBytes(ref, 0x292750, 32);
+        CCamera_SetRef(MenuCamera, ref);
+        CCamera_SetPos(MenuCamera, pos);
         ShopMasterVectorSet(0);
         CCharacter_Step(MenuCharaFrame);
         int keeperFrames = shopMenu().keeperFrames;
@@ -3196,7 +3160,7 @@ namespace dc::game
     }
 
     // ShopPersonDraw(int): it calls MenuTextureReload, MenuPolygonDraw.
-    DC_FUNCTION(0x1e8370, "ShopPersonDraw__Fi", void, ShopPersonDraw, (int a0))
+    DC_FUNCTION(0x1e8370, "ShopPersonDraw__Fi", void, ShopPersonDraw, (int shopId))
     {
         MenuTextureReload(shopMenu().keeperBlock);
         MenuPolygonDraw(128, 0x1e82b0);
@@ -3207,60 +3171,60 @@ namespace dc::game
     DC_FUNCTION(0x1e83b0, "ShopMasterVectorSet__Fi", void, ShopMasterVectorSet, (int a0))
     {
         Frame<0x60> frame;
-        Pointer<FVector> vector(frame + 0x20);
-        Pointer<FVector> vector2(frame + 0x30);
-        Pointer<FVector> vector3(frame + 0x40);
-        Pointer<FVector> vector4(frame + 0x50);
+        Pointer<FVector> pos(frame + 0x20);
+        Pointer<FVector> vector(frame + 0x30);
+        Pointer<FVector> rotation(frame + 0x40);
+        Pointer<FVector> delta(frame + 0x50);
         if (a0 != 1 && !a0)
-            CCamera_GetPos(MenuCamera, vector);
-        sceVu0CopyVector(vector2, AddressOf(MenuCharaFrame, posX));
-        CObject_GetRotation2(MenuCharaFrame, vector3);
-        sceVu0SubVector(vector4, vector2, vector);
-        Float atan2f2 = atan2f(-vector4->x, -vector4->z);
-        vector3->y = AngleInterpolate(vector3->y, atan2f2, 0.1f, 0);
-        CCharacter_SetRotation(MenuCharaFrame, vector3);
+            CCamera_GetPos(MenuCamera, pos);
+        sceVu0CopyVector(vector, AddressOf(MenuCharaFrame, posX));
+        CObject_GetRotation2(MenuCharaFrame, rotation);
+        sceVu0SubVector(delta, vector, pos);
+        Float atan2f2 = atan2f(-delta->x, -delta->z);
+        rotation->y = AngleInterpolate(rotation->y, atan2f2, 0.1f, 0);
+        CCharacter_SetRotation(MenuCharaFrame, rotation);
     }
 
     // ChargeShopLimmitCheck(): a leaf (no calls).
     DC_FUNCTION(0x1e8620, "ChargeShopLimmitCheck__Fv", void, ChargeShopLimmitCheck, ())
     {
-        int n = int16_t(ChargeShopMax[int(shopMenu().bagTab)]);
+        int bagTab = int16_t(ChargeShopMax[int(shopMenu().bagTab)]);
         int goodsFirstRow = shopMenu().goodsFirstRow;
-        int n2 = n / 5;
-        int n3 = n2 - 4;
-        if (n3 < 0)
-            n3 = 0;
-        if (n - 1 >= shopMenu().cursor || shopMenu().focus)
+        int n = bagTab / 5;
+        int n2 = n - 4;
+        if (n2 < 0)
+            n2 = 0;
+        if (bagTab - 1 >= shopMenu().cursor || shopMenu().focus)
         {
-            if (n3 >= goodsFirstRow)
+            if (n2 >= goodsFirstRow)
                 return;
             int goodsFirstRow2;
             for (;;)
             {
                 goodsFirstRow2 = shopMenu().goodsFirstRow;
-                if (n3 >= goodsFirstRow2)
+                if (n2 >= goodsFirstRow2)
                     break;
                 loopTurned();
                 shopMenu().goodsFirstRow--;
             }
             shopMenu().goodsScrollY = Float(138 - goodsFirstRow2 * 40);
             int goodsFirstRow3 = shopMenu().goodsFirstRow;
-            Float f2;
+            Float f;
             if (goodsFirstRow3 >= 0)
-                f2 = Float(goodsFirstRow3);
+                f = Float(goodsFirstRow3);
             else
             {
-                Float f3 = Float(int((uint32_t(goodsFirstRow3) >> 1) | (goodsFirstRow3 & 1)));
-                f2 = f3 + f3;
+                Float f2 = Float(int((uint32_t(goodsFirstRow3) >> 1) | (goodsFirstRow3 & 1)));
+                f = f2 + f2;
             }
-            shopMenu().scrollBarPos = 142.0f + 114.0f * f2 / Float(n2);
+            shopMenu().scrollBarPos = 142.0f + 114.0f * f / Float(n);
             return;
         }
         int cursor;
         for (;;)
         {
             cursor = shopMenu().cursor;
-            if (cursor < n)
+            if (cursor < bagTab)
                 break;
             loopTurned();
             shopMenu().cursor -= 5;
@@ -3270,18 +3234,18 @@ namespace dc::game
             shopMenu().goodsFirstRow = 0;
         int goodsFirstRow2 = shopMenu().goodsFirstRow;
         shopMenu().goodsScrollY = Float(138 - goodsFirstRow2 * 40);
-        if (n2 <= 0)
-            n2 = 4;
+        if (n <= 0)
+            n = 4;
         int goodsFirstRow3 = shopMenu().goodsFirstRow;
-        Float f2;
+        Float f;
         if (goodsFirstRow3 >= 0)
-            f2 = Float(goodsFirstRow3);
+            f = Float(goodsFirstRow3);
         else
         {
-            Float f3 = Float(int((uint32_t(goodsFirstRow3) >> 1) | (goodsFirstRow3 & 1)));
-            f2 = f3 + f3;
+            Float f2 = Float(int((uint32_t(goodsFirstRow3) >> 1) | (goodsFirstRow3 & 1)));
+            f = f2 + f2;
         }
-        shopMenu().scrollBarPos = 142.0f + 114.0f * f2 / Float(n2);
+        shopMenu().scrollBarPos = 142.0f + 114.0f * f / Float(n);
     }
 
     // ExitChargeShop(): it calls ShopMenuExit.
@@ -3303,26 +3267,26 @@ namespace dc::game
     }
 
     // CalItemMoney(int, int): it calls GetItemMoney.
-    DC_FUNCTION(0x1eb2d0, "CalItemMoney__Fii", int, CalItemMoney, (int a0, int a1))
+    DC_FUNCTION(0x1eb2d0, "CalItemMoney__Fii", int, CalItemMoney, (int item, int sold))
     {
-        if (a0 < 81)
+        if (item < 81)
             return 0;
-        return int16_t(GetItemMoney(a0, a1));
+        return int16_t(GetItemMoney(item, sold));
     }
 
     // WeaponCalMoney(WEAPON_HAVE *, int): it calls CalItemMoney.
-    DC_FUNCTION(0x1eb310, "WeaponCalMoney__FP11WEAPON_HAVEi", int, WeaponCalMoney, (Pointer<WeaponHave> a0, int a1))
+    DC_FUNCTION(0x1eb310, "WeaponCalMoney__FP11WEAPON_HAVEi", int, WeaponCalMoney, (Pointer<WeaponHave> weaponHave, int sold))
     {
-        if (!a0)
+        if (!weaponHave)
             return 0;
         int i = 0;
         for (int i2 = 0; turn(i2 < 6); i2++)
         {
-            if (int(AddressOf(a0, attach[i2]).address))
+            if (int(AddressOf(weaponHave, attach[i2]).address))
             {
-                int itemId = a0->attach[i2].itemId;
+                int itemId = weaponHave->attach[i2].itemId;
                 if (itemId >= 81)
-                    i += CalItemMoney(itemId, a1);
+                    i += CalItemMoney(itemId, sold);
             }
         }
         return i;
@@ -3332,23 +3296,25 @@ namespace dc::game
     DC_FUNCTION(0x1ec120, "ItemShopLoop2__Fv", int, ItemShopLoop2, ())
     {
         ReadBG();
-        int itemShopKey2 = ItemShopKey2();
+        int itemShopKey = ItemShopKey2();
         ItemShopDraw2();
-        if (!itemShopKey2)
-            return itemShopKey2;
+        if (!itemShopKey)
+            return itemShopKey;
         ExitItemShop2();
-        return itemShopKey2;
+        return itemShopKey;
     }
 
     // GetNowMasterMsgNo2(int, int): it calls CheckBuyItemFunc2.
-    DC_FUNCTION(0x1ed470, "GetNowMasterMsgNo2__Fii", int, GetNowMasterMsgNo2, (int a0, int a1))
+    DC_FUNCTION(0x1ed470, "GetNowMasterMsgNo2__Fii", int, GetNowMasterMsgNo2, (int a0, int shopId))
     {
         int n = a0 * 2000;
-        int n2 = a1 * 5;
+        int n2 = shopId * 5;
         int n3 = n2 * 20;
         int n4 = n + 2000 + n3;
         int phase = shopMenu().phase;
-        if (!phase)
+        switch (phase)
+        {
+        case 0:
         {
             int focus = shopMenu().focus;
             if (focus == 2)
@@ -3363,39 +3329,42 @@ namespace dc::game
                 return n4 + 40;
             return n4 + 30;
         }
-        if (phase == 2 || phase == 25)
+        case 2:
+        case 25:
             return n4 + 91;
-        if (phase == 24)
-            return n4 + 90;
-        if (phase == 20)
-            return n4 + 75;
-        if (phase == 12)
+        case 4:
+            return n4 + 54;
+        case 5:
+            return n4 + 53;
+        case 6:
+            return n4 + 65;
+        case 8:
+            return n4 + 58;
+        case 10:
+        case 11:
+            return n4 + 55;
+        case 12:
         {
-            int buyItemFunc2 = CheckBuyItemFunc2();
-            if (buyItemFunc2 & 2)
+            int buyItemFunc = CheckBuyItemFunc2();
+            if (buyItemFunc & 2)
                 n4 = n + 2070 + n3;
-            if (buyItemFunc2 & 4)
+            if (buyItemFunc & 4)
                 n4 = n + 2071 + n3;
-            if (buyItemFunc2 & 6)
+            if (buyItemFunc & 6)
                 return n + 2072 + n3;
             return n4;
         }
-        if (phase == 6)
-            return n4 + 65;
-        if (phase == 10 || phase == 11)
-            return n4 + 55;
-        if (phase == 8)
-            return n4 + 58;
-        if (phase == 5)
-            return n4 + 53;
-        if (phase == 4)
-            return n4 + 54;
-        if (phase == 23)
-            return n4 + 51;
-        if (phase == 22)
-            return n4 + 56;
-        if (phase == 21)
+        case 20:
+            return n4 + 75;
+        case 21:
             return n4 + 52;
+        case 22:
+            return n4 + 56;
+        case 23:
+            return n4 + 51;
+        case 24:
+            return n4 + 90;
+        }
         if (phase != 7)
             return n4;
         return n4 + 50;
@@ -3437,10 +3406,10 @@ namespace dc::game
         }
         if (shopMenu().talkPhase == 1)
         {
-            int nowMasterMsgNo2 = GetNowMasterMsgNo2(a0, shopMenu().shopId);
-            if (shopMenu().messageNo != nowMasterMsgNo2 || CGamePad_Down(GamePad, 96))
+            int nowMasterMsgNo = GetNowMasterMsgNo2(a0, shopMenu().shopId);
+            if (shopMenu().messageNo != nowMasterMsgNo || CGamePad_Down(GamePad, 96))
             {
-                shopMenu().messageNo = nowMasterMsgNo2;
+                shopMenu().messageNo = nowMasterMsgNo;
                 commonMenuMes3().mesId = -1;
                 ClsMes_MakeMesWin(CommonMenuMes3, shopMenu().messageNo);
                 keeperMotion = 3;
@@ -3480,9 +3449,9 @@ namespace dc::game
         Pointer<FVector> vector(frame + 0x10);
         Pointer<IntPoint> intPoint(frame + 0x20);
         Pointer<IntPoint> intPoint2(frame + 0x38);
-        Pointer<FVector> vector2(frame + 0x40);
+        Pointer<FVector> scale(frame + 0x40);
         sceVu0CopyVector(vector, AddressOf(MenuCharaFrame, posX));
-        CObject_GetScale(MenuCharaFrame, vector2);
+        CObject_GetScale(MenuCharaFrame, scale);
         vector->x -= 2.0f;
         vector->y += 0.85f * menuCharaFrame().shopTalkScale;
         vector->w = 1.0f;
@@ -3492,14 +3461,14 @@ namespace dc::game
     }
 
     // ItemShopGetPacFileName(int, int, char *): it calls strcpy, strcat.
-    DC_FUNCTION(0x1eda80, "ItemShopGetPacFileName__FiiPc", void, ItemShopGetPacFileName, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1eda80, "ItemShopGetPacFileName__FiiPc", void, ItemShopGetPacFileName, (int a0, int shopId, Pointer<char> a2))
     {
         Frame<0x110> frame;
         Pointer<uint32_t> values(frame + 0x20);
         Pointer<uint8_t> bytes(frame + 0xb0);
         Pointer<uint8_t> bytes2(frame + 0xd0);
         copyBlock(values, 0x292850, 144, 16);
-        strcpy(bytes, *Pointer<uint32_t>(a1 * 4 + (a0 * 72 + (frame + 0)) + 32));
+        strcpy(bytes, *Pointer<uint32_t>(shopId * 4 + (a0 * 72 + (frame + 0)) + 32));
         strcat(bytes, 0x29d2d8 /* "a.pac" */);
         int i = 0x2928e0 /* "commenu/shopchara/" */;
         int i2 = bytes2.address;
@@ -3521,7 +3490,7 @@ namespace dc::game
     }
 
     // ItemShopGetImgFileName(int, int, char *): it calls strcpy, strcat.
-    DC_FUNCTION(0x1edb60, "ItemShopGetImgFileName__FiiPc", void, ItemShopGetImgFileName, (int a0, int a1, int a2))
+    DC_FUNCTION(0x1edb60, "ItemShopGetImgFileName__FiiPc", void, ItemShopGetImgFileName, (int a0, int shopId, Pointer<char> a2))
     {
         Frame<0xb0> frame;
         Pointer<uint32_t> values(frame + 0x20);
@@ -3537,7 +3506,7 @@ namespace dc::game
             i2 += 16;
             if (i3 <= 0)
             {
-                strcpy(a2, *Pointer<uint32_t>(a1 * 4 + (a0 * 72 + (frame + 0)) + 32));
+                strcpy(a2, *Pointer<uint32_t>(shopId * 4 + (a0 * 72 + (frame + 0)) + 32));
                 strcat(a2, 0x29d368 /* "01.img" */);
                 return;
             }

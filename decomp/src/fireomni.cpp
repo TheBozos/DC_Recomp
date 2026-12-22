@@ -29,38 +29,38 @@ namespace dc::game
         Pointer<IntRect> intRect7(frame + 0xb0);
         Pointer<IntRect> intRect8(frame + 0xc0);
         Pointer<uint16_t> values(frame + 0xd0);
-        Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1));
-        if (!texture2)
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+        if (!texture)
             return;
-        if (texture2->kind != 1)
+        if (texture->kind != 1)
         {
-            Pointer<CTexture> texture22(CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1));
-            *Pointer<uint64_t>(frame + 0xd8) = texture22->tex0;
-            int fptosi2 = fptosi(self->flameFrame);
-            *intRect8 = {0, fptosi2 << 6, 64, 64};
+            Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+            *Pointer<uint64_t>(frame + 0xd8) = texture2->tex0;
+            int flameFrame = fptosi(self->flameFrame);
+            *intRect8 = {0, flameFrame << 6, 64, 64};
             *intRect7 = {0, 0, 128, 128};
-            int fptosi3 = fptosi(self->scroll);
-            *intRect6 = {0, fptosi3, 128, 64};
+            int y = fptosi(self->scroll);
+            *intRect6 = {0, y, 128, 64};
             *intRect5 = {0, 0, 128, 128};
-            int texture23 = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
-            int texture24 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
-            blendTextuer(0, values[4] & 16383, (*Pointer<uint64_t>(frame + 0xd8) << 44) >> 58, (uint64_t(values[5]) << 54) >> 58, texture23, intRect5, intRect6, texture24, intRect7, intRect8);
+            Pointer<CTexture> texture3 = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
+            Pointer<CTexture> texture4 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+            blendTextuer(0, values[4] & 16383, (*Pointer<uint64_t>(frame + 0xd8) << 44) >> 58, (uint64_t(values[5]) << 54) >> 58, texture3, intRect5, intRect6, texture4, intRect7, intRect8);
             return;
         }
-        int fptosi2 = fptosi(self->flameFrame);
-        int i = fptosi2 & 3;
-        if (fptosi2 < 0 && i)
+        int flameFrame = fptosi(self->flameFrame);
+        int i = flameFrame & 3;
+        if (flameFrame < 0 && i)
             i -= 4;
-        Pointer<CTexture> texture22(CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1));
-        *Pointer<uint64_t>(values.address) = texture22->tex0;
-        *intRect4 = {i << 6, (fptosi2 >> 2) << 6, 64, 64};
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+        *values.as<uint64_t>() = texture2->tex0;
+        *intRect4 = {i << 6, (flameFrame >> 2) << 6, 64, 64};
         *intRect3 = {0, 0, 128, 128};
-        int fptosi3 = fptosi(self->scroll);
-        *intRect2 = {0, fptosi3, 128, 64};
+        int y = fptosi(self->scroll);
+        *intRect2 = {0, y, 128, 64};
         *intRect = {0, 0, 128, 128};
-        int texture23 = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
-        int texture24 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
-        blendTextuer(0, values[0] & 16383, (*Pointer<uint64_t>(values.address) << 44) >> 58, (uint64_t(values[1]) << 54) >> 58, texture23, intRect, intRect2, texture24, intRect3, intRect4);
+        Pointer<CTexture> texture3 = CTextureManager_GetTexture2(TexManager, 0x29a0d0 /* "d01e03" */, -1);
+        Pointer<CTexture> texture4 = CTextureManager_GetTexture2(TexManager, 0x29a0c0 /* "d01e02" */, -1);
+        blendTextuer(0, values[0] & 16383, (*values.as<uint64_t>() << 44) >> 58, (uint64_t(values[1]) << 54) >> 58, texture3, intRect, intRect2, texture4, intRect3, intRect4);
     }
 
     // void CFireOmni::DrawRaster(): the fire's flames drawn as sprites.
@@ -75,47 +75,47 @@ namespace dc::game
         Pointer<uint16_t> values2(frame + 0xe8);
         if (MGRotTransPers3DSprite(intVector, values, Vector(self->posX, 3.0f + self->posY, self->posZ, 1.0f), 15.0f, 16.0f, 0) != 1)
             return;
-        int x4 = intVector->x;
-        int n = (x4 - 27648) >> 4;
-        int y4 = intVector->y;
-        int n2 = (y4 - 30976) >> 3;
-        int n3 = (values[0] - x4) >> 4;
-        int i = (values[1] - y4) >> 4 >> 1;
-        if (n + n3 >= 640 && n < 640)
-            n3 = 639 - n;
-        if (n < 0)
+        int x = intVector->x;
+        int x2 = (x - 27648) >> 4;
+        int y = intVector->y;
+        int y2 = (y - 30976) >> 3;
+        int w = (values[0] - x) >> 4;
+        int h = (values[1] - y) >> 4 >> 1;
+        if (x2 + w >= 640 && x2 < 640)
+            w = 639 - x2;
+        if (x2 < 0)
         {
-            int n4 = n + n3;
-            if (n4 > 0)
+            int n = x2 + w;
+            if (n > 0)
             {
-                n3 = n4;
-                n = 0;
+                w = n;
+                x2 = 0;
             }
         }
-        if (n2 <= 0)
+        if (y2 <= 0)
         {
-            i += n2 >> 1;
-            n2 = 0;
+            h += y2 >> 1;
+            y2 = 0;
         }
-        Pointer<CTexture> texture2(CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1));
-        *Pointer<uint64_t>(values2.address) = texture2->tex0;
+        Pointer<CTexture> texture = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
+        *values2.as<uint64_t>() = texture->tex0;
         *intRect3 = {0, 0, 64, 64};
-        *intRect2 = {0, 0, n3, i};
-        *intRect = {n, n2 >> 1, n3, i};
-        int texture22 = CTextureManager_GetTexture2(TexManager, 0x29a0e8 /* "alpha01" */, -1);
-        blendTextuerTest(0, values2[0] & 16383, (*Pointer<uint64_t>(values2.address) << 44) >> 58, (uint64_t(values2[1]) << 54) >> 58, intRect, texture22, intRect2, intRect3, Float(intVector->z >> 4), self->rasterPhase);
-        set2DSprite(0, CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1), Rect(n, n2, n3, i << 1), Rect(1, 1, n3 - 2, i - 2));
+        *intRect2 = {0, 0, w, h};
+        *intRect = {x2, y2 >> 1, w, h};
+        Pointer<CTexture> texture2 = CTextureManager_GetTexture2(TexManager, 0x29a0e8 /* "alpha01" */, -1);
+        blendTextuerTest(0, values2[0] & 16383, (*values2.as<uint64_t>() << 44) >> 58, (uint64_t(values2[1]) << 54) >> 58, intRect, texture2, intRect2, intRect3, Float(intVector->z >> 4), self->rasterPhase);
+        set2DSprite(0, CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1), Rect(x2, y2, w, h << 1), Rect(1, 1, w - 2, h - 2));
     }
 
     // void CFireOmni::DrawFire(int, int, CCamera *, float *, float, int, float): the fire drawn: its flames as 3D
     // sprites with fog, their blend (blendTextuer) and the GS registers set in the packet.
-    DC_FUNCTION(0x161ac0, "DrawFire__9CFireOmniFiiP7CCameraPffif", void, CFireOmni_DrawFire, (Pointer<CFireOmni> self, int a1, int a2, int a3, int a4, Float a5, int a6, Float a7))
+    DC_FUNCTION(0x161ac0, "DrawFire__9CFireOmniFiiP7CCameraPffif", void, CFireOmni_DrawFire, (Pointer<CFireOmni> self, int a1, int a2, Pointer<CCamera> camera2, Pointer<Float> a4, Float size, int pointKind, Float a7))
     {
         Frame<0x170> frame;
         Pointer<FireOmniDrawFireFrame> fireOmniDrawFireFrame(frame + 0x0);
-        Pointer<FVector> vector(frame + 0x90);
-        Pointer<FVector> vector2(frame + 0xa0);
-        Pointer<FVector> vector3(frame + 0xd0);
+        Pointer<FVector> pos(frame + 0x90);
+        Pointer<FVector> ref(frame + 0xa0);
+        Pointer<FVector> pos2(frame + 0xd0);
         Pointer<IntVector4> intVector4(frame + 0xe0);
         Pointer<IntVector4> intVector42(frame + 0xf0);
         Pointer<IntVector4> intVector43(frame + 0x100);
@@ -128,34 +128,34 @@ namespace dc::game
             if (!self->texture1)
                 self->texture1 = CTextureManager_GetTexture2(TexManager, 0x29a0c8 /* "blender" */, -1);
         }
-        CCamera_GetPos(a3, vector);
-        CCamera_GetRef(a3, vector2);
-        sceVu0SubVector(vector, vector, vector2);
-        sceVu0Normalize(vector, vector);
-        sceVu0ScaleVector(vector, vector, a7);
+        CCamera_GetPos(camera2, pos);
+        CCamera_GetRef(camera2, ref);
+        sceVu0SubVector(pos, pos, ref);
+        sceVu0Normalize(pos, pos);
+        sceVu0ScaleVector(pos, pos, a7);
         fireOmniDrawFireFrame->fog.bits = *Pointer<uint32_t>(0x2a1ef8);
-        if (a6 & 1)
+        if (pointKind & 1)
         {
-            *vector3 = {self->posX, 4.6f + self->posY, self->posZ, 1.0f};
-            if (MGRotTransPers3DSprite(intVector4, intVector42, vector3, 18.0f * a5, 9.0f * a5, 1) == 1)
+            *pos2 = {self->posX, 4.6f + self->posY, self->posZ, 1.0f};
+            if (MGRotTransPers3DSprite(intVector4, intVector42, pos2, 18.0f * size, 9.0f * size, 1) == 1)
             {
                 set3DSpriteFog(0, self->texture0, Rect(0, 0, 64, 64), intVector4, intVector42, spriteRgba);
                 set3DSpriteFog(0, self->texture1, Rect(2, 2, 124, 124), intVector4, intVector42, spriteRgba);
             }
         }
-        if (a6 & 2)
+        if (pointKind & 2)
         {
             self->drawCount++;
             srand(self->seed);
             if (self->drawCount >= 5)
             {
-                Float f2 = 1.0f + 0.1f * Float(rand()) / 2.1474836e+09f;
-                self->flickerW = f2;
-                self->flickerH = f2;
+                Float flickerH = 1.0f + 0.1f * Float(rand()) / 2.1474836e+09f;
+                self->flickerW = flickerH;
+                self->flickerH = flickerH;
                 self->drawCount = 0;
             }
-            *vector3 = {self->posX, 4.6f + self->posY, self->posZ, 1.0f};
-            if (MGRotTransPers3DSprite(intVector4, intVector42, vector3, 45.0f * self->flickerW * a5, 45.0f * self->flickerH * a5 / 2.0f, 1) == 1)
+            *pos2 = {self->posX, 4.6f + self->posY, self->posZ, 1.0f};
+            if (MGRotTransPers3DSprite(intVector4, intVector42, pos2, 45.0f * self->flickerW * size, 45.0f * self->flickerH * size / 2.0f, 1) == 1)
             {
                 fireOmniDrawFireFrame->cornerB.x = fireOmniDrawFireFrame->spriteMax.x;
                 fireOmniDrawFireFrame->cornerB.y = fireOmniDrawFireFrame->spriteMin.y;
@@ -165,11 +165,11 @@ namespace dc::game
                 fireOmniDrawFireFrame->cornerC.y = fireOmniDrawFireFrame->spriteMax.y;
                 fireOmniDrawFireFrame->cornerC.z = fireOmniDrawFireFrame->spriteMax.z;
                 intVector44->w = intVector42->w;
-                vector3->x += vector->x;
-                vector3->y += vector->y;
-                vector3->z += vector->z;
-                Float f2 = 45.0f * a5;
-                if (MGRotTransPers3DSprite(AddressOf(fireOmniDrawFireFrame, innerMin), AddressOf(fireOmniDrawFireFrame, innerMax), vector3, f2 + self->flickerW, (f2 + self->flickerH) / 2.0f, 0) == 1)
+                pos2->x += pos->x;
+                pos2->y += pos->y;
+                pos2->z += pos->z;
+                Float f = 45.0f * size;
+                if (MGRotTransPers3DSprite(AddressOf(fireOmniDrawFireFrame, innerMin), AddressOf(fireOmniDrawFireFrame, innerMax), pos2, f + self->flickerW, (f + self->flickerH) / 2.0f, 0) == 1)
                 {
                     int z = fireOmniDrawFireFrame->innerMin.z;
                     fireOmniDrawFireFrame->spriteMax.z = z;
@@ -185,32 +185,32 @@ namespace dc::game
     // CFireOmni::FireStep(): it calls rand, fptosi.
     DC_FUNCTION(0x1616f0, "FireStep__9CFireOmniFv", void, CFireOmni_FireStep, (Pointer<CFireOmni> self))
     {
-        Float f2 = self->flameFrame - 0.4f;
-        self->flameFrame = f2;
-        if (f2 <= 0.0f)
+        Float flameFrame = self->flameFrame - 0.4f;
+        self->flameFrame = flameFrame;
+        if (flameFrame <= 0.0f)
             self->flameFrame = 14.8f;
-        Float f3 = self->scroll + 1.0f;
-        self->scroll = f3;
-        if (f3 >= 128.0f)
+        Float scroll = self->scroll + 1.0f;
+        self->scroll = scroll;
+        if (scroll >= 128.0f)
             self->scroll = 0.0f;
         self->seed = fptosi(Float(60000) * Float(rand()) / 2.1474836e+09f);
     }
 
     // CFireOmni::SetTexture(CTexture *, CTexture *): a leaf (no calls).
-    DC_FUNCTION(0x161aa0, "SetTexture__9CFireOmniFP8CTextureP8CTexture", void, CFireOmni_SetTexture, (Pointer<CFireOmni> self, int a1, int a2))
+    DC_FUNCTION(0x161aa0, "SetTexture__9CFireOmniFP8CTextureP8CTexture", void, CFireOmni_SetTexture, (Pointer<CFireOmni> self, Pointer<CTexture> texture0, Pointer<CTexture> texture1))
     {
-        self->texture0 = a1;
-        self->texture1 = a2;
+        self->texture0 = texture0;
+        self->texture1 = texture1;
         self->texSet = 1;
     }
 
     // CFireOmni::RasterStep(): it calls rand.
     DC_FUNCTION(0x162280, "RasterStep__9CFireOmniFv", void, CFireOmni_RasterStep, (Pointer<CFireOmni> self))
     {
-        Float f2 = 2.0f * Float(rand()) / 2.1474836e+09f;
-        Float f3 = self->rasterPhase + f2;
-        self->rasterPhase = f3;
-        if (f3 < 8.0f)
+        Float f = 2.0f * Float(rand()) / 2.1474836e+09f;
+        Float rasterPhase = self->rasterPhase + f;
+        self->rasterPhase = rasterPhase;
+        if (rasterPhase < 8.0f)
             return;
         self->rasterPhase = 0.0f;
     }
@@ -247,15 +247,15 @@ namespace dc::game
         self->drawCount = fptosi(4.0f * Float(rand()) / 2.1474836e+09f);
         self->seed = 0;
         self->word00 = 0;
-        self->texture1 = 0;
-        self->texture0 = 0;
+        self->texture1 = nullptr;
+        self->texture0 = nullptr;
         self->texSet = 0;
     }
 
     // blendTextuer(sceVif1Packet *, int, int, int, CTexture *, const CRect<i> &, const CRect<i> &, CTexture *, const
     // CRect<i> &, const CRect<i> &): it calls MGGetFBuffTex, sceVif1PkCnt, sceVif1PkOpenDirectCode,
     // sceVif1PkOpenGifTag, sceVif1PkAddGsAD, sceVif1PkCloseGifTag, sceVif1PkCloseDirectCode.
-    DC_FUNCTION(0x162580, "blendTextuer__FP13sceVif1PacketiiiP8CTextureRC8CRect<i>RC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>", void, blendTextuer, (int a0, int a1, int a2, int a3, Pointer<CTexture> a4, Pointer<IntRect> a5, Pointer<IntRect> a6, int a7, int a8, int a9))
+    DC_FUNCTION(0x162580, "blendTextuer__FP13sceVif1PacketiiiP8CTextureRC8CRect<i>RC8CRect<i>P8CTextureRC8CRect<i>RC8CRect<i>", void, blendTextuer, (int vif1Packet, int a1, int a2, int a3, Pointer<CTexture> texture, Pointer<IntRect> intRect, Pointer<IntRect> intRect2, Pointer<CTexture> texture2, Pointer<IntRect> intRect3, Pointer<IntRect> intRect4))
     {
         Frame<0xd0> frame;
         Pointer<GsTex0Reg> gsTex0Reg(frame + 0xa8);
@@ -266,59 +266,59 @@ namespace dc::game
         Pointer<Float> value(frame + 0xcc);
         *value = 1.0f;
         MGGetFBuffTex(gsTex0Reg);
-        sceVif1PkCnt(a0, 0);
-        sceVif1PkOpenDirectCode(a0, 0);
-        sceVif1PkOpenGifTag(a0, *g_GiftagAD.as<Quad>());
-        sceVif1PkAddGsAD(a0, 20, 97);
-        sceVif1PkAddGsAD(a0, 63, 0);
-        sceVif1PkAddGsAD(a0, 6, gsTex0Reg->value);
-        sceVif1PkAddGsAD(a0, 76, (uint64_t(a3) << 24) | (uint64_t(a1 >> 5) | (uint64_t(a2) << 16)));
+        sceVif1PkCnt(vif1Packet, 0);
+        sceVif1PkOpenDirectCode(vif1Packet, 0);
+        sceVif1PkOpenGifTag(vif1Packet, *g_GiftagAD.as<Quad>());
+        sceVif1PkAddGsAD(vif1Packet, 20, 97);
+        sceVif1PkAddGsAD(vif1Packet, 63, 0);
+        sceVif1PkAddGsAD(vif1Packet, 6, gsTex0Reg->value);
+        sceVif1PkAddGsAD(vif1Packet, 76, (uint64_t(a3) << 24) | (uint64_t(a1 >> 5) | (uint64_t(a2) << 16)));
         copyBytes(gsTestFields, mgPixelTest, 8);
         gsTestFields->alphaTest &= -2;
         gsTestFields->depthTest = (gsTestFields->depthTest & -2) | 1;
         gsTestFields->depthTest = (gsTestFields->depthTest & -7) | 2;
-        sceVif1PkAddGsAD(a0, 71, *gsTestFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 71, *gsTestFields.as<uint64_t>());
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
-        sceVif1PkAddGsAD(a0, 0, 262);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-        sceVif1PkAddGsAD(a0, 6, a4->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a6->x << 4) | (uint64_t(a6->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a5->x << 4) + 27648) | (uint64_t((a5->y << 4) + 30976) << 16));
-        int x4 = a6->x;
-        sceVif1PkAddGsAD(a0, 3, uint64_t((x4 + a6->w) << 4) | (uint64_t((x4 + a6->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a5->x + a5->w) << 4) + 27648) | (uint64_t(((a5->y + a5->h) << 4) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 0, 342);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-        sceVif1PkAddGsAD(a0, 6, a4->tex0);
-        sceVif1PkAddGsAD(a0, 3, uint64_t(a6->x << 4) | (uint64_t(a6->y << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t((a5->x << 4) + 27648) | (uint64_t((a5->y << 4) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t((a6->x + a6->w) << 4) | (uint64_t((a6->y + a6->h) << 4) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(((a5->x + a5->w) << 4) + 27648) | (uint64_t(((a5->y + a5->h) << 4) + 30976) << 16));
-        sceVif1PkAddGsAD(a0, 63, 0);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 0, 262);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 4) + 30976) << 16));
+        int x = intRect2->x;
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((x + intRect2->w) << 4) | (uint64_t((x + intRect2->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 0, 342);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect2->x << 4) | (uint64_t(intRect2->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect->x << 4) + 27648) | (uint64_t((intRect->y << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect2->x + intRect2->w) << 4) | (uint64_t((intRect2->y + intRect2->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect->x + intRect->w) << 4) + 27648) | (uint64_t(((intRect->y + intRect->h) << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 63, 0);
         copyBytes(values, mgZBuffer, 8);
         gsZbufFields->mask = (gsZbufFields->mask & -2) | 1;
-        sceVif1PkAddGsAD(a0, 78, values[0]);
+        sceVif1PkAddGsAD(vif1Packet, 78, values[0]);
         copyBytes(gsAlphaFields, mgAlpha, 8);
         gsAlphaFields->blend = (gsAlphaFields->blend & -4) | 1;
         gsAlphaFields->blend = (gsAlphaFields->blend & -13) | 8;
         gsAlphaFields->blend &= -49;
         gsAlphaFields->blend &= -193;
-        sceVif1PkAddGsAD(a0, 66, *gsAlphaFields.as<uint64_t>());
-        sceVif1PkAddGsAD(a0, 0, 342);
-        sceVif1PkAddGsAD(a0, 1, (uint64_t(value->bits) << 32) | 0x80808080);
-        sceVif1PkAddGsAD(a0, 6, *Pointer<uint64_t>(a7 + 40));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(int(*Pointer<uint32_t>(a9) << 4)) | (uint64_t(int(*Pointer<uint32_t>(a9 + 4) << 4)) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(int((*Pointer<uint32_t>(a8) << 4) + 27648)) | (uint64_t(int((*Pointer<uint32_t>(a8 + 4) << 4) + 30976)) << 16));
-        sceVif1PkAddGsAD(a0, 3, uint64_t(int((*Pointer<uint32_t>(a9) + *Pointer<uint32_t>(a9 + 8)) << 4)) | (uint64_t(int((*Pointer<uint32_t>(a9 + 4) + *Pointer<uint32_t>(a9 + 12)) << 4)) << 16));
-        sceVif1PkAddGsAD(a0, 4, uint64_t(int(((*Pointer<uint32_t>(a8) + *Pointer<uint32_t>(a8 + 8)) << 4) + 27648)) | (uint64_t(int(((*Pointer<uint32_t>(a8 + 4) + *Pointer<uint32_t>(a8 + 12)) << 4) + 30976)) << 16));
-        sceVif1PkAddGsAD(a0, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0xaa)) << 54) >> 58) << 24) | (uint64_t((*gsTex0Reg.as<uint16_t>() & 16383) >> 5) | (((gsTex0Reg->value << 44) >> 58) << 16)));
-        sceVif1PkAddGsAD(a0, 71, *mgPixelTest);
-        sceVif1PkAddGsAD(a0, 78, *mgZBuffer);
-        sceVif1PkAddGsAD(a0, 66, *mgAlpha);
-        sceVif1PkCloseGifTag(a0);
-        sceVif1PkCloseDirectCode(a0);
+        sceVif1PkAddGsAD(vif1Packet, 66, *gsAlphaFields.as<uint64_t>());
+        sceVif1PkAddGsAD(vif1Packet, 0, 342);
+        sceVif1PkAddGsAD(vif1Packet, 1, (uint64_t(value->bits) << 32) | 0x80808080);
+        sceVif1PkAddGsAD(vif1Packet, 6, texture2->tex0);
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t(intRect4->x << 4) | (uint64_t(intRect4->y << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t((intRect3->x << 4) + 27648) | (uint64_t((intRect3->y << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 3, uint64_t((intRect4->x + intRect4->w) << 4) | (uint64_t((intRect4->y + intRect4->h) << 4) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 4, uint64_t(((intRect3->x + intRect3->w) << 4) + 27648) | (uint64_t(((intRect3->y + intRect3->h) << 4) + 30976) << 16));
+        sceVif1PkAddGsAD(vif1Packet, 76, (((uint64_t(*Pointer<uint16_t>(frame + 0xaa)) << 54) >> 58) << 24) | (uint64_t((*gsTex0Reg.as<uint16_t>() & 16383) >> 5) | (((gsTex0Reg->value << 44) >> 58) << 16)));
+        sceVif1PkAddGsAD(vif1Packet, 71, *mgPixelTest);
+        sceVif1PkAddGsAD(vif1Packet, 78, *mgZBuffer);
+        sceVif1PkAddGsAD(vif1Packet, 66, *mgAlpha);
+        sceVif1PkCloseGifTag(vif1Packet);
+        sceVif1PkCloseDirectCode(vif1Packet);
     }
     DC_REPLACED(0x162580);
 }

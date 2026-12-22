@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.6] - 2026-12-22
 
 ### Fixed
 - Widescreen: the towns' day clock no longer jumps to the left for a frame now and then while you walk (its face, or its
